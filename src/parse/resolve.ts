@@ -49,8 +49,11 @@ export type Filler = { words: LexWord[]; join?: LexWord | undefined; unnamed?: t
 /** One predicate and the participants a role pointer can read from its clause (pronouns.md#role-pointers). */
 export type Anchor = { predicate: LexWord; fillers: Partial<Record<RolePart, Filler>> };
 
-/** An open clause: its own anchor (absent with no predicate) and how many anchors came before it. */
-export type OpenClause = { anchor?: Anchor | undefined; before: number };
+/**
+ * An open clause: its own anchor (absent with no predicate), in a question the same with its blanks as fillers
+ * (`withBlanks`, for a self pointer), and how many anchors came before it.
+ */
+export type OpenClause = { anchor?: Anchor | undefined; withBlanks?: Anchor | undefined; before: number };
 
 /**
  * A tag's holder (tag-pronouns.md#naming-with-a-tag): `word`, the phrase it was assigned to (or the tag word itself for a
@@ -934,13 +937,14 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       if (node.kind === "island") noteRangeBlanks(ctx, node.island.units);
       if (node.kind === "vp") for (const units of vpUnitLists(node.coord)) noteRangeBlanks(ctx, units);
       if (node.kind === "clause") {
-        const anchor = anchorOf(node.clause, ctx.question || inWhether(ctx));
+        const asked = ctx.question || inWhether(ctx);
+        const anchor = anchorOf(node.clause, asked);
         if (anchor && ctx.pendingConsequence) {
           const prev = ctx.anchors.at(-1);
           if (prev) prev.fillers.joiner = { words: [anchor.predicate] };
           ctx.pendingConsequence = false;
         }
-        ctx.clauses.push({ anchor, before: ctx.anchors.length });
+        ctx.clauses.push({ anchor, withBlanks: asked ? anchorOf(node.clause, false) : undefined, before: ctx.anchors.length });
         if (anchor) ctx.anchors.push(anchor);
       }
       if (node.kind === "utterance") {

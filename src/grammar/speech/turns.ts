@@ -102,6 +102,28 @@ export const grammar = {
       reject: ["zodozel yel vowurol.", "zodozel vowurol yel.", "zodozel vowurol. xahom yal zogozel veruvol.", { text: "yol vehohel xan yol vowurol.", rejection: "turnMidSentence" }, "zazozon vezuyol balazun darl yel zodozel veruvol.", { text: "thomam yalazun zawan vowurol.", rejection: "turnMidSentence" }],
     },
 
+    // A call, a reaction, a `/y/` span or a `/y/` number right after the act word: the parse stops at it
+    // (`diagnoseParseError`, enforce.ts). `turnMidSentence`'s message would mislead here, since no body stands before it.
+    {
+      id: "callAfterAct",
+      shape: "predicate",
+      rejection: "callAfterAct",
+      onFailure: { at: ["Vocative", "Interjection"], before: [{ tokens: ["Force"] }] },
+      slots: [{ kind: "act" }, { roles: ["act"] }],
+      status: "allowed",
+      message: "a call, a reaction, a /y/ span and a /y/ number come before the act word, and the body comes right after it (`yalazun yol vowurol.`)",
+      cite: [
+        { anchor: "speech-moves.md#turn-edge", quote: "Each `/y/` word you know so far has its own slot, a fixed place in that order, and the body comes last:" },
+        { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Every act word on this page is `y`, a vowel, and `-l`, and you put it immediately before the body:" },
+      ],
+      agentText: [
+        { anchor: "speech-moves.md#turn-edge", saidBy: "sentence.leftEdge.Force" },
+        { anchor: "speech-moves.md#speech-act-statement-question-command", saidBy: "sentence.leftEdge.Force#act-word-vowel" },
+      ],
+      accept: [{ text: "yalazun yol vowurol.", teach: true }, { text: "yalazun yemel yol vowurol.", teach: true }, "yrobal yel zahelan vowurol.", "y[odoze] yol vowurol."],
+      reject: ["yol yalazun vowurol.", "yel yemel zahelan vowurol.", "yol y[odoze] vowurol.", "yel y<wow> zahelan vowurol.", "yel yrobal zahelan vowurol.", "yel yol yazozon zahelan vowurol."],
+    },
+
     // ---- calls (turn-word-rules.ts `turnWord`; scope.ts `edgeFrames`) ----
     // The grammar's `turnWord` rule is a call or a reaction; the trace names a reaction's node `reaction`
     // (construction-trace.ts `nodeRule`), so these ids are a call's alone and the reaction's are below.
@@ -672,6 +694,25 @@ export const grammar = {
       reject: ["zazozon vowurol. xavedam xodozel zalen vowurol."],
       differ: [["yol vehohel. xan vowurol.", "yol vehohel. xevewom vowurol."], ["zazozon vowurol. xul zalazun vowurol.", "zazozon vowurol. xal zalazun vowurol."]],
     },
+    // An `/x/` word right after the one that opens the sentence: the parse stops at it (`diagnoseParseError`, enforce.ts).
+    // One further on fails `linkerMidSentence` (src/grammar/dependents/linkers.ts), whose id this row raises.
+    {
+      id: "linkerSecond",
+      shape: "predicate",
+      rejection: "linkerMidSentence",
+      onFailure: { at: ["Linker"], before: [{ tokens: ["Linker"] }] },
+      slots: [{ kind: "linker" }, { kind: "linker" }],
+      status: "allowed",
+      cite: [
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "Only `/y/` turn words or a [fronted discourse hook](/hooks#discourse-hooks) may come before them." },
+        { anchor: "sentence-linkers.md#sentence-linkers", quote: "A linker and a topic word don't share a sentence." },
+      ],
+      agentText: [
+        { anchor: "sentence-linkers.md#sentence-linkers", saidBy: "sentence.bodyClause.Linker#linker-and-topic" },
+      ],
+      accept: [{ text: "xazozon. xezem zalazun veruvol.", teach: true }],
+      reject: ["zazozon vowurol. xahom xezem zalazun veruvol.", "zazozon vowurol. xavedam xodozel zalen vowurol.", "xodozel xezem zalen vowurol."],
+    },
     {
       id: "token.linker",
       shape: "word",
@@ -776,7 +817,7 @@ export const grammar = {
     { cite: { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Every act word on this page is `y`, a vowel, and `-l`, and you put it immediately before the body:" }, works: "… zalazun dodozel vayebel.", fill: [{ group: "firmAct" }] },
     { cite: { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Every act word on this page is `y`, a vowel, and `-l`, and you put it immediately before the body:" }, refused: "zodozel … vowurol.", by: "turnMidSentence", fill: [{ group: "firmAct" }] },
     { cite: { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Every act word on this page is `y`, a vowel, and `-l`, and you put it immediately before the body:" }, refused: "zodozel vowurol ….", by: "turnMidSentence", fill: [{ group: "firmAct" }] },
-    { cite: { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Every act word on this page is `y`, a vowel, and `-l`, and you put it immediately before the body:" },  untestable: "That no call or reaction stands between the act word and the body: the parser does refuse one there, but by no rejection id, and a claim of a refusal must name one." },
+    { cite: { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Every act word on this page is `y`, a vowel, and `-l`, and you put it immediately before the body:" }, refused: "yel … zodozel vowurol.", by: "callAfterAct", fill: [{ group: "contentWord", as: "act" }] },
     { cite: { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "A command or a prohibition with no `/z/` word is for the person you're talking to." }, works: "yol ….", fill: [{ group: "verb" }] },
     { cite: { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "A command or a prohibition with no `/z/` word is for the person you're talking to." }, works: "yul ….", fill: [{ group: "verb" }] },
     { cite: { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "A command or a prohibition with no `/z/` word is for the person you're talking to." }, untestable: "Who a command or a prohibition is for: neither states anything the solver could answer from." },
@@ -785,7 +826,7 @@ export const grammar = {
     { cite: { anchor: "speech-moves.md#turn-edge", quote: "Each `/y/` word you know so far has its own slot, a fixed place in that order, and the body comes last:" },  works: "… yemel yol vowurol.", fill: [{ group: "name", as: "act" }] },
     { cite: { anchor: "speech-moves.md#turn-edge", quote: "Each `/y/` word you know so far has its own slot, a fixed place in that order, and the body comes last:" }, works: "yemel … yol vowurol.", fill: [{ group: "name", as: "act" }] },
     { cite: { anchor: "speech-moves.md#turn-edge", quote: "Each `/y/` word you know so far has its own slot, a fixed place in that order, and the body comes last:" }, refused: "yalazun yol vowurol ….", by: "turnMidSentence", fill: [{ group: "yWord" }] },
-    { cite: { anchor: "speech-moves.md#turn-edge", quote: "Each `/y/` word you know so far has its own slot, a fixed place in that order, and the body comes last:" },  untestable: "That no call or reaction comes after the act word: the parser does refuse one there, but by no rejection id, and a claim of a refusal must name one." },
+    { cite: { anchor: "speech-moves.md#turn-edge", quote: "Each `/y/` word you know so far has its own slot, a fixed place in that order, and the body comes last:" }, refused: "yol … vowurol.", by: "callAfterAct", fill: [{ group: "contentWord", as: "act" }] },
     { cite: { anchor: "speech-moves.md#act-word-order", quote: "An act word with another ending, which you'll meet later, takes the same order as the `-l` word with its vowel." }, untestable: "A default order is advice: the parser takes the words of any act in every order." },
     { cite: { anchor: "speech-moves.md#continue-x", quote: "An `/x/` word **continues** the speech move you already started instead of starting a new one, so the new sentence keeps that move's speech act and needs no act word of its own, not even `yal`." }, works: "zodozel vowurol. … zogozel veruvol.", fill: [{ group: "word", as: "joiner" }], leftOut: ["numberResumeUnbound", "clauseJoinSeries", "choiceJoinOpens"] },
     { cite: { anchor: "speech-moves.md#continue-x", quote: "An `/x/` word **continues** the speech move you already started instead of starting a new one, so the new sentence keeps that move's speech act and needs no act word of its own, not even `yal`." }, works: "… zodozel vowurol. xahom zogozel veruvol.", fill: [{ group: "firmAct" }] },

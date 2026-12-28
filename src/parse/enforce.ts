@@ -416,8 +416,9 @@ export function diagnoseParseError(input: IToken[], error: unknown, inventory: F
   // Every other host takes the `/b/` or stand-in right after it, so a failure there is an amount or a factor; a
   // check-back (`yel yaol.`) is a turn of its own: nothing follows its polar word (polar-inventory.md#check-backs).
   raiseFailure(["slotlessHost", "checkBackBody"], tokens, at);
-  // *Respectively* (`wubam`) sits only right before a join word (list-structure.md#respectively).
-  const pairing = tokens.findIndex((token, i) => tokenMatcher(token, WPairing) && !isAny(tokens[i + 1] ?? token, PAIRING_JOINS));
+  // *Respectively* (`wubam`) sits only right before a join word (list-structure.md#respectively), one that closes a
+  // list: the parser stops at a `wubam` whose adjective join has no items (`wubam glal zalazun vowurol.`).
+  const pairing = tokens.findIndex((token, i) => tokenMatcher(token, WPairing) && (i === at || !isAny(tokens[i + 1] ?? token, PAIRING_JOINS)));
   if (pairing >= 0) throw new ConstructionError("joinDetail", tokens[pairing]!.image);
   // A `gl-` adjective leans on the noun or call after its hosted `/b/` (left-bound-adjectives.md#left-bound-adjectives). The parser
   // stops at the adjective (or a `/w/` before it) when no unit can start there, or at the word after it.
@@ -470,8 +471,10 @@ export function diagnoseParseError(input: IToken[], error: unknown, inventory: F
   // Last, the broad shapes where the parse stopped; the checks above name the narrower rules first.
   // A `/w/` word with nothing it can grade after it (clause.md#adjective-detail-w); a `/y/` word after a body word
   // starts the next turn, which needs a period first (speech-moves.md#turn-y), a `/w/` before it among them; a third
-  // act word right after a stack's two (more-turn-words.md#stacked-acts).
-  raiseFailure(["wNoHost", "reserved.wOnActOrPolar", "actStackThird", "turnMidSentence"], tokens, at);
+  // act word right after a stack's two (more-turn-words.md#stacked-acts); a call or a reaction right after the act word
+  // (speech-moves.md#turn-edge); an `/x/` word right after another at a sentence's start
+  // (sentence-linkers.md#sentence-linkers).
+  raiseFailure(["wNoHost", "reserved.wOnActOrPolar", "actStackThird", "callAfterAct", "turnMidSentence", "linkerSecond"], tokens, at);
   // `/w/` words that open a sentence before a noun parse as a reply's words, and the parse stops after them
   // (`welazem zodozel vowurol.`): the last of them grades the word it stopped on.
   if (at > 0) raiseFailure(["wNoHost"], tokens, at - 1);
@@ -486,6 +489,8 @@ const FAILURE_DETAIL: Partial<Record<RejectionId, (matched: IToken[]) => string>
   wNoHost: (matched) => matched[matched.length - 1]!.image,
   turnMidSentence: (matched) => matched.map((token) => token.image).join(" "),
   actStackThird: (matched) => matched.map((token) => token.image).join(" "),
+  callAfterAct: (matched) => matched.map((token) => token.image).join(" "),
+  linkerMidSentence: (matched) => matched.map((token) => token.image).join(" "),
 };
 
 /** Raise the rejection of the first of the rows `ids` whose `onFailure` matches the failed parse (enforce-failure.ts). */

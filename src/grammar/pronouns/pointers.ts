@@ -384,6 +384,9 @@ export const grammar = {
         { text: "zar vowurol. zwuzer vezuvel.", teach: true },
         "zazozon vowurol. zar veruvol. zwuzar vezuvel.",
         "zar dwuzor vayebel.",
+        // A self pointer names whoever the answer is, so its own clause's blank is there to point at.
+        "yel zar dwuzor vayebel.",
+        "yel zazozon dar vezuyol bwudor.",
         { text: "xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel.", teach: true },
         { text: "zalazun d[azozon] vezuyol. zahelan dwuder varuyol.", teach: true },
         "zazozon d[zalazun dodozel vayebel] vezuyol. zahelan dwuder vayebel.",
@@ -481,15 +484,16 @@ export const grammar = {
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer", endings: ["concrete"] }],
       dependsOn: "antecedent",
       status: "open",
-      note: "A new-one pointer copies a kind, and a conversation role or the generic pronoun has none.",
+      note: "A new-one pointer copies a kind, and a conversation role, the generic pronoun or a lone *something* (`zar`) has none.",
       advice: "Write the noun out (`dugedel`).",
-      message: "a new one (-l) copies a kind; the speaker, the listener, the two together (`zuwen`, `zawan`, `zayan`) and the generic `zeyen` name a role in the talk, not a kind",
+      message: "a new one (-l) copies a kind; *something* (`zar`) names none, and the speaker, the listener, the two together (`zuwen`, `zawan`, `zayan`) and the generic `zeyen` name a role in the talk, not a kind",
       cite: [{ anchor: "pronouns.md#a-new-one", quote: "It has no reading with `u`, because an unsaid part has no kind to copy, and none after a special pronoun such as *I* or *you*." }],
       agentText: [
         { anchor: "pronouns.md#a-new-one", saidBy: "pointer.new#vowels-and-every" },
       ],
       accept: [],
-      reject: ["zuwen vowurol. zwuzel veruvol.", "zeyen vowurol. zwuzel veruvol."],
+      // A lone `zar`: `bindPointer` (resolve-pointers.ts) marks the binding `noKind`.
+      reject: ["zuwen vowurol. zwuzel veruvol.", "zeyen vowurol. zwuzel veruvol.", "zar vowurol. zwuzel vezuvel.", "zazozon dar vayebel. zalazun dwudel vayebel."],
     },
     {
       id: "reserved.pointerShareSelf",

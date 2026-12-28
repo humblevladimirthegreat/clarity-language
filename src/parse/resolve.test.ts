@@ -127,6 +127,9 @@ describe("resolve — role pointers (pronouns.md#role-pointers)", () => {
 
   it("o: this clause's predicate", () => {
     assert.deepEqual(pointers("zazozon vayebel dwuzor."), ["dwuzor→zazozon"]);
+    // A question's own blank is there to point at: *themself* is whoever the answer is.
+    assert.deepEqual(pointers("yel zar dwuzor vayebel."), ["dwuzor→zar"]);
+    assert.throws(() => parseText("yel zar vowurol. zwuzer vezuvel."), /needs an earlier predicate/);
   });
 
   it("the extra party is a verb's unhosted /b/ or a /ɡ/ predicate's hosted /b/", () => {

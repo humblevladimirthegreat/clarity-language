@@ -62,6 +62,7 @@ export function enforcePointer(bind: AnaphorBind, tables: ClassifyTables): void 
   // No `a` pointer on `g` or `w`: the rows `pointerOtherState` and `pointerOtherExtent` (roles/parts.ts).
   enforceWordRow("pointerOtherState", word, tables, bind);
   enforceWordRow("pointerOtherExtent", word, tables, bind);
+  if (bind.noKind) throw new ConstructionError("pointerNewSpecial", word.raw);
   enforceBindRow("pointerUnbound", bind, tables);
   if (word.ending === ENDING.concrete && bind.antecedent?.family.kind === "content") {
     const special = bind.antecedent.family.roots.some((root) => rolePronounRoots().has(root)) || isGenericPronoun(bind.antecedent);
