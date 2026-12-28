@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { pathMark, sourceHash, type DocReads } from "./doc-reads.ts";
@@ -82,6 +83,19 @@ describe("the key", () => {
     assert.deepEqual(runs("data/new.csv"), ["lists.test.ts"]);
     assert.deepEqual(runs("lib/new.mjs"), ["starts.test.ts", "covers.test.ts"]);
     assert.deepEqual(runs("lib/deep.mjs"), ["starts.test.ts", "covers.test.ts"]);
+  });
+
+  it("keys the test of procedure-at-edit, whose hook lists the meta pages through git, on a page added since its record", () => {
+    const test = "runner/src/hooks/procedure-at-edit.test.ts";
+    const page = "docs/meta/added-since.md";
+    const recordedReads = (JSON.parse(readFileSync(new URL("./test-doc-reads.json", import.meta.url), "utf8")) as DocReads)[test]!;
+    const keyOf = (...added: [string, string][]) =>
+      fileKeys([test], { tree: new Map([[test, "h"], ...added]), scan: () => scanModule(""), reads: { [test]: { ...recordedReads, hash: sourceHash("") } }, source: () => "", node: "v24.0.0" }).get(test);
+    const [before, added, edited] = [keyOf(), keyOf([page, "h"]), keyOf([page, "h-edited"])];
+    assert.ok("key" in before!);
+    assert.notDeepEqual(added, before, "the page is in the key");
+    assert.notDeepEqual(edited, added, "a change to the page changes the key");
+    assert.deepEqual(keyOf(["docs/grammar/added-since.md", "h"]), before, "a page of another folder is not");
   });
 
   it("keys a file on each file its code has come to name since its record, and on none it named and did not read", () => {

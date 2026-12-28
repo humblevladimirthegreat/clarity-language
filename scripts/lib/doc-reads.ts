@@ -6,7 +6,7 @@
  * The map (scripts/lib/test-doc-reads.json) gives each test file the hash of its source when it was
  * recorded and the paths it read, repo-relative: every tracked or untracked file of the checkout
  * (`tracked: true`; an older entry has only the docs), less the modules its own imports reach. A path
- * ending in `/` is a directory the test listed, and stands for every file under it; `./` is the root.
+ * ending in `/` is a directory the test listed, itself or through `git ls-files`, and stands for every file under it; `./` is the root.
  * `scripts` names each script a process of the test ran that `reads` holds only through its directory.
  * `unread` marks the files its code named and it did not read ({@link pathMark} of each), so that a name the code gains
  * later is seen.

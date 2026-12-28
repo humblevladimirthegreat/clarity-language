@@ -27,7 +27,7 @@ None yet.
 
 ## Clusters left
 
-- C1: `scripts/lib/doc-reads-preload.cjs`, `scripts/test-doc-reads.ts`, `scripts/lib/doc-reads.ts`, `scripts/lib/doc-reads.test.ts`, `scripts/lib/test-cache.test.ts`, `scripts/lib/test-doc-reads.json`, `docs/meta/test-caches.md`
+- C1 (D1, D2, D3, D4, D5, D6): `scripts/lib/doc-reads-preload.cjs`, `scripts/test-doc-reads.ts`, `scripts/lib/doc-reads.ts`, `scripts/lib/doc-reads.test.ts`, `scripts/lib/test-cache.test.ts`, `scripts/lib/test-doc-reads.json`, `docs/meta/test-caches.md`
 
 ## Open files
 
