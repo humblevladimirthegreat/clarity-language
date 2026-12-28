@@ -1,0 +1,20 @@
+{
+  "version": 18,
+  "stories": {
+    "solver-unread-sentences-2026-12-28": {
+      "life": {
+        "status": "todo"
+      },
+      "priority": {
+        "value": 4,
+        "by": "ui",
+        "at": "2026-12-28T14:29:13.491Z"
+      },
+      "skipRetro": false,
+      "created": "2026-12-28T14:29:13.491Z",
+      "staged": {}
+    }
+  },
+  "epics": {},
+  "events": []
+}
