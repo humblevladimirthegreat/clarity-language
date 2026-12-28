@@ -4,15 +4,15 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { checkoutRoot } from "../lib/checkout-root.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { MAX_LISTING, ownerAdvice, refusal, savedOutput } from "./guard-long-read.mjs";
 
 // Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const root = checkoutRoot();
 const hook = join(root, "runner", "src", "hooks", "guard-long-read.mjs");
 const long = join(root, "docs", "meta", "design-decisions.md");
 /** A listing runner that runs nothing and prints nothing, so a refusal names the commands. */

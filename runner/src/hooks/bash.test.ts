@@ -8,7 +8,6 @@ import { fileURLToPath } from "node:url";
 
 import { REPO_ROOT } from "../lib/repo-paths.ts";
 import { tmpPath } from "../lib/tmp-paths.ts";
-import { readImportGraph } from "../../../scripts/lib/test-imports.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { RULES } from "./bash.mjs";
 // @ts-expect-error: a plain .mjs hook with no type declarations
@@ -110,7 +109,7 @@ describe("the one Bash hook", () => {
     for (const made of given) rmSync(stateFile(tmpPath("cache", "procedure-at-edit"), made));
   });
 
-  it("loads no runner module, and nothing of the parser of Ageben or the grammar, before a command needs one", () => {
+  it("loads no module of the runner's but the few it reads the checkout with, before a command needs one", () => {
     const entry = "runner/src/hooks/bash.mjs";
     const hook = join(REPO_ROOT, entry);
     // The files a Bash call waits for: what node loads for a plain command, by its own report.
@@ -120,9 +119,7 @@ describe("the one Bash hook", () => {
     assert.deepEqual([run.status, run.stdout], [0, ""]);
     const loaded = run.stderr.split("\n").filter((url) => url.startsWith("file:")).map((url) => relative(REPO_ROOT, fileURLToPath(url)));
     assert.ok(loaded.includes(entry));
-    const allowed = /^(?:(?:scripts|runner\/src)\/hooks\/[\w-]+\.mjs|runner\/src\/lib\/(?:git-run|grant-phrases|tmp-paths|checkout-root)\.ts|.*node_modules\/unbash\/.*)$/;
+    const allowed = /^(?:runner\/src\/exports\/hooks\.mjs|(?:scripts|runner\/src)\/hooks\/[\w-]+\.mjs|runner\/src\/lib\/(?:git-run|grant-phrases|tmp-paths|checkout-root)\.ts|.*node_modules\/unbash\/.*)$/;
     assert.deepEqual(loaded.filter((file) => !allowed.test(file) || file.endsWith("/grant-prompt.mjs")), []);
-    const reached = [...readImportGraph([entry], REPO_ROOT).keys()].filter((file) => /^src\/(?:parse|grammar)\//.test(file));
-    assert.deepEqual(reached, []);
   });
 });

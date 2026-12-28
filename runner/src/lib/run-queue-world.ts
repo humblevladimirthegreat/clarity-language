@@ -24,7 +24,7 @@ import { SEED_VERSION, seedPriority, seedRoot, seedSettings, seedState } from ".
 import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicPath, PLANS_ACTIVE_DIR, runRecordFile, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
-import { type CheckRun, type CommandValues, fillCommand } from "./project-checks.ts";
+import { type checkResultSchema, type CheckRun, type CommandValues, fillCommand } from "./project-checks.ts";
 import { parseProjectSettings, PROJECT_SETTINGS_FILE, type ProjectSettings, type settingsSchema } from "./project-settings.ts";
 import { npmScript } from "./run-recording-world.ts";
 import { type AgentLaunch, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
@@ -361,6 +361,13 @@ export const LANDING_PROJECT: ProjectSettings = parseProjectSettings(
 export const WORKTREE_SETTINGS_FILE: Record<string, string> = {
   [PROJECT_SETTINGS_FILE]: JSON.stringify({ version: 1, name: "scene", worktrees: { link: ["node_modules", ".venv"], copy: ["tmp/cache", "tmp/state"], make: ["tmp/scratch"], unitLeaves: ["tmp/state/verify-baseline.json", "tmp/state/engine-diff.json", "tmp/state/*/", "tmp/state/*.jsonl"] }, checks: { full: { command: ["make"] } } }),
 };
+
+/** Writes `result` where a check of the scene was asked to leave its own (`{result}`), as a project's check does. */
+export function writeCheckResult(file: string | undefined, result: z.input<typeof checkResultSchema>): void {
+  if (file === undefined) throw new Error("the check was given no {result}");
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify(result));
+}
 
 /** The npm script and its arguments that a landing's `check` was asked to run, its placeholders filled in. */
 export function askedScript(command: readonly string[], run: CheckRun): string[] {

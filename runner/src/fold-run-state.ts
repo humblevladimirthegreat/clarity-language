@@ -6,13 +6,15 @@
  * with the exit fields wins, the later end when both have them, as a resumed session's does),tmp/state/rate-limits.jsonl and tmp/state/hook-fires.jsonl (each a
  * union, exact duplicates dropped) into this checkout's, each in time order, and copies its phase
  * reports (tmp/state/full-runs/*.md) when this checkout has none of that name or an older one. Prints one summary line.
- * With `--caches`, as a merge runs it, the run's build caches come too ({@link foldCaches}).
+ * With `--caches`, as a merge runs it, what the project's checks keep for their next run comes too ({@link foldCaches}).
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { defineCli } from "./lib/define-cli.mjs";
-import { tmpPath, tmpRel } from "./lib/tmp-paths.js";
+import { REPO_ROOT } from "./lib/repo-paths.ts";
+import { PROJECT } from "./lib/this-project.ts";
+import { tmpPath } from "./lib/tmp-paths.js";
 
 type Row = { line: string; time: number; finished: boolean };
 
@@ -95,38 +97,19 @@ export function foldRunState(checkout: string, into: string): string {
 }
 
 /**
- * What a build keeps in `tmp/cache/` for the next one: its passes, and the work it need not do again. Every run worktree
- * starts from the main checkout's, where no build runs, so a merge hands them back. ESLint's is left out, since it names
- * files by absolute path and so serves no other checkout; so are the hooks' marks, which are one session's.
+ * Copies each of `files`, what the project's checks keep for their next run (`worktrees.handBack` of its settings), from
+ * run checkout `checkout` into the checkout `into`, unless the one there is as new, and gives the summary line. Every run
+ * worktree starts from the main checkout's, where no check runs, so a merge hands them back. Each lands by a rename, so a
+ * worktree seeded meanwhile copies a whole file.
  */
-export const BUILD_CACHES = [
-  "build-jobs.json",
-  "build-job-imports.json",
-  "test-results.json",
-  "test-imports.json",
-  "claims.json",
-  "claims-solver.json",
-  "lint-ageben-pages.json",
-  "lookahead.json",
-  "meta-docs-declared.json",
-  "script-specs.json",
-  "tsc-runner-ui.tsbuildinfo",
-  "tsc-vitepress.tsbuildinfo",
-] as const;
-
-/**
- * Copies each of {@link BUILD_CACHES} of run checkout `checkout` into the cache folder `into`, unless the one there is as
- * new, and gives the summary line. Each lands by a rename, so a worktree seeded meanwhile copies a whole file. What a
- * cache holds is keyed by content, so one from an older tree costs time and never a wrong pass.
- */
-export function foldCaches(checkout: string, into: string): string {
-  mkdirSync(into, { recursive: true });
+export function foldCaches(checkout: string, into: string, files: readonly string[]): string {
   let copied = 0;
-  for (const name of BUILD_CACHES) {
-    const from = resolve(checkout, tmpRel("cache", name));
+  for (const name of files) {
+    const from = resolve(checkout, name);
     const to = join(into, name);
     const [ours, theirs] = [from, to].map((file) => statSync(file, { throwIfNoEntry: false }));
     if (!ours || (theirs && theirs.mtimeMs >= ours.mtimeMs)) continue;
+    mkdirSync(dirname(to), { recursive: true });
     const temp = `${to}.${process.pid}.tmp`;
     try {
       copyFileSync(from, temp);
@@ -137,7 +120,7 @@ export function foldCaches(checkout: string, into: string): string {
     }
     copied++;
   }
-  return `fold-run-state: ${copied} build caches copied`;
+  return `fold-run-state: ${copied} kept files handed back`;
 }
 
 const cli = defineCli({
@@ -145,7 +128,7 @@ const cli = defineCli({
     "Folds a run checkout's run state (tmp/state: the launch log, the usage readings, the hook fires and the phase\n" +
     "reports) into this checkout's, so the token report and run-stats keep a run's history after its worktree is\n" +
     "removed. Prints one summary line, and one more with --caches.",
-  flags: { caches: { type: "boolean", help: "also copy its build caches (tmp/cache), when newer: for a run that merged" } },
+  flags: { caches: { type: "boolean", help: "also copy what the project's checks keep for their next run (`worktrees.handBack` of its settings), when newer: for a run that merged" } },
   args: [{ name: "checkout", path: true, help: "the run checkout, such as .claude/worktrees/<name>" }],
   exits: {
     0: "folded, the summary line printed",
@@ -163,9 +146,9 @@ function main(): void {
   }
   if (!flags.caches) return;
   try {
-    console.log(foldCaches(args.checkout, tmpPath("cache")));
+    console.log(foldCaches(args.checkout, REPO_ROOT, PROJECT.worktrees.handBack));
   } catch (e) { // fallback: a cache only saves time, so the merge goes on and the next run worktree builds more
-    console.error(`fold-run-state: warning: the build caches were not all copied (${(e as Error).message})`);
+    console.error(`fold-run-state: warning: the files its checks keep were not all copied (${(e as Error).message})`);
   }
 }
 

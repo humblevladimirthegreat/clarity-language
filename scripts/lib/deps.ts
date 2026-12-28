@@ -857,7 +857,7 @@ export function importersOf(target: string, files: string[], options: ts.Compile
 /**
  * The files each of `files` imports directly, inverted: resolved path (relative to `root`) → the
  * files that import it with at least one import that is not type-only. A bare specifier counts only through `aliases`. One scan, for many lookups.
- * A file `through` names (a test's git scene file, which calls the module its recording replays) counts as part of
+ * A file `through` names (a test's git scene file, which calls the module its recording replays; an exported module of the runner's) counts as part of
  * each file that imports it: its own direct imports, and those of a `through` file it imports in turn, index that file too.
  */
 export function directImporterIndex(files: readonly string[], options: ts.CompilerOptions, root = process.cwd(), aliases?: SiteAliases, through: (target: string) => boolean = () => false): Map<string, Set<string>> {

@@ -23,7 +23,7 @@ import { loadHashRows } from "../src/lint/moved-from.ts";
 import { blankEditorData } from "../src/lint/page-front-matter.ts";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.ts";
 import { pageKeyFile, pageKeyOf, resolveLinkPage } from "./lib/link-rewrite.ts";
-import { DONE_STORIES_DIR, PLANS_ROOT } from "../runner/src/lib/plan-paths.ts";
+import { DONE_STORIES_DIR, PLANS_ROOT } from "../runner/src/exports/backlog-paths.ts";
 
 const cli = defineCli({
   summary:

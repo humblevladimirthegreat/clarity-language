@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { runProcedure } from "../../runner/src/procedure.ts";
+import { pageLoads, parsePage, runProcedure } from "../../runner/src/exports/procedures.ts";
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/meta-docs-tasks.ts";
 import { recordFor } from "./meta-docs-shape.ts";
@@ -25,7 +25,6 @@ import {
   type TaskSizeRecords,
 } from "./meta-docs-tasks.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
-import { pageLoads, parsePage } from "../../runner/src/lib/procedure-sections.ts";
 
 const FILE = "docs/meta/procedures/x.md";
 const page = (text: string, file = FILE): MetaPage => ({ file, text });
@@ -384,5 +383,14 @@ describe("procedure-calls", () => {
     const result = found(`${CALL} x#priorities plain`);
     assert.equal(result[0]!.note, "plain: write PAGE#ID for each section");
     assert.equal(procedureCalls([reading(`${CALL} x`)], () => ({ code: 3, errors: [] }))[0]!.note, "exit code 3");
+  });
+});
+
+describe("the lints on a project's rules page", () => {
+  it("takes its tasks from the general page, and passes a sound pair", () => {
+    const general = page("# X\n\n| Task | When |\n|------|------|\n| `sort` | You sort. |\n\n## Sorting\n<a id=\"sorting\"></a>\n<!-- when: task=sort -->\n\nHow.\n");
+    const rules = page("# X: this project\n\n## Our sorting\n<!-- when: adds=sorting -->\n\nHere.\n", ".runner/rules/x.md");
+    assert.deepEqual(taskNames([general, rules]), []);
+    assert.deepEqual(tagTargets([general, rules], [], []), []);
   });
 });

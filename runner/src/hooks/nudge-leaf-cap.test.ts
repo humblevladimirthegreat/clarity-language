@@ -4,15 +4,15 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { checkoutRoot } from "../lib/checkout-root.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { BROKEN_BASELINE, brokenBaselineDue, nudgeDue, runningWorkers, text } from "./nudge-leaf-cap.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env["HOOK_FIRE_LOG"] = devNull;
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const root = checkoutRoot();
 const hook = join(root, "runner", "src", "hooks", "nudge-leaf-cap.mjs");
 
 const launch = (id: string, input: object) =>

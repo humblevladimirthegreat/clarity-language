@@ -134,6 +134,7 @@ export const settingsSchema = z.strictObject({
       link: paths.default([]).describe("What a new worktree links from the main checkout."),
       copy: paths.default([]).describe("What it copies."),
       make: paths.default([]).describe("The empty folders it gets."),
+      handBack: paths.default([]).describe("The files that a story's merge copies from its worktree to the main checkout, where newer: what a check keeps for its next run, which only saves time and names no file by its absolute path."),
       unitLeaves: paths.default([]).describe("What a leaf's worktree does not copy, and reads from its parent checkout."),
       unitIgnores: paths.default([]).describe("The files whose uncommitted change does not keep a leaf's worktree from being made."),
     })

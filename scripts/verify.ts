@@ -24,19 +24,17 @@ import { failedLogOf, keepFailedLog } from "./lib/failed-log.ts";
 import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { changedPaths, statusEntries } from "./lib/git-status.ts";
-import { isSceneFile } from "./lib/git-scene.ts";
+import { isReadThrough } from "./lib/git-scene.ts";
 import { firstNames, lockDrift } from "./lib/lock-drift.ts";
 import { shownWarnings } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { readImportGraph } from "./lib/test-imports.ts";
 import { holdRunTmp } from "./lib/test-tmpdir.ts";
-import { holdHeavyLock, LOW_MEMORY, waitForMemory } from "../runner/src/lib/heavy-lock.mjs";
-import { guardJob, noteGuardedJob } from "../runner/src/lib/mem-guard.mjs";
+import { guardJob, holdHeavyLock, LOW_MEMORY, noteGuardedJob, waitForMemory } from "../runner/src/exports/locks.ts";
 import { RESULT_ENV, verifyErrors, writeVerifyResult } from "./lib/verify-result.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
-import { fullRunRefusal, inUnitWorktree, waveActive } from "../runner/src/lib/wave-active.ts";
+import { fullRunRefusal, inUnitWorktree, makeSnapshot, removeSnapshot, waveActive } from "../runner/src/exports/worktrees.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, unkeyedFailure, type PickedRecord } from "./lib/verify-reuse.ts";
-import { makeSnapshot, removeSnapshot } from "../runner/src/lib/snapshot-worktree.ts";
 import { engineStartCommit, keptEngineRecord, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { BUILD_JOBS, jobLabels, scopedJob, type ScopedJob } from "./lib/build-jobs.ts";
 import { NO_CACHE_ENV, openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
@@ -470,7 +468,7 @@ export function unrecordedRefusal(paths: readonly string[], testFiles: ReadonlyS
 
 /**
  * The test files that import a source directly, from one scan of every test file on the first lookup. A test's git
- * scene files count as part of it (isSceneFile), so a change to the module a scene calls selects the test that replays
+ * scene files count as part of it (isReadThrough), so a change to the module a scene calls selects the test that replays
  * it, whose replay then names `npm run record-git` if the module's git calls changed.
  * In a wave, a hub (more than {@link HUB_IMPORTERS} importing tests, such as src/parse/index.ts) gives
  * none and is pushed to `hubs`: its importers wait for the phase's `npm test`, like the doc-reading tests.
@@ -478,7 +476,7 @@ export function unrecordedRefusal(paths: readonly string[], testFiles: ReadonlyS
 function importerTestsOf(wave: boolean, hubs: string[]): (source: string) => string[] {
   let index: Map<string, Set<string>> | undefined;
   return (source) => {
-    index ??= directImporterIndex(globSync(TEST_PATTERNS, { cwd: REPO_ROOT }), readProject(join(REPO_ROOT, "tsconfig.json")).options, REPO_ROOT, readSiteAliases(REPO_ROOT), isSceneFile);
+    index ??= directImporterIndex(globSync(TEST_PATTERNS, { cwd: REPO_ROOT }), readProject(join(REPO_ROOT, "tsconfig.json")).options, REPO_ROOT, readSiteAliases(REPO_ROOT), isReadThrough);
     const tests = [...(index.get(source) ?? [])];
     if (wave && tests.length > HUB_IMPORTERS) return (hubs.push(source), []);
     return tests;

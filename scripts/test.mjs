@@ -33,8 +33,7 @@ import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
-import { holdHeavyLock, holdTestSlot } from "../runner/src/lib/heavy-lock.mjs";
-import { guardJob } from "../runner/src/lib/mem-guard.mjs";
+import { guardJob, holdHeavyLock, holdTestSlot } from "../runner/src/exports/locks.ts";
 import { DROPPED_ENV, TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
 import { keepFailedLog } from "./lib/failed-log.ts";
 import { crashFilesLine, namesReporter, shardLine } from "./lib/test-shard-line.ts";
@@ -43,7 +42,7 @@ import { cacheMode, carriedTimes, planFromCache, updateCache, writeResults } fro
 import { NO_LOADS, parseLoads, parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
 import { testCostReport, timeAlone } from "./lib/test-cost.ts";
 import { PRELOAD, summarizeLog } from "./lib/test-processes.ts";
-import { fullRunRefusal } from "../runner/src/lib/wave-active.ts";
+import { fullRunRefusal } from "../runner/src/exports/worktrees.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import { holdRunTmp } from "./lib/test-tmpdir.ts";
 

@@ -32,10 +32,9 @@ import { dirname, join, relative } from "node:path";
 
 import type { GitRun } from "./git-run.ts";
 import { PLAN_ONLY_PATHS, RECORD_KINDS, reusable, type SavedRecords, type TreeState } from "./engine-diff-record.ts";
-import { holdHarnessLock, holdHeavyLock } from "../../runner/src/lib/heavy-lock.mjs";
+import { holdHarnessLock, holdHeavyLock } from "../../runner/src/exports/locks.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, readSharedRecord, STORE_GIT, treeInputsKey } from "./shared-store.ts";
-import { makeSnapshot, removeSnapshot } from "../../runner/src/lib/snapshot-worktree.ts";
-import { SNAPSHOT_SUFFIX } from "../../runner/src/lib/wave-active.ts";
+import { makeSnapshot, removeSnapshot, SNAPSHOT_SUFFIX } from "../../runner/src/exports/worktrees.ts";
 
 /** The command that builds the baseline in the snapshot; the default when unset. */
 export const SNAPSHOT_BUILD_ENV = "VERIFY_SNAPSHOT_BUILD";

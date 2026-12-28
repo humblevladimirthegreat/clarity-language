@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 import { defineScenes, type SceneContext } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
-import { PLANS_ACTIVE_DIR, STORIES_DIR } from "../../../runner/src/lib/plan-paths.ts";
+import { PLANS_ACTIVE_DIR, STORIES_DIR } from "../../../runner/src/exports/backlog-paths.ts";
 import { readSharedRecord, treeInputsKey, VERIFY_STORE } from "../shared-store.ts";
 import { changedBetween, LAST_FULL_REL, ownCandidate, pickRecord, recordFullRun, REUSABLE_ROOTS, sharedCandidate, type LastFull } from "../verify-reuse.ts";
 

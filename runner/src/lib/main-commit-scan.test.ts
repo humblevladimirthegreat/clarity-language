@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
+import { checkoutRoot } from "./checkout-root.ts";
 
-const ROOT = join(import.meta.dirname, "..", "..", "..");
+const ROOT = checkoutRoot();
 const MAIN_COMMIT = "runner/src/lib/main-commit.ts";
 const SCENES_DIR = "runner/src/lib/git-scenes/";
 

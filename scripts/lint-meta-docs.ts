@@ -55,7 +55,7 @@ import {
   type TaskSizeRecords,
 } from "./lib/meta-docs-tasks.ts";
 import type { MetaFinding, MetaPage } from "./lib/meta-docs-types.ts";
-import { runProcedure } from "../runner/src/procedure.ts";
+import { runProcedure } from "../runner/src/exports/procedures.ts";
 
 export const RULE_GROUPS = ["references", "shape", "tasks", "size", "content"] as const;
 export type RuleGroup = (typeof RULE_GROUPS)[number];

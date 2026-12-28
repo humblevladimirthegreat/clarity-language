@@ -8,7 +8,7 @@ import { readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { FOLLOW_UPS_FILE } from "../../runner/src/lib/plan-paths.ts";
+import { FOLLOW_UPS_FILE } from "../../runner/src/exports/backlog-paths.ts";
 
 /**
  * What a cluster's work adds to the tokens of the files it reads. The rulings stories from 2026-12-15 to

@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { rmSync } from "node:fs";
 import { devNull } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { checkoutRoot } from "../lib/checkout-root.ts";
 import type { SessionBuild } from "../lib/backlog-record.ts";
 import { forgetStore, storeFor } from "../lib/backlog-store-for.ts";
 import { seedSessionBuild, seedRoot } from "../lib/backlog-store-seed.ts";
@@ -20,7 +20,7 @@ import { claimNotAlone, COMMAND_REASON, CONTROL_REASON, decision, denial, GRANT_
 // Hook runs here must not land in the real hook-fire log.
 process.env["HOOK_FIRE_LOG"] = devNull;
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const root = checkoutRoot();
 const hook = join(root, "runner", "src", "hooks", "deny-run-queue.mjs");
 
 describe("deny-run-queue", () => {

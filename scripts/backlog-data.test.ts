@@ -15,8 +15,7 @@ import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { backlogDecisionFiles, backlogDoneDecisionFiles, decisionProblems, problemLine } from "./lib/backlog-decision-check.ts";
-import { loadFiles, validateFiles } from "../runner/src/lib/backlog-files.ts";
-import { urgentTagProblems } from "../runner/src/lib/backlog-standing.ts";
+import { loadFiles, urgentTagProblems, validateFiles } from "../runner/src/exports/backlog.ts";
 import { checkoutAt } from "./lib/checkouts.ts";
 import { PASSES_REL, readPasses } from "./lib/full-check-passes.ts";
 

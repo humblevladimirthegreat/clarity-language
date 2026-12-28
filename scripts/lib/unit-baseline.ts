@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { cleanGit, type GitRun } from "./git-run.ts";
-import { unitOwner } from "../../runner/src/lib/heavy-lock.mjs";
+import { unitOwner } from "../../runner/src/exports/locks.ts";
 
 const BASELINE = join("tmp", "state", "verify-baseline.json");
 const UNIT_FORK = join("tmp", "state", "unit-fork.json");

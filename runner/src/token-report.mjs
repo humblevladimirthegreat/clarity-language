@@ -71,6 +71,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { REPO_ROOT as root } from "./lib/repo-paths.ts";
 import { git as realGit, gitInput as realGitInput, gitRaw as realGitRaw } from "./lib/git-run.ts";
 import { agentType, analyse, hookFiresIn, hookKeys, lastTimestamp, listTranscripts } from "./lib/token-report-parse.ts";
 import { sharedReadLines } from "./lib/token-report-closure.ts";
@@ -78,7 +79,6 @@ import { cacheGapLines, callLines, carryLines, flagLines, gapLines, hookLines, l
 import { CliRefusal, defineCli } from "./lib/define-cli.mjs";
 import { tmpPath } from "./lib/tmp-paths.ts";
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 /** A date the window reads: any text `new Date` reads, such as 2026-12-01; empty for no bound. */
 const isDate = (value) => value === "" || !Number.isNaN(new Date(value).getTime());
 /** The header's note of the API calls no cost counts (no usage, or renamed token fields): `, 3 unpriced`; "" when none. */

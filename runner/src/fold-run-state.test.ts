@@ -2,10 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
-import { BUILD_CACHES, foldCaches, foldRunState, mergeJsonl, sessionKey } from "./fold-run-state.js";
-import * as jobCache from "../../scripts/lib/build-job-cache.ts";
-import * as testCache from "../../scripts/lib/test-cache.ts";
+import { join } from "node:path";
+import { foldCaches, foldRunState, mergeJsonl, sessionKey } from "./fold-run-state.js";
 
 describe("fold-run-state", () => {
   it("keeps one launch-log line per session, the finished one, in start order", () => {
@@ -59,7 +57,7 @@ describe("fold-run-state", () => {
     }
   });
 
-  it("hands a run's build caches to the main checkout where they are newer, and nothing else of its cache folder", () => {
+  it("hands the files the settings name to the main checkout where they are newer, and nothing else of the run's cache folder", () => {
     const root = mkdtempSync(join(tmpdir(), "fold-caches-"));
     try {
       const [run, main] = [join(root, "run", "tmp", "cache"), join(root, "main", "tmp", "cache")];
@@ -68,22 +66,19 @@ describe("fold-run-state", () => {
         writeFileSync(join(dir, name), text);
         utimesSync(join(dir, name), at, at);
       };
-      put(run, "build-jobs.json", "run", 200);
-      put(main, "build-jobs.json", "old", 100);
-      put(run, "test-results.json", "seeded", 100);
-      put(main, "test-results.json", "a later merge's", 200);
-      put(run, "claims.json", "first", 100);
+      put(run, "jobs.json", "run", 200);
+      put(main, "jobs.json", "old", 100);
+      put(run, "tests.json", "seeded", 100);
+      put(main, "tests.json", "a later merge's", 200);
+      put(run, "passes.json", "first", 100);
       put(run, "eslint", "paths of the run", 200);
-      assert.equal(foldCaches(join(root, "run"), main), "fold-run-state: 2 build caches copied");
+      const fold = () => foldCaches(join(root, "run"), join(root, "main"), ["jobs.json", "passes.json", "tests.json", "never-made.json"].map((name) => `tmp/cache/${name}`));
+      assert.equal(fold(), "fold-run-state: 2 kept files handed back");
       const held = Object.fromEntries(readdirSync(main).map((name) => [name, readFileSync(join(main, name), "utf8")]));
-      assert.deepEqual(held, { "build-jobs.json": "run", "claims.json": "first", "test-results.json": "a later merge's" });
-      assert.equal(foldCaches(join(root, "run"), main), "fold-run-state: 0 build caches copied", "each keeps the time it was made");
+      assert.deepEqual(held, { "jobs.json": "run", "passes.json": "first", "tests.json": "a later merge's" });
+      assert.equal(fold(), "fold-run-state: 0 kept files handed back", "each keeps the time it was made");
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
-  });
-
-  it("names the files the result caches are kept in", () => {
-    for (const file of [jobCache.RESULTS_FILE, jobCache.SCANS_FILE, testCache.RESULTS_FILE, testCache.SCANS_FILE]) assert.ok((BUILD_CACHES as readonly string[]).includes(basename(file)), file);
   });
 });

@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { describe, it } from "node:test";
+import { checkoutRoot } from "./checkout-root.ts";
 
-const ROOT = join(import.meta.dirname, "..", "..", "..");
+const ROOT = checkoutRoot();
 // Put together from two parts, so no line of this file reads as an import of it.
 const SQLITE = ["node", "sqlite"].join(":");
 const STORE = "runner/src/lib/backlog-store.ts";

@@ -2,17 +2,17 @@ import assert from "node:assert/strict";
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { closeSync, existsSync, mkdtempSync, openSync, rmSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { after, describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { checkoutRoot } from "../lib/checkout-root.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { SYSCALLS, diagnose, shouldDiagnose } from "./diagnose-background.mjs";
 
 // Hook runs here must not land in the real hook-fire log.
 process.env["HOOK_FIRE_LOG"] = devNull;
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const root = checkoutRoot();
 const hook = join(root, "runner", "src", "hooks", "diagnose-background.mjs");
 const dir = mkdtempSync(join(tmpdir(), "diagnose-bg-"));
 const started: ChildProcess[] = [];

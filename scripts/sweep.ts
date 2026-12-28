@@ -8,7 +8,7 @@ import { dirname } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { TMP_ROOT, tmpPath } from "../src/tmp-paths.js";
-import { holdHarnessLock, recordHarnessRun, waitHarnessRun } from "../runner/src/lib/heavy-lock.mjs";
+import { holdHarnessLock, recordHarnessRun, waitHarnessRun } from "../runner/src/exports/locks.ts";
 import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, selfKeyNamed, selfTexts, textsFor } from "./lib/sweep.ts";
 import { diffBase } from "./lib/sweep-base.ts";
 

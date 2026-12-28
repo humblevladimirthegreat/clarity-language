@@ -13,7 +13,7 @@ import { basename, join, relative } from "node:path";
 import { blankEditorData } from "../../src/lint/page-front-matter.ts";
 import { grammarFile, GRAMMAR_DIR, REPO_ROOT } from "../../src/repo-paths.js";
 import { pageKeyOf, resolveLinkPage, rewriteAnchorRefs, rewriteMarkdownLinks } from "./peel-band.ts";
-import { isNoLinkPath, REJECTED_DIR } from "../../runner/src/lib/plan-paths.ts";
+import { isNoLinkPath, REJECTED_DIR } from "../../runner/src/exports/backlog-paths.ts";
 
 export { pageKeyOf, resolveLinkPage };
 

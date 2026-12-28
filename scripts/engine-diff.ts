@@ -97,15 +97,14 @@ import { git, gitRaw, type GitRun } from "./lib/git-run.js";
 import { changedPaths, statusEntries } from "./lib/git-status.js";
 import { BASE_ENV, baseLine, BaseComputeError, behindHead, chooseBase, computeBase, heldCommitServes } from "./lib/engine-diff-base.js";
 import { ENGINE_DIFF_STORE, fileSharedRecord, LOCK_NAME, readSharedRecord, sharedStoreDir, treeInputsKey, underFlock } from "./lib/shared-store.js";
-import { heavyLockPath, holdHarnessLock, holdHeavyLock, logParentWait, recordHarnessRun, waitHarnessRun } from "../runner/src/lib/heavy-lock.mjs";
-import { guardJob } from "../runner/src/lib/mem-guard.mjs";
+import { guardJob, heavyLockPath, holdHarnessLock, holdHeavyLock, logParentWait, recordHarnessRun, waitHarnessRun } from "../runner/src/exports/locks.ts";
 import { NotBuildableError, unbuildableLine } from "./lib/design-search/build.js";
 import { readCandidate, treeDesign } from "./lib/design-search/cost.js";
 import { checkBeforeBuild, failures, judgeCandidate, oracleLines } from "./lib/design-search/oracle.js";
 import { formsCorpus } from "../src/forms/corpus.js";
 import { drillContext } from "../src/forms/drill.js";
 import { engineStartCommit, snapshotBaseline, SNAPSHOT_NEEDS_ENV } from "./lib/verify-snapshot.js";
-import { inUnitWorktree, waveActive } from "../runner/src/lib/wave-active.js";
+import { inUnitWorktree, waveActive } from "../runner/src/exports/worktrees.ts";
 
 const DOCS = join(dirname(TMP_ROOT), "docs", "grammar");
 const SAVED = tmpPath("state", "engine-diff.json");

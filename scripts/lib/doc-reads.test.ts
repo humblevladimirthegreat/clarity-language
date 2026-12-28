@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { docTests, isTrackedDoc, normalizeReads, readsCover, recorded, sourceHash, statedReads, type DocReads } from "./doc-reads.ts";
-import { EPICS_DIR } from "../../runner/src/lib/plan-paths.ts";
+import { EPICS_DIR } from "../../runner/src/exports/backlog-paths.ts";
 
 describe("normalizeReads", () => {
   it("drops files a listed directory covers, and duplicates", () => {

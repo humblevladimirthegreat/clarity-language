@@ -28,7 +28,7 @@ import { NOT_NAMES } from "../../src/lint/stale-names.js";
 import { lineNumberAt } from "../../src/retie/tokens.js";
 import { GRAMMAR_DIR, REPO_ROOT, dataPath } from "../../src/repo-paths.js";
 import { applyMaps, pageKeyOf, rewriteRepo } from "./link-rewrite.ts";
-import { isNoLinkPath } from "../../runner/src/lib/plan-paths.ts";
+import { isNoLinkPath } from "../../runner/src/exports/backlog-paths.ts";
 import { commonEnglish } from "./retie-steps.ts";
 
 /** Source the closed-form retie never reads: the inventories themselves, the forms tools and their tests, and the oracle's test, which hold both spellings. */

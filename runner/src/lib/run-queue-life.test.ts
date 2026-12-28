@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
+import { checkoutRoot } from "./checkout-root.ts";
 import { checkoutAt } from "./checkouts.ts";
 
 import {
@@ -35,7 +35,7 @@ import {
 } from "./run-queue-life.ts";
 import { phaseName, storyId } from "./plan-paths.ts";
 
-const ROOT = checkoutAt(fileURLToPath(new URL("../../..", import.meta.url)));
+const ROOT = checkoutAt(checkoutRoot());
 const NOW = new Date("2026-12-07T10:00:00.000Z");
 
 const spec = (id: string): StoryRun["spec"] => ({ id: storyId(id), after: [], related: [], epic: null, priority: null, size: null, defer_until: null, body: "Body.\n" });

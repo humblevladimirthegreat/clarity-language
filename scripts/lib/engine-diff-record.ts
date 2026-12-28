@@ -9,7 +9,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import type { GitRun } from "./git-run.ts";
-import { unitOwner } from "../../runner/src/lib/heavy-lock.mjs";
+import { unitOwner } from "../../runner/src/exports/locks.ts";
 
 /** The record's file in the checkout at `root`. */
 const recordFile = (root: string): string => join(root, "tmp", "state", "engine-diff.json");

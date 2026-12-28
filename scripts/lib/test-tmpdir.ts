@@ -13,7 +13,7 @@ import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSyn
 import { tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 
-import { stillHeld } from "../../runner/src/lib/live-process.mjs";
+import { stillHeld } from "./live-process.ts";
 
 /** The start of a run folder's name; the run's process id follows it. */
 export const RUN_TMP_PREFIX = "ageben-test-";

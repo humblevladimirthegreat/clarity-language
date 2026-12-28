@@ -5,7 +5,6 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { runProcedure } from "../procedure.ts";
-import { tagTargets, taskNames } from "../../../scripts/lib/meta-docs-tasks.ts";
 import type { MetaPage } from "./meta-docs-types.ts";
 import { matchSections } from "./procedure-sections.ts";
 import { parseTogether, rulesProblems } from "./project-rules.ts";
@@ -118,11 +117,8 @@ describe("procedure with a project's rules", () => {
   });
 });
 
-describe("the lints on a rules page", () => {
-  it("takes its tasks from the general page, and passes a sound pair", () => {
-    assert.deepEqual(taskNames([GENERAL, RULES]), []);
-    assert.deepEqual(tagTargets([GENERAL, RULES], [], ["docs/a.md"]), []);
-  });
+describe("the problems of a rules page", () => {
+  it("are none for a sound pair", () => assert.deepEqual(rulesProblems(parseTogether([GENERAL, RULES])), []));
   it("names a target the general page lacks, a general page with a rule's key, and a rules page with no general one", () => {
     const wrong = { ...RULES, text: RULES.text.replace("adds=sorting", "adds=sortign") };
     assert.deepEqual(rulesProblems(parseTogether([GENERAL, wrong])).map((p) => p.span), ["sortign"]);

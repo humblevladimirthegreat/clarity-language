@@ -20,7 +20,7 @@ describe("seedWorktree", () => {
   });
   afterEach(() => rmSync(base, { recursive: true, force: true }));
 
-  const settings = { link: ["env", "packages"], copy: ["state", "cache"], make: ["scratch/deep"], unitLeaves: ["state/running.json", "state/*/"], unitIgnores: [] };
+  const settings = { link: ["env", "packages"], copy: ["state", "cache"], make: ["scratch/deep"], handBack: [], unitLeaves: ["state/running.json", "state/*/"], unitIgnores: [] };
 
   it("links the real folder, copies, makes empty folders, and skips what the source checkout lacks", () => {
     writeFileSync(join(from, PROJECT_SETTINGS_FILE), JSON.stringify({ version: 1, name: "x", checks: { full: { command: ["make"] } }, worktrees: settings }));

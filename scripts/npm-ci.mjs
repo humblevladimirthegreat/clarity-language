@@ -5,11 +5,11 @@
 // verify instead of reading packages npm is rewriting. The queue runner runs it as
 // `node <checkout>/scripts/npm-ci.mjs` from the checkout when that checkout's node_modules is out of
 // step with its package-lock.json. It runs while node_modules is gone, so it imports only Node's
-// builtins and ./lib/heavy-lock.mjs. Install scripts run: npm_config_allow_scripts is dropped from
+// builtins and the runner's exported locks. Install scripts run: npm_config_allow_scripts is dropped from
 // npm's environment. It exits with npm's exit code, or 1 when npm did not start.
 import { spawnSync } from "node:child_process";
 
-import { holdHeavyLock } from "../runner/src/lib/heavy-lock.mjs";
+import { holdHeavyLock } from "../runner/src/exports/locks.ts";
 
 await holdHeavyLock(process.cwd());
 

@@ -8,8 +8,8 @@ import { z } from "zod";
 
 import { assertNever, invariant } from "../../../src/assert.js";
 import { readEnvFile } from "../load-env.js";
-import { mainEnvFile } from "../../../runner/src/lib/unit-cap.js";
-import { claudeCliProvider } from "../../../runner/src/lib/models/adapters/claude-cli.js";
+import { mainEnvFile } from "../main-env-file.js";
+import { claudeCliProvider } from "./adapters/claude-cli.js";
 import { normalizeModelId, openAiCompatibleProvider, resolveLlmConfig, type ChatOptions, type LlmClientConfig } from "./adapters/openai-compatible.js";
 import { isTier, TIERS, type Tier } from "./names.js";
 import type { CompleteRequest, CompleteResult, ModelProvider, Tokens } from "./provider.js";

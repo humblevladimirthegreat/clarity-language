@@ -6,9 +6,9 @@ import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { describe, it } from "node:test";
 
-import { REPO_ROOT } from "../../src/repo-paths.js";
-import { RUNNER_SCRIPTS } from "./general-names.ts";
-import { runnerCode } from "../../runner/src/lib/run-queue-reload.ts";
+import { REPO_ROOT } from "./repo-paths.ts";
+import { RUNNER_SCRIPTS } from "./runner-scripts.ts";
+import { runnerCode } from "./run-queue-reload.ts";
 
 /** What the runner's code reaches and yet names a script of this repo, by path, each with why it may. */
 const EXEMPT: Record<string, string> = {

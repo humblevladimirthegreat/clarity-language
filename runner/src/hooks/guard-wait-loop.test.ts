@@ -2,17 +2,17 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 
+import { checkoutRoot } from "../lib/checkout-root.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { isSelfMatchingWait, REASON } from "./guard-wait-loop.mjs";
 
 // Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const root = checkoutRoot();
 const hook = join(root, "runner", "src", "hooks", "guard-wait-loop.mjs");
 
 describe("guard-wait-loop", () => {

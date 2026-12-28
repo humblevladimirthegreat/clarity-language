@@ -20,9 +20,10 @@
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { checkoutRoot } from "../lib/checkout-root.ts";
 import { tmpPath, tmpRel } from "../lib/tmp-paths.ts";
 import { jsonlEntries } from "../lib/jsonl.ts";
 import { logFire } from "./fire-log.mjs";
@@ -47,7 +48,7 @@ export const BROKEN_BASELINE =
  * which runs this hook, cannot load that module's imports. Run only for a background `worker` launch. Throws when the
  * script fails or prints no whole number of at least 1.
  */
-export function leafCap(root = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..")) {
+export function leafCap(root = checkoutRoot()) {
   const run = spawnSync(join(root, "node_modules", ".bin", "tsx"), [join(root, "runner", "src", "lib", "unit-cap.ts")], { encoding: "utf8" });
   const cap = Number(run.stdout?.trim() || NaN);
   if (run.status !== 0 || !Number.isInteger(cap) || cap < 1) throw new Error(`unit-cap printed no leaf cap: ${run.error?.message ?? (run.stderr || run.stdout)}`);

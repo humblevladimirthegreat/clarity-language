@@ -6,18 +6,18 @@ import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { checkoutRoot } from "../lib/checkout-root.ts";
 import { tmpPath } from "../lib/tmp-paths.ts";
 import { gitFail, mockGit } from "../lib/git-mock.ts";
 import { replay, replayAsync } from "../lib/git-replay.ts";
 import { edit, SCENES } from "../lib/git-scenes/procedure-at-edit.ts";
-import { importChain, readImportGraph } from "../../../scripts/lib/test-imports.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { absoluteWrites, answer, bashEdits, callOf, commandDir, CONTEXT_CAP, decide, missingScriptNotes, runNames, sectionsFor, stateFile, summaryNotes, warningsFor, WARNINGS, writtenText } from "./procedure-at-edit.mjs";
 
 // test-git: real: one wiring test spawns the hook, which asks this checkout's git for its root and tracked meta pages.
 const hook = join(dirname(fileURLToPath(import.meta.url)), "procedure-at-edit.mjs");
-const repoRoot = join(dirname(hook), "../../..");
+const repoRoot = checkoutRoot();
 
 describe("procedure-at-edit", () => {
   it("names a missing npm script and the nearest one package.json has, on every call", async () => {
@@ -769,14 +769,6 @@ describe("procedure-at-edit", () => {
     assert.match(out.hookSpecificOutput.permissionDecisionReason, /Run the things check[\s\S]*make it again/);
     assert.equal(retry, null);
     assert.deepEqual(answer("x", "context"), { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: "x" } });
-  });
-
-  it("loads nothing of the parser or the grammar, so a broken file there never blocks the edit that repairs it", () => {
-    const entry = "runner/src/hooks/procedure-at-edit.mjs";
-    const graph = readImportGraph([entry], repoRoot);
-    assert.ok(graph.has("runner/src/lib/procedure-sections.ts"), "the graph follows the hook's import() calls");
-    const reached = [...graph.keys()].filter((file) => /^src\/(?:parse|grammar)\//.test(file));
-    assert.deepEqual(reached.map((file) => importChain(graph, entry, file)!.join(" > ")), []);
   });
 
   // The one wiring spawn: the hook asks git for this checkout and its tracked meta pages itself (2 git starts).

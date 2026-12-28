@@ -10,12 +10,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 
+import { checkoutRoot } from "./checkout-root.ts";
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { createStore, openStore, STORE_VERSION, type Store } from "./backlog-store.ts";
 import { storyId } from "./plan-paths.ts";
 
-const ROOT = join(import.meta.dirname, "..", "..", "..");
+const ROOT = checkoutRoot();
 const CHILD = join(import.meta.dirname, "backlog-store-child.ts");
 
 type Line = { ok: true; seq: number } | { ok: false; refusal: string };

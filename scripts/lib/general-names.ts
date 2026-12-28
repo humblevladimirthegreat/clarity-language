@@ -8,16 +8,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
-import { GENERAL_DIR } from "../../runner/src/lib/project-rules.ts";
-
-/** The runner's own commands, which its code and its pages may name. */
-export const RUNNER_SCRIPTS: ReadonlySet<string> = new Set([
-  "agent-rules", "backlog", "conduct", "fold-run-state", "handoff-check", "launch-driver", "optimization-ledger", "optimize",
-  "outline", "procedure", "run-queue", "run-story", "runner-ui", "setup", "token-report",
-]);
-
-/** The runner's commands that a person or an agent runs, and its code does not name. */
-const PAGE_SCRIPTS: ReadonlySet<string> = new Set([...RUNNER_SCRIPTS, "land", "machine-load", "record-runs", "run-queue-grants", "run-stats", "unit-cap", "unit-worktree", "usage-window"]);
+import { GENERAL_DIR, PAGE_SCRIPTS } from "../../runner/src/exports/procedures.ts";
 
 /** The procedure pages that are the runner's, by name: each is for any project. The others are this project's own. */
 export const GENERAL_PAGES: readonly string[] = [

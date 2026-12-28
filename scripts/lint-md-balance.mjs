@@ -42,7 +42,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
-import { isEditorNote, isNoLinkPath, NO_LINK_ROOTS } from "../runner/src/lib/plan-paths.ts";
+import { isEditorNote, isNoLinkPath, NO_LINK_ROOTS } from "../runner/src/exports/backlog-paths.ts";
 import { blankEditorData } from "../src/lint/page-front-matter.ts";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));

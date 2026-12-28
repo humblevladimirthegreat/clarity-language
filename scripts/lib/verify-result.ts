@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { z } from "zod";
 
-import type { checkResultSchema } from "../../runner/src/lib/project-checks.ts";
+import type { checkResultSchema } from "../../runner/src/exports/checks.ts";
 import { jobOf, type ErrorKey } from "./verify.ts";
 
 /** The variable that names the file; `.runner/project.json` fills it in. */

@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { checkoutAt } from "./checkouts.ts";
 import { rangesOf } from "./meta-docs-code-cites.ts";
 import { isMetaPage } from "./meta-docs-pages.ts";
-import { epicFile, epicFiles, epicRel } from "../../runner/src/lib/plan-paths.ts";
+import { epicFile, epicFiles, epicRel } from "../../runner/src/exports/backlog-paths.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** A repo path where a retired term is still right, with why. */

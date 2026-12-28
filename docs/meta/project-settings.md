@@ -22,6 +22,7 @@ What the queue runner may not take for granted about the repo it runs is in one 
 | `shared.hubs` | none | the paths a tool rewrites across the repo, where two runs overlap |
 | `shared.generated`, `shared.tests` | none | the files whose changed lines don't count toward an area |
 | `worktrees.link`, `worktrees.copy`, `worktrees.make` | none | what a new worktree links from the main checkout, what it copies, and the empty folders it gets |
+| `worktrees.handBack` | none | the files a story's merge copies from its worktree to the main checkout, where they are newer: what the checks keep for their next run, keyed by content, with no absolute path in it |
 | `worktrees.unitLeaves` | none | patterns of what a leaf's worktree doesn't copy: records it reads from its parent checkout, and what is that checkout's alone |
 | `worktrees.unitIgnores` | none | the files whose uncommitted change doesn't keep a leaf's worktree from being made |
 | `hooks.bash` | none | the project's own rules about a Bash call, each a file that exports `rule` ([the launcher](code-layout.md#hook-launcher)) |

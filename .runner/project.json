@@ -235,6 +235,20 @@
     "make": [
       "tmp/scratch"
     ],
+    "handBack": [
+      "tmp/cache/build-jobs.json",
+      "tmp/cache/build-job-imports.json",
+      "tmp/cache/test-results.json",
+      "tmp/cache/test-imports.json",
+      "tmp/cache/claims.json",
+      "tmp/cache/claims-solver.json",
+      "tmp/cache/lint-ageben-pages.json",
+      "tmp/cache/lookahead.json",
+      "tmp/cache/meta-docs-declared.json",
+      "tmp/cache/script-specs.json",
+      "tmp/cache/tsc-runner-ui.tsbuildinfo",
+      "tmp/cache/tsc-vitepress.tsbuildinfo"
+    ],
     "unitLeaves": [
       "tmp/state/verify-baseline.json",
       "tmp/state/engine-diff.json",

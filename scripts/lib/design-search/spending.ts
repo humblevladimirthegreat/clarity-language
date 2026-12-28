@@ -10,8 +10,7 @@ import { dirname } from "node:path";
 import { tmpPath } from "../../../src/tmp-paths.js";
 import type { CompleteResult } from "../models/provider.js";
 import { costKnown, resolveModelName, UnknownModelError, type RegistryEnv, type ResolvedModel } from "../models/registry.js";
-import { INPUT_USD_PER_TOKEN, modelFamily } from "../../../runner/src/lib/token-report-story.js";
-import { weight } from "../../../runner/src/lib/token-report-parse.js";
+import { INPUT_USD_PER_TOKEN, modelFamily, weight } from "../../../runner/src/exports/spend.ts";
 
 /** The one cap a paid step's estimate is held to, in dollars. */
 export const SPENDING_CAP_USD = 100;

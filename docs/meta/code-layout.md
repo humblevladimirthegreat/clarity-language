@@ -60,6 +60,15 @@ Two pieces of code that each take one command's output apart come to disagree, a
 - **Giving a command an owner.** Move every run of it into one module, with a function for each thing the callers ask. First run the old readers on the same recorded output and settle each case where they disagree. Then add the command's row: its name as `npm run lint:command-readers -- --list` prints it, the module, and the functions to call. A row covers the command with more flags too.
 - **What it cannot see.** `--list` prints every place that runs a command, among them those whose command it cannot name, since a variable holds it. A command run there passes the lint.
 
+## The runner's edge
+<a id="runner-edge"></a>
+
+The queue runner's code is in `runner/`, which is to be copied to a repository of its own, so nothing in it leans on this project's code, and this project uses it only by what it exports.
+
+- **From inside,** a file of `runner/` imports files of `runner/` and the packages that `runner/package.json` names. It finds the project it runs for with `checkoutRoot()` (`runner/src/lib/checkout-root.ts`), never by counting folders up, and what it must know about that project is a [setting](project-settings.md). A small helper that both sides need is in each as a copy of its own.
+- **From outside,** a script runs the runner's command (`npm run backlog`) or imports a module of `runner/src/exports/`, by a relative path, since a worktree's `node_modules` is the main checkout's. Each name exported there has a sentence on what it promises. A script that has nothing to do with the runner imports none.
+- **The lint** (`scripts/lint-runner-edge.ts`, run by the build) fails on an import across the edge that is none of these, and on an export with no sentence.
+
 ## The hooks' launcher
 <a id="hook-launcher"></a>
 <!-- when: edits=runner/src/hooks/**, scripts/hooks/**, .claude/settings.json -->

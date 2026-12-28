@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { BUILD_JOBS, jobLabels } from "./build-jobs.ts";
 import { BROWSER_ENTRIES_TEST, changedScope, GRAMMAR_REGISTRY, JOB_DATA, LINT_JOBS, NOT_SCOPED, partialJobs, passedBlockKeys, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, rowFilesOf, scopedJobs, staleBlockFixes, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
 import { directImporterIndex, readProject } from "./deps.ts";
-import { isSceneFile } from "./git-scene.ts";
+import { isReadThrough } from "./git-scene.ts";
 import { jobKeys } from "./verify.ts";
 
 const DATA = fileURLToPath(new URL("../../data/", import.meta.url));
@@ -390,10 +390,10 @@ describe("changedScope: row files and the registry's importers", () => {
 
 describe("changedScope: a test's git scenes", () => {
   it("a change to the module a scene calls selects the test that replays the scene (heavy-lock.mjs, unit-baseline.test.ts)", () => {
-    // unit-baseline.test.ts reaches heavy-lock.mjs only through its scene file, so its own imports alone missed a change to it.
+    // unit-baseline.test.ts reaches heavy-lock.mjs only through its scene file and the runner's exported module, so its own imports alone missed a change to it.
     const root = fileURLToPath(new URL("../../", import.meta.url));
     const test = "scripts/lib/unit-baseline.test.ts";
-    const index = directImporterIndex([test], readProject(join(root, "tsconfig.json")).options, root, undefined, isSceneFile);
+    const index = directImporterIndex([test], readProject(join(root, "tsconfig.json")).options, root, undefined, isReadThrough);
     const importers = (source: string) => [...(index.get(source) ?? [])];
     assert.deepEqual(changedScope(["runner/src/lib/heavy-lock.mjs"], tree("runner/src/lib/heavy-lock.mjs", test), undefined, undefined, importers).tests, [test]);
   });

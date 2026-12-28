@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { CHECKS } from "../full-check.ts";
 import { blameCases, blameLines } from "./full-check-blame.ts";
-import type { Passes } from "../../runner/src/lib/check-passes.ts";
+import type { Passes } from "../../runner/src/exports/passes.ts";
 import { passesAfter, readPasses } from "./full-check-passes.ts";
 import { type CheckResult, failuresOf, type FullCheck, type Ran, resultLine, runChecks, type Tree, withResult } from "./full-check-run.ts";
 import { replay } from "./git-replay.ts";

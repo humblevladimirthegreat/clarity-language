@@ -170,6 +170,8 @@ export const ANSWERS_DIR = join(REPO_ROOT, "scripts/lib/git-answers");
 
 /** Whether a repo-relative path is a scene file, this project's or the runner's: a `.ts` file right in its `git-scenes/`. */
 export const isSceneFile = (rel: string): boolean => /^(?:scripts|runner\/src)\/lib\/git-scenes\/[^/]+\.ts$/.test(rel);
+/** Whether a repo-relative path is one that a test's import of it reads through to what it imports in turn: a scene file, or an exported module of the runner's, which only names what other modules hold. */
+export const isReadThrough = (rel: string): boolean => isSceneFile(rel) || rel.startsWith("runner/src/exports/");
 /** The command that records `module` again. */
 export const recordCommand = (module: string): string => `npm run record-git -- ${module}`;
 

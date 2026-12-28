@@ -8,7 +8,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
-import { parsePasses, PASSES_LIMIT_DAYS, type PassesAge, passesAge, PassesFileError, passesOverdue, passesWords } from "../runner/src/lib/check-passes.ts";
+import { parsePasses, PASSES_LIMIT_DAYS, type PassesAge, passesAge, PassesFileError, passesOverdue, passesWords } from "../runner/src/exports/passes.ts";
 import { PASSES_REL } from "./lib/full-check-passes.ts";
 import { git as realGit, type GitRun } from "./lib/git-run.ts";
 import { treeIsClean } from "./lib/git-status.ts";

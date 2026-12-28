@@ -12,8 +12,7 @@ import { mainCheckout } from "../checkouts.ts";
 import type { GitResult } from "../git-run.ts";
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import { MERGE_REBASES } from "../run-queue-phases.ts";
-import { putStory, SEEDED_VERSION_FILE, storyOf, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
-import { type VerifyResult, writeVerifyResult } from "../../../../scripts/lib/verify-result.ts";
+import { putStory, SEEDED_VERSION_FILE, storyOf, world, type World, writeCheckResult, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
 
 /**
  * Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), the store version file at this
@@ -48,13 +47,13 @@ const alphaScene = <T>(run: (w: World, c: SceneContext) => Promise<T>) => ({ rep
 export type Ran = { w: World; exit: number };
 
 /** Alpha's run whose gate's verify passes with the result `result`; gives each check the gate runs. */
-const reuse = (result: VerifyResult) =>
+const reuse = (result: Parameters<typeof writeCheckResult>[1]) =>
   alphaScene(async (w): Promise<Ran & { runs: string[] }> => {
     const runs: string[] = [];
     w.npmHook = (_cwd, script, args, values) => {
       runs.push([script, ...args].join(" "));
       if (script !== "verify" || args[0] !== "--since") return null;
-      writeVerifyResult(values.result, result);
+      writeCheckResult(values.result, result);
       return true;
     };
     return { w, runs, exit: await new QueueRun(w.deps, { resume: false }).run() };

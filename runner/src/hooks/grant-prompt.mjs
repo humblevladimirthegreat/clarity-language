@@ -3,13 +3,13 @@
  * its rules). In a file of its own, since it loads the runner's flags, which that hook's rule on Bash has no use for.
  */
 import { hostname } from "node:os";
-import { fileURLToPath } from "node:url";
 
+import { checkoutRoot } from "../lib/checkout-root.ts";
 import { priorityGrantOf, setGrantedPriority } from "../lib/backlog-priority-grant.ts";
 import { grantId, grantOf, liveBeat, resultPath, TYPED_ENTRYPOINTS, writeGrant } from "../lib/run-queue-grant.ts";
 
 /** The main checkout: this hook runs from it (`$CLAUDE_PROJECT_DIR/runner/src/hooks/`). */
-const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
+const ROOT = checkoutRoot();
 
 /** Why a message sent from this entry point grants nothing, or null when a person types into it. */
 function untypedBlock(env) {

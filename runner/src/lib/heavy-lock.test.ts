@@ -860,15 +860,15 @@ describe("memory wait before a scoped check's tests", () => {
 });
 
 // Spawned on purpose: a lock is taken by re-running the process under flock and exiting with its code, so only real
-// processes show the wiring: scripts/npm-ci.mjs, run from a temp git-less checkout that holds a copy of it and of
-// heavy-lock.mjs, the way the runner runs it while node_modules is gone, with a fake `npm` first on PATH, takes the
-// checkout's lock and a slot, and a second heavy run in that checkout waits for it.
+// processes show the wiring: run-heavy.mjs, copied with what it imports to a temp git-less checkout that has no
+// node_modules, as while a setup rewrites them, with a fake `npm` first on PATH, takes the checkout's lock and a slot, and
+// a second heavy run in that checkout waits for it.
 describe("heavy lock with real processes", () => {
   const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..");
-  // Prints `npm start`, records its args and npm_config_allow_scripts, holds until its stdin closes, exits 3.
+  // Prints `npm start`, records its args, holds until its stdin closes, exits 3.
   const FAKE_NPM = `#!/bin/sh
 echo "npm start"
-printf '%s\\n' "$*" "allow_scripts=\${npm_config_allow_scripts-unset}" > "$NPM_RECORD"
+printf '%s\\n' "$*" > "$NPM_RECORD"
 cat > /dev/null
 exit 3
 `;
@@ -897,13 +897,13 @@ console.log("second ran");
     return { child, done, seen, out: () => out };
   }
 
-  it("npm ci holds the checkout's lock and a slot, drops npm_config_allow_scripts, exits with npm's code and logs the run, while a second run waits", async (t) => {
+  it("a heavy command holds the checkout's lock and a slot, its exit code is the run's, and the run is logged, while a second run waits", async (t) => {
     if (!hasFlock()) return t.skip("no flock on this system");
     dir = mkdtempSync(join(tmpdir(), "heavy-lock-real-"));
     const repo = join(dir, "ci-checkout");
-    for (const at of [["scripts"], ["runner", "src", "lib"]]) mkdirSync(join(repo, ...at), { recursive: true });
-    copyFileSync(join(SCRIPTS, "..", "..", "scripts", "npm-ci.mjs"), join(repo, "scripts", "npm-ci.mjs"));
-    for (const lib of ["heavy-lock.mjs", "live-process.mjs", "git-run.ts", "fs-required.ts"]) copyFileSync(join(SCRIPTS, "lib", lib), join(repo, "runner", "src", "lib", lib));
+    mkdirSync(join(repo, "tools", "lib"), { recursive: true });
+    copyFileSync(join(SCRIPTS, "run-heavy.mjs"), join(repo, "tools", "run-heavy.mjs"));
+    for (const lib of ["heavy-lock.mjs", "live-process.mjs", "git-run.ts", "fs-required.ts"]) copyFileSync(join(SCRIPTS, "lib", lib), join(repo, "tools", "lib", lib));
     const bin = join(dir, "fake-bin");
     mkdirSync(bin);
     writeFileSync(join(bin, "npm"), FAKE_NPM);
@@ -911,11 +911,11 @@ console.log("second ran");
     writeFileSync(join(dir, "second.mjs"), SECOND);
     const slotsDir = join(dir, "slots");
     const record = join(dir, "npm.txt");
-    const env = { HEAVY_LOCK_PATH: join(repo, "heavy.lock"), HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "2", HEAVY_MIN_FREE_MB: "0", PATH: `${bin}:${process.env["PATH"]}`, NPM_RECORD: record, npm_config_allow_scripts: "false" };
+    const env = { HEAVY_LOCK_PATH: join(repo, "heavy.lock"), HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "2", HEAVY_MIN_FREE_MB: "0", PATH: `${bin}:${process.env["PATH"]}`, NPM_RECORD: record };
     // HEAVY_SLOTS 1 here: a slot above the caller's own count is still counted.
     const held = () => heldHeavySlots(dir, { HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "1" });
 
-    const ci = run([join(repo, "scripts", "npm-ci.mjs")], repo, env);
+    const ci = run([join(repo, "tools", "run-heavy.mjs"), "npm", "ci"], repo, env);
     await ci.seen(/npm start/);
     assert.equal(held(), 1);
     const other = spawn("flock", [join(slotsDir, "1.lock"), "sh", "-c", "echo held; read x"], { stdio: ["pipe", "pipe", "ignore"] });
@@ -930,9 +930,9 @@ console.log("second ran");
     assert.equal(rc.code, 3, rc.out);
     assert.equal(rs.code, 0, rs.out);
     assert.match(rs.out, /second ran/);
-    assert.deepEqual(readFileSync(record, "utf8").trim().split("\n"), ["ci", "allow_scripts=unset"]);
+    assert.deepEqual(readFileSync(record, "utf8").trim().split("\n"), ["ci"]);
     const log = readFileSync(join(slotsDir, "heavy-runs.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line) as { command: string; exit: number; slots: number });
-    assert.deepEqual(log.map((r) => [r.command, r.exit, r.slots]), [["scripts/npm-ci.mjs", 3, 2], ["../second.mjs", 0, 2]]);
+    assert.deepEqual(log.map((r) => [r.command, r.exit, r.slots]), [["tools/run-heavy.mjs npm ci", 3, 2], ["../second.mjs", 0, 2]]);
   });
 
   // Takes the heavy lock, prints `<NAME> ran`, and holds until its stdin closes.

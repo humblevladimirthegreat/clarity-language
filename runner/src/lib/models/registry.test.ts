@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { modelLines } from "../../../../scripts/models.ts";
 import { FABLE_OVERRIDE_MAP, isAlias, MODEL_NAMES, UNRECORDED_MODEL } from "./names.js";
 import type { CompleteResult, ModelProvider } from "./provider.js";
 import { costFrom, costKnown, knownModelNames, loadModels, modelCaller, ModelIdUnsetError, openAiConfigOf, resolveAlias, resolveModelName, serverConfigOf, TIERS, UnknownModelError, type ModelsFile } from "./registry.js";
@@ -120,16 +119,8 @@ describe("a call's cost", () => {
   });
 });
 
-describe("npm run models", () => {
-  it("prints each tier and alias with what it resolves to, its price and its env keys", () => {
-    const lines = modelLines(file, { MODEL_TIER_STANDARD: "big" });
-    assert.equal(lines[0], "Tiers:");
-    assert.equal(lines[3], "  standard → big (MODEL_TIER_STANDARD): cli big-1; $4 / $0.4 / $8 / $20; env: none needed");
-    assert.ok(lines.includes("  free: http free-1; no price (cost unknown unless the provider reports it); env: EXAMPLE_KEY unset"));
-    assert.ok(lines.some((l) => l.startsWith("  envy: http, no id (alias envy takes its id from ENVY_MODEL")));
-  });
-
-  it("reads the repo's models.json", () => {
+describe("models.json", () => {
+  it("gives each tier an alias of its own", () => {
     const real = loadModels();
     for (const tier of TIERS) assert.ok(real.tiers[tier] in real.aliases);
   });

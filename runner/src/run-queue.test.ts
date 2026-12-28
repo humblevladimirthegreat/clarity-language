@@ -12,7 +12,6 @@ import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { backlogSpentLine, blockingDirtyPaths, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
 import { countMerge, MERGE_REBASES, type PhaseLaunch } from "./lib/run-queue-phases.ts";
 import { phaseArgs } from "./lib/run-queue-procs.ts";
-import { verifyErrors, writeVerifyResult } from "../../scripts/lib/verify-result.ts";
 import { NO_STANDING, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { pendingReload, sendSettings, settingsStatusLines, storedSettings } from "./lib/runner-settings-store.ts";
 import { fakeMachine } from "./lib/live-process-fake.ts";
@@ -28,7 +27,7 @@ import { seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";
 import { parkOf } from "./lib/run-queue-life.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { ImpossibleEvent } from "./lib/story-states.ts";
-import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, putStory, handoffWith, until, writeStoryFileOf } from "./lib/run-queue-world.ts";
+import { storyOf, world, limitsOf, settingsOf, addLone, quietRun, type World, putStory, handoffWith, until, writeCheckResult, writeStoryFileOf } from "./lib/run-queue-world.ts";
 import { tempCheckout } from "./lib/temp-checkout.ts";
 import { loadFiles, validateFiles } from "./lib/backlog-files.ts";
 import { type Checkout, runCheckout } from "./lib/checkouts.ts";
@@ -253,8 +252,8 @@ describe("run-queue loop", () => {
     assert.deepEqual(gateRuns(r.runs), ["verify --since main --reuse", "test"]);
   });
 
-  /** A world whose handoff closes its own file and leaves the story file to a cluster, and whose verify since main finds `keys` new and `unrecorded` tests with no doc-reads record. */
-  function verifyWorld(keys: string[], unrecorded: string[] = [], passes: () => boolean = () => false): World {
+  /** A world whose handoff closes its own file and leaves the story file to a cluster, and whose verify since main finds the new `errors`. */
+  function verifyWorld(errors: Parameters<typeof writeCheckResult>[1]["errors"], passes: () => boolean = () => false): World {
     const w = world(["alpha"]);
     w.usage = [10];
     const handoff = handoffWith("alpha", "1")
@@ -264,31 +263,31 @@ describe("run-queue loop", () => {
     w.npmHook = (_cwd, script, args, values) => {
       if (script !== "verify" || args[0] !== "--since") return null;
       if (passes()) return true;
-      writeVerifyResult(values.result, { errors: verifyErrors(keys, new Map(), { unrecorded }) });
+      writeCheckResult(values.result, { errors });
       return false;
     };
     return w;
   }
 
   it("fails a handed-off phase on a new verify error in a closed file: one fix, then the story stops", async () => {
-    const w = verifyWorld(["lint meta-docs | docs/plans/active/alpha.md | a broken link", "lint meta-docs | docs/backlog/stories/alpha.md | left to the cluster"]);
+    const w = verifyWorld([{ message: "docs/plans/active/alpha.md: a broken link", files: ["docs/plans/active/alpha.md"] }, { message: "docs/backlog/stories/alpha.md: left to the cluster", files: ["docs/backlog/stories/alpha.md"] }]);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix"]);
     const gate = w.owners[1]!.gate!;
-    assert.deepEqual(gate, ["`npm run -s verify -- --since main --reuse` has 1 new error(s) in closed files or naming no file: lint meta-docs | docs/plans/active/alpha.md | a broken link"]);
+    assert.deepEqual(gate, ["`npm run -s verify -- --since main --reuse` has 1 new error(s) in closed files or naming no file: docs/plans/active/alpha.md: a broken link"]);
     assert.match(w.story("alpha").stop!.reason, /^phase 1's handoff still fails the gate after one fix: `npm run -s verify -- --since main --reuse` has 1 new error/);
   });
 
-  it("fails a handed-off phase whose verify names only a changed test with no doc-reads record: one fix, whose gate then passes", async () => {
+  it("fails a handed-off phase whose verify names only an error that counts whoever owns its file: one fix, whose gate then passes", async () => {
     let gates = 0;
-    const w = verifyWorld([], ["scripts/x.test.ts"], () => gates++ > 0);
+    const w = verifyWorld([{ message: "docs/backlog/stories/alpha.md: no record", files: ["docs/backlog/stories/alpha.md"], always: true }], () => gates++ > 0);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix", "alpha:2"]);
-    assert.deepEqual(w.owners[1]!.gate, ["`npm run -s verify -- --since main --reuse` fails: 1 changed test file(s) with no current doc-reads record: scripts/x.test.ts; run `npm run test-doc-reads -- --write scripts/x.test.ts` and commit the record"]);
+    assert.deepEqual(w.owners[1]!.gate, ["`npm run -s verify -- --since main --reuse` fails: docs/backlog/stories/alpha.md: no record"]);
   });
 
   it("does not fail a phase on new verify errors only in files a cluster left still owns, or on verify's test keys", async () => {
-    const w = verifyWorld(["lint meta-docs | docs/backlog/stories/alpha.md | left to the cluster", "test | a test that npm test judges"]);
+    const w = verifyWorld([{ message: "docs/backlog/stories/alpha.md: left to the cluster", files: ["docs/backlog/stories/alpha.md"] }, { message: "a test that npm test judges", later: true }]);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
     assert.ok(w.lines.some((l) => l === "run-queue: alpha: 1 new error(s) of `npm run -s verify -- --since main --reuse` are in files a cluster left still owns, so they do not fail the gate"), w.lines.join("\n"));

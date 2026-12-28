@@ -124,7 +124,7 @@ export type SessionDenial = (command: string, root: string, session: string) => 
 /** The real `SessionDenial`: each hook that denies a Bash call, by its own function. */
 const hookDenial: SessionDenial = async (command, root, session) => {
   // Loaded by URL, here alone: the hooks are no part of the runner's own code (`runnerCode`), so an edit to one reloads no runner.
-  const { bashDenial } = (await import(new URL("../hooks/bash-denials.mjs", import.meta.url).href)) as { bashDenial(input: object): string | null };
+  const { bashDenial } = (await import(new URL("../hooks/bash-denials.mjs", import.meta.url).href)) as { bashDenial(input: object): Promise<string | null> };
   return bashDenial({ tool_name: "Bash", tool_input: { command }, cwd: root, session_id: session });
 };
 

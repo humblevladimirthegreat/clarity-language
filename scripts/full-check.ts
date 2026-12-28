@@ -13,7 +13,7 @@ import { cheatSheetPrint, claimsEveryWord, everyCase, formsDrill, grammarCheck, 
 import { differsFrom, passesAfter, PASSES_REL, readPasses, treeCode, writePasses } from "./lib/full-check-passes.ts";
 import { readRecords } from "./lib/full-check-records.ts";
 import { type CheckResult, Commands, failureLines, type FullCheck, LINES_REL, NotRun, outputRel, resultLine, RESULTS_REL, type RunDeps, runChecks, Stopped, withResult, writeResults } from "./lib/full-check-run.ts";
-import { waitForMemory } from "../runner/src/lib/heavy-lock.mjs";
+import { waitForMemory } from "../runner/src/exports/locks.ts";
 
 /** Every check, in the order they run. */
 export const CHECKS: readonly FullCheck[] = [
