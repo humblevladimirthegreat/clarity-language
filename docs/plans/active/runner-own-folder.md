@@ -1,22 +1,22 @@
 # The runner in a folder of its own: handoff
 
-**Status:** IN PROGRESS, 2026-12-28, phase 6 done (C1 to C6, and the first part of C8).
+**Status:** IN PROGRESS, 2026-12-28, phase 7 done (every cluster but C7).
 
-**Landable cut:** C6: D1, D3, D4, D5 and D7 hold through it.
+**Landable cut:** C9: D1, D2, D3, D4, D5, D6 and D7 hold through it.
 
 **Files:** `runner/`, `scripts/`, `src/repo-paths.ts`, `src/tmp-paths.ts`, `package.json`, `package-lock.json`, `tsconfig.json`, `eslint.config.js`, `.claude/settings.json`, `.runner/project.json`, `.devcontainer/post-start.sh`, `docs/meta/procedures/`, `docs/meta/run-recordings.md`, `docs/meta/project-settings.md`, `docs/meta/meta-docs.md`, `docs/meta/code-layout.md`, `docs/meta/testing.md`, `docs/meta/agents-md.md`, `AGENTS.md`, `README.md`, `.runner/`, `.claude/agents/`, `.gitattributes`, `.env.example`
 
 ## Work map
 
 - D1 (everything that moves is under `runner/`, with tests, pages and a `package.json`): C2 the code, C3 the packages, C5 the pages. Holds.
-- D2 (the edge check, both ways): C3 made the imports' half, `lint runner edge`; C9 adds the half on the paths a file of `runner/` names. Open.
+- D2 (the edge check, both ways): C3 made the imports' half, `lint runner edge`; C9 the half on the paths a file of `runner/` names. Holds.
 - D3 (own copies of the small helpers; no unrelated script imports from `runner/`): C1, C2 and C3. Holds.
 - D4 (this repo's scripts use an exported function or a command, each export with its promise): C3. Holds.
 - D5 (type check, lint and tests pass in an empty folder): C4 and C5. Holds.
-- D6 (no file of `runner/` names the project, and a check keeps it so): C6 the edit hook's advice (done), C8 the names in the code (done), then in the sample text, and the check. Open.
+- D6 (no file of `runner/` names the project, and a check keeps it so): C6 the edit hook's advice (done), C8 the names in the code and the sample text, and the check. Holds.
 - D7 (the short names work as before): C2, checked again in C7. Holds.
 - D8 (a reload takes the runner from the old place to the new, rehearsed on a second clone): C7. Open.
-- D9 (`npm run verify -- --changed` passes): every cluster. Open.
+- D9 (`npm run verify -- --changed` passes): every cluster; the full `verify` passes after C9. Open until C7's last check.
 
 Clusters, in order (C8 was split from C6 by its size):
 
@@ -26,22 +26,23 @@ Clusters, in order (C8 was split from C6 by its size):
 - C4 (D5): landable. Done.
 - C5 (D1, D5): landable. Done: the runner's 21 pages are in `runner/docs/`.
 - C6 (D6): landable. Done: this project's advice is in `scripts/hooks/`, and `hooks.advice` names it.
-- C8 (D6): landable. The first part is done and is landable too: the code takes the project's agents, commands, kinds of file and name from the settings. Left: the names in tests, scenes, comments and a few messages, and the check on names.
-- C9 (D2): landable. The paths outside `runner/` that its code and pages name, and the rule on them.
+- C8 (D6): landable. Done.
+- C9 (D2): landable. Done.
 - C7 (D7, D8, D9): landable. The rehearsal on a second clone, and the landing.
 
-Forecast: nine phases (six done; C8; C9; C7), against a size of 3.
+Forecast: eight phases (seven done; C7), against a size of 3.
 
 ## Done items that hold
 
 - D3 and D4: `lint runner edge` passes in the full `verify` (phase 3): no file outside imports past `exports`, and each exported name has its sentence. `scripts/lib/live-process.ts`, `main-env-file.ts` and `models/adapters/claude-cli.ts` are this project's own copies.
+- D2 and D6: `lint runner edge` finds no import, name or path that crosses the edge (`scripts/lib/runner-names.ts`, with its test), in the full `verify` of phase 7.
 - D1: `lint:anchors` and `lint meta docs` pass on the pages in `runner/docs/` (phase 5).
-- D5: on 2026-12-28 (phase 5) the folder was copied out of the repo and installed with `npm install`: type check and lint pass, and all 2575 tests. In phase 6, `npm --prefix runner test` passes with 2548 (27 tests moved to `scripts/hooks/`).
+- D5: on 2026-12-28 (phase 5) the folder was copied out of the repo and installed with `npm install`: type check and lint pass, and all 2575 tests. In phase 6, `npm --prefix runner test` passes with 2548 (27 tests moved to `scripts/hooks/`), and again after C9 in phase 7.
 - D7: each short name of `package.json` names its file in `runner/src/`, and `lint cli entries` passes on every one (phase 2). C7 tries them again in the second clone.
 
 ## Closed files
 
-These hold what C1 to C6 and the first part of C8 made. Nothing in them is open but the names that C8 and C9 take out.
+These hold what C1 to C6, C8 and C9 made. Nothing in them is open.
 
 - `runner/src/lib/page-headings.ts`
 - `runner/src/lib/snapshot-worktree.ts`
@@ -124,12 +125,27 @@ These hold what C1 to C6 and the first part of C8 made. Nothing in them is open 
 - `runner/src/hooks/guard-worktree-cd.mjs`
 - `runner/src/hooks/deny-generic-agent.mjs`
 - `runner/src/runner-ui/done-view.ts`
+- `runner/src/lib/settings-defaults.ts`
+- `runner/src/lib/project-settings.ts`
+- `runner/src/lib/plan-paths.ts`
+- `runner/src/lib/heavy-lock.mjs`
+- `runner/src/lib/backlog-clusters-fixture.txt`
+- `runner/src/optimization-ledger.ts`
+- `runner/src/optimize.ts`
+- `runner/docs/model-words.md`
+- `runner/docs/project-settings.md`
+- `runner/sample/.runner/project.json`
+- `scripts/lint-runner-edge.ts`
+- `scripts/lint-runner-edge.test.ts`
+- `scripts/lib/runner-names.ts`
+- `scripts/lib/runner-names.test.ts`
+- `scripts/lib/general-names.ts`
+- `docs/meta/model-providers.md`
+- `docs/meta/code-layout.md`
 
 ## Clusters left
 
-- C8 (D6): `scripts/lib/general-names.ts` or a new lint beside `scripts/lint-runner-edge.ts`, with its test, and the files of `runner/` that hold a name in sample text or a comment, respelled by one script. Then the check on every file of `runner/`, a recording's story names excepted.
-- C9 (D2): `scripts/lint-runner-edge.ts` and its test, `runner/src/lib/meta-docs-pages.ts`, `runner/src/procedure.ts`, `runner/src/lib/plan-paths.ts`, `runner/src/lib/project-rules.ts`, `runner/src/lib/procedure-sections.ts`, `runner/src/optimization-ledger.ts`, `runner/src/optimize.ts`, `runner/src/hooks/guard-long-output.mjs`, `runner/src/hooks/guard-long-read.mjs`, `runner/src/lib/project-settings.ts`, `runner/docs/project-settings.md`, and each other file that names a path outside.
-- C7 (D7, D8, D9): the rehearsal on a second clone, and the landing.
+- C7 (D7, D8, D9): the rehearsal on a second clone: a runner started from the code of `main`, with a story under way in the clone's store, reloads onto this branch and goes on with the story. Then each short name of `package.json` tried there, and the landing. Files: the story file, `docs/backlog/epics/separate-runner.md`, `docs/backlog/stories/runner-repository.md`, and what the rehearsal shows to be wrong.
 
 ## Open files
 
@@ -172,26 +188,22 @@ None.
 
 **The settings of C8's first part.** `hooks.agents` (the project's agents; `agentTypes(hooks)` in `count-calls.mjs`), and `report`, whose lists `queries`, `probes`, `checks` and `reruns` name commands: an npm script by its name or a script file by its path, with the words that must follow it (`commandPattern(entries: readonly string[]): string`, `runner/src/lib/report-commands.ts`). `report.lineKinds` holds the project's kinds of file; `pathKind(path, kinds?)` and `LINE_KINDS` are in `git-line-stats.ts`, whose `LineKind` is now `string`. The routine's keys are `<NAME>_ROUTINE_ID` and `<NAME>_ROUTINE_TOKEN` from the settings' `name`, so `.env` stays as it is. The page's word *parsing Ageben* is gone: such a call shows as *reading*.
 
-**The names (C8).** `NAMES` in `scripts/lib/general-names.ts` and its `projectNames(text): { line, span }[]` still find 1,262 in 196 files of `runner/` (recorded runs left out), and most are any project's: `npm test`, `npm ci`, `npm run verify`, `npm run build`, `src/a.ts`. So the check on code takes a narrower list than the one on pages. Its true names, by count: `grammar` 87, `engine-diff` 62, `docs/grammar` 36, `doc-style` 27, `lexicon` 25, `TODO.md` 22, `ageben` in either case about 20, `style-editor`, `round-trip`, `solver`, `realizer`, `checkpoint-writer`, `reading.mjs`, and paths under `src/interpret/`, `src/grammar/`, `src/parse/`, `src/realize/`, `src/tts/` and `data/lexicon-*`.
+**The names and paths (C8, C9).** `runnerNames(texts, tracked)` in `scripts/lib/runner-names.ts` holds both rules, and `lint runner edge` runs them on every file of `runner/` but the lockfile. `NAMES` are this project's; a path counts when it is a file or folder of this repo outside `runner/`. Every project's (`.claude/`, `.runner/`, the settings' default folders) pass, and so do the recorded runs. Tests, scenes, fixtures and `runner/sample/` are held to the names and not to the paths, which are sample text there.
 
-- *Parser* is not one: in `runner/` it is the shell's (`unbash`), a schema's or a command line's. *Grammar* in `ledger-probe.ts` is the probe's own.
-- The most: `backlog-clusters-fixture.txt` 128, `ledger-probe.test.ts` 37, `guard-long-output.test.ts` 34, `machine-load-history.test.ts` 34, `run-queue-slots.test.ts` 33, `context-threshold.test.ts` 31, `optimization-ledger.test.ts` 29.
-- In code that is no test, all in comments, help or messages: `heavy-lock.mjs`, `mem-guard.mjs`, `full-runs-line.ts`, `tmp-paths.ts`, `run-queue-slots.ts:60`, `define-cli.mjs:9`, `backlog.ts:364`, `plan-paths.ts:64`, `token-report.mjs:29`, `unit-worktree.ts:12`, `done-view.ts:127` and `live-stats-view.ts:112` (*engine-diff* in a title the user sees), `run-queue-world.ts:362` and `run-recording-real.ts:25` (a story's name).
-- The sample project's areas name `docs/grammar/`, `src/grammar/`, `src/parse/`, `src/interpret/` and `src/tts/` (`runner/sample/.runner/project.json`), since a test takes an area or a path that both settings name. A respelled test takes a path that both know under another name (`docs/meta/`, `scripts/`, `runner/`), or passes its own settings.
-- **The way to work:** respell with one script, record each scene file it changes with `npm --prefix runner run record-git -- NAME`, run the tests on this project's settings, then `npm --prefix runner test` (about 80 s), which shows each test that still leans on this project. In phase 6 that found 11 tests in one run.
+- New settings: `folders.notes`, `folders.procedures`, `notes.ledger`, `notes.records`, their defaults in `runner/src/lib/settings-defaults.ts` (no import, since a hook loads it). A hook asks `projectFolders(root = checkoutRoot())` of `runner/src/hooks/project-rules.mjs`.
+- The recall lock is now the read lock: `holdReadLock`, `read.lock`, `READ_LOCK_PATH`, `READ_LOCK_HELD`.
+- `runner/docs/model-words.md` holds what `model-providers.md#runner-models` did of the runner's model words.
+- A test that needs an area's path takes `src/forms/` (language), `src/agent/` (engine) or `src/tts/` (learner), which both settings files name.
 
-**Paths outside (C9).** The runner's code and pages, tests aside, name about 80 paths under `scripts/`, `src/`, `data/` and `docs/meta/`: `docs/meta/optimization-ledger.md` in 13 files (the project's ledger, which the runner's tool keeps: a setting, or a folder that every project has), `docs/meta/model-providers.md` in 7, `docs/meta/testing.md` in 6, `docs/meta/code-layout.md`, `docs/meta/meta-docs.md` and `scripts/npm-ci.mjs` in 5 each, `scripts/test.mjs` in 4; `hooks/guard-long-read.mjs` starts `scripts/outline.ts`, and `hooks/parser-missing.test.ts` runs this project's two hooks.
-
-- `PAGE_DIRS`, `PAGE_SPECS`, `isMetaPage`, `EDITOR_NOTE_ROOTS` and `pathKind` name `docs/meta` as the folder of a project's notes, and `RECORD_FILES` (`runner/src/lib/meta-docs-pages.ts`) lists eight of this project's record files: a setting for the notes' folder and its records settles all of them, `folders.notes` being the natural name.
-- `GENERAL_NOTES` in `general-names.ts` lets a page link to the ledger and the model registry.
-- The rule on paths goes in the loop over `runner/` in `edgeFindings`.
-
-**Approach check:** past the forecast: kept, since C8, C9 and C7 are three different pieces of work and no cases of one recipe.
+**Approach check:** past the forecast: kept, since what is left, C7, is one rehearsal and no case of a recipe.
 
 **Left as they were:** paths in `docs/backlog/done/`, `docs/plans/run-state/`, `docs/meta/optimization-ledger.md` and `docs/backlog/follow-ups.md`, which are records.
 
 ## Decisions settled
 
+- **The rule on paths leaves out tests, scenes, fixtures and the sample project** (autonomous, code shape): a path there is sample text, so a file this project adds later could fail a test's sample, and `runner-alone` shows that no test reads one. The rule on names covers them.
+- **A default folder of the settings may be named by its path** (autonomous, following the design): the runner's pages and agents name `docs/backlog/` so already.
+- **The clusters fixture holds only dates, paths and identifiers** (autonomous, code shape): what clustering reads of the old follow-ups file, with none of its prose.
 - **The runner's tests run in a copy of a sample project that holds a copy of the runner** (autonomous, code shape), not on a variable that names a project: the copy has the layout a project has, so nothing in the runner knows it is under test.
 - **The tests also keep running on this project's settings, in `npm test`** (autonomous, code shape): they are this project's only check that its settings and the runner agree.
 - **`hooks.longScripts` and `hooks.wholePages` are new settings, and the stage-page nudge is a rule of this project's** (`scripts/hooks/grammar-prose.mjs`; autonomous, following the design): the epic leaves the hooks about the project to the project.
