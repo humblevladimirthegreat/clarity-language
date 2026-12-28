@@ -14,7 +14,7 @@ import { frontText, HOSTED } from "../forms/leaf-front.js";
 import type { Pos } from "../parse/types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { markerToSpeech, digitsToSyllables } from "../tts/numbers.js";
-import { COUNT_SLOT, grammarPath, matchCues, RANK_SLOT, resolveLink, type CueIndex, type CueMatch, type GrammarJob } from "./cues.js";
+import { COUNT_SLOT, grammarPath, matchCues, PERCENT_SLOT, RANK_SLOT, resolveLink, type CueIndex, type CueMatch, type GrammarJob } from "./cues.js";
 import type { CompoundRow } from "../lexicon-compounds.js";
 import { BOUNDABLE_JOINS, BOUNDABLE_RESTRICTORS, COMPOUND_LINKS, DEFAULT_HOLDER_CHANNEL, FEELING_LINKS, HOLDER_CHANNELS, HOLDER_FEELING, HOLDER_LINKS, holderHost, stanceOwner, detectClause, detectClauseOpener, detectHook, detectTimeCount, detectWord, everyRestrictor, extraNounHook, ROLE_LINKS, ROUTE_LINKS, ROUTE_QUALIFIERS, SAKE_ENDINGS, SPEAKER_ONLY_LINKS, SAME_ROLE_HOOKS, shownRole, type DetectorHit } from "./detectors.js";
 import { lookupLexicon, rootsByForm, sideEnding, type LexiconIndex, type LexiconSuggestion } from "./lexicon.js";
@@ -647,10 +647,23 @@ function addExamples(data: HelperData, suggestions: Suggestion[], words: readonl
   }
 }
 
-/** A lone count or rank word spelled as a `/ɡ/` number word ([counts](numbers.md#counts)): *three* → `gragel`, *third* → `grogel`. */
+/** A number's digits as a row writes them, a percent with its sign (`30`, `2.5%`); undefined for one below zero or too long to write in digits. */
+function writtenDigits(t: TaggedTerm): string | undefined {
+  const digits = t.value === undefined ? "" : String(t.value);
+  return /^\d+(?:\.\d+)?$/.test(digits) ? `${digits}${t.percent ? "%" : ""}` : undefined;
+}
+
+/** Written digits as syllables, the percent sign as its own ([percent](measures-and-percent.md#percent-and-percentage-points)). */
+const spokenDigits = (written: string): string => `${digitsToSyllables(written)}${written.endsWith("%") ? memberText("form.numberWord", "percent") : ""}`;
+
+/**
+ * A lone count, rank or percent spelled as a `/ɡ/` number word ([counts](numbers.md#counts)): *three* → `gragel`,
+ * *third* → `grogel`, *3%* → `grageyol`.
+ */
 function numberWord(data: HelperData, t: TaggedTerm): string | undefined {
-  if (t.value === undefined || !Number.isInteger(t.value) || t.value < 0) return undefined;
-  const word = onEnding(`${memberText("form.roleLetter", ROLE.adjective)}${markerToSpeech(t.ordinal ? "#" : "+")}${digitsToSyllables(String(t.value))}`, ENDING.concrete);
+  const digits = writtenDigits(t);
+  if (digits === undefined || (!t.percent && !Number.isInteger(t.value))) return undefined;
+  const word = onEnding(`${memberText("form.roleLetter", ROLE.adjective)}${markerToSpeech(t.ordinal ? "#" : "+")}${spokenDigits(digits)}`, ENDING.concrete);
   return !data.wordParses || data.wordParses(word) ? word : undefined;
 }
 
@@ -661,36 +674,47 @@ function dividerWord(data: HelperData, units: number): string | undefined {
   return !data.wordParses || data.wordParses(word) ? word : undefined;
 }
 
+/** A detector hit whose form is the number itself, a count, a rank or a percent. */
+const isNumberHit = (d: DetectorHit): boolean => d.id === "number" || d.id === "percent";
+
 const spelled = (form: string | undefined) => (form ? { form } : {});
 
 /** The role letters a row writes a number on, the adjective's as written and as the pages name its sound. */
 const numberRoles = (): string => [...[...NOUN_ROLES, ROLE.adjective].map((role) => memberText("form.roleLetter", role)), shownRole(ROLE.adjective)].join("|");
 /** A number word as a row writes it: role, marker syllable, digit syllables, ending (`zrazal`, `zrawal`, `zrodol`). */
 const numberWordPattern = (): RegExp => new RegExp(`^(${numberRoles()})(r(?:ua|uo|ue|[aeiou]))([a-z]+)(${endingPattern(PLAIN_ENDINGS)})$`);
+/** A number word in shorthand: role, marker glyphs, digits (`g+25%`, `g#2,3`, `h_#12`). */
+const WRITTEN_NUMBER_WORD = /^([a-z]+)([^a-z\d]+)(\d[\d.,]*%?)()$/;
 
 /**
  * A row matched through a written number (*5 or more* for *five or more cars*), respelled with the
- * input's numbers, and on `g` when a noun follows (`grazal oel grawal`). Undefined when nothing changes
- * or a respelled word does not parse.
+ * input's numbers, in syllables and in shorthand (`g+25%` → `g+30%`), and on `g` when a noun follows
+ * (`grazal oel grawal`). Undefined when nothing changes or a respelled word does not parse.
  */
 function numberCuePhrase(data: HelperData, job: GrammarJob, run: readonly TaggedTerm[], beforeNoun: boolean): string | undefined {
-  const written = job.cue.match(/\d+/g) ?? [];
-  const values = run.filter((t) => t.cls === "number");
-  if (!written.length || written.length !== values.length || values.some((t) => t.value === undefined || !Number.isInteger(t.value) || t.value < 0)) return undefined;
-  // Digit syllables (`za` → `ga`): every row spells its numbers out.
+  const written = job.cue.match(/\d+(?:\.\d+)?%?/g) ?? [];
+  const values = run.filter((t) => t.cls === "number").map(writtenDigits);
+  if (!written.length || written.length !== values.length) return undefined;
+  // Each number's digits, as shorthand writes them and as syllables (`za` → `ge`).
   const swap = new Map<string, string>();
   for (const [k, digits] of written.entries()) {
-    const [from, to] = [digitsToSyllables(digits), digitsToSyllables(String(values[k]!.value))];
-    if (swap.has(from) && swap.get(from) !== to) return undefined;
-    swap.set(from, to);
+    const value = values[k];
+    if (value === undefined) return undefined;
+    for (const [from, to] of [[digits, value], [spokenDigits(digits), spokenDigits(value)]] as const) {
+      if (swap.has(from) && swap.get(from) !== to) return undefined;
+      swap.set(from, to);
+    }
   }
   let changed = false;
   const numberWordForm = numberWordPattern();
+  const nounRoles = new Set<string>([...NOUN_ROLES].map((r) => memberText("form.roleLetter", r)));
   const words = job.form.split(" ").map((w) => {
-    const parts = numberWordForm.exec(w);
+    const parts = numberWordForm.exec(w) ?? WRITTEN_NUMBER_WORD.exec(w);
     if (!parts) return w;
     const [, role, marker, body, ending] = parts;
-    const out = `${beforeNoun ? memberText("form.roleLetter", ROLE.adjective) : role}${marker}${swap.get(body!) ?? body}${ending}`;
+    // A body is one number, commas and all (`2,300%`), or a list of them (`2,3`).
+    const digits = swap.get(body!) ?? body!.split(",").map((group) => swap.get(group) ?? group).join(",");
+    const out = `${beforeNoun && nounRoles.has(role!) ? memberText("form.roleLetter", ROLE.adjective) : role}${marker}${digits}${ending}`;
     if (out !== w) changed = true;
     return out;
   });
@@ -923,7 +947,7 @@ export function analyzeEnglish(data: HelperData, text: string, options: AnalyzeO
         data.cues,
         terms.map((t) => t.normal),
         terms.map((t) => t.lemma),
-        terms.map((t) => (t.cls !== "number" ? undefined : t.ordinal ? RANK_SLOT : COUNT_SLOT)),
+        terms.map((t) => (t.cls !== "number" ? undefined : t.ordinal ? RANK_SLOT : t.percent ? PERCENT_SLOT : COUNT_SLOT)),
       );
       const slots: Slot[] = [];
       for (let i = 0; i < terms.length; ) {
@@ -957,7 +981,7 @@ export function analyzeEnglish(data: HelperData, text: string, options: AnalyzeO
         // A cue run through a number (*five or more*) still names the number's own section.
         const runNumbers = one
           ? []
-          : run.flatMap((r) => (r.cls === "number" ? detectWord(r).flatMap((d) => (d.id === "number" ? (filterDetector(data, d, stage) ?? []) : [])).map((d) => ({ ...d, ...spelled(numberWord(data, r)) })) : []));
+          : run.flatMap((r) => (r.cls === "number" ? detectWord(r).flatMap((d) => (isNumberHit(d) ? (filterDetector(data, d, stage) ?? []) : [])).map((d) => ({ ...d, ...spelled(numberWord(data, r)) })) : []));
         const detectors = one ? detectWord(t, terms[end]).flatMap((d) => filterDetector(data, d, stage) ?? []) : runNumbers;
         // *Every night*, *every other week*, *three times a month*: the word before the time, with the time in `/b/`.
         const times = one ? detectTimeCount(terms, i) : undefined;
@@ -968,7 +992,7 @@ export function analyzeEnglish(data: HelperData, text: string, options: AnalyzeO
         }
         // A number next to another (*twenty one*) is one amount the words alone do not spell.
         const count = one && t.cls === "number" && terms[i - 1]?.cls !== "number" && terms[end]?.cls !== "number" ? numberWord(data, t) : undefined;
-        for (const d of detectors) if (d.id === "number" && count) d.form = count;
+        for (const d of detectors) if (isNumberHit(d) && count) d.form = count;
         const role = roleOf(i);
         for (const d of detectors) {
           const initials = d.id === "initials" && role ? initialsWord(data, t, role) : undefined;

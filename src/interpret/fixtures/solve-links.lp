@@ -371,14 +371,14 @@ mark("t:21.9",closed(d)) :- on("t:21.9").
 fired("t:21.9",mark("t:21.9",closed(d))) :- on("t:21.9").
 % t:21.10
 on("t:21.10").
-holds(ezuyo(z(azozo),d(cl(u,ehohe)),b(alazu))) :- on("t:21.10").
-fired("t:21.10",ezuyo(z(azozo),d(cl(u,ehohe)),b(alazu))) :- on("t:21.10").
+holds(ezuyo(z(azozo),d(cl(u,ehohe(z(alazu)))),b(alazu))) :- on("t:21.10").
+fired("t:21.10",ezuyo(z(azozo),d(cl(u,ehohe(z(alazu)))),b(alazu))) :- on("t:21.10").
 mark("t:21.10",closed(d)) :- on("t:21.10").
 fired("t:21.10",mark("t:21.10",closed(d))) :- on("t:21.10").
 % t:21.11
 on("t:21.11").
-holds(alo_m(z(alazu),d(cl(u,ehohe)))) :- on("t:21.11").
-fired("t:21.11",alo_m(z(alazu),d(cl(u,ehohe)))) :- on("t:21.11").
+holds(alo_m(z(alazu),d(cl(u,ehohe(z(alazu)))))) :- on("t:21.11").
+fired("t:21.11",alo_m(z(alazu),d(cl(u,ehohe(z(alazu)))))) :- on("t:21.11").
 mark("t:21.11",closed(d)) :- on("t:21.11").
 fired("t:21.11",mark("t:21.11",closed(d))) :- on("t:21.11").
 % t:21.12
@@ -642,7 +642,7 @@ fits(aruyo(z(azozo)),aruyo(z(azozo),d(nm("t:21.6",d)),w(dt("hookJob:extraNoun","
 fits(aruyo(z(azozo)),aruyo(z(azozo),d(nm("t:26.1",d)))).
 fits(aruyo(z(azozo)),aruyo(z(azozo),d(nm("t:26.5",d1)))).
 fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(cl(ehohe(z(alazu)))))).
-fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(cl(u,ehohe)),b(alazu))).
+fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(cl(u,ehohe(z(alazu)))),b(alazu))).
 fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(nm("t:26.1",d)))).
 fits(ezuyo(z(azozo)),ezuyo(z(azozo),d(nm("t:26.5",d1)))).
 fits(alo_m(z(azozo)),alo_m(z(azozo),d(nm("t:26.1",d)))).

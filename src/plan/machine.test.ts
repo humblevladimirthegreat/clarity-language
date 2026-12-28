@@ -5,8 +5,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { callsWith, type MachineState, type PlanMachine, type StateId } from "./machine.js";
-import { byName, everyWay, loopRun, machine, machineOf, plans, reasons, walk } from "./test-walk.js";
+import { readText } from "../interpret/read.js";
+import { callsWith, planMachine, type MachineState, type PlanMachine, type StateId } from "./machine.js";
+import { readPlan } from "./read-plan.js";
+import { byName, everyWay, loopRun, machine, machineOf, plans, reasons, tables, walk } from "./test-walk.js";
 
 /** Every state of a machine, at any depth, by its id. */
 function statesOf(m: PlanMachine): Map<StateId, MachineState> {
@@ -74,6 +76,24 @@ describe("each construct in the machine", () => {
     assert.ok(send.kind === "call");
     assert.deepEqual([send.sentence, send.reading, Object.keys(send.roles)], ["p:0.0", "p:0.0/m0", ["object"]]);
     assert.ok(send.words.includes(send.roles.object!));
+  });
+
+  it("a joined step's words have what the steps before it brought in, but nothing that the step says anew", () => {
+    const wordsOf = (text: string): string[] => {
+      const read = readPlan(readText(text, tables), tables);
+      assert.ok("sentences" in read, JSON.stringify(read));
+      return [...statesOf(planMachine(read.sentences, "p")).values()].flatMap((s) => (s.meta?.kind === "call" ? [s.meta.words] : []));
+    };
+    // Said anew: the object with what describes it, a listed one, the one two steps back, and the place.
+    assert.deepEqual(wordsOf("yol dumewel velobal xan dumewel vewal balazun."), ["dumewel velobal", "dumewel vewal balazun"]);
+    assert.deepEqual(wordsOf("yol dumewel gwedohurol blagayul velobal xan deboral velobal."), ["dumewel gwedohurol blagayul velobal", "deboral velobal"]);
+    assert.deepEqual(wordsOf("yol dumewel deboral dal velobal xan dubogal vohel."), ["dumewel deboral dal velobal", "dubogal vohel"]);
+    assert.deepEqual(wordsOf("yol dumewel velobal xan dubogal vohel xan deboral velobal."), ["dumewel velobal", "dubogal vohel", "deboral velobal"]);
+    assert.deepEqual(wordsOf("yol vavobol oel blurahal xan vavobol oel blagayul."), ["vavobol oel blurahal", "vavobol oel blagayul"]);
+    // Shared: the object, the subject, and the noun of the place.
+    assert.deepEqual(wordsOf("yol dumewel velobal xan vewal balazun."), ["dumewel velobal", "dumewel vewal balazun"]);
+    assert.deepEqual(wordsOf("yol zagayul dumewel velobal xan deboral velobal."), ["zagayul dumewel velobal", "zagayul deboral velobal"]);
+    assert.deepEqual(wordsOf("yol dumewel velobal el blurahal xan deboral velobal."), ["dumewel velobal el blurahal", "blurahal deboral velobal"]);
   });
 
   it("a backup is a move on failure, the next step a move on success", () => {

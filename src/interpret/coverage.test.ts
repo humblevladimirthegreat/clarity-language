@@ -5,9 +5,9 @@ import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { parse } from "../parse/index.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import type { ParseResult } from "../parse/types.js";
-import { coverage } from "./coverage.js";
+import { coverage, reportMisplaced } from "./coverage.js";
 import { allReadings, readParse } from "./read.js";
-import type { Reading } from "./types.js";
+import type { Frame, Reading } from "./types.js";
 
 const tables = loadDefaultTables();
 const index = bareGlossIndex(tables);
@@ -70,6 +70,44 @@ describe("coverage: every word lands in exactly one place", () => {
     last.frames.push({ ...last.frames.find((f) => f.key === "joinSeries:everythingBut")! });
     const cover = coverage(result, readings);
     assert.deepEqual(raws(cover.doubled), ["zual"]);
+  });
+
+  it("a term that two hosts hold is one place: the word it is, and the frame that the same word is", () => {
+    const texts = [
+      // A blank and a join after a hook, and one as a number's hosted word: the list, and its binder.
+      "zodozel om blar vowurol.",
+      "zodozel grobawal blual vowurol.",
+      // An *everything but* join after a rank join: one list that both words bind.
+      "zazozon zuom zual vowurol.",
+      // A cite before a lone join: the word that heads the new member, and the quote.
+      "zazozon d[?azozon] der vezuyol.",
+    ];
+    for (const text of texts) {
+      const result = parse(text, tables);
+      const readings = readParse(result, { tables });
+      const cover = coverage(result, readings);
+      assert.deepEqual([raws(cover.missing), raws(cover.doubled), readings.flatMap((r) => r.unread)], [[], [], []], text);
+    }
+  });
+
+  it("a word before a hook that covers the hook's landmark holds its binder, and the clause has none", () => {
+    // A sake, an ability word and an occasion word reach the hook's phrase (in-clause-hooks.md#hook-w); a word that the
+    // lexicon lacks reaches nothing, so its landmark binds over the clause.
+    for (const [word, clause, inner] of [["wawethumel", 0, 1], ["wodaxam", 0, 1], ["wal", 0, 1], ["werulom", 1, 0]] as const) {
+      const result = parse(`zazozon vowurol ${word} al blodozel.`, tables);
+      const readings = readParse(result, { tables });
+      const binders = (frames: Frame[] = []): number => frames.filter((f) => f.key === "slot:newMember").length;
+      const hook = readings[0]!.claim.details.find((d) => d.key === "hookJob:extraNoun")!;
+      assert.deepEqual([binders(readings[0]!.frames), binders(hook.frames?.flatMap((f) => f.inner ?? []))], [clause, inner], word);
+      assert.deepEqual(raws(coverage(result, readings).doubled), [], word);
+    }
+  });
+
+  it("a word that two parts of the reader read is reported as an unread word", () => {
+    const { result, readings } = read("z-Azozon | v-walk");
+    readings[0]!.claim.predicate.push(readings[0]!.claim.verb!);
+    reportMisplaced(result, readings);
+    assert.deepEqual(readings[0]!.unread.map((u) => [u.word?.raw, u.reason]), [["vowurol", "doubled"]]);
   });
 
   it("a holder seam on its stance is one word in two fixed slots: one place", () => {

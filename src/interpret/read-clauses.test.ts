@@ -128,6 +128,18 @@ describe("stand-in-roles.md#speech-act-verbs: a noun-letter -rn word and its con
       assert.deepEqual(host!.links.filter((l) => l.kind === "standIn").map((l) => [l.key, l.to]), [["lexReading:standInNamed", next!.id]], text);
     }
   });
+
+  it("nests the sentence after a speech-act verb that a hook hosts on that verb, one place for the word", () => {
+    for (const text of ["xual ul varn zazozon vowurol.", "zalazun vehohel ul varn zazozon vowurol."]) {
+      const [reading] = readText(text, tables);
+      assert.deepEqual(reading!.claim.details.map((d) => d.key), ["hookJob:clause"], text);
+      const verb = reading!.claim.details[0]!.hosted;
+      if (verb?.kind !== "thing") throw new Error("the hook hosts no verb");
+      assert.deepEqual([verb.head.raw, verb.details.map((d) => [d.key, d.content?.map((r) => r.claim.verb?.kind === "thing" && r.claim.verb.head.raw)])], ["varn", [["slot:dependent", ["vowurol"]]]], text);
+      const result = parse(text, tables);
+      assert.deepEqual(coverage(result, readParse(result, { tables })).doubled, [], text);
+    }
+  });
 });
 
 describe("dependents.md#dependent-clauses: a `/ɡ/` word right after `darl` describes its clause", () => {

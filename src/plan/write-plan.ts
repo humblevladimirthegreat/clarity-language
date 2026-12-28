@@ -33,9 +33,10 @@ import { answeredSites, rehearse, type Rehearsal, type StepRow } from "./rehears
 import { takesWord, type Ground, type Wanted } from "./relevance.js";
 import type { SearchAsking } from "./search.js";
 import { glossOfSaid, saidIn, wordingOf, type Saying } from "./sayings.js";
+import type { Finds } from "./tells.js";
 import { clausesOf, truthOf } from "./trial-copy.js";
 import type { PlanTree } from "./tree.js";
-import { isAnswer, type Asked, type Part } from "./unknowns.js";
+import { answerIn, isAnswer, type Asked, type Part } from "./unknowns.js";
 
 /** What writing a plan asks of the search it came from, and of whoever calls. */
 export type WriteAsking = Pick<SearchAsking, "copy" | "goal" | "rules" | "asking" | "tools"> & {
@@ -45,6 +46,8 @@ export type WriteAsking = Pick<SearchAsking, "copy" | "goal" | "rules" | "asking
   made?: readonly Known[];
   /** The set that the goal is about every one of. */
   each?: Each;
+  /** Which queries can find a thing; without it, a thing that no adjective tells from another has no words. */
+  finds?: Finds;
   session: Session<Entity> & { host: UiHost };
   /** When the rehearsal starts, and the person's time zone. */
   when: { now: number; zone: string };
@@ -53,8 +56,10 @@ export type WriteAsking = Pick<SearchAsking, "copy" | "goal" | "rules" | "asking
 /** One step of a plan as it was written, a backup or a step not to take too, with its row of the rehearsal. */
 export type WrittenStep = Placed & { row: StepRow };
 
-/** A plan to write: its steps, and the question to the person that comes before them. */
-type Rows = { ordered: Ordered; asked?: Asked };
+/** The question that comes before a plan's steps: to the person, or, with `finds`, one that a query answers with that thing. */
+export type AskedFirst = Asked & { finds?: Value };
+/** A plan to write: its steps, and the question before them. */
+type Rows = { ordered: Ordered; asked?: AskedFirst };
 
 export type WrittenPlan =
   /** `followed`: the methods that the plan follows, each with the places of its steps among `steps`. */
@@ -75,7 +80,7 @@ type Words = (front: LeafFront) => string;
  * `kind` by the name or the noun alone; `word` is the English word of its kind, for a tool that takes one. `english` is
  * for a person to read, with the thing's own key where no word tells it from another.
  */
-export type Names = { of: (thing: Value) => { words: Words; english: string } | { others: Value[] }; kind: (thing: Value) => Words; word: (thing: Value) => string; english: (thing: Value) => string; isDoer: (thing: Value) => boolean };
+export type Names = { of: (thing: Value) => { words: Words; english: string } | { others: Value[] }; kind: (thing: Value) => Words; word: (thing: Value) => string; english: (thing: Value) => string; isDoer: (thing: Value) => boolean; isAnswer: (thing: Value) => boolean };
 
 /** What some act may change, by its saying's key, through the rules too. */
 export function changedBy({ tools, rules }: Pick<WriteAsking, "tools" | "rules">): Set<string> {
@@ -153,6 +158,7 @@ export function namesFor({ copy, rules, tools, things: there, made = [], each, a
     kind,
     word: (thing) => englishFor(nounOf(thing)),
     isDoer: (thing) => doers.has(valueKey(thing)),
+    isAnswer,
     english: (thing) => {
       const called = out.of(thing);
       const name = names.get(valueKey(thing));
@@ -185,6 +191,32 @@ export function namesFor({ copy, rules, tools, things: there, made = [], each, a
     },
   };
   return out;
+}
+
+/** The names for a plan whose first question finds a thing: each step points back to the answer. */
+const withFound = (names: Names, found: Value): Names => {
+  const isFound = (v: Value): boolean => isAnswer(v) || valueKey(v) === valueKey(found);
+  return { ...names, isAnswer: isFound, of: (thing) => (isFound(thing) ? { words: (front) => frontLeaf(front, ANSWER.recalled), english: names.english(thing) } : names.of(thing)) };
+};
+
+/**
+ * The question that finds a thing which no adjective tells from another, such as *what does the guard hold?*. The thing
+ * alone fits it, as things are before the first step, when it is asked; the steps then have the thing itself, so what
+ * they change of it is no matter.
+ */
+async function questionFor(thing: Value, names: Names, { copy, finds }: Pick<WriteAsking, "copy" | "finds">): Promise<AskedFirst | undefined> {
+  if (!finds || thing.type !== "handle") return undefined;
+  const own = valueKey(thing);
+  for (const fact of [...copy.facts.values()].flatMap((of) => [...of.values()])) {
+    const at = fact.of.findIndex((v) => valueKey(v) === own);
+    const others = fact.of.filter((_, i) => i !== at);
+    if (fact.so !== "yes" || at < 0 || !others.length || !others.every((v) => valueKey(v) !== own && "words" in names.of(v))) continue;
+    const mayFit = (v: Value): boolean => valueKey(v) !== own && truthOf(copy, fact.says, fact.of.map((o, i) => (i === at ? v : o))) !== "no";
+    if ([...copy.things.values()].some(mayFit)) continue;
+    const asks: Wanted = { says: fact.says, of: fact.of, so: true };
+    if (await finds(asks, at)) return { asks, at, answer: answerIn(thing.application), could: [thing], finds: thing };
+  }
+  return undefined;
 }
 
 /** Each role of a step's call but the doer's, with its thing: a role with only a noun has the tag that the call leaves out. */
@@ -316,7 +348,7 @@ async function wrongSaid({ claim, ...reading }: Reading, { says, of, so }: Wante
 
 /** Why a step of the rehearsal is not the call that the planner meant, if it isn't. A thing that is found only once an earlier step is done can't be looked up yet. */
 function wrongIn({ step, at, row: { ahead } }: WrittenStep, names: Names, answered: ReadonlySet<Site>): string | undefined {
-  const uses = rolesOf(step).flatMap(({ role, thing }) => (isAnswer(thing) ? ["role" in role.place ? role.place.role : "place"] : []));
+  const uses = rolesOf(step).flatMap(({ role, thing }) => (names.isAnswer(thing) && !takesWord(step.tool, role) ? ["role" in role.place ? role.place.role : "place"] : []));
   if (uses.length !== answered.size || uses.some((site) => !answered.has(site as Site))) return "it does not use the answer where it was meant to";
   if ((at === "not") !== (ahead.kind === "keeps")) return at === "not" ? "it would be taken, and it is a step not to take" : "it would not be taken";
   if (ahead.kind === "keeps") return undefined;
@@ -366,31 +398,69 @@ function wrongFor(each: Each, applications: ReadonlySet<string>, tables: Classif
   };
 }
 
+/** Every thing that a plan's text calls by words: in a step, but where the tool takes the word of its kind, and in a condition or a question. */
+const thingsOf = ({ ordered, asked }: Rows): Value[] => {
+  const placed = stepsOf(ordered);
+  const said = [...(asked ? [askedOf(asked)] : []), ...placed.flatMap((p) => p.if ?? [])];
+  return [...placed.flatMap(({ step }) => rolesOf(step).flatMap(({ role, thing }) => (takesWord(step.tool, role) ? [] : [thing]))), ...said.flatMap((w) => w.of)];
+};
+
+/** Whether the host finds this and other things by the words for it: one that nothing else speaks of is not among the things that a name is held to. */
+async function isOneOfSeveral(thing: Value, names: Names, { session, asking: { tables } }: WriteAsking): Promise<boolean> {
+  const called = names.of(thing);
+  if (!("words" in called) || names.isAnswer(thing) || names.isDoer(thing)) return false;
+  const spelled = spellGloss([called.words(ROLE.subject), "v-exist"].join(BETWEEN), tables);
+  invariant("text" in spelled, () => `the words for ${valueKey(thing)} do not spell`);
+  const reading = readText(spelled.text, tables)[0]!;
+  const to = await session.host.refer!(reading.claim.roles.subject!, { reading, session, side: "target" });
+  return to.kind === "several" && to.entities.some((v) => isValue(v) && valueKey(v) === valueKey(thing));
+}
+
+/** The plan as {@link tried} writes it, or, where its steps don't come back since the words for a thing fit another too, with a question that finds the thing. */
 async function asWritten(rows: Rows, asking: WriteAsking, followed: readonly Followed[]): Promise<WrittenPlan> {
+  const out = await tried(rows, asking, followed);
+  if (out.kind !== "misread" || !out.step || rows.asked) return out;
+  const names = namesFor(asking, stepsOf(rows.ordered).map(({ step }) => step));
+  for (const thing of new Map(thingsOf(rows).map((v) => [valueKey(v), v])).values()) {
+    const asked = (await isOneOfSeveral(thing, names, asking)) ? await questionFor(thing, names, asking) : undefined;
+    const again = asked && (await tried({ ...rows, asked }, asking, followed));
+    if (again?.kind === "written") return again;
+  }
+  return out;
+}
+
+async function tried(rows: Rows, asking: WriteAsking, followed: readonly Followed[]): Promise<WrittenPlan> {
   const { session, when, each, asking: { tables } } = asking;
   const wrongInSet = each && wrongFor(each, new Set(asking.tools.map((t) => t.application)), tables);
-  const { ordered, asked } = rows;
+  const { ordered } = rows;
+  let { asked } = rows;
   const placed = stepsOf(ordered);
   const all = placed.map(({ step }) => step);
-  const names = namesFor(asking, all);
-  const said = [...(asked ? [askedOf(asked)] : []), ...placed.flatMap((p) => p.if ?? [])];
-  for (const thing of [...all.flatMap((step) => rolesOf(step).flatMap(({ role, thing }) => (takesWord(step.tool, role) ? [] : [thing]))), ...said.flatMap((w) => w.of)]) {
+  let names = namesFor(asking, all);
+  if (asked?.finds) names = withFound(names, asked.finds);
+  for (const thing of thingsOf(rows)) {
     const called = names.of(thing);
-    if ("others" in called) return { kind: "alike", thing, others: called.others };
+    if (!("others" in called)) continue;
+    // A plan has one question.
+    const found = asked ? undefined : await questionFor(thing, names, asking);
+    if (!found) return { kind: "alike", thing, others: called.others };
+    asked = found;
+    names = withFound(names, thing);
   }
   const words = (thing: Value): Words => {
     const called = names.of(thing);
     invariant("words" in called, "each thing of the plan has words of its own");
     return called.words;
   };
-  const gloss = glossOf(rows, (step) => clauseOf(step, names, words, tables), (wanted) => saidGloss(wanted, words, tables));
+  const whole: Rows = { ordered, ...(asked ? { asked } : {}) };
+  const gloss = glossOf(whole, (step) => clauseOf(step, names, words, tables), (wanted) => saidGloss(wanted, words, tables));
   const spelled = spellGloss(gloss, tables);
   if (!("text" in spelled)) return { kind: "misread", why: `${gloss} does not spell: ${spelled.why}` };
   const { text } = spelled;
   const read = readPlanText(text, tables);
   if (!("sentences" in read)) return { kind: "misread", why: "why" in read ? read.why : read.refusals.map(refusalText).join("; ") };
   const { sentences } = read;
-  if (shapeRead(sentences) !== shapeOf(rows, each)) return { kind: "misread", why: `the steps read back as ${shapeRead(sentences)}, not as ${shapeOf(rows, each)}` };
+  if (shapeRead(sentences) !== shapeOf(whole, each)) return { kind: "misread", why: `the steps read back as ${shapeRead(sentences)}, not as ${shapeOf(whole, each)}` };
   const asks = asked && (await wrongSaid(sentences[0]!.reading, askedOf(asked), names, session));
   if (asks !== undefined) return { kind: "misread", why: asks };
   const rehearsal = await rehearse(sentences, session, when);
@@ -405,5 +475,5 @@ async function asWritten(rows: Rows, asking: WriteAsking, followed: readonly Fol
     if (why !== undefined) return { kind: "misread", step: one.step, why };
   }
   const placeOf = new Map(steps.map(({ at }, i) => [at, i]));
-  return { kind: "written", text, sentences, ...rows, steps, followed: followed.map(({ track, at }) => ({ track, at: at.map((i) => placeOf.get(i)!) })), rehearsal };
+  return { kind: "written", text, sentences, ...whole, steps, followed: followed.map(({ track, at }) => ({ track, at: at.map((i) => placeOf.get(i)!) })), rehearsal };
 }

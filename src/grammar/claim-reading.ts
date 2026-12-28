@@ -4,7 +4,7 @@
 // an example of each, and how many were tried.
 import { assertNever } from "../assert.js";
 import { groupOf, isGroupPick, limitSlot, placeOf } from "./claim-words.js";
-import { framesOf, isTried, picksOf, type ClaimRun, type LeftOut, type TriedClaim } from "./claims.js";
+import { filled, framesOf, isTried, picksOf, spelledFrame, type ClaimRun, type LeftOut, type TriedClaim } from "./claims.js";
 import { roleSpellings, slotString } from "./render.js";
 import type { Claim, Fill, GroupPick, Limit, Slot, WordPick } from "./types.js";
 
@@ -45,6 +45,9 @@ function refusedText({ by }: Extract<TriedClaim, { refused: string }>, fault: st
   return `since ${by === "noWord" ? `${word} is no word` : `the dictionary lacks ${word}`}${fault?.includes("…") ? ", whichever of these stands in the gap" : ""}`;
 }
 
+/** What a claim with `widen` counts on beside what is said. */
+const WIDENED = "The solver is asked with its `widen` switch on: a compound, or a root with a numeric prefix that keeps the kind, also counts as the kind its last root names.";
+
 /** What a claim says of the words it tries. */
 function saysText(claim: TriedClaim, run?: ClaimRun): string {
   const words = list(claim.fill.map(fillText));
@@ -57,10 +60,17 @@ function saysText(claim: TriedClaim, run?: ClaimRun): string {
   return assertNever(claim);
 }
 
+/** {@link saysText} with each gap that names an ending as a page writes it (`…-r`), and what it stands for. */
+function spelledText(claim: TriedClaim, run?: ClaimRun): string {
+  const says = spelledFrame(saysText(claim, run));
+  const gaps = [...new Set(says.match(/…-[a-z]+/g))];
+  return `${says}${gaps.map((gap) => `, where \`${gap}\` is the same word on \`${gap.slice(1)}\``).join("")}.`;
+}
+
 /** A word of a fill as its frame shows it, with the letter the frame writes before the gap (`xahol` in `x\u2026 zalazun vezuyol.`). */
 function shownWord(claim: TriedClaim, fill: string): string {
   const gap = framesOf(claim).flatMap((frame) => frame.split(/\s+/)).find((word) => word.includes("\u2026"))!;
-  return `\`${gap.replace("\u2026", fill).replace(/[.?!,]+$/, "")}\``;
+  return `\`${filled(gap, fill).replace(/[.?!,]+$/, "")}\``;
 }
 
 /** The words each rule or reason leaves out, with the first of them; the rules alone when there is no run. */
@@ -80,7 +90,8 @@ export function claimReading(claim: Claim, run?: ClaimRun): string {
     ...leftText(claim, "given" in claim ? claim.unanswered?.map(({ why }) => why) : [], run?.unanswered, (why) => `the solver can't answer for (${why})`),
   ];
   return [
-    `${saysText(claim, run)}.`,
+    spelledText(claim, run),
+    ...("given" in claim && claim.widen ? [WIDENED] : []),
     ...(left.length ? [`Left out: ${left.join("; ")}.`] : []),
     ...(run ? [`${run.tried} tried, such as ${run.words.slice(0, 3).map((words) => shownWord(claim, words)).join(", ")}.`] : []),
     ...(claim.pending === undefined ? [] : [`False today, and waits for the user: ${claim.pending}`]),

@@ -44,7 +44,7 @@ rows: 1 (src/grammar/numbers/roles.ts)
 form marker.ordinalEnd | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalEnd | word | allowed
   slot: root marker.ordinalEnd {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, phonotactics.md#number-word-exception
+  also cites: phonotactics.md#number-word-exception
   accept: zanal gruodol vuzuvem.
   teach: zanal gruodol vuzuvem. ; zazozon hruodol vowurol. ; yruodol.
 -->
@@ -116,13 +116,11 @@ row number.marker.negativeLabel | word | allowed
   teach: zazozon al blurahal gruebal vehohel.
 row number.marker.errorBound | word | allowed
   slot: root marker.errorBound {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
   accept: zazozon dogozelx wruabal grazal vayebel.
   teach: zazozon dogozelx wruabal grazal vayebel. ; zazozon bozerom wruabal gradol vowurol. ; zogozelx wruadoyul g+40% vehohel.
 row number.errorBoundHost | partner | allowed | rejects degreeNumber
   slot: w family number body(markers rua)
   partner: after g|h family number body(markers ra|ru, digits 1..) [required, adjacent]
-  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
   accept: zazozon dogozelx wruabal grazal vayebel.
   teach: zazozon dogozelx wruabal grazal vayebel.
   reject: zazozon zol wruabal gelazem.
@@ -144,14 +142,13 @@ row number.reserved.stackRao | word | open
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? ((marker:rao body:…+) | (mark:~|@|=? marker:+#|#+ body:…*))
   note: No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
   advice: Write a count and a rank as two number words.
-  also cites: stacked-markers.md#stacked-markers, number-markers.md#marker-vowel-referential-identity
+  also cites: number-markers.md#marker-vowel-referential-identity
   reject: zazozon dogozelx grazal graobal vayebel.
 row number.reserved.stackRae | word | open
   slot: family number body(markers rae)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? marker:rae body:…+
   note: No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
   advice: Write a count and a rank as two number words.
-  also cites: stacked-markers.md#stacked-markers
   reject: zazozon dogozelx grazal graebal vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)

@@ -43,7 +43,6 @@ row overlay.ofRelation.adjective | word | allowed | each member of overlay.ofRel
   slot: g {overlay.ofRelation}
   reads: detail:relation | key overlay:of_relation:adjective
   prefer: slot afterHost | realizer relationWord
-  also cites: of-relations.md#of-relations
   accept: zazozon dahebal gobom blalazun vayebel.
   teach: zazozon dahebal gobom blalazun vayebel. ; zazozon dedodal gadam bledudal vayebel. ; zazozon dohahal gulom blulol vayebel. ; zalazun gaham blazahol vowurol. ; zazozon dugewel guvam blayan vayebel. ; zazozon danal gehugom blalazun vayebel. ; zual gobom bluvayal vezuvel. ; zual gaham blanaham vowurol. ; zazozon dobodel gozowum vayebel.
 row overlay.partOf.adverb | word | allowed
@@ -51,7 +50,6 @@ row overlay.partOf.adverb | word | allowed
   its /b/: partner
   reads: detail:relation | key overlay:of_relation:adverb
   prefer: slot detailsBefore
-  also cites: of-relations.md#of-relations
   accept: zazozon hobom bleguval vudurol.
   teach: zazozon hobom bleguval vudurol.
 row overlay.contents.adverb | word | allowed
@@ -64,7 +62,6 @@ row overlay.material.adverb | word | allowed
   slot: h root material {overlay.ofRelation}
   its /b/: partner
   reads: detail:relation | key overlay:of_relation:adverb
-  also cites: of-relations.md#of-relations
   accept: zazozon hulom blulol vaguyel.
   teach: zazozon hulom blulol vaguyel.
 row overlay.origin.adverb | word | allowed
@@ -88,7 +85,7 @@ row overlay.about.adverb | word | allowed
   slot: h root about {overlay.ofRelation}
   its /b/: partner
   reads: detail:relation | key overlay:of_relation:adverb
-  also cites: topic.md#topic-dependents, topic.md#topic-dependents, topic.md#topic-question
+  also cites: topic.md#topic-dependents, topic.md#topic-question
   accept: xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel.
   teach: xazozon zalen vezuyol darl hehugom blalazun zodozel veruvol. zalen vehohel. ; zazozon vezuyol. yel hehugom blar. ; zazozon vezuyol hehugom blalazun bahelan.
 -->

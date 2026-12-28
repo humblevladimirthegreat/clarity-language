@@ -44,7 +44,7 @@ stamp: #grading-a-quality | rows 839c2df4b8a6 | prose e67a3d36278c | confirmed b
 rows: 1 (src/grammar/restrictors/core.ts)
 row restrictor.degree | placement | allowed
   template: [clause] degree:w restrictor:h|w
-  also cites: very-and-slightly.md#grading-a-quality, special-values.md#special-number-as-verb-and-adverb
+  also cites: special-values.md#special-number-as-verb-and-adverb
   accept: zazozon vowurol welazem hual.
   teach: zazozon vowurol welazem hual. ; zazozon vowurol wamezem hal. ; zazozon wamezem wal guzemel. ; zazozon vowurol wruwul hual. ; zazozon vowurol wrawul har.
 -->

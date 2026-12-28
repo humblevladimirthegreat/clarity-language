@@ -59,10 +59,29 @@ export function contextOf(item: GuessItem): string {
   return text;
 }
 
-/** Whether a text holds the form as words of its own, in code marks or not; the start of an English contraction (*won't*) is no word of its own. */
+const agebenParts = new Map<string, readonly string[]>();
+
+/** Where a text of the grammar shows Ageben: the code marks of each line, and the forms that a row line names (`form thahum / gahum = because | set overlay.clauseHinge`), which stand in none. */
+function agebenIn(text: string): readonly string[] {
+  let parts = agebenParts.get(text);
+  if (!parts) {
+    parts = text.split("\n").flatMap((line) => {
+      const row = /^\s*form (.+?)(?: = .+?)? \| (?:.* \| )?set \S+$/.exec(line);
+      return row ? [row[1]!] : [...line.matchAll(/(`+)(.+?)\1(?!`)/g)].map((m) => m[2]!);
+    });
+    agebenParts.set(text, parts);
+  }
+  return parts;
+}
+
+/**
+ * Whether a text shows the form as words of its own. English that is spelled like it doesn't count (*on* for `on`), and
+ * neither does a part of a word, whose cut side has an ellipsis or a hyphen (the ending `…on`).
+ */
 export function holdsForm(text: string, form: string): boolean {
   const body = form.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
-  return new RegExp(`(?<![\\p{L}\\p{N}])${body}(?!['’]?[\\p{L}\\p{N}])`, "u").test(text);
+  const whole = new RegExp(`(?<![\\p{L}\\p{N}…-])${body}(?![\\p{L}\\p{N}…-])`, "u");
+  return agebenIn(text).some((part) => whole.test(part));
 }
 
 /** Whether an item's summaries would give its form away: they hold it, and no mark says that they teach it with another meaning. */

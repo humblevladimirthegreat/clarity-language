@@ -41,7 +41,7 @@ row overlay.becauseFault.stance | word | allowed
   slot: th root becauseFault {overlay.clauseHinge}
   its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
-  also cites: fault.md#fault, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, review.md#beginner-pick-one, fault.md#fault, fault.md#fault, fault.md#fault
+  also cites: because-and-iff.md#closed-hinges, review.md#beginner-pick-one
   exception to: because-and-iff.md#closed-hinges
   accept: zazozon vudurul thahul blarl zalazun vezuyol.
   teach: zazozon vudurul thahul blarl zalazun vezuyol. ; zazozon vudurul thomam thahul blarl zalazun vezuyol. ; thomam zazozon vudurul thahul blarl zalazun vezuyol. ; zazozon vudurul thahul blalazun. ; zazozon vudurul thahul blerulal.
@@ -49,7 +49,6 @@ row overlay.becauseShare.stance | word | allowed
   slot: th root becauseShare {overlay.clauseHinge}
   its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
-  also cites: fault.md#fault, fault.md#fault
   accept: zazozon vudurul thahur blarl zalazun vezuyol.
   teach: zazozon vudurul thahur blarl zalazun vezuyol. ; zazozon vudurul thahur blerulal.
 -->

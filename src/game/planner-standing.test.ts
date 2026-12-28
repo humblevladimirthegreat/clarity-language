@@ -14,7 +14,7 @@ import { STORE_SPEAKER } from "../knowledge/pack.js";
 import { readPack } from "../knowledge/read-pack.js";
 import { methodsFor } from "../plan/methods.js";
 import { makePlan, type PlannerAsking } from "../plan/planner.js";
-import { search } from "../plan/search.js";
+import { search, type Searched } from "../plan/search.js";
 import { standingIn, withThings } from "../plan/standing.js";
 import { rulesOf } from "../plan/trial-copy.js";
 import type { Engine } from "./engine.js";
@@ -28,7 +28,7 @@ import type { World } from "./types.js";
 before(warmSolver);
 
 /** The people of a small world, by the names that the instructions here use. */
-const NAMED: Record<string, Value> = { ezuyo: thingOf(PLAYER), alazu: thingOf("guard") };
+const NAMED: Record<string, Value> = { ezuyo: thingOf(PLAYER), alazu: thingOf("guard"), ana: thingOf("book") };
 const { things } = WORLDS["a shut door between two people"]!;
 const SMALL = things.filter((t) => t.id !== "teacher");
 const MOST = 4;
@@ -71,23 +71,51 @@ const HELD: Record<string, { text: string; keeps: Keeping; goals: Record<string,
   },
 };
 
+/** The search for a goal in a world under one instruction. */
+async function searchUnder(text: string, world: World, goal: string, limit?: number): Promise<Searched> {
+  const { instructions } = standingIn(buildLog([{ speaker: "policy", at: 0, text }], tables));
+  const bound = await Promise.all(instructions.map((i) => withThings(i, ({ term }) => Promise.resolve(term.kind === "thing" ? NAMED[term.root] : undefined))));
+  const held = bound.map((b) => (assert.ok("deed" in b), b));
+  assert.equal(held.length, 1);
+  return search({ copy: firstOf(world), goal: goalOf(goal).map(({ kind, of, so }) => ({ says: kind.says, of: of.map(thingOf), so })), tools: manifest.functions, rules: { ...rules, instructions: held }, doer: () => thingOf(PLAYER), asking: { tables }, ...(limit === undefined ? {} : { limit }) });
+}
+
 describe("a plan under a standing instruction, held to a walk that keeps it", () => {
   for (const [name, { text, keeps, goals }] of Object.entries(HELD))
     it(`is there where the walk finds one, and is none longer: ${name}`, async () => {
-      const { instructions } = standingIn(buildLog([{ speaker: "policy", at: 0, text }], tables));
-      const bound = await Promise.all(instructions.map((i) => withThings(i, ({ term }) => Promise.resolve(term.kind === "thing" ? NAMED[term.root] : undefined))));
-      const held = bound.map((b) => (assert.ok("deed" in b), b));
-      assert.equal(held.length, 1);
       const world = worldOf(SMALL);
-      const all = Object.keys(goals).map(goalOf);
-      const { least } = walk(world, all, MOST, undefined, keeps);
+      const { least } = walk(world, Object.keys(goals).map(goalOf), MOST, undefined, keeps);
       const found: Record<string, unknown> = {};
-      for (const [i, goal] of all.entries()) {
-        const one = await search({ copy: firstOf(world), goal: goal.map(({ kind, of, so }) => ({ says: kind.says, of: of.map(thingOf), so })), tools: manifest.functions, rules: { ...rules, instructions: held }, doer: () => thingOf(PLAYER), asking: { tables }, limit: MOST });
-        found[Object.keys(goals)[i]!] = { walked: least[i] ?? "none", planned: one.kind === "plans" ? one.plans[0]!.length : "none" };
+      for (const [i, goal] of Object.keys(goals).entries()) {
+        const one = await searchUnder(text, world, goal, MOST);
+        found[goal] = { walked: least[i] ?? "none", planned: one.kind === "plans" ? one.plans[0]!.length : "none" };
       }
       assert.deepEqual(found, Object.fromEntries(Object.entries(goals).map(([goal, n]) => [goal, { walked: n, planned: n }])));
     });
+});
+
+describe("a plan under a standing instruction, over everything in the sandbox", () => {
+  const all = worldOf(SANDBOX.things);
+
+  it("tries few states where the act that is asked for is one that the goal takes too, and each of many things would do", async () => {
+    const found = await searchUnder("hwuvol zezuyon dar velobal thohem blarl zezuyon var.", all, "guard holds magnifier");
+    assert.ok(found.kind === "plans", found.kind);
+    assert.deepEqual(found.plans.map((plan) => plan.map((s) => s.tool.name)), [["carry", "give", "carry", "carry"]]);
+    assert.ok(found.states < 30, `${found.states} states`);
+  });
+
+  it("takes a step that is there only to set the instruction off, where the goal's own act then does for it and nothing else would", async () => {
+    const found = await searchUnder("hwuvol zezuyon dar velobal thohem blarl zezuyon var.", worldOf(SANDBOX.things.filter((t) => ["guard", "table", "magnifier", "bell"].includes(t.id))), "guard holds magnifier");
+    assert.ok(found.kind === "plans", found.kind);
+    assert.deepEqual(found.plans.map((plan) => plan.map((s) => s.tool.name)), [["find", "carry", "give", "carry"]]);
+  });
+
+  it("tries few states where no way is short enough, since the act takes many steps", async () => {
+    const found = await searchUnder("hwuvol danal varuyol thohem blarl zezuyon dar vewal.", all, "guard holds magnifier");
+    assert.ok(found.kind === "held", found.kind);
+    assert.deepEqual([found.by.map((h) => h.step.tool.name), found.within], [["give"], 8]);
+    assert.ok(found.states < 200, `${found.states} states`);
+  });
 });
 
 const { log } = readPack("wizard", tables);

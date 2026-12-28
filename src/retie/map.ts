@@ -1,4 +1,7 @@
 /** Sidecar written by `convert-word --lexicon` and read by `retie-docs`. */
+import { memberText } from "../forms/set-jobs.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 export const RETIE_MAP_RELATIVE_PATH = "tmp/state/lexicon-retie-map.json";
 
@@ -102,7 +105,8 @@ export function parseRetieMapJson(text: string): Map<string, string> {
  */
 export function unreadableOldRoots(map: ReadonlyMap<string, string>, parses: (word: string) => boolean): string[] {
   // A root takes an ending; a hook-compound stem (`awalalul`) already ends in one.
-  return [...map.keys()].filter((oldRoot) => !parses(`z${oldRoot}l`) && !parses(`z${oldRoot}`));
+  const noun = (stem: string): string => `${memberText("form.roleLetter", ROLE.subject)}${stem}`;
+  return [...map.keys()].filter((oldRoot) => !parses(onEnding(noun(oldRoot), ENDING.concrete)) && !parses(noun(oldRoot)));
 }
 
 export type MapCollision = {

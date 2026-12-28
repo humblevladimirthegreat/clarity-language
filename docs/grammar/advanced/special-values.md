@@ -74,7 +74,7 @@ rows: 5 (src/grammar/numbers/special-values.ts)
 form exp.landmark | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.landmark | word | allowed
   slot: root exp.landmark {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: special-values.md#infinity-zero-and-hyperbole, special-values.md#infinity-zero-and-hyperbole, special-values.md#the-umpteenth-place-toward-the-end-or-the-start, special-values.md#hyperbole
+  also cites: special-values.md#infinity-zero-and-hyperbole, special-values.md#the-umpteenth-place-toward-the-end-or-the-start, special-values.md#hyperbole
   accept: zogozelx grawal vuzuvem.
   teach: zogozelx grawal vuzuvem. ; yruwal. ; yrawan. ; yrawal. yrawar. ; growal
   reject: zazozon grawayol vayebel.
@@ -143,7 +143,7 @@ form exp.shortfall | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.shortfall | word | allowed
   slot: root exp.shortfall {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   solve: fn marginRows | [almost] holds(neg(M)) :- holds(T), on(Id). [barely] holds(M) :- holds(T), on(Id). [almostMark] holds(almost(E, M)) :- on(Id). [barelyMark] holds(barely(E, M)) :- on(Id). [notAlways] clash(always(T)) :- always(T), on(Id). [notAlwaysFits] clash(always(P)) :- always(P), fits(T, P), on(Id). [notNever] clash(never(T)) :- never(T), on(Id). [notNeverFits] clash(never(P)) :- never(P), fits(P, T), on(Id).
-  also cites: special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-number-as-verb-and-adverb, special-values.md#special-values, special-values.md#special-values, special-values.md#special-values, special-values.md#value-exceptions, special-values.md#value-exceptions, special-values.md#value-exceptions
+  also cites: special-values.md#special-number-as-verb-and-adverb, special-values.md#special-values, special-values.md#value-exceptions
   exception to: number.reserved.discourseAmountLandmark, number.exp.landmark, number.reserved.degreeCount
   accept: zazozon gruwul vayebel.
   teach: zazozon thevum blruwul vowurol. ; zazozon thruwul vehohel. ; zazozon hruwul vehohel. ; zazozon vowurol wruwul hual.
@@ -464,7 +464,7 @@ rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.zero | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.zero | word | allowed
   slot: root exp.zero {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: special-values.md#zero-exponent, special-values.md#zero-exponent, special-values.md#ordinal-rank-annihilated-0e, special-values.md#value-exceptions
+  also cites: special-values.md#ordinal-rank-annihilated-0e, special-values.md#value-exceptions
   exception to: number.reserved.discourseZeroAmount, number.marker.scalarNeg
   accept: zogozelx gramowal vuzuvem.
   teach: vramowal. ; yrumowul. ; xromowal zazozon vayebel.

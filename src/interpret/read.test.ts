@@ -679,6 +679,10 @@ describe("reader: links that point back past a period", () => {
     // A hosted `bl-` word (here a time hinge's), and the latest landmark whatever named it.
     assert.deepEqual(resumes("zazozon vowurol halam blozulul. zalazun vehohel er."), [0, "er", "blozulul"]);
     assert.deepEqual(resumes("zazozon vehohel el blohahal. zexual bluzahal vezuvel. zalazun vehohel er."), [1, "er", "bluzahal"]);
+    // The landmark of *of* on any noun (social-ties.md#genitive): `om` names no way there, so the point-back hook's own detail hosts it.
+    assert.deepEqual(resumes("zodozel om blohahal vezuvel. zogozel veruvol ur."), [0, "ur", "blohahal"]);
+    assert.deepEqual(resumes("zazozon vayebel dodozel om blohahal. zogozel veruvol ur."), [0, "ur", "blohahal"]);
+    assert.deepEqual(resumes("zodozel om blohahal zal vezuvel. zogozel veruvol ur."), [0, "ur", "blohahal"]);
     // A landmark that is a join word alone (role-parts.md#places-tools-times: `el blar`, *somewhere*) is in play by that word.
     const [somewhere, too] = readText("zazozon vezuvel el blar. zahelan vezuvel er.", tables);
     assert.deepEqual([linkOf(too!, "hookResume")?.to, linkOf(too!, "hookResume")?.resumed?.words[0]?.raw], [somewhere!.id, "el"]);

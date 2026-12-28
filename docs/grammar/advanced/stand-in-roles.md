@@ -19,7 +19,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #speech-act-verbs: 3 construction homes, 3 rejections, 2 interpreter classes, 82 grammar row cites (src/grammar/)
+- #speech-act-verbs: 3 construction homes, 3 rejections, 2 interpreter classes, 83 grammar row cites (src/grammar/)
 - #sentence-as-subject: 23 grammar row cites (src/grammar/)
 - #advanced-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- stand-in-roles.md
@@ -57,7 +57,7 @@ row word.reading.standInNamed | word | allowed
   reads: link | key lexReading:standInNamed
   prefer: slot standInClause | realizer speechActGloss
   solve: fn Translator.term
-  also cites: stand-in-roles.md#speech-act-verbs, stand-in-roles.md#sentence-as-subject
+  also cites: stand-in-roles.md#sentence-as-subject
   accept: zazozon varn zalazun vehohel.
   teach: zazozon varn zalazun vehohel. ; zazozon vayebel darn zahelan vehohel. ; zazozon vaorn darth. ; zazozon vayebel daorn zahelan vehohel. ; gagugom zarn zalazun vehohel.
 row word.ending.standInNamed | word | allowed
@@ -65,14 +65,13 @@ row word.ending.standInNamed | word | allowed
   reads: link | key ending:standInNamed
   solve: fn sentenceTerm
   solve: fn ownActOf | [claim] holds(T) :- on(Id). % trace Id [deny] holds(neg(T)) :- on(Id). % trace Id
-  also cites: review-advanced.md#advanced-pick-one, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs
+  also cites: review-advanced.md#advanced-pick-one
   accept: zazozon varn zalazun vehohel.
   teach: zazozon varn zalazun vehohel. ; zazozon vurn zalazun vehohel. ; zazozon varn varal balazun. ; zuwen vuorn zalazun vehohel. ; zuwen vuorn. zalazun vehohel. ; zazozon vorn zalazun vuguyol. ; zazozon vaern zazozon vehohel. ; zazozon vuern zazozon vehohel. ; zazozon vuarn zalazun vehohel.
   reject: zazozon dodozel varn zalazun vehohel. (joinlessRun)
 row sentence.vpStandIn.V | placement | allowed
   template: [clause] standIn:(v {parser.JOIN_SERIES} -rn)
   reads: structure | key slot:dependent
-  also cites: stand-in-roles.md#speech-act-verbs
   accept: zazozon varn zalazun vehohel.
   teach: zazozon varn zalazun vehohel. ; zazozon varn varal balazun.
 row standInVerbRecipient | partner | closed | rejects standInVerbRecipient
@@ -81,7 +80,6 @@ row standInVerbRecipient | partner | closed | rejects standInVerbRecipient
   predicate: enforceVerbContent (kept as code)
   decision: D-100
   advice: Put the person told before the verb (`zazozon balazun varn zalazun vehohel.`).
-  also cites: stand-in-roles.md#speech-act-verbs
   accept: zazozon balazun varn zalazun vehohel.
   teach: zazozon balazun varn zalazun vehohel.
   reject: zazozon varn balazun zalazun vehohel.

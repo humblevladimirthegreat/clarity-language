@@ -330,17 +330,17 @@ export const grammar = {
   prose: {
     judged: ["more-turn-words.md"],
     noise: [
-      { anchor: "more-turn-words.md#doubled-act", quote: "`yal` is usually left out, but `yal yal` is always written, because the emphasis is in the repeat", why: "a style note: a bare body is a plain statement, so leaving out the doubled `yal` gives another sentence, not an error" },
+      { anchor: "more-turn-words.md#doubled-act", quote: "`yal` is usually left out, but `yal yal` is always written, because the emphasis is in the repeat: `yal yal zazozon vowurol.` (*I'm telling you, Azozon walks.*)", why: "a style note: a bare body is a plain statement, so leaving out the doubled `yal` gives another sentence, not an error" },
       { anchor: "more-turn-words.md#stacked-acts", quote: "Only its late verb, which is not a command's default order, shows that a word was lost.", why: "how a listener notices a lost word; no form is ruled out" },
       { anchor: "more-turn-words.md#stacked-acts", quote: "`yul yur` is a firm prohibition: it sounds like the *hold off* of `yur` and means *no*.", why: "*no* is the meaning the pair gives, not an absolute" },
       { anchor: "more-turn-words.md#stacked-acts", quote: "The first word is always written, even `yal`.", why: "without it the turn is the plain act of the second word, as the next sentence says; another sentence, not an error" },
-      { anchor: "more-turn-words.md#command-property", quote: "(*be* plus the adjective), as a [verbless statement](/predication#classification-property) does: there, a noun and a `/ɡ/` word with no verb say that someone *is* the quality.", why: "says what the verbless statement means (predication.md's construction); no form is ruled out" },
+      { anchor: "more-turn-words.md#command-property", quote: "The listener is the unstated subject, and the pair reads *be ADJ!* (*be* plus the adjective), as a [verbless statement](/predication#classification-property) does: there, a noun and a `/ɡ/` word with no verb say that someone *is* the quality.", why: "says what the verbless statement means (predication.md's construction); no form is ruled out" },
       { anchor: "more-turn-words.md#turn-words-further", quote: "Two different act words in a row say what you really do and how it sounds, and one rule reads every pair, the rhetorical question and the quiz among them.", why: "the page's lead; the rule is #stacked-acts" },
       { anchor: "more-turn-words.md#insisting", quote: "A tone mark, like the [question tone](/questions#question-tone) `?`, changes only your voice, and any turn word can take one.", why: "restates tone-marks.md's rule that a mark is voice only, as the frame for the table" },
       { anchor: "more-turn-words.md#stacked-acts", quote: "One rule reads every pair:", why: "introduces the list whose items the rows cite" },
       { anchor: "more-turn-words.md#stacked-endings", quote: "`yal yem` and `yal yer` keep the firm claim and only sound like wondering or checking, so in both you already hold the answer.", why: "reads two pairs by the ending rule; no form is ruled out" },
       { anchor: "more-turn-words.md#intermediate-pick-one", quote: "Two different act words stack as one sarcastic turn; repeating **`yol`** only insists on the command.", why: "a practice answer restating the doubled and stacked act words" },
-      { anchor: "more-turn-words.md#intermediate-pick-one", quote: "(nobody does; no reply is owed)", why: "a practice answer's gloss" },
+      { anchor: "more-turn-words.md#intermediate-pick-one", quote: "*Who laughs?* (nobody does; no reply is owed) `yal yel ?zar valamal.` or `yel yal ?zar valamal.`", why: "a practice answer's gloss" },
     ],
     pending: [
       { anchor: "more-turn-words.md#stacked-acts", quote: "The listener may still reply to a rhetorical question, but no reply is owed.", why: "no solver field says a reply is owed; the reading gives `values.ask` `rhetorical` and the solver reads it only in `answerable`" },

@@ -56,7 +56,7 @@ Write the mark only when the summaries give the word another meaning than the on
 
 **Cost.** The summaries are nearly all of it; the judge's three rounds are a small part. Proposed forms share a call, up to 15 of them, since each is read with the whole path's summaries. A taught form can't share one: its summaries stop before the section that teaches it, and two forms of one section never go together. So the taught forms are most of what `shortlist` costs, and `taught` costs several times the other sets. For a set of over 100 calls, pass `--at-once 8`.
 
-**When it stops.** Give the same command again. It pays only for the replies not yet recorded, and a rerun of a finished run costs nothing.
+**When it stops.** Give the same command again. It pays only for the replies not yet recorded, and a rerun of a finished run costs nothing, unless the judge's wording has changed since: then the judging is paid again.
 
 ## Reading the guess test's report
 <!-- when: task=run-guess-test -->
@@ -65,7 +65,7 @@ To look up or count forms, don't print or parse the report: give the same comman
 
 Read the report in its own order:
 
-1. **The judge's known pairs, and how often it changed its mind.** When the judge got more than one in ten pairs wrong, don't trust the verdicts below them. Few wrong is not enough: a judge can get every pair right and still contradict itself on the readings. So it compares each reading in three rounds, beside other forms each time, and the verdict is what most rounds gave. The report gives the share of readings on which the rounds differed, and *What each reader said* marks each one. When a few of those could move a share past the bar, the result is undecided.
+1. **The judge's known pairs, and how often it changed its mind.** When the judge got more than one in ten pairs wrong, don't trust the verdicts below them. Few wrong is not enough: a judge can get every pair right and still contradict itself on the readings. So it compares what each reader took the form for, not the rest of the sentence, in three rounds, beside other forms each time, and the verdict is what most rounds gave. The report gives the share of readings on which the rounds differed, and *What each reader said* marks each one. When a few of those could move a share past the bar, the result is undecided.
 2. **The share guessed.** The taught forms are the bar. In `shortlist` they are forms that a reader could work out, since a form with a new stem or letter only shows that it must be taught. A share among proposed forms means nothing alone, only beside theirs, and the weak ideas should come out well below. A taught form that a reader knew with no summaries is left out of the bar and listed.
 3. **The forms by verdict.** *Guessed*, *mistaken for* an accepted word one letter away, *another meaning* that most readers agreed on, or *split*. Read what the readers went by before you rely on a verdict: a sentence can give a form's meaning away.
 4. **Forms whose word is taught elsewhere.** They stand apart, each with the section that teaches the word, and count in no share above. Their readers knew the word, so they had more to go on than with a new form. Don't hold their share against the taught forms' or the other ideas'. Read what each reader took the form for: did the word's other meaning lead them to the new one, or away from it?

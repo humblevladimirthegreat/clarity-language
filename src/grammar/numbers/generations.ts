@@ -149,10 +149,10 @@ export const grammar = {
   prose: {
     judged: ["generations.md"],
     noise: [
-      { anchor: "generations.md#generation-counting", quote: "with no mantissa the exponent is the only thing the number states", why: "a reading claim: `xrowamol` and `xrol` both parse" },
+      { anchor: "generations.md#generation-counting", quote: "On `x#3e0` that's usually redundant, but with no mantissa the exponent is the only thing the number states, so there you write it: `xrowamol` is the current level, where a rank with no digits at all, such as `grol`, is only *some rank*.", why: "a reading claim: `xrowamol` and `xrol` both parse" },
       { anchor: "generations.md#kin-generations", quote: "One rule gives every cell of the table, and it goes on past 3.", why: "a reading claim: how to work out a closeness" },
       { anchor: "generations.md#kin-generations", quote: "With no `bl-` word after a joined subject, each member is that relative of the others.", why: "a reading claim: `zazozon zalazun zal growamol.` parses" },
-      { anchor: "generations.md#kin-generations", quote: "It counts only the relatives that number names", why: "a reading claim: what the ordinary rank counts" },
+      { anchor: "generations.md#kin-generations", quote: "It counts only the relatives that number names, so `grobal` in that place is the eldest and `gruobal` the youngest.", why: "a reading claim: what the ordinary rank counts" },
       { anchor: "generations.md#kin-nouns", quote: "A kin number takes no `-x`, as no number does.", why: "the rule is `numberPlural`'s, which rejects `zrowubalx`" },
       { anchor: "generations.md#kin-nouns", quote: "The four endings do what they do on [every number](/number-markers#number-endings):", why: "a reading claim; no form is ruled out" },
     ],

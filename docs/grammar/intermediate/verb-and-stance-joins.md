@@ -59,7 +59,6 @@ row sentence.vpCoordPart.vpItemUnit | placement | allowed
   template: [list] items:d|b|h+ verb:v
   reads: structure | key unit:vp
   prefer: realizer itemOrder
-  also cites: verb-and-stance-joins.md#vp-clause-forms, verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon vowurol dahelan vayebel val.
   teach: zazozon vowurol dahelan vayebel val. ; zazozon vowurol bahelan vezuyol val. ; zazozon vowurol al blahaham vezuvel val.
 row sentence.vpItemUnit.objectCoord | placement | allowed
@@ -87,7 +86,6 @@ row sentence.verbJoinClose.sharedAfterJoin | placement | allowed
   template: [list] shared:d|b|h+
   at: afterListJoin
   reads: structure | key unit:vp
-  also cites: verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon vowurol veruvol val hahunom.
   teach: zazozon vowurol veruvol val hahunom. ; zazozon vugudol vozedal val dabedal. ; zalazun vezuyol varal val bazozon hahunom.
 row sentence.sharedAfterJoin.hUnitRule | placement | allowed
@@ -102,7 +100,6 @@ row reading.verbFirstItem | placement | allowed
   at: listFirst
   reads: structure | key reading:verbFirstItem
   prefer: slot detailsFront | realizer bodyPieces
-  also cites: verb-and-stance-joins.md#vp-clause-forms
   accept: zazozon dabedal vugudol vehohel val.
   teach: zazozon dabedal vugudol vehohel val. ; zazozon hadurom vugudol veruvol val. ; dabedal vugudol daledel vozedal val. ; dabedal zazozon vugudol vozedal val.
 row reading.verbSharedNoun | placement | allowed
@@ -117,7 +114,6 @@ row verbSharedOwn | placement | closed | rejects verbSharedOwn
   predicate: doubledVerbSlot (kept as code)
   decision: D-47
   advice: Put the second object in its own verb's item (`dabedal vugudol daledel vozedal val`), or share it and drop the item's own.
-  also cites: verb-and-stance-joins.md#vp-clause-forms
   accept: dabedal vugudol daledel vozedal val.
   teach: dabedal vugudol daledel vozedal val. ; dabedal zazozon vugudol vozedal val.
   reject: dabedal vugudol vozedal val daledel.
@@ -378,7 +374,7 @@ rows: 1 (src/grammar/joins/verbs.ts)
 row sentence.adverbCoordPart.lateBound | placement | allowed
   template: [list] hinge:th join:(th {parser.JOIN_SERIES}) standIn:standIn
   reads: detail:adverb | key unit:adverb
-  also cites: verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-joins
+  also cites: verb-and-stance-joins.md#stance-joins
   accept: zazozon vowurol thahum thul blarl zalazun veruvol.
   teach: zazozon vowurol thahum thul blarl zalazun veruvol.
   reject: zazozon vowurol thahum blerulal thul blarl zalazun veruvol.
@@ -402,7 +398,7 @@ form u / a / o / ao / ua / uo / e / ae / oe / ue | set parser.JOIN_SERIES
 row sentence.adverbCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(th {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
-  also cites: verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#stance-joins, join-limits.md#allowed-joins-by-pos
+  also cites: verb-and-stance-joins.md#stance-joins, join-limits.md#allowed-joins-by-pos
   exception to: stackedJoinResume
   accept: zazozon vowurol thul.
   teach: zazozon vowurol thul. ; zazozon vowurol thal. ; zazozon vowurol thual. ; zazozon vowurol thum.
@@ -557,7 +553,7 @@ row sentence.adverbCoordPart.adverbJoinClose | placement | allowed
   at: listLast
   reads: structure | key wordFamily:joinMarker
   prefer: slot stanceList
-  also cites: verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins
+  also cites: verb-and-stance-joins.md#stance-joins
   exception to: shared.distribute
   accept: zazozon vowurol thahum blerulal thul.
   teach: zazozon vowurol thomam thul.

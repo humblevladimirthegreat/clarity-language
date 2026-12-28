@@ -53,7 +53,6 @@ row sentence.npCoordPart.itemHook | placement | allowed
   slot: hook
   template: [list] items:z|d|b+ hook:hook landmark:b join:{parser.JOIN_SERIES}
   at: listLast
-  also cites: list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list
   accept: zodozel zogozel om blahelan zal vowurol.
   teach: zodozel zogozel om blahelan zal vowurol. ; zazozon zodozel om blazozor zal vowurol. ; zodozel om blahelan zal zogozel zol garolem.
   reject: zodozel om blahelan zogozel zal vowurol. (listHookNotLast)
@@ -72,7 +71,6 @@ row shared.distribute | partner | allowed
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.sharedDetails
   solve: fn Translator.asOne | heads T[a][b] over orderedPair
-  also cites: list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list
   accept: zodozel zogozel zal gamahum.
   teach: zodozel zogozel zal gamahum. ; zodozel zogozel zal garolem. ; zodozel zogozel zam gegunum blazozon. ; zodozel zogozel zam gegunum blazozon guzemel ; zodozel zogozel zal gamahum om blahelan vowurol. ; zodozel zogozel zal gamahum gelazem vowurol. ; zodozel zogozel zal gegunum blazozon om blahelan vowurol.
 row shared.scale | partner | allowed
@@ -83,7 +81,7 @@ row shared.scale | partner | allowed
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.ranked | heads most(S, A) over one
   solve: fn Translator.ranked | heads place(S, A, N) over one
-  also cites: comparatives.md#superlatives-zol-one-name, rank-joins.md#rank-single-standalone, rank-joins.md#rank-joins, comparative-arity.md#full-comparative-arity, comparative-arity.md#amount-scale, list-structure.md#a-word-for-the-whole-list
+  also cites: comparatives.md#superlatives-zol-one-name, rank-joins.md#rank-single-standalone, rank-joins.md#rank-joins, comparative-arity.md#full-comparative-arity, comparative-arity.md#amount-scale
   accept: zol gamahum.
   teach: zodozel zogozel zol garolem. ; zazozon zol gamahum. ; zazozon zalazun zol gamahum. ; zazozon zuol gamahum. ; zodozel zogozel zol garolem om blahelan.
 row shared.equative | partner | allowed
@@ -119,7 +117,7 @@ row sentence.npJoinClose.factor | partner | allowed
   partner: before g [required, adjacent]
   at: afterListJoin
   reads: link | key shared:scale
-  also cites: comparative-arity.md#factor, comparative-arity.md#factor
+  also cites: comparative-arity.md#factor
   accept: zazozon zalazun zoel gelazem hradol.
   teach: zazozon zalazun zoel gelazem hradol. ; zalazun zazozon zoel gelazem hrudol.
   reject: zazozon zalazun zoel gelazem hradol blragel. (slotlessHost)
@@ -276,7 +274,6 @@ row overlay.respectively.nextDescriber | word | allowed
   slot: w root respectively {overlay.pairing}
   reads: link | key overlay:pairing:nextDescriber
   solve: fn Translator.verbJoin | heads T[v] over verb :- member(ls(Id, P), X, k)
-  also cites: list-structure.md#respectively, list-structure.md#respectively
   accept: zazozon zalazun zal dogozel dodozel wubam dal vayebel.
   teach: zazozon zalazun zal dogozel dodozel wubam dal vayebel. ; zazozon zalazun wubam zal dogozel dodozel dal vayebel. ; zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel. ; zazozon zalazun zahelan zal dogozel dodozel debezel wubam dal vayebel.
 row sentence.verbJoinClose.W | placement | allowed
@@ -289,7 +286,6 @@ row sentence.adjectiveJoinClose.W | placement | allowed
   slot: w {overlay.pairing}
   template: [list] items:g+ pairing:(w {overlay.pairing}) join:(g {parser.JOIN_SERIES})
   at: listLast
-  also cites: list-structure.md#respectively, list-structure.md#respectively
   exception to: longer-chains.md#complex-chaining
   accept: zazozon zalazun zal gelazem gamezem wubam gal.
   teach: zazozon zalazun zal gelazem gamezem wubam gal. ; zazozon zalazun zal gewem blagayul guzemel wubam gal.
@@ -298,7 +294,7 @@ row joinDetail | partner | allowed | rejects joinDetail
   partner: after root and {parser.JOIN_SERIES} -l|m [required, adjacent]
   at: listLast
   predicate: enforceRespectively (kept as code)
-  also cites: list-structure.md#respectively, list-structure.md#respectively, join-limits.md#allowed-joins-by-pos
+  also cites: join-limits.md#allowed-joins-by-pos
   exception to: overlay.respectively.nextDescriber
   accept: zazozon zalazun zal dogozel dodozel wubam dal vayebel.
   teach: zazozon zalazun zal dogozel dodozel wubam dal vayebel. ; zazozon zalazun zal vowurol veruvol wubam val.
@@ -317,7 +313,6 @@ row respectivePartner | partner | allowed | rejects respectivePartner
   at: listLast
   count: 2 or more of root and {parser.JOIN_SERIES} in unitList
   predicate: enforceRespectively (kept as code)
-  also cites: list-structure.md#respectively
   accept: zazozon zalazun zahelan zal dogozel dodozel debezel wubam dal vayebel.
   teach: zazozon zalazun zahelan zal dogozel dodozel debezel wubam dal vayebel.
   reject: zazozon zalazun zahelan zal dogozel dodozel wubam dal vayebel.

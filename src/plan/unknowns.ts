@@ -56,6 +56,8 @@ const MOST_ROUNDS = 3;
 
 /** What stands for the thing that the person names, in the steps after the question. */
 const ANSWER = "answer";
+/** What stands for the thing that a question of the plan finds out. */
+export const answerIn = (application: string): Value => ({ type: "handle", application, id: ANSWER });
 export const isAnswer = (v: Value): boolean => v.type === "handle" && v.id === ANSWER;
 
 const asFact = ({ says, of, so }: Wanted, is = true): Fact => ({ says, of, so: so === is ? "yes" : "no" });
@@ -477,7 +479,7 @@ class Forks {
     const words = new Set(step.call.roles.flatMap((r) => (r.tag && takesWord(step.tool, r) ? [valueKey(step.step.things[r.tag]!)] : [])));
     for (const [i, thing] of fact.of.entries()) {
       if (thing.type !== "handle" || !said.has(valueKey(thing)) || words.has(valueKey(thing))) continue;
-      const answer: Value = { type: "handle", application: thing.application, id: ANSWER };
+      const answer = answerIn(thing.application);
       const could = [...copy.things.values()].filter((v) => v.type === "handle" && truthOf(copy, fact.says, fact.of.map((o, j) => (j === i ? v : o))) !== "no");
       const bans = await Promise.all(could.map((one) => this.asking.banned?.(withThing(step, thing, one))));
       if (bans.some((ban) => ban !== undefined)) continue;

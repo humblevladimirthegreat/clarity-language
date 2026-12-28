@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { before, describe, it } from "node:test";
 
 import { readRequired } from "../fs-required.js";
+import { SANDBOX } from "../game/scene.js";
 import { manifest } from "../game/test-goals.js";
 import { gameOf, hosted, LEAVE, ranIn } from "../game/test-planned.js";
 import { readActions } from "../interpret/actions.js";
@@ -51,6 +52,13 @@ const linesOf = async (goal: string, more: Parameters<typeof made>[1] = {}): Pro
 const [GIFT, AWAY, BOOK] = ["zalazun dumewel vohurol.", "zuwen al blurahal.", "zahelan danal vohurol."];
 
 describe("a plan for a goal", () => {
+  it("looks up a thing that no adjective tells from another, and says so before the steps", async () => {
+    // A second bell, all that Alazun holds. The plan is about that one, and nothing in its goal speaks of the first.
+    const game = gameOf([...SANDBOX.things, { id: "bell2", thing: "bell", place: { heldBy: "guard" } }]);
+    const planned = await makePlan({ goal: "zeboral gwedohurol blalazun vuzuvem vul.", session: hosted(game, LEAVE, []), agent: "ezuyon", functions: manifest.functions, rules, store: { log: PACK.log, application: manifest.application, closed: true }, when: { now: 0, zone: "UTC" } });
+    assert.deepEqual(planned.kind === "searched" ? formatPlanned(planned).slice(0, 4) : planned, ["yel zalazun dar dwel vohurol. yol dwer verewul.", "", "     It looks up the bell: Alazun holds which one?", "  1  Ezuyon unmakes the bell."]);
+  });
+
   it("comes with its English, why each step is there, and the most calls", async () => {
     assert.deepEqual(await linesOf(GIFT), [
       "yol dumewel velobal. yol xan dumewel vewal balazun.",

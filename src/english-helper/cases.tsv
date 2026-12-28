@@ -118,6 +118,13 @@ Uzozen sees cats up to but not including five.	to	shape:{parser.HOOK_EXTRA_NOUN.
 Uzozen sees at most five cats.	at most five	form:gruwal	*at most* reaches the ray on −∞
 Uzozen sees at most five cats.	at most five	form:{parser.HOOK_EXTRA_NOUN.toward}	*at most* keeps five in with `oel`
 Uzozen sees at least two cats.	at least two	form:{parser.HOOK_EXTRA_NOUN.toward}	*at least* keeps two in with `oel`
+# Percents: a row's own percent gives way to the input's, and a percent is never spelled as a count
+30% of the cats sleep.	30% of the cats	form:g+30%	the row in shorthand is respelled with the input's percent
+30% of the cats sleep.	30% of the cats	form:gragemoyol	the number's own word ends its digits in the percent syllable
+30% of the cats sleep.	30% of the cats	link:measures-and-percent.md#percent-and-percentage-points	a percent links its own section
+2.5% of the cats sleep.	2.5% of the cats	form:g+2.5%	a percent keeps its decimal
+Thirty percent of the cats sleep.	Thirty percent of the cats	form:g+30%	*thirty percent* is one number word, as *30%* is
+30% or more of the cats sleep.	30% or more	form:zragemoyol	a percent matches a row with a written count
 Uzozen's second child runs.	second child	form:growabal	birth order is an ordinary rank before the kin number
 Uzozen's fourth child runs.	fourth child	form:growabal	a birth-order row leaves the kin number alone
 Uzozen's aunt runs.	aunt	form:growubayadol	*aunt* has a kin row

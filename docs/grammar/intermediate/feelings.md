@@ -186,7 +186,7 @@ row reading.feelingStake | predicate | allowed
   slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
   reads: structure | key reading:feelingStake
   predicate: addFeelingHost (kept as code)
-  also cites: feelings.md#emotion-compose, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urges
+  also cites: feelings.md#emotion-compose, how-you-feel.md#urge-landmark, how-you-feel.md#urges
   accept: thunathulam blazozon.
   teach: thunathulam blazozon. ; zonal wawethumam goyom blazozon.
 row reading.feelingLandmark | predicate | allowed

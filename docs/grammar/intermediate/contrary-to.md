@@ -55,7 +55,7 @@ row sentence.hookUnit.zone | placement | allowed
   prefer: slot zones | realizer zoneGloss
   predicate: isZoneStance (kept as code)
   solve: fn zoneOf
-  also cites: contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#contrary-to-stance, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, contrary-to.md#contrary-to-say, contrary-to.md#channel-zone, dated-channel.md#counting-from-now
+  also cites: contrary-to.md#channel-zone, contrary-to.md#contrary-to-say, dated-channel.md#counting-from-now
   exception to: contrary-to.md#contrary-to-stance
   accept: zazozon vowurol uom thagom.
   teach: zazozon vowurol uom thagom. ; yol vowurol uom thagom. ; yel zazozon vowurol uom thagom. ; zazozon vowurol uom thagom thomam. ; zazozon theguyom vowurol uom thagom. ; uom thagom zual godozel vowurol. ; zazozon vowurol uom thebam. ; zazozon vowurol uom thabem. ; zazozon vowurol uom thubom. ; zazozon vowurol uom hwuvul. ; zazozon vowurol uom theguyom. ; zazozon vowurol uom theyom blarl zalazun vezuvel. ; zazozon vezuyol balazun uom hwubum. ; zazozon vowurol uom thebam blalazun. ; zazozon vowurol uom thevum blazurom grubal.
@@ -253,7 +253,6 @@ rows: 1 (src/grammar/residue/contrary.ts)
 row sentence.hUnitRule.Held | placement | allowed
   slot: th
   template: [clause] hook:(hook vowels closeBack -m job zone) holder:(th {parser.HOLDER_HOST_KINDS} +x) intention:th
-  also cites: contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder
   accept: zazozon vowurol uom theyomalazun thagom.
   teach: zazozon vowurol uom theyomalazun thagom. ; zazozon vowurol uom thebamalazun. ; verulal. zazozon vowurol uom theyomalazun.
 -->

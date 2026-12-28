@@ -38,7 +38,7 @@ row word.family.hookCompound | word | allowed
   template: [word] ROOT:root ending:l|m HOOK:{parser.HOOK_EXTRA_NOUN}
   reads: label | key wordFamily:hookCompound
   prefer: realizer stemLabel
-  also cites: hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, review-advanced.md#advanced-what-changes, hook-compounds.md#hook-prefixes
+  also cites: review-advanced.md#advanced-what-changes, hook-compounds.md#hook-prefixes
   accept: zazozon dezahol vowurolul.
   teach: zazozon dezahol vowurolul. ; zazozon dezahol vowurolum. ; zalazun guoxowurolul. ; zazozon dabowum vowuroluel.
 -->
@@ -136,7 +136,6 @@ rows: 2 (src/grammar/hooks/joined.ts)
 row word.xFamily.hookPrefix | word | allowed
   template: [word] PoS:g|z|d|b|h HOOK:ao|ae|oe|ua|ue|uo|a|e|o|u seam:x|mx ROOT:root ((x:x ROOT:root))* reach:tha|the|tho|thu|thao|thae|thoe|thua|thue|thuo? ending:l|m|n|r plural:x?
   reads: label | key xFamily:hookPrefix
-  also cites: hook-compounds.md#hook-prefixes
   accept: zazozon guoxuvuvul.
   teach: zazozon guoxuvuvul. ; zazozon gexohahal. ; zazozon gemxohahal. ; zuoxuvuvul vowurol. ; zazozon vowurol hoexohahal. ; zuoxuvuvul vowurol. zuoxuvuvur vezuvel. ; zalazun guoxuvuvuthul.
 row hookPrefixSlot | word | open | rejects hookPrefixSlot

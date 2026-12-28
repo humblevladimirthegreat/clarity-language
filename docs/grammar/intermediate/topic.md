@@ -43,7 +43,6 @@ row reserved.topicOnlyQuestion | predicate | closed | rejects topicOnlyQuestion
   predicate: enforceVerbless (kept as code)
   decision: D-31
   advice: For a throwaway *And you?* after a sentence, ask `yel zazozon zam.`, which leaves the topic where it was.
-  also cites: topic.md#topic
   accept: xazozon.
   teach: xazozon.
   reject: yel xazozon.
@@ -130,12 +129,12 @@ row resolve.topic.bound | binding | allowed
   slot: z|d|b root ale -n
   depends on: antecedent
   reads: link | key anaphor:topic
-  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-question, topic.md#topic-dependents, topic.md#topic-groups, universals-domains.md#generic-neighbors
+  also cites: topic.md#topic, topic.md#topic-return, topic.md#topic-question, topic.md#topic-dependents, topic.md#topic-groups, universals-domains.md#generic-neighbors
   accept: xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol.
   teach: xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol. ; xodozel zazozon dalen vayebel. zalen veruvol. zazozor vehohel. ; xazozon zalen vowurol. zalazun veruvol. zalen vehohel. ; xazozon zalen dalen vayebel. ; xazozon zodozel om blalen vowurol. ; xazozon zalenx vowurol. ; zazozon dodozel vayebel. xodozer zalen veruvol. ; xalazun zazozon vezuyol darl zalen vowurol.
 row topicUnbound | predicate | allowed | rejects topicUnbound
   bind: topic unbound
-  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-return, topic.md#topic-return, sentence-linkers.md#sentence-linkers, topic.md#topic-dependents, topic.md#topic-question
+  also cites: topic.md#topic, topic.md#topic-return, sentence-linkers.md#sentence-linkers, topic.md#topic-dependents, topic.md#topic-question
   accept: xazozon zalen vowurol.
   teach: xazozon zalen vowurol. ; zazozon vowurol. zalazun veruvol. xazozor zalen vehohel.
   reject: hehugom blazozon zalazun vowurol. zalen veruvol. (topicUnbound)

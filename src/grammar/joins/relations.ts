@@ -322,7 +322,7 @@ export const grammar = {
   prose: {
     judged: ["join-relations.md"],
     noise: [
-      { anchor: "join-relations.md#join-relations", quote: "After `hewem` the `bl-` word only names what the act is compared to", why: "a reading claim about `hewem`, a relation of another page; no form is ruled out" },
+      { anchor: "join-relations.md#join-relations", quote: "After `hewem` the `bl-` word only names what the act is compared to: `zazozon hewem blalazun vozuyel` is *Azozon sings like Alazun*, and the last row of the table has the same sentence with `hoen`.", why: "a reading claim about `hewem`, a relation of another page; no form is ruled out" },
     ],
     pending: [],
   },

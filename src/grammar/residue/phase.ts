@@ -287,7 +287,7 @@ export const grammar = {
     judged: ["already-still-yet.md"],
     noise: [
       { anchor: "already-still-yet.md#already-still-not-yet-no-longer", quote: "You say how far a change has come by now with four words, for *already*, *still*, *not yet*, and *no longer*.", why: "names the four words; no form is ruled out" },
-      { anchor: "already-still-yet.md#stage-of-change", quote: "English *already*, *still*, *not yet*, and *no longer* don't place an event in time", why: "a reading claim about English; no form is ruled out" },
+      { anchor: "already-still-yet.md#stage-of-change", quote: "English *already*, *still*, *not yet*, and *no longer* don't place an event in time: each compares what is true *now* with a change that has or hasn't come.", why: "a reading claim about English; no form is ruled out" },
       { anchor: "already-still-yet.md#already-still-not-yet-no-longer", quote: "For *has ever*, you pair *already* with *sometimes*; for *has never*, *never* alone is enough.", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.already.adverb` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "English *has ever* and *has never* are about whether something happened at least once, at no particular time.", why: "a reading claim about English; no form is ruled out" },
       { anchor: "already-still-yet.md#ever-never", quote: "For *has never*, `hal` (*never*) alone is the plain form.", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.already.adverb` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },

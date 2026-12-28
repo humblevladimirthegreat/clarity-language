@@ -64,6 +64,8 @@ export type TaggedTerm = {
   /** Numbers: what this word alone counts (*three*, *3* → 3; *third* → 3 with `ordinal`). */
   value?: number;
   ordinal?: boolean;
+  /** A number written as a percent (*30%*, *thirty percent*): `value` is the figure before the sign, 30. */
+  percent?: boolean;
 };
 
 /** What the clause's verbs say as a whole: tense, aspect, modals, negation, and question. */
@@ -181,6 +183,7 @@ function toTerm(t: JsonTerm, input: string, initial: boolean): TaggedTerm {
     const value = (nlp(t.text).numbers().get() as unknown[])[0];
     if (typeof value === "number") term.value = value;
     if (t.tags.includes("Ordinal")) term.ordinal = true;
+    if (t.tags.includes("Percent")) term.percent = true;
   }
   return term;
 }
@@ -249,6 +252,19 @@ function nounAfterAmount(terms: TaggedTerm[]): void {
   });
 }
 
+/** A lone number and the *percent* or *per cent* after it are one word, as *30%* is; a number of several words (*fifty-five percent*) stays apart. */
+function joinPercents(terms: TaggedTerm[]): void {
+  for (let i = 0; i < terms.length; i++) {
+    const term = terms[i]!;
+    if (term.cls !== "number" || term.value === undefined || term.ordinal || terms[i - 1]?.cls === "number") continue;
+    const words = terms[i + 1]?.normal === "percent" ? 1 : terms[i + 1]?.normal === "per" && terms[i + 2]?.normal === "cent" ? 2 : 0;
+    if (!words) continue;
+    const normal = `${term.value}%`;
+    const text = [term, ...terms.splice(i + 1, words)].map((t) => t.text).join(" ");
+    Object.assign(term, { text, normal, lemma: normal, percent: true });
+  }
+}
+
 /** Sentences → clauses → tagged words, with forced readings applied. */
 export function tagEnglish(input: string): TaggedSentence[] {
   const forced: { word: string; kind: keyof typeof FORCE_TAG }[] = [];
@@ -291,6 +307,7 @@ export function tagEnglish(input: string): TaggedSentence[] {
         // An expanded contraction leaves an empty term tagged Negative: *couldn't* → *could* + *not*.
         if (!term.normal && term.tags.includes("Negative")) Object.assign(term, { text: "not", normal: "not", lemma: "not", cls: "negative" });
       }
+      joinPercents(terms);
       verbBeforeTo(terms);
       nounAfterAmount(terms);
       return { text: clause.text().trim(), terms, features: features(clause, terms, question) };
@@ -299,11 +316,11 @@ export function tagEnglish(input: string): TaggedSentence[] {
   }) as TaggedSentence[];
 }
 
-/** A cue phrase as the words the tagger would see: lowercase, contractions expanded (`can't` → `can`, `not`). */
+/** A cue phrase as the words the tagger would see: lowercase, contractions expanded (`can't` → `can`, `not`), a percent with its sign (`25%`). */
 export function cueWords(text: string): string[] {
   const doc = nlp(text);
   doc.contractions().expand();
   return ((doc.json({ terms: { normal: true } }) as { terms: { normal: string }[] }[]).flatMap((s) => s.terms.map((t) => t.normal)))
-    .map((w) => w.replace(/[^\p{L}\p{N}'’-]/gu, ""))
+    .map((w) => w.replace(/(?!(?<=\d)%)[^\p{L}\p{N}'’-]/gu, ""))
     .filter(Boolean);
 }

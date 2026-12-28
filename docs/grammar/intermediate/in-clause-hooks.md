@@ -51,7 +51,7 @@ row hookJob.clause | word | allowed
   reads: detail:hook | key hookJob:clause
   prefer: slot afterFirstPhrase | realizer rangeDetail
   solve: fn hookedClaims
-  also cites: in-clause-hooks.md#in-clause, ranges.md#number-ranges, in-clause-hooks.md#parallel-chains, hooks.md#instead-el, hooks.md#except-ul, hooks.md#including-am-al, hooks.md#rather-ol, hooks.md#closed-open, hooks.md#closed-open
+  also cites: ranges.md#number-ranges, in-clause-hooks.md#parallel-chains, hooks.md#instead-el, hooks.md#except-ul, hooks.md#including-am-al, hooks.md#rather-ol, hooks.md#closed-open
   accept: zalazun al zazozon vowurol.
   teach: zuvayal ul zazozon vuguyol. ; zazozon gadamul el guzemel. ; zuvayal al zazozon vowurol. ; zragel al zrazal ; zazozon gadamul ol guzemel. ; zuvayal um zazozon ; zuvayal am zazozon vowurol. ; zuvayal am zazozon ul zalazun ; zuvayal ul zazozon ul zalazun vowurol. ; zuvayal al zazozon al zalazun vowurol. ; zuvayal al zazozon zalazun zal vowurol. ; zodozel el zogozel zebezel zam
 -->
@@ -157,7 +157,7 @@ row sentence.hookUnit.W | placement | allowed
   slot: w
   template: [clause] detail:w+ hook:hook body:…*
   prefer: slot beforeHost
-  also cites: in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, ranges.md#ranges, in-clause-hooks.md#hook-w
+  also cites: ranges.md#ranges
   exception to: sentence.leftEdge.W
   accept: zuvayal wuzugom ul zazozon vuguyol.
   teach: zuvayal wuzugom ul zazozon vuguyol. ; zalazun wemem al zazozon vowurol. ; zodozel vezuvel wal al blohahal. ; wal al blohahal zodozel vezuvel. ; zazozon wemem oel zahelan vowurol.
@@ -236,7 +236,7 @@ row hookJob.resume | word | allowed
   reads: link | edge hookJob:resume
   prefer: slot resumes
   solve: fn resumedDetails
-  also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back, in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume
+  also cites: hooked-joins.md#hooked-joins-point-back
   exception to: in-clause-hooks.md#hook-resume
   accept: zazozon vowurol al blohahal. zalazun guzemel ar.
   teach: zazozon vowurol al blohahal. zalazun guzemel ar. ; zazozon vehohel el blohahal. zalazun vehohel er. ; zodozel vezuvel al blohahal. zodozer veruvol ur. ; zodozel vezuvel al blohahal. zogozel vezuvel ar. ; zazozon vuguyol ol bluvayal. zalazun vuguyol or. ; zazozon vehohel el blohahal. zalazun vehohel el bledohel. zahelan vehohel er. ; zalazun vehohel er.
@@ -254,7 +254,6 @@ row hook.throughThere | word | allowed
   teach: zazozon vowurol uel blohahal. zalazun vowurol uer.
 row hook.towardThere | word | allowed
   slot: root towardThere {closed.pointBackHook} job resume
-  also cites: in-clause-hooks.md#hook-resume
   accept: zazozon vowurol oel blohahal. zalazun vowurol oer.
   teach: zazozon vowurol oel blohahal. zalazun vowurol oer.
 row hook.outOfThere | word | allowed
@@ -277,7 +276,6 @@ row stackedPointBackBeforeVerb | placement | open | rejects stackedPointBackBefo
   at: beforeVerb (when before not hook|linker [required, adjacent])
   note: Right after a phrase before the verb, `aer` would be *somewhere on*, *on some …*, or a point-back, with no guess between them: only a range hook with `-r` stands for one value between two phrases.
   advice: Say it after the verb (`zazozon grazal vayebel aer.`).
-  also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume
   exception to: hookJob.resume
   accept: zazozon grazal vayebel aer.
   teach: zazozon vehohel ael blehohel. zalazun vehohel aer.

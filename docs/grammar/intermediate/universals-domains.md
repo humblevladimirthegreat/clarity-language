@@ -27,7 +27,7 @@ Page shape read by code:
 - movedFrom entries (8): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #talking-about-a-whole-kind: 2 grammar row cites (src/grammar/)
-- #universals-domains-generics: 1 rejection, 2 interpreter classes, 1 frame key, 50 grammar row cites (src/grammar/)
+- #universals-domains-generics: 1 rejection, 2 interpreter classes, 1 frame key, 49 grammar row cites (src/grammar/)
 - #not-every: 37 grammar row cites (src/grammar/)
 - #kind-reference: 1 construction home, 1 rejection, 1 interpreter class, 27 grammar row cites (src/grammar/)
 - #generic-neighbors: 9 grammar row cites (src/grammar/)
@@ -59,7 +59,7 @@ row shared.kind | partner | allowed
   at: afterListJoin
   reads: link | key shared:kind
   solve: fn Translator.body | [member] holds(T[X]) :- holds(C[X]), on(Id). [label] holds(C[X]) :- holds(L[X]), on(Id).
-  also cites: set-joins.md#set-joins-with-one-item-or-none, rank-joins.md#invert-u-stacks, universals-domains.md#not-every, universals-domains.md#kind-domains, universals-domains.md#universals-domains-generics, universals-domains.md#universals-domains-generics
+  also cites: set-joins.md#set-joins-with-one-item-or-none, rank-joins.md#invert-u-stacks, universals-domains.md#not-every, universals-domains.md#kind-domains
   accept: zual gogozel vezuvel.
   teach: yol duel gogozel vohurol. ; zual gogozel vehohel. ; zual gwuzowurol vozuyel. ; zual gwedanam blayan vezuvel. ; zual gwedanam bluwen vezuvel. ; zual gogozel
 row pluralKindAfterUniversal | partner | allowed | rejects pluralKindAfterUniversal
@@ -377,7 +377,6 @@ row tagNegatedEvery | partner | closed | rejects tagNegatedEvery
   predicate: enforceFenceTag (kept as code)
   decision: D-73
   advice: For *some cat A does not …*, write `zogozel zwal … vul`.
-  also cites: universals-domains.md#bound-tags
   accept: zogozel zwal vezuvel vul.
   teach: zogozel zwal vezuvel vul.
   reject: zual gogozel zul zwal vezuvel.
@@ -386,7 +385,7 @@ row tagBoundExpired | binding | closed | rejects tagBoundExpired
   bind: tag expired
   decision: D-72
   advice: Keep the recall inside the reach (`zual gogozel zwal vezuvel thohem blarl zwar guzemel`).
-  also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, word-reach.md#reach-sizes, word-reach.md#boxes, word-reach.md#past-the-period
+  also cites: word-reach.md#reach-sizes, word-reach.md#boxes, word-reach.md#past-the-period
   accept: zual gogozel zwal vezuvel thohem blarl zwar guzemel.
   teach: zual gogozel zwal vezuvel thohem blarl zwar guzemel. ; zogozel zwal vezuvel. zwar guzemel. ; zodozel zwal vowurol. zual gogozel zwal vezuvel. zwar guzemel. ; zur zwal vowurol. zwar vehohel.
   reject: zual gogozel zwal vezuvel. zwar guzemel.

@@ -6,6 +6,7 @@
 // as wide as its sentence is claim-checks.ts's to check, and that it quotes whole sentences `quoteProblem`'s
 // (src/lint/claim-sentences.ts).
 import { assertNever, invariant } from "../assert.js";
+import { memberJobs, memberText } from "../forms/set-jobs.js";
 import { scanWordTokens } from "../forms/span-scan.js";
 import { WordParseError } from "../forms/word.js";
 import { ConstructionError } from "../parse/enforce.js";
@@ -140,9 +141,9 @@ export type LeftOut = { count: number; words: string[] };
 /**
  * What trying a claim gave: how many fills it was tried on, with the first few, those that break it, each fill that
  * found no word, and the words left out by rule (`leftOut`), by rule in the first of two frames (`first`) and by the
- * reason the solver can't answer them (`unanswered`). `fault` is the word of the frame a claim by a `WordFault` found at fault.
+ * reason the solver can't answer them (`unanswered`). `fault` is the word of the frame a claim by a `WordFault` found at fault, and `widened` says that some answer needed the claim's `widen`.
  */
-export type ClaimRun = { tried: number; words: string[]; broken: Break[]; empty: string[]; leftOut: Record<string, LeftOut>; first: Record<string, LeftOut>; unanswered: Record<string, LeftOut>; fault?: string };
+export type ClaimRun = { tried: number; words: string[]; broken: Break[]; empty: string[]; leftOut: Record<string, LeftOut>; first: Record<string, LeftOut>; unanswered: Record<string, LeftOut>; fault?: string; widened?: true };
 
 /** How many words a run keeps to show. */
 const SHOWN_WORDS = 6;
@@ -151,20 +152,44 @@ const keep = (words: string[], word: string): void => {
   if (words.length < SHOWN_WORDS) words.push(word);
 };
 
-/** What the solver says of a sentence after a text: its verdict (`SolveVerdict`) and the constructions of the text it left out, or why one of them is no sentence. */
-export type Answered = { verdict: string; left: readonly string[] } | (Outcome & { ok: false });
+/** What the solver says of a sentence after a text: its verdict (`SolveVerdict`) and the constructions of the text it left out, but for the act of a question or a command, which claims nothing, or why one of them is no sentence. `widened`: the verdict needed the `widen` switch. */
+export type Answered = { verdict: string; left: readonly string[]; widened?: boolean } | (Outcome & { ok: false });
 
 /** How a claim's engine answers: the parser on one text, and the solver on a text and a sentence. */
 export type Engine = { parse: (text: string) => Outcome; solve?: (given: string, sentence: string) => Answered };
 
-/** A frame with its gap filled; a gap that stands twice takes the same words. */
-export const filled = (frame: string, words: string): string => frame.replaceAll("…", words);
+/** A gap of a frame, with the ending it puts on the fill's word, by its job, where it names one (`…-resume`). */
+const GAP = /…(?:-([A-Za-z]+))?/g;
+const ENDINGS = "parser.WORD_ENDING_CONSTRUCTIONS";
+
+/** The letters of the ending a gap names, in any case, since the word scanner lowercases a frame. */
+function endingOf(job: string): string {
+  const named = memberJobs(ENDINGS).find((ending) => ending.toLowerCase() === job.toLowerCase());
+  invariant(named, () => `…-${job} names no ending by its job (${memberJobs(ENDINGS).join(", ")})`);
+  return memberText(ENDINGS, named);
+}
+
+/** A word on another ending, in place of the one after its last vowel; a plural `-x` stays (`zowalx` → `zowarx`). */
+function onAnother(word: string, job: string): string {
+  const [, stem, plural] = /^(\S*[aeiou])[^aeiou\s]+?(x?)$/.exec(word) ?? []; // fallback: the fill is no one word with an ending
+  invariant(stem !== undefined, () => `…-${job} puts an ending on one word, and the gap holds "${word}"`);
+  return stem + endingOf(job) + plural;
+}
+
+/** A frame with its gap filled. A gap that stands twice takes the same words, and one that names an ending (`…-resume`) the same word on that ending. */
+export const filled = (frame: string, words: string): string => frame.replace(GAP, (_, job?: string) => (job === undefined ? words : onAnother(words, job)));
+
+/** A frame as a page writes it, the ending of a gap by its letters (`…-r` for `…-resume`). */
+export const spelledFrame = (frame: string): string => frame.replace(GAP, (gap, job?: string) => (job === undefined ? gap : `…-${endingOf(job)}`));
+
+/** The words that the gaps with an ending make of a fill of a claim. */
+export const wordsOnEndings = (claim: TriedClaim, words: string): string[] => framesOf(claim).flatMap((frame) => [...frame.matchAll(GAP)]).flatMap(([, job]) => (job === undefined ? [] : [onAnother(words, job)]));
 
 /** A word of a frame: which it is, and how the frame writes it. */
 type FramePlace = { at: string; word: string };
 
-/** What a fill comes to: it holds (`fault`, by the fault of that word), it breaks the claim, or a rule or a reason the claim lists leaves it out. */
-type Result = { holds: true; fault?: FramePlace } | { breaks: Break } | { leaves: "leftOut" | "first" | "unanswered"; by: string };
+/** What a fill comes to: it holds (`fault`, by the fault of that word; `widened`, by a step the claim's `widen` allows), it breaks the claim, or a rule or a reason the claim lists leaves it out. */
+type Result = { holds: true; fault?: FramePlace; widened?: boolean } | { breaks: Break } | { leaves: "leftOut" | "first" | "unanswered"; by: string };
 
 /** What the parser's refusal of a text comes to: a word left out when the claim lists the rule. */
 function refusal(at: "leftOut" | "first", rules: readonly string[] | undefined, outcome: Outcome & { ok: false }, broken: Break): Result {
@@ -222,9 +247,10 @@ function solvedResult(claim: SolvedClaim, { text: fill, words }: TriedText, solv
   const [[given, sentence], guard] = questionsOf(claim, fill) as [[string, string], [string, string]?];
   const said = solve(given, sentence);
   const wrong = wrongAnswer(said, "follows" in claim ? "yes" : claim.answer);
-  const unread = guard && wrongAnswer(solve(...guard), "yes");
+  const guarded = guard && solve(...guard);
+  const unread = guarded && wrongAnswer(guarded, "yes");
   const why = wrong ?? (unread && `${unread} where \`yesFrom\` must give yes`);
-  if (why === undefined) return { holds: true };
+  if (why === undefined) return { holds: true, widened: [said, guarded].some((answer) => answer && "verdict" in answer && answer.widened) };
   const reason = isAgainst(said, claim) ? undefined : claim.unanswered?.find((slot) => {
     invariant(words, () => `${given}: the words of a claim with an \`unanswered\` came without their readings`);
     return words.some((word) => matchesSlot(slot, word, options.tables));
@@ -283,7 +309,9 @@ export function tryClaim(claim: TriedClaim, options: PoolOptions, engine: Engine
       tried++;
       keep(run.words, row.text);
       if ("breaks" in result) run.broken.push(result.breaks);
-      if (!("holds" in result) || !result.fault) continue;
+      if (!("holds" in result)) continue;
+      if (result.widened) run.widened = true;
+      if (!result.fault) continue;
       fault ??= result.fault;
       if (result.fault.at !== fault.at) run.broken.push({ fill: row.text, text: filled(framesOf(claim)[0]!, row.text), why: `the fault of ${result.fault.word}, and of ${fault.word} with other words` });
     }
@@ -338,6 +366,7 @@ export function runProblem(claim: TriedClaim, run: ClaimRun): string | undefined
     ...(("worksIn" in claim && claim.firstLeavesOut) || []).filter((id) => !Object.hasOwn(run.first, id)).map((id) => `\`firstLeavesOut\` lists ${id}`),
     ...(("given" in claim && claim.unanswered) || []).filter(({ why }) => !Object.hasOwn(run.unanswered, why)).map(({ why }) => `\`unanswered\` says "${why}"`),
   ];
+  if ("given" in claim && claim.widen && !run.widened && !run.broken.length) return "`widen` is on, and no answer needs it: take it off";
   if (idle.length) return `${idle.join(", ")}, which leaves no word out: take it off`;
   if (claim.pending !== undefined) return run.broken.length ? undefined : `is pending and holds (${run.tried} tried): take its \`pending\` off`;
   return run.broken.length ? `${run.broken.length} of ${run.tried} tried break it: ${breaksText(run.broken)}` : undefined;

@@ -46,7 +46,7 @@ row sentence.hookUnit.ExtraNoun | placement | allowed
   reads: detail:place | key hookJob:extraNoun
   prefer: slot detailsAfter | realizer extraNounDetail
   predicate: hookJob (kept as code)
-  also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#discourse-hooks, locative-relations.md#locative-relations, locative-relations.md#locative-relations, extra-noun-hooks.md#abstract-landmarks, fill-ask-jobs.md#where, fill-ask-jobs.md#how, here-there.md#place-indefinites, here-there.md#deixis, hooks.md#since, proper-names.md#titled-phrases, universals-domains.md#universals-domains-generics, ranges.md#ranges
+  also cites: hooks.md#extra-noun, hooks.md#discourse-hooks, locative-relations.md#locative-relations, extra-noun-hooks.md#abstract-landmarks, fill-ask-jobs.md#where, fill-ask-jobs.md#how, here-there.md#place-indefinites, here-there.md#deixis, hooks.md#since, proper-names.md#titled-phrases, universals-domains.md#universals-domains-generics, ranges.md#ranges
   exception to: hookJob.span
   accept: zazozon ul blezahol vowurol oel bledavol.
   teach: zazozon ul blezahol vowurol oel bledavol. ; zagayul al blabahal vehohel. ; zodozel vezuvel al blohahal. ; zazozon vowurol oel blohahal. ; zodozel al blohahal. ; al blohahal zazozon vowurol. ; zazozon vowurol el blohahal blezahol blal. ; zazozon vowurol al blohahal em bluwen. ; zazozon al blohahal vowurol em bluwen. ; zazozon vozuyel aon bledudal. ; zazozon vehohel ul blozulul. ; zazozon vehohel ael blehohel. ; zalazun vavobol ual blaram. ; zodozel vezuvel el blar. ; zodozel em bluwen vehohel. ; yel el blar zahelan vowurol. ; yel aol blar zazozon varuyol. ; zual gogozel el blohahal vehohel. ; zazozon vowurol uel blohahal.
@@ -56,7 +56,6 @@ row hook.toward | word | allowed
   teach: zazozon vowurol oel blohahal.
 row hook.inTheDirectionOf | word | allowed
   slot: root inTheDirectionOf {parser.EXTRA_NOUN_HOOKS} job extraNoun
-  also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m
   accept: zazozon vowurol oem blohahal.
   teach: oem blohahal
 row hook.outOf | word | allowed
@@ -81,7 +80,6 @@ row hook.through | word | allowed
   teach: zazozon vowurol uel blohahal.
 row hook.byWayOf | word | allowed
   slot: root byWayOf {parser.EXTRA_NOUN_HOOKS} job extraNoun
-  also cites: extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m
   accept: zazozon vowurol uem blohahal.
   teach: uem blohahal
 -->

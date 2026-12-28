@@ -5,6 +5,7 @@
  * evaluator's (src/interpret/evaluate.ts), through the sentence's tree (tree.ts). Browser-safe: no Node APIs.
  */
 import { assertNever, invariant } from "../assert.js";
+import { sitesOf, termAt } from "../generic-ui/sites.js";
 import { partWords, readingPart, termPart, walkOwnText, type Part } from "../interpret/list-walk.js";
 import type { ClaimRole } from "../interpret/host.js";
 import { roleEvent } from "../interpret/steps.js";
@@ -83,10 +84,27 @@ export const END = { pick: "end", done: "done", undone: "not-done" } as const;
 const to = (id: StateId, actions: MachineAction[] = []): Move => ({ target: `#${id}`, ...(actions.length ? { actions } : {}) });
 const record = (sentence: ReadingId, why: Undone["why"], at: string): MachineAction => ({ type: "undone", params: { sentence, why, at } });
 
-/** The words of a part of a reading as the plan has them, in text order, with the tags given in it. */
-function wordsOf(part: Part, reading: Reading): string {
+/** The words under some terms, those of their own details included. */
+function wordsUnder(terms: readonly (Term | undefined)[]): Set<LexWord> {
+  const words = new Set<LexWord>();
+  walkOwnText(terms.flatMap((t) => (t ? [termPart(t, undefined)] : [])), (p) => partWords(p).forEach((w) => words.add(w)));
+  return words;
+}
+
+/** The words that the other steps of a sentence have in a role, or as a place, that this step says anew. */
+function replacedIn({ claim }: Reading, steps: readonly PlanStep[]): Set<LexWord> {
+  const sites = sitesOf(claim);
+  return wordsUnder(steps.flatMap(({ reading: other }) => sites.map((site) => termAt(other.claim, site)))).difference(wordsUnder(sites.map((site) => termAt(claim, site))));
+}
+
+/**
+ * The words of a part of a reading as the plan has them, in text order, with the tags given in it. A joined step also has
+ * the frames of the nouns that the steps before it brought in; those whose words are in `replaced` are left out.
+ */
+function wordsOf(part: Part, reading: Reading, replaced?: ReadonlySet<LexWord>): string {
   const words = new Set<LexWord>();
   walkOwnText([part], (p) => {
+    if (p.kind === "frame" && p.frame.words.some((w) => replaced?.has(w))) return false;
     partWords(p).forEach((w) => words.add(w));
     if (p.kind === "term") reading.links.filter((l) => l.kind === "tag" && l.tagged === p.term).forEach((l) => l.words.forEach((w) => words.add(w)));
   });
@@ -116,7 +134,7 @@ function commandStates(sentence: PlanSentence, exits: Exits): Record<StateId, Ma
       return wait.event ? { id, meta, on: { [`happened:${id}`]: [to(ok)] }, after: deadline } : { id, meta, after: { [`until:${id}`]: [to(ok)], ...deadline } };
     }
     const roles = Object.fromEntries(Object.entries(reading.claim.roles).flatMap(([role, term]) => (term ? [[role, wordsOf(termPart(term, undefined), reading)]] : [])));
-    const meta: StateMeta = { kind: "call", sentence: own, reading: reading.id, verb: step.verb, prohibition: step.prohibition, roles, words: wordsOf(readingPart(reading), reading) };
+    const meta: StateMeta = { kind: "call", sentence: own, reading: reading.id, verb: step.verb, prohibition: step.prohibition, roles, words: wordsOf(readingPart(reading), reading, replacedIn(reading, steps)) };
     return { id, meta, on: { [`done:${id}`]: [to(ok)], [`refused:${id}`]: [refused(id, "refused")] } };
   };
 

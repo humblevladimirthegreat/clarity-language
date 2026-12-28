@@ -86,6 +86,12 @@ export type Claim = {
   details: Detail[];
   /** A clause join: one reading per member, held by a list term (reader rule 1). */
   clauses?: Term;
+  /**
+   * The subject an instruction to the one told leaves out (`dorl vehohel`, stand-in-vowels.md#stand-in): a pointer to the
+   * outer sentence's `/b/`, on the stand-in's word (read-told.ts). The reading as written keeps it here, since no word of
+   * the claim says it; the normal pass makes it the subject.
+   */
+  told?: Term;
 };
 
 /** A construction that changes the claim's truth, force or owner: a speech act, a negation, a say word, a stance, a holder, a condition (interpreter.md#terms). */
@@ -423,6 +429,9 @@ export type Unread = {
   construction: string;
   key?: string;
   word?: LexWord;
-  /** `dropped`: no code of the reader met the word, and the word accounting found it missing (interpreter.md#every-word). */
-  reason: "noRow" | "unknownWord" | "unplaced" | "quoteParse" | "dropped";
+  /**
+   * `dropped`: no code of the reader met the word, and the word accounting found it missing. `doubled`: two parts of the
+   * reader each read the word as theirs (interpreter.md#every-word).
+   */
+  reason: "noRow" | "unknownWord" | "unplaced" | "quoteParse" | "dropped" | "doubled";
 };

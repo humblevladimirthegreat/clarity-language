@@ -13,6 +13,7 @@ import { isClear, lifting, owedIn, type Obeyed } from "./owed.js";
 import { comparing, isTrack, type Doer } from "./specific.js";
 import { isMet, relevanceOf, wantedKey, type Ended, type Ground, type Link, type Point, type LeftOut, type Relevance, type RelevanceAsking, type Track, type Wanted } from "./relevance.js";
 import { stateKey, type Fact, type Time, type TrialCopy } from "./trial-copy.js";
+import { Estimate, GOAL, bitOf, USE } from "./estimate.js";
 
 /** The most calls that a plan may take, unless the caller says otherwise. */
 export const MOST_CALLS = 8;
@@ -69,181 +70,15 @@ export type Searched = {
  * stands for each other step that would do the same. `asked`: how many points were looked at for one that it ends.
  */
 type Stand = { at: number; after: TrialCopy; asked: number };
-/** `tried`: how many of the steps were tried there. `again` has those to try after all, and `passed` those passed over: for a stand, or since nothing asks for them there. */
-type Node = { copy: TrialCopy; calls: number; left: number; tried: number; again: number[]; stands: Stand[]; passed: { at: number; by?: Stand }[]; from: { node: Node; step: Ground }[] };
-const untried = (): Pick<Node, "left" | "tried" | "again" | "stands" | "passed"> => ({ left: 0, tried: 0, again: [], stands: [], passed: [] });
+/**
+ * `tried`: how many of the steps were tried there. `again` has those to try after all, and `passed` those passed over: for a stand, or since nothing asks for them there.
+ * `late` has those that are tried only once no way of so many calls is found without them, with what they were of use for: nothing, where they led to `idle`, a copy that is no better there. `isLate`: it takes such a step to get there.
+ */
+type Node = { copy: TrialCopy; calls: number; left: number; tried: number; again: number[]; stands: Stand[]; passed: { at: number; by?: Stand }[]; late: { at: number; use: number; idle?: TrialCopy }[]; isLate?: boolean; from: { node: Node; step: Ground }[] };
+const untried = (): Pick<Node, "left" | "tried" | "again" | "stands" | "passed" | "late"> => ({ left: 0, tried: 0, again: [], stands: [], passed: [], late: [] });
 
 /** Whether something wanted counts as so in a copy. */
 type Met = (copy: TrialCopy, wanted: Wanted) => boolean;
-/** Whether a point is so in a copy; one that several ways meet at never is. */
-type IsSo = (copy: TrialCopy, point: Point) => boolean;
-
-/**
- * How many calls a state is from the goal at least, if no step ended anything (the LM-cut bound of Helmert and Domshlak,
- * 2009); `Infinity` where not even that would reach it, so that no way leads on from there.
- */
-class Estimate {
-  private uses: number[][] = [];
-  private linked = 0;
-  /** The calls that each link takes at least, and as far as is known: a guess is no way yet. */
-  private cost: number[] = [];
-  private sure: number[] = [];
-  /** The links that could still be of use. */
-  private live: number[] = [];
-  constructor(private readonly relevance: Relevance, private readonly off: ReadonlySet<Link>, private readonly isSo: IsSo) {}
-
-  private grow(): void {
-    const { points, links } = this.relevance;
-    while (this.uses.length < points.length) this.uses.push([]);
-    for (; this.linked < links.length; this.linked++) {
-      this.live.push(this.linked);
-      const { step, guess } = links[this.linked]!;
-      this.cost.push(step || guess ? 1 : 0);
-      this.sure.push(guess ? Infinity : this.cost[this.linked]!);
-      for (const at of links[this.linked]!.from) this.uses[at]!.push(this.linked);
-    }
-    // A guess is over once somebody has looked.
-    this.live = this.live.filter((i) => !links[i]!.guess || !points[links[i]!.to]!.opened);
-  }
-
-  /** Pass over the links that rest on something that is never so, or lead only to that. */
-  prune(): void {
-    this.grow();
-    const { links, never } = this.relevance;
-    this.live = links.flatMap((l, i) => (this.off.has(l) || (l.guess && this.relevance.points[l.to]!.opened) || never.has(l.to) || l.from.some((at) => never.has(at)) ? [] : [i]));
-    this.uses.forEach((of) => (of.length = 0));
-    for (const i of this.live) for (const at of links[i]!.from) this.uses[at]!.push(i);
-    this.linked = links.length;
-  }
-
-  /** The dearest thing on the cheapest way to each point, and the point that makes each link so dear. */
-  private values(met: (p: Point) => boolean, cost: readonly number[], without?: ReadonlySet<Link>): { value: number[]; dearest: number[] } {
-    const { points, links } = this.relevance;
-    const value: number[] = new Array(points.length).fill(Infinity);
-    const dearest: number[] = new Array(links.length).fill(-1);
-    const missing: number[] = new Array(links.length).fill(0);
-    for (const i of this.live) missing[i] = links[i]!.from.length;
-    const done: boolean[] = new Array(points.length).fill(false);
-    const queue: number[][] = [[]];
-    const reach = (at: number, v: number): void => {
-      if (v >= value[at]!) return;
-      value[at] = v;
-      (queue[v] ??= []).push(at);
-    };
-    const usable = (i: number): boolean => !this.off.has(links[i]!) && !without?.has(links[i]!);
-    for (const p of points) if (met(p)) reach(p.at, 0);
-    for (const i of this.live) if (!links[i]!.from.length && usable(i)) reach(links[i]!.to, cost[i]!);
-    for (let v = 0; v < queue.length; v++)
-      for (const at of queue[v] ?? []) {
-        if (done[at]) continue;
-        done[at] = true;
-        for (const i of this.uses[at]!) if (!--missing[i]! && usable(i)) (dearest[i] = at), reach(links[i]!.to, v + cost[i]!);
-      }
-    return { value, dearest };
-  }
-
-  private so = new WeakMap<TrialCopy, boolean[]>();
-  /** Whether a point is so in a copy, asked of the copy once. */
-  soIn = (copy: TrialCopy): ((p: Point) => boolean) => {
-    const known = this.so.get(copy) ?? [];
-    this.so.set(copy, known);
-    return (point) => (known[point.at] ??= this.isSo(copy, point));
-  };
-
-  /** The points that nothing can make so from this copy, whatever a step ends. */
-  hopeless(copy: TrialCopy): number[] {
-    this.grow();
-    const { points, links } = this.relevance;
-    const { value } = this.values(this.soIn(copy), links.map(() => 0));
-    return points.filter((p) => value[p.at] === Infinity).map((p) => p.at);
-  }
-
-  /** Whether no way leads from a copy to all of these, by what is known, or none that does `without` some links. */
-  isShut(goals: readonly Point[], copy: TrialCopy, without?: ReadonlySet<Link>): boolean {
-    this.grow();
-    const { value } = this.values(this.soIn(copy), this.relevance.links.map(() => 0), without);
-    return goals.some((g) => value[g.at] === Infinity);
-  }
-
-  /**
-   * The links that a way of so many calls to these could take, by what is known of them, from where `isSo` says how it is,
-   * and the points on it that nobody has looked into. Of several things that a way needs together, one is followed at a time: nothing is
-   * asked about the next before the one at hand is known to have a way, so a way that ends, or that takes more calls than
-   * are left, has nothing else of it asked.
-   */
-  within(from: readonly Point[], isSo: (p: Point) => boolean, calls: number): { links: Link[]; unopened: Point[] } {
-    this.grow();
-    const { points, never } = this.relevance;
-    const { value } = this.values(isSo, this.cost);
-    const { value: known } = this.values(isSo, this.sure);
-    const out = { links: [] as Link[], unopened: [] as Point[] };
-    const seen = new Set<number>();
-    let next = [...from];
-    for (let back = 0; next.length; back++) {
-      const further: Point[] = [];
-      for (const point of next) {
-        if (seen.has(point.at) || never.has(point.at) || isSo(point) || back + value[point.at]! > calls) continue;
-        seen.add(point.at);
-        if (!point.opened) out.unopened.push(point);
-        for (const l of point.by) {
-          const own = l.step ? 1 : 0;
-          if (l.guess || this.off.has(l) || l.from.some((at) => never.has(at) || back + own + value[at]! > calls)) continue;
-          out.links.push(l);
-          const needs = l.from.map((at) => points[at]!).filter((q) => !isSo(q));
-          const first = needs.find((q) => known[q.at] === Infinity);
-          (own ? further : next).push(...(first ? [first] : needs));
-        }
-      }
-      next = further;
-    }
-    return out;
-  }
-
-  /** Look for what brings about each of these that is not so in the copy, as far back as a way of so many calls can reach. */
-  open(from: readonly Point[], copy: TrialCopy, calls: number): void {
-    for (let next: Point[]; (next = this.within(from, this.soIn(copy), calls).unopened).length; ) next.forEach((p) => this.relevance.open(p));
-  }
-
-  /**
-   * The estimate. One call may turn out to be all of several guesses, or a step that is counted, so guesses are never added up: only the longest chain counts them.
-   * With `by`, the calls that a way takes without the acts that one instruction asks for, and one more for each step that sets it off.
-   */
-  least(goals: readonly Point[], copy: TrialCopy, by?: { links: ReadonlySet<Link>; acts: ReadonlySet<Link> }): number {
-    this.grow();
-    const { points, links } = this.relevance;
-    const met = points.map(this.soIn(copy));
-    const { value: chain } = this.values((p) => met[p.at]!, this.cost);
-    const longest = Math.max(...goals.map((g) => chain[g.at]!));
-    if (longest === Infinity) return Infinity;
-    const cost = this.cost.map((c, i) => (links[i]!.guess || by?.acts.has(links[i]!) ? 0 : by?.links.has(links[i]!) ? c + 1 : c));
-    for (let total = 0; ; ) {
-      const { value, dearest } = this.values((p) => met[p.at]!, cost);
-      const goal = goals.reduce((a, b) => (value[b.at]! > value[a.at]! ? b : a));
-      if (value[goal.at] === Infinity) return Infinity;
-      if (value[goal.at] === 0) return by ? total : Math.max(total, longest);
-      // The points that lead to the goal at no cost, and then the steps that lead into them from outside.
-      const near = new Set([goal.at]);
-      for (const at of near) for (const l of points[at]!.by) if (!this.off.has(l)) void this.nearer(l, links, cost, dearest, near);
-      const outside = new Set(points.flatMap((p) => (met[p.at] && !near.has(p.at) ? [p.at] : [])));
-      const cut = new Set<number>();
-      const cross = (i: number): void => void (near.has(links[i]!.to) ? cut.add(i) : outside.add(links[i]!.to));
-      for (const i of this.live) if (!links[i]!.from.length && !this.off.has(links[i]!)) cross(i);
-      for (const at of outside) for (const i of this.uses[at]!) if (dearest[i] === at) cross(i);
-      const calls = Math.min(...[...cut].map((i) => cost[i]!).filter((c) => c > 0));
-      invariant(calls !== Infinity, "a goal that is not so takes a step");
-      total += calls;
-      for (const i of cut) cost[i] = Math.max(0, cost[i]! - calls);
-    }
-  }
-
-  private index = new Map<Link, number>();
-  private nearer(l: Link, links: readonly Link[], cost: readonly number[], dearest: readonly number[], near: Set<number>): void {
-    for (; this.index.size < links.length; ) this.index.set(links[this.index.size]!, this.index.size);
-    const i = this.index.get(l)!;
-    if (cost[i] === 0 && dearest[i]! >= 0) near.add(dearest[i]!);
-  }
-}
-
 /** Which step could be done by a more specific one, and `over`: each step to leave out so that one of those does it. */
 type Rivalry = Outdone & { over: readonly Doer[] };
 
@@ -294,13 +129,24 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
   };
   const root: Node = { copy: first, calls: 0, ...untried(), from: [] };
   const nodes = new Map<string, Node>([["", root]]);
-  const isOver = ({ copy }: Node): boolean => isClear(copy) && goal.every((w) => met(copy, w)) && through.every((_, i) => isTaken(copy, i));
+  const isOver = ({ copy }: Pick<Node, "copy">): boolean => isClear(copy) && goal.every((w) => met(copy, w)) && through.every((_, i) => isTaken(copy, i));
   /** What has to come about from a copy on: the goal, each act that an instruction asks for there, and one that it will ask for on every way to the goal. */
-  const goalsAt = (copy: TrialCopy): Point[] => {
+  const goalsIn = (copy: TrialCopy): Point[] => {
     const owed = owedIn(copy);
     const isSeenTo = (of: number): boolean => owed.some((t) => t.of === of) || copy.dues.some((d) => d.kind === "did" && d.as.some((t) => t.of === of));
     const later = [...relevance.setters()].flatMap(([of, { links, point }]) => (!isSeenTo(of) && estimate.isShut(goals, copy, links) ? [point] : []));
     return [...goals, ...owed.map(relevance.dutyOf), ...later];
+  };
+  const lastGoals = new WeakMap<TrialCopy, { edition: string; goals: Point[] }>();
+  /** {@link goalsIn}, worked out again only once what is known has changed. */
+  const goalsAt = (copy: TrialCopy): Point[] => {
+    if (!asking.rules.instructions?.length) return goalsIn(copy);
+    const had = lastGoals.get(copy);
+    const now = (): string => `${steps.length} ${estimate.edition}`;
+    if (had?.edition === now()) return had.goals;
+    const to = goalsIn(copy);
+    lastGoals.set(copy, { edition: now(), goals: to });
+    return to;
   };
   /** Look for the ways on from a copy. What the instructions ask for is of no use where nothing leads to the goal. */
   const openFrom = (copy: TrialCopy, calls: number): void => {
@@ -308,23 +154,27 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
     if (asking.rules.instructions?.length && !estimate.isShut(goals, copy)) estimate.open(goalsAt(copy), copy, calls);
   };
   /** The estimate for a state. One act does for one time of an instruction, those still to come too, and what was done before something may have to be followed by it. */
-  const leastFrom = (node: Node): number => {
-    if (isOver(node)) return 0;
+  const leastFrom = (copy: TrialCopy): number => {
+    if (isOver({ copy })) return 0;
     const times = new Map<number, number>();
-    for (const { of } of owedIn(node.copy)) times.set(of, (times.get(of) ?? 0) + 1);
-    const to = goalsAt(node.copy);
-    const doneFirst = (one: number): number => node.copy.dues.filter((d) => d.kind === "did" && d.as.some(({ of }) => of === one)).length;
-    const each = [...relevance.setters()].map(([of, by]) => (times.get(of) ?? 0) - doneFirst(of) + estimate.least(to, node.copy, by));
-    return Math.max(1, ...times.values(), estimate.least(to, node.copy), ...each);
+    for (const { of } of owedIn(copy)) times.set(of, (times.get(of) ?? 0) + 1);
+    const to = goalsAt(copy);
+    const doneFirst = (one: number): number => copy.dues.filter((d) => d.kind === "did" && d.as.some(({ of }) => of === one)).length;
+    const each = [...relevance.setters()].map(([of, by]) => (times.get(of) ?? 0) - doneFirst(of) + estimate.least(to, copy, by));
+    return Math.max(1, ...times.values(), estimate.least(to, copy), ...each);
   };
 
   /** What would let a step be taken, or keep it from ending something, and the state it would have to be so in; `more`: the calls after it at least. */
-  const kept = new Map<string, { point: Point; node: Node; more: number }>();
-  const keep = (point: Point, node: Node, more = 1): void => void kept.set(`${point.at} ${ids.get(node)}`, { point, node, more });
+  type Kept = { point: Point; node: Node; more: number };
+  const kept = new Map<string, Kept>();
+  const keep = (point: Point, node: Node, more = 1): void => {
+    const key = `${point.at} ${ids.get(node)}`;
+    if (kept.get(key)?.more !== more) kept.set(key, { point, node, more });
+  };
   /** A step that the instructions don't let be taken in a state: an act has to be done before it, or what forbids it has to end. */
   const hold = (node: Node, { lacks, barred }: Pick<Obeyed, "lacks" | "barred">): void => {
     for (const time of lacks) keep(relevance.dutyOf(time), node);
-    for (const time of barred) for (const w of lifting(node.copy, asking.rules.instructions![time.of]!, time)) if (!met(node.copy, w)) keep(relevance.pointOf(w), node);
+    for (const time of barred) for (const w of lifting(node.copy, asking.rules.instructions![time.of]!, time)) if (!met(node.copy, w)) estimate.ask(relevance.pointOf(w)), keep(relevance.pointOf(w), node);
   };
   /** An act that was done before something, and what it asks for by itself where that doesn't follow. */
   const holdDone = (before: Node, node: Node): void => {
@@ -335,9 +185,10 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
   /** What would keep a step from ending something is wanted too, where a way that could still follow needs that. */
   const spare = ({ node, after }: { node: Node; after: TrialCopy }): void => {
     const [before, now] = [estimate.soIn(node.copy), estimate.soIn(after)];
+    if (!estimate.ofUse().some((p) => before(p) && !now(p))) return;
     const needed = estimate.within(goalsAt(after), (p) => before(p) || now(p), bound - node.calls - 1).links.flatMap((l) => l.from.map((at) => points[at]!));
     for (const p of new Set([...goals, ...needed]))
-      if (before(p) && !now(p)) for (const w of relevance.keepers(p.wanted!, node.copy, after)) if (!met(node.copy, w)) keep(relevance.pointOf(w), node);
+      if (before(p) && !now(p)) for (const w of relevance.keepers(p.wanted!, node.copy, after)) if (!met(node.copy, w)) estimate.ask(relevance.pointOf(w), p), keep(relevance.pointOf(w), node);
   };
   /** Whether a step does each act that another one does, which is there for nothing else. */
   const covers = (at: number, other: number): boolean => {
@@ -350,8 +201,16 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
     for (; stand.asked < points.length; stand.asked++) if (points[stand.asked]!.wanted && before(points[stand.asked]!) && !now(points[stand.asked]!)) return false;
     return true;
   };
+  /** Whether nothing that anybody asked about is so in a copy that was not in the one before. */
+  const isNoBetter = (copy: TrialCopy, after: TrialCopy): boolean => {
+    const [before, now] = [estimate.soIn(copy), estimate.soIn(after)];
+    return !estimate.ofUse().some((p) => now(p) && !before(p));
+  };
   /** Try what was passed over in a state, where by what is known since then it is of use, or its stand is not as good. */
   const takeUp = (node: Node): void => {
+    const isAsIt = ({ at, use, idle }: Node["late"][number]): boolean => (idle ? isNoBetter(node.copy, idle) : estimate.usesOf(steps[at]!.link) === use);
+    node.again.push(...node.late.filter((l) => !isAsIt(l)).map((l) => l.at));
+    node.late = node.late.filter(isAsIt);
     if (!node.passed.length) return;
     node.stands = node.stands.filter((s) => isIdle(s, node));
     const isPassed = ({ at, by }: Node["passed"][number]): boolean => (by ? node.stands.includes(by) && covers(by.at, at) : !!relevance.onlyFor(steps[at]!.link));
@@ -361,20 +220,39 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
   let linked = 0;
   const ids = new Map<Node, number>([[root, 0]]);
   /** The least calls of a way that sees to one of them first, and then takes the step. */
-  const callsOf = ({ point, node, more }: { point: Point; node: Node; more: number }): number => node.calls + more + estimate.least([point], node.copy);
+  const callsOf = ({ point, node, more }: Kept): number => node.calls + more + estimate.least([point], node.copy);
   /** The most calls that the ways under trial take: raised by one when none of so many is left. */
   let bound = 0;
   const isNear = (node: Node): boolean => node.calls + node.left <= bound;
   let found = false;
+  /** What everything that is known of the points and the links goes by. */
+  const allKnown = (): string => [bound, points.length, relevance.links.length, steps.length, relevance.opened, relevance.tracks.length, relevance.live.size, never.size, off.size].join();
+  /** What the answers about a state go by, beside the state: the links that are on no way to anything asked about change none of them. */
+  const ofUse = (): string => `${bound} ${estimate.edition}`;
+  /** An act for a state, done again only once what it goes by is another than the last time. What it finds itself counts too, so it goes on until it finds nothing. */
+  const anew = <T extends object>(act: (one: T) => void, basis = ofUse): ((one: T) => void) => {
+    const last = new WeakMap<T, string>();
+    return (one) => {
+      const now = basis();
+      if (last.get(one) === now) return;
+      last.set(one, now);
+      act(one);
+    };
+  };
+  const openOn = anew((node: Node) => openFrom(node.copy, bound - node.calls));
+  const measure = anew((node: Node) => void (node.left = leastFrom(node.copy)));
+  const spareOn = anew(spare);
+  const openKept = anew(({ point, node, more }: Kept) => estimate.open([point], node.copy, bound - node.calls - more));
+  const prune = anew(() => estimate.hopeless(first).forEach((at) => never.add(at)), allKnown);
   /** Bring every state up to date with the steps found so far; asking about one may find more. */
   let known = "";
   const settle = (): void => {
     for (let now = ""; (now = [bound, steps.length, off.size, kept.size, trials.length, relevance.tracks.length, relevance.live.size].join()) !== known; ) {
       known = now;
       // What a state is from the goal only grows as more is known, so one that is too far already is let be.
-      for (const node of nodes.values()) if (isNear(node)) openFrom(node.copy, bound - node.calls);
-      for (const trial of trials) if (isNear(trial.node)) spare(trial);
-      for (const { point, node, more } of kept.values()) estimate.open([point], node.copy, bound - node.calls - more);
+      for (const node of nodes.values()) if (isNear(node)) openOn(node);
+      for (const trial of trials) if (isNear(trial.node)) spareOn(trial);
+      for (const one of kept.values()) openKept(one);
       if (relevance.enliven()) {
         // The steps taken so far were not counted for it.
         Object.assign(root, untried());
@@ -385,12 +263,11 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
         found = false;
         continue;
       }
-      for (const at of estimate.hopeless(first)) never.add(at);
-      estimate.prune();
-      for (const node of nodes.values()) if (isNear(node)) node.left = leastFrom(node);
+      prune(estimate);
+      for (const node of nodes.values()) if (isNear(node)) measure(node);
     }
-    if (linked !== relevance.links.length) nodes.forEach(takeUp);
-    linked = relevance.links.length;
+    if (linked !== estimate.basis) nodes.forEach(takeUp);
+    linked = estimate.basis;
   };
   const isReady = ({ from }: Link, copy: TrialCopy): boolean =>
     from.every((at) => {
@@ -450,6 +327,75 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
     after.dues.every((d) => copy.dues.includes(d) || d.kind !== "barred") &&
     [...progressOf(after).done].every(([track, done]) => done === (progressOf(copy).done.get(track) ?? 0)) &&
     !(lenient && (await unconfirmed(copy, [step], asking)).length);
+  /** What comes of a step in a state; nothing where a method, a rule or an instruction is against it. */
+  const afterOf = async (step: Ground, copy: TrialCopy): Promise<ReturnType<typeof played> | undefined> => {
+    const as = await counted(step, copy);
+    const after = as && played(copy, step.step, asking.rules, as.news);
+    if (!after || after.clashes.length || after.lacks.length || after.barred.length) return undefined;
+    progress.set(after.copy, as.progress);
+    return after;
+  };
+  /** The instructions that any of several acts would do for, whatever set them off. */
+  const loose = (asking.rules.instructions ?? []).flatMap(({ requires, deed, condition: { named } }, of) => (requires && !deed.places.some(({ by }) => "tag" in by && !named[by.tag]) ? [of] : []));
+  /**
+   * The instructions that an act does for which can be done in a state as things are, and ends nothing there that the goal needs, as bits. With such an act at
+   * hand, nothing has to be done first for another one. `now`: those acts, by their places, that are asked for there.
+   */
+  const atHand = async (node: Node): Promise<{ bits: number; now: Set<number> }> => {
+    const out = { bits: 0, now: new Set<number>() };
+    const { copy } = node;
+    const owed = new Set(owedIn(copy).map((t) => t.of));
+    for (const of of loose)
+      for (const [at, { step, link }] of steps.entries()) {
+        if (estimate.usesOf(link) & GOAL || !relevance.isFor(link, of) || off.has(link) || without?.has(step.id) || !isReady(link, copy) || (await banOn(step)) !== undefined) continue;
+        const taken = await afterOf(step, copy);
+        if (!taken || !(await isAlone(step, node, taken.copy, taken))) continue;
+        const { copy: after } = taken;
+        const [before, now] = [estimate.soIn(copy), estimate.soIn(after)];
+        if (points.some((p) => estimate.usesOfPoint(p) & GOAL && before(p) && !now(p))) continue;
+        out.bits |= bitOf(of);
+        if (owed.has(of) || asking.rules.instructions![of]!.when === "before") out.now.add(at);
+        break;
+      }
+    return out;
+  };
+  /** Whether a step that is of no use by itself may still save a call: it sets off an instruction whose act is taken for something else too, and that act, once it is asked for, sets off nothing itself. */
+  const hasBait = (): boolean => (relevance.setters(), relevance.acts.some((all, of) => [...all].some((l) => estimate.usesOf(l) & ~(USE | bitOf(of)))));
+  /** What the conditions of the instructions are about, whoever or whatever it is. */
+  const watched = new Set((asking.rules.instructions ?? []).flatMap((i) => [...Object.values(i.condition.kinds), ...i.condition.parts.flatMap((p) => p.said.map((c) => c.says.key))]));
+  /**
+   * Whether a step is of no use in a state: nothing that anybody asked about is so after it that was not before, it is no act that is asked for, no method gets
+   * further, and no instruction goes by what it changed. Whatever can be done after it can be done without it, so no shortest way has it there.
+   */
+  const isIdleStep = ({ copy }: Node, after: TrialCopy, { does, as }: Pick<Obeyed, "does" | "as">): boolean => {
+    if (!asking.rules.instructions?.length) return false;
+    return !does.length && !as.length && progressOf(after).taken === progressOf(copy).taken && [...progressOf(after).done].every(([track, done]) => done === (progressOf(copy).done.get(track) ?? 0)) && ![...watched].some((key) => after.facts.get(key) !== copy.facts.get(key)) && isNoBetter(copy, after);
+  };
+  /** Whether a step that was passed over leads to a state that nobody has looked at. No shorter way goes through it, but whether a longer one does was not tried, so it is not said that there is none. */
+  const leadsOn = async (): Promise<boolean> => {
+    for (const { copy, left, late } of nodes.values())
+      if (left !== Infinity)
+        for (const { at, idle } of late) {
+          const { step, link } = steps[at]!;
+          const after = idle ?? (off.has(link) || (await banOn(step)) !== undefined ? undefined : (await afterOf(step, copy))?.copy);
+          if (after && !nodes.has(keyOf(after)) && leastFrom(after) !== Infinity) return true;
+        }
+    return false;
+  };
+  /** Whether what was left for last is tried now. */
+  let isWide = false;
+  /** Try what was left for last in the states that a way of so many calls may lead through. */
+  const widen = (): void => {
+    isWide = true;
+    const bait = hasBait();
+    for (const node of nodes.values()) {
+      if (!isNear(node) || isOver(node)) continue;
+      const more = node.late.filter(({ use }) => use || bait);
+      if (!more.length) continue;
+      node.again.push(...more.map((l) => l.at).reverse());
+      node.late = node.late.filter((l) => !more.includes(l));
+    }
+  };
   /** Whether a way may be longer than the last bound. */
   let isCut = false;
   for (;;) {
@@ -457,23 +403,36 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
     settle();
     let next: Node | undefined;
     for (const node of nodes.values()) {
-      if ((node.tried === steps.length && !node.again.length) || node.calls + node.left > bound || isOver(node)) continue;
+      if ((node.isLate && !isWide) || (node.tried === steps.length && !node.again.length) || node.calls + node.left > bound || isOver(node)) continue;
       const by = next && node.calls + node.left - (next.calls + next.left);
       if (by === undefined || by < 0 || (by === 0 && node.calls > next!.calls)) next = node;
     }
     if (!next) {
+      if (!found && !isWide) {
+        widen();
+        continue;
+      }
+      isWide = false;
       const further = Math.min(...[...[...nodes.values()].flatMap((n) => (isOver(n) ? [] : [n.calls + n.left])), ...[...kept.values()].map(callsOf)].filter((f) => f > bound), Infinity);
-      isCut = further !== Infinity;
+      isCut = further !== Infinity || (await leadsOn());
       if (found || Math.max(bound + 1, further) > limit || further === Infinity) break;
       bound = further;
       continue;
     }
     const { copy, calls } = next;
+    const spare = loose.length ? await atHand(next) : undefined;
     while (next.again.length || next.tried < steps.length) {
       const at = next.again.pop() ?? next.tried++;
       const { step, link } = steps[at]!;
       if (without?.has(step.id)) off.add(link);
       if (off.has(link) || !isReady(link, copy)) continue;
+      const use = estimate.usesOf(link);
+      // What leads to nothing asked about, or only to an act that another one can be done for as things are, comes last: some shortest way is most often without it.
+      let isLate = !use || (!!spare && !(use & ~(USE | spare.bits)) && !spare.now.has(at));
+      if (isLate && (!isWide || (!use && !hasBait()))) {
+        next.late.push({ at, use });
+        continue;
+      }
       const by = next.stands.find((s) => covers(s.at, at));
       if (by) {
         next.passed.push({ at, by });
@@ -494,6 +453,13 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
         continue;
       }
       progress.set(after, as.progress);
+      if (isIdleStep(next, after, obeyed)) {
+        if (!isWide || !hasBait()) {
+          next.late.push({ at, use: 0, idle: after });
+          continue;
+        }
+        isLate = true;
+      }
       if (relevance.onlyFor(link)) {
         if (![...obeyed.does, ...obeyed.as].some(({ of }) => asking.rules.instructions![of]!.requires)) {
           next.passed.push({ at });
@@ -506,13 +472,13 @@ async function searched({ copy: first, goal, limit = MOST_CALLS, banned, ...aski
       const key = keyOf(after);
       const had = nodes.get(key);
       if (had && had.calls < calls + 1) continue;
-      if (had && had.calls === calls + 1) had.from.push({ node: next, step });
+      if (had && had.calls === calls + 1) had.from.push({ node: next, step }), (had.isLate &&= isLate || !!next.isLate);
       else {
-        const node: Node = { copy: after, calls: calls + 1, ...untried(), from: [{ node: next, step }] };
+        const node: Node = { copy: after, calls: calls + 1, ...untried(), isLate: isLate || !!next.isLate, from: [{ node: next, step }] };
         nodes.set(key, node);
         ids.set(node, ids.size);
-        openFrom(after, bound - node.calls);
-        node.left = leastFrom(node);
+        openOn(node);
+        measure(node);
         holdDone(next, node);
         found ||= isOver(node);
       }

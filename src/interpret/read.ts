@@ -19,8 +19,7 @@ import { defaultFormInventory, type FormInventory } from "../forms/inventory.js"
 import { senseLabel } from "../parse/morph-gloss-labels.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { BodyCarry, CarryKind, Clause, LeftEdge, LexWord, ParseResult, Series, TurnWordMods, Unit } from "../parse/types.js";
-import { invariant } from "../assert.js";
-import { coverage } from "./coverage.js";
+import { reportMisplaced } from "./coverage.js";
 import { rowOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
 import { replyReader } from "./reply-clause.js";
@@ -28,7 +27,8 @@ import { carriedOf } from "./reply-record.js";
 import { overTermDenials } from "./read-joins.js";
 import { alwaysNotAsNever } from "./read-never.js";
 import { recastEvents } from "./read-recast.js";
-import { constructionFor, copyScope, detailOf, link, nestedKinds, firstResumed, recordResumed, restSentence, termValues, thing, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
+import { toldSubjects } from "./read-told.js";
+import { copyScope, detailOf, link, nestedKinds, firstResumed, recordResumed, restSentence, termValues, thing, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { personTopic } from "./read-topic-person.js";
 import { placeTones } from "./tones.js";
@@ -257,9 +257,10 @@ export function readClause(clause: Clause, utterance: number, body: number, id: 
       values: {},
       content: [dependent],
     };
-    // A verb stand-in (`vaorn`, stand-in-roles.md#speech-act-verbs) is the verb, and the next clause is its content: the
-    // dependent nests on the verb's term, one place for the word.
-    const verb = verbHeaded(reading.claim.verb, clause.dependent.orodo);
+    // A verb stand-in (`vaorn`, stand-in-roles.md#speech-act-verbs) is the verb, or the verb a hook hosts (`ul varn`),
+    // and the next clause is its content: the dependent nests on that verb's term, one place for the word.
+    const { orodo } = clause.dependent;
+    const verb = [reading.claim.verb, ...reading.claim.details.map((d) => d.hosted)].map((t) => verbHeaded(t, orodo)).find((t) => t);
     if (verb) verb.details.push(detail);
     else reading.claim.details.push(detail);
     reading.links.push(valuedLink("standIn", "slot:dependent", [clause.dependent.orodo], here.ctx.options.tables, { to: dependent.id }));
@@ -283,7 +284,7 @@ function verbBeforePeriod(here: Here): void {
   if (to) here.reading.links.push(valuedLink("standIn", "lexReading:standInNamed", [verb.head], here.ctx.options.tables, { to }));
 }
 
-/** The thing term headed by `word` among a clause's verb and its joined verbs. */
+/** The thing term headed by `word` in a verb, alone or joined with others. */
 function verbHeaded(verb: Term | undefined, word: LexWord): Extract<Term, { kind: "thing" }> | undefined {
   if (!verb) return undefined;
   if (verb.kind === "thing") return verb.head === word ? verb : undefined;
@@ -496,23 +497,10 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   recordResumed(ctx);
   shareEvents(ctx.shares, allReadings(out), options.logged);
   recastEvents(allReadings(out));
+  toldSubjects(allReadings(out));
   coAgents(allReadings(out));
-  reportDropped(result, out);
+  reportMisplaced(result, out);
   return out;
-}
-
-/**
- * Every word of the text has a place in its readings, or an `unread` entry says it has none (interpreter.md#every-word).
- * The reader's own `unread` entries name the states it knows it can't place; this names the words no code of it met, on
- * the sentence that holds them, so a consumer that refuses an unread reading refuses these too.
- */
-function reportDropped(result: ParseResult, sentences: Reading[]): void {
-  for (const { word, utterance, body } of coverage(result, sentences).missing) {
-    const reading = sentences.find((r) => r.source.utterance === utterance && r.source.body === body);
-    invariant(reading, () => `no reading holds sentence ${utterance}.${body}, whose word "${word.raw}" has no place`);
-    const key = wordKey(word);
-    reading.unread.push({ construction: constructionFor(key, word), key, word, reason: "dropped" });
-  }
 }
 
 /**

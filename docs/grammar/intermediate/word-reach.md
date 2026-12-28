@@ -19,7 +19,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #word-reach: 1 grammar row cite (src/grammar/)
-- #reach-sizes: 39 grammar row cites (src/grammar/)
+- #reach-sizes: 45 grammar row cites (src/grammar/)
 - #earlier-covers-later: 27 grammar row cites (src/grammar/)
 - #layer: 7 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 - #boxes: 1 pair-table rule, 29 grammar row cites (src/grammar/)

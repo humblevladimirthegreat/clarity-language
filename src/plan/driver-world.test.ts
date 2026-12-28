@@ -182,6 +182,17 @@ describe("a rule about a kind of thing", () => {
     for (const plan of [ROOM, ROOMS]) assert.deepEqual([await went(plan), await went(plan, NO_ROOM), await went(plan, NO_PERSON)], [1, 0, 1], plan);
     for (const plan of [PERSON, PERSONS]) assert.deepEqual([await went(plan), await went(plan, NO_PERSON), await went(plan, NO_ALAZUN), await went(plan, NO_ROOM)], [1, 0, 0, 1], plan);
   });
+
+  it("holds for each place of a list, and for each of a set that a query found", async () => {
+    /** Go to a guard and a room. Go to every room that Alazun holds. */
+    const [BOTH, FOUND] = ["yol vavobol oel blagayul blurahal blal.", "yol vavobol oel blual gurahal gwedohurol blalazun."];
+    const [NO_ROOM, NO_PERSON] = ["zezuyon vavobol oel blurahal hwuvul.", "zezuyon vavobol oel blagayul hwuvul."];
+    const fake = { held: { ok: true as const, values: [{ value: "wizard:study", label: "a study" }] }, go: { ok: true as const, text: "gone" } };
+    const went = async (plan: string, ...policy: string[]): Promise<unknown[]> => of((await runIn(plan, { policy: [MAY_HOLD, ...policy], fake })).lines, "call").flatMap((l) => (l.call.tool === "go" ? [l.call.args["where"]] : []));
+    const [GUARD, STUDY] = ["wizard:guard", "wizard:study"];
+    assert.deepEqual([await went(BOTH), await went(BOTH, NO_ROOM), await went(BOTH, NO_PERSON)], [[GUARD, STUDY], [GUARD], []]);
+    assert.deepEqual([await went(FOUND), await went(FOUND, NO_ROOM), await went(FOUND, NO_PERSON)], [[STUDY], [], [STUDY]]);
+  });
 });
 
 describe("a lookup that waits for leave", () => {
@@ -341,6 +352,8 @@ describe("the end", () => {
     assert.equal("part" in give!, false);
     const two = await runIn("yol vehohel xan dumewel vewal balazun.", { policy: [NEVER_GIVE] });
     assert.deepEqual(two.end!.undone.map((u) => [u.number, u.part]), [[1, "dumewel vewal balazun"]]);
+    const again = await runIn("yol dumewel velobal xan dumewel vewal balazun.", { policy: [NEVER_GIVE] });
+    assert.deepEqual(again.end!.undone.map((u) => u.part), ["dumewel vewal balazun"]);
   });
 
   it("a step that no application takes is refused with what the rehearsal says of it", async () => {

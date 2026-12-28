@@ -571,7 +571,8 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
     // The role of the phrase the hook hosts: a range's two ends share one (ranges.md#ranges).
     hook.values["part"] = unit.coord.level;
     sameRoleMember(hook);
-    const under = hook.frames?.filter((f) => f.words.length > 0).at(-1);
+    // An unknown word's frame only marks the word, so the landmark binds over the clause as with no word on the hook.
+    const under = hook.frames?.filter((f) => f.words.length > 0 && f.family !== "unknown").at(-1);
     if (under) framedMember(unit.coord, hook.hosted, under, here);
     else memberFrame(unit.coord, hook.hosted, here, true);
     return;

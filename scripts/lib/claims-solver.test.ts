@@ -43,10 +43,24 @@ test("a claim that a sentence does not follow is asked of the solver, with the t
   assert.match((await problem(claim({ given: "zazozon …." }))) ?? "", /2 by the solver says yes, not unknown/);
   // The question is one the solver can't read, or the text one it reads in part: no answer to it counts.
   assert.match((await problem(claim({ notFollows: "zazozon … hwadal.", yesFrom: "zazozon … hwadal." }))) ?? "", /2 by the solver says beyond, not unknown/);
-  assert.match((await problem(claim({ given: "yol zazozon …." }))) ?? "", /left out/);
+  assert.match((await problem(claim({ given: "yal yel zazozon …." }))) ?? "", /2 by the solver says unknown, and left out token\.force/);
+  assert.match((await problem(claim({ given: "yel yal zazozon …." }))) ?? "", /left out token\.force/);
+  // The act of a question or a command claims nothing, so leaving it out leaves out nothing that is said.
+  assert.equal(await problem(claim({ given: "yel zazozon …." })), undefined);
+  assert.equal(await problem(claim({ given: "yol zazozon …." })), undefined);
   assert.match((await problem(claim({ yesFrom: "zalazun …." }))) ?? "", /2 by the solver says unknown where `yesFrom` must give yes, as `zalazun/);
   // The question is asked in the text's own turn, so its *you* is the text's.
   assert.equal(await problem(claim({ given: "zuwenx ….", notFollows: "zawan ….", yesFrom: "zawan …." })), undefined);
+});
+
+test("a claim with `widen` is asked with the solver's switch on, and fails when no answer needs it", async () => {
+  type Follows = Extract<SolvedClaim, { follows: string }>;
+  const claim = (rest: Partial<Follows>): Follows => ({ cite: { anchor: "clause.md#who-acts-and-the-action", quote: "A." }, given: "zazozon dolamax… vayebel.", follows: "zazozon d… vayebel.", widen: true, fill: [{ roles: [], root: "ezuyo", endings: ["concrete"], plural: false }], ...rest });
+  assert.equal(await problem(claim({})), undefined);
+  const { widen: _, ...off } = claim({});
+  assert.match((await problem(off)) ?? "", /1 by the solver says unknown/);
+  assert.match((await problem(claim({ follows: "zazozon dolamax… vayebel." }))) ?? "", /`widen` is on, and no answer needs it/);
+  assert.match((await problem(claim({ follows: "zazozon dolamal vayebel." }))) ?? "", /1 by the solver says unknown/);
 });
 
 test("the last parses are kept, a refusal too, and any other parse is made fresh", () => {

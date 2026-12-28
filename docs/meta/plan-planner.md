@@ -28,7 +28,7 @@ At most 2 calls.
 - **The goal** is one plain statement that is to be so (or not so), in Ageben or morph gloss. *I* and *you* both mean whoever acts, unless the application knows the person. A goal that may be about several things is refused, and so is one about something that nothing here is known as.
 - **It uses the methods** of the pack `data/packs/methods/` [beside the tools](#methods). A line names each method that the plan follows, with its steps. A backup is *If that can't be done*, and a step not to take is *Not after that*; both are numbered as `check` numbers them.
 - **Why a step is there:** what would no longer hold if that step alone were left out, or the method, when that is all that asks for it. The English is the descriptions' own, with the things in place of the tags (`src/plan/telling.ts`).
-- **What isn't known** is named below the steps, each with [what the plan does about it](#unknown): it looks, tries, asks, or works either way. A step under a condition is told as *If Alazun does not hold the magnifier: Ezuyon carries the magnifier*. A question comes before the steps. Where the goal may not be reached, the answer says so.
+- **What isn't known** is named below the steps, each with [what the plan does about it](#unknown): it looks, tries, asks, or works either way. A step under a condition is told as *If Alazun does not hold the magnifier: Ezuyon carries the magnifier*. A question comes before the steps, and so does [a look for a thing](#written). Where the goal may not be reached, the answer says so.
 - **What a standing instruction asks for** is a step like any other, and its line quotes [the instruction](#standing) and names the step at which it comes true.
 - **When several ways are level,** one is written out and each has a line of its own. `--way N` gives another.
 - **`--out FILE`** writes the plan for `check` and `run`, which take the file as it is. It names [the goal](plan-executor.md#goal), which the run looks for at its end, and [each tool and method the plan was made from](plan-executor.md#made-from), and they refuse the plan once one of those has changed. While several ways are level, it takes `--way`: the planner doesn't choose for the person.
@@ -48,7 +48,7 @@ The exit code is 3, and the answer says what stands in the way:
 | every way takes a banned step | there would be a plan without the rules it names |
 | every way breaks a standing instruction | there would be a plan without [the instructions](#standing) it names, each with the step it goes with and what is against its act |
 | nobody can tell | there would be a plan if the needs it names were known to hold, and [nothing here finds that out](#unknown). What isn't known is named after them, with whether it was only heard or only may be so. It is never taken as *no plan* |
-| no text can say it | there is a way, but [its text](#written) would not come back as the same plan, as with two bells that nothing tells apart |
+| no text can say it | there is a way, but [its text](#written) would not come back as the same plan, as with two bells that [nothing tells apart](#written) |
 
 Below that, *Methods that can't be used* names each method that would bring something wanted about and [was left out](#methods), with the reason.
 
@@ -221,7 +221,7 @@ What is owed is part of the trial copy (`src/plan/owed.ts`), so the search, the 
 - **An act that is there for an instruction sets off no other,** so two that would set each other off end. The answer names each one that it left alone. It may still start a ban.
 - **The solver is asked whether the condition came true** at the step. Where it doesn't say yes, the act is planned all the same, and the answer says that only the run can tell.
 - **Where the act is banned, has a need that nothing meets, or is done by no tool,** the step that it goes with is in no plan. The search goes round it, and where nothing does, the answer names the instruction.
-- **Of all acts that would do as well,** the search tries one. It tries another where that one is banned, or undoes something that is needed.
+- **Of all acts that would do as well,** the search tries one, also where the goal takes such an act too. It tries another where that one is banned, undoes something that is needed, or leads to no way of so few calls.
 - **A method whose backup would set off something else than its step** is not used, since nothing in the plan's text tells which was taken.
 
 **An instruction to log** (`hwuvol zezuyon varuyol thohem blarl zezuyon var.`) adds nothing, and the answer says that [the run's record](plan-executor.md#record) has each step already. One that names what to write on (`hwuvol dumewel varuyol …`) is an act like any other.
@@ -240,7 +240,7 @@ And there is no word on these:
 
 - **What was done before the plan** sets nothing off and forbids nothing. What is so already may forbid.
 - **An act that only a query does** is never planned.
-- **Time.** An act that a far-off thing is needed for, or one that the goal itself takes (*carry something whenever you do anything*), may take minutes to plan for.
+- **Time.** An act that a far-off thing is needed for may take half a minute to plan for, most of all where no way is short enough.
 
 ## The order of the steps
 <a id="order"></a>
@@ -261,7 +261,12 @@ And there is no word on these:
 - **A thing is called by its name word,** or by its noun when no other thing has that noun. Otherwise its adjectives tell it apart, as few as will do. Only what no act changes counts, so a bell is called red and never hidden.
 - **Whoever acts is *you*** where a step is about them.
 - **A thing with a name has a word for its kind** only where one thing said of it fits it alone. Without one, no tool that takes a word is given it.
-- **When nothing said of a thing tells it from another,** the answer is `alike`, with the others, and there is no plan. What can't be told of the other one doesn't tell them apart. Where a thing is, or who holds it, is not used.
+- **Where no adjective tells a thing from another,** or the host finds another by the same words, the plan starts with a question that a query answers with that thing alone, such as what somebody holds: `yel zalazun dar dwel vohurol. yol dwer verewul.` (*What does Alazun hold? Unmake it.*)
+  - **It has to be so before the first step,** when the question is asked. Each step points back to the answer, so it is the same thing still when a step has taken it out of the hand.
+  - **A query that a rule bans is not used.** One that nobody gave leave for is, since an approved plan's run may ask it.
+  - **The run asks *may I?*** before each step with the answer, where nothing tells the gate what kind of thing it is. It asks *which one?* when the query gives several things by then, or none.
+  - **A plan has one question.** So it can't find two things this way, nor one beside a question about what isn't known.
+- **When that can't be done either,** the answer is `alike`, with the others, and there is no plan. What can't be told of the other one doesn't tell them apart.
 - **No thing gets a tag,** so a plan may have more things than there are tags, one method may be used twice, and two may share a thing. A plan has only the things of its steps, and nothing of a method's own tags.
 - **A tool that takes a word** gets the English word of the thing's kind, as a span: `yol d<book> vezuyol balazun.` (*say book to Alazun*).
 - **Where [something isn't known](#unknown),** each step of a way has its condition after it, two of them joined by *and*. A trial and its backup are one sentence, with a scope around a backup of several steps, and what follows both is the next one. A question comes first, and a later step points back to its answer: `yel zar zwel danal vanam. yol d<book> vezuyol bwer.` (*Who knows of the book? Say book to them.*) Such a plan (`writeForked`) keeps the order that it was found in, since every world was played in that one.

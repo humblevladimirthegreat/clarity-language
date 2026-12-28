@@ -47,7 +47,7 @@ stamp: #hooked-joins | rows 156f45e6fa02 | prose 5559be08b7ac | confirmed by age
 rows: 3 (src/grammar/hooks/joined.ts)
 row word.hookedJoin | word | allowed
   template: [word] PoS:z|d|b|h HOOK:ao|ae|oe|ua|ue|uo|a|e|o|u hookEnd:m|r? seam:x JOIN:{parser.JOIN_SERIES} ending:l|m|r plural:x?
-  also cites: hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-clause
+  also cites: hooked-joins.md#hooked-joins-hooks, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-clause
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel. ; zaxual bluzahal vezuvel el blohahal. ; zawan vebal huxal blarl zayan vavobol al blohahal. ; doxar bluwen vuzuvem. ; zexar bledohel vehohel. ; zemxar bledohel vehohel. ; yel doxar bluwen vuzuvem.
 row sentence.npJoinClose.joinLandmark | partner | allowed
@@ -55,13 +55,13 @@ row sentence.npJoinClose.joinLandmark | partner | allowed
   partner: after * [required, adjacent]
   reads: detail:bound | key word:hookedJoin
   solve: fn Translator.body | holds(T[X]) :- holds(B[X]), on(Id).
-  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-endings
+  also cites: hooked-joins.md#hooked-joins-endings
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel. ; zazozon zexal blohahal vowurol. ; yel zodozel zogozel zexar blohahal vuzuvem.
 row hookedJoinSlot | word | open | rejects hookedJoinSlot
   slot: z|d|b|h !bl
   note: An adjective, act, stance, clause, or call has no set a landmark could bound.
-  also cites: hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-endings
+  also cites: hooked-joins.md#hooked-joins-endings
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel.
   reject: zazozon gexual vezuvel.
@@ -221,21 +221,20 @@ rows: 4 (src/grammar/hooks/joined.ts)
 row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
   slot: z|d|b|h +lx ; z|d|b|h +mx
   partner: after * [required, adjacent]
-  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins
+  also cites: hooked-joins.md#hooked-joins
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel.
   reject: zexual vezuvel.
 row hookedJoinPointBackLandmark | partner | allowed | rejects hookedJoinPointBackLandmark
   slot: +rx
   partner: after * [forbidden, adjacent]
-  also cites: hooked-joins.md#hooked-joins-point-back
   accept: zazozon vehohel el blohahal. zerxual vezuvel.
   teach: zazozon vehohel el blohahal. zerxual vezuvel.
   reject: zerxual blohahal vezuvel.
 row hookedJoinUnbound | binding | allowed | rejects hookedJoinUnbound
   slot: +rx
   depends on: antecedent
-  also cites: hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins-time
+  also cites: hooked-joins.md#hooked-joins-time
   accept: zazozon vehohel el blohahal. zerxual vezuvel.
   teach: zazozon vehohel el blohahal. zerxual vezuvel. ; zazozon vowurol halam blozulul. zawan vebal hurxal.
   reject: zerxual vezuvel.
@@ -287,7 +286,6 @@ form al / am / ar / el / em / er / oel / oem / uel / ul / ur | set parser.TIME_H
 row hookedJoinRestrictor | word | open | rejects hookedJoinRestrictor
   slot: h {parser.TIME_JOINS}
   note: Another join bounded by a time has no reading yet.
-  also cites: hooked-joins.md#hooked-joins-time, hooked-joins.md#hooked-joins-time
   accept: zawan vebal huxam blozulul.
   teach: zawan vebal huxam blozulul.
   reject: zawan vebal huxoel blozulul.

@@ -109,12 +109,12 @@ export const grammar = {
       },
       {
         anchor: "vague-amounts.md#vague-amounts",
-        quote: "In the *than usual* row, `thubom` has no `/b/` word on it, and the usual is then the same person's or thing's own, or the usual case in the situation",
+        quote: "In the *than usual* row, `thubom` has no `/b/` word on it, and the usual is then the same person's or thing's own, or the usual case in the situation: in the *often* example, Azozon walks more often than Azozon usually does.",
         why: "It describes the example and gives the meaning of the bar; it states no rule on forms.",
       },
       {
         anchor: "vague-amounts.md#vague-amounts",
-        quote: "The bar is never dropped:",
+        quote: "The bar is never dropped: a single-item `zogozelx zol gral` already means *the most cats* (a [superlative](/comparatives#superlatives)), so a sentence without the bar says something else.",
         why: "It says a sentence with no bar means the superlative instead, which describes usage; nothing is rejected.",
       },
       {
@@ -124,7 +124,7 @@ export const grammar = {
       },
       {
         anchor: "stance-bars.md#which-bar",
-        quote: "On a sentence, `helam` says a usual pattern held, with no claim that it holds now",
+        quote: "On a sentence, `helam` says a usual pattern held, with no claim that it holds now, and `theyum` says the sentence describes an imagined scene.",
         why: "It gives the meaning of FORMER on a sentence; it states no rule on forms.",
       },
       {
@@ -134,12 +134,12 @@ export const grammar = {
       },
       {
         anchor: "stance-bars.md#who-sets-the-bar",
-        quote: "With a holder on the clause, the whole comparison is that person's view, not only the bar",
+        quote: "With a holder on the clause, the whole comparison is that person's view, not only the bar ([what belongs to the holder](/holder#what-the-holder-covers)):",
         why: "It gives the holder's scope, a reading the holder page teaches; `zanal thalom zuol garolem theyomalazun.` is accepted.",
       },
       {
         anchor: "stance-bars.md#limits-and-hopes",
-        quote: "is the *can* for when there is no single verb to put it in.",
+        quote: "The ability word [`oda`](/can-and-cant#ability-fallback) is the *can* for when there is no single verb to put it in.",
         why: "It says when to use `oda`; it states no rule on forms.",
       },
       {

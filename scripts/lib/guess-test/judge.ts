@@ -1,7 +1,7 @@
 /**
- * How the guess test scores what its readers said (docs/meta/procedures/fresh-reader.md). A second model compares the
- * English of each reading with the item's, and sees nothing that says whether the form is taught; its known pairs are
- * mixed in. It compares everything in several rounds, and what most of them say counts. Code scores the words that
+ * How the guess test scores what its readers said (docs/meta/procedures/fresh-reader.md). A second model compares what
+ * each reader took the form for with the English of the item, and sees nothing that says whether the form is taught; its
+ * known pairs are mixed in, compared as whole sentences. It compares everything in several rounds, and what most of them say counts. Code scores the words that
  * readers gave for a gap, and the parser says which other words it accepts there.
  */
 import { CONSONANT_LETTERS, VOWEL_LETTERS } from "../../../src/finger-code.ts";
@@ -75,7 +75,7 @@ export type JudgeCall = { reader: string; entries: JudgeEntry[]; system: string;
 export const ENTRIES_PER_CALL = 15;
 
 export const JUDGE_SYSTEM =
-  "You compare the meanings of English sentences, each a translation of one sentence of another language. " +
+  "You compare the meanings of English sentences, each a translation of one sentence of another language, or of one part of such a sentence. " +
   "Answer only with the JSON the schema asks for.";
 
 const VERDICTS = ["same", "different", "word"] as const;
@@ -101,14 +101,25 @@ const JUDGE_SCHEMA = {
   required: ["answers"],
 };
 
+/**
+ * What the judge is to do. A reading ends in what its reader took the form to mean, and that alone counts; a known pair
+ * has no such ending. The item's own `meaning` is not shown: a taught form's is a gloss, which would tell it from an idea.
+ */
 const TASK = [
-  "Under each number is what a sentence means, then one or more people's readings of the same sentence, each with a letter. Some readings add, in square brackets, what the person took one word of the sentence to mean. Judge each reading on its own against the meaning. Give one answer for each reading: `n`, `reading` (its letter), and `verdict`:",
+  "Under each number is what a sentence means, then one or more people's readings of the same sentence, each with a letter. The people were asked about one part of the sentence, a word or a few. Where a reading ends in square brackets, they hold what the person took that part to mean. Judge each reading on its own against the meaning.",
   "",
-  "- `same`: someone told the reading would learn what the meaning says. Wording, word order, *he*, *she* or *they*, and a literal or a natural style make no difference. Where the meaning ends in a note in brackets, the note says what the sentence leaves open: a reading need not repeat it, but one that goes against it is not the same.",
-  "- `word`: not the same, and the reading takes the word for one of those listed under **Words**. Give that one in `word`, as it is spelled there.",
-  "- `different`: anything else. A reading that leaves out, adds or changes a part of the meaning is different, however many words the two share.",
+  "- **With square brackets**, only the asked part counts. See from the brackets, and from the words that stand for the part in the reading, what the person took it to mean. Find what the meaning says in that place, and compare the two. A difference anywhere else makes none here: another verb, thing or name, another tense, a question for a statement, something added. When the brackets and the rest of the reading disagree about the part, go by the brackets. They may describe the part as a grammar would: go by what the description comes to, not by its terms. But when they only name a kind of word, and the reading doesn't show its meaning either, the person has not said what it means.",
+  "- **Without square brackets**, the whole sentence counts, every part of it.",
   "",
-  "Give `word` as an empty string for the other two verdicts. For `different`, give `group`: the same short label for those readings of one number that agree with each other on what the sentence means, and a label of its own for a reading that agrees with none. Leave `group` empty for the other two verdicts.",
+  "The meaning doesn't mark the asked part. When it says something for which the reading has nothing at all, neither in the brackets nor as a wrong word in its place, take that for the asked part, which the person missed.",
+  "",
+  "Give one answer for each reading: `n`, `reading` (its letter), and `verdict`:",
+  "",
+  "- `same`: someone told the reading would learn what the meaning says, in what counts. Wording, word order, *he*, *she* or *they*, and a literal or a natural style make no difference. Where the meaning ends in a note in brackets, the note says what the sentence leaves open: a reading need not repeat it, but one that goes against it is not the same.",
+  "- `word`: not the same, and the reading takes the asked part for one of those listed under **Words**. Give that one in `word`, as it is spelled there.",
+  "- `different`: anything else. A reading that leaves out, adds or changes a part of the meaning, in what counts, is different, however many words the two share. So is one that is only near the meaning.",
+  "",
+  "Give `word` as an empty string for the other two verdicts. For `different`, give `group`: the same short label for those readings of one number that agree with each other on what counts, and a label of its own for a reading that agrees with none. Leave `group` empty for the other two verdicts.",
   "",
   "The words under **Words** have shorthand glosses. A letter before a hyphen is the word's place in the sentence: `z` who acts, `v` the action, `d` what is acted on, `b` one more noun, `g` a word about a noun, `h` how or when, `w` a detail of the next word, `th` the speaker's own view.",
 ];

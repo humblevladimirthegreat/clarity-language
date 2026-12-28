@@ -12,7 +12,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningClaim, MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import { hookWord, hostedOf, type DetailWriters } from "./details.js";
 import type { FrameSlots } from "./frames.js";
-import { joinLeaf } from "./lists.js";
+import { joinLeaf, linkerDeniesJoin } from "./lists.js";
 import { Unrealized } from "./gaps.js";
 import { frontLeaf } from "../forms/leaf-front.js";
 import { inClauseHookLabel } from "../parse/morph-gloss-labels.js";
@@ -53,11 +53,12 @@ export function clauseJoinLeaf(values: Record<string, string>, tables: ClassifyT
 /**
  * The words around a clause join that the bracket leaves no place for: the join's own claim has only its members, and
  * its frames are the act words before them (joins.md#clause-joins: a stance word "sits in one clause"), so anything
- * else the frame stage placed, or a body word on the outer claim, is a gap.
+ * else the frame stage placed, or a body word on the outer claim, is a gap. The denial a sentence-initial `xul` puts on
+ * the whole join (sentence-linkers.md#continue-x) is no body word: the linker's link writes it.
  */
 function checkOuter(view: MeaningReading, slots: FrameSlots, late: readonly string[], resumes: readonly string[]): void {
   const claim = view.claim;
-  const words = claim.verb || Object.keys(claim.roles).length || claim.predicate.length || claim.details.length;
+  const words = (claim.verb && !linkerDeniesJoin(claim.verb)) || Object.keys(claim.roles).length || claim.predicate.length || claim.details.length;
   if (words && !standInHook(claim)) throw noRule("a clause join with words of the outer claim");
   const placed = late.length + slots.says.length + slots.zones.length + slots.hinges.length + slots.stanceList.length + slots.restrictors.length + slots.early.length + resumes.length;
   if (placed) throw noRule("a clause join with a frame of the whole join");

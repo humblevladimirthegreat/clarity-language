@@ -414,7 +414,6 @@ export const grammar = {
       // universals-domains.md
       { anchor: "universals-domains.md#talking-about-a-whole-kind", quote: "For *every cat* and *no cat*, you put the kind after the *everything* join or the *no* join.", why: "The page's overview; the rows cite the rule where it is taught." },
       { anchor: "universals-domains.md#talking-about-a-whole-kind", quote: "Closing that *everything* phrase with a denial gives *not every cat*.", why: "The page's overview of a meaning; it states no rule on forms." },
-      { anchor: "universals-domains.md#universals-domains-generics", quote: '<a id="generics"></a> <a id="every-k"></a>', why: "Anchor markup, not a sentence." },
       { anchor: "universals-domains.md#universals-domains-generics", quote: "The same `ua` join is in both *every cat* and *everything but the cat*, so watch which side of it the cat is on:", why: "It sets up the example pair; it states no rule on forms." },
       { anchor: "universals-domains.md#universals-domains-generics", quote: "It says *every cat, as far as I know*, which English often puts as *cats in general*.", why: "It gives the meaning of `zuam`; it states no rule on forms." },
       { anchor: "universals-domains.md#universals-domains-generics", quote: "*Every cat* covers the cats the situation is about.", why: "It gives the meaning of the phrase; it states no rule on forms." },
@@ -449,7 +448,7 @@ export const grammar = {
       { anchor: "universals-domains.md#intermediate-ageben-to-english", quote: "[z-no | g-dress] | g-small", why: "A practice answer's gloss." },
       { anchor: "universals-domains.md#intermediate-ageben-to-english", quote: "*No dress is small.*", why: "A practice answer." },
       { anchor: "universals-domains.md#intermediate-ageben-to-english", quote: "*not every veil*", why: "A practice answer." },
-      { anchor: "universals-domains.md#intermediate-ageben-to-english", quote: "*Every person A sees a dress O.*", why: "A practice answer." },
+      { anchor: "universals-domains.md#intermediate-ageben-to-english", quote: "*Every person A sees a dress O.* (each person may see a different dress)", why: "A practice answer." },
       { anchor: "universals-domains.md#intermediate-pick-one", quote: "*every ring* `zual gorebel` or `zorebel zual`", why: "A practice prompt." },
       // join-limits.md
       { anchor: "join-limits.md#join-limits", quote: "A join's role letter decides which endings it can take, and a short list of limits holds for every join, whatever its role.", why: "The page's overview; the rules are in its sections." },

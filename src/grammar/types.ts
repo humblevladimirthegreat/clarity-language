@@ -288,6 +288,8 @@ export type Slot = {
   reading?: LexReading[];
   /** A say word's answer is one of these, by job (`open` allow, `close` forbid, `back` require, `front` their call: `close` in `hwudum`). A word that is no say word never matches. */
   answer?: SayAnswer[];
+  /** A say word's label reach, the vowel after its `w`, is one of these, by job (`close` in `hwudam`, `closeFront` in `hwuevam`). A word that is no say word never matches. */
+  reach?: ReachVowel[];
   /** The word's closed overlay is of one of these kinds (`plan` in `thagom`; `LexWord.overlay.kind`). A word with no overlay never matches. */
   overlayKind?: OverlayKind[];
   /**
@@ -1184,9 +1186,12 @@ export type EveryProgramRule = {
   noTruth?: string;
 };
 
-/** One boundary cell a family row states: whether its column crosses into a nested kind, and how (boundaries.ts). */
+/**
+ * One boundary cell a family row states: whether its column crosses into a nested kind, and how (boundaries.ts). `only`
+ * says which of the kind it speaks of, where the page tells some of them apart.
+ */
 export type BoundaryCellRow =
-  | { nested: NestedKind; verdict: "passes"; via: BoundaryVia; cite: AnchorCite }
+  | { nested: NestedKind; verdict: "passes"; via: BoundaryVia; only?: string; cite: AnchorCite }
   | { nested: NestedKind; verdict: "blocks"; cite: AnchorCite };
 
 /** English for one member of a parser set, which has no inventory row; `form` is the written form where the member is a kind (`may` → the host form). */
@@ -1460,13 +1465,16 @@ type Tried = { fill: Fill[]; leftOut?: RejectionId[]; pending?: string };
  * With `notFollows` the claim says that a sentence does not follow from `given`: `answer` is `"unknown"` when `given`
  * leaves it open and `"no"` when `given` rules it out. `yesFrom` is a text that it does follow from, which shows that
  * the solver can read the question at all.
+ *
+ * With `widen` the solver is asked with its switch of that name on: a compound, or a numeric prefix that keeps the kind,
+ * is also the kind its last root names. A claim whose answers need no such step fails.
  */
 export type Claim = { cite: Cite } & (
   | ({ works: Frame } & Tried)
   | ({ refused: Frame; by: RejectionId | WordFault } & Tried)
   | ({ worksIn: Frame; soWorksIn: Frame; firstLeavesOut?: RejectionId[] } & Tried)
-  | ({ given: Frame; follows: string; unanswered?: Unanswered[] } & Tried)
-  | ({ given: string; notFollows: string; answer: "unknown" | "no"; yesFrom: string; unanswered?: Unanswered[] } & ({ given: Frame } | { notFollows: Frame }) & Tried)
+  | ({ given: Frame; follows: string; widen?: true; unanswered?: Unanswered[] } & Tried)
+  | ({ given: string; notFollows: string; answer: "unknown" | "no"; yesFrom: string; widen?: true; unanswered?: Unanswered[] } & ({ given: Frame } | { notFollows: Frame }) & Tried)
   | { untestable: string }
 );
 

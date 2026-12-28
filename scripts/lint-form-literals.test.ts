@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { countsByLength, endingFindings, endingSpellings, fileFindings, formLiteralsOutput, grammarFindings, report, spellingMembers, WORD_GRAMMAR } from "./lint-form-literals.ts";
+import { countsByLength, endingFindings, endingSpellings, fileFindings, formLiteralsOutput, grammarFindings, isRead, report, spellingMembers, WORD_GRAMMAR } from "./lint-form-literals.ts";
 import { defaultFormInventory } from "../src/forms/inventory.js";
 import { memberText } from "../src/forms/set-jobs.js";
 import { asSetForms } from "../src/forms/spelling.js";
@@ -71,6 +71,44 @@ describe("lint-form-literals on a list of word endings", () => {
 
   it("says how to name the endings", () => {
     assert.match(report(endingFindings("src/x.ts", "/[lr]$/.test(form);", spellings))[0]!, /^src\/x\.ts:1: form-literal: `\[lr\]` lists word endings by their letters; name them by job/);
+  });
+});
+
+describe("lint-form-literals on an ending written after a root", () => {
+  const spellings = endingSpellings(defaultFormInventory());
+  const at = (code: string, file = "src/x.ts"): string[] => endingFindings(file, code, spellings).map((f) => `${f.line} ${f.value}`);
+  /** A template literal of `parts` around a hole that holds `expr`. */
+  const template = (expr: string, after: string, before = ""): string => `const word = \`${before}\${${expr}}${after}\`;`;
+  const [concrete, named, plural] = [memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete), memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named), memberText("form.pluralMark", "plural")];
+
+  it("finds an ending, and one in the plural, after a root, a stem, a form or a name", () => {
+    assert.deepEqual(at(template("root", named)), [`1 ${named}`]);
+    assert.deepEqual(at(template("root.form", concrete)), [`1 ${concrete}`]);
+    assert.deepEqual(at(template("oldRoot", concrete, "z")), [`1 ${concrete}`]);
+    assert.deepEqual(at(template("DEFAULT_SELF_ROOT", named)), [`1 ${named}`]);
+    assert.deepEqual(at(template("rootOf(emoji)!", `${named})`)), [`1 ${named}`]);
+    assert.deepEqual(at(template("name", `${named} ${"${act}"}.`)), [`1 ${named}`]);
+    assert.deepEqual(at(template("stem", `${concrete}${plural}`)), [`1 ${concrete}${plural}`]);
+  });
+
+  it("passes a unit, an English plural, a word that only begins so, and a line marked with its reason", () => {
+    assert.deepEqual(at("const t = `${min}m ${x}k ${n}s ${name}s ${hours}h`;"), []);
+    assert.deepEqual(at(template("root", `${named}ew`)), []);
+    assert.deepEqual(at(template("root", `-${named}`)), []);
+    assert.deepEqual(at(`${template("root", named)} // form: the name keeps its letter`), []);
+  });
+
+  it("reads the script of a Vue component, by the file's own lines, and not its template", () => {
+    const vue = `<template>\n  <i :title="\`\${root}${named}\`" />\n</template>\n<script setup lang="ts">\n${template("root", named)}\n</script>\n`;
+    assert.deepEqual(at(vue, "docs/x.vue"), [`5 ${named}`]);
+  });
+
+  it("leaves out the temp bundle that a site build running beside it writes in `.vitepress`", () => {
+    assert.deepEqual(["config.ts", "config.ts.timestamp-1798486053800-e05e89408fddc.mjs", "NameChip.vue"].filter(isRead), ["config.ts", "NameChip.vue"]);
+  });
+
+  it("says how to write the ending", () => {
+    assert.match(report(endingFindings("src/x.ts", template("root", named), spellings))[0]!, /after a `\$\{…\}` writes a word ending by its letters; write it by job \(`onEnding`/);
   });
 });
 

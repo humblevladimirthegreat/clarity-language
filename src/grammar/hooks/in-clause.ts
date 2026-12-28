@@ -590,17 +590,17 @@ export const grammar = {
   prose: {
     judged: ["in-clause-hooks.md", "ranges.md"],
     noise: [
-      { anchor: "in-clause-hooks.md#in-clause", quote: "English *no dog* and *not X* sound close to *except*, but they use a prefixed [join](/joins#join-series-ending-shared)", why: "a comparison with English and with a join taught on joins.md; no hook form is ruled out" },
-      { anchor: "ranges.md#ranges", quote: "`ual` keeps only what lies outside the stretch from A to B", why: "the reading of one range hook; no form is ruled out" },
+      { anchor: "in-clause-hooks.md#in-clause", quote: "**Compare with:** English *no dog* and *not X* sound close to *except*, but they use a prefixed [join](/joins#join-series-ending-shared), which has a role letter and comes after its item (`zodozel zul`).", why: "a comparison with English and with a join taught on joins.md; no hook form is ruled out" },
+      { anchor: "ranges.md#ranges", quote: "`ual` keeps only what lies outside the stretch from A to B:", why: "the reading of one range hook; no form is ruled out" },
       { anchor: "ranges.md#ranges", quote: "On `oel` it asks only *which one*.", why: "the reading of a range hook under a question; no form is ruled out" },
-      { anchor: "ranges.md#ranges", quote: "`zazozon zahelan zal` is *Azozon and Ahelan*, the two ends only.", why: "a comparison with an *and*-join taught on joins.md; no form is ruled out" },
+      { anchor: "ranges.md#ranges", quote: "**Compare with:** `zazozon zahelan zal` is *Azozon and Ahelan*, the two ends only.", why: "a comparison with an *and*-join taught on joins.md; no form is ruled out" },
       { anchor: "ranges.md#ranges", quote: "`zazozon zahelan zaol` is *Azozon, then Ahelan*, an order that names every member.", why: "a comparison with a series join taught on joins.md; no form is ruled out" },
-      { anchor: "ranges.md#number-ranges", quote: "`zragel zrazal zaol` is *3, then 5*, two values in order with no range between them.", why: "a comparison with a series join taught on joins.md; no form is ruled out" },
+      { anchor: "ranges.md#number-ranges", quote: "**Compare with:** `zragel zrazal zaol` is *3, then 5*, two values in order with no range between them.", why: "a comparison with a series join taught on joins.md; no form is ruled out" },
       { anchor: "ranges.md#intermediate-fix-it", quote: "An *and*-join names only the two ends; a range of people puts **`oel`** between them.", why: "a fix-it answer restating ranges.md#ranges; no new rule" },
       { anchor: "ranges.md#intermediate-fix-it", quote: "An *and*-join names only the two ends; a range of numbers puts **`oel`** between them.", why: "a fix-it answer restating ranges.md#number-ranges; no new rule" },
     ],
     pending: [
-      { anchor: "in-clause-hooks.md#hook-resume", quote: "a hook with `-r` after one never points to a landmark named before it", why: "the reader agrees (read.test.ts, interpreter.md#discourse-slots), but no field states how far back a point-back hook looks" },
+      { anchor: "in-clause-hooks.md#hook-resume", quote: "A [goodbye](/word-endings#greeting) ends the conversation and takes it out of play: a hook with `-r` after one never points to a landmark named before it.", why: "the reader agrees (read.test.ts, interpreter.md#discourse-slots), but no field states how far back a point-back hook looks" },
       { anchor: "in-clause-hooks.md#hook-resume", quote: "Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.", why: "the reader agrees (read.test.ts), but no field states how far back a point-back hook looks" },
     ],
   },

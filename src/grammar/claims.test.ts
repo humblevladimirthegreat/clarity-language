@@ -4,6 +4,7 @@ import { quoteProblem } from "../lint/claim-sentences.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { kindsFor, matchesSlot, namedRoots, wordPool } from "./claim-words.js";
 import { groupPhrases, sentenceProblems } from "./claim-checks.js";
+import { claimReading } from "./claim-reading.js";
 import { filled, parserOutcome, runProblem, textsOf, tryClaim, trySolved, type Answered, type ClaimRun, type SolvedClaim, type TriedClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
 import type { Claim, WordSlot } from "./types.js";
@@ -181,6 +182,37 @@ test("a claim's texts are each parsed, the guard too, and a gap that stands twic
   assert.equal(filled("zazozon …. zalazun ….", "vowurol"), "zazozon vowurol. zalazun vowurol.");
 });
 
+test("a gap that names an ending puts the fill's word on it, so a claim can say that a root on one ending means it on another", () => {
+  assert.equal(filled("… vowurol. …-resume vehohel.", "zowal"), "zowal vowurol. zowar vehohel.");
+  assert.equal(filled("z… vowurol. d…-nameInstance.", "azozonx"), "zazozonx vowurol. dazozolnx.");
+  assert.throws(() => filled("…-rest vehohel.", "zowal"), /…-rest names no ending by its job \(/);
+  assert.throws(() => filled("…-resume vehohel.", "om blazozon"), /puts an ending on one word, and the gap holds "om blazozon"/);
+  // Every closed root in both places: the solver is asked of each word and its resume.
+  const claim = (given: `${string}…${string}`): SolvedClaim => ({ cite: cite("Every closed root resumes on `-r`, as `zowar` does."), given, follows: "… vehohel.", fill: [{ group: "closedRoot", as: "subject" }], unanswered: [{ endings: ["resume"], why: "no earlier word" }] });
+  const resumes = (text: string, sentence: string): Answered => ({ verdict: text.split(" ")[2] === sentence.split(" ")[0]!.replace(/(?:ln|[lmn])(?=x?$)/, "r") ? "yes" : "unknown", left: [] });
+  const held = claim("… vowurol. …-resume vehohel.");
+  const ran = tryClaim(held, options, { ...engine, solve: resumes });
+  assert.equal(runProblem(held, ran), undefined);
+  assert.ok(ran.tried > 3 * WORD_GROUPS.closedRoot.pick.roots.length);
+  assert.match(claimReading(held, ran), /Whoever says `… vowurol\. …-r vehohel\.` says that `… vehohel\.`, .*, where `…-r` is the same word on `-r`\. /);
+  // One that puts the root on an ending the sentence does not mean fails.
+  const wrong = claim("… vowurol. …-named vehohel.");
+  assert.match(runProblem(wrong, tryClaim(wrong, options, { ...engine, solve: resumes }))!, /by the solver says unknown, as `zowal vowurol\. zowan vehohel\.`/);
+  // A form the sentence names may be a word on the other ending, and the ending by itself.
+  assert.deepEqual(sentenceProblems([held], options), []);
+  assert.match(sentenceProblems([{ ...held, follows: "… vowurol.", given: "… vowurol. … vehohel.", fill: [{ group: "closedRoot", as: "subject", only: [{ said: "root", endings: ["concrete"] }] }] }], options)[0]!, /names `-r`, `zowar`/);
+});
+
+test("a claim can limit the say words to a label reach, and fails on a reach its sentence does not mean", () => {
+  const claim = (reach: NonNullable<WordSlot["reach"]>): TriedClaim => ({ cite: cite("Only `v` and pair reach `e` take a `bl-` word."), refused: "zazozon dalazun bahelan vezuyol … blodozel.", by: "sayHost", fill: [{ group: "sayWord", only: [{ said: "Only `v`", part: ["subject", "object", "extraNoun"] }, { said: "reach", reach }] }] });
+  const held = claim(["open", "back", "close"]);
+  const ran = run(held);
+  // Three reaches, three parts, four answers and three endings.
+  assert.deepEqual([ran.tried, runProblem(held, ran)], [108, undefined]);
+  const wrong = claim(["open", "front"]);
+  assert.match(runProblem(wrong, run(wrong))!, /^36 of 72 tried break it: 36 by accepted, as `zazozon dalazun bahelan vezuyol hwe/);
+});
+
 test("a claim fails when its fill finds no word to try", () => {
   const none: TriedClaim = { cite: cite("A."), works: "zazozon … vowurol.", fill: [{ kind: "hook", roles: ["adjective"] }] };
   assert.match(runProblem(none, run(none))!, /tries nothing/);
@@ -316,6 +348,18 @@ test("the words tried are those the sentence speaks of", () => {
   const alone = pool.filter(({ word }) => matchesSlot({ root: "azozo" }, word, tables));
   assert.ok(alone.length > 0 && pool.some(({ text }) => text.includes("azozox")));
   assert.deepEqual(alone.filter(({ text }) => !/^zazozo[a-z]{1,3}$/.test(text)), []);
+  // A numeric prefix is tried on a common root when the pick names none, and on the root it names alone; no other pick finds one there.
+  const pick = (only?: WordSlot) => [...kindsFor({ group: "prefixedWord", as: "subject", ...(only && { only: [only] }) }, options).values()].flat().map((w) => w.text);
+  const [common] = tables.published.keys();
+  assert.ok(pick().includes(`zragex${common}l`) && pick().every((text) => text.includes(`x${common}`)));
+  assert.ok(pick({ body: { markers: ["ro"] } }).length > 0 && pick({ body: { markers: ["ro"] } }).every((text) => /^zro/.test(text)));
+  assert.ok(pick({ rightRoots: ["ezuyo"] }).includes("zragexezuyol") && !pick({ rightRoots: ["ezuyo"] }).some((text) => text.includes(`x${common}`)));
+  assert.ok(!wordPool(options, ["subject"]).some(({ text }) => text === `zragex${common}l`));
+  // Two joined names take `-ln` too, where a name may (proper-names.md#name-instance--ln), and are then no compound.
+  const calls = (as: "subject" | "bare", group: "nameInstance" | "compound") => [...kindsFor({ group, as }, options).values()].flat().map((w) => w.text).filter((text) => /x.*ln$/.test(text));
+  assert.ok(calls("subject", "nameInstance").includes("zazozoxazozoln") && calls("bare", "nameInstance").includes("azozoxazozoln"));
+  assert.deepEqual(calls("subject", "compound"), []);
+  assert.ok(![...texts({ roles: ["verb"], family: ["x"] })].some((text) => /ln$/.test(text)));
   // A field no site reads on a word is refused, not passed over.
   assert.throws(() => texts({ kind: "act" }), /reads only the hook, stand-in and linker kinds/);
 });

@@ -112,9 +112,14 @@ export function verblessClaim(clause: Clause, shared: readonly SharedRecord[]): 
   return subjectAt >= 0 && hasPlace(clause.units.slice(subjectAt + 1)) ? "place" : undefined;
 }
 
-/** A place hook with its `/b/` among the units after the subject (hooks.md#extra-noun). */
+const isBNoun = (unit: Unit | undefined): boolean => unit?.kind === "np" && unit.coord.level === ROLE.extraNoun;
+
+/**
+ * A place hook with its `/b/` among the units after the subject (hooks.md#extra-noun). A hook right after a `/b/` noun
+ * says where that noun is and not the subject, as in a sentence with a verb, so it is no claim (`zazozon bozerom el blohahal`).
+ */
 function hasPlace(rest: readonly Unit[]): boolean {
-  return rest.some((unit, i) => unit.kind === "hook" && unit.job === "extraNoun" && rest[i + 1]?.kind === "np" && (rest[i + 1] as { coord: NpCoord }).coord.level === ROLE.extraNoun);
+  return rest.some((unit, i) => unit.kind === "hook" && unit.job === "extraNoun" && isBNoun(rest[i + 1]) && !isBNoun(rest[i - 1]));
 }
 
 /** A verbless claim's `/ɡ/` word: each way a subject has one said of it (`verblessClaim`). */

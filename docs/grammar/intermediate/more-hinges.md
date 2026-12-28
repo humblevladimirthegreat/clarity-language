@@ -45,7 +45,6 @@ row overlay.soResult.adverb | word | allowed
   its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:adverb
   solve: fn soResult
-  also cites: more-hinges.md#result-hinge
   accept: zazozon welazem gadamul hahom blarl zazozor vezuvel.
   teach: zazozon welazem gadamul hahom blarl zazozor vezuvel. ; zazozon welazem hadurom vowurol hahom blarl zalazun veruvol. ; zazozon vowurol hahom blarl zalazun veruvol. ; zazozon welazem gadamul hahom blezuvel.
 -->
@@ -121,13 +120,11 @@ form govam = so-that | job soThat | set overlay.clauseHinge
 row overlay.although.adjective | word | allowed
   slot: g root although {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:adjective
-  also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol gezem blozulul vayebel.
   teach: zalazun dowurol gezem blozulul vayebel.
 row overlay.soThat.adjective | word | allowed
   slot: g root soThat {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach noun | key overlay:clause_hinge:adjective
-  also cites: more-hinges.md#time-hinge-on-noun
   accept: zalazun dowurol govam bluvodal vayebel.
   teach: zalazun dowurol govam bluvodal vayebel.
 -->

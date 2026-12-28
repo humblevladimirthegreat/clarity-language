@@ -287,8 +287,9 @@ export const grammar = {
         { anchor: "word-reach.md#past-the-period", saidBy: "linkerNoSentence#binding-table-every (src/grammar/dependents/linkers.ts)" },
       ],
       accept: [{ text: "yel zahelan vowurol. har.", teach: true }, { text: "zodozel gelazem.", teach: true }, "zazozon vowurol. azozon. hanurul.", "yohumal ol blazozon. zazozon vowurol."],
-      // `zazozon ewem zahelan guzemel.`: the `/ɡ/` describes the noun right before it, so nothing is said of the subject.
-      reject: ["hanurul.", "yohumal ol blazozon. hanurul.", "zazozon ewem zahelan guzemel.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul.", "zazozon balazun darl vezuyol zagayul veruvol.", "zalazun gorel dazozon."],
+      // `zazozon ewem zahelan guzemel.`: the `/ɡ/` describes the noun right before it, so nothing is said of the subject;
+      // `zazozon bozerom el blohahal.`: the hook says where the `/b/` noun is, not the subject.
+      reject: ["hanurul.", "yohumal ol blazozon. hanurul.", "zazozon ewem zahelan guzemel.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul.", "zazozon balazun darl vezuyol zagayul veruvol.", "zalazun gorel dazozon.", "zazozon bozerom el blohahal."],
     },
     {
       id: "reserved.loneBNoun",
@@ -352,13 +353,13 @@ export const grammar = {
       { anchor: "fill-ask-roles.md#intermediate-what-changes", quote: "With **`zer`**, Azozon knows only *whether anyone* finds it.", why: "a practice answer's English for `zer` under `derl`; no form is ruled out" },
       { anchor: "fill-ask-jobs.md#where", quote: "Occasions are times or cases, so a place never goes there.", why: "says why *where* takes a hook and `bar`, not `har`; a place-meaning `/h/` root is a lexicon matter, and no spelling is ruled out" },
       { anchor: "fill-ask-jobs.md#why", quote: "People can report only their own aims, so make the listener the subject:", why: "advice on what to ask, from the meaning of `thovam`; the parser checks no subject" },
-      { anchor: "fill-ask-jobs.md#beginner-english-to-ageben", quote: "*No, slightly.*", why: "English prompt text" },
+      { anchor: "fill-ask-jobs.md#beginner-english-to-ageben", quote: "*Ahelan is very sleepy.* *No, slightly.*", why: "English prompt text" },
       { anchor: "fill-ask-jobs.md#beginner-ageben-to-english", quote: "y-question | z-Ahelan | g-sleepy . v-no", why: "a gloss line" },
       { anchor: "fill-ask-jobs.md#beginner-fix-it", quote: "y-question | [w-when | g-sleepy] | z-Azozon . w-never", why: "a gloss line" },
     ],
     pending: [
-      { anchor: "fill-ask-jobs.md#short-replies", quote: "A word for something the sentence has only once replaces it:", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`) and the parser's `rebuiltGradable`; no field states it" },
-      { anchor: "fill-ask-jobs.md#short-replies", quote: "Every other word is added, and covers the whole sentence as if it were said first in it:", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`); no field states it" },
+      { anchor: "fill-ask-jobs.md#short-replies", quote: "A word for something the sentence has only once replaces it: a restrictor replaces the restrictor, a `/ɡ/` word replaces the `/ɡ/` word, a word that fills a blank replaces the blank, and a noun in a role the sentence already fills replaces that noun.", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`) and the parser's `rebuiltGradable`; no field states it" },
+      { anchor: "fill-ask-jobs.md#short-replies", quote: "Every other word is added, and covers the whole sentence as if it were said first in it: a noun in a role the sentence left empty, an `/h/` word such as `hadurom` *quickly*, or a stance word such as `thomam` *maybe*.", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`); no field states it" },
     ],
   },
   claimedPages: ["fill-ask-jobs.md", "fill-ask-roles.md"],
@@ -388,6 +389,8 @@ export const grammar = {
     { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "With no blank and no claim, the reply describes the one `/ɡ/`, `/h/` or `/th/` word in the sentence before." }, given: "yel zazozon vowurol …. welazem.", follows: "zazozon vowurol welazem ….", fill: [{ group: "channel" }, { group: "feelingRoot", as: "stance" }] },
     { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "With no blank and no claim, the reply describes the one `/ɡ/`, `/h/` or `/th/` word in the sentence before." }, works: "yel zazozon vowurol …. welazem.", fill: [{ group: "sakeWord", as: "stance" }, { group: "openFeeling" }] },
     { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "With no blank and no claim, the reply describes the one `/ɡ/`, `/h/` or `/th/` word in the sentence before." }, given: "yel zazozon hadurom vowurol. ….", follows: "zazozon … hadurom vowurol.", fill: [{ group: "degreeWord", as: "nextDescriber" }] },
+    { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "Like any reply, it can come right after a polar word or a call: `yel zodozel gelazem. yuol wamezem.` means *Is the dog big? No, slightly.*" }, works: "yel zodozel gelazem. … wamezem.", fill: [{ group: "polarWord" }, { group: "name", as: "act" }] },
+    { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "Like any reply, it can come right after a polar word or a call: `yel zodozel gelazem. yuol wamezem.` means *Is the dog big? No, slightly.*" }, given: "yel zodozel gelazem. yuol ….", follows: "zodozel … gelazem.", fill: [{ group: "degreeWord", as: "nextDescriber" }] },
     { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "If that sentence has none, or two or more, it isn't clear which word you mean, so write the word after the `/w/` word: `welazem gelazem` *very big*." }, refused: "zazozon vowurol. ….", by: "wReplyHostless", fill: [{ group: "contentWord", as: "nextDescriber" }], leftOut: ["resumeSenseName"] },
     { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "If that sentence has none, or two or more, it isn't clear which word you mean, so write the word after the `/w/` word: `welazem gelazem` *very big*." }, refused: "zazozon guzemel gelazem vowurol. ….", by: "wReplyHostless", fill: [{ group: "contentWord", as: "nextDescriber" }], leftOut: ["resumeSenseName"] },
     { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "If that sentence has none, or two or more, it isn't clear which word you mean, so write the word after the `/w/` word: `welazem gelazem` *very big*." }, refused: "zazozon guzemel vowurol hadurom. ….", by: "wReplyHostless", fill: [{ group: "contentWord", as: "nextDescriber" }], leftOut: ["resumeSenseName"] },

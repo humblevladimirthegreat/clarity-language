@@ -45,7 +45,7 @@ export function printTailsReport(published: readonly PublishedRow[]): void {
 
   console.log("");
   const rootOf = (emoji: string) => published.find((row) => row.emoji === emoji)?.root ?? "";
-  console.log(`👓 glasses: ${rootOf("👓")} (language name ${rootOf("👓")}n)`);
+  console.log(`👓 glasses: ${rootOf("👓")} (language name ${rootOf("👓")}n)`); // form: the name keeps its -n, whatever spells the `named` ending
   // Read from the rows, not src/closed-roots.ts, which a --lexicon run rewrites after it imports it.
   console.log(`house cast: swan ${rootOf("🦢")}, lion ${rootOf("🦁")}, hibiscus ${rootOf("🌺")}`);
 }

@@ -201,7 +201,7 @@ rows: 4 (src/grammar/numbers/exponents.ts)
 form exponent / decimal | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exponent | word | allowed
   slot: root exponent {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digitless-exponents.md#exponents, digitless-exponents.md#group-separator, digitless-exponents.md#bare-oom
+  also cites: digitless-exponents.md#group-separator, digitless-exponents.md#bare-oom
   accept: zogozelx g+5e3,860 vuzuvem.
   teach: zogozelx g+4e6 vuzuvem. ; zogozelx g+4e3 vuzuvem. ; g+5e3,860
   reject: zazozon grawageyal vayebel.
@@ -307,7 +307,6 @@ rows: 1 (src/grammar/numbers/exponents.ts)
 form exp.bareOom | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.bareOom | word | allowed
   slot: root exp.bareOom {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digitless-exponents.md#bare-oom
   accept: zogozelx grawagel vuzuvem.
   teach: zogozelx grawagel vuzuvem. ; zazozon drawagel vayebel.
   reject: zazozon grawageyal vayebel.
@@ -349,7 +348,7 @@ row number.reserved.shortGroup | predicate | closed | rejects thousandsGroup
   predicate: enforceThousandsGroups (kept as code)
   decision: D-91
   advice: For *1.5* write the decimal point, `g+1.5`; a thousands group has three digits (`g+5,860`).
-  also cites: digitless-exponents.md#group-separator, number-markers.md#body, number-markers.md#writing-preferred-shorthand
+  also cites: number-markers.md#body, number-markers.md#writing-preferred-shorthand
   accept: zogozelx g+5,860 vuzuvem.
   reject: zogozelx g+1,5 vuzuvem.
 -->

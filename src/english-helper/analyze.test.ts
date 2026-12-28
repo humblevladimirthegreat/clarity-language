@@ -130,6 +130,13 @@ describe("analyzeEnglish on the real docs and lexicon", () => {
     assert.ok(!many.some((s) => s.kind === "detector" && s.form));
   });
 
+  it("spells no plain count for a percent, alone or in a row", () => {
+    for (const text of ["30% of the cats sleep.", "Thirty percent of the cats sleep.", "30% or more came.", "Uzozen sees 30%."]) {
+      const forms = slots(text).flatMap((s) => s.suggestions.flatMap((one) => (one.kind === "detector" && (one.id === "number" || one.id === "percent") ? [one.form] : [])));
+      assert.deepEqual(forms, [concrete("gragemoyo")], text);
+    }
+  });
+
   it("shows a doc example for a detector, through a recipe row's teach link", () => {
     const my = slots("My cat runs.").find((s) => s.text === "My")!;
     const { example } = my.suggestions.find((s) => s.kind === "detector" && s.id === "possessive-pronoun") as DetectorSuggestion;

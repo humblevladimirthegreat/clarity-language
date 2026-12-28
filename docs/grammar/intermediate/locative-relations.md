@@ -57,7 +57,6 @@ row sentence.boundJoinTail.adjectivePackage | placement | allowed
   template: [list] item:b adjectives:g+
   at: hosted
   reads: detail:adjective | key slot:adj
-  also cites: locative-relations.md#locative-relations
   accept: zalazun vehohel hedam bledavol gelazem blezahol bal.
   teach: zalazun vehohel hedam bledavol gelazem blezahol bal. ; zazozon vowurol hewem blodozel gegunum blazozon blahelan bal.
   reject: zalazun hedam bledavol blezahol gewem blazozon bal vehohel. (blNoHost)
@@ -94,7 +93,7 @@ row overlay.locative.adverb | word | allowed | each member of overlay.locative
   its /b/: landmark
   reads: detail:place | key overlay:locative:adverb
   prefer: slot detailsBefore | realizer landmark
-  also cites: locative-relations.md#path-and-far-side, locative-relations.md#locative-relations, locative-relations.md#locative-relations
+  also cites: locative-relations.md#path-and-far-side
   accept: zalazun vehohel hedam bledavol blezahol bal.
   teach: zalazun vehohel hedam bledavol blezahol bal. ; zogozelx vehohel hevam bledavol. ; zazozon vowurol hegalom blohahal. ; zalazun veruvol herahom bledavol. ; zahelan vehohel havunam blazozon. ; zalazun vehohel huzurum blezahol. ; zalazun hedam bledavol blezahol bal vehohel.
 row overlay.locative.adjective | word | allowed | each member of overlay.locative

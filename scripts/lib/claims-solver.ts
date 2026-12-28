@@ -8,6 +8,8 @@ import { frameWord, type PoolOptions } from "../../src/grammar/claim-words.js";
 import { claimInputs, claimOptions, fillTries, framesOf, isSolved, parserOutcome, rootsOf, textsOf, trySolved, wordsIn, type Answered, type Outcome, type TriedClaim } from "../../src/grammar/claims.js";
 import { buildLog, readQuestion, type Log, type LogParse } from "../../src/interpret/log.js";
 import { follows } from "../../src/interpret/solve-questions.js";
+import { standingRow } from "../../src/interpret/standing.js";
+import type { LeftOut } from "../../src/interpret/translate-types.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { parseWithTables } from "../../src/parse/parse-core.js";
 import { isParseRejection } from "../../src/parse/try-parse.js";
@@ -54,6 +56,18 @@ export function lastParses(tables: ClassifyTables): LogParse {
   };
 }
 
+/**
+ * Whether what the solver left out is only the act of a question or a command, which says nothing more than its answer
+ * does. Of two act words the second says how the first sounds, or that the first is not meant, so theirs is left out.
+ */
+function isAct({ readings }: Log, { reading: id, key }: LeftOut): boolean {
+  if (key !== "edge:force") return false;
+  const reading = readings.find((r) => r.id === id);
+  const acts = reading?.frames.filter((frame) => frame.key === key) ?? [];
+  const does = acts.length === 1 ? standingRow(acts[0]!, reading!)?.does : undefined;
+  return does === "asked" || does === "directed";
+}
+
 /** How many logs a process keeps: the texts of about one claim, since the claims of a sentence often ask of the same texts, one claim after another. */
 const LOGS_KEPT = 500;
 
@@ -83,13 +97,13 @@ export function bySolver(options: PoolOptions, key: string): Answerer {
     return log;
   };
   /** What the solver says of a sentence after a text said in one turn. The sentence is read after the text, so a pointer in it finds its noun there, and in the same turn, so its *you* and *we* are the text's. */
-  const solver = (parse: (text: string) => Outcome) => async (given: string, sentence: string): Promise<Answered> => {
+  const solver = (parse: (text: string) => Outcome, widen: boolean) => async (given: string, sentence: string): Promise<Answered> => {
     // A text with a log is one the parser takes.
     const refused = [...(logs.has(given) ? [] : [given]), `${given} ${sentence}`].map(parse).find((outcome) => !outcome.ok);
     if (refused && !refused.ok) return refused;
     const log = logOf(given);
-    const { verdict, left } = await follows(log, readQuestion(log, sentence, tables, { speaker: "speaker" })[0]!, { lexicon: tables, asker: { turn: 0 } });
-    return { verdict, left: [...new Set(left.map(({ construction }) => construction))] };
+    const { verdict, left, switches } = await follows(log, readQuestion(log, sentence, tables, { speaker: "speaker" })[0]!, { lexicon: tables, asker: { turn: 0 }, widen });
+    return { verdict, left: [...new Set(left.filter((part) => !isAct(log, part)).map(({ construction }) => construction))], widened: switches.includes("widen") };
   };
   return {
     who: "solver",
@@ -98,7 +112,7 @@ export function bySolver(options: PoolOptions, key: string): Answerer {
     run: async (claim, tries) => {
       invariant(isSolved(claim), "the solver was given a claim the parser answers");
       const parse = parser();
-      return trySolved(claim, options, parse, solver(parse), tries);
+      return trySolved(claim, options, parse, solver(parse, claim.widen === true), tries);
     },
     inputs: (claim) => solvedInputs(claim, options),
     key,

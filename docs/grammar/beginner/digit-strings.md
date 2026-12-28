@@ -127,7 +127,6 @@ rows: 4 (src/grammar/numbers/core.ts)
 form calendar / pos.adverb | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.calendar | word | allowed
   slot: root calendar {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digit-strings.md#time
   accept: h_#22,7 zazozon vowurol.
   teach: h_#22,7 zazozon vowurol. ; h_#9 zazozon vowurol.
   reject: h_#22,7,2,026 zazozon vowurol. (dateFields)
@@ -145,7 +144,6 @@ row number.pos.adverb | word | allowed
   teach: h_15,30 zazozon vowurol. ; h_9 zazozon vowurol.
 row reading.fromTo | word | allowed
   slot: hook job extraNoun
-  also cites: digit-strings.md#time
   accept: zazozon ul bl_9 oel bl_17 vowurol.
   teach: zazozon ul bl_9 oel bl_17 vowurol.
 -->

@@ -40,6 +40,16 @@ describe("a judging call", () => {
     assert.deepEqual(call!.entries.flatMap((e) => (e.kind === "known" ? [] : [e.kind])), ["read", "memory"]);
   });
 
+  it("judges a reading by what its reader took the form for, and a known pair by its whole sentences", () => {
+    const [call] = planJudging([answer("read", "read-1"), answer("memory", "memory")], near);
+    const [task, ...entries] = call!.prompt.split(/^### \d+$/m);
+    assert.match(task!, /With square brackets\*\*, only the asked part counts/);
+    assert.match(task!, /Without square brackets\*\*, the whole sentence counts/);
+    assert.equal(entries.length, call!.entries.length);
+    call!.entries.forEach((entry, i) => assert.equal(/^[a-z]\. .*\[.*\]$/m.test(entries[i]!), entry.kind !== "known", entries[i]));
+    assert.ok(KNOWN_PAIRS.every((p) => !/[[\]]/.test(p.one + p.other)));
+  });
+
   it("carries the known pairs, each once over a round's calls", () => {
     const calls = planJudging(many(40), near).filter((c) => c.reader === "judge");
     assert.equal(calls.length, 3);

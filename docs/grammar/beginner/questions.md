@@ -61,7 +61,7 @@ row reading.bareQuestion | placement | allowed
   template: [sentence] act:(root orExactlyOne {parser.FORCE_CONSTRUCTIONS} -l|m|r) sound:{parser.FORCE_CONSTRUCTIONS}? body:…{0,0}
   at: turn
   reads: frame:force | key reading:bareQuestion
-  also cites: questions.md#question, firm-soft.md#act-for-now, more-turn-words.md#doubled-act, more-turn-words.md#stacked-acts
+  also cites: firm-soft.md#act-for-now, more-turn-words.md#doubled-act, more-turn-words.md#stacked-acts
   accept: yel.
   teach: yel. ; yem. ; yer. ; yel yel. ; yel yul.
 -->
@@ -132,13 +132,13 @@ rows: 6 (src/grammar/questions/core.ts)
 row ask.fillAsk | predicate | allowed
   prefer: slot lead
   predicate: resolveVisitor (kept as code)
-  also cites: questions.md#fill-all, questions.md#fill-all, fill-ask-roles.md#fill-ask-arity, questions.md#question, questions.md#question, polar-inventory.md#yes-no-with-single-item-standalone
+  also cites: questions.md#fill-all, fill-ask-roles.md#fill-ask-arity, questions.md#question, polar-inventory.md#yes-no-with-single-item-standalone
   accept: yel dar zazozon vayebel.
   teach: yel dar zazozon vayebel. ; yel bar zazozon vezuyol. ; yel zazozon dar vayebel. ; yel dodozel dar zazozon vayebel. ; yel zar vowurol. ; yel var zazozon. ; yel hewem blar zazozon vowurol. ; yel zur vezuvel. ; yel zarx vowurol. ; yel zeyel zarx vowurol. ; yel zar dodozel vayebel. ; yel dodozel dogozel dar zazozon vayebel. ; yel der zazozon vayebel. ; zazozon dodozel vayebel. yel dodozel dar. ; zazozon dodozel vayebel. yel dodozel der. ; zazozon dodozel vayebel. yel dodozel dor. ; zazozon dodozel vayebel. yel dodozel dur. ; zazozon dodozel dogozel dal vayebel. yel dodozel dogozel dor. ; yel har zazozon vowurol.
 row link.answer | predicate | allowed
   reads: link | key answer:answer
   predicate: fillAnswers (kept as code)
-  also cites: questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, fill-ask-jobs.md#what-kind, questions.md#fill-ask, questions.md#fill-ask, digitless-exponents.md#how-many
+  also cites: fill-ask-jobs.md#what-kind, digitless-exponents.md#how-many
   accept: yel zar vowurol. azozon.
   teach: yel zar vowurol. yal azozon. ; yel zar vowurol. yul azozon. ; yel bar zazozon vezuyol. alazun. ; yel gar zodozel. gelazem. ; yel var zazozon. vowurol.
 row reading.blankAnswer | placement | allowed
@@ -147,7 +147,7 @@ row reading.blankAnswer | placement | allowed
   reads: structure | key reading:blankAnswer
   prefer: implied when absent: carried
   solve: fn fill
-  also cites: questions.md#fill-ask, questions.md#fill-all, questions.md#fill-all, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-all, questions.md#fill-all
+  also cites: questions.md#fill-all
   accept: yel zar dar vayebel. zazozon dodozel.
   teach: yel zar dar vayebel. zazozon dodozel. ; yel zar vowurol. zazozon zahelan zal. ; yel bar zazozon vezuyol. balazun bahelan bal. ; yel bar zazozon vezuyol. alazun. ; yel zar vowurol. zar. ; yel zarx vowurol. zazozon zalazun zam.
 row citationInClause | predicate | closed | rejects citationInClause
@@ -162,7 +162,6 @@ row citationFragmentOnePhrase | predicate | closed | rejects citationFragmentOne
   predicate: enforceCitationSentences (kept as code)
   decision: D-65
   advice: A bare answer is one noun phrase; for more, keep the letters (`zazozon zahelan zal.`).
-  also cites: questions.md#fill-ask
   accept: azozon.
   teach: azozon. ; yel zar vowurol. zazozon zahelan zal.
   reject: azozon ewem ahelan.
@@ -170,7 +169,6 @@ row citationTurn | predicate | open | rejects citationTurn
   predicate: enforceResult (kept as code)
   note: A request needs one action, and a bare noun does not name it.
   advice: Give a command a verb (`yol vowurol.`), or answer with `yal azozon.`.
-  also cites: questions.md#fill-ask
   accept: yal azozon.
   teach: yal azozon. ; yel azozon. ; yul azozon. ; yalazun azozon. ; yel zar vowurol. yam azozon.
   reject: yol azozon.
@@ -315,7 +313,6 @@ stamp: #question-tone | rows afe605973482 | prose d9e6933ceda7 | confirmed by ag
 rows: 3 (src/grammar/questions/core.ts)
 row tone.mark.unsure | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
-  also cites: questions.md#question-tone
   accept: yel ? zazozon vowurol.
   teach: yel ? zazozon vowurol. ; yel ?zar vowurol.
 row tone.scope.word | word | allowed
@@ -398,14 +395,14 @@ row sentence.leftEdge.Polar | placement | allowed
   at: turn
   reads: link | key edge:polar
   prefer: slot polar
-  also cites: questions.md#polar-particle, questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#polar-pairs, polar-inventory.md#the-six-polar-words, polar-inventory.md#confirming-a-negative
+  also cites: polar-inventory.md#polar-pairs, polar-inventory.md#the-six-polar-words, polar-inventory.md#confirming-a-negative
   accept: zazozon vowurol. yaol.
   teach: zazozon vowurol. yaol. ; yel zazozon vowurol. yaol zazozon vowurol. ; yel zazozon vowurol. yaol zazozon vowurol. ; yel zazozon vowurol. yaol yuol. ; yom vowurol zawan. yuel yuel. ; yel zazozon veruvol vul. yaol veruvol vul.
 row reading.checkBack | placement | allowed
   template: [sentence] calls:(y -n)* act:act{1,2} polar:{parser.POLAR_CONSTRUCTIONS}{1,2} body:…{0,0}
   at: turn
   reads: frame:force | key edge:force
-  also cites: questions.md#polar-particle, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs, polar-inventory.md#check-backs
+  also cites: polar-inventory.md#check-backs
   accept: zazozon vowurol. yel yaol.
   teach: zazozon vowurol. yel yaol. ; zazozon vowurol. yal yaol. ; yom vowurol zayan. yol yael. ; yom vowurol zayan. yul yuel. ; zazozon vowurol. yel yaol yuol. ; zazozon vowurol. yel yuol. ; zazozon vowurol. yel yaor. ; yom vowurol zayan. yel yael. ; yom vowurol zawan. yel yuel. ; yel zalazun vezuvel. yel yoem. ; yom vowurol zayan. yem yael. ; yol yem vowurol zawan. yel yael.
 row polar.doubled | word | allowed
@@ -415,7 +412,7 @@ row polar.doubled | word | allowed
   teach: yel zazozon vowurol. yuol yuol. ; yom vowurol zawan. yuel yuel.
 row polar.pair | word | allowed
   slot: {parser.POLAR_CONSTRUCTIONS}
-  also cites: polar-inventory.md#polar-pairs, polar-inventory.md#polar-pairs, polar-inventory.md#check-backs
+  also cites: polar-inventory.md#polar-pairs, polar-inventory.md#check-backs
   accept: yel zazozon vowurol. yaol yuol.
   teach: yel zazozon vowurol. yaol yuol. ; yel zawan venumul huvum. yuol yual. ; yel zazozon vowurol. yaol yuom. ; zazozon vowurol. yel yaol yuol.
 row token.polar | word | allowed
@@ -423,13 +420,13 @@ row token.polar | word | allowed
   reads: link | key edge:polar
   solve: fn talkRules | [positive] holds(T) :- on(Id). [negative] holds(neg(T)) :- on(Id). [corrected] holds(corrected(T)) :- on(Id). [correctedStatement] holds(corrected(T)) :- on(Id). [correctedStatement] clash(T) :- on(To), on(Id).
   solve: takes edge:polar | no rule of its own
-  also cites: questions.md#polar-particle, polar-inventory.md#the-six-polar-words, polar-inventory.md#confirming-a-negative
+  also cites: polar-inventory.md#the-six-polar-words, polar-inventory.md#confirming-a-negative
   accept: zazozon vowurol. yaol.
   teach: zazozon vowurol. yaol. ; zazozon vowurol. yaom. ; yel zazozon vowurol. yuom. ; yel zalazun vezuvel. yuol. ; yel zalazun vezuvel. yuor. ; yel zazozon veruvol vul. yaol. ; yel zazozon veruvol vul. yuol.
   reject: yel zazozon vowurol. yaal.
 row polar.starter | word | allowed
   slot: root starter {parser.POLAR_CONSTRUCTIONS}
-  also cites: questions.md#polar-particle, polar-inventory.md#the-six-polar-words, firm-soft.md#firm-or-soft-act
+  also cites: polar-inventory.md#the-six-polar-words, firm-soft.md#firm-or-soft-act
   accept: zazozon vowurol. yaol.
   teach: zazozon vowurol. yaol. ; yol vowurol zawan. yuol. ; yom vowurol zayan. yael. ; yem zayan vowurol. yaem.
 row polarOrder | predicate | closed | rejects polarOrder
@@ -437,7 +434,7 @@ row polarOrder | predicate | closed | rejects polarOrder
   predicate: enforceForcePair (kept as code)
   decision: D-31
   advice: An answer and a question are two turns: end the answer with a period (`yaol. yel zazozon vowurol.`).
-  also cites: questions.md#polar-particle, questions.md#polar-particle, polar-inventory.md#answer-command, polar-inventory.md#answer-command, polar-inventory.md#polar-pairs, polar-inventory.md#the-six-polar-words, polar-inventory.md#the-six-polar-words
+  also cites: polar-inventory.md#answer-command, polar-inventory.md#polar-pairs, polar-inventory.md#the-six-polar-words
   accept: zahelan veruvol. yaol. yel zazozon vowurol.
   teach: yel zazozon vowurol. yaol yuol.
   reject: yael yal.

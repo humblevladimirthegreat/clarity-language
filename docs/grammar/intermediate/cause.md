@@ -46,7 +46,6 @@ row overlay.cause.stance | word | allowed
 row overlay.cause.nextDescriber | word | allowed
   slot: w root cause {overlay.cause}
   reads: frame:hinge | family hinge | reach adjective | key overlay:cause:nextDescriber
-  also cites: cause.md#mechanism
   accept: zazozon wewom gelunem vowurol.
   teach: zazozon wewom gelunem vowurol.
 -->

@@ -8,7 +8,7 @@ import { heededIn } from "./heeding.js";
 import { orderOf, type Ordered } from "./order.js";
 import { stepText, type Held, type SearchAsking, type Searched } from "./search.js";
 import type { Wanted } from "./relevance.js";
-import { ann, ASLEEP, bell, ben, BIG, door, fact, find, HANDS, HOLDS, IF, heldTo, me, ONE_HOLDER, ONLY, OPEN, opener, PERSON, plansOf, SLEEPING, table, tables, TELLING, told, wanted } from "./test-tools.js";
+import { ann, ASLEEP, bell, ben, BIG, door, fact, find, HANDS, HOLDS, IF, heldTo, me, ONE_HOLDER, ONLY, OPEN, opener, PERSON, plansOf, RED, SLEEPING, table, tables, TELLING, thing, told, wanted } from "./test-tools.js";
 import { emptyCopy, revise, type Fact } from "./trial-copy.js";
 
 before(warmSolver);
@@ -92,6 +92,15 @@ describe("a plan with a standing instruction", () => {
     // Two gifts, and an act for each of the four steps.
     const { found } = await kept(["hwuvol zezuyon vezuyol bar thohem blarl zezuyon var."], [...GIVE_IT, wanted(HOLDS, [ben, table])]);
     assert.ok(found.kind === "plans" && found.plans.length === 1 && found.plans[0]!.length === 8 && found.states < 100, `${found.kind}, ${found.states} states`);
+  });
+
+  it("has one of the acts that would do where the goal takes such an act too", async () => {
+    const CARRY = "hwuvol zezuyon dar velobal thohem blarl zezuyon var.";
+    const toys = Array.from({ length: 12 }, (_, i) => fact(RED, thing(`toy${i}`)));
+    const { found } = await kept([CARRY], GIVE_IT, { people: [me, ben], facts: [...[me, ben].map((v) => fact(BIG, v)), fact(RED, bell), ...toys] });
+    // The act for one of the two times may be done to what the goal is about.
+    assert.deepEqual(plansOf(found), ["carry(me, bell), carry(me, bell), give(me, bell, ben), carry(me, toy0)", "carry(me, bell), give(me, bell, ben), carry(me, toy0), carry(me, toy0)"]);
+    assert.ok(found.states < 20, `${found.states} states`);
   });
 
   it("goes round a step whose act is banned, has an unmet need or no tool, and names the instruction where nothing does", async () => {

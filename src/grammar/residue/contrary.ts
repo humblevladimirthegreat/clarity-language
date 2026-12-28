@@ -345,7 +345,7 @@ export const grammar = {
       { anchor: "contrary-to.md#contrary-to-say", quote: "Here `hwubum` is the recipient's no:", why: "a reading of an example" },
       {
         anchor: "contrary-to.md#contrary-to-say",
-        quote: "A yes that was taken back is a no, so use the refusal",
+        quote: "A yes that was taken back is a no, so use the refusal: `zazozon vezuyol bahelan uom hwubum.` To say you broke a promise, give the promise its own sentence after `thezem blarl` *although*:",
         why: "advice on what to write; the form rule is `zoneKind`'s",
       },
       {
@@ -365,7 +365,7 @@ export const grammar = {
       },
       {
         anchor: "mirative.md#mirative",
-        quote: "so the question asks only about the claim.",
+        quote: "It's one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim.",
         why: "restates the `mirative` family's `remark`; a reading claim",
       },
       {

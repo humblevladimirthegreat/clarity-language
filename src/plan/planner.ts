@@ -28,7 +28,7 @@ import { madeBy, type Ground, type Wanted } from "./relevance.js";
 import { MOST_CALLS, type SearchAsking } from "./search.js";
 import { kindOf, saidIn, wordingOf, type Saying } from "./sayings.js";
 import { tellingOf, type Telling } from "./telling.js";
-import { tellsOf } from "./tells.js";
+import { findsOf, tellsOf } from "./tells.js";
 import { clausesOf, revise, saidFrames, tagIn, truthOf, type Fact, type Rules, type TrialCopy } from "./trial-copy.js";
 import { searchForked, type Found } from "./unknowns.js";
 import { bansIn, changedBy, namesFor, writeForked, writePlan, type WriteAsking, type WrittenPlan } from "./write-plan.js";
@@ -158,8 +158,9 @@ export async function makePlan({ goal: text, session, agent, functions, rules: l
   invariant(!clashes.length, "a thing that isn't there yet clashes with nothing");
   const things = knownIn(copy, [...first.things, ...(each ? [{ thing: each.thing }] : [])], { acting: acting.all, agent, changed: changedBy({ tools, rules }), tables });
   const nouns = new Set([...things, ...made].flatMap(({ thing, noun }) => (noun?.kind === "thing" ? [valueKey(thing)] : [])));
-  const asking: WriteAsking & SearchAsking = { copy, goal: wanted, rules, tools, asking: { tables }, doer: acting.doer, hasWord: (v) => nouns.has(valueKey(v)), things, made, session, when, limit, ...(methods ? { methods } : {}), ...(each ? { each } : {}) };
-  const tells = tellsOf({ functions, session, things: first.things, isUnseen });
+  const looking = { functions, session, things: first.things, isUnseen };
+  const asking: WriteAsking & SearchAsking = { copy, goal: wanted, rules, tools, asking: { tables }, doer: acting.doer, hasWord: (v) => nouns.has(valueKey(v)), things, made, session, when, limit, finds: findsOf(looking), ...(methods ? { methods } : {}), ...(each ? { each } : {}) };
+  const tells = tellsOf(looking);
   const bans = bansIn(asking);
   /** A step for a whole set is banned with the first of its members that a rule bans. */
   const banned = async (step: Ground): Promise<string | undefined> => {

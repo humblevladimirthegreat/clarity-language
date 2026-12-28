@@ -27,4 +27,4 @@ So `zodozel gonumul blar gelazem.` keeps `gelazem`, and `zuwen thagom blazurom b
 ## Open questions
 
 1. **What does a `/w/` word before a hook grade?** Of `zazozon vowurol wamezem uom thagom.` no page was found that says. Options: (a) keep it as a detail of the hook and leave its meaning unclassified until a page says; (b) refuse it in the parser; (c) teach a meaning first. **Recommendation:** (a), so the learner is told that the word was not understood, and nothing is settled for the user (medium).
-2. **Which open stories would it trim?** None whole. In `engine-follow-ups-2026-12-28`, the item on words placed twice is counted by the same coverage check and may change with it; in `parser-follow-ups-2026-12-28`, the item on a join that ends a hook's phrase asks first whether the parser should take the sentence. **Recommendation:** build this one apart from both (medium).
+2. **Which open stories would it trim?** None whole. In `parser-follow-ups-2026-12-28`, the item on a join that ends a hook's phrase asks first whether the parser should take the sentence. **Recommendation:** build this one apart from it (medium).

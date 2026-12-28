@@ -45,7 +45,6 @@ form stance.back / ending.back.concrete / ending.back.abstract / ending.back.res
 row sake.stance.back | word | allowed
   slot: root stance.back {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn motiveRow | always(sake(T, Who, S, back, E)) :- on(Id).
-  also cites: for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon
   accept: zuwen vezuyol thawethom.
   teach: zuwen vezuyol thawethom. ; zazozon vezuyol thawethom. ; zewal gawethom.
 row sake.ending.back.concrete | word | allowed

@@ -49,7 +49,7 @@ row choiceJoinOpens | placement | closed | rejects choiceJoinOpens
   at: sentenceStart
   decision: D-90
   advice: Join the clauses in one sentence with `xel`, `xem`, `xen` or `xaen`, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`
-  also cites: sentence-linkers.md#continue-x-overview, joins.md#clause-joins, joins.md#clause-joins, list-verbs.md#list-verbs, stand-in-vowels.md#stand-in, scope-islands.md#clause-groups
+  also cites: joins.md#clause-joins, list-verbs.md#list-verbs, stand-in-vowels.md#stand-in, scope-islands.md#clause-groups
   exception to: sentence-linkers.md#continue-x-overview
   accept: zazozon vowurol xen zazozor veruvol.
   teach: zazozon vowurol xen zazozor veruvol. ; zazozon vehohel. xan zazozor vowurol.
@@ -102,7 +102,7 @@ row linkerNoSentence | predicate | closed | rejects linkerNoSentence
   predicate: enforceVerbless (kept as code)
   decision: D-81
   advice: Say the sentence it reads first (`zalazun veruvol. yaol.`), or leave the word out.
-  also cites: sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, word-reach.md#past-the-period
+  also cites: word-reach.md#past-the-period
   accept: zalazun veruvol. yaol.
   reject: yaol.
 -->
@@ -201,7 +201,7 @@ row sentence.bodyClause.Linker | placement | allowed
   at: sentenceStart
   reads: link | key unit:linker
   prefer: slot linker | realizer linkerDenial
-  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#sentence-linkers, sentence-linkers.md#past-a-period, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers
+  also cites: speech-moves.md#continue-x, sentence-linkers.md#past-a-period
   accept: zodozel vowurol. xahom zogozel veruvol.
   teach: zodozel vowurol. xahom zogozel veruvol. ; zahelan vehohel vul. xul zazozon vowurol. ; yol vehohel. xan vowurol. ; xazozon. xezem zalazun veruvol. ; yel zodozel vowurol. xezem zogozel veruvol. ; zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.
   reject: zazozon vowurol. xavedam xodozel zalen vowurol.
@@ -210,7 +210,7 @@ row token.linker | word | allowed
   reads: link | key unit:linker
   prefer: slot linker | realizer topicLeaf
   solve: fn talkRules | holds(cause(Prior, Next)) :- on(Id).
-  also cites: speech-moves.md#continue-x, phonotactics.md#phonotactics, sentence-linkers.md#continue-x-overview, sentence-linkers.md#continue-x-overview
+  also cites: speech-moves.md#continue-x, phonotactics.md#phonotactics, sentence-linkers.md#continue-x-overview
   accept: zodozel vowurol. xahom zogozel veruvol.
   teach: zodozel vowurol. xahom zogozel veruvol. ; zazozon dedavol vayebel. xezem zazozon vehohel. ; xodozel. zazozon vowurol. ; zalazun vuvuvul. xahol zazozon veruvol.
 -->
@@ -220,7 +220,7 @@ rows: 3 (src/grammar/dependents/linkers.ts)
 row linkerMidSentence | predicate | allowed | rejects linkerMidSentence
   slot: linker
   predicate: enforceTokens (kept as code)
-  also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, topic.md#topic, more-hinges.md#result-hinge, topic.md#topic-dependents
+  also cites: topic.md#topic, more-hinges.md#result-hinge, topic.md#topic-dependents
   accept: zalazun veruvol. xezem zazozon vowurol.
   teach: zalazun veruvol. yel xavedam zawan vebal. ; xazozon. xezem zalazun veruvol. ; zazozon welazem hadurom vowurol. xahom zalazun veruvol. ; xazozon zazozon vowurol. ; xalazun zazozon vezuyol darl zalen vowurol.
   reject: zazozon xezem vowurol.
@@ -229,7 +229,6 @@ row linkerAlone | predicate | open | rejects linkerAlone
   predicate: enforceResult (kept as code)
   note: A linker with no clause after it: a linker joins the last sentence to the one it starts, so alone it links to nothing, and *however* as a reply of its own has not come up. The clearing linkers `xevewom` and `xavedam` stand alone, since clearing the topic is a move of its own.
   advice: Follow the linker with the clause it links (`zalazun veruvol. xezem zazozon vowurol.`).
-  also cites: sentence-linkers.md#sentence-linkers
   accept: zalazun veruvol. xevewom.
   reject: zalazun veruvol. xezem.
 row reserved.firmLinker | word | open

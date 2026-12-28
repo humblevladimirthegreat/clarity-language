@@ -9,6 +9,9 @@
 // A regular expression that lists the letters of word endings (`/[lr]$/`, `(?:ln|l)`) tests an ending by its letter. Such a
 // list is a finding in every file of `src/` and `scripts/`, the engine folders or not, tests aside, with the same marker:
 // a class or a group of two or more, in a literal or in the text given to `RegExp`.
+// A template literal that puts an ending's letters right after a root, a stem, a form or a name (`${root}n`) writes the
+// ending by its letter, and is a finding in the same files and the site's (`.vitepress`), with the same marker. What is
+// put in is known by its name in the code (`oldRoot`, `root.form`), so minutes (`${min}m`) are none.
 // The word grammar (`src/forms/word.peggy`, docs/meta/form-tables.md#word-grammar) is read as a grammar: a literal or
 // class of its rules that holds a letter, outside a generated block, is a finding unless its line carries
 // `// form: <reason>`, and so is a generated block that differs from what `npm run grammar-sets -- --write` writes.
@@ -21,6 +24,7 @@ import ts from "typescript";
 import { defineCli } from "../src/define-cli.mjs";
 import { defaultFormInventory, type FormInventory, membersByJob } from "../src/forms/inventory.ts";
 import { blockSpans, fillWordGrammar } from "../src/forms/word-blocks.ts";
+import { isViteTemp } from "./lib/vite-temp.ts";
 
 /** The folders of engine code: the spelling boundary, the parser, the reader and solver, the realizer and the round trip. */
 export const ENGINE_DIRS = ["src/forms", "src/parse", "src/interpret", "src/realize", "src/round-trip"];
@@ -32,8 +36,10 @@ export const ENGINE_DIRS = ["src/forms", "src/parse", "src/interpret", "src/real
  * `lint inventory sides` is the check outside the spelling boundary, and the drill (`npm run forms -- --drill`) inside it.
  */
 export const MIN_LENGTH = 3;
-/** The folders read for a list of ending letters: all code, since a flashcard or an English helper row reads endings too. */
-export const ENDING_DIRS = ["src", "scripts", "runner/src"];
+/** The folders read for ending letters: all code, since a flashcard, an English helper row or a page's component reads and writes endings too. */
+export const ENDING_DIRS = ["src", "scripts", "runner/src", "docs/grammar/.vitepress"];
+/** Folders of installed or built code, which no lint reads. */
+const SKIPPED_DIRS: ReadonlySet<string> = new Set(["node_modules", "generated", "cache", "dist"]);
 const MARKER = /\/\/\s*form:(.*)$/;
 /** The word grammar, which the lint reads as a grammar rather than as code. */
 export const WORD_GRAMMAR = "src/forms/word.peggy";
@@ -42,7 +48,8 @@ const cli = defineCli({
   summary:
     "Fails on a string literal in engine code (src/parse, src/interpret, src/realize, src/round-trip) that equals a\n" +
     "member of a spelling set, outside the inventories, generated files and tests, and on a regular expression under\n" +
-    "src or scripts that lists word endings by their letters (`/[lr]$/`), unless its line carries `// form: <reason>`; prints each finding as `file:line: form-literal: message`.",
+    "src, scripts or the site's .vitepress that lists word endings by their letters (`/[lr]$/`), or a template literal there that\n" +
+    "writes one after a root, a stem, a form or a name (`${root}n`), unless its line carries `// form: <reason>`; prints each finding as `file:line: form-literal: message`.",
   flags: {
     "min-length": {
       type: "string",
@@ -56,7 +63,7 @@ const cli = defineCli({
   exits: { 0: "no finding, or --counts", 1: "a finding; each is listed on stdout", 2: "a bad argument" },
 });
 
-export type Finding = { file: string; line: number; value: string; sets: string[]; marker?: "bare" | "letter" | "stale" | "endings" };
+export type Finding = { file: string; line: number; value: string; sets: string[]; marker?: "bare" | "letter" | "stale" | "endings" | "written" };
 
 /** Every member of every set of `inventory`, with the sets (as `set.job`) that spell it. */
 export function spellingMembers(inventory: FormInventory): Map<string, string[]> {
@@ -72,16 +79,16 @@ export function spellingMembers(inventory: FormInventory): Map<string, string[]>
   return out;
 }
 
-/** True for a file the lint reads: TypeScript or JavaScript, not a test, a declaration or a generated file. */
-function isRead(file: string): boolean {
-  return /\.[cm]?[jt]s$/.test(file) && !/\.test\.[cm]?[jt]s$/.test(file) && !file.endsWith(".d.ts") && !/[./]generated[./]/.test(file);
+/** True for a file the lint reads: TypeScript, JavaScript or a Vue component, not a test, a declaration, a generated file or the site build's temp bundle. */
+export function isRead(file: string): boolean {
+  return /\.(?:[cm]?[jt]s|vue)$/.test(file) && !/\.test\.[cm]?[jt]s$/.test(file) && !file.endsWith(".d.ts") && !/[./]generated[./]/.test(file) && !isViteTemp(file);
 }
 
 function* sourceFiles(dir: string): Generator<string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
-      if (entry.name !== "node_modules" && entry.name !== "generated") yield* sourceFiles(path);
+      if (!SKIPPED_DIRS.has(entry.name)) yield* sourceFiles(path);
     } else if (isRead(entry.name)) yield path;
   }
 }
@@ -132,20 +139,59 @@ export function endingList(source: string, { endings, plural }: ReturnType<typeo
   return undefined;
 }
 
-/** The regular expressions of one source file, in a literal or in the text given to `RegExp`, that list the letters of word endings. */
-export function endingFindings(file: string, text: string, spellings: ReturnType<typeof endingSpellings>): Finding[] {
-  if (endingList(text, spellings) === undefined) return [];
+/** The script of a Vue component on its own lines, every other line left empty; any other file's text as it is. */
+function scriptText(file: string, text: string): string {
+  if (!file.endsWith(".vue")) return text;
+  let inScript = false;
+  return text
+    .split("\n")
+    .map((line) => {
+      const opens = /^<script\b/.test(line);
+      if (opens || /^<\/script>/.test(line)) inScript = opens;
+      return inScript && !opens ? line : "";
+    })
+    .join("\n");
+}
+
+/** A name for what a word ending goes on: its last word is a root, a stem, a form or a name (`oldRoot`, `DEFAULT_SELF_ROOT`, `rootOf`). */
+const STEM_NAME = /(?:^|_|[a-z\d])(?:root|stem|form|name)(?:Of)?$/i;
+
+/** The ending, and the plural after it, that a template literal's text opens with right after a hole; undefined when it opens with none. */
+function openingEnding(text: string, { endings, plural }: ReturnType<typeof endingSpellings>): string | undefined {
+  const letters = /^[a-z]+(?![A-Za-z\d_])/.exec(text)?.[0];
+  if (letters === undefined) return undefined;
+  return endings.has(letters) || [...plural].some((mark) => letters.endsWith(mark) && endings.has(letters.slice(0, -mark.length))) ? letters : undefined;
+}
+
+/** Whether what a hole holds is named as a root, a stem, a form or a name: the value itself, a field, or a function's result. */
+function holdsStem(node: ts.Expression): boolean {
+  if (ts.isIdentifier(node)) return STEM_NAME.test(node.text);
+  if (ts.isPropertyAccessExpression(node)) return STEM_NAME.test(node.name.text);
+  if (ts.isCallExpression(node) || ts.isNonNullExpression(node) || ts.isParenthesizedExpression(node) || ts.isElementAccessExpression(node)) return holdsStem(node.expression);
+  return false;
+}
+
+/**
+ * The letters of word endings one source file writes: the regular expressions, in a literal or in the text given to
+ * `RegExp`, that list them, and the template literals that put one right after a root, a stem, a form or a name.
+ */
+export function endingFindings(file: string, source: string, spellings: ReturnType<typeof endingSpellings>): Finding[] {
+  const text = scriptText(file, source);
+  if (endingList(text, spellings) === undefined && !/\$\{[^`]*\}[a-z]/.test(text)) return [];
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const lines = text.split("\n");
   const out: Finding[] = [];
-  const check = (node: ts.Node, source: string): void => {
-    const value = endingList(source, spellings);
+  const add = (node: ts.Node, value: string | undefined, marker: "endings" | "written"): void => {
     const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line;
-    if (value !== undefined && !MARKER.exec(lines[line]!)?.[1]!.trim()) out.push({ file, line: line + 1, value, sets: [], marker: "endings" });
+    if (value !== undefined && !MARKER.exec(lines[line]!)?.[1]!.trim()) out.push({ file, line: line + 1, value, sets: [], marker });
+  };
+  const check = (node: ts.Node, source: string): void => {
+    add(node, endingList(source, spellings), "endings");
   };
   const visit = (node: ts.Node, inRegExp: boolean): void => {
     if (ts.isRegularExpressionLiteral(node)) check(node, node.text);
     else if (inRegExp && (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node))) check(node, node.text);
+    if (ts.isTemplateSpan(node) && holdsStem(node.expression)) add(node.literal, openingEnding(node.literal.text, spellings), "written");
     const isRegExp = (ts.isNewExpression(node) || ts.isCallExpression(node)) && ts.isIdentifier(node.expression) && node.expression.text === "RegExp";
     ts.forEachChild(node, (child) => visit(child, inRegExp || isRegExp));
   };
@@ -233,6 +279,8 @@ export function report(findings: readonly Finding[]): string[] {
       ? `${f.file}:${f.line}: form-literal: a letter written outside a generated block (\`${f.value}\`); name the generated rule of its form table (src/forms/word-blocks.ts), or mark the line \`// form: <reason>\``
       : f.marker === "endings"
       ? `${f.file}:${f.line}: form-literal: \`${f.value}\` lists word endings by their letters; name them by job (\`endsOn\`, \`endingPattern\`, src/forms/word-endings.ts), or mark the line \`// form: <reason>\``
+      : f.marker === "written"
+      ? `${f.file}:${f.line}: form-literal: \`${f.value}\` after a \`\${…}\` writes a word ending by its letters; write it by job (\`onEnding\`, src/forms/word-endings.ts), or mark the line \`// form: <reason>\``
       : f.marker === "stale"
       ? `${f.file}:${f.line}: form-literal: the generated block ${f.value} is stale; Fix: npm run grammar-sets -- --write`
       : `${f.file}:${f.line}: form-literal: "${f.value}" spells ${f.sets.slice(0, 3).join(", ")}${f.sets.length > 3 ? ` and ${f.sets.length - 3} more` : ""}; name it by its set and job (src/forms/inventory.ts)`,

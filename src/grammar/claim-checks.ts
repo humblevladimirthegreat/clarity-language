@@ -2,7 +2,7 @@
 // fills find and never on a page: every form the sentence names is tried or in a frame, a sentence that says *any*,
 // *every*, *all*, *each*, *no* or *other* of a group has a fill of that group (word-groups.ts), and what narrows a group
 // is in the sentence: its words quoted, or its forms named in backticks. `sentenceProblems` gives all of it.
-import { claimOptions, fillTries, framesOf, isTried, picksOf, wordsIn, type TriedClaim } from "./claims.js";
+import { claimOptions, fillTries, framesOf, isTried, picksOf, spelledFrame, wordsIn, wordsOnEndings, type TriedClaim } from "./claims.js";
 import { frameWord, isGroupPick, wordsFor, type KindOptions, type PoolOptions } from "./claim-words.js";
 import { normalizeQuote } from "./cites.js";
 import { memberJobs } from "../forms/set-jobs.js";
@@ -63,14 +63,14 @@ function writesForm(number: string, form: string): boolean {
 
 /** The forms no word tried and no frame of the claims holds. */
 function unheldForms(tried: readonly TriedClaim[], options: PoolOptions): string[] {
-  const written = [...new Set(tried.flatMap(framesOf).flatMap(wordsIn))];
+  const written = [...new Set(tried.flatMap(framesOf).map(spelledFrame).flatMap(wordsIn))];
   const numbers = (words: readonly (LexWord | undefined)[]) => new Set(words.flatMap(writtenNumbers));
   const lacks = (words: readonly string[], read: ReadonlySet<string>) => (form: string) => !words.some((word) => holds(word, form)) && ![...read].some((number) => writesForm(number, form));
   let missing = formsNamed(tried[0]!.cite.quote).filter(lacks(written, new Set()));
   if (missing.length) missing = missing.filter(lacks([], numbers(written.map((text) => frameWord(text, options.tables)))));
   if (missing.length) {
-    const fills = tried.flatMap((claim) => claim.fill.flatMap((fill) => fillTries(fill, claimOptions(claim, options))));
-    missing = missing.filter(lacks([...new Set(fills.flatMap((t) => t.text.split(" ")))], numbers(fills.flatMap((t) => t.words))));
+    const fills = tried.flatMap((claim) => claim.fill.flatMap((fill) => fillTries(fill, claimOptions(claim, options))).map((t) => ({ ...t, onEndings: wordsOnEndings(claim, t.text) })));
+    missing = missing.filter(lacks([...new Set(fills.flatMap((t) => [...t.text.split(" "), ...t.onEndings]))], numbers(fills.flatMap((t) => t.words))));
   }
   return missing;
 }
