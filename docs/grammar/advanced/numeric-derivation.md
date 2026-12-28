@@ -34,8 +34,8 @@ Page shape read by code:
 - movedFrom entries (8): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - (page): 1 interpreter class
-- #numeric-derivation-page: 9 grammar row cites (src/grammar/)
-- #numeric-derivation: 1 construction home, 34 grammar row cites (src/grammar/)
+- #numeric-derivation-page: 10 grammar row cites (src/grammar/)
+- #numeric-derivation: 1 construction home, 35 grammar row cites (src/grammar/)
 - #limit-polarity-stage: 34 grammar row cites (src/grammar/)
 - #quasi-the-shape-of-a-kind: 13 grammar row cites (src/grammar/)
 - #quasi-n: 1 grammar row cite (src/grammar/)
