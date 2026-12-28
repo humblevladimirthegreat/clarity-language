@@ -1,2 +1,17 @@
 run-queue: a slot is free, but no story starts beside solver-unread-sentences-2026-12-28: the stories limit (1) leaves no room for another
 run-queue: solver-unread-sentences-2026-12-28 taken up; run worktree ; phase 1 maps the story
+run-queue: solver-unread-sentences-2026-12-28 phase 1 (cap 6) starts: 7d 83% (ceiling 98%)
+run-queue: solver-unread-sentences-2026-12-28 phase 1 owner finished, 69m47s
+run-queue: solver-unread-sentences-2026-12-28 phase 1 cost $7.34 in 69m49s; 7d 83%
+run-queue: npm run -s verify -- --since main --reuse running in the main checkout, log tmp/logs/gate-1.log
+run-queue: npm run -s verify -- --since main --reuse FAIL, 10s
+run-queue: npm run -s test running in the main checkout, log tmp/logs/gate-2.log
+run-queue: npm run -s test FAIL, 1m52s
+run-queue: npm run -s test -- runner/src/hooks/diagnose-background.test.ts running in the main checkout, log tmp/logs/gate-2-rerun.log
+run-queue: npm run -s test -- runner/src/hooks/diagnose-background.test.ts FAIL, 43s
+run-queue: npm run -s test -- runner/src/hooks/diagnose-background.test.ts running in tmp/worktrees/clarity-language.gate.baseline, log tmp/worktrees/clarity-language.gate.baseline/tmp/logs/gate-2-rerun.log
+run-queue: npm run -s test -- runner/src/hooks/diagnose-background.test.ts FAIL, 45s
+run-queue: solver-unread-sentences-2026-12-28: "names a process blocked on a stdin nothing in the command writes, and says to stop the task" in runner/src/hooks/diagnose-background.test.ts also fails on main; not the branch's
+run-queue: solver-unread-sentences-2026-12-28: "reads a stdin as fed when a process of the command holds its writer on another fd: a socket's peer, a pipe on fd 3" in runner/src/hooks/diagnose-background.test.ts also fails on main; not the branch's
+run-queue: solver-unread-sentences-2026-12-28 phase 1 HANDOFF
+run-queue: left: about 1 phase(s) of solver-unread-sentences-2026-12-28; no story after it
