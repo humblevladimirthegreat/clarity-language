@@ -41,6 +41,8 @@ const { slotDomains } = await import("../round-trip/variants.js");
 const { coveredByEndingNote } = await import("../flashcards.js");
 const { keywordStem } = await import("../claritish-keywords.js");
 const { holderHost } = await import("../english-helper/detectors.js");
+const { DEFAULT_SELF_NAME, DEFAULT_SELF_ROOT } = await import("../learner-name.js");
+const { unreadableOldRoots } = await import("../retie/map.js");
 const { looksLikeFullSpelledWord } = await import("../lint/ageben-words.js");
 const { onEnding } = await import("./word-endings.js");
 const { wordShapeHit } = await import("./word-shape-rows.js");
@@ -200,6 +202,13 @@ describe("a trade of the concrete and the named ending committed to the tree", (
     assert.deepEqual([concrete, named].map((ending) => keywordStem(onEnding("hwuva", ending))), ["uv", onEnding("hwuva", named)]);
     assert.deepEqual([concrete, named].map((ending) => holderHost(`${onEnding("theyo", ending)}${onEnding("azozo", named)}`)), [onEnding("theyo", concrete), undefined]);
     assert.deepEqual([onEnding("dazozo", nameInstance), onEnding(onEnding("dazozo", named), concrete)].map(looksLikeFullSpelledWord), [true, false]);
+  });
+
+  it("builds the words the retie map tries, and the name of a slot no one has filled, on the traded endings", () => {
+    const tried: string[] = [];
+    unreadableOldRoots(new Map([["ogoze", "ahaza"]]), (word) => tried.push(word) > 1);
+    assert.deepEqual(tried, [`zogoze${concreteLetter}`, "zogoze"]);
+    assert.equal(DEFAULT_SELF_NAME, `${DEFAULT_SELF_ROOT}${namedLetter}`);
   });
 
   it("refuses a hook's ending before a seam by the row that names its job", () => {

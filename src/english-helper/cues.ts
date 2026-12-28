@@ -127,12 +127,14 @@ export function buildCueIndex(entries: readonly EnglishEntry[], words: (cue: str
   return index;
 }
 
-/** Placeholders for a number in a cue: a written count (*5 or more*) matches any count, a written rank (*2nd*) any rank. */
+/** Placeholders for a number in a cue: a written count (*5 or more*) matches any count or percent, a written rank (*2nd*) any rank, a written percent (*25%*) any percent. */
 export const COUNT_SLOT = "#n";
 export const RANK_SLOT = "#o";
+export const PERCENT_SLOT = "#p";
+const SLOTS: ReadonlySet<string> = new Set([COUNT_SLOT, RANK_SLOT, PERCENT_SLOT]);
 
 function numberSlot(word: string): string | undefined {
-  return /^\d+$/.test(word) ? COUNT_SLOT : /^\d+(?:st|nd|rd|th)$/.test(word) ? RANK_SLOT : undefined;
+  return /^\d+$/.test(word) ? COUNT_SLOT : /^\d+(?:st|nd|rd|th)$/.test(word) ? RANK_SLOT : /^\d+%$/.test(word) ? PERCENT_SLOT : undefined;
 }
 
 /** A cue's words as a key, with each written number as its placeholder when the cue has other words (*at least 5* → `at least #n`). */
@@ -146,7 +148,8 @@ export type CueMatch = { start: number; end: number; key: string; jobs: GrammarJ
 
 /**
  * Cue runs in a clause, longest first, without overlap. `normals` are the words as written;
- * `numbers` holds each number word's placeholder ({@link COUNT_SLOT}, {@link RANK_SLOT}), so *at least five* matches *at least 5*;
+ * `numbers` holds each number word's placeholder ({@link COUNT_SLOT}, {@link RANK_SLOT}, {@link PERCENT_SLOT}), so *at least five* matches *at least 5*, and
+ * a percent matches a written percent first, then a written count (*30% or more*, *5 or more*);
  * `lemmas` let a cue match an inflected form: a one-word cue the whole word (*dogs* → *dog*), a longer
  * cue its first word (*wanted to* → *want to*). A word that is a cue of
  * its own and inflects one (*becoming*, *become*) gets both cues' jobs, its own first.
@@ -159,7 +162,7 @@ export function matchCues(index: CueIndex, normals: readonly string[], lemmas: r
       if (taken.slice(i, i + len).some(Boolean)) continue;
       const window = normals.slice(i, i + len);
       const slotted = window.map((w, k) => numbers[i + k] ?? w);
-      const numbered = slotted.some((w, k) => w !== window[k]) && slotted.some((w) => w !== COUNT_SLOT && w !== RANK_SLOT) ? [slotted.join(" ")] : [];
+      const numbered = slotted.some((w, k) => w !== window[k]) && slotted.some((w) => !SLOTS.has(w)) ? [slotted.join(" "), slotted.map((w) => (w === PERCENT_SLOT ? COUNT_SLOT : w)).join(" ")] : [];
       const lemmaLed = len === 1 ? [lemmas[i]!] : lemmas[i] && lemmas[i] !== window[0] ? [[lemmas[i]!, ...window.slice(1)].join(" ")] : [];
       const keys = [...new Set([window.join(" "), ...numbered, ...lemmaLed])].filter((k) => index.has(k));
       const key = keys[0];

@@ -6,6 +6,7 @@ import { invariant } from "../assert.js";
 import { familyRoots } from "../english-helper/coverage.js";
 import { CORPUS_PARSER, parseExample } from "../find/examples.js";
 import type { FoundWord } from "../find/query.js";
+import { memberText } from "../forms/set-jobs.js";
 import { onEnding } from "../forms/word-endings.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
@@ -56,7 +57,7 @@ const someoneNew = (names: readonly string[]): string => {
 /** The short questions about a statement: whether each of the first people it names, and someone it does not, does each of its first acts. */
 function shortQuestions(names: readonly string[], acts: readonly string[]): string[] {
   const people = names.slice(0, PEOPLE);
-  return [...people, someoneNew(people)].flatMap((name) => acts.slice(0, ACTS).map((act) => `z${name}n ${act}.`));
+  return [...people, someoneNew(people)].flatMap((name) => acts.slice(0, ACTS).map((act) => `${onEnding(`${memberText("form.roleLetter", ROLE.subject)}${name}`, ENDING.named)} ${act}.`));
 }
 
 /** The questions asked after a statement: its own, then the short ones. */

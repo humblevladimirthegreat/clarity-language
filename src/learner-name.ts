@@ -11,6 +11,9 @@ import { ENDING } from "./grammar/jobs.generated.js";
 /** Root shown in `SELF` slots when the learner has not chosen a name (the speaker special). */
 export const DEFAULT_SELF_ROOT = CLOSED.microphone;
 
+/** The name a slot shows when the learner has not chosen one, as a word with no role letter. */
+export const DEFAULT_SELF_NAME = onEnding(DEFAULT_SELF_ROOT, ENDING.named);
+
 /** Gloss English for the default (the speaker overlay's gloss). */
 const DEFAULT_SELF_GLOSS = "speaker";
 

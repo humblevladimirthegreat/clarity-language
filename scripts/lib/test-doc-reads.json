@@ -6015,7 +6015,7 @@
     "tracked": true
   },
   "scripts/lint-form-literals.test.ts": {
-    "hash": "2dde6b8dc7c5",
+    "hash": "2adf91fdf125",
     "reads": [
       "src/forms/word.peggy",
       "tsconfig.json"
@@ -6920,7 +6920,7 @@
     "tracked": true
   },
   "src/english-helper/analyze.test.ts": {
-    "hash": "23d7e3acbf37",
+    "hash": "0da04e568c5b",
     "reads": [
       "data/",
       "docs/grammar/",
@@ -6928,8 +6928,8 @@
       "src/",
       "tsconfig.json"
     ],
-    "unread": "3d71c78e 33d9277b",
-    "tracked": true
+    "tracked": true,
+    "unread": "3d71c78e 33d9277b"
   },
   "src/english-helper/browser.test.ts": {
     "hash": "e14f2ae21d7a",
@@ -7032,7 +7032,7 @@
     "tracked": true
   },
   "src/english-helper/tag.test.ts": {
-    "hash": "3130e2541f21",
+    "hash": "8f4bf7b4857d",
     "reads": [
       "tsconfig.json"
     ],
@@ -7486,7 +7486,7 @@
     "unread": "bced124c a3d91861 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b aade01ff d3b48cfc 76e6d370 ddc8cdcd"
   },
   "src/forms/ending-trade.test.ts": {
-    "hash": "7fd13f8009ee",
+    "hash": "5975c912f0d5",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -7498,8 +7498,8 @@
       "src/grammar/forms/",
       "tsconfig.json"
     ],
-    "unread": "7c27a2bf 513d8a34 bced124c a3d91861 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b aade01ff d3b48cfc 76e6d370 ddc8cdcd",
-    "tracked": true
+    "tracked": true,
+    "unread": "7c27a2bf 513d8a34 bced124c a3d91861 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b aade01ff d3b48cfc 76e6d370 ddc8cdcd"
   },
   "src/forms/form-tag.test.ts": {
     "hash": "c1e45555bde6",

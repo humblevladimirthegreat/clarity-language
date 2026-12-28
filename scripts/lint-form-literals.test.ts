@@ -74,6 +74,40 @@ describe("lint-form-literals on a list of word endings", () => {
   });
 });
 
+describe("lint-form-literals on an ending written after a root", () => {
+  const spellings = endingSpellings(defaultFormInventory());
+  const at = (code: string, file = "src/x.ts"): string[] => endingFindings(file, code, spellings).map((f) => `${f.line} ${f.value}`);
+  /** A template literal of `parts` around a hole that holds `expr`. */
+  const template = (expr: string, after: string, before = ""): string => `const word = \`${before}\${${expr}}${after}\`;`;
+  const [concrete, named, plural] = [memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete), memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named), memberText("form.pluralMark", "plural")];
+
+  it("finds an ending, and one in the plural, after a root, a stem, a form or a name", () => {
+    assert.deepEqual(at(template("root", named)), [`1 ${named}`]);
+    assert.deepEqual(at(template("root.form", concrete)), [`1 ${concrete}`]);
+    assert.deepEqual(at(template("oldRoot", concrete, "z")), [`1 ${concrete}`]);
+    assert.deepEqual(at(template("DEFAULT_SELF_ROOT", named)), [`1 ${named}`]);
+    assert.deepEqual(at(template("rootOf(emoji)!", `${named})`)), [`1 ${named}`]);
+    assert.deepEqual(at(template("name", `${named} ${"${act}"}.`)), [`1 ${named}`]);
+    assert.deepEqual(at(template("stem", `${concrete}${plural}`)), [`1 ${concrete}${plural}`]);
+  });
+
+  it("passes a unit, an English plural, a word that only begins so, and a line marked with its reason", () => {
+    assert.deepEqual(at("const t = `${min}m ${x}k ${n}s ${name}s ${hours}h`;"), []);
+    assert.deepEqual(at(template("root", `${named}ew`)), []);
+    assert.deepEqual(at(template("root", `-${named}`)), []);
+    assert.deepEqual(at(`${template("root", named)} // form: the name keeps its letter`), []);
+  });
+
+  it("reads the script of a Vue component, by the file's own lines, and not its template", () => {
+    const vue = `<template>\n  <i :title="\`\${root}${named}\`" />\n</template>\n<script setup lang="ts">\n${template("root", named)}\n</script>\n`;
+    assert.deepEqual(at(vue, "docs/x.vue"), [`5 ${named}`]);
+  });
+
+  it("says how to write the ending", () => {
+    assert.match(report(endingFindings("src/x.ts", template("root", named), spellings))[0]!, /after a `\$\{…\}` writes a word ending by its letters; write it by job \(`onEnding`/);
+  });
+});
+
 describe("lint-form-literals on the word grammar", () => {
   const grammar = readFileSync(join(import.meta.dirname, "..", WORD_GRAMMAR), "utf8");
   /** The findings of the grammar with `from` replaced by `to`, as `line marker`. */

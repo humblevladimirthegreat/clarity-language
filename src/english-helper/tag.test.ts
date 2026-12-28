@@ -111,11 +111,30 @@ describe("doerVerb", () => {
   });
 });
 
+describe("percents", () => {
+  const numbers = (text: string) => terms(text).flatMap((t) => (t.cls === "number" ? [[t.text, t.normal, t.value, !!t.percent]] : []));
+
+  it("reads a number and the percent after it as one word, as with the sign", () => {
+    assert.deepEqual(numbers("30% of cats"), [["30%", "30%", 30, true]]);
+    assert.deepEqual(numbers("Thirty percent of cats"), [["Thirty percent", "30%", 30, true]]);
+    assert.deepEqual(numbers("30 per cent of cats"), [["30 per cent", "30%", 30, true]]);
+    assert.deepEqual(numbers("30 cats"), [["30", "30", 30, false]]);
+  });
+
+  it("leaves a number of several words apart from its percent", () => {
+    assert.deepEqual(numbers("fifty-five percent of cats").map(([text]) => text), ["fifty", "five"]);
+  });
+});
+
 describe("cueWords", () => {
   it("splits a cue the way the tagger splits a sentence", () => {
     assert.deepEqual(["can't", "so that"].map(cueWords), [
       ["can", "not"],
       ["so", "that"],
     ]);
+  });
+
+  it("keeps a percent's sign, so a cue tells it from a count", () => {
+    assert.deepEqual(["25% of the cats", "5 or more"].map(cueWords), [["25%", "of", "the", "cats"], ["5", "or", "more"]]);
   });
 });
