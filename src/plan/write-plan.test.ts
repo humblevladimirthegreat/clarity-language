@@ -5,8 +5,9 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
-import { planned, type Planned } from "../game/test-planned.js";
+import { LEAVE, planned, type Planned } from "../game/test-planned.js";
 import { SANDBOX, type ThingSpec } from "../game/scene.js";
+import { VOWEL } from "../grammar/jobs.generated.js";
 import { warmSolver } from "../interpret/solve-warm.js";
 import { valueKey } from "../generic-ui/values.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -69,6 +70,22 @@ describe("a plan as it is written", () => {
     assert.deepEqual([valueKey(alike.thing), alike.others.map(valueKey)].flat().map((k) => k.split(":").at(-1)), ["bell2", "bell"]);
   });
 
+  it("finds one of two like bells by who holds it, where that is all they hold and no rule bans the look", async () => {
+    const GONE = "z-tag.A | v-exist";
+    const things = [of("guard", HALL), of("bell", HALL), of("bell", { id: "bell2", place: { heldBy: "guard" } })];
+    const burned = async (more: ThingSpec[], ...policy: string[]): Promise<WrittenPlan[]> => { const at = await world([...things, ...more], ...policy); return written(at, [at.wanted(GONE, ["bell2"], false)]); };
+    const [found] = await burned([]);
+    assert.ok(found?.kind === "written");
+    assert.equal(found.text, "yel zalazun dar dwel vohurol. yol dwer verewul.");
+    assert.deepEqual([found.asked?.finds, found.steps[0]!.row.ahead.kind], [found.steps[0]!.step.step.things[VOWEL.back], "later"]);
+    const kinds = async (...from: Parameters<typeof burned>): Promise<string[]> => (await burned(...from)).map((p) => p.kind);
+    assert.deepEqual(await kinds([], LEAVE.join(" ")), ["written"]);
+    assert.deepEqual(await kinds([of("magnifier", { place: { heldBy: "guard" } })]), ["alike"], "the guard holds something else too");
+    assert.deepEqual(await kinds([], LEAVE[0]!.replace("hwuval.", "hwuvul.")), ["alike"]);
+    const at = await world(things);
+    assert.deepEqual((await written(at, [at.wanted(GONE, ["bell"], false)])).map((p) => p.kind), ["alike"], "nobody holds the other one");
+  });
+
   it("asks the gate about each step, goes round a ban, and names one that is in every way", async () => {
     const things = [of("guard", HALL), of("magnifier", HALL), of("door", { state: ["open"] })];
     const go = await world(things, "zezuyon vavobol hwuvul.");
@@ -113,6 +130,12 @@ describe("a plan that deals with what isn't known, as it is written", () => {
       "yol dumewel velobal xan dumewel vewal balazun xen deboral velobal.",
       "yol dumewel velobal xen deboral velobal. yol xan dumewel vewal balazun.",
     ]);
+  });
+
+  it("points a condition back to a thing that the first question finds", async () => {
+    const at = await world([of("guard", HALL), of("bell", HALL), of("bell", { id: "bell2", place: { heldBy: "guard" } })]);
+    const steps = await stepsTo(at, at.wanted("z-tag.A | v-exist", ["bell2"], false));
+    assert.deepEqual(await texts(at, [{ kind: "steps", if: [at.wanted(HOLDS, ["guard", "bell2"])], steps }]), ["yel zalazun dar dwel vohurol. yol dwer verewul thohem blarl zalazun dwer vohurol."]);
   });
 
   it("is not given where a condition is about a thing that nothing tells from another", async () => {

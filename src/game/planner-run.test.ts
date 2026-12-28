@@ -7,9 +7,10 @@ import { before, describe, it } from "node:test";
 
 import { warmSolver } from "../interpret/solve-warm.js";
 import { truthOf } from "../plan/trial-copy.js";
+import { PLAYER, type ThingSpec } from "./scene.js";
 import { thingOf } from "./test-copy.js";
-import { firstOf, goalOf, worldOf, WORLDS } from "./test-goals.js";
-import { gameOf, nounOf, planned, ranIn } from "./test-planned.js";
+import { firstOf, goalOf, here, worldOf, WORLDS } from "./test-goals.js";
+import { gameOf, LEAVE, nounOf, planned, ranIn } from "./test-planned.js";
 import { holds, lex, rules } from "./test-walk.js";
 
 before(warmSolver);
@@ -51,6 +52,33 @@ describe("a plan that the planner finds", () => {
       }
       assert.deepEqual(at.calls, [], "no tool is called while planning");
     });
+
+  it("does to one of two like bells what was meant, found by who held it at the start", async () => {
+    const door: ThingSpec = { id: "door", thing: "door", place: here, joins: ["hall", "study"], state: ["closed"] };
+    const bells = (holder: string): ThingSpec[] => [...["guard", "teacher"].map((id): ThingSpec => ({ id, thing: id === "guard" ? "guard" : "teach", place: id === "guard" ? here : { room: "study" }, talks: true })), door, { id: "bell", thing: "bell", place: here }, { id: "bell2", thing: "bell", place: { heldBy: holder } }];
+    // The plan's own steps take the last bell out of the hand that it was found in.
+    for (const [holder, text] of [["guard", "not bell2 exists"], [PLAYER, "guard holds bell2"], [PLAYER, "teacher holds bell2"], [PLAYER, "guard holds bell2, player in study"]] as const) {
+      const things = bells(holder);
+      const at = await planned(things, () => rules);
+      const goal = goalOf(text);
+      const wanted = goal.map(({ kind, of, so }) => ({ says: kind.says, of: of.map(thingOf), so }));
+      const found = await at.find(wanted);
+      assert.ok(found.kind === "plans" && found.plans.length, text);
+      for (const plan of found.plans) {
+        const out = await at.write(plan, wanted);
+        assert.ok(out.kind === "written" && out.asked, `${text}: ${JSON.stringify(out)}`);
+        // In silence too, since a look that an approved plan asks for is approved with it. The person says yes to each step with what was found.
+        for (const policy of [LEAVE, []]) {
+          const engine = gameOf(things);
+          const { end, lines } = await ranIn(engine, out.text, rules, { policy, replies: plan.map(() => "1") });
+          assert.equal(end, "done", out.text);
+          for (const line of lines) if (line.kind === "question") assert.match(`${line.asks} ${line.english}`, /^may May I use .+ «a bell» is could be checked/);
+          for (const one of goal) assert.ok(holds(engine.world, one), `${text}, after ${out.text}`);
+          assert.ok(holds(engine.world, goalOf("bell in hall")[0]!), "the other bell is left alone");
+        }
+      }
+    }
+  });
 
   it("is checked by the application itself, but for what no query can tell", () => {
     assert.deepEqual([...unchecked].sort(), UNCHECKED);

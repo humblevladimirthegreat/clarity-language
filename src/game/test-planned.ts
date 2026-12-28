@@ -11,11 +11,12 @@ import { spellGloss } from "../knowledge/spell.js";
 import { approvalCode } from "../plan/approval.js";
 import { runPlan, uiThings } from "../plan/driver.js";
 import { firstCopy, type Known } from "../plan/first-copy.js";
-import { goalNow } from "../plan/goal.js";
+import { goalNow, termFor } from "../plan/goal.js";
 import { endOf, type RecordLine, type RunEnd } from "../plan/record.js";
 import type { Followed } from "../plan/follow.js";
 import type { TrialCopy } from "../plan/trial-copy.js";
 import { search, type Searched, type SearchAsking } from "../plan/search.js";
+import { findsOf } from "../plan/tells.js";
 import { bansIn, writePlan, type WriteAsking, type WrittenPlan } from "../plan/write-plan.js";
 import type { Ground, Wanted } from "../plan/relevance.js";
 import { leaf } from "../realize/words.js";
@@ -106,8 +107,8 @@ export async function planned(things: readonly ThingSpec[], rulesOf: (records: r
   const session = hosted(engine, policy, calls);
   const rules = rulesOf([manifest]);
   const kinds = kindsOf(lex, [...SANDBOX.rooms, ...things].flatMap((t) => [t.thing, ...("props" in t ? ((t as ThingSpec).props ?? []) : [])]).map((t) => lex.root(t)), tables);
-  const known = Object.values(engine.world.entities).map((e): Known => ({ thing: { ...thingOf(e.id), ...(e.name ? { name: onEnding(e.name, ENDING.named) } : {}) }, noun: nounOf(e.root) }));
-  const asking = { copy: copyOf(engine.world, lex, kinds, rules), goal: [], tools: manifest.functions, rules, asking: { tables }, things: known, session, when: { now: Date.UTC(2026, 11, 26, 17), zone: "America/New_York" }, doer: () => thingOf(PLAYER) };
+  const known = Object.values(engine.world.entities).map((e): Known => (e.id === PLAYER ? { thing: { ...thingOf(e.id), name: "ezuyon" }, noun: termFor("listener", tables).term } : { thing: { ...thingOf(e.id), ...(e.name ? { name: onEnding(e.name, ENDING.named) } : {}) }, noun: nounOf(e.root) }));
+  const asking = { copy: copyOf(engine.world, lex, kinds, rules), goal: [], tools: manifest.functions, rules, asking: { tables }, things: known, session, when: { now: Date.UTC(2026, 11, 26, 17), zone: "America/New_York" }, doer: () => thingOf(PLAYER), finds: findsOf({ functions: manifest.functions, session, things: known, isUnseen: () => false }) };
   return {
     engine,
     asking,

@@ -12,8 +12,8 @@ import { wantedKey, type Wanted } from "./relevance.js";
 import type { Held, Unmet } from "./search.js";
 import { doerName, isTrack } from "./specific.js";
 import type { Telling } from "./telling.js";
-import type { Asked, How, Open } from "./unknowns.js";
-import { NAMED } from "./write-plan.js";
+import type { How, Open } from "./unknowns.js";
+import { NAMED, type AskedFirst } from "./write-plan.js";
 
 type Found = Extract<Planned, { kind: "searched" }>;
 
@@ -64,8 +64,8 @@ function levelLines({ found, telling, way }: Found): string[] {
 export const stepLine = ({ step, at, more, if: given = [] }: Way["plan"]["steps"][number], telling: Telling): string =>
   `${at === "backup" ? (more ? "And then: " : "If that can't be done: ") : at === "not" ? "Not after that: " : given.length ? `If ${list(given.map(telling.fact))}: ` : ""}${telling.step(step)}`;
 
-/** The question that a plan asks first, in English. */
-export const askedLine = ({ asks, at, answer }: Asked, { fact }: Telling): string => `It asks you: ${fact({ ...asks, of: asks.of.map((v, i) => (i === at ? answer : v)) }).replace(NAMED, "which one")}?`;
+/** The question that a plan asks first, in English. The run looks up what it `finds`, and asks the person only when that gives no one thing. */
+export const askedLine = ({ asks, at, answer, finds }: AskedFirst, { fact, thing }: Telling): string => `${finds ? `It looks up ${thing(finds)}` : "It asks you"}: ${fact({ ...asks, of: asks.of.map((v, i) => (i === at ? answer : v)) }).replace(NAMED, "which one")}?`;
 
 const DOES: Record<How, string> = {
   anyway: "the plan works either way",

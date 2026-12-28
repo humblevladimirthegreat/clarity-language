@@ -9201,7 +9201,7 @@
     "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 ddc8cdcd"
   },
   "src/game/planner-run.test.ts": {
-    "hash": "d801843473ce",
+    "hash": "fd3961d1cea2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -13774,7 +13774,7 @@
     "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
   },
   "src/plan/planner.test.ts": {
-    "hash": "449f64a4e0eb",
+    "hash": "25dd202cb628",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -14409,7 +14409,7 @@
     "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
   },
   "src/plan/write-plan.test.ts": {
-    "hash": "0c4c08fd0ee8",
+    "hash": "2d9d9d796867",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
