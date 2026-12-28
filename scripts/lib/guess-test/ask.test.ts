@@ -25,7 +25,7 @@ describe("a reader's prompt", () => {
     const item = proposed("vwuver", "a.md");
     assert.throws(() => buildPrompt("read", [item], "Say `vwuver` for *does so too*.", tables), (e) => e instanceof LeakError && /a\.md `vwuver`/.test(e.message));
     assert.equal(holdsForm("`vwuverx` and `avwuver`", "vwuver"), false);
-    const { calls, asked, withheld } = plan([item, proposed("gwudel", "b.md")], "Say vwuver.");
+    const { calls, asked, withheld } = plan([item, proposed("gwudel", "b.md")], "Say `vwuver`.");
     assert.deepEqual([withheld.map((i) => i.form), asked.map((i) => i.form)], [["vwuver"], ["gwudel"]]);
     assert.ok(calls.every((c) => !c.items.includes(item)));
   });
@@ -40,8 +40,18 @@ describe("a reader's prompt", () => {
     assert.ok(read!.includes("Say `vwuver` or `gwuger`.") && !say!.includes("You may have met this form before"));
   });
 
-  it("takes no contraction for a form", () => {
-    assert.deepEqual(["it won't", "it won’t", "`won`", "won."].map((t) => holdsForm(t, "won")), [false, false, true, true]);
+  it("is refused for Ageben alone, not for English spelled like the form or for a part of a word", () => {
+    const held = ["Say `on` for *as the saying goes*.", "`zalazun valom. on zohaham.`", "a pair ``on``", "    form on / en = as-said | job asSaid | set overlay.saying"];
+    const not = ["on grammar words, `a` on *b*", "the ending `…on`", "the front `on…`", "`a-on`", "    form hewem = on | job on | set overlay.on", "    form on the page, `a` = *b*", "it won't `x"];
+    assert.deepEqual([...held, ...not].map((t) => holdsForm(t, "on")), [...held.map(() => true), ...not.map(() => false)]);
+    assert.equal(holdsForm("a stray ` mark\nthen `on`, later", "on"), true, "marks are paired line by line");
+  });
+
+  it("asks about a form whose letters the site's summaries hold only as English, and withholds one that a row line alone names", () => {
+    const on = proposed("on", "a.md");
+    assert.match(contextOf(on), /\bon\b/);
+    assert.equal(holdsForm(contextOf(on), "on"), false);
+    assert.equal(holdsForm(contextOf(on), "gahum"), true);
   });
 
   it("names a mark whose section is gone or holds its form no more", () => {
