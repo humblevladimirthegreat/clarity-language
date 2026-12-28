@@ -180,8 +180,7 @@ describe("procedure-at-edit", () => {
   it("keeps its sections under the context cap, and names the rest with their size, unkeyed, once", () => {
     const body = (id: string) => [`## ${id}`, "x".repeat(6000)];
     const lib = {
-      loadMetaPages: () => [{ file: "docs/meta/procedures/big.md", text: "<!-- edits=a/** -->" }],
-      parsePage: () => ({ tagged: true, sections: [{ id: "one", parent: null }, { id: "two", parent: null }] }),
+      loadScopedPages: () => [{ file: "docs/meta/procedures/big.md", sections: [{ id: "one", parent: null }, { id: "two", parent: null }] }],
       matchSections: () => ({ printed: [0, 1] }),
       selectIds: (_page: unknown, ids: string[]) => ({ tokens: 1500, lines: body(ids[0]!) }),
     };
@@ -389,7 +388,7 @@ describe("procedure-at-edit", () => {
 
   it("gives a subagent other than a phase owner an engine-diff timeout inside its prompt cache", async () => {
     const dir = mkdtempSync(join(tmpdir(), "engine-diff-leaf-"));
-    const lib = async () => ({ loadMetaPages: () => [] });
+    const lib = async () => ({ loadScopedPages: () => [] });
     const run = () => ({ ok: true, out: repoRoot });
     try {
       const text = async (agent: object): Promise<string> => {

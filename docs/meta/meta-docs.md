@@ -112,9 +112,25 @@ A reader that matches no key may skip the section. A subsection takes its parent
 - **A miss is fixed with a tag.** `npm run token-report -- --retro` lists each section a reader pulled by id, or read from the page, after the hook or its task call left it out. The fix is a tag on that section, routed as any fix is ([where a new sentence goes](#where-a-new-sentence-goes)).
 - **Not tagged:** the [engine pages](#engine-pages), [doc-style.md](doc-style.md) and the [record files](#record-files), which are read whole.
 
+## A project's rules
+<a id="project-rules"></a>
+
+A procedure page on running, planning or the backlog is the queue runner's and holds for any project, so it names no part of this one: no check, tool, page or folder that another project lacks. What it means here is in `.runner/rules/<page>.md`, under the same file name, and `npm run -s procedure` prints it after the general sections. `scripts/lib/project-rules.ts` reads the two together.
+
+A section of a rules page names the general section it belongs to with a key of its tag:
+
+| Key | The section |
+|-----|-------------|
+| `adds=ID` | holds what this project adds to the general section `#ID` |
+| `replaces=ID` | stands in place of the general section `#ID`, which `procedure` then leaves out, its subsections too |
+
+- **It loads with its general section:** for the same tasks, files and scripts, unless its tag names some of its own. A rules page has no task table. A section with no tag is core.
+- **The project's rule wins** where the two differ. Use `replaces` when a reader who follows the general section would do the wrong thing, and `adds` for everything else.
+- **A new rule** goes on the general page when it would hold in a repo of another language with other checks, and else in the rules file.
+
 ## What the build checks
 
-`npm run lint:meta-docs` runs five groups of rules on the pages under `docs/meta/` (the [record files](#record-files) excepted), in `AGENTS.md` and in the agent definitions, inside code spans as well as outside. A references, shape or tasks finding fails the build. A size finding never does, on any page, and a content finding fails only on `AGENTS.md` and an agent definition: the rest are [hygiene](hygiene-checks.md) findings, which the lint does not print and `npm run hygiene` reports.
+`npm run lint:meta-docs` runs five groups of rules on the pages under `docs/meta/` (the [record files](#record-files) excepted) and `.runner/rules/`, in `AGENTS.md` and in the agent definitions, inside code spans as well as outside. A references, shape or tasks finding fails the build. A size finding never does, on any page, and a content finding fails only on `AGENTS.md` and an agent definition: the rest are [hygiene](hygiene-checks.md) findings, which the lint does not print and `npm run hygiene` reports.
 
 A change that retires a name (a file, a folder, a role, a concept) adds it to `RETIRED_TERMS` in the same commit, with what to say instead.
 
@@ -144,7 +160,7 @@ The `tasks` group checks the tags that [sections by task](#sections-by-task) des
 | `file-size` | size | A page over its record in `scripts/lib/meta-docs-sizes.json`, or one with no record. `npm run lint:meta-docs -- --record FILE` raises a record. `AGENTS.md` and each agent definition have hard caps in `scripts/lib/meta-docs-agent-caps.json`, which `--record` never raises, so such a file is trimmed |
 | `task-size` | size | A core, or a task's load, over its record in `scripts/lib/meta-docs-task-sizes.json`, or one with no record. `npm run lint:meta-docs -- --record FILE` raises the record |
 | `task-names` | tasks | A `task` value that the page's task table does not declare, a declared task that no section carries, or a tag on a page with no task table |
-| `tag-targets` | tasks | A `runs` value that is no script in `package.json`, or an `edits` glob that matches no tracked file |
+| `tag-targets` | tasks | A `runs` value that is no script in `package.json`, an `edits` glob that matches no tracked file, or an `adds` or `replaces` value that is no section of the general page |
 | `tag-shape` | tasks | A tag that is not directly under its heading or the heading's id line, or one with an unknown key, a repeated key or an empty value |
 | `procedure-calls` | tasks | An `npm run -s procedure -- …` call, in a code span or a fenced block, that names a page, a task or an id that does not exist. Skipped: a call with a flag or a placeholder (a word with an upper-case letter, an angle bracket or an ellipsis) |
 | `history` | content | A date, a unit id such as `P3 E2`, a duration or a token count in prose outside code |

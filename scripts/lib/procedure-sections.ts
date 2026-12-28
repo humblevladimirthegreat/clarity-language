@@ -6,6 +6,7 @@
  *
  * A tag is one comment line, `<!-- when: task=a, b; edits=GLOB; runs=SCRIPT -->`, directly under a heading of level 2
  * or deeper, or directly under that heading's `<a id>` line. A value holds no `,` and no `;`, so a glob has no braces.
+ * On a project's rules page a tag may say `adds=ID` or `replaces=ID` too, which `project-rules.ts` reads.
  */
 import { posix } from "node:path";
 
@@ -16,11 +17,11 @@ import { outline } from "./markdown-outline.ts";
 import { resolveSection } from "./page-section.ts";
 
 /** The keys a tag may carry, each at most once. */
-export const TAG_KEYS = ["task", "edits", "runs"] as const;
+export const TAG_KEYS = ["task", "edits", "runs", "replaces", "adds"] as const;
 export type TagKey = (typeof TAG_KEYS)[number];
 
 /** A section's tag: the values of each key (empty when the key is absent) and the tag's 1-based line. */
-export type Tag = { line: number; task: string[]; edits: string[]; runs: string[] };
+export type Tag = { line: number } & Record<TagKey, string[]>;
 
 /**
  * What is wrong with a `when:` comment: `place` (not alone on its line, or not directly under a heading of level 2
@@ -36,7 +37,8 @@ export type TaskRow = { name: string; words: string; line: number };
 /**
  * A section: a heading and the lines under it up to the next heading of any level (`start` and `end` are 1-based and
  * inclusive). `tag` is its own, `effective` its own or its nearest tagged ancestor's; a section with no effective tag
- * is core. `tokens` counts its own lines without the tag line. `parent` indexes `sections`.
+ * is core. `tokens` counts its own lines without the tag line. `parent` indexes `sections`. `replacedBy` is the
+ * project's rule (`FILE#ID`) that stands in its place, and then no selection holds it.
  */
 export type PageSection = {
   heading: string;
@@ -48,6 +50,7 @@ export type PageSection = {
   tag: Tag | null;
   effective: Tag | null;
   tokens: number;
+  replacedBy: string | null;
 };
 
 export type ProcedurePage = {
@@ -98,7 +101,7 @@ const isKey = (key: string): key is TagKey => (TAG_KEYS as readonly string[]).in
 
 /** The tag a comment's body spells, with each problem in it added to `problems`. A key with a problem keeps its sound values. */
 function parseTag(body: string, line: number, problems: TagProblem[]): Tag {
-  const tag: Tag = { line, task: [], edits: [], runs: [] };
+  const tag: Tag = { line, task: [], edits: [], runs: [], replaces: [], adds: [] };
   const seen = new Set<string>();
   const problem = (kind: TagProblemKind, message: string): void => void problems.push({ line, kind, message });
   for (const part of body.split(";").map((p) => p.trim())) {
@@ -167,7 +170,7 @@ export function parsePage(file: string, text: string): ProcedurePage {
     const heading = headingText(head.title.replace(PINNED_ID, ""));
     const pinned = PINNED_ID.exec(lines[head.start - 1]!);
     const id = pinned ? pinned[1]! : anchor ? anchor[1]! : githubSlug(heading);
-    sections.push({ heading, level: head.level, id, start: head.start, end, parent: open.at(-1) ?? null, tag: null, effective: null, tokens: 0 });
+    sections.push({ heading, level: head.level, id, start: head.start, end, parent: open.at(-1) ?? null, tag: null, effective: null, tokens: 0, replacedBy: null });
     open.push(k);
     const slot = head.start + (anchor ? 2 : 1);
     if (head.level >= 2 && slot <= end) slots.set(slot, k);
@@ -207,12 +210,14 @@ const blank = (line: string | undefined): boolean => line === undefined || line.
 const KEPT = new WeakMap<Selection, readonly boolean[]>();
 
 /**
- * The selection of the lines `keep` marks (by 0-based index), without the tag lines. Lines that were apart on the page
+ * The selection of the lines `keep` marks (by 0-based index), without the tag lines and the replaced sections. Lines that were apart on the page
  * are parted by one blank line, and the selection neither starts nor ends with one.
  */
 function select(page: ProcedurePage, keep: readonly boolean[]): Selection {
   const tagLines = new Set(page.sections.flatMap((s) => (s.tag ? [s.tag.line - 1] : [])));
-  const kept = (i: number): boolean => keep[i] === true && !tagLines.has(i);
+  const replaced = page.lines.map(() => false);
+  for (const s of page.sections) if (s.replacedBy !== null) mark(replaced, s.start - 1, s.end);
+  const kept = (i: number): boolean => keep[i] === true && !tagLines.has(i) && !replaced[i];
   const out: string[] = [];
   let last = -1;
   for (let i = 0; i < page.lines.length; i++) {
@@ -330,7 +335,7 @@ export function pageLoads(page: ProcedurePage): PageLoads {
 }
 
 /**
- * The sections a selection did not print, in page order. A section left out with every one of its subsections is one
+ * The sections a selection did not print, in page order, those a project's rule replaces aside. A section left out with every one of its subsections is one
  * entry of their summed size; one left out while a subsection was printed is an entry of its own lines' size, and each
  * of its other subsections is listed by the same rule.
  */
@@ -338,12 +343,12 @@ export function leftOut(page: ProcedurePage, selection: Selection): LeftOut[] {
   const printed = new Set(selection.printed);
   const out: LeftOut[] = [];
   for (let k = 0; k < page.sections.length; k++) {
-    if (printed.has(k)) continue;
     const section = page.sections[k]!;
+    if (printed.has(k) || section.replacedBy !== null) continue;
     let end = k + 1;
     while (end < page.sections.length && page.sections[end]!.level > section.level) end++;
     const subtree = page.sections.slice(k, end);
-    const whole = subtree.every((_, j) => !printed.has(k + j));
+    const whole = subtree.every((s, j) => !printed.has(k + j) && s.replacedBy === null);
     out.push({ heading: section.heading, id: section.id, tokens: whole ? subtree.reduce((sum, s) => sum + s.tokens, 0) : section.tokens });
     if (whole) k = end - 1;
   }

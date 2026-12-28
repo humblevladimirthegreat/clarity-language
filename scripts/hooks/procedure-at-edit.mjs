@@ -814,8 +814,8 @@ export const CONTEXT_CAP = 9000;
 
 /**
  * The sections tagged for `call` that `delivered` does not hold, with their keys: one block per page, its line naming
- * the page and the sections, then their lines. `lib` holds `loadMetaPages`, `parsePage`, `matchSections` and
- * `selectIds`, passed in since they are TypeScript the hook loads through tsx. A section that would take the lines past
+ * the page and the sections, then their lines. `lib` holds `loadScopedPages`, `matchSections` and `selectIds`,
+ * passed in since they are TypeScript the hook loads through tsx. A section that would take the lines past
  * `budget` characters is named instead, with its size and the command that prints it, and left out of the keys, so a
  * later call delivers it; its name is keyed (`named:`), so it is named once.
  */
@@ -824,10 +824,8 @@ export function sectionsFor(lib, call, delivered, budget = Infinity) {
   const keys = [];
   const skipped = [];
   let used = 0;
-  for (const { file, text } of lib.loadMetaPages(call.root)) {
-    if (!/\b(?:edits|runs)=/.test(text)) continue;
-    const page = lib.parsePage(file, text);
-    if (!page.tagged) continue;
+  for (const page of lib.loadScopedPages(call.root)) {
+    const { file } = page;
     const match = lib.matchSections(page, { edits: call.edits, runs: call.runs });
     const key = (k) => `${file}#${page.sections[k].id}`;
     const fresh = match.printed.filter((k) => !delivered.has(key(k)));
@@ -988,8 +986,8 @@ async function loadLib() {
   const { register } = await import("tsx/esm/api");
   register();
   const sections = await import("../lib/procedure-sections.ts");
-  const pages = await import("../lib/meta-docs-pages.ts");
-  return { loadMetaPages: pages.loadMetaPages, parsePage: sections.parsePage, matchSections: sections.matchSections, selectIds: sections.selectIds };
+  const rules = await import("../lib/project-rules.ts");
+  return { loadScopedPages: rules.loadScopedPages, matchSections: sections.matchSections, selectIds: sections.selectIds };
 }
 
 /** The answer for hook input `input`, or null; `dir` holds what each context was given, `run` runs git, and `cap` is the most characters of context. */

@@ -3,8 +3,8 @@ import { join } from "node:path";
 
 import { defineScenes } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
-import { loadMetaPages } from "../meta-docs-pages.ts";
-import { matchSections, parsePage, selectIds } from "../procedure-sections.ts";
+import { matchSections, selectIds } from "../procedure-sections.ts";
+import { loadScopedPages } from "../project-rules.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { callOf, decide } from "../../hooks/procedure-at-edit.mjs";
@@ -93,7 +93,7 @@ export const SCENES = defineScenes("procedure-at-edit", {
   missingScript: {
     repo: { files: { ...REPO.files, "package.json": JSON.stringify({ scripts: { "lint:meta-docs": "x", build: "x" } }) } },
     run: async ({ root, git, gitRaw }) => {
-      const lib = async () => ({ loadMetaPages: (top: string) => loadMetaPages(top, gitRaw), parsePage, matchSections, selectIds });
+      const lib = async () => ({ loadScopedPages: (top: string) => loadScopedPages(top, gitRaw), matchSections, selectIds });
       const at = (command: string, mode = "context") => decide(bash(root, command), join(root, "state"), mode, lib, git);
       return {
         missing: [await at("npm run -s lint-meta-docs 2>&1 | tail -5"), await at("npm run -s lint-meta-docs"), await at("npm run lint-meta-docs", "block")],
@@ -121,12 +121,12 @@ export const SCENES = defineScenes("procedure-at-edit", {
   outside: { repo: null, run: ({ root, git }) => callOf(edit(root, "src/other.ts"), git) },
   /**
    * `decide` in context and block mode, each case with a state folder of its own under `state/`, on the pages git
-   * tracks (`loadMetaPages` on the run's git).
+   * tracks (`loadScopedPages` on the run's git).
    */
   decide: {
     repo: REPO,
     run: async ({ root, git, gitRaw }) => {
-      const lib = async () => ({ loadMetaPages: (top: string) => loadMetaPages(top, gitRaw), parsePage, matchSections, selectIds });
+      const lib = async () => ({ loadScopedPages: (top: string) => loadScopedPages(top, gitRaw), matchSections, selectIds });
       const at = (input: object, state: string, mode = "context") => decide(input, join(root, "state", state), mode, lib, git);
       return {
         once: [

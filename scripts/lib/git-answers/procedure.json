@@ -24,6 +24,7 @@
             "--exclude-standard",
             "--",
             "AGENTS.md",
+            ":(glob).runner/rules/*.md",
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
             ":(glob)docs/meta/procedures/*.md"
@@ -43,6 +44,7 @@
             "--exclude-standard",
             "--",
             "AGENTS.md",
+            ":(glob).runner/rules/*.md",
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
             ":(glob)docs/meta/procedures/*.md"
@@ -62,6 +64,7 @@
             "--exclude-standard",
             "--",
             "AGENTS.md",
+            ":(glob).runner/rules/*.md",
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
             ":(glob)docs/meta/procedures/*.md"
@@ -92,6 +95,7 @@
             "--exclude-standard",
             "--",
             "AGENTS.md",
+            ":(glob).runner/rules/*.md",
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
             ":(glob)docs/meta/procedures/*.md"
