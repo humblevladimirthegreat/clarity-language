@@ -56,7 +56,9 @@ export function npRules(p: GrammarParser, level: NpLevel) {
     list: Object.fromEntries(
       starts.map((start) => [start, Object.fromEntries(LIST_ENDS.map((end) => [end, npCoordRule(p, level, start, end)]))]),
     ) as Record<PartStart, Record<ListEnd, ParserRule>>,
-    run: npRunRule(p, level),
+    run: npRunRule(p, level, "Run"),
+    floatRunOpen: npRunRule(p, level, "FloatRunOpen"),
+    floatRunClosed: npRunRule(p, level, "FloatRunClosed"),
     pkg: npPackageRule(p, level, "Package"),
     noun: npPackageRule(p, level, "Noun"),
     nounTagged: npPackageRule(p, level, "NounTagged"),
@@ -74,17 +76,30 @@ export function npRules(p: GrammarParser, level: NpLevel) {
 }
 
 /**
- * Two nouns or more and an island right after them, before the join that closes them all as one list (`zazozon zalazun
- * { zahelan zal } zam`, scope-islands.md#scope-islands): two units, the nouns and the island, which the build puts in the
- * list as it does one noun and an island (`mergeIslandJoins`, sentence-build.ts). A run no join closes is rejected
- * after parsing (`enforceOnePerRole`, enforce.ts).
+ * Two nouns or more, and what stands between them and the rest of their list: an island (`Run`: `zazozon zalazun
+ * { zahelan zal } zam`, scope-islands.md#scope-islands), or an `/h/` or `/th/` phrase (`FloatRun`: `zazozon zalazun
+ * hadurom zahelan zal`, join-limits.md#constraints), `Open` when the adjectives after it describe its hosted `/b/`. The build splits it into units, the nouns and what follows them, and
+ * puts them in the list the join closes as it does one noun (`mergeIslandJoins`, `mergeFloatingJoins`, sentence-build.ts).
+ * A run no join closes is rejected after parsing: one before an island by `enforceOnePerRole` (enforce.ts), any other by
+ * `refuseOpenRun` (sentence-build.ts).
  */
-function npRunRule(p: GrammarParser, level: NpLevel) {
-  return p.RULE(`${level}Run`, () => {
+function npRunRule(p: GrammarParser, level: NpLevel, kind: "Run" | "FloatRunOpen" | "FloatRunClosed") {
+  return p.RULE(`${level}${kind}`, () => {
     const { pkg } = npSet(p, level);
     p.SUBRULE(pkg, { LABEL: "npConjunct" });
     p.AT_LEAST_ONE(() => p.SUBRULE2(pkg, { LABEL: "npConjunct" }));
-    p.SUBRULE(p.islandUnit, { LABEL: "npConjunct" });
+    if (kind === "Run")
+      // A stand-in's host ends the clause, so no join can close a run before it: it parses for `refuseOpenRun` to name the run.
+      p.OR2([
+        { ALT: () => p.SUBRULE(p.islandUnit, { LABEL: "npConjunct" }) },
+        { ALT: () => p.SUBRULE(p.hGrounds, { LABEL: "npConjunct" }) },
+      ]);
+    else if (kind === "FloatRunOpen") p.SUBRULE(p.hSingleOpen, { LABEL: "npConjunct" });
+    else
+      p.OR([
+        { ALT: () => p.SUBRULE(p.adverbCoord, { LABEL: "npConjunct" }) },
+        { ALT: () => p.SUBRULE(p.hSingleClosed, { LABEL: "npConjunct" }) },
+      ]);
   });
 }
 

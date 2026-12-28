@@ -218,12 +218,21 @@ function bodyClauseRule(p: GrammarParser, name: string, opening: "any" | "noGlue
   return p.RULE(name, () => {
     const first = { any: p.clause, noGlue: p.clauseNoGlue, afterTurn: p.clauseAfterTurn }[opening];
     // Sentence-initial clause join before a clause: joins the prior sentence to this whole one (joins.md § clause joins).
+    // A run of `/w/` words alone after it is a short reply (`xan wamezem.`; fill-ask-jobs.md#short-replies).
     const crossOrClause = (k: number, clause: ParserRule) =>
       p.or(k, [
         {
           ALT: () => {
             p.consume(k, JoinX, { LABEL: "crossJoin" });
-            p.subrule(k, p.clauseAfterCross, { LABEL: "clause" });
+            p.or(k + 10, [
+              { ALT: () => p.subrule(k, p.clauseAfterCross, { LABEL: "clause" }) },
+              {
+                ALT: () => {
+                  p.consume(k + 10, WBefore.Other, { LABEL: "wReply" });
+                  p.many(k, () => p.consume(k + 20, WBefore.Other, { LABEL: "wReply" }));
+                },
+              },
+            ]);
           },
         },
         { ALT: () => p.subrule(k, clause, { LABEL: "clause" }) },

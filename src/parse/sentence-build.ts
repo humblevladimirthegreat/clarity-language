@@ -38,7 +38,6 @@ import type { LexWord } from "./types.js";
 import { SentenceParseError, tokenIs } from "./sentence-shapes.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberIn } from "../forms/set-jobs.js";
-import { invariant } from "../assert.js";
 
 function punctFromToken(token: IToken): PunctKind {
   if (token.tokenType === Period) return "period";
@@ -265,7 +264,23 @@ function finalizeClause(units: Unit[], tables: ClassifyTables): Clause {
 }
 
 function splitClause(units: Unit[], tables: ClassifyTables): Clause {
-  return splitResolved(disambiguateClause(mergeAdjLists(mergeIslandJoins(mergeFloatingJoins(units)))), tables);
+  return splitResolved(disambiguateClause(mergeAdjLists(refuseOpenRun(mergeIslandJoins(mergeFloatingJoins(units))))), tables);
+}
+
+/**
+ * Two nouns side by side that no join closed, with an `/h/` or `/th/` word after them (`FloatRun`, np-rules.ts):
+ * the sentence does not parse, and stops at the second noun as it does with a verb there (`diagnoseParseError`,
+ * enforce.ts). Before an island, `enforceOnePerRole` (enforce.ts) names the two sides.
+ */
+function refuseOpenRun(units: Unit[]): Unit[] {
+  units.forEach((unit, i) => {
+    const last = unit.kind === "np" && units[i + 1]?.kind !== "island" ? unit.coord.parts.at(-1)! : undefined;
+    const second = last && !last.join ? last.items[1] : undefined;
+    if (second?.kind !== "package") return;
+    const { head } = second.package;
+    throw new SentenceParseError("two nouns of one role side by side with no join", [{ token: { payload: head } }]);
+  });
+  return units;
 }
 
 /** Split resolved units at the first forward stand-in ({@link splitAtStandIn}). */
@@ -536,7 +551,7 @@ function buildIsland(cst: CstNode, tables: ClassifyTables): IslandUnit {
     const links = joins.map((join, i) => ({ join: lexWordFromToken(join), clause: rest[i] }));
     return { units: [{ kind: "clauseCoord", coord: { first, links } }] };
   }
-  return scopeIsland({ units: mergeFloatingJoins(chainUnits(cst).flatMap((unit) => expandUnits(unit, tables))) }, tables);
+  return scopeIsland({ units: refuseOpenRun(mergeFloatingJoins(chainUnits(cst).flatMap((unit) => expandUnits(unit, tables)))) }, tables);
 }
 
 /** The unit nodes of a clause or island, in order: each `unit` rule holds one unit and the rest of the chain. */
@@ -566,19 +581,21 @@ function npCoordCst(parent: CstNode): CstNode | undefined {
 /** A noun list rule, or the rest of a list (`subjectCoordClosed`, `subjectCoordRestBare`, …). */
 const NP_LIST_RULE = /^(subject|object|extraNoun)Coord(Rest|Free)?(Grounds)?(Bare|Open|Shared|Closed)$/;
 
-/** Two nouns or more and the island right after them (`subjectRun`). */
-const NP_RUN_RULE = /^(subject|object|extraNoun)Run$/;
+/** Two nouns or more and the island (`subjectRun`) or the `/h/` or `/th/` phrase (`subjectFloatRunOpen`, `subjectFloatRunClosed`) right after them. */
+const NP_RUN_RULE = /^(subject|object|extraNoun)(?:Run|FloatRun(?:Open|Closed))$/;
 
-/** A run's two units: its nouns, an open list that the join after the island closes (`mergeIslandJoins`), and the island. */
+/**
+ * A run's units: its nouns, an open list that a later join closes (`mergeIslandJoins`, `mergeFloatingJoins`), then its
+ * island or its adverbs.
+ */
 function buildNpRun(cst: CstNode, tables: ClassifyTables): Unit[] {
   const conjuncts = childNodes(cst, "npConjunct");
-  const packages = conjuncts.filter((item) => item.name !== "islandUnit").map(buildNpPackage);
-  const island = conjuncts.find((item) => item.name === "islandUnit");
-  invariant(island, "a run ends in an island");
+  const packages = conjuncts.slice(0, -1).map(buildNpPackage);
+  const after = conjuncts.at(-1)!;
   const level = NP_RUN_RULE.exec(cst.name)![1] as NpCoord["level"];
   return [
     { kind: "np", coord: { level, parts: [{ items: packages.map((pkg): NpItem => ({ kind: "package", package: pkg })), shared: [] }] } },
-    { kind: "island", island: buildIsland(island, tables) },
+    ...(after.name === "islandUnit" ? [{ kind: "island" as const, island: buildIsland(after, tables) }] : flattenHUnits(after, tables)),
   ];
 }
 

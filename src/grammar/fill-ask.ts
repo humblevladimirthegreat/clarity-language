@@ -231,13 +231,13 @@ export const grammar = {
       accept: [{ text: "yel war guzemel zazozon. wal.", teach: true }, { text: "yel zodozel gelazem. welazem.", teach: true }, { text: "zodozer welazem gelazem. wamezem.", teach: true }, { text: "yel zodozel gelazem. yuol wamezem.", teach: true }, "yel zodozel gelazem. yalazun wamezem.", "zazozon gelazem. xezem wamezem."],
       reject: ["welazem.", "yel zazozon vowurol. welazem.", "yel zazozon guzemel gelazem vowurol. wal."],
     },
-    // The same reply after a sentence linker or a topic word, which the body clause holds; one with no such word is
+    // The same reply after a sentence linker, a topic word or a clause join that starts the sentence, which the body clause holds; one with no such word is
     // `sentence.sentence.fragment`'s (endings.ts).
     {
       id: "sentence.bodyClause.wReply",
       idKey: "body:fragment",
       shape: "placement",
-      summary: "a run of /w/ words alone after a sentence linker or a topic word (a short reply)",
+      summary: "a run of /w/ words alone after a sentence linker, a topic word or a clause join that starts the sentence (a short reply)",
       placement: {
         scope: "sentence",
         positions: [
@@ -247,7 +247,7 @@ export const grammar = {
       },
       status: "allowed",
       cite: [{ anchor: "fill-ask-jobs.md#short-replies", quote: "It can also follow a [linker](speech-moves.md#continue-x): with `xezem` *however*, `zazozon gelazem. xezem wamezem.` means *Azozon is big. However, slightly.*" }],
-      accept: [{ text: "zazozon gelazem. xezem wamezem.", teach: true }, "zazozon gelazem. xahom wamezem."],
+      accept: [{ text: "zazozon gelazem. xezem wamezem.", teach: true }, "zazozon gelazem. xahom wamezem.", "zazozon gelazem. xan wamezem.", "zazozon gelazem. xezem xan wamezem."],
       reject: [],
     },
     // A short reply with no sentence before it (`enforceVerbless` after `verblessKind` and `sentenceBeforeReply`): no
