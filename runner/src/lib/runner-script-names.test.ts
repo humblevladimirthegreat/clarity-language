@@ -15,6 +15,7 @@ const EXEMPT: Record<string, string> = {
   "runner/src/hooks/": "the hooks' texts",
   "runner/src/lib/models/adapters/openai-compatible.ts": "this repo's model calls",
   "runner/src/lib/backlog-doctor.ts": "npm's own install step, named only for a project whose `package.json` has one",
+  "runner/src/lib/settings-questions.ts": "npm's own install step, which `init` writes only for a project with a `package-lock.json`, and as an example of an answer",
   "runner/src/lib/wave-active.ts": "refuses this repo's full runs in a unit worktree, for the scripts that start them",
   "runner/src/lib/machine-load-report.ts": "sorts the memory guard's log by the names its jobs have",
   "runner/src/lib/agent-decisions.ts": "the header of a tracked file",
