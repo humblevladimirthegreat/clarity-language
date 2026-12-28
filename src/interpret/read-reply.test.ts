@@ -341,6 +341,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
       ["an IDENTITY pair, a place on its bl- word", "zalazun gorel blazozon el blohahal.", "predicate", "g:ul(gorel)"],
       ["a shared /ɡ/, moved off the members", "zoledel zagedal zal gerulol.", "shared", "g:ul(gerulol)"],
       ["a shared /ɡ/ before a place: the place", "zoledel zagedal zal gerulol el blohahal.", "place", `${el}:ul(blohahal) shared:gerulol`],
+      ["a /ɡ/ word before the subject, whose place stays", "gegobom zazozon el blohahal.", "predicate", `g:ul(gegobom) ${el}:blohahal`],
       ["a place claim, blul on its landmark", "zazozon el blohahal.", "place", `${el}:ul(blohahal)`],
       ["a place claim with a nested landmark", "zazozon el blohahal al blezahol.", "place", `${el}:ul(blohahal)`],
       ["a landmark list, denied whole", "zazozon el blohahal blezahol bal.", "place", `${el}:ul(${al}(${["blohahal", "blezahol"].join(",")}))`],
@@ -359,6 +360,10 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     assert.equal(said(last("zazozon el blohahal. vul.")), said(last("zazozon el blohahal blul.")));
     assert.equal(said(last("zazozon el blohahal blezahol bal. vul.")), said(last("zazozon el blohahal blezahol blal blul.")));
     assert.equal(said(last("zazozon gelazem gamahum gal. vul.")), said(last("zazozon gelazem gamahum gal gul.")));
+    assert.equal(said(last("gegobom zazozon el blohahal. vul.")), said(last("gegobom gul zazozon el blohahal.")));
+    // A hook right after a `/b/` noun says where that noun is, so the words are a short reply, whose verb `vul` then denies.
+    assert.throws(() => parse("zazozon bozerom el blohahal. vul.", tables), /a short reply needs a sentence before it/);
+    assert.equal(shape(last("zalazun vowurol. zazozon bozerom el blohahal. vul.")), shape(last("zazozon bozerom el blohahal vowurol vul.")));
     // A denial already on the landmark is the one the reply's replaces (agreement).
     assert.equal(said(last("zazozon el blohahal blul. vul.")), `${el}:ul(blohahal)`);
   });

@@ -730,6 +730,9 @@ function hookVowels(word: LexWord): VowelJob | undefined {
   return word.family.kind === "hook" ? hookParts(word.family.members).column : undefined;
 }
 
+/** The jobs in which an extra-noun hook puts its `/b/` word in play: its own, and *of* after a noun (`om blohahal`; social-ties.md#genitive). */
+const NAMES_LANDMARK: ReadonlySet<Extract<Unit, { kind: "hook" }>["job"]> = new Set(["extraNoun", "genitive"]);
+
 /**
  * The `/b/` heads right after extra-noun hooks in one unit list: those hooks' landmarks. A hook with a time reading
  * (`ul blarl` *since*, `al blarl` *while*; hooks.md#since) makes its `blarl` a time, as a time hinge's `bl-` word is.
@@ -739,7 +742,7 @@ function noteHookLandmarks(ctx: Ctx, units: Unit[]): void {
   units.forEach((unit, i) => {
     if (unit.kind === "hook" && unit.job === "resume") ctx.resumeHooks.add(unit.word);
     const next = units[i + 1];
-    if (unit.kind !== "hook" || unit.job !== "extraNoun" || next?.kind !== "np" || next.coord.level !== ROLE.extraNoun) return;
+    if (unit.kind !== "hook" || !NAMES_LANDMARK.has(unit.job) || next?.kind !== "np" || next.coord.level !== ROLE.extraNoun) return;
     const timeHook = unit.word.family.kind === "hook" && isTimeHook(unit.word.family.members);
     for (const head of landmarkWords(next.coord)) ctx.hookLandmarks.set(head, { time: timeHook && isStandIn(head), vowels: hookVowels(unit.word) });
   });

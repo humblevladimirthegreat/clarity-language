@@ -11183,7 +11183,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "ff8f1222544e",
+    "hash": "6496e937ef9b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11191,8 +11191,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/interpret/read-rows.test.ts": {
     "hash": "846dda642c80",
@@ -11227,7 +11227,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "f4b74058f6df",
+    "hash": "ddb3b2f07d8e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11235,8 +11235,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/interpret/reply.test.ts": {
     "hash": "112dbefa4d0b",
@@ -11404,7 +11404,7 @@
     "tracked": true
   },
   "src/interpret/solve-rounds.test.ts": {
-    "hash": "296760631e36",
+    "hash": "3de5854b6f69",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11419,8 +11419,8 @@
       "src/interpret/fixtures/solve-maybe.txt",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
   },
   "src/interpret/solve-say.test.ts": {
     "hash": "be212363d5ff",

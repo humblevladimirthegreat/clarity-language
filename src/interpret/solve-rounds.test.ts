@@ -650,6 +650,7 @@ describe("solve: links that point back (R4d-6 to R4d-8, R4d decisions O-2, O-3)"
     assert.equal(await said(lk("lk29"), "yel zalazun vehohel."), "yes");
     assert.equal(await said(lk("lk30"), "yel zalazun vehohel."), "unknown");
     assert.equal(await said(lk("lk31"), "yel zalazun varuyol aol blabewol."), "yes");
+    assert.equal(await said(lk("zodozel om blohahal vezuvel. zogozel veruvol ur."), "yel zogozel veruvol ul blohahal."), "yes");
   });
 
   it("R4d-8: lk32, lk33, a stand-in pointing back holds the latest content of its kind, not claimed again", async () => {

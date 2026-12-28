@@ -373,8 +373,9 @@ const isPlace = (detail: Detail): detail is Detail & { hosted: Term } => detail.
  * Each predicate a claim with no verb says, which a lone `vul` reply denies (fill-ask-jobs.md#short-replies):
  *
  * - the claim's predicate: a `/ɡ/` word, a `/ɡ/` list or an IDENTITY pair, or a denial already said with no word in it
- *   (`zazozon el blohahal gul.`), which the reply's replaces;
- * - a place hook's top-level landmark phrase (hooks.md#extra-noun), in the claim's details, or shared by the subject
+ *   (`zazozon el blohahal gul.`), which the reply's replaces; a place beside it says where that holds, and stays
+ *   (`gegobom zazozon el blohahal.`);
+ * - with none, a place hook's top-level landmark phrase (hooks.md#extra-noun), in the claim's details, or shared by the subject
  *   list's members right after its join (`zoledel zagedal zal el blohahal.`);
  * - with neither, a `/ɡ/` word the subject list's members share after its join (`zoledel zagedal zal gerulol.`): before
  *   a predicate or a place it describes the members, as a `/ɡ/` word on a noun does (`zazozon gadamul el blohahal.`).
@@ -385,9 +386,10 @@ export function replyPredicates(claim: Claim): ReplyPredicate[] {
   const z = claim.roles.subject?.kind === "list" ? claim.roles.subject : undefined;
   const shared = z?.sharedDetails ?? [];
   // A denial with no word in it is the one said of the claim, whatever else it holds: the reply's replaces it.
-  if (claim.predicate.length && claim.predicate.every((term) => isDenial(term) && !term.members.length)) return claim.predicate.map((term) => ({ kind: "predicate", term }));
+  const denied = claim.predicate.filter((term) => isDenial(term) && !term.members.length);
+  const said = denied.length ? denied : claim.predicate;
+  if (said.length) return said.map((term) => ({ kind: "predicate", term }));
   const found: ReplyPredicate[] = [
-    ...claim.predicate.map((term) => ({ kind: "predicate" as const, term })),
     ...claim.details.filter(isPlace).map((detail) => ({ kind: "place" as const, detail })),
     ...shared.filter(isPlace).map((detail) => ({ kind: "place" as const, detail, ...(z ? { list: z } : {}) })),
   ];

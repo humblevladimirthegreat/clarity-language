@@ -287,8 +287,9 @@ export const grammar = {
         { anchor: "word-reach.md#past-the-period", saidBy: "linkerNoSentence#binding-table-every (src/grammar/dependents/linkers.ts)" },
       ],
       accept: [{ text: "yel zahelan vowurol. har.", teach: true }, { text: "zodozel gelazem.", teach: true }, "zazozon vowurol. azozon. hanurul.", "yohumal ol blazozon. zazozon vowurol."],
-      // `zazozon ewem zahelan guzemel.`: the `/ɡ/` describes the noun right before it, so nothing is said of the subject.
-      reject: ["hanurul.", "yohumal ol blazozon. hanurul.", "zazozon ewem zahelan guzemel.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul.", "zazozon balazun darl vezuyol zagayul veruvol.", "zalazun gorel dazozon."],
+      // `zazozon ewem zahelan guzemel.`: the `/ɡ/` describes the noun right before it, so nothing is said of the subject;
+      // `zazozon bozerom el blohahal.`: the hook says where the `/b/` noun is, not the subject.
+      reject: ["hanurul.", "yohumal ol blazozon. hanurul.", "zazozon ewem zahelan guzemel.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul.", "zazozon balazun darl vezuyol zagayul veruvol.", "zalazun gorel dazozon.", "zazozon bozerom el blohahal."],
     },
     {
       id: "reserved.loneBNoun",
