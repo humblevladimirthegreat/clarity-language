@@ -2,13 +2,32 @@
   "created": "2026-12-27T01:56:26.200Z",
   "last": true,
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "place": "phase",
+    "rest": false,
+    "status": "running",
+    "takenUp": "2026-12-28T05:55:57.015Z"
   },
   "priority": {
     "at": "2026-12-27T01:56:27.887Z",
     "by": "agent",
     "value": 100
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-28T05:57:17.413Z",
+      "by": "agent",
+      "from": null,
+      "phase": "1",
+      "reason": "C1 the run of full-check with --blame, C2 the stories and S.md: two small clusters whose cost is the checks' two hours, not context",
+      "to": 1
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
