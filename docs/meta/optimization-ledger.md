@@ -23248,3 +23248,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
+
+### OPT-290 Warn an owner to give a kept cluster to a leaf
+
+- **Tier:** unattended
+- **Applied:** 2026-12-28, `461f5f5be`, `tips-from_engine-follow-ups-2026-12-28.md` #4 (sketch 4)
+- **Cause:** in `engine-follow-ups-2026-12-28` both owners with leaves kept a cluster for themselves, which in a driver worktree starts only once the slowest leaf of the message has reported: P1's C1 began 83 minutes after its leaves, and P2's C2 waited 30, though `phase-owner.md` and `conducting.md` already say to start such a cluster as a leaf (high confidence on the cause, medium on the saving)
+- **Change:** `runner/src/hooks/procedure-at-edit.mjs` (the `kept-cluster` warning, once per context, on `unit-worktree -- add`), `runner/src/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 18 critical-path minutes per run whose driver-worktree owner would keep a cluster beside its leaves
+- **Watch:** phase owners in a driver worktree that run `unit-worktree -- add`: whether they still keep a cluster that waits on no leaf's result, and how long it waits for the slowest leaf
+- **Harm:** a leaf given a second cluster that then runs past its context or becomes the slowest, or a cluster given away that needed the owner's own context
+- **Probe:** `phase-owner: bash /unit-worktree -- add /`
+- **Status:** trial
+- **Runs:**
