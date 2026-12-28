@@ -425,6 +425,10 @@ export const grammar = {
       ],
       accept: [
         "zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.",
+        // A joined clause and another word's dependent are later clauses; the sentence that is the snapshot is none.
+        "zahelan henam bl_#22,7 vehohel xan zalazun henar vowurol.",
+        "zahelan henam bl_#22,7 vayebel darl zalazun henar vowurol.",
+        "zahelan henam bl_#22,7 vehohel. zalazun vudurul henam blarl zazozon henar vezuyol.",
         { text: "zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel.", teach: true },
         "zalazun hunom bl_#22,7 vudurul. xazozon henar vowurol.",
         "zalazun henam bl_#22,7 vudurul. xazozon hunor vowurol.",
@@ -435,6 +439,8 @@ export const grammar = {
         "zalazun thunor thomam vudurul.",
         "zalazun wenar gamahum vudurul.",
         "zazozon dohahal genar vayebel.",
+        "zazozon genam bl_#22,7 dohahal genar vayebel.",
+        "zalazun vudurul henam blarl zazozon henar vezuyol.",
         "zalazun thenar thomam vudurul.",
         "zalazun henam bl_#22,7 vudurul. xazozon thenar thomam vowurol.",
         "azozon. alazun. zalazun henam bl_#22,7 vudurul. azozon. alazun. zazozon henar vowurol.",
@@ -550,6 +556,7 @@ export const grammar = {
         { text: "zalazun hunom blrul vudurul.", rejection: "asOfOffset" },
         { text: "zalazun wenam brul gamahum vudurul.", rejection: "asOfOffset" },
         { text: "zalazun wunom brul gamahum vudurul.", rejection: "asOfOffset" },
+        { text: "zalazun wenam bazurom grubal gamahum vudurul.", rejection: "asOfOffset" },
         { text: "zalazun dohahal genam blrul vudurul.", rejection: "asOfOffset" },
         { text: "zalazun dohahal genam blazurom grugel vudurul.", rejection: "asOfOffset" },
         { text: "zalazun dohahal gunom blral vudurul.", rejection: "asOfOffset" },

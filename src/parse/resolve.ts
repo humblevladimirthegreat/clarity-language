@@ -53,7 +53,7 @@ export type Anchor = { predicate: LexWord; fillers: Partial<Record<RolePart, Fil
  * An open clause: its own anchor (absent with no predicate), in a question the same with its blanks as fillers
  * (`withBlanks`, for a self pointer), and how many anchors came before it.
  */
-export type OpenClause = { anchor?: Anchor | undefined; withBlanks?: Anchor | undefined; before: number };
+export type OpenClause = { anchor?: Anchor | undefined; withBlanks?: Anchor | undefined; before: number; pairs: AsOfPair[] };
 
 /**
  * A tag's holder (tag-pronouns.md#naming-with-a-tag): `word`, the phrase it was assigned to (or the tag word itself for a
@@ -76,8 +76,12 @@ type Topic = { word: LexWord; key: string };
  */
 type Landmark = { word: LexWord; time: boolean; vowels?: VowelJob | undefined };
 
-/** An as-of pair (as-of.md#as-of): its introducing word (`henam`, `hunom`) and the `/b/` snapshot right after it. */
-type AsOfPair = { word: LexWord; snapshot?: LexWord | undefined };
+/**
+ * An as-of pair (as-of.md#as-of): its introducing word (`henam`, `hunom`) and the `/b/` snapshot right after it.
+ * `open` while the walk is in the pair's own clause, or in the sentence that is its snapshot (`henam blarl …`), where a
+ * resume takes the pair of its letter before it, `before`.
+ */
+type AsOfPair = { word: LexWord; snapshot?: LexWord | undefined; open?: boolean; before?: AsOfPair | undefined };
 
 /**
  * The state the resolver carries through a conversation's walk: what is in play to point back to, the open clauses,
@@ -605,7 +609,7 @@ function noteAside(ctx: Ctx, word: LexWord): void {
     antecedents: [...ctx.antecedents],
     linkerReturns: new Set(ctx.linkerReturns),
     landmarks: [...ctx.landmarks],
-    asOf: new Map(ctx.asOf),
+    asOf: new Map([...ctx.asOf].map(([letter, pair]) => [letter, { ...pair, open: false }])),
     anchors: copyAnchors(ctx.anchors),
     turns: [...ctx.turns],
     referents: new Map(ctx.referents),
@@ -841,22 +845,29 @@ function bindLandmark(ctx: Ctx, word: LexWord): void {
 
 /**
  * An as-of word: one on `-m` (`henam`, `hunom`) is a pair, the latest of its letter, whose snapshot is its bound `/b/`;
- * one on `-r` (`henar`, `hunor`) resumes the latest pair of its letter, ledger or bookmark, in any earlier sentence,
+ * one on `-r` (`henar`, `hunor`) resumes the latest pair of its letter, ledger or bookmark, in any earlier clause,
  * until a new pair of that letter or a goodbye (the slot `asOfResume`).
  */
 function considerAsOf(ctx: Ctx, word: LexWord): void {
   const letter = word.pos;
   if (!letter) return;
   if (word.ending === ENDING.abstract) {
-    const pair: AsOfPair = { word };
+    const pair: AsOfPair = { word, open: true, before: ctx.asOf.get(letter) };
+    ctx.clauses.at(-1)?.pairs.push(pair);
     ctx.asOf.set(letter, pair);
     ctx.asOfOpen = pair;
     return;
   }
   if (word.ending !== ENDING.resume) return;
-  const pair = ctx.asOf.get(letter);
+  let pair = ctx.asOf.get(letter);
+  while (pair?.open) pair = pair.before;
   const antecedent = pair?.snapshot ?? pair?.word;
   ctx.anaphors.push({ pronoun: word, kind: "asOf", ...(antecedent ? { antecedent } : {}) });
+}
+
+/** The pairs a clause introduced are in play from its end on, and in its dependent sentence too, apart from the one that sentence dates (`dated`). */
+function closeAsOf(pairs: readonly AsOfPair[], dated?: LexWord): void {
+  for (const pair of pairs) if (!dated || pair.snapshot !== dated) pair.open = false;
 }
 
 /** The snapshot of the pair just introduced: the word right after its as-of word, when it fills the bound `/b/`. */
@@ -894,7 +905,10 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       if (isAside(word)) noteAside(ctx, word);
       if ((word.at ?? -1) >= (ctx.lastWord?.at ?? -1)) ctx.lastWord = word;
       if (slot === "boundJoinClose" || slot === "joinModifier" || slot === "factor") return;
-      if (slot === "orodo") ctx.standIn = word;
+      if (slot === "orodo") {
+        ctx.standIn = word;
+        closeAsOf(ctx.clauses.at(-1)?.pairs ?? [], word);
+      }
       if (slot === "linker" || slot === "joinAfterLinker") {
         if (isConsequenceLinker(word, ctx.inventory)) {
           ctx.pendingConsequence = true;
@@ -944,7 +958,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
           if (prev) prev.fillers.joiner = { words: [anchor.predicate] };
           ctx.pendingConsequence = false;
         }
-        ctx.clauses.push({ anchor, withBlanks: asked ? anchorOf(node.clause, false) : undefined, before: ctx.anchors.length });
+        ctx.clauses.push({ anchor, withBlanks: asked ? anchorOf(node.clause, false) : undefined, before: ctx.anchors.length, pairs: [] });
         if (anchor) ctx.anchors.push(anchor);
       }
       if (node.kind === "utterance") {
@@ -963,7 +977,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       }
     },
     exit(node) {
-      if (node.kind === "clause") ctx.clauses.pop();
+      if (node.kind === "clause") closeAsOf(ctx.clauses.pop()?.pairs ?? []);
       if (node.kind === "body") {
         closeSentence(ctx);
         if (ctx.currentTurn?.head) ctx.turns.push({ head: ctx.currentTurn.head });

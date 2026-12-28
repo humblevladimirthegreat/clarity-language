@@ -593,9 +593,9 @@ export function isBarStance(word: LexWord, tables: ClassifyTables): boolean {
 const ZONE_OVERLAY_KINDS = new Set(["evidential", "plan", "decision", "want"]);
 
 /**
- * A `/th/` word or clause adverb that can be the zone of `uom` *contrary to*: a channel (or a holder on one), PLAN,
- * DECISION, WANT, a say word's no or requirement, or hope (`theguyom`, the one speaker attitude taught there). Sakes,
- * a say word's yes or *their call*, hinges, MAY, NOTIONAL, MIRATIVE, RESIDUE, FORMER, CAUSE, ATTEMPT, and ability say
+ * A `/th/` word or clause adverb that can be the zone of `uom` *contrary to*: a channel, PLAN, DECISION, WANT, a holder
+ * on a channel or MAY (contrary-to.md#contrary-to-holder), a say word's no or requirement, or hope (`theguyom`, the one
+ * speaker attitude taught there). Sakes, a say word's yes or *their call*, hinges, MAY with no holder, NOTIONAL, MIRATIVE, RESIDUE, FORMER, CAUSE, ATTEMPT, and ability say
  * nothing an event can contradict; every other speaker attitude is open (unassigned-reserved.md).
  */
 export function isZoneStance(word: LexWord, tables: ClassifyTables): boolean {
@@ -603,13 +603,13 @@ export function isZoneStance(word: LexWord, tables: ClassifyTables): boolean {
   const family = word.family;
   // A ban or a requirement can be gone against; a yes lifts a restriction, and *their call* sets none (D-49).
   if (family.kind === "say") return family.answer === VOWEL.close || family.answer === VOWEL.back;
-  const row =
-    family.kind === "x" && family.xFamily === "holder"
-      ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade, tables.inventory))
-      : word.overlay
-        ? tables.overlays.get(overlayKey(word.pos!, word.overlay.senseForm))
-        : undefined;
-  if (row) return ZONE_OVERLAY_KINDS.has(row.kind);
+  const held = family.kind === "x" && family.xFamily === "holder";
+  const row = held
+    ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade, tables.inventory))
+    : word.overlay
+      ? tables.overlays.get(overlayKey(word.pos!, word.overlay.senseForm))
+      : undefined;
+  if (row) return ZONE_OVERLAY_KINDS.has(row.kind) || (held && row.kind === "may");
   return isZoneHope(word);
 }
 

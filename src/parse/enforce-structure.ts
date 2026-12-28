@@ -19,7 +19,7 @@ import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { hasVowel } from "../forms/vowel-parts.js";
 import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ParseResult, Series, TurnWordMods, Unit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
-import { hingeSense, hostedJoin, isAskingAct, restrictorOccasions } from "./scope.js";
+import { hingeSense, hostedJoin, hostedShared, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
 import { jobOfParts } from "../forms/series-parts.js";
 import { actJobOf } from "../forms/word-codes.js";
@@ -121,6 +121,12 @@ export function enforceShared(join: LexWord | undefined, shared: CoordShared[], 
     const degree = isSharedAdjectivePackage(item) ? item.modifiers[0] : undefined;
     if (degree) enforceAt("afterListJoin", { word: degree, before: join, detail: `${join!.raw} ${degree.raw}` }, tables);
   }
+}
+
+/** A join word a relation or a hinge hosts is the list it is in a role, so the words it shares keep that list's rules (`hewem blual godozel`). */
+function enforceHostedShared(hosted: Hosted | undefined, tables: ClassifyTables): void {
+  const join = hostedJoin(hosted);
+  if (hosted && join) enforceShared(join, hostedShared(hosted), tables);
 }
 
 /**
@@ -289,33 +295,45 @@ export function enforceSayHost(unit: HUnit): void {
 }
 
 /**
- * A bare `v` on **-m** is the speaker saying so, so a statement has no reading for it when the speaker is a participant:
- * the speaker's say over their own act is their part (`hwazem`). Under a question it asks the listener (*May I sit?*).
+ * `v` on **-m**, bare or with `bluwen` after it, is the speaker saying so, so a statement has no reading for it when the
+ * speaker has a part in the act: the speaker's say over their own act is that part (`hwazem`). Under a question it asks
+ * the listener (*May I sit?*).
  */
-export function enforceSaySpeaker(result: ParseResult, tables: ClassifyTables): void {
+export function enforceSaySpeaker(result: ParseResult): void {
   for (const utterance of result.utterances) {
     if (isAskingAct(actWord(utterance.left))) continue;
     for (const { clause } of utterance.bodies) {
       if (!clause.units.some(isSpeakerParticipant)) continue;
       for (const unit of clause.units) {
-        if (unit.kind !== ROLE.adverb || unit.unit.hosted) continue;
-        const { word } = unit.unit;
-        if (word.family.kind === "say" && word.family.part === ROLE.verb && word.ending === ENDING.abstract) throw new ConstructionError("saySpeaker", word.raw);
+        if (unit.kind !== ROLE.adverb) continue;
+        const { word, hosted } = unit.unit;
+        // *We* in `bluwenx` or `blayan` names someone else beside the speaker, so only `bluwen` alone is the speaker's own say.
+        if (hosted && !(namesSpeaker(hosted.bound) && !hosted.bound.plural)) continue;
+        if (word.family.kind === "say" && word.family.part === ROLE.verb && word.ending === ENDING.abstract) {
+          throw new ConstructionError("saySpeaker", hosted ? `${word.raw} ${hosted.bound.raw}` : word.raw);
+        }
       }
     }
   }
 }
 
-/** A `/z/` `/d/` `/b/` phrase that holds the speaker (`uwen`, or `ayan` with the listener). */
+/** The speaker by name (`uwen`). */
+function namesSpeaker(word: LexWord): boolean {
+  return word.ending === ENDING.named && word.family.kind === "content" && word.family.roots[0] === pronounRoot("speaker");
+}
+
+/** The speaker and the listener by name (`ayan`). */
+function namesYouAndMe(word: LexWord): boolean {
+  return word.ending === ENDING.named && word.family.kind === "content" && word.family.roots[0] === pronounRoot("youAndMe");
+}
+
+/**
+ * A `/z/` `/d/` `/b/` phrase that gives the speaker a part in the act. A `bl-` phrase is a hook's extra noun, such as an
+ * owner (`dodozel om bluwen`), and no part of it.
+ */
 function isSpeakerParticipant(unit: Unit): boolean {
   if (unit.kind !== "np") return false;
-  return unit.coord.parts.some((part) =>
-    part.items.some((item) => {
-      if (item.kind !== "package") return false;
-      const head = item.package.head;
-      return head.ending === ENDING.named && head.family.kind === "content" && (head.family.roots[0] === pronounRoot("speaker") || head.family.roots[0] === pronounRoot("youAndMe"));
-    }),
-  );
+  return unit.coord.parts.some((part) => part.items.some((item) => item.kind === "package" && !item.package.head.bl && (namesSpeaker(item.package.head) || namesYouAndMe(item.package.head))));
 }
 
 /**
@@ -706,13 +724,19 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           return;
         case "adjectivePackage":
           enforceBoundRows({ word: node.pkg.word, after: node.pkg.hosted?.bound }, tables);
+          enforceHostedShared(node.pkg.hosted, tables);
           // A noun's as-of pair takes no offset either: the `/ɡ/` word hosts its snapshot (as-of.md#as-of).
           if (node.pkg.hosted && isAsOfOverlay(node.pkg.word)) {
             enforceAfterRow("asOfOffset", { ...hostedPlaced(node.pkg.word, node.pkg.hosted), detail: offsetDetail(node.pkg.word, node.pkg.hosted) }, tables);
           }
           if (node.pkg.asOf) {
             enforceBoundRows({ word: node.pkg.asOf.word, after: node.pkg.asOf.bound }, tables);
-            enforceAfterRow("asOfOffset", { word: node.pkg.asOf.word, after: node.pkg.asOf.bound }, tables);
+            // In `wenam bazurom grubal` the parse puts the pair on the amount after its measure, the offset's number.
+            {
+              const { word, bound } = node.pkg.asOf;
+              const amount = node.pkg.word.family.kind === "number" ? node.pkg.word : undefined;
+              enforceAfterRow("asOfOffset", { word, after: bound, amount, detail: [word, bound, amount].flatMap((part) => (part ? [part.raw] : [])).join(" ") }, tables);
+            }
           }
           if (node.pkg.likeness) enforceAfterRow("likenessIntroduceModel", { word: node.pkg.likeness.word, after: node.pkg.likeness.bound }, tables);
           return;
@@ -733,6 +757,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           enforceHookedJoinLandmark(node.unit.word, node.unit.hosted?.bound);
           enforceAfterRow("hookedJoinClause", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);
           enforceBoundRows({ word: node.unit.word, after: node.unit.hosted?.bound }, tables);
+          enforceHostedShared(node.unit.hosted, tables);
           if (node.unit.hosted) enforceHosted({ ...hostedPlaced(node.unit.word, node.unit.hosted), detail: offsetDetail(node.unit.word, node.unit.hosted) }, tables);
           // Code, not `retiredDespiteHinge`'s row: its partner kind `standIn` is the forward stand-ins only, where the code
           // also lets a back stand-in (`hezem blarth`) pass (run-state E13, Fields).

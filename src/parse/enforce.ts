@@ -318,7 +318,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       if (node.kind === "clause") enforceLeadingPredicate(node.clause.units, tables);
     },
   });
-  enforceSaySpeaker(result, tables);
+  enforceSaySpeaker(result);
   enforceDirectiveRemarks(result);
   for (const word of places.seen) if (!places.shaped.has(word)) throw new ConstructionError("degreePlaceShape", word.raw);
   for (const { bodies } of result.utterances) for (const body of bodies) enforceVerbPredicate(body.clause.units, tables);
@@ -341,7 +341,8 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
  * holds one verb phrase (joins.md#right-close). The grammar already refuses a second one right beside the first; this
  * refuses one with other words between the two: a list with no join, or a new clause with no period or `/x/` join. A
  * phrase right after a hook belongs to its hook, so it is not counted (`zazozon ol balazun vezuyol ol bahelan.`), unless
- * the hook takes none: after a point-back `-r` or a discourse hook it is the clause's own (`zazozon vowurol er veruvol.`).
+ * the hook takes none: after a point-back `-r`, a discourse hook, or `uom` with its stance, it is the clause's own
+ * (`zazozon vowurol er veruvol.`, `zazozon vowurol uom thagom zel thomam.`).
  * `standIn` is the word the clause's dependent hangs on: the sentence after a speech-act verb is that verb's `/d/`, so
  * a `/d/` phrase beside the verb is a second one (stand-in-roles.md#speech-act-verbs).
  */
@@ -351,7 +352,7 @@ export function enforceOnePerRole(units: Unit[], standIn?: LexWord): void {
   units.forEach((unit, i) => {
     const slot = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? "v" : undefined;
     const before = units[i - 1];
-    if (!slot || (before?.kind === "hook" && before.job !== "resume" && before.job !== "discourse")) return;
+    if (!slot || (before?.kind === "hook" && before.job !== "resume" && before.job !== "discourse" && !before.zone)) return;
     const first = filled.get(slot);
     if (first) throw new ConstructionError("joinlessRun", `${firstWord(first)} … ${firstWord(unit)}`);
     // Two nouns and an island after them, with no join of their role after it (`subjectRun`, np-rules.ts).

@@ -251,7 +251,7 @@ export const grammar = {
       predicate: "enforceLocks",
       status: "allowed",
       message: "in a hosted list only an ordinary adjective describes a later item (`hedam bledavol blezahol gelazem bal`): a relation word, a role word or a number on /ɡ/ takes the `bl-` words after it, and the list is left with no join; describe that item in a sentence of its own",
-      cite: { anchor: "locative-relations.md#locative-relations", quote: "An adjective in the list goes right after the landmark it describes, as in [any list](/joins#right-close), and the `bl-` word after it is the list's next item:" },
+      cite: { anchor: "locative-relations.md#locative-relations", quote: "Only an adjective such as `gelazem` goes on a later landmark. A relation word on `/ɡ/`, such as `gewem`, or a number takes the `bl-` words after it, so describe that landmark in a sentence of its own." },
       agentText: [{ anchor: "locative-relations.md#locative-relations", saidBy: "sentence.boundJoinTail.adjectivePackage#adjective-in-list" }],
       accept: [{ text: "zalazun vehohel hedam bledavol gelazem blezahol bal.", teach: true }],
       reject: ["zohel gedam bluzahal blurahal gwezeduyol bal.", "zohel gedam bluzahal blurahal gwezeduyol blalazun bal.", "zohel gedam bluzahal blurahal grubal bal.", "zazozon vowurol al blahelan blogozel gwezeduyol bal."],

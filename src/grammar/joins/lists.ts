@@ -1000,6 +1000,7 @@ export const grammar = {
         { text: "zazozon dodozel vayebel dogozel.", rejection: "joinlessRun" },
         { text: "zazozon vowurol zalazun.", rejection: "joinlessRun" },
         { text: "zazozon vowurol er veruvol.", rejection: "joinlessRun" },
+        { text: "zazozon vowurol uom thagom zel thomam.", rejection: "joinlessRun" },
         { text: "zazozon dodozel zalazun zal vayebel.", rejection: "joinlessRun" },
         { text: "zazozon hadurom zalazun vowurol.", rejection: "joinlessRun" },
         { text: "zazozon zalazun hadurom vowurol.", rejection: "joinlessRun" },

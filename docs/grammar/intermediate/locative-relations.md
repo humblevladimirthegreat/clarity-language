@@ -184,7 +184,7 @@ On the first item, an adjective with two or more `bl-`{data-form=form.roleLetter
 >
 > "Azozon walks like the dog that Azozon and Ahelan own."
 
-So in a list of three or more landmarks, put one with an adjective second or later.
+So in a list of three or more landmarks, put one with an adjective second or later. Only an adjective such as `gelazem` goes on a later landmark. A relation word on `/ɡ/`, such as `gewem`, or a number takes the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} words after it, so describe that landmark in a sentence of its own.
 
 `hedam` is the `/h/` form of the root, a relation on the verb: the sitting is between the two landmarks. Like any [adverb](/clause#adverbs-h), it may go anywhere in the sentence with its landmark right after it, and the usual place is right before the verb: `zalazun hedam bledavol blezahol bal vehohel.` says the same as the first example. On a noun the same root is **`gedam`**, and it describes the person or thing. Its landmark is filled the same way:
 
