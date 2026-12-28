@@ -6,8 +6,8 @@
  * that it does not import (the tracked-file record of scripts/lib/test-doc-reads.json, scripts/lib/doc-reads.ts) with the
  * import closure of each module among them, and the inputs every test shares ({@link SHARED_INPUTS}, Node's version).
  * The record is older than the run, so the key holds what may have come since without the test changing: an import of a
- * script the test starts, a file in a folder it lists (which the folder's hash holds), and a file its code names that it
- * did not name when it was recorded ({@link testCovers}). A file's hash is its git blob hash: `git ls-files
+ * script the test starts, a file in a folder it lists (which the folder's hash holds), and each file its code names, read
+ * or not ({@link testCovers}). A file's hash is its git blob hash: `git ls-files
  * -s` gives every tracked file's, and only the files `git status` names are read and hashed. Each module's scan is cached
  * by its blob hash, so a run scans only what changed since the last.
  *
@@ -16,10 +16,11 @@
  */
 import { createHash } from "node:crypto";
 import { lstatSync, mkdirSync, readFileSync, readlinkSync, renameSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
-import { pathMark, readsCover, recorded, sourceHash, type DocReads } from "./doc-reads.ts";
+import { readsCover, recorded, sourceHash, type DocReads } from "./doc-reads.ts";
 import { EVERY_CASE_ENV } from "./every-case.ts";
 import { readIndex } from "./git-files.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
@@ -27,7 +28,7 @@ import { changedPaths, statusEntries } from "./git-status.ts";
 import { scanGraph, scanImports, scanKey, type GraphNode, type ImportScan } from "./test-imports.ts";
 
 /** Bumped when the key's recipe changes, so every stored key misses. */
-const CACHE_VERSION = 3;
+const CACHE_VERSION = 4;
 
 /** The files every test depends on: a change to one runs every test file. */
 export const SHARED_INPUTS = [
@@ -259,14 +260,35 @@ const isModule = (path: string): boolean => /\.[cm]?[jt]sx?$/.test(path) && !/\.
 /** One module's scan for a test's key: its imports, and the end of each quoted text that ends as a file's path does. */
 export type ModuleScan = ImportScan & { names: string[] };
 
+/** Where each template of a module's code ends: the place of its closing backtick. */
+function templateEnds(text: string): Set<number> {
+  const ts = createRequire(import.meta.url)("typescript") as typeof import("typescript");
+  const ends = new Set<number>();
+  const visit = (node: import("typescript").Node): void => {
+    if (ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateTail(node)) ends.add(node.end - 1);
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile("module.ts", text, ts.ScriptTarget.Latest));
+  return ends;
+}
+
 /**
  * {@link scanImports}, with the names the module quotes at the end of a call or a statement, where a path to read stands:
  * `"data/x.csv";`, `join(DATA, "x.csv")`, `read(\`${dir}/x.csv\`)`. One in a comment, a list or a table is left out: the
- * grammar rows alone cite over a hundred pages, and a test that reads the files its data names states them.
+ * grammar rows alone cite over a hundred pages, and a test that reads the files its data names states them. So is one in
+ * backticks inside a quoted text, as a row's note writes a path: a closing backtick counts only where the parsed module
+ * ends a template.
  */
 export function scanModule(text: string): ModuleScan {
-  const code = text.replace(/^\s*(?:\/\/|\/?\*).*$/gm, "");
-  const names = [...code.matchAll(/([\w@.\-/]*[\w@\-]\.[a-zA-Z]\w*)["'`](?=\s*(?:\)|;|, import\.meta))/g)].map((match) => match[1]!.replace(/^(?:\.{0,2}\/)+/, ""));
+  // Blanked, not cut, so that a match's place is its place in the module.
+  const code = text.replace(/^\s*(?:\/\/|\/?\*).*$/gm, (comment) => " ".repeat(comment.length));
+  let ends: Set<number> | undefined;
+  const names: string[] = [];
+  for (const match of code.matchAll(/([\w@.\-/]*[\w@\-]\.[a-zA-Z]\w*)["'`](?=\s*(?:\)|;|, import\.meta))/g)) {
+    const close = match.index + match[0].length - 1;
+    if (code[close] === "`" && !(ends ??= templateEnds(text)).has(close)) continue;
+    names.push(match[1]!.replace(/^(?:\.{0,2}\/)+/, ""));
+  }
   return { ...scanImports(text), names: [...new Set(names)] };
 }
 
@@ -274,9 +296,9 @@ export function scanModule(text: string): ModuleScan {
 export type TestCover = { files: ReadonlySet<string>; blind: string | undefined; named: string[] };
 
 /**
- * Each test's {@link TestCover} by its record. The recorder keeps `named` as the record's `unread`: the test ran, and
- * read none of them. A name the code has gained since may be a file it now reads, so the key holds that file. `paths`
- * are the files a name can stand for: each whose path ends with it. A module that is gone has no closure.
+ * Each test's {@link TestCover} by its record. The key holds `named` whole, though the recorded run read none of them: a
+ * change to any module or data file the test loads may make it read one, with nothing new in the names. `paths` are the
+ * files a name can stand for: each whose path ends with it. A module that is gone has no closure.
  */
 export function testCovers(records: ReadonlyMap<string, Pick<DocReads[string], "reads" | "scripts">>, inputs: { paths: Iterable<string>; scan: (path: string) => ModuleScan; exists: (path: string) => boolean }, graph = new Map<string, GraphNode>()): Map<string, TestCover> {
   const entries = new Map([...records].map(([test, record]) => [test, [test, ...[...record.reads, ...(record.scripts ?? [])].filter((path) => isModule(path) && inputs.exists(path))]]));
@@ -308,12 +330,6 @@ export function testCovers(records: ReadonlyMap<string, Pick<DocReads[string], "
   return out;
 }
 
-/** The files a test's code has come to name since it was recorded, which its key holds. */
-export function namedSince(cover: TestCover, record: DocReads[string]): string[] {
-  const unread = new Set(record.unread?.split(" "));
-  return cover.named.filter((path) => !unread.has(pathMark(path)));
-}
-
 /**
  * Each test file's key, or why it has none ({@link unitKeys} over {@link SHARED_INPUTS}). `graph` is filled with the
  * scan of every module the files reach, and so gives the import graph back to the caller.
@@ -329,7 +345,7 @@ export function fileKeys(tests: readonly string[], inputs: KeyInputs, graph = ne
     const cover = covers.get(test);
     if (!cover) return { name: test, entries: [test], reads: [], reason: "its record of the files it reads is older than it: npm run test-doc-reads -- --write FILE" };
     // The closure is whole already, so its files are the entries; a script that is gone is a read of its path.
-    return { name: test, entries: [...cover.files], reads: [...record.reads, ...(record.scripts ?? []), ...namedSince(cover, record)] };
+    return { name: test, entries: [...cover.files], reads: [...record.reads, ...(record.scripts ?? []), ...cover.named] };
   });
   return unitKeys(units, { tree, scan, node, ...(outside ? { outside } : {}), shared: SHARED_INPUTS }, graph);
 }
@@ -461,7 +477,7 @@ export function planFromCache(root: string, files: readonly string[], git: GitRu
   };
   const scan = (path: string): ModuleScan => {
     const hash = tree.get(path) ?? outside(path)!;
-    const key = `names 1:${scanKey(hash)}`;
+    const key = `names 2:${scanKey(hash)}`;
     scans[key] ??= stored[key] ?? scanModule(readFileSync(join(root, path), "utf8"));
     return scans[key]!;
   };
