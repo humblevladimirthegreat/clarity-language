@@ -22941,3 +22941,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: read tmp/scratch/*brief*.md`
 - **Status:** trial
 - **Runs:**
+
+### OPT-289 Put the facts every leaf opens first in a shared brief
+
+- **Tier:** unattended
+- **Applied:** 2026-12-28, `9d6e610da`, `tips-from_runner-own-rules.md` #2 (sketch 2)
+- **Cause:** in `runner-own-rules` P2 all six leaves printed most of `.runner/project.json`, four opened `docs/meta/project-settings.md`, three `scripts/lib/project-rules.ts` and three `scripts/lib/general-names.ts`, all of which the owner had read or written before it wrote their shared brief; the brief gave neither the settings' values nor the words the new lint flags (medium confidence)
+- **Change:** `docs/meta/procedures/conducting.md` (*Leaves and specialists*, item 2: a shared brief holds the lines each leaf would otherwise open first, pasted from what the owner has read)
+- **Expected:** about 70k weighted tokens per run whose leaves share a brief
+- **Watch:** leaves that share a brief: whether it holds the settings and lint facts they need, and how many of them still open the same files their owner had read
+- **Harm:** a shared brief grown long with lines most of its leaves do not need
+- **Probe:** `worker: read .runner/project.json`
+- **Status:** trial
+- **Runs:**
