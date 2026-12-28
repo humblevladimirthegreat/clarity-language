@@ -141,7 +141,10 @@ export const settingsSchema = z.strictObject({
     .prefault({}),
   checks: checksSchema,
   hooks: z
-    .strictObject({ bash: paths.default([]).describe("The project's own rules about a Bash call: files that export `rule`, which the runner's one Bash hook asks beside its own.") })
+    .strictObject({ bash: paths.default([]).describe("The project's own rules about a Bash call: files that export `rule`, which the runner's one Bash hook asks beside its own."),
+      longScripts: z.array(z.string().min(1)).default([]).describe("The npm scripts that take minutes, beside `test`: a subagent may not chain two of them in one call."),
+      wholePages: z.array(z.string().min(1)).default([]).describe("The project's agents that may read a long page whole, beside the phase owner."),
+    })
     .prefault({}),
   generators: z
     .strictObject({

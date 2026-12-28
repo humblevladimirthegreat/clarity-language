@@ -68,6 +68,7 @@ The queue runner's code is in `runner/`, which is to be copied to a repository o
 - **From inside,** a file of `runner/` imports files of `runner/` and the packages that `runner/package.json` names. It finds the project it runs for with `checkoutRoot()` (`runner/src/lib/checkout-root.ts`), never by counting folders up, and what it must know about that project is a [setting](project-settings.md). A small helper that both sides need is in each as a copy of its own.
 - **From outside,** a script runs the runner's command (`npm run backlog`) or imports a module of `runner/src/exports/`, by a relative path, since a worktree's `node_modules` is the main checkout's. Each name exported there has a sentence on what it promises. A script that has nothing to do with the runner imports none.
 - **The lint** (`scripts/lint-runner-edge.ts`, run by the build) fails on an import across the edge that is none of these, and on an export with no sentence.
+- **The runner's tests** pass on this project's settings, in `npm test`, and in a project that is not this one: `npm --prefix runner test` copies `runner/sample/`, a small project, to a temporary folder with the runner in it and runs them there. So a test reads no file or setting that only this project has: it makes the files it needs, and takes an area, a hub or a path that both projects name. The [full check](full-check.md#checks) runs them so (`runner-alone`).
 
 ## The hooks' launcher
 <a id="hook-launcher"></a>

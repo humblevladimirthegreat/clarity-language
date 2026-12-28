@@ -98,16 +98,16 @@ describe("run-queue-slots", () => {
       "/src/x-*.tsv merge=union",
       "times.tsv merge=union",
       "*.png binary",
-      "data/lexicon-published.csv merge=ageben-lexicon",
+      "data/lexicon-published.csv merge=sample-table",
       "data/other.csv merge=text",
       "",
     ].join("\n");
-    assert.deepEqual(mergeSafePatterns(attributes), ["AGENTS.md", "scripts/lib/test-doc-reads.json", "docs/backlog/follow-ups.md", "src/x-*.tsv", "**/times.tsv", "data/lexicon-published.csv"]);
+    assert.deepEqual(mergeSafePatterns(attributes), [...PROJECT.shared.mergeSafe, "docs/backlog/follow-ups.md", "src/x-*.tsv", "**/times.tsv", "data/lexicon-published.csv"]);
   });
 
   it("leaves merge-safe files out of an overlap, but not a folder that holds them", () => {
     const safe = mergeSafePatterns("docs/backlog/follow-ups.md merge=union\ntimes.tsv merge=union\n");
-    const all = ["AGENTS.md", "scripts/lib/test-doc-reads.json", "docs/backlog/follow-ups.md", "a/times.tsv"];
+    const all = [...PROJECT.shared.mergeSafe, "docs/backlog/follow-ups.md", "a/times.tsv"];
     assert.deepEqual(overlapPaths(all, all, safe), []);
     assert.deepEqual(overlapPaths(["AGENTS.md", "scripts/a.ts"], ["AGENTS.md", "scripts/a.ts"], safe), ["scripts/a.ts"]);
     assert.deepEqual(overlapPaths(["docs/backlog/"], ["docs/backlog/"], safe), ["docs/backlog/"]);

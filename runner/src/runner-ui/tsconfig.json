@@ -1,9 +1,8 @@
 {
-  "extends": "../../../tsconfig.json",
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
     "lib": ["ES2025", "DOM", "DOM.Iterable"],
-    "types": [],
-    "tsBuildInfoFile": "../../../tmp/cache/tsc-runner-ui.tsbuildinfo"
+    "types": []
   },
   "include": ["*.ts"],
   "exclude": []

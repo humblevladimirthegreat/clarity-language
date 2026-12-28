@@ -10,31 +10,23 @@ import { PROJECT } from "./this-project.ts";
 
 describe("areaOf", () => {
   it("gives each path its area, the more specific of two patterns, or none", () => {
+    const areas = { language: ["docs/book/", "docs/book/.site/order.*"], learner: ["docs/book/.site/", "data/cards-*"], workflow: ["runner/"], tooling: ["src/", "docs/"] };
+    const project = { areas, shared: { ...PROJECT.shared, noArea: ["docs/backlog/", "AGENTS.md", "src/**/*-ok.txt"] } };
     const cases: [string, string | null][] = [
-      ["docs/grammar/beginner/clause.md", "language"],
-      ["src/interpret/solve.ts", "engine"],
-      ["data/claritish-flows.json", "learner"],
+      ["docs/book/one.md", "language"],
+      ["data/cards-a.json", "learner"],
       ["runner/src/run-queue.ts", "workflow"],
-      ["scripts/lib/verify.ts", "tooling"],
-      // `docs/grammar/` is language's, `docs/grammar/claritish/` and `docs/grammar/.vitepress/` learner's.
-      ["docs/grammar/claritish/lesson-1.md", "learner"],
-      ["docs/grammar/.vitepress/config.ts", "learner"],
-      // The sidebar's reading order, inside `.vitepress/`, is language's again.
-      ["docs/grammar/.vitepress/lib/reading-order.json", "language"],
-      // `scripts/` is tooling's catch-all, `runner/` workflow's.
-      ["runner/src/lib/backlog-queue.ts", "workflow"],
-      // `docs/meta/` is tooling's, a grammar editor note language's, the ledger no area's.
-      ["docs/meta/grammar-docs.md", "language"],
-      ["docs/meta/optimization-ledger.md", null],
+      // A folder of one area's inside another's, and a file of the first's inside that.
+      ["docs/book/.site/config.ts", "learner"],
+      ["docs/book/.site/order.json", "language"],
+      // The area that names the widest folder gets what no other names.
+      ["docs/guide.md", "tooling"],
       ["docs/backlog/stories/x.md", null],
       ["AGENTS.md", null],
-      ["src/round-trip/spell-ratchet-ok.txt", null],
+      ["src/a/b-ok.txt", null],
       ["nowhere/else.txt", null],
     ];
-    assert.deepEqual(
-      cases.map(([path]) => [path, areaOf(path)]),
-      cases,
-    );
+    assert.deepEqual(cases.map(([path]) => [path, areaOf(path, project)]), cases);
   });
 
   it("gives a project of one area every path but those it leaves out, and reads a `**`", () => {

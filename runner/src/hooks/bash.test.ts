@@ -87,9 +87,9 @@ describe("the one Bash hook", () => {
   });
 
   it("gives two rules' refusals together, each logged by its own name", async () => {
-    const out = await ask(RULES, call("npx prettier --write a.ts; pkill -f run-queue"));
-    assert.match(out.permissionDecisionReason, /^pkill by name or command line is denied[\s\S]*\n\nprettier is denied/);
-    assert.deepEqual(fires(), [["deny-pattern-kill", "deny"], ["deny-prettier", "deny"]]);
+    const out = await ask(RULES, call("npx tsx --test a.test.ts; pkill -f run-queue"));
+    assert.match(out.permissionDecisionReason, /^Blocked: a direct tsx --test[\s\S]*\n\npkill by name or command line is denied/);
+    assert.deepEqual(fires(), [["guard-long-output", "deny"], ["deny-pattern-kill", "deny"]]);
   });
 
   it("keeps the joined context under the harness's limit, the sections making room for the other rules' text", async () => {

@@ -113,10 +113,9 @@ describe("commands at reload", () => {
     assert.deepEqual(commandEnv("s1", env), { PATH: "/bin", CLAUDECODE: "1" });
   });
 
-  it("refuse an agent's release, runner stop and grant with the hook's reason, by the hooks' own functions", async () => {
+  it("refuse an agent's runner stop and grant with the hook's reason, by the hooks' own functions", async () => {
     const ask = (command: string, env = session("s1")) => setWaitingCommand(root, { command, reason: "a test", after: null }, { env, standing });
     for (const [command, reason] of [
-      ["npm run release", /Releasing the site is the user's to do/],
       ["npm run run-queue -- --stop", /Starting, resuming, stopping or reloading the runner is the user's to do/],
       ["echo '{}' > tmp/state/queues/run-queue-grants/g1.json", /The grants folder .* holds the runner commands the user granted/],
     ] as const) {
@@ -125,8 +124,8 @@ describe("commands at reload", () => {
       assert.match(asked.message, reason);
     }
     assert.deepEqual(waitingCommands(root), []);
-    assert.equal((await ask("npm run release", USER)).ok, true, "the user's own command is not checked");
-    assert.equal((await ask("npm run hygiene")).ok, true);
+    assert.equal((await ask("npm run run-queue -- --stop", USER)).ok, true, "the user's own command is not checked");
+    assert.equal((await ask("make tidy")).ok, true);
   });
 
   it("are taken back by a session only when it set them, and by the user always", async () => {

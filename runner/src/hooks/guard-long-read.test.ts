@@ -3,40 +3,55 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { describe, it } from "node:test";
+import { after, describe, it } from "node:test";
 
-import { checkoutRoot } from "../lib/checkout-root.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { MAX_LISTING, ownerAdvice, refusal, savedOutput } from "./guard-long-read.mjs";
 
 // Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
 
-const root = checkoutRoot();
-const hook = join(root, "runner", "src", "hooks", "guard-long-read.mjs");
-const long = join(root, "docs", "meta", "design-decisions.md");
+/** A checkout with long and short pages, whose `outline` script prints one heading. */
+const root = mkdtempSync(join(tmpdir(), "long-read-"));
+after(() => rmSync(root, { recursive: true, force: true }));
+const lines = (n: number): string => "line\n".repeat(n);
+for (const [path, text] of Object.entries({
+  ".git": "gitdir: /nowhere\n",
+  "package.json": JSON.stringify({ scripts: { outline: "echo '1-9  ~9t  # Page' for" } }),
+  "docs/long.md": lines(200),
+  "docs/guide/far.md": lines(505),
+  "docs/meta/procedures/short.md": lines(20),
+  "docs/meta/procedures/long.md": lines(200),
+  "src/long.ts": lines(200),
+  ".claude/agents/long.md": lines(200),
+})) {
+  mkdirSync(dirname(join(root, path)), { recursive: true });
+  writeFileSync(join(root, path), text);
+}
+const hook = join(import.meta.dirname, "guard-long-read.mjs");
+const long = join(root, "docs", "long.md");
 /** A listing runner that runs nothing and prints nothing, so a refusal names the commands. */
 const noListing = (): null => null;
-const blocked = (input: object, agentType?: string): boolean => refusal(input, agentType, root, root, noListing) !== null;
+const blocked = (input: object, agentType?: string): boolean => refusal(input, agentType, root, root, noListing, ["editor"]) !== null;
 
 describe("guard-long-read", () => {
   it("blocks a subagent's Read of a long page with no limit", () => {
     assert.ok(blocked({ file_path: long }, "worker"));
-    assert.ok(blocked({ file_path: long, offset: 40 }, "checkpoint-writer"));
-    assert.ok(blocked({ file_path: "docs/meta/design-decisions.md" }, "Explore"));
+    assert.ok(blocked({ file_path: long, offset: 40 }, "builder"));
+    assert.ok(blocked({ file_path: "docs/long.md" }, "Explore"));
   });
 
   it("lets a Read with limit, a short page, or a file outside the guarded paths through", () => {
     assert.ok(!blocked({ file_path: long, limit: 2000 }, "worker"));
     assert.ok(!blocked({ file_path: long, offset: 1, limit: 40 }, "worker"));
-    assert.ok(!blocked({ file_path: join(root, "docs", "meta", "procedures", "ideas.md") }, "worker"));
-    assert.ok(!blocked({ file_path: join(root, "scripts", "verify.ts") }, "worker"));
-    assert.ok(!blocked({ file_path: join(root, ".claude", "agents", "worker.md") }, "worker"));
+    assert.ok(!blocked({ file_path: join(root, "docs", "meta", "procedures", "short.md") }, "worker"));
+    assert.ok(!blocked({ file_path: join(root, "src", "long.ts") }, "worker"));
+    assert.ok(!blocked({ file_path: join(root, ".claude", "agents", "long.md") }, "worker"));
   });
 
   it("lets the main session and the exempt agent types read a long page whole", () => {
     assert.ok(!blocked({ file_path: long }, undefined));
-    assert.ok(!blocked({ file_path: long }, "style-editor"));
+    assert.ok(!blocked({ file_path: long }, "editor"));
     assert.ok(!blocked({ file_path: long }, "phase-owner"));
   });
 
@@ -57,14 +72,14 @@ describe("guard-long-read", () => {
   it("carries the summary outline, falls back to the plain one, then to the command", () => {
     const calls: string[] = [];
     /** A listing runner that prints `out` for each script+args key it is given, else nothing. */
-    const runner = (out: Record<string, string>) => (_own: string, _root: string, script: string, args: string[]): string | null => {
+    const runner = (out: Record<string, string>) => (_own: string, script: string, args: string[]): string | null => {
       const key = [script, ...args].join(" ");
       calls.push(key);
       return out[key] ?? null;
     };
-    const rel = "docs/meta/design-decisions.md";
+    const rel = "docs/long.md";
     const text = refusal({ file_path: long }, "worker", root, root, runner({ [`outline --summaries ${rel}`]: "1-9  # Page\n    its summary" }));
-    assert.match(text, /Its outline is below \(npm run -s outline -- --summaries docs\/meta\/design-decisions\.md\)/);
+    assert.match(text, /Its outline is below \(npm run -s outline -- --summaries docs\/long\.md\)/);
     assert.match(text, /Read it again with limit: \d+\.\n\n1-9  # Page\n    its summary\n$/);
     assert.deepEqual(calls, [`outline --summaries ${rel}`]);
     calls.length = 0;
@@ -72,7 +87,7 @@ describe("guard-long-read", () => {
     assert.match(plain, /\n\n1-9  # Page\n$/);
     assert.deepEqual(calls, [`outline --summaries ${rel}`, `outline ${rel}`]);
     const none = refusal({ file_path: long }, "worker", root, root, runner({}));
-    assert.match(none, /List the headings with line ranges first: npm run -s outline -- docs\/meta\/design-decisions\.md\n/);
+    assert.match(none, /List the headings with line ranges first: npm run -s outline -- docs\/long\.md\n/);
     assert.match(none, /Read it again with limit: \d+\.\n$/);
   });
 
@@ -83,10 +98,10 @@ describe("guard-long-read", () => {
       const input = JSON.stringify({ tool_input: { file_path: long }, cwd: root, agent_type: "worker", session_id: "s1" });
       const out = spawnSync("node", [hook], { input, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: log } });
       assert.equal(out.status, 2);
-      assert.match(out.stderr, /npm run -s outline -- --summaries docs\/meta\/design-decisions\.md/);
-      assert.match(out.stderr, /\n +\d+-\d+ +~\d+t +# /);
-      const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
-      assert.deepEqual(lines.map((l) => [l.hook, l.kind, l.session]), [["guard-long-read", "deny", "s1"]]);
+      assert.match(out.stderr, /npm run -s outline -- --summaries docs\/long\.md/);
+      assert.match(out.stderr, /\n1-9 {2}~9t {2}# Page for --summaries docs\/long\.md\n$/);
+      const fires = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
+      assert.deepEqual(fires.map((l) => [l.hook, l.kind, l.session]), [["guard-long-read", "deny", "s1"]]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -111,13 +126,13 @@ describe("guard-long-read: a saved tool output", () => {
 
   it("knows C4's saved researcher answer as a saved output, and a repo file as none", () => {
     assert.ok(savedOutput(c4));
-    assert.ok(!savedOutput(join(root, "scripts", "verify.ts")));
+    assert.ok(!savedOutput(join(root, "src", "long.ts")));
     assert.ok(!savedOutput("/home/node/.claude/projects/x/tool-results"));
   });
 
   it("blocks any subagent's Read of a long saved output with no limit, and names grep -n and the brief's inputs", () => {
     withOutput(196, (file) => {
-      for (const agent of ["worker", "phase-owner", "style-editor"]) assert.ok(blocked({ file_path: file }, agent));
+      for (const agent of ["worker", "phase-owner", "editor"]) assert.ok(blocked({ file_path: file }, agent));
       const text = refusal({ file_path: file }, "worker", root, root);
       assert.match(text, /saved tool output of 196 lines/);
       assert.match(text, /inputs your brief names first/);
@@ -157,7 +172,7 @@ describe("guard-long-read: a page with a task table", () => {
   it("carries the resolver's task table for the page's bare name, and no outline", () => {
     withCheckout({ "docs/meta/procedures/demo.md": table + body }, (wt) => {
       const asked: string[][] = [];
-      const run = (own: string, _root: string, script: string, args: string[]): string => {
+      const run = (own: string, script: string, args: string[]): string => {
         asked.push([own, script, ...args]);
         return "| Task | Load it when you |\n| `write` | write one |";
       };
@@ -206,22 +221,22 @@ describe("guard-long-read: a page with a task table", () => {
 });
 
 describe("guard-long-read: a phase owner's long read of a page under docs/", () => {
-  // P1 call 18 of rulings-comparatives-relations: as-of.md in one 505-line range, only to map C1.
-  const asOf = { file_path: join(root, "docs", "grammar", "advanced", "as-of.md"), offset: 1, limit: 505 };
+  // An owner read a page in one 505-line range only to map its first cluster.
+  const far = { file_path: join(root, "docs", "guide", "far.md"), offset: 1, limit: 505 };
   const advice = (input: object, agentType?: string): string | null => ownerAdvice(input, agentType, root, root);
 
   it("advises an owner's whole read or range over the limit of a long page, naming the outline", () => {
-    const text = advice(asOf, "phase-owner");
-    assert.match(text ?? "", /npm run -s outline -- docs\/grammar\/advanced\/as-of\.md/);
-    assert.ok(advice({ file_path: "docs/meta/design-decisions.md" }, "phase-owner"));
+    const text = advice(far, "phase-owner");
+    assert.match(text ?? "", /npm run -s outline -- docs\/guide\/far\.md/);
+    assert.ok(advice({ file_path: "docs/long.md" }, "phase-owner"));
   });
 
   it("stays silent for a short range, a procedure page, another agent type, or a file outside docs/", () => {
-    assert.equal(advice({ ...asOf, limit: 80 }, "phase-owner"), null);
-    assert.equal(advice({ file_path: join(root, "docs", "meta", "procedures", "optimizations.md") }, "phase-owner"), null);
-    assert.equal(advice(asOf, "worker"), null);
-    assert.equal(advice(asOf, undefined), null);
-    assert.equal(advice({ file_path: join(root, "scripts", "verify.ts") }, "phase-owner"), null);
+    assert.equal(advice({ ...far, limit: 80 }, "phase-owner"), null);
+    assert.equal(advice({ file_path: join(root, "docs", "meta", "procedures", "long.md") }, "phase-owner"), null);
+    assert.equal(advice(far, "worker"), null);
+    assert.equal(advice(far, undefined), null);
+    assert.equal(advice({ file_path: join(root, "src", "long.ts") }, "phase-owner"), null);
   });
 
   it("lets the Read through with the context once per agent, and logs it as a nudge", () => {
@@ -229,7 +244,7 @@ describe("guard-long-read: a phase owner's long read of a page under docs/", () 
     const log = join(dir, "fires.jsonl");
     try {
       const run = () => {
-        const input = JSON.stringify({ tool_input: asOf, cwd: root, agent_type: "phase-owner", agent_id: "a1", session_id: "s1" });
+        const input = JSON.stringify({ tool_input: far, cwd: root, agent_type: "phase-owner", agent_id: "a1", session_id: "s1" });
         const env = { ...process.env, HOOK_FIRE_LOG: log, LONG_READ_NUDGE_DIR: join(dir, "marks") };
         return spawnSync("node", [hook], { input, encoding: "utf8", env });
       };
@@ -239,8 +254,8 @@ describe("guard-long-read: a phase owner's long read of a page under docs/", () 
       const second = run();
       assert.equal(second.status, 0);
       assert.equal(second.stdout, "");
-      const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
-      assert.deepEqual(lines.map((l) => [l.hook, l.kind]), [["guard-long-read", "nudge"]]);
+      const fires = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
+      assert.deepEqual(fires.map((l) => [l.hook, l.kind]), [["guard-long-read", "nudge"]]);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

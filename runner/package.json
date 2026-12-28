@@ -5,6 +5,9 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "typecheck": "tsc -p . && tsc -p src/runner-ui",
+    "lint": "eslint src",
+    "test": "node src/test.mjs",
     "record-git": "tsx src/record-git.ts"
   },
   "exports": {

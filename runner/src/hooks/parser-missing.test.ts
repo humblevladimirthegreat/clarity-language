@@ -2,13 +2,11 @@
 // in the main checkout between a merge that adds the package and the next `npm ci`.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 
-import { REPO_ROOT } from "../lib/repo-paths.ts";
 import { WITHOUT_PARSER } from "./without-parser.ts";
 
 // test-process: own
@@ -17,7 +15,6 @@ import { WITHOUT_PARSER } from "./without-parser.ts";
 const HOOKS: Record<string, string> = {
   bash: "git status",
   "deny-run-queue": "git status",
-  "deny-release": "git status",
   "deny-merge-main": "git merge topic",
   "deny-pattern-kill": "git status",
   "grant-run-queue": "git status",
@@ -26,7 +23,6 @@ const HOOKS: Record<string, string> = {
   "procedure-at-edit": "git status",
   "context-threshold": "git status",
   "count-calls": "git status",
-  "deny-prettier": "git status",
   "guard-long-output": "git status",
   "guard-wait-loop": "git status",
   "guard-worktree-cd": "git status",
@@ -40,12 +36,10 @@ type Run = { status: number | null; stdout: string; stderr: string };
 
 const PASSED: Run = { status: 0, stdout: "", stderr: "" };
 
-const OWN = dirname(fileURLToPath(import.meta.url));
-
 /** What hook `hook` does with `input`, in a process of its own. */
 function run(hook: string, input: object): Promise<Run> {
   return new Promise((resolve, reject) => {
-    const child = spawn("node", [existsSync(join(OWN, `${hook}.mjs`)) ? join(OWN, `${hook}.mjs`) : join(REPO_ROOT, "scripts", "hooks", `${hook}.mjs`)], { env: { ...process.env, ...WITHOUT_PARSER, HOOK_FIRE_LOG: devNull } });
+    const child = spawn("node", [join(import.meta.dirname, `${hook}.mjs`)], { env: { ...process.env, ...WITHOUT_PARSER, HOOK_FIRE_LOG: devNull } });
     const out = { stdout: "", stderr: "" };
     child.stdout.on("data", (chunk) => (out.stdout += chunk));
     child.stderr.on("data", (chunk) => (out.stderr += chunk));

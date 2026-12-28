@@ -7,7 +7,8 @@ import vueParser from 'vue-eslint-parser'
 const componentFiles = ['docs/grammar/.vitepress/components/**/*.vue']
 // The code: stock rules that tsc and the repo's own lints (scripts/lint-*.ts) do not cover, each one the code
 // follows by habit, so a finding is a slip. No type information: these rules need none.
-const codeFiles = ['scripts/**/*.{ts,mjs}', 'runner/src/**/*.{ts,mjs}', 'src/**/*.ts']
+// The runner has rules of its own, `runner/eslint.config.js`, which eslint finds as the config nearest its files.
+const codeFiles = ['scripts/**/*.{ts,mjs}', 'src/**/*.ts']
 
 export default [
   {
@@ -62,7 +63,7 @@ export default [
   // tsc's noUnusedLocals already fails on an unused import in a .ts file, and the core rule misreads TypeScript (a
   // mapped type's key, an import used only in {@link}), so it checks the .mjs files, which tsc does not read.
   {
-    files: ['scripts/**/*.ts', 'runner/src/**/*.ts', 'src/**/*.ts'],
+    files: ['scripts/**/*.ts', 'src/**/*.ts'],
     rules: {
       'no-unused-vars': 'off',
     },

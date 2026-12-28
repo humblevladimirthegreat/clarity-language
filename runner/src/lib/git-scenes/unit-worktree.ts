@@ -10,9 +10,7 @@ import { format } from "node:util";
 import { defineScenes, type Ignore, must, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { UNIT_OWNER_FILE } from "../heavy-lock.mjs";
-import { REPO_ROOT } from "../repo-paths.js";
 import { WORKTREE_SETTINGS_FILE } from "../run-queue-world.ts";
-import { readProjectSettings } from "../project-settings.ts";
 import { npmScript } from "../run-recording-world.ts";
 import { addUnits, listUnits, main, mergeUnits, pendingCommits, removeUnits, runGenerators, unitPaths, type GeneratorRunner } from "../../unit-worktree.ts";
 
@@ -51,9 +49,17 @@ function thrown(f: () => unknown): string {
 /** The unit worktrees git adds under `tmp/worktrees/` in the recording, and replay does not; seeding links packages there. */
 const WORKTREES: Ignore = { path: "tmp/worktrees", why: "the unit worktrees git adds in the recording, which replay does not make (add seeds them in both)" };
 
+/** The generators a project names for after a merge: two that run only when a path of theirs changed. */
+const written = (script: string, ...flags: string[]) => ({ command: ["npm", "run", "-s", script, "--", ...flags, "--write"] });
+const PROJECT_OF_GENERATORS = {
+  mainBranch: "main",
+  generators: {
+    afterUnitMerge: [written("sets"), { command: ["npm", "run", "-s", "generate:api"], paths: ["src/api/api.def"] }, written("rows", "--render"), written("exceptions"), written("unassigned"), written("readers"), { ...written("catalog"), paths: ["data/catalog.csv"] }],
+    afterRebase: [],
+  },
+};
+
 /** A main checkout with `a.txt` committed, and a package folder and files under `tmp/` untracked. */
-/** This repo's settings, for the generators after a merge. */
-const OWN = readProjectSettings(REPO_ROOT);
 const CHECKOUT = { files: { ".gitignore": "node_modules\n.venv\ntmp/\n", "a.txt": "one\n", ...WORKTREE_SETTINGS_FILE }, prefix: "unit-worktree-" };
 function untracked({ write }: SceneSetup): void {
   write({
@@ -295,17 +301,17 @@ export const SCENES = defineScenes("unit-worktree", {
     },
   },
   /**
-   * runGenerators three times, over two picks: `c1` touches `b.txt`, `c2` `src/forms/word.peggy`. With `c1`, grammar-rows edits
-   * `a.txt` and page-readers creates `docs/new.md` and `tmp/logs/x.log`; then with `c2`, generate:word creates
-   * `src/generated/word-parser.js` and unassigned-rows edits `a.txt` and fails; then, `a.txt` put back, with `c1`
-   * again, grammar-sets edits `src/forms/word.peggy` and generate:word edits `src/generated/word-parser.js`.
+   * runGenerators three times, over two picks: `c1` touches `b.txt`, `c2` `src/api/api.def`. With `c1`, rows edits
+   * `a.txt` and readers creates `docs/new.md` and `tmp/logs/x.log`; then with `c2`, generate:api creates
+   * `src/generated/api.js` and unassigned edits `a.txt` and fails; then, `a.txt` put back, with `c1`
+   * again, sets edits `src/api/api.def` and generate:api edits `src/generated/api.js`.
    * `stray.txt` is untracked throughout.
    */
   generate: {
-    repo: { files: { "a.txt": "one\n", "b.txt": "b\n", "src/forms/word.peggy": "w\n" } },
+    repo: { files: { "a.txt": "one\n", "b.txt": "b\n", "src/api/api.def": "w\n" } },
     setup: ({ commit, write }) => {
       commit({ "b.txt": "b2\n" }, "c1");
-      commit({ "src/forms/word.peggy": "w2\n" }, "c2");
+      commit({ "src/api/api.def": "w2\n" }, "c2");
       write({ "stray.txt": "stray\n" });
     },
     run: ({ root, clean }) => {
@@ -324,17 +330,17 @@ export const SCENES = defineScenes("unit-worktree", {
         return { run, scripts };
       };
       const trailer = "Co-Authored-By: A <a@example.com>";
-      const first = generators({ "grammar-rows": { "a.txt": "rows\n" }, "page-readers": { "docs/new.md": "new\n", "tmp/logs/x.log": "log\n" } });
+      const first = generators({ "rows": { "a.txt": "rows\n" }, "readers": { "docs/new.md": "new\n", "tmp/logs/x.log": "log\n" } });
       const firstGit = logged(clean.gitRaw);
-      const firstSteps = runGenerators(root, "plan-x", trailer, [c1], OWN, first.run, firstGit.git);
-      const second = generators({ "generate:word": { "src/generated/word-parser.js": "parser\n" }, "unassigned-rows": { "a.txt": "unassigned\n" } }, "unassigned-rows");
+      const firstSteps = runGenerators(root, "plan-x", trailer, [c1], PROJECT_OF_GENERATORS, first.run, firstGit.git);
+      const second = generators({ "generate:api": { "src/generated/api.js": "api\n" }, "unassigned": { "a.txt": "unassigned\n" } }, "unassigned");
       const secondGit = logged(clean.gitRaw);
-      const secondSteps = runGenerators(root, "docs/plans/active/plan-y.md", undefined, [c2], OWN, second.run, secondGit.git);
+      const secondSteps = runGenerators(root, "docs/plans/active/plan-y.md", undefined, [c2], PROJECT_OF_GENERATORS, second.run, secondGit.git);
       // Put back what the failed generator left, so that the third run's commits hold its own writes alone.
       writeFileSync(join(root, "a.txt"), "rows\n");
-      const third = generators({ "grammar-sets": { "src/forms/word.peggy": "w3\n" }, "generate:word": { "src/generated/word-parser.js": "parser 3\n" } });
+      const third = generators({ "sets": { "src/api/api.def": "w3\n" }, "generate:api": { "src/generated/api.js": "api 3\n" } });
       const thirdGit = logged(clean.gitRaw);
-      const thirdSteps = runGenerators(root, "plan-z", undefined, [c1], OWN, third.run, thirdGit.git);
+      const thirdSteps = runGenerators(root, "plan-z", undefined, [c1], PROJECT_OF_GENERATORS, third.run, thirdGit.git);
       const adds = (calls: [string, string][]) => calls.map((c) => c[1]).filter((c) => /^(add|commit) /.test(c));
       return {
         first: { steps: firstSteps, scripts: first.scripts, ran: adds(firstGit.calls) },

@@ -10,3 +10,5 @@ export { flockFlags } from "../lib/heavy-lock-fake.ts";
 export { recordUnitOwner } from "../lib/heavy-lock.mjs";
 /** The line a `--wait` prints for a run's file. */
 export { harnessRunLine } from "../lib/heavy-lock.mjs";
+/** The environment in which a hook finds the shell parser's package missing, as between a merge that adds it and the next install. */
+export { WITHOUT_PARSER } from "../hooks/without-parser.ts";

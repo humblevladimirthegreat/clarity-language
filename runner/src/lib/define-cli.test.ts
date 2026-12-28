@@ -2,14 +2,12 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { describe, it } from "node:test";
-import { pathToFileURL } from "node:url";
 
 import { buildSync } from "esbuild";
 
 import { CliRefusal, defineCli, helpText, invocation, specJson, type CliIo, type CliSpec } from "./define-cli.mjs";
-import { REPO_ROOT } from "./repo-paths.js";
 
 /** What `exit` was called with, thrown so `parse` stops as the real `process.exit` would. */
 class Exit extends Error {
@@ -377,7 +375,7 @@ describe("defineCli read and refuse", () => {
 
 describe("defineCli in a real process", () => {
   const dir = mkdtempSync(join(tmpdir(), "define-cli-"));
-  const helper = pathToFileURL(resolve(REPO_ROOT, "src", "define-cli.mjs")).href;
+  const helper = new URL("./define-cli.mjs", import.meta.url).href;
   const script = join(dir, "demo.mjs");
   writeFileSync(
     script,
@@ -412,9 +410,9 @@ describe("defineCli in a real process", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  it("a bundled src/<name>/cli.ts can import it", () => {
+  it("a bundled script can import it", () => {
     const built = buildSync({
-      stdin: { contents: `import { defineCli } from "./src/define-cli.mjs";\ndefineCli({ summary: "x" });\n`, resolveDir: REPO_ROOT, loader: "ts" },
+      stdin: { contents: `import { defineCli } from "./define-cli.mjs";\ndefineCli({ summary: "x" });\n`, resolveDir: import.meta.dirname, loader: "ts" },
       bundle: true,
       platform: "node",
       format: "esm",

@@ -9,7 +9,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { blameCases, blameLines, casesFailing, commitLine, mergesSince, removeBlameTree } from "./lib/full-check-blame.ts";
-import { cheatSheetPrint, claimsEveryWord, everyCase, formsDrill, grammarCheck, noCacheBuild, roundTripVariants, solverLaws, truthCheck } from "./lib/full-check-output.ts";
+import { cheatSheetPrint, claimsEveryWord, everyCase, formsDrill, grammarCheck, noCacheBuild, roundTripVariants, runnerAlone, solverLaws, truthCheck } from "./lib/full-check-output.ts";
 import { differsFrom, passesAfter, PASSES_REL, readPasses, treeCode, writePasses } from "./lib/full-check-passes.ts";
 import { readRecords } from "./lib/full-check-records.ts";
 import { type CheckResult, Commands, failureLines, type FullCheck, LINES_REL, NotRun, outputRel, resultLine, RESULTS_REL, type RunDeps, runChecks, Stopped, withResult, writeResults } from "./lib/full-check-run.ts";
@@ -28,6 +28,7 @@ export const CHECKS: readonly FullCheck[] = [
   { name: "round-trip-variants", finds: "a changed doc example the realizer no longer writes back, by the variants' stored ratchet", runs: "npm run round-trip -- --variants --check", run: roundTripVariants },
   { name: "goal-slices", finds: "a goal whose slice of the wizard store answers otherwise than the whole store", runs: "TEST_EVERY_CASE=1 npm test -- src/knowledge/slice.test.ts", run: (tree) => everyCase(tree, "src/knowledge/slice.test.ts") },
   { name: "word-diff", finds: "an ordered choice of the word grammar whose reversal the differential test does not see", runs: "TEST_EVERY_CASE=1 npm test -- src/forms/word-diff.test.ts", run: (tree) => everyCase(tree, "src/forms/word-diff.test.ts") },
+  { name: "runner-alone", finds: "a test of the runner that needs something of this project's", runs: "npm --prefix runner test", run: runnerAlone },
 ];
 const NAMES = CHECKS.map(({ name }) => name);
 /** How many failures of a check are printed; the lines file has them all. */

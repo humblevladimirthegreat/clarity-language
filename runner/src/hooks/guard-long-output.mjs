@@ -9,9 +9,9 @@
  * files it names (under docs/, or AGENTS.md / TODO.md) total more than LIMIT
  * lines: read it in slices instead. Allowed: `cat x.md | grep …`,
  * `cat > x.md <<EOF`, `sed -n 'A,Bp'`, `grep`, `head`, `tail`, and files
- * outside the guarded paths. The `style-editor` and `phase-owner` subagents are
- * exempt (the hook input's `agent_type`), as in guard-long-read.mjs: the first
- * rewords whole lesson pages, the second reads the procedure pages it follows. When the
+ * outside the guarded paths. The `phase-owner`, which reads the procedure pages it
+ * follows, and the agents of the project's that `hooks.wholePages` names are exempt
+ * (the hook input's `agent_type`), as in guard-long-read.mjs. When the
  * first file opens with a task table, the message names the resolver
  * (`npm run -s procedure`) in place of the outline.
  *
@@ -23,18 +23,14 @@
  * redirected to a file.
  *
  * Chained checks. In a subagent (the hook input's `agent_type`, except the `phase-owner`), a
- * command that runs two or more long checks (`npm run verify`, `build`, `grammar-check`,
- * `round-trip`, `npm test`) in one call. A subagent's prompt cache lasts five minutes, and
+ * command that runs two or more long checks (`npm test`, and the npm scripts that
+ * `hooks.longScripts` names) in one call. A subagent's prompt cache lasts five minutes, and
  * chained checks can run past that, so the next call writes the whole context again. Run each
  * check in its own Bash call.
  *
  * Saved output. A `phase-owner` whose `cat`s print files of over SAVED_CHARS characters in all gets one
  * line of context instead, once per agent: Bash saves such an output and shows 2 KB of it, so owners read
  * the files again in the next turn. Marked per agent under tmp/cache/long-output-nudge/; never denies.
- *
- * Grammar prose. A `phase-owner` whose `cat` or `sed -n 'A,Bp'` prints GRAMMAR_LINES lines or more of one stage page
- * (docs/grammar/ beginner, intermediate or advanced) gets one line of context, once per agent, that names
- * `outline -- --prose`. Marked beside the saved-output nudge, logged as `grammar-prose`; never denies.
  *
  * A command the shell reader cannot read runs.
  *
@@ -45,21 +41,17 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { tmpPath } from "../lib/tmp-paths.ts";
-import { firstFire, inputFiles } from "./nudge-read-before-edit.mjs";
+import { firstForAgent, inputFiles } from "./nudge-read-before-edit.mjs";
+import { hookSettings } from "./project-rules.mjs";
 import { runRules } from "./rules.mjs";
 import { commandCall, commandsIn, commandStart, npmRun, readCommand, textsOf } from "./shell-read.mjs";
 
 export const LIMIT = 150;
 /** The characters of output Bash shows whole; it saves a longer one to a file and shows a 2 KB preview. */
 export const SAVED_CHARS = 30_000;
-/** The lines of one stage page a phase owner's call prints before the `outline -- --prose` nudge. */
-export const GRAMMAR_LINES = 80;
-/** A page `outline -- --prose` can find: one in a band folder, not a cheat sheet or a reference page. */
-const STAGE_PAGE = /^docs\/grammar\/(?:beginner|intermediate|advanced)\/[^/]+\.md$/;
 const PRINTERS = new Set(["cat", "less", "more", "bat", "nl"]);
-/** Subagent types the long-Markdown rule does not apply to. */
-const MARKDOWN_EXEMPT = new Set(["style-editor", "phase-owner"]);
+/** Whether a subagent of this type may read a long page whole: the phase owner, and the project's `agents` (`hooks.wholePages`). */
+export const readsWhole = (agentType, agents = hookSettings().wholePages ?? []) => agentType === "phase-owner" || agents.includes(agentType);
 
 /** The checkout a file belongs to: the nearest directory above it holding `.git` (a directory, or a file in a worktree), else the project root. */
 export function checkoutOf(file, root) {
@@ -157,20 +149,18 @@ export function markdownRefusal(offenders, arg) {
   );
 }
 
-/** `npm run` scripts that take minutes; with `npm test`, two of them in one subagent call are blocked. */
-const LONG_SCRIPTS = new Set(["verify", "build", "grammar-check", "round-trip"]);
 /** Agent types whose prompt cache outlives a long check (a `claude -p` session caches for an hour). */
 const CHAIN_EXEMPT = new Set(["phase-owner"]);
 
-/** The long checks a command runs, in order: `verify`, `build`, `grammar-check`, `round-trip`, `test`. */
-export function longChecks(command) {
-  return commandsIn(command).map((c) => npmRun(c)?.script).filter((script) => script === "test" || LONG_SCRIPTS.has(script));
+/** The long checks a command runs, in order: `test`, and the project's npm `scripts` that take minutes (`hooks.longScripts`). */
+export function longChecks(command, scripts = hookSettings().longScripts ?? []) {
+  return commandsIn(command).map((c) => npmRun(c)?.script).filter((script) => script === "test" || scripts.includes(script));
 }
 
 /** Whether a subagent of this type may not chain these checks in one call. */
-export function chainBlocked(command, agentType) {
+export function chainBlocked(command, agentType, scripts) {
   if (!agentType || CHAIN_EXEMPT.has(agentType)) return false;
-  return longChecks(command).length >= 2;
+  return longChecks(command, scripts).length >= 2;
 }
 
 /** Whether a command's texts are a direct node:test run: `tsx --test …`, `node --test …`, or either through `npx`, past any wrappers. */
@@ -220,26 +210,18 @@ const withOutput = ({ commands }, shown = true) =>
     return [{ command: c, shown: here }, ...(c.handed ? withOutput(c.handed, here) : [])];
   });
 
-/** The context line for a phase owner's wide read of the stage page `page` (its file name), or null. */
-export function proseAdvice(page, agentType) {
-  if (agentType !== "phase-owner" || page === null) return null;
-  return (
-    `To learn what a section says, \`npm run -s outline -- --prose ${page}#ID\` prints it without its row block, tables or example lines; ` +
-    "read the file's own lines for those, or to edit it."
-  );
-}
-
 /**
  * The long Markdown a command prints (`markdown`), whether it is a raw test run, the characters of the files its `cat`s
- * print (`catChars`), and the file name of the first stage page it prints GRAMMAR_LINES lines or more of, or null (`stagePage`).
+ * print (`catChars`), and each file a `cat` or a `sed -n 'A,Bp'` prints, with its path in its checkout and the count of
+ * its lines printed (`printed`); `agents` are those of `readsWhole`.
  */
-export function check(command, cwd, root, agentType) {
+export function check(command, cwd, root, agentType, agents) {
   const reading = readCommand(command);
   let dir = cwd;
   const offenders = [];
   let rawTest = false;
   let catChars = 0;
-  let stagePage = null;
+  const printed = [];
   for (const { command: c, shown } of reading.error === null ? withOutput(reading) : []) {
     const call = commandCall(c);
     if (call === null) continue;
@@ -248,8 +230,7 @@ export function check(command, cwd, root, agentType) {
     if (!shown) continue;
     if (rawTestRun(textsOf(c))) rawTest = true;
     const args = [...call.args, ...inputFiles(c)];
-    const wide = printedLines(name, args, dir).find(([f, n]) => n >= GRAMMAR_LINES && STAGE_PAGE.test(relative(checkoutOf(f, root), f)));
-    if (wide) stagePage ??= basename(wide[0]);
+    printed.push(...printedLines(name, args, dir).map(([f, lines]) => ({ path: relative(checkoutOf(f, root), f), lines })));
     if (!PRINTERS.has(name)) continue;
     const paths = args.filter((w) => !w.startsWith("-")).map((w) => resolve(dir, w));
     if (name === "cat") catChars += paths.reduce((sum, f) => sum + charCount(f), 0);
@@ -258,12 +239,11 @@ export function check(command, cwd, root, agentType) {
   }
   // The limit applies to the whole call: two mid-size files in one command count together.
   const total = offenders.reduce((sum, [, n]) => sum + n, 0);
-  const exempt = MARKDOWN_EXEMPT.has(agentType ?? "");
-  return { markdown: !exempt && total > LIMIT ? offenders : [], rawTest, catChars, stagePage };
+  return { markdown: total > LIMIT && !readsWhole(agentType, agents) ? offenders : [], rawTest, catChars, printed };
 }
 
 /** `check` on a Bash call's hook input. */
-function checkCall(input) {
+export function checkCall(input) {
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
   return check(input.tool_input.command, input.cwd || root, root, input.agent_type);
 }
@@ -289,20 +269,14 @@ export function denial(input, checked = checkCall(input)) {
   return offenders.length === 0 ? null : markdownRefusal(offenders, procedureArg(offenders[0][2], offenders[0][3]));
 }
 
-/** The hook's rule (`rules.mjs`): the refusal, or the nudges due, each under its own name in the fire log. */
+/** The hook's rule (`rules.mjs`): the refusal, or the nudge due. */
 export function rule(input) {
   if (typeof input?.tool_input?.command !== "string") return null;
   const checked = checkCall(input);
   const blocked = denial(input, checked);
   if (blocked !== null) return { deny: blocked };
-  const agent = input.agent_id || input.session_id;
-  const marks = process.env.LONG_OUTPUT_NUDGE_DIR || tmpPath("cache", "long-output-nudge");
-  const nudges = [
-    ["guard-long-output", savedAdvice(checked.catChars, input.agent_type), agent],
-    ["grammar-prose", proseAdvice(checked.stagePage, input.agent_type), `${agent}-grammar-prose`],
-  ].filter(([, advice, mark]) => advice && typeof agent === "string" && agent && firstFire(marks, mark));
-  if (nudges.length === 0) return null;
-  return { context: nudges.map(([, advice]) => advice).join("\n"), fires: nudges.map(([name]) => name) };
+  const advice = savedAdvice(checked.catChars, input.agent_type);
+  return advice && firstForAgent("long-output-nudge", input, process.env.LONG_OUTPUT_NUDGE_DIR) ? { context: advice } : null;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["guard-long-output", rule]], { exit2: true });

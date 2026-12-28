@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "9ddf6499af7b0497",
+  "sceneHash": "c53976477b4d94a7",
   "scenes": {
     "refusals": {
       "tree": {
@@ -4466,7 +4466,7 @@
         "files": {
           "a.txt": "one\n",
           "b.txt": "b2\n",
-          "src/forms/word.peggy": "w2\n",
+          "src/api/api.def": "w2\n",
           "stray.txt": "stray\n"
         }
       },
@@ -4480,8 +4480,8 @@
             "HEAD~2..HEAD"
           ],
           "ok": true,
-          "out": "c1cae2dd4c0051bcb4014752a65c77d94fd31829\n37fc193f8125bf6cfd702a4d8baa302cc4f341c2",
-          "tree": "88b96b4922f6afe4"
+          "out": "aefcdf0749e257f71b90140e0ffde3b7076819b1\n10f8718601ee52dcbf5dbdb5523cd9d73c5754f5",
+          "tree": "38e3842a9382a018"
         },
         {
           "runner": "clean.gitRaw",
@@ -4493,11 +4493,11 @@
             "--no-renames",
             "-r",
             "--root",
-            "c1cae2dd4c0051bcb4014752a65c77d94fd31829"
+            "aefcdf0749e257f71b90140e0ffde3b7076819b1"
           ],
           "ok": true,
           "out": "b.txt\n",
-          "tree": "88b96b4922f6afe4"
+          "tree": "38e3842a9382a018"
         },
         {
           "runner": "clean.gitRaw",
@@ -4510,7 +4510,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000",
-          "tree": "88b96b4922f6afe4"
+          "tree": "38e3842a9382a018"
         },
         {
           "runner": "clean.gitRaw",
@@ -4522,7 +4522,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "88b96b4922f6afe4"
+          "tree": "38e3842a9382a018"
         },
         {
           "runner": "clean.gitRaw",
@@ -4535,7 +4535,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000",
-          "tree": "88b96b4922f6afe4"
+          "tree": "38e3842a9382a018"
         },
         {
           "runner": "clean.gitRaw",
@@ -4547,7 +4547,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "88b96b4922f6afe4"
+          "tree": "38e3842a9382a018"
         },
         {
           "runner": "clean.gitRaw",
@@ -4560,7 +4560,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000",
-          "tree": "88b96b4922f6afe4"
+          "tree": "38e3842a9382a018"
         },
         {
           "runner": "clean.gitRaw",
@@ -4572,7 +4572,7 @@
           ],
           "ok": true,
           "out": "a.txt\n",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4585,7 +4585,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4598,7 +4598,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4611,7 +4611,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4620,11 +4620,11 @@
             "commit",
             "--quiet",
             "-m",
-            "plan-x: npm run -s grammar-rows -- --render --write\n\nCo-Authored-By: A <a@example.com>"
+            "plan-x: npm run -s rows -- --render --write\n\nCo-Authored-By: A <a@example.com>"
           ],
           "ok": true,
           "out": "",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4635,8 +4635,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "1fcc4cb\n",
-          "tree": "10278b13d9e22a67"
+          "out": "5b82cba\n",
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4649,7 +4649,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4661,7 +4661,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4674,7 +4674,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4686,7 +4686,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4699,7 +4699,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4711,7 +4711,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4724,7 +4724,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4736,7 +4736,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4749,7 +4749,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000",
-          "tree": "10278b13d9e22a67"
+          "tree": "f15a3ab30b4e8cb6"
         },
         {
           "runner": "clean.gitRaw",
@@ -4761,7 +4761,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e4d84af3af7356a0"
+          "tree": "c5d6f8d145dbcba1"
         },
         {
           "runner": "clean.gitRaw",
@@ -4774,7 +4774,7 @@
           ],
           "ok": true,
           "out": "docs/new.md\u0000stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e4d84af3af7356a0"
+          "tree": "c5d6f8d145dbcba1"
         },
         {
           "runner": "clean.gitRaw",
@@ -4786,7 +4786,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e4d84af3af7356a0"
+          "tree": "c5d6f8d145dbcba1"
         },
         {
           "runner": "clean.gitRaw",
@@ -4799,7 +4799,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "e4d84af3af7356a0"
+          "tree": "c5d6f8d145dbcba1"
         },
         {
           "runner": "clean.gitRaw",
@@ -4808,11 +4808,11 @@
             "commit",
             "--quiet",
             "-m",
-            "plan-x: npm run -s page-readers -- --write\n\nCo-Authored-By: A <a@example.com>"
+            "plan-x: npm run -s readers -- --write\n\nCo-Authored-By: A <a@example.com>"
           ],
           "ok": true,
           "out": "",
-          "tree": "e4d84af3af7356a0"
+          "tree": "c5d6f8d145dbcba1"
         },
         {
           "runner": "clean.gitRaw",
@@ -4823,108 +4823,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "a9f2c32\n",
-          "tree": "e4d84af3af7356a0"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "ls-files",
-            "-z",
-            "--others",
-            "--exclude-standard"
-          ],
-          "ok": true,
-          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e4d84af3af7356a0"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "diff",
-            "--name-only",
-            "--no-renames"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "e4d84af3af7356a0"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "ls-files",
-            "-z",
-            "--others",
-            "--exclude-standard"
-          ],
-          "ok": true,
-          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e4d84af3af7356a0"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "diff",
-            "--cached",
-            "--quiet"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "e4d84af3af7356a0"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "ls-files",
-            "-z",
-            "--others",
-            "--exclude-standard"
-          ],
-          "ok": true,
-          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e4d84af3af7356a0"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "diff",
-            "--name-only",
-            "--no-renames"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "e4d84af3af7356a0"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "ls-files",
-            "-z",
-            "--others",
-            "--exclude-standard"
-          ],
-          "ok": true,
-          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e4d84af3af7356a0"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "diff",
-            "--cached",
-            "--quiet"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "e4d84af3af7356a0"
+          "out": "3c7f5bd\n",
+          "tree": "c5d6f8d145dbcba1"
         },
         {
           "runner": "clean.gitRaw",
@@ -4936,11 +4836,11 @@
             "--no-renames",
             "-r",
             "--root",
-            "37fc193f8125bf6cfd702a4d8baa302cc4f341c2"
+            "10f8718601ee52dcbf5dbdb5523cd9d73c5754f5"
           ],
           "ok": true,
-          "out": "src/forms/word.peggy\n",
-          "tree": "e4d84af3af7356a0"
+          "out": "src/api/api.def\n",
+          "tree": "c5d6f8d145dbcba1"
         },
         {
           "runner": "clean.gitRaw",
@@ -4953,7 +4853,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e4d84af3af7356a0"
+          "tree": "c5d6f8d145dbcba1"
         },
         {
           "runner": "clean.gitRaw",
@@ -4965,7 +4865,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e4d84af3af7356a0"
+          "tree": "c5d6f8d145dbcba1"
         },
         {
           "runner": "clean.gitRaw",
@@ -4978,7 +4878,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e4d84af3af7356a0"
+          "tree": "c5d6f8d145dbcba1"
         },
         {
           "runner": "clean.gitRaw",
@@ -4990,7 +4890,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e4d84af3af7356a0"
+          "tree": "c5d6f8d145dbcba1"
         },
         {
           "runner": "clean.gitRaw",
@@ -5003,7 +4903,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e4d84af3af7356a0"
+          "tree": "c5d6f8d145dbcba1"
         },
         {
           "runner": "clean.gitRaw",
@@ -5015,7 +4915,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5027,8 +4927,8 @@
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "src/generated/word-parser.js\u0000stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "b97eabfc9c04867b"
+          "out": "src/generated/api.js\u0000stray.txt\u0000tmp/logs/x.log\u0000",
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5036,11 +4936,11 @@
           "args": [
             "add",
             "--",
-            "src/generated/word-parser.js"
+            "src/generated/api.js"
           ],
           "ok": true,
           "out": "",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5053,7 +4953,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5062,11 +4962,11 @@
             "commit",
             "--quiet",
             "-m",
-            "plan-y.md: npm run -s generate:word"
+            "plan-y.md: npm run -s generate:api"
           ],
           "ok": true,
           "out": "",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5077,8 +4977,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "64ca84e\n",
-          "tree": "b97eabfc9c04867b"
+          "out": "32649d4\n",
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5091,7 +4991,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5103,7 +5003,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5116,7 +5016,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5128,7 +5028,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5141,7 +5041,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5153,7 +5053,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5166,7 +5066,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5178,7 +5078,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5191,7 +5091,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5203,11 +5103,11 @@
             "--no-renames",
             "-r",
             "--root",
-            "c1cae2dd4c0051bcb4014752a65c77d94fd31829"
+            "aefcdf0749e257f71b90140e0ffde3b7076819b1"
           ],
           "ok": true,
           "out": "b.txt\n",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5220,7 +5120,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "b97eabfc9c04867b"
+          "tree": "1ffd30961e13a9be"
         },
         {
           "runner": "clean.gitRaw",
@@ -5231,8 +5131,8 @@
             "--no-renames"
           ],
           "ok": true,
-          "out": "src/forms/word.peggy\n",
-          "tree": "e65cfcb473671d8c"
+          "out": "src/api/api.def\n",
+          "tree": "0d3a00bda413bc59"
         },
         {
           "runner": "clean.gitRaw",
@@ -5241,11 +5141,11 @@
             "add",
             "-u",
             "--",
-            "src/forms/word.peggy"
+            "src/api/api.def"
           ],
           "ok": true,
           "out": "",
-          "tree": "e65cfcb473671d8c"
+          "tree": "0d3a00bda413bc59"
         },
         {
           "runner": "clean.gitRaw",
@@ -5258,7 +5158,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e65cfcb473671d8c"
+          "tree": "0d3a00bda413bc59"
         },
         {
           "runner": "clean.gitRaw",
@@ -5271,7 +5171,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "e65cfcb473671d8c"
+          "tree": "0d3a00bda413bc59"
         },
         {
           "runner": "clean.gitRaw",
@@ -5280,11 +5180,11 @@
             "commit",
             "--quiet",
             "-m",
-            "plan-z: npm run -s grammar-sets -- --write"
+            "plan-z: npm run -s sets -- --write"
           ],
           "ok": true,
           "out": "",
-          "tree": "e65cfcb473671d8c"
+          "tree": "0d3a00bda413bc59"
         },
         {
           "runner": "clean.gitRaw",
@@ -5295,8 +5195,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "2b4f7de\n",
-          "tree": "e65cfcb473671d8c"
+          "out": "e6459d6\n",
+          "tree": "0d3a00bda413bc59"
         },
         {
           "runner": "clean.gitRaw",
@@ -5309,7 +5209,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e65cfcb473671d8c"
+          "tree": "0d3a00bda413bc59"
         },
         {
           "runner": "clean.gitRaw",
@@ -5320,8 +5220,8 @@
             "--no-renames"
           ],
           "ok": true,
-          "out": "src/generated/word-parser.js\n",
-          "tree": "e979a32caf7384b2"
+          "out": "src/generated/api.js\n",
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5330,11 +5230,11 @@
             "add",
             "-u",
             "--",
-            "src/generated/word-parser.js"
+            "src/generated/api.js"
           ],
           "ok": true,
           "out": "",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5347,7 +5247,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5360,7 +5260,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5369,11 +5269,11 @@
             "commit",
             "--quiet",
             "-m",
-            "plan-z: npm run -s generate:word"
+            "plan-z: npm run -s generate:api"
           ],
           "ok": true,
           "out": "",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5384,8 +5284,8 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "b743c96\n",
-          "tree": "e979a32caf7384b2"
+          "out": "45242fb\n",
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5398,7 +5298,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5410,7 +5310,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5423,7 +5323,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5435,7 +5335,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5448,7 +5348,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5460,7 +5360,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5473,7 +5373,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5485,7 +5385,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5498,7 +5398,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5510,7 +5410,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5523,7 +5423,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5535,7 +5435,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5548,7 +5448,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5560,7 +5460,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5573,7 +5473,7 @@
           ],
           "ok": true,
           "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         },
         {
           "runner": "clean.gitRaw",
@@ -5585,107 +5485,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e979a32caf7384b2"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "ls-files",
-            "-z",
-            "--others",
-            "--exclude-standard"
-          ],
-          "ok": true,
-          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e979a32caf7384b2"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "diff",
-            "--name-only",
-            "--no-renames"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "e979a32caf7384b2"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "ls-files",
-            "-z",
-            "--others",
-            "--exclude-standard"
-          ],
-          "ok": true,
-          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e979a32caf7384b2"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "diff",
-            "--cached",
-            "--quiet"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "e979a32caf7384b2"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "ls-files",
-            "-z",
-            "--others",
-            "--exclude-standard"
-          ],
-          "ok": true,
-          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e979a32caf7384b2"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "diff",
-            "--name-only",
-            "--no-renames"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "e979a32caf7384b2"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "ls-files",
-            "-z",
-            "--others",
-            "--exclude-standard"
-          ],
-          "ok": true,
-          "out": "stray.txt\u0000tmp/logs/x.log\u0000",
-          "tree": "e979a32caf7384b2"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "diff",
-            "--cached",
-            "--quiet"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "e979a32caf7384b2"
+          "tree": "42ae7c5e9cb01847"
         }
       ]
     },

@@ -7,13 +7,16 @@ import { describe, it } from "node:test";
 
 import { checkoutRoot } from "../lib/checkout-root.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { chainBlocked, check, longChecks, markdownRefusal, procedureArg, proseAdvice, rawTestRun, savedAdvice, SAVED_CHARS } from "./guard-long-output.mjs";
+import { chainBlocked, check, longChecks, markdownRefusal, procedureArg, rawTestRun, savedAdvice, SAVED_CHARS } from "./guard-long-output.mjs";
 
 // Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
 
 const root = checkoutRoot();
 const hook = join(root, "runner", "src", "hooks", "guard-long-output.mjs");
+/** The scripts a project names as long. */
+const SCRIPTS = ["verify", "build", "lint-all", "deps-all"];
+const long = (command: string): string[] => longChecks(command, SCRIPTS);
 const words = (s: string) => s.split(/\s+/);
 const raw = (command: string): boolean => check(command, root, root).rawTest;
 
@@ -58,10 +61,17 @@ describe("guard-long-output: raw test runs", () => {
 });
 
 describe("guard-long-output: long Markdown", () => {
-  it("lets style-editor and phase-owner print a long page whole, but not other agents", () => {
-    assert.equal(check("cat docs/meta/design-decisions.md", root, root, "style-editor").markdown.length, 0);
-    assert.equal(check("cat docs/meta/design-decisions.md", root, root, "phase-owner").markdown.length, 0);
-    assert.ok(check("cat docs/meta/design-decisions.md", root, root, "worker").markdown.length > 0);
+  it("lets the exempt agent types print a long page whole, but not other agents", () => {
+    const wt = mkdtempSync(join(tmpdir(), "fake-wt-"));
+    try {
+      writeFileSync(join(wt, ".git"), "gitdir: /nowhere\n");
+      mkdirSync(join(wt, "docs"));
+      writeFileSync(join(wt, "docs", "long.md"), "line\n".repeat(200));
+      const offenders = (agentType: string): number => check("cat docs/long.md", wt, wt, agentType, ["editor"]).markdown.length;
+      assert.deepEqual(["editor", "phase-owner", "worker"].map(offenders), [0, 0, 1]);
+    } finally {
+      rmSync(wt, { recursive: true, force: true });
+    }
   });
 });
 
@@ -120,22 +130,22 @@ describe("guard-long-output: a worktree is judged by its own checkout", () => {
 
 describe("guard-long-output: chained checks", () => {
   it("finds each long check in a command", () => {
-    assert.deepEqual(longChecks("npm run -s grammar-check && npm run verify -- --changed 2>&1 | tail -5"), ["grammar-check", "verify"]);
-    assert.deepEqual(longChecks("cd /w && npm test -- src/a.test.ts; npm run round-trip -- --diff"), ["test", "round-trip"]);
-    assert.deepEqual(longChecks("npm run verify -- --changed 2>&1 | tail -30"), ["verify"]);
-    assert.deepEqual(longChecks("npm run outline -- x.md && npm run deps -- --over 1500"), []);
-    assert.deepEqual(longChecks("timeout 90 npm test -- src/a.test.ts 2>&1 | tail -3; (npm run -s verify -- --changed)"), ["test", "verify"]);
-    assert.deepEqual(longChecks("for i in 1 2; do npm test -- src/a.test.ts; done"), ["test"]);
-    assert.deepEqual(longChecks("grep 'x; npm test' a.md; cat > a.sh <<'EOF'\nnpm run build\nEOF"), []);
-    assert.deepEqual(longChecks("npm test && npm run build 'open"), [], "cannot be read");
+    assert.deepEqual(long("npm run -s lint-all && npm run verify -- --changed 2>&1 | tail -5"), ["lint-all", "verify"]);
+    assert.deepEqual(long("cd /w && npm test -- src/a.test.ts; npm run deps-all -- --diff"), ["test", "deps-all"]);
+    assert.deepEqual(long("npm run verify -- --changed 2>&1 | tail -30"), ["verify"]);
+    assert.deepEqual(long("npm run outline -- x.md && npm run deps -- --over 1500"), []);
+    assert.deepEqual(long("timeout 90 npm test -- src/a.test.ts 2>&1 | tail -3; (npm run -s verify -- --changed)"), ["test", "verify"]);
+    assert.deepEqual(long("for i in 1 2; do npm test -- src/a.test.ts; done"), ["test"]);
+    assert.deepEqual(long("grep 'x; npm test' a.md; cat > a.sh <<'EOF'\nnpm run build\nEOF"), []);
+    assert.deepEqual(long("npm test && npm run build 'open"), [], "cannot be read");
   });
 
   it("blocks two in one subagent call, but not in the main session or a phase owner", () => {
-    const chained = "npm run verify -- --allow-generate && npm run grammar-check";
-    assert.ok(chainBlocked(chained, "worker"));
-    assert.ok(!chainBlocked(chained, undefined));
-    assert.ok(!chainBlocked(chained, "phase-owner"));
-    assert.ok(!chainBlocked("npm run verify -- --changed", "worker"));
+    const chained = "npm run verify -- --allow-generate && npm run lint-all";
+    assert.ok(chainBlocked(chained, "worker", SCRIPTS));
+    assert.ok(!chainBlocked(chained, undefined, SCRIPTS));
+    assert.ok(!chainBlocked(chained, "phase-owner", SCRIPTS));
+    assert.ok(!chainBlocked("npm run verify -- --changed", "worker", SCRIPTS));
   });
 });
 
@@ -186,46 +196,5 @@ describe("guard-long-output: a phase owner's cat that Bash would save", () => {
       const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
       assert.deepEqual(lines.map((l) => [l.hook, l.kind]), [["guard-long-output", "nudge"]]);
     });
-  });
-});
-
-describe("guard-long-output: a phase owner's wide read of a stage page", () => {
-  const command = "sed -n '32,264p' docs/grammar/advanced/stand-in-roles.md";
-  const page = (cmd: string): string | null => check(cmd, root, root).stagePage;
-
-  it("finds 80 lines or more of a stage page, unfiltered", () => {
-    assert.equal(page(command), "stand-in-roles.md");
-    assert.equal(page("cat docs/grammar/advanced/stand-in-roles.md"), "stand-in-roles.md");
-    assert.equal(page("sed -n '32,111p' docs/grammar/advanced/stand-in-roles.md"), "stand-in-roles.md");
-    assert.equal(page("sed -n '32,110p' docs/grammar/advanced/stand-in-roles.md"), null);
-    assert.equal(page(`${command} | grep -v '^|'`), null);
-    assert.equal(page(`${command} > tmp/scratch/page.md`), null);
-  });
-
-  it("leaves out pages that outline --prose can't find", () => {
-    assert.equal(page("cat docs/grammar/cheat-sheets/word-shape-clause.md"), null);
-    assert.equal(page("sed -n '1,200p' docs/meta/design-decisions.md"), null);
-  });
-
-  it("advises only a phase owner, once, logs it as grammar-prose, and never denies", () => {
-    assert.equal(proseAdvice("a.md", "worker"), null);
-    const dir = mkdtempSync(join(tmpdir(), "grammar-prose-"));
-    try {
-      const log = join(dir, "fires.jsonl");
-      const run = () => {
-        const input = JSON.stringify({ tool_input: { command }, cwd: root, agent_type: "phase-owner", agent_id: "a1", session_id: "s1" });
-        const env = { ...process.env, HOOK_FIRE_LOG: log, LONG_OUTPUT_NUDGE_DIR: join(dir, "marks") };
-        return spawnSync("node", [hook], { input, encoding: "utf8", env });
-      };
-      const first = run();
-      assert.equal(first.status, 0);
-      assert.match(JSON.parse(first.stdout).hookSpecificOutput.additionalContext, /outline -- --prose stand-in-roles\.md#ID/);
-      const second = run();
-      assert.deepEqual([second.status, second.stdout], [0, ""]);
-      const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
-      assert.deepEqual(lines.map((l) => [l.hook, l.kind]), [["grammar-prose", "nudge"]]);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
   });
 });

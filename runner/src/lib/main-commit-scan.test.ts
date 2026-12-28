@@ -37,6 +37,8 @@ const COMMITTERS: Readonly<Record<string, Checkout>> = {
   "runner/src/lib/run-story-branch.ts": "throwaway worktree",
   // A temp repo made under the system's temp folder: the legacy backlog's fixture.
   "runner/src/lib/backlog-legacy-fixture.ts": "temp repo",
+  // A temp repo made under the system's temp folder: the project the runner's own tests run in.
+  "runner/src/test.mjs": "temp repo",
   // A temp repo made under the system's temp folder: the tests' real repos (`testRepo`).
   "runner/src/lib/test-repo.ts": "temp repo",
   // A temp repo made under the system's temp folder: a git scene's, which `npm run record-git` builds and records.

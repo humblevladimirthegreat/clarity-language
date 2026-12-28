@@ -109,55 +109,51 @@ describe("unit-worktree merge --generate", () => {
       return { ...step, sha: "<sha>" };
     });
 
-  it("commits only a generator that wrote, each alone with the plan, its command and the trailer; skips generate:word and the two that read WordNet", () => {
+  it("commits only a generator that wrote, each alone with the plan, its command and the trailer; skips the two whose paths no commit touched", () => {
     const { first } = replay(SCENES, "generate").result;
     const trailer = "Co-Authored-By: A <a@example.com>";
     assert.deepEqual(shaless(first.steps), [
-      { script: "grammar-sets", result: "nothing" },
-      { script: "generate:word", result: "skipped" },
-      { script: "grammar-rows", result: "committed", sha: "<sha>" },
-      { script: "grammar-exceptions", result: "nothing" },
-      { script: "unassigned-rows", result: "nothing" },
-      { script: "page-readers", result: "committed", sha: "<sha>" },
-      { script: "cheat-sheet-blocks", result: "nothing" },
-      { script: "realizer-tables", result: "nothing" },
-      { script: "english-helper-wordnet", result: "skipped" },
-      { script: "taxonomy-pack", result: "skipped" },
-      { script: "pack-hashes", result: "skipped" },
+      { script: "sets", result: "nothing" },
+      { script: "generate:api", result: "skipped" },
+      { script: "rows", result: "committed", sha: "<sha>" },
+      { script: "exceptions", result: "nothing" },
+      { script: "unassigned", result: "nothing" },
+      { script: "readers", result: "committed", sha: "<sha>" },
+      { script: "catalog", result: "skipped" },
     ]);
-    assert.deepEqual(first.scripts, ["grammar-sets", "grammar-rows", "grammar-exceptions", "unassigned-rows", "page-readers", "cheat-sheet-blocks", "realizer-tables"]);
+    assert.deepEqual(first.scripts, ["sets", "rows", "exceptions", "unassigned", "readers"]);
     assert.deepEqual(first.ran, [
       "add -u -- a.txt",
-      `commit --quiet -m plan-x: npm run -s grammar-rows -- --render --write\n\n${trailer}`,
+      `commit --quiet -m plan-x: npm run -s rows -- --render --write\n\n${trailer}`,
       "add -- docs/new.md",
-      `commit --quiet -m plan-x: npm run -s page-readers -- --write\n\n${trailer}`,
+      `commit --quiet -m plan-x: npm run -s readers -- --write\n\n${trailer}`,
     ]);
   });
 
-  it("runs generate:word when a picked commit touches word.peggy, names the commit by the plan's file name, and stops at a failing generator, leaving its writes", () => {
+  it("runs generate:api when a picked commit touches api.def, names the commit by the plan's file name, and stops at a failing generator, leaving its writes", () => {
     const { second } = replay(SCENES, "generate").result;
     assert.deepEqual(shaless(second.steps), [
-      { script: "grammar-sets", result: "nothing" },
-      { script: "generate:word", result: "committed", sha: "<sha>" },
-      { script: "grammar-rows", result: "nothing" },
-      { script: "grammar-exceptions", result: "nothing" },
-      { script: "unassigned-rows", result: "failed", status: 3, output: "boom\n" },
+      { script: "sets", result: "nothing" },
+      { script: "generate:api", result: "committed", sha: "<sha>" },
+      { script: "rows", result: "nothing" },
+      { script: "exceptions", result: "nothing" },
+      { script: "unassigned", result: "failed", status: 3, output: "boom\n" },
     ]);
-    assert.deepEqual(second.scripts, ["grammar-sets", "generate:word", "grammar-rows", "grammar-exceptions", "unassigned-rows"]);
-    assert.deepEqual(second.ran, ["add -- src/generated/word-parser.js", "commit --quiet -m plan-y.md: npm run -s generate:word"]);
+    assert.deepEqual(second.scripts, ["sets", "generate:api", "rows", "exceptions", "unassigned"]);
+    assert.deepEqual(second.ran, ["add -- src/generated/api.js", "commit --quiet -m plan-y.md: npm run -s generate:api"]);
   });
 
-  it("runs generate:word when no picked commit touches word.peggy but grammar-sets writes it, and commits each alone", () => {
+  it("runs generate:api when no picked commit touches api.def but sets writes it, and commits each alone", () => {
     const { third } = replay(SCENES, "generate").result;
     assert.deepEqual(shaless(third.steps).slice(0, 2), [
-      { script: "grammar-sets", result: "committed", sha: "<sha>" },
-      { script: "generate:word", result: "committed", sha: "<sha>" },
+      { script: "sets", result: "committed", sha: "<sha>" },
+      { script: "generate:api", result: "committed", sha: "<sha>" },
     ]);
     assert.deepEqual(third.ran, [
-      "add -u -- src/forms/word.peggy",
-      "commit --quiet -m plan-z: npm run -s grammar-sets -- --write",
-      "add -u -- src/generated/word-parser.js",
-      "commit --quiet -m plan-z: npm run -s generate:word",
+      "add -u -- src/api/api.def",
+      "commit --quiet -m plan-z: npm run -s sets -- --write",
+      "add -u -- src/generated/api.js",
+      "commit --quiet -m plan-z: npm run -s generate:api",
     ]);
   });
 });

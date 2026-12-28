@@ -265,7 +265,17 @@
   "hooks": {
     "bash": [
       "scripts/hooks/deny-prettier.mjs",
-      "scripts/hooks/deny-release.mjs"
+      "scripts/hooks/deny-release.mjs",
+      "scripts/hooks/grammar-prose.mjs"
+    ],
+    "longScripts": [
+      "verify",
+      "build",
+      "grammar-check",
+      "round-trip"
+    ],
+    "wholePages": [
+      "style-editor"
     ]
   },
   "checks": {

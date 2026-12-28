@@ -71,6 +71,12 @@ export function firstFire(dir, agentId) {
   return true;
 }
 
+/** Whether nudge `name` has not yet been given to the agent, or the session, that input `input` is of; it then counts as given. */
+export function firstForAgent(name, input, dir = tmpPath("cache", name)) {
+  const agent = input?.agent_id || input?.session_id;
+  return typeof agent === "string" && !!agent && firstFire(dir, agent);
+}
+
 /** Whether hook input `input` gets the nudge: a subagent's first single-file read, by its marker in `dir`. */
 export function nudgeDue(input, dir) {
   const agentId = input?.agent_id;

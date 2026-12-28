@@ -4,6 +4,10 @@
 export { runRules } from "../hooks/rules.mjs";
 /** Runs a hook's main function, and refuses the call with the reason when it throws. */
 export { failClosed } from "../hooks/fail-closed.mjs";
+/** What a Bash call prints: each file a `cat` or a `sed -n 'A,Bp'` prints whole or in part, with its path in its checkout and the count of its lines (`printed`), beside what the runner's own rule asks. */
+export { checkCall } from "../hooks/guard-long-output.mjs";
+/** Whether a nudge, by its name, has not yet been given to the agent that a call is of; it then counts as given. */
+export { firstForAgent } from "../hooks/nudge-read-before-edit.mjs";
 /** Adds a line to the log of hook answers. */
 export { logFire } from "../hooks/fire-log.mjs";
 /** A shell command parsed, with an error in place of its commands when the shell could not read it either. */

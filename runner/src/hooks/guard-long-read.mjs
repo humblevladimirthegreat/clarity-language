@@ -7,9 +7,8 @@
  * sections of, and carried them for the rest of their task (docs/meta/meta-docs.md#sections-by-task).
  *
  * A Read that passes `limit` goes through, so a whole read stays possible on purpose. The main
- * session (no `agent_type` in the hook input) and the types in EXEMPT go through: `style-editor`
- * rewords whole lesson pages, and `phase-owner` reads the sections of the procedure pages it
- * follows.
+ * session (no `agent_type` in the hook input) goes through, and so do `phase-owner`, which reads the
+ * procedure pages it follows, and the project's agents that `hooks.wholePages` names (`readsWhole`).
  *
  * The refusal carries the page's outline with each heading's agent summary (`outline --summaries`), or for
  * a page that opens with a task table the resolver's task table (`npm run -s procedure -- NAME`), run in
@@ -24,7 +23,7 @@
  *
  * A `phase-owner`, exempt from the refusal, gets one line of context instead, once per agent: on a
  * Read of a long page under docs/ but not docs/meta/procedures/, with no `limit` or one over LIMIT.
- * Owners read whole grammar pages, or 500-line ranges, only to map work they then edited three
+ * Owners read whole pages, or 500-line ranges, only to map work they then edited three
  * paragraphs of. Keyed by `agent_id` (or `session_id`) in one small file per agent under
  * tmp/cache/long-read-nudge/; never denies.
  *
@@ -32,34 +31,28 @@
  * it run. A crash blocks the call (`failClosed`).
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { tmpPath } from "../lib/tmp-paths.ts";
 import { logFire } from "./fire-log.mjs";
-import { checkoutOf, guarded, LIMIT, lineCount, procedureAdvice, procedureArg } from "./guard-long-output.mjs";
+import { checkoutOf, guarded, LIMIT, lineCount, procedureAdvice, procedureArg, readsWhole } from "./guard-long-output.mjs";
 import { failClosed } from "./fail-closed.mjs";
-import { firstFire } from "./nudge-read-before-edit.mjs";
+import { firstForAgent } from "./nudge-read-before-edit.mjs";
 
-/** Subagent types that may read a long page whole without `limit`. */
-const EXEMPT = new Set(["style-editor", "phase-owner"]);
-
-/** The most characters of listing a refusal carries (about 6k tokens; the longest grammar page's summary outline is about 17k). */
+/** The most characters of listing a refusal carries (about 6k tokens). */
 export const MAX_LISTING = 24000;
 
 /** How long one listing may take, well inside the hook's 10 s timeout. */
 const LISTING_MS = 6000;
 
 /**
- * The output of `scripts/<script>.ts` run with `args` in checkout `own` (its tsx, else the project's), trimmed;
- * null when it fails, times out or prints nothing.
+ * The output of npm script `script` run with `args` in checkout `own`, trimmed; null when it fails, times out or
+ * prints nothing.
  */
-export function listing(own, root, script, args) {
-  const tsx = [own, root].map((dir) => join(dir, "node_modules", ".bin", "tsx")).find((bin) => existsSync(bin));
-  if (!tsx) return null;
+export function listing(own, script, args) {
   try {
-    const out = execFileSync(tsx, [join(own, "scripts", `${script}.ts`), ...args], {
+    const out = execFileSync("npm", ["run", "-s", script, "--", ...args], {
       cwd: own,
       encoding: "utf8",
       timeout: LISTING_MS,
@@ -72,9 +65,9 @@ export function listing(own, root, script, args) {
 }
 
 /** The first of `tries` (each `[script, args]`) whose listing prints something no longer than MAX_LISTING, or null. */
-function firstListing(list, own, root, tries) {
+function firstListing(list, own, tries) {
   for (const [script, args] of tries) {
-    const out = list(own, root, script, args);
+    const out = list(own, script, args);
     if (out !== null && out.length <= MAX_LISTING) return out;
   }
   return null;
@@ -96,14 +89,14 @@ function savedOutputRefusal(file) {
   );
 }
 
-/** The refusal for this Read, or null when it may run. `list` runs a listing, as `listing` does. */
-export function refusal(toolInput, agentType, cwd, root, list = listing) {
+/** The refusal for this Read, or null when it may run. `list` runs a listing, as `listing` does; `agents` are those of `readsWhole`. */
+export function refusal(toolInput, agentType, cwd, root, list = listing, agents = undefined) {
   if (!agentType) return null;
   const path = toolInput?.file_path;
   if (typeof path !== "string" || toolInput.limit !== undefined) return null;
   const file = resolve(cwd, path);
   if (savedOutput(file)) return savedOutputRefusal(file);
-  if (EXEMPT.has(agentType)) return null;
+  if (readsWhole(agentType, agents)) return null;
   const own = checkoutOf(file, root);
   if (!guarded(file, own)) return null;
   const lines = lineCount(file);
@@ -113,7 +106,7 @@ export function refusal(toolInput, agentType, cwd, root, list = listing) {
   const whole = `If you really need the whole page, Read it again with limit: ${lines}.\n`;
   const arg = procedureArg(file, own);
   if (arg !== null) {
-    const table = firstListing(list, own, root, [["procedure", [arg]]]);
+    const table = firstListing(list, own, [["procedure", [arg]]]);
     if (table === null) return `${head}${procedureAdvice(arg)} ${whole}`;
     return (
       head +
@@ -123,7 +116,7 @@ export function refusal(toolInput, agentType, cwd, root, list = listing) {
       `${whole}\n${table}\n`
     );
   }
-  const outline = firstListing(list, own, root, [
+  const outline = firstListing(list, own, [
     ["outline", ["--summaries", rel]],
     ["outline", [rel]],
   ]);
@@ -165,8 +158,7 @@ function main() {
   const message = refusal(input?.tool_input, input?.agent_type, input?.cwd || root, root);
   if (!message) {
     const advice = ownerAdvice(input?.tool_input, input?.agent_type, input?.cwd || root, root);
-    const agent = input?.agent_id || input?.session_id;
-    if (advice && typeof agent === "string" && agent && firstFire(process.env.LONG_READ_NUDGE_DIR || tmpPath("cache", "long-read-nudge"), agent)) {
+    if (advice && firstForAgent("long-read-nudge", input, process.env.LONG_READ_NUDGE_DIR)) {
       logFire("guard-long-read", "nudge", input);
       process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: advice } }));
     }

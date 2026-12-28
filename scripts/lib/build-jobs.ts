@@ -164,7 +164,7 @@ const TABLE: readonly BuildJob[] = [
   // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
   { label: "test", command: "npm", args: ["test", "--silent"], env: { TEST_REPORT: "raw" }, cache: { own: "npm test's result cache" } },
   { label: "tsc vitepress", command: "vue-tsc", args: ["-p", "docs/grammar/.vitepress"], cache: { own: "its build info" } },
-  { label: "tsc runner-ui", command: "tsc", args: ["-p", "runner/src/runner-ui"], cache: cached("runner/src/runner-ui/tsconfig.json", { caches: ["tmp/cache/tsc-runner-ui.tsbuildinfo"] }) },
+  { label: "tsc runner-ui", command: "tsc", args: ["-p", "runner/src/runner-ui", "--incremental", "--tsBuildInfoFile", tmpRel("cache", "tsc-runner-ui.tsbuildinfo")], cache: cached("runner/src/runner-ui/tsconfig.json", { caches: ["tmp/cache/tsc-runner-ui.tsbuildinfo"] }) },
   { label: "lint md balance", command: "node", args: ["scripts/lint-md-balance.mjs"], cache: cached("scripts/lint-md-balance.mjs") },
   { label: "lint sidebar", ...tsx("scripts/lint-sidebar-pages.ts"), cache: cached("scripts/lint-sidebar-pages.ts") },
   { label: "lint forward links", ...tsx("scripts/lint-forward-links.ts"), cache: cached("scripts/lint-forward-links.ts") },
