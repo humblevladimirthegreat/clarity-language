@@ -35,7 +35,7 @@ import { retroGate } from "./retro-gate.ts";
 import { retroSizes } from "./retro-sizes.ts";
 import { DRIVER_WAIT, optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { DRIVER_EXIT } from "./launch-requests.ts";
-import { pushMain } from "./push-main.ts";
+import { NO_ORIGIN, pushMain } from "./push-main.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
 import { handoffIssues, landableCut } from "./handoff-check.ts";
 import { acceptSplit, addSplitDependents, logSplitNotes } from "./run-queue-split.ts";
@@ -53,7 +53,7 @@ import { noOptimize } from "./run-story-optimize.ts";
 import { readAbort } from "./story-abort.ts";
 import { checkStop, gitMain, park, spend, stop } from "./run-queue-taken-up.ts";
 import { placeOf, type WaitEvent } from "./story-states.ts";
-import { MAIN_BRANCH } from "./this-project.ts";
+import { MAIN_BRANCH, PROJECT } from "./this-project.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -739,10 +739,14 @@ export async function merge(tr: QueueRun, id: string, { push = true, optimize = 
     tr.deps.log(`run-queue: ${id} ${MAIN_BRANCH} not pushed (--no-push)`);
     return;
   }
+  if (!PROJECT.push) {
+    tr.deps.log(`run-queue: ${id} ${MAIN_BRANCH} not pushed (\`push\` is off in the project's settings)`);
+    return;
+  }
   // Outside the merge lock, so a slow push never holds up a landing. A refused push stops nothing: the next merge,
   // cloud launch or landing pushes whatever `main` still holds that `origin` lacks.
   const refused = pushMain(tr.deps.root, tr.deps.git, { log: (line) => tr.deps.log(line) });
-  tr.deps.log(refused === null ? `run-queue: ${id} ${MAIN_BRANCH} pushed` : `run-queue: ${id} ${MAIN_BRANCH} not pushed (${refused}); the next merge pushes it`);
+  tr.deps.log(refused === null ? `run-queue: ${id} ${MAIN_BRANCH} pushed` : `run-queue: ${id} ${MAIN_BRANCH} not pushed (${refused})${refused === NO_ORIGIN ? "" : "; the next merge pushes it"}`);
 }
 
 /**

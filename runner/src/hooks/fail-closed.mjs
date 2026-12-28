@@ -8,7 +8,7 @@
  * after the call.
  *
  * A hook reads its input with `hookInput()`. When the shell parser's package is missing (`ParserMissing`), the call is
- * blocked with `npm ci` named as the fix, and a lone `npm ci` passes (`withoutParser` in shell-read.mjs).
+ * blocked with the project's install command named as the fix, and that command alone passes (`withoutParser` in shell-read.mjs).
  */
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";

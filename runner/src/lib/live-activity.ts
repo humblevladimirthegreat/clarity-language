@@ -40,8 +40,24 @@ export const BASH_ROWS: readonly { activity: Activity; test: RegExp }[] = [
   { activity: "reading", test: /^git (-C \S+ )?(log|show|diff|status)(\s|$)/ },
 ];
 
-/** The activity word of an open tool call; `thinking` when no call is open. `queries` finds the project's own commands that only look something up. */
-export function activityOf(call: ToolCall | null, queries?: RegExp): Activity {
+/** The command lines of the project's checks, by the word that shows each: `checks` of its settings. */
+export type CheckCommands = readonly { activity: Activity; command: readonly string[] }[];
+
+/** The start of a check's command line as text: up to its first placeholder, npm's `-s` left out, which a session may or may not type. */
+const startOf = (command: readonly string[]): string => {
+  const cut = command.findIndex((word) => /\{\w+\}/.test(word));
+  return (cut < 0 ? command : command.slice(0, cut)).join(" ").replace(/^npm run -s /, "npm run ");
+};
+
+/** The word of the project's check that command `first` runs, the longest command line that starts it; null when it runs none. */
+function projectCheck(first: string, checks: CheckCommands): Activity | null {
+  const typed = first.replace(/^npm run -s /, "npm run ");
+  const hits = checks.map((check) => ({ ...check, start: startOf(check.command) })).filter(({ start }) => start !== "" && (typed === start || typed.startsWith(`${start} `)));
+  return hits.sort((a, b) => b.start.length - a.start.length)[0]?.activity ?? null;
+}
+
+/** The activity word of an open tool call; `thinking` when no call is open. `queries` finds the project's own commands that only look something up, and `checks` are its checks. */
+export function activityOf(call: ToolCall | null, queries?: RegExp, checks: CheckCommands = []): Activity {
   if (call === null) return "thinking";
   if (["Read", "Grep", "Glob"].includes(call.name)) return "reading";
   if (["Edit", "Write", "MultiEdit", "NotebookEdit"].includes(call.name)) return "editing";
@@ -50,7 +66,7 @@ export function activityOf(call: ToolCall | null, queries?: RegExp): Activity {
     const command = (call.input as { command?: unknown } | null | undefined)?.command;
     if (typeof command !== "string") return "shell";
     const first = firstCommand(command);
-    return BASH_ROWS.find((row) => row.test.test(first))?.activity ?? (queries?.test(first) ? "reading" : "shell");
+    return BASH_ROWS.find((row) => row.test.test(first))?.activity ?? projectCheck(first, checks) ?? (queries?.test(first) ? "reading" : "shell");
   }
   return "shell";
 }
@@ -119,10 +135,13 @@ const PASSED = [/^verify\b[^\n]*?: PASS\b/m, /^build ok\b/m, /✓ all [\d,]+ tes
 
 /**
  * Whether a finished check passed, from its tool result: failed when the call failed or its text holds a failure line,
- * passed when it holds a pass line, else null (unknown). The text decides, not the exit code: a check piped into
- * `tail` exits 0 whatever it printed.
+ * passed when it holds a pass line. With neither, the call's `command` decides: one that runs a check and nothing after
+ * it passed, since the call exited 0, and any other gives null (unknown), since a check piped into `tail` exits 0
+ * whatever it printed, and one sent to the background has not ended.
  */
-export function checkVerdict(text: string, isError: boolean): boolean | null {
+export function checkVerdict(text: string, isError: boolean, command = ""): boolean | null {
   if (isError || FAILED.some((re) => re.test(text))) return false;
-  return PASSED.some((re) => re.test(text)) ? true : null;
+  if (PASSED.some((re) => re.test(text))) return true;
+  const bare = command.replace(/^\s*cd \S+ && /, "").trim();
+  return bare !== "" && !/[|;&\n]/.test(bare) && !/running in (?:the )?background/i.test(text) ? true : null;
 }

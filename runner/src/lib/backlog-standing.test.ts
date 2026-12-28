@@ -346,6 +346,8 @@ describe("backlog-standing: clusters of follow-up items", () => {
   const reply = (fn: string) => `extend \`${fn}\` in \`src/agent/read-reply.ts:40\` for one more frame, beside \`spliceReply\``;
 
   it("makes one cluster of three items naming one source file, with their shared names, and none of two or of a docs path", () => {
+    const python = (n: string) => `- 2026-12-01 (x): ${n} in \`tools/count.py:3\` and \`data/words.csv\` is off.`;
+    assert.deepEqual(itemClusters(clusterItems(source(python("a"), python("b"), python("c")), [])).map((c) => c.file), ["tools/count.py"], "in any language");
     const three = itemClusters(clusterItems(source(reply("a"), reply("b"), reply("c")), []));
     assert.deepEqual(three, [
       {

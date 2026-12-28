@@ -32,9 +32,11 @@
  * The package loads on the first `readCommand`, so a hook that reads no command works without it. When it cannot load,
  * `readCommand` throws `ParserMissing`, and `failClosed` blocks the call by `withoutParser`.
  */
-import { existsSync, lstatSync, realpathSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
+
+import { INSTALLED, PROJECT_SETTINGS_FILE, rootFrom } from "../lib/checkout-root.ts";
 
 /** The commands that run the command after them. */
 const WRAPPERS = new Set(["env", "time", "exec", "command", "nohup", "nice", "timeout", "setsid"]);
@@ -95,9 +97,20 @@ export function parserLoads() {
 /** The installed runner's program, by its base name (`story-runner.mjs`), whose first word is one of the runner's commands. */
 export const RUNNER_PROGRAM = "story-runner";
 
-const MISSING_REASON =
+/** The commands that install the parser, for the project `cwd` is in: the package of an installed runner, else the project's setup check, and `npm ci`. */
+function installCommands(cwd) {
+  if (INSTALLED) return ["npm ci --prefix .runner"];
+  let setup = null;
+  try {
+    setup = JSON.parse(readFileSync(join(rootFrom(resolve(cwd)), PROJECT_SETTINGS_FILE), "utf8")).checks?.setup?.command;
+  } catch { // fallback: optional data: a folder of no project, or settings that do not read, leave npm's own command
+  }
+  return [...(Array.isArray(setup) ? [setup.join(" ")] : []), "npm ci"];
+}
+
+const missingReason = (install) =>
   "Blocked: the hooks read a shell command with the package unbash, which is not installed here, and no command runs unread. " +
-  "Run `npm ci` as the whole command, with nothing before or after it, then this command again.\n";
+  `Run \`${install}\` as the whole command, with nothing before or after it, then this command again.\n`;
 
 /** The nearest folder from `cwd` up that holds a package.json, where npm installs, or null. */
 function packageRoot(cwd) {
@@ -109,18 +122,20 @@ function packageRoot(cwd) {
 
 /**
  * Why Bash command `command`, run in `cwd`, is blocked while the parser is missing, or null to let it run: only a lone
- * `npm ci`, the fix, runs unread, and only where `node_modules` is no link, since through a link it empties the packages of
+ * command that installs it (`installCommands`) runs unread, and only where `node_modules` is no link, since through a link it empties the packages of
  * the checkout behind it, which every worktree linked to them uses.
  */
 export function withoutParser(command, cwd) {
-  if (!/^[ \t]*npm[ \t]+ci[ \t]*\n?$/.test(command)) return MISSING_REASON;
-  const root = packageRoot(cwd);
+  const installs = installCommands(cwd);
+  const asked = command.replace(/\n$/, "").trim().replace(/[ \t]+/g, " ");
+  if (!installs.includes(asked)) return missingReason(installs[0]);
+  const root = INSTALLED ? join(rootFrom(resolve(cwd)), ".runner") : packageRoot(cwd);
   const modules = root && join(root, "node_modules");
   if (!modules || lstatSync(modules, { throwIfNoEntry: false })?.isSymbolicLink() !== true) return null;
   const main = existsSync(modules) ? dirname(realpathSync(modules)) : "the main checkout";
   return (
-    `Blocked: node_modules in ${root} is a link, and \`npm ci\` through it would empty the packages every worktree uses. ` +
-    `Run \`npm ci\` in ${main} instead, as the whole command.\n`
+    `Blocked: node_modules in ${root} is a link, and \`${asked}\` through it would empty the packages every worktree uses. ` +
+    `Run \`${asked}\` in ${INSTALLED ? dirname(main) : main} instead, as the whole command.\n`
   );
 }
 

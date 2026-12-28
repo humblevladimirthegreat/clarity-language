@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { ACTIVITIES, activityOf, callLabel, firstCommand, isCheck } from "./live-activity.ts";
+import { ACTIVITIES, activityOf, callLabel, checkVerdict, firstCommand, isCheck } from "./live-activity.ts";
 
 const bash = (command: string) => activityOf({ name: "Bash", input: { command } });
 
@@ -75,5 +75,28 @@ describe("live activity", () => {
 
   it("marks the checks", () => {
     assert.deepEqual(ACTIVITIES.filter(isCheck), ["scoped verify", "full verify", "tests", "build"]);
+  });
+});
+
+describe("the checks of a project", () => {
+  const checks = [
+    { activity: "scoped verify" as const, command: ["python3", "-m", "unittest", "-f"] },
+    { activity: "full verify" as const, command: ["python3", "-m", "unittest"] },
+    { activity: "full verify" as const, command: ["npm", "run", "-s", "all", "--", "{main}"] },
+  ];
+  const word = (command: string) => activityOf({ name: "Bash", input: { command } }, undefined, checks);
+
+  it("knows a check by its command line, the longest one first", () => {
+    assert.equal(word("cd /w && python3 -m unittest -f tests.a"), "scoped verify");
+    assert.equal(word("python3 -m unittest"), "full verify");
+    assert.equal(word("npm run all -- main"), "full verify");
+    assert.equal(word("python3 -m unittests"), "shell");
+  });
+
+  it("takes the exit of a call that runs the check and nothing after it, where no line says how it went", () => {
+    assert.equal(checkVerdict("OK", false, "cd /w && python3 -m unittest"), true);
+    assert.equal(checkVerdict("OK", true, "python3 -m unittest"), false);
+    assert.equal(checkVerdict("OK", false, "python3 -m unittest | tail -3"), null);
+    assert.equal(checkVerdict("Command running in background with ID: x", false, "python3 -m unittest"), null);
   });
 });

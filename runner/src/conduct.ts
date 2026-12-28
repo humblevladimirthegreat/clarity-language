@@ -394,7 +394,8 @@ export function buildPrompt(project: Pick<ProjectSettings, "checks" | "mainBranc
  * The report fields of an owner's exit line, from the report's text (null when the report is missing or was not
  * written during this run): `outcome` (`DONE` → `done`, `HANDOFF` → `handoff`, `PARKED` → `parked`; an older
  * conductor's `PARTIAL` → `partial`, `BLOCKED` → `stopped`; else `failed`) and `verify` (`pass` or `fail`, the last
- * `verify: PASS` or `verify: FAIL` on its **Checks** line, any case; null when that line names none). Only `outcome`
+ * `verify: PASS` or `verify: FAIL` on its **Checks** line, any case, or, in a project whose check prints no such line,
+ * the last `PASS` or `FAIL` there; null when that line names none). Only `outcome`
  * when there is no report.
  */
 export function reportFields(text: string | null): Record<string, unknown> {
@@ -402,8 +403,8 @@ export function reportFields(text: string | null): Record<string, unknown> {
   const outcomes = { DONE: "done", HANDOFF: "handoff", PARKED: "parked", PARTIAL: "partial", BLOCKED: "stopped" } as const;
   const found = reportOutcome(text);
   const checks = /^.*Checks:?\**:?(.*)$/m.exec(text)?.[1] ?? "";
-  const verdicts = [...checks.matchAll(/verify:\s*(pass|fail)\b/gi)];
-  const last = verdicts.at(-1)?.[1]?.toLowerCase();
+  const named = [...checks.matchAll(/verify:\s*(pass|fail)\b/gi)];
+  const last = (named.length > 0 ? named : [...checks.matchAll(/\b(PASS|FAIL)(?:ED)?\b/g)]).at(-1)?.[1]?.toLowerCase();
   return { outcome: found ? outcomes[found] : "failed", verify: last === "pass" || last === "fail" ? last : null };
 }
 

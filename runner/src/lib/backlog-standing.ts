@@ -415,14 +415,17 @@ const backticked = (text: string): string[] => [...text.matchAll(/`([^`]+)`/g)].
 /** Whether a span is a path or a file name, with any `:line` or `#anchor`, rather than a name. */
 const fileSpan = (span: string): boolean => span.includes("/") || /^[\w.@-]+\.(md|ts|tsx|mts|cts|js|mjs|cjs|json|jsonl|csv|tsv)([:#].*)?$/.test(span);
 
-/** Whether a span names a hand-written source file under `src/` or `scripts/`, once its `:line` or `#anchor` is cut off. */
+/** The endings of files that hold prose, data or settings, and no function to fix. */
+const NOT_SOURCE = /\.(?:md|txt|csv|tsv|json|jsonl|ya?ml|toml|lock|log|html|svg|png)$/;
+
+/** The hand-written source file, in a folder of the project, that a span names, once its `:line` or `#anchor` is cut off; else null. */
 const sourcePath = (span: string): string | null => {
   const path = span.replace(/[:#].*$/, "");
-  return /^(src|scripts|runner)(\/[\w.@-]+)+\.(ts|tsx|mts|cts|js|mjs|cjs)$/.test(path) && !isGeneratedPath(path) ? path : null;
+  return /^(?!tmp\/)\w[\w.@-]*(\/[\w.@-]+)*\/[\w@-][\w.@-]*\.[A-Za-z]\w*$/.test(path) && !NOT_SOURCE.test(path) && !isGeneratedPath(path) ? path : null;
 };
 
 /**
- * The source files under `src/` or `scripts/` that {@link CLUSTER_MIN} or more of `items` name in backticks (a path, a
+ * The source files (`sourcePath`) that {@link CLUSTER_MIN} or more of `items` name in backticks (a path, a
  * `:line` cut off), most items first, then by file. Each cluster's shared names are the other spans in backticks (a
  * function, a table, a row; no path or file name, a trailing `()` cut off) that two or more of its items name, most items
  * first.

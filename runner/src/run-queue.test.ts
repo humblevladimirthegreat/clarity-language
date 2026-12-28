@@ -88,7 +88,8 @@ describe("run-queue state", () => {
 
   it("keeps going past another session's notes only, and the story's own record and log files, which a cloud run writes in its run tree", () => {
     const notes = entries(" M docs/meta/notes.md", "?? docs/backlog/ideas/x.md", " M docs/backlog/epics/p.md", " M src/a.ts", " M docs/meta/named.md");
-    assert.deepEqual(blockingDirtyPaths(notes, "p", "edits `docs/meta/named.md`"), ["docs/backlog/epics/p.md", "src/a.ts", "docs/meta/named.md"]);
+    assert.deepEqual(blockingDirtyPaths(notes, "p", "edits `docs/meta/named.md`", undefined, ["docs/meta/"]), ["docs/backlog/epics/p.md", "src/a.ts", "docs/meta/named.md"]);
+    assert.deepEqual(blockingDirtyPaths(entries(" M docs/meta/notes.md"), "p", "", undefined, []), ["docs/meta/notes.md"], "a note that the full check reads");
     const status = entries(" M docs/plans/run-state/p/record.json", "?? docs/plans/run-state/p/cloud.log", " M docs/plans/run-state/q/record.json", " M docs/backlog/stories/p.state.json", "R  src/c.ts");
     assert.deepEqual(blockingDirtyPaths(status, "p", ""), ["docs/plans/run-state/q/record.json", "docs/backlog/stories/p.state.json", "src/c.ts"]);
   });

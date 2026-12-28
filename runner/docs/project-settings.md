@@ -25,6 +25,7 @@ These pages, the agents and the prompts are written for the second. What `setup`
 | `version` | required | the version of the file's shape, `1` |
 | `name` | required | the project's name |
 | `mainBranch` | `main` | the branch that stories merge into |
+| `push` | `true` | whether the runner pushes the main branch to `origin` after each merge; turn it off where a push deploys. A repository with no `origin` is never pushed. A cloud run needs its launch's own push, which this doesn't stop |
 | `attribution` | `Co-Authored-By: Claude` | how the line starts that ends the message of an agent's commit: a trailer's key, a colon and the start of its value |
 | `folders.backlog`, `folders.plans`, `folders.runState` | `docs/backlog`, `docs/plans`, `docs/plans/run-state` | the folders of the backlog, the handoffs and the stories' run state |
 | `folders.notes`, `folders.procedures` | `docs/meta`, `docs/meta/procedures` | the folder of the project's notes, and of its own procedure pages |
