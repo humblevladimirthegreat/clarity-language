@@ -55,11 +55,13 @@ export const RESULT_MTIME_SLACK_MS = 1000;
 /**
  * The environment every child of the runner gets: this process's, without `npm_config_allow_scripts`, which npm exports
  * to the children of any npm script from any config file, so an install an agent starts under `npm run run-queue`
- * would fail with `EALLOWSCRIPTS`.
+ * would fail with `EALLOWSCRIPTS`, and without `INIT_CWD`, the folder that npm was called in, which npm sets anew for
+ * a script it runs: a program of the runner's that no npm script starts would take its relative paths from there.
  */
 export function childEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
   delete env["npm_config_allow_scripts"];
+  delete env["INIT_CWD"];
   return env;
 }
 

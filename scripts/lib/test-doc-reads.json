@@ -1310,14 +1310,14 @@
     "tracked": true
   },
   "runner/src/lib/main-commit-scan.test.ts": {
-    "hash": "2c1d8ca621db",
+    "hash": "c1bf067f252b",
     "reads": [
       ".runner/project.json",
       "runner/src/",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "50059938 6e961574"
+    "unread": "50059938 6e961574 035b8393"
   },
   "runner/src/lib/main-commit.test.ts": {
     "hash": "5c5497f29af5",
@@ -1695,7 +1695,7 @@
     "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 707bae21 dbd4db3e 6a522cb3 032c050d 2b61ce94 570d4788 0bf786f4 e14ab6f8 34bdf9d9 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "runner/src/lib/run-queue-procs.test.ts": {
-    "hash": "c2b5197a2507",
+    "hash": "adeb33708606",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",
@@ -1704,7 +1704,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c c1a6e7c7 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 7030d0b2 d57e9246 6e961574 b3806d8a f38232bc 8fc0e2b5 5e5b7d8b 0d2dc9c0 6110c258 1b8799d5 cc239b4b 2dd73c08 698e361e 5f533ba7 8cb247eb dfc85874 609c2419 082ffd19 ccba7c03 03039935 358e3354 3c38baa9 0440f37e 4714d400 a947954b 8c30e028 fc03a785 727d1579 99bb6a4e b683b418 bab09b81 524741df c9f5ad8e ab62aa5e 7ad7ae76 81a0d2ba 921f572d 6e0fd4f1 8dfd8801 7b1af464 1904da8e 0e1330ea bf8528e9 66a9ff9d 466c3c0c df99c105 1c8f2ef9 81962fb5 570d4788 40be60d5 2a6dfece 705b97fc 3b1ebf3d 85782de4 e322e0fd 5be434f8 1153e0ba"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c c1a6e7c7 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 7030d0b2 d57e9246 6e961574 b3806d8a f38232bc 8fc0e2b5 a28cfcb7 035b8393 5e5b7d8b 0d2dc9c0 6110c258 1b8799d5 cc239b4b 2dd73c08 698e361e 5f533ba7 8cb247eb dfc85874 609c2419 082ffd19 ccba7c03 03039935 358e3354 3c38baa9 0440f37e 4714d400 a947954b 8c30e028 fc03a785 727d1579 99bb6a4e b683b418 bab09b81 524741df c9f5ad8e ab62aa5e 7ad7ae76 81a0d2ba 921f572d 6e0fd4f1 8dfd8801 7b1af464 1904da8e 0e1330ea bf8528e9 66a9ff9d 466c3c0c df99c105 1c8f2ef9 81962fb5 570d4788 40be60d5 2a6dfece 705b97fc 3b1ebf3d 85782de4 e322e0fd 5be434f8 1153e0ba"
   },
   "runner/src/lib/run-queue-prompts.test.ts": {
     "hash": "8073b40fc59a",
@@ -2931,6 +2931,17 @@
     ],
     "tracked": true,
     "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c c1a6e7c7 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 7030d0b2 207a1216 d57e9246 6e961574 b3806d8a f38232bc 8fc0e2b5 0d2dc9c0 c4ef7b20 b23adace f3038803 685bc217 3f7e7323 cf41d7fd bf468de1 75cc2163 6110c258 b8efeaf8 1b8799d5 cc239b4b 2dd73c08 698e361e 5f533ba7 8cb247eb dfc85874 9e5c0a1a 609c2419 006a5331 673baa4e bf630ef6 082ffd19 b890039d b33b8b2b d60aeee4 e8934fc0 ccba7c03 d73507ef 03039935 928018c7 5af62731 358e3354 6b6c15a2 e96e2278 3c38baa9 96c63255 b37fe596 0440f37e 4ba3c9e7 a947954b fc03a785 1e3e53db 727d1579 cad46d3c 1662fea2 b683b418 bab09b81 524741df c9f5ad8e ab62aa5e d95856f5 68b6ba63 7ad7ae76 921f572d 6e0fd4f1 8dfd8801 7b1af464 1904da8e 0e1330ea 66a9ff9d f410d8b6 fbbeed39 466c3c0c df99c105 1c8f2ef9 81962fb5 570d4788 40be60d5 2a6dfece 6ae7141d 00773057 705b97fc 3b1ebf3d 85782de4 e322e0fd 5be434f8 1153e0ba"
+  },
+  "runner/src/sample-shell.test.ts": {
+    "hash": "f7fb306d1676",
+    "reads": [
+      ".runner/project-added.json",
+      ".runner/project.json",
+      "runner/",
+      "tsconfig.json"
+    ],
+    "tracked": true,
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c c1a6e7c7 7b1b75ce 71b07521 a2c1ed56 defd2d20 7030d0b2 bab09b81 524741df c9f5ad8e ab62aa5e 7ad7ae76 6e0fd4f1 7b1af464 1904da8e 0e1330ea 66a9ff9d 466c3c0c df99c105 1c8f2ef9 81962fb5 705b97fc 3b1ebf3d 85782de4 e322e0fd 5be434f8 1153e0ba"
   },
   "runner/src/story-runner.test.ts": {
     "hash": "a27bd4f6f3c5",

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "greetings",
+  "checks": {
+    "full": {
+      "command": [
+        "sh",
+        "check.sh"
+      ]
+    }
+  }
+}
