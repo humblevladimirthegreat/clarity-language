@@ -11,6 +11,7 @@ import { join } from "node:path";
 
 import { defineScenes, type Ignore } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
+import { WORKTREE_SETTINGS_FILE } from "../run-queue-world.ts";
 import { resultJsonPath } from "../../conduct.ts";
 import { statusEntries } from "../git-status.ts";
 import { type AgentLaunch, type AgentSys, changedFiles, makeWorktree, remoteTip, resultPath, runAgent, worktreePath } from "../run-queue-procs.ts";
@@ -150,7 +151,7 @@ export const SCENES = defineScenes("run-queue-procs", {
    * not know.
    */
   worktree: {
-    repo: { files: { ".gitignore": "node_modules\n", "f.txt": "one\n" } },
+    repo: { files: { ".gitignore": "node_modules\n", "f.txt": "one\n", ...WORKTREE_SETTINGS_FILE } },
     setup: (s) => s.write({ "node_modules/main-pkg.txt": "main\n" }),
     ignore: [{ path: ".claude", why: "the run worktree git checks out, which a replay holds only as the run makes it" }],
     run: ({ root, git, gitRaw }) => {

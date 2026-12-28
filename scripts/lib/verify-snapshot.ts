@@ -27,12 +27,13 @@
  * their `sys` option (`SnapshotSys`), so a test runs them in process on fakes.
  */
 import { spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
 import { endTrimmed, type GitRun } from "./git-run.ts";
 import { PLAN_ONLY_PATHS, RECORD_KINDS, reusable, type SavedRecords, type TreeState } from "./engine-diff-record.ts";
 import { holdHarnessLock, holdHeavyLock, mainCheckoutRoot } from "./heavy-lock.mjs";
+import { seedWorktree } from "./seed-worktree.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, readSharedRecord, STORE_GIT, treeInputsKey } from "./shared-store.ts";
 import { SNAPSHOT_SUFFIX } from "./wave-active.ts";
 
@@ -95,15 +96,6 @@ function realSys(): SnapshotSys {
     spawnShell: (command, cwd, env) => spawn("sh", ["-c", command], { cwd, env, stdio: "inherit" }),
     signals: process,
   };
-}
-
-/** Seeds a new worktree at `to` from the checkout at `from`, as a run worktree is: `node_modules` and `.venv` linked (to the real folder when the checkout's own is a link), `tmp/cache/` and `tmp/state/` copied. */
-export function seedWorktree(from: string, to: string): void {
-  for (const link of ["node_modules", ".venv"]) if (existsSync(join(from, link))) symlinkSync(realpathSync(join(from, link)), join(to, link));
-  for (const dir of ["cache", "state"]) {
-    const source = join(from, "tmp", dir);
-    if (existsSync(source)) cpSync(source, join(to, "tmp", dir), { recursive: true });
-  }
 }
 
 /**

@@ -282,7 +282,12 @@
     ],
     "unitLeaves": [
       "tmp/state/verify-baseline.json",
-      "tmp/state/engine-diff.json"
+      "tmp/state/engine-diff.json",
+      "tmp/state/*/",
+      "tmp/state/*.jsonl",
+      "tmp/state/*.jsonl.bak",
+      "tmp/state/*.tsv",
+      "tmp/state/*.txt"
     ],
     "unitIgnores": [
       "TODO.md"

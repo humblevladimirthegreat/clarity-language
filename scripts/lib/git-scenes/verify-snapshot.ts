@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { PLAN_ONLY_PATHS, RECORD_KINDS, type SavedRecords } from "../engine-diff-record.ts";
 import { defineScenes, logged, type Scene, type SceneContext, type SceneSetup, thrown } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
+import { WORKTREE_SETTINGS_FILE } from "../run-queue-world.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "../shared-store.ts";
 import { headOf, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, type SnapshotNeeds, type SnapshotSys, snapshotPath } from "../verify-snapshot.ts";
 
@@ -164,7 +165,7 @@ export const SCENES = defineScenes("verify-snapshot", {
       commit({ "file.txt": "two" }, "two");
       git("checkout", "-q", "main");
       git("worktree", "add", "-q", "wt/unit", "unit");
-      write({ "wt/unit/file.txt": "edited", "wt/unit/tmp/state/other.json": "{}" });
+      write({ "wt/unit/file.txt": "edited", "wt/unit/tmp/state/other.json": "{}", ...Object.fromEntries(Object.entries(WORKTREE_SETTINGS_FILE).map(([path, settings]) => [`wt/unit/${path}`, settings])) });
     },
     ignore: [{ path: "tmp/worktrees", why: "the snapshot worktree git adds in the recording, which replay does not make" }],
     run: ({ root, clean }) => {

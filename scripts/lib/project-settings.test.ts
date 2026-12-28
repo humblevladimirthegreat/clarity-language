@@ -5,7 +5,6 @@ import { z } from "zod";
 
 import { readRequired } from "../../src/fs-required.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { POST_MERGE_GENERATORS } from "../unit-worktree.ts";
 import { BACKLOG_ROOT, PLANS_ROOT, RUN_STATE_DIR } from "./plan-paths.ts";
 import { parseProjectSettings, PLACEHOLDERS, readProjectSettings, settingsRefusal, settingsSchema, upgraded } from "./project-settings.ts";
 import { HUB_PATHS, MERGE_SAFE_PATHS } from "./run-queue-slots.ts";
@@ -85,6 +84,5 @@ describe("the project's settings", () => {
     assert.deepEqual(own.shared.mergeSafe, MERGE_SAFE_PATHS);
     assert.deepEqual(own.shared.hubs, HUB_PATHS);
     assert.deepEqual([`${own.folders.backlog}/`, `${own.folders.plans}/`, own.folders.runState], [BACKLOG_ROOT, PLANS_ROOT, RUN_STATE_DIR]);
-    assert.deepEqual(own.generators.afterUnitMerge.map((g) => g.command.filter((arg) => arg !== "--").slice(3)), POST_MERGE_GENERATORS.map((g) => [g.script, ...g.args]));
   });
 });

@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "95b871a9234e6fba",
+  "sceneHash": "d021cca317e96eaa",
   "scenes": {
     "readers": {
       "tree": {
@@ -108,6 +108,7 @@
         "dotGit": "folder",
         "files": {
           ".gitignore": "node_modules\n",
+          ".runner/project.json": "{\"version\":1,\"name\":\"scene\",\"worktrees\":{\"link\":[\"node_modules\",\".venv\"],\"copy\":[\"tmp/cache\",\"tmp/state\"],\"make\":[\"tmp/scratch\"],\"unitLeaves\":[\"tmp/state/verify-baseline.json\",\"tmp/state/engine-diff.json\",\"tmp/state/*/\",\"tmp/state/*.jsonl\"]},\"checks\":{\"full\":{\"command\":[\"make\"]}}}",
           "f.txt": "one\n",
           "node_modules/main-pkg.txt": "main\n"
         }
@@ -123,7 +124,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "1aba6f1d283856df"
+          "tree": "c130e619ed1336ca"
         },
         {
           "runner": "gitRaw",
@@ -136,7 +137,7 @@
           "ok": false,
           "out": "fatal: 'origin' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
           "reason": "other",
-          "tree": "1aba6f1d283856df"
+          "tree": "c130e619ed1336ca"
         },
         {
           "runner": "git",
@@ -151,8 +152,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at a411ec6 base",
-          "tree": "1aba6f1d283856df"
+          "out": "HEAD is now at 3fe2064 base",
+          "tree": "c130e619ed1336ca"
         },
         {
           "runner": "git",
@@ -164,7 +165,7 @@
           ],
           "ok": true,
           "out": "run/a",
-          "tree": "1aba6f1d283856df"
+          "tree": "c130e619ed1336ca"
         },
         {
           "runner": "git",
@@ -181,7 +182,7 @@
           "ok": false,
           "out": "fatal: invalid reference: origin/run/z",
           "reason": "no-such-ref",
-          "tree": "1aba6f1d283856df"
+          "tree": "c130e619ed1336ca"
         }
       ]
     },

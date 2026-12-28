@@ -6,10 +6,9 @@
  * `<run>` being that checkout's folder name, so two runs can both have a `U1` (unitKey). Its worktree is
  * `tmp/worktrees/<key>` of the main checkout, on the branch `unit/<key>`. A new worktree records in its git
  * directory which checkout it belongs to and so which heavy lock it shares (scripts/lib/heavy-lock.mjs);
- * from the checkout it forks from it links `node_modules` and `.venv` (to their real directories), copies
- * `tmp/cache/` and the top-level `tmp/state/*.json` but for the start baseline and the `engine-diff` record
- * (PARENT_RECORDS), which may still be running and which a unit reads from its parent checkout when its
- * first check needs them, makes an empty `tmp/scratch/`, and gets `tmp/state/unit-fork.json`,
+ * from the checkout it forks from it gets what the project's settings say (`worktrees`, seed-worktree.ts), less the
+ * `unitLeaves`: records that may still be written, which a unit reads from its parent checkout when its first check
+ * needs them, and what is that checkout's alone. It also gets `tmp/state/unit-fork.json`,
  * `{"head": "<sha>"}`: the commit it forked from, which `verify` and `engine-diff` read (the executor
  * commits in the worktree, so its HEAD is not the fork).
  *
@@ -18,7 +17,7 @@
  * it prints is absolute.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -30,19 +29,16 @@ import { cleanGit, endTrimmed, type GitResult, type GitRun } from "./lib/git-run
 import { readStatus, type StatusEntry, statusLines } from "./lib/git-status.ts";
 import { holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
 import { processCwds } from "./lib/machine-load-checkouts.ts";
+import { matchesAny } from "./lib/path-patterns.ts";
+import { commandText, fillCommand } from "./lib/project-checks.ts";
+import { type ProjectSettings, readProjectSettings } from "./lib/project-settings.ts";
+import { seedWorktree, worktreeSettings } from "./lib/seed-worktree.ts";
 import { applyBranches, applyGc, branchLines, DEFAULT_IDLE_DAYS, gcLines, liveStories, planBranches, planGc } from "./lib/worktree-gc.ts";
 
 const BRANCH_PREFIX = "unit/";
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-const LINKED = ["node_modules", ".venv"];
 /** The file in a unit worktree's `tmp/state/` that names the commit it forked from, as `{"head": "<sha>"}`. */
 export const UNIT_FORK_FILE = "unit-fork.json";
-/**
- * The `tmp/state/` records `add` does not copy: the phase's start baseline and `engine-diff` save may still be running,
- * so a unit reads them from its parent checkout when its first check needs them.
- */
-const PARENT_RECORDS = new Set(["verify-baseline.json", "engine-diff.json"]);
-
 export class UnitWorktreeError extends Error {}
 
 /** The git every function runs by default: the location variables a hook or caller may set are dropped. */
@@ -168,37 +164,9 @@ export function pendingCommits(checkout: string, id: string, gitRun: GitRun = re
   return pendingOn(checkout, unitBranch(key), forkOf(mainRoot(checkout, gitRun), key), gitRun);
 }
 
-/**
- * Copy the caches and saved state of `source`, the checkout the unit forks from, into a new worktree,
- * link its installed packages, and make its `tmp/scratch/` (git ignores `tmp/`, so a new worktree has
- * none, and a shell write there would fail). A run checkout saves its own state (a round-trip snapshot), so
- * it comes from there, not from the main checkout; PARENT_RECORDS are not copied. A link points at the real directory, so a unit
- * made from a run checkout whose packages are links still works after that checkout is removed.
- */
-function seedWorktree(source: string, path: string): void {
-  for (const name of LINKED) {
-    const target = join(source, name);
-    if (existsSync(target) && !existsSync(join(path, name))) symlinkSync(realpathSync(target), join(path, name), "dir");
-  }
-  mkdirSync(join(path, tmpRel("scratch")), { recursive: true });
-  const cache = join(source, tmpRel("cache"));
-  if (existsSync(cache)) cpSync(cache, join(path, tmpRel("cache")), { recursive: true });
-  const state = join(source, tmpRel("state"));
-  if (!existsSync(state)) return;
-  for (const name of readdirSync(state)) {
-    const from = join(state, name);
-    if (!name.endsWith(".json") || PARENT_RECORDS.has(name) || !statSync(from).isFile()) continue;
-    mkdirSync(join(path, tmpRel("state")), { recursive: true });
-    cpSync(from, join(path, tmpRel("state"), name));
-  }
-}
-
-/** Paths no unit reads or changes, so an uncommitted change to one does not refuse `add`: the user's own `TODO.md`. */
-export const UNIT_IGNORED_PATHS: ReadonlySet<string> = new Set(["TODO.md"]);
-
-/** The status entries that refuse `add`: every one but a path in `UNIT_IGNORED_PATHS`. */
-export function blockingChanges(status: readonly StatusEntry[]): StatusEntry[] {
-  return status.filter((e) => !UNIT_IGNORED_PATHS.has(e.path));
+/** The status entries that refuse `add`: every one but a path of `ignores` (`worktrees.unitIgnores`), which no unit reads or changes. */
+export function blockingChanges(status: readonly StatusEntry[], ignores: readonly string[]): StatusEntry[] {
+  return status.filter((e) => !matchesAny(ignores, e.path));
 }
 
 /** Make one worktree per ID from the current HEAD of the checkout `cwd` is in. Returns their absolute paths. */
@@ -206,7 +174,8 @@ export function addUnits(cwd: string, ids: string[], gitRun: GitRun = realGit): 
   checkIds(ids);
   const checkout = checkoutRoot(cwd, gitRun);
   const main = mainRoot(cwd, gitRun);
-  const dirty = blockingChanges(trackedChanges(checkout, gitRun));
+  const settings = worktreeSettings(checkout);
+  const dirty = blockingChanges(trackedChanges(checkout, gitRun), settings.unitIgnores);
   if (dirty.length) {
     throw new UnitWorktreeError(
       `${checkout} has uncommitted changes to tracked files; a worktree would not see them. Commit or stash first:\n${statusLines(dirty)}`,
@@ -224,7 +193,7 @@ export function addUnits(cwd: string, ids: string[], gitRun: GitRun = realGit): 
     mkdirSync(dirname(path), { recursive: true });
     git(checkout, ["worktree", "add", "--quiet", "-b", unitBranch(key), path, head], gitRun);
     recordUnitOwner(path, checkout, endTrimmed(gitRun));
-    seedWorktree(checkout, path);
+    seedWorktree(checkout, path, settings, settings.unitLeaves);
     mkdirSync(join(path, tmpRel("state")), { recursive: true });
     writeFileSync(join(path, tmpRel("state", UNIT_FORK_FILE)), JSON.stringify({ head }) + "\n");
     return path;
@@ -287,58 +256,20 @@ export function mergeUnits(cwd: string, ids: string[], gitRun: GitRun = realGit)
   return { ok: true, picked };
 }
 
-/**
- * A generator a merge runs (`npm run <script> -- <args>`); with `onlyIfTouched`, only when a picked commit or an
- * earlier generator wrote one of those files.
- */
-export interface PostMergeGenerator {
-  script: string;
-  args: readonly string[];
-  onlyIfTouched?: readonly string[];
-}
+/** Runs one generator in `checkout`, by its command line; `output` is its stdout and stderr. */
+export type GeneratorRunner = (checkout: string, command: readonly string[]) => { status: number; output: string };
 
-/**
- * The generators `merge --generate` runs after a clean merge, in this order. `generate:word` follows
- * `grammar-sets`, which writes the generated blocks of `word.peggy`. `english-helper-wordnet` and `taxonomy-pack` fetch
- * WordNet when `tmp/cache/` lacks it, so each runs only after a change to the lexicon files it reads.
- */
-export const POST_MERGE_GENERATORS: readonly PostMergeGenerator[] = [
-  { script: "grammar-sets", args: ["--write"] },
-  { script: "generate:word", args: [], onlyIfTouched: ["src/forms/word.peggy"] },
-  { script: "grammar-rows", args: ["--render", "--write"] },
-  { script: "grammar-exceptions", args: ["--write"] },
-  { script: "unassigned-rows", args: ["--write"] },
-  { script: "page-readers", args: ["--write"] },
-  { script: "cheat-sheet-blocks", args: ["--write"] },
-  { script: "realizer-tables", args: ["--write"] },
-  {
-    script: "english-helper-wordnet",
-    args: [],
-    onlyIfTouched: ["data/lexicon-published.csv", "data/lexicon-compounds.csv", "data/lexicon-overlays.csv"],
-  },
-  { script: "taxonomy-pack", args: ["--write"], onlyIfTouched: ["data/lexicon-published.csv"] },
-  { script: "pack-hashes", args: ["--write"], onlyIfTouched: ["data/packs/", "data/lexicon-published.csv", "data/lexicon-compounds.csv"] },
-];
-
-/** The command line a generator runs as: `npm run <script>`, then `-- <args>` when it has any. */
-export function generatorCommand(generator: PostMergeGenerator): string {
-  return ["npm", "run", generator.script, ...(generator.args.length ? ["--", ...generator.args] : [])].join(" ");
-}
-
-/** Runs one generator in `checkout`; `output` is its stdout and stderr. */
-export type GeneratorRunner = (checkout: string, generator: PostMergeGenerator) => { status: number; output: string };
-
-const runNpmScript: GeneratorRunner = (checkout, generator) => {
-  const [command, ...args] = generatorCommand(generator).split(" ");
-  const run = spawnSync(command!, args, { cwd: checkout, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+const runCommand: GeneratorRunner = (checkout, [program, ...args]) => {
+  const run = spawnSync(program!, args, { cwd: checkout, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   if (run.error) return { status: 1, output: String(run.error) };
   return { status: run.status ?? 1, output: `${run.stdout}${run.stderr}` };
 };
 
+/** What one generator did, `command` being its command line. */
 export type GeneratorStep =
-  | { script: string; result: "committed"; sha: string }
-  | { script: string; result: "nothing" | "skipped" }
-  | { script: string; result: "failed"; status: number; output: string };
+  | { command: string; result: "committed"; sha: string }
+  | { command: string; result: "nothing" | "skipped" }
+  | { command: string; result: "failed"; status: number; output: string };
 
 /** Untracked files git does not ignore, outside `tmp/`. */
 function untrackedFiles(checkout: string, gitRun: GitRun): string[] {
@@ -348,12 +279,12 @@ function untrackedFiles(checkout: string, gitRun: GitRun): string[] {
 }
 
 /**
- * Run POST_MERGE_GENERATORS in `checkout` after a merge that picked `picked` (commit shas), and commit
- * each one's writes alone as `<name>: <command>`, `<name>` being the file name of `plan` (so a path and a bare
+ * Run the generators that `project` names for after a unit's merge (`generators.afterUnitMerge`), in order, in `checkout`
+ * after a merge that picked `picked` (commit shas), and commit each one's writes alone as `<name>: <command>`, `<name>` being the file name of `plan` (so a path and a bare
  * file name give the same subject), with `trailer` after a blank line. A commit holds the changes to tracked
  * files, and the new untracked files outside `tmp/` (an untracked file that was there
- * before the generator ran stays out). `onlyIfTouched` counts the files the picked commits touch and those an
- * earlier generator wrote. Stops at the first generator that exits non-zero, leaving its
+ * before the generator ran stays out). A generator with `paths` runs only when a file that the picked commits touch or an
+ * earlier generator wrote matches one. Stops at the first generator that exits non-zero, leaving its
  * writes uncommitted; the last step then says so.
  */
 export function runGenerators(
@@ -361,21 +292,23 @@ export function runGenerators(
   plan: string,
   trailer: string | undefined,
   picked: readonly string[],
-  run: GeneratorRunner = runNpmScript,
+  { generators, mainBranch }: Pick<ProjectSettings, "generators" | "mainBranch">,
+  run: GeneratorRunner = runCommand,
   gitRun: GitRun = realGit,
 ): GeneratorStep[] {
   const touched = new Set(picked.flatMap((sha) => touchedFiles(checkout, sha, gitRun)));
   const steps: GeneratorStep[] = [];
-  for (const generator of POST_MERGE_GENERATORS) {
-    const { script } = generator;
-    if (generator.onlyIfTouched && !generator.onlyIfTouched.some((file) => (file.endsWith("/") ? [...touched].some((path) => path.startsWith(file)) : touched.has(file)))) {
-      steps.push({ script, result: "skipped" });
+  for (const { command: line, paths } of generators.afterUnitMerge) {
+    const argv = fillCommand(line, { main: mainBranch, worktree: checkout });
+    const command = commandText(argv);
+    if (paths !== undefined && ![...touched].some((file) => matchesAny(paths, file))) {
+      steps.push({ command, result: "skipped" });
       continue;
     }
     const before = new Set(untrackedFiles(checkout, gitRun));
-    const { status, output } = run(checkout, generator);
+    const { status, output } = run(checkout, argv);
     if (status !== 0) {
-      steps.push({ script, result: "failed", status, output });
+      steps.push({ command, result: "failed", status, output });
       break;
     }
     const changed = lines(git(checkout, ["diff", "--name-only", "--no-renames"], gitRun));
@@ -384,12 +317,12 @@ export function runGenerators(
     if (created.length) git(checkout, ["add", "--", ...created], gitRun);
     for (const file of [...changed, ...created]) touched.add(file);
     if (gitRaw(checkout, ["diff", "--cached", "--quiet"], gitRun).ok) {
-      steps.push({ script, result: "nothing" });
+      steps.push({ command, result: "nothing" });
       continue;
     }
-    const message = `${basename(plan)}: ${generatorCommand(generator)}${trailer ? `\n\n${trailer}` : ""}`;
+    const message = `${basename(plan)}: ${command}${trailer ? `\n\n${trailer}` : ""}`;
     git(checkout, ["commit", "--quiet", "-m", message], gitRun);
-    steps.push({ script, result: "committed", sha: git(checkout, ["rev-parse", "--short", "HEAD"], gitRun) });
+    steps.push({ command, result: "committed", sha: git(checkout, ["rev-parse", "--short", "HEAD"], gitRun) });
   }
   return steps;
 }
@@ -522,9 +455,8 @@ export const cli = defineCli({
           value: "PLAN",
           check: (plan) => plan.trim() !== "" || "a plan id or file name",
           help:
-            "after a clean merge, run the post-merge generators in order (`generate:word` only when a picked commit or an\n" +
-            "earlier generator wrote `src/forms/word.peggy`, `english-helper-wordnet` only when one wrote a lexicon file it\n" +
-            "reads) and commit each one that wrote anything alone, as `<PLAN's file name>: npm run <script> [-- args]`;\n" +
+            "after a clean merge, run the generators of `generators.afterUnitMerge` in .runner/project.json in\n" +
+            "order (one with `paths` only when a picked commit or an earlier generator wrote one of them) and commit each one that wrote anything alone, as `<PLAN's file name>: npm run <script> [-- args]`;\n" +
             "prints `<script>: committed <sha>` or `<script>: nothing` for each, and stops at a failing one, leaving its\n" +
             "writes uncommitted. Give it on the last merge call of a phase only",
         },
@@ -662,12 +594,12 @@ export async function main(argv: readonly string[], cwd = process.cwd(), io: Cli
       }
       if (generate !== undefined) {
         const picked = lines(git(checkout, ["rev-list", "--reverse", `${before}..HEAD`], gitRun));
-        for (const step of runGenerators(checkout, generate, trailer, picked, undefined, gitRun)) {
-          if (step.result === "committed") console.log(`${step.script}: committed ${step.sha}`);
+        for (const step of runGenerators(checkout, generate, trailer, picked, readProjectSettings(checkout), undefined, gitRun)) {
+          if (step.result === "committed") console.log(`${step.command}: committed ${step.sha}`);
           else if (step.result === "failed") {
-            console.error(`${step.script}: failed (exit ${step.status}); its writes are left uncommitted\n${outputTail(step.output)}`);
+            console.error(`${step.command}: failed (exit ${step.status}); its writes are left uncommitted\n${outputTail(step.output)}`);
             return 1;
-          } else console.log(`${step.script}: ${step.result}`);
+          } else console.log(`${step.command}: ${step.result}`);
         }
       }
     } else if (parsed.command === "remove") {

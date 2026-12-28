@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "4dc08e50ba001efc",
+  "sceneHash": "b5652f78ab59082a",
   "scenes": {
     "snapshot": {
       "tree": {
@@ -10,6 +10,7 @@
           "file.txt": "one",
           "wt/unit/.git": "gitdir: <root>/.git/worktrees/unit\n",
           "wt/unit/.gitignore": "tmp/\nwt/\n",
+          "wt/unit/.runner/project.json": "{\"version\":1,\"name\":\"scene\",\"worktrees\":{\"link\":[\"node_modules\",\".venv\"],\"copy\":[\"tmp/cache\",\"tmp/state\"],\"make\":[\"tmp/scratch\"],\"unitLeaves\":[\"tmp/state/verify-baseline.json\",\"tmp/state/engine-diff.json\",\"tmp/state/*/\",\"tmp/state/*.jsonl\"]},\"checks\":{\"full\":{\"command\":[\"make\"]}}}",
           "wt/unit/file.txt": "edited",
           "wt/unit/tmp/state/other.json": "{}"
         }
@@ -24,7 +25,7 @@
           ],
           "ok": true,
           "out": "8e2ec7d75de7dde83d62a7158d9cf9282e569b0d",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -35,7 +36,7 @@
           ],
           "ok": true,
           "out": "fa26d91824994c0b667aa4b220b5ff5b049319b2\n",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -47,7 +48,7 @@
           ],
           "ok": true,
           "out": "<root>/.git\n",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -62,7 +63,7 @@
           "ok": false,
           "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -77,7 +78,7 @@
           "ok": false,
           "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -89,7 +90,7 @@
           ],
           "ok": true,
           "out": "<root>/.git\n",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -104,7 +105,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -116,7 +117,7 @@
           ],
           "ok": true,
           "out": "<root>/.git\n",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.git",
@@ -127,7 +128,7 @@
           ],
           "ok": true,
           "out": "8e2ec7d75de7dde83d62a7158d9cf9282e569b0d",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -139,7 +140,7 @@
           ],
           "ok": true,
           "out": "<root>/.git\n",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -153,7 +154,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.git",
@@ -165,7 +166,7 @@
           ],
           "ok": true,
           "out": "worktree <root>\nHEAD 8e2ec7d75de7dde83d62a7158d9cf9282e569b0d\nbranch refs/heads/main\n\nworktree <root>/wt/unit\nHEAD fa26d91824994c0b667aa4b220b5ff5b049319b2\nbranch refs/heads/unit",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -177,7 +178,7 @@
           ],
           "ok": true,
           "out": "<root>/.git\n",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -192,7 +193,7 @@
           "ok": false,
           "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -207,7 +208,7 @@
           "ok": false,
           "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
           "reason": "other",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -219,7 +220,7 @@
           ],
           "ok": true,
           "out": "<root>/.git\n",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.gitRaw",
@@ -235,7 +236,7 @@
           "ok": false,
           "out": "fatal: invalid reference: nosuch",
           "reason": "no-such-ref",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         },
         {
           "runner": "clean.git",
@@ -246,7 +247,7 @@
           ],
           "ok": true,
           "out": "fa26d91824994c0b667aa4b220b5ff5b049319b2",
-          "tree": "092de6fdadd553db"
+          "tree": "e4c06e756a8e971a"
         }
       ]
     },

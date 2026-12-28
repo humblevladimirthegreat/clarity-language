@@ -3,9 +3,9 @@
 What the queue runner may not take for granted about the repo it runs is in one tracked file, `.runner/project.json`. Its schema is `settingsSchema` in `scripts/lib/project-settings.ts`. The runner's own settings (`parallel`, `ceiling` and the rest) are in the [store](procedures/queues.md#the-settings), since they change while it runs.
 
 - **A missing setting.** One with a default may be left out. Without a required one (`version`, `name`, `checks.full.command`), or with a key the schema doesn't know, the runner refuses to start and names it.
-- **Whose file counts.** The runner reads the main checkout's file, never that of a branch it checks, so no branch changes its own gate.
+- **Whose file counts.** The runner reads the main checkout's file, never that of a branch it checks, so no branch changes its own gate. What decides no check is read from the checkout at hand: what a worktree gets, from the one it is made from, and the generators after a unit merge, from the one the leaf's commits join.
 - **When a change takes effect.** The file counts as the runner's code, so a change on `main` takes effect at the next [reload](procedures/queues.md#reload).
-- **What reads it so far:** the launch's check, the gate, the merge, `land` and `optimize`. A new worktree, the areas and the rest still use constants in the code, and a test keeps the two the same.
+- **What reads it so far:** the launch's check, the gate, the merge, `land`, `optimize`, a new worktree and the generators after a unit merge. The package step, the areas and the rest still use constants in the code, and a test keeps the two the same.
 
 ## The settings
 
@@ -22,7 +22,7 @@ What the queue runner may not take for granted about the repo it runs is in one 
 | `shared.hubs` | none | the paths a tool rewrites across the repo, where two runs overlap |
 | `shared.generated`, `shared.tests` | none | the files whose changed lines don't count toward an area |
 | `worktrees.link`, `worktrees.copy`, `worktrees.make` | none | what a new worktree links from the main checkout, what it copies, and the empty folders it gets |
-| `worktrees.unitLeaves` | none | what a leaf's worktree doesn't copy, and reads from its parent checkout |
+| `worktrees.unitLeaves` | none | patterns of what a leaf's worktree doesn't copy: records it reads from its parent checkout, and what is that checkout's alone |
 | `worktrees.unitIgnores` | none | the files whose uncommitted change doesn't keep a leaf's worktree from being made |
 | `checks` | `checks.full` is required | [the checks](#checks) |
 | `generators.afterUnitMerge` | none | commands run in order once a leaf's commits are on the story's branch |

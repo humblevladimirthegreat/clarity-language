@@ -41,8 +41,8 @@ describe("unit-worktree add, refusals", () => {
 
   it("lets an uncommitted TODO.md through, and nothing else", () => {
     const entries = [{ code: " M", path: "TODO.md" }, { code: " M", path: "a.txt" }, { code: "M ", path: "docs/TODO.md" }];
-    assert.deepEqual(blockingChanges(entries.slice(0, 1)), []);
-    assert.deepEqual(blockingChanges(entries), entries.slice(1));
+    assert.deepEqual(blockingChanges(entries.slice(0, 1), ["TODO.md"]), []);
+    assert.deepEqual(blockingChanges(entries, ["TODO.md"]), entries.slice(1));
   });
 
   it("refuses an existing branch or a bad ID before making any worktree", () => {
@@ -100,9 +100,10 @@ describe("unit-worktree merge", () => {
 });
 
 describe("unit-worktree merge --generate", () => {
-  /** `steps` with each commit's short sha checked and replaced by `<sha>`. */
+  /** `steps` with each command as its npm script, and each commit's short sha checked and replaced by `<sha>`. */
   const shaless = (steps: GeneratorStep[]) =>
-    steps.map((step) => {
+    steps.map(({ command, ...rest }) => {
+      const step = { script: command.split(" ")[3], ...rest };
       if (step.result !== "committed") return step;
       assert.match(step.sha, /^[0-9a-f]{7,}$/);
       return { ...step, sha: "<sha>" };
@@ -127,9 +128,9 @@ describe("unit-worktree merge --generate", () => {
     assert.deepEqual(first.scripts, ["grammar-sets", "grammar-rows", "grammar-exceptions", "unassigned-rows", "page-readers", "cheat-sheet-blocks", "realizer-tables"]);
     assert.deepEqual(first.ran, [
       "add -u -- a.txt",
-      `commit --quiet -m plan-x: npm run grammar-rows -- --render --write\n\n${trailer}`,
+      `commit --quiet -m plan-x: npm run -s grammar-rows -- --render --write\n\n${trailer}`,
       "add -- docs/new.md",
-      `commit --quiet -m plan-x: npm run page-readers -- --write\n\n${trailer}`,
+      `commit --quiet -m plan-x: npm run -s page-readers -- --write\n\n${trailer}`,
     ]);
   });
 
@@ -143,7 +144,7 @@ describe("unit-worktree merge --generate", () => {
       { script: "unassigned-rows", result: "failed", status: 3, output: "boom\n" },
     ]);
     assert.deepEqual(second.scripts, ["grammar-sets", "generate:word", "grammar-rows", "grammar-exceptions", "unassigned-rows"]);
-    assert.deepEqual(second.ran, ["add -- src/generated/word-parser.js", "commit --quiet -m plan-y.md: npm run generate:word"]);
+    assert.deepEqual(second.ran, ["add -- src/generated/word-parser.js", "commit --quiet -m plan-y.md: npm run -s generate:word"]);
   });
 
   it("runs generate:word when no picked commit touches word.peggy but grammar-sets writes it, and commits each alone", () => {
@@ -154,9 +155,9 @@ describe("unit-worktree merge --generate", () => {
     ]);
     assert.deepEqual(third.ran, [
       "add -u -- src/forms/word.peggy",
-      "commit --quiet -m plan-z: npm run grammar-sets -- --write",
+      "commit --quiet -m plan-z: npm run -s grammar-sets -- --write",
       "add -u -- src/generated/word-parser.js",
-      "commit --quiet -m plan-z: npm run generate:word",
+      "commit --quiet -m plan-z: npm run -s generate:word",
     ]);
   });
 });

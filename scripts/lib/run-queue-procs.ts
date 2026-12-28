@@ -27,7 +27,7 @@ import { mainCheckoutRoot } from "./token-report-story.ts";
 import { runBranch } from "./plan-paths.ts";
 import { checkoutAt } from "./checkouts.ts";
 import { type GitRun, gitRaw, type GitResult, git } from "./git-run.ts";
-import { seedWorktree } from "./verify-snapshot.ts";
+import { seedWorktree } from "./seed-worktree.ts";
 
 export type AgentRole = "run-merger" | "retro" | "optimization-applier" | "auditor";
 
@@ -590,7 +590,7 @@ export function worktreePath(id: string, root = REPO_ROOT): string {
 /**
  * Makes and seeds the run worktree of a plan from `start` (`main` by default; a landing's `origin/run/<id>`)
  * (docs/meta/procedures/runs.md#running-in-a-worktree): branch `branch` (`run/<id>` by default),
- * node_modules and .venv linked, tmp/cache and tmp/state copied, and tmp/scratch made. The runner then checks the linked node_modules against
+ * seeded as the project's settings say (`seedWorktree`). The runner then checks the linked node_modules against
  * the worktree's own lockfile (`syncWorktree` of run-queue-phases.ts), which replaces the link with the worktree's own
  * when the lockfile needs it. `run` adds the worktree; default: the real git.
  */
@@ -602,7 +602,6 @@ export function makeWorktree(id: string, root = REPO_ROOT, branch: string = runB
   const added = run(root, "worktree", "add", "--no-track", "-b", branch, path, start);
   if (!added.ok) return added;
   seedWorktree(root, path);
-  mkdirSync(join(path, "tmp", "scratch"), { recursive: true });
   return added;
 }
 

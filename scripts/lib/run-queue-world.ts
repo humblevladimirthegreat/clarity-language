@@ -25,7 +25,7 @@ import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicPath, PLANS_ACTIVE_DIR, r
 import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { type CheckRun, type CommandValues, fillCommand } from "./project-checks.ts";
-import { parseProjectSettings, type ProjectSettings, type settingsSchema } from "./project-settings.ts";
+import { parseProjectSettings, PROJECT_SETTINGS_FILE, type ProjectSettings, type settingsSchema } from "./project-settings.ts";
 import { npmScript } from "./run-recording-world.ts";
 import { type AgentLaunch, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { endTrimmed, type GitResult, type GitRun } from "./git-run.ts";
@@ -355,6 +355,11 @@ export const LANDING_PROJECT: ProjectSettings = parseProjectSettings(
     generators: { afterRebase: [{ command: ["npm", "run", "-s", "test-doc-reads", "--", "--write", "--since", "{main}"], writes: ["scripts/lib/test-doc-reads.json"] }] },
   }),
 );
+
+/** The settings file of a scene's checkout, whose new worktrees get what this repo's do. */
+export const WORKTREE_SETTINGS_FILE: Record<string, string> = {
+  [PROJECT_SETTINGS_FILE]: JSON.stringify({ version: 1, name: "scene", worktrees: { link: ["node_modules", ".venv"], copy: ["tmp/cache", "tmp/state"], make: ["tmp/scratch"], unitLeaves: ["tmp/state/verify-baseline.json", "tmp/state/engine-diff.json", "tmp/state/*/", "tmp/state/*.jsonl"] }, checks: { full: { command: ["make"] } } }),
+};
 
 /** The npm script and its arguments that a landing's `check` was asked to run, its placeholders filled in. */
 export function askedScript(command: readonly string[], run: CheckRun): string[] {
