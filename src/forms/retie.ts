@@ -25,8 +25,10 @@ import { elidedTail, gapSides, respellRoundGap, respellTail, type GapHolds } fro
 import { tagParts } from "./form-tag.js";
 import { fragmentLetters, hasNativeLetters, isBareRoot, joinTarget, memberSpelling, tagAfter, type MemberRef } from "./fragments.js";
 import { mapInventory, type FormsMap } from "./map.js";
+import { oldNameLabels } from "./name-labels.js";
 import { UnspelledWord } from "./parts.js";
-import { respellTextWord, sourceParser, stemOf, textWords, type Inventory } from "./respell.js";
+import { DEFAULT_INVENTORY, respellTextWord, respellWordAlone, sourceParser, stemOf, textWords, type Inventory } from "./respell.js";
+import { memberSpelling as spellingUnder } from "./set-jobs.js";
 import { DEFAULT_WORD_PARSER, type WordParser } from "./word.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 
@@ -127,6 +129,18 @@ function markedEnglishLine(word: string, ctx: FormsRetieContext): string | undef
   return moved === inner ? undefined : `spelled like English, with a mark against it; left as written (${inner} → ${moved})`;
 }
 
+/** Why a resume that no earlier word of its text spells is left for a person: its stem holds a hook that the map moves (`vowurolar`, as `vowurolal` shows it), and a resume alone does not say so. */
+function resumeLine(word: string, ctx: FormsRetieContext): string | undefined {
+  const spelling = (ending: typeof ENDING.resume | typeof ENDING.concrete, parser: WordParser): string => spellingUnder("parser.WORD_ENDING_CONSTRUCTIONS", ending, parser.inventory);
+  const resume = spelling(ENDING.resume, ctx.source);
+  if (!word.endsWith(resume)) return undefined;
+  const stem = word.slice(0, -resume.length);
+  const resumed = stem + spelling(ENDING.concrete, ctx.source);
+  if (tryParseWord(resumed, ctx.source)?.family.kind !== "content") return undefined;
+  const next = respellWordAlone(resumed, DEFAULT_INVENTORY, ctx.inventory);
+  return next === stem + spelling(ENDING.concrete, ctx.tree) ? undefined : `a resume with no earlier word in its text, on a stem the map may move (${resumed} → ${next}); left as written`;
+}
+
 /** Whether the old grammar reads `word`, or it is a wrong form that a row's witness shows, or a dictionary compound's bare stem that the map moves (`erulalogoba`), which is no word alone. */
 export function readsBefore(word: string, ctx: FormsRetieContext): boolean {
   return ctx.witnesses?.has(word) === true || ctx.inventory.stems?.has(word) === true || tryParseWord(word, ctx.source) !== undefined;
@@ -205,7 +219,11 @@ export function respellWords(text: string, ctx: FormsRetieContext, at = 0, chang
       lines?.push({ level: "review", index: at + start, text: word, detail: `its parts cannot be placed, so it is not respelled: ${error.message}` });
       continue;
     }
-    if (next === parsed.raw) continue;
+    if (next === parsed.raw) {
+      const detail = lines && resumeLine(word, ctx);
+      if (detail) lines.push({ level: "review", index: at + start, text: word, detail });
+      continue;
+    }
     if (filled !== undefined) {
       const back = unfillSelfChange(slot, filled, next);
       invariant(back !== null, () => `a respelled name slot keeps its slot: ${slot} (${next})`);
@@ -333,7 +351,7 @@ function respellTerm(text: string, ctx: FormsRetieContext, at: number, changes: 
 }
 
 /** What a wrong form alone looks like, and a name in code does not: it starts with a role letter, or is a hook with an ending. */
-const WRONG_FORM_RE = /^(?:(?:th|[bdghvwxyz])[a-z]*[aeou][a-z]*|[aeou]{1,3}[^aeou\W\d_]{1,3})$/; // form: the letters of any role letter, vowel and ending
+export const WRONG_FORM_RE = /^(?:(?:th|[bdghvwxyz])[a-z]*[aeou][a-z]*|[aeou]{1,3}[^aeou\W\d_]{1,3})$/; // form: the letters of any role letter, vowel and ending
 
 /** Ageben that English quotes in “ ”, less the mark a sentence closes on inside them (*the name “onuren.”*). */
 const QUOTED_RE = /“([a-z][^“”`\n]*?)([.,!?]*)”/g;
@@ -350,8 +368,8 @@ function respellQuoted(prose: string, ctx: FormsRetieContext, at: number, change
 /** Lists each Ageben word that emphasised English names with no mark on it (*Denied, told by azozon*), as a tool prints it. */
 function listBareWords(prose: string, ctx: FormsRetieContext, at: number, lines: FormsRetieLine[]): void {
   const blank = (text: string): string => text.replace(/[^\n]/g, " ");
-  // What stands outside `*…*`, and a quote in “ ”, which is read above.
-  const emphasised = prose.replace(QUOTED_RE, blank).replace(/(\*[^*\n]+\*)|[^*]+|\*/g, (part, own: string | undefined) => own ?? blank(part));
+  // What stands outside `*…*` and `**…**`, and a quote in “ ”, which is read above. A mark that no other closes opens nothing.
+  const emphasised = prose.replace(QUOTED_RE, blank).replace(/((\*{1,3})(?=\S)[^*\n]+(?<=\S)\2)|[^*]+|\*+/g, (part, own: string | undefined) => own ?? blank(part));
   for (const { 0: word, index } of emphasised.matchAll(/(?<![A-Za-z0-9_'#/.{=-])[a-z]{5,}(?![A-Za-z0-9_'/(}=-]|\.[a-z])/g)) {
     if (ctx.english.has(word) || TOOL_WORDS.has(word) || tryParseWord(word, ctx.source) === undefined) continue;
     const next = respellWords(word, ctx);
@@ -509,8 +527,19 @@ export function nameMoves(changes: readonly FormsRetieChange[], ctx: FormsRetieC
   return names;
 }
 
-/** A page's English with each name in `names` moved: its prose, translations, word banks, morph lines, glosses and agent summaries. */
-export function respellEnglishNames(page: string, names: ReadonlyMap<string, string>): { text: string; changes: number } {
-  const { text, changes } = followProse(page, { names: new Map(names), words: new Map() });
-  return { text, changes: changes.length };
+/**
+ * A page, or a Markdown string, with each name in `names` moved: in its prose, translations, word banks, morph lines and
+ * agent summaries, and in its code too, where a capitalized name is a gloss label (`z-←Azozon`) or English, since native
+ * text has no capitals. A payload `<…>` stays.
+ */
+export function followNamesInPage(page: string, names: ReadonlyMap<string, string>): { text: string; changes: FormsRetieChange[] } {
+  const moves = new Map(names);
+  return followProse(page, { names: moves, words: new Map(), house: moves });
+}
+
+/** A `review` line for each name label of `text` that still ends as the map's `named` ending did: of a name that no word of the pages spells, so that nothing moves it. */
+export function listOldNameLabels(text: string, ctx: FormsRetieContext): FormsRetieLine[] {
+  const named = ctx.moved.get(`parser.WORD_ENDING_CONSTRUCTIONS.${ENDING.named}`);
+  if (!named) return [];
+  return oldNameLabels(text, named.from, named.to, NOT_NAMES).map(({ label, index }) => ({ level: "review", index, text: label, detail: "a name's gloss label on the old named ending, and no page spells the name; not respelled" }));
 }

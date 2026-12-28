@@ -68,7 +68,9 @@ describe("retie-forms", () => {
     const page = pageWith(named);
     const { text, changes, missed } = respellMorphNameLabels(page, map);
     assert.equal(text, pageWith(concrete));
-    assert.deepEqual([changes, missed], [1, 0]);
+    assert.deepEqual([changes, missed], [1, []]);
+    const cell = (ending: string): string => `| Ageben | Morph |\n|---|---|\n| \`zazozo${concrete} vowuro${named}.\` | z-Azozo${ending} \\| v-walk |\n`;
+    assert.equal(respellMorphNameLabels(cell(named), map).text, cell(concrete));
     assert.equal(respellMorphNameLabels(page, { ...map, sets: [] }).text, page);
   });
 
@@ -88,7 +90,7 @@ describe("retie-forms", () => {
     assert.equal(quotes("joins.md", `In an idea, \`-${concrete}\`.`), undefined);
   });
 
-  it("lists a line where an old word still stands, and none for a word with a review line, a swap, a comment or a name in code", () => {
+  it("lists a line where an old word or an old name label still stands, and none for a word with a review line, a swap, a comment or a name in code", () => {
     const changes = [{ from: "zuba", to: "zubo" }, { from: "zubo", to: "zuba" }, { from: "hal", to: "han" }];
     const page = { file: `${REPO_ROOT}/docs/a.md`, before: "`zuba` zubo\nzuba left\nzuba named\n<!-- zuba -->\n`zuba` and zuba\nhal", after: "`zubo` zuba\nzuba left\nzuba named\n<!-- zuba -->\n`zubo` and zuba\nhal", changes, named: new Set([3]) };
     const code = 'const zuba = 1; // zuba\nsay("\\nzuba", zuba);\n';
@@ -98,6 +100,9 @@ describe("retie-forms", () => {
       whole: ["docs/a.md:2  zuba  zuba left", 'src/a.ts:2  zuba  say("\\nzuba", zuba);'],
       english: ["docs/a.md:6  hal  hal"],
     });
+    const label = "A resume is `z-←Onuren`.\n`z-←Onuren`\n`z-Ageben`, Onuren";
+    const glosses = { file: `${REPO_ROOT}/docs/b.md`, before: label, after: label, changes: [], named: new Set([2]) };
+    assert.deepEqual(formsLeftovers([glosses], new Set(["onuren"]), { from: "n", to: "l" }).whole, ["docs/b.md:1  onuren  A resume is `z-←Onuren`."]);
   });
 
   it("moves the id of a heading that spells a moved form, never a pinned one, keyed by page", () => {

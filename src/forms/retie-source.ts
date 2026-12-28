@@ -35,12 +35,13 @@ import { classifyAgebenSpan } from "../lint/ageben-docs.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { respellRoundGap, type GapHolds } from "./elided.js";
 import { headingIdRenames } from "../retie/anchors.js";
-import { followNames, followProse } from "../retie/follow.js";
+import { followNames } from "../retie/follow.js";
 import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, rewritableClass, sourceLiterals, vueLiterals, type SourceLiteral } from "../retie/source.js";
 import { transformMarkdown } from "../retie/tokens.js";
 import { quotesOf } from "./moved-text.js";
 import { respellWitness, WitnessRecord } from "./witness.js";
-import { nameMoves, respellMarkdownForms, respellWords, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
+import { followNamesInPage, listOldNameLabels, nameMoves, respellMarkdownForms, respellWords, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
+import { setForms } from "./word-shape.js";
 import { type Reading, readingOf, GAP_RE, respellLoneWords, namesForm, CODE_WORDS, ENGLISH_HOOKS } from "./lone-words.js";
 
 /** What a source file may quote, as the walk moved it: a page by its name (`restrictors.md`), the rows' messages, and the wrong forms of the rows' witnesses. */
@@ -356,6 +357,30 @@ function respellBareEndings(text: string, ctx: FormsRetieContext, changes: Forms
   });
 }
 
+/** Short words with a comma between, as a help text lists the word endings (*l, n, rl*). */
+const LETTER_LIST_RE = /(?<![A-Za-z'-])[a-z]{1,2}(?:, (?:(?:and|or) )?[a-z]{1,2})+(?![A-Za-z'-])/g;
+
+/** Lists each list of the word endings, bare, that holds one the map moves: no tag and no `-` says that its letters are endings. */
+function listEndingLists(text: string, ctx: FormsRetieContext): FormsRetieLine[] {
+  const endings = new Set<string>(Object.values(setForms("parser.WORD_ENDING_CONSTRUCTIONS", ctx.source.inventory)));
+  const moves = endingMoves(ctx);
+  return [...text.matchAll(LETTER_LIST_RE)].flatMap(({ 0: list, index }) => {
+    const items = list.split(/, (?:and |or )?/);
+    const moved = items.filter((item) => moves.has(item));
+    if (moved.length === 0 || new Set(items).size === 1 || !items.every((item) => endings.has(item))) return [];
+    return [{ level: "review" as const, index, text: list, detail: `a list of word endings with no mark; not respelled (${[...new Set(moved)].map((item) => `${item} → ${moves.get(item)!}`).join(", ")})` }];
+  });
+}
+
+/** Lists what an HTML comment of a Markdown string holds that the map would move, since a comment is not walked: in a test it may be what the test reads. */
+function listInComments(text: string, ctx: FormsRetieContext): FormsRetieLine[] {
+  return [...text.matchAll(/<!--(?!\s*(?:gloss|Agent summary):)([\s\S]*?)-->/g)].flatMap((comment) => {
+    const moved: FormsRetieChange[] = [];
+    respellLoneWords(comment[1]!, ctx, 3, moved, [], comment.index + 4);
+    return moved.map(({ from, to, index }) => ({ level: "review" as const, index, text: from, detail: `in a comment, which is not walked; not respelled (${from} → ${to})` }));
+  });
+}
+
 /** A text that is Ageben, respelled: what stands between `« »` apart from the words around it, whose marks no word holds. */
 function respellQuotedWords(text: string, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
   return text.replace(/[^«»]+/g, (part, index: number) => respellWords(part, ctx, index, changes, lines));
@@ -451,6 +476,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       respelled = transformMarkdown(md.text, 0, (code) => code, (prose, at) => respellLoneWords(prose, ctx, isTest || isMessage ? 3 : Infinity, moved, kept, at, text, isTest || isGrammar), { htmlCode: true });
       listed(kept);
       if (isTest) respelled = respellBareEndings(respelled, ctx, moved);
+      if (isTest || isGrammar) listed(listInComments(text, ctx));
       // A message's untagged endings are respelled below.
       listed(isTest || isMessage ? md.lines.filter((l) => !/^-[a-z]+$/.test(l.text)) : md.lines);
     } else {
@@ -477,6 +503,9 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
     // A row's summary starts with the form it is of (`al including`, `yal yel rhetorical question`, `-rl stand-in`).
     if (field?.name === "summary") {
       const forms = value.split(" ").findIndex((word) => !namesForm(word, ctx) && !(word.length === 3 && readingOf(word, ctx)?.kind === "ageben"));
+      // `on` and `an` at its start may be the row's hook or English.
+      const first = value.split(" ")[0]!;
+      if (ENGLISH_HOOKS.has(first) && respellWords(first, ctx) !== first) listAt(place, [{ level: "review", index: 0, text: first, detail: `a hook spelled like English, at the start of a row's summary; not respelled (${first} → ${respellWords(first, ctx)})` }]);
       const head = forms > 0 ? value.split(" ").slice(0, forms).join(" ") : "";
       if (head !== "" && respelled.startsWith(head)) {
         respelled = respellWords(head, ctx, 0, moved) + respelled.slice(head.length);
@@ -484,6 +513,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       }
       respelled = respellBareEndings(respelled, ctx, moved);
     }
+    listed(listEndingLists(text, ctx));
     place.value = respelled.slice(lead ? respelled.indexOf("0") + 1 : 0, tail ? respelled.lastIndexOf("0") : undefined);
     place.local.push(...own(moved));
     if (isGrammar) {
@@ -518,9 +548,10 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       place.value = `${id![1] ?? ""}${nextId}`; // fallback: an id with no page before it
       local.push({ from: id![2]!, to: nextId, index: 0 });
     } else if (!place.settled) {
-      const followed = isMarkdown(place.value) ? followProse(place.value, { names: moved, words: new Map() }) : followNames(place.value, moved);
+      const followed = isMarkdown(place.value) ? followNamesInPage(place.value, moved) : followNames(place.value, moved);
       place.value = followed.text;
       local.push(...followed.changes);
+      listAt(place, listOldNameLabels(place.value, ctx));
     }
     if (local.length === 0) continue;
     const body = encodeValue(decoded, place.value);
@@ -555,6 +586,7 @@ export function respellTextForms(text: string, ctx: FormsRetieContext, names: Re
     changes.push(...own.map((change) => ({ ...change, index: at + change.index })));
     lines.push(...kept.map((line) => ({ ...line, index: at + line.index })));
     changes.push(...followed.changes.map((change) => ({ ...change, index: at + change.index })));
+    lines.push(...listOldNameLabels(followed.text, ctx).map((line) => ({ ...line, index: at + line.index })));
     return followed.text;
   });
   return { text: cells.join(""), changes, lines };

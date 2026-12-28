@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { lintWordBankMarkdown } from "../lint/word-bank-docs.js";
 import { drillContext, tradedTables } from "./drill.js";
 import type { FormsMap } from "./map.js";
-import { formsRetieContext, mapProblems, nameMoves, respellEnglishNames, respellMarkdownForms, respellWords } from "./retie.js";
+import { formsRetieContext, listOldNameLabels, mapProblems, nameMoves, followNamesInPage, respellMarkdownForms, respellWords } from "./retie.js";
 import { respellSourceForms } from "./retie-source.js";
 import { memberText } from "./set-jobs.js";
 import { written } from "./test-spelling.js";
@@ -216,6 +216,21 @@ describe("respellMarkdownForms on a trade of concrete and named", () => {
     assert.deepEqual(lines.map((line) => line.text).sort(), [old, syllable, wrong].sort());
   });
 
+  it("lists a word in emphasis after bold on its line, and none between two emphases", () => {
+    const old = before("alazun");
+    const page = `- **An open ending names what it waits on:** such as *by hearsay from ${old}*, so the two know. ${old} is *not marked*.\n`;
+    const { text, lines } = respellMarkdownForms(page, ctx);
+    assert.equal(text, page);
+    assert.deepEqual(lines.map((line) => [line.text, line.index]), [[old, page.indexOf(old)]]);
+  });
+
+  it("lists a resume of a hook compound that no earlier word of its text spells", () => {
+    const verb = before("vowurolal");
+    const resume = verb.slice(0, -CONCRETE.length) + RESUME;
+    assert.deepEqual(respellMarkdownForms(`\`${before("zazozon")} ${resume}.\``, ctx).lines.map((line) => line.text), [resume]);
+    assert.deepEqual(respellMarkdownForms(`\`${before("zazozon")} ${verb}. ${before("zalazun")} ${resume}.\``, ctx).lines, []);
+  });
+
   it("lists an Ageben word a command holds, and leaves it", () => {
     const page = `\`node scripts/reading.mjs solve FILE '${before("yel zuwen vowurol.")}'\``;
     const result = respellMarkdownForms(page, ctx);
@@ -269,9 +284,17 @@ describe("a name's English under a trade of concrete and named", () => {
   it("moves it in prose, a gloss and a string's English, and leaves a foreign payload", () => {
     const names = moves(inSpans("`zazozon vowurol.`", before));
     const page = (name: string) => `${name}'s two ${name}s.\n\n> z-${name} | v-walk\n>\n> "${name} walks."\n\n<!-- Agent summary: *${name}* and \`z@<${NAME}>\`. -->\n`;
-    assert.equal(respellEnglishNames(page(NAME), names).text, page(MOVED));
+    assert.equal(followNamesInPage(page(NAME), names).text, page(MOVED));
     const source = (name: string, word: string) => `const a = ["${name} walks to z@<${NAME}>.", "Say \`${word}\` for *${name}*."];\n`;
     assert.equal(respellSourceForms(source(NAME, before("zazozon")), "x.ts", ctx, names).text, source(MOVED, afterEndings("zazozol")));
+  });
+
+  it("moves it in any code span and in a table cell, a resumed label alone too, and lists a label whose name no page spells", () => {
+    const names = moves(inSpans("`zazozon vowurol.`", before));
+    const page = (name: string) => `A resume is \`z-←${name}\`, a call \`y-${name}\`, in English \`*${name}*\`.\n\n| Ageben | Morph |\n|---|---|\n| \`x\` | \`z-${name} \\| v-walk\` |\n\n\`d<${NAME}>\`\n`;
+    assert.equal(followNamesInPage(page(NAME), names).text, page(MOVED));
+    const labels = `\`z-${MOVED}\` and \`b-${before("Onuren")}-x-${MOVED}\`, \`z-Ageben\`, e-Mail`;
+    assert.deepEqual(listOldNameLabels(labels, ctx).map((line) => [line.level, line.text]), [["review", `${before("Onuren")}-x-${MOVED}`]]);
   });
 
   it("leaves a word bank its check accepts under the trade", () => {
@@ -280,7 +303,7 @@ describe("a name's English under a trade of concrete and named", () => {
     const cycle = new Map([[CONCRETE, NAMED], [NAMED, CONCRETE]]);
     const tables = tradedTables("parser.WORD_ENDING_CONSTRUCTIONS", cycle, drillContext([{ kind: "accept", text: before("zazozon vowurol."), row: "x", file: "x" }]));
     assert.deepEqual(lintWordBankMarkdown(words, tables).map((finding) => finding.english), [NAME]);
-    assert.deepEqual(lintWordBankMarkdown(respellEnglishNames(words, moves(page)).text, tables), []);
+    assert.deepEqual(lintWordBankMarkdown(followNamesInPage(words, moves(page)).text, tables), []);
   });
 });
 describe("mapProblems", () => {

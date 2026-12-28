@@ -53,6 +53,18 @@ export function respellNameLabels(text: string, from: string, to: string): strin
   );
 }
 
+/** A label with the role letter before it, a resume's arrow between (`z-←Azozon`), and each piece of a compound's (`b-Azozo-x-Alazun`). */
+const LABEL_RE = /(?<![A-Za-z-])(?:th|[gb]l|[a-z])-←?((?:[A-Za-z]+-x-)*[A-Z][a-z]+)/g; // form: the letters of any role letter
+
+/** Each name label of `text` that still ends in the `from` spelling of `named`, where it starts. `others` are capitalized words that are no name of the kind. */
+export function oldNameLabels(text: string, from: string, to: string, others: ReadonlySet<string>): { label: string; index: number }[] {
+  return [...text.matchAll(LABEL_RE)].flatMap((match) => {
+    const label = match[1]!;
+    const isOld = label.split("-x-").some((piece) => !others.has(piece) && respellNameLabels(piece, from, to) !== piece);
+    return isOld ? [{ label, index: match.index + match[0].length - label.length }] : [];
+  });
+}
+
 /**
  * `text`'s name labels as the code tables write them (code-respell.ts `codeTables`): from `inventory`'s spelling of
  * `named` to the default inventory's, the code. The gloss index holds its labels so, since it glosses forms in codes;

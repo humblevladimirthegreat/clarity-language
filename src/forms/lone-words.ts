@@ -5,10 +5,11 @@
 import { fillSelf } from "../learner-name.js";
 import { classifyAgebenSpan } from "../lint/ageben-docs.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { TOOL_WORDS, type FormsRetieContext, uncapitalized, PAYLOAD_RES, readsBefore, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieLine, respellWords } from "./retie.js";
+import { TOOL_WORDS, WRONG_FORM_RE, type FormsRetieContext, uncapitalized, PAYLOAD_RES, readsBefore, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieLine, respellWords } from "./retie.js";
+import { endsOn, PLAIN_ENDINGS } from "./word-endings.js";
 
-/** Names in code that read as an Ageben word but are none: a tool's words, a tone, the solver's say test, a manifest's function, a relation's field. */
-export const CODE_WORDS: ReadonlySet<string> = new Set([...TOOL_WORDS, "warn", "ban", "burn", "bunx", "eval", "rel"]);
+/** Names in code that read as an Ageben word but are none: a tool's words, a tone, the solver's say test, a manifest's function, a relation's field; and two that look like a wrong form of one. */
+export const CODE_WORDS: ReadonlySet<string> = new Set([...TOOL_WORDS, "warn", "ban", "burn", "bunx", "eval", "rel", "boolean", "demonym"]);
 
 /** The two hooks that are English function words as well: a file that holds Ageben may hold them as English. */
 export const ENGLISH_HOOKS: ReadonlySet<string> = new Set(["on", "an"]); // form: the English words, whatever hook they spell
@@ -45,8 +46,8 @@ const PAUSE_RE = /(?<=[.?!])(?=\s)/;
 const FRONTED_RE = /(?<![A-Za-z])(?:gl|bl|th|[a-z])[~@^]*(?:<[^<>\n]*>|\[[^[\]]*\]|\([^()]*\))/g;
 /** What no Ageben sentence holds: a path, a heading id, an option (`page.md#before-barl`), words with a mark and no space between them (`yol.yol`), and a letter alone, which is English (*a*). */
 const NOT_WHOLE_RE = /[a-z]-[a-z]|--|[a-z.]\/|#[a-z]|[a-z)\]][.,:][a-z]|(?<![A-Za-z<])[a-z](?=[\s,.?!]|$)/;
-/** A payload, or a word that is no part of a name: `z-Azozon`, `#only-when-never-hal`. */
-const WORD_RE = /<[^<>\n]*>|(?<![A-Za-z'#/-])[a-z]+(?![A-Za-z'-])/g;
+/** A payload, or a word that is no part of a name (`z-Azozon`, `#only-when-never-hal`) or of a longer word (`zre'ebal`, *don't*); a quote mark may stand on each side of it (`'yalazun.'`), and English may make it own something (*xun's denial*). */
+const WORD_RE = /<[^<>\n]*>|(?<![A-Za-z#/-]|[A-Za-z]')[a-z]+(?![A-Za-z-]|'(?!s(?![A-Za-z]))[A-Za-z])/g;
 
 /** A stretch of a text between two signs, where it starts, and whether it is a code span. */
 type Stretch = { text: string; at: number; sign: string; isCode: boolean };
@@ -66,14 +67,16 @@ function stretchesOf(text: string): Stretch[] {
 const isCertain = (word: string, ctx: FormsRetieContext): boolean => word.length > 2 && !CODE_WORDS.has(word) && !ctx.english.has(word) && readsBefore(word, ctx);
 
 /** The words of the closed grammar that English prose uses as its own words. */
-const ENGLISH_FORMS: ReadonlySet<string> = new Set(["on", "an", "or", "am", "um", "er", "hen", "her", "then", "than", "when", "van", "den", "dan", "gun", "won", "wan", "yen", "yam", "bar", "bun", "ban", "dual", "war", "ham", "hum", "dam", "gum", "dim", "wham", "them", "ben", "yarn", "don", "val"]); // form: the English words, whatever form they spell
+const ENGLISH_FORMS: ReadonlySet<string> = new Set(["on", "an", "or", "am", "um", "er", "hen", "her", "then", "than", "when", "den", "dan", "gun", "won", "wan", "yen", "yam", "bar", "bun", "ban", "dual", "war", "ham", "hum", "dam", "gum", "dim", "wham", "them", "ben", "yarn", "don"]); // form: the English words, whatever form they spell
 
-/** Whether a word spelled like English, or a hook of two letters, names a form for certain (`hal`, `ul`): the closed grammar has it, and English prose does not use it. */
-export const namesForm = (word: string, ctx: FormsRetieContext): boolean => {
-  if (!ctx.english.has(word) && word.length > 2) return false;
-  const kind = ENGLISH_FORMS.has(word) || CODE_WORDS.has(word) ? undefined : tryParseWord(word, ctx.source)?.family.kind;
+/** Whether a word is one of the closed grammar, and none that code uses as its own. */
+const isClosedWord = (word: string, ctx: FormsRetieContext): boolean => {
+  const kind = CODE_WORDS.has(word) ? undefined : tryParseWord(word, ctx.source)?.family.kind;
   return kind !== undefined && kind !== "content" && kind !== "number";
 };
+
+/** Whether a word spelled like English, or a hook of two letters, names a form for certain (`hal`, `ul`): the closed grammar has it, and English prose does not use it. */
+export const namesForm = (word: string, ctx: FormsRetieContext): boolean => (ctx.english.has(word) || word.length <= 2) && !ENGLISH_FORMS.has(word) && isClosedWord(word, ctx);
 
 /** The hooks that English writes side by side (*or an*, *am on*). */
 const ENGLISH_PAIRED: ReadonlySet<string> = new Set([...ENGLISH_HOOKS, "or", "am", "um", "er"]); // form: the English words, whatever hook they spell
@@ -97,7 +100,8 @@ const isHookList = (words: readonly string[], ctx: FormsRetieContext): boolean =
  *
  * What stays though the map would move it is a `review` line, when `whole`, the text that `text` is a part of, holds
  * other Ageben: a stretch of English-spelled words only, a short word, and an English-spelled word right beside an
- * Ageben one. With `namesForms`, for a test or a row, so is a form that only English stands beside (*clashes with hal*).
+ * Ageben one. So is a form that only English stands beside, in a code span, and with `namesForms`, for a test or a row,
+ * anywhere (*clashes with hal*), and a wrong form that no grammar reads.
  */
 export function respellLoneWords(text: string, ctx: FormsRetieContext, least: number, changes: FormsRetieChange[], lines: FormsRetieLine[], at = 0, whole = text, namesForms = false): string {
   const besideAgeben = (whole.match(WORD_RE) ?? []).some((word) => isCertain(word, ctx));
@@ -112,13 +116,17 @@ export function respellLoneWords(text: string, ctx: FormsRetieContext, least: nu
   };
 
   /** A stretch that is not read whole, word by word. */
-  const byWord = (stretch: string, start: number, shortest: number): string => {
+  const byWord = (stretch: string, start: number, shortest: number, isCode: boolean): string => {
     const found = [...stretch.matchAll(WORD_RE)].map((match) => ({ word: match[0], at: match.index, reads: !match[0].startsWith("<") && !CODE_WORDS.has(match[0]) && readsBefore(match[0], ctx) }));
     const kept: { word: string; at: number; isForm?: boolean }[] = [];
     let out = "";
     let from = 0;
     for (const [i, one] of found.entries()) {
-      if (!one.reads) continue;
+      if (!one.reads) {
+        // A wrong form that no grammar reads (`zragelxezuyel`), which respellWords lists when it holds a moved spelling.
+        if (one.word.length > 4 && WRONG_FORM_RE.test(one.word) && endsOn(one.word, PLAIN_ENDINGS, ctx.source.inventory) && !CODE_WORDS.has(one.word)) respellWords(one.word, ctx, start + one.at, [], lines);
+        continue;
+      }
       if (one.word.length >= shortest && !ctx.english.has(one.word)) {
         out += stretch.slice(from, one.at) + respellWords(one.word, ctx, start + one.at, changes, ctx.witnesses?.has(one.word) ? lines : undefined);
         from = one.at + one.word.length;
@@ -130,7 +138,7 @@ export function respellLoneWords(text: string, ctx: FormsRetieContext, least: nu
       while (joined(first - 1, first)) first -= 1;
       while (joined(last, last + 1)) last += 1;
       // A form that a test's title or a row's text names, and one a rewrite's gap stands before (`{pos}ol`).
-      const isForm = namesForms && (namesForm(one.word, ctx) || /\{[a-z]+\}$/.test(stretch.slice(0, one.at)));
+      const isForm = (isCode && isClosedWord(one.word, ctx)) || (namesForms && (namesForm(one.word, ctx) || /\{[a-z]+\}$/.test(stretch.slice(0, one.at))));
       if (isForm) kept.push({ word: one.word, at: start + one.at, isForm });
       else if (!ctx.english.has(one.word) || found.slice(first, last + 1).some(({ word }) => isCertain(word, ctx))) kept.push({ word: one.word, at: start + one.at });
     }
@@ -145,19 +153,19 @@ export function respellLoneWords(text: string, ctx: FormsRetieContext, least: nu
     return own.some((word) => !ctx.english.has(word) && (word.length >= shortest || (words.length > 1 && word.length > 2)));
   };
 
-  const respellStretch = (stretch: string, start: number, shortest: number, linked: ReadonlySet<string>): string => {
+  const respellStretch = (stretch: string, start: number, shortest: number, linked: ReadonlySet<string>, isCode: boolean): string => {
     const reading = NOT_WHOLE_RE.test(stretch) ? undefined : readingOf(stretch, ctx);
     if (reading && (isSentence(stretch, reading, shortest) || linked.has(stretch.trim()))) return respellWords(stretch, ctx, start, changes, lines);
     if (reading?.kind === "spelledSo") {
-      list([{ word: stretch, at: start, isForm: namesForms && reading.words.some((word) => namesForm(word, ctx)) }]);
+      list([{ word: stretch, at: start, isForm: reading.words.some((word) => (isCode && isClosedWord(word, ctx)) || (namesForms && namesForm(word, ctx))) }]);
       return stretch;
     }
     const parts = stretch.split(PAUSE_RE);
-    if (parts.length === 1) return byWord(stretch, start, shortest);
+    if (parts.length === 1) return byWord(stretch, start, shortest, isCode);
     let index = start;
     return parts
       .map((part) => {
-        const next = respellStretch(part, index, shortest, linked);
+        const next = respellStretch(part, index, shortest, linked, isCode);
         index += part.length;
         return next;
       })
@@ -172,7 +180,7 @@ export function respellLoneWords(text: string, ctx: FormsRetieContext, least: nu
     }
     const stretches = stretchesOf(part);
     const linked = linkedWords(stretches, ctx);
-    return stretches.map((one) => respellStretch(one.text, at + index + one.at, one.isCode ? 2 : least, linked) + one.sign).join("");
+    return stretches.map((one) => respellStretch(one.text, at + index + one.at, one.isCode ? 2 : least, linked, one.isCode) + one.sign).join("");
   });
 }
 

@@ -12,26 +12,27 @@ import { dirname, join, relative } from "node:path";
 
 import { CLARITISH_KEYWORDS_FILE, respellKeywordForms } from "../../src/claritish-keywords.js";
 import { parseFormsMap, type FormsMap } from "../../src/forms/map.js";
-import { respellNameLabels } from "../../src/forms/name-labels.js";
+import { oldNameLabels, respellNameLabels } from "../../src/forms/name-labels.js";
 import { extractMorphPairs } from "../../src/lint/morph-gloss-docs.js";
 import { memberJob } from "../../src/forms/set-jobs.js";
 import { ENDING } from "../../src/grammar/jobs.generated.js";
 import { RETIE_DATA_FILES, respellDataCsv } from "../../src/forms/retie-data.js";
-import { formsRetieContext, mapProblems, nameMoves, respellEnglishNames, respellMarkdownForms, type FormsRetieContext, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
+import { followNamesInPage, formsRetieContext, listOldNameLabels, mapProblems, nameMoves, respellMarkdownForms, type FormsRetieContext, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
 import { quotesOf } from "../../src/forms/moved-text.js";
 import { isTestFile, respellSourceForms, respellTextForms } from "../../src/forms/retie-source.js";
 import { WitnessRecord } from "../../src/forms/witness.js";
 import { headingIdRenames } from "../../src/retie/anchors.js";
 import { fixtureFromMarkdown, fixtureToMarkdown } from "../../src/retie/fixtures.js";
 import { FORMS_RETIE_SKIP_RE, sourceLiterals, vueLiterals } from "../../src/retie/source.js";
+import { NOT_NAMES } from "../../src/lint/stale-names.js";
 import { lineNumberAt } from "../../src/retie/tokens.js";
 import { GRAMMAR_DIR, REPO_ROOT, dataPath } from "../../src/repo-paths.js";
 import { applyMaps, pageKeyOf, rewriteRepo } from "./link-rewrite.ts";
 import { isNoLinkPath } from "./plan-paths.ts";
 import { commonEnglish } from "./retie-steps.ts";
 
-/** Source the closed-form retie never reads: the inventories themselves, the forms tools, and the oracle's test, which hold both spellings. */
-export const FORMS_SOURCE_SKIP = [join(REPO_ROOT, "src", "grammar", "forms"), join(REPO_ROOT, "src", "forms"), join(REPO_ROOT, "scripts", "lib", "retie-forms.ts"), join(REPO_ROOT, "scripts", "lib", "design-search", "oracle.test.ts")];
+/** Source the closed-form retie never reads: the inventories themselves, the forms tools and their tests, and the oracle's test, which hold both spellings. */
+export const FORMS_SOURCE_SKIP = [join(REPO_ROOT, "src", "grammar", "forms"), join(REPO_ROOT, "src", "forms"), join(REPO_ROOT, "scripts", "lib", "retie-forms.ts"), join(REPO_ROOT, "scripts", "lib", "retie-forms.test.ts"), join(REPO_ROOT, "scripts", "lib", "design-search", "oracle.test.ts")];
 
 /** A module a generator writes, which the retie leaves to it. */
 const GENERATED_RE = /\.generated\.[mc]?ts$/;
@@ -137,36 +138,40 @@ export function pageQuotes(pages: readonly { file: string; before: string; after
   return (page, quote) => readers.get(page)?.(quote);
 }
 
+/** The `named` ending's move, when the map makes one. */
+const namedMove = (map: FormsMap): { from: string; to: string } | undefined => map.sets.find((change) => change.set === "parser.WORD_ENDING_CONSTRUCTIONS")?.moved.find((member) => member.job === memberJob("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named));
+
 /**
  * A page's morph lines with each name label respelled as the map moves the `named` ending (`z-Azozon | v-walk` →
  * `z-Azozol | v-walk`): the morph-gloss lint holds each line to the parser's gloss, which labels a name as it is
- * spelled (name-labels.ts). `missed` counts the lines with a label to move that the page does not hold as extracted.
+ * spelled (name-labels.ts). A table cell writes the `|` between words as `\|`. `missed` holds each morph with a label to
+ * move that the page does not hold as extracted, with the line its example starts on.
  */
-export function respellMorphNameLabels(markdown: string, map: FormsMap): { text: string; changes: number; missed: number } {
-  const named = map.sets.find((change) => change.set === "parser.WORD_ENDING_CONSTRUCTIONS")?.moved.find((member) => member.job === memberJob("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named));
-  if (!named) return { text: markdown, changes: 0, missed: 0 };
+export function respellMorphNameLabels(markdown: string, map: FormsMap): { text: string; changes: number; missed: { morph: string; line: number }[] } {
+  const named = namedMove(map);
+  const missed: { morph: string; line: number }[] = [];
+  if (!named) return { text: markdown, changes: 0, missed };
   let text = markdown;
   let changes = 0;
-  let missed = 0;
   const pairs = extractMorphPairs(markdown).sort((a, b) => b.index - a.index);
-  for (const { morph, index } of pairs) {
-    const respelled = respellNameLabels(morph, named.from, named.to);
-    if (respelled === morph) continue;
-    const at = text.indexOf(morph, index);
-    if (at < 0) {
-      missed += 1;
+  for (const { morph: read, index } of pairs) {
+    if (respellNameLabels(read, named.from, named.to) === read) continue;
+    const morph = [read, read.replaceAll("|", "\\|")].find((one) => text.includes(one, index));
+    if (morph === undefined) {
+      missed.push({ morph: read, line: lineNumberAt(markdown, index) });
       continue;
     }
-    text = `${text.slice(0, at)}${respelled}${text.slice(at + morph.length)}`;
+    const at = text.indexOf(morph, index);
+    text = `${text.slice(0, at)}${respellNameLabels(morph, named.from, named.to)}${text.slice(at + morph.length)}`;
     changes += 1;
   }
   return { text, changes, missed };
 }
 
-/** Where the walk prints its lines. */
 /** A conversation file's witness lines (`+ abodun heard, ahelan saw`), English around bare names, which no sentence reading covers. */
 const respellWitnessLines = (text: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string>): string => text.replace(/^\+ .*$/gm, (line) => respellTextForms(line, ctx, names).text);
 
+/** Where the walk prints its lines. */
 export type FormsRetieOut = { log: (line: string) => void; warn: (line: string) => void; error: (line: string) => void };
 
 /** A text the walk read, before and after, with its respellings and the lines the dry run names for someone to weigh. */
@@ -188,21 +193,24 @@ function readableText(file: string, text: string): string {
 
 /**
  * The old words a respelling leaves standing that no line of the dry run names. The run's own word respellings are the
- * dictionary. Words are compared by their place in the line, so one that another word moved onto is not a leftover.
+ * dictionary, with a name's gloss label by `named`, the move of its ending (`z-←Azozon`), whether or not any word spells
+ * the name. Words are compared by their place in the line, so one that another word moved onto is not a leftover.
  */
-export function formsLeftovers(texts: readonly FormsWalkText[], english: ReadonlySet<string>): FormsLeftovers {
+export function formsLeftovers(texts: readonly FormsWalkText[], english: ReadonlySet<string>, named?: { from: string; to: string }): FormsLeftovers {
   const moves = new Map(texts.flatMap(({ changes }) => changes.map(({ from, to }) => [from.toLowerCase(), to.toLowerCase()] as const)).filter(([from, to]) => from !== to && /^[a-z]{2,}$/.test(from)));
   const wordsOf = (line: string): string[] => line.toLowerCase().match(/[a-z]+/g) ?? [];
   const found: FormsLeftovers = { changed: [], whole: [], english: [] };
-  for (const { file, before, after, named } of texts) {
+  for (const { file, before, after, named: listed } of texts) {
     const old = readableText(file, before).split("\n");
     const written = after.split("\n");
     for (const [at, line] of readableText(file, after).split("\n").entries()) {
-      if (named.has(at + 1)) continue;
+      if (listed.has(at + 1)) continue;
       const [was, now] = [wordsOf(old[at] ?? ""), wordsOf(line)];
       const stood = now.filter((word, k) => moves.has(word) && (was.length === now.length ? was[k] === word : !was.some((from) => moves.get(from) === word)));
+      const labels = named ? oldNameLabels(line, named.from, named.to, NOT_NAMES).map(({ label }) => label.toLowerCase()) : [];
+      stood.push(...labels.filter((label) => !stood.includes(label)));
       if (stood.length === 0) continue;
-      const foreign = stood.filter((word) => !english.has(word));
+      const foreign = stood.filter((word) => labels.includes(word) || !english.has(word));
       const group = foreign.length === 0 ? found.english : old[at] === line ? found.whole : found.changed;
       group.push(`${relative(REPO_ROOT, file)}:${at + 1}  ${[...new Set(foreign.length > 0 ? foreign : stood)].join(" ")}  ${written[at]!.trim().slice(0, 200)}`);
     }
@@ -248,8 +256,8 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
 
   const written: { file: string; text: string }[] = [];
   const texts: FormsWalkText[] = [];
-  const keep = (file: string, before: string, after: string, read: string, { changes, lines }: FormsRetieResult): void => {
-    texts.push({ file, before, after, changes, named: new Set(lines.map(({ index }) => lineNumberAt(read, index))) });
+  const keep = (file: string, before: string, after: string, read: string, { changes, lines }: FormsRetieResult, listed: readonly number[] = []): void => {
+    texts.push({ file, before, after, changes, named: new Set([...lines.map(({ index }) => lineNumberAt(read, index)), ...listed]) });
   };
   const weigh = (level: FormsRetieLevel, where: string, text: string, detail: string): void => {
     const rendered = `${where}  ${level}  \`${text}\`  (${detail})`;
@@ -281,19 +289,23 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
   const names = nameMoves(pages.flatMap(({ result }) => result.changes), ctx);
   for (const { file, raw, page, result } of pages) {
     report(file, page, result);
-    // A page's morph lines: their name labels follow the named ending (a fixture holds none).
-    const labels = fixtures.has(file) ? { text: result.text, changes: 0, missed: 0 } : respellMorphNameLabels(result.text, map);
+    // The names in its English and its gloss labels (a fixture's are its `=` lines and comments).
+    const english = followNamesInPage(result.text, names);
+    if (english.changes.length > 0) out.log(`${rel(file)}  ${english.changes.length} names in its English and its glosses respelled`);
+    total += english.changes.length;
+    // Then a morph line's labels by the ending alone, for a name that no page spells (a fixture holds none).
+    const labels = fixtures.has(file) ? { text: english.text, changes: 0, missed: [] } : respellMorphNameLabels(english.text, map);
     if (labels.changes > 0) out.log(`${rel(file)}  ${labels.changes} morph lines with name labels respelled`);
-    if (labels.missed > 0) weigh("review", rel(file), "morph", `${labels.missed} morph lines with a name label the page does not hold as read`);
     total += labels.changes;
-    // Then the names in its English (a fixture's is its `=` lines and comments).
-    const english = respellEnglishNames(labels.text, names);
-    if (english.changes > 0) out.log(`${rel(file)}  ${english.changes} names in its English respelled`);
-    total += english.changes;
-    const changed = result.changes.length > 0 || labels.changes > 0 || english.changes > 0;
-    const text = !changed ? raw : fixtures.has(file) ? respellWitnessLines(fixtureFromMarkdown(english.text, raw), ctx, names) : english.text;
+    const left = [
+      ...labels.missed.map(({ morph, line }) => ({ line, text: morph, detail: "a morph line with an old name label, which the page does not hold as read; not respelled" })),
+      ...listOldNameLabels(labels.text, ctx).map(({ index, ...one }) => ({ ...one, line: lineNumberAt(labels.text, index) })),
+    ];
+    for (const { line, text, detail } of left) weigh("review", `${rel(file)}:${line}`, text, detail);
+    const changed = result.changes.length > 0 || labels.changes > 0 || english.changes.length > 0;
+    const text = !changed ? raw : fixtures.has(file) ? respellWitnessLines(fixtureFromMarkdown(labels.text, raw), ctx, names) : labels.text;
     if (changed) written.push({ file, text });
-    keep(file, raw, text, page, result);
+    keep(file, raw, text, page, result, left.map(({ line }) => line));
     if (changed && !fixtures.has(file)) respelledPages.push({ file, before: raw, after: english.text });
   }
   // Heading ids spelled from a moved form move with it; every link and `page.md#id` cite follows, as a heading move's do.
@@ -382,7 +394,7 @@ export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieI
   if (options.leftovers) {
     const quiet = (): void => {};
     const { texts, english } = await walkForms(map, inputs, { log: quiet, warn: quiet, error: console.error });
-    reportLeftovers(formsLeftovers(texts, english));
+    reportLeftovers(formsLeftovers(texts, english, namedMove(map)));
     return;
   }
   const walk = await walkForms(map, inputs, console);
