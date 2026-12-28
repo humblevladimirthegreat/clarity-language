@@ -30,6 +30,7 @@
             "--",
             "src",
             "scripts",
+            "runner",
             "docs"
           ],
           "ok": true,

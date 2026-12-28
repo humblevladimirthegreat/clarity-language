@@ -4929,11 +4929,12 @@
   "scripts/lib/meta-docs-code-cites.test.ts": {
     "hash": "a583156380bb",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "470acb9f a63c0d0c 7ba5fd2b b7b0ba0d 34bdf9d9",
-    "tracked": true
+    "tracked": true,
+    "unread": "470acb9f f9ecf083 a63c0d0c d57e9246 d2852f67 ad63ef5a 8cb247eb 877e9adc 7b1af464 7ba5fd2b b7b0ba0d 34bdf9d9"
   },
   "scripts/lib/meta-docs-commands.test.ts": {
     "hash": "3c137edba249",
@@ -4957,14 +4958,16 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-identifiers.test.ts": {
-    "hash": "4c865e087555",
+    "hash": "cb5f1cf92552",
     "reads": [
       "package.json",
+      "runner/src/",
       "scripts/",
       "src/",
       "tsconfig.json"
     ],
-    "tracked": true
+    "tracked": true,
+    "unread": "d57e9246"
   },
   "scripts/lib/meta-docs-paths.test.ts": {
     "hash": "06a35c5be6d3",

@@ -1,12 +1,13 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "ea30e87e44e2c899",
+  "sceneHash": "cdf0e46f11f5aa35",
   "scenes": {
     "stamps": {
       "tree": {
         "dotGit": "folder",
         "files": {
           "package.json": "{ \"scripts\": {} }\n",
+          "runner/src/b.ts": "export {};\n",
           "scripts/a.ts": "// see docs/meta/glosses.md#nope\nexport const A = 1;\n"
         }
       },
@@ -23,11 +24,12 @@
             "--",
             "src",
             "scripts",
+            "runner",
             "docs"
           ],
           "ok": true,
-          "out": "scripts/a.ts\u0000",
-          "tree": "1f3bfcfc74831fbc"
+          "out": "runner/src/b.ts\u0000scripts/a.ts\u0000",
+          "tree": "b9ad323c2b8f319a"
         },
         {
           "runner": "gitRaw",
@@ -43,7 +45,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "1f3bfcfc74831fbc"
+          "tree": "b9ad323c2b8f319a"
         },
         {
           "runner": "gitRaw",
@@ -56,8 +58,8 @@
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "package.json\u0000scripts/a.ts\u0000",
-          "tree": "1f3bfcfc74831fbc"
+          "out": "package.json\u0000runner/src/b.ts\u0000scripts/a.ts\u0000",
+          "tree": "b9ad323c2b8f319a"
         }
       ]
     }
