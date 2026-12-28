@@ -158,7 +158,7 @@ function quotedWord(one: { word: string; start: number }, ctx: FormsRetieContext
  * holder compound and a lateral with the word they are built on). A word that parses as no word is kept as written, and
  * so is one whose parts cannot be placed; each gets a review line when `lines` is given, the first only when it holds a
  * moved spelling and the tree does not read it either ({@link unreadLine}), or is English in marks ({@link markedEnglishLine}). An elided word (`…thal`) is respelled as the
- * words it ends (`respellTail`), a word round a gap (`d…l`) as the words the gap makes (`respellRoundGap`), and a capital a word starts with (`Zazozon`) is kept. A wrong form of the context's
+ * words it ends (`respellTail`), a word round a gap (`d…l`) as the words the gap makes (`respellRoundGap`) and listed as a word that parses as none is when it makes none, and a capital a word starts with (`Zazozon`) is kept. A wrong form of the context's
  * `witnesses` is spelled as the witness is, and listed when that one was left. `own` spells a word by a rule of the
  * caller's instead, or gives undefined for one these rules spell.
  */
@@ -201,8 +201,11 @@ export function respellWords(text: string, ctx: FormsRetieContext, at = 0, chang
         continue;
       }
       const sides = gapSides(word);
-      const round = sides && respellRoundGap(sides, ctx.gap ?? "word", ctx.inventory);
-      if (round) {
+      let round = sides && respellRoundGap(sides, ctx.gap ?? "word", ctx.inventory);
+      // A word that nothing the gap may hold goes on (`vowurolx…`) moves as that word; an English one (`when…`) is no form.
+      if (round === "unfilled" && sides!.back === "" && sides!.front.length > 2 && !ctx.english.has(sides!.front) && tryParseWord(sides!.front, ctx.source))
+        round = { front: respellWordAlone(sides!.front, DEFAULT_INVENTORY, ctx.inventory), back: "" };
+      if (sides && typeof round === "object") {
         // Capitals round a gap are English or a placeholder (`FILE…`).
         if (slot === word) put(start, word, `${round.front}${word.slice(sides.front.length, word.length - sides.back.length)}${round.back}`);
         continue;

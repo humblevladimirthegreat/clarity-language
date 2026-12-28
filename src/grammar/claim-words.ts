@@ -13,6 +13,8 @@ import { invariant } from "../assert.js";
 import { loadClosedWords } from "../closed-words.js";
 import { spellBuilt } from "../forms/code-respell.js";
 import { membersByJob } from "../forms/inventory.js";
+import { memberJobs } from "../forms/set-jobs.js";
+import { tailRoot } from "../forms/word-codes.js";
 import { classify, type ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
 import { senseFormRoot } from "../lexicon-search.js";
@@ -23,7 +25,7 @@ import { checkSlot, slotMatches } from "../parse/slot-match.js";
 import { tryParseWord, unlessRejected } from "../parse/try-parse.js";
 import type { LexWord, Pos } from "../parse/types.js";
 import { ENDING, ROLE } from "./jobs.generated.js";
-import type { GrammarFile, GroupPick, Limit, Place, Slot, SlotRoot, WordGroup, WordPick, WordSlot } from "./types.js";
+import type { GrammarFile, GroupPick, GroupSlot, Limit, Place, Slot, SlotRoot, WordGroup, WordPick, WordSlot } from "./types.js";
 import { WORD_GROUPS } from "./word-groups.js";
 
 /** The fields of a slot that name roots by their letters: a root so named is one the parser may treat apart. */
@@ -195,8 +197,26 @@ export const slotRoots = (slot: WordSlot): string[] =>
 /** Whether a pick names a group; the other kind is a slot of one word. */
 export const isGroupPick = (pick: WordPick): pick is GroupPick => "group" in pick;
 
+/** What may stand between the two vowels of a feeling tail (how-you-feel.md#feeling-word). */
+const HORIZONS = [ENDING.concrete, ENDING.abstract, ENDING.resume] as const;
+
+/** A group's slot as a slot of the rows, its `feelingTail` as the roots so spelled: a stance vowel, a horizon and an urge. */
+function spelledSlot({ feelingTail, ...slot }: GroupSlot): WordSlot {
+  if (!feelingTail) return slot as WordSlot;
+  const roots = feelingTail.flatMap((stance) => HORIZONS.flatMap((horizon) => memberJobs("form.vowelSeries").map((urge) => tailRoot(stance, horizon, urge))));
+  return { ...slot, roots } as WordSlot;
+}
+
+/** A word group with its slots as the rows write one. */
+export type SpelledGroup = Omit<WordGroup, "pick" | "except"> & { pick: WordSlot; except?: readonly WordSlot[] };
+
+/** The word groups, by id, their slots spelled. */
+export const SPELLED_GROUPS: Readonly<Record<string, SpelledGroup>> = Object.fromEntries(
+  Object.entries(WORD_GROUPS as Readonly<Record<string, WordGroup>>).map(([id, { pick, except, ...rest }]) => [id, { ...rest, pick: spelledSlot(pick), ...(except && { except: except.map(spelledSlot) }) }]),
+);
+
 /** The group a pick names. */
-export const groupOf = (pick: GroupPick): WordGroup => WORD_GROUPS[pick.group];
+export const groupOf = (pick: GroupPick): SpelledGroup => SPELLED_GROUPS[pick.group]!;
 
 /** The place a group's words take in a pick. */
 export function placeOf(pick: GroupPick): Place {

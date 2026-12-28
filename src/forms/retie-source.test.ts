@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import type { FormsMap } from "./map.js";
 import { quotesOf } from "./moved-text.js";
-import { formsRetieContext, respellWords } from "./retie.js";
+import { formsRetieContext, respellWords, type FormsRetieLine } from "./retie.js";
 import { respellSourceForms, respellTextForms } from "./retie-source.js";
 import { memberText } from "./set-jobs.js";
 import { written, type JobTrade } from "./test-spelling.js";
@@ -297,6 +297,25 @@ describe("respellSourceForms on a word written round a gap", () => {
     ]);
   });
 
+  it("moves the front of a hook compound before a gap of hooks, and a front that is a word by itself", () => {
+    const hooks = (frame: string, group = "gridHook"): string => claim(frame).replace('kind: "hook", endings: ["resume"]', `group: "${group}"`);
+    moves("src/grammar/x.ts", [
+      [hooks("«zazozon dezahol vowurol»…."), hooks("«zazozol dezahon vowuron»….")],
+      [hooks("«owurol»…."), hooks("«owuron»….")],
+      [hooks("«zazozon dezahol vowuron»….", "stackedHook"), hooks("«zazozol dezahon vowurol»….", "stackedHook")],
+      [hooks("«zazozon dezahol vowurolx»…."), hooks("«zazozol dezahon vowuronx»….")],
+    ]);
+  });
+
+  it("lists a front with a moved form that nothing in the gap makes a word of, and no English one", () => {
+    const { text, lines } = respellSourceForms(claim(before("zv«owurol»… «vezuvel».")), "src/grammar/x.ts", ctx);
+    assert.equal(text, claim(before("zv«owurol»…") + after(" «vezuven».")));
+    assert.deepEqual(lines.map((line) => line.text), [before("zv«owurol»…")]);
+    const kept: FormsRetieLine[] = [];
+    assert.equal(respellWords("warn… when… hold…", formsRetieContext(MAP, new Set([...ENGLISH, "when", "hold"])), 0, [], kept), "warn… when… hold…");
+    assert.deepEqual(kept, []);
+  });
+
   it("lists letters that could be of two forms: a feeling's ending before a hook, or the start of a root", () => {
     const anyWord = (frame: string): string => claim(frame).replace('kind: "hook"', 'group: "word"');
     const { text, lines } = respellSourceForms(anyWord(before("«zazozon vezuyol thudathel»….")), "src/grammar/x.ts", ctx);
@@ -375,6 +394,32 @@ describe("respellSourceForms on a form with only English or a term around it", (
   it("moves the syllable hint of a word in a row's example", () => {
     const hint = (last: string): string => `const a = { examples: ["\`azozo${last}\` = *a-zo-zo${last}*"] };`;
     moves("src/grammar/x.ts", [[hint(NAMED), hint(CONCRETE)]]);
+  });
+});
+
+describe("respellSourceForms on text that repeats a form elsewhere", () => {
+  it("moves the bare endings of a word group's phrases", () => {
+    moves("src/grammar/word-groups.ts", [
+      [`const NO = ["no \`-${NAMED}\`", "no \`-r${CONCRETE}\`", "no \`-x\`", "all"];`, `const NO = ["no \`-${CONCRETE}\`", "no \`-r${NAMED}\`", "no \`-x\`", "all"];`],
+      [`const group = { phrases: ["\`-${CONCRETE}${NAMED}\` word"] };`, `const group = { phrases: ["\`-${NAMED}${CONCRETE}\` word"] };`],
+    ]);
+  });
+
+  it("moves a foreign payload that repeats an Ageben word of its own claim or pair, and leaves any other", () => {
+    moves("src/grammar/x.ts", [
+      ['const a = { given: "«zazozon glegon» d[«onuren»] ….", follows: "«zazozon glegon» d<«onuren»> …." };', 'const a = { given: "«zazozol glegol» d[«onurel»] ….", follows: "«zazozol glegol» d<«onurel»> …." };'],
+      ['const b = { given: "«zazozon» d<«ogozel»> ….", notFollows: "«zazozon dogozel» …." };', 'const b = { given: "«zazozol» d<«ogozen»> ….", notFollows: "«zazozol dogozen» …." };'],
+      ['const c = [["«zazozon» d[«azozon»] «vezuyol».", "«zazozon» d<«azozon»> «vezuyol»."]];', 'const c = [["«zazozol» d[«azozol»] «vezuyon».", "«zazozol» d<«azozol»> «vezuyon»."]];'],
+    ]);
+    const name = before("«onuren»");
+    moves("src/grammar/x.ts", [[`const d = { given: "«zazozon» d<${name}> «vezuyol».", follows: "«zazozon» d<Azozon> «vezuyol»." };`, `const d = { given: "«zazozol» d<${name}> «vezuyon».", follows: "«zazozol» d<Azozon> «vezuyon»." };`]], new Map());
+  });
+
+  it("lists a test's array of bare endings that holds one the map moves", () => {
+    const listed = (literal: string): string[] => respellSourceForms(`const a = ${literal};`, "src/x.test.ts", ctx).lines.map((line) => line.text);
+    assert.deepEqual(listed(`["${CONCRETE}", "m", "${NAMED}", "r", "r${CONCRETE}"]`), [`${CONCRETE}, m, ${NAMED}, r, r${CONCRETE}`]);
+    assert.deepEqual(listed('["m", "r"]'), []);
+    assert.deepEqual(listed(`["${CONCRETE}", "z"]`), []);
   });
 });
 

@@ -152,9 +152,12 @@ export const WORD_GROUPS = {
   lateral: { phrases: ["viewpoint lateral", "viewpoint laterals"], places: ["adverb", "adjective", "subject", "object", "extraNoun", "hosted"], pick: { seam: "th", leftRoots: ["onuho", "azuho", "aho", "ewuho", "unuho", "anuho", "ozuho", "uzuho", "abuho", "oduho"] }, except: [{ landmark: true }] },
   // An arrow word that `th` and `e` measure from the front of the landmark after it (`gazuhothel blohahal`).
   landmarkLateral: { phrases: ["landmark lateral", "landmark laterals"], places: ["adverb", "adjective", "subject", "object", "extraNoun", "hosted", "verb", "beforeNoun"], pick: { landmark: true, leftRoots: ["onuho", "azuho", "aho", "ewuho", "unuho", "anuho", "ozuho", "uzuho"] } },
-  // The letters of a content root and its ending, after a letter or a seam (`odozel` in `hewuhothodozel`). It leaves out *star*, whose
-  // `alel` is a feeling tail too: after a sake root and `th` it makes a feeling word (`guwathalel`).
-  rootShaped: { phrases: ["root-shaped piece", "root-shaped pieces"], places: ["bare"], pick: { family: ["content"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"] }, except: [{ root: "ale" }] },
+  // The words `rootShaped` leaves out, which make a feeling word after a sake root and `th` (`alel` in `guwathalel`).
+  feelingTail: { phrases: ["root-shaped feeling tail", "root-shaped feeling tails"], places: ["bare"], pick: { family: ["content"], reading: ["ordinary"], feelingTail: ["open", "back", "close"], endings: ["concrete", "abstract", "resume"], plural: false, pinned: false } },
+  // The letters of a content root and its ending, after a letter or a seam (`odozel` in `hewuhothodozel`). It leaves out the
+  // roots whose letters are a feeling tail too, such as *star*: after a sake root and `th`, `alel` makes a feeling word (`guwathalel`).
+  // Those on `e`, the vowel of advice, which takes no feeling tail, are refused for the tail and not for the root (`guwathelol`).
+  rootShaped: { phrases: ["root-shaped piece", "root-shaped pieces"], places: ["bare"], pick: { family: ["content"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"] }, except: [{ feelingTail: ["open", "front", "back", "close"] }] },
   compound: { phrases: ["compound", "compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0 }, except: [{ seam: "th" }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
   // What may follow a number body and its `x`, such as `ezuyol` in `zragexezuyol`: a content root and one ending. It leaves out a
   // pinned resume (`-rl`, `-rm`), an ending that no numeric prefix takes (`numeric.ending`).
