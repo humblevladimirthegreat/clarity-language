@@ -28,7 +28,9 @@ export function wordShapeRowsOf(files: readonly GrammarFile[]): WordShapeRow[] {
   for (const file of expandFiles(files)) {
     for (const row of [...(file.wordRules ?? []), ...(file.constructions ?? [])]) {
       if (!row.wordShape) continue;
-      const { id, status, note, decision, advice, wordShape, wordShapeMiss } = row;
+      const { id, status, decision, advice, wordShape, wordShapeMiss } = row;
+      // A row that a page rules on has no note; its rejection's one line says why.
+      const note = row.note ?? (status === "allowed" ? row.message : undefined);
       const site = citesOf(row.cite)[0]?.anchor ?? row.site;
       rows.push({ id, wordShape, ...(wordShapeMiss && { wordShapeMiss }), ...hitFields({ status, note, decision, advice, site }) });
     }
@@ -80,36 +82,43 @@ export async function withWordShapeRowsAsync<T>(rows: readonly WordShapeRow[], r
   }
 }
 
+/** The row of a word on a listed root that has no abstract sense, the one `wordShapeMiss` row its miss may take. */
+const NO_ABSTRACT_ROW = "noAbstractSense";
+
+/** How a parsed word misses the lexicon: its root is listed and has no abstract sense (`noAbstract`), or any other way (`true`). */
+export type ShapeMiss = true | "noAbstract";
+
 /**
  * The first row, in file order, whose shape lays over `text`; undefined when none does. A row with `wordShapeMiss`
- * is laid only when the caller says the word parses and misses the lexicon (`{ miss: true }`); a word error or a
- * sentence error's words never see it. A caller passes `{ miss: true }` only when `shapeMissApplies` holds: an `-m`
- * word on a published root that has no abstract (`ovemem` on `oveme`) misses the lexicon too, but its letters cannot
- * tell it from a three-letter root + `-m` + a hook (`reserved.hookCompound.threeLetterRoot`), so it gets no miss row.
+ * is laid only when the caller says how the word misses the lexicon (`miss`, from `shapeMissApplies`); a word error or a
+ * sentence error's words never see it. An `-m` word on a listed root with no abstract (`ovemem` on `oveme`) takes the
+ * row `noAbstractSense` alone, and any other miss every other row: its letters cannot tell it from a three-letter root +
+ * `-m` + a hook (`reserved.hookCompound.threeLetterRoot`), nor from a word on a root the lexicon does not list.
  * The hit is memoized and shared between callers, so a caller must not mutate it.
  */
-export function wordShapeHit(text: string, options: { miss?: boolean } = {}): WordShapeHit | undefined {
-  const key = `${options.miss ? "1" : "0"}${text}`;
+export function wordShapeHit(text: string, options: { miss?: ShapeMiss } = {}): WordShapeHit | undefined {
+  const key = `${options.miss ?? "word"} ${text}`;
   const memo = hitMemo.get(key);
   if (memo !== undefined) return memo ?? undefined;
-  const hit = layRows(text, options.miss === true);
+  const hit = layRows(text, options.miss);
   if (hitMemo.size >= HIT_MEMO_CAP) hitMemo.clear();
   hitMemo.set(key, hit ?? null);
   return hit;
 }
 
 /**
- * Whether a parsed word that misses the lexicon may take the `wordShapeMiss` rows: not when it is an `-m` word whose
- * stem is one published root (classify sets `rootGloss` only from the lexicon's row), as `ovemem` on `oveme`.
+ * Which `wordShapeMiss` rows a parsed word that misses the lexicon may take: `noAbstract` for an `-m` word whose stem is
+ * one listed root or compound (classify sets `rootGloss` only from the lexicon's row), as `ovemem` on `oveme`.
  */
-export function shapeMissApplies(word: { ending?: unknown; family?: { kind?: unknown; roots?: unknown }; rootGloss?: unknown }): boolean {
+export function shapeMissApplies(word: { ending?: unknown; family?: { kind?: unknown; roots?: unknown }; rootGloss?: unknown }): ShapeMiss {
   const roots = word.family?.kind === "content" && Array.isArray(word.family.roots) ? word.family.roots : [];
-  return !(word.ending === ENDING.abstract && roots.length === 1 && word.rootGloss !== undefined);
+  return word.ending === ENDING.abstract && roots.length === 1 && word.rootGloss !== undefined ? "noAbstract" : true;
 }
 
 /** The first row whose shape lays over `text`, as its hit (unmemoized). */
-function layRows(text: string, miss: boolean): WordShapeHit | undefined {
-  const row = shapeRows().find((candidate) => (miss || !candidate.wordShapeMiss) && wordShapeMatches(text, [candidate]).length > 0);
+function layRows(text: string, miss: ShapeMiss | undefined): WordShapeHit | undefined {
+  const laid = (row: WordShapeRow) => !row.wordShapeMiss || (miss !== undefined && (row.id === NO_ABSTRACT_ROW) === (miss === "noAbstract"));
+  const row = shapeRows().find((candidate) => laid(candidate) && wordShapeMatches(text, [candidate]).length > 0);
   if (!row) return undefined;
   const { id, status, note, decision, advice, site } = row;
   return { id, ...hitFields({ status, note, decision, advice, site }) };
@@ -124,11 +133,13 @@ function hitFields(fields: { [K in keyof Omit<WordShapeHit, "id">]?: WordShapeHi
 /**
  * The row a failed word's shape matches, as the one text every surface shows after its own message: the id and
  * status, the note (else the decision's anchor), and `Instead:` with the advice where the row has one, as
- * `reserved shape numeric.reserved.onesBand (open): no reading yet. Instead: Write …`.
+ * `reserved shape numeric.reserved.onesBand (open): no reading yet. Instead: Write …`. A row that a page rules on
+ * (`allowed`) is no reservation, so it reads `rule noAbstractSense: this root has …`.
  */
 export function describeShape(hit: WordShapeHit): string {
   const why = hit.note ?? (hit.decision ? decisionAnchor(hit.decision) : undefined);
-  const head = `reserved shape ${hit.id}${hit.status ? ` (${hit.status})` : ""}${why ? `: ${why}` : ""}`;
+  const what = hit.status === "allowed" ? `rule ${hit.id}` : `reserved shape ${hit.id}${hit.status ? ` (${hit.status})` : ""}`;
+  const head = `${what}${why ? `: ${why}` : ""}`;
   if (!hit.advice) return head;
   return `${/[.!?]$/.test(head) ? head : `${head}.`} Instead: ${hit.advice}`;
 }

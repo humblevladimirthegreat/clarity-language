@@ -9,7 +9,7 @@ checkpoint:
     **`gewel`**, exchange **`heham`**, proxy **`hanem`**
   notes: >-
     Recycle clause hosted `/b/`, hooks extra-noun, and very-and-slightly **`wuhuram`** (exactly like **`wuhuram hewem`**). No *between*, no of-relations, **`blarl`** only after
-    **`hewem`**, for an event model. Not **`hahebam`**
+    **`hewem`**, for an event model. No `/h/` word on the hand root
 movedFrom:
   - from: /exactly-like.html
     note: Exactly like merged into relations.md as part of Likeness.

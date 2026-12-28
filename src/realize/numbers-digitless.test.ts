@@ -1,6 +1,6 @@
 /**
- * The realizer on a digitless `rua` (`+-`) and `rue` (`_-`) (numbers.ts `label`): no page reads them, so each writes back
- * as the parser glosses it, its bare marker (`bl-+-`), or the marker and its digitless exponent (`bl-+--e-.about`).
+ * The realizer on a digitless `rue` (`_-`) (numbers.ts `label`): no page reads it, so it writes back as the parser glosses
+ * it, its bare marker.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -20,10 +20,9 @@ function realized(text: string): string[] {
   });
 }
 
-describe("realizer: a digitless rua and rue", () => {
-  it("writes a bare rua and rue on a channel, and a rua with a digitless exponent, back as themselves", () => {
-    for (const text of ["zalazun thebamazozon blrual vudurul.", "zalazun thebamazozon blruel vudurul.", "theguyom thaber blruawum huvum verulal."]) {
-      assert.deepEqual(realized(text), [text]);
-    }
+describe("realizer: a digitless rue", () => {
+  it("writes a bare rue on a channel back as itself", () => {
+    const text = "zalazun thebamazozon blruel vudurul.";
+    assert.deepEqual(realized(text), [text]);
   });
 });

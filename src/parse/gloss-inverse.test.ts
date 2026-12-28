@@ -118,8 +118,6 @@ describe("glossToAgeben", () => {
       ["[th-PATTERN | bl-later.about] | v-rain", "thubom blram verulal"],
       ["h-role-agent-teach", "hwozeduyol"],
       ["g-against-x-house-x-walk", "guoxohahaxowurol"],
-      ["z-book | h-+-", "zanal hrual"],
-      ["z-book | h-+--e-.about", "zanal hruawum"],
       ["z-book | g-_--e-", "zanal gruewul"],
       ["z-Azozon | [d-dog | g-some-label] | v-see", "zazozon dodozel g_ vayebel"],
       ["[z-Azozon | g-some-rank-from-end] | v-see", "zazozon gruol vayebel"],

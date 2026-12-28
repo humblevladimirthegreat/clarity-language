@@ -113,6 +113,10 @@ export const grammar = {
         { text: "zalazun theyomeyelx vudurul.", teach: true },
         { text: "zalazun theyomeyel vudurul.", teach: true },
         "zalazun theyomawan vudurul.",
+        // A hyphenated name as the holder is one word: its roots after the seam join with `x` (proper-names.md#multipart-names).
+        "zazozon theyomagebexazozon vowurol.",
+        "zazozon theyomuwexazozon vowurol.",
+        "zagebexazozon vudurul. zazozon theyomagebexazozor vowurol.",
         { text: "xazozon theyomalen zalazun vudurul.", teach: true },
         { text: "theyomeyen zalazun vudurul.", teach: true },
         { text: "zalazun theyomazozon vudurul. zalazun vezuvel.", teach: true },
@@ -233,8 +237,10 @@ export const grammar = {
       agentText: [
         { anchor: "holder.md#what-the-holder-covers", says: "Only the seven channels and MAY take a holder; their own words → a cite." },
       ],
-      accept: ["zalazun theyomazozon vudurul.", { text: "zalazun thomamazozon vudurul.", teach: true }, "zazozon thebamazozon thagom vowurol."],
+      // A dictionary compound whose letters also cut as a seam reads as itself (`ohelebora` *doorbell*, `agebexazozo`).
+      accept: ["zalazun theyomazozon vudurul.", { text: "zalazun thomamazozon vudurul.", teach: true }, "zazozon thebamazozon thagom vowurol.", "zalazun thoheleboral vudurul.", "zalazun thagebexazozon vudurul."],
       reject: [
+        { text: "zalazun thagomagebexazozon vudurul.", rejection: "holderHost" },
         { text: "zalazun thagomazozon vudurul.", rejection: "holderHost" },
         { text: "zalazun thememazozon vudurul.", rejection: "holderHost" },
       ],

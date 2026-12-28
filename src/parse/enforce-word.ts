@@ -3,7 +3,7 @@ import { withoutOneEndingLetter, withoutSecondEnding, writeInstead, writtenBesid
 import { parseWord } from "../forms/word.js";
 import type { IToken } from "chevrotain";
 import { pronounRoot } from "./pronoun-parts.js";
-import { classify, type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn } from "./classify.js";
+import { classify, type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, lacksPinnedAbstract } from "./classify.js";
 import { enforceAfterRow, enforceWordRow, wordRuleAllows } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
@@ -388,8 +388,9 @@ function checkWord(word: LexWord, tables: ClassifyTables, afterHook: boolean): v
   if (word.family.kind === "tag") enforceTag(word, tables);
   enforceWordRow("holderSeamW", word, tables);
   enforceWordRow("holderHost", word, tables);
-  // The speaker is never a holder: your own view needs no seam (D-68, holder.md#what-the-holder-covers).
-  if (holder && word.family.kind === "x" && word.family.rightRoots?.[0] === pronounRoot("speaker")) throw new ConstructionError("holderSeamSpeaker", word.raw);
+  // The speaker is never a holder: your own view needs no seam (D-68, holder.md#what-the-holder-covers). The microphone as
+  // the first root of a hyphenated name (`theyomuwexazozon`) is part of that name.
+  if (holder && word.family.kind === "x" && word.family.rightRoots?.length === 1 && word.family.rightRoots[0] === pronounRoot("speaker")) throw new ConstructionError("holderSeamSpeaker", word.raw);
   enforceWordRow("joinPlural", word, tables);
   enforceWordRow("retiredSomeone", word, tables);
   enforceWordRow("retiredChannelRoot", word, tables);
@@ -505,6 +506,10 @@ function checkWord(word: LexWord, tables: ClassifyTables, afterHook: boolean): v
     } else if (word.reading === "ability" && word.pos) enforceWordRow("abilitySlot", word, tables);
   }
   enforceEndingLetters(word, tables);
+  // The bound on any other letter but `/w/`, after the rows whose message fits `d+-25%` (percent) and `z~rual` (a mark and an ending).
+  enforceWordRow("number.errorBoundLetter", word, tables);
+  // `-rm` resumes the abstract sense, so a root with none has no such word, as it has no `-m` word (word-endings.md#abstract-m).
+  if (lacksPinnedAbstract(word, tables)) throw new ConstructionError("noAbstractSense", word.raw);
 }
 
 /**

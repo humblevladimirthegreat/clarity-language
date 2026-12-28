@@ -483,6 +483,37 @@ export const grammar = {
         "zodozel wlelazem gonumul vowurol.",
       ],
     },
+    {
+      // A root with no abstract sense has no word on an ending that names one: `-m` misses the lexicon (UnknownWordError,
+      // so the shape is laid over that miss only), and `-rm`, which resumes the abstract sense, raises the rejection
+      // (`lacksPinnedAbstract`, classify.ts). No slot field says whether the lexicon lists an abstract. A reject of a root whose
+      // third consonant is `l` or `m` also has the letters of `reserved.hookCompound.threeLetterRoot`, so `zovemem` is tried
+      // in word-shape-rows.test.ts.
+      id: "noAbstractSense",
+      shape: "word",
+      rejection: "noAbstractSense",
+      slotsList: "rejected",
+      slots: [{ family: ["content"], endings: ["abstract"] }, { family: ["content"], pinned: true }],
+      status: "allowed",
+      message: "this root has no published abstract sense, so nothing ends in -m on it and -rm has no sense to resume; write the concrete sense, `-l` (`zovemel`), or `-r` or `-rl` to resume it (`zovemer`)",
+      cite: [
+        { anchor: "word-endings.md#abstract-m", quote: "A root with no published abstract has no `-m` word at all." },
+      ],
+      agentText: [
+        { anchor: "word-endings.md#abstract-m", saidBy: "word.ending.abstract#root-with-no (src/grammar/endings.ts)" },
+      ],
+      wordShape: {
+        parts: [
+          { optional: { name: "PoS", set: "form.roleLetter" } },
+          { name: "ROOT", root: true },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["abstract", "standInOpen"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
+        ],
+      },
+      wordShapeMiss: true,
+      accept: [{ text: "azozom", teach: true }, "zovemel vowurol. zovemerl vowurol.", "zodozem vowurol. zodozerm vowurol."],
+      reject: ["zovemerm vowurol.", "zodebum vowurol.", "zazozon dodeburm vayebel."],
+    },
   ],
   prose: {
     judged: ["clause.md", "no-subject.md"],
