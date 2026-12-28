@@ -416,6 +416,7 @@ measures-and-percent.md#percent-and-percentage-points,606f9e03bfbd,agent,2026-12
 measures-and-percent.md#percent-and-percentage-points,bdaefce1cce6,agent,2026-12-27,Inside the number word the order is fixed: the integer digit
 measures-and-percent.md#percent-and-percentage-points,deaa888e049a,agent,2026-12-25,"The unit root is `oduru` *percentage point*, and the phrase "
 mood-on-one-adjective.md#mood-on-one-adjective,50e2029d0491,agent,2026-12-25,"Don't move one of them the same way, because on `/w/` the sa"
+mood-on-one-adjective.md#mood-on-one-adjective,b6805702c97c,agent,2026-12-28,"When one applies only to a single `/ɡ/` adjective, put it on"
 more-hinges.md#result-hinge,c28a15d7fdb0,agent,2026-12-27,A `bl-` noun in place of `blarl` names the result as one eve
 more-hinges.md#result-hinge,f1291d1a1c26,agent,2026-12-27,"Without one, `hahom` is a plain result in the same sentence:"
 more-hinges.md#time-hinge-on-noun,2c2c39059752,agent,2026-12-25,"Two more Beginner hinges go after a noun the same way, with "
@@ -626,6 +627,8 @@ resume-sense.md#resume-sense,be1ba25727fa,agent,2026-12-27,"Unless an earlier wo
 resume-sense.md#resume-sense,d07df90633c5,agent,2026-12-27,"They have no earlier word to pin, so `thagorl` is not a word"
 resume-sense.md#resuming-in-a-different-role,edb6ae903c75,agent,2026-12-27,"To recast it, change only the first letter to the new role l"
 review-advanced.md#advanced-pick-one,6668835e3298,agent,2026-12-28,**`vorn`** takes the next sentence as an instruction; **`var
+review-advanced.md#advanced-pick-one,6deced97310a,agent,2026-12-28,"On `/w/` right before the adjective, MEMORY covers only *sle"
+review-advanced.md#advanced-what-changes,263fed0db496,agent,2026-12-28,"With **`um`**, Azozon only recedes from it, moving away with"
 review-intermediate.md#intermediate-pick-one,34cf769325a1,agent,2026-12-27,**`oel`** names the range; **`zal`** is only the two ends.
 review-intermediate.md#intermediate-pick-one,55017bb7f081,agent,2026-12-27,**`-l`** keeps coming back; **`-m`** holds only through thes
 review-intermediate.md#intermediate-pick-one,6b4d6d242292,agent,2026-12-27,"Inside braces, **`hogugem`** reaches only that chunk."
@@ -687,6 +690,7 @@ social-ties.md#genitive,1de265ca4017,agent,2026-12-27,In `zodozel om blazozon ve
 social-ties.md#genitive,b1156123eed3,agent,2026-12-27,`om` always needs a noun on its left: it belongs to the near
 social-ties.md#genitive,f3bfd5746448,agent,2026-12-25,`gegunum` after a person is odd in the same way: `zazozon ge
 span-nesting.md#close-forms-complete-editorial-close-all,04b8d935acb2,agent,2026-12-28,"**`|`** closes every span still open around it at once, so y"
+span-nesting.md#close-forms-complete-editorial-close-all,3dc72354c34f,agent,2026-12-28,"Each mark is written once, just inside the closing bracket, "
 spans-as-words.md#gl-spans,0c4df3e59b08,agent,2026-12-25,"A span on `/ɡ/` follows its noun, like any adjective."
 spans-as-words.md#gl-spans,44b79310e993,agent,2026-12-25,"A cite goes before the noun the same way, and so does a noun"
 spans-as-words.md#mention,02ed30796679,agent,2026-12-27,"A `/w/` word is never a marker either, because `/w/` grades "
@@ -703,6 +707,7 @@ spans.md#asides-th,6fc5403083c3,agent,2026-12-27,"It doesn’t call anyone or re
 spans.md#exact-approximate-proper,33a99e6ec3ae,agent,2026-12-27,The two marks are `~` for wording you recall only roughly an
 spans.md#exact-approximate-proper,4ad500e469eb,agent,2026-12-27,A work or a person with a one-word name usually needs no spa
 spans.md#exact-approximate-proper,8cbae577a879,agent,2026-12-27,"`~` makes an **approximate** quote, for when you aren’t sure"
+spans.md#loans,5f3bc1863b84,agent,2026-12-28,That span is **opaque**: the inside is taken exactly as spel
 spans.md#loans,634ec26edbbd,agent,2026-12-27,"No mark gives the exact spelling, `~` goes on a word you rec"
 spans.md#pos,29328162f747,agent,2026-12-27,"With `@` it is the person or the work with that name, and wi"
 spans.md#pos,ba1bb1a605f1,agent,2026-12-27,"An aside fills no slot: it comments on something, so it take"
@@ -747,7 +752,10 @@ stance-bars.md#which-bar,79e6f30f8a1e,agent,2026-12-25,"The other channels work 
 stance-bars.md#who-sets-the-bar,05aede5308e7,agent,2026-12-27,"An adjective after that `/b/` describes it, as after any [ho"
 stance-bars.md#who-sets-the-bar,1d32229058ab,agent,2026-12-27,"WANT takes no `/b/` for a person or a thing, not even a numb"
 stance-bars.md#who-sets-the-bar,a15c9c5c3a7a,agent,2026-12-27,A time offset in a `/b/` after WANT is no person: it says wh
+stand-in-roles.md#sentence-as-subject,40b8cdb1a82c,agent,2026-12-28,"Here `zarl` is the subject, and the `/ɡ/` word comes before "
+stand-in-roles.md#speech-act-verbs,20ddd1adfb22,agent,2026-12-28,That sentence starts right after the verb and opens with any
 stand-in-roles.md#speech-act-verbs,7450ac81ef42,agent,2026-12-25,"With `u`, the same sentence is a prohibition: `zazozon vurn "
+stand-in-roles.md#speech-act-verbs,8f6ed7e5dc38,agent,2026-12-28,"Only a stand-in takes it, so `zodozern` and `gragern` are no"
 stand-in-vowels.md#stand-in,2000275e5280,agent,2026-12-27,"On an `-rm` stand-in it is an adjective, `gohevem` right aft"
 stand-in-vowels.md#stand-in,30b45b431896,agent,2026-12-25,"Beside any other word, or beside a stand-in on `-rl`, `gohev"
 stand-in-vowels.md#stand-in,317e769cf33e,agent,2026-12-27,"With `-rm`, sitting may be only the gist of it, or not the o"
@@ -805,6 +813,7 @@ universals-domains.md#universals-domains-generics,96ff8c0b4aea,agent,2026-12-27,
 universals-domains.md#universals-domains-generics,a4184ed7c3dc,agent,2026-12-27,"The kind word after the `ua` join takes no `-x`, because *ev"
 universals-domains.md#universals-domains-generics,a8efc6a6b04c,agent,2026-12-27,"For English *every cat*, write the *everything* join `zual` "
 universals-domains.md#universals-domains-generics,ababb5fea544,agent,2026-12-27,"*No cat* has the same shape, with the denying join `zul` in "
+usually-vs-must.md#general-claims,188b3c3845ab,agent,2026-12-28,The ending says how many exceptions the claim allows: closed
 verb-and-stance-joins.md#stance-join-before-barl,26ed522b8b85,agent,2026-12-27,"Only one join fits there, and only when the last stance word"
 verb-and-stance-joins.md#stance-join-reach,98617022dec5,agent,2026-12-27,A `/th/` join attaches only to the stance words right before
 verb-and-stance-joins.md#stance-joins,895346863c47,agent,2026-12-25,A `u` join on a list of nouns is about that list in the same
