@@ -298,7 +298,7 @@ row joinDetail | partner | allowed | rejects joinDetail
   exception to: overlay.respectively.nextDescriber
   accept: zazozon zalazun zal dogozel dodozel wubam dal vayebel.
   teach: zazozon zalazun zal dogozel dodozel wubam dal vayebel. ; zazozon zalazun zal vowurol veruvol wubam val.
-  reject: zazozon zalazun zal dogozel dodozel wubam del vayebel.
+  reject: wubam glal zalazun vowurol.
 row unpickedJoin | partner | allowed | rejects unpickedJoin
   slot: w {overlay.unpicked}
   partner: after root equalRank {parser.JOIN_SERIES} [required, adjacent]

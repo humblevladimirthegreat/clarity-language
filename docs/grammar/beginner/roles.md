@@ -104,13 +104,20 @@ A role compound has one part consonant, right after its reach vowel. It is never
 <!-- Agent summary: reach vowel slot: `u`{data-form=form.vowelSeries.close} = this episode: one act is enough, no claim about how often; `o`{data-form=form.vowelSeries.back} = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u`{data-form=form.vowelSeries.close} never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Every role compound has a reach vowel, at the front right after `w`{data-form=form.wordMark.roleMarker} (no bare role word). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #one-time-or-a-practice | rows ae67a21bad76 | prose 3f2fdd488c5d | confirmed by agent 2026-12-24, prose unchanged
-rows: 1 (src/grammar/roles/core.ts)
+rows: 2 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.back | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: roles.md#saying-someone-does-it
   accept: zwozeduyol veruvol.
   teach: zwozeduyol veruvol. ; zwozuvuvul vezuvel. ; zazozon gwozeduyol.
+row reserved.roleNoReach | word | closed
+  shape: [word] PoS:z|d|b|g|h hosted:l? w:w part:z|d|b|g|w|h|th|x|y ROOT:root ((x:x ROOT:root))* ending:l|m|n|r|rl|rm|rn plural:x?
+  note: A role word always has a reach vowel, right after `w` and before the part consonant.
+  decision: design-decisions.md#role-reach-at-the-front
+  advice: Write `u` for one time or `o` for a practice: `zwuzeduyol` *someone who teaches* or `zwozeduyol` *a teacher* for `zwzeduyol`.
+  accept: zwozeduyol vowurol.
+  reject: zwzeduyol vowurol.
 -->
 
 English *a teacher* says more than *someone who teaches*: teaching is that person's practiced role, often a job. To say that, write `o`{data-form=form.vowelSeries.back} as the reach vowel instead of `u`{data-form=form.vowelSeries.close}.

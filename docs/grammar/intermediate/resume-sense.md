@@ -150,7 +150,7 @@ With the same subject, give the resumed verb a new object:
 <!-- Agent summary: a root with two senses (concrete on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, abstract on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `odozel` dog, `odozem` loyalty) has one whole stem for both → plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the most recent word with that stem, whichever sense it had. Pin when both senses are in the conversation: `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} = the concrete sense, `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} = the abstract sense (this `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = the content scale's abstract reading, against the open trait of knowing.md#ending-traits); role letter, whole stem and most-recent-match as for any resume (`zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel.` = Azozon sees the dog; plain `dodozer` there = the loyalty). A resume counts as the most recent word: after `dodozerl`, plain `dodozer` = the dog. Reach = plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}'s: the whole conversation, either speaker, until a goodbye; a quote starts over. One sense has come up, or the latest one is the one meant → plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, since pinning is optional. Pinned resume with no earlier word of that sense and no name with its stem → the one you both know (`zodozerm` = the loyalty you both know). Only a content word or a compound takes `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen}; a name has no sense to pin: after a name (`zazozon`), a pin on its stem with no earlier word of its sense is not a sentence (`zazozorl`, `zazozorm`; plain `zazozor` resumes the name). ≠ stand-in (`darl`): a vowel and no root. A word whose `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} has a meaning of its own (`thagor`) takes no pin: `thagorl` is not a word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #resume-sense | rows 9bdb5bf1d549 | prose ac485512a0dd | confirmed by agent 2026-12-27, prose changed
-rows: 1 (src/grammar/endings.ts)
+rows: 2 (src/grammar/endings.ts)
 row reserved.pinnedEnding | word | open | rejects pinnedEnding
   slot: family content reading overlay ; family number|x -rl|rm
   predicate: pinsNoSense (kept as code)
@@ -158,6 +158,12 @@ row reserved.pinnedEnding | word | open | rejects pinnedEnding
   advice: Take out one of the two letters: `thomar` or `thomal` for `thomarl`.
   accept: zodozel vowurol. zodozerl vayebel.
   reject: zazozon thomarl vowurol.
+row reserved.pinnedLetters | word | open
+  shape: [word] ((PoS:z|d|b hosted:l? w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:z|d|b|v|g|w|h|th|x|y pointer:a|e|o|u) | (PoS:h say:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:z|d|b|v answer:a|e|o|u) | (PoS:z|d|b|h HOOK:a|e|o|u|ao|ae|oe|ua|ue|uo hookEnd:m|r? seam:x JOIN:a|o|ao|u|ua|uo|e|ae|oe|ue) | HOOK:a|e|o|u|ao|ae|oe|ua|ue|uo) ending:rl|rm plural:x?
+  note: `-rl` / `-rm` names one sense of a root, so only a content word or a compound takes it (`zodozerl` is the dog, not the loyalty); a role pointer, a say word, a hook and a hooked join have no root with two senses.
+  advice: Write `-r` alone: `zwuzer` for `zwuzerl`, `hwavar` for `hwavarl`, `ar` for `arl`, `zaxar` for `zaxarl`.
+  accept: zodozel vowurol. zodozerl vayebel.
+  reject: zwuzerl vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #resume-sense | rows 8c1dbfe14f4b | prose ac485512a0dd | confirmed by agent 2026-12-27, prose changed

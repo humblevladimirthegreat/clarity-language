@@ -80,7 +80,7 @@ row slot.boundJoin | word | allowed
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #locative-relations | rows 457b3d28f4a4 | prose 59a8f510b11e | confirmed by agent 2026-12-26, prose changed
-rows: 2 (src/grammar/relations/of-and-locative.ts)
+rows: 3 (src/grammar/relations/of-and-locative.ts)
 form hedam / gedam = between | job between | set overlay.locative
 form hohom / gohom = across | job across | set overlay.locative
 form hevam / gevam = around | job around | set overlay.locative
@@ -103,6 +103,13 @@ row overlay.locative.adjective | word | allowed | each member of overlay.locativ
   also cites: locative-relations.md#path-and-far-side
   accept: zazozon gedam bledavol blezahol bal vehohel.
   teach: zazozon gedam bledavol blezahol bal vehohel. ; zogozelx gevam bledavol ; zohahalx gerahom bledavol ; zohahal gavunam blezahol ; zohahal guzurum blezahol
+row missingLandmark.locative | partner | allowed | rejects missingLandmark
+  slot: h|g {overlay.locative}
+  partner: after * [required, adjacent]
+  also cites: locative-relations.md#path-and-far-side
+  accept: zalazun hedam bledavol blezahol bal vehohel.
+  teach: zalazun hedam bledavol blezahol bal vehohel. ; zazozon vowurol hegalom blohahal.
+  reject: zazozon vowurol hedam.
 -->
 
 English says where someone is or moves with small words such as *in*, *from*, *toward*, and *between*. The everyday ones, *in* / *on* / *at* / *from* / *toward* / *through* / *out of*, are [extra-noun hooks](/extra-noun-hooks#extra-noun-intermediate): a hook, then the landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word. *Between*, *across*, and *around* each need a root instead, with the landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after it too.

@@ -473,7 +473,7 @@ row reserved.pointerNewSpecial | word | open | rejects pointerNewSpecial
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
   depends on: antecedent
   predicate: enforcePointer (kept as code)
-  note: A new-one pointer copies a kind, and a conversation role or the generic pronoun has none.
+  note: A new-one pointer copies a kind, and a conversation role, the generic pronoun or a lone *something* (`zar`) has none.
   advice: Write the noun out (`dugedel`).
   reject: zuwen vowurol. zwuzel veruvol.
 -->

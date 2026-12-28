@@ -107,7 +107,7 @@ row sentence.hUnitRule.Odo | placement | allowed
   also cites: dependents.md#hinges, nested-dependents.md#nested-dependents
   accept: zazozon vowurol thahum blarl zalazun veruvol.
   teach: zazozon vozuyel herom blarl zalazun vowurol. ; zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel. ; zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.
-  reject: zazozon guzemel thahum blarl zalazun vowurol thahum zahelan vezuvel. (joinlessRun)
+  reject: zazozon guzemel thahum blarl zalazun vowurol thahum zahelan vezuvel. (missingLandmark)
 row standInHost | predicate | allowed | rejects standInHost
   slot: h|th ; -rl|rm
   predicate: enforceHostedStandIn (kept as code)
@@ -211,10 +211,10 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #hinges | rows e31bb0a84bc8 | prose 3a3ddce3b05b | confirmed by agent 2026-12-27, prose unchanged
-rows: 15 (src/grammar/dependents/hinges.ts)
-form thahum = because | job because | set overlay.clauseHinge
-form thezem = although | job although | set overlay.clauseHinge
-form thovam = so-that | job soThat | set overlay.clauseHinge
+rows: 16 (src/grammar/dependents/hinges.ts)
+form thahum / gahum = because | job because | set overlay.clauseHinge
+form thezem / gezem = although | job although | set overlay.clauseHinge
+form thovam / govam = so-that | job soThat | set overlay.clauseHinge
 form hezem = whereas | job although | set overlay.clauseHinge
 form herom / gerom = while | job while | set overlay.clauseHinge
 form harum / garum = until | job until | set overlay.clauseHinge
@@ -222,6 +222,20 @@ form huvahum / guvahum = by | job by | set overlay.clauseHinge
 form habam / gabam = before | job before | set overlay.clauseHinge
 form halam / galam = after | job after | set overlay.clauseHinge
 form eze
+form thohem / gohem = if | job if | set overlay.clauseHinge
+form thohel / gohel = iff.enough | job iffEnough | set overlay.clauseHinge
+form thewum / gewum = iff | job iff | set overlay.clauseHinge
+form thahul = because.fault | job becauseFault | set overlay.clauseHinge
+form thahur = because.share | job becauseShare | set overlay.clauseHinge
+form thebem / gebem = only-if | job onlyIf | set overlay.clauseHinge
+form thebel / gebel = iff.needed | job iffNeeded | set overlay.clauseHinge
+form herol / gerol = while.only | job whileOnly | set overlay.clauseHinge
+form thoval / goval = so-that.only | job soThatOnly | set overlay.clauseHinge
+form hahom = so-result | job soResult | set overlay.clauseHinge
+form henam / thenam / genam = as-of.ledger | job asOfLedger | set overlay.clauseHinge
+form henar / thenar / genar = as-of.ledger | job asOfLedgerResume | set overlay.clauseHinge
+form hunom / thunom / gunom = as-of.bookmark | job asOfBookmark | set overlay.clauseHinge
+form hunor / thunor / gunor = as-of.bookmark | job asOfBookmarkResume | set overlay.clauseHinge
 row overlay.because.stance | word | allowed
   slot: th root because {overlay.clauseHinge}
   its /b/: partner
@@ -328,6 +342,12 @@ row retiredDespiteHinge | partner | closed | rejects retiredDespiteHinge
   accept: zazozon vowurol hezem blarl zalazun veruvol.
   teach: zazozon vowurol thezem blalazun.
   reject: zazozon vowurol hezem blalazun.
+row missingLandmark | partner | allowed | rejects missingLandmark
+  slot: th|h {overlay.clauseHinge} ; g {overlay.clauseHinge} -m
+  partner: after * [required, adjacent]
+  accept: zalazun vehohel hezem blarl zagayul veruvol.
+  teach: zalazun vehohel hezem blarl zagayul veruvol. ; zazozon vozuyel thahum blarl zalazun vowurol.
+  reject: zazozon vowurol thezem hwovol blerulal.
 -->
 <!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->
 *Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*

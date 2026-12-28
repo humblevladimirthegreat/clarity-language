@@ -130,6 +130,16 @@ For English *so can I* / *can too*, [resume](pronouns.md#resume-r) the verb, whi
 
 #### Can be (role + ability)
 <a id="role-ability"></a>
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #can-be-role-ability | rows c54e36601332 | prose 662fb29103a6 | first stamp by agent 2026-12-28
+rows: 1 (src/grammar/roles/core.ts)
+row reserved.roleAbilitySlot | word | open
+  shape: [word] PoS:z|d|b|h hosted:l? w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:z|d|b|g|w|h|th|x|y ROOT:root ((x:x ROOT:root))* seam:x ability:a|e|o|u ending:l|m|n|r|rl|rm|rn plural:x?
+  note: `x` and a vowel after the root say *can* or *can't*, and a role word takes them only on `/ɡ/` (`zazozon gwozeduyoxul.` *Azozon can never be a teacher*).
+  advice: End the root in one ending (`zwozeduyol` for `zwozeduyoxul`), or put the word on `/ɡ/`.
+  accept: zazozon gwozeduyoxul.
+  reject: zwozeduyoxul vowurol.
+-->
 
 *Can teach* is about doing the act, and *can be a teacher* is about being fit for the role. For the second (*can be the author*, *can be a teacher*), put the ability vowel on a [role compound](roles.md#role-compounds), the one word that names a participant from an event: write the role compound, then `x`{data-form=form.wordMark.compoundSeam} and the ability vowel, then the ending. This works only on `/ɡ/`, the same first letter that says *is a teacher* ([classification](predication.md#classification)). The role compound keeps its [reach](roles.md#one-time-or-a-practice) at the front, so reach and ability combine: `u`{data-form=form.vowelSeries.close} is the role this once (*can be the author* of this), `o`{data-form=form.vowelSeries.back} the role as a practice (*can be a teacher*).
 

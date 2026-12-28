@@ -87,6 +87,16 @@ row word.ending.abstract | word | allowed
   teach: azozom ; anam ; zazozon gazabanam.
   reject: ovemem
 -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #abstract-m | rows 7cf198767108 | prose c476c178b7f4 | first stamp by agent 2026-12-28
+rows: 1 (src/grammar/clause/core.ts)
+row noAbstractSense | word | allowed | rejects noAbstractSense
+  slot: family content -m ; family content pinned
+  shape: [word, lexicon miss] PoS:z|d|b|v|g|w|h|th|x|y? ROOT:root ending:m|rm plural:x?
+  accept: azozom
+  teach: azozom
+  reject: zovemerm vowurol.
+-->
 
 Many roots also have one **abstract** sense: an idea you can't point at, which comes from the concrete picture. The lexicon lists it as the root's **published** abstract, and for `azozo`, the swan root, it's *grace*. When you introduce that sense for the first time, end the citation with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, and the word means the idea instead of the picture. (cue: think of `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} as *meaning*: an idea, where `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is a thing you could look at)
 

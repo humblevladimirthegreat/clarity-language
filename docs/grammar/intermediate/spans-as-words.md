@@ -237,11 +237,17 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 <!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} ending; like `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} it brings a new thing into the conversation. Two-row table: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`dazozon`) ↔ `@`, `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} (`dazozoln`) ↔ `^@`. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #one-of-a-title | rows 0e547d851916 | prose bef500cfd659 | first stamp by agent 2026-12-12
-rows: 1 (src/grammar/spans/words.ts)
+rows: 2 (src/grammar/spans/words.ts)
 row span.mark.^@ | word | allowed
   also cites: proper-names.md#name-instance--ln
   accept: zalazun d^@<iPhone> vayebel.
   teach: zalazun d^@<iPhone> vayebel.
+row reserved.spanMarkOrder | word | open
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y hosted:l?))? before:@|~* instance:^@ after:^@|@* approximate:~ span:…
+  note: `~` goes before `^@`, never after it.
+  advice: Write `d~^@[…]` for `d^@~[…]`.
+  accept: zalazun varuyol d~^@[onuren alazun].
+  reject: zalazun varuyol d^@~[onuren alazun].
 -->
 
 A span with `@` names the work or product itself: <code>d@&lt;iPhone&gt;</code> is the iPhone as a product. For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead. It is the span's form of the [`-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance}](proper-names.md#name-instance--ln) ending, which makes a name mean one thing the name applies to, and like `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} it brings a new thing into the conversation. (cue: `^` points up to the name the thing falls under)

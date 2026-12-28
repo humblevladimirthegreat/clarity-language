@@ -266,7 +266,7 @@ row holderHost | word | allowed | rejects holderHost
   predicate: isNonHostSeam (kept as code)
   accept: zalazun theyomazozon vudurul.
   teach: zalazun thomamazozon vudurul.
-  reject: zalazun thagomazozon vudurul. (holderHost)
+  reject: zalazun thagomagebexazozon vudurul. (holderHost)
 row holderTwice | partner | allowed | rejects holderTwice
   slot: th +x
   partner: both th +x [forbidden, not adjacent] in clause

@@ -360,6 +360,17 @@ A call can come first in the same turn, before the act word:
 
 #### The opening of a turn {#turn-edge}
 <!-- Agent summary: one template for a turn's opening, slot by slot: calls and reactions (any number) → the act word (left out for a plain statement) → the body: `yalazun yemel yol vowurol.`. A `/y/` word after the body starts the next turn (#turn-y). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #turn-edge | rows 174e821a3366 | prose e9639effb951 | first stamp by agent 2026-12-28
+rows: 1 (src/grammar/speech/turns.ts)
+row callAfterAct | predicate | allowed | rejects callAfterAct
+  slot: act ; y
+  on failure: at Vocative|Interjection after Force
+  also cites: speech-moves.md#speech-act-statement-question-command
+  accept: yalazun yol vowurol.
+  teach: yalazun yol vowurol. ; yalazun yemel yol vowurol.
+  reject: yol yalazun vowurol.
+-->
 
 Each turn opens in the same order. Each `/y/` word you know so far has its own slot, a fixed place in that order, and the body comes last:
 
