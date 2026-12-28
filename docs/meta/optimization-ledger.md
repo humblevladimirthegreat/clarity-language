@@ -23564,3 +23564,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- --changed --lints/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-293 BUILD_JOBS_AT_ONCE keeps a build to a few jobs at once
+
+- **Tier:** unattended
+- **Applied:** 2026-12-28, `ea8a68b8b`, `tips-from_forms-tree-trade-trial-9.md` #2
+- **Cause:** `npm run build` starts every job but `test` at once, which holds more than the memory guard allows on a 16 GB machine (60%, 9.4 GB): in `forms-tree-trade-trial-9` the guard stopped it twice at 9.5 GB, with the tests and without, and the owner looked for a setting and then wrote a script that ran the 11 jobs left one at a time in 22 minutes (calls 36 to 43 and 50 to 53; high confidence on the cause, low on the minutes)
+- **Change:** `scripts/lib/build-jobs.ts` (`runBuildJobs` takes `atOnce`, and `jobsAtOnce` reads the variable), `scripts/build.mjs` (passes it on, and `--help` names it with the guard's limit), `scripts/lib/build-jobs.test.ts`, `scripts/lib/test-doc-reads.json`, `docs/backlog/stories/forms-tree-trade-trial-10.md` (*On a small machine* names it)
+- **Expected:** about 10 critical-path minutes and 170k weighted tokens per run that builds on a 16 GB machine
+- **Watch:** sessions on a machine where the memory guard stops a build: whether they set `BUILD_JOBS_AT_ONCE`, with which N the build fits, and how long it takes
+- **Harm:** a session that sets it on a machine where the whole build fits, and so builds more slowly, or a build that the guard still stops at N = 3
+- **Probe:** `bash /BUILD_JOBS_AT_ONCE/` or `report /memory guard|mem-guard/i`
+- **Status:** trial
+- **Runs:**
