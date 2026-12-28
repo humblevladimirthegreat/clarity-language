@@ -91,8 +91,8 @@ export function markdownInputs(say: (line: string) => void = console.log): strin
   });
 }
 
-/** Where the closed-form retie looks for JSON and text files: the data, the source, and the guess test's items, whose sentences the audit reports beside them hold too. */
-const DATA_DIRS = [join(REPO_ROOT, "data"), join(REPO_ROOT, "src"), join(REPO_ROOT, "docs", "backlog", "ideas", "unassigned-audit")];
+/** Where the closed-form retie looks for JSON and text files: the data, the source, the site's sidebar titles, and the guess test's items, whose sentences the audit reports beside them hold too. */
+const DATA_DIRS = [join(REPO_ROOT, "data"), join(REPO_ROOT, "src"), join(grammarDir, ".vitepress", "lib"), join(REPO_ROOT, "docs", "backlog", "ideas", "unassigned-audit")];
 
 /** Data the closed-form retie leaves: what a tool writes from the tree (it is written again after the retie), the ratchets and the append-only rulings. */
 const DATA_SKIP = [

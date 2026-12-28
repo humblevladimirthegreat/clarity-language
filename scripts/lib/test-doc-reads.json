@@ -3550,7 +3550,7 @@
     "tracked": true
   },
   "scripts/lib/retie-forms.test.ts": {
-    "hash": "d4118ef37f61",
+    "hash": "748b7fc50fc6",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3559,16 +3559,17 @@
     "unread": "7c27a2bf e31084a6 1a51fa62 51a1911f ad6fd6e1 470acb9f bced124c a3d91861 832b7319 142c4ed6 3d71c78e bafb2a53 a781cc79 33d9277b 24592ffb 34bdf9d9 545bec45 aade01ff d3b48cfc a7c62a25 76e6d370 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91 2b708f35"
   },
   "scripts/lib/retie-inputs.test.ts": {
-    "hash": "2630177086e5",
+    "hash": "ddd0be0b8592",
     "reads": [
+      "data/",
+      "docs/backlog/ideas/unassigned-audit/",
+      "docs/grammar/.vitepress/lib/",
       "package.json",
-      "src/agent/permissions/fixtures/",
-      "src/interpret/fixtures/",
-      "src/spec/fixtures/",
+      "src/",
       "tsconfig.json"
     ],
-    "unread": "153cdc97 470acb9f f00b07c6 2004e185 893cf31a",
-    "tracked": true
+    "tracked": true,
+    "unread": "470acb9f f00b07c6"
   },
   "scripts/lib/retie-steps.test.ts": {
     "hash": "83eb8fbe0b43",
@@ -7315,7 +7316,7 @@
     "tracked": true
   },
   "src/forms/retie-source.test.ts": {
-    "hash": "e2e6e5f63d04",
+    "hash": "55912c807c12",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -7330,7 +7331,7 @@
     "unread": "bced124c a3d91861 832b7319 142c4ed6 3d71c78e 33d9277b 545bec45 aade01ff d3b48cfc 76e6d370 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/forms/retie.test.ts": {
-    "hash": "caae08b908b6",
+    "hash": "748f651acbcb",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",

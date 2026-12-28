@@ -44,8 +44,8 @@ const before = (text: string): string => spelled(text);
 const after = (text: string): string => spelled(text, TRADE);
 
 /** English words that are spelled like Ageben ones, and those Ageben words as the tree spells them. */
-const HOMOGRAPHS = ["on", "an", "al", "hal", "dal"];
-const ENGLISH = ["the", ...HOMOGRAPHS, ...HOMOGRAPHS.map((word) => written(word)), "then", "warn", "eval", "dual", written("dual"), "barrel", "global", "never", "call", "ending", "takes", "even", "or"];
+const HOMOGRAPHS = ["on", "an", "al", "hal", "dal", "val", "van", "xun"];
+const ENGLISH = ["the", ...HOMOGRAPHS, ...HOMOGRAPHS.map((word) => written(word)), "then", "warn", "eval", "dual", written("dual"), "barrel", "global", "never", "call", "ending", "takes", "even", "or", "digits", "words", "denial", "list"];
 const ctx = formsRetieContext(MAP, new Set(ENGLISH));
 const NAMES = new Map([[before("«Azozon»"), after("«Azozol»")]]);
 
@@ -262,6 +262,7 @@ describe("respellSourceForms by the kind of literal", () => {
 
   it("moves a name in JSON, and leaves a key and a function's name", () => {
     moves("src/x.json", [['{ "application": "«azozon»", "functions": { "burn": { "tool": "eval" } } }', '{ "application": "«azozol»", "functions": { "burn": { "tool": "eval" } } }']]);
+    moves("lib/reading-order.json", [['{ "text": "Whose: «Azozon»\'s" }', '{ "text": "Whose: «Azozol»\'s" }']]);
   });
 });
 
@@ -322,15 +323,45 @@ describe("respellSourceForms on a form with only English or a term around it", (
 
   it("moves the form a row's summary starts with, an ending too", () => {
     moves("src/grammar/x.ts", [
-      ['const a = { summary: "«al» including" };', 'const a = { summary: "«an» including" };'],
+      ['const a = { summary: "«el» instead" };', 'const a = { summary: "«en» instead" };'],
       ['const b = { summary: "«hal» only when / never" };', 'const b = { summary: "«han» only when / never" };'],
       [`const c = { summary: "-r${CONCRETE} stand-in" };`, `const c = { summary: "-r${NAMED} stand-in" };`],
       ['const d = { summary: "on the call" };', 'const d = { summary: "on the call" };'],
     ]);
+    // `on` and `an` there may be the row's hook or English, on whichever tree.
+    assert.deepEqual(listed("src/grammar/x.ts", 'const e = { summary: "an including" };'), ["an"]);
+  });
+
+  it("moves a name's gloss label in a code span of a Markdown string, and lists one that no name moves", () => {
+    const line = (name: string): string => `const a = "\`←X\` refers back to X: \`z-←«${name}»\` = «${name}» again.";`;
+    moves("src/x.ts", [[line("Azozon"), line("Azozol")]]);
+    assert.deepEqual(listed("src/x.ts", 'const a = "Say `z-←«Onuren»` again.";'), [before("«Onuren»")]);
+  });
+
+  it("moves a word that quote marks stand against, or that English makes own something", () => {
+    moves("src/x.ts", [["const a = \"digits, or words, e.g. '«zudozol dabedol varuvel»': the digits\";", "const a = \"digits, or words, e.g. '«zudozon dabedon varuven»': the digits\";"]]);
+    moves("src/x.test.ts", [
+      ["const a = \"node scripts/reading.mjs '«yalazun.»' 2>&1\";", "const a = \"node scripts/reading.mjs '«yalazul.»' 2>&1\";"],
+      ["const b = \"node scripts/reading.mjs '«zodozel g(gerulol) vowurol.»'\";", "const b = \"node scripts/reading.mjs '«zodozen g(gerulon) vowuron.»'\";"],
+      ['const c = "all of «zazozon»\'s denial, which don\'t move";', 'const c = "all of «zazozol»\'s denial, which don\'t move";'],
+    ]);
+  });
+
+  it("lists a wrong form alone in a message, a resume with no earlier word, a comment's word, and a list of bare endings", () => {
+    const wrong = `zragelxezuye${CONCRETE}`;
+    assert.deepEqual(listed("src/x.ts", `const a = "the rows whose witnesses spell FORM (a word, such as ${wrong}), a boolean";`), [wrong]);
+    const resume = before("«vowurolal»").slice(0, -CONCRETE.length) + memberText("parser.WORD_ENDING_CONSTRUCTIONS", "resume");
+    assert.deepEqual(listed("src/x.test.ts", `const a = "${resume}.";`), [resume]);
+    assert.deepEqual(listed("src/x.test.ts", 'const a = "<!-- `«zububun»` -->";'), [before("«zububun»")]);
+    assert.deepEqual(listed("src/x.ts", `const a = "ending   the word ending: ${CONCRETE}, ${NAMED}, r${CONCRETE}";`), [`${CONCRETE}, ${NAMED}, r${CONCRETE}`]);
+    assert.deepEqual(listed("src/x.ts", `const a = "x, ${NAMED}, y and ${NAMED}, ${NAMED}";`), []);
   });
 
   it("lists a form that a test's title names in English, and one after a rewrite's gap", () => {
     assert.deepEqual(listed("src/x.test.ts", 'it("clashes with «hal» on the first call", () => {});'), [before("«hal»")]);
+    assert.deepEqual(listed("src/x.test.ts", 'it("a closed «val» verb list claims each verb", () => {});'), [before("«val»")]);
+    assert.deepEqual(listed("src/x.test.ts", 'it("finds list verb overlay «van» without a row", () => {});'), [before("«van»")]);
+    assert.deepEqual(listed("src/x.test.ts", `it("an in-sentence «xun»'s denial has no mark", () => {});`), [before("«xun»")]);
     assert.deepEqual(listed("src/x.test.ts", 'const a = spec({ replace: "{pos}«al»" });'), [before("«al»")]);
     assert.deepEqual(listed("src/x.ts", 'const a = "clashes with «hal» on the first call";'), []);
   });
@@ -357,6 +388,12 @@ describe("respellTextForms", () => {
     const { text, lines } = respellTextForms(before("where\t*where?* is `«el blar»`\n*at most* keeps five in with `«oel»`\t«yel» asks, as «zazozon» does\n"), ctx, NAMES);
     assert.equal(text, after("where\t*where?* is `«en blar»`\n*at most* keeps five in with `«oen»`\t") + before("«yel»") + after(" asks, as «zazozol» does\n"));
     assert.deepEqual(lines.map((line) => line.text), [before("«yel»")]);
+  });
+
+  it("lists a hook spelled as English that stands alone in a code span of a TSV's English cell", () => {
+    const { text, lines } = respellTextForms(before("a number range\tthe range hook, never *including* `«al»`\n"), ctx, NAMES);
+    assert.equal(text, before("a number range\tthe range hook, never *including* `«al»`\n"));
+    assert.deepEqual(lines.map((line) => line.text), [before("«al»")]);
   });
 
   it("moves a JSON form with the sentence of its object that uses it, and a hook alone in backticks", () => {
