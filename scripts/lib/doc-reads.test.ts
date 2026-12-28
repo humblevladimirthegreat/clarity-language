@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
@@ -31,6 +31,37 @@ describe("the preload", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe("the preload, for a list git gives", () => {
+  /** What a run of `git ls-files` with these pathspecs logs, in a checkout that holds `docs/meta/` and `a.md`; with no PATH, git itself never starts. */
+  const logged = (cwd: string, ...specs: string[]): string[] => {
+    const root = mkdtempSync(join(tmpdir(), "doc-reads-"));
+    try {
+      mkdirSync(join(root, "docs", "meta"), { recursive: true });
+      writeFileSync(join(root, "a.md"), "");
+      const main = join(root, "main.ts");
+      writeFileSync(main, `import { readTracked } from ${JSON.stringify(new URL("./git-files.ts", import.meta.url).href)};\nimport { gitRaw } from ${JSON.stringify(new URL("./git-run.ts", import.meta.url).href)};\nreadTracked(${JSON.stringify(join(root, cwd))}, gitRaw, ...${JSON.stringify(specs)});\n`);
+      const out = join(root, "out.txt");
+      const preload = fileURLToPath(new URL("./doc-reads-preload.cjs", import.meta.url));
+      const run = spawnSync(process.execPath, [main], { cwd: root, encoding: "utf8", env: { ...process.env, PATH: "", DOC_READS_OUT: out, DOC_READS_ROOT: root, NODE_OPTIONS: `--require ${preload}` } });
+      assert.equal(run.status, 0, run.stderr);
+      return readFileSync(out, "utf8").trim().split("\n").filter((path) => path !== "main.ts" && path !== "package.json");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  };
+
+  it("logs the folder each pathspec names, a file by its name, and the folder git runs in when there is none", () => {
+    assert.deepEqual(logged(".", "a.md", ":(glob)docs/meta/*.md", ":(glob)docs/me*/x.md"), ["a.md", "docs/meta/", "docs/"]);
+    assert.deepEqual(logged("docs", "meta"), ["docs/meta/"]);
+    assert.deepEqual(logged("docs"), ["docs/"]);
+    assert.deepEqual(logged("."), ["./"]);
+  });
+
+  it("logs the whole checkout for a pathspec it does not know", () => {
+    assert.deepEqual(logged("docs", ":!meta"), ["./"]);
   });
 });
 

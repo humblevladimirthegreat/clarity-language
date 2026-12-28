@@ -6,8 +6,8 @@
  * the checkout it reads, in the test's own process and in the scripts it spawns. Of those, the record keeps the tracked
  * and untracked files and the directories that hold any, less the modules the test's own imports reach, which the
  * cache's key hashes already, with the scripts it starts and the paths its `// reads:` lines state. The result goes to
- * scripts/lib/test-doc-reads.json (scripts/lib/doc-reads.ts). A read made through `git` is not seen. A test that fails
- * is still recorded, and named.
+ * scripts/lib/test-doc-reads.json (scripts/lib/doc-reads.ts). Of what git reads, only the folders a
+ * `git ls-files` is asked about are seen. A test that fails is still recorded, and named.
  */
 import { spawn } from "node:child_process";
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

@@ -1,9 +1,10 @@
 // Preload for `npm run test-doc-reads` and each job of a build (scripts/lib/build-job-cache.ts): logs every read of a file in the checkout (not under
 // node_modules/, .git/ or tmp/), one repo-relative path per line, to DOC_READS_OUT. A directory
 // listing logs the directory with a trailing slash, which stands for every file under it; a listing
-// of the root logs `./`. Loaded with `--require` through NODE_OPTIONS, so the scripts a test spawns
-// are logged too, the modules tsx loads for them included. The recorder keeps the tracked and
-// untracked files among them (scripts/test-doc-reads.ts), and a build job every line.
+// of the root logs `./`. A list made by `git ls-files` logs the folders its pathspecs name. Loaded with
+// `--require` through NODE_OPTIONS, so the scripts a test spawns are logged too, the modules tsx loads
+// for them included. The recorder keeps the tracked and untracked files among them
+// (scripts/test-doc-reads.ts), and a build job every line.
 // With DOC_READS_SCRIPTS set, the script each process and worker runs is logged there too: a script
 // under a folder the test also lists would be lost among the folder's files.
 const fs = require("node:fs");
@@ -16,6 +17,7 @@ const root = process.env.DOC_READS_ROOT;
 if (out && root && !globalThis.__docReadsPatched) {
   globalThis.__docReadsPatched = true;
   const append = fs.appendFileSync;
+  const statSync = fs.statSync;
   const seen = new Set();
 
   // The errors fileURLToPath throws on a URL that names no local file; the fs call it stands for throws the same.
@@ -114,6 +116,34 @@ if (out && root && !globalThis.__docReadsPatched) {
         return original.call(this, patterns, options, ...rest);
       };
     }
+  }
+  // A list git gives goes through no fs call: log what each pathspec of `git ls-files … -- <pathspecs>` names, and the
+  // folder git runs in when it has none. git-files.ts, the one code that runs the command, always writes it so.
+  const noteGitList = (args, options) => {
+    const cwd = options?.cwd instanceof URL ? urlPath(options.cwd) : (options?.cwd ?? process.cwd());
+    if (cwd === null) return;
+    const split = args.indexOf("--");
+    for (const spec of split === -1 ? ["."] : args.slice(split + 1)) {
+      const [, magic, pattern] = /^(?::\((glob|literal)\))?(.*)$/s.exec(spec);
+      // Another magic word may move the start of the path (`:/x`) or leave files out (`:!x`): the whole checkout is in doubt.
+      if (pattern.startsWith(":")) {
+        noteTree(root);
+        continue;
+      }
+      const fixed = magic === "literal" ? pattern : pattern.split(/[*?[\\]/)[0];
+      const named = path.resolve(cwd, fixed);
+      if (fixed !== pattern) noteTree(fixed === "" || fixed.endsWith("/") ? named : path.dirname(named));
+      else if (statSync(named, { throwIfNoEntry: false })?.isDirectory()) noteTree(named);
+      else note(named, false);
+    }
+  };
+  const processes = require("node:child_process");
+  for (const name of ["spawn", "spawnSync", "execFile", "execFileSync"]) {
+    const original = processes[name];
+    processes[name] = function patched(command, args, options, ...rest) {
+      if (command === "git" && Array.isArray(args) && args[0] === "ls-files") noteGitList(args, options);
+      return original.call(this, command, args, options, ...rest);
+    };
   }
   syncBuiltinESMExports();
 }
