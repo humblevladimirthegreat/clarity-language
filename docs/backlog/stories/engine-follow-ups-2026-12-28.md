@@ -87,6 +87,7 @@ Parts, in order: Part 1, The reader and the realizer; Part 2, Grammar rows and c
 
 - *2026-12-26 (`plan-run`, phase 2): **urgent:** a ban over a kind may be missed*: fixed before this story by `8b3d3a088`. Tried with a policy for a bare kind, *every*, a list and a set that a query found, and `src/plan/driver-world.test.ts` now holds each. A set found with no noun still passes, for want of a kind: sent on to `unknown-kinds-pass-the-gate.md`.
 - *2026-12-27 (`planner-search`, phase 4): the wizard's game burns a thing to ash*: sent on to `what-a-burning-thing-comes-to.md`, since a rule line that can say it needs a cause of a new kind, and leaving the thing burning would have fire destroy nothing.
+- *2026-12-27 (`claims-advanced`, phase 2): four sentences say more than their claims*, its part on `hooked-joins.md#hooked-joins-hooks`: whether the exact form says its looser twin is the first open question of `rulings-pending-claims.md`, which the user answers. The other three sentences are done.
 
 ## Definition of Done
 
