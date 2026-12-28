@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { countsByLength, endingFindings, endingSpellings, fileFindings, formLiteralsOutput, grammarFindings, report, spellingMembers, WORD_GRAMMAR } from "./lint-form-literals.ts";
+import { countsByLength, endingFindings, endingSpellings, fileFindings, formLiteralsOutput, grammarFindings, isRead, report, spellingMembers, WORD_GRAMMAR } from "./lint-form-literals.ts";
 import { defaultFormInventory } from "../src/forms/inventory.js";
 import { memberText } from "../src/forms/set-jobs.js";
 import { asSetForms } from "../src/forms/spelling.js";
@@ -101,6 +101,10 @@ describe("lint-form-literals on an ending written after a root", () => {
   it("reads the script of a Vue component, by the file's own lines, and not its template", () => {
     const vue = `<template>\n  <i :title="\`\${root}${named}\`" />\n</template>\n<script setup lang="ts">\n${template("root", named)}\n</script>\n`;
     assert.deepEqual(at(vue, "docs/x.vue"), [`5 ${named}`]);
+  });
+
+  it("leaves out the temp bundle that a site build running beside it writes in `.vitepress`", () => {
+    assert.deepEqual(["config.ts", "config.ts.timestamp-1798486053800-e05e89408fddc.mjs", "NameChip.vue"].filter(isRead), ["config.ts", "NameChip.vue"]);
   });
 
   it("says how to write the ending", () => {

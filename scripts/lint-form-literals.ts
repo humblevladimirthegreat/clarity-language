@@ -24,6 +24,7 @@ import ts from "typescript";
 import { defineCli } from "../src/define-cli.mjs";
 import { defaultFormInventory, type FormInventory, membersByJob } from "../src/forms/inventory.ts";
 import { blockSpans, fillWordGrammar } from "../src/forms/word-blocks.ts";
+import { isViteTemp } from "./lib/vite-temp.ts";
 
 /** The folders of engine code: the spelling boundary, the parser, the reader and solver, the realizer and the round trip. */
 export const ENGINE_DIRS = ["src/forms", "src/parse", "src/interpret", "src/realize", "src/round-trip"];
@@ -78,9 +79,9 @@ export function spellingMembers(inventory: FormInventory): Map<string, string[]>
   return out;
 }
 
-/** True for a file the lint reads: TypeScript, JavaScript or a Vue component, not a test, a declaration or a generated file. */
-function isRead(file: string): boolean {
-  return /\.(?:[cm]?[jt]s|vue)$/.test(file) && !/\.test\.[cm]?[jt]s$/.test(file) && !file.endsWith(".d.ts") && !/[./]generated[./]/.test(file);
+/** True for a file the lint reads: TypeScript, JavaScript or a Vue component, not a test, a declaration, a generated file or the site build's temp bundle. */
+export function isRead(file: string): boolean {
+  return /\.(?:[cm]?[jt]s|vue)$/.test(file) && !/\.test\.[cm]?[jt]s$/.test(file) && !file.endsWith(".d.ts") && !/[./]generated[./]/.test(file) && !isViteTemp(file);
 }
 
 function* sourceFiles(dir: string): Generator<string> {

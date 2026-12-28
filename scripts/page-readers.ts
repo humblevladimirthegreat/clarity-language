@@ -242,7 +242,7 @@ function newReaders(): string[] {
   return projectSourceFiles(REPO_ROOT)
     .map(rel)
     // A git scene (scripts/lib/git-scenes/) is a test's fixture: the paths it names are files of its temp repo.
-    .filter((f) => !/\.test\.[cm]?[jt]s$/.test(f) && !/^(?:scripts|runner\/src)\/lib\/git-scenes\//.test(f) && !f.endsWith(".d.ts") && !/\.timestamp-\d+/.test(f) && !covered.has(f))
+    .filter((f) => !/\.test\.[cm]?[jt]s$/.test(f) && !/^(?:scripts|runner\/src)\/lib\/git-scenes\//.test(f) && !f.endsWith(".d.ts") && !covered.has(f))
     .filter((f) => namesGrammarPath(f, readFileSync(join(REPO_ROOT, f), "utf8")))
     .sort();
 }

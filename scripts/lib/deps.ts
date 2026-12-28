@@ -9,6 +9,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 
 import { gitRaw, type GitRun } from "./git-run.ts";
+import { isViteTemp } from "./vite-temp.ts";
 
 // ── Groups ──────────────────────────────────────────────────────────────────
 
@@ -663,8 +664,7 @@ export function projectSourceFiles(root = process.cwd()): string[] {
       throw new Error(`cannot list ${join(root, dir)}: is ${root} the repo root? ${(e as Error).message}`, { cause: e });
     }
     for (const e of entries) {
-      // `*.timestamp-*.mjs`: the site build's temp files.
-      if (!e.isFile() || !SOURCE_FILE.test(e.name) || e.name.endsWith(".d.ts") || /\.timestamp-.*\.mjs$/.test(e.name)) continue;
+      if (!e.isFile() || !SOURCE_FILE.test(e.name) || e.name.endsWith(".d.ts") || isViteTemp(e.name)) continue;
       const path = join(e.parentPath, e.name);
       if (!SKIP_DIR.test(relative(root, path))) out.push(path);
     }

@@ -19,6 +19,7 @@ import ts from "typescript";
 import { defineCli } from "../src/define-cli.mjs";
 import { readProject } from "./lib/deps.ts";
 import { bareMarkers, isMarked, lineMarkers } from "./lib/line-markers.ts";
+import { isViteTemp } from "./lib/vite-temp.ts";
 
 const cli = defineCli({
   summary:
@@ -37,8 +38,6 @@ export const PROJECTS = ["tsconfig.json", "runner/src/runner-ui/tsconfig.json", 
 /** The folders whose `.mjs`, `.js` and `.cjs` files are read too. */
 export const JS_DIRS = ["src", "scripts", "runner/src", "docs/grammar/.vitepress"];
 const SKIP_DIRS = new Set(["node_modules", "dist", "cache", ".temp", "generated"]);
-/** The temp bundle Vite writes beside a config or data loader and deletes once loaded; a killed build leaves it behind (gitignored). */
-const VITE_TEMP = /\.timestamp-.*\.mjs$/;
 
 const MESSAGES: Record<Rule, string> = {
   "catch-all": "a `catch` that neither rethrows nor narrows; catch only what you expect and rethrow the rest",
@@ -206,7 +205,7 @@ function jsFiles(dir: string): string[] {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {
       if (!SKIP_DIRS.has(entry.name)) out.push(...jsFiles(path));
-    } else if (/\.[cm]?js$/.test(entry.name) && !isTest(entry.name) && !VITE_TEMP.test(entry.name)) out.push(path);
+    } else if (/\.[cm]?js$/.test(entry.name) && !isTest(entry.name) && !isViteTemp(entry.name)) out.push(path);
   }
   return out;
 }

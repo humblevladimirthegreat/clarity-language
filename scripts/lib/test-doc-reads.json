@@ -6017,7 +6017,7 @@
     "tracked": true
   },
   "scripts/lint-form-literals.test.ts": {
-    "hash": "2adf91fdf125",
+    "hash": "b1e2cc4734bc",
     "reads": [
       "src/forms/word.peggy",
       "tsconfig.json"
