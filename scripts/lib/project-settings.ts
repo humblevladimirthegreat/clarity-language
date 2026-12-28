@@ -137,6 +137,9 @@ export const settingsSchema = z.strictObject({
     })
     .prefault({}),
   checks: checksSchema,
+  hooks: z
+    .strictObject({ bash: paths.default([]).describe("The project's own rules about a Bash call: files that export `rule`, which the runner's one Bash hook asks beside its own.") })
+    .prefault({}),
   generators: z
     .strictObject({
       afterUnitMerge: z.array(generatorSchema).default([]).describe("Run in this order once a leaf's commits are on the story's branch, the output of each committed alone."),

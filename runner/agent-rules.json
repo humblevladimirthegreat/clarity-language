@@ -1,0 +1,134 @@
+{
+  "rules": [
+    {
+      "id": "grep-l-first",
+      "text": "Run a repo-wide grep with `-l` or `-c` first.",
+      "agents": [
+        "optimization-applier",
+        "researcher"
+      ]
+    },
+    {
+      "id": "large-output-saved",
+      "text": "When a result says *Output too large … saved to*, grep or slice that file; never read it whole.",
+      "agents": [
+        "researcher",
+        "worker"
+      ]
+    },
+    {
+      "id": "no-inline-scripts",
+      "text": "Write scripts as files and run them, never inline heredocs, `node -e` or `python -c`.",
+      "agents": [
+        "researcher"
+      ]
+    },
+    {
+      "id": "flaky",
+      "text": "When a check fails and then passes on a rerun with no edit, report it as a possible flake, quoting the failing line, and don't bisect it. When your task is to fix a test that failed once and passes alone, do not loop the suite until it fails: give a reproduction at most 3 runs, then fix the cause you can show from the code or a small script.",
+      "agents": [
+        "worker"
+      ]
+    },
+    {
+      "id": "no-backlog-links",
+      "text": "Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.",
+      "agents": [
+        "auditor",
+        "optimization-applier",
+        "researcher",
+        "retro",
+        "worker"
+      ]
+    },
+    {
+      "id": "git-mv",
+      "text": "Move a tracked file with `git mv`, and fix every link to it in the same change.",
+      "agents": [
+        "worker"
+      ]
+    },
+    {
+      "id": "commit-own-paths",
+      "text": "Commit only the paths you changed: `git add <paths>` and `git commit -m \"<message>\" -- <paths>`, the message ending with the attribution lines the session gives you, if any. Never commit files under `tmp/`.",
+      "agents": [
+        "optimization-applier"
+      ]
+    },
+    {
+      "id": "no-cd-worktree",
+      "text": "Never `cd` into a worktree: a bare `cd` moves your whole session there, and a hook refuses it. Use `git -C <wt>` or a subshell (`( cd <wt> && … )`).",
+      "agents": [
+        "phase-owner"
+      ]
+    },
+    {
+      "id": "zsh-quote-globs",
+      "text": "The shell is zsh: an unquoted glob that matches nothing fails the whole command (`no matches found`), so quote every glob you pass to a tool (`--include='*.ts'`) and check that a path glob matches before you use it. An unquoted `$VAR` holding several paths is one argument; write the paths inline.",
+      "agents": [
+        "phase-owner",
+        "researcher",
+        "worker"
+      ]
+    },
+    {
+      "id": "classifier-retry",
+      "text": "If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).",
+      "agents": [
+        "auditor",
+        "optimization-applier",
+        "researcher",
+        "retro",
+        "worker"
+      ]
+    },
+    {
+      "id": "classifier-stop",
+      "text": "If a Bash call still fails after the classifier retries, stop and report it.",
+      "agents": [
+        "researcher",
+        "worker"
+      ]
+    },
+    {
+      "id": "context-hook",
+      "text": "A hook warns you once your context passes the context threshold (200k tokens, or less when the run sets less); then, if more than half of your work is still ahead, stop at the next green point and report **left:** and **read:**; otherwise finish the item you are on. Either way, start no new one.",
+      "agents": [
+        "worker"
+      ]
+    },
+    {
+      "id": "context-hook-report",
+      "text": "A hook warns you once your context passes the context threshold (200k tokens, or less when the run sets less).",
+      "agents": [
+        "researcher"
+      ]
+    },
+    {
+      "id": "worktree-paths",
+      "text": "When your prompt names a worktree `<wt>`, you work only there: start every Bash command with `cd <wt> && `, and put `<wt>/` at the start of every Read, Edit and Write path. `cd` does not carry over between calls, and a path without `<wt>/` edits the phase owner's checkout, which another leaf's merge lands on.",
+      "agents": [
+        "worker"
+      ]
+    },
+    {
+      "id": "no-git-stash",
+      "text": "The stash stack is shared by the main checkout and every worktree, so never run `git stash`. To set changes aside, copy the files under `tmp/scratch/` and copy them back.",
+      "agents": [
+        "phase-owner",
+        "worker"
+      ]
+    },
+    {
+      "id": "driver-worktree",
+      "text": "**Driver worktree.** When your prompt names a driver worktree (``Driver worktree: `<path>` ``), you run as a subagent of the runner's driver session, not as a `claude -p` process: that path is your checkout, so start every Bash command with `cd <path> && `, read every path your prompt names under it, and give every Read and Edit a path under it. The end of your turn ends you, so wait in the foreground for everything you start, and end with only the short hand-back your file names for a driver worktree: the runner reads your files, and only the driver sees your message.",
+      "agents": [
+        "auditor",
+        "optimization-applier",
+        "phase-owner",
+        "retro",
+        "run-merger"
+      ]
+    }
+  ]
+}

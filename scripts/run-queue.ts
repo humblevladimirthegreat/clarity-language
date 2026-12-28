@@ -67,6 +67,7 @@ import { migrateToStore } from "./lib/backlog-migration-views.ts";
 import { exitOnClosedPipe } from "./lib/closed-pipe.ts";
 import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
+import { setupRefusal } from "./lib/runner-setup.ts";
 import { type PickContext, pickStory, type PickRead, roomBlock, roomOf, sharedAreasText } from "./lib/backlog-queue.ts";
 import { checkoutAt, mainCheckout, type MainCheckout, type RunCheckout } from "./lib/checkouts.ts";
 import { explainNext, loadBacklog, next, readiness, type Backlog, type Story, type StoryState } from "./lib/backlog.ts";
@@ -1294,7 +1295,7 @@ async function main(): Promise<void> {
     process.exit(2);
   }
   // Read by the launcher and again by each child it starts, so a reload onto settings that lack something ends the run too.
-  const unusable = settingsRefusal(REPO_ROOT);
+  const unusable = settingsRefusal(REPO_ROOT) ?? setupRefusal(REPO_ROOT);
   if (unusable !== null) {
     console.error(`run-queue: ${unusable}`);
     process.exit(2);

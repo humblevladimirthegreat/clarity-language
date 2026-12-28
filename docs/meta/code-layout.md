@@ -64,9 +64,9 @@ Two pieces of code that each take one command's output apart come to disagree, a
 <a id="hook-launcher"></a>
 <!-- when: edits=scripts/hooks/**, .claude/settings.json -->
 
-`.claude/settings.json` starts every hook, on every event, as `launch.mjs NAME` (`scripts/hooks/launch.mjs`), and a test fails on one wired another way. The launcher imports nothing but Node's own modules. When the hook cannot load (a merge marker, a syntax error, a missing import), it blocks as a crash does and names the file at fault. Until that file loads, `Read`, `Edit` and `Write` pass on it and on any file under `scripts/hooks/`, so the session that meets the break can repair it.
+`.claude/settings.json`, where [`npm run setup`](agents-md.md) writes the runner's hooks, starts every hook, on every event, as `launch.mjs NAME` (`scripts/hooks/launch.mjs`), and a test fails on one wired another way. The launcher imports nothing but Node's own modules. When the hook cannot load (a merge marker, a syntax error, a missing import), it blocks as a crash does and names the file at fault. Until that file loads, `Read`, `Edit` and `Write` pass on it and on any file under `scripts/hooks/`, so the session that meets the break can repair it.
 
-A Bash call starts one hook, `scripts/hooks/bash.mjs`, which asks each rule in its `RULES` and joins the answers (`scripts/hooks/rules.mjs`, whose header says what a rule answers). A new rule about Bash is a file with its own test and a row in `RULES`, never a second hook wired on `Bash`. Every Bash call waits for whatever these files import, so a rule loads a library only some commands need when a command needs it.
+A Bash call starts one hook, `scripts/hooks/bash.mjs`, which asks each rule in its `RULES` and joins the answers (`scripts/hooks/rules.mjs`, whose header says what a rule answers). A new rule about Bash is a file with its own test and a row in `RULES`, or, when it is about this project and not the runner, an entry of `hooks.bash` in `.runner/project.json`, never a second hook wired on `Bash`. Every Bash call waits for whatever these files import, so a rule loads a library only some commands need when a command needs it.
 
 ## One reader for shell text
 <a id="shell-reader"></a>

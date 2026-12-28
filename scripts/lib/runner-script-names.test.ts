@@ -10,7 +10,7 @@ import { REPO_ROOT } from "../../src/repo-paths.js";
 import { runnerCode } from "./run-queue-reload.ts";
 
 /** The runner's own commands. */
-const OWN = new Set(["backlog", "conduct", "fold-run-state", "handoff-check", "launch-driver", "optimization-ledger", "optimize", "outline", "procedure", "run-queue", "run-story", "runner-ui", "token-report"]);
+const OWN = new Set(["agent-rules", "backlog", "conduct", "fold-run-state", "handoff-check", "launch-driver", "optimization-ledger", "optimize", "outline", "procedure", "run-queue", "run-story", "runner-ui", "setup", "token-report"]);
 
 /** What the runner's code reaches and yet names a script of this repo, by path, each with why it may. */
 const EXEMPT: Record<string, string> = {

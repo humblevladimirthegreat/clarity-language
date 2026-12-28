@@ -89,8 +89,8 @@ describe("the one Bash hook", () => {
 
   it("gives two rules' refusals together, each logged by its own name", async () => {
     const out = await ask(RULES, call("npx prettier --write a.ts; pkill -f run-queue"));
-    assert.match(out.permissionDecisionReason, /^prettier is denied[\s\S]*\n\npkill by name or command line is denied/);
-    assert.deepEqual(fires(), [["deny-prettier", "deny"], ["deny-pattern-kill", "deny"]]);
+    assert.match(out.permissionDecisionReason, /^pkill by name or command line is denied[\s\S]*\n\nprettier is denied/);
+    assert.deepEqual(fires(), [["deny-pattern-kill", "deny"], ["deny-prettier", "deny"]]);
   });
 
   it("keeps the joined context under the harness's limit, the sections making room for the other rules' text", async () => {

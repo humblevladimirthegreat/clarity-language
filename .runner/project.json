@@ -155,6 +155,7 @@
     "workflow": [
       ".claude/",
       ".runner/",
+      "runner/",
       ".github/",
       "docs/meta/procedures/",
       "docs/meta/releases.md",
@@ -179,6 +180,7 @@
       "scripts/release*",
       "scripts/statusline*",
       "scripts/agent-rules*",
+      "scripts/setup*",
       "scripts/lib/run-queue*",
       "scripts/lib/runner-*",
       "scripts/lib/run-story*",
@@ -291,6 +293,12 @@
     ],
     "unitIgnores": [
       "TODO.md"
+    ]
+  },
+  "hooks": {
+    "bash": [
+      "scripts/hooks/deny-prettier.mjs",
+      "scripts/hooks/deny-release.mjs"
     ]
   },
   "checks": {

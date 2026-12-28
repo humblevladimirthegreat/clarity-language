@@ -1,17 +1,18 @@
 // Generated *Repo rules* blocks in the agent definitions (docs/meta/agents-md.md, "Custom agents").
 //
-// scripts/agent-rules.json holds each rule once: an id, its one line of Markdown,
-// and the agents that get it. A definition under .claude/agents/ marks its block:
+// Two files hold each rule once, an id, its one line of Markdown and the agents that get it: runner/agent-rules.json
+// the queue runner's, which hold in any project, and .runner/agent-rules.json this project's, whose `also` gives a rule
+// of the runner's to an agent of the project's own. A definition marks its block, which holds the runner's rules and then the project's:
 //
 //   <!-- generated: agent-rules -->
-//   - one bullet per rule that names the agent, in file order
+//   - one bullet per rule that names the agent, in the files' order
 //   <!-- /generated -->
 //
 // Run as a check, it writes nothing; it can also rewrite every stale block in place, touching
 // nothing outside the markers. Markers are added by hand.
 //
-// A changed `AGENTS.md` rule is changed in the rules file; a new agent gets its
-// rules by being named there.
+// A changed `AGENTS.md` rule is changed in its rules file; a new agent gets its rules by being named there. This tool
+// refreshes the project's own agents; `npm run setup` writes the runner's, blocks and all (scripts/lib/runner-setup.ts).
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,11 +22,14 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 
 export type AgentRule = { id: string; text: string; agents: string[] };
 
-/** Where the rules file and the agent definitions live; tests point it at a fixture folder. */
-export type AgentRulesPaths = { rulesFile: string; agentsDir: string };
+/** The rules files, repo-relative: the runner's, then the project's. */
+export const RULE_FILES = ["runner/agent-rules.json", ".runner/agent-rules.json"];
+
+/** Where the rules files and the agent definitions live; tests point it at a fixture folder. */
+export type AgentRulesPaths = { rulesFiles: string[]; agentsDir: string };
 
 export const REPO_PATHS: AgentRulesPaths = {
-  rulesFile: join(REPO_ROOT, "scripts", "agent-rules.json"),
+  rulesFiles: RULE_FILES.map((file) => join(REPO_ROOT, file)),
   agentsDir: join(REPO_ROOT, ".claude", "agents"),
 };
 
@@ -38,6 +42,14 @@ export function readRules(rulesFile: string): AgentRule[] {
   const data = JSON.parse(readFileSync(rulesFile, "utf8")) as { rules?: unknown };
   if (!Array.isArray(data.rules)) throw new Error(`${rulesFile}: expected { "rules": [ … ] }`);
   return data.rules as AgentRule[];
+}
+
+/** The rules of several files in order, each with the agents that a later file's `also` (`[{ id, agents }]`) gives it too. Throws on an `also` for no rule. */
+export function readAllRules(files: readonly string[]): AgentRule[] {
+  const rules = files.flatMap(readRules);
+  const also = files.flatMap((file) => (JSON.parse(readFileSync(file, "utf8")) as { also?: Pick<AgentRule, "id" | "agents">[] }).also ?? []);
+  for (const { id } of also) if (!rules.some((rule) => rule.id === id)) throw new Error(`\`also\` names no rule: ${id}`);
+  return rules.map((rule) => ({ ...rule, agents: [...rule.agents, ...also.filter(({ id }) => id === rule.id).flatMap(({ agents }) => agents)] }));
 }
 
 /** Problems in the rules themselves: a bad or repeated id, a text that is not one line, an empty or bad agent list. */
@@ -69,11 +81,18 @@ export function blockFor(rules: readonly AgentRule[], agent: string): string {
     .join("");
 }
 
+/** Definition `markdown` with `body` in its one block. Throws when it has none, or more than one. */
+export function withBlock(markdown: string, body: string): string {
+  const blocks = [...markdown.matchAll(BLOCK_RE)].length;
+  if (blocks !== 1) throw new Error(`an agent definition has one \`${OPEN}\` … \`${CLOSE}\` block, not ${blocks}: ${markdown.slice(0, 60)}`);
+  return markdown.replace(BLOCK_RE, (_whole, open: string, _body: string, close: string) => open + body + close);
+}
+
 export type AgentRulesResult = { problems: string[]; written: string[] };
 
-/** Checks (or with `write`, refreshes) every definition's block against the rules file. */
+/** Checks (or with `write`, refreshes) every definition's block against the rules files. */
 export function agentRules(paths: AgentRulesPaths, write: boolean): AgentRulesResult {
-  const rules = readRules(paths.rulesFile);
+  const rules = readAllRules(paths.rulesFiles);
   const problems = ruleProblems(rules, paths.agentsDir);
   const written: string[] = [];
   const named = new Set(rules.flatMap((rule) => (Array.isArray(rule.agents) ? rule.agents : [])));
@@ -104,7 +123,7 @@ export function agentRules(paths: AgentRulesPaths, write: boolean): AgentRulesRe
       problems.push(`${file}: the agent-rules block is stale`);
       continue;
     }
-    writeFileSync(path, markdown.replace(BLOCK_RE, (_whole, open: string, _body: string, close: string) => open + fresh + close));
+    writeFileSync(path, withBlock(markdown, fresh));
     written.push(file);
   }
   return { problems, written };
@@ -113,7 +132,8 @@ export function agentRules(paths: AgentRulesPaths, write: boolean): AgentRulesRe
 const cli = defineCli({
   summary:
     "Check or refresh the generated *Repo rules* blocks in the agent definitions under .claude/agents/\n" +
-    "(`<!-- generated: agent-rules -->` … `<!-- /generated -->`) against scripts/agent-rules.json.\n" +
+    "(`<!-- generated: agent-rules -->` … `<!-- /generated -->`) against runner/agent-rules.json and .runner/agent-rules.json.\n" +
+    "The queue runner's agents are written by `npm run setup`, not here.\n" +
     "A check by default: writes nothing. Markers are added by hand.",
   flags: {
     write: {
