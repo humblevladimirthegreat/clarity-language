@@ -193,7 +193,8 @@ export const cli = defineCli({
       type: "boolean",
       help:
         "with --changed or --since: run its lint jobs (and the build job --since adds) and leave its tests out, to clear lint\n" +
-        "errors before a check pays for its tests. It is not the cluster's check: its summary line ends `tests not run`",
+        "errors before a check pays for its tests. It is not the cluster's check: its summary line ends `tests not run`,\n" +
+        "and a line at the end names the few tests that import a changed file, as the command that runs them",
     },
     since: {
       type: "string",
@@ -483,6 +484,15 @@ function importerTestsOf(wave: boolean, hubs: string[]): (source: string) => str
   };
 }
 
+/** The most test files a changed file may be imported by for --lints to name them: a hub's would drown the few that matter. */
+const NAMED_IMPORTERS = 5;
+
+/** --lints: the line that names the tests left out that import a changed file directly, as a command to paste; none when there are none. */
+export function importersNotRun(paths: readonly string[], importers: (source: string) => readonly string[]): string[] {
+  const tests = new Set(paths.map((path) => importers(path)).filter((found) => found.length <= NAMED_IMPORTERS).flat());
+  return tests.size ? [`tests of the changed code, not run: npm test -- ${[...tests].sort().join(" ")}`] : [];
+}
+
 /**
  * The test files that list a folder, or with `recursive` only those whose listing recurses into it
  * (scripts/lib/folder-tests.ts), from one scan of every test file on the first lookup.
@@ -511,7 +521,7 @@ export function summaryLine(options: Pick<VerifyOptions, "changed" | "lints" | "
  * --changed: the scoped lint jobs side by side (runJobs), then, without --lints, the test job alone, logged in
  * build.mjs's format so keys match the baseline.
  */
-async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRaw): Promise<Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[]; left: string[] }> {
+async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRaw): Promise<Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[]; left: string[]; notRun: string[] }> {
   const hasCheckpoint = (rel: string) => {
     const markdown = readFileSync(join(REPO_ROOT, rel), "utf8");
     return hasCheckpointEntry(markdown) || markdown.split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
@@ -526,7 +536,8 @@ async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRa
   // While this run's unit worktrees exist each check must stay small: the doc-reading tests and a hub's importers wait for the phase's full verify.
   const wave = waveActive(REPO_ROOT);
   const hubs: string[] = [];
-  const direct = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs), folderTestsOf(), rowFilesOf(readFileSync(join(REPO_ROOT, GRAMMAR_REGISTRY), "utf8")));
+  const importers = importerTestsOf(wave, hubs);
+  const direct = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importers, folderTestsOf(), rowFilesOf(readFileSync(join(REPO_ROOT, GRAMMAR_REGISTRY), "utf8")));
   const { scope, left } = lintsOnly ? { scope: direct, left: [] } : withReach(direct, paths, wave ? 0 : HUB_IMPORTERS);
   // The test step, always last, waits for the free-memory floor a heavy run needs and takes no heavy slot; its `npm test`
   // then takes one of the machine's test slots, and says so on stderr while it waits for one (heavy-lock.mjs).
@@ -557,7 +568,7 @@ async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRa
   // A scoped job checked only part of the tree, so its baseline keys stay not checked.
   const partial = partialJobs(scope);
   const ran = new Set(results.map((j) => j.label).filter((label) => !partial.has(label)));
-  return { ...summarize(results, text, ran), scope, paths, unrecorded, wave, hubs, left };
+  return { ...summarize(results, text, ran), scope, paths, unrecorded, wave, hubs, left, notRun: lintsOnly ? importersNotRun(paths, importers) : [] };
 }
 
 /**
@@ -1031,6 +1042,7 @@ async function main(options: VerifyOptions): Promise<void> {
     keepFailedLog(LAST_LOG);
     console.log(`  full log: ${LAST_LOG_REL}, kept past the next run that passes as ${failedLogOf(LAST_LOG_REL)}`);
   }
+  for (const line of changed?.notRun ?? []) console.log(`  ${line}`);
   if (options.since === undefined) for (const line of unrecordedWarning(lacking)) console.log(`  ${line}`);
   writeVerifyResult(resultFile, { errors: pass ? [] : verifyErrors(fresh, locations, { unrecorded, missed }) });
   process.exit(pass ? 0 : 1);

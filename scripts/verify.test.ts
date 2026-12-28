@@ -11,7 +11,7 @@ import type { DocReads } from "./lib/doc-reads.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { hasFlock } from "../runner/src/exports/testing.ts";
 import { jobKeys } from "./lib/verify.ts";
-import { buildCrash, buildEnv, decideSnapshot, leftNote, lintJobsAtOnce, missingPackageHint, missingPackageRefusal, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, start, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
+import { buildCrash, buildEnv, decideSnapshot, importersNotRun, leftNote, lintJobsAtOnce, missingPackageHint, missingPackageRefusal, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, start, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -86,6 +86,13 @@ describe("verify's command line", () => {
     const since = readOptions(["--since", "main", "--lints"], {});
     assert.deepEqual([since.changed, since.lints, since.since], [true, true, "main"]);
     assert.equal(summaryLine(since, true, ["0 new"], ["9s"]), "verify --since main --lints: PASS, 0 new (9s); tests not run");
+  });
+
+  it("--lints: names the tests that import a changed file, but not a hub's", () => {
+    const index: Record<string, string[]> = { "a.ts": ["b.test.ts", "a.test.ts"], "c.ts": ["a.test.ts"], "hub.ts": ["1", "2", "3", "4", "5", "6"].map((n) => `${n}.test.ts`) };
+    const importers = (source: string) => index[source] ?? [];
+    assert.deepEqual(importersNotRun(["a.ts", "c.ts", "hub.ts", "page.md"], importers), ["tests of the changed code, not run: npm test -- a.test.ts b.test.ts"]);
+    assert.deepEqual(importersNotRun(["hub.ts", "page.md"], importers), []);
   });
 
   it("names the tests a scoped check left out when they are few, and counts them when they are many", () => {
