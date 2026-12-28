@@ -26,3 +26,14 @@ Its effort is `xhigh` because it changes locks that several processes wait on. I
 - The status and the runner page list the other runners on the machine by project, with what each is at.
 - `docs/meta/` or the runner's pages say what is shared and what isn't, the usage limit included.
 - `npm run verify -- --changed` passes.
+
+## Open decisions
+
+1. **The trial with a second container.** The Done item asks that two containers sharing the folder be tried, in this dev container and beside it. A session in here can't start or reach a second container, so the slots across two are tested only with a faked second host.
+   - (a) You run the trial, two rounds in which each side holds the slot for a minute: `.claude/worktrees/runner-machine-limits/tmp/scratch/trial/hold.sh` in a terminal of the dev container, and within a minute, in a WSL terminal in the folder that the dev container mounts, `docker run --rm --user 1000:1000 -v "$PWD":/workspaces/clarity-language node:24 sh /workspaces/clarity-language/.claude/worktrees/runner-machine-limits/tmp/scratch/trial/hold.sh`. The second must print `waiting for a heavy-build slot` and `has it` only after the first `is done`. Then once more with the other one first. Answer with what the second printed each time.
+   - (b) The tests with a faked second host stand in for the trial, and the story lands without it.
+
+   **Class:** blocking, Weaker checks.
+   **Recommendation (medium):** (a). It takes a few minutes, and it is the only proof that `flock` and the mount hold between two real containers; if they don't, two projects could each start a heavy build and run the machine out of memory.
+
+   **User decision (2026-12-28):** actually two projects will not be run on the same computer simultaneously. This is intended for a different machine
