@@ -126,15 +126,19 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(warning.text, /\*Weaker checks\* decision/);
   });
 
-  it("warns an edit of the parser, the realizer or the reader, not its tests or tables, to run the two tests that pin lines", () => {
+  it("warns an edit of the parser, the realizer or the reader, not its tests or tables, to run the three tests that pin lines and hashes", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "pinned-lines");
     assert.ok(warning.applies("src/parse/sentence-build.ts"));
     assert.ok(warning.applies("src/realize/realize.ts"));
     assert.ok(warning.applies("src/interpret/read-degree.ts"));
+    assert.ok(warning.applies("src/interpret/equal.ts"));
+    assert.ok(warning.applies("src/interpret/normalize.ts"));
     assert.ok(!warning.applies("src/interpret/translate.ts"));
     assert.ok(!warning.applies("src/interpret/read-degree.test.ts"));
+    assert.ok(!warning.applies("src/interpret/equal.test.ts"));
     assert.ok(!warning.applies("src/parse/gloss-leaf-tables.generated.ts"));
-    assert.match(warning.text, /`npm test -- src\/round-trip\/round-trip\.test\.ts src\/game\/pack\.test\.ts`/);
+    assert.match(warning.text, /`npm test -- src\/round-trip\/round-trip\.test\.ts src\/game\/pack\.test\.ts src\/knowledge\/stored-hashes\.test\.ts`/);
+    assert.match(warning.text, /raise `HASH_VERSION` and run `npm run pack-hashes -- --write`/);
     assert.match(warning.text, /before the cluster's first scoped verify, run/);
     assert.match(warning.text, /`npm run round-trip -- --check` names each trip in its log/);
     assert.match(warning.text, /`npm run wizard-pack -- --write`/);

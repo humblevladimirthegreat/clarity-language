@@ -254,12 +254,13 @@ export const WARNINGS = [
   },
   {
     id: "pinned-lines",
-    applies: (path) => /^src\/(?:parse\/|realize\/|interpret\/read[^/]*\.ts$)/.test(path) && !/\.(?:test|generated)\.ts$/.test(path),
+    applies: (path) => /^src\/(?:parse\/|realize\/|interpret\/(?:read[^/]*|equal|normalize)\.ts$)/.test(path) && !/\.(?:test|generated)\.ts$/.test(path),
     text:
-      "pinned-lines: a change to how a line is grouped, or to the order it is written in, can fail two tests that `verify -- --changed` may not " +
-      "select: before the cluster's first scoped verify, run `npm test -- src/round-trip/round-trip.test.ts src/game/pack.test.ts` (a few seconds). " +
+      "pinned-lines: a change to how a line is grouped or read, or to the order it is written in, can fail three tests that `verify -- --changed` may not " +
+      "select: before the cluster's first scoped verify, run `npm test -- src/round-trip/round-trip.test.ts src/game/pack.test.ts src/knowledge/stored-hashes.test.ts` (a few seconds). " +
       "When the round trip fails, or the change adds a page example, `npm run round-trip -- --check` names each trip in its log; run `--lower` " +
-      "only when the ok list grew. When the wizard pack's glosses are stale, `npm run wizard-pack -- --write` rewrites them. After an edit " +
+      "only when the ok list grew. When the wizard pack's glosses are stale, `npm run wizard-pack -- --write` rewrites them. When " +
+      "`stored-hashes.test.ts` says that the canonical form changed, and your change meant that, raise `HASH_VERSION` and run `npm run pack-hashes -- --write`. After an edit " +
       "under `src/parse/`, also run `npm test -- src/interpret/translate*.test.ts src/interpret/read*.test.ts` (about 20 s, the globs unquoted) " +
       "before that verify: the solver's tests pin what the parser gives it.",
   },
