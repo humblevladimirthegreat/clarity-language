@@ -3,7 +3,13 @@
   "stories": {
     "solver-unread-sentences-2026-12-28": {
       "life": {
-        "status": "todo"
+        "status": "planned",
+        "takenUp": "2026-12-28T21:45:17.935Z",
+        "phases": [
+          "1"
+        ],
+        "phase": "1",
+        "rest": false
       },
       "priority": {
         "value": 4,
@@ -16,5 +22,37 @@
     }
   },
   "epics": {},
-  "events": []
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-28T21:45:17.936Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "solver-unread-sentences-2026-12-28"
+      },
+      "command": {
+        "kind": "taken-up",
+        "id": "solver-unread-sentences-2026-12-28",
+        "at": "2026-12-28T21:45:17.935Z"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-28T21:45:17.999Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "solver-unread-sentences-2026-12-28"
+      },
+      "command": {
+        "kind": "planned",
+        "id": "solver-unread-sentences-2026-12-28",
+        "phases": [
+          "1"
+        ],
+        "small": false
+      }
+    }
+  ]
 }
