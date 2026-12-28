@@ -1,2 +1,7 @@
 run-queue: a slot is free, but no story starts beside forms-tree-trade-trial-9: the stories limit (1) leaves no room for another
 run-queue: forms-tree-trade-trial-9 taken up; run worktree ; phase 1 maps the story
+run-queue: forms-tree-trade-trial-9 phase 1 (cap 6) starts: 7d 82% (ceiling 98%)
+run-queue: forms-tree-trade-trial-9 phase 1 owner finished, 62m15s
+run-queue: forms-tree-trade-trial-9 phase 1 cost $4.89 in 62m17s; 7d 82%
+run-queue: forms-tree-trade-trial-9 phase 1 DONE
+run-queue: left: about 0 phase(s) of forms-tree-trade-trial-9; no story after it
