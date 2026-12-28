@@ -190,6 +190,8 @@ In priority order. Each cites its section above.
 | `forms-tree-trade-trial-7` | [Fragments](#fragments): the trial retie of the two word endings again, after the story above; area `tooling` |
 | `forms-trade-retie-gaps-7` | [Respelling closed forms everywhere](#retie): what the ninth run of the trial found the retie leaves: two of its own tests that hold on one tree only, a name's gloss label outside a morph line, and, with no line, a sidebar title and a wrong form in a source literal; area `tooling` |
 | `forms-tree-trade-trial-8` | [Fragments](#fragments): the trial retie of the two word endings again, after the story above; area `tooling` |
+| `forms-trade-retie-gaps-8` | [Respelling closed forms everywhere](#retie): what the tenth run of the trial found the retie leaves, all but one in the grammar rows' claims: a hook compound written up to its hook, a root a word group leaves out by its letters, a bare ending in a group's phrase, a name in a foreign span, and a test's array of endings; areas `tooling`, `engine` |
+| `forms-tree-trade-trial-9` | [Fragments](#fragments): the trial retie of the two word endings again, after the story above; area `tooling` |
 | `forms-job-series` | The series and series-ending sets named by their jobs, as `forms-fixed-codes` does the ending set; areas `engine`, `tooling` |
 | `forms-job-role-letters-words` | The role letters named by their jobs, as `forms-fixed-codes` does the ending set: a word's role, typed as its job; areas `engine`, `tooling` |
 | `forms-job-role-letters-structure` | The role letters named by their jobs: the parse tree's unit kinds, fence levels and other fields that hold one; areas `engine`, `tooling` |
