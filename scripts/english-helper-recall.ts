@@ -3,7 +3,7 @@
  * and the helper's LLM prompt on English with a reference translation, and checks how much of
  * the reference the helper suggests and how much of it the prompt actually shows.
  *
- * The baseline check and the baseline write hold the checkout's recall lock (scripts/lib/heavy-lock.mjs),
+ * The baseline check and the baseline write hold the checkout's recall lock (runner/src/lib/heavy-lock.mjs),
  * so two of them never overlap and `unit-worktree merge` waits for them; a wait takes it shared.
  *
  * Sets, scored apart:
@@ -90,7 +90,7 @@ import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { ENDING } from "../src/grammar/jobs.generated.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { clip } from "./lib/clip.ts";
-import { holdRecallLock } from "./lib/heavy-lock.mjs";
+import { holdRecallLock } from "../runner/src/lib/heavy-lock.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 

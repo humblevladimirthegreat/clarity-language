@@ -65,7 +65,7 @@ export const IDENTIFIER_ALLOW: readonly IdentifierAllow[] = [
 export const SOURCE_EXTENSIONS = [".ts", ".mts", ".mjs", ".js", ".vue", ".peggy"] as const;
 
 /** The folders `loadDeclared` reads. */
-export const SOURCE_DIRS = ["src", "scripts"] as const;
+export const SOURCE_DIRS = ["src", "scripts", "runner/src"] as const;
 
 // A dotted pair whose last segment is one of these names a file, which the `paths` rule checks.
 const FILE_EXTENSIONS = new Set(

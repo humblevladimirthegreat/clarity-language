@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { runProcedure } from "../procedure.ts";
+import { runProcedure } from "../../runner/src/procedure.ts";
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/meta-docs-tasks.ts";
 import { recordFor } from "./meta-docs-shape.ts";
@@ -25,7 +25,7 @@ import {
   type TaskSizeRecords,
 } from "./meta-docs-tasks.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
-import { pageLoads, parsePage } from "./procedure-sections.ts";
+import { pageLoads, parsePage } from "../../runner/src/lib/procedure-sections.ts";
 
 const FILE = "docs/meta/procedures/x.md";
 const page = (text: string, file = FILE): MetaPage => ({ file, text });

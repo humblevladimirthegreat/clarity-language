@@ -33,11 +33,11 @@ Not findings: phase 1's 3.6 minutes on the heavy lock (under 5), and the four cl
 1. **For finding 1:** the open opportunity already holds this cause, and its fix is a read hook that answers a long read of a code file with its outline.
    - **Confidence:** medium on the cause, low on the fix
    - **Tier:** `opportunity: owner-reads-code-whole-while-mapping, about 70k weighted tokens per run`
-2. **For finding 2:** in `scripts/hooks/procedure-at-edit.mjs`, the `check-then-verify` warning also says: put `echo "exit $?"` right after the last check, before any `tail`, since a trailing command makes a stopped chain end with code 0; and read a failed row check's log from its top. The warning had reached this owner at call 30, and call 33 followed the part on `&&`.
+2. **For finding 2:** in `runner/src/hooks/procedure-at-edit.mjs`, the `check-then-verify` warning also says: put `echo "exit $?"` right after the last check, before any `tail`, since a trailing command makes a stopped chain end with code 0; and read a failed row check's log from its top. The warning had reached this owner at call 30, and call 33 followed the part on `&&`.
    - **Confidence:** high on the cause, medium on the fix
    - **Tier:** `unattended`
    - **Probe:** `phase-owner: bash /&& npm run (?:-s )?verify -- --changed[^;\n]*; *(?:tail|cat|head|grep)/`
-3. **For finding 3:** two warnings in `scripts/hooks/procedure-at-edit.mjs`.
+3. **For finding 3:** two warnings in `runner/src/hooks/procedure-at-edit.mjs`.
    - `grammar-markdown`: replace `npm run -s lint:ageben -- <pages>` with the whole `npm run -s lint:ageben`, saying that a run on named pages skips the core-vocabulary and drill-coverage checks, and add `npm run -s lint:table-sources` after a new table. Time the whole lint just after a page edit first, since the 2 s may come from a cache.
    - `interpret-tests`: add `src/interpret/coverage.test.ts` to the tests it names.
    - **Confidence:** high on the cause, medium on the saving

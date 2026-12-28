@@ -13,7 +13,7 @@ export type ReadSource = (path: string) => string | undefined;
 // ── The sources a command runs ──
 
 /** A source file a command names, less a module it preloads (`--import=./scripts/x.ts`), which is no entry. */
-const SOURCE_PATH = /(?<!--import=\.\/)(?:scripts|src)\/[\w./-]*?\.(?:mjs|cjs|ts|js)(?![\w/-])/g;
+const SOURCE_PATH = /(?<!--import=\.\/)(?<![\w/-])(?:runner\/src|scripts|src)\/[\w./-]*?\.(?:mjs|cjs|ts|js)(?![\w/-])/g;
 
 const RUN_BUNDLED = /runBundled\(\s*["']([\w-]+)["']\s*(?:,\s*\[([^\]]*)\])?/g;
 
@@ -37,7 +37,7 @@ export function withBundled(files: readonly string[], read: ReadSource): string[
   return [...out];
 }
 
-/** The entry files a `package.json` script value runs: each `scripts/…` and `src/…` file it names, and the `src/X/cli.ts` and `src/X/cli-args.ts` of a `runBundled("X")` wrapper among them. */
+/** The entry files a `package.json` script value runs: each `scripts/…`, `src/…` and `runner/src/…` file it names, and the `src/X/cli.ts` and `src/X/cli-args.ts` of a `runBundled("X")` wrapper among them. */
 export function scriptEntries(value: string, read: ReadSource): string[] {
   return withBundled([...value.matchAll(SOURCE_PATH)].map((m) => m[0]), read);
 }

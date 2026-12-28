@@ -1,5 +1,5 @@
 /** The content rules of the meta-docs lint: history markers, quoted tool output and restated sentences, each a pure function over the pages. */
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { codeSpans } from "../../src/lint/sections.ts";
@@ -115,10 +115,12 @@ export function scriptNames(scripts: Readonly<Record<string, string>>, files: re
   return names;
 }
 
-/** The real names: `package.json` and the files directly under `scripts/`. */
+/** The real names: `package.json` and the files directly under `scripts/` and `runner/src/`. */
 export function loadScriptNames(root: string): Set<string> {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { scripts?: Record<string, string> };
-  const files = readdirSync(join(root, "scripts"), { withFileTypes: true })
+  const files = ["scripts", join("runner", "src")]
+    .filter((dir) => existsSync(join(root, dir)))
+    .flatMap((dir) => readdirSync(join(root, dir), { withFileTypes: true }))
     .filter((e) => e.isFile())
     .map((e) => e.name);
   return scriptNames(pkg.scripts ?? {}, files);

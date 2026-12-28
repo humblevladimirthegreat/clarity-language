@@ -1,7 +1,7 @@
 # Tips from runner-follow-ups-2026-12-23
 
 **Status:** IDEA, 2026-12-23 (retro of `runner-follow-ups-2026-12-23.md`).
-**Related:** [procedure-at-edit.mjs](../../../../scripts/hooks/procedure-at-edit.mjs), `scripts/verify.ts`, `scripts/lib/changed-scope.ts`
+**Related:** [procedure-at-edit.mjs](../../../../runner/src/hooks/procedure-at-edit.mjs), `scripts/verify.ts`, `scripts/lib/changed-scope.ts`
 
 One phase, one phase owner (`83942af5`) and two workers (C2, C3): 2.0M weighted, $6.35, 34 min. The heavy lock was waited on for 4.0 min, behind other stories' runs.
 
@@ -16,13 +16,13 @@ One phase, one phase owner (`83942af5`) and two workers (C2, C3): 2.0M weighted,
 
 ## Sketch
 
-1. **Warn on a runner module's edit** (confidence: high). Add a warning `runner-git` to `WARNINGS` in `scripts/hooks/procedure-at-edit.mjs`, with its test. It applies to `scripts/run-queue.ts` and `scripts/lib/run-queue-*.ts`, leaving out test files, `run-queue-settings.ts` (which has its own warning) and `run-queue-world.ts`. Text, roughly:
+1. **Warn on a runner module's edit** (confidence: high). Add a warning `runner-git` to `WARNINGS` in `runner/src/hooks/procedure-at-edit.mjs`, with its test. It applies to `runner/src/run-queue.ts` and `runner/src/lib/run-queue-*.ts`, leaving out test files, `run-queue-settings.ts` (which has its own warning) and `run-queue-world.ts`. Text, roughly:
 
    > runner-git: a change that adds, drops or reorders a git call changes the recording of every scene that runs through it, more than a story's list or `verify -- --changed` names: before the cluster's commit, run `npm run record-git -- --all --check` (about 2 min, beside the scoped verify) and record each module whose difference your change explains.
 
    The last clause matters while `run-queue-cloud` differs on every run (an urgent item in `follow-ups.md`): recording that module again fixes nothing.
    - **Tier:** `unattended`
-   - **Probe:** `edit scripts/lib/run-queue-*.ts` or `bash /record-git -- (?:--all|run-queue)/`
+   - **Probe:** `edit runner/src/lib/run-queue-*.ts` or `bash /record-git -- (?:--all|run-queue)/`
 2. **Have the scoped check select indirect tests** (confidence: low). This is the open opportunity's cause again, in the runner instead of the solver. The fix is in `scripts/verify.ts` and `scripts/lib/changed-scope.ts`; see the open question.
    - **Tier:** `opportunity: scoped-verify-misses-indirect-tests, about 70k weighted tokens and 6 critical-path minutes`
 

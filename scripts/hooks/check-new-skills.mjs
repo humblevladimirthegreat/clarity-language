@@ -16,8 +16,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
-import { failClosed } from "./fail-closed.mjs";
-import { logFire } from "./fire-log.mjs";
+import { failClosed } from "../../runner/src/hooks/fail-closed.mjs";
+import { logFire } from "../../runner/src/hooks/fire-log.mjs";
 
 /**
  * The skill names of a `skill_listing` attachment's content. Names may hold a colon (`plugin:skill`), and a name may

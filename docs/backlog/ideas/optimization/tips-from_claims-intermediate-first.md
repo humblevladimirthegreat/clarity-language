@@ -1,7 +1,7 @@
 # Tips from claims-intermediate-first
 
 **Status:** IDEA, 2026-12-27 (retro of `claims-intermediate-first.md`).
-**Related:** [the unit worktrees](../../../../scripts/unit-worktree.ts), [the scoped check's keys](../../../../scripts/lib/changed-scope.ts)
+**Related:** [the unit worktrees](../../../../runner/src/unit-worktree.ts), [the scoped check's keys](../../../../scripts/lib/changed-scope.ts)
 
 One phase in two launches, 21 workers, 19 researchers: 28.9M weighted tokens, $91.61, 270 minutes, with 42 more between the launches while the user decided on `…thom`. The effort (`xhigh`) fitted: a claim that says less than its sentence passes every check. The story did not run far from its size. Savings are estimates.
 
@@ -30,7 +30,7 @@ Not findings:
    - **Confidence:** medium
    - **Tier:** `deferred: a later retro finds another leaf started on a worktree that add had refused to make`
    - **Probe:** `phase-owner: bash /unit-worktree -- add [^\n;&]*\| *tail/`
-4. **For finding 4:** `merge` in `scripts/unit-worktree.ts` records each unit commit it picked, with the commit it became, beside the unit's `unit-fork.json`. `pendingOn` then leaves out a recorded commit while the branch still holds the one it became.
+4. **For finding 4:** `merge` in `runner/src/unit-worktree.ts` records each unit commit it picked, with the commit it became, beside the unit's `unit-fork.json`. `pendingOn` then leaves out a recorded commit while the branch still holds the one it became.
    - **Confidence:** medium
    - **Tier:** `needs-user: it changes what remove accepts as merged, which guards against lost work`
    - **Probe:** `phase-owner: bash /unit-worktree -- remove/`

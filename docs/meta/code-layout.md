@@ -20,13 +20,13 @@ Editors only. How large hand-written source files stay small, and how to split o
 ## Unread results
 <!-- when: task=write-script; runs=lint:unused-results -->
 
-- **The lint** (`scripts/lint-unused-results.ts`, run by the build as `npm run lint:unused-results`) fails on a git or npm result thrown away unread anywhere under `scripts/`: an expression statement whose type is the git result of `scripts/lib/run-queue-procs.ts`, or the `Promise<boolean>` of a `Deps.npm` call, awaited or not.
+- **The lint** (`scripts/lint-unused-results.ts`, run by the build as `npm run lint:unused-results`) fails on a git or npm result thrown away unread anywhere under `scripts/`: an expression statement whose type is the git result of `runner/src/lib/run-queue-procs.ts`, or the `Promise<boolean>` of a `Deps.npm` call, awaited or not.
 - **A deliberate discard** is written `void deps.git(...)`, with a comment on the line above saying why. A `void` discard with no comment is a finding too.
 - **A dropped promise** under `scripts/` or `src/` is a finding of the same lint: a statement whose value is a promise that is not awaited, not assigned, and not handled by `.catch(handler)` or `.then(onFulfilled, onRejected)`. A deliberate discard is written `void promise`, with no comment needed; node's test runner calls (`it`, `describe`) pass.
 - **The run-queue rule** in the same lint: outside tests a call of `stop`, `halt`, `giveUpSlot` or `blocked` is returned (`return stop(tr, ...)`), since each ends the step.
 
 ## Fail loudly
-<!-- when: edits=src/**, scripts/**, docs/grammar/.vitepress/lib/**; runs=lint:fallbacks -->
+<!-- when: edits=src/**, scripts/**, runner/src/**, docs/grammar/.vitepress/lib/**; runs=lint:fallbacks -->
 
 Code that meets a state it was not written for throws, naming the state, and never carries on with a placeholder: a fallback that hides a bug comes out as wrong output (a gloss, a generated table, a passing check) far from its cause.
 
@@ -34,14 +34,14 @@ Code that meets a state it was not written for throws, naming the state, and nev
 - **A lookup that must hit throws on a miss.** A key from a closed table or set, a CSV row, or a map built from the same data gets no `?? ""`, `?? []`, `?? 0` or placeholder (`"?"`, `"unknown"`, a raw form standing in for an English label). `rowOf(key)` (`src/interpret/classes.ts`) and `membersOf(set)` (`src/grammar/sets.generated.ts`) throw on a miss; `classOf` is for keys built from words, whose callers record `noRow`. Any other must-hit check is `invariant(cond, message)` (`src/assert.ts`). `??` is for a value whose type and meaning are optional, and for accumulators (`map.get(k) ?? []` before a push).
 - **A switch over a union ends in `default: return assertNever(x)`** (`src/assert.ts`), never in a default value.
 - **Required input is required.** A file, folder, column or field the code needs is read so that a miss throws, and a row with the wrong field count or a required pattern that does not match throws too: `readRequired(path)` and `listDirRequired(path)` (`src/fs-required.ts`); `parseCsv(content, file, { requireCols })` (`src/csv.ts`), which throws on a row whose field count differs from the header's; and `parseJsonl` / `readJsonl` (`scripts/lib/jsonl.ts`) for transcripts and run logs, which drop only what a crash cut off: a cut-off record, and its NUL bytes. `existsSync` and skip-on-error are for what may truly be absent: a cache, a lock, an optional report.
-- **A check never passes on what it could not read.** A lint, a test helper or a `--check` that cannot read a file, row or anchor fails; a crash is never a verdict. A guard hook that crashes blocks the call: every hook under `scripts/hooks/` runs its body under `failClosed` (`scripts/hooks/fail-closed.mjs`), and [the launcher](#hook-launcher) blocks for a hook that cannot load.
+- **A check never passes on what it could not read.** A lint, a test helper or a `--check` that cannot read a file, row or anchor fails; a crash is never a verdict. A guard hook that crashes blocks the call: every hook (`runner/src/hooks/`, and this project's own in `scripts/hooks/`) runs its body under `failClosed` (`runner/src/hooks/fail-closed.mjs`), and [the launcher](#hook-launcher) blocks for a hook that cannot load.
 - **What may skip a check runs it when in doubt.** A cache, a scope or a reuse that meets a state it does not know runs the check, never takes the state as unchanged. It has a test that compares what it reads with the real thing, one case for each kind of change, on recorded output and never on lines typed by hand: `scripts/lib/test-cache.test.ts` holds the tree the caches read against the files on disk.
 - **An error is an error.** A state that means bad data or a bug throws or exits non-zero. `console.warn` is for what the run can still finish correctly without.
 - **An intended fallback is marked** `// fallback: <reason>` on its line or the line above (for a `catch`, its line is the `catch` keyword's, so a marker on the block's first line does not count), and the reason says which case it is: optional data, user or model input that is reported, best-effort cleanup, a stale lock or a process already gone, or a page showing a user what it lacks.
 - **The lint** (`scripts/lint-fallbacks.ts`, run by the build as `npm run lint:fallbacks`; test files left out) fails on a `catch` that neither throws, calls a `never` function nor exits non-zero; a hook's `process.exit(0)` in a `catch`; a `default` over a closed union that returns or assigns a value; a literal default (`?? ""`, `?? []`, `?? 0`, `|| ""`, a placeholder) on a lookup into a module-level literal table, or by a closed key into a named-key table whose entry is not optional; and a `// fallback:` marker with no reason. Any finding fails it, so a new fallback is fixed or marked before it lands.
 
 ## Workarounds
-<!-- when: edits=src/**, scripts/**, docs/grammar/.vitepress/lib/**; runs=lint:workarounds -->
+<!-- when: edits=src/**, scripts/**, runner/src/**, docs/grammar/.vitepress/lib/**; runs=lint:workarounds -->
 
 Code shaped around what a function of ours does to its caller (it trims, drops, reorders, or gives a default) is a finding about that function, even when its comment says it does so. A comment beside the workaround reaches nobody who calls the function next.
 
@@ -62,17 +62,17 @@ Two pieces of code that each take one command's output apart come to disagree, a
 
 ## The hooks' launcher
 <a id="hook-launcher"></a>
-<!-- when: edits=scripts/hooks/**, .claude/settings.json -->
+<!-- when: edits=runner/src/hooks/**, scripts/hooks/**, .claude/settings.json -->
 
-`.claude/settings.json`, where [`npm run setup`](agents-md.md) writes the runner's hooks, starts every hook, on every event, as `launch.mjs NAME` (`scripts/hooks/launch.mjs`), and a test fails on one wired another way. The launcher imports nothing but Node's own modules. When the hook cannot load (a merge marker, a syntax error, a missing import), it blocks as a crash does and names the file at fault. Until that file loads, `Read`, `Edit` and `Write` pass on it and on any file under `scripts/hooks/`, so the session that meets the break can repair it.
+`.claude/settings.json`, where [`npm run setup`](agents-md.md) writes the runner's hooks, starts every hook, on every event, as `launch.mjs NAME` (`runner/src/hooks/launch.mjs`), a hook of this project's own by its path, and a test fails on one wired another way. The launcher imports nothing but Node's own modules. When the hook cannot load (a merge marker, a syntax error, a missing import), it blocks as a crash does and names the file at fault. Until that file loads, `Read`, `Edit` and `Write` pass on it and on any file under `runner/src/hooks/`, so the session that meets the break can repair it.
 
-A Bash call starts one hook, `scripts/hooks/bash.mjs`, which asks each rule in its `RULES` and joins the answers (`scripts/hooks/rules.mjs`, whose header says what a rule answers). A new rule about Bash is a file with its own test and a row in `RULES`, or, when it is about this project and not the runner, an entry of `hooks.bash` in `.runner/project.json`, never a second hook wired on `Bash`. Every Bash call waits for whatever these files import, so a rule loads a library only some commands need when a command needs it.
+A Bash call starts one hook, `runner/src/hooks/bash.mjs`, which asks each rule in its `RULES` and joins the answers (`runner/src/hooks/rules.mjs`, whose header says what a rule answers). A new rule about Bash is a file with its own test and a row in `RULES`, or, when it is about this project and not the runner, an entry of `hooks.bash` in `.runner/project.json`, never a second hook wired on `Bash`. Every Bash call waits for whatever these files import, so a rule loads a library only some commands need when a command needs it.
 
 ## One reader for shell text
 <a id="shell-reader"></a>
-<!-- when: edits=scripts/hooks/** -->
+<!-- when: edits=runner/src/hooks/**, scripts/hooks/** -->
 
-A hook under `scripts/hooks/` that judges a Bash call asks `scripts/hooks/shell-read.mjs` for the call's commands and applies its own rule to them. A hook that refuses a command it cannot read asks `readCommand`, whose reading holds the error; one that lets it through asks `commandsIn`, which then gives no commands. No hook splits the text. A regex over the whole text reads quoted text and a heredoc's body as commands, so a hook has one only where its rule means that text too (a URL, the code of an inline script), and says so beside it.
+A hook that judges a Bash call asks `runner/src/hooks/shell-read.mjs` for the call's commands and applies its own rule to them. A hook that refuses a command it cannot read asks `readCommand`, whose reading holds the error; one that lets it through asks `commandsIn`, which then gives no commands. No hook splits the text. A regex over the whole text reads quoted text and a heredoc's body as commands, so a hook has one only where its rule means that text too (a URL, the code of an inline script), and says so beside it.
 
 A shell case the reader gets wrong is fixed there, once for every hook, with a line in the table of `shell-read.test.ts`. The header of `shell-read.mjs` says what a reading holds.
 

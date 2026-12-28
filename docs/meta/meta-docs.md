@@ -47,7 +47,7 @@ A fix or a lesson goes to the first of these that can carry it:
 
 1. a tool or a hook, which enforces it and says the fix in its message
 2. a test, which pins it
-3. a warning of the edit-time hook (`WARNINGS` in `scripts/hooks/procedure-at-edit.mjs`), when only the sessions that edit a path or run a script need it
+3. a warning of the edit-time hook (`WARNINGS` in `runner/src/hooks/procedure-at-edit.mjs`), when only the sessions that edit a path or run a script need it
 4. a section of the procedure the task already reads
 5. an agent definition, when most launches of that agent need it
 
@@ -115,7 +115,7 @@ A reader that matches no key may skip the section. A subsection takes its parent
 ## A project's rules
 <a id="project-rules"></a>
 
-A procedure page on running, planning or the backlog is the queue runner's and holds for any project, so it names no part of this one: no check, tool, page or folder that another project lacks. What it means here is in `.runner/rules/<page>.md`, under the same file name, and `npm run -s procedure` prints it after the general sections. `scripts/lib/project-rules.ts` reads the two together.
+A procedure page on running, planning or the backlog is the queue runner's and holds for any project, so it names no part of this one: no check, tool, page or folder that another project lacks. What it means here is in `.runner/rules/<page>.md`, under the same file name, and `npm run -s procedure` prints it after the general sections. `runner/src/lib/project-rules.ts` reads the two together.
 
 A section of a rules page names the general section it belongs to with a key of its tag:
 

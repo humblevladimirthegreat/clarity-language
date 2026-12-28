@@ -3,14 +3,16 @@
  *
  * The user's to run: a hook (scripts/hooks/deny-release.mjs) denies it to AI sessions.
  */
+import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
-import { parsePasses, PASSES_LIMIT_DAYS, type PassesAge, passesAge, PassesFileError, passesOverdue, passesWords } from "./lib/check-passes.ts";
+import { parsePasses, PASSES_LIMIT_DAYS, type PassesAge, passesAge, PassesFileError, passesOverdue, passesWords } from "../runner/src/lib/check-passes.ts";
 import { PASSES_REL } from "./lib/full-check-passes.ts";
 import { git as realGit, type GitRun } from "./lib/git-run.ts";
 import { treeIsClean } from "./lib/git-status.ts";
+import { REPO_ROOT } from "../src/repo-paths.ts";
 
 const cli = defineCli({
   summary:
@@ -182,11 +184,14 @@ function fail(message: string): number {
 async function recordingsCurrent(): Promise<boolean> {
   const { recordModules, sceneModules } = await import("./lib/git-record.ts");
   const { lines, failed } = await recordModules(sceneModules(), true);
-  if (failed) {
-    console.error(lines.join("\n"));
-    fail("a git recording differs from what git answers now: run npm run record-git -- --all, check the tests, and commit the recordings first.");
+  // The runner's scenes are its own, and its own command records them.
+  const runner = spawnSync("npm", ["--prefix", "runner", "run", "-s", "record-git", "--", "--all", "--check"], { cwd: REPO_ROOT, encoding: "utf8" });
+  const stale = failed || runner.status !== 0;
+  if (stale) {
+    console.error([...lines, runner.stdout, runner.stderr].join("\n"));
+    fail("a git recording differs from what git answers now: run npm run record-git -- --all or npm --prefix runner run record-git -- --all, check the tests, and commit the recordings first.");
   }
-  return !failed;
+  return !stale;
 }
 
 /** Builds the browser solver with Vite (`scripts/lib/solve-browser-build.ts`). False, with why printed, when it does not bundle. */

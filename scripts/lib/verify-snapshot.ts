@@ -32,10 +32,10 @@ import { dirname, join, relative } from "node:path";
 
 import type { GitRun } from "./git-run.ts";
 import { PLAN_ONLY_PATHS, RECORD_KINDS, reusable, type SavedRecords, type TreeState } from "./engine-diff-record.ts";
-import { holdHarnessLock, holdHeavyLock } from "./heavy-lock.mjs";
+import { holdHarnessLock, holdHeavyLock } from "../../runner/src/lib/heavy-lock.mjs";
 import { ENGINE_DIFF_STORE, fileSharedRecord, readSharedRecord, STORE_GIT, treeInputsKey } from "./shared-store.ts";
-import { makeSnapshot, removeSnapshot } from "./snapshot-worktree.ts";
-import { SNAPSHOT_SUFFIX } from "./wave-active.ts";
+import { makeSnapshot, removeSnapshot } from "../../runner/src/lib/snapshot-worktree.ts";
+import { SNAPSHOT_SUFFIX } from "../../runner/src/lib/wave-active.ts";
 
 /** The command that builds the baseline in the snapshot; the default when unset. */
 export const SNAPSHOT_BUILD_ENV = "VERIFY_SNAPSHOT_BUILD";
@@ -48,7 +48,7 @@ export const SNAPSHOT_NEEDS_ENV = "VERIFY_SNAPSHOT_NEEDS";
 /** Set for the snapshot's build: the checkout it builds for, which its full run names in the shared store. */
 export const SNAPSHOT_OF_ENV = "VERIFY_SNAPSHOT_OF";
 
-// One `node` with the tsx loader (scripts/lib/tsx-child.ts), with no launcher process above it.
+// One `node` with the tsx loader (runner/src/lib/tsx-child.ts), with no launcher process above it.
 const DEFAULT_BUILD = "node --import tsx scripts/verify.ts --baseline";
 const DEFAULT_SAVE = "node --import tsx scripts/engine-diff.ts --save";
 const BASELINE_REL = "tmp/state/verify-baseline.json";

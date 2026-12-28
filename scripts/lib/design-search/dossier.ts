@@ -14,7 +14,7 @@ import { decisionLink } from "../../../src/grammar/render-reserved.js";
 import type { Reject } from "../../../src/grammar/types.js";
 import { REPO_ROOT } from "../../../src/repo-paths.js";
 import { githubSlug } from "../../lint-anchors.js";
-import { IDEAS_DIR } from "../plan-paths.js";
+import { IDEAS_DIR } from "../../../runner/src/lib/plan-paths.js";
 import { DECISIONS_PAGE, readBacktest, type BacktestEntry } from "./backtest.js";
 import type { BuildRecord, Landing, LearnerResult } from "./build-record.js";
 import { RANKED_TERMS, REPORTED_TERMS, type Candidate, type Design } from "./cost.js";

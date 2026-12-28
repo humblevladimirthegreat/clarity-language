@@ -2,7 +2,7 @@
 
 **Status:** READY, 2026-12-14. User decisions (2026-12-14): adopt Effect v4, which is stable; pilot it on the LLM and Claude CLI callers before any other code; vendor the Effect source as a git subtree for agents to read; lint Effect code with `@effect/tsgo`; run two TypeScripts side by side, 6.0.3 for the tools that call its JavaScript API and native 7 for type checking ([TypeScript versions](#typescript-versions)).
 
-**Related:** [openai-compatible.ts](../../../scripts/lib/models/adapters/openai-compatible.ts), [claude-cli.ts](../../../scripts/lib/models/adapters/claude-cli.ts), [provider.ts](../../../scripts/lib/models/provider.ts), [registry.ts](../../../scripts/lib/models/registry.ts), [fresh-reader.ts](../../../scripts/fresh-reader.ts), [llm-eval.ts](../../../scripts/llm-eval.ts), [english-helper-eval.ts](../../../scripts/english-helper-eval.ts), [usage-window.ts](../../../scripts/usage-window.ts), [lexicon-review-runner.ts](../../../scripts/lib/lexicon-review-runner.ts), [phase5-metaphor-assign.ts](../../../scripts/phase5-metaphor-assign.ts), [agents-md.md](../../meta/agents-md.md), [meta-docs.md](../../meta/meta-docs.md), [code-layout.md](../../meta/code-layout.md), [hygiene-checks.md](../../meta/hygiene-checks.md)
+**Related:** [openai-compatible.ts](../../../scripts/lib/models/adapters/openai-compatible.ts), [claude-cli.ts](../../../runner/src/lib/models/adapters/claude-cli.ts), [provider.ts](../../../scripts/lib/models/provider.ts), [registry.ts](../../../scripts/lib/models/registry.ts), [fresh-reader.ts](../../../scripts/fresh-reader.ts), [llm-eval.ts](../../../scripts/llm-eval.ts), [english-helper-eval.ts](../../../scripts/english-helper-eval.ts), [usage-window.ts](../../../runner/src/usage-window.ts), [lexicon-review-runner.ts](../../../scripts/lib/lexicon-review-runner.ts), [phase5-metaphor-assign.ts](../../../scripts/phase5-metaphor-assign.ts), [agents-md.md](../../meta/agents-md.md), [meta-docs.md](../../meta/meta-docs.md), [code-layout.md](../../meta/code-layout.md), [hygiene-checks.md](../../meta/hygiene-checks.md)
 
 **Areas:** `tooling`, `workflow`
 
@@ -10,7 +10,7 @@
 
 ## Problem
 
-The code that calls models handles failure, time and concurrency by hand. The Claude CLI adapter (`scripts/lib/models/adapters/claude-cli.ts`) kills a child process from a `setTimeout`, and `withRetry` in `scripts/lib/models/provider.ts` is a loop with a fixed linear wait. The OpenAI-compatible adapter (`openai-compatible.ts`) throws a plain `Error` for every failure, so a caller cannot tell an HTTP failure from an empty reply or a reply that is not JSON. `llm-eval.ts` builds its own worker pool from `Promise.all`. Interrupting one of these scripts can leave a `claude` child running.
+The code that calls models handles failure, time and concurrency by hand. The Claude CLI adapter (`runner/src/lib/models/adapters/claude-cli.ts`) kills a child process from a `setTimeout`, and `withRetry` in `scripts/lib/models/provider.ts` is a loop with a fixed linear wait. The OpenAI-compatible adapter (`openai-compatible.ts`) throws a plain `Error` for every failure, so a caller cannot tell an HTTP failure from an empty reply or a reply that is not JSON. `llm-eval.ts` builds its own worker pool from `Promise.all`. Interrupting one of these scripts can leave a `claude` child running.
 
 The queue runner and `heavy-lock.mjs` hand-build the same things at a larger scale: concurrent slots, signal forwarding, a SIGTERM-then-SIGKILL grace and retries. They are the main reason to adopt Effect. The model callers are small, self-contained and off the critical path, so they are where the repo learns to write Effect before it touches the runner.
 
@@ -44,7 +44,7 @@ Models often write Effect wrongly, mixing v3 and v4 APIs or guessing ones that d
 Two TypeScripts sit side by side, the way the TypeScript team expects during the move to the native compiler:
 
 - **`typescript` at 6.0.3** is the package that code imports: typescript-eslint, `vue-tsc`, and the repo's scripts that use the compiler API. The move from 5.9 is its own first story, so that whatever changes under 6.0 lands before anything else. The tsconfig files are cleaned up until 6.0 reports no deprecation, with no `ignoreDeprecations`, because the options 6.0 deprecates are the ones 7 removes.
-- **Native TypeScript 7**, under the `@typescript/native` alias, run through `effect-tsgo tsc`, type-checks the root project (`src`, `scripts`) and `scripts/runner-ui`. It replaces `tsc` in `npm run typecheck`, in the build's TypeScript jobs (`scripts/lib/build-jobs.ts`) and in verify's changed-scope projects (`scripts/lib/changed-scope.ts`). The docs site stays on `vue-tsc`, on 6.0.3.
+- **Native TypeScript 7**, under the `@typescript/native` alias, run through `effect-tsgo tsc`, type-checks the root project (`src`, `scripts`) and `runner/src/runner-ui`. It replaces `tsc` in `npm run typecheck`, in the build's TypeScript jobs (`scripts/lib/build-jobs.ts`) and in verify's changed-scope projects (`scripts/lib/changed-scope.ts`). The docs site stays on `vue-tsc`, on 6.0.3.
 
 A fix TypeScript 7 asks for is made so that 6.0.3 accepts it too, since the API tools still parse the same files with 6.0.3.
 
@@ -65,7 +65,7 @@ git subtree add --prefix=repos/effect https://github.com/Effect-TS/effect.git <r
   - the test globs of `scripts/test.mjs`;
   - jscpd and the other hygiene checks;
   - the Markdown walkers (`src/markdown-files.ts` and the lints, `outline`, `find.mjs`);
-  - the area table of `scripts/lib/story-areas.ts`;
+  - the area table of `runner/src/lib/story-areas.ts`;
   - anything else a sweep for `node_modules` exclusions turns up.
 
   `.vscode/settings.json` gets the blog's five keys: auto-import exclusion for TS and JS, plus `files.exclude`, `files.watcherExclude` and `search.exclude`, each `repos/**`.
@@ -96,7 +96,7 @@ git subtree add --prefix=repos/effect https://github.com/Effect-TS/effect.git <r
 <a id="pilot"></a>
 
 - **`scripts/lib/models/adapters/openai-compatible.ts`** becomes a service (chat completion, JSON chat completion, embeddings, health check), with a tagged error for each failure that is a plain `Error` now: transport, HTTP status, no choices, empty content, and JSON that still fails after its one re-ask. That re-ask repairs the content, so it stays as it is and does not become a retry schedule.
-- **`scripts/lib/models/adapters/claude-cli.ts`**: `claude` and `usageWindows` run the `claude` child as a scoped resource, so an interrupt or a timeout ends the process. The timeouts stay at 300 s and 90 s. Failures are tagged errors: the exit code, an `is_error` result, and no usage windows. `withRetry` (`provider.ts`) becomes one exported schedule that keeps today's behaviour: 3 tries, waiting 5 s × the attempt between them.
+- **`runner/src/lib/models/adapters/claude-cli.ts`**: `claude` and `usageWindows` run the `claude` child as a scoped resource, so an interrupt or a timeout ends the process. The timeouts stay at 300 s and 90 s. Failures are tagged errors: the exit code, an `is_error` result, and no usage windows. `withRetry` (`provider.ts`) becomes one exported schedule that keeps today's behaviour: 3 tries, waiting 5 s × the attempt between them.
 - **The callers** (`fresh-reader`, `llm-eval`, `english-helper-eval`, `usage-window`, `lexicon-review` and its runner, `phase5-metaphor-assign`) each run their program once, at the script's entry, on the Node runtime. `llm-eval`'s worker pool becomes a bounded `forEach` whose concurrency comes from `--concurrency`. Flags, output files, printed reports and exit codes stay the same.
 - **Tests** provide fake layers in place of the network and the `claude` process, and use the test clock for the timeout and the retry schedule. The repo's test runner stays `node:test`; tests run Effect programs inside it.
 - **The verdict.** The pilot ends with an idea under `docs/backlog/ideas/`. It records what the linter caught, where agents went wrong writing Effect, the code before and after, and a recommendation for the next step (process handling and `heavy-lock.mjs`, then the runner's loop and its `Deps` as services).

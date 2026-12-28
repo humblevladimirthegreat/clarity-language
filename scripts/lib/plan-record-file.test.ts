@@ -9,9 +9,9 @@ import { after, before, describe, it, mock } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { writeLine, type RecordLine } from "../../src/plan/record.js";
-import { fakeMachine } from "./live-process-fake.ts";
+import { fakeMachine } from "../../runner/src/lib/live-process-fake.ts";
 import { newRecord, openRecord, RecordRefused, writeWhole } from "./plan-record-file.ts";
-import { tsxChild } from "./tsx-child.ts";
+import { tsxChild } from "../../runner/src/lib/tsx-child.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const MODULE = new URL("./plan-record-file.ts", import.meta.url).href;

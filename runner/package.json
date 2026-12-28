@@ -1,0 +1,13 @@
+{
+  "name": "story-runner",
+  "version": "0.1.0",
+  "description": "Runs a project's backlog of stories unattended: the queue, its phases and checks, the merge, and the page that shows them",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "record-git": "tsx src/record-git.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

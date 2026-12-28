@@ -41,7 +41,7 @@ Parts, in order: Part 1, The token report and the retro pack; Part 2, Hooks; Par
 - 2026-12-25 (retro of `forms-tree-trade-trial-2.md`): the *Phases* section of `token-report -- --story` leaves out heavy runs asked from a scratch worktree inside the run's own (`<run worktree>/tmp/scratch/trial`): `inPhase` in `phaseLines` (`scripts/lib/token-report-story.ts`) keeps only the run worktree and its unit worktrees. For this story it gave 4.3 minutes waited over 1 run, where `tmp/state/heavy-runs.jsonl` has 11.7 over 3. Count a checkout under the run worktree's path as the run's.
 - 2026-12-26 (retro of `one-bash-hook.md`): the token report's `timeout` flag misses a Bash call that outlived its timeout and went to the background: `TIMED_OUT` in `scripts/lib/token-report-parse.ts` (line 416) matches `Command timed out` and `Exit code 124`, not `Command did not complete within its 120s timeout and was moved to the background` (phase 1 call 22), so the pack listed no flags. Match that wording too.
 
-**Files:** `scripts/lib/token-report-parse.ts`, `scripts/lib/token-report-clusters.ts`, `scripts/lib/token-report-clusters.test.ts`, `scripts/token-report.mjs`, `.claude/agents/retro.md`, `scripts/lib/retro-pack.ts`, `scripts/lib/backlog-sizes.ts`, `scripts/lib/token-report-story.ts`
+**Files:** `runner/src/lib/token-report-parse.ts`, `runner/src/lib/token-report-clusters.ts`, `runner/src/lib/token-report-clusters.test.ts`, `runner/src/token-report.mjs`, `.claude/agents/retro.md`, `runner/src/lib/retro-pack.ts`, `runner/src/lib/backlog-sizes.ts`, `runner/src/lib/token-report-story.ts`
 
 ## Part 2: Hooks
 
@@ -53,7 +53,7 @@ Parts, in order: Part 1, The token report and the retro pack; Part 2, Hooks; Par
 - 2026-12-26 (optimization-refill-2026-12-25, tips `tips-from_one-bash-hook.md` sketch 2): `toolDenial` in `scripts/hooks/grant-run-queue.mjs` (line 83) takes the folder `.claude` in a path for a `claude` command, so in a run worktree any call that starts with `cd …/.claude/worktrees/…` and writes a file quoting a grant's words is refused: about 80k weighted tokens in one run. Use `/(?:^|[^\w.-])claude\b/i`, which still matches `/usr/bin/claude`, `~/.claude/local/claude` and `npx @anthropic-ai/claude-code`. Test that the refused shape passes, and that the same `cd` followed by `claude -p` with those words is still refused. Needs-user reason: "it narrows a deny hook that guards what only the user may grant".
 - 2026-12-27 (retro of `planner-look-ahead.md`): the `nudge-truth-check` hook says that a branch *changed the solver* when it changed only files the solver doesn't read. `truthCheckStale` in `scripts/hooks/nudge-truth-check.mjs` takes every file under `src/interpret/` but a test, so it fired in all four phases of a branch that had changed `src/interpret/actions.ts` and `src/interpret/fixtures/actions-wizard.txt` alone. Leave out `src/interpret/fixtures/`, and files that no solver module imports, such as `actions.ts`.
 
-**Files:** `scripts/hooks/deny-stdin-read.mjs`, `scripts/hooks/guard-long-output.mjs`, `scripts/hooks/grant-run-queue.mjs`, `src/interpret/actions.ts`, `src/interpret/fixtures/actions-wizard.txt`
+**Files:** `runner/src/hooks/deny-stdin-read.mjs`, `runner/src/hooks/guard-long-output.mjs`, `runner/src/hooks/grant-run-queue.mjs`, `src/interpret/actions.ts`, `src/interpret/fixtures/actions-wizard.txt`
 
 ## Part 3: Verify, the build and the full check
 
@@ -79,21 +79,21 @@ Parts, in order: Part 1, The token report and the retro pack; Part 2, Hooks; Par
 - 2026-12-26 (retro of `full-check-word-test.md`): no test covers a failed share in `npm run engine-diff -- --jobs N` or `npm run forms -- --drill --jobs N`: `close` in `scripts/lib/engine-diff-shard.ts` and `scripts/lib/forms-drill-shard.ts` now kills the other forks, but only the forks of `forkJob` (`scripts/lib/shares.ts`) have a test that a failure stops the rest. Add one for each.
 - 2026-12-26 (`lock-drift-checks-folders`, phase 1): `npm run move-decl` refuses a plain move when the moved code and the code left behind use different names of one import it carries by hand. `scripts/move-decl.ts` copies such an import whole into TO and drops it from FROM only when FROM uses none of its names, so each side keeps names it never reads and the type check refuses the move (`'lstatSync' is declared but its value is never read`). Seen on `import { existsSync, lstatSync, readFileSync, realpathSync, unlinkSync } from "node:fs"`, moving `lockDrift` and its helpers out of `scripts/lib/node-modules-sync.ts` at commit `330eb3f2e`. Keep on each side only the names it uses.
 
-**Files:** `scripts/fold-run-state.ts`, `scripts/lib/design-search/sweep.test.ts`, `scripts/lib/design-search/sweep.ts`, `scripts/lib/engine-diff-shard.ts`, `scripts/lib/forms-drill-shard.ts`, `scripts/lib/shares.ts`, `scripts/move-decl.ts`, `scripts/lib/node-modules-sync.ts`
+**Files:** `runner/src/fold-run-state.ts`, `scripts/lib/design-search/sweep.test.ts`, `scripts/lib/design-search/sweep.ts`, `scripts/lib/engine-diff-shard.ts`, `scripts/lib/forms-drill-shard.ts`, `scripts/lib/shares.ts`, `scripts/move-decl.ts`, `scripts/lib/node-modules-sync.ts`
 
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason
 - Part 1: each fix has a test that shows it, on a line of the kind the item quotes
-- Part 1: `npm test -- scripts/lib/token-report-parse.test.ts scripts/lib/token-report-clusters.test.ts scripts/lib/token-report-story.test.ts scripts/lib/token-report-retro.test.ts scripts/lib/backlog-sizes.test.ts` passes
+- Part 1: `npm test -- runner/src/lib/token-report-parse.test.ts runner/src/lib/token-report-clusters.test.ts runner/src/lib/token-report-story.test.ts runner/src/lib/token-report-retro.test.ts runner/src/lib/backlog-sizes.test.ts` passes
 - Part 2: every item is fixed, or listed under `## Dropped` with its reason
 - Part 2: each changed hook has a test of a call it now refuses or lets pass, and of one beside it that it must not
-- Part 2: `npm test -- scripts/hooks/grant-run-queue.test.ts scripts/hooks/guard-long-output.test.ts scripts/hooks/deny-stdin-read.test.ts scripts/hooks/bash.test.ts` passes
+- Part 2: `npm test -- runner/src/hooks/grant-run-queue.test.ts runner/src/hooks/guard-long-output.test.ts runner/src/hooks/deny-stdin-read.test.ts runner/src/hooks/bash.test.ts` passes
 - Part 3: every item is fixed, or listed under `## Dropped` with its reason
 - Part 3: each fix of a script has a test that shows it
 - Part 3: `npm test -- scripts/verify.test.ts scripts/lib/verify.test.ts scripts/release.test.ts scripts/lib/full-check-run.test.ts scripts/lib/truth-check-run.test.ts` passes
 - Part 4: every item is fixed, or listed under `## Dropped` with its reason
 - Part 4: each new test fails when the line it guards is broken
-- Part 4: `npm test -- scripts/move-decl.test.ts scripts/fold-run-state.test.ts scripts/lib/design-search/sweep.test.ts` passes
+- Part 4: `npm test -- scripts/move-decl.test.ts runner/src/fold-run-state.test.ts scripts/lib/design-search/sweep.test.ts` passes
 - `npm test` passes
 - `npm run verify -- --changed`

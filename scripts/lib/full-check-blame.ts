@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { type Commands, type FullCheck, type Failure, outputRel, runCheck, type RunDeps } from "./full-check-run.ts";
 import type { GitRun } from "./git-run.ts";
 import { STORE_GIT } from "./shared-store.ts";
-import { makeSnapshot, removeSnapshot } from "./snapshot-worktree.ts";
+import { makeSnapshot, removeSnapshot } from "../../runner/src/lib/snapshot-worktree.ts";
 
 /** The suffix of the worktree the cases are tried in; it ends in `.baseline`, so it is no unit worktree (snapshotPath). */
 export const BLAME_SUFFIX = ".blame.baseline";

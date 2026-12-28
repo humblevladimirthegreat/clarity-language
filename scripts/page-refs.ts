@@ -28,7 +28,7 @@ import { codeCitesOf, type CodeCiteTargets, loadCodeCites } from "./lib/meta-doc
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
 import { loadEpics } from "./lib/meta-docs-retired.ts";
 import type { MetaPage } from "./lib/meta-docs-types.ts";
-import { epicFile, epicRel, STORIES_DIR } from "./lib/plan-paths.ts";
+import { epicFile, epicRel, STORIES_DIR } from "../runner/src/lib/plan-paths.ts";
 import { findPageReferences } from "./lib/retarget-id.ts";
 
 const cli = defineCli({

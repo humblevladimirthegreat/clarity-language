@@ -1,7 +1,7 @@
 // Whether a checkout's node_modules is in step with its own package-lock.json. `lockDrift` compares the lockfile with
 // npm's record of what it installed, node_modules/.package-lock.json, and looks for the folder of each package, both
 // through the link when node_modules is one; it installs nothing and never opens a package. The runner installs by it
-// (scripts/lib/setup-sync.ts), and `verify -- --baseline` refuses by it.
+// (runner/src/lib/setup-sync.ts), and `verify -- --baseline` refuses by it.
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 

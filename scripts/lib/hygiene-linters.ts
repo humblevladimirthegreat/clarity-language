@@ -13,7 +13,7 @@ import type { HygieneFinding } from "../hygiene.ts";
 import { enclosingAt } from "./deps.ts";
 
 /** The folders both checks read. */
-const ROOTS = ["src", "scripts"];
+const ROOTS = ["src", "scripts", "runner/src"];
 /** Score past which a function is too complex to follow: about three times sonarjs's default of 15, so only the worst show. */
 export const COMPLEXITY = 50;
 /** Tokens a repeated stretch must hold before it is a finding: twice jscpd's default of 50, so a shared import list or call shape is not one. */

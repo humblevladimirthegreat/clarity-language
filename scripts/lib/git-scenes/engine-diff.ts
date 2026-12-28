@@ -10,8 +10,8 @@ import { commitsSince, gitTreeState } from "../../engine-diff.ts";
 import { unitRecord, unitRecordPath } from "../engine-diff-record.ts";
 import { defineScenes, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
-import { busyFlock } from "../heavy-lock-fake.ts";
-import { heavyLockPath, holdHeavyLock, recordUnitOwner } from "../heavy-lock.mjs";
+import { busyFlock } from "../../../runner/src/lib/heavy-lock-fake.ts";
+import { heavyLockPath, holdHeavyLock, recordUnitOwner } from "../../../runner/src/lib/heavy-lock.mjs";
 
 /**
  * `run` in the scene's `root` whatever folder the script names (its own checkout), each call's folder and arguments

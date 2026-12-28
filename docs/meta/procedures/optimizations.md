@@ -57,7 +57,7 @@ A sketch is `unattended` only when all of these hold:
   - an advisory nudge (`additionalContext`) that fires at most once per agent and never denies
   - a wider pattern on an existing deny hook, whose test uses the exact command from the transcript
   - a sentence or two added to the `phase-owner` or `worker` agent file, or to that of an agent of the project's own that its rules allow here, that names a failure
-  - an advisory path warning in the edit-time hook (`scripts/hooks/procedure-at-edit.mjs`)
+  - an advisory path warning in the edit-time hook (`runner/src/hooks/procedure-at-edit.mjs`)
   - a new flag or summary mode on an existing script, with no change to output that other code reads
   - a threshold moved by no more than 50% of its current value
   - procedure wording about how an agent reads, searches or waits
@@ -75,7 +75,7 @@ Everything else is `needs-user`, including:
 
 - a new deny hook
 - anything that weakens or skips a check
-- the runner's machinery: `scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/fold-run-state.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/`, `scripts/lib/runner-lock.ts`, `scripts/lib/runner-status.ts`, `scripts/lib/runner-launch.ts`
+- the runner's machinery: `runner/src/run-queue.ts`, `runner/src/lib/run-queue-*.ts`, `runner/src/conduct.ts`, `runner/src/fold-run-state.ts`, `runner/src/lib/plan-paths.ts`, `runner/src/optimize.ts`, `runner/src/runner-ui.ts`, `runner/src/runner-ui/`, `runner/src/lib/runner-lock.ts`, `runner/src/lib/runner-status.ts`, `runner/src/lib/runner-launch.ts`
 - the agent files of `retro` and `optimization-applier`, their sources in `runner/agents/` and `.runner/agents/` included
 - spending: models, efforts, how many workers a phase runs at once, the ceiling and its check
 - decision classes, `AGENTS.md`, permissions
@@ -134,7 +134,7 @@ A run is **exercised** for an entry when its verdict is `helped`, `no effect` or
 | **Notified:** | `none`, or `<YYYY-MM-DD>, <total at that notice>` |
 | **Status:** | `open`, `queued`, `queued: <story id>`, `dismissed` or `done` |
 
-Only the user, or the backlog for a story it wrote, sets `queued` or `dismissed`. Code sets the line with `--set` of [the ledger script](#ledger-script), or `setOpportunityStatus` in `scripts/optimization-ledger.ts`, which rewrites only that line.
+Only the user, or the backlog for a story it wrote, sets `queued` or `dismissed`. Code sets the line with `--set` of [the ledger script](#ledger-script), or `setOpportunityStatus` in `runner/src/optimization-ledger.ts`, which rewrites only that line.
 
 **Queued** means a fix is under way, so nothing should start a second one. Only an `open` opportunity is listed by `--opportunities` and `--open`, and by the runner's `--status` and its exit summary, so a queued one drops out of all of them. The optimization epic's ledger scout passes it over, so no refill writes a second story for it. The applier never notifies it ([opportunities](#opportunities)), so the launcher never prints it either. The applier still adds a retro's sightings to its **Estimate:** and **Source:**, since the cost goes on until the fix lands.
 
@@ -145,7 +145,7 @@ A `queued: <story id>` opportunity leaves `queued` with its story:
 
 | The story | The opportunity | Set by |
 |-----------|-----------------|--------|
-| merged by the runner | `done` | the runner, on the run branch in the commit of the story's done step (`closeOpportunity`, `scripts/lib/run-queue-standing.ts`), so it reaches `main` with the merge |
+| merged by the runner | `done` | the runner, on the run branch in the commit of the story's done step (`closeOpportunity`, `runner/src/lib/run-queue-standing.ts`), so it reaches `main` with the merge |
 | marked done with `backlog done` | `done` | `backlog done`, in its commit ([marking a story done](backlog.md#marking-a-story-done)) |
 | turned down, or turned down `--reverted` | `dismissed` | `backlog turn-down` ([turning down](backlog.md#turning-down)) |
 | deleted any other way | stays `queued` | the user, by hand with `--set KEY open` |
@@ -189,7 +189,7 @@ When a change removes a role, agent or tool that open entries watch, it re-point
 
 #### Probe
 <a id="probe"></a>
-<!-- when: task=edit-ledger, write-fixes, apply-fixes; edits=docs/meta/optimization-ledger.md, scripts/lib/ledger-probe.ts -->
+<!-- when: task=edit-ledger, write-fixes, apply-fixes; edits=docs/meta/optimization-ledger.md, runner/src/lib/ledger-probe.ts -->
 
 A **Probe:** is one or more clauses, each in backticks, joined by ` or `: `` **Probe:** `worker: bash /token-report/` or `hook guard-long-read` ``. It matches a run when any clause does. A clause is `[<agent type>: ]<kind> <argument>`:
 
@@ -206,9 +206,9 @@ An agent type before the kind limits the clause to that agent's calls; an `agent
 
 ### The ledger script
 <a id="ledger-script"></a>
-<!-- when: task=edit-ledger; edits=scripts/optimization-ledger.ts; runs=optimization-ledger -->
+<!-- when: task=edit-ledger; edits=runner/src/optimization-ledger.ts; runs=optimization-ledger -->
 
-`npm run -s optimization-ledger` (`scripts/optimization-ledger.ts`) reads the ledger, checks its format, sets a **Status:** line, and triages a story's runs for the retro; its flags are in `--help`. Beyond `--help`:
+`npm run -s optimization-ledger` (`runner/src/optimization-ledger.ts`) reads the ledger, checks its format, sets a **Status:** line, and triages a story's runs for the retro; its flags are in `--help`. Beyond `--help`:
 
 - Run `--check` after every edit to the ledger. It also checks that each opportunity key is unique and each tier known.
 - `--set` takes an opportunity status for an opportunity and an entry status for an `OPT-NNN`; `reverted` and `superseded` need their details, as in the status table of [entries](#ledger-entries). It refuses an unknown key, a key the page has twice, or a status of the other kind, and leaves the page alone.
@@ -231,15 +231,15 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
 
 ## The launcher
 <a id="launcher"></a>
-<!-- when: task=run-optimize; edits=scripts/optimize.ts; runs=optimize -->
+<!-- when: task=run-optimize; edits=runner/src/optimize.ts; runs=optimize -->
 
-`npm run optimize -- <name | tips path>` (`scripts/optimize.ts`; its arguments, lines and exit codes are in `--help`):
+`npm run optimize -- <name | tips path>` (`runner/src/optimize.ts`; its arguments, lines and exit codes are in `--help`):
 
 1. **Lock.** Takes `tmp/state/optimize.lock` in the main checkout; a second launcher waits for it, in place or not, so no two appliers work at once. A lock whose pid is gone is taken.
 2. **Tips file.** Finds the tips file the argument names; for a name, a tips file with no `-N` suffix counts as 1. A name with no tips file is a run whose retro found nothing, and exits 0; a named file that does not exist is a mistake, and exits 2.
 3. **Worktree.** Makes `.claude/worktrees/opt-<name>` on branch `opt/<name>` from `main`. The tips file must be committed on `main`. When the worktree's lockfile asks for other packages than the main checkout has, the worktree gets its own ([dependency sync](queues.md#dependency-sync)).
 4. **Applier.** Runs the `optimization-applier` agent there (on `--model`, at effort `medium`, with `AGENTS.md` off), as a `claude -p` process, or with `--transport session` as a subagent of [the driver session](driver-session.md#the-driver-session), where its agent file's `omitClaudeMd` turns `AGENTS.md` off. Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
-5. **Landing.** The main checkout must be on `main`. Holding the merge lock that the runner's merges and the cloud landings hold (`landBranch`, `scripts/lib/land-branch.ts`, which `npm run land` shares), and waiting for it while a live pid holds it, so that nothing of theirs lands between its rebase and its merge and it lands during none of their rebases or verifies, up to five tries of:
+5. **Landing.** The main checkout must be on `main`. Holding the merge lock that the runner's merges and the cloud landings hold (`landBranch`, `runner/src/lib/land-branch.ts`, which `npm run land` shares), and waiting for it while a live pid holds it, so that nothing of theirs lands between its rebase and its merge and it lands during none of their rebases or verifies, up to five tries of:
    - rebase onto `main`
    - the [settings](../project-settings.md)' `generators.afterRebase`, what each wrote committed alone
    - when `main` moved, their check of what changed since the old base (`checks.full.since`)
@@ -294,6 +294,6 @@ It never applies a `needs-user` sketch, or one whose tier it is unsure of: it la
 
 ## Keeping in step
 <a id="keeping-in-step"></a>
-<!-- when: edits=docs/meta/procedures/optimizations.md, runner/agents/optimization-applier.md, runner/agents/retro.md, .runner/agents/optimization-applier.md, .runner/agents/retro.md, scripts/optimize.ts, scripts/optimization-ledger.ts -->
+<!-- when: edits=docs/meta/procedures/optimizations.md, runner/agents/optimization-applier.md, runner/agents/retro.md, .runner/agents/optimization-applier.md, .runner/agents/retro.md, runner/src/optimize.ts, runner/src/optimization-ledger.ts -->
 
-`runner/agents/optimization-applier.md` points to [the applier](#applier)'s steps, and `runner/agents/retro.md` restates the retro's part of the [flow](#flow) and points to the [tiers](#tiers) and the [watch verdicts](#watch-verdicts). `scripts/optimize.ts` does [the launcher](#launcher)'s steps and prints its lines, and `scripts/optimization-ledger.ts` reads and checks [the ledger](#ledger)'s format. When one of those changes here, change the agent file or the script in the same commit.
+`runner/agents/optimization-applier.md` points to [the applier](#applier)'s steps, and `runner/agents/retro.md` restates the retro's part of the [flow](#flow) and points to the [tiers](#tiers) and the [watch verdicts](#watch-verdicts). `runner/src/optimize.ts` does [the launcher](#launcher)'s steps and prints its lines, and `runner/src/optimization-ledger.ts` reads and checks [the ledger](#ledger)'s format. When one of those changes here, change the agent file or the script in the same commit.

@@ -1,8 +1,8 @@
 // Fails on code that changes a story's life past the table of its places and events (docs/meta/procedures/queues.md#places;
-// scripts/lib/story-states.json), which `applyCommand` alone goes through (scripts/lib/backlog-commands.ts):
-// - an import of a transition of scripts/lib/run-queue-life.ts, or of `moveLife`, outside the module that applies commands;
+// runner/src/lib/story-states.json), which `applyCommand` alone goes through (runner/src/lib/backlog-commands.ts):
+// - an import of a transition of runner/src/lib/run-queue-life.ts, or of `moveLife`, outside the module that applies commands;
 // - a `life` written anywhere but there as more than a copy of a record's: a life put together, or a field of one set.
-//   A step of the store's upgrade does so by right, in its `store.put` (scripts/lib/backlog-store.ts); any other says
+//   A step of the store's upgrade does so by right, in its `store.put` (runner/src/lib/backlog-store.ts); any other says
 //   why with a `// life write: <why>` marker on its line or the line above.
 // Test files, and the files only they and the recorder of runs import, build the lives they need.
 import { globSync, readFileSync } from "node:fs";
@@ -20,24 +20,24 @@ const ANCHOR = "docs/meta/procedures/queues.md#places";
 const cli = defineCli({
   summary:
     "Fails on code that changes a story's life past the table of its places and events: an import of one of its\n" +
-    "transitions outside scripts/lib/backlog-commands.ts, or a `life` put together elsewhere with no\n" +
+    "transitions outside runner/src/lib/backlog-commands.ts, or a `life` put together elsewhere with no\n" +
     `\`// life write: <why>\` marker; prints each finding as \`file:line: life-write: message\` (${ANCHOR}).`,
   exits: { 0: "no finding", 1: "a finding; each is listed on stdout" },
 });
 
 /** The module of the transitions, each a function from a run to the run after it. */
-export const TRANSITIONS_MODULE = "scripts/lib/run-queue-life.ts";
+export const TRANSITIONS_MODULE = "runner/src/lib/run-queue-life.ts";
 /** The module of the table's function, `moveLife`. */
-export const TABLE_MODULE = "scripts/lib/story-states.ts";
+export const TABLE_MODULE = "runner/src/lib/story-states.ts";
 /** The one module that changes a life, by a command. */
-export const COMMANDS_MODULE = "scripts/lib/backlog-commands.ts";
+export const COMMANDS_MODULE = "runner/src/lib/backlog-commands.ts";
 /** The function of `COMMANDS_MODULE` that gives a story its next life, by the table; what is written in its call is a transition. */
 const BY_TABLE = "changedLife";
 /** The module whose upgrade steps rewrite the records of an older store, by its raw write, before anything reads them. */
-const UPGRADES_MODULE = "scripts/lib/backlog-store.ts";
+const UPGRADES_MODULE = "runner/src/lib/backlog-store.ts";
 const RAW_WRITE = "store.put";
 /** The script that runs test worlds to record them, whose imports are no less a test's. */
-const RECORDER = "scripts/record-runs.ts";
+const RECORDER = "runner/src/record-runs.ts";
 /** The functions of `TRANSITIONS_MODULE` that give a run back as they got it. */
 const READS: readonly string[] = ["narrow", "asOpen"];
 const MARKER = "life write";
@@ -148,7 +148,7 @@ export function lifeWrites(sources: ReadonlyMap<string, string>): LifeWrite[] {
 
 function main(): void {
   cli.parse(process.argv.slice(2));
-  const files = globSync("scripts/**/*.{ts,mjs}", { cwd: REPO_ROOT, exclude: (f) => f.includes("node_modules") });
+  const files = globSync("runner/src/**/*.{ts,mjs}", { cwd: REPO_ROOT, exclude: (f) => f.includes("node_modules") });
   const findings = lifeWrites(new Map(files.map((file) => [file, readFileSync(join(REPO_ROOT, file), "utf8")])));
   for (const { file, line, message } of findings) console.log(`${file}:${line}: life-write: ${message}`);
   if (findings.length) {

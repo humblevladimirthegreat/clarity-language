@@ -2,7 +2,7 @@
 
 **Status:** IDEA (2026-12-21). Written at the user's request beside the `max-cloud.md` epic, which leaves batched landings out. Build it only once landings are measured queuing behind each other (open question 5).
 
-**Related:** [cloud-runs.md](../../meta/procedures/cloud-runs.md#the-watcher-and-the-landing) (*The watcher and the landing*, *The merge lock*), [queues.md](../../meta/procedures/queues.md#the-merge) (*The merge*, *The run merger*), [runs.md](../../meta/procedures/runs.md#merging-the-run-branch) (*Merging the run branch*), [`scripts/lib/run-story-land.ts`](../../../scripts/lib/run-story-land.ts), [`scripts/lib/run-queue-phases.ts`](../../../scripts/lib/run-queue-phases.ts), [`scripts/lib/backlog-commands.ts`](../../../scripts/lib/backlog-commands.ts) (`mergeWaitMs`), [`scripts/verify.ts`](../../../scripts/verify.ts). Idea `check-admission-queue.md` (when a check may run; this idea is how many full verifies the landings need).
+**Related:** [cloud-runs.md](../../meta/procedures/cloud-runs.md#the-watcher-and-the-landing) (*The watcher and the landing*, *The merge lock*), [queues.md](../../meta/procedures/queues.md#the-merge) (*The merge*, *The run merger*), [runs.md](../../meta/procedures/runs.md#merging-the-run-branch) (*Merging the run branch*), [`runner/src/lib/run-story-land.ts`](../../../runner/src/lib/run-story-land.ts), [`runner/src/lib/run-queue-phases.ts`](../../../runner/src/lib/run-queue-phases.ts), [`runner/src/lib/backlog-commands.ts`](../../../runner/src/lib/backlog-commands.ts) (`mergeWaitMs`), [`scripts/verify.ts`](../../../scripts/verify.ts). Idea `check-admission-queue.md` (when a check may run; this idea is how many full verifies the landings need).
 
 ## Problem
 

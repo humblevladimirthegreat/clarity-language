@@ -2,7 +2,7 @@
 
 **Status:** IDEA (2026-12-20). From a follow-up of the retro of `forms-word-shapes.md`, taken up by the refill `follow-ups-refill-2026-12-20` (area 4).
 
-**Related:** [planning](../../meta/procedures/planning.md#phases) (*Against the runs*: the first estimate, running far); code `scripts/lib/backlog-sizes.ts` (`firstEstimate`, `phasesRan`, `ranFar`), `scripts/lib/backlog-record.ts` (`sizeChangeSchema`).
+**Related:** [planning](../../meta/procedures/planning.md#phases) (*Against the runs*: the first estimate, running far); code `runner/src/lib/backlog-sizes.ts` (`firstEstimate`, `phasesRan`, `ranFar`), `runner/src/lib/backlog-record.ts` (`sizeChangeSchema`).
 
 ## Problem
 

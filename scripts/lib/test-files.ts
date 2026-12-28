@@ -3,7 +3,7 @@ import { basename, relative, resolve, sep } from "node:path";
 
 // The test files `npm test` runs, as globs from the repo root; scripts/test.mjs and scripts/test-doc-reads.ts share them.
 // Recursive, so a test file in a new subfolder runs; test-files.test.ts fails on a test file in a root none names.
-export const TEST_PATTERNS = ["src/**/*.test.ts", "scripts/**/*.test.ts", "docs/grammar/.vitepress/**/*.test.ts"];
+export const TEST_PATTERNS = ["src/**/*.test.ts", "scripts/**/*.test.ts", "runner/src/**/*.test.ts", "docs/grammar/.vitepress/**/*.test.ts"];
 
 // What a session's environment holds that a test must not see, in a run of the tests and in the recorder's alike.
 // A cloud session's CLAUDE_CODE_REMOTE is dropped, so a test reads the same there as here; one that needs it sets it.

@@ -8,16 +8,16 @@ import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { RUNNER_SCRIPTS } from "./general-names.ts";
-import { runnerCode } from "./run-queue-reload.ts";
+import { runnerCode } from "../../runner/src/lib/run-queue-reload.ts";
 
 /** What the runner's code reaches and yet names a script of this repo, by path, each with why it may. */
 const EXEMPT: Record<string, string> = {
-  "scripts/hooks/": "the hooks' texts",
-  "scripts/lib/models/adapters/openai-compatible.ts": "this repo's model calls",
-  "scripts/lib/backlog-doctor.ts": "npm's own install step, named only for a project whose `package.json` has one",
-  "scripts/lib/wave-active.ts": "refuses this repo's full runs in a unit worktree, for the scripts that start them",
-  "scripts/lib/machine-load-report.ts": "sorts the memory guard's log by the names its jobs have",
-  "scripts/lib/agent-decisions.ts": "the header of a tracked file",
+  "runner/src/hooks/": "the hooks' texts",
+  "runner/src/lib/models/adapters/openai-compatible.ts": "this repo's model calls",
+  "runner/src/lib/backlog-doctor.ts": "npm's own install step, named only for a project whose `package.json` has one",
+  "runner/src/lib/wave-active.ts": "refuses this repo's full runs in a unit worktree, for the scripts that start them",
+  "runner/src/lib/machine-load-report.ts": "sorts the memory guard's log by the names its jobs have",
+  "runner/src/lib/agent-decisions.ts": "the header of a tracked file",
 };
 
 /** `source` without its lines of comment. */
@@ -33,9 +33,9 @@ function scriptsNamed(source: string): string[] {
 
 /** What reaches the settings' own words, or this repo's tools, and so names a fact by its text, each with why it may. */
 const FACT_EXEMPT: Record<string, string> = {
-  "scripts/lib/project-settings.ts": "the settings' defaults",
-  "scripts/lib/checkouts.ts": "the mark of the type of the main checkout",
-  "scripts/lib/machine-load-checkouts.ts": "the main checkout's name in the load report",
+  "runner/src/lib/project-settings.ts": "the settings' defaults",
+  "runner/src/lib/checkouts.ts": "the mark of the type of the main checkout",
+  "runner/src/lib/machine-load-checkouts.ts": "the main checkout's name in the load report",
 };
 
 /** Each main branch, folder of the backlog or the plans, and attribution line that `source` writes out outside its comments: a git ref, or a string that is the branch's name alone. */

@@ -10,7 +10,7 @@ Use one to compare two ways of building on a real story: the run queue against o
 
 - **Base commit:** the commit the baseline's run branch sits on, the parent of its first commit (its subject reads `<id>.md: planned by the run queue`). A run branch is rebased between phases, so take the parent of the first commit on the branch as it landed, not `main` at the run's start.
 - **Story text:** the story file as it stood at the base (`git show <base>:docs/backlog/stories/<id>.md`). A story moves to `docs/backlog/done/` when its run lands; the arm must not see that move.
-- **Baseline figures:** the story's lines in the main checkout's `tmp/state/full-runs.jsonl`, each with its `role`, `cost_usd`, `start` and `end`, and the runner log's line that names the planner's model and effort. The arm's model, effort and flags match the baseline's, which `agentArgs` in `scripts/lib/run-queue-procs.ts` builds.
+- **Baseline figures:** the story's lines in the main checkout's `tmp/state/full-runs.jsonl`, each with its `role`, `cost_usd`, `start` and `end`, and the runner log's line that names the planner's model and effort. The arm's model, effort and flags match the baseline's, which `agentArgs` in `runner/src/lib/run-queue-procs.ts` builds.
 
 ## Isolating the arm
 
@@ -36,7 +36,7 @@ The arm must start from what the baseline started from, and must not be able to 
 ## Running it
 
 - Stop the queue runner first, and keep other heavy work off the machine, so the arm's time is its own.
-- Launch the arm as a background `claude -p` from the main checkout, with `--output-format json`, a fixed `--session-id`, and the baseline's model, effort and permission flags. When subagents are allowed, set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, as `scripts/conduct.ts` does, so `-p` waits for them. Record the start and end times and the session id beside the result, in a scratch folder of the main checkout.
+- Launch the arm as a background `claude -p` from the main checkout, with `--output-format json`, a fixed `--session-id`, and the baseline's model, effort and permission flags. When subagents are allowed, set `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, as `runner/src/conduct.ts` does, so `-p` waits for them. Record the start and end times and the session id beside the result, in a scratch folder of the main checkout.
 - When you find the arm is missing something it needs, stop it at once, fix the setup, reset the clone to the base, and launch again. Report the aborted attempt's cost apart from the arm's.
 
 ## Checking for leaks

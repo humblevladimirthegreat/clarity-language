@@ -50,7 +50,7 @@ export interface PathsScan {
 export type PathsSkip = "placeholder" | "backlog or plan" | "name and arity";
 
 const RULE = "paths";
-const ROOTS = ["src", "scripts", "docs", "data", ".claude", "tmp"];
+const ROOTS = ["src", "scripts", "runner", "docs", "data", ".claude", "tmp"];
 const ROOTED = new RegExp(`^(?:${ROOTS.map((r) => r.replace(".", "\\.")).join("|")})/`);
 /** Folders whose files a page names by bare filename: plans move between folders, and the backlog is never linked. */
 const UNCHECKED_DIRS = ["docs/backlog/", "docs/plans/"];

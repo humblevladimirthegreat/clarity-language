@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { docTests, isTrackedDoc, normalizeReads, readsCover, recorded, sourceHash, statedReads, type DocReads } from "./doc-reads.ts";
-import { EPICS_DIR } from "./plan-paths.ts";
+import { EPICS_DIR } from "../../runner/src/lib/plan-paths.ts";
 
 describe("normalizeReads", () => {
   it("drops files a listed directory covers, and duplicates", () => {
@@ -96,14 +96,14 @@ describe("docTests", () => {
 
   it("selects, for a changed file that is no doc, each tracked entry that read it, a stale one too, and no unrecorded test", () => {
     const tracked: DocReads = {
-      "store.test.ts": { hash, reads: ["scripts/lib/backlog-store-version.json", "tsconfig.json"], tracked: true },
+      "store.test.ts": { hash, reads: ["runner/src/lib/backlog-store-version.json", "tsconfig.json"], tracked: true },
       "scenes.test.ts": { hash: "old", reads: ["scripts/lib/git-scenes/"], tracked: true },
-      "docs-only.test.ts": { hash, reads: ["scripts/lib/backlog-store-version.json"] },
+      "docs-only.test.ts": { hash, reads: ["runner/src/lib/backlog-store-version.json"] },
     };
     const all = [...Object.keys(tracked), "new.test.ts"];
     const asked: string[] = [];
     const hashing = (test: string) => (asked.push(test), hash);
-    assert.deepEqual(docTests(tracked, all, hashing, ["scripts/lib/backlog-store-version.json", "scripts/lib/git-scenes/a.ts"]), {
+    assert.deepEqual(docTests(tracked, all, hashing, ["runner/src/lib/backlog-store-version.json", "scripts/lib/git-scenes/a.ts"]), {
       tests: ["scenes.test.ts", "store.test.ts"],
       unrecorded: [],
     });

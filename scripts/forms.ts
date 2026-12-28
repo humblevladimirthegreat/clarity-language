@@ -26,7 +26,7 @@ import { parseJobs } from "./lib/engine-diff-record.js";
 import { type DrillInputs, drillInputs, movedSummary, saveLastRefusal } from "./lib/forms-drill-last.js";
 import { drillSets, drillSetsOn, throwLine, withNewSets, type SetOutcome } from "./lib/forms-drill-run.js";
 import { startDrillShards } from "./lib/forms-drill-shard.js";
-import { holdHeavyLock } from "./lib/heavy-lock.mjs";
+import { holdHeavyLock } from "../runner/src/lib/heavy-lock.mjs";
 
 /** The saved per-set result of the last full drill, which `--compare` reads and `--save`, `--save-last` and `--save-new` write. */
 const BASELINE = join(REPO_ROOT, "src/forms/drill-baseline.json");

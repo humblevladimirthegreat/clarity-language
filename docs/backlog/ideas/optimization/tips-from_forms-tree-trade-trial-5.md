@@ -21,7 +21,7 @@ Not findings:
 
 ## Sketch
 
-1. **For finding 1:** add an advisory path warning on `docs/backlog/follow-ups.md` to the edit-time hook (`scripts/hooks/procedure-at-edit.mjs`): when you remove an item because you fixed it, run `git grep -n 'follow-ups.md' -- docs/backlog/stories`, and take out of each open story the workaround that cites the item. Only this story and one refill story name that file today, so the cause is rare, and the warning would also show on every plain append. The next trial's text is already right, so nothing is left to correct by hand.
+1. **For finding 1:** add an advisory path warning on `docs/backlog/follow-ups.md` to the edit-time hook (`runner/src/hooks/procedure-at-edit.mjs`): when you remove an item because you fixed it, run `git grep -n 'follow-ups.md' -- docs/backlog/stories`, and take out of each open story the workaround that cites the item. Only this story and one refill story name that file today, so the cause is rare, and the warning would also show on every plain append. The next trial's text is already right, so nothing is left to correct by hand.
    - **Confidence:** medium
    - **Tier:** `deferred: a later retro finds another story whose text sends its owner round a fault that a fix had already removed`
    - **Probe:** `report /(?:story|its text) (?:asked|asks|told|says).*(?:fixed since|already fixed|out of date)/i`

@@ -10,7 +10,7 @@ The runner takes the stories of a backlog one after another, or several at once 
 ## The file
 <a id="the-file"></a>
 
-A recording is a JSON Lines file, one object a line. [`schema.json`](../../scripts/lib/run-recordings/schema.json) describes every line, with a word on each field.
+A recording is a JSON Lines file, one object a line. [`schema.json`](../../runner/src/lib/run-recordings/schema.json) describes every line, with a word on each field.
 
 1. The first line has the format's version (`recording`), the recording's `name`, what it `shows`, and whether it is `from` a `scene` or the `store` ([real runs](#real-runs)).
 2. The second is the `start`: the time, the runner's settings, the [project's settings](project-settings.md) that say which checks it runs, each story's and each epic's record, and the files of the main checkout.
@@ -47,7 +47,7 @@ Set up the start, then go through the lines in order:
 - **Git and the files** are kept by the replay. A commit, a move, a removal and a merge change the files as git would. A question no `git-says` line answers gets a quiet repository's answer: the command succeeds and prints nothing, the branch holds all of `main`, `main` holds a branch only once it was merged, and each path asked about is tracked.
 - **After `died`,** nothing the dead process waited for ever comes, and a lock it held names a process that is gone.
 
-`scripts/lib/run-replay.test.ts` and `scripts/lib/run-recording-real.test.ts` replay every recording in `npm test`, and start no process.
+`runner/src/lib/run-replay.test.ts` and `runner/src/lib/run-recording-real.test.ts` replay every recording in `npm test`, and start no process.
 
 ## A known fault
 <a id="faults"></a>
@@ -57,11 +57,11 @@ Where the runner does the wrong thing today, a line before it, written by hand, 
 ## The scenes
 <a id="scenes"></a>
 
-The recordings under `scripts/lib/run-recordings/scenes/` come from the runner's test world, where the agents, git and the checks are stand-ins. `scripts/lib/run-recording-scenes.ts` has each scene. After a change that is meant to change what the runner does, record the scenes again with `npm run record-runs -- --all` and read the diff: each changed line is a changed behavior. `--all` leaves a recording that marks a fault as it is.
+The recordings under `runner/src/lib/run-recordings/scenes/` come from the runner's test world, where the agents, git and the checks are stand-ins. `runner/src/lib/run-recording-scenes.ts` has each scene. After a change that is meant to change what the runner does, record the scenes again with `npm run record-runs -- --all` and read the diff: each changed line is a changed behavior. `--all` leaves a recording that marks a fault as it is.
 
 No scene marks a [fault](#faults) today.
 
-A place the runner writes down as it starts a step (the store's `moved` command, or `optimize` on a story's `done`) is no act, and no recording holds one: it follows from the acts around it by the table of places, `scripts/lib/story-states.json`.
+A place the runner writes down as it starts a step (the store's `moved` command, or `optimize` on a story's `done`) is no act, and no recording holds one: it follows from the acts around it by the table of places, `runner/src/lib/story-states.json`.
 
 ### What no scene covers
 <a id="gaps"></a>
@@ -82,7 +82,7 @@ A place the runner writes down as it starts a step (the store's `moved` command,
 ## Real runs
 <a id="real-runs"></a>
 
-The recordings under `scripts/lib/run-recordings/real/` are runs of this repo's own queue. The [store](procedures/backlog-store.md#story-state-files) logs each change of a story's record, with its time and writer, and nothing else of a run. So a real run is played again in the test world, which takes from the log how each phase, rebase and verify ended, when, how full the usage window was, and what the user or an agent changed meanwhile. The recording is written only when today's runner makes the same changes to the record in the same order.
+The recordings under `runner/src/lib/run-recordings/real/` are runs of this repo's own queue. The [store](procedures/backlog-store.md#story-state-files) logs each change of a story's record, with its time and writer, and nothing else of a run. So a real run is played again in the test world, which takes from the log how each phase, rebase and verify ended, when, how full the usage window was, and what the user or an agent changed meanwhile. The recording is written only when today's runner makes the same changes to the record in the same order.
 
 | Recording | The run |
 |-----------|---------|
@@ -91,6 +91,6 @@ The recordings under `scripts/lib/run-recordings/real/` are runs of this repo's 
 | `refill` | A refill with its audit. |
 | `merge-conflict` | The merge's rebase meets a conflict. |
 
-The first line's `left_out` says what is not the real run's. The names of stories, all wording, and every session and commit id are made up, and the costs are left out, so a recording holds no prompt, transcript, code or personal detail. `scripts/lib/run-recording-real.test.ts` checks each one for that.
+The first line's `left_out` says what is not the real run's. The names of stories, all wording, and every session and commit id are made up, and the costs are left out, so a recording holds no prompt, transcript, code or personal detail. `runner/src/lib/run-recording-real.test.ts` checks each one for that.
 
-`npm run record-runs -- --real` records them all again. It works only in a clone whose store holds the runs. `scripts/lib/run-recording-real.ts` names the story of each. When a changed runner no longer repeats a run, the command names the first change that differs, and a newer run takes its place.
+`npm run record-runs -- --real` records them all again. It works only in a clone whose store holds the runs. `runner/src/lib/run-recording-real.ts` names the story of each. When a changed runner no longer repeats a run, the command names the first change that differs, and a newer run takes its place.

@@ -35,7 +35,7 @@ A story is `auto` only when its kind's tier is `auto`, it meets its kind's rules
 | `grammar` | review | a fix on a grammar page |
 | `other` | review | anything else |
 
-**Always review:** a change to any output, the runner's machinery (`scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`), spending (models, efforts, workers, budgets), `data/`, `docs/grammar/`, a new dependency, and removing or weakening a check.
+**Always review:** a change to any output, the runner's machinery (`runner/src/run-queue.ts`, `runner/src/lib/run-queue-*.ts`, `runner/src/conduct.ts`, `runner/src/lib/plan-paths.ts`, `runner/src/optimize.ts`), spending (models, efforts, workers, budgets), `data/`, `docs/grammar/`, a new dependency, and removing or weakening a check.
 
 A story's proof commands are its Definition of Done: its phase owner runs each before it reports `DONE`.
 
@@ -72,7 +72,7 @@ The **area rule** gives each item one of five areas: the area of the first file 
 
 1. **Grammar pages and data:** pages under `docs/grammar/` other than `.vitepress/`, their cheat sheets and their agent summaries, and `data/`. Every group here is `review`.
 2. **The language engine:** `src/` (the parser, glosses, reader, interpreter, solver, realizer and round trip, grammar rows, wizard, spec, mind map) and `docs/grammar/.vitepress/`.
-3. **The runner:** the always-review list's runner files in `docs/meta/procedures/standing-epics.md` (*Kinds*), `scripts/lib/run-story*.ts`, `scripts/run-story.ts` and their tests. Every group here is `review`.
+3. **The runner:** the always-review list's runner files in `docs/meta/procedures/standing-epics.md` (*Kinds*), `runner/src/lib/run-story*.ts`, `runner/src/run-story.ts` and their tests. Every group here is `review`.
 4. **Tooling:** every other file under `scripts/` (verify, worktrees, the heavy lock, engine-diff, lints, tests, deps, outline, the token report and the ledger), `package.json`, `.devcontainer/` and the dev environment. An item whose proof needs a browser or a local transcript makes its group not cloud-safe.
 5. **Notes and the rest:** `docs/meta/` (the procedure pages among them), `docs/backlog/`, `docs/plans/`, `.claude/`, `AGENTS.md`, `.gitattributes`, and every item the area rule gives no other area. A group that only makes a sentence, link or name agree is `meta-doc`; one that changes a procedure step, `AGENTS.md` or `.claude/` is `other` and `review`.
 
@@ -107,14 +107,14 @@ The **area rule** gives each item one of five areas: the area of the first file 
    - `## Ideas`: under each idea's file name, the root-cause ideas first, so the user sees each shared cause before the point fixes.
    - `## Clusters`: each cluster by its file, then *shared cause* with the idea's file name, or *no shared cause* with why.
    - `## Urgent`: each group that holds an urgent item, with the reason, and each item whose tag drops, with why.
-4. Run `npm test -- scripts/backlog.test.ts`, then `npm run verify -- --changed`, and commit the stories, the ideas and `S.md` as `{story} S: write N stories`.
+4. Run `npm test -- runner/src/backlog.test.ts`, then `npm run verify -- --changed`, and commit the stories, the ideas and `S.md` as `{story} S: write N stories`.
 
 The refill fixes nothing itself: it writes stories, ideas and its run-state file, and changes no other file before the clean-up. It deletes nothing it did not make. The refill never edits `AGENTS.md`, anything under `.claude/`, `data/`, `docs/grammar/`, `src/` or `scripts/`, `package.json`, or this epic, and never links to a file under `docs/backlog/` or `docs/plans/`: it names it by filename in backticks.
 
 ### The clean-up
 
 1. Remove from `## Items` of `docs/backlog/follow-ups.md` every item `S.md` lists under *Written*, *Dropped* or *Ideas*, matching each line exactly. Leave the items it lists under *Left*, and any item it does not name; report the second kind, since the sort should have placed it.
-2. Run `npm test -- scripts/backlog.test.ts`, then `npm run verify -- --changed`, and commit the edited `follow-ups.md` as `{story} Y: clear N items`.
+2. Run `npm test -- runner/src/backlog.test.ts`, then `npm run verify -- --changed`, and commit the edited `follow-ups.md` as `{story} Y: clear N items`.
 
 No style pass, recall check or checkpoint work: nothing under `docs/grammar/`, `say-*.md`, `english.md` or `src/english-helper/` changes. The owner's final report ends with the line `refill: written N, auto N, items per story N to N`, and names anything that needs the user (an `other` or always-review story worth a word).
 
@@ -137,4 +137,4 @@ The `### Definition of Done` below holds with only the tagged items sorted and n
 - No item is quoted by two stories the refill wrote.
 - `## Items` of `docs/backlog/follow-ups.md` holds no item listed under *Written*, *Dropped* or *Ideas*, and still holds every item `S.md` lists under *Left*.
 - Every story the refill wrote has `priority: null`, an `audit` label its groups' tiers allow, its items quoted, the sentence that says phase 1 checks them, and a `## Definition of Done` that lets an item be fixed or dropped with its reason.
-- `npm test -- scripts/backlog.test.ts` and `npm run verify -- --changed` pass after the last edit.
+- `npm test -- runner/src/backlog.test.ts` and `npm run verify -- --changed` pass after the last edit.

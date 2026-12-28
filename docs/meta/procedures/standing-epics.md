@@ -59,7 +59,7 @@ While the **Source:** file holds tagged items, the epic's refill state shows `N 
 
 ### How old the last passes are
 <a id="passes-age"></a>
-<!-- when: edits=scripts/lib/check-passes.ts -->
+<!-- when: edits=runner/src/lib/check-passes.ts -->
 
 Nothing starts a refill by itself, so for an epic with a **Passes:** line the age of its checks' passes is the one sign that a fault may be sitting on `main`. The epic shows it on its head in the runner UI, beside **New refill**, in `npm run run-queue -- --status`, and on its line in `npm run backlog -- refine`.
 
@@ -99,6 +99,6 @@ It never touches a `review` story: that one waits for the user at [refinement](r
 
 A story is `auto` only when its kind's tier is `auto`, it meets its kind's rules in the epic's `## Kinds` table ([the epic's file](#the-epic-file)), and it touches nothing on the always-review list. An `auto` story runs once [the auditor](#auditor) passes it; a `review` story runs once the user gives it a priority.
 
-**Always review:** a change to any output, the runner's machinery (`scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/`, `scripts/lib/runner-lock.ts`, `scripts/lib/runner-status.ts`, `scripts/lib/runner-launch.ts`), spending (models, efforts, workers, budgets), any path the project's own rules add to this list, a new dependency, and removing or weakening a check. An epic's `## Kinds` may take a named kind off part of this list.
+**Always review:** a change to any output, the runner's machinery (`runner/src/run-queue.ts`, `runner/src/lib/run-queue-*.ts`, `runner/src/conduct.ts`, `runner/src/lib/plan-paths.ts`, `runner/src/optimize.ts`, `runner/src/runner-ui.ts`, `runner/src/runner-ui/`, `runner/src/lib/runner-lock.ts`, `runner/src/lib/runner-status.ts`, `runner/src/lib/runner-launch.ts`), spending (models, efforts, workers, budgets), any path the project's own rules add to this list, a new dependency, and removing or weakening a check. An epic's `## Kinds` may take a named kind off part of this list.
 
 A story's proof commands are its Definition of Done: its phase owner runs them before it reports `DONE`.

@@ -12,9 +12,9 @@ import { join } from "node:path";
 import { PLAN_ONLY_PATHS, RECORD_KINDS, type SavedRecords } from "../engine-diff-record.ts";
 import { defineScenes, logged, type Scene, type SceneContext, type SceneSetup, thrown } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
-import { WORKTREE_SETTINGS_FILE } from "../run-queue-world.ts";
+import { WORKTREE_SETTINGS_FILE } from "../../../runner/src/lib/run-queue-world.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "../shared-store.ts";
-import { makeSnapshot, removeSnapshot, snapshotPath } from "../snapshot-worktree.ts";
+import { makeSnapshot, removeSnapshot, snapshotPath } from "../../../runner/src/lib/snapshot-worktree.ts";
 import { headOf, keptEngineRecord, reuseEngineRecord, snapshotBaseline, type SnapshotNeeds, type SnapshotSys } from "../verify-snapshot.ts";
 
 /** The kinds of an `engine-diff` record that holds every kind. */

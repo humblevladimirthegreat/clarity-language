@@ -124,7 +124,7 @@ Splitting one cluster between agents costs more than it saves: each agent reads 
 
 ### The leaf cap
 <a id="the-unit-cap"></a>
-<!-- when: task=size-story; edits=scripts/lib/unit-cap.ts; runs=unit-cap -->
+<!-- when: task=size-story; edits=runner/src/lib/unit-cap.ts; runs=unit-cap -->
 
 A phase owner runs at most the machine's **leaf cap** of leaves at once ([leaves and specialists](conducting.md#running-with-subagents)): `MAX_WORKERS`, which `npm run -s unit-cap` resolves and prints, so check it with that, not by reading the variable. The cap is set by memory: the heavy lock keeps `quick` checks from running beside a `full` one in the same checkout, so one phase peaks at the larger of one `full` check and its leaves' `quick` checks. Its default fits one `full` check and that many `quick` checks in the cloud's memory; a machine with more memory raises it in the main checkout's `.env`, which a run or unit worktree reads too. Nothing plans to the cap: it only bounds how many leaves run side by side.
 

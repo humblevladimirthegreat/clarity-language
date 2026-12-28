@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
-import { GENERAL_DIR } from "./project-rules.ts";
+import { GENERAL_DIR } from "../../runner/src/lib/project-rules.ts";
 
 /** The runner's own commands, which its code and its pages may name. */
 export const RUNNER_SCRIPTS: ReadonlySet<string> = new Set([

@@ -8,10 +8,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
-import { epicStanding } from "./backlog-standing.ts";
-import { fileDecisions, fileDepartures, outsideDecisions } from "./backlog-decisions.ts";
+import { epicStanding } from "../../runner/src/lib/backlog-standing.ts";
+import { fileDecisions, fileDepartures, outsideDecisions } from "../../runner/src/lib/backlog-decisions.ts";
 import type { Checkout } from "./checkouts.ts";
-import { epicFiles, storyDir } from "./plan-paths.ts";
+import { epicFiles, storyDir } from "../../runner/src/lib/plan-paths.ts";
 
 /** A file the checks read: its path from the checkout's root, and its text. */
 export type DecisionFile = { path: string; text: string };

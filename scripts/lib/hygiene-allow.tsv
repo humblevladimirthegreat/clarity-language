@@ -5,6 +5,6 @@ dead-exports	src/parse/allstar/atn.ts	ATN_INVALID_TYPE	the file is vendored unch
 dead-exports	src/parse/allstar/atn.ts	ATN_TOKEN_START	the file is vendored unchanged from chevrotain-allstar, as its header says, so nobody edits it
 smells	src/interpret/evaluate.ts	no-extra-arguments evaluate	askPerson passes its question to `signal`, whose first value is a placeholder that throws and takes none; every later value takes it
 smells	src/interpret/read-units.ts	no-invariant-returns sharedOccasions	returns the verb it was given, whose details it fills, so that its caller reads as one expression
-copies	scripts/lib/runner-lock.ts	scripts/run-queue.ts	two interfaces with the same method names, the lock's hooks and the runner's deps, each documented for its own side
-copies	scripts/lib/git-scenes/run-story-launch.ts	scripts/lib/run-story-watch-fakes.ts	`lone` and `inEpic`: a scene file holds its fixtures on purpose, since a recording is stale when the scene file's text changes
-copies	scripts/lib/git-scenes/run-story-launch.ts	scripts/lib/run-story-watch-fakes.ts	`put`: a scene file holds its fixtures on purpose, since a recording is stale when the scene file's text changes, and the two `put`s differ already
+copies	runner/src/lib/runner-lock.ts	runner/src/run-queue.ts	two interfaces with the same method names, the lock's hooks and the runner's deps, each documented for its own side
+copies	runner/src/lib/git-scenes/run-story-launch.ts	runner/src/lib/run-story-watch-fakes.ts	`lone` and `inEpic`: a scene file holds its fixtures on purpose, since a recording is stale when the scene file's text changes
+copies	runner/src/lib/git-scenes/run-story-launch.ts	runner/src/lib/run-story-watch-fakes.ts	`put`: a scene file holds its fixtures on purpose, since a recording is stale when the scene file's text changes, and the two `put`s differ already

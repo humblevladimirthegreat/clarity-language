@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { checkoutAt } from "./checkouts.ts";
 import { rangesOf } from "./meta-docs-code-cites.ts";
 import { isMetaPage } from "./meta-docs-pages.ts";
-import { epicFile, epicFiles, epicRel } from "./plan-paths.ts";
+import { epicFile, epicFiles, epicRel } from "../../runner/src/lib/plan-paths.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** A repo path where a retired term is still right, with why. */
@@ -49,21 +49,21 @@ export const RETIRED_TERMS: readonly RetiredTerm[] = [
     use: "the story's record in the store",
     since: "2026-12-09",
     exempt: [
-      { file: "scripts/lib/backlog-migrate.ts", why: MIGRATION },
-      { file: "scripts/lib/backlog-migrate.test.ts", why: MIGRATION },
-      { file: "scripts/lib/git-scenes/backlog-migrate.ts", why: MIGRATION },
-      { file: "scripts/lib/backlog-legacy.ts", why: MIGRATION },
-      { file: "scripts/lib/backlog-legacy-fixture.ts", why: "a checkout in the old layout, state files included, for the migration's tests" },
-      { file: "scripts/lib/backlog-store-clone.ts", why: "names the migration while a tracked state file is left" },
-      { file: "scripts/lib/backlog-store-clone.test.ts", why: "names the migration while a tracked state file is left" },
-      { file: "scripts/lib/git-scenes/backlog-store-clone.ts", why: "names the migration while a tracked state file is left" },
-      { file: "scripts/lib/backlog-schemas.ts", why: "reads the phase of an older runner's state file on a cloud branch" },
-      { file: "scripts/lib/run-queue-life.test.ts", why: "`parseRun` names the legacy state file the migration reads" },
-      { file: "scripts/lib/plan-paths.test.ts", why: "`storyStateFile` is the path the migration looks for" },
-      { file: "scripts/lib/token-report-story.ts", why: FALLBACK },
-      { file: "scripts/lib/token-report-story.test.ts", why: FALLBACK },
-      { file: "scripts/lib/git-scenes/token-report-story.ts", why: FALLBACK },
-      { file: "scripts/token-report.mjs", why: FALLBACK },
+      { file: "runner/src/lib/backlog-migrate.ts", why: MIGRATION },
+      { file: "runner/src/lib/backlog-migrate.test.ts", why: MIGRATION },
+      { file: "runner/src/lib/git-scenes/backlog-migrate.ts", why: MIGRATION },
+      { file: "runner/src/lib/backlog-legacy.ts", why: MIGRATION },
+      { file: "runner/src/lib/backlog-legacy-fixture.ts", why: "a checkout in the old layout, state files included, for the migration's tests" },
+      { file: "runner/src/lib/backlog-store-clone.ts", why: "names the migration while a tracked state file is left" },
+      { file: "runner/src/lib/backlog-store-clone.test.ts", why: "names the migration while a tracked state file is left" },
+      { file: "runner/src/lib/git-scenes/backlog-store-clone.ts", why: "names the migration while a tracked state file is left" },
+      { file: "runner/src/lib/backlog-schemas.ts", why: "reads the phase of an older runner's state file on a cloud branch" },
+      { file: "runner/src/lib/run-queue-life.test.ts", why: "`parseRun` names the legacy state file the migration reads" },
+      { file: "runner/src/lib/plan-paths.test.ts", why: "`storyStateFile` is the path the migration looks for" },
+      { file: "runner/src/lib/token-report-story.ts", why: FALLBACK },
+      { file: "runner/src/lib/token-report-story.test.ts", why: FALLBACK },
+      { file: "runner/src/lib/git-scenes/token-report-story.ts", why: FALLBACK },
+      { file: "runner/src/token-report.mjs", why: FALLBACK },
       { file: "docs/meta/procedures/backlog-store.md", why: "says what the token report reads of a story that still has a state file" },
       { file: epicRel(epicFile("optimization.md")), why: "its Status line logs what landed, in the words of the day" },
     ],
@@ -71,7 +71,7 @@ export const RETIRED_TERMS: readonly RetiredTerm[] = [
 ];
 
 const RULE = "retired-terms";
-const CODE = /^(?:src|scripts)\/.*\.(?:ts|mts|mjs|js|vue)$/;
+const CODE = /^(?:src|scripts|runner\/src)\/.*\.(?:ts|mts|mjs|js|vue)$/;
 /** Whether `file` is an epic, by the path `plan-paths.ts` gives an epic of its name. */
 const isEpic = (file: string) => file.endsWith(".md") && file === epicRel(epicFile(file.slice(file.lastIndexOf("/") + 1)));
 

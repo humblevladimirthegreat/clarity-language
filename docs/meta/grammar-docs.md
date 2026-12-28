@@ -597,6 +597,8 @@ Page shape read on every page or every stage page:
 
 Tools that read or rewrite every page alike, with no page contract:
 
+- `runner/src/hooks/procedure-at-edit.mjs`
+- `runner/src/lib/git-line-stats.ts`
 - `scripts/cheat-sheet-blocks.ts`
 - `scripts/checkpoint-pack.mjs`
 - `scripts/core-vocabulary.ts`
@@ -607,13 +609,11 @@ Tools that read or rewrite every page alike, with no page contract:
 - `scripts/forms.ts`
 - `scripts/free-english-diff-guard.ts`
 - `scripts/free-english-review.ts`
-- `scripts/hooks/procedure-at-edit.mjs`
 - `scripts/lib/build-job-cache.ts`
 - `scripts/lib/changed-scope.ts`
 - `scripts/lib/design-search/count-rows.ts`
 - `scripts/lib/fresh-reader.ts`
 - `scripts/lib/full-check-output.ts`
-- `scripts/lib/git-line-stats.ts`
 - `scripts/lib/grammar-git.ts`
 - `scripts/lib/grammar-rows-impact.ts`
 - `scripts/lib/grammar-rows-own-text.ts`

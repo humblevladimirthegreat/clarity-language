@@ -12,7 +12,7 @@ import { relative } from "node:path";
 import { blankEditorData } from "../../src/lint/page-front-matter.ts";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { applyMaps, pageKeyArg, pageKeyOf, resolveLinkPage } from "./link-rewrite.ts";
-import { isNoLinkPath } from "./plan-paths.ts";
+import { isNoLinkPath } from "../../runner/src/lib/plan-paths.ts";
 
 /** Where references go: a page key and an id on it. */
 export type Target = { page: string; id: string };

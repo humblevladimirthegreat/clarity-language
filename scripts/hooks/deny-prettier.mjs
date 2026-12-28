@@ -16,8 +16,8 @@
  */
 import { fileURLToPath } from "node:url";
 
-import { runRules } from "./rules.mjs";
-import { commandsIn, commandStart, textsOf } from "./shell-read.mjs";
+import { runRules } from "../../runner/src/hooks/rules.mjs";
+import { commandsIn, commandStart, textsOf } from "../../runner/src/hooks/shell-read.mjs";
 
 /** Words that run the command after them, beside the shared wrappers. */
 const PREFIXES = ["xargs"];

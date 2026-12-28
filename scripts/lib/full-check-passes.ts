@@ -7,12 +7,12 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { readRequired } from "../../src/fs-required.ts";
-import { type Passes, parsePasses } from "./check-passes.ts";
+import { type Passes, parsePasses } from "../../runner/src/lib/check-passes.ts";
 import type { CheckResult } from "./full-check-run.ts";
 import type { GitRun } from "./git-run.ts";
 import { changedPaths, statusEntries } from "./git-status.ts";
 import { STORE_GIT } from "./shared-store.ts";
-import { MAIN_BRANCH } from "./this-project.ts";
+import { MAIN_BRANCH } from "../../runner/src/lib/this-project.ts";
 
 export const PASSES_REL = "scripts/lib/full-check-passes.json";
 

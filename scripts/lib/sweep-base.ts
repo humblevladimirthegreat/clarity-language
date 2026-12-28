@@ -15,7 +15,7 @@ import { PLAN_ONLY_PATHS } from "./engine-diff-record.ts";
 import type { GitRun } from "./git-run.ts";
 import { fileSharedRecord, LOCK_NAME, readSharedRecord, sharedStoreDir, STORE_GIT, SWEEP_STORE, treeInputsKey, underFlock } from "./shared-store.ts";
 import { SWEEP_SAVE_REL, type SweepCounts } from "./sweep.ts";
-import { makeSnapshot, removeSnapshot } from "./snapshot-worktree.ts";
+import { makeSnapshot, removeSnapshot } from "../../runner/src/lib/snapshot-worktree.ts";
 import { engineStartCommit } from "./verify-snapshot.ts";
 
 /** The suffix of the snapshot the base is computed in; it ends in `.baseline`, so it is no unit worktree. */

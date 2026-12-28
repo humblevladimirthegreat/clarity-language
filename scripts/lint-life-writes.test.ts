@@ -20,7 +20,7 @@ export const given = (record: StoryRecord) => ({ ...record, life: changedLife(re
 const found = (files: Record<string, string>): string[] =>
   lifeWrites(new Map(Object.entries({ [TRANSITIONS_MODULE]: LIFE, [TABLE_MODULE]: TABLE, [COMMANDS_MODULE]: COMMANDS, ...files }))).map((f) => `${f.file}:${f.line} ${f.message}`);
 
-const WRITE = /a story's life put together outside scripts\/lib\/backlog-commands\.ts: send the store a command/;
+const WRITE = /a story's life put together outside runner\/src\/lib\/backlog-commands\.ts: send the store a command/;
 
 describe("lint life writes", () => {
   it("takes the exported functions from a run to a run for the transitions, less the reads", () => {
@@ -28,12 +28,12 @@ describe("lint life writes", () => {
   });
 
   it("passes the modules of the table, and a file that reads a life or copies a record's", () => {
-    assert.deepEqual(found({ "scripts/a.ts": 'import { narrow, phaseOf } from "./lib/run-queue-life.ts";\nexport const row = (record: R) => ({ life: record?.life ?? { status: "todo" as const }, phase: phaseOf(narrow(record).life) });\n' }), []);
+    assert.deepEqual(found({ "scripts/a.ts": 'import { narrow, phaseOf } from "../runner/src/lib/run-queue-life.ts";\nexport const row = (record: R) => ({ life: record?.life ?? { status: "todo" as const }, phase: phaseOf(narrow(record).life) });\n' }), []);
   });
 
   it("fails on a transition or moveLife imported by any other module, under another name too", () => {
-    const [first, second, ...more] = found({ "scripts/a.ts": 'import { phaseOf, toTodo as back } from "./lib/run-queue-life.ts";\nimport { moveLife } from "./lib/story-states.ts";\n' });
-    assert.match(first!, /^scripts\/a\.ts:1 `toTodo` changes a story's life, and is called only by scripts\/lib\/backlog-commands\.ts/);
+    const [first, second, ...more] = found({ "scripts/a.ts": 'import { phaseOf, toTodo as back } from "../runner/src/lib/run-queue-life.ts";\nimport { moveLife } from "../runner/src/lib/story-states.ts";\n' });
+    assert.match(first!, /^scripts\/a\.ts:1 `toTodo` changes a story's life, and is called only by runner\/src\/lib\/backlog-commands\.ts/);
     assert.match(second!, /^scripts\/a\.ts:2 `moveLife` changes/);
     assert.deepEqual(more, []);
   });
@@ -61,17 +61,17 @@ export const six = (run: R) => ({ ...run, life: other(run).life });
 
   it("fails on a life the commands' module makes past the table", () => {
     const lines = found({ [COMMANDS_MODULE]: `${COMMANDS}export const past = (record: StoryRecord) => ({ ...record, life: toTodo(record).life });\n` });
-    assert.deepEqual(lines, ["scripts/lib/backlog-commands.ts:5 a life that does not come from `changedLife`, so no row of the table allows it"]);
+    assert.deepEqual(lines, ["runner/src/lib/backlog-commands.ts:5 a life that does not come from `changedLife`, so no row of the table allows it"]);
   });
 
   it("lets the store's upgrade steps, and what only tests import, write a life", () => {
     const write = "export const one = (store: S, record: R, life: Life) => store.put(1, { ...record, life });\n";
-    assert.deepEqual(found({ "scripts/lib/backlog-store.ts": write }), []);
+    assert.deepEqual(found({ "runner/src/lib/backlog-store.ts": write }), []);
     assert.equal(found({ "scripts/lib/other.ts": write }).length, 1);
     assert.deepEqual(found({ "scripts/lib/seed.ts": write, "scripts/a.test.ts": 'import { one } from "./lib/seed.ts";\none();\n' }), []);
   });
 
   it("throws when a module it reads is gone", () => {
-    assert.throws(() => lifeWrites(new Map([[TRANSITIONS_MODULE, LIFE]])), /no module scripts\/lib\/story-states\.ts/);
+    assert.throws(() => lifeWrites(new Map([[TRANSITIONS_MODULE, LIFE]])), /no module runner\/src\/lib\/story-states\.ts/);
   });
 });

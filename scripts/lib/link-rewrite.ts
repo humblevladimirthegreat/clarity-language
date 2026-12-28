@@ -13,11 +13,11 @@ import { basename, join, relative } from "node:path";
 import { blankEditorData } from "../../src/lint/page-front-matter.ts";
 import { grammarFile, GRAMMAR_DIR, REPO_ROOT } from "../../src/repo-paths.js";
 import { pageKeyOf, resolveLinkPage, rewriteAnchorRefs, rewriteMarkdownLinks } from "./peel-band.ts";
-import { isNoLinkPath, REJECTED_DIR } from "./plan-paths.ts";
+import { isNoLinkPath, REJECTED_DIR } from "../../runner/src/lib/plan-paths.ts";
 
 export { pageKeyOf, resolveLinkPage };
 
-const SCAN_DIRS = ["docs", "src", "scripts", "data"].map((dir) => join(REPO_ROOT, dir));
+const SCAN_DIRS = ["docs", "src", "scripts", "runner", "data"].map((dir) => join(REPO_ROOT, dir));
 const SCAN_FILES = ["AGENTS.md", "README.md"].map((name) => join(REPO_ROOT, name));
 const SKIP_DIRS = new Set(["node_modules", "public", "dist", "generated", basename(REJECTED_DIR)]);
 const SKIP_PREFIX = /^(?:peel-band|peel-headings|move-heading|retarget-id|link-rewrite|hash-rows|heading-clusters)/;

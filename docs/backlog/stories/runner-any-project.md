@@ -18,13 +18,13 @@ Builds `separate-runner.md#samples`, and `init` and `doctor` of `separate-runner
 
 The general pages say what the settings decide, and at these sites the code has this repo's answer written in (found by `runner-own-rules`):
 
-- `scripts/lib/live-activity.ts` knows a check by `npm run verify`, `npm test` and `npm run build`, and by their pass and fail lines, for the runner page's *now* and *last check* rows.
-- `reportFields` in `scripts/conduct.ts` takes only `verify: PASS` or `verify: FAIL` from a phase report's `- Checks:` line.
-- `blockingDirtyPaths` in `scripts/lib/run-queue-state.ts` has its own list of Markdown folders and does not read `checks.full.ignores`.
-- `follow-ups-prune --clusters` (`scripts/lib/backlog-standing.ts`) looks for sites under `src` and `scripts` only.
-- `scripts/hooks/fail-closed.mjs` and `scripts/hooks/shell-read.mjs` let `npm ci` through when a package is missing, not the project's `checks.setup`.
+- `runner/src/lib/live-activity.ts` knows a check by `npm run verify`, `npm test` and `npm run build`, and by their pass and fail lines, for the runner page's *now* and *last check* rows.
+- `reportFields` in `runner/src/conduct.ts` takes only `verify: PASS` or `verify: FAIL` from a phase report's `- Checks:` line.
+- `blockingDirtyPaths` in `runner/src/lib/run-queue-state.ts` has its own list of Markdown folders and does not read `checks.full.ignores`.
+- `follow-ups-prune --clusters` (`runner/src/lib/backlog-standing.ts`) looks for sites under `src` and `scripts` only.
+- `runner/src/hooks/fail-closed.mjs` and `runner/src/hooks/shell-read.mjs` let `npm ci` through when a package is missing, not the project's `checks.setup`.
 - `REPO_DRIVERS` in `scripts/merge-drivers/` lists this repo's merge drivers.
-- `scripts/lib/run-story-fire.ts` reads `AGEBEN_ROUTINE_ID` and `AGEBEN_ROUTINE_TOKEN`.
+- `runner/src/lib/run-story-fire.ts` reads `AGEBEN_ROUTINE_ID` and `AGEBEN_ROUTINE_TOKEN`.
 - The runner pushes `main` after every merge, which deploys in a project whose pushes do.
 
 ## Definition of Done

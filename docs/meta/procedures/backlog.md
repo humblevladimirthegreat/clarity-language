@@ -35,7 +35,7 @@ A **story** is one part of an epic, or a **lone story** outside any epic, run on
 The request types and the docs page that lists them.
 ```
 
-The script (`scripts/lib/backlog.ts`, which `npm run backlog` and the runner both write a story with) writes the block as JSON indented two spaces. Write it the same way by hand, so that a field the script changes shows in a diff as that one line.
+The script (`runner/src/lib/backlog.ts`, which `npm run backlog` and the runner both write a story with) writes the block as JSON indented two spaces. Write it the same way by hand, so that a field the script changes shows in a diff as that one line.
 
 ### Frontmatter fields
 
@@ -85,7 +85,7 @@ In a project whose areas are `api`, `docs` and `tooling`, for example:
 | `docs` | a page added, or a heading renamed that other pages link to | an example added for an API change |
 | `tooling` | a script's flag or output format changed | a typo fixed in a script's help |
 
-**The measure.** `npm run backlog -- areas <id>` checks a story's areas against its own commits (`scripts/lib/backlog-areas.ts`, the limit `MAJOR_LINES` in `story-areas.ts`). An area is **measured major** when those commits changed more than 40 lines there, test files left out; renamed or deleted a path there (a rename counts for both paths' areas); added or removed a Markdown heading line, or removed an `<a id>` line; or removed or changed an `export` line in a `.ts` or `.mjs` file. Otherwise it is **measured minor**. Generated files count toward none of these. The merge's note and the retro pack name an undeclared area that measured major ([the merge](queues.md#the-merge)), and the retro pack also names each declared area that measured minor, a possible over-tag. The measure checks the tags after the work and never sets them.
+**The measure.** `npm run backlog -- areas <id>` checks a story's areas against its own commits (`runner/src/lib/backlog-areas.ts`, the limit `MAJOR_LINES` in `story-areas.ts`). An area is **measured major** when those commits changed more than 40 lines there, test files left out; renamed or deleted a path there (a rename counts for both paths' areas); added or removed a Markdown heading line, or removed an `<a id>` line; or removed or changed an `export` line in a `.ts` or `.mjs` file. Otherwise it is **measured minor**. Generated files count toward none of these. The merge's note and the retro pack name an undeclared area that measured major ([the merge](queues.md#the-merge)), and the retro pack also names each declared area that measured minor, a possible over-tag. The measure checks the tags after the work and never sets them.
 
 ### Links
 <a id="links"></a>
@@ -124,7 +124,7 @@ An epic or a story with no priority is not ready to run yet. That is never an er
 
 ## Who sets a priority
 <a id="who-sets-a-priority"></a>
-<!-- when: task=set-priority, write-story, plan-story, audit-story; edits=docs/backlog/stories/**, scripts/lib/backlog-priority-grant.ts -->
+<!-- when: task=set-priority, write-story, plan-story, audit-story; edits=docs/backlog/stories/**, runner/src/lib/backlog-priority-grant.ts -->
 
 A story is ready only with a priority, and the priority is the user's word that the story is to be built. It stands in for the user asking for the story ([Definition of Ready](planning.md#definition-of-ready)), so its phase owners build it with no one there to ask. Only these set one:
 
@@ -136,7 +136,7 @@ A story is ready only with a priority, and the priority is the user's word that 
 
 **An epic's priority is the user's alone**, to set or to take away: the store refuses it from every writer but `user` and `ui`, so no Claude Code session, auditor or runner changes one. An agent asked to change one gives the user the message that grants it or the command to run in their own terminal, both of which the refusal prints, or points to the runner UI.
 
-**A granted priority.** With no terminal at hand, the user sets a story's or an epic's priority by sending, as a whole message of one line, `authorize backlog priority <id|epic file> <n|none>`. The UserPromptSubmit hook `scripts/hooks/grant-run-queue.mjs` reads it (`priorityGrantOf`, `scripts/lib/backlog-priority-grant.ts`) and sets it at once as `user`, with no launcher, and its note on the message says what the backlog answered. The entry points that may grant one, and the guards against a forged one, are those of a [granted runner command](queues.md#granted-commands).
+**A granted priority.** With no terminal at hand, the user sets a story's or an epic's priority by sending, as a whole message of one line, `authorize backlog priority <id|epic file> <n|none>`. The UserPromptSubmit hook `runner/src/hooks/grant-run-queue.mjs` reads it (`priorityGrantOf`, `runner/src/lib/backlog-priority-grant.ts`) and sets it at once as `user`, with no launcher, and its note on the message says what the backlog answered. The entry points that may grant one, and the guards against a forged one, are those of a [granted runner command](queues.md#granted-commands).
 
 `skip-retro <id> on|off` sets `skipRetro`, and `last <id> on|off` the [last](slots.md#last-stories) mark, with the writer named as for a story's priority.
 
@@ -157,7 +157,7 @@ A story is **ready** when all of these hold ([Definition of Ready](planning.md#d
 
 A story whose record has a cloud part is not ready for `next` either, since it is already running in a [cloud session](cloud-runs.md#a-story-in-the-cloud) or waits for one: a [held launch](cloud-runs.md#a-held-launch) writes the cloud part too, before it fires. `next` passes either over.
 
-Each block a story has is of one **kind**, which says what clears it. The code that writes a block gives it its kind (`readiness` in `scripts/lib/backlog.ts`, kinds in `scripts/lib/block-kinds.ts`), and every reader groups or filters on the kind, never on the text. The texts below are as `next --explain` prints them, most urgent kind first:
+Each block a story has is of one **kind**, which says what clears it. The code that writes a block gives it its kind (`readiness` in `runner/src/lib/backlog.ts`, kinds in `runner/src/lib/block-kinds.ts`), and every reader groups or filters on the kind, never on the text. The texts below are as `next --explain` prints them, most urgent kind first:
 
 | Kind | Blocks | What clears it |
 |------|--------|----------------|
@@ -173,7 +173,7 @@ When a standing epic's **Source:** file has [urgent items](#follow-ups) and no u
 
 ### How next picks
 
-`npm run backlog -- next` names what the runner starts **when each story under way ends**: each case counts that story as merged and every other story under way as still busy, so the slot checks, the area preference with its fallback, `prioritize` and `after` apply as they will when that slot frees. Every view of the next story and the runner itself pick through one function (`scripts/lib/backlog-queue.ts`), so none can differ from the runner's pick: a story under way outside a slot is carried on first, a stopped story waits for [`resume`](stops.md#stops), the runner's [`forceNext`](queues.md#run-keys) story is started ahead of every other once it is ready but for a priority (the mark is the user's word, as a priority is) and passes the slot checks, then a ready story of the [focus epic](queues.md#standing-keys) (`focusEpic`), which stands in for no priority, ahead of every other new story while none of a non-parallel focus epic is under way, the [`prioritize`](queues.md#standing-keys) order, the [slot](slots.md#slots) checks and the area preference apply, a second story of a [parallel epic](slots.md#parallel-epics) waits until no other story can start, and then:
+`npm run backlog -- next` names what the runner starts **when each story under way ends**: each case counts that story as merged and every other story under way as still busy, so the slot checks, the area preference with its fallback, `prioritize` and `after` apply as they will when that slot frees. Every view of the next story and the runner itself pick through one function (`runner/src/lib/backlog-queue.ts`), so none can differ from the runner's pick: a story under way outside a slot is carried on first, a stopped story waits for [`resume`](stops.md#stops), the runner's [`forceNext`](queues.md#run-keys) story is started ahead of every other once it is ready but for a priority (the mark is the user's word, as a priority is) and passes the slot checks, then a ready story of the [focus epic](queues.md#standing-keys) (`focusEpic`), which stands in for no priority, ahead of every other new story while none of a non-parallel focus epic is under way, the [`prioritize`](queues.md#standing-keys) order, the [slot](slots.md#slots) checks and the area preference apply, a second story of a [parallel epic](slots.md#parallel-epics) waits until no other story can start, and then:
 
 1. It takes the highest-priority open item at the top level: a lone story that is not `done`, an epic that holds one, or a [standing epic](standing-epics.md), which is never done.
 2. For an epic, it returns the epic's highest-priority ready story. Ties go to a story with a `from` ([links](#links)), then to the story that unblocks the most (counting stories reached through others), then to the oldest file. A lone story is returned when it is ready.
@@ -221,9 +221,9 @@ A story that has started is removed or turned down only through `npm run backlog
 
 ## Commands and checks
 <a id="commands-and-checks"></a>
-<!-- when: task=ask-next; edits=scripts/backlog.ts, scripts/lib/backlog*.ts; runs=backlog -->
+<!-- when: task=ask-next; edits=runner/src/backlog.ts, runner/src/lib/backlog*.ts; runs=backlog -->
 
-`npm run backlog -- --help` (`scripts/backlog.ts`) lists the commands, and `npm run backlog -- <command> --help` gives each one's flags. These sections own what a command may do: [ready and next](#ready-and-next) for `next` and `ready`, [who sets a priority](#who-sets-a-priority) for `priority`, `new`, `skip-retro` and `last`, [turning down](#turning-down) for `turn-down` and `remove`, [cutting a story](stops.md#cutting-a-story) for `cut`, `pause`, `unpause` and `abort`, [marking a story done](#marking-a-story-done), [finished epics](refinement.md#finished-epics) for `close-epic`, [refinement](refinement.md#refinement) for `refine`, [sizing a story](planning.md#phases) for `size-hint` and `resize-candidates`, [the store](backlog-store.md#story-state-files) for `resize`, `show`, `state-log`, `backup`, `restore` and `migrate`, [the doctor](backlog-store.md#the-doctor) for `forget`, [answering a decision](#decide) for `decide`, and [agent decisions](refinement.md#agent-decisions) for `review`. `migrate --write` is refused while a runner is alive.
+`npm run backlog -- --help` (`runner/src/backlog.ts`) lists the commands, and `npm run backlog -- <command> --help` gives each one's flags. These sections own what a command may do: [ready and next](#ready-and-next) for `next` and `ready`, [who sets a priority](#who-sets-a-priority) for `priority`, `new`, `skip-retro` and `last`, [turning down](#turning-down) for `turn-down` and `remove`, [cutting a story](stops.md#cutting-a-story) for `cut`, `pause`, `unpause` and `abort`, [marking a story done](#marking-a-story-done), [finished epics](refinement.md#finished-epics) for `close-epic`, [refinement](refinement.md#refinement) for `refine`, [sizing a story](planning.md#phases) for `size-hint` and `resize-candidates`, [the store](backlog-store.md#story-state-files) for `resize`, `show`, `state-log`, `backup`, `restore` and `migrate`, [the doctor](backlog-store.md#the-doctor) for `forget`, [answering a decision](#decide) for `decide`, and [agent decisions](refinement.md#agent-decisions) for `review`. `migrate --write` is refused while a runner is alive.
 
 `new`, `turn-down`, `remove`, `forget`, `close-epic`, `decide` and `review` write as `agent` in a Claude Code session, as `user` otherwise.
 
@@ -240,7 +240,7 @@ Either way, the commit holds the file alone, on `main`. When an answered **Scope
 
 ### What the tests check
 <a id="story-checks"></a>
-<!-- when: task=write-story; edits=docs/backlog/stories/**, docs/backlog/done/*.md, scripts/lib/backlog*.ts -->
+<!-- when: task=write-story; edits=docs/backlog/stories/**, docs/backlog/done/*.md, runner/src/lib/backlog*.ts -->
 
 The backlog reads both story folders, `docs/backlog/stories/` and `docs/backlog/done/`: a done story still counts for `after`, for refinement and for `turn-down --reverted`. The backlog's tests check every story: each frontmatter block parses, ids are unique across both folders and match their file names, every link names a story, no `after` links form a cycle, and every story not `done` names an epic that exists or none. On a story not `done` it also checks the [refill](standing-epics.md#refill) rules: a refill story has no `epic` and names a `READY` standing epic in `standing`, no other story has `standing`, and a standing epic has at most one refill story of each scope (a full one, and an urgent one with `scope: "urgent"`). A `scope` field on a story that is not a refill fails, done or not. The tests also read the items of every **Source:** file ([follow-ups](#follow-ups)) and fail on an item whose head names `urgent` in another shape than the tag: the word in another spelling (`urgent:` without bold, `**Urgent**`, a tag with no reason), a bold `**urgent` later in the text, `urgent` as a word of the `(<where>)`, or a tagged item whose date is not an ISO date. Every area a story's `areas` or an epic's **Areas:** line names is one that the settings name, and a story not `done` has areas, its own or its epic's, unless it is a refill story; a done story needs none. A story not `done` has an [`effort`](#frontmatter-fields) and a [`cloud`](#frontmatter-fields) of `true` or `false`, a refill story's included; a done story needs neither. A [`model`](#frontmatter-fields), done or not, is a tier or an alias the registry knows. The **Open decisions** of every epic and every story not `done` hold to [their shape](decisions.md#open-decisions), and a citation of a decision, in one of these or in an item of a **Source:** file, holds to [its form](planning.md#what-a-plan-holds) and names a decision that is there. A missing priority is not a check, since it only keeps a story from being ready.
 

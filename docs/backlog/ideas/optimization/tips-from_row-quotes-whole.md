@@ -1,7 +1,7 @@
 # Tips from row-quotes-whole
 
 **Status:** IDEA, 2026-12-26 (retro of `row-quotes-whole.md`).
-**Related:** [optimization-ledger.md](../../../meta/optimization-ledger.md), `scripts/grammar-rows.ts`, `scripts/hooks/procedure-at-edit.mjs`
+**Related:** [optimization-ledger.md](../../../meta/optimization-ledger.md), `scripts/grammar-rows.ts`, `runner/src/hooks/procedure-at-edit.mjs`
 
 Two phases, each one phase owner with no subagents: 3.2M weighted tokens, $9.80, 49 min of owner time, plus 12.3 min between them, nearly all of it the runner's gate. The effort (`xhigh`) fitted: the story turns on reading what a row leaves unsaid, which no check sees.
 
@@ -27,7 +27,7 @@ Time:
    - **Confidence:** medium
    - **Tier:** unattended
    - **Probe:** `bash /grammar-rows -- [^;&|]*--show/` or `phase-owner: bash /tmp\/scratch\/\S+\.ts <<[\s\S]*GRAMMAR_FILES/`
-2. **For finding 2:** add to the `grammar-row-edit` warning in `scripts/hooks/procedure-at-edit.mjs`, with its test: after a change to what the row check refuses (`check.ts`, `cites.ts`), or a script that rewrites quotes in many rows, run `npm test -- src/grammar/teaching.test.ts scripts/lib/grammar-rows-impact.test.ts src/lint/grammar-literals.test.ts` (seconds) before the full `verify`, since the first two hold fixtures that quote rows. Fold the warning's sentence on a new file into it where it can.
+2. **For finding 2:** add to the `grammar-row-edit` warning in `runner/src/hooks/procedure-at-edit.mjs`, with its test: after a change to what the row check refuses (`check.ts`, `cites.ts`), or a script that rewrites quotes in many rows, run `npm test -- src/grammar/teaching.test.ts scripts/lib/grammar-rows-impact.test.ts src/lint/grammar-literals.test.ts` (seconds) before the full `verify`, since the first two hold fixtures that quote rows. Fold the warning's sentence on a new file into it where it can.
    - **Confidence:** medium
    - **Tier:** unattended
    - **Probe:** `edit src/grammar/check.ts` or `edit src/grammar/cites.ts` or `phase-owner: bash /npm test -- [^;&|]*(?:teaching|grammar-rows-impact)\.test\.ts/`

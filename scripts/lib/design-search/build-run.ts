@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { REPO_ROOT } from "../../../src/repo-paths.js";
 import { resolveAlias } from "../models/registry.ts";
 import { tmpPath } from "../../../src/tmp-paths.js";
-import { addUnits } from "../../unit-worktree.js";
+import { addUnits } from "../../../runner/src/unit-worktree.js";
 import type { SavedCandidates } from "./audit.js";
 import type { BuildKind, BuildRecord, OracleSummary } from "./build-record.js";
 import { applyCandidate, designCost, readCandidate, verdictOf, type Candidate, type Design, type Terms } from "./cost.js";
