@@ -1,21 +1,21 @@
 # Handoff: runner-project-settings
 
-**Status:** IN PROGRESS, 2026-12-28, phase 3 done (C3, C4); phase 4 starts at C9.
+**Status:** IN PROGRESS, 2026-12-28, phase 4 done (C9, C7); phase 5 starts at C5.
 
-**Landable cut:** C4: D1, D4, D5, D6, D7 and D8 hold through it.
+**Landable cut:** C7: D1, D3, D4, D5, D6, D7 and D8 hold through it.
 
 ## Work map
 
-Forecast: 4 phases, as the story's size says, under the `phaseCap` of 6. Sizes are `outline --cluster`'s. After phase 3 about 225k is left (C9, C5, C6, C7, C8), which is two phases, so 5 in all.
+Forecast: 4 phases, as the story's size says, under the `phaseCap` of 6. Sizes are `outline --cluster`'s. After phase 4 about 160k is left (C5, C6, C8), which is one phase, so 5 in all; a sixth is the cap.
 
 | Item | What | Cluster | State |
 |------|------|---------|-------|
 | D1 | `.runner/project.json` under one schema; the runner refuses to start on a missing required setting, naming it | C1 | holds |
-| D2 | the facts are read from it | C9, C5, C6 | open |
-| D2a | what a worktree links, the package step | C4, C9 | what a worktree links does; the package step is open |
+| D2 | the facts are read from it | C5, C6 | open |
+| D2a | what a worktree links, the package step | C4, C9 | holds |
 | D2b | the areas, the merge-safe paths | C5 | open |
 | D2c | the main branch, the folders, the attribution line | C6 | open |
-| D3 | the gate, the merge, the owner's cluster checks and `land` run the named checks; the runner's code names no `npm` script of this repo | C2, C3, C7 | the gate, the merge, `land` and `optimize` do; the owner's checks and the test of the names are open |
+| D3 | the gate, the merge, the owner's cluster checks and `land` run the named checks; the runner's code names no `npm` script of this repo | C2, C3, C7 | holds |
 | D4 | `verify` writes the result file; the gate decides as before on the five cases | C2 | holds |
 | D5 | the forms drill: settled under *Decisions settled*, 1; the `extra` check itself is built and tested | C3 | holds |
 | D6 | a test runs the gate and the merge with settings that name only `full`, a command that is no Node program | C3 | holds |
@@ -28,10 +28,10 @@ Forecast: 4 phases, as the story's size says, under the `phaseCap` of 6. Sizes a
 - C2 (D3, D4, D8): landable. Done: the gate and `verify`'s result file.
 - C3 (D3, D5, D6): landable. Done: the merge's `extra` checks, `land` and `optimize`.
 - C4 (D2a): landable. Done: what a worktree gets, the generators of a unit merge.
-- C9 (D2a): landable. The package step, the half of the old C4 that is left (C4's commit says *C4a*), about 35k. It comes first.
+- C9 (D2a): landable. Done: the settings' setup, in every checkout the runner makes or launches from.
 - C5 (D2b): landable. The areas and the merge-safe paths, about 60k.
 - C6 (D2c): landable. The main branch in about 35 files, by one script; the folders in one module, about 60k.
-- C7 (D3): landable. The phase owner's checks and the test that the runner's code names no script of this repo, about 30k.
+- C7 (D3): landable. Done: the checks in the owner's prompt, and the test of the names.
 - C8 (D9, D10): landable. The page, its `AGENTS.md` row, the procedure pages that name a check, the landing, about 40k.
 
 ## Done items that hold
@@ -42,6 +42,9 @@ Forecast: 4 phases, as the story's size says, under the `phaseCap` of 6. Sizes a
 - D8: `scripts/lib/run-replay.test.ts` and `scripts/lib/run-recording-real.test.ts`; each recording's `start` holds `project`, the world's `WORLD_PROJECT`.
 - D5: `scripts/lib/run-queue-merge.test.ts` (*the settings' extra checks*, with the drill's command); *Decisions settled*, 1.
 - D6: `scripts/lib/run-queue-merge.test.ts` (*a project that names its whole check alone*), with the real `runCheck` and a shell command at the gate and the merge.
+
+- D2a: `scripts/lib/setup-sync.test.ts` (npm's record, and a project that is not Node's), `scripts/lib/run-queue-npm-ci.test.ts`, `scripts/lib/reload-commands.test.ts`, `scripts/lib/runner-launch.test.ts`; what a worktree links in `scripts/lib/seed-worktree.test.ts`.
+- D3: `scripts/lib/runner-script-names.test.ts`, `scripts/conduct.test.ts`, `scripts/lib/phase-gate.test.ts`, `scripts/lib/run-queue-merge.test.ts` and `scripts/land.test.ts`.
 
 ## Closed files
 
@@ -79,19 +82,30 @@ Forecast: 4 phases, as the story's size says, under the `phaseCap` of 6. Sizes a
 - `scripts/lib/verify-snapshot.ts`
 - `scripts/lib/verify-snapshot.test.ts`
 - `docs/meta/procedures/optimizations.md`
+- `scripts/lib/setup-sync.ts`
+- `scripts/lib/setup-sync.test.ts`
+- `scripts/lib/lock-drift.ts`
+- `scripts/lib/runner-launch.ts`
+- `scripts/lib/runner-launch.test.ts`
+- `scripts/lib/reload-commands.ts`
+- `scripts/lib/reload-commands.test.ts`
+- `scripts/lib/run-queue-npm-ci.test.ts`
+- `scripts/lib/run-story-deps.ts`
+- `scripts/lib/run-story-deps.test.ts`
+- `scripts/conduct.ts`
+- `scripts/conduct.test.ts`
+- `scripts/lib/runner-script-names.test.ts`
 
 ## Clusters left
 
-1. C9 (D2a): `scripts/lib/node-modules-sync.ts`, `scripts/lib/node-modules-sync.test.ts`, `scripts/lib/lock-drift.ts`, `scripts/lib/run-queue-npm-ci.test.ts`, `scripts/lib/runner-launch.ts` (its `lockDrift` line), `scripts/lib/run-queue-deps.ts`, `scripts/lib/run-queue-phases.ts` (`syncWorktree`, and `lockDrift` at the start of `runPhases`), `scripts/run-queue.ts` (`Deps.npmCi`, `launchSync`, the reload's `sync`), `scripts/lib/run-story-deps.ts`, `scripts/run-story.ts` (its `install`), `scripts/lib/run-story-session.ts` and `scripts/optimize.ts` (`syncCheckout`). `scripts/verify.ts` reads `lockDrift` too, as this repo's own check, and stays as it is.
-2. C5 (D2b): `scripts/lib/story-areas.ts`, `scripts/lib/story-areas.test.ts`, `scripts/lib/run-queue-slots.ts` (`HUB_PATHS`, `MERGE_SAFE_PATHS`), `scripts/lib/backlog-areas.ts`, `scripts/lib/backlog-files.ts`, `scripts/lib/backlog-queue.ts`, `scripts/lib/backlog-standing.ts`, `scripts/lib/backlog-cli.ts`, `scripts/backlog.ts`, `scripts/test-times.ts`, `scripts/lib/test-cost.ts`, `scripts/page-readers.ts`.
-3. C6 (D2c): `scripts/lib/plan-paths.ts`, `scripts/lib/plan-paths.test.ts`, `scripts/lib/backlog-store-clone.ts`, `scripts/lib/push-main.ts`, `scripts/lib/run-queue-planning.ts`, `scripts/lib/run-queue-dirty.ts`, `scripts/lib/run-queue-modes.ts`, `scripts/lib/run-queue-stop-now.ts`, `scripts/lib/run-queue-standing.ts`, `scripts/lib/run-story-launch.ts`, `scripts/lib/run-story-session.ts`, `scripts/lib/retro-pack.ts`, `scripts/lib/worktree-gc.ts`, `scripts/lib/backlog-resize.ts`, `scripts/lib/backlog-migrate.ts`, `scripts/lib/backlog-epic-move.ts`, `scripts/lib/backlog-doctor.ts`, `scripts/lib/machine-load-checkouts.ts`, `scripts/hooks/deny-merge-main.mjs`.
-4. C7 (D3): `scripts/conduct.ts`, `scripts/conduct.test.ts`, `scripts/lib/run-queue-prompts.ts`, `scripts/lib/run-queue-prompts.test.ts`.
-5. C8 (D9, D10): `AGENTS.md` (its row for the page is there already), `docs/meta/procedures/queues.md` (*the merge* and *dependency sync*: the settings' checks, the `extra` ones and their fix), `docs/meta/procedures/stops.md` (its row on a verify that gave up twice), `docs/meta/procedures/conducting.md`, `docs/meta/procedures/slots.md`, `docs/meta/procedures/backlog.md`.
+1. C5 (D2b): `scripts/lib/story-areas.ts`, `scripts/lib/story-areas.test.ts`, `scripts/lib/run-queue-slots.ts` (`HUB_PATHS`, `MERGE_SAFE_PATHS`), `scripts/lib/backlog-areas.ts`, `scripts/lib/backlog-files.ts`, `scripts/lib/backlog-queue.ts`, `scripts/lib/backlog-standing.ts`, `scripts/lib/backlog-cli.ts`, `scripts/backlog.ts`, `scripts/test-times.ts`, `scripts/lib/test-cost.ts`, `scripts/page-readers.ts`.
+2. C6 (D2c): `scripts/lib/plan-paths.ts`, `scripts/lib/plan-paths.test.ts`, `scripts/lib/backlog-store-clone.ts`, `scripts/lib/push-main.ts`, `scripts/lib/run-queue-planning.ts`, `scripts/lib/run-queue-dirty.ts`, `scripts/lib/run-queue-modes.ts`, `scripts/lib/run-queue-stop-now.ts`, `scripts/lib/run-queue-standing.ts`, `scripts/lib/run-story-launch.ts`, `scripts/lib/run-story-session.ts`, `scripts/lib/retro-pack.ts`, `scripts/lib/worktree-gc.ts`, `scripts/lib/backlog-resize.ts`, `scripts/lib/backlog-migrate.ts`, `scripts/lib/backlog-epic-move.ts`, `scripts/lib/backlog-doctor.ts`, `scripts/lib/machine-load-checkouts.ts`, `scripts/hooks/deny-merge-main.mjs`.
+3. C8 (D9, D10): `AGENTS.md` (its row for the page is there already), `docs/meta/procedures/queues.md` (*the merge*: the settings' checks, the `extra` ones and their fix; *dependency sync* is done), `docs/meta/procedures/stops.md` (its row on a verify that gave up twice; the one on a failed setup is done), `docs/meta/procedures/conducting.md`, `docs/meta/procedures/slots.md`, `docs/meta/procedures/backlog.md`, `docs/backlog/follow-ups.md` (one item: `scripts/lib/token-report-parse.ts` sorts a transcript's commands by this repo's script names, in `CHECK`, `PROBE`, `QUERY_TOOL` and `RERUN_CHECK`, which moves with the runner and no setting names).
 
 ## Open files
 
 - `scripts/lib/project-settings.test.ts`: its last test holds the file to the constants that it is to replace. C5 and C6 each take out the lines of the constants they delete.
-- `docs/meta/project-settings.md`: the item *What reads it so far* goes once C7 is in; C9, C5 and C6 each bring it up to date.
+- `docs/meta/project-settings.md`: the item *What reads it so far* goes once C5 and C6 are in, each bringing it up to date.
 - `scripts/lib/run-queue-prompts.ts`: `mergerPrompt` and `checkFixPrompt` still write `main`; C6 takes the settings' branch.
 - `scripts/lib/run-queue-slots.ts`: `globMatch` has left it for the path patterns' own module; `HUB_PATHS` and `MERGE_SAFE_PATHS` are C5's.
 - `scripts/lib/story-areas.ts`: `.runner/` is in `workflow` already (C5 deletes the tables).
@@ -182,12 +196,21 @@ export function askedScript(command: readonly string[], run: CheckRun): string[]
 - `scripts/land.ts` and `scripts/lib/land-branch.ts` take the main branch from the settings already; `scripts/optimize.ts` does in `apply`, and C6 has only its other sites, if any.
 - The main checkout holds no `.runner/project.json` until this story merges, so a function that reads it there finds none during this run.
 
-**C9 to C7.**
+**What C9 and C7 left, and C5 and C6.**
 
-- C9: `lockDrift` compares the lockfile with npm's own record, which finds more than a changed input would. Keep what it finds: a setup's inputs alone would miss a package that went missing. `install.jsonl` and `restart-install.jsonl` hold the `install` act. The package step's code as it stands (`scripts/lib/node-modules-sync.ts`): `syncCheckout(io: SyncIo, id: string | null, checkout: string, logFile: string): Promise<{ ok: true; ran: boolean } | { ok: false; reason: string }>`, where `SyncIo` has `log`, `npmCi(checkout, log): Promise<boolean>` and `now?`; `launchSync(io, root)` and `reloadSync(io, root, builds)` give null or the reason; `realNpmCi` runs `scripts/npm-ci.mjs`. The settings say `checks.setup` `{command, inputs: ["package-lock.json"], installs: "node_modules"}`. The recorder's `install` act is `Deps.npmCi`'s. The cloud routine's id and token are read from the environment (`run-story-fire.ts`), so the schema has no `cloud` group; C9 decides whether it needs one.
+- **The setup (C9).** `Deps` and `LandingDeps` have `setup` in place of `npmCi`, and the world `setupHook` and `setups`; `WORLD_PROJECT` and each recording name `npm ci` as `checks.setup`. `gitDirOf(path): string | null` is in `checkouts.ts`. The old module `node-modules-sync.ts` is gone.
+
+```ts
+// scripts/lib/setup-sync.ts
+export function setupDue(checkout: string, setup: Setup | undefined): string | null; // why it has to run
+export type SyncIo = { log(line: string): void; project(): Pick<ProjectSettings, "checks">; setup(setup: Setup, checkout: string, log: string): Promise<boolean>; millis?(): number }; // the runner's Deps is one
+export async function syncCheckout(io: SyncIo, who: string, checkout: string, logFile: string): Promise<Synced>;
+```
+
+- **The prompt (C7).** `buildPrompt(project, args, session, …)`, `claudeArgs(project, args, …)` and `phaseRequest(project, args, o)` in `conduct.ts` take the settings of the checkout the owner works in. `runner-script-names.test.ts` fails on a script that the runner's code names; a new command of the runner's own goes in its `OWN`.
+- The cloud routine's id and token are read from the environment (`run-story-fire.ts`), and the schema has no `cloud` group (*Decisions settled*, 15).
 - C5: `isGeneratedPath` and `isTestPath` become `shared.generated` and `shared.tests`; `MAJOR_LINES` stays the runner's.
 - C6: `plan-paths.ts` keeps its exported names, filled from the settings as it loads, so its 192 importers stay as they are. A file that cannot be read must end a program with the refusal's line, not a stack trace. `aiCommit` (`backlog-refine.ts`) is what reads the attribution. The sites of `"main"`: `grep -rnE '"(origin/)?main"|main\^|main\.\.|main:' scripts --include='*.ts'`, test files left out.
-- C7: the owner's prompt (`conduct.ts`) names the commands of `quick` and `full` from the settings. A test then reads the runner's programs for `npm run <script>` with a script that is not the runner's own.
 
 ## Decisions settled
 
@@ -202,3 +225,7 @@ export function askedScript(command: readonly string[], run: CheckRun): string[]
 9. **What decides no check is read from the checkout at hand** (autonomous), beside decision 2: what a worktree gets, from the checkout it is made from, and the generators after a unit merge, from the one the leaf's commits join. A branch that adds a generator needs its own list, and neither lets a branch change its gate.
 10. **The merge's words changed in two recordings** (autonomous, writing), as decision 5's: `stop-verify` and `stop-memory` quote a stop's reason, which now says *the whole check* and names the log `tmp/logs/merge-verify.log`. Every other act line is as it was.
 11. **A failure at the merge is not tried on the main branch** (autonomous), as before: only the gate drops what fails there too. This repo's `verify` leaves out what its baseline has.
+12. **What says that the setup is due** (autonomous). A lockfile of npm's is judged by npm's own record, as before, which finds a package that went missing too. Any other input is judged by its hash at the last setup, kept in the folder the setup fills (`installs`) and so read through a link to it, else in the checkout's own git folder. `inputs` are files, not patterns, and the schema refuses a `*`.
+13. **The setup is read from the main checkout's settings** in the runner, `land` and `optimize` (autonomous), as every check is (2). `unit-worktree -- add` reads the new worktree's own, and `conduct` the run worktree's, by decision 9.
+14. **A landing and a leaf's worktree run the setup when it is due** (autonomous). The epic's table says *a new worktree, and when a file it depends on changed*; neither did before. In this repo both link the packages, so nothing runs while the lockfile stands. The words of a failed setup changed in one recording, `stop-install`, as in 5 and 10.
+15. **No `cloud` setting** (autonomous). The routine's address and token are secrets of the environment, and a launch without them is refused already, so the settings need none. No Done item asks for one.
