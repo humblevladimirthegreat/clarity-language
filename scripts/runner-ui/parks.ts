@@ -72,7 +72,7 @@ function decisionItem(target: string, d: Decision): HTMLLIElement {
   };
   const answer = decideButton(
     "Answer",
-    `Answer decision ${d.n} of ${target} with this text, written into its file and committed on main`,
+    `Answer decision ${d.n} of ${target} with this text, written into its file and committed on the main branch`,
     () => (input.value.trim() ? { target, n: d.n, answer: input.value } : null),
     answered,
   );
@@ -85,7 +85,7 @@ function decisionItem(target: string, d: Decision): HTMLLIElement {
   });
   const row = el("div", "decision-form", input, answer);
   if (d.recommendation !== null) {
-    row.append(decideButton("Accept recommendation", `Answer decision ${d.n} of ${target} with its recommendation, committed on main`, () => ({ target, n: d.n, accept: true }), answered));
+    row.append(decideButton("Accept recommendation", `Answer decision ${d.n} of ${target} with its recommendation, committed on the main branch`, () => ({ target, n: d.n, accept: true }), answered));
   }
   item.append(row);
   return item;
@@ -101,7 +101,7 @@ function acceptAll(target: string, decisions: readonly Decision[]): HTMLButtonEl
   const bare = open.find((d) => d.recommendation === null);
   const all = decideButton(
     "Accept all",
-    bare ? `Decision ${bare.n} has no recommendation: answer it first` : `Answer every open decision of ${target} with its recommendation, in one commit on main`,
+    bare ? `Decision ${bare.n} has no recommendation: answer it first` : `Answer every open decision of ${target} with its recommendation, in one commit on the main branch`,
     () => ({ target, all: true }),
     () => {},
     `Accept the recommendation of each open decision of ${target} (${open.map((d) => d.n).join(", ")})?`,

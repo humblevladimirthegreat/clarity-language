@@ -10,7 +10,6 @@ import { CliRefusal } from "../src/define-cli.mjs";
 import type { DocReads } from "./lib/doc-reads.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { hasFlock } from "./lib/heavy-lock.mjs";
-import { UNRECORDED_MARK, verifyIssues } from "./lib/phase-gate.ts";
 import { jobKeys } from "./lib/verify.ts";
 import { buildCrash, buildEnv, decideSnapshot, leftNote, lintJobsAtOnce, missingPackageHint, missingPackageRefusal, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, start, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
 
@@ -162,7 +161,6 @@ describe("verify's new keys", () => {
   it("--changed: warns of the change's own unrecorded test files with the command that records them, in words the gate does not read", () => {
     const [line, ...rest] = unrecordedWarning(["b.test.ts", "c.test.ts"]);
     assert.match(line!, /^warning: .*npm run test-doc-reads -- --write b\.test\.ts c\.test\.ts$/);
-    assert.ok(!line!.includes(UNRECORDED_MARK));
     assert.deepEqual([rest, unrecordedWarning([])], [[], []]);
   });
 
@@ -218,15 +216,12 @@ describe("verify's new keys", () => {
     assert.equal(closing.match(/a\.md#s\d+: /g)?.length, 25);
   });
 
-  it("--since --reuse: fails on a full run known to fail, closing the log with its keys for the runner's gate, which leaves test keys to npm test", () => {
+  it("--since --reuse: fails on a full run known to fail, closing the log with its keys", () => {
     const run = "the full run of 0123456789ab (alpha)";
-    const issues = (fresh: string[], missed: string[] = []) => verifyIssues(reusedFailure("main", run, fresh, missed, [])!.closing, "## Closed files\n\n- `docs/x.md`").issues;
     const [summary, ...rest] = reusedFailure("main", run, [lint], ["test"], ["a note"])!.printed;
     assert.equal(summary, "verify --since main: FAIL, 1 new, from the full run of 0123456789ab (alpha)");
     assert.deepEqual(rest.slice(0, 3), [`  ${lint}`, "  did not run: test", "  a note"]);
-    assert.deepEqual(issues([lint, "test | a test"]), [`\`npm run verify -- --since main --reuse\` has 1 new error(s) in closed files or naming no file: ${lint}`]);
-    assert.deepEqual(issues(["test | a test"]), []);
-    assert.equal(issues([], ["test"]).length, 1, "a full run that stopped before some of its jobs");
+    assert.notEqual(reusedFailure("main", run, [], ["test"], []), null, "a full run that stopped before some of its jobs");
     assert.equal(reusedFailure("main", run, [], [], ["a note"]), null);
   });
 });

@@ -188,17 +188,6 @@
           "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "e5619031a8f95c39fe44efe3006450745ea124fc",
-          "tree": "896c0f8fec9d5e91"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
             "add",
             "-f",
             "--",
@@ -235,7 +224,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha 4584108] alpha: the run's record\n 1 file changed, 10 insertions(+)",
+          "out": "[run/alpha 4d6f35d] alpha: the run's record\n 1 file changed, 10 insertions(+)",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -370,7 +359,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha bb7899d] alpha: the run's record\n 1 file changed, 6 insertions(+)",
+          "out": "[run/alpha 6e8f284] alpha: the run's record\n 1 file changed, 6 insertions(+)",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -409,7 +398,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "bb7899d4a284990ed3a0c6de9b4b9a07373b6187",
+          "out": "6e8f284e147b5c539511b775af8fea7910ab39cb",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -431,7 +420,7 @@
             "main..HEAD"
           ],
           "ok": true,
-          "out": "\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex 8028e97..c8032e7 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -12,0 +13,6 @@ run-queue: left: about 1 phase(s) of alpha; no story after it\n+run-queue: push failed: remote: origin is read-only\n+run-queue: alpha phase 2 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 2 owner finished, 0s\n+run-queue: alpha phase 2 cost $0.00 in 0s; 7d 0%\n+run-queue: alpha phase 2 DONE\n+run-queue: left: about 0 phase(s) of alpha; no story after it\n\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex d20c334..8028e97 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -2,0 +3,10 @@ run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n+run-queue: push failed: remote: origin is read-only\n+run-queue: alpha phase 1 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 1 owner finished, 0s\n+run-queue: alpha phase 1 cost $0.00 in 0s; 7d 0%\n+run-queue: npm run verify --since main --reuse running in wt/alpha\n+run-queue: npm run verify --since main --reuse PASS, 0s\n+run-queue: npm run test running in wt/alpha\n+run-queue: npm run test PASS, 0s\n+run-queue: alpha phase 1 HANDOFF\n+run-queue: left: about 1 phase(s) of alpha; no story after it\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nnew file mode 100644\nindex 0000000..d20c334\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -0,0 +1,2 @@\n+run-queue: a slot is free, but no story starts beside alpha: no ready story\n+run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n",
+          "out": "\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex 68a8070..3115569 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -12,0 +13,6 @@ run-queue: left: about 1 phase(s) of alpha; no story after it\n+run-queue: push failed: remote: origin is read-only\n+run-queue: alpha phase 2 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 2 owner finished, 0s\n+run-queue: alpha phase 2 cost $0.00 in 0s; 7d 0%\n+run-queue: alpha phase 2 DONE\n+run-queue: left: about 0 phase(s) of alpha; no story after it\n\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex d20c334..68a8070 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -2,0 +3,10 @@ run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n+run-queue: push failed: remote: origin is read-only\n+run-queue: alpha phase 1 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 1 owner finished, 0s\n+run-queue: alpha phase 1 cost $0.00 in 0s; 7d 0%\n+run-queue: npm run -s verify -- --since main --reuse running in wt/alpha, log wt/alpha/tmp/logs/gate-1.log\n+run-queue: npm run -s verify -- --since main --reuse PASS, 0s\n+run-queue: npm run -s test running in wt/alpha, log wt/alpha/tmp/logs/gate-2.log\n+run-queue: npm run -s test PASS, 0s\n+run-queue: alpha phase 1 HANDOFF\n+run-queue: left: about 1 phase(s) of alpha; no story after it\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nnew file mode 100644\nindex 0000000..d20c334\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -0,0 +1,2 @@\n+run-queue: a slot is free, but no story starts beside alpha: no ready story\n+run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -457,7 +446,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "bb7899d4a284990ed3a0c6de9b4b9a07373b6187",
+          "out": "6e8f284e147b5c539511b775af8fea7910ab39cb",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -500,7 +489,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha 784c5a0] alpha: the run's record\n 1 file changed, 8 insertions(+)",
+          "out": "[run/alpha c91115a] alpha: the run's record\n 1 file changed, 8 insertions(+)",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -755,17 +744,6 @@
           "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "e5619031a8f95c39fe44efe3006450745ea124fc",
-          "tree": "896c0f8fec9d5e91"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
             "add",
             "-f",
             "--",
@@ -802,7 +780,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha a6f1c8b] alpha: the run's record\n 1 file changed, 9 insertions(+)",
+          "out": "[run/alpha c779ea0] alpha: the run's record\n 1 file changed, 9 insertions(+)",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -882,7 +860,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+          "out": "c779ea083ef139f3e1c8e88c9a8641a602089c62",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -895,7 +873,7 @@
             "refs/remotes/origin/run/alpha"
           ],
           "ok": true,
-          "out": "a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+          "out": "c779ea083ef139f3e1c8e88c9a8641a602089c62",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -971,7 +949,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "9f7240e5ffb89ba1e57e750a763fa0af02f44af9",
+          "out": "044be5e5c229879cf388da3b7e5c78f20b4fa00c",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -982,7 +960,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+          "out": "c779ea083ef139f3e1c8e88c9a8641a602089c62",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1079,7 +1057,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha e563500] alpha: the run's record\n 1 file changed, 8 insertions(+)",
+          "out": "[run/alpha 03e3977] alpha: the run's record\n 1 file changed, 8 insertions(+)",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1087,7 +1065,7 @@
           "cwd": "<root>",
           "args": [
             "push",
-            "--force-with-lease=run/alpha:a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+            "--force-with-lease=run/alpha:c779ea083ef139f3e1c8e88c9a8641a602089c62",
             "origin",
             "run/alpha"
           ],
@@ -1118,7 +1096,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "e563500026cbebbf99e50c40e970836f95e526bd",
+          "out": "03e3977098eb6a5110276db57f541302568bcd9e",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1140,7 +1118,7 @@
             "main..HEAD"
           ],
           "ok": true,
-          "out": "\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex 2f83b7f..01ec9f3 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -11,0 +12,8 @@ run-queue: left: about 1 phase(s) of alpha; no story after it\n+run-queue: alpha rebasing run/alpha onto main (rebase before phase 2)\n+run-queue: alpha rebase before phase 2 cost $0.00 in 0s; 7d 0%\n+run-queue: alpha the rebase rewrote run/alpha; its next push is --force-with-lease on a6f1c8bcd081\n+run-queue: alpha phase 2 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 2 owner finished, 0s\n+run-queue: alpha phase 2 cost $0.00 in 0s; 7d 0%\n+run-queue: alpha phase 2 DONE\n+run-queue: left: about 0 phase(s) of alpha; no story after it\n\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex d20c334..2f83b7f 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -2,0 +3,9 @@ run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n+run-queue: alpha phase 1 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 1 owner finished, 0s\n+run-queue: alpha phase 1 cost $0.00 in 0s; 7d 0%\n+run-queue: npm run verify --since main --reuse running in wt/alpha\n+run-queue: npm run verify --since main --reuse PASS, 0s\n+run-queue: npm run test running in wt/alpha\n+run-queue: npm run test PASS, 0s\n+run-queue: alpha phase 1 HANDOFF\n+run-queue: left: about 1 phase(s) of alpha; no story after it\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nnew file mode 100644\nindex 0000000..d20c334\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -0,0 +1,2 @@\n+run-queue: a slot is free, but no story starts beside alpha: no ready story\n+run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n",
+          "out": "\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex 12f6009..610803c 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -11,0 +12,8 @@ run-queue: left: about 1 phase(s) of alpha; no story after it\n+run-queue: alpha rebasing run/alpha onto main (rebase before phase 2)\n+run-queue: alpha rebase before phase 2 cost $0.00 in 0s; 7d 0%\n+run-queue: alpha the rebase rewrote run/alpha; its next push is --force-with-lease on c779ea083ef1\n+run-queue: alpha phase 2 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 2 owner finished, 0s\n+run-queue: alpha phase 2 cost $0.00 in 0s; 7d 0%\n+run-queue: alpha phase 2 DONE\n+run-queue: left: about 0 phase(s) of alpha; no story after it\n\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex d20c334..12f6009 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -2,0 +3,9 @@ run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n+run-queue: alpha phase 1 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 1 owner finished, 0s\n+run-queue: alpha phase 1 cost $0.00 in 0s; 7d 0%\n+run-queue: npm run -s verify -- --since main --reuse running in wt/alpha, log wt/alpha/tmp/logs/gate-1.log\n+run-queue: npm run -s verify -- --since main --reuse PASS, 0s\n+run-queue: npm run -s test running in wt/alpha, log wt/alpha/tmp/logs/gate-2.log\n+run-queue: npm run -s test PASS, 0s\n+run-queue: alpha phase 1 HANDOFF\n+run-queue: left: about 1 phase(s) of alpha; no story after it\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nnew file mode 100644\nindex 0000000..d20c334\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -0,0 +1,2 @@\n+run-queue: a slot is free, but no story starts beside alpha: no ready story\n+run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1166,7 +1144,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "e563500026cbebbf99e50c40e970836f95e526bd",
+          "out": "03e3977098eb6a5110276db57f541302568bcd9e",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1209,7 +1187,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha a3e0a5c] alpha: the run's record\n 1 file changed, 7 insertions(+)",
+          "out": "[run/alpha 864177d] alpha: the run's record\n 1 file changed, 7 insertions(+)",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1232,7 +1210,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "a3e0a5c703826ccb586cf574579a5241636c875c",
+          "out": "864177d6f2a54fb0db3229cedbfbf0eed134a614",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1460,17 +1438,6 @@
           "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "e5619031a8f95c39fe44efe3006450745ea124fc",
-          "tree": "896c0f8fec9d5e91"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
             "add",
             "-f",
             "--",
@@ -1507,7 +1474,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha a6f1c8b] alpha: the run's record\n 1 file changed, 9 insertions(+)",
+          "out": "[run/alpha c779ea0] alpha: the run's record\n 1 file changed, 9 insertions(+)",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1587,7 +1554,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+          "out": "c779ea083ef139f3e1c8e88c9a8641a602089c62",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1600,7 +1567,7 @@
             "refs/remotes/origin/run/alpha"
           ],
           "ok": true,
-          "out": "a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+          "out": "c779ea083ef139f3e1c8e88c9a8641a602089c62",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1676,7 +1643,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "9f7240e5ffb89ba1e57e750a763fa0af02f44af9",
+          "out": "044be5e5c229879cf388da3b7e5c78f20b4fa00c",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1687,7 +1654,7 @@
             "refs/remotes/origin/run/alpha"
           ],
           "ok": true,
-          "out": "a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+          "out": "c779ea083ef139f3e1c8e88c9a8641a602089c62",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1695,10 +1662,10 @@
           "cwd": "<root>",
           "args": [
             "rev-parse",
-            "a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93^{tree}"
+            "c779ea083ef139f3e1c8e88c9a8641a602089c62^{tree}"
           ],
           "ok": true,
-          "out": "2846365ab7dcc0987dae480c55170252491d506c",
+          "out": "a717bce3daafd52d08e5e9088d4aa38a713f02c2",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1706,14 +1673,14 @@
           "cwd": "<root>",
           "args": [
             "commit-tree",
-            "2846365ab7dcc0987dae480c55170252491d506c",
+            "a717bce3daafd52d08e5e9088d4aa38a713f02c2",
             "-p",
-            "a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+            "c779ea083ef139f3e1c8e88c9a8641a602089c62",
             "-m",
             "another writer"
           ],
           "ok": true,
-          "out": "c3bd8d0a76bae0a3f7dacf1ec19293e132d16861",
+          "out": "8f9fbc144b85b614aa0f4a81319f32d92b9ca0d2",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1723,7 +1690,7 @@
             "push",
             "-q",
             "origin",
-            "c3bd8d0a76bae0a3f7dacf1ec19293e132d16861:refs/heads/run/alpha"
+            "8f9fbc144b85b614aa0f4a81319f32d92b9ca0d2:refs/heads/run/alpha"
           ],
           "ok": true,
           "out": "",
@@ -1823,7 +1790,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha e563500] alpha: the run's record\n 1 file changed, 8 insertions(+)",
+          "out": "[run/alpha 03e3977] alpha: the run's record\n 1 file changed, 8 insertions(+)",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1831,7 +1798,7 @@
           "cwd": "<root>",
           "args": [
             "push",
-            "--force-with-lease=run/alpha:a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+            "--force-with-lease=run/alpha:c779ea083ef139f3e1c8e88c9a8641a602089c62",
             "origin",
             "run/alpha"
           ],
@@ -1863,7 +1830,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "e563500026cbebbf99e50c40e970836f95e526bd",
+          "out": "03e3977098eb6a5110276db57f541302568bcd9e",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1885,7 +1852,7 @@
             "main..HEAD"
           ],
           "ok": true,
-          "out": "\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex 2f83b7f..01ec9f3 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -11,0 +12,8 @@ run-queue: left: about 1 phase(s) of alpha; no story after it\n+run-queue: alpha rebasing run/alpha onto main (rebase before phase 2)\n+run-queue: alpha rebase before phase 2 cost $0.00 in 0s; 7d 0%\n+run-queue: alpha the rebase rewrote run/alpha; its next push is --force-with-lease on a6f1c8bcd081\n+run-queue: alpha phase 2 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 2 owner finished, 0s\n+run-queue: alpha phase 2 cost $0.00 in 0s; 7d 0%\n+run-queue: alpha phase 2 DONE\n+run-queue: left: about 0 phase(s) of alpha; no story after it\n\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex d20c334..2f83b7f 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -2,0 +3,9 @@ run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n+run-queue: alpha phase 1 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 1 owner finished, 0s\n+run-queue: alpha phase 1 cost $0.00 in 0s; 7d 0%\n+run-queue: npm run verify --since main --reuse running in wt/alpha\n+run-queue: npm run verify --since main --reuse PASS, 0s\n+run-queue: npm run test running in wt/alpha\n+run-queue: npm run test PASS, 0s\n+run-queue: alpha phase 1 HANDOFF\n+run-queue: left: about 1 phase(s) of alpha; no story after it\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nnew file mode 100644\nindex 0000000..d20c334\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -0,0 +1,2 @@\n+run-queue: a slot is free, but no story starts beside alpha: no ready story\n+run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n",
+          "out": "\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex 12f6009..610803c 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -11,0 +12,8 @@ run-queue: left: about 1 phase(s) of alpha; no story after it\n+run-queue: alpha rebasing run/alpha onto main (rebase before phase 2)\n+run-queue: alpha rebase before phase 2 cost $0.00 in 0s; 7d 0%\n+run-queue: alpha the rebase rewrote run/alpha; its next push is --force-with-lease on c779ea083ef1\n+run-queue: alpha phase 2 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 2 owner finished, 0s\n+run-queue: alpha phase 2 cost $0.00 in 0s; 7d 0%\n+run-queue: alpha phase 2 DONE\n+run-queue: left: about 0 phase(s) of alpha; no story after it\n\u001ealpha: phase 2\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\ndeleted file mode 100644\nindex 98e70cb..0000000\n--- a/docs/plans/active/alpha.md\n+++ /dev/null\n@@ -1,33 +0,0 @@\n-# alpha: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- none\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/alpha-2.md b/work/alpha-2.md\nnew file mode 100644\nindex 0000000..01a5e93\n--- /dev/null\n+++ b/work/alpha-2.md\n@@ -0,0 +1 @@\n+alpha phase 2\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nindex d20c334..12f6009 100644\n--- a/docs/plans/run-state/alpha/cloud.log\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -2,0 +3,9 @@ run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n+run-queue: alpha phase 1 (cap 6) starts: 7d 0% (ceiling 98%)\n+run-queue: alpha phase 1 owner finished, 0s\n+run-queue: alpha phase 1 cost $0.00 in 0s; 7d 0%\n+run-queue: npm run -s verify -- --since main --reuse running in wt/alpha, log wt/alpha/tmp/logs/gate-1.log\n+run-queue: npm run -s verify -- --since main --reuse PASS, 0s\n+run-queue: npm run -s test running in wt/alpha, log wt/alpha/tmp/logs/gate-2.log\n+run-queue: npm run -s test PASS, 0s\n+run-queue: alpha phase 1 HANDOFF\n+run-queue: left: about 1 phase(s) of alpha; no story after it\n\u001ealpha: phase 1\n\ndiff --git a/docs/plans/active/alpha.md b/docs/plans/active/alpha.md\nnew file mode 100644\nindex 0000000..98e70cb\n--- /dev/null\n+++ b/docs/plans/active/alpha.md\n@@ -0,0 +1,33 @@\n+# alpha: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- none\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/alpha-1.md b/work/alpha-1.md\nnew file mode 100644\nindex 0000000..6023750\n--- /dev/null\n+++ b/work/alpha-1.md\n@@ -0,0 +1 @@\n+alpha phase 1\n\u001ealpha: the run's record\n\ndiff --git a/docs/plans/run-state/alpha/cloud.log b/docs/plans/run-state/alpha/cloud.log\nnew file mode 100644\nindex 0000000..d20c334\n--- /dev/null\n+++ b/docs/plans/run-state/alpha/cloud.log\n@@ -0,0 +1,2 @@\n+run-queue: a slot is free, but no story starts beside alpha: no ready story\n+run-queue: alpha taken up; run worktree wt/alpha; phase 1 maps the story\n",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1911,7 +1878,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "e563500026cbebbf99e50c40e970836f95e526bd",
+          "out": "03e3977098eb6a5110276db57f541302568bcd9e",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1954,7 +1921,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha 1c556ee] alpha: the run's record\n 1 file changed, 8 insertions(+)",
+          "out": "[run/alpha c58f6cb] alpha: the run's record\n 1 file changed, 8 insertions(+)",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -1962,7 +1929,7 @@
           "cwd": "<root>",
           "args": [
             "push",
-            "--force-with-lease=run/alpha:a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+            "--force-with-lease=run/alpha:c779ea083ef139f3e1c8e88c9a8641a602089c62",
             "origin",
             "run/alpha"
           ],
@@ -1976,7 +1943,7 @@
           "cwd": "<root>",
           "args": [
             "push",
-            "--force-with-lease=run/alpha:a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+            "--force-with-lease=run/alpha:c779ea083ef139f3e1c8e88c9a8641a602089c62",
             "origin",
             "run/alpha"
           ],
@@ -1990,7 +1957,7 @@
           "cwd": "<root>",
           "args": [
             "push",
-            "--force-with-lease=run/alpha:a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+            "--force-with-lease=run/alpha:c779ea083ef139f3e1c8e88c9a8641a602089c62",
             "origin",
             "run/alpha"
           ],
@@ -2004,7 +1971,7 @@
           "cwd": "<root>",
           "args": [
             "push",
-            "--force-with-lease=run/alpha:a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+            "--force-with-lease=run/alpha:c779ea083ef139f3e1c8e88c9a8641a602089c62",
             "origin",
             "run/alpha"
           ],
@@ -2021,7 +1988,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "c3bd8d0a76bae0a3f7dacf1ec19293e132d16861",
+          "out": "8f9fbc144b85b614aa0f4a81319f32d92b9ca0d2",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -2250,17 +2217,6 @@
           "runner": "git",
           "cwd": "<root>/wt/alpha",
           "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "e5619031a8f95c39fe44efe3006450745ea124fc",
-          "tree": "896c0f8fec9d5e91"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
             "add",
             "-f",
             "--",
@@ -2297,7 +2253,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha a6f1c8b] alpha: the run's record\n 1 file changed, 9 insertions(+)",
+          "out": "[run/alpha c779ea0] alpha: the run's record\n 1 file changed, 9 insertions(+)",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -2377,7 +2333,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+          "out": "c779ea083ef139f3e1c8e88c9a8641a602089c62",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -2390,7 +2346,7 @@
             "refs/remotes/origin/run/alpha"
           ],
           "ok": true,
-          "out": "a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+          "out": "c779ea083ef139f3e1c8e88c9a8641a602089c62",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -2535,7 +2491,7 @@
             "docs/plans/run-state/alpha/alpha-phase-1.md"
           ],
           "ok": true,
-          "out": "[run/alpha 5475957] run state of alpha.md, stopped by the runner\n 1 file changed, 3 insertions(+)\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md",
+          "out": "[run/alpha 0fe5f4d] run state of alpha.md, stopped by the runner\n 1 file changed, 3 insertions(+)\n create mode 100644 docs/plans/run-state/alpha/alpha-phase-1.md",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -2590,7 +2546,7 @@
             "docs/plans/run-state/alpha/cloud.log"
           ],
           "ok": true,
-          "out": "[run/alpha 7213853] alpha: the run's record\n 1 file changed, 5 insertions(+)",
+          "out": "[run/alpha 66e15c1] alpha: the run's record\n 1 file changed, 5 insertions(+)",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -2598,7 +2554,7 @@
           "cwd": "<root>",
           "args": [
             "push",
-            "--force-with-lease=run/alpha:a6f1c8bcd0817cd0201ce01af0c2e5b6733f5c93",
+            "--force-with-lease=run/alpha:c779ea083ef139f3e1c8e88c9a8641a602089c62",
             "origin",
             "run/alpha"
           ],
@@ -2614,7 +2570,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "721385342c83e5e15f3e7f24e895891b57f088f5",
+          "out": "66e15c191198c07e22d21c5e1c4cd683922d0531",
           "tree": "896c0f8fec9d5e91"
         },
         {
@@ -2625,7 +2581,7 @@
             "run/alpha"
           ],
           "ok": true,
-          "out": "721385342c83e5e15f3e7f24e895891b57f088f5",
+          "out": "66e15c191198c07e22d21c5e1c4cd683922d0531",
           "tree": "896c0f8fec9d5e91"
         },
         {

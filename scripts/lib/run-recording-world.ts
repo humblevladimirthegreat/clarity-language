@@ -10,6 +10,7 @@ import type { PhaseLaunch } from "./run-queue-phases.ts";
 import type { Act, RunFiles } from "./run-recording-schema.ts";
 import { STORE_VERSION_FILE } from "./run-queue-reload.ts";
 import { mergeLockPath } from "./runner-lock.ts";
+import { type CheckRun, fillCommand } from "./project-checks.ts";
 import type { Checkout } from "./checkouts.ts";
 
 /** The names a recording gives the runner's own files, in place of the paths of this code. */
@@ -57,6 +58,21 @@ export const isGitWrite = (args: readonly string[]): boolean => GIT_WRITES.has(a
 export function launchFields(launch: PhaseLaunch | AgentLaunch): Record<string, unknown> {
   const { prompt: _prompt, cwd: _cwd, id: _id, role: _role, ended, lineFields: _lineFields, ...rest } = launch as PhaseLaunch & AgentLaunch;
   return { ...rest, ...(typeof ended === "boolean" ? { ended } : {}) };
+}
+
+/** The script and the arguments of `argv` when it is `npm run -s <script> -- <args>`; null for any other command line. */
+export function npmScript(argv: readonly string[]): { script: string; args: string[] } | null {
+  const [npm, run, quiet, script, dashes, ...args] = argv;
+  if (npm !== "npm" || run !== "run" || quiet !== "-s" || script === undefined || (dashes !== undefined && dashes !== "--")) return null;
+  return { script, args };
+}
+
+/** The act of the check `command` that the runner starts by `run`, call `call`. */
+export function checkAct(root: string, command: readonly string[], run: CheckRun, call: number): Act {
+  const argv = fillCommand(command, { worktree: run.cwd, ...run.values });
+  const where = checkoutName(root, run.cwd);
+  const script = npmScript(argv);
+  return script ? { act: "check", call, in: where, ...script } : { act: "process", call, in: where, command: argv };
 }
 
 /** Paths under a world's root no recording holds: git's own, the packages an install makes, and the locks, which name this machine's processes. */

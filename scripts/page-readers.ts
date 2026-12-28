@@ -196,8 +196,6 @@ const WHOLE_SITE = [
   "scripts/lib/retie-forms.ts",
   "scripts/lib/retie-inputs.ts",
   "scripts/lib/run-bundled.mjs",
-  "scripts/lib/run-queue-slots.ts",
-  "scripts/lib/story-areas.ts",
   "scripts/lint-agent-summaries.ts",
   "scripts/lint-ageben-docs.ts",
   "scripts/lint-anchors.ts",

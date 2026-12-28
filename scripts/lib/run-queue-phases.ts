@@ -9,26 +9,26 @@ import type { QueueRun } from "../run-queue.ts";
 import { type Backlog, closeFinishedEpic, finishedEpic, loadBacklog, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { readOwnChanges, undeclaredAreaLines } from "./backlog-areas.ts";
-import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
-import { lockDrift } from "./lock-drift.ts";
+import { setupDue, setupLog, syncCheckout } from "./setup-sync.ts";
 import { DONE_STORIES_DIR, epicFile, findEpic, type PhaseName, phaseName, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import { liftHold, planText, queueRunSession, phasesLeft, yieldOverParallel } from "./run-queue-planning.ts";
 import { z } from "zod";
 
+import { tmpRel } from "../../src/tmp-paths.ts";
 import { narrow, storyOf, type Running, type StoryRun } from "./run-queue-life.ts";
 import { JOURNAL_STEPS, type JournalStep, type MergeChanges, phaseStep, rebaseStep, type SpentStep } from "./backlog-schemas.ts";
 import { mergeChanges } from "./git-line-stats.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { LOW_MEMORY } from "./heavy-lock.mjs";
 import { statusEntries } from "./git-status.ts";
-import { changedFiles, resultPath } from "./run-queue-procs.ts";
+import { changedFiles, OWN_RUN, ownScript, resultPath } from "./run-queue-procs.ts";
 import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
-import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
+import { mergerPrompt, auditorPrompt, retroPrompt, checkFixPrompt } from "./run-queue-prompts.ts";
 import { type ModelOverrides, overridesOf, type RunnerSettings, contextTokens, countedMerge, type Transport } from "./run-queue-settings.ts";
 import { checkerAgent, resolveModel, storyOwnerModel } from "./runner-models.ts";
 import { changesBy, closeOpportunity, refillAdded, refillOutcome, auditLogLine } from "./run-queue-standing.ts";
-import { type NewStepCost, type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, buildReads, reportInefficient, reportResized, reportSameFix, reportSplit, storySpentLine } from "./run-queue-state.ts";
+import { type NewStepCost, type Outcome, blockingDirtyPaths, EFFORTS, reportOutcome, reportIncidents, remainingLine, reportInefficient, reportResized, reportSameFix, reportSplit, storySpentLine } from "./run-queue-state.ts";
 import type { Command } from "./backlog-commands.ts";
 import { blocked } from "./run-queue-park.ts";
 import { retroGate } from "./retro-gate.ts";
@@ -39,10 +39,11 @@ import { pushMain } from "./push-main.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
 import { handoffIssues, landableCut } from "./handoff-check.ts";
 import { acceptSplit, addSplitDependents, logSplitNotes } from "./run-queue-split.ts";
-import { TEST_LOG, VERIFY_LOG, verifyIssues } from "./phase-gate.ts";
-import { gateTestIssues, type GateTestDeps } from "./gate-test-reruns.ts";
+import { type GateDeps, runGate } from "./gate-test-reruns.ts";
+import { type CheckResult, CheckResultError, commandText, fillCommand, readCheckResult } from "./project-checks.ts";
+import type { ProjectSettings, RunSpec } from "./project-settings.ts";
+import { checkReads, matchesAny } from "./path-patterns.ts";
 import { makeSnapshot, removeSnapshot } from "./verify-snapshot.ts";
-import { sinceReuse } from "./verify-reuse.ts";
 import { withRefillDone } from "./handoff-progress.ts";
 import type { MainCheckout, RunCheckout } from "./checkouts.ts";
 import { retroPack } from "./retro-pack.ts";
@@ -52,6 +53,7 @@ import { noOptimize } from "./run-story-optimize.ts";
 import { readAbort } from "./story-abort.ts";
 import { checkStop, gitMain, park, spend, stop } from "./run-queue-taken-up.ts";
 import { placeOf, type WaitEvent } from "./story-states.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -161,7 +163,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
     // The packages a rebase brought may not be installed yet: its install failed before a stop, or was cut off.
-    if (lockDrift(cwd).stale) await syncWorktree(tr, id, cwd);
+    if (setupDue(cwd, tr.deps.project().checks.setup) !== null) await syncWorktree(tr, id, cwd);
     tr.moved(id, "phase-launched");
     const { value: run, ended: endedBy } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its phase under way" }, () => tr.deps.phase(cwd, id, phase, launch));
     // A phase is two writes, both once its owner has returned: that it started, with its session, and how it ended.
@@ -476,50 +478,51 @@ function handoffCheck(cwd: RunCheckout, id: string): string[] {
 }
 
 /**
- * The gate after a handoff that passes the handoff check (docs/meta/procedures/queues.md#the-gate):
- * `npm run verify -- --since main --reuse` in the run worktree, which the runner rebased onto `main` before the phase,
- * then the full `npm test`, unless that verify passed on the owner's own full run of the same code with no `test` key
- * (`sinceReuse`), whose build ran the whole suite. Its issues: a failing test, and what `verifyIssues`
- * finds in a failed verify's log (a new error in a closed file or naming no file, a changed test with no doc-reads
- * record, a failure the log does not explain); empty when it passes. Once `ended` (a mark ended the gate, `watched`),
- * no test starts after the verify, and the gate fails with `GATE_ENDED`. Each test failure it drops as not the branch's is
- * logged, and with `phase` also added to that phase's report as a `- Gate:` line, where the ledger's probes read it.
+ * The gate of story `id` in its run worktree `cwd`, which the runner rebased onto the main branch before the phase, after
+ * a handoff that passes the handoff check (docs/meta/procedures/queues.md#the-gate): `runGate`'s issues, none when it
+ * passes. Once `ended` (a mark ended the gate, `watched`), no check starts, and the gate fails with `GATE_ENDED`. Each
+ * failure it drops as not the branch's is logged, and with `phase` also added to that phase's report as a `- Gate:`
+ * line, where the ledger's probes read it.
  */
 export async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout, ended: () => boolean = () => false, phase?: PhaseName): Promise<string[]> {
-  const read = (rel: string): string | null => (existsSync(join(cwd, rel)) ? readFileSync(join(cwd, rel), "utf8") : null);
-  const verified = await tr.deps.npm(cwd, "verify", "--since", "main", "--reuse");
-  if (ended()) return [GATE_ENDED];
-  const { issues: verifyFailures, held } = verified ? { issues: [], held: 0 } : verifyIssues(read(VERIFY_LOG) ?? "", planText(cwd, id) ?? "");
-  if (held) tr.deps.log(`run-queue: ${id}: ${held} new verify error(s) are in files a cluster left still owns, so they do not fail the gate`);
-  const head = tr.deps.git(cwd, "rev-parse", "HEAD");
-  const reused = verified && head.ok ? sinceReuse(cwd, head.out) : null;
-  if (reused?.testKeys === 0) {
-    tr.deps.log(`run-queue: ${id}: the full npm test is skipped: verify reused the owner's full run of ${reused.reusedFrom.slice(0, 12)}, whose tests all passed`);
-    return verifyFailures;
-  }
-  const tests = (await tr.deps.npm(cwd, "test")) ? [] : await gateTestIssues(gateTestDeps(tr, cwd, ended, phase === undefined ? null : join(cwd, "tmp", "state", "full-runs", `${id}-phase-${phase}.md`)), id, read(TEST_LOG));
-  if (tests === "ended") return [GATE_ENDED];
-  return [...tests, ...verifyFailures];
+  const project = tr.deps.project();
+  const report = phase === undefined ? null : join(cwd, "tmp", "state", "full-runs", `${id}-phase-${phase}.md`);
+  return runGate(gateDeps(tr, project, cwd, ended, report), project.checks, id, planText(cwd, id) ?? "");
 }
 
-/** The suffix of the detached checkout of `main` the gate reruns failing tests in; it ends in `.baseline`, so it is no unit worktree. */
+/** Where a check writes its result, from the checkout it runs in. */
+const CHECK_RESULT = tmpRel("state", "check-result.json");
+
+/** The suffix of the detached checkout of the main branch the gate runs a failed check in; it ends in `.baseline`, so it is no unit worktree. */
 const GATE_MAIN_SUFFIX = ".gate.baseline";
 
-/**
- * The real runs of the gate's test reruns (`gateTestIssues`) for run worktree `cwd`: `npm test -- files`, and a snapshot
- * of local `main` (`makeSnapshot`). Each line it logs (a dropped failure) is also added to the phase report `report`
- * when there is one.
- */
-function gateTestDeps(tr: QueueRun, cwd: RunCheckout, ended: () => boolean, report: string | null): GateTestDeps {
+/** The real runs of the gate (`runGate`) for run worktree `cwd` of `project`; `report`: the phase report that keeps each dropped failure, if any. */
+function gateDeps(tr: QueueRun, { checks, mainBranch: main }: ProjectSettings, cwd: RunCheckout, ended: () => boolean, report: string | null): GateDeps {
+  const valuesAt = (checkout: string, log: string) => ({ main, log: join(checkout, log), result: join(checkout, CHECK_RESULT) });
+  const resultAt = (file: string): CheckResult | null => {
+    try {
+      return readCheckResult(file);
+    } catch (error) { // fallback: a file the project's check wrote, reported: the check counts as one that wrote none
+      if (!(error instanceof CheckResultError)) throw error;
+      tr.deps.log(`run-queue: ${error.message}`);
+      return null;
+    }
+  };
   return {
     cwd,
-    run: (checkout, files) => tr.deps.npm(checkout, "test", ...files),
-    readLog: (checkout) => (existsSync(join(checkout, TEST_LOG)) ? readFileSync(join(checkout, TEST_LOG), "utf8") : null),
+    run: async (checkout, command, spec, log, files) => {
+      const values = { ...valuesAt(checkout, log), ...(files ? { files } : {}) };
+      const exit = await tr.deps.check(command, spec, { cwd: checkout, values, log: values.log });
+      return { exit, result: resultAt(values.result) };
+    },
+    failures: async (checkout, log) => (checks.failures ? await tr.deps.failures(checks.failures.command, checks.failures, { cwd: checkout, values: { main, log: join(checkout, log) } }) : ""),
+    named: (command) => commandText(fillCommand(command, { worktree: cwd, ...valuesAt(cwd, tmpRel("logs", "gate.log")) })),
+    readLog: (checkout, log) => (existsSync(join(checkout, log)) ? readFileSync(join(checkout, log), "utf8") : null),
     has: (checkout, file) => existsSync(join(checkout, file)),
     onMain: async (body) => {
-      const main = tr.deps.git(cwd, "rev-parse", "--verify", "main^{commit}");
-      if (!main.ok) throw new Error(`the gate cannot read main's commit in ${cwd} to rerun its failing tests there`);
-      const checkout = makeSnapshot(cwd, main.out.trim(), tr.deps.git, GATE_MAIN_SUFFIX);
+      const commit = tr.deps.git(cwd, "rev-parse", "--verify", `${main}^{commit}`);
+      if (!commit.ok) throw new Error(`the gate cannot read the commit of ${main} in ${cwd} to run its failed check there`);
+      const checkout = makeSnapshot(cwd, commit.out.trim(), tr.deps.git, GATE_MAIN_SUFFIX);
       try {
         return await body(checkout);
       } finally {
@@ -527,15 +530,13 @@ function gateTestDeps(tr: QueueRun, cwd: RunCheckout, ended: () => boolean, repo
       }
     },
     ended,
-    log: (line) => {
+    log: (line) => tr.deps.log(line),
+    dropped: (line) => {
       tr.deps.log(line);
       if (report !== null && existsSync(report)) appendFileSync(report, `- Gate: ${line}\n`);
     },
   };
 }
-
-/** The issue of a gate a mark ended at once (`phaseGate`), which runs again when the story goes on. */
-const GATE_ENDED = "the gate was ended at once, before its test";
 
 /**
  * The phase cap: story `id` is at phase `phase`, past the `phaseCap` setting, with its Definition of Done not held and
@@ -654,7 +655,7 @@ export async function mergePrep(tr: QueueRun, id: string): Promise<void> {
   beginEnd(tr, id, "rebase");
   // A pause now or an owed slot that came during the end steps holds the story here, past them: when it goes on, the
   // rebase and the merge run, and no end step again.
-  await endStepHold(tr, id, "its rebase onto main");
+  await endStepHold(tr, id, `its rebase onto ${MAIN_BRANCH}`);
 }
 
 /**
@@ -703,13 +704,13 @@ export async function merge(tr: QueueRun, id: string, { push = true, optimize = 
           await mergeCommit(tr, id, cwd);
         } else if (!past(tr, id, "merge")) {
           // A crash between the merge commit and the next step's record leaves a branch main already holds: it counts as merged.
-          tr.deps.log(`run-queue: ${id} main already holds ${branch}; the merge goes on from the fold`);
+          tr.deps.log(`run-queue: ${id} ${MAIN_BRANCH} already holds ${branch}; the merge goes on from the fold`);
         }
         if (!past(tr, id, "fold")) {
           const at = relative(root, cwd);
           beginEnd(tr, id, "fold");
           // The fold carries the run's `tmp/state` to main: on a failure the worktree stays, so nothing of it is lost.
-          if (!(await tr.deps.npm(root, "fold-run-state", at, "--caches"))) return stop(tr, id, `npm run fold-run-state ${at} failed, so the run worktree and its run state are kept; resume to fold again`, "runner");
+          if ((await tr.deps.check(ownScript("fold-run-state", at, "--caches"), OWN_RUN, { cwd: root })) !== 0) return stop(tr, id, `npm run fold-run-state ${at} failed, so the run worktree and its run state are kept; resume to fold again`, "runner");
         }
         if (!past(tr, id, "cleanup")) {
           beginEnd(tr, id, "cleanup");
@@ -720,7 +721,7 @@ export async function merge(tr: QueueRun, id: string, { push = true, optimize = 
             if (!r.ok) return stop(tr, id, `git ${args.join(" ")} refused: ${r.out}`, "runner");
           }
         }
-        tr.deps.log(`run-queue: ${id} run state folded into main, worktree and branch removed`);
+        tr.deps.log(`run-queue: ${id} run state folded into ${MAIN_BRANCH}, worktree and branch removed`);
         // The story's end drops the phase, the merge step, the stop and the hold, and records what the merge changed.
         tr.apply({ kind: "done", id, ...mergeRecord(tr, id), ...(optimize && optimizeDue(tr, id) ? { optimize: true as const } : {}) });
         // A user's cut stays on the record until here, so the split's steps at the merge say who cut it (run-queue-split.ts).
@@ -733,15 +734,15 @@ export async function merge(tr: QueueRun, id: string, { push = true, optimize = 
   } finally {
     waitEnds();
   }
-  tr.deps.log(`run-queue: ${id} merged into main`);
+  tr.deps.log(`run-queue: ${id} merged into ${MAIN_BRANCH}`);
   if (!push) {
-    tr.deps.log(`run-queue: ${id} main not pushed (--no-push)`);
+    tr.deps.log(`run-queue: ${id} ${MAIN_BRANCH} not pushed (--no-push)`);
     return;
   }
   // Outside the merge lock, so a slow push never holds up a landing. A refused push stops nothing: the next merge,
   // cloud launch or landing pushes whatever `main` still holds that `origin` lacks.
   const refused = pushMain(tr.deps.root, tr.deps.git, { log: (line) => tr.deps.log(line) });
-  tr.deps.log(refused === null ? `run-queue: ${id} main pushed` : `run-queue: ${id} main not pushed (${refused}); the next merge pushes it`);
+  tr.deps.log(refused === null ? `run-queue: ${id} ${MAIN_BRANCH} pushed` : `run-queue: ${id} ${MAIN_BRANCH} not pushed (${refused}); the next merge pushes it`);
 }
 
 /**
@@ -755,10 +756,10 @@ function mergeRecord(tr: QueueRun, id: string): { changes?: MergeChanges } {
     return {};
   };
   const subject = `${id}: merge ${runBranch(id)}`;
-  const log = tr.deps.git(tr.deps.root, "log", "main", "--first-parent", "--merges", "--fixed-strings", `--grep=${subject}`, "--format=%H %s");
-  if (!log.ok) return note(`git log main failed: ${log.out}`);
+  const log = tr.deps.git(tr.deps.root, "log", MAIN_BRANCH, "--first-parent", "--merges", "--fixed-strings", `--grep=${subject}`, "--format=%H %s");
+  if (!log.ok) return note(`git log ${MAIN_BRANCH} failed: ${log.out}`);
   const merge = log.out.split("\n").find((line) => line.slice(line.indexOf(" ") + 1) === subject)?.split(" ")[0];
-  if (merge === undefined) return note(`main's first-parent line holds no merge commit "${subject}"`);
+  if (merge === undefined) return note(`${MAIN_BRANCH}'s first-parent line holds no merge commit "${subject}"`);
   const read = mergeChanges(tr.deps.root, merge, tr.deps.gitRaw);
   return read.ok ? { changes: read.changes } : note(read.why);
 }
@@ -823,7 +824,7 @@ function mergeLanded(tr: QueueRun, id: string): boolean {
   if (past(tr, id, "merge")) return true;
   const { end } = narrow(tr.get(id), "finishing").life;
   if (end !== undefined && end.step !== "merge") return false;
-  return tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", end?.tip ?? runBranch(id), "main").ok;
+  return tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", end?.tip ?? runBranch(id), MAIN_BRANCH).ok;
 }
 
 /**
@@ -835,7 +836,7 @@ function endCommits(tr: QueueRun, id: string): { main: string; tip: string } {
     const r = tr.deps.git(tr.deps.root, "rev-parse", "--verify", "--quiet", ref);
     return r.ok && r.out !== "" ? r.out : ref;
   };
-  return { main: read("main"), tip: read(runBranch(id)) };
+  return { main: read(MAIN_BRANCH), tip: read(runBranch(id)) };
 }
 
 /**
@@ -851,18 +852,35 @@ function beginEnd(tr: QueueRun, id: string, step: JournalStep): void {
 
 /**
  * The rebases onto main with their verify, then the merge commit, in the merge lock, each begun in the story's journal
- * (`beginEnd`). Each rebase brings the worktree's node_modules in step with its lockfile (`syncWorktree`) before the
+ * (`beginEnd`). Each rebase brings the worktree in step with the settings' setup (`syncWorktree`) before the
  * verify. A verify the rebase made owed is begun before its stop check, so a merge stopped at or in that verify
  * (`stories` 0, a failed verify) runs it first when it goes on, with no rebase while main has not moved again; when main
  * has, the rebase runs and the verify stays owed after it. A merge begun and stopped before its commit (a dirty main, a
  * refused `git merge`) owes a verify again only when the branch tip moved since it began, a rebase made after it.
  * Once a full verify has passed in this pass, a later round's verify checks what main brought since (`verifyAfterRebase`),
  * unless that round's rebase had a conflict to settle, whose lines no verify has seen.
+ *
+ * Each extra check of the project (`extraCheck`) is owed once per merge whether or not a verify is, since what it checks
+ * is the branch's own change: a merge owes it until one begun its `merge` step on the tip it has now. A rebase that
+ * brings a change that it or the whole check reads, or a fix that moves the tip, makes it owed again. Its own fix makes
+ * the full verify owed, as its lines are ones no verify has seen; a second one with no rebase between stops the story,
+ * since the checks' fixes are then undoing each other.
  */
 async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void> {
   const branch = runBranch(id);
+  // Read once, so that each extra check is the same object through every round.
+  const { checks } = tr.deps.project();
   const { end } = narrow(tr.get(id), "finishing").life;
-  let owed = end?.step === "verify" || (end?.step === "merge" && endCommits(tr, id).tip !== end.tip);
+  // The merge step is begun only once every check has passed, so one begun on this tip owes none.
+  const checked = end?.step === "merge" && endCommits(tr, id).tip === end.tip;
+  let owed = end?.step === "verify" || (end?.step === "merge" && !checked);
+  let extras: readonly ExtraCheck[] = checked ? [] : checks.extra;
+  const fixed = new Set<ExtraCheck>();
+  const movesTip = async (check: () => Promise<void>): Promise<boolean> => {
+    const { tip } = endCommits(tr, id);
+    await check();
+    return endCommits(tr, id).tip !== tip;
+  };
   // A full verify has passed in this pass, and main's commit it took in, once main has moved past it.
   let verified = false;
   let since: string | null = null;
@@ -870,29 +888,45 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
   // the rebase or the verify; each time one has, rebase again, up to MERGE_REBASES rounds.
   for (let rebases = 0; ; ) {
     const moved = mainMoved(tr, id);
-    if (!moved && !owed) break;
+    if (!moved && !owed && !extras.length) break;
     if (moved) {
       rebases++;
-      if (rebases > MERGE_REBASES) return stop(tr, id, `main moved past ${branch} during each of ${MERGE_REBASES} rebases; resume to rebase again`, "story");
-      if (rebases > 1) tr.deps.log(`run-queue: ${id} main moved during the rebase or the verify; rebasing again (round ${rebases} of ${MERGE_REBASES})`);
+      if (rebases > MERGE_REBASES) return stop(tr, id, `${MAIN_BRANCH} moved past ${branch} during each of ${MERGE_REBASES} rebases; resume to rebase again`, "story");
+      if (rebases > 1) tr.deps.log(`run-queue: ${id} ${MAIN_BRANCH} moved during the rebase or the verify; rebasing again (round ${rebases} of ${MERGE_REBASES})`);
       beginEnd(tr, id, "rebase");
-      await checkStop(tr, id, "the rebase onto main");
+      await checkStop(tr, id, `the rebase onto ${MAIN_BRANCH}`);
       const { base, changed, settled } = await rebaseOntoMain(tr, id, cwd, "rebase");
       since ??= base;
       if (settled) verified = false;
-      if (buildReads(changed)) owed = true;
-    } else {
-      // The verify an earlier, stopped pass owed after its rebase, measured as part of the rebase.
+      if (checkReads(checks.full.ignores, changed)) {
+        owed = true;
+        extras = checks.extra;
+      } else extras = checks.extra.filter((extra) => extras.includes(extra) || changed.some((path) => matchesAny(extra.paths, path)));
+      fixed.clear();
+    } else if (owed) {
+      // The verify an earlier, stopped pass owed after its rebase, or an extra check's fix made owed, measured as part of the rebase.
       tr.begin(id, cwd, "rebase");
     }
     if (owed) {
       // Begun again after each rebase, so the entry holds the tip the verify checks.
       beginEnd(tr, id, "verify");
-      await checkStop(tr, id, "the verify after the rebase");
-      await verifyAfterRebase(tr, id, cwd, verified ? since : null);
+      await checkStop(tr, id, "the check after the rebase");
+      const verify = () => verifyAfterRebase(tr, id, cwd, verified ? since : null);
+      if (!checks.extra.length) await verify();
+      else if (await movesTip(verify)) extras = checks.extra;
       owed = false;
       verified = true;
       since = null;
+    }
+    while (extras.length && !owed) {
+      const extra = extras[0]!;
+      extras = extras.slice(1);
+      if (!(await movesTip(() => extraCheck(tr, id, cwd, extra)))) continue;
+      if (fixed.has(extra)) return stop(tr, id, `the check ${extra.name} needed a second fix after another check's own, so the fixes undo each other; settle them on the run branch`, "story");
+      fixed.add(extra);
+      owed = true;
+      verified = false;
+      extras = checks.extra.filter((other) => other !== extra);
     }
     // In the worktree, before the fold, so both readings land in main's usage history with the run's others.
     spend(tr, id);
@@ -905,12 +939,12 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
   beginEnd(tr, id, "merge");
   // A merge commit groups the run on main (`git log --first-parent`, `git revert -m 1`); the loop above left main an
   // ancestor, so the commit adds nothing the verify did not see.
-  tr.deps.log(`run-queue: ${id} merging ${branch} into main`);
+  tr.deps.log(`run-queue: ${id} merging ${branch} into ${MAIN_BRANCH}`);
   // A file the branch changes that is dirty or untracked in the main checkout makes git refuse the merge: wait for a
   // hand session to commit or drop it, then stop naming the files.
   const clean = awaitClean(tr.deps.gitRaw, tr.deps.root, branch, { tries: DIRTY_TRIES, pauseMs: DIRTY_PAUSE_MS, sleep: tr.deps.pause });
-  if (!clean.ok) return stop(tr, id, `main has uncommitted changes to files the branch changes: ${clean.paths.join(", ")}`, "story");
-  if (clean.ok && clean.unread) tr.deps.log(`run-queue: ${id} main's dirty files unread before the merge (${clean.unread}); merging anyway`);
+  if (!clean.ok) return stop(tr, id, `${MAIN_BRANCH} has uncommitted changes to files the branch changes: ${clean.paths.join(", ")}`, "story");
+  if (clean.ok && clean.unread) tr.deps.log(`run-queue: ${id} ${MAIN_BRANCH}'s dirty files unread before the merge (${clean.unread}); merging anyway`);
   const merge = gitMain(tr, "merge", "--no-ff", "--no-edit", "-m", `${id}: merge ${branch}`, branch);
   if (!merge.ok) return stop(tr, id, `git merge --no-ff ${branch} refused: ${merge.out}`, "runner");
   logAreaNotes(tr, id);
@@ -926,7 +960,7 @@ async function mergeCommit(tr: QueueRun, id: string, cwd: string): Promise<void>
  */
 function logAreaNotes(tr: QueueRun, id: string): void {
   const note = (line: string) => tr.deps.log(`run-queue: note: ${line}`);
-  const read = readOwnChanges(tr.deps.root, "main^1..main^2", tr.deps.gitRaw);
+  const read = readOwnChanges(tr.deps.root, `${MAIN_BRANCH}^1..${MAIN_BRANCH}^2`, tr.deps.gitRaw);
   if (!read.ok) return note(`${id}'s areas were not checked after the merge: ${read.why}`);
   let backlog: Backlog;
   try {
@@ -939,46 +973,100 @@ function logAreaNotes(tr: QueueRun, id: string): void {
   for (const line of undeclaredAreaLines(backlog, story, read.weights)) note(line);
 }
 
+/** An extra check of the project's settings. */
+type ExtraCheck = ProjectSettings["checks"]["extra"][number];
+
+/** A check the merge owes (`fixOnce`): its command, how the log and a stop's reason name it, when it ran, and the end of the names of its log and its fix's files. */
+type MergeCheck = { command: readonly string[]; spec: RunSpec; what: string; at: string; tag: string };
+
+/** Where the merge's check with `tag` leaves its output, from the run worktree. */
+const mergeLog = (tag: string): string => tmpRel("logs", `merge-${tag}.log`);
+
+/** Runs a check of the merge in run worktree `cwd`, with `since` for one that names it: the exit code. */
+function runMergeCheck(tr: QueueRun, cwd: string, { command, spec, tag }: Pick<MergeCheck, "command" | "spec" | "tag">, since?: string): Promise<number> {
+  const values = { main: tr.deps.project().mainBranch, result: join(cwd, CHECK_RESULT), ...(since === undefined ? {} : { since }) };
+  return tr.deps.check(command, spec, { cwd, values, log: join(cwd, mergeLog(tag)) });
+}
+
 /**
- * The verify the merge owes (`queues.md#the-merge`): the full one, or, with `since` (main's commit that the full verify
- * before it took in), `verify --since` it, the scoped check of the branch with what main brought after; the full verify
- * still runs when that check does not pass, so it alone decides a failure. A failure gets one fix, as the gate's does:
- * the run-merger agent fixes the cause on the run branch and commits, and the verify runs once more. A fix that stops,
- * writes no usable result, or leaves the verify failing stops the story; a fix's note is logged.
+ * The verify the merge owes (`queues.md#the-merge`): the project's whole check, or, with `since` (main's commit that the
+ * whole check before it took in), its narrower one of what changed since that commit, when it has one; the whole check
+ * still runs when that one does not pass, so it alone decides a failure, which gets one fix (`fixOnce`).
  */
 async function verifyAfterRebase(tr: QueueRun, id: string, cwd: string, since: string | null): Promise<void> {
-  const scoped = since !== null && (await tr.deps.npm(cwd, "verify", "--since", since));
-  if (since !== null && !scoped) tr.deps.log(`run-queue: ${id} the scoped check of what main brought since the full verify did not pass; the full verify runs`);
-  if (scoped || (await verifyPasses(tr, id, cwd))) return;
-  const failed = "the full verify failed after the rebase onto main";
-  const see = "see tmp/logs/verify-last.log in the run worktree";
+  const { full } = tr.deps.project().checks;
+  const tag = "verify";
+  if (since !== null && full.since !== undefined) {
+    if ((await runMergeCheck(tr, cwd, { command: full.since, spec: full, tag }, since)) === 0) return;
+    tr.deps.log(`run-queue: ${id} the narrower check of what ${MAIN_BRANCH} brought since the whole check did not pass; the whole check runs`);
+  }
+  await fixOnce(tr, id, cwd, { command: full.command, spec: full, what: "the whole check", at: `after the rebase onto ${MAIN_BRANCH}`, tag });
+}
+
+/**
+ * The project's extra check `extra`, when the run branch changes one of its paths; else it runs nothing. With no rebase
+ * or other check before it in its round, it asks for a stop first and is measured as part of the rebase. Its fix begins
+ * the `verify` step first, so a merge stopped in the fix owes the whole check of its commits when it goes on.
+ */
+async function extraCheck(tr: QueueRun, id: string, cwd: string, extra: ExtraCheck): Promise<void> {
+  let changed: string[];
+  try {
+    // A rename listed by its new path alone would hide a file moved out of the check's paths.
+    changed = changedFiles(cwd, ["--no-renames", `${tr.deps.project().mainBranch}...HEAD`], tr.deps.gitRaw);
+    // fallback: an unread diff stops the story with git's message
+  } catch (e) {
+    return stop(tr, id, `the paths ${runBranch(id)} changes could not be read for the check ${extra.name}: ${(e as Error).message}`, "story");
+  }
+  if (!changed.some((path) => matchesAny(extra.paths, path))) return;
+  if (!tr.open.has(id)) {
+    await checkStop(tr, id, `the check ${extra.name}`);
+    tr.begin(id, cwd, "rebase");
+  }
+  const tag = `extra-${extra.name.replace(/[^\w.-]+/g, "-")}`;
+  await fixOnce(tr, id, cwd, { command: extra.command, spec: extra, what: `the check ${extra.name}`, at: "before the merge", tag }, () => beginEnd(tr, id, "verify"));
+}
+
+/**
+ * Runs `check` in story `id`'s run worktree `cwd`. A failure gets one fix, as the gate's does: the run-merger agent fixes
+ * the cause on the run branch and commits, and the check runs once more. A fix that stops, writes no usable result, or
+ * leaves the check failing stops the story; a fix's note is logged. `fixing` runs before the fix starts.
+ */
+async function fixOnce(tr: QueueRun, id: string, cwd: string, check: MergeCheck, fixing?: () => void): Promise<void> {
+  if (await checkPasses(tr, id, cwd, check)) return;
+  const { command, what, tag } = check;
+  const failed = `${what} failed ${check.at}`;
+  const see = `see ${mergeLog(tag)} in the run worktree`;
+  fixing?.();
   tr.deps.log(`run-queue: ${id} ${failed}; the run-merger agent fixes it once`);
-  const launch = { role: "run-merger", id, tag: "verify" } as const;
+  const launch = { role: "run-merger", id, tag } as const;
   const result = resultPath(cwd, launch);
   const s = tr.settings;
-  const run = await tr.deps.agent({ ...launch, ...checkerAgent(s), cwd, prompt: verifyFixPrompt(id, cwd, result), ...sessionTransport(tr) });
+  const { checks, mainBranch: main } = tr.deps.project();
+  const text = (argv: readonly string[]): string => commandText(fillCommand(argv, { main, worktree: cwd, result: join(cwd, CHECK_RESULT), files: ["FILE"] }));
+  const prompt = checkFixPrompt(id, cwd, result, { what: text(command), at: check.at, log: mergeLog(tag), result: CHECK_RESULT, quick: checks.quick ? text(checks.quick.command) : null, rerun: checks.rerun ? text(checks.rerun.command) : null });
+  const run = await tr.deps.agent({ ...launch, ...checkerAgent(s), cwd, prompt, ...sessionTransport(tr) });
   queueRunSession(tr, id, run.session);
   if (run.result === null) return stop(tr, id, `${failed}, and the run merger's fix wrote no result; ${see}, and ${run.log}`, "story");
   const parsed = verifyFixSchema.safeParse(run.result);
   if (!parsed.success) return stop(tr, id, `${failed}, and the run merger's fix: ${unusable(result, parsed.error)}; see ${run.log}`, "story");
   const { outcome, note } = parsed.data;
   if (outcome !== "fixed") return stop(tr, id, `${failed}, and the run merger's fix needs the user: ${note ?? `see ${run.log}`}`, "story");
-  if (!(await verifyPasses(tr, id, cwd))) return stop(tr, id, `${failed}, and failed again after the run merger's fix; ${see}`, "story");
-  tr.deps.log(`run-queue: ${id} the verify passes after the run merger's fix${note ? `: ${note}` : ""}`);
+  if (!(await checkPasses(tr, id, cwd, check))) return stop(tr, id, `${failed}, and failed again after the run merger's fix; ${see}`, "story");
+  tr.deps.log(`run-queue: ${id} ${what} passes after the run merger's fix${note ? `: ${note}` : ""}`);
 }
 
 /**
- * Whether the full verify passes in story `id`'s run worktree `cwd`. One that gives up waiting for memory
- * (`LOW_MEMORY`) checked nothing, so there is nothing to fix: it runs once more, which waits for the memory again
- * (`HEAVY_MEMORY_WAIT_MS`), and a second give-up stops the story, whose resume runs the verify it still owes.
+ * Whether `check` passes in story `id`'s run worktree `cwd`. One that gives up waiting for memory (`LOW_MEMORY`) checked
+ * nothing, so there is nothing to fix: it runs once more, which waits for the memory again (`HEAVY_MEMORY_WAIT_MS`), and
+ * a second give-up stops the story, whose resume runs the check it still owes.
  */
-async function verifyPasses(tr: QueueRun, id: string, cwd: string): Promise<boolean> {
-  let exit = await tr.deps.npmExit(cwd, "verify");
+async function checkPasses(tr: QueueRun, id: string, cwd: string, check: MergeCheck): Promise<boolean> {
+  let exit = await runMergeCheck(tr, cwd, check);
   if (exit === LOW_MEMORY) {
-    tr.deps.log(`run-queue: ${id} the full verify gave up waiting for memory and checked nothing; it runs once more`);
-    exit = await tr.deps.npmExit(cwd, "verify");
+    tr.deps.log(`run-queue: ${id} ${check.what} gave up waiting for memory and checked nothing; it runs once more`);
+    exit = await runMergeCheck(tr, cwd, check);
   }
-  if (exit === LOW_MEMORY) return stop(tr, id, "the full verify gave up waiting for memory twice after the rebase onto main, so nothing was checked; resume once the machine has memory free", "story");
+  if (exit === LOW_MEMORY) return stop(tr, id, `${check.what} gave up waiting for memory twice ${check.at}, so nothing was checked; resume once the machine has memory free`, "story");
   return exit === 0;
 }
 
@@ -991,29 +1079,29 @@ export const MERGE_REBASES = 3;
 
 /** Whether local main has commits story `id`'s run branch lacks. */
 export function mainMoved(tr: QueueRun, id: string): boolean {
-  return !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", runBranch(id)).ok;
+  return !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", MAIN_BRANCH, runBranch(id)).ok;
 }
 
 /**
  * Rebases the run branch onto local main, measured as `step`; on a conflict the run-merger agent settles it, or the
- * runner stops for the user. A clean rebase or the merger's then brings the worktree's node_modules in step with its
- * lockfile (`syncWorktree`), before any verify. Returns the branch's old base, the paths main changed since it, and
+ * runner stops for the user. A clean rebase or the merger's then brings the worktree in step with the settings'
+ * setup (`syncWorktree`), before any verify. Returns the branch's old base, the paths main changed since it, and
  * whether the run merger settled a conflict. The caller ends the step.
  */
 export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: SpentStep): Promise<{ base: string; changed: string[]; settled: boolean }> {
   const branch = runBranch(id);
-  tr.deps.log(`run-queue: ${id} rebasing ${branch} onto main (${step})`);
+  tr.deps.log(`run-queue: ${id} rebasing ${branch} onto ${MAIN_BRANCH} (${step})`);
   tr.begin(id, cwd, step);
-  const base = tr.deps.git(cwd, "merge-base", "main", "HEAD");
-  if (!base.ok) return stop(tr, id, `git merge-base main HEAD failed before the rebase onto main: ${base.out}`, "story");
+  const base = tr.deps.git(cwd, "merge-base", MAIN_BRANCH, "HEAD");
+  if (!base.ok) return stop(tr, id, `git merge-base ${MAIN_BRANCH} HEAD failed before the rebase onto ${MAIN_BRANCH}: ${base.out}`, "story");
   let changed: string[];
   try {
-    changed = changedFiles(tr.deps.root, [base.out, "main"], tr.deps.gitRaw);
+    changed = changedFiles(tr.deps.root, [base.out, MAIN_BRANCH], tr.deps.gitRaw);
     // fallback: an unread diff stops the story with git's message
   } catch (e) {
-    return stop(tr, id, `the paths main changed could not be read before the rebase: ${(e as Error).message}`, "story");
+    return stop(tr, id, `the paths ${MAIN_BRANCH} changed could not be read before the rebase: ${(e as Error).message}`, "story");
   }
-  const rebase = tr.deps.git(cwd, "rebase", "main");
+  const rebase = tr.deps.git(cwd, "rebase", MAIN_BRANCH);
   if (rebase.ok) {
     await syncWorktree(tr, id, cwd);
     return { base: base.out, changed, settled: false };
@@ -1021,18 +1109,18 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   const conflicts = rebase.reason === "conflict" ? conflictsOf(tr, id, cwd, base.out, changed) : null;
   // A rebase refused before it began leaves nothing to abort; the abort's own failure says nothing more.
   void tr.deps.git(cwd, "rebase", "--abort");
-  if (rebase.reason !== "conflict") return stop(tr, id, `git rebase main failed (${rebase.reason}): ${rebase.out}`, "story");
+  if (rebase.reason !== "conflict") return stop(tr, id, `git rebase ${MAIN_BRANCH} failed (${rebase.reason}): ${rebase.out}`, "story");
   tr.deps.log(`run-queue: ${id} rebase conflicted${conflicts ? ` on ${conflicts.paths.join(", ")}` : ""}; the run-merger agent takes over`);
   const result = resultPath(cwd, { id, role: "run-merger" });
   const s = tr.settings;
   const lineFields = conflicts ? { lineFields: { conflicts } } : {};
   const run = await tr.deps.agent({ role: "run-merger", id, ...checkerAgent(s), cwd, prompt: mergerPrompt(id, cwd, result), ...lineFields, ...sessionTransport(tr) });
   queueRunSession(tr, id, run.session);
-  if (run.result === null) return stop(tr, id, `the rebase onto main needs the user: see ${run.log}`, "story");
+  if (run.result === null) return stop(tr, id, `the rebase onto ${MAIN_BRANCH} needs the user: see ${run.log}`, "story");
   const parsed = mergerResultSchema.safeParse(run.result);
   if (!parsed.success) return stop(tr, id, `the run merger's result: ${unusable(result, parsed.error)}; see ${run.log}`, "story");
   const merged: MergerResult = parsed.data;
-  if (merged.outcome !== "rebased") return stop(tr, id, `the rebase onto main needs the user: ${merged.note ?? `see ${run.log}`}`, "story");
+  if (merged.outcome !== "rebased") return stop(tr, id, `the rebase onto ${MAIN_BRANCH} needs the user: ${merged.note ?? `see ${run.log}`}`, "story");
   await syncWorktree(tr, id, cwd);
   return { base: base.out, changed, settled: true };
 }
@@ -1051,12 +1139,12 @@ function conflictsOf(tr: QueueRun, id: string, cwd: string, base: string, mainPa
 }
 
 /**
- * Brings story `id`'s run worktree `cwd` in step with its own package-lock.json (scripts/lib/node-modules-sync.ts): a
- * stale linked node_modules is unlinked and `npm ci` gives the worktree its own. Called when no phase runs there; a
- * failed `npm ci` stops the story.
+ * Brings story `id`'s run worktree `cwd` in step with the settings' `checks.setup` (scripts/lib/setup-sync.ts): when it
+ * is out of step, a linked folder that the setup fills is unlinked and the worktree gets its own. Called when no phase
+ * runs there; a failed setup stops the story.
  */
 export async function syncWorktree(tr: QueueRun, id: string, cwd: string): Promise<void> {
-  const synced = await syncCheckout({ log: (line) => tr.deps.log(line), npmCi: (checkout, log) => tr.deps.npmCi(checkout, log) }, id, cwd, npmCiLog(tr.deps.root, id));
+  const synced = await syncCheckout(tr.deps, `run-queue: ${id}`, cwd, setupLog(tr.deps.root, id));
   if (!synced.ok) return stop(tr, id, synced.reason, "story");
 }
 
@@ -1078,7 +1166,7 @@ export async function rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, p
   }
   // Only a tracked change holds the rebase off: an untracked file rides along.
   if (entries.some((e) => e.code !== "??")) {
-    tr.deps.log(`run-queue: ${id} main moved, but the run worktree has uncommitted changes; the rebase waits for a later phase`);
+    tr.deps.log(`run-queue: ${id} ${MAIN_BRANCH} moved, but the run worktree has uncommitted changes; the rebase waits for a later phase`);
     return;
   }
   tr.moved(id, "rebase-started");

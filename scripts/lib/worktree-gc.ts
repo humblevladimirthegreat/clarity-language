@@ -15,9 +15,8 @@ import { storeFor } from "./backlog-store-for.ts";
 import { processCwds } from "./machine-load-checkouts.ts";
 import type { GitResult, GitRun } from "./git-run.ts";
 import { statusEntries } from "./git-status.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
-/** The branch a worktree's commits must reach (or have an equivalent on) to count as merged. */
-const MAIN_BRANCH = "main";
 /** Where a detached HEAD no ref holds is kept before its worktree goes: `<prefix><YYYY-MM-DD>/<slug>`. */
 export const ARCHIVE_PREFIX = "refs/archive/worktrees/";
 /** Days an archive ref is kept before `gc --write` deletes it. */
@@ -210,7 +209,7 @@ export function planGc(opts: GcOptions): GcEntry[] {
     if (idleDays < o.idleDays) return { kind: "keep", why: `active ${idleDays < 1 ? "today" : `${Math.floor(idleDays)} day(s) ago`}` };
     if (changed.length) return { kind: "report", why: `${changed.length} uncommitted file(s), idle ${Math.floor(idleDays)} days`, files: changed };
     if (merged(main, entry.head, gitRun)) {
-      return { kind: "remove", why: entry.branch ? "merged into main" : "detached, merged into main", deleteBranch: entry.branch !== undefined, archive: null, unlock };
+      return { kind: "remove", why: entry.branch ? `merged into ${MAIN_BRANCH}` : `detached, merged into ${MAIN_BRANCH}`, deleteBranch: entry.branch !== undefined, archive: null, unlock };
     }
     if (entry.branch) return { kind: "remove", why: `not merged; branch ${entry.branch} kept`, deleteBranch: false, archive: null, unlock };
     if (referenced(main, entry.head, gitRun)) return { kind: "remove", why: "detached, its commit on a ref", deleteBranch: false, archive: null, unlock };
@@ -301,7 +300,7 @@ export function planBranches(main: string, live: LiveStories, gitRun: GitRun): B
 
 /** One line per branch entry. */
 export function branchLines(entries: BranchEntry[]): string[] {
-  return entries.map(({ branch, action }) => (action.kind === "delete" ? `delete  branch ${branch} (merged into main, no worktree)` : `keep    branch ${branch} (${action.why})`));
+  return entries.map(({ branch, action }) => (action.kind === "delete" ? `delete  branch ${branch} (merged into ${MAIN_BRANCH}, no worktree)` : `keep    branch ${branch} (${action.why})`));
 }
 
 /** Deletes the `delete` branches; a failed one is reported and the rest go on. */

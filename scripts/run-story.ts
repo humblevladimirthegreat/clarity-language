@@ -2,7 +2,7 @@
 // or claims one for the session that builds it (docs/meta/procedures/session-builds.md): the
 // cloud launch, the cloud run itself, the story's watcher and its landing, a held launch's cancel, the claim with its
 // stop, release and landing, and the status of both. The command line's spec, which the help prints, is `cli` below.
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createWriteStream, mkdirSync } from "node:fs";
 import { constants as osConstants } from "node:os";
 import { dirname, relative } from "node:path";
@@ -12,6 +12,7 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { CliRefusal, type CliIo, defineCli } from "../src/define-cli.mjs";
 import { checkoutAt, mainCheckout, runCheckout, type MainCheckout } from "./lib/checkouts.ts";
 import { logStamp } from "./lib/run-queue-args.ts";
+import { readProjectSettings, settingsRefusal } from "./lib/project-settings.ts";
 import { ownSettings, queueDeps } from "./lib/run-queue-deps.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { merge } from "./lib/run-queue-phases.ts";
@@ -19,6 +20,7 @@ import { makeWorktree, readUsage, worktreePath } from "./lib/run-queue-procs.ts"
 import { git, gitRaw, type GitRun } from "./lib/git-run.ts";
 import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { storedSettings } from "./lib/runner-settings-store.ts";
+import { realSetup } from "./lib/setup-sync.ts";
 import { catchSigterm, runInCloud } from "./lib/run-story-deps.ts";
 import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
 import { cancel, launch, type LaunchDeps, type StoryArgs } from "./lib/run-story-launch.ts";
@@ -34,8 +36,9 @@ import { backupLine, backupMain } from "./lib/push-main.ts";
 import { runnerLogPath } from "./lib/runner-lock.ts";
 import { unitCap } from "./lib/unit-cap.ts";
 import { QueueRun } from "./run-queue.ts";
-import { runBranch, storyId } from "./lib/plan-paths.ts";
+import { DONE_STORIES_DIR, runBranch, RUN_STATE_DIR, STORIES_DIR, storyId } from "./lib/plan-paths.ts";
 import { spend } from "./lib/run-queue-taken-up.ts";
+import { MAIN_BRANCH } from "./lib/this-project.ts";
 
 /** The flag that picks each mode. */
 const MODES = { cloud: "launch", "in-cloud": "in-cloud", watch: "watch", land: "land", cancel: "cancel", status: "status", session: "session" } as const;
@@ -61,8 +64,8 @@ export const cli = defineCli({
         "that is not ready for the cloud (not marked cloud-safe, done, already in the cloud, or not ready but for its\n" +
         "priority), whose file has uncommitted changes, or with a routine key missing from .env. When the slot checks\n" +
         "keep it back beside a story under way, hold it: mark it held in the backlog's store and start its watcher,\n" +
-        "which fires it once those stories land; exit 0, pushing and firing nothing. Else push `main` when it is ahead\n" +
-        "of `origin/main` (never pull or rebase it), push `run/<id>` with the story's record, fire the routine once with\n" +
+        `which fires it once those stories land; exit 0, pushing and firing nothing. Else push \`${MAIN_BRANCH}\` when it is ahead\n` +
+        `of \`origin/${MAIN_BRANCH}\` (never pull or rebase it), push \`run/<id>\` with the story's record, fire the routine once with\n` +
         "`<id>` (and `--ceiling N`), never retried (a refused push exits 2, a failed fire 1), record the session in the\n" +
         "store, start the story's watcher detached, and print the session URL and the watcher's log",
     },
@@ -70,22 +73,22 @@ export const cli = defineCli({
       type: "boolean",
       help:
         "the run, in the cloud session: refuse with `payload rejected` and exit 2, before anything else, unless the line\n" +
-        "matches the payload's pattern and names a story in docs/backlog/stories/; run `npm ci` when node_modules is\n" +
+        `matches the payload's pattern and names a story in ${STORIES_DIR}/; run the project's setup when the clone is\n` +
         "missing; then the runner's steps on the one story, with --resume semantics (a recorded stop is cleared and\n" +
         "logged), in the clone, which is the main checkout and the run worktree at once, on `run/<id>` (from\n" +
-        "`origin/run/<id>` when the branch is there, a re-fire after a lost session, else `origin/main`); push the branch\n" +
+        `\`origin/run/<id>\` when the branch is there, a re-fire after a lost session, else \`origin/${MAIN_BRANCH}\`); push the branch\n` +
         "after the plan, each phase and at the end; at `finishing` run the audit and the retro, or the retro gate's skip,\n" +
         "and no optimize (the watcher runs it after the landing), push and exit 0; a stop or a park is recorded, pushed,\n" +
         "and exits 3. Its output goes to the runner's log\n" +
         "(tmp/logs/queue/runner.log) as the runner's launcher writes it, and each story-level line to\n" +
-        "docs/plans/run-state/<id>/cloud.log on the branch",
+        `${RUN_STATE_DIR}/<id>/cloud.log on the branch`,
     },
     watch: {
       type: "boolean",
       help:
         "the story's watcher, local, which the launch starts: poll `run/<id>` on `origin` every 5 minutes and log its\n" +
         "status, phase and any stop; land the story when it says `finishing` with the retro recorded (the existing\n" +
-        "`merge` under the merge lock, then push `main`, delete `origin/run/<id>`, take the story out of the cloud,\n" +
+        `\`merge\` under the merge lock, then push \`${MAIN_BRANCH}\`, delete \`origin/run/<id>\`, take the story out of the cloud,\n` +
         "then, after a retro that exited 0, run `npm run optimize -- <id>` (tmp/logs/queue/optimize-<id>.log), recorded\n" +
         "in the story's `spent`, whose failure is only logged; exit 0); a stop on the branch or a failed landing is\n" +
         "recorded, keeps the story in the cloud and exits 3",
@@ -97,16 +100,16 @@ export const cli = defineCli({
         "from the record; refuses unless it says `finishing` with no stop. On a story a session build claimed,\n" +
         "land the claim from its run worktree: record the build's cost, run the retro gate with the build as one phase\n" +
         "and write the retro pack when it runs the retro, then, under the landing and merge locks, rebase, verify and\n" +
-        "merge as the runner does, close the story (its file to docs/backlog/done/, `done`, the run state folded,\n" +
-        "worktree and `run/<id>` removed), push `main`, delete `origin/run/<id>` if it is there, drop the claim, back the\n" +
+        `merge as the runner does, close the story (its file to ${DONE_STORIES_DIR}/, \`done\`, the run state folded,\n` +
+        `worktree and \`run/<id>\` removed), push \`${MAIN_BRANCH}\`, delete \`origin/run/<id>\` if it is there, drop the claim, back the\n` +
         "store up and print the retro pack's path; each step is journaled, so a landing run again goes on after its last\n" +
         "step done, and a failure is recorded as the claim's stop (exit 3), the story staying claimed",
     },
     "no-push": {
       type: "boolean",
       help:
-        "with --land: land with no push: `main` stays ahead of `origin/main`, `origin/run/<id>` is not deleted, and the\n" +
-        "store is not backed up (its backup pushes); `git push origin main` and `npm run backlog -- backup` do them later",
+        `with --land: land with no push: \`${MAIN_BRANCH}\` stays ahead of \`origin/${MAIN_BRANCH}\`, \`origin/run/<id>\` is not deleted, and the\n` +
+        `store is not backed up (its backup pushes); \`git push origin ${MAIN_BRANCH}\` and \`npm run backlog -- backup\` do them later`,
     },
     cancel: {
       type: "boolean",
@@ -186,7 +189,7 @@ export const cli = defineCli({
     ],
     1: [
       "the routine's fire failed",
-      "in the cloud: `npm ci` failed, or `run/<id>` could not be checked out",
+      "in the cloud: the project's setup failed, or `run/<id>` could not be checked out",
       "the cloud run's child could not start",
       "a watcher on code at another store version could not start a fresh one",
     ],
@@ -336,11 +339,17 @@ const IN_CLOUD_CHILD_ENV = "RUN_STORY_CHILD";
  * in the clone, with the SIGTERM of the session ending caught as the stop that `cloudDeps` reads.
  */
 async function inCloud(args: Extract<StoryArgs, { mode: "in-cloud" }>): Promise<number> {
+  const unusable = settingsRefusal(REPO_ROOT);
+  if (unusable !== null) {
+    console.error(`run-story: ${unusable}`);
+    return 2;
+  }
   if (process.env[IN_CLOUD_CHILD_ENV] === "1") {
     catchSigterm();
     return runInCloud(mainCheckout(REPO_ROOT), args, {
       git,
-      install: (root) => spawnSync("npm", ["ci"], { cwd: root, stdio: ["ignore", "inherit", "inherit"] }).status === 0,
+      project: () => readProjectSettings(REPO_ROOT),
+      setup: realSetup,
       usage: readUsage,
       log: (line) => console.log(`${logStamp()} ${line}`),
     });

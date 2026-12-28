@@ -198,7 +198,7 @@ export function stepLine(step: DoneStep): StepLine {
     parts.push(peakCell(step.peak, step.warned, agents));
   }
   if (step.changes !== null) {
-    const rebase = step.step.startsWith("rebase") ? "a rebase's stats include the commits it brought in from main" : null;
+    const rebase = step.step.startsWith("rebase") ? "a rebase's stats include the commits it brought in from the main branch" : null;
     parts.push(cell(changesText(step.changes), [rebase, kindsTitle(step.changes.lines)].filter((t) => t !== null).join("\n") || null));
   }
   if (step.shared) parts.push(cell("shared", "its window reading covers another slot's work too", "warn"));

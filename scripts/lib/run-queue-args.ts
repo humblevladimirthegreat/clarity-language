@@ -235,6 +235,7 @@ export const QUEUE_SPEC = {
     2: [
       "a bad argument",
       "the runner is already running",
+      "the project's settings, .runner/project.json, are missing or lack one that is required; the message names it",
       "no limit: neither --stories nor --ceiling, and none in the runner's settings; or a Claude Code session's launch",
       "--stop or --reload refused: the store refused the settings command (a Claude Code session's, or no settings yet for --reload), or the story to stop after is not open",
       "--focus-epic refused: no epic file has that name, or the store refused it (a Claude Code session's)",

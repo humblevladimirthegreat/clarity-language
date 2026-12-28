@@ -8,9 +8,10 @@ import type { Park } from "./backlog-schemas.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { seedRoot } from "./backlog-store-seed.ts";
 import { EPICS_DIR, phaseName, storyId } from "./plan-paths.ts";
-import { blockedBy, carried, exceptCloudHolders, footprint, globMatch, HUB_PATHS, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, rankBlock, rankedNext, slotBlock, slotBlockers, touchesHub, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
+import { blockedBy, carried, exceptCloudHolders, footprint, mergeSafePatterns, Mutex, overlapPaths, parallelBlock, rankBlock, rankedNext, slotBlock, slotBlockers, touchesHub, withoutMergeSafe, workersLine } from "./run-queue-slots.ts";
 import { writeStoryFileOf } from "./run-queue-world.ts";
 import { tempCheckout } from "./temp-checkout.ts";
+import { PROJECT } from "./this-project.ts";
 import type { MainCheckout } from "./checkouts.ts";
 
 /** A phase's park of one decision, answered and lifted when `lifted`. */
@@ -67,20 +68,11 @@ describe("run-queue-slots", () => {
     if (root) rmSync(root, { recursive: true, force: true });
   });
 
-  it("matches globs: ** across folders, * within one, a trailing / as a folder", () => {
-    assert.ok(globMatch("src/**/*.generated.ts", "src/realize/tables.generated.ts"));
-    assert.ok(!globMatch("src/**/*.generated.ts", "src/realize/tables.ts"));
-    assert.ok(globMatch("data/lexicon-*.csv", "data/lexicon-core.csv"));
-    assert.ok(!globMatch("data/lexicon-*.csv", "data/sub/lexicon-core.csv"));
-    assert.ok(globMatch("docs/grammar/", "docs/grammar/cheat-sheets/x.md"));
-    assert.ok(!globMatch("docs/grammar/", "docs/meta/x.md"));
-  });
-
   it("tells which hubs an entry touches", () => {
     assert.ok(touchesHub("src/realize/", "src/**/*.generated.ts"));
     assert.ok(touchesHub("data/", "data/lexicon-*.csv"));
     assert.ok(!touchesHub("data/claritish-flows.json", "data/lexicon-*.csv"));
-    assert.ok(!HUB_PATHS.some((h) => touchesHub("docs/grammar/beginner/verbs.md", h)));
+    assert.ok(!PROJECT.shared.hubs.some((h) => touchesHub("docs/grammar/beginner/verbs.md", h)));
     assert.ok(touchesHub("package.json", "package.json"));
     assert.ok(!touchesHub("scripts/", "package.json"));
   });

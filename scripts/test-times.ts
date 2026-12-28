@@ -22,7 +22,7 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { mainCheckoutRoot } from "./lib/heavy-lock.mjs";
-import { AREAS, areaOf } from "./lib/story-areas.ts";
+import { AREAS, areaOf, isArea } from "./lib/story-areas.ts";
 import { aloneVerdict, areaLines, areaTimes, suiteSeconds, timeAlone } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { PROCESS_FILE, countAlone, formatProcessRecord, parseProcessRecord, readRunProcesses, updateProcessRecord } from "./lib/test-processes.ts";
@@ -70,7 +70,7 @@ const cli = defineCli({
     "raise-record": { type: "boolean", help: "as --write, but set the suite record to the run's total even when that raises it" },
     areas: {
       type: "boolean",
-      help: "instead print each area's test files, tests and seconds in the last full run, and the seconds of its tests over the\nhalf-second budget, allowed files included (areas from areaOf, scripts/lib/story-areas.ts)",
+      help: "instead print each area's test files, tests and seconds in the last full run, and the seconds of its tests over the\nhalf-second budget, allowed files included (areas from .runner/project.json)",
     },
     shards: {
       type: "boolean",
@@ -80,7 +80,7 @@ const cli = defineCli({
       type: "string",
       value: "AREA",
       bare: "all",
-      check: (value) => value === "all" || (AREAS as readonly string[]).includes(value) || `all or an area: ${AREAS.join(", ")}`,
+      check: (value) => value === "all" || isArea(value) || `all or an area: ${AREAS.join(", ")}`,
       help: "instead list each test file (of AREA, default all) whose imports reach the sentence parser, which npm test packs\napart from the rest, with the shortest chain of imports to it (scripts/lib/test-imports.ts)",
     },
     memory: {

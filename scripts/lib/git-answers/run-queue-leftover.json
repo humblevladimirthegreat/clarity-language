@@ -118,17 +118,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "b157d156f3f5892deb3033bf9bdd2efde34a8f90",
-          "tree": "3e453cfa879e7e34"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
@@ -900,17 +889,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "b157d156f3f5892deb3033bf9bdd2efde34a8f90",
-          "tree": "3e453cfa879e7e34"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
@@ -1678,17 +1656,6 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "3e453cfa879e7e34"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "b157d156f3f5892deb3033bf9bdd2efde34a8f90",
           "tree": "3e453cfa879e7e34"
         },
         {
@@ -2535,17 +2502,6 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "33e06722a0fc99c1"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "7a83a59ea67b5c9ccbebb8af17ea93ceecd7344f",
           "tree": "33e06722a0fc99c1"
         },
         {

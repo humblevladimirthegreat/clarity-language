@@ -20,13 +20,15 @@ import type { Transport } from "./run-queue-settings.ts";
 import type { RunLine, UsageReading } from "./full-runs-line.ts";
 import { gitHead, sessionLineStats } from "./git-line-stats.ts";
 import { gateRel } from "./phase-gate.ts";
+import type { RunSpec } from "./project-settings.ts";
 import { endFields, startFields } from "./run-line.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { mainCheckoutRoot } from "./token-report-story.ts";
 import { runBranch } from "./plan-paths.ts";
 import { checkoutAt } from "./checkouts.ts";
 import { type GitRun, gitRaw, type GitResult, git } from "./git-run.ts";
-import { seedWorktree } from "./verify-snapshot.ts";
+import { seedWorktree } from "./seed-worktree.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 export type AgentRole = "run-merger" | "retro" | "optimization-applier" | "auditor";
 
@@ -589,11 +591,11 @@ export function worktreePath(id: string, root = REPO_ROOT): string {
 /**
  * Makes and seeds the run worktree of a plan from `start` (`main` by default; a landing's `origin/run/<id>`)
  * (docs/meta/procedures/runs.md#running-in-a-worktree): branch `branch` (`run/<id>` by default),
- * node_modules and .venv linked, tmp/cache and tmp/state copied, and tmp/scratch made. The runner then checks the linked node_modules against
- * the worktree's own lockfile (`syncWorktree` of run-queue-phases.ts), which replaces the link with the worktree's own
- * when the lockfile needs it. `run` adds the worktree; default: the real git.
+ * seeded as the project's settings say (`seedWorktree`). The runner then checks what the worktree
+ * links against its own inputs of `checks.setup` (`syncWorktree` of run-queue-phases.ts), which replaces the link with the
+ * worktree's own when they need it. `run` adds the worktree; default: the real git.
  */
-export function makeWorktree(id: string, root = REPO_ROOT, branch: string = runBranch(id), start = "main", run: GitRun = git): GitResult {
+export function makeWorktree(id: string, root = REPO_ROOT, branch: string = runBranch(id), start = MAIN_BRANCH, run: GitRun = git): GitResult {
   const path = worktreePath(id, root);
   if (existsSync(path)) return { ok: true, out: `exists: ${path}` };
   // No upstream: a landing starts from `origin/run/<id>`, which its rewrite and rebase leave behind, and `git branch -d`
@@ -601,7 +603,6 @@ export function makeWorktree(id: string, root = REPO_ROOT, branch: string = runB
   const added = run(root, "worktree", "add", "--no-track", "-b", branch, path, start);
   if (!added.ok) return added;
   seedWorktree(root, path);
-  mkdirSync(join(path, "tmp", "scratch"), { recursive: true });
   return added;
 }
 
@@ -654,16 +655,11 @@ export function tick(ms: number, alive = false): Promise<void> {
   });
 }
 
-/** Runs an npm script in `cwd` and waits for it, in a process group of its own: its exit code, 127 when it did not start. Its output goes to this process's. */
-export async function npmExit(cwd: string, script: string, ...args: string[]): Promise<number> {
-  const child = track(spawn("npm", ["run", "-s", script, ...(args.length ? ["--", ...args] : [])], { cwd, env: childEnv(), stdio: ["ignore", "inherit", "inherit"], detached: true }));
-  return await new Promise<number>((resolve) => {
-    child.on("error", () => resolve(127));
-    child.on("close", (code) => resolve(code ?? 1));
-  });
+/** The command line of the runner's own script `script`, which moves with its code and is no check of the project's. */
+export function ownScript(script: string, ...args: string[]): string[] {
+  return ["npm", "run", "-s", script, ...(args.length ? ["--", ...args] : [])];
 }
 
-/** {@link npmExit}, true when the script exits 0. */
-export async function npmRun(cwd: string, script: string, ...args: string[]): Promise<boolean> {
-  return (await npmExit(cwd, script, ...args)) === 0;
-}
+/** How the runner runs a script of its own (`ownScript`). */
+export const OWN_RUN: RunSpec = { weight: "light", minutes: 120, env: {} };
+

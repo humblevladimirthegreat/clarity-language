@@ -61,7 +61,7 @@ function moveSelect(story: BacklogStoryView, item: BacklogItemView, live: boolea
   const targets = moveTargets(story, item.kind === "epic" ? item.name : null, epics, { elsewhere: live || claimed, refill });
   if (targets.length === 0) return null;
   const select = markWrites(el("select", "move-to"));
-  select.title = `Move ${story.id} to another epic, or make it a lone story; its file is committed on main`;
+  select.title = `Move ${story.id} to another epic, or make it a lone story; its file is committed on the main branch`;
   const prompt = el("option", undefined, "Move to…");
   prompt.value = "";
   prompt.disabled = true;

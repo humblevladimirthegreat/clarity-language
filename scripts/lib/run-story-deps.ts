@@ -14,13 +14,14 @@ import { parseStoryFile, type StoryFile } from "./backlog-files.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { openBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, forgetStore, provideStore, versionFor } from "./backlog-store-for.ts";
-import { lockDrift } from "./lock-drift.ts";
 import { runBranch, runRecordFile, STORIES_DIR, storyFile, storyId } from "./plan-paths.ts";
 import { queueDeps, ownSettings } from "./run-queue-deps.ts";
 import type { GitResult, GitRun } from "./git-run.ts";
 import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./run-queue-settings.ts";
 import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, defaultCeiling } from "./run-queue-state.ts";
 import { PAYLOAD_PATTERN } from "./run-story-fire.ts";
+import { setupLog, syncCheckout } from "./setup-sync.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 import { unitCap } from "./unit-cap.ts";
 
 /**
@@ -34,7 +35,7 @@ export function checkoutRun(root: Checkout, id: string, git: Deps["git"]): GitRe
   const fetched = git(root, "fetch", "origin");
   if (!fetched.ok) return fetched;
   const remote = `origin/${branch}`;
-  const from = git(root, "rev-parse", "--verify", "--quiet", remote).ok ? remote : "origin/main";
+  const from = git(root, "rev-parse", "--verify", "--quiet", remote).ok ? remote : `origin/${MAIN_BRANCH}`;
   return git(root, "checkout", "-B", branch, from);
 }
 
@@ -80,11 +81,6 @@ export function cloudLimits(ceiling: number): RunnerSettings {
   return { ...NO_STANDING, ...NO_RUN_KEYS, ceiling, stories: 1, transport: "process" };
 }
 
-/** True when the clone `root` has no `node_modules` or one out of step with its lockfile (`lockDrift`), so `npm ci` runs first. */
-export function needsInstall(root: Checkout): boolean {
-  return !existsSync(join(root, "node_modules")) || lockDrift(root).stale;
-}
-
 /** True when story `id` is in the backlog of `root` (`docs/backlog/stories/<id>.md`). */
 export function storyExists(root: Checkout, id: string): boolean {
   return existsSync(join(root, STORIES_DIR, `${id}.md`));
@@ -114,8 +110,9 @@ export function storyRefill(root: Checkout, id: string): boolean {
 /** What `runInCloud` drives, so tests can stand in for git, the install, the reading and the run. */
 export type CloudRunDeps = {
   git: Deps["git"];
-  /** Runs `npm ci` in `root`; false when it fails. */
-  install(root: string): boolean;
+  /** The project's settings, from the clone. */
+  project: Deps["project"];
+  setup: Deps["setup"];
   usage: Deps["usage"];
   log(line: string): void;
   /** The leaf cap of the run's deps: this machine's (`unitCap`) when not given. */
@@ -128,7 +125,7 @@ export type CloudRunDeps = {
  * `npm run run-story -- --in-cloud <id> [--ceiling N]` in the clone `root` (`cloud-runs.md#in-the-session`). The
  * payload is untrusted, so before anything else the line must match `PAYLOAD_PATTERN` and name a story in the
  * backlog, else it is refused with `payload rejected` and exit 2; a refill (`storyRefill`), even one marked cloud-safe,
- * and a story not marked cloud-safe (`"cloud": true`) are refused with exit 2 too. Then `npm ci` when `node_modules` is missing or out of step with the lockfile, and
+ * and a story not marked cloud-safe (`"cloud": true`) are refused with exit 2 too. Then the settings' `checks.setup` when the clone is out of step with it, and
  * `run/<id>` checked out (`checkoutRun`); a failure of either exits 1. The ceiling is `--ceiling`, else the runner's
  * default from a reading taken now. The run is the runner's single-story mode with `--resume` semantics, so a re-fire
  * after a lost session clears and logs a recorded stop and carries on from the branch.
@@ -154,12 +151,10 @@ export async function runInCloud(root: Checkout, args: { id: string; ceiling: nu
     deps.log(`run-story: ${id} is not marked cloud-safe ("cloud": true in its frontmatter); not run`);
     return 2;
   }
-  if (needsInstall(root)) {
-    deps.log("run-story: node_modules missing or out of step with package-lock.json, running npm ci");
-    if (!deps.install(root)) {
-      deps.log("run-story: npm ci failed");
-      return 1;
-    }
+  const synced = await syncCheckout(deps, "run-story:", root, setupLog(root, null));
+  if (!synced.ok) {
+    deps.log(`run-story: ${synced.reason}`);
+    return 1;
   }
   const branch = runBranch(id);
   const checkout = checkoutRun(root, id, deps.git);

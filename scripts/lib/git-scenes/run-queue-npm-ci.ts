@@ -88,7 +88,7 @@ async function finishing(c: SceneContext, ci: boolean): Promise<{ w: World; wt: 
   };
   const order: string[] = [];
   let linkAtVerify: boolean | null = null;
-  w.npmCiHook = (checkout) => (order.push(`ci ${checkout}`), ci ? null : false);
+  w.setupHook = (checkout) => (order.push(`ci ${checkout}`), ci ? null : false);
   w.npmHook = (_cwd, script) => {
     order.push(script);
     if (script === "verify") linkAtVerify = isLink(link);

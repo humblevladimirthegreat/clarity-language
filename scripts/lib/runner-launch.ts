@@ -8,9 +8,11 @@ import { loadBacklog } from "./backlog.ts";
 import { blockers } from "./backlog-blockers.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { logStamp } from "./run-queue-args.ts";
-import { lockDrift } from "./lock-drift.ts";
+import { commandText } from "./project-checks.ts";
+import { readProjectSettings, settingsRefusal } from "./project-settings.ts";
 import { storedSettings } from "./runner-settings-store.ts";
 import { launchRefusal, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
+import { setupDue } from "./setup-sync.ts";
 import { tsxChild } from "./tsx-child.ts";
 import type { Checkout } from "./checkouts.ts";
 
@@ -49,13 +51,15 @@ function resumeRefusal(root: Checkout): string | null {
  * starts nothing; so does a Resume when no open story has a stop, or when a record in the store does not parse, which
  * the message names. `o.spawn` stands in for `node:child_process`'s in tests.
  * A spawn that throws, or returns no pid, is a failure. Its `error` event, which comes after `spawn` returns, is
- * written to the runner log, so a failed spawn never crashes the runner UI. After a spawn that succeeds, `o.lockDrift`
- * (`lockDrift` when not given) checks the checkout's node_modules: when it is out of step, the message says the launch
- * runs npm ci first and stops if that fails, so a refusal there is looked for in the runner log.
+ * written to the runner log, so a failed spawn never crashes the runner UI. After a spawn that succeeds, when
+ * the checkout is out of step with the settings' setup (`setupDue`), the message says the launch runs the setup first
+ * and stops if that fails, so a refusal there is looked for in the runner log.
  */
-export function launchRunner(root: Checkout, o: { resume: boolean; spawn?: typeof spawn; lockDrift?: typeof lockDrift }): { ok: boolean; message: string; pid?: number } {
+export function launchRunner(root: Checkout, o: { resume: boolean; spawn?: typeof spawn }): { ok: boolean; message: string; pid?: number } {
   const refusal = launchRefusal(root, {}, false);
   if (refusal !== null) return { ok: false, message: refusal };
+  const unusable = settingsRefusal(root);
+  if (unusable !== null) return { ok: false, message: `run-queue: ${unusable}` };
   const noResume = o.resume ? resumeRefusal(root) : null;
   if (noResume !== null) return { ok: false, message: noResume };
   const env = { ...process.env };
@@ -77,10 +81,9 @@ export function launchRunner(root: Checkout, o: { resume: boolean; spawn?: typeo
   child.unref();
   if (child.pid === undefined) return { ok: false, message: `the runner did not start; its log is ${logRel}` };
   const verb = o.resume ? "resumed" : "started";
-  const drift = (o.lockDrift ?? lockDrift)(root);
-  const note = drift.stale
-    ? `; the main checkout's node_modules is out of step with package-lock.json, so the launch runs npm ci first and stops if it fails: see ${logRel}`
-    : "";
+  const { setup } = readProjectSettings(root).checks;
+  const due = setupDue(root, setup);
+  const note = due !== null && setup !== undefined ? `; the main checkout's setup is due (${due}), so the launch runs ${commandText(setup.command)} first and stops if it fails: see ${logRel}` : "";
   return { ok: true, message: `${verb} the runner, pid ${child.pid}; its log is ${logRel}${note}`, pid: child.pid };
 }
 

@@ -5,6 +5,7 @@
 import { statusEntries } from "./git-status.ts";
 import { changedFiles } from "./run-queue-procs.ts";
 import { type GitRun } from "./git-run.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** The overlap of the main checkout's changed paths with the branch's: the paths, or git's failure to list either side. */
 export type Overlap = { ok: true; paths: string[] } | { ok: false; reason: string };
@@ -21,7 +22,7 @@ export function mergeOverlap(git: GitRun, root: string, branch: string): Overlap
   try {
     const dirty = statusEntries(root, git).map((e) => e.path);
     if (!dirty.length) return { ok: true, paths: [] };
-    const changed = changedFiles(root, ["--no-renames", `main...${branch}`], git);
+    const changed = changedFiles(root, ["--no-renames", `${MAIN_BRANCH}...${branch}`], git);
     const hits = dirty.filter((path) => (path.endsWith("/") ? changed.some((c) => c.startsWith(path)) : changed.includes(path)));
     return { ok: true, paths: [...new Set(hits)].sort() };
     // fallback: git's failure is handed back as `reason`, which the caller logs

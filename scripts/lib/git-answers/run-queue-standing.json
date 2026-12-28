@@ -2865,17 +2865,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/opt-refill-2026-12-05",
-          "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "fce8b5f285b40c8c0d1fb136fe5ab7090bb249a6",
-          "tree": "092f965885956117"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
@@ -3818,17 +3807,6 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "fa371e290aff8b9b"
-        },
-        {
-          "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "2e701d1a66d45f108ed49bd22fc7e0d00aa8d8dc",
           "tree": "fa371e290aff8b9b"
         },
         {

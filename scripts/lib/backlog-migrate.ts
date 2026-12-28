@@ -21,10 +21,11 @@ import { forgetStore, provideStore } from "./backlog-store-for.ts";
 import { clip } from "./build-output.ts";
 import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
-import { EPICS_DIR, OLD_EPIC_DIRS, STORY_DIRS, storyFile, storyStateFile } from "./plan-paths.ts";
+import { EPICS_DIR, OLD_EPIC_DIRS, STATE_FILES, STORY_DIRS, storyFile, storyStateFile } from "./plan-paths.ts";
 import { trackedFiles } from "./git-files.ts";
 import { git as realGit, type GitRun } from "./git-run.ts";
 import { isRunning } from "./runner-lock.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /**
  * The clock the migration reads once: a priority git has no commit for is dated by it. `read` reads today's files in
@@ -211,10 +212,7 @@ export type MigrateWriteOptions = MigrateOptions & {
  */
 export type MigrateOutcome = { did: "migrated" | "empty" | "upgraded" | "current" | "refused" | "failed"; lines: string[]; code: number };
 
-const MAIN_BRANCH = "main";
 const COMMIT_MESSAGE = MIGRATION_SUBJECT;
-/** Every tracked state file of the backlog, as a git pathspec. */
-const STATE_FILES = ":(glob)docs/backlog/**/*.state.json";
 
 /** A top-level line of a pretty-printed frontmatter block that holds one of the moved keys, with its line end. */
 const OLD_KEY_LINE = new RegExp(`^[ \\t]*"(?:${LEGACY_KEYS.join("|")})"[ \\t]*:[ \\t]*(?:"(?:[^"\\\\\\r\\n]|\\\\.)*"|[^\\s,"{}\\[\\]]+)[ \\t]*,?[ \\t]*\\r?\\n`, "gm");
@@ -302,7 +300,7 @@ function upgradeExisting(file: string, main: string, opts: MigrateWriteOptions):
   const stored = storeVersion(file);
   if (stored === expected) return { did: "current", lines: [`the backlog store at ${file} is at version ${stored}, as this code is: nothing to do`], code: 0 };
   const versions = `the backlog store is at version ${stored} and this code is at version ${expected}`;
-  if (stored > expected) return { did: "refused", lines: [`${versions}: this checkout is behind the store, rebase it onto main`], code: 1 };
+  if (stored > expected) return { did: "refused", lines: [`${versions}: this checkout is behind the store, rebase it onto ${MAIN_BRANCH}`], code: 1 };
   if ((opts.runnerAlive ?? otherRunner)(main)) return { did: "refused", lines: [`${versions}: a runner is alive, and it upgrades the store at its next reload`], code: 1 };
   try {
     const moved = upgradeCheckout({ root: mainCheckout(main), git }, stored, expected, opts.checkoutSteps);

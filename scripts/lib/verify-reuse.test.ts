@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { LINT_JOBS } from "./changed-scope.ts";
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/verify-reuse.ts";
 import { EPICS_DIR, IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT, STORIES_DIR } from "./plan-paths.ts";
-import { LAST_FULL_REL, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, reuseDecision, SINCE_REUSE_REL, sinceReuse, unkeyedFailure, type LastFull } from "./verify-reuse.ts";
+import { LAST_FULL_REL, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, reuseDecision, unkeyedFailure, type LastFull } from "./verify-reuse.ts";
 
 const record: LastFull = { saved: "2026-12-01T00:00:00.000Z", head: "0123456789abcdef0123456789abcdef01234567", keys: ["tsc | x"] };
 
@@ -76,21 +76,6 @@ describe("recordFullRun", () => {
     try {
       assert.deepEqual(saved(["lint ageben", "test"]), ["lint ageben", "test"]);
       assert.equal(saved([]), undefined);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-});
-
-describe("sinceReuse", () => {
-  it("reads the word of a reuse judged at the commit asked about, and none for another commit or none written", () => {
-    const root = mkdtempSync(join(tmpdir(), "since-reuse-"));
-    try {
-      assert.equal(sinceReuse(root, "abc"), null);
-      mkdirSync(dirname(join(root, SINCE_REUSE_REL)), { recursive: true });
-      writeFileSync(join(root, SINCE_REUSE_REL), JSON.stringify({ head: "abc", reusedFrom: "def", testKeys: 0 }));
-      assert.deepEqual(sinceReuse(root, "abc"), { head: "abc", reusedFrom: "def", testKeys: 0 });
-      assert.equal(sinceReuse(root, "other"), null);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

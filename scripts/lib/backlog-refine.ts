@@ -17,6 +17,7 @@ import { awaitingReview, epicPassesAge, FOLLOW_UPS_EPIC, followUpClusters, lastR
 import { firstEstimate, mapForecast, phasesRan } from "./backlog-sizes.ts";
 import { passesWords } from "./check-passes.ts";
 import { recordsOf, stateOf, StoreRecordError, storeFor } from "./backlog-store-for.ts";
+import { ATTRIBUTION } from "./this-project.ts";
 import { AGENT_DECISIONS_LEDGER, type EpicFile, epicFile, epicFiles as listEpics, epicRel, IDEAS_DIR, REJECTED_DIR, STORIES_DIR } from "./plan-paths.ts";
 import { stepPoints } from "./step-readings.ts";
 import { parseDecisions, refinementSummary } from "./agent-decisions.ts";
@@ -89,11 +90,11 @@ export function firstAdded(root: string, rels: string[], run: GitRun = gitRaw): 
 }
 
 /**
- * Whether a commit is an AI commit: it has a `Co-Authored-By` trailer naming Claude, or (before the trailer was the
- * mark) its subject ends `[skip-cd]`. Its one caller is the migration's reader (`backlog-legacy.ts`), which counts a
+ * Whether a commit is an AI commit: one of `coAuthors`, the values of its trailers of the attribution's key with a
+ * space between, starts as the attribution's does (`ATTRIBUTION`), or (before the trailer was the mark) its subject ends `[skip-cd]`. Its one caller is the migration's reader (`backlog-legacy.ts`), which counts a
  * priority commit with this mark, and not known by its subject as the auditor's or the runner's, as an agent's.
  */
-export const aiCommit = (subject: string, coAuthors: string): boolean => /\bclaude\b/i.test(coAuthors) || subject.trimEnd().endsWith("[skip-cd]");
+export const aiCommit = (subject: string, coAuthors: string): boolean => ` ${coAuthors}`.toLowerCase().includes(` ${ATTRIBUTION.value.toLowerCase()}`) || subject.trimEnd().endsWith("[skip-cd]");
 
 const mdFiles = (root: string, dir: string): string[] => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)).filter((f) => f.endsWith(".md")).sort() : []);
 

@@ -13,15 +13,13 @@ import { openStore, openUpgradedCopy, type Store, StoreMissingError, type StoreO
 import { pause } from "./run-queue-procs.ts";
 import { trackedFiles } from "./git-files.ts";
 import { gitInput, gitRaw } from "./git-run.ts";
+import { STATE_FILES, STORIES_DIR } from "./plan-paths.ts";
 import { isRunning } from "./runner-lock.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** How often a write is tried while the database is locked, and how long it waits between two tries. */
 const BUSY_TRIES = 3;
 const BUSY_PAUSE_MS = 250;
-
-const STORIES_DIR = "docs/backlog/stories";
-/** Every tracked state file of the backlog, as a git pathspec. */
-const STATE_FILES = ":(glob)docs/backlog/**/*.state.json";
 
 const MIGRATE = "npm run backlog -- migrate --write";
 const RESTORE = "npm run backlog -- restore";
@@ -146,7 +144,7 @@ function missing(root: string, file: string, git: SnapshotGit, cloud: boolean, c
 /** The error of a database at another version than the code: both versions, then what to do about it. */
 function otherVersion(main: string, e: StoreVersionError, running: (root: string) => boolean): CloneStoreError {
   const versions = `the backlog store is at version ${e.stored} and this code is at version ${e.expected}`;
-  if (e.stored > e.expected) return new CloneStoreError("newer", `${versions}: this checkout is behind the store, rebase it onto main`, e);
+  if (e.stored > e.expected) return new CloneStoreError("newer", `${versions}: this checkout is behind the store, rebase it onto ${MAIN_BRANCH}`, e);
   if (running(main)) return new CloneStoreError("older-runner", `${versions}: the runner upgrades the store at its next reload`, e);
   return new CloneStoreError("older", `${versions}: run \`${MIGRATE}\` to upgrade the store`, e);
 }

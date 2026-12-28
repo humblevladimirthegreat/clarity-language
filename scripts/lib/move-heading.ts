@@ -105,7 +105,7 @@ export function emptiedPageSteps(fromPage: string, intoPage: string): string[] {
     `remove its row from docs/grammar/.vitepress/lib/reading-order.json, then \`git rm\` the page`,
     `drop it from the \`judged\` lists under src/grammar/, and any other code mention \`npm run page-refs -- ${name}\` lists`,
     `its level review: drop ${name}'s item, do not move it; ${intoPage}'s checkpoint already has its item, and a review holds one item per stage checkpoint plus at most 5`,
-    "`npm run test-doc-reads -- --write` for the tests that read it, then the post-merge generators (POST_MERGE_GENERATORS in scripts/unit-worktree.ts)",
+    "`npm run test-doc-reads -- --write` for the tests that read it, then the post-merge generators (generators.afterUnitMerge in .runner/project.json)",
   ];
 }
 

@@ -16,12 +16,12 @@ import { SCENES } from "./git-scenes/run-queue-reload.ts";
 import { OWN_STORE_VERSION, STORE_VERSION_FILE, changedSinceLaunch, reloadCheck, reloadDecision, runnerCode, skipLine, staleLine, storeRaised, storeVersionOf } from "./run-queue-reload.ts";
 
 // The runner's code, by its imports.
-// reads: docs/grammar/.vitepress/lib/ scripts/ src/
+// reads: .runner/ docs/grammar/.vitepress/lib/ scripts/ src/
 
 describe("run-queue reload", () => {
-  it("lists the runner's code as the closure of its relative imports", () => {
+  it("lists the runner's code as the closure of its relative imports, and the project's settings", () => {
     const code = runnerCode(REPO_ROOT);
-    for (const file of ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts", "scripts/lib/run-queue-reload.ts", "src/repo-paths.ts"]) assert.ok(code.includes(file), file);
+    for (const file of ["scripts/run-queue.ts", "scripts/lib/runner-lock.ts", "scripts/lib/run-queue-reload.ts", "src/repo-paths.ts", ".runner/project.json"]) assert.ok(code.includes(file), file);
     assert.ok(code.every((f) => !f.startsWith("node:") && !f.includes("node_modules") && existsSync(join(REPO_ROOT, f))), "no node: module or package");
     assert.deepEqual(code, [...code].sort());
   });

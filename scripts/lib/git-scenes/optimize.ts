@@ -15,6 +15,7 @@ import { makeWorktree, type AgentLaunch, type AgentRun } from "../run-queue-proc
 import { fakeMachine } from "../live-process-fake.ts";
 import { holderOf } from "../live-process.mjs";
 import { holderLines, mergeLockPath, mergeLockPoll } from "../runner-lock.ts";
+import { askedScript, LANDING_PROJECT } from "../run-queue-world.ts";
 
 export const SESSION = "0123abcd-0000-4000-8000-000000000000";
 export const RESULT: ApplierResult = {
@@ -103,9 +104,13 @@ export class Fake {
         if (this.driver !== null) return { session: SESSION, exit: 1, result: null, log: "tmp/logs/applier.log", driver: this.driver };
         return { session: SESSION, exit: 0, result: this.result, log: "tmp/logs/applier.log" };
       },
-      npm: async (cwd, script, ...args) => {
-        this.npmCalls.push(`${cwd === this.root ? "root" : "wt"}: ${[script, ...args].join(" ")}`);
-        return this.npmOk([script, ...args]);
+      gitRaw: git,
+      project: () => LANDING_PROJECT,
+      setup: async () => true,
+      check: async (command, _spec, run) => {
+        const asked = askedScript(command, run);
+        this.npmCalls.push(`${run.cwd === this.root ? "root" : "wt"}: ${asked.join(" ")}`);
+        return this.npmOk(asked) ? 0 : 1;
       },
       machine: this.machine,
       sleep: async () => {

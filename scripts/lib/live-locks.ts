@@ -7,6 +7,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
 
+import { gitDirOf } from "./checkouts.ts";
 import { sharedLogBeside } from "./heavy-lock.mjs";
 import { parseJsonl } from "./jsonl.ts";
 import { type Holder, type Machine, realMachine, stillHeld } from "./live-process.mjs";
@@ -38,14 +39,6 @@ function readJson(file: string): Record<string, unknown> | null {
   }
 }
 
-/** The git directory a unit worktree's `.git` file points at, or null when it has none. */
-function unitGitDir(unit: string): string | null {
-  const file = join(unit, ".git");
-  if (!existsSync(file) || !statSync(file).isFile()) return null;
-  const m = /^gitdir:\s*(.+)$/m.exec(readFileSync(file, "utf8"));
-  return m ? resolve(unit, m[1]!.trim()) : null;
-}
-
 /** Story `id`'s checkouts under the main checkout `mainRoot`: its run worktree, then each unit worktree whose owner record names it. */
 export function storyCheckouts(mainRoot: string, id: string): StoryCheckout[] {
   const run = resolve(worktreePath(id, mainRoot));
@@ -53,7 +46,7 @@ export function storyCheckouts(mainRoot: string, id: string): StoryCheckout[] {
   const units = join(mainRoot, "tmp", "worktrees");
   if (!existsSync(units)) return found;
   for (const key of readdirSync(units)) {
-    const gitDir = unitGitDir(join(units, key));
+    const gitDir = gitDirOf(join(units, key));
     const owner = gitDir && readJson(join(gitDir, "unit-owner.json"))?.["owner"];
     if (typeof owner === "string" && resolve(owner) === run) found.push({ label: `unit/${key}`, path: resolve(units, key) });
   }

@@ -12,11 +12,11 @@ import type { Command } from "./backlog-commands.ts";
 import { seedDump } from "./backlog-store-seed.ts";
 import type { GitResult } from "./git-run.ts";
 import { sendCommand } from "./run-queue-store.ts";
-import { installPackages, world } from "./run-queue-world.ts";
+import { installPackages, world, type World } from "./run-queue-world.ts";
 import type { AgentRun, PhaseRun, Reading } from "./run-queue-procs.ts";
 import { settled } from "./run-recorder.ts";
 import { type Act, type Event, linesOf, type RunRecording, type Step } from "./run-recording-schema.ts";
-import { actKey, checkoutName, Died, isGitWrite, launchFields, marked, orphanLocks, recordAct, unmarked, writeFiles } from "./run-recording-world.ts";
+import { actKey, checkAct, checkoutName, Died, isGitWrite, launchFields, marked, orphanLocks, recordAct, unmarked, writeFiles } from "./run-recording-world.ts";
 
 /** Where a replay first differs: the recording's line there (its number in `linesOf`, from 1) and what the runner did; null for nothing. */
 export type Difference = { line: number; recorded: Step | null; did: Act | null };
@@ -36,6 +36,7 @@ export async function replayRun(recording: RunRecording, opts: { fixed?: boolean
   let clock = new Date(start.time);
   writeFiles(root, start.files.map((f) => ({ in: "main", ...f })));
   w.store = seedDump(root, unmarked(root, { stories: start.stories, epics: start.epics, settings: start.settings }), { now: () => clock });
+  w.project = start.project as World["project"];
   const base = { ...w.deps };
 
   let next = 0;
@@ -178,9 +179,9 @@ export async function replayRun(recording: RunRecording, opts: { fixed?: boolean
     agent: (launch) => timed({ act: "agent", call: 1, story: launch.id, role: launch.role, in: checkoutName(root, launch.cwd), launch: launchFields(launch) }, (e) => ({ ...(e.result as Omit<AgentRun, "log">), log: "log" })),
     phase: (cwd, id, phase, launch) =>
       timed({ act: "phase", call: 1, story: id, phase, launch: launchFields(launch) }, (e) => ({ ...(e.result as Omit<PhaseRun, "report" | "line">), report: e.result["report"] === true ? report(cwd, id, phase) : null, line: `conduct: ${e.result["ok"] === true ? "ok" : "FAIL"}` })),
-    npmExit: (cwd, script, ...args) => timed({ act: "check", call: 1, in: checkoutName(root, cwd), script, args }, (e) => e.result["exit"] as number),
-    npm: async (cwd, script, ...args) => (await deps.npmExit(cwd, script, ...args)) === 0,
-    npmCi: (checkout) =>
+    check: (command, _spec, run) => timed(checkAct(root, command, run, 1), (e) => e.result["exit"] as number),
+    failures: async () => "",
+    setup: (_setup, checkout) =>
       timed({ act: "install", call: 1, in: checkoutName(root, checkout) }, (e) => {
         if (e.result["ok"] === true) installPackages(checkout);
         return e.result["ok"] === true;

@@ -12,6 +12,7 @@ import { seedDump, seedRoot, seedSettings } from "./backlog-store-seed.ts";
 import { limitsOf } from "./run-queue-world.ts";
 import { rowsOfSettings } from "./runner-settings-commands.ts";
 import { DONE_STORIES_DIR, STORIES_DIR, storyId } from "./plan-paths.ts";
+import { PROJECT_SETTINGS_FILE } from "./project-settings.ts";
 import { launchRunner } from "./runner-launch.ts";
 import { holderOf } from "./live-process.mjs";
 import { runnerLogPath, writeLock } from "./runner-lock.ts";
@@ -57,6 +58,8 @@ describe("launchRunner", () => {
   beforeEach(() => {
     root = tempCheckout("runner-launch-");
     seedRoot(root, []);
+    mkdirSync(join(root, ".runner"));
+    writeFileSync(join(root, PROJECT_SETTINGS_FILE), JSON.stringify({ version: 1, name: "sample", checks: { full: { command: ["true"] } } }));
     // The runner UI launches as the user; a Claude Code session's launch is refused.
     delete process.env["CLAUDECODE"];
   });
@@ -74,6 +77,15 @@ describe("launchRunner", () => {
     const out = launchRunner(root, { resume: false, spawn: stub.spawn });
     assert.match(out.message, /^run-queue: set a limit: --stories N or --ceiling PERCENT/);
     assert.equal(out.pid, undefined);
+    assert.equal(stub.calls.length, 0);
+  });
+
+  it("spawns nothing when the project's settings lack a required one, naming it", () => {
+    const stub = stubSpawn();
+    seedSettings(root, limitsOf({ stories: 2 }));
+    writeFileSync(join(root, PROJECT_SETTINGS_FILE), JSON.stringify({ version: 1, name: "sample", checks: {} }));
+    const out = launchRunner(root, { resume: false, spawn: stub.spawn });
+    assert.deepEqual(out, { ok: false, message: "run-queue: the project's settings can't be used: .runner/project.json: `checks.full` is missing" });
     assert.equal(stub.calls.length, 0);
   });
 
@@ -119,19 +131,19 @@ describe("launchRunner", () => {
     }
   });
 
-  it("adds the npm ci note to a start when node_modules is out of step with the lockfile", () => {
+  it("adds the setup's note to a start when the main checkout is out of step with it", () => {
     const stub = stubSpawn();
-    const drifts: string[] = [];
-    const lockDrift = (checkout: string) => (drifts.push(checkout), { stale: true, changed: ["esbuild"], missing: [] });
+    const setup = { command: ["npm", "ci"], inputs: ["package-lock.json"], installs: "node_modules" };
+    writeFileSync(join(root, PROJECT_SETTINGS_FILE), JSON.stringify({ version: 1, name: "sample", checks: { setup, full: { command: ["true"] } } }));
+    writeFileSync(join(root, "package-lock.json"), JSON.stringify({ packages: {} }));
     seedSettings(root, limitsOf({ stories: 2 }));
-    const out = launchRunner(root, { resume: false, spawn: stub.spawn, lockDrift });
+    const out = launchRunner(root, { resume: false, spawn: stub.spawn });
     assert.deepEqual(out, {
       ok: true,
       message:
-        "started the runner, pid 4242; its log is tmp/logs/queue/runner.log; the main checkout's node_modules is out of step with package-lock.json, so the launch runs npm ci first and stops if it fails: see tmp/logs/queue/runner.log",
+        "started the runner, pid 4242; its log is tmp/logs/queue/runner.log; the main checkout's setup is due (node_modules out of step with package-lock.json (node_modules/.package-lock.json)), so the launch runs npm ci first and stops if it fails: see tmp/logs/queue/runner.log",
       pid: 4242,
     });
-    assert.deepEqual(drifts, [root]);
   });
 
   it("resumes with --resume when an open story has a stop", () => {

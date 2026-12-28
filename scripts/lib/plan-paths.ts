@@ -1,12 +1,12 @@
 /**
  * The one module that names where ideas, epics, stories, plans and run state live
  * (`workflow-terminology.md`, P1). Every tool that builds or tests such a path reads it from here,
- * so moving the folders is a change to the constants below and nothing else.
+ * and it takes the three folders from the project's settings (`folders`), so moving one is a change there and nothing else.
  *
- * The backlog lives under `docs/backlog/`: ideas, rejected files, epics in `epics/` (each one's **Status:** keyword,
+ * The backlog lives in one folder (`docs/backlog/` here): ideas, rejected files, epics in `epics/` (each one's **Status:** keyword,
  * not its folder, says whether a user decision is open), stories in `stories/` until they are done, then in `done/`.
  * Only this module names an epic folder (`epic-folders.test.ts`); other code asks `findEpic`, `epicFiles` or `epicPath`.
- * Handoffs live in `docs/plans/active/`, with run state in `docs/plans/run-state/<id>/`. Both roots are editor-note
+ * Handoffs live in `active/` of the plans' folder, with run state in `<RUN_STATE_DIR>/<id>/`. Both roots are editor-note
  * and no-link folders. It also holds the parse-once names the runner passes around (`StoryId`, `EpicFile`, `RunBranch`,
  * `PhaseName`), each made by its one constructor below.
  *
@@ -17,41 +17,48 @@
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Checkout } from "./checkouts.js";
+import { PROJECT } from "./this-project.ts";
+
+const { backlog: BACKLOG, plans: PLANS, runState } = PROJECT.folders;
 
 /** Ideas, including `ideas/optimization/` and `ideas/agent-created/`. */
-export const IDEAS_DIR = "docs/backlog/ideas";
+export const IDEAS_DIR = `${BACKLOG}/ideas`;
 /** Rejected ideas and epics. */
-export const REJECTED_DIR = "docs/backlog/rejected";
+export const REJECTED_DIR = `${BACKLOG}/rejected`;
 /** An older run's plan that no phase had started: read only at past commits (`planAt`), since phase owners write only handoffs. */
-export const PLANS_READY_DIR = "docs/plans/ready";
+export const PLANS_READY_DIR = `${PLANS}/ready`;
 /** A plan with a phase under way or stopped partway. */
-export const PLANS_ACTIVE_DIR = "docs/plans/active";
+export const PLANS_ACTIVE_DIR = `${PLANS}/active`;
 /** Plan folders at a past commit, in the order `planAt` (`old-plans.ts`) tries them; `planFile` reads the active one only. */
 export const PLAN_DIRS = [PLANS_ACTIVE_DIR, PLANS_READY_DIR] as const;
 /** Run state: one folder per plan, `<RUN_STATE_DIR>/<plan>/`. */
-export const RUN_STATE_DIR = "docs/plans/run-state";
+export const RUN_STATE_DIR: string = runState;
 
 /** The folder that holds the backlog: ideas, epics, rejected files and stories. */
-export const BACKLOG_ROOT = "docs/backlog/";
+export const BACKLOG_ROOT = `${BACKLOG}/`;
 /** Every epic, `<EPICS_DIR>/<name>.md`, ready or refining by its **Status:** keyword (`epic-status.ts`). */
-export const EPICS_DIR = "docs/backlog/epics";
+export const EPICS_DIR = `${BACKLOG}/epics`;
 /** The old folder of an epic with a user decision open: read by the store's upgrade and the doctor only, written by nothing. */
-export const EPICS_REFINING_DIR = "docs/backlog/epics/refining";
+export const EPICS_REFINING_DIR = `${BACKLOG}/epics/refining`;
 /** The old folder of an epic with no user decision open: read by the store's upgrade and the doctor only, written by nothing. */
-export const EPICS_READY_DIR = "docs/backlog/epics/ready";
+export const EPICS_READY_DIR = `${BACKLOG}/epics/ready`;
 /** The old epic folders, which the store's upgrade to version 5 empties (`backlog-epic-move.ts`) and the doctor reports on a run branch. */
 export const OLD_EPIC_DIRS = [EPICS_READY_DIR, EPICS_REFINING_DIR] as const;
 /** Stories not done, `<STORIES_DIR>/<id>.md`. */
-export const STORIES_DIR = "docs/backlog/stories";
+export const STORIES_DIR = `${BACKLOG}/stories`;
 /** Done stories: a story's file moves here when its status becomes `done`. */
-export const DONE_STORIES_DIR = "docs/backlog/done";
+export const DONE_STORIES_DIR = `${BACKLOG}/done`;
 /** Story folders, in the order `storyFile` tries them. */
 export const STORY_DIRS = [STORIES_DIR, DONE_STORIES_DIR] as const;
+/** The open follow-ups (`backlog.md#follow-ups`). */
+export const FOLLOW_UPS_FILE = `${BACKLOG}/follow-ups.md`;
+/** Every tracked `<id>.state.json` a backlog of an older layout has, as a git pathspec. */
+export const STATE_FILES = `:(glob)${BACKLOG}/**/*.state.json`;
 /** The agent decisions ledger (`refinement.md#agent-decisions`): one line per decision an agent settled for the user's later review; its cells are `DECISION_COLUMNS` of `agent-decisions.ts`. */
-export const AGENT_DECISIONS_LEDGER = "docs/backlog/agent-decisions.tsv";
+export const AGENT_DECISIONS_LEDGER = `${BACKLOG}/agent-decisions.tsv`;
 
 /** The folder that holds plans and their run state. */
-export const PLANS_ROOT = "docs/plans/";
+export const PLANS_ROOT = `${PLANS}/`;
 /** Folders whose files move between subfolders: named by backtick filename, never linked. */
 export const NO_LINK_ROOTS = [BACKLOG_ROOT, PLANS_ROOT] as const;
 /** Editor notes: no build job reads them, and grammar pages never name them. */
@@ -179,13 +186,13 @@ export function runLogFile(root: Checkout, id: string): string {
   return join(runStateDir(root, id), "cloud.log");
 }
 
-/** Whether repo-relative `rel` is an editor note: under `docs/meta/`, `docs/backlog/` or `docs/plans/`. */
+/** Whether repo-relative `rel` is an editor note: under `docs/meta/`, or in the backlog's or the plans' folder. */
 export function isEditorNote(rel: string): boolean {
   const path = slash(rel);
   return EDITOR_NOTE_ROOTS.some((root) => path.startsWith(root) || path === root.slice(0, -1));
 }
 
-/** Whether repo-relative `rel` is under a folder no page may link into (`docs/backlog/`, `docs/plans/`). */
+/** Whether repo-relative `rel` is under a folder no page may link into (the backlog's, the plans'). */
 export function isNoLinkPath(rel: string): boolean {
   const path = slash(rel);
   return NO_LINK_ROOTS.some((root) => path.startsWith(root) || path === root.slice(0, -1));

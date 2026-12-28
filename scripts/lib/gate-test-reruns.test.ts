@@ -1,67 +1,127 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { type GateTestDeps, gateTestIssues } from "./gate-test-reruns.ts";
-
-/** A test log of the failing tests `tests` (`file:name`), as the spec reporter lists them, its paths under `root`. */
-function testLog(root: string, tests: string[]): string {
-  const blocks = tests.flatMap((test) => {
-    const [file, name] = test.split(":");
-    return [`test at ${root}/${file}:1:1`, `✖ ${name} (1ms)`, `  AssertionError: ${name} broke`, `      at TestContext.<anonymous> (${root}/${file}:4:3)`];
-  });
-  return ["✖ failing tests:", "", ...blocks].join("\n");
-}
+import { GATE_ENDED, type GateDeps, runGate } from "./gate-test-reruns.ts";
+import { type CheckResult, checkResultSchema } from "./project-checks.ts";
+import { parseProjectSettings, type ProjectChecks } from "./project-settings.ts";
 
 const BRANCH = "/wt/alpha";
 const MAIN = "/wt/alpha.gate.baseline";
+const HANDOFF = "## Closed files\n\n- `src/closed.py`\n\n## Clusters left\n\n1. C2: `src/left.py`\n";
 
-/** Fake runs: each checkout's rerun fails the tests `fails` gives it (none: it passes); `onMain` files the files it holds. */
-function fakes(fails: Record<string, string[]>, mainFiles: string[] = ["a.test.ts", "b.test.ts"], ended = () => false) {
+const checksOf = (checks: object): ProjectChecks => parseProjectSettings(JSON.stringify({ version: 1, name: "x", checks })).checks;
+const lint = ["lint"];
+const suite = ["suite"];
+const EVERY = checksOf({ full: { command: ["all"], gate: [lint, suite] }, failures: { command: ["what-failed", "{log}"] }, rerun: { command: ["some", "{files}"] } });
+const ONLY_FULL = checksOf({ full: { command: ["all"] } });
+
+type Answer = { exit?: number; result?: Partial<CheckResult>; failed?: string[] };
+/**
+ * Fake runs: `answers` gives what each run came to, by its checkout and its command or `rerun`; any other passes.
+ * `onMain`: the files main has.
+ */
+function fakes(answers: Record<string, Answer>, { mainFiles = ["a", "b"], endedAt = Infinity }: { mainFiles?: string[]; endedAt?: number } = {}) {
   const runs: string[] = [];
   const lines: string[] = [];
-  const logs = new Map<string, string>();
-  const deps: GateTestDeps = {
+  const dropped: string[] = [];
+  const listed = new Map<string, string>();
+  const deps: GateDeps = {
     cwd: BRANCH,
-    run: async (checkout, files) => {
-      runs.push(`${checkout}: ${files.join(" ")}`);
-      const failing = (fails[checkout] ?? []).filter((t) => files.includes(t.split(":")[0]!));
-      logs.set(checkout, testLog(checkout, failing));
-      return failing.length === 0;
+    run: async (checkout, command, _spec, log, files) => {
+      const where = checkout === MAIN ? "main " : "";
+      runs.push(`${where}${command[0]}${files ? ` ${files.join(" ")}` : ""}`);
+      const answer = answers[`${where}${command[0]}`] ?? {};
+      listed.set(`${checkout} ${log}`, (answer.failed ?? []).map((f) => `${f.replace(":", "\t")}\n`).join(""));
+      return { exit: answer.exit ?? (answer.failed || answer.result?.errors ? 1 : 0), result: answer.result ? checkResultSchema.parse(answer.result) : null };
     },
-    readLog: (checkout) => logs.get(checkout) ?? null,
-    has: (checkout, file) => checkout !== MAIN || mainFiles.includes(file),
+    failures: async (checkout, log) => listed.get(`${checkout} ${log}`) ?? "",
+    named: (command) => command.join(" "),
+    readLog: () => "its last line\n",
+    has: (_checkout, file) => mainFiles.includes(file),
     onMain: async (body) => body(MAIN),
-    ended,
+    ended: () => runs.length >= endedAt,
     log: (line) => lines.push(line),
+    dropped: (line) => dropped.push(line),
   };
-  return { deps, runs, lines };
+  return { deps, runs, lines, dropped };
 }
+const gate = (f: ReturnType<typeof fakes>, checks = EVERY): Promise<string[]> => runGate(f.deps, checks, "alpha", HANDOFF);
 
-describe("gate test reruns", () => {
-  const full = testLog(BRANCH, ["a.test.ts:both sides", "a.test.ts:second in a", "b.test.ts:flaky", "c.test.ts:new file"]);
-
-  it("reruns the failing files on the branch, then the files still failing on main, and keeps only the branch's failures", async () => {
-    const f = fakes({ [BRANCH]: ["a.test.ts:both sides", "a.test.ts:second in a", "c.test.ts:new file"], [MAIN]: ["a.test.ts:both sides", "a.test.ts:another"] });
-    const issues = await gateTestIssues(f.deps, "alpha", full);
-    assert.deepEqual(f.runs, [`${BRANCH}: a.test.ts b.test.ts c.test.ts`, `${MAIN}: a.test.ts`], "main reruns only the files still failing that it holds");
-    assert.deepEqual(f.lines, [`run-queue: alpha: "flaky" in b.test.ts passed on a rerun; not the branch's`, `run-queue: alpha: "both sides" in a.test.ts also fails on main; not the branch's`]);
-    assert.equal(issues.length, 1);
-    assert.match((issues as string[])[0]!, /^the full `npm test` fails: ✖ second in a .*✖ new file .*; left out as not the branch's: /);
-  });
-
-  it("passes the test step when every failure passed on the rerun or fails on main too, with no main checkout when the rerun passed", async () => {
-    const both = fakes({ [BRANCH]: ["a.test.ts:both sides"], [MAIN]: ["a.test.ts:both sides"] });
-    assert.deepEqual(await gateTestIssues(both.deps, "alpha", testLog(BRANCH, ["a.test.ts:both sides", "b.test.ts:flaky"])), []);
-    const flaky = fakes({});
-    assert.deepEqual(await gateTestIssues(flaky.deps, "alpha", full), []);
-    assert.deepEqual(flaky.runs, [`${BRANCH}: a.test.ts b.test.ts c.test.ts`]);
-  });
-
-  it("reruns nothing for a log that lists no failing test, and stops before a rerun once a mark ended the gate", async () => {
+describe("the gate's commands", () => {
+  it("runs each command of `gate` in turn, or the whole check when there is none, and passes when they do", async () => {
     const f = fakes({});
-    assert.deepEqual(await gateTestIssues(f.deps, "alpha", "ℹ fail 1\n"), ["the full `npm test` fails: ℹ fail 1; its output is in `tmp/logs/test-last.log`"]);
-    assert.deepEqual(await gateTestIssues(f.deps, "alpha", null), ["the full `npm test` fails; its output is in `tmp/logs/test-last.log`"]);
-    assert.deepEqual(await gateTestIssues(fakes({}, [], () => true).deps, "alpha", full), "ended");
-    assert.deepEqual(f.runs, []);
+    assert.deepEqual([await gate(f), f.runs], [[], ["lint", "suite"]]);
+    const one = fakes({});
+    assert.deepEqual([await gate(one, ONLY_FULL), one.runs], [[], ["all"]]);
+  });
+
+  it("skips the rest once a pass says that it stands for the whole, and never on a failure that says so", async () => {
+    const f = fakes({ lint: { result: { reused: "abc123abc123def", complete: true } } });
+    assert.deepEqual([await gate(f), f.runs], [[], ["lint"]]);
+    assert.match(f.lines[0]!, /the rest of the gate is skipped: `lint` took over the pass of abc123abc123, /);
+    const partly = fakes({ lint: { result: { reused: "abc123abc123def" } } });
+    assert.deepEqual([await gate(partly), partly.runs], [[], ["lint", "suite"]]);
+    const failed = fakes({ lint: { exit: 1, result: { complete: true } } });
+    assert.deepEqual([(await gate(failed)).length, failed.runs], [1, ["lint", "suite"]]);
+  });
+
+  it("goes by a failed command's result: an error in a closed file fails it, one a later cluster owns is logged, and the next command still runs", async () => {
+    const f = fakes({ lint: { result: { errors: [{ message: "bad", files: ["src/closed.py"], always: false, later: false }, { message: "left", files: ["src/left.py"], always: false, later: false }] } } });
+    assert.deepEqual(await gate(f), ["`lint` has 1 new error(s) in closed files or naming no file: bad"]);
+    assert.deepEqual([f.lines, f.runs], [["run-queue: alpha: 1 new error(s) of `lint` are in files a cluster left still owns, so they do not fail the gate"], ["lint", "suite"]]);
+  });
+
+  it("takes no result of a check that did not run to its end, and runs it nowhere else", async () => {
+    for (const exit of [69, 124, 126, 127]) {
+      const f = fakes({ all: { exit, result: { errors: [{ message: "left", files: ["src/left.py"], always: false, later: false }] } }, "main all": { exit } });
+      assert.deepEqual([await gate(f, ONLY_FULL), f.runs], [["`all` fails: its last line; its output is in `tmp/logs/gate-1.log`"], ["all"]]);
+    }
+  });
+
+  it("stops once a mark ended the gate, before the next command and before a rerun", async () => {
+    const between = fakes({ lint: { result: { complete: true } } }, { endedAt: 1 });
+    assert.deepEqual([await gate(between), between.runs], [[GATE_ENDED], ["lint"]]);
+    const rerun = fakes({ suite: { failed: ["a:x"] } }, { endedAt: 2 });
+    assert.deepEqual([await gate(rerun), rerun.runs], [[GATE_ENDED], ["lint", "suite"]]);
+    const onMain = fakes({ all: { exit: 1 } }, { endedAt: 1 });
+    assert.deepEqual([await gate(onMain, ONLY_FULL), onMain.runs], [[GATE_ENDED], ["all"]]);
+  });
+});
+
+describe("a failure with no result", () => {
+  it("reruns the failed files on the branch, then the files still failing on main, and keeps only the branch's failures", async () => {
+    const f = fakes({ suite: { failed: ["a:both sides", "a:second in a", "b:flaky", "c:new file"] }, some: { failed: ["a:both sides", "a:second in a", "c:new file"] }, "main some": { failed: ["a:both sides", "a:another"] } });
+    const issues = await gate(f);
+    assert.deepEqual(f.runs, ["lint", "suite", "some a b c", "main some a"], "main reruns only the files still failing that it holds");
+    assert.deepEqual(f.dropped, [`run-queue: alpha: "flaky" in b passed on a rerun; not the branch's`, `run-queue: alpha: "both sides" in a also fails on main; not the branch's`]);
+    assert.equal(issues.length, 1);
+    assert.match(issues[0]!, /^`suite` fails: "second in a" in a, "new file" in c; the output is in `tmp\/logs\/gate-2-rerun\.log`; left out as not the branch's: /);
+  });
+
+  it("passes when every failure passed on the rerun or fails on main too, with no checkout of main when the rerun passed", async () => {
+    const both = fakes({ suite: { failed: ["a:both sides", "b:flaky"] }, some: { failed: ["a:both sides"] }, "main some": { failed: ["a:both sides"] } });
+    assert.deepEqual(await gate(both), []);
+    const flaky = fakes({ suite: { failed: ["a:x"] } });
+    assert.deepEqual([await gate(flaky), flaky.runs], [[], ["lint", "suite", "some a"]]);
+  });
+
+  it("reruns nothing when the failed check lists nothing, and quotes the end of its log", async () => {
+    const f = fakes({ suite: { exit: 1 } });
+    assert.deepEqual([await gate(f), f.runs], [["`suite` fails: its last line; its output is in `tmp/logs/gate-2.log`"], ["lint", "suite"]]);
+  });
+
+  it("with no `rerun`, runs the check itself on main, and drops the failures main has too", async () => {
+    const checks = checksOf({ full: { command: ["all"] }, failures: { command: ["what-failed", "{log}"] } });
+    const f = fakes({ all: { failed: ["a:x", "b:y"] }, "main all": { failed: ["a:x"] } });
+    assert.deepEqual([await gate(f, checks), f.runs, f.dropped.length], [[`\`all\` fails: "y" in b; the output is in \`tmp/logs/gate-1.log\`; left out as not the branch's: "x" in a also fails on main`], ["all", "main all"], 1]);
+  });
+
+  it("with no `failures`, takes the whole failure as one: main's when the check fails there too, the branch's when it passes or finds nothing out there", async () => {
+    const both = fakes({ all: { exit: 1 }, "main all": { exit: 2 } });
+    assert.deepEqual([await gate(both, ONLY_FULL), both.dropped], [[], ["run-queue: alpha: `all` also fails on main; not the branch's"]]);
+    for (const exit of [0, 69, 127]) {
+      const f = fakes({ all: { exit: 1 }, "main all": { exit } });
+      assert.deepEqual([(await gate(f, ONLY_FULL)).length, f.runs], [1, ["all", "main all"]]);
+    }
   });
 });

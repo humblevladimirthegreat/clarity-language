@@ -13,7 +13,7 @@ The runner takes the stories of a backlog one after another, or several at once 
 A recording is a JSON Lines file, one object a line. [`schema.json`](../../scripts/lib/run-recordings/schema.json) describes every line, with a word on each field.
 
 1. The first line has the format's version (`recording`), the recording's `name`, what it `shows`, and whether it is `from` a `scene` or the `store` ([real runs](#real-runs)).
-2. The second is the `start`: the time, the runner's settings, each story's and each epic's record, and the files of the main checkout.
+2. The second is the `start`: the time, the runner's settings, the [project's settings](project-settings.md) that say which checks it runs, each story's and each epic's record, and the files of the main checkout.
 3. Each other line is an **event**, something the runner met, or an **act**, something it did. The key `event` or `act` names its kind.
 
 | Event | Says |
@@ -73,7 +73,7 @@ A place the runner writes down as it starts a step (the store's `moved` command,
 | What runs before the loop: the launch's checks, its package install in the main checkout, clearing old worktrees | The launcher does it, not the runner. |
 | A story's run inside a cloud session, the landing of a cloud story, a session build | Other programs do these. The scene `cloud` ends once the story is launched. |
 | A record that does not read, or a store at another version at launch | The runner ends with an error and does nothing else. |
-| New errors of the gate's `verify` | The runner reads them from that check's own log, which no stand-in writes. The scenes fail the gate by its tests. |
+| New errors of the gate's `verify`, and failed tests run again | The runner reads them from the file that check writes and from the list of what failed, and no stand-in gives either. The scenes fail the gate by a check that lists nothing. |
 | Each order in which `prioritize` ranks stories, and each reason one may not run beside another | They only choose the story. The tests of `next` and of the slots cover them. |
 | A pause now, or a driver session that goes, in each other step | Every step ends, or waits, by the same code as the ones shown. |
 | A cut whose rest becomes an idea or is dropped, an abort that also removes the story or makes it an idea | They differ from the ones shown only in the files written. |

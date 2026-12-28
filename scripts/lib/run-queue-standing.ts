@@ -15,6 +15,7 @@ import type { BranchChange } from "./run-queue-branch-files.ts";
 import { changedFiles } from "./run-queue-procs.ts";
 import { type GitResult } from "./git-run.ts";
 import type { RunCheckout } from "./checkouts.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** A refill's outcome, as its story's record keeps it for the refinement report's last-refill line and the runner UI. */
 export type RefillOutcome = NonNullable<StoryState["refill"]>;
@@ -25,7 +26,7 @@ export type RefillOutcome = NonNullable<StoryState["refill"]>;
  * branch has no merge base with `main`; throws when the diff fails.
  */
 export function refillAdded(git: (...args: string[]) => GitResult, refillId: string): string[] {
-  const base = git("merge-base", "main", "HEAD");
+  const base = git("merge-base", MAIN_BRANCH, "HEAD");
   if (!base.ok || !base.out.trim()) return [];
   return changedFiles("", ["--diff-filter=A", base.out.trim(), "HEAD", "--", STORIES_DIR], (_cwd, ...args) => git(...args))
     .filter((l) => l.endsWith(".md"))

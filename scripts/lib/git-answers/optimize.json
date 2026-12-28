@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "75a4dce64977df1c",
+  "sceneHash": "df9a1559cb34297e",
   "scenes": {
     "lands": {
       "tree": {
@@ -1285,7 +1285,7 @@
             "commit",
             "-q",
             "-m",
-            "optimization: record the changed tests' doc reads",
+            "optimization: npm run -s test-doc-reads -- --write --since main",
             "--",
             "scripts/lib/test-doc-reads.json"
           ],
@@ -1302,7 +1302,7 @@
             "opt/alpha"
           ],
           "ok": true,
-          "out": "Updating cf30780..339a91a\nFast-forward\n scripts/lib/test-doc-reads.json | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+          "out": "Updating cf30780..d558b5f\nFast-forward\n scripts/lib/test-doc-reads.json | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -1326,7 +1326,7 @@
             "opt/alpha"
           ],
           "ok": true,
-          "out": "Deleted branch opt/alpha (was 339a91a).",
+          "out": "Deleted branch opt/alpha (was d558b5f).",
           "tree": "8687fc2e30110dd6"
         }
       ]

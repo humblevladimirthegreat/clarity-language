@@ -17,6 +17,7 @@ import type { SnapshotGit } from "./backlog-snapshot.ts";
 import { endTrimmed, gitInput, gitRaw } from "./git-run.ts";
 import type { Machine } from "./live-process.mjs";
 import { landingLive, landingLockPath, liveWatchers } from "./run-story-record.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** What `prepareStore` is given by the runner. */
 export type PrepareDeps = {
@@ -116,7 +117,7 @@ export function prepareStore(root: Checkout, deps: PrepareDeps): string | null {
   const stored = storeVersion(file);
   if (stored === expected) return null;
   const versions = `the backlog store is at version ${stored} and this code is at version ${expected}`;
-  if (stored > expected) return `${versions}: this checkout is behind the store, rebase it onto main`;
+  if (stored > expected) return `${versions}: this checkout is behind the store, rebase it onto ${MAIN_BRANCH}`;
 
   if (stored < CLOUD_IN_STORE) {
     const old = legacyCloudIds(root).map((id) => `${LEGACY_CLOUD_DIR}/${id}.json`);

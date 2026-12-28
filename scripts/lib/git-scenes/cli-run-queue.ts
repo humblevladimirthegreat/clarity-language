@@ -13,7 +13,7 @@ import type { GitResult } from "../git-run.ts";
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import { MERGE_REBASES } from "../run-queue-phases.ts";
 import { putStory, SEEDED_VERSION_FILE, storyOf, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
-import { SINCE_REUSE_REL, type SinceReuse } from "../verify-reuse.ts";
+import { type VerifyResult, writeVerifyResult } from "../verify-result.ts";
 
 /**
  * Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), the store version file at this
@@ -47,21 +47,14 @@ const alphaScene = <T>(run: (w: World, c: SceneContext) => Promise<T>) => ({ rep
 /** What a run gave: its exit code and the world. */
 export type Ran = { w: World; exit: number };
 
-/**
- * Alpha's run whose gate's verify passes on a reused full run with `testKeys` test keys, judged at the run worktree's
- * HEAD, or at main's commit when `atMain`, as `verify --since main --reuse` says there; gives each npm script the gate runs.
- */
-const reuse = (testKeys: number, atMain = false) =>
-  alphaScene(async (w, c): Promise<Ran & { runs: string[] }> => {
+/** Alpha's run whose gate's verify passes with the result `result`; gives each check the gate runs. */
+const reuse = (result: VerifyResult) =>
+  alphaScene(async (w): Promise<Ran & { runs: string[] }> => {
     const runs: string[] = [];
-    w.npmHook = (cwd, script, args) => {
+    w.npmHook = (_cwd, script, args, values) => {
       runs.push([script, ...args].join(" "));
       if (script !== "verify" || args[0] !== "--since") return null;
-      const head = c.git(cwd, "rev-parse", atMain ? "main" : "HEAD");
-      if (!head.ok) throw new Error(head.out);
-      const word: SinceReuse = { head: head.out, reusedFrom: "abc123abc123def", testKeys };
-      mkdirSync(join(cwd, "tmp", "state"), { recursive: true });
-      writeFileSync(join(cwd, SINCE_REUSE_REL), JSON.stringify(word));
+      writeVerifyResult(values.result, result);
       return true;
     };
     return { w, runs, exit: await new QueueRun(w.deps, { resume: false }).run() };
@@ -154,12 +147,10 @@ function retroPack(w: World): () => string {
 const linesOf = (lines: number): string => "x\n".repeat(lines);
 
 export const SCENES = defineScenes("cli-run-queue", {
-  /** The reused full run holds no test key and was judged at the run's HEAD. */
-  reuseSkips: reuse(0),
+  /** The reused full run holds no test key, so it stands for the whole gate. */
+  reuseSkips: reuse({ reused: "abc123abc123def", complete: true }),
   /** The reused full run holds a test key. */
-  reuseKeys: reuse(1),
-  /** The reused full run was judged at main's commit, not the run's. */
-  reuseElsewhere: reuse(0, true),
+  reuseKeys: reuse({ reused: "abc123abc123def" }),
   /** Main moves after the last phase and conflicts with the branch; the run merger gives no result, so the user must settle it. */
   mergeConflict: alphaScene(async (w): Promise<Ran> => {
     conflictAfter(w, 2);

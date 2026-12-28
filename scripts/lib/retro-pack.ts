@@ -10,6 +10,7 @@ import type { GitRun } from "./git-run.ts";
 import { mainCheckoutRoot, memGuardLogPath } from "./heavy-lock.mjs";
 import { readGuardRecords, stopLines } from "./mem-guard-log.ts";
 import { storyOf } from "./run-queue-life.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /**
  * The retro pack's `## Areas` section: each area story `id`'s own commits on its branch in `cwd` (`main..HEAD`) changed
@@ -22,7 +23,7 @@ function areaPackSection(tr: QueueRun, id: string, cwd: string): string {
   try {
     const backlog = loadBacklog(tr.deps.worktree(id), tr.deps.now());
     const story = backlog.stories.find((s) => s.id === id) ?? storyOf(tr.get(id));
-    const { weights } = ownChanges(cwd, "main..HEAD", tr.deps.gitRaw);
+    const { weights } = ownChanges(cwd, `${MAIN_BRANCH}..HEAD`, tr.deps.gitRaw);
     lines = [...undeclaredAreaLines(backlog, story, weights), ...overTagLines(backlog, story, weights)];
     if (!lines.length) lines = [`${id} declared each area it changed in substance, and each area it declared measured major`];
   } catch (e) { // fallback: a page showing a user what it lacks: the retro pack says its areas were not checked, and why

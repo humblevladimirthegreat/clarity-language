@@ -14,7 +14,7 @@ import { type GitResult, type GitRun } from "./git-run.ts";
 import { seedDump } from "./backlog-store-seed.ts";
 import type { World } from "./run-queue-world.ts";
 import { type Act, type Event, type RunRecording, type Step } from "./run-recording-schema.ts";
-import { checkoutName, Died, filesSince, filesUnder, isGitWrite, launchFields, marked, orphanLocks, recordAct } from "./run-recording-world.ts";
+import { checkAct, checkoutName, Died, filesSince, filesUnder, isGitWrite, launchFields, marked, orphanLocks, recordAct } from "./run-recording-world.ts";
 import { sendCommand } from "./run-queue-store.ts";
 
 export type Recorder = {
@@ -68,7 +68,7 @@ export async function record(w: World, name: string, shows: string, play: (r: Re
   // The world's store runs on its own clock, so its records are seeded again on the recording's.
   const { stories, epics, settings, events } = w.store.dump();
   w.store = seedDump(root, { stories, epics, ...(settings ? { settings } : {}), events }, { now: () => clock });
-  const start = { time: clock.toISOString(), settings: marked(root, settings ?? {}), stories: marked(root, stories), epics: marked(root, epics), files: filesSince(root, new Map()).map(({ path, text }) => ({ path, text: text! })) };
+  const start = { time: clock.toISOString(), settings: marked(root, settings ?? {}), project: w.project, stories: marked(root, stories), epics: marked(root, epics), files: filesSince(root, new Map()).map(({ path, text }) => ({ path, text: text! })) };
 
   const event = (line: Event): void => void lines.push(marked(root, line));
   /**
@@ -177,7 +177,6 @@ export async function record(w: World, name: string, shows: string, play: (r: Re
 
   const depsOf = (own: number): Deps => {
     const wait = (of: "tick" | "stopPoll", ms: number): Promise<void> => (own === generation ? (of === "tick" ? base.tick(ms) : base.stopPoll()).then(() => (own === generation ? undefined : never<void>())) : never<void>());
-    const npmExit: Deps["npmExit"] = (cwd, script, ...args) => timed((call) => ({ act: "check", call, in: checkoutName(root, cwd), script, args }), () => base.npmExit(cwd, script, ...args), (exit) => ({ exit }));
     return {
       ...base,
       now: () => clock,
@@ -196,9 +195,13 @@ export async function record(w: World, name: string, shows: string, play: (r: Re
         timed((call) => ({ act: "phase", call, story: id, phase, launch: launchFields(launch) }), () => base.phase(cwd, id, phase, launch), ({ report, line: _line, ...run }) => ({ ...run, report: report !== null })),
       git: mock.fn(git(base.git)),
       gitRaw: mock.fn(git(base.gitRaw)),
-      npmExit,
-      npm: async (cwd, script, ...args) => (await npmExit(cwd, script, ...args)) === 0,
-      npmCi: (checkout, log) => timed((call) => ({ act: "install", call, in: checkoutName(root, checkout) }), () => base.npmCi(checkout, log), (ok) => ({ ok })),
+      check: (command, spec, run) => timed((call) => checkAct(root, command, run, call), () => base.check(command, spec, run), (exit) => ({ exit })),
+      failures: async (command, spec, run) => {
+        const listed = await base.failures(command, spec, run);
+        if (listed) throw new Error("a recording holds no answer of `checks.failures`: give the format an event for it first");
+        return listed;
+      },
+      setup: (setup, checkout, log) => timed((call) => ({ act: "install", call, in: checkoutName(root, checkout) }), () => base.setup(setup, checkout, log), (ok) => ({ ok })),
       runLogged: (cwd, log, command, args) => timed((call) => ({ act: "process", call, in: checkoutName(root, cwd), command: [command, ...args] }), () => base.runLogged(cwd, log, command, args), (exit) => ({ exit })),
       capture: (cwd, command, args) => timed((call) => ({ act: "process", call, in: checkoutName(root, cwd), command: [command, ...args] }), () => base.capture(cwd, command, args), (r) => r),
       tick: (ms) => wait("tick", ms),

@@ -1,5 +1,5 @@
 // The rules of the runner's slots (`slots.md#slots`): which story may start in a free slot while
-// others are under way (`slotBlock`), and whether two lists of paths overlap (`overlapPaths`, with the hub list and the
+// others are under way (`slotBlock`), and whether two lists of paths overlap (`overlapPaths`, with the settings' hubs and
 // merge-safe paths), as a session build's footprint warning reads them; and the lock that keeps the slots' writes in the main checkout one at a time
 // (`Mutex`). Functions over a loaded backlog and handoff text, no CLI; only `rankedNext` runs git, through the `GitRun` it is given. Last, the start check of `stopAt`
 // and `stopAfter` (`stopHold`, `stopsEnd`), which reads and writes the settings through the run's `deps`.
@@ -20,40 +20,19 @@ import type { MarkKey } from "./runner-settings-commands.ts";
 import { startHold } from "./runner-stops.ts";
 import type { QueueRun } from "../run-queue.ts";
 import { mergeAttributes, REPO_DRIVERS } from "../merge-drivers/attributes.ts";
-
-// ── Hubs ──
-
-/**
- * The hub list (`slots.md#footprints`): paths a tool rewrites across
- * the repo, so two runs that both touch one conflict even when their plans name different files. `docs/grammar/` as a
- * whole is not one, nor is its `cheat-sheets/` folder: two runs overlap there only on a shared page, and a run that
- * rewrites across it (a retie, a mover) lists the folder in its work map.
- */
-export const HUB_PATHS: readonly string[] = [
-  "src/**/*.generated.ts",
-  "data/lexicon-*.csv",
-  "docs/meta/optimization-ledger.md",
-  "package.json",
-  "package-lock.json",
-];
+import { globMatch } from "./path-patterns.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
+import { PROJECT } from "./this-project.ts";
 
 // ── Merge-safe paths ──
 
 /**
- * Files besides the `merge=union` ones that two runs may both change without an overlap (`slots.md#merge-safe-paths`):
- * `AGENTS.md`, hand-written, whose rows each run adds or edits, git merging rows that are not adjacent and the run
- * merger keeping both sides of adjacent ones; and `scripts/lib/test-doc-reads.json`, a record a tool writes, of which
- * the run merger takes `main`'s side and then rewrites the branch's own entries (`conducting.md#rebasing-onto-main`).
- */
-export const MERGE_SAFE_PATHS: readonly string[] = ["AGENTS.md", "scripts/lib/test-doc-reads.json"];
-
-/**
- * The paths two runs may both change: `MERGE_SAFE_PATHS`, then each pattern that `.gitattributes` text `attributes`
- * gives `merge=union` or one of the repo's own merge drivers (`REPO_DRIVERS`), as a `globMatch` pattern (a pattern
- * with no `/` matches the file name in any folder).
+ * The paths two runs may both change (`slots.md#merge-safe-paths`): the settings' `shared.mergeSafe`, then each pattern
+ * that `.gitattributes` text `attributes` gives `merge=union` or one of the repo's own merge drivers
+ * (`REPO_DRIVERS`), as a `globMatch` pattern (a pattern with no `/` matches the file name in any folder).
  */
 export function mergeSafePatterns(attributes: string): string[] {
-  const out = [...MERGE_SAFE_PATHS];
+  const out = [...PROJECT.shared.mergeSafe];
   for (const { pattern, merge } of mergeAttributes(attributes)) {
     if (merge !== "union" && !REPO_DRIVERS.has(merge)) continue;
     out.push(pattern.includes("/") ? pattern.replace(/^\//, "") : `**/${pattern}`);
@@ -74,29 +53,6 @@ const literalPrefix = (pattern: string): string => {
 
 /** Whether a footprint entry or hub names a folder or a glob rather than one file. */
 const isWide = (entry: string): boolean => entry.includes("*") || entry.endsWith("/");
-
-/**
- * Whether `pattern` matches the file `path`: `**` matches any characters (`**` followed by `/` also matches no
- * folder at all), `*` any characters but `/`, and a trailing `/` makes the pattern a folder prefix.
- */
-export function globMatch(pattern: string, path: string): boolean {
-  const folder = pattern.endsWith("/");
-  let re = "";
-  for (let i = 0; i < pattern.length; i++) {
-    const c = pattern[i]!;
-    if (c === "*" && pattern[i + 1] === "*") {
-      if (pattern[i + 2] === "/") {
-        re += "(?:.*/)?";
-        i += 2;
-      } else {
-        re += ".*";
-        i += 1;
-      }
-    } else if (c === "*") re += "[^/]*";
-    else re += c.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
-  }
-  return new RegExp(`^${re}${folder ? "" : "$"}`).test(path);
-}
 
 /**
  * Whether the footprint entry or changed file `entry` touches `hub`. A file touches a hub that matches it; a folder
@@ -135,7 +91,7 @@ export function footprint(handoffText: string): string[] {
 
 /**
  * Where two lists of paths overlap: each entry of `a` that covers an entry of `b` or is covered by one (a shared
- * folder included), and each hub both lists touch; sorted and deduplicated, empty for no overlap. The lists are the
+ * folder included), and each hub (`shared.hubs`: a path that a tool rewrites across the repo) both lists touch; sorted and deduplicated, empty for no overlap. The lists are the
  * paths a session build plans to change and another story's footprint. A file that a pattern in `safe`
  * (`mergeSafePatterns`) matches counts in neither list.
  */
@@ -144,7 +100,7 @@ export function overlapPaths(a: readonly string[], b: readonly string[], safe: r
   b = withoutMergeSafe(b, safe);
   const out = new Set<string>();
   for (const x of a) if (b.some((y) => covers(x, y) || covers(y, x))) out.add(x);
-  for (const hub of HUB_PATHS) if (a.some((x) => touchesHub(x, hub)) && b.some((y) => touchesHub(y, hub))) out.add(hub);
+  for (const hub of PROJECT.shared.hubs) if (a.some((x) => touchesHub(x, hub)) && b.some((y) => touchesHub(y, hub))) out.add(hub);
   return [...out].sort();
 }
 
@@ -341,7 +297,7 @@ export function blockedBy(status: StoryStatus, state: BlockedState): Blocked {
  * and `stories`.
  */
 export function heldReason(reload: string | null, raised: boolean, stories: number | null): string {
-  if (raised) return "main holds a store version above this runner's; the runner reloads once they merge";
+  if (raised) return `${MAIN_BRANCH} holds a store version above this runner's; the runner reloads once they merge`;
   if (reload !== null) return `${reload}; the runner reloads at their next phase`;
   return `the stories limit (${stories}) leaves no room for another`;
 }

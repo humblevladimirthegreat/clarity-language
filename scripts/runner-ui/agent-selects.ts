@@ -23,8 +23,8 @@ function agentSelect(id: string, key: StoryAgentKey, current: string | null): HT
   select.value = current ?? "";
   select.title =
     key === "effort"
-      ? `The effort ${id}'s phase owners run at; a change is committed to its file on main`
-      : `The model ${id}'s phase owners run on, which the model overrides never move; ${DEFAULT_MODEL} leaves it out (the runner's default model, which they may move); a change is committed to its file on main`;
+      ? `The effort ${id}'s phase owners run at; a change is committed to its file on the main branch`
+      : `The model ${id}'s phase owners run on, which the model overrides never move; ${DEFAULT_MODEL} leaves it out (the runner's default model, which they may move); a change is committed to its file on the main branch`;
   select.addEventListener("change", () => {
     select.disabled = true;
     void post("story-agent", { id, key, value: select.value === "" ? null : select.value }).then(() => pollBacklog());

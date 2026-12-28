@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 
 import { replayAsync } from "./git-replay.ts";
@@ -8,7 +8,8 @@ import { DEAD_PID, EPIC_SIDES, SCENES } from "./git-scenes/run-queue-merge.ts";
 import { storyId } from "./plan-paths.ts";
 import { mergeLockPath } from "./runner-lock.ts";
 import { narrow } from "./run-queue-life.ts";
-import { world, type World } from "./run-queue-world.ts";
+import { runCheck } from "./project-checks.ts";
+import { WORLD_PROJECT, world, type World } from "./run-queue-world.ts";
 import { QueueRun } from "../run-queue.ts";
 
 const DONE = "alpha: done, its story file moved to docs/backlog/done/";
@@ -272,54 +273,186 @@ describe("merge: a finished epic", () => {
   });
 });
 
+/** The project's settings with two extra checks: this repo's forms drill, for its paths, and a slower one that both kinds of path reach. */
+const withExtras: World["project"] = {
+  ...WORLD_PROJECT,
+  checks: {
+    ...WORLD_PROJECT.checks,
+    extra: [
+      { name: "forms drill", command: ["npm", "run", "-s", "forms", "--", "--drill", "--compare"], paths: ["src/forms/", "src/grammar/forms/"] },
+      { name: "long docs/a", command: ["npm", "run", "-s", "long"], paths: ["src/forms/", "docs/meta/a.md"] },
+    ],
+  },
+};
+
+/** What `branchMerge` may be given: main's file `gained` after the last phase (null: main stays), the checks' exits in order, then 0, and whether a fix leaves the branch's tip where it was. */
+type MergeCase = { project?: World["project"]; gained?: string | null; exits?: number[]; fixMoves?: boolean };
+
 /**
- * Alpha's run to its merge's end, its branch changing `changes`, and main gaining the file `gained` after the last phase
- * (null: main stays). `exits` answers the merge's npm scripts in order, then 0. Gives each script run before the merge
- * commit and each fix, as `fix <tag>`, in order.
+ * Alpha's run to its merge's end, its branch changing `changes`. Gives each script the merge runs before its commit and
+ * each fix, as `fix <tag>`, in order, with the fixes' prompts and the run's exit code.
  */
-async function branchMerge(changes: string[], gained: string | null, exits: number[]): Promise<{ w: World; checks: string[] }> {
+async function branchMerge(changes: string[], { project = WORLD_PROJECT, gained = null, exits = [], fixMoves = true }: MergeCase = {}): Promise<{ w: World; checks: string[]; prompts: string[]; exit: number }> {
   const w = world(["alpha"]);
   w.usage = [10];
+  w.project = project;
   const wt = w.deps.worktree("alpha");
   const checks: string[] = [];
+  const prompts: string[] = [];
+  const answers = [...exits];
   let moved = false;
+  let tip = 0;
   w.afterPhase = (n) => n === 2 && (moved = gained !== null);
   w.gitHook = (cwd, args) => {
     const line = args.join(" ");
     if (moved && line === "merge-base --is-ancestor main run/alpha") return { ok: false, out: "", reason: "other" };
     if (moved && args[0] === "diff" && args.at(-1) === "main") return { ok: true, out: gained! };
     if (line === "rebase main") moved = false;
+    if (line === "rev-parse --verify --quiet run/alpha") return { ok: true, out: `tip${tip}` };
     return cwd === wt && args[0] === "diff" && args.includes("main...HEAD") ? { ok: true, out: changes.join("\0") } : null;
   };
   w.npmHook = (_cwd, script, args) => {
     // The fold comes after the merge commit.
     if (w.story("alpha").status !== "finishing" || script === "fold-run-state") return null;
     checks.push([script, ...args].join(" "));
-    return exits.shift() ?? 0;
+    return answers.shift() ?? 0;
   };
   const agent = w.deps.agent;
   w.deps.agent = async (launch) => {
-    if (launch.role === "run-merger") checks.push(`fix ${launch.tag}`);
-    return { ...(await agent(launch)), ...(launch.role === "run-merger" ? { result: { outcome: "fixed" } } : {}) };
+    if (launch.role !== "run-merger") return agent(launch);
+    checks.push(`fix ${launch.tag}`);
+    prompts.push(launch.prompt);
+    if (fixMoves) tip++;
+    return { ...(await agent(launch)), result: { outcome: "fixed" } };
   };
-  assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-  return { w, checks };
+  return { exit: await new QueueRun(w.deps, { resume: false }).run(), w, checks, prompts };
 }
 
-describe("merge: a branch that changes a file of the spelling boundary", () => {
-  it("runs no drill, and the checks of any other branch in the same order", async () => {
-    const cases: [string, string | null, number[], string[]][] = [
-      ["main moved in the build", "scripts/x.ts", [], ["verify"]],
-      ["the verify fails once", "scripts/x.ts", [1], ["verify", "fix verify", "verify"]],
-      ["main moved under docs/backlog alone", "docs/backlog/follow-ups.md", [], []],
-      ["main not moved", null, [], []],
-    ];
-    for (const changes of [["src/forms/x.ts", "src/grammar/forms/x.ts"], ["scripts/y.ts"]]) {
-      for (const [name, gained, exits, expected] of cases) {
-        const { w, checks } = await branchMerge(changes, gained, [...exits]);
-        assert.deepEqual([checks, w.story("alpha").status], [expected, "done"], `${changes[0]}: ${name}`);
-      }
+describe("merge: the settings' extra checks", () => {
+  const FORMS = "src/forms/x.ts";
+  const DRILL = "forms --drill --compare";
+  const DRILL_FIX = "fix extra-forms-drill";
+
+  it("runs none for settings that name none, whatever the branch changes", async () => {
+    for (const changes of [[FORMS], ["scripts/y.ts"]]) {
+      assert.deepEqual((await branchMerge(changes, { gained: "scripts/x.ts" })).checks, ["verify"], changes[0]);
+      assert.deepEqual((await branchMerge(changes)).checks, [], changes[0]);
     }
+  });
+
+  it("runs each whose paths the branch changes after the whole check, or alone when the merge owes none", async () => {
+    const cases: [string, string[], string | null, string[]][] = [
+      ["main not moved", [FORMS], null, [DRILL, "long"]],
+      ["main moved in what the whole check reads", [FORMS], "scripts/x.ts", ["verify", DRILL, "long"]],
+      ["main moved under docs/backlog alone", [FORMS], "docs/backlog/follow-ups.md", [DRILL, "long"]],
+      ["a path of the second alone", ["docs/meta/a.md"], null, ["long"]],
+      ["no path of either", ["scripts/y.ts"], "scripts/x.ts", ["verify"]],
+    ];
+    for (const [name, changes, gained, expected] of cases) {
+      const { w, checks } = await branchMerge(changes, { project: withExtras, gained });
+      assert.deepEqual([checks, w.story("alpha").status], [expected, "done"], name);
+    }
+  });
+
+  it("gives a failure one fix, whose commits owe the whole check and the other extra checks again", async () => {
+    const { w, checks, prompts } = await branchMerge([FORMS], { project: withExtras, exits: [1] });
+    assert.deepEqual([checks, w.story("alpha").status], [[DRILL, DRILL_FIX, DRILL, "verify", "long"], "done"]);
+    assert.match(prompts[0]!, /and `npm run -s forms -- --drill --compare` then failed before the merge: fix, once/);
+    assert.match(prompts[0]!, /Read what failed in `tmp\/logs\/merge-extra-forms-drill\.log`/);
+    // The second extra check's fix sends the first one round again.
+    const second = await branchMerge([FORMS], { project: withExtras, exits: [0, 1] });
+    assert.deepEqual([second.checks, second.exit], [[DRILL, "long", "fix extra-long-docs-a", "long", "verify", DRILL], 0]);
+    const still = await branchMerge([FORMS], { project: withExtras, exits: [1], fixMoves: false });
+    assert.deepEqual([still.checks, still.exit], [[DRILL, DRILL_FIX, DRILL, "long"], 0], "a fix that commits nothing owes nothing more");
+  });
+
+  it("runs an extra check again after the whole check's own fix", async () => {
+    const { checks } = await branchMerge([FORMS], { project: withExtras, gained: "scripts/x.ts", exits: [1] });
+    assert.deepEqual(checks, ["verify", "fix verify", "verify", DRILL, "long"]);
+  });
+
+  it("stops the story when one still fails after its fix, and when it needs a second fix after another check's", async () => {
+    const failed = await branchMerge([FORMS], { project: withExtras, exits: [1, 1] });
+    assert.deepEqual(failed.checks, [DRILL, DRILL_FIX, DRILL]);
+    assert.equal(failed.w.story("alpha").stop!.reason, "the check forms drill failed before the merge, and failed again after the run merger's fix; see tmp/logs/merge-extra-forms-drill.log in the run worktree");
+    // The drill's fix, then the whole check's, which breaks the drill again.
+    const undone = await branchMerge([FORMS], { project: withExtras, exits: [1, 0, 1, 0, 1, 0] });
+    assert.deepEqual(undone.checks, [DRILL, DRILL_FIX, DRILL, "verify", "fix verify", "verify", DRILL, DRILL_FIX, DRILL]);
+    assert.match(undone.w.story("alpha").stop!.reason, /^the check forms drill needed a second fix after another check's own/);
+  });
+});
+
+/**
+ * Alpha's run on settings that name `full` alone, a shell command that fails while its checkout holds `broken`; its
+ * runs are real processes (`runCheck`). `broken` is left by phase 1 when `atGate`, and by main's move before the merge
+ * when `atMerge`; the phase's fix and the run merger's each take it away. Gives where each check ran, and the fixes.
+ */
+async function onlyFull({ atGate = false, atMerge = false }): Promise<{ w: World; ran: string[]; fixes: string[] }> {
+  const w = world(["alpha"]);
+  w.usage = [10];
+  const wt = w.deps.worktree("alpha");
+  const ranFile = join(w.root, "tmp", "ran");
+  mkdirSync(dirname(ranFile), { recursive: true });
+  w.project = { version: 1, name: "a make project", checks: { full: { command: ["sh", "-c", 'basename "$PWD" >> "$1"; test ! -e broken', "check", ranFile] } } };
+  const { check } = w.deps;
+  w.deps.check = (command, spec, run) => (command[0] === "sh" ? runCheck(command, spec, run) : check(command, spec, run));
+  const broken = join(wt, "broken");
+  const fixes: string[] = [];
+  let moved = false;
+  w.afterPhase = (n) => {
+    if (n === 1 && atGate) writeFileSync(broken, "");
+    if (w.owners.at(-1)!.gate) {
+      fixes.push(...w.owners.at(-1)!.gate!);
+      rmSync(broken);
+    }
+    if (atMerge && n === 2) moved = true;
+  };
+  w.gitHook = (_cwd, args) => {
+    const line = args.join(" ");
+    if (line === "merge-base --is-ancestor main run/alpha" && moved) return { ok: false, out: "", reason: "other" };
+    if (args[0] === "diff" && args.at(-1) === "main" && moved) return { ok: true, out: "x.c" };
+    if (line === "rebase main" && moved) {
+      moved = false;
+      writeFileSync(broken, "");
+    }
+    // The checkout of main the gate runs its failed check in.
+    if (args[0] === "worktree" && args[1] === "add") {
+      const at = args.find((a) => a.endsWith(".baseline"));
+      if (at !== undefined) mkdirSync(at, { recursive: true });
+    }
+    return null;
+  };
+  const agent = w.deps.agent;
+  w.deps.agent = async (launch) => {
+    if (launch.role !== "run-merger") return agent(launch);
+    fixes.push(launch.prompt);
+    rmSync(broken);
+    return { ...(await agent(launch)), result: { outcome: "fixed" } };
+  };
+  assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+  return { w, ran: existsSync(ranFile) ? readFileSync(ranFile, "utf8").trim().split("\n") : [], fixes };
+}
+
+describe("a project that names its whole check alone, a command that is no Node program", () => {
+  it("runs it at the gate and at the merge", async () => {
+    const { w, ran, fixes } = await onlyFull({});
+    assert.deepEqual([ran, fixes, w.story("alpha").status], [["alpha"], [], "done"]);
+    const { ran: both } = await onlyFull({ atMerge: true });
+    assert.deepEqual(both, ["alpha", "alpha", "alpha"], "the gate, then the merge's check before and after its fix");
+  });
+
+  it("gives a failure at the gate one fix, once main's commit has passed the same check", async () => {
+    const { w, ran, fixes } = await onlyFull({ atGate: true });
+    assert.deepEqual([ran, fixes.length, w.story("alpha").status], [["alpha", "alpha.gate.baseline", "alpha"], 1, "done"]);
+    assert.match(fixes[0]!, /^`sh -c .* fails; its output is in `tmp\/logs\/gate-1\.log`/);
+  });
+
+  it("gives a failure at the merge one fix, whose prompt names the command and its log, and no narrower check", async () => {
+    const { fixes } = await onlyFull({ atMerge: true });
+    assert.equal(fixes.length, 1);
+    assert.match(fixes[0]!, /and `sh -c 'basename .*' check \S+` then failed after the rebase onto main: fix, once/);
+    assert.match(fixes[0]!, /Read what failed in `tmp\/logs\/merge-verify\.log`/);
+    assert.match(fixes[0]!, /- Do not run `sh -c /);
   });
 });
 
@@ -391,7 +524,7 @@ describe("merge: a verify that gives up waiting for memory", () => {
     assert.deepEqual(checks, ["verify", "verify"]);
     assert.deepEqual(mergerTags(w), []);
     assert.equal(w.story("alpha").status, "done");
-    assert.ok(w.lines.some((l) => l.endsWith("npm run verify GAVE UP waiting for memory, 0s")), w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => l.endsWith("npm run -s verify GAVE UP waiting for memory, 0s")), w.lines.join("\n"));
   });
 
   it("gives a failure of the second run its fix, and stops the story on a second give-up, with no fix", async () => {
@@ -399,7 +532,7 @@ describe("merge: a verify that gives up waiting for memory", () => {
     assert.deepEqual([failed.checks.length, mergerTags(failed.w), failed.w.story("alpha").status], [3, ["verify"], "done"]);
     const twice = await movingMerge(0, [69, 69]);
     assert.deepEqual([twice.checks.length, mergerTags(twice.w), twice.w.story("alpha").status], [2, [], "finishing"]);
-    assert.match(twice.w.story("alpha").stop!.reason, /^the full verify gave up waiting for memory twice after the rebase onto main, so nothing was checked/);
+    assert.match(twice.w.story("alpha").stop!.reason, /^the whole check gave up waiting for memory twice after the rebase onto main, so nothing was checked/);
   });
 });
 

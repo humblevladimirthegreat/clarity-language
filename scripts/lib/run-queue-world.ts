@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, renameSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { basename, join, dirname, relative } from "node:path";
 import { mock } from "node:test";
+import type { z } from "zod";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { LEDGER_PATH } from "../optimization-ledger.ts";
 import type { Deps } from "../run-queue.ts";
@@ -23,6 +24,9 @@ import { SEED_VERSION, seedPriority, seedRoot, seedSettings, seedState } from ".
 import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicPath, PLANS_ACTIVE_DIR, runRecordFile, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
+import { type CheckRun, type CommandValues, fillCommand } from "./project-checks.ts";
+import { parseProjectSettings, PROJECT_SETTINGS_FILE, type ProjectSettings, type settingsSchema } from "./project-settings.ts";
+import { npmScript } from "./run-recording-world.ts";
 import { type AgentLaunch, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { endTrimmed, type GitResult, type GitRun } from "./git-run.ts";
 import { DRIVER_EXIT } from "./launch-requests.ts";
@@ -229,12 +233,16 @@ export type World = {
   driverGone: string | null;
   /** Answers a git call before the default success, its stdout untrimmed, or null to fall through. */
   gitHook: ((cwd: string, args: string[]) => GitResult | null) | null;
-  /** Answers an npm script before the default success, with whether it passes or its exit code, or null to fall through. */
-  npmHook: ((cwd: string, script: string, args: string[]) => boolean | number | null) | null;
-  /** Answers an `npm ci` before the default success, or null to fall through. */
-  npmCiHook: ((checkout: string, log: string) => boolean | null) | null;
-  /** Each `npm ci` the run started, in order. */
-  npmCis: { checkout: string; log: string }[];
+  /** Answers a check before the default success, by its npm script (or its program) and arguments, with whether it passes or its exit code, or null to fall through. */
+  npmHook: ((cwd: string, script: string, args: string[], values: CommandValues) => boolean | number | null) | null;
+  /** The project's settings, as its settings file holds them; `WORLD_PROJECT` until a test sets others. */
+  project: z.input<typeof settingsSchema>;
+  /** What `checks.failures` prints of the log at `log` in `cwd`; null for nothing listed. */
+  failuresHook: ((cwd: string, log: string) => string) | null;
+  /** Answers a setup of the settings before the default success, or null to fall through. */
+  setupHook: ((checkout: string, log: string) => boolean | null) | null;
+  /** Each setup the run started, in order. */
+  setups: { checkout: string; log: string }[];
   /**
    * On a scene's repo (`WorldOptions.repo`), the files story `id`'s `phase` commits on its run branch besides
    * `work/<id>-<phase>.md`, as a phase owner commits its work, by path from the checkout; null for none.
@@ -320,6 +328,46 @@ export type WorldOptions = {
    */
   repo?: { root: string; git: GitRun; gitRaw: GitRun };
 };
+
+/** The settings of a world's project: the checks of a repo such as this one, and each other setting's default. */
+export const WORLD_PROJECT: World["project"] = {
+  version: 1,
+  name: "world",
+  checks: {
+    setup: { command: ["npm", "ci"], inputs: ["package-lock.json"], installs: "node_modules" },
+    full: {
+      command: ["npm", "run", "-s", "verify"],
+      gate: [
+        ["npm", "run", "-s", "verify", "--", "--since", "{main}", "--reuse"],
+        ["npm", "run", "-s", "test"],
+      ],
+      since: ["npm", "run", "-s", "verify", "--", "--since", "{since}"],
+      ignores: ["docs/meta/", "docs/backlog/", "docs/plans/", "*.md"],
+    },
+    failures: { command: ["npm", "run", "-s", "failed-tests", "--", "{log}"] },
+    rerun: { command: ["npm", "run", "-s", "test", "--", "{files}"] },
+  },
+};
+
+/** The settings of a project whose landings record what the changed tests read after a rebase, as this repo's do. */
+export const LANDING_PROJECT: ProjectSettings = parseProjectSettings(
+  JSON.stringify({
+    ...WORLD_PROJECT,
+    generators: { afterRebase: [{ command: ["npm", "run", "-s", "test-doc-reads", "--", "--write", "--since", "{main}"], writes: ["scripts/lib/test-doc-reads.json"] }] },
+  }),
+);
+
+/** The settings file of a scene's checkout, whose new worktrees get what this repo's do. */
+export const WORKTREE_SETTINGS_FILE: Record<string, string> = {
+  [PROJECT_SETTINGS_FILE]: JSON.stringify({ version: 1, name: "scene", worktrees: { link: ["node_modules", ".venv"], copy: ["tmp/cache", "tmp/state"], make: ["tmp/scratch"], unitLeaves: ["tmp/state/verify-baseline.json", "tmp/state/engine-diff.json", "tmp/state/*/", "tmp/state/*.jsonl"] }, checks: { full: { command: ["make"] } } }),
+};
+
+/** The npm script and its arguments that a landing's `check` was asked to run, its placeholders filled in. */
+export function askedScript(command: readonly string[], run: CheckRun): string[] {
+  const asked = npmScript(fillCommand(command, { worktree: run.cwd, ...run.values }));
+  if (asked === null) throw new Error(`no npm script: ${command.join(" ")}`);
+  return [asked.script, ...asked.args];
+}
 
 /** Leaves the packages of `checkout` as `npm ci` does: a folder for each its lockfile names, and npm's record of them. */
 export function installPackages(checkout: string): void {
@@ -410,8 +458,10 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     driverGone: null,
     gitHook: null,
     npmHook: null,
-    npmCiHook: null,
-    npmCis: [],
+    project: WORLD_PROJECT,
+    failuresHook: null,
+    setupHook: null,
+    setups: [],
     workHook: null,
     commitFiles: (cwd, files, message) => {
       assert.ok(repo, "commitFiles: only a world on a scene's repo commits files");
@@ -638,15 +688,20 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return endTrimmed(gitRaw)(cwd, ...args);
     }),
     gitRaw,
-    npm: async (cwd, script, ...args) => (await w.deps.npmExit(cwd, script, ...args)) === 0,
-    npmExit: async (cwd, script, ...args) => {
+    project: () => parseProjectSettings(JSON.stringify(w.project)),
+    check: async (command, _spec, run) => {
+      const { cwd, values = {} } = run;
+      const argv = fillCommand(command, { worktree: cwd, ...values });
+      const { script, args } = npmScript(argv) ?? { script: argv[0]!, args: argv.slice(1) };
+      if (values.result !== undefined) rmSync(values.result, { force: true });
       if (await held(basename(cwd), script)) return 143;
-      const answer = w.npmHook?.(cwd, script, args) ?? true;
+      const answer = w.npmHook?.(cwd, script, args, values) ?? true;
       return typeof answer === "number" ? answer : answer ? 0 : 1;
     },
-    npmCi: async (checkout, log) => {
-      w.npmCis.push({ checkout, log });
-      const ok = w.npmCiHook?.(checkout, log) ?? true;
+    failures: async (_command, _spec, run) => w.failuresHook?.(run.cwd, run.values.log) ?? "",
+    setup: async (_setup, checkout, log) => {
+      w.setups.push({ checkout, log });
+      const ok = w.setupHook?.(checkout, log) ?? true;
       if (ok) installPackages(checkout);
       return ok;
     },

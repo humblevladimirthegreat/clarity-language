@@ -39,7 +39,7 @@ export type SessionBuildFacts = { status: string | null; phase: string | null; p
 export function sessionBuildStage(view: Pick<SessionBuildView, "id" | "stale" | "stopped" | "stop" | "landing">, story: SessionBuildFacts | null): Stage {
   const extra = [view.landing !== undefined && `landing: ${view.landing}`, view.stop !== undefined && `stop: ${view.stop}`].filter(Boolean);
   // A claimed story is open, so its file is the stories folder's (`STORIES_DIR`, which the page cannot import).
-  if (story === null) return { word: `cannot read ${view.id}.md`, tone: "bad", title: [`the status could not read docs/backlog/stories/${view.id}.md`, ...extra].join("; ") };
+  if (story === null) return { word: `cannot read ${view.id}.md`, tone: "bad", title: [`the status could not read ${view.id}'s file`, ...extra].join("; ") };
   const title = [`status: ${story.status ?? "none"}`, ...extra].join("; ");
   const at = story.phase ? ` at ${phaseWord(story.phase)}` : "";
   if (view.stopped !== undefined || view.stop !== undefined) return { word: `stopped${at}`, tone: "bad", title };

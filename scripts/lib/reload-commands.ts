@@ -16,7 +16,7 @@ import { invariant } from "../../src/assert.ts";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import type { GitRun } from "./git-run.ts";
 import { mainCheckoutRoot } from "./heavy-lock.mjs";
-import { reloadSync, type SyncIo } from "./node-modules-sync.ts";
+import { reloadSync, type SyncIo } from "./setup-sync.ts";
 import { MAX_COMMAND } from "./reload-command.ts";
 import type { QueueArgs } from "./run-queue-args.ts";
 import { grantEnv } from "./run-queue-grant.ts";

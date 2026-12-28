@@ -10,15 +10,18 @@ import type { QueueRun } from "../run-queue.ts";
 import { storyFlagReason } from "./runner-settings-commands.ts";
 import { sendSettings } from "./runner-settings-store.ts";
 import { importsOf } from "./deps.ts";
+import { PROJECT_SETTINGS_FILE } from "./project-settings.ts";
 import { changedFiles } from "./run-queue-procs.ts";
 import type { GitRun } from "./git-run.ts";
 import { readRequired } from "../../src/fs-required.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /**
  * The runner's code: `entry` and every file it reaches through relative imports (`./`, `../`), a `.js` specifier read
  * as the `.ts` file beside it when that exists. Paths are relative to `root`, with `/`, sorted. Packages and `node:`
  * modules are left out, and so are targets that do not exist. The launcher block at the end of `main()` reads the same
- * files, but a merge that changes it still reloads only the child (`queues.md#reload`).
+ * files, but a merge that changes it still reloads only the child (`queues.md#reload`). The project's settings, which
+ * the runner reads once at its start, count as its code.
  */
 export function runnerCode(root: string, entry = "scripts/run-queue.ts"): string[] {
   const seen = new Set<string>();
@@ -34,6 +37,7 @@ export function runnerCode(root: string, entry = "scripts/run-queue.ts"): string
       if (!seen.has(target)) todo.push(target);
     }
   }
+  if (existsSync(join(root, PROJECT_SETTINGS_FILE))) seen.add(join(root, PROJECT_SETTINGS_FILE));
   return [...seen].map((f) => relative(root, f).replace(/\\/g, "/")).sort();
 }
 
@@ -80,7 +84,7 @@ export function storeRaised(root: string, git: GitRun, unread: (why: string) => 
   }
   const version = storeVersionOf(shown.out);
   if (version === null) {
-    unread(`${STORE_VERSION_FILE} on main holds no version`);
+    unread(`${STORE_VERSION_FILE} on ${MAIN_BRANCH} holds no version`);
     return false;
   }
   return version > OWN_STORE_VERSION;
@@ -117,7 +121,7 @@ export function reloadDecision(flag: boolean, changed: string[], code: ReadonlyS
 export function changedSinceLaunch(root: string, git: GitRun, gitRaw: GitRun, log: (line: string) => void): () => string[] {
   const logged = new Set<string>();
   const unread = (why: string): null => {
-    if (!logged.has(why)) log(`run-queue: the code changed on main since launch is unread (${why}); no automatic reload for it`);
+    if (!logged.has(why)) log(`run-queue: the code changed on ${MAIN_BRANCH} since launch is unread (${why}); no automatic reload for it`);
     logged.add(why);
     return null;
   };
@@ -146,7 +150,7 @@ export function changedSinceLaunch(root: string, git: GitRun, gitRaw: GitRun, lo
 
 /** Why the runner reloads by itself with `autoReload` on: the runner `files` changed on `main` since launch. */
 export function autoReloadLine(files: string[]): string {
-  return `autoReload is on and the runner's code changed on main since launch (${nameFiles(files)})`;
+  return `autoReload is on and the runner's code changed on ${MAIN_BRANCH} since launch (${nameFiles(files)})`;
 }
 
 /** When a reload that only `autoReload` asks for comes (`QueueRun.autoReloadDue`), as the skip line and the stale-code note say it. */

@@ -26,7 +26,8 @@ import { runCheckout } from "./checkouts.ts";
 import { type GitResult, type GitRun, git as gitRun } from "./git-run.ts";
 import { statusEntries } from "./git-status.ts";
 import { mainCheckoutRoot } from "./heavy-lock.mjs";
-import { npmCiLog, realNpmCi, syncCheckout } from "./node-modules-sync.ts";
+import { readProjectSettings } from "./project-settings.ts";
+import { realSetup, setupLog, syncCheckout } from "./setup-sync.ts";
 import { PLANS_ACTIVE_DIR, runBranch, storyId } from "./plan-paths.ts";
 import { pruneRefillSource } from "./run-queue-planning.ts";
 import { makeWorktree, readUsage, worktreePath } from "./run-queue-procs.ts";
@@ -37,6 +38,7 @@ import { cloudOf, isHeld } from "./run-story-cloud.ts";
 import { recordSessionBuildCost } from "./run-story-cost.ts";
 import { launchBlock, underWayBeside } from "./run-story-launch.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 import { repoProjectDirs } from "./token-report-story.ts";
 
 /** What `run-story <id> --session` does: claim, `--again`, `--footprint`, `--stop` or `--release`. */
@@ -104,8 +106,8 @@ export function readRunWork(root: Checkout, id: string, git: GitRun): RunWork {
   const branch = runBranch(id);
   let commits: string[] = [];
   if (git(root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`).ok) {
-    const log = git(root, "log", "--format=%s", `main..${branch}`);
-    if (!log.ok) throw new Error(`git log main..${branch} failed: ${log.out}`);
+    const log = git(root, "log", "--format=%s", `${MAIN_BRANCH}..${branch}`);
+    if (!log.ok) throw new Error(`git log ${MAIN_BRANCH}..${branch} failed: ${log.out}`);
     commits = log.out.split("\n").filter((s) => s && !s.startsWith(`${id}: refill source pruned of `));
   }
   const wt = worktreePath(id, root);
@@ -139,7 +141,7 @@ export function sessionBuildDeps(root: Checkout): SessionBuildDeps {
     git: gitRun,
     makeWorktree: (id) => makeWorktree(id, root, runBranch(id)),
     sync: async (id, worktree) => {
-      const synced = await syncCheckout({ log, npmCi: realNpmCi }, id, worktree, npmCiLog(root, id));
+      const synced = await syncCheckout({ log, project: () => readProjectSettings(root), setup: realSetup }, `run-queue: ${id}`, worktree, setupLog(root, id));
       return synced.ok ? null : synced.reason;
     },
     doctor: () => doctor(root),

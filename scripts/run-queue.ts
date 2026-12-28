@@ -114,7 +114,9 @@ import { askReload, askStop, DRIVER_WAIT, isRunning, launchRefusal, lockPath, QU
 import type { RunStep } from "./lib/story-stage.ts";
 import { heldHeavySlots, LOW_MEMORY, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { startSampler } from "./lib/machine-load.ts";
-import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
+import { launchSync, realSetup, type SyncIo } from "./lib/setup-sync.ts";
+import { CHECK_TIMED_OUT, type CheckRun, commandText, fillCommand } from "./lib/project-checks.ts";
+import { type ProjectSettings, readProjectSettings, type RunSpec, settingsRefusal } from "./lib/project-settings.ts";
 import { gcAtLaunch } from "./lib/worktree-gc.ts";
 import { runReloadCommand } from "./lib/reload-command.ts";
 import { askAtReload, beforeReload } from "./lib/reload-commands.ts";
@@ -131,6 +133,7 @@ import { advance, impossible, optimizesCutOff, resumable, seqOf, usageReport } f
 import { ImpossibleEvent, type Place, placeOf, rowOf, waitFrom, type WaitEvent } from "./lib/story-states.ts";
 import { CloudFill, type CloudFillDeps } from "./lib/run-queue-cloud-fill.ts";
 import { runnerLaunch } from "./lib/run-story-launch.ts";
+import { MAIN_BRANCH } from "./lib/this-project.ts";
 import { launchDeps } from "./run-story.ts";
 
 // ── Dependencies ──
@@ -153,11 +156,14 @@ export type Deps = {
   git(cwd: string, ...args: string[]): GitResult;
   /** `git` with its stdout whole, the newline that ends it too: the run for a reader of a file's bytes. */
   gitRaw(cwd: string, ...args: string[]): GitResult;
-  npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
-  /** `npm`, giving the exit code, for a caller that tells a check that failed from one that gave up waiting for memory (`LOW_MEMORY`). */
-  npmExit(cwd: string, script: string, ...args: string[]): Promise<number>;
-  /** Runs `npm ci` in `checkout`, its output in `log` (scripts/lib/node-modules-sync.ts); false when it fails. */
-  npmCi(checkout: string, log: string): Promise<boolean>;
+  /** The project's settings, read from the main checkout at each use, so that no branch changes the checks it must pass. */
+  project(): ProjectSettings;
+  /** Runs a command line as `spec` says (`runCheck`): its exit code, which tells a check that failed from one that found nothing out (`ranToEnd`). */
+  check(command: readonly string[], spec: RunSpec, run: CheckRun): Promise<number>;
+  /** What the command of `checks.failures` prints of a failed check's log; "" when it lists nothing. */
+  failures(command: readonly string[], spec: RunSpec, run: CheckRun & { values: { log: string } }): Promise<string>;
+  /** Runs the settings' `checks.setup` in a checkout, its output in a log (scripts/lib/setup-sync.ts); false when it fails. */
+  setup: SyncIo["setup"];
   /** Runs a process and waits for it, its output in `log`; its exit code, or null when it did not start. */
   runLogged(cwd: string, log: string, command: string, args: string[]): Promise<number | null>;
   /** Runs a process in `cwd` and waits for it: its exit code (null when it did not start), its stdout and its stderr. */
@@ -286,7 +292,7 @@ export class QueueRun {
     return storeRaised(this.deps.root, this.deps.git, (why) => {
       if (this.unreadStoreVersions.has(why)) return;
       this.unreadStoreVersions.add(why);
-      this.deps.log(`run-queue: store version on main unread (${why}); no reload for a raised store version`);
+      this.deps.log(`run-queue: store version on ${MAIN_BRANCH} unread (${why}); no reload for a raised store version`);
     });
   }
   /** The reasons `storeRaised` has logged that `main`'s store version did not read, each logged once. */
@@ -483,13 +489,13 @@ export class QueueRun {
           await this.waitInSlot(launch.id, "driver-gone", DRIVER_WAIT, `the ${launch.role} was given up on the driver session's side (${run.driver}); it launches again from its start once a driver session is there`);
         }
       },
-      npm: async (cwd, script, ...args) => (await out.npmExit(cwd, script, ...args)) === 0,
-      npmExit: async (cwd, script, ...args) => {
-        const what = `npm run ${[script, ...args].join(" ")}`;
+      check: async (command, spec, run) => {
+        const what = commandText(fillCommand(command, { worktree: run.cwd, ...run.values }));
         const since = base.now();
-        log(`run-queue: ${what} running in ${relative(base.root, cwd) || "the main checkout"}`);
-        const exit = await base.npmExit(cwd, script, ...args);
-        log(`run-queue: ${what} ${exit === 0 ? "PASS" : exit === LOW_MEMORY ? "GAVE UP waiting for memory" : "FAIL"}, ${elapsed(since)}`);
+        log(`run-queue: ${what} running in ${relative(base.root, run.cwd) || "the main checkout"}${run.log === undefined ? "" : `, log ${relative(base.root, run.log)}`}`);
+        const exit = await base.check(command, spec, run);
+        const how = exit === 0 ? "PASS" : exit === LOW_MEMORY ? "GAVE UP waiting for memory" : exit === CHECK_TIMED_OUT ? `STOPPED at its limit of ${spec.minutes} minutes` : "FAIL";
+        log(`run-queue: ${what} ${how}, ${elapsed(since)}`);
         return exit;
       },
       phase: async (cwd, id, phase, launch) => {
@@ -833,7 +839,7 @@ export class QueueRun {
     const raised = this.storeRaised();
     if ((reload || raised) && (id === null || !stopOf(this.get(id).life))) {
       const before = id === null ? "" : ` before ${id}`;
-      if (raised) this.deps.log(`run-queue: main holds a store version above this runner's; starting again${before}`);
+      if (raised) this.deps.log(`run-queue: ${MAIN_BRANCH} holds a store version above this runner's; starting again${before}`);
       if (reload) this.deps.log(`run-queue: ${this.reloadWhy()}; starting again${before}`);
       return RELOAD_EXIT;
     }
@@ -1287,6 +1293,12 @@ async function main(): Promise<void> {
     console.error(refusal);
     process.exit(2);
   }
+  // Read by the launcher and again by each child it starts, so a reload onto settings that lack something ends the run too.
+  const unusable = settingsRefusal(REPO_ROOT);
+  if (unusable !== null) {
+    console.error(`run-queue: ${unusable}`);
+    process.exit(2);
+  }
   // The launch's settings command, but for where each marked story stands, which the child reads once the store is ready.
   const launch = (standings: Record<string, StoryStanding>, runCeiling: number | null): Extract<SettingsCommand, { kind: "settings-launch" }> => {
     const now = new Date();
@@ -1307,7 +1319,7 @@ async function main(): Promise<void> {
     };
     out.write(`\n${logStamp()} run-queue: launch: npm run run-queue -- ${process.argv.slice(2).join(" ")}\n`);
     // The main checkout is brought in step here at a launch or resume; at a reload the old child does it (`beforeReload`).
-    const unsynced = await launchSync({ log: (line) => emit(`${logStamp()} ${line}\n`), npmCi: realNpmCi }, REPO_ROOT);
+    const unsynced = await launchSync({ log: (line) => emit(`${logStamp()} ${line}\n`), project: () => readProjectSettings(REPO_ROOT), setup: realSetup }, REPO_ROOT);
     if (unsynced) {
       console.error(unsynced);
       await new Promise<void>((done) => out.end(`${unsynced}\n`, done));
@@ -1438,14 +1450,14 @@ async function main(): Promise<void> {
         root: checkout,
         log: deps.log,
         emit: (chunk) => void process.stdout.write(chunk),
-        sync: { log: deps.log, npmCi: deps.npmCi },
+        sync: deps,
         builds: () => run.claims(loadBacklog(checkout, new Date())).map((s) => s.id),
         standing: (id) => storyStanding(loadBacklog(checkout, new Date()), id),
         stopAsked: () => asked,
         doing: held.idle,
       });
       code = ended.code;
-      if (ended.why !== null) console.error(`run-queue: ${ended.why}; the run ends here, so launch it again once npm ci passes`);
+      if (ended.why !== null) console.error(`run-queue: ${ended.why}; the run ends here, so launch it again once the setup passes`);
     }
     failed = false;
   } finally {

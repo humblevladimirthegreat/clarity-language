@@ -266,7 +266,7 @@ export const ASKED_SCENES: Record<string, RunScene> = {
   },
   install: { shows: "Phase 1 changes the packages: the runner installs them in the run worktree after the rebase before phase 2.", set: packagesChange },
   "restart-install": dies("while the packages are installed after the rebase before phase 2", (a) => a.act === "install", packagesChange),
-  "stop-install": stops("The install of the packages after the rebase before phase 2 fails, which stops the story.", (w) => (packagesChange(w), (w.npmCiHook = () => false), () => void (w.npmCiHook = null))),
+  "stop-install": stops("The install of the packages after the rebase before phase 2 fails, which stops the story.", (w) => (packagesChange(w), (w.setupHook = () => false), () => void (w.setupHook = null))),
   "stop-phase-fails": stops("Phase 1's owner ends with an error and no report, which stops the story.", (w) => {
     const { phase } = w.deps;
     let fails = true;

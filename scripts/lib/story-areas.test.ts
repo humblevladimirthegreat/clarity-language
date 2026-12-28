@@ -5,8 +5,8 @@ import { describe, it } from "node:test";
 
 import { mergeAttributes } from "../merge-drivers/attributes.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { MERGE_SAFE_PATHS } from "./run-queue-slots.ts";
-import { AREAS, areaOf, bucketByArea, isArea, undeclaredAreas } from "./story-areas.ts";
+import { AREAS, areaOf, bucketByArea, isArea, isGeneratedPath, isTestPath, undeclaredAreas } from "./story-areas.ts";
+import { PROJECT } from "./this-project.ts";
 
 describe("areaOf", () => {
   it("gives each path its area, the more specific of two patterns, or none", () => {
@@ -37,8 +37,17 @@ describe("areaOf", () => {
     );
   });
 
+  it("gives a project of one area every path but those it leaves out, and reads a `**`", () => {
+    const shared = { ...PROJECT.shared, noArea: ["docs/backlog/"] };
+    const one = { areas: { all: ["**"] }, shared };
+    assert.deepEqual(["a.py", "lib/b.py", "docs/backlog/x.md"].map((path) => areaOf(path, one)), ["all", "all", null]);
+    // A pattern with a longer literal start wins over `**`, whichever area the settings name first.
+    const two = { areas: { all: ["**"], web: ["**/*.css", "web/"] }, shared };
+    assert.deepEqual(["web/a.js", "lib/deep/a.css", "lib/a.py"].map((path) => areaOf(path, two)), ["web", "web", "all"]);
+  });
+
   it("keeps every merge-safe path among the no-area paths", () => {
-    for (const path of MERGE_SAFE_PATHS) assert.equal(areaOf(path), null, `${path} is merge-safe but has an area; add it to NO_AREA_PATTERNS`);
+    for (const path of PROJECT.shared.mergeSafe) assert.equal(areaOf(path), null, `${path} is merge-safe but has an area; add it to \`shared.noArea\``);
   });
 
   it("keeps every merge=union pattern of .gitattributes among the no-area paths", () => {
@@ -46,8 +55,15 @@ describe("areaOf", () => {
     for (const { pattern, merge } of mergeAttributes(attributes)) {
       // A file the pattern matches, its `*` read as one name.
       const sample = pattern.replace(/^\//, "").replaceAll("*", "x");
-      if (merge === "union") assert.equal(areaOf(sample), null, `${pattern} is merge=union but ${sample} has an area; add it to NO_AREA_PATTERNS`);
+      if (merge === "union") assert.equal(areaOf(sample), null, `${pattern} is merge=union but ${sample} has an area; add it to \`shared.noArea\``);
     }
+  });
+});
+
+describe("the files the measure leaves out", () => {
+  it("are the generated and the test files", () => {
+    const paths = ["src/generated/words.ts", "src/parse/word.generated.ts", "scripts/lib/a.test.ts", "scripts/lib/a.ts", "src/x.generated.d/a.ts"];
+    assert.deepEqual(paths.map((path) => [isGeneratedPath(path), isTestPath(path)]), [[true, false], [true, false], [false, true], [false, false], [false, false]]);
   });
 });
 

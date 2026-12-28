@@ -66,6 +66,7 @@
     "lint:lexicon": "tsx scripts/lint-lexicon-published.ts",
     "unused-roots": "tsx scripts/unused-roots.ts",
     "test": "node scripts/test.mjs",
+    "failed-tests": "tsx scripts/failed-tests.ts",
     "parse": "node scripts/parse.mjs",
     "mind-map": "node scripts/mind-map.mjs",
     "highlight": "tsx scripts/highlight.ts",

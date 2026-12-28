@@ -8,7 +8,7 @@ import { type MainCheckout } from "./checkouts.ts";
 import { replay, replayAsync } from "./git-replay.ts";
 import { addStory, recording, SCENES } from "./git-scenes/run-story-deps.ts";
 import { parseSettingsValue } from "./run-queue-settings.ts";
-import { cloudDeps, cloudLimits, needsInstall, runInCloud, storyCloudSafe, storyExists, storyRefill } from "./run-story-deps.ts";
+import { cloudDeps, cloudLimits, runInCloud, storyCloudSafe, storyExists, storyRefill } from "./run-story-deps.ts";
 import { tempCheckout } from "./temp-checkout.ts";
 
 describe("checkoutRun", () => {
@@ -53,25 +53,11 @@ describe("run-story cloud deps", () => {
     assert.deepEqual([parsed.ceiling, parsed.stories], [90, 1]);
   });
 
-  it("finds a missing node_modules and the story file", () => {
-    assert.equal(needsInstall(clone), true);
-    mkdirSync(join(clone, "node_modules"));
-    assert.equal(needsInstall(clone), false);
+  it("finds the story file", () => {
     assert.equal(storyExists(clone, "s"), false);
     mkdirSync(join(clone, "docs", "backlog", "stories"), { recursive: true });
     writeFileSync(join(clone, "docs", "backlog", "stories", "s.md"), "---\n---\n");
     assert.equal(storyExists(clone, "s"), true);
-  });
-
-  it("finds a node_modules out of step with the lockfile", () => {
-    const pkg = { version: "1.0.0", resolved: "https://registry.npmjs.org/a/-/a-1.0.0.tgz", integrity: "sha512-a" };
-    writeFileSync(join(clone, "package-lock.json"), JSON.stringify({ packages: { "": {}, "node_modules/a": pkg } }));
-    mkdirSync(join(clone, "node_modules"));
-    assert.equal(needsInstall(clone), true);
-    writeFileSync(join(clone, "node_modules", ".package-lock.json"), JSON.stringify({ packages: { "node_modules/a": pkg } }));
-    assert.equal(needsInstall(clone), true, "npm's record lists a package with no folder");
-    mkdirSync(join(clone, "node_modules", "a"));
-    assert.equal(needsInstall(clone), false);
   });
 
   it("reads the cloud mark and the refill kind of a story file that holds no status", () => {
@@ -103,7 +89,7 @@ describe("run-story cloud deps", () => {
   const refused = async (args: { id: string; ceiling: number | null }, line: RegExp): Promise<void> => {
     const { calls, deps } = recording();
     assert.equal(await runInCloud(clone, args, deps), 2);
-    assert.equal(calls.install + calls.usage + calls.runs.length, 0);
+    assert.equal(calls.setup + calls.usage + calls.runs.length, 0);
     assert.match(calls.lines.join("\n"), line);
   };
 
@@ -133,7 +119,7 @@ describe("runInCloud in a clone on run/<id>", async () => {
   });
 
   it("runs npm ci only when node_modules is missing, then the story alone with --resume", () => {
-    assert.deepEqual(r.install, { codes: [0, 0], installs: [1, 0], runs: [["s", true, true]] });
+    assert.deepEqual(r.install, { codes: [0, 0], setups: [1, 0], runs: [["s", true, true]] });
   });
 
   it("takes the ceiling from --ceiling, else from a reading at start", () => {

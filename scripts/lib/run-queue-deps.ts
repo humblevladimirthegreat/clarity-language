@@ -1,11 +1,15 @@
 // The runner's real `Deps` (scripts/run-queue.ts): the processes, files and git commands the loop drives, wired to
 // the main checkout `root` and its run worktrees. `main()` builds them here, and the cloud's (run-story-deps.ts)
 // starts from them.
+import { existsSync, readFileSync } from "node:fs";
+
 import type { Deps } from "../run-queue.ts";
 import { runCheckout, type MainCheckout } from "./checkouts.ts";
 import { logStamp } from "./run-queue-args.ts";
-import { realNpmCi } from "./node-modules-sync.ts";
-import { capture, endStoryPhase, makeWorktree, npmExit, npmRun, pause, readCosts, readUsage, runAgent, runLogged, runPhase, subagentSpans, tick, worktreePath } from "./run-queue-procs.ts";
+import { realSetup } from "./setup-sync.ts";
+import { type CheckRun, runCheck } from "./project-checks.ts";
+import { readProjectSettings, type RunSpec } from "./project-settings.ts";
+import { capture, childEnv, endStoryPhase, makeWorktree, pause, readCosts, readUsage, runAgent, runLogged, runPhase, subagentSpans, tick, track, worktreePath } from "./run-queue-procs.ts";
 import { STOP_POLL_MS } from "./run-queue-stop-now.ts";
 import { storyCheckouts } from "./live-locks.ts";
 import { git, gitRaw } from "./git-run.ts";
@@ -51,6 +55,17 @@ export function ownSettings(settings: RunnerSettings): Pick<Deps, "settings" | "
   return { settings: () => settings, setSettings: () => ({ ok: false, refusal: "this run's settings are its own, and the store keeps none of them" }) };
 }
 
+/** Runs a check among the children a hard stop ends, with the environment the runner gives each of them. */
+const check = (command: readonly string[], spec: RunSpec, run: CheckRun): Promise<number> => runCheck(command, spec, { ...run, env: childEnv(), track: (child) => track(child) });
+
+/** What `checks.failures` prints: its stdout alone, since a line of a warning would count as a failure; "" when it fails. */
+async function failures(command: readonly string[], spec: RunSpec, run: CheckRun & { values: { log: string } }): Promise<string> {
+  const stdout = `${run.values.log}.failures`;
+  const exit = await check(command, spec, { ...run, stdout });
+  if (exit !== 0) console.log(`${logStamp()} run-queue: \`checks.failures\` exited ${exit}, so it lists nothing of ${run.values.log}`);
+  return exit === 0 && existsSync(stdout) ? readFileSync(stdout, "utf8") : "";
+}
+
 /** The real `Deps` for the main checkout `root`. */
 export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
   return {
@@ -67,9 +82,10 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
     phase: (cwd, id, phase, launch) => runPhase(cwd, id, phase, launch),
     git,
     gitRaw,
-    npm: npmRun,
-    npmExit,
-    npmCi: realNpmCi,
+    project: () => readProjectSettings(root),
+    check,
+    failures,
+    setup: realSetup,
     runLogged,
     capture,
     pause,

@@ -17,6 +17,7 @@ import { pathToFileURL } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
+import { PLANS_READY_DIR } from "./lib/plan-paths.ts";
 import { loadBacklog, parseStoryText } from "./lib/backlog.ts";
 import { declaredAreas } from "./lib/backlog-areas.ts";
 import { clip } from "./lib/build-output.ts";
@@ -169,7 +170,7 @@ export function gitPlanPhases(root: string, story: string, git: GitRun = gitRaw)
   const log = git(root, "log", "--all", "--format=%h", "-1", `--grep=${pattern}`);
   const hash = log.ok ? log.out.trim() : "";
   if (!hash) return undefined;
-  const show = git(root, "show", `${hash}:docs/plans/ready/${story}.md`);
+  const show = git(root, "show", `${hash}:${PLANS_READY_DIR}/${story}.md`);
   if (!show.ok) return undefined;
   const names = planPhases(show.out).map((p) => p.name);
   return names.length ? names : undefined;

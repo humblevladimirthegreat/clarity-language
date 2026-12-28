@@ -10,6 +10,7 @@ import type { SpentStep } from "./story-stage.ts";
 import { asideDoneAfter, commitRunFiles } from "./run-queue-store.ts";
 import { narrow } from "./run-queue-life.ts";
 import { type PhaseName, runBranch } from "./plan-paths.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /**
  * How a slot ends other than by merging, thrown as a `SlotEnd`:
@@ -272,9 +273,9 @@ export class CloudMode implements RunMode {
   private async rebaseOntoOriginMain(tr: QueueRun, id: string, cwd: string, before: string, rebase: () => Promise<unknown>): Promise<void> {
     const branch = runBranch(id);
     const git = (...args: string[]) => tr.deps.git(tr.deps.root, ...args);
-    const fetched = git("fetch", "origin", "main:main");
+    const fetched = git("fetch", "origin", `${MAIN_BRANCH}:${MAIN_BRANCH}`);
     if (!fetched.ok) {
-      tr.deps.log(`run-queue: ${id} git fetch origin main:main failed ${before}; the rebase waits for a later phase: ${fetched.out.trim().split("\n")[0] ?? ""}`);
+      tr.deps.log(`run-queue: ${id} git fetch origin ${MAIN_BRANCH}:${MAIN_BRANCH} failed ${before}; the rebase waits for a later phase: ${fetched.out.trim().split("\n")[0] ?? ""}`);
       return;
     }
     if (!mainMoved(tr, id)) return;
