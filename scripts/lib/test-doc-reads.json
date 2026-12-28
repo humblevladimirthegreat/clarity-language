@@ -3339,13 +3339,16 @@
     "unread": "b5b096f9 470acb9f f9ecf083 a63c0d0c c1a6e7c7 d57e9246 6e961574 b3806d8a f38232bc 8fc0e2b5 5789cdf0 3d5308ea 8cb247eb 98aa5dd6 6c786e49 877e9adc 68b6ba63 7ad7ae76 6e0fd4f1 7b1af464 4f279689 fbbeed39 87db2fc3 b7b0ba0d"
   },
   "scripts/hooks/parser-missing.test.ts": {
-    "hash": "e7d1562e7c09",
+    "hash": "a8c538341f98",
     "reads": [
+      ".runner/project.json",
       "package.json",
+      "runner/src/hooks/",
+      "scripts/hooks/",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "d57e9246 8fc0e2b5 6e0fd4f1 e322e0fd"
+    "unread": "d57e9246 8fc0e2b5 11b4ae41 a28cfcb7 e1b935da f5f1c5e1 6e0fd4f1 e322e0fd"
   },
   "scripts/hooks/summary-notes.test.ts": {
     "hash": "fd93c6b26c1d",

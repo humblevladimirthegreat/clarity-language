@@ -87,7 +87,7 @@ A hook that judges a Bash call asks `runner/src/hooks/shell-read.mjs` for the ca
 
 A shell case the reader gets wrong is fixed there, once for every hook, with a line in the table of `shell-read.test.ts`. The header of `shell-read.mjs` says what a reading holds.
 
-The reader parses with the package `unbash`. While that is not installed, the hooks block each Bash call but a lone `npm ci`.
+The reader parses with the package `unbash`. While that is not installed, the hooks block each Bash call but a lone command that installs it: the project's setup (`node scripts/npm-ci.mjs`) or `npm ci`.
 
 ## Script arguments
 <!-- when: task=write-script; edits=src/define-cli.mjs,scripts/lib/cli-entry-lint.ts -->
