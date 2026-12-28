@@ -30,7 +30,7 @@ Sections named by data:
 - #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 46 grammar row cites (src/grammar/)
 - #contrary-to-say: 16 grammar row cites (src/grammar/)
 - #channel-zone: 22 grammar row cites (src/grammar/)
-- #contrary-to-holder: 1 construction home, 29 grammar row cites (src/grammar/)
+- #contrary-to-holder: 1 construction home, 34 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- contrary-to.md
 -->
