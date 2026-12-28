@@ -23,6 +23,14 @@ Build it in a session with the user and with the runner stopped, not in the queu
 - **A rebuild of the dev container probably loses the login.** It is in `/home/node/.git-credentials`, and `.devcontainer/devcontainer.json` mounts no volume there. Check access again before the switch, and say on the settings page how to get it back.
 - **`gh` is not installed in the container,** so use plain `git`.
 
+**What the move to `runner/` left to take out.** Each goes once no runner, page, session or branch from before the move is left:
+
+- the seven forwarding files at the old paths: `scripts/run-queue.ts`, `runner-ui.ts`, `conduct.ts`, `usage-window.ts`, `run-story.ts`, `backlog.ts` and `scripts/hooks/launch.mjs`, with `FORWARDS` in `scripts/lint-runner-edge.ts`. A launcher or a page started before the move starts its next child by the old path until the user starts it again.
+- `checkoutFile`'s step back to `scripts/` (`runner/src/lib/tsx-child.ts`).
+- `.runner/project-added.json`: its settings move into `.runner/project.json`. The old runner refuses a setting it doesn't know, and it reads the merged file again in the next gate and at its reload.
+
+**The rehearsal** of that move (2026-12-28) is the pattern for this one. A second clone had a scratch bare repository as its `origin`, checks that pass at once, and three small stories: the change itself with `"reload": true`, one whose first phase ends only after that merge, and one that parks. A script answered `launch-driver` in place of the driver session, and wrote each phase's report. It found the fault of the settings file, which no test had. A Claude Code session may not launch `run-queue`, so it ran `QueueRun` as `main()` wires it, and the launcher's own loop was not rehearsed. Here the user is in the session and can launch the command itself in the clone.
+
 ## Definition of Done
 
 - The repository holds `runner/` as it stands on `main`, in a fresh history whose first commit names this repo's commit. Its own checks pass in a new clone of it.
