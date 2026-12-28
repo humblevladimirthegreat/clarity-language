@@ -93,6 +93,11 @@ export interface RunMode {
   rebaseBeforePhase(tr: QueueRun, id: string, cwd: string, phase: PhaseName): Promise<void>;
   /** The rebase onto main on taking up a parked story, measured as `step`, before its phase's rest reads the answers `decide` committed on main (`carryDecision`). */
   rebaseOnResume(tr: QueueRun, id: string, cwd: string, step: SpentStep): Promise<void>;
+  /**
+   * Commits, on the run branch, what the runner itself wrote in the run tree: right before `git rebase`, which refuses a
+   * tree with a tracked file changed (`rebaseOntoMain`). The local runner writes none of its files there.
+   */
+  commitOwnFiles(tr: QueueRun, id: string): void;
   /** At the end of each pass of a phase, once the state names the phase to run next. */
   phaseEnded(tr: QueueRun, id: string): Promise<void>;
   /** Commits the run's record and log on `run/<id>` and pushes it; a `final` push is the push at the end or a stop's. True when both went through. */
@@ -133,6 +138,7 @@ export class LocalMode implements RunMode {
   async rebaseOnResume(tr: QueueRun, id: string, cwd: string, step: SpentStep): Promise<void> {
     await rebaseOntoMain(tr, id, cwd, step);
   }
+  commitOwnFiles(): void {}
   async phaseEnded(): Promise<void> {}
   push(): boolean {
     return true;
@@ -265,7 +271,8 @@ export class CloudMode implements RunMode {
    * main, and the fetch refuses a main that would not fast-forward), so the rebase, its run merger and every later
    * `--since main` read the main the story lands on; a failed fetch is logged, with `before` saying when, and the
    * rebase waits for a later phase, as for a dirty tree. When main moved, the record and the log are committed first,
-   * since the store writes them in the tree and only the phase's own changes may hold the rebase off. From then on each
+   * since the store writes them in the tree and only the phase's own changes may hold the rebase off; what the store
+   * writes of the rebase's start is committed right before git's own rebase (`commitOwnFiles`). From then on each
    * push takes a lease on the tip `origin` held before (`lease`), a stop's pushed from inside the rebase included; it is
    * kept once the rebase has moved the branch's tip, the first such rebase's until a push goes through, and dropped
    * again when the tip did not move (the rebase waited for a dirty tree).
@@ -279,8 +286,7 @@ export class CloudMode implements RunMode {
       return;
     }
     if (!mainMoved(tr, id)) return;
-    const uncommitted = commitRunFiles((at, ...args) => tr.deps.git(at, ...args), tr.deps.worktree(id), id);
-    if (uncommitted !== null) tr.deps.log(`run-queue: committing ${id}'s record on ${branch} before the rebase failed: ${uncommitted.split("\n")[0] ?? ""}`);
+    this.commitOwnFiles(tr, id);
     const tip = (): string => git("rev-parse", "--verify", "--quiet", branch).out;
     const was = tip();
     const held = git("rev-parse", "--verify", "--quiet", `refs/remotes/origin/${branch}`);
@@ -294,6 +300,12 @@ export class CloudMode implements RunMode {
     }
     if (tip() !== was) tr.deps.log(`run-queue: ${id} the rebase rewrote ${branch}; its next push is --force-with-lease on ${this.lease === "" ? "no branch on origin" : this.lease.slice(0, 12)}`);
     else if (leased) this.lease = null;
+  }
+
+  /** Commits the story's record and log, the two tracked files a cloud run writes in its tree. A failure is logged, and the rebase then says what holds it off. */
+  commitOwnFiles(tr: QueueRun, id: string): void {
+    const uncommitted = commitRunFiles((at, ...args) => tr.deps.git(at, ...args), tr.deps.worktree(id), id);
+    if (uncommitted !== null) tr.deps.log(`run-queue: committing ${id}'s record on ${runBranch(id)} before the rebase failed: ${uncommitted.split("\n")[0] ?? ""}`);
   }
 
   /** Pushes, so a lost session loses at most one phase. */

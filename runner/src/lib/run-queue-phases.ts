@@ -1111,6 +1111,7 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   } catch (e) {
     return stop(tr, id, `the paths ${MAIN_BRANCH} changed could not be read before the rebase: ${(e as Error).message}`, "story");
   }
+  tr.mode.commitOwnFiles(tr, id);
   const rebase = tr.deps.git(cwd, "rebase", MAIN_BRANCH);
   if (rebase.ok) {
     await syncWorktree(tr, id, cwd);

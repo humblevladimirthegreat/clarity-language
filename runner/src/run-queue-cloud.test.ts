@@ -250,6 +250,24 @@ describe("run-queue single story on its branch file", () => {
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix"]);
   });
 
+  it("holds nothing uncommitted of its own when it rebases: what the store wrote of the rebase's start is committed first", async () => {
+    const w = branchWorld(["alpha"]);
+    const file = (): string => readFileSync(runRecordFile(w.deps.worktree("alpha"), "alpha"), "utf8");
+    let committedText = "";
+    let rebases = 0;
+    w.gitHook = (_cwd, args) => {
+      const call = args.join(" ");
+      if (args[0] === "commit" && args.includes(recordPath(w, "alpha"))) committedText = file();
+      if (call === "merge-base --is-ancestor main run/alpha") return { ok: false, out: "", reason: "other" };
+      if (call !== "rebase main") return null;
+      rebases++;
+      // As git does with a tracked file changed since its last commit.
+      return file() === committedText ? null : { ok: false, out: "error: cannot rebase: You have unstaged changes.", reason: "dirty" };
+    };
+    assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 0);
+    assert.deepEqual([w.phases, w.story("alpha").status, rebases], [["alpha:1", "alpha:2"], "finishing", 2]);
+  });
+
   it("records a stop in the file when the rebase before a phase conflicts and the run merger settles nothing, and commits and pushes it with the lease", async () => {
     const w = branchWorld(["alpha"]);
     const held = "1".repeat(40);
