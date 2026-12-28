@@ -1,5 +1,5 @@
 {
-  "autoReload": true,
+  "autoReload": false,
   "ceiling": 90,
   "cloudCap": null,
   "contextThreshold": null,
@@ -11,10 +11,10 @@
   "parallelNow": false,
   "phaseCap": 8,
   "prioritize": null,
-  "reload": true,
+  "reload": false,
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
-  "stories": null,
+  "stories": 1,
   "transport": "process"
 }
