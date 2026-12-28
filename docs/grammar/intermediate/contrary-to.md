@@ -254,7 +254,7 @@ row sentence.hUnitRule.Held | placement | allowed
   slot: th
   template: [clause] hook:(hook vowels closeBack -m job zone) holder:(th {parser.HOLDER_HOST_KINDS} +x) intention:th
   accept: zazozon vowurol uom theyomalazun thagom.
-  teach: zazozon vowurol uom theyomalazun thagom. ; zazozon vowurol uom thebamalazun. ; verulal. zazozon vowurol uom theyomalazun. ; zazozon vowurol uom thomamalazun thagom.
+  teach: zazozon vowurol uom theyomalazun thagom. ; zazozon vowurol uom thebamalazun. ; verulal. zazozon vowurol uom theyomalazun.
 -->
 
 English *against their plan* names whose plan the event goes against. A plan or a channel after `uom` is yours, unless a [holder](holder.md#naming-a-holder) word names someone else's. A holder word is a channel or MAY with the person's name joined onto its end, such as `theyomalazun`. For someone else's plan, after `uom`, write the holder word, then the plan:

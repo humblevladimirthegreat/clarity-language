@@ -90,7 +90,9 @@ compounds.md#two-roots-one-word,a19682ba57f4,agent,2026-12-25,"Two names join th
 contrary-to.md#channel-zone,71c21348d9d9,agent,2026-12-25,"Put the channel after the hook `uom` (*contrary to*), the sa"
 contrary-to.md#channel-zone,7b44977081e7,agent,2026-12-27,No other stance after `uom` takes `blarl`.
 contrary-to.md#contrary-to-holder,92ce570f3e9c,agent,2026-12-27,Place matters for [MAY](/knowing#may): right before `thezem`
+contrary-to.md#contrary-to-holder,d4f4147859cd,agent,2026-12-28,"With MAY there, the plan is your guess: `uom thomamalazun th"
 contrary-to.md#contrary-to-holder,ef11f840ea51,agent,2026-12-27,"Either way, `uom` and the words after it are one unit about "
+contrary-to.md#contrary-to-holder,f8c5a0333fb0,agent,2026-12-28,A holder word alone after `uom` names whose view the event g
 contrary-to.md#contrary-to-say,462a760616bc,agent,2026-12-27,"A yes only lifts a restriction, so no say word with answer `"
 contrary-to.md#contrary-to-stance,066a8f680fe9,agent,2026-12-27,"`uom` and that word are one unit, about just that word: it s"
 contrary-to.md#contrary-to-stance,0a3f65a942af,agent,2026-12-28,"A [plan](/intention#plan) after `uom` is your own, like any "
@@ -224,6 +226,7 @@ group:gridHook,690b267eaea0,agent,2026-12-27,"hook in the extra-noun grid, hook 
 group:hWord,526064736c60,agent,2026-12-25,"`/h/` word, `/h/` words, `/h/`"
 group:heldChannel,d0d1ab7b006e,agent,2026-12-25,channel with a name joined on
 group:hinge,6bc91695c323,agent,2026-12-25,"hinge, hinges"
+group:holderWord,34b5f603f292,agent,2026-12-28,"holder word, holder words"
 group:hook,6fae2ddddc8f,agent,2026-12-25,"hook, hooks, extra-noun hook, extra-noun hooks"
 group:hookedJoin,bc68c0500745,agent,2026-12-25,"hooked join, hooked joins"
 group:hyperbole,eb4e3c0d6643,agent,2026-12-25,hyperbole
@@ -402,6 +405,7 @@ list-verbs.md#list-verbs,629f96823fa9,agent,2026-12-27,"List verbs are ordinary 
 list-verbs.md#list-verbs,a717f3b67ff8,agent,2026-12-27,"Ageben makes each of these moves a verb: first letter `v`, t"
 list-verbs.md#list-verbs,a8af29f8ff94,agent,2026-12-27,After `ven` the peanuts are the only pick.
 locative-relations.md#locative-relations,508ffe444d9b,agent,2026-12-28,An adjective in the list goes right after the landmark it de
+locative-relations.md#locative-relations,89efec1166ac,agent,2026-12-28,Only an adjective such as `gelazem` goes on a later landmark
 locative-relations.md#locative-relations,934ee890eb7e,agent,2026-12-27,Each of the three roots has an `/h/` form for the verb and a
 locative-relations.md#locative-relations,ac63656fc408,agent,2026-12-27,A join (`bal`) or a [plural](/plurality) fills that landmark
 locative-relations.md#locative-relations,ae0486376087,agent,2026-12-26,"A hook and a relation root take their landmark the same way,"
@@ -499,10 +503,11 @@ ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake,9ab6295e158e,a
 permission-consent.md#consent,2b89bb823b34,agent,2026-12-27,"The book is the one it's done to, and you appear only inside"
 permission-consent.md#consent,3ab65969e7c6,agent,2026-12-27,A say word takes no group ending `-x`: a group's say comes f
 permission-consent.md#consent,59e31ef56745,agent,2026-12-27,*No answer yet* needs no vowel: ask it (`yem zazozon vayebel
-permission-consent.md#consent,6ddd9a5f89ad,agent,2026-12-27,"Write `v`, give it pair reach `e` (their say covers only the"
 permission-consent.md#consent,a2c15709ea9f,agent,2026-12-27,"They are already in the clause, so the say word needs no `bl"
 permission-consent.md#consent,e098b57831fb,agent,2026-12-27,"Put `v` in the second sentence, and the yes is no longer Ala"
-permission-consent.md#permission,2fdc1654fa92,agent,2026-12-27,"When the speaker is in the clause, the speaker's own say is "
+permission-consent.md#consent,f138392a33ea,agent,2026-12-28,"Write `v`, give it pair reach `e` (their say covers only the"
+permission-consent.md#permission,3d9d6689b639,agent,2026-12-28,"Owning something in the clause is no part in the act, so a b"
+permission-consent.md#permission,6a3a6be135f4,agent,2026-12-28,"When the speaker has a part in the act, the speaker's own sa"
 permission-consent.md#say-reach,0f67c478df7a,agent,2026-12-28,"A different person, part, ending, or reach never clashes, so"
 permission-consent.md#say-reach,32e268e39cf2,agent,2026-12-25,"When a say word covers a list or an *every*, it applies to e"
 permission-consent.md#say-reach,7453d33d1252,agent,2026-12-28,Two say words about the same act contradict each other only 
