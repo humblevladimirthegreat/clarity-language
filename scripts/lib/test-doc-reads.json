@@ -3505,16 +3505,16 @@
     "unread": "2ba4287a"
   },
   "scripts/lib/project-settings.test.ts": {
-    "hash": "c2502236c5ef",
+    "hash": "6d9e2b952bc3",
     "reads": [
       ".runner/project.json",
       "docs/meta/project-settings.md",
       "package.json",
-      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/this-project.ts",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 84476f49 4cb55ada b10183a5 d13f60ec b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 032c050d 3adc6db5 30802b3c 34bdf9d9 2a6dfece 0cafe1bb d06acafd 6ee7a999"
+    "unread": "470acb9f"
   },
   "scripts/lib/push-main.test.ts": {
     "hash": "e22a9f0abbbc",
@@ -3877,14 +3877,15 @@
     "tracked": true
   },
   "scripts/lib/run-queue-slots.test.ts": {
-    "hash": "b951da60eaaa",
+    "hash": "650c25ce42cb",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 cd28893a 84476f49 4cb55ada b10183a5 d13f60ec b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 09d5952b 5a9c6317 a49a31eb 79ab8471 90736d0b 9d331e17 0f47cfe6 dbd4db3e 6a522cb3 032c050d 30802b3c beac171e 64e3c798 34bdf9d9 09f1716e 2a6dfece 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 cd28893a 84476f49 4cb55ada b10183a5 d13f60ec b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 09d5952b 5a9c6317 a49a31eb 79ab8471 90736d0b 9d331e17 0f47cfe6 032c050d 30802b3c beac171e 64e3c798 34bdf9d9 09f1716e 2a6dfece 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/lib/run-queue-standing.test.ts": {
     "hash": "ba8ad792ac71",
@@ -4389,14 +4390,13 @@
     "tracked": true
   },
   "scripts/lib/story-areas.test.ts": {
-    "hash": "fc6696b547a0",
+    "hash": "7fe5fb3760b4",
     "reads": [
       ".gitattributes",
+      ".runner/project.json",
       "package.json",
-      "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
-    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 84476f49 4cb55ada b10183a5 d13f60ec b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 dbd4db3e 6a522cb3 032c050d 30802b3c 34bdf9d9 2a6dfece 0cafe1bb d06acafd 6ee7a999",
     "tracked": true
   },
   "scripts/lib/story-retro.test.ts": {

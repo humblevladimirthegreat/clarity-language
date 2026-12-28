@@ -628,8 +628,6 @@ Tools that read or rewrite every page alike, with no page contract:
 - `scripts/lib/retie-forms.ts`
 - `scripts/lib/retie-inputs.ts`
 - `scripts/lib/run-bundled.mjs`
-- `scripts/lib/run-queue-slots.ts`
-- `scripts/lib/story-areas.ts`
 - `scripts/lint-ageben-docs.ts`
 - `scripts/lint-agent-summaries.ts`
 - `scripts/lint-anchors.ts`

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { z } from "zod";
@@ -7,8 +8,6 @@ import { readRequired } from "../../src/fs-required.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { BACKLOG_ROOT, PLANS_ROOT, RUN_STATE_DIR } from "./plan-paths.ts";
 import { parseProjectSettings, PLACEHOLDERS, readProjectSettings, settingsRefusal, settingsSchema, upgraded } from "./project-settings.ts";
-import { HUB_PATHS, MERGE_SAFE_PATHS } from "./run-queue-slots.ts";
-import { AREA_PATTERNS, NO_AREA_PATTERNS } from "./story-areas.ts";
 
 const LEAST = { version: 1, name: "sample", checks: { full: { command: ["make", "check"] } } };
 const parse = (settings: unknown) => parseProjectSettings(JSON.stringify(settings));
@@ -61,6 +60,13 @@ describe("the project's settings", () => {
     assert.equal(settingsRefusal(REPO_ROOT), null);
   });
 
+  it("end a program that loads without them, with one line that says why", () => {
+    const module = join(REPO_ROOT, "scripts/lib/this-project.ts");
+    const { status, stdout, stderr } = spawnSync(process.execPath, ["--input-type=module", "-e", `import { settingsOrEnd } from ${JSON.stringify(module)}; settingsOrEnd("/nowhere"); console.log("on");`], { encoding: "utf8" });
+    assert.deepEqual({ status, stdout }, { status: 2, stdout: "" });
+    assert.match(stderr, /^the project's settings can't be used: \.runner\/project\.json is missing in \/nowhere.*\n$/);
+  });
+
   it("each have a mention on their page", () => {
     const page = readRequired(join(REPO_ROOT, "docs/meta/project-settings.md"));
     type Node = { properties?: Record<string, Node>; items?: Node };
@@ -79,10 +85,6 @@ describe("the project's settings", () => {
   // Each constant goes, with its line here, in the cluster that has its readers take the setting instead.
   it("of this repo say what the constants say that they are to replace", () => {
     const own = readProjectSettings(REPO_ROOT);
-    assert.deepEqual(own.areas, AREA_PATTERNS);
-    assert.deepEqual(own.shared.noArea, NO_AREA_PATTERNS);
-    assert.deepEqual(own.shared.mergeSafe, MERGE_SAFE_PATHS);
-    assert.deepEqual(own.shared.hubs, HUB_PATHS);
     assert.deepEqual([`${own.folders.backlog}/`, `${own.folders.plans}/`, own.folders.runState], [BACKLOG_ROOT, PLANS_ROOT, RUN_STATE_DIR]);
   });
 });

@@ -207,7 +207,7 @@ export const cli = defineCli({
           },
           help:
             "sets `areas`, the areas of the repo it changes, comma-separated, of " + AREAS.join(", ") + "\n" +
-            "(`scripts/lib/story-areas.ts`); needed unless its epic has an **Areas:** line",
+            "(`.runner/project.json`); needed unless its epic has an **Areas:** line",
         },
         "skip-retro": { type: "boolean", help: "it skips its retro and optimize, set in the store as `skip-retro on` sets it" },
       },
@@ -744,7 +744,7 @@ export function backlogArgs(line: Line): BacklogArgs {
         reload: f.reload,
         cloud: f.cloud,
         global: f.global,
-        areas: f.areas === undefined ? null : (areaList(f.areas) as Area[]),
+        areas: f.areas === undefined ? null : areaList(f.areas),
         skipRetro: f["skip-retro"],
       };
     }
@@ -756,7 +756,7 @@ export function backlogArgs(line: Line): BacklogArgs {
         command: "areas",
         id: line.flags.done ? null : line.args.id!,
         disagree: line.flags.disagree,
-        set: line.flags.set === undefined ? null : (areaList(line.flags.set).filter((a) => a !== "none") as Area[]),
+        set: line.flags.set === undefined ? null : areaList(line.flags.set).filter((a) => a !== "none"),
       };
     case "turn-down":
       return { command: "turn-down", id: line.args.id, reason: line.args.reason.trim(), reverted: line.flags.reverted };

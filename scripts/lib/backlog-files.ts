@@ -21,7 +21,7 @@ import { DONE_STORIES_DIR, type EpicFile, epicFile, epicFiles, findEpic, STORIES
 import { MODEL_CHOICES } from "./agent-words.ts";
 import { isModelWord } from "./run-queue-settings.ts";
 import { EFFORTS, PLAN_ID } from "./run-queue-state.ts";
-import { AREAS, epicAreasLine } from "./story-areas.ts";
+import { AREAS, epicAreasLine, isArea } from "./story-areas.ts";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** A cause key of the optimization ledger: an H3 of its `## Opportunities`, lowercase words joined by `-`. */
@@ -66,7 +66,7 @@ export const storyFileSchema = z.strictObject({
   /** `true` marks a story whose change reaches across much of the repo, so it runs alone. */
   global: z.boolean().exactOptional(),
   /** The areas of the repo it changes (`story-areas.ts`); left out, its epic's **Areas:** line gives them. */
-  areas: z.array(z.enum(AREAS)).exactOptional(),
+  areas: z.array(z.string().refine(isArea)).exactOptional(),
   /** The kind of story, a row of a standing epic's `## Kinds` table, or `refill`. */
   kind: z.string().refine((kind) => kind.trim() !== "").exactOptional(),
   /** A refill story's standing epic, its file name. */
@@ -363,7 +363,7 @@ export function validateFiles(files: BacklogFiles): string[] {
     else if (s.kind !== REFILL_KIND && !s.areas && !epic?.areas) out.push(`story \`${s.id}\`: no \`areas\`, its own or its epic's **Areas:** line (\`backlog.md#frontmatter-fields\`)`);
   }
   for (const [name, epic] of files.epics) {
-    for (const area of epic.areas ?? []) if (!(AREAS as readonly string[]).includes(area)) out.push(`epic \`${name}\`: **Areas:** names \`${area}\`, no area (${AREAS.join(", ")})`);
+    for (const area of epic.areas ?? []) if (!isArea(area)) out.push(`epic \`${name}\`: **Areas:** names \`${area}\`, no area (${AREAS.join(", ")})`);
     if (epic.parallel != null && epic.parallel !== "yes") out.push(`epic \`${name}\`: **Parallel:** says \`${epic.parallel}\`; write \`yes\`, or leave the line out (\`planning.md#what-an-epic-holds\`)`);
   }
   out.push(...refillChecks(files, epicOf));

@@ -15,6 +15,7 @@ export const checkReads = (ignores: readonly string[], paths: readonly string[])
  */
 export function globMatch(pattern: string, path: string): boolean {
   const folder = pattern.endsWith("/");
+  if (!pattern.includes("*")) return folder ? path.startsWith(pattern) : path === pattern;
   let re = "";
   for (let i = 0; i < pattern.length; i++) {
     const c = pattern[i]!;
