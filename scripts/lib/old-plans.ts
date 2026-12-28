@@ -3,7 +3,7 @@
  * backfill: the plan at a commit (`planAt`), its phases (`planPhases`, from `parsePlan`), a phase's unit ids, and
  * whether a worker's description names a unit. Nothing writes such a plan any more.
  */
-import { headingText } from "../../src/lint/grammar-anchors.ts";
+import { headingText } from "./page-headings.ts";
 import { assertNever } from "../../src/assert.ts";
 import { type Heading, headings } from "./page-section.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";

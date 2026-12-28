@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { ASSERTION_LIMIT, LINE_WIDTH, buildFooter, exitNote, firstFailureLines, jobFooter, keysWithAssertions, metaDocsRerunLine, parseTestFailures, rerunLine, testAssertions, testFailureClose, testFailureLines, testFilesByName } from "./build-output.ts";
+import { LINE_WIDTH } from "./clip.ts";
+import { ASSERTION_LIMIT, buildFooter, exitNote, firstFailureLines, jobFooter, keysWithAssertions, metaDocsRerunLine, parseTestFailures, rerunLine, testAssertions, testFailureClose, testFailureLines, testFilesByName } from "./build-output.ts";
 import { jobKeys, splitJobs } from "./verify.ts";
 
 const LOG = "tmp/logs/build-last.log";

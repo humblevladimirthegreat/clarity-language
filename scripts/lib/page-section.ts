@@ -2,8 +2,7 @@
  * A page's headings and the section a link id names on it (`resolveSection`): a heading's section or an `<a id>`
  * paragraph. Pure: text in, data out. Read by the procedure pages' tag matching and by `token-report`.
  */
-import { headingText } from "../../src/lint/grammar-anchors.ts";
-import { githubSlug } from "../lint-anchors.ts";
+import { githubSlug, headingText } from "./page-headings.ts";
 
 /** A linked section, with the 0-based lines it spans on the page (`start` inclusive, `end` exclusive). */
 export type LinkedSection = { id: string; heading: string; text: string; start: number; end: number };

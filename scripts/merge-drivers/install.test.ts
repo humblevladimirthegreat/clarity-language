@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { replay } from "../lib/git-replay.ts";
 import { SCENES } from "../lib/git-scenes/install.ts";
-import { gitAttributeDrivers } from "./attributes.ts";
+import { gitAttributeDrivers } from "../lib/git-attributes.ts";
 import { DRIVERS } from "./install.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");

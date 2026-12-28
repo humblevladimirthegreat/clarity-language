@@ -24,7 +24,7 @@ import path from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { commandsIn } from "../hooks/shell-read.mjs";
-import { clipTo } from "./build-output.ts";
+import { clipTo } from "./clip.ts";
 import { PHASE_OWNER } from "./full-runs-line.ts";
 import { hookFiresIn, hookKeys, type Analysis } from "./token-report-parse.ts";
 import type { StoryRun } from "./token-report-story.ts";

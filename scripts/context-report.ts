@@ -9,7 +9,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { contextCounts, diffContextCounts, formatReport, formatSummary, walkContext } from "../src/parse/context-report.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 
 const SAVE = tmpPath("state", "context-report.json");
 const REPORT = tmpPath("logs", "context-report.md");

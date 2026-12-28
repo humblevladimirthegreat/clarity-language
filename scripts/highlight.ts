@@ -11,7 +11,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { highlight, type Annotation, type Stretch } from "../src/highlight/index.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
-import { clip } from "./lib/build-output.js";
+import { clip } from "./lib/clip.js";
 
 /** Output longer than this many lines goes to a log file. */
 const LONG_LINES = 80;

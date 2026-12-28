@@ -14,7 +14,8 @@ import { defineScenes, logged, type Scene, type SceneContext, type SceneSetup, t
 import type { GitRun } from "../git-run.ts";
 import { WORKTREE_SETTINGS_FILE } from "../run-queue-world.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "../shared-store.ts";
-import { headOf, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, type SnapshotNeeds, type SnapshotSys, snapshotPath } from "../verify-snapshot.ts";
+import { makeSnapshot, removeSnapshot, snapshotPath } from "../snapshot-worktree.ts";
+import { headOf, keptEngineRecord, reuseEngineRecord, snapshotBaseline, type SnapshotNeeds, type SnapshotSys } from "../verify-snapshot.ts";
 
 /** The kinds of an `engine-diff` record that holds every kind. */
 export const KINDS = Object.fromEntries(RECORD_KINDS.map((kind) => [kind, { a: "b" }]));

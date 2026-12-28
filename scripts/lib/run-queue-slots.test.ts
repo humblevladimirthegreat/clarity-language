@@ -99,7 +99,7 @@ describe("run-queue-slots", () => {
       "times.tsv merge=union",
       "*.png binary",
       "data/lexicon-published.csv merge=ageben-lexicon",
-      "data/other.csv merge=someone-else",
+      "data/other.csv merge=text",
       "",
     ].join("\n");
     assert.deepEqual(mergeSafePatterns(attributes), ["AGENTS.md", "scripts/lib/test-doc-reads.json", "docs/backlog/follow-ups.md", "src/x-*.tsv", "**/times.tsv", "data/lexicon-published.csv"]);

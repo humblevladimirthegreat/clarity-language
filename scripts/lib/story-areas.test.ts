@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { mergeAttributes } from "../merge-drivers/attributes.ts";
+import { mergeAttributes } from "./git-attributes.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { AREAS, areaOf, bucketByArea, isArea, isGeneratedPath, isTestPath, undeclaredAreas } from "./story-areas.ts";
 import { PROJECT } from "./this-project.ts";

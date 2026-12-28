@@ -36,7 +36,8 @@ import { RESULT_ENV, verifyErrors, writeVerifyResult } from "./lib/verify-result
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, inUnitWorktree, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, unkeyedFailure, type PickedRecord } from "./lib/verify-reuse.ts";
-import { engineStartCommit, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
+import { makeSnapshot, removeSnapshot } from "./lib/snapshot-worktree.ts";
+import { engineStartCommit, keptEngineRecord, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { BUILD_JOBS, jobLabels, scopedJob, type ScopedJob } from "./lib/build-jobs.ts";
 import { NO_CACHE_ENV, openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
 import { buildCrashed, jobsNotRun, missingPackageLines, PACKAGE_REPAIR, waitLines, VERIFY_JOB_ENV, WAIT_SCOPE, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";

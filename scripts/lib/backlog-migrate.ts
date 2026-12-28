@@ -18,7 +18,7 @@ import type { EpicRecord, Priority, StoryRecord } from "./backlog-record.ts";
 import { createStore, type Store, type StoreDump, memoryStore, STORE_VERSION, storePath, storeVersion, type UpgradeSteps, upgradeStore } from "./backlog-store.ts";
 import { retryLocked } from "./backlog-store-clone.ts";
 import { forgetStore, provideStore } from "./backlog-store-for.ts";
-import { clip } from "./build-output.ts";
+import { clip } from "./clip.ts";
 import { type Checkout, mainCheckout } from "./checkouts.ts";
 import { commitFiles } from "./main-commit.ts";
 import { EPICS_DIR, OLD_EPIC_DIRS, STATE_FILES, STORY_DIRS, storyFile, storyStateFile } from "./plan-paths.ts";

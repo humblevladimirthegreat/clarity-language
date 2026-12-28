@@ -42,7 +42,7 @@ import { GRAMMAR_DIR, readData, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import * as pageContracts from "../src/page-contracts.ts";
 import { coversPage, type PageContract } from "../src/page-contracts.ts";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 import { pageKeyFile, pageKeyOf, resolveLinkPage } from "./lib/link-rewrite.ts";
 import { importersOf, projectSourceFiles, readProject, readSiteAliases } from "./lib/deps.ts";
 import {

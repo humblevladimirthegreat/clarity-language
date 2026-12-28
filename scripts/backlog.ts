@@ -32,7 +32,7 @@ import { candidatesLines, sizeHintLines, storeSizeReader } from "./lib/backlog-s
 import { CLUSTER_MIN, epicKinds, FOLLOW_UPS_EPIC, followUpClusters, type Kind, pruneQuotedItems, REFILL_KIND, staleItems } from "./lib/backlog-standing.ts";
 import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
 import { openForReading, stateOf, storeFor, versionFor } from "./lib/backlog-store-for.ts";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { type Checkout, checkoutAt, mainCheckout } from "./lib/checkouts.ts";
 import { commitFiles } from "./lib/main-commit.ts";

@@ -21,7 +21,7 @@ import { listMarkdown } from "../src/markdown-files.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { DATA_FORMS_OUTPUT, IDS_OUTPUT, OUTPUT as SETS_OUTPUT, WORD_GRAMMAR } from "./grammar-sets.ts";
-import { clip } from "./lib/build-output.js";
+import { clip } from "./lib/clip.js";
 import { parseJobs } from "./lib/engine-diff-record.js";
 import { type DrillInputs, drillInputs, movedSummary, saveLastRefusal } from "./lib/forms-drill-last.js";
 import { drillSets, drillSetsOn, throwLine, withNewSets, type SetOutcome } from "./lib/forms-drill-run.js";

@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { clipTo } from "./build-output.ts";
+import { clipTo } from "./clip.ts";
 import { agentType, SCRATCH } from "./token-report-parse.ts";
 import type { Analysis, GapCall, HookFire, ToolCallRow, ToolInput } from "./token-report-parse.ts";
 

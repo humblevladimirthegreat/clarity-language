@@ -6,10 +6,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 
+import ts from "typescript";
+
 import type { QueueRun } from "../run-queue.ts";
 import { storyFlagReason } from "./runner-settings-commands.ts";
 import { sendSettings } from "./runner-settings-store.ts";
-import { importsOf } from "./deps.ts";
 import { PROJECT_SETTINGS_FILE } from "./project-settings.ts";
 import { changedFiles } from "./run-queue-procs.ts";
 import type { GitRun } from "./git-run.ts";
@@ -30,7 +31,7 @@ export function runnerCode(root: string, entry = "scripts/run-queue.ts"): string
     const file = todo.pop()!;
     if (seen.has(file) || !existsSync(file)) continue;
     seen.add(file);
-    for (const { spec } of importsOf(file, readFileSync(file, "utf8"))) {
+    for (const { fileName: spec } of ts.preProcessFile(readFileSync(file, "utf8"), true, true).importedFiles) {
       if (!spec.startsWith("./") && !spec.startsWith("../")) continue;
       let target = join(dirname(file), spec);
       if (target.endsWith(".js") && existsSync(`${target.slice(0, -3)}.ts`)) target = `${target.slice(0, -3)}.ts`;

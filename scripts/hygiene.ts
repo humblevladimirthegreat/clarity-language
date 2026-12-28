@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 import { runsCommand, shownName } from "./lib/command-names.ts";
 import { COMMAND_OWNERS, type CommandPlace, commandPlaces } from "./lib/command-readers.ts";
 import {

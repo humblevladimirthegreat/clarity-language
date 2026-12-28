@@ -10,7 +10,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
-import { clip } from "./lib/build-output.js";
+import { clip } from "./lib/clip.js";
 import { heavyRunLogPath, mainCheckoutRoot, memGuardLogPath } from "./lib/heavy-lock.mjs";
 import { readGuardRecords } from "./lib/mem-guard-log.ts";
 import { heavyHistory } from "./lib/machine-load-history.js";

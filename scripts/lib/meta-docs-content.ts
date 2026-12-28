@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { codeSpans } from "../../src/lint/sections.ts";
 import { blankCode } from "../lint-anchors.ts";
-import { clip } from "./build-output.ts";
+import { clip } from "./clip.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** A run of this many words on two pages is a `restated` finding. */

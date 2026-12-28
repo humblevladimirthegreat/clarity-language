@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { defineCli, type CliIo } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { citeBacklog, citeNumber, CODE_CITES_ALLOW, codeCiteFindings, loadCodeCites, scanCodeCites } from "./lib/meta-docs-code-cites.ts";
 import { COMMANDS_ALLOW, commandFindings, flagFindings, loadCommandInputs } from "./lib/meta-docs-commands.ts";

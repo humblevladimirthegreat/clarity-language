@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
-import { LINE_WIDTH } from "./lib/build-output.ts";
+import { LINE_WIDTH } from "./lib/clip.ts";
 import { replay } from "./lib/git-replay.ts";
 import { SCENES as LINT_SCENES } from "./lib/git-scenes/lint-meta-docs.ts";
 import { SCENES as CITE_SCENES } from "./lib/git-scenes/meta-docs-code-cites.ts";

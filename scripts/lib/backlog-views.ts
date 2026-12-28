@@ -8,7 +8,7 @@ import { urgentSummary, openRefill, urgentWords } from "./backlog-standing.ts";
 import { stateOf, storeFor } from "./backlog-store-for.ts";
 import { sizeChangeText } from "./backlog-sizes.ts";
 import { type Story, type Backlog, explainNext, readiness, unblocks } from "./backlog.ts";
-import { clip } from "./build-output.ts";
+import { clip } from "./clip.ts";
 import type { Checkout } from "./checkouts.ts";
 import { formatPhase, phaseName, storyFile, epicFile } from "./plan-paths.ts";
 import { parkOf } from "./run-queue-life.ts";

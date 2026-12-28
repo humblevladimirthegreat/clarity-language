@@ -7,7 +7,7 @@ import { join, relative } from "node:path";
 
 import { CliRefusal } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 import {
   checkLedger,
   dormantChanges,

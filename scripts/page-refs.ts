@@ -22,7 +22,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { listDirRequired } from "../src/fs-required.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 import { pageKeyArg, pageKeyFile, rewriteTargets } from "./lib/link-rewrite.ts";
 import { codeCitesOf, type CodeCiteTargets, loadCodeCites } from "./lib/meta-docs-code-cites.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";

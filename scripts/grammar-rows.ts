@@ -51,7 +51,7 @@ import { GRAMMAR_DIR, grammarFile, readData, REPO_ROOT } from "../src/repo-paths
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { camelKind } from "./grammar-sets.ts";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 import { HAND_WRITTEN, ImpactTraitError, TRAIT_VALUES } from "./lib/grammar-rows-impact-cells.ts";
 import { ENGINE_TABLES, impactReport, ImpactNameError, NEW_FORMS, NOT_SEEN, reportLines, SEARCHED, STEPS_HELP, traitReport, type ExampleHit } from "./lib/grammar-rows-impact.ts";
 import { ownSummaries, reportHomes } from "./lib/grammar-rows-own-text.ts";

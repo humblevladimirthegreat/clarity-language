@@ -19,7 +19,7 @@ import { type Prioritize, storyStanding, type RunnerSettings } from "./run-queue
 import type { MarkKey } from "./runner-settings-commands.ts";
 import { startHold } from "./runner-stops.ts";
 import type { QueueRun } from "../run-queue.ts";
-import { mergeAttributes, REPO_DRIVERS } from "../merge-drivers/attributes.ts";
+import { isOwnDriver, mergeAttributes } from "./git-attributes.ts";
 import { globMatch } from "./path-patterns.ts";
 import { MAIN_BRANCH } from "./this-project.ts";
 import { PROJECT } from "./this-project.ts";
@@ -28,13 +28,13 @@ import { PROJECT } from "./this-project.ts";
 
 /**
  * The paths two runs may both change (`slots.md#merge-safe-paths`): the settings' `shared.mergeSafe`, then each pattern
- * that `.gitattributes` text `attributes` gives `merge=union` or one of the repo's own merge drivers
- * (`REPO_DRIVERS`), as a `globMatch` pattern (a pattern with no `/` matches the file name in any folder).
+ * that `.gitattributes` text `attributes` gives `merge=union` or a merge driver of the project's own
+ * (`isOwnDriver`), as a `globMatch` pattern (a pattern with no `/` matches the file name in any folder).
  */
 export function mergeSafePatterns(attributes: string): string[] {
   const out = [...PROJECT.shared.mergeSafe];
   for (const { pattern, merge } of mergeAttributes(attributes)) {
-    if (merge !== "union" && !REPO_DRIVERS.has(merge)) continue;
+    if (merge !== "union" && !isOwnDriver(merge)) continue;
     out.push(pattern.includes("/") ? pattern.replace(/^\//, "") : `**/${pattern}`);
   }
   return out;

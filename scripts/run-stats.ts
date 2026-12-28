@@ -20,7 +20,7 @@ import { tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import { PLANS_READY_DIR } from "./lib/plan-paths.ts";
 import { loadBacklog, parseStoryText } from "./lib/backlog.ts";
 import { declaredAreas } from "./lib/backlog-areas.ts";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 import { checkoutAt } from "./lib/checkouts.ts";
 import { formatConflictRanking, rankConflicts } from "./lib/rebase-conflict-report.ts";
 import { formatPoints } from "./lib/calculated-points.ts";

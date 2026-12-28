@@ -5,26 +5,15 @@
  */
 import { relative } from "node:path";
 
+import { clip } from "./clip.ts";
 import { crashedShards } from "./test-shard-line.ts";
 import { issueLines, stripAnsi } from "./verify.ts";
 
 export const ISSUE_LIMIT = 30;
 export const ASSERTION_LIMIT = 12;
-/** A footer line longer than this is cut: a failed `assert.match` prints its whole input on one line. */
-export const LINE_WIDTH = 200;
 
 /** How the line {@link exitNote} gives starts. */
 const EXIT_NOTE_PREFIX = "job ended: ";
-
-/** A line cut to {@link LINE_WIDTH}, saying how much was cut. */
-export function clip(line: string): string {
-  return clipTo(line, LINE_WIDTH);
-}
-
-/** A line cut to `width` characters, saying how much was cut. */
-export function clipTo(line: string, width: number): string {
-  return line.length <= width ? line : `${line.slice(0, width)}… (+${line.length - width} chars)`;
-}
 
 /** Lines that count or report success: useful in the log, noise in a failure footer. */
 const FOOTER_NOISE = [/^OK\b/, /^warning: /, /^[✓✗] shard \d+\/\d+:/, /^[A-Z][\w -]*: \d+ /, /^▶ /, /^ℹ /, /^\s+at /, /^\s*[{}]$/];

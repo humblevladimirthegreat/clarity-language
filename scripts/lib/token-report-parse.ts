@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { readRequired } from "../../src/fs-required.ts";
-import { clipTo } from "./build-output.ts";
+import { clipTo } from "./clip.ts";
 import { jsonlEntries, readJsonl } from "./jsonl.ts";
 import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
 import type { StoryRun } from "./token-report-story.ts";

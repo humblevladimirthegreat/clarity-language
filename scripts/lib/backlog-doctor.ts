@@ -27,7 +27,7 @@ import { landingLive, liveWatchers } from "./run-story-record.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
 import type { RunStep } from "./story-stage.ts";
 import { type Checkout, checkoutAt } from "./checkouts.ts";
-import { gitAttributeDrivers, REPO_DRIVERS } from "../merge-drivers/attributes.ts";
+import { gitAttributeDrivers } from "./git-attributes.ts";
 import { MAIN_BRANCH } from "./this-project.ts";
 
 /**
@@ -375,11 +375,13 @@ function backedEvent(root: string, git?: SnapshotGit): number | null {
 function mergeDrivers(ctx: Ctx): DoctorLine[] {
   const attributes = ctx.deps.read(join(ctx.root, ".gitattributes"));
   if (attributes === null) return [];
+  // npm runs a package's `prepare` at each install, so a project that has one sets its drivers there.
+  const prepare = /"prepare"\s*:/.test(ctx.deps.read(join(ctx.root, "package.json")) ?? "");
   const out: DoctorLine[] = [];
   for (const name of gitAttributeDrivers(attributes)) {
     const set = ctx.deps.git(ctx.root, "config", "--get", `merge.${name}.driver`);
     if (set.ok && set.out) continue;
-    const fix = REPO_DRIVERS.has(name) ? "node scripts/merge-drivers/install.mjs" : `git config merge.${name}.driver '<command> %O %A %B'`;
+    const fix = prepare ? "npm run prepare" : `git config merge.${name}.driver '<command> %O %A %B'`;
     out.push({ check: "merge-driver", subject: name, problem: `.gitattributes names merge driver ${name}, which git's config does not define, so git merges its files as text`, fix, severity: "stop" });
   }
   return out;

@@ -11,11 +11,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { readRequired } from "../../src/fs-required.ts";
 import { type Backlog, loadBacklog, type Story, type StoryAudit, type StoryState } from "./backlog.ts";
 import type { StoryFile } from "./backlog-files.ts";
 import { stateOf } from "./backlog-store-for.ts";
-import { daysBetween, type PassesAge, passesAge } from "./check-passes.ts";
-import { readPasses } from "./full-check-passes.ts";
+import { daysBetween, parsePasses, type PassesAge, passesAge } from "./check-passes.ts";
 import { epicFile, type StoryId } from "./plan-paths.ts";
 import { EFFORTS, type Effort } from "./run-queue-state.ts";
 import type { Checkout } from "./checkouts.ts";
@@ -148,7 +148,7 @@ export const urgentWords = (u: UrgentSummary): string => `${u.count} urgent, old
 /** How old the passes of standing epic `epic`'s **Passes:** file are; null when it is no standing epic or has no such line. Throws, naming the file, when it is missing or does not parse. */
 export function epicPassesAge(backlog: Backlog, epic: string): PassesAge | null {
   const file = backlog.epics.get(epicFile(epic))?.standing?.passes;
-  return file === undefined ? null : passesAge(readPasses(backlog.root, file), backlog.today);
+  return file === undefined ? null : passesAge(parsePasses(readRequired(join(backlog.root, file)), file), backlog.today);
 }
 
 /** The lines of section `## title` of a text, up to the next `## ` heading; null when it has none. */

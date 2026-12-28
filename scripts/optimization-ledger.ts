@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 import { CliRefusal, defineCli, type Parsed } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 import { mainCheckout } from "./lib/checkouts.ts";
 import { git, type GitRun } from "./lib/git-run.ts";
 import { matchProbe, parseProbe, storyEvidence, type Probe, type ProbeEvidence } from "./lib/ledger-probe.ts";

@@ -10,8 +10,7 @@
  */
 import { posix } from "node:path";
 
-import { headingText } from "../../src/lint/grammar-anchors.ts";
-import { githubSlug } from "../lint-anchors.ts";
+import { githubSlug, headingText } from "./page-headings.ts";
 import { tokensOf } from "./cluster-size.ts";
 import { outline } from "./markdown-outline.ts";
 import { resolveSection } from "./page-section.ts";

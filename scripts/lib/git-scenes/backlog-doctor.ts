@@ -208,10 +208,11 @@ function withTranscripts(c: Ctx, w: World, now: string, transcripts: Record<stri
 /** The `.gitattributes` the merge-driver cases read: union is git's own, the rest name drivers. */
 const ATTRIBUTES = ["# drivers", "a.txt merge=union", "data/x.csv merge=ageben-lexicon", "data/y.csv merge=ageben-lexicon", "z.json merge=ageben-sidebar", "w.md merge=other", ""].join("\n");
 
-/** The clean world, reading `ATTRIBUTES` as the clone's `.gitattributes`. */
-function withDrivers(c: Ctx): DoctorLine[] {
+/** The clean world, reading `ATTRIBUTES` as the clone's `.gitattributes`, and `manifest` as its `package.json`. */
+function withDrivers(c: Ctx, manifest = "{}"): DoctorLine[] {
   const deps = depsOf(c, clean(c));
-  return lines(c, clean(c), { read: (p) => (p === join(c.root, ".gitattributes") ? ATTRIBUTES : deps.read(p)) });
+  const files = new Map([[join(c.root, ".gitattributes"), ATTRIBUTES], [join(c.root, "package.json"), manifest]]);
+  return lines(c, clean(c), { read: (p) => files.get(p) ?? deps.read(p) });
 }
 
 /** Each case, by name: the doctor's lines on its records. */
@@ -282,7 +283,9 @@ const CASES = {
       },
     }),
   /** The drivers `ATTRIBUTES` names, with git's config defining only `ageben-sidebar`; then all of them. */
-  driversSome: withDrivers,
+  driversSome: (c) => withDrivers(c),
+  /** The same drivers in a project whose install step sets them. */
+  driversPrepared: (c) => withDrivers(c, JSON.stringify({ scripts: { prepare: "node install.mjs" } })),
   driversAll: (c) => {
     must(c.git(c.root, "config", "merge.ageben-lexicon.driver", "npx --no-install tsx x.ts %O %A %B"));
     must(c.git(c.root, "config", "merge.other.driver", "other %O %A %B"));

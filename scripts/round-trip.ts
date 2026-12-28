@@ -35,7 +35,7 @@ import { readRatchet, writeRatchet, type RatchetName } from "../src/round-trip/r
 import type { TripCache } from "../src/round-trip/trip-cache.js";
 import { contextRejections, sameAsOriginal, variantCorpus, variantTrips, type ContextRejection } from "../src/round-trip/variants.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 import { collectTexts, countTrips, diffTrips, formatDiff, formatTexts, formatTrips, tripTexts, type TripCounts } from "./lib/sweep.ts";
 import { formatTally, pickTrips, shortLines, tallyTrips, writeLog } from "./lib/trip-triage.ts";
 import { readTripCache, saveTripCache, tripCacheFile, tripFingerprint } from "./lib/trip-cache-file.ts";

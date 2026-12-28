@@ -89,7 +89,7 @@ import { constructionRegistry } from "../src/grammar/registry.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { ENDING } from "../src/grammar/jobs.generated.js";
 import { listMarkdown } from "../src/markdown-files.js";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 import { holdRecallLock } from "./lib/heavy-lock.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";

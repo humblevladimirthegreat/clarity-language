@@ -8,7 +8,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
-import { clipTo } from "./build-output.ts";
+import { clipTo } from "./clip.ts";
 import type { TreeCode } from "./full-check-passes.ts";
 import { LOW_MEMORY } from "./heavy-lock.mjs";
 import { stripAnsi } from "./verify.ts";

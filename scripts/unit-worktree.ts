@@ -23,7 +23,7 @@ import { fileURLToPath } from "node:url";
 
 import { defineCli, type CliIo } from "../src/define-cli.mjs";
 import { tmpRel } from "../src/tmp-paths.ts";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 import { readUntracked } from "./lib/git-files.ts";
 import { cleanGit, endTrimmed, type GitResult, type GitRun } from "./lib/git-run.ts";
 import { readStatus, type StatusEntry, statusLines } from "./lib/git-status.ts";

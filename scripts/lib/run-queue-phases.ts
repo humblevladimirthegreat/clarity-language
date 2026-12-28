@@ -43,7 +43,7 @@ import { type GateDeps, runGate } from "./gate-test-reruns.ts";
 import { type CheckResult, CheckResultError, commandText, fillCommand, readCheckResult } from "./project-checks.ts";
 import type { ProjectSettings, RunSpec } from "./project-settings.ts";
 import { checkReads, matchesAny } from "./path-patterns.ts";
-import { makeSnapshot, removeSnapshot } from "./verify-snapshot.ts";
+import { makeSnapshot, removeSnapshot } from "./snapshot-worktree.ts";
 import { withRefillDone } from "./handoff-progress.ts";
 import type { MainCheckout, RunCheckout } from "./checkouts.ts";
 import { retroPack } from "./retro-pack.ts";

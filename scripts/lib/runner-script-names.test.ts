@@ -13,12 +13,8 @@ import { runnerCode } from "./run-queue-reload.ts";
 /** What the runner's code reaches and yet names a script of this repo, by path, each with why it may. */
 const EXEMPT: Record<string, string> = {
   "scripts/hooks/": "the hooks' texts",
-  "scripts/lib/build-output.ts": "this repo's tool; the runner takes `clip` from it",
-  "scripts/lib/verify.ts": "this repo's tool, which build-output.ts imports",
-  "scripts/lib/test-shard-line.ts": "this repo's tool, which build-output.ts imports",
-  "scripts/lint-anchors.ts": "this repo's lint; the runner takes `githubSlug` from it",
   "scripts/lib/models/adapters/openai-compatible.ts": "this repo's model calls",
-  "src/": "this repo's modules",
+  "scripts/lib/backlog-doctor.ts": "npm's own install step, named only for a project whose `package.json` has one",
   "scripts/lib/wave-active.ts": "refuses this repo's full runs in a unit worktree, for the scripts that start them",
   "scripts/lib/machine-load-report.ts": "sorts the memory guard's log by the names its jobs have",
   "scripts/lib/agent-decisions.ts": "the header of a tracked file",
@@ -40,9 +36,6 @@ const FACT_EXEMPT: Record<string, string> = {
   "scripts/lib/project-settings.ts": "the settings' defaults",
   "scripts/lib/checkouts.ts": "the mark of the type of the main checkout",
   "scripts/lib/machine-load-checkouts.ts": "the main checkout's name in the load report",
-  "scripts/lib/engine-diff-record.ts": "this repo's tool",
-  "scripts/lib/full-check-passes.ts": "this repo's tool",
-  "scripts/lib/verify-snapshot.ts": "this repo's tool",
 };
 
 /** Each main branch, folder of the backlog or the plans, and attribution line that `source` writes out outside its comments: a git ref, or a string that is the branch's name alone. */
