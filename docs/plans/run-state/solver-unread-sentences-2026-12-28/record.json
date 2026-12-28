@@ -21,12 +21,27 @@
               "opus/process": 7.34
             },
             "model": "opus"
+          },
+          {
+            "id": "runner-2",
+            "step": "rebase before phase 2",
+            "before": {
+              "used": 83,
+              "resets_at": "2026-12-29T03:00:00.000Z"
+            },
+            "after": {
+              "used": 83,
+              "resets_at": "2026-12-29T03:00:00.000Z"
+            },
+            "usd": 0
           }
         ],
         "sessions": [
           "3c47ed23-3cd8-45e7-bd9c-f7365465081f"
         ],
         "takenUp": "2026-12-28T21:45:17.935Z",
+        "stops": 1,
+        "place": "rebasing",
         "phases": [
           "1",
           "2"
@@ -43,7 +58,11 @@
             "usd": 7.34,
             "model": "opus"
           }
-        ]
+        ],
+        "stop": {
+          "reason": "git rebase main failed (dirty): error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them.",
+          "at": "2026-12-28T22:58:50.689Z"
+        }
       },
       "priority": {
         "value": 4,
@@ -178,6 +197,59 @@
         },
         "finished": "1",
         "next": "2"
+      }
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-28T22:58:46.653Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "solver-unread-sentences-2026-12-28"
+      },
+      "command": {
+        "kind": "moved",
+        "id": "solver-unread-sentences-2026-12-28",
+        "event": "rebase-started"
+      }
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-28T22:58:50.587Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "solver-unread-sentences-2026-12-28"
+      },
+      "command": {
+        "kind": "spend-recorded",
+        "id": "solver-unread-sentences-2026-12-28",
+        "spent": {
+          "step": "rebase before phase 2",
+          "before": {
+            "used": 83,
+            "resets_at": "2026-12-29T03:00:00.000Z"
+          },
+          "after": {
+            "used": 83,
+            "resets_at": "2026-12-29T03:00:00.000Z"
+          },
+          "usd": 0
+        }
+      }
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-28T22:58:50.689Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "solver-unread-sentences-2026-12-28"
+      },
+      "command": {
+        "kind": "stopped",
+        "id": "solver-unread-sentences-2026-12-28",
+        "reason": "git rebase main failed (dirty): error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them."
       }
     }
   ]

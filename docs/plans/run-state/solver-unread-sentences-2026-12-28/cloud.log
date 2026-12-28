@@ -15,3 +15,5 @@ run-queue: solver-unread-sentences-2026-12-28: "names a process blocked on a std
 run-queue: solver-unread-sentences-2026-12-28: "reads a stdin as fed when a process of the command holds its writer on another fd: a socket's peer, a pipe on fd 3" in runner/src/hooks/diagnose-background.test.ts also fails on main; not the branch's
 run-queue: solver-unread-sentences-2026-12-28 phase 1 HANDOFF
 run-queue: left: about 1 phase(s) of solver-unread-sentences-2026-12-28; no story after it
+run-queue: solver-unread-sentences-2026-12-28 rebasing run/solver-unread-sentences-2026-12-28 onto main (rebase before phase 2)
+run-queue: solver-unread-sentences-2026-12-28 rebase before phase 2 cost $0.00 in 4s; 7d 83%
