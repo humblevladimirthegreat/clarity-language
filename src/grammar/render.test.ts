@@ -219,7 +219,7 @@ describe("grammar block render", () => {
           compare: ["byReferent", "byRoot"],
           solve: { takes: ["x"], rules: [{ head: "holds(T)", body: ["on(Id)"], kind: "holds", trace: "widen" }] },
           status: "unruled",
-          cite: [{ anchor: "fixture.md#ends", quote: "q" }, { anchor: "other.md#elsewhere", quote: "q" }],
+          cite: [{ anchor: "fixture.md#ends", quote: "q" }, { anchor: "other.md#elsewhere", quote: "q" }, { anchor: "fixture.md#ends", quote: "r" }, { anchor: "other.md#elsewhere", quote: "r" }],
           accept: [],
           reject: [],
         },

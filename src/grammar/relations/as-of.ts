@@ -564,7 +564,7 @@ export const grammar = {
       { anchor: "as-of.md#as-of", quote: "Every example so far has a date as its snapshot.", why: "It is about the page's examples." },
       { anchor: "as-of.md#as-of", quote: "The speaking only sets the now.", why: "It explains one example's reading." },
       { anchor: "as-of.md#as-of", quote: "Here the middle sentence has no resume, and the third takes the 22 July now again:", why: "It explains one example's reading." },
-      { anchor: "as-of.md#as-of", quote: "A bare `h_#…` with no pair dates the event itself ([time](/digit-strings#time)) and leaves whose-now at speech-now:", why: "It states another construction's reading (digit-strings.md), which that page's rows state." },
+      { anchor: "as-of.md#as-of", quote: "A bare `h_#…` with no pair dates the event itself ([time](/digit-strings#time)) and leaves whose-now at speech-now: `zazozon h_#22,7 vehohel al blohahal.` is *On 22 July Azozon sits in a house*.", why: "It states another construction's reading (digit-strings.md), which that page's rows state." },
       { anchor: "as-of.md#as-of", quote: "*Before the departure* places the sitting itself, and *as of 22 July* only sets the now the clause is measured from.", why: "It explains one example's reading." },
       { anchor: "as-of.md#as-of", quote: "[FORMER](/residue-and-former#former-climate) means the pattern no longer held *at* that now.", why: "It is a meaning counted from whose-now; it states no rule on forms." },
       { anchor: "as-of.md#as-of", quote: "[MAY](/knowing#may), [CAUSE](/cause#mechanism), and every other stance still count from speech-now.", why: "It is a meaning counted from speech-now; it states no rule on forms." },

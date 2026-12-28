@@ -345,9 +345,9 @@ export const grammar = {
       { anchor: "because-and-iff.md#intermediate-ageben-to-english", quote: "*Ahelan sees the bell that is only for the departure.*", why: "a practice answer's translation" },
       { anchor: "because-and-iff.md#intermediate-pick-one", quote: "`gebem` only says rain is needed.", why: "a practice answer; `overlay.iffNeeded.adjective` states the closed form" },
       // fault.md
-      { anchor: "fault.md#beginner-english-to-ageben", quote: "(no one is to blame)", why: "a practice answer's translation note" },
-      { anchor: "fault.md#beginner-ageben-to-english", quote: "(no one is to blame)", why: "a practice answer's translation note" },
-      { anchor: "fault.md#beginner-pick-one", quote: "(no one is to blame)", why: "a practice prompt's translation note" },
+      { anchor: "fault.md#beginner-english-to-ageben", quote: "*Azozon left because Alazun spoke.* (no one is to blame)", why: "a practice answer's translation note" },
+      { anchor: "fault.md#beginner-ageben-to-english", quote: "*Azozon sits because Alazun pours.* (no one is to blame)", why: "a practice answer's translation note" },
+      { anchor: "fault.md#beginner-pick-one", quote: "*Azozon sits because Alazun pours.* (no one is to blame) `zazozon vehohel thahum blarl zalazun vobuvul.` or `zazozon vehohel thahul blarl zalazun vobuvul.`", why: "a practice prompt's translation note" },
     ],
     pending: [
       // because-and-iff.md

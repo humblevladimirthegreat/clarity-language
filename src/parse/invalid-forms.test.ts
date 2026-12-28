@@ -62,6 +62,7 @@ const ROWS: Row[] = [
   { invalid: "xahomx zazozon vowurol.", rejection: "pluralOnPos", valid: "xazozonx zazozon vowurol." },
   { invalid: "zalen vowurol.", rejection: "topicUnbound", valid: "xazozon zalen vowurol." },
   { invalid: "xazozon zeyenx vowurol.", rejection: "genericPlural", valid: "xazozon zeyen vowurol." },
+  { invalid: "xeyenx zalazun vezuyol.", rejection: "genericPlural", valid: "xeyen zalazun vezuyol." },
   { invalid: "zumen vowurol.", rejection: "retiredSomeone", valid: "zeyel zar vowurol." },
   { invalid: "zumenx vowurol.", rejection: "retiredSomeone", valid: "zeyelx vowurol." },
   { invalid: "xumen.", rejection: "retiredSomeone", valid: "xeyen." },

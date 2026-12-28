@@ -221,7 +221,7 @@ What is owed is part of the trial copy (`src/plan/owed.ts`), so the search, the 
 - **An act that is there for an instruction sets off no other,** so two that would set each other off end. The answer names each one that it left alone. It may still start a ban.
 - **The solver is asked whether the condition came true** at the step. Where it doesn't say yes, the act is planned all the same, and the answer says that only the run can tell.
 - **Where the act is banned, has a need that nothing meets, or is done by no tool,** the step that it goes with is in no plan. The search goes round it, and where nothing does, the answer names the instruction.
-- **Of all acts that would do as well,** the search tries one. It tries another where that one is banned, or undoes something that is needed.
+- **Of all acts that would do as well,** the search tries one, also where the goal takes such an act too. It tries another where that one is banned, undoes something that is needed, or leads to no way of so few calls.
 - **A method whose backup would set off something else than its step** is not used, since nothing in the plan's text tells which was taken.
 
 **An instruction to log** (`hwuvol zezuyon varuyol thohem blarl zezuyon var.`) adds nothing, and the answer says that [the run's record](plan-executor.md#record) has each step already. One that names what to write on (`hwuvol dumewel varuyol …`) is an act like any other.
@@ -240,7 +240,7 @@ And there is no word on these:
 
 - **What was done before the plan** sets nothing off and forbids nothing. What is so already may forbid.
 - **An act that only a query does** is never planned.
-- **Time.** An act that a far-off thing is needed for, or one that the goal itself takes (*carry something whenever you do anything*), may take minutes to plan for.
+- **Time.** An act that a far-off thing is needed for may take half a minute to plan for, most of all where no way is short enough.
 
 ## The order of the steps
 <a id="order"></a>

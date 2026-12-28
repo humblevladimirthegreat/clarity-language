@@ -121,13 +121,13 @@ row standInHost | predicate | allowed | rejects standInHost
   reject: zazozon vowurol thahum darl zalazun veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 7de48a0c4d6b | prose e8bf5d6b8b50 | confirmed by agent 2026-12-28, prose unchanged
+stamp: #dependent-clauses | rows ea559eeefc4e | prose e8bf5d6b8b50 | confirmed by agent 2026-12-28, prose unchanged
 rows: 2 (src/grammar/dependents/stand-in-vowels.ts)
 form o / u | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.to | word | allowed
   slot: z|d|b root rankMore {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
   reads: link | key lexReading:standIn
-  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, cause.md#make
+  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, cause.md#make
   accept: zazozon vezuyol balazun dorl vehohel.
   teach: zazozon vezuyol balazun dorl vehohel. ; zazozon vezuyol balazun dorm vehohel. ; zazozon valom dorl zazozon vehohel. ; zazozon valom dorl vehohel. ; zazozon vezuyol balazun dorl vezuyol.
 row standIn.lest | word | allowed

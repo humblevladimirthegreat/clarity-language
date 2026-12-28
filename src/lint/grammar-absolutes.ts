@@ -17,7 +17,7 @@
 // skipped. Inline code is kept, masked, so a sentence never splits inside it.
 // `formTriggers` reads the prose sentences that pair a backticked form with a word of order or requirement (the
 // form-trigger report, never a gate).
-import { citesIn, normalizeQuote, sectionQuoteText, splitAnchor } from "../grammar/cites.js";
+import { citesIn, normalizeQuote, partQuote, sectionQuoteText, splitAnchor } from "../grammar/cites.js";
 import type { ConstructionRow, GrammarFile, ProseVerdict, Reject, WordRule } from "../grammar/types.js";
 import { pageSections } from "./learning-order.js";
 import { lineIndex } from "../retie/tokens.js";
@@ -113,8 +113,9 @@ export function judgedPages(files: readonly GrammarFile[]): Map<string, string[]
 }
 
 /**
- * Each noise and pending entry checked like a cite (its anchor names a page and a heading there, and that section
- * holds its quote), and each judged page that is not a page. `readPage` gives a page's Markdown, or undefined.
+ * Each noise and pending entry checked like a cite (its anchor names a page and a heading there, that section holds its
+ * quote, and the quote is whole sentences or a table row, so that words added to a judged sentence lose it its verdict),
+ * and each judged page that is not a page. `readPage` gives a page's Markdown, or undefined.
  */
 export function verdictProblems(files: readonly GrammarFile[], readPage: (page: string) => string | undefined): VerdictProblem[] {
   const out: VerdictProblem[] = [];
@@ -140,6 +141,10 @@ export function verdictProblems(files: readonly GrammarFile[], readPage: (page: 
     else if (!section) problem(`${v.anchor}: no such anchor on ${page}`);
     else if (!normalizeQuote(v.quote)) problem(`${v.anchor}: the quote is empty`);
     else if (!sectionQuoteText(s, section).includes(normalizeQuote(v.quote))) problem(`${v.anchor}: the section no longer holds "${v.quote}"`);
+    else {
+      const part = partQuote(v, sectionsOf);
+      if (part) problem(part);
+    }
     if (!v.why.trim()) problem(`${v.anchor}: says no why`);
   }
   return out;

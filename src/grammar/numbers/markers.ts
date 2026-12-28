@@ -508,7 +508,7 @@ export const grammar = {
       },
       {
         anchor: "number-markers.md#marker-not-written-as-r-v",
-        quote: "A [citation](/word-endings#citation-forms), the word written with no first letter, has no role letter in shorthand either, and takes any ending:",
+        quote: "A [citation](/word-endings#citation-forms), the word written with no first letter, has no role letter in shorthand either, and takes any ending: `+12` (`rabadol`) *twelve*, `#2` (`rodol`) *second*, `=+3` (`rager`) *those three again*, `=+` (`rar`) *some number*.",
         why: "describes citation forms, which word-endings.md owns; no form is ruled out",
       },
       {
@@ -523,7 +523,7 @@ export const grammar = {
       },
       {
         anchor: "number-markers.md#letter-codes",
-        quote: "A code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a [span](/spans#loans):",
+        quote: "A code with a letter that has no Ageben sound (*c*, *i*, *j*, *q*, *x*) stays a [span](/spans#loans): *FBI* is <code>z@&lt;FBI&gt;</code>.",
         why: "advice: write a span; the letters a code can hold are the word grammar's alphabet",
       },
     ],
@@ -545,7 +545,7 @@ export const grammar = {
       },
       {
         anchor: "number-markers.md#marker-not-written-as-r-v",
-        quote: "Put the marker symbol right after the ending mark (or right after the role letter when there is no mark), before the digits (or last, when there are no digits):",
+        quote: "Put the marker symbol right after the ending mark (or right after the role letter when there is no mark), before the digits (or last, when there are no digits): `g+3`, `g~+3`, `g=+`, `d_12`, `d=_`, `g@#2`.",
         why: "the word grammar's shorthand order (no rejection id); no slot field states it",
       },
     ],

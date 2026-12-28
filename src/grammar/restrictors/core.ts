@@ -416,7 +416,7 @@ export const grammar = {
       { anchor: "restrictors.md#beginner-ageben-to-english", quote: "*Alazun is always angry.*", why: "a practice answer" },
       { anchor: "restrictors.md#beginner-ageben-to-english", quote: "z-Ahelan | [w-night | w-only-when | g-sleepy]", why: "a practice gloss" },
       { anchor: "restrictors.md#beginner-ageben-to-english", quote: "*Ahelan is sleepy only at night.*", why: "a practice answer" },
-      { anchor: "restrictors.md#beginner-pick-one", quote: "*Alazun always runs.*", why: "a practice prompt" },
+      { anchor: "restrictors.md#beginner-pick-one", quote: "*Alazun always runs.* `zalazun veruvol hual.` or `zalazun veruvol hal.`", why: "a practice prompt" },
       { anchor: "restrictors.md#beginner-pick-one", quote: "z-Alazun | v-run | h-always", why: "a practice gloss" },
       { anchor: "restrictors.md#beginner-pick-one", quote: "Bare **`hual`** is *always*; bare **`hal`**, an empty list of times, is *never*.", why: "a practice answer; restates the `hal` and `hual` sections" },
       { anchor: "restrictors.md#beginner-fix-it", quote: "Closed **`hal`** says *only* when it rains; open **`ham`** leaves room for other times.", why: "a practice answer; restates the open list" },

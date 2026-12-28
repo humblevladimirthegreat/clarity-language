@@ -117,6 +117,7 @@ describe("grammar-absolutes", () => {
         prose: {
           judged: ["fixture.md", "gone.md"],
           noise: [
+            { anchor: "fixture.md#ends", quote: "A sentence always ends in a period.", why: "x" },
             { anchor: "fixture.md#ends", quote: "always ends in a period", why: "x" },
             { anchor: "fixture.md#ends", quote: "always ends in a comma", why: "x" },
             { anchor: "fixture.md#nowhere", quote: "x", why: "x" },
@@ -129,6 +130,7 @@ describe("grammar-absolutes", () => {
     const problems = verdictProblems(files, (page) => (page === "fixture.md" ? PAGE : undefined));
     assert.deepEqual(problems.map((p) => `${p.entry}: ${p.message}`), [
       "judged gone.md: no page gone.md",
+      'noise fixture.md#ends: fixture.md#ends: "always ends in a period" is no whole sentence, table row or list item of the section: quote "A sentence always ends in a period."',
       'noise fixture.md#ends: fixture.md#ends: the section no longer holds "always ends in a comma"',
       "noise fixture.md#nowhere: fixture.md#nowhere: no such anchor on fixture.md",
       "noise ends: ends: names no page; write page.md#ends",

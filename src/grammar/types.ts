@@ -1186,9 +1186,12 @@ export type EveryProgramRule = {
   noTruth?: string;
 };
 
-/** One boundary cell a family row states: whether its column crosses into a nested kind, and how (boundaries.ts). */
+/**
+ * One boundary cell a family row states: whether its column crosses into a nested kind, and how (boundaries.ts). `only`
+ * says which of the kind it speaks of, where the page tells some of them apart.
+ */
 export type BoundaryCellRow =
-  | { nested: NestedKind; verdict: "passes"; via: BoundaryVia; cite: AnchorCite }
+  | { nested: NestedKind; verdict: "passes"; via: BoundaryVia; only?: string; cite: AnchorCite }
   | { nested: NestedKind; verdict: "blocks"; cite: AnchorCite };
 
 /** English for one member of a parser set, which has no inventory row; `form` is the written form where the member is a kind (`may` → the host form). */

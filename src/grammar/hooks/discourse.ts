@@ -667,8 +667,8 @@ export const grammar = {
   prose: {
     judged: ["discourse-hooks.md", "here-there.md"],
     noise: [
-      { anchor: "discourse-hooks.md#intermediate-english-to-ageben", quote: "*Never mind that: Azozon finds the key.*", why: "an exercise's English sentence; *never* is its words, not a rule" },
-      { anchor: "discourse-hooks.md#intermediate-english-to-ageben", quote: "never.mind.that | z-Azozon | d-key | v-find", why: "an exercise answer's gloss; *never* is its words, not a rule" },
+      { anchor: "discourse-hooks.md#intermediate-english-to-ageben", quote: "*Alazun sits. Never mind that: Azozon finds the key.*", why: "an exercise's English sentence; *never* is its words, not a rule" },
+      { anchor: "discourse-hooks.md#intermediate-english-to-ageben", quote: "z-Alazun | v-sit . never.mind.that | z-Azozon | d-key | v-find", why: "an exercise answer's gloss; *never* is its words, not a rule" },
       {
         anchor: "here-there.md#place-indefinites",
         quote: "For English *somewhere*, *nowhere*, and *everywhere*, put a [standalone join](joins.md#standalone-phrase), a join with no items before it, as the `/b/` word after a place hook such as `el` *at*.",

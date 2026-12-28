@@ -358,7 +358,7 @@ export const grammar = {
       rejection: "genericPlural",
       slotsList: "rejected",
       slots: [
-        { roles: ["subject", "object", "extraNoun"], root: { pronoun: "generic" }, endings: ["named"], plural: true },
+        { roles: ["subject", "object", "extraNoun", "joiner"], root: { pronoun: "generic" }, endings: ["named"], plural: true },
         { seam: "x", rightRoots: [{ pronoun: "generic" }], endings: ["named"], plural: true },
       ],
       status: "allowed",
@@ -368,8 +368,8 @@ export const grammar = {
         { anchor: "pronouns.md#generic-pronoun", says: "generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*.", name: "generic-pronoun-in" },
         { anchor: "pronouns.md#generic-pronoun", says: "No number except a kin number, no `-x`{data-form=form.pluralMark.plural}; how many people → `eyel`.", name: "no-number-no" },
       ],
-      accept: [{ text: "zeyen vezuvel.", teach: true }, "zalazun theyomeyen vudurul."],
-      reject: ["zeyenx vezuvel.", "xazozon zeyenx vowurol.", "zalazun theyomeyenx vudurul."],
+      accept: [{ text: "zeyen vezuvel.", teach: true }, "zalazun theyomeyen vudurul.", "xeyen zalazun vezuyol."],
+      reject: ["zeyenx vezuvel.", "xazozon zeyenx vowurol.", "xeyenx zalazun vezuyol.", "zalazun theyomeyenx vudurul."],
     },
     {
       // A `/ɡ/` number in the pronoun's own noun phrase, an adjective before it or not. A kin number names a relative and
@@ -437,6 +437,7 @@ export const grammar = {
     { cite: { anchor: "pronouns.md#generic-pronoun", quote: "The generic pronoun takes no number that counts or ranks, and no `-x`, because it already means people at large." }, refused: "z…x vowurol.", by: "genericPlural", fill: [{ roles: [], root: { pronoun: "generic" }, endings: ["named"], plural: false }] },
     { cite: { anchor: "pronouns.md#generic-pronoun", quote: "The generic pronoun takes no number that counts or ranks, and no `-x`, because it already means people at large." }, refused: "zazozon d…x vayebel.", by: "genericPlural", fill: [{ roles: [], root: { pronoun: "generic" }, endings: ["named"], plural: false }] },
     { cite: { anchor: "pronouns.md#generic-pronoun", quote: "The generic pronoun takes no number that counts or ranks, and no `-x`, because it already means people at large." }, refused: "zazozon vezuyol b…x.", by: "genericPlural", fill: [{ roles: [], root: { pronoun: "generic" }, endings: ["named"], plural: false }] },
+    { cite: { anchor: "pronouns.md#generic-pronoun", quote: "The generic pronoun takes no number that counts or ranks, and no `-x`, because it already means people at large." }, refused: "x…x zalazun vezuyol.", by: "genericPlural", fill: [{ roles: [], root: { pronoun: "generic" }, endings: ["named"], plural: false }] },
     { cite: { anchor: "resume-sense.md#how-english-approximates-r", quote: "Every other closed root resumes with `-r` like any content root, so `thoher` after `thohem` is the same condition again:" }, given: "zalazun vowurol thohem …. zazozon vowurol thoher.", follows: "zazozon vowurol thohem ….", fill: [{ group: "noun", as: "hosted" }], unanswered: [{ endings: ["named"], why: "a name alone is no condition the solver reads" }] },
     { cite: { anchor: "resume-sense.md#how-english-approximates-r", quote: "Every other closed root resumes with `-r` like any content root, so `thoher` after `thohem` is the same condition again:" }, given: "… vowurol. …-resume vehohel.", follows: "… vehohel.", fill: [{ group: "closedRoot", as: "subject" }], unanswered: [{ endings: ["resume"], why: "an earlier word that is a resume itself, with no word before it to resume" }, { root: "aya", endings: ["abstract"], why: "the solver gives no yes to `zayam` said again as it stands either" }] },
     { cite: { anchor: "resume-sense.md#how-english-approximates-r", quote: "Every other closed root resumes with `-r` like any content root, so `thoher` after `thohem` is the same condition again:" }, given: "… vowurol. …-resume vehohel.", follows: "… vehohel.", fill: [{ group: "contentWord", as: "subject", only: [{ said: "any content root", family: ["content"] }] }], leftOut: ["topicOfTopic"], unanswered: [{ endings: ["resume"], why: "an earlier word that is a resume itself, with no word before it to resume" }] },

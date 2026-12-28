@@ -131,6 +131,7 @@ export function slotString(slot: Slot): string {
   if (slot.overlayKind?.length) parts.push(`overlay ${slot.overlayKind.join("|")}`);
   if (slot.holderKind?.length) parts.push(`holder on ${slot.holderKind.join("|")}`);
   if (slot.answer?.length) parts.push(`answer ${vowelSpellings(slot.answer).join("|")}`);
+  if (slot.reach?.length) parts.push(`reach ${vowelSpellings(slot.reach).join("|")}`);
   if (slot.endings?.length) parts.push(`-${endingSpellings(slot.endings).join("|")}`);
   if (slot.notEndings?.length) parts.push(`!-${endingSpellings(slot.notEndings).join("|")}`);
   if (slot.plural !== undefined) parts.push(slot.plural ? "plural" : "!plural");
@@ -462,7 +463,8 @@ function rowLines(row: ConstructionRow): string[] {
   fact("decision", row.decision);
   fact("advice", row.advice);
   fact("no spelling", row.noSpelling ? "the row rejects a shape or reserves a reading, not a form, so it has no witness" : undefined);
-  fact("also cites", citesOf(row.cite).slice(1).map((c) => c.anchor).join(", "));
+  // Each section once: a cite of one more sentence of a section, or of the row's own, names no new place.
+  fact("also cites", [...new Set(citesOf(row.cite).map((c) => c.anchor))].slice(1).join(", "));
   fact("exception to", [...new Set(departuresIn(row).map((d) => d.rule))].join(", "));
   fact("accept", row.accept[0] && witnessText(row.accept[0]));
   fact("teach", teachingTexts(row.accept).join(" ; "));
@@ -512,7 +514,7 @@ function familyLines(f: DerivedFamilyRow): string[] {
   fact("asks", f.asks ? "changes what a question asks" : undefined);
   fact("claims", f.claims === false ? "makes no claim" : undefined);
   for (const m of f.members ?? []) if (m.roots) fact("claims", `${m.id} makes no claim (${m.roots.join(", ")})`);
-  const cells = (f.boundaryCells ?? []).map((c) => `${c.nested} ${c.verdict === "passes" ? `passes (${c.via})` : "blocks"}`);
+  const cells = (f.boundaryCells ?? []).map((c) => `${c.nested} ${c.verdict === "passes" ? `passes (${c.via}${c.only ? `; only ${c.only}` : ""})` : "blocks"}`);
   fact("boundary", cells.length ? `${f.boundaryColumn} | ${cells.join(", ")}` : f.boundaryColumn);
   return out;
 }

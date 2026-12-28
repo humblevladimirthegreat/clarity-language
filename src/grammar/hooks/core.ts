@@ -569,7 +569,7 @@ export const grammar = {
       { anchor: "hooks.md#beginner-pick-one", quote: "**`blul`** denies only that Alazun is at the table; **`blur`** would say Alazun is somewhere other than the table.", why: "A practice answer's meaning; it states no rule on forms." },
       { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "**Compare with:** not every English preposition is a hook.", why: "It compares with English; it states no rule on forms." },
       { anchor: "extra-noun-hooks.md#abstract-landmarks", quote: "Ageben does the same, so you need no new word for *in a crisis* or *out of debt*.", why: "says the existing hooks serve; no form is ruled out" },
-      { anchor: "extra-noun-hooks.md#abstract-landmarks", quote: "A zone hook ends in `-m`, and its landmark is only the general surroundings of the act", why: "names the hooks' `-m`, a looser relation, and its reading for a place; no form is ruled out" },
+      { anchor: "extra-noun-hooks.md#abstract-landmarks", quote: "A zone hook ends in `-m`, and its landmark is only the general surroundings of the act: `am blabowum` *amid the catastrophe*, `uom blonam` *contrary to the policy*.", why: "names the hooks' `-m`, a looser relation, and its reading for a place; no form is ruled out" },
       { anchor: "extra-noun-hooks.md#abstract-landmarks", quote: "With `uom`, the policy is no longer what Azozon opposes.", why: "the reading of `uom` against `uol`; no form is ruled out" },
     ],
     pending: [],

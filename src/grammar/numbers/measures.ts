@@ -235,7 +235,7 @@ export const grammar = {
     noise: [
       {
         anchor: "measures-and-percent.md#stock-units",
-        quote: "In every row the unit is the `-m` word and the everyday meaning is the `-l` word on the same root",
+        quote: "In every row the unit is the `-m` word and the everyday meaning is the `-l` word on the same root: `ugorul` is an hourglass, and `ugorum` is an hour.",
         why: "describes the table's rows",
       },
       {
@@ -255,27 +255,26 @@ export const grammar = {
         why: "a practice answer: `_vz` and `@_vz` both parse",
       },
       { anchor: "open-ranges.md#open-and-named-ranges", quote: "A ray gives a range only one end, for *5 or more* and *less than 5*.", why: "the page overview: defines a ray" },
-      { anchor: "open-ranges.md#rays", quote: "each describe a **ray**: a band with only one end.", why: "a definition; no form is ruled out" },
+      { anchor: "open-ranges.md#rays", quote: "English *5 or more* and *less than 5* each describe a **ray**: a band with only one end.", why: "a definition; no form is ruled out" },
       { anchor: "open-ranges.md#rays", quote: "*5 or more* starts at 5 and has no upper end, so it runs from 5 to +∞, and `oel` keeps the 5 in:", why: "a reading claim; no form is ruled out" },
       { anchor: "open-ranges.md#rays", quote: "*Less than 5* has no lower end and stops before 5.", why: "a reading claim; no form is ruled out" },
-      { anchor: "open-ranges.md#rays", quote: "For counts, −∞ reads as *no lower limit*", why: "a reading claim; no form is ruled out" },
+      { anchor: "open-ranges.md#rays", quote: "For counts, −∞ reads as *no lower limit*: `zogozelx gruwal oel grazal` is *up to five cats*.", why: "a reading claim; no form is ruled out" },
       {
         anchor: "open-ranges.md#rays",
         quote: "That is not a ray: `zruwal oel zrazal` has no lower end, and `zral oel zrazal` has one you leave unsaid.",
         why: "a reading contrast: both parse",
       },
-      { anchor: "open-ranges.md#rays", quote: "a rank join on one number is not a ray", why: "a comparison with rank joins (`zrazal zol`, `zrazal zaol`, both parse)" },
-      { anchor: "open-ranges.md#named-ranges", quote: '<a id="half-open-exclude-the-high-end-only"></a>', why: "an anchor tag read as a sentence" },
+      { anchor: "open-ranges.md#rays", quote: "**Compare with:** a rank join on one number is not a ray: `zrazal zol` is *only 5 matters*, and `zrazal zaol` is *start with 5*.", why: "a comparison with rank joins (`zrazal zol`, `zrazal zaol`, both parse)" },
       {
         anchor: "open-ranges.md#named-ranges",
-        quote: "`uol` leaves out both ends, and `ual` keeps only what lies outside the range",
+        quote: "`uol` leaves out both ends, and `ual` keeps only what lies outside the range, so `zragel uor zrazal` is *some value strictly between 3 and 5*, and `zragel uar zrazal` *some value outside 3–5*.",
         why: "a reading claim: what the range hooks pick; no form is ruled out",
       },
     ],
     pending: [
       {
         anchor: "measures-and-percent.md#fractions",
-        quote: "A count then a minus is always a fraction, since a unit takes one amount",
+        quote: "A count then a minus is always a fraction, since a unit takes one amount:",
         why: "the gloss and reader give the fraction reading, and no construction id names a fraction for a row to state it (run-state R6, Fields)",
       },
     ],

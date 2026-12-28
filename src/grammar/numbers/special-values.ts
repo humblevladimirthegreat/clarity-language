@@ -361,7 +361,7 @@ export const grammar = {
       { anchor: "special-values.md#zero-exponent-number-as-verb-and-adverb", quote: "The *never* that is a restrictor is a different word, `hal`.", why: "points to another word" },
       { anchor: "special-values.md#hyperbole", quote: "With no mantissa, `grawal` is infinity.", why: "a reading claim; no form is ruled out" },
       { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "The place is still finite, because this is only exaggeration.", why: "a reading claim; no form is ruled out" },
-      { anchor: "special-values.md#special-number-as-stance", quote: "put a digitless special, zero × exponent, or hyperbole on the [stance](/number-roles#number-as-stance-by-marker) letter `/th/`", why: "advice; the stance forms are number-roles.md's" },
+      { anchor: "special-values.md#special-number-as-stance", quote: "To say how sure you are in extreme terms (*certain*, *no chance at all*, *a gazillion percent sure*), put a digitless special, zero × exponent, or hyperbole on the [stance](/number-roles#number-as-stance-by-marker) letter `/th/`, where a plain number is your estimate in percent.", why: "advice; the stance forms are number-roles.md's" },
       { anchor: "special-values.md#special-number-as-stance", quote: "The digitless infinity isn't an estimate: it says the claim is certain and allows no exceptions.", why: "a reading claim; no form is ruled out" },
       { anchor: "special-values.md#advanced-ageben-to-english", quote: "*There are absolutely no clouds.*", why: "*no* is in a gloss" },
     ],

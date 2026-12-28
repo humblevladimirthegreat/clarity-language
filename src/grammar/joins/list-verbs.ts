@@ -96,7 +96,7 @@ export const grammar = {
         quote: "Not every list verb has a clause sequence to match: prioritizing (`von`) has none, and of the two-vowel forms only `xaen` and `xuon` have one.",
         why: "restates the sequence series of clause-sequence.md (`sequenceSeries`, clauses.ts); no list verb form is ruled out",
       },
-      { anchor: "list-verbs.md#intermediate-pick-one", quote: "**`van`** only adds it to the set.", why: "a drill answer's reading of one verb; no form is ruled out" },
+      { anchor: "list-verbs.md#intermediate-pick-one", quote: "**`von`** ranks it first; **`van`** only adds it to the set.", why: "a drill answer's reading of one verb; no form is ruled out" },
     ],
     pending: [],
   },
