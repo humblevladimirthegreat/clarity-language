@@ -136,8 +136,21 @@ function ownFrame(frame: MeaningFrame, values: Record<string, string>): boolean 
  * so the list writes its member alone, with no `vul`.
  */
 export function linkerDenial(term: Extract<MeaningTerm, { kind: "list" }>): boolean {
+  return term.members.length === 1 && linkerDenies(term);
+}
+
+/**
+ * The same denial on a sentence that joins clauses (`xul zalazun veruvol xel zahelan vezuvel.`): its own claim has no
+ * verb to hold as a member, so the verb is the denial alone, which the linker word says.
+ */
+export function linkerDeniesJoin(verb: MeaningTerm | undefined): boolean {
+  return verb?.kind === "list" && !verb.members.length && !verb.shared.length && linkerDenies(verb);
+}
+
+/** A list with only the denial its sentence's linker puts on it (`from` = `linker`), and no join, shared detail or bound of its own. */
+function linkerDenies(term: Extract<MeaningTerm, { kind: "list" }>): boolean {
   const frames = term.frames ?? [];
-  return term.members.length === 1 && term.parts.length <= 1 && frames.length === 1 && frames[0]!.key === "joinSeries:not" && frames[0]!.values["from"] === "linker" && !term.sharedDetails?.length && !term.bound;
+  return term.parts.length <= 1 && frames.length === 1 && frames[0]!.key === "joinSeries:not" && frames[0]!.values["from"] === "linker" && !term.sharedDetails?.length && !term.bound;
 }
 
 /** What writes one member under the list's role letter: a role term, a verb or a predicate word. */

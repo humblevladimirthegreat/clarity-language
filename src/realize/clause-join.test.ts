@@ -9,9 +9,12 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import type { Ending } from "../parse/types.js";
 import type { MeaningReading, MeaningTerm } from "./meaning.js";
+import { readTurn } from "../round-trip/corpus.js";
 import { clauseJoinGloss, clauseJoinLeaf, joinedBody } from "./clause-join.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
+import { project } from "./meaning.js";
+import { realize } from "./realize.js";
 const clause = (id: string): MeaningTerm => ({
   kind: "clause",
   reading: { id, frames: [], order: [], unordered: [], claim: { roles: {}, predicate: [], details: [] }, links: [] } as MeaningReading,
@@ -70,5 +73,18 @@ describe("joinedBody", () => {
     const slots = { says: [], zones: [], hinges: [], stanceList: [], restrictors: [], early: [], tables } as unknown as FrameSlots;
     const roles = (reading: MeaningReading): string => `${Object.keys(reading.claim.roles).join()} | ${reading.claim.details.length} details`;
     assert.deepEqual(joinedBody(view, slots, [], [], roles), ["x-everything", "except", "subject | 0 details"]);
+  });
+  it("writes the linker that denies the whole join once, by its link (sentence-linkers.md#continue-x), and leaves a verb the outer claim has of its own to the noRule gap", () => {
+    for (const linker of ["xul", "xum", "xun"]) {
+      const text = `${linker} zalazun veruvol xel zahelan vezuvel.`;
+      const [, view] = project(readTurn(`zazozon vowurol. ${text}`, tables), tables);
+      const out = realize(view!, tables);
+      assert.equal("ageben" in out ? out.ageben : out.gap.detail, text);
+      // A denial with no `from` is the claim's own word (`vul`), which the bracket has no place for.
+      const verb = view!.claim.verb as Extract<MeaningTerm, { kind: "list" }>;
+      const own = { ...verb, frames: verb.frames!.map(({ values: { from: _, ...values }, ...frame }) => ({ ...frame, values })) } as MeaningTerm;
+      const gapped = realize({ ...view!, claim: { ...view!.claim, verb: own } }, tables);
+      assert.equal("gap" in gapped && gapped.gap.kind, "noRule");
+    }
   });
 });

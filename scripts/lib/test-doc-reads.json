@@ -14644,7 +14644,7 @@
     "tracked": true
   },
   "src/realize/clause-join.test.ts": {
-    "hash": "e2674a170b48",
+    "hash": "ce952b271467",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -14652,8 +14652,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/realize/details-adverb.test.ts": {
     "hash": "643c36f80b20",
@@ -14981,7 +14981,7 @@
     "tracked": true
   },
   "src/realize/placement.test.ts": {
-    "hash": "98b789e188d3",
+    "hash": "fe53f9d88699",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -14989,8 +14989,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 d2ea3d3d 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/realize/realize-fns.test.ts": {
     "hash": "8a913df4ce01",

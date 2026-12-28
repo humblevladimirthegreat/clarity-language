@@ -31,6 +31,14 @@ describe("placement", () => {
     ]);
   });
 
+  it("moves a predicate with the hooks after it in front of it, once no one word moved alone is left to try", () => {
+    const filled: [BodyPosition, string[]][] = [["before", ["z-a"]], ["detailsBefore", []], ["verb", ["v-b"]], ["predicate", ["g-c"]], ["resumes", ["there"]]];
+    assert.deepEqual(movedBodies(filled), [
+      ["z-a", "g-c", "v-b", "there"],
+      ["z-a", "there", "g-c", "v-b"],
+    ]);
+  });
+
   it("falls back only to another position of both orders, never the stand-in clause", () => {
     for (const [from, fallback] of Object.entries(PLACEMENT_FALLBACKS)) {
       for (const to of fallback.to) {
@@ -55,5 +63,9 @@ describe("placement", () => {
     assert.deepEqual(realized("zalazun dodozel dogozel dol garolem gelazem vayebel."), ["zalazun dodozel dogozel dol garolem gelazem vayebel."]);
     assert.deepEqual(realized("zazozon gadamul ar guzemel."), ["zazozon gadamul guzemel ar."]);
     assert.deepEqual(realized("zazozon gadamul guzemel ar."), ["zazozon gadamul guzemel ar."]);
+  });
+
+  it("writes a point-back hook between a noun and a predicate before the verb, after the landmark it points to (in-clause-hooks.md#hook-resume)", () => {
+    for (const text of ["zodozel gragel ar grazal vowurol.", "zazozon al blurahal g_3 ar g_5 vowurol.", "zazozon oer guzemel vowurol."]) assert.deepEqual(realized(text), [text]);
   });
 });
