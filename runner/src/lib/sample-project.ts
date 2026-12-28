@@ -41,14 +41,19 @@ export class SampleProject {
     const sample = new SampleProject(join(SAMPLES, name, "agent"));
     cpSync(join(SAMPLES, name, "project"), sample.root, { recursive: true });
     installRunner(sample.root);
-    sample.git("init", "--quiet", "--initial-branch=main");
-    for (const [key, value] of [["user.name", "sample"], ["user.email", "sample@example.invalid"]] as const) sample.git("config", key, value);
+    sample.startRepository();
     sample.runner("setup");
     sample.git("add", ".");
     sample.git("commit", "--quiet", "--message=the project");
     sample.runner("backlog", "migrate", "--write");
     for (const [i, story] of stories.entries()) sample.runner("backlog", "priority", story, String(i + 1));
     return sample;
+  }
+
+  /** Makes the project a Git repository, with a user who can commit. */
+  startRepository(): void {
+    this.git("init", "--quiet", "--initial-branch=main");
+    for (const [key, value] of [["user.name", "sample"], ["user.email", "sample@example.invalid"]] as const) this.git("config", key, value);
   }
 
   /** Runs a command in the project, whatever its exit. */

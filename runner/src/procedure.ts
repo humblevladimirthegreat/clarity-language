@@ -21,7 +21,7 @@ import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { exitOnClosedPipe } from "./lib/closed-pipe.ts";
 import { type ProcedurePage, type Selection, isSelectionError, leftOut, matchSections, pageLoads, parsePage, selectIds, selectTasks } from "./lib/procedure-sections.ts";
 import { GENERAL_DIR, joinRules, loadScopedPages, rulesFileOf, targetsOf } from "./lib/project-rules.ts";
-import { tokensOf } from "./lib/cluster-size.ts";
+import { tokensOf } from "./lib/token-estimate.ts";
 import { PROJECT } from "./lib/this-project.ts";
 
 // PAGE and --edits are paths from the repo root (a bare page name is no path at all), so neither is marked `path`.

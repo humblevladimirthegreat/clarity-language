@@ -17,9 +17,6 @@ import { FOLLOW_UPS_FILE } from "./plan-paths.ts";
  */
 export const CLUSTER_FACTOR = 3.25;
 
-/** The token estimate every size figure uses: a quarter of the character count. */
-export const tokensOf = (s: string): number => Math.round(s.length / 4);
-
 /** A cluster larger than this splits at a seam where the tests still pass. */
 export const SPLIT_TOKENS = 100_000;
 

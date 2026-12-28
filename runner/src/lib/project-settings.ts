@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { z } from "zod";
 
 import { FOLDER_DEFAULTS, LEDGER_DEFAULT } from "./settings-defaults.ts";
+import { openQuestions } from "./settings-questions.ts";
 
 import { ADDED_SETTINGS_FILE, PROJECT_SETTINGS_FILE, withAdded } from "./checkout-root.ts";
 
@@ -200,8 +201,14 @@ export function upgraded(raw: Raw, steps: readonly ((old: Raw) => Raw)[] = UPGRA
   return steps.slice(from - 1).reduce<Raw>((old, step, i) => ({ ...step(old), version: from + i + 1 }), raw);
 }
 
-/** Settings that cannot be used, the message naming the file and each setting that is missing or wrong. */
-export class ProjectSettingsError extends Error {}
+/** Settings that cannot be used, the message naming the file and each setting that is missing or wrong; `faults` has each alone. */
+export class ProjectSettingsError extends Error {
+  readonly faults: readonly string[];
+  constructor(message: string, faults: readonly string[] = [message]) {
+    super(message);
+    this.faults = faults;
+  }
+}
 
 /** The value at `path` in `raw`; undefined when a step of it is missing. */
 const valueAt = (raw: unknown, path: readonly PropertyKey[]): unknown =>
@@ -232,12 +239,18 @@ export function parseProjectSettings(text: string, added: string | null = null):
   }
   const current = isObject ? upgraded(raw as Raw) : raw;
   const parsed = settingsSchema.safeParse(current);
-  if (parsed.success) return parsed.data;
-  const faults = parsed.error.issues.map((issue) => {
-    const name = issue.path.map(String).join(".") || "the file";
-    return issue.path.length && valueAt(current, issue.path) === undefined ? `\`${name}\` is missing` : `\`${name}\`: ${issue.message}`;
-  });
-  throw new ProjectSettingsError(`${PROJECT_SETTINGS_FILE}: ${faults.join("; ")}`);
+  const open = openQuestions(current);
+  if (parsed.success && open.length === 0) return parsed.data;
+  // A question in the place of an answer is of another shape too, which says nothing more.
+  const wrong = (parsed.error?.issues ?? []).filter((issue) => !open.some(({ path }) => path === issue.path.map(String).join(".")));
+  const faults = [
+    ...open.map(({ path, question }) => `\`${path}\` has no answer yet: ${question}`),
+    ...wrong.map((issue) => {
+      const name = issue.path.map(String).join(".") || "the file";
+      return issue.path.length && valueAt(current, issue.path) === undefined ? `\`${name}\` is missing` : `\`${name}\`: ${issue.message}`;
+    }),
+  ];
+  throw new ProjectSettingsError(`${PROJECT_SETTINGS_FILE}: ${faults.join("; ")}`, faults);
 }
 
 /** The settings of the project whose checkout is at `root`; throws a `ProjectSettingsError` when there are none, or they are wrong. */

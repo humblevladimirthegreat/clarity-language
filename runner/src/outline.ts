@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { clusterMain, tokensOf } from "./lib/cluster-size.ts";
+import { clusterMain } from "./lib/cluster-size.ts";
+import { tokensOf } from "./lib/token-estimate.ts";
 import { defineCli } from "./lib/define-cli.mjs";
 import { outline } from "./lib/markdown-outline.ts";
 

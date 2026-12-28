@@ -7,7 +7,8 @@ import path from "node:path";
 import { invariant } from "./assert.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { isWrite } from "../hooks/count-calls.mjs";
-import { CLUSTER_FACTOR, tokensOf } from "./cluster-size.ts";
+import { CLUSTER_FACTOR } from "./cluster-size.ts";
+import { tokensOf } from "./token-estimate.ts";
 import { PHASE_OWNER, phaseLabel } from "./full-runs-line.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { bashCommands, repoPath } from "./ledger-probe.ts";

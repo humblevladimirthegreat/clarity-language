@@ -60,4 +60,15 @@ export function rootFrom(start: string): string {
  * installed one is shared by the main checkout and every worktree, which reach it through a link, so its own place says
  * nothing: it runs for the checkout it was started in.
  */
-export const checkoutRoot = (): string => rootFrom(INSTALLED ? (process.env[PROJECT_ENV] ?? process.cwd()) : import.meta.dirname);
+export const checkoutRoot = (): string => rootFrom(startOfSearch());
+
+/** The folder from which up the project is looked for. */
+const startOfSearch = (): string => (INSTALLED ? (process.env[PROJECT_ENV] ?? process.cwd()) : import.meta.dirname);
+
+/** The nearest folder with a `.git` from where this runner was started up, or null: the root of a project that may have no settings yet. */
+export function repositoryRoot(): string | null {
+  for (let dir = startOfSearch(); ; dir = dirname(dir)) {
+    if (existsSync(join(dir, ".git"))) return dir;
+    if (dir === dirname(dir)) return null;
+  }
+}

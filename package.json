@@ -46,6 +46,8 @@
     "cheat-sheet-blocks": "tsx scripts/cheat-sheet-blocks.ts",
     "agent-rules": "tsx runner/src/agent-rules.ts",
     "setup": "tsx runner/src/setup.ts",
+    "init": "tsx runner/src/init.ts",
+    "doctor": "tsx runner/src/doctor.ts",
     "grammar-map": "tsx scripts/grammar-map.ts",
     "grammar-rows": "tsx --import=./scripts/lib/lookahead-seed.ts scripts/grammar-rows.ts",
     "design-search": "tsx scripts/design-search.ts",

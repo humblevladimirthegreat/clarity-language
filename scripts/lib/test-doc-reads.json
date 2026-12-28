@@ -1417,14 +1417,12 @@
     "unread": "470acb9f f9ecf083 a63c0d0c c1a6e7c7 6e961574 b3806d8a f38232bc ad63ef5a c9f5ad8e 6e0fd4f1"
   },
   "runner/src/lib/procedure-sections.test.ts": {
-    "hash": "d8ac1a27d54d",
+    "hash": "512c84d617a8",
     "reads": [
-      ".runner/project-added.json",
-      ".runner/project.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "470acb9f f9ecf083 a63c0d0c c1a6e7c7 6e961574 b3806d8a f38232bc 68b6ba63 fbbeed39 5be434f8"
+    "unread": "fbbeed39"
   },
   "runner/src/lib/project-checks.test.ts": {
     "hash": "c6e437c0049e",
@@ -1434,6 +1432,15 @@
     ],
     "tracked": true,
     "unread": "2ba4287a"
+  },
+  "runner/src/lib/project-doctor.test.ts": {
+    "hash": "e53887e1b414",
+    "reads": [
+      ".runner/project.json",
+      "tsconfig.json"
+    ],
+    "tracked": true,
+    "unread": "32bd95e6 50059938 89aa4470 470acb9f f9ecf083 a63c0d0c c1a6e7c7 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 7030d0b2 207a1216 d57e9246 6e961574 b3806d8a f38232bc 8fc0e2b5 11b4ae41 9ec98dc7 a28cfcb7 035b8393 a2df58d0 e1b935da dfc66277 f5f1c5e1 5e5b7d8b 0d2dc9c0 82f4bd8b 6110c258 1b8799d5 cc239b4b 2dd73c08 698e361e 5f533ba7 8cb247eb dfc85874 082ffd19 e8934fc0 03039935 3c38baa9 b37fe596 0440f37e 4714d400 727d1579 b683b418 bab09b81 524741df c9f5ad8e ab62aa5e 7ad7ae76 6e0fd4f1 7b1af464 1904da8e 0e1330ea 66a9ff9d f410d8b6 fbbeed39 466c3c0c df99c105 1c8f2ef9 81962fb5 705b97fc 3b1ebf3d 85782de4 e322e0fd 5be434f8 1153e0ba"
   },
   "runner/src/lib/project-rules.test.ts": {
     "hash": "018ee1151563",
@@ -2517,7 +2524,7 @@
     "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c c1a6e7c7 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 7030d0b2 d57e9246 6e961574 b3806d8a f38232bc 8fc0e2b5 5e5b7d8b 0d2dc9c0 6110c258 1b8799d5 cc239b4b 2dd73c08 698e361e 5f533ba7 8cb247eb dfc85874 609c2419 082ffd19 e8934fc0 ccba7c03 03039935 358e3354 3c38baa9 0440f37e 4714d400 a947954b 8c30e028 fc03a785 727d1579 99bb6a4e b683b418 bab09b81 524741df c9f5ad8e ab62aa5e 7ad7ae76 921f572d 6e0fd4f1 8dfd8801 7b1af464 1904da8e 0e1330ea bf8528e9 66a9ff9d f410d8b6 466c3c0c df99c105 1c8f2ef9 81962fb5 570d4788 40be60d5 2a6dfece 705b97fc 3b1ebf3d 85782de4 e322e0fd 5be434f8 1153e0ba"
   },
   "runner/src/procedure.test.ts": {
-    "hash": "42e7ed92f3a8",
+    "hash": "13a5d18bf825",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",
@@ -2525,7 +2532,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "470acb9f f9ecf083 a63c0d0c c1a6e7c7 6e961574 b3806d8a f38232bc 8cb247eb 877e9adc fc03a785 d95856f5 68b6ba63 7ad7ae76 921f572d 6e0fd4f1 8dfd8801 7b1af464 4f279689 fbbeed39 87db2fc3 b7b0ba0d 570d4788 5be434f8"
+    "unread": "c1a6e7c7 7030d0b2 d57e9246 6e961574 f38232bc 8fc0e2b5 11b4ae41 9ec98dc7 a28cfcb7 035b8393 e1b935da dfc66277 f5f1c5e1 8cb247eb 877e9adc fc03a785 d95856f5 7ad7ae76 921f572d 6e0fd4f1 8dfd8801 7b1af464 4f279689 fbbeed39 87db2fc3 b7b0ba0d 570d4788 5be434f8"
   },
   "runner/src/run-queue-ceiling.test.ts": {
     "hash": "556b079ef4f2",
@@ -2964,6 +2971,17 @@
     ],
     "tracked": true,
     "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c c1a6e7c7 7b1b75ce 71b07521 a2c1ed56 defd2d20 7030d0b2 bab09b81 524741df c9f5ad8e ab62aa5e 7ad7ae76 6e0fd4f1 7b1af464 1904da8e 0e1330ea 66a9ff9d 466c3c0c df99c105 1c8f2ef9 81962fb5 705b97fc 3b1ebf3d 85782de4 e322e0fd 5be434f8 1153e0ba"
+  },
+  "runner/src/start-project.test.ts": {
+    "hash": "af1980eee8d9",
+    "reads": [
+      ".runner/project-added.json",
+      ".runner/project.json",
+      "runner/",
+      "tsconfig.json"
+    ],
+    "tracked": true,
+    "unread": "1b71dfcf 32bd95e6 89aa4470 8ec9a00b 470acb9f f9ecf083 a63c0d0c c1a6e7c7 7b1b75ce 71b07521 a2c1ed56 defd2d20 7030d0b2 bab09b81 524741df c9f5ad8e ab62aa5e 7ad7ae76 6e0fd4f1 7b1af464 1904da8e 0e1330ea 66a9ff9d 466c3c0c df99c105 1c8f2ef9 81962fb5 705b97fc 3b1ebf3d 85782de4 e322e0fd 5be434f8 1153e0ba"
   },
   "runner/src/story-runner.test.ts": {
     "hash": "a27bd4f6f3c5",

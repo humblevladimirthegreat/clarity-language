@@ -18,6 +18,61 @@ A project has the runner in one of two places, and `RUNNER_DIR` in `runner/src/l
 
 These pages, the agents and the prompts are written for the second. What `setup` writes, what `procedure` prints and what a phase is told use the project's own form (`inProjectForm` in `runner/src/lib/runner-commands.ts`): the program, unless the project's `package.json` has the scripts.
 
+## Starting a project
+<a id="starting"></a>
+
+In the root of a Git repository, which may be empty, on the branch that stories merge into:
+
+1. **Install the runner** by its Git address and a full commit, which is the project's pin. It needs Node 24 or later.
+
+   ```sh
+   npm install --prefix .runner 'git+ssh://git@example.com/story-runner.git#<commit>'
+   ```
+
+2. **Write what it needs.** `init` writes `.runner/project.json`, the backlog's folders and the lines `.gitignore` lacks. It keeps every file that is there.
+
+   ```sh
+   .runner/node_modules/.bin/story-runner init
+   ```
+
+3. **Answer the questions** in `.runner/project.json`. Each is a text that starts with `ANSWER:`, and the answer takes the place of the whole text. The runner refuses settings with one left.
+   - `push`: `true` or `false`.
+   - `checks.setup`: what a new worktree needs, or nothing, with the line deleted ([when it runs](#setup)).
+   - `checks.full.command`: the command that checks the whole project ([checks](#checks)).
+4. **Write the agents and hooks,** and add the lines it prints to `AGENTS.md`.
+
+   ```sh
+   .runner/node_modules/.bin/story-runner setup
+   ```
+
+5. **Commit,** since a story's worktree has only what is committed, and make the backlog's store.
+
+   ```sh
+   git add --all
+   git commit --message='Start the runner'
+   .runner/node_modules/.bin/story-runner backlog migrate --write
+   ```
+
+6. **Ask what is missing.** `doctor` names each thing with what settles it, and tries the setup in a throwaway worktree. It may be run after any step.
+
+   ```sh
+   .runner/node_modules/.bin/story-runner doctor
+   ```
+
+7. **Write a story.** `new` writes its file, `docs/backlog/stories/first-story.md`. Say in it what to build, with the line `**Design authority:** none.` and a list under `## Definition of Done` ([the product backlog](backlog.md)). Then commit it.
+
+   ```sh
+   .runner/node_modules/.bin/story-runner backlog new first-story --effort low --areas all --no-cloud --priority 1
+   git add docs/backlog
+   git commit --message='first-story: the story'
+   ```
+
+8. **Start [the queue runner](queues.md).**
+
+   ```sh
+   .runner/node_modules/.bin/story-runner run-queue
+   ```
+
 ## The settings
 
 | Setting | Default | What it says |
