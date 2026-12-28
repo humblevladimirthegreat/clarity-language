@@ -50,13 +50,13 @@ export function isMet(copy: TrialCopy, { says, of, so }: Wanted, lenient: boolea
   return truth === "unknown" ? lenient : truth === (so ? "yes" : "no");
 }
 
-/** A node of the links: something wanted, or a point that several ways meet at. `by`: the links that lead to it. `part`: a step of a method is done as the method has it, or all of them are; `duty`: the act that an instruction asks for is done. */
-export type Point = { at: number; wanted?: Wanted; duty?: Time; by: Link[]; opened: boolean; ended: Ended[]; for?: ActionEntry; part?: { track: Track; at: number | "all" } };
+/** A node of the links: something wanted, or a point that several ways meet at. `by`: the links that lead to it. `part`: a step of a method is done as the method has it, or all of them are; `duty`: the act that an instruction asks for is done, and `later`: one of those that it will ask for. */
+export type Point = { at: number; wanted?: Wanted; duty?: Time; later?: true; by: Link[]; opened: boolean; ended: Ended[]; for?: ActionEntry; part?: { track: Track; at: number | "all" } };
 /**
  * Once every one of `from` is so, `to` can be; `step` is the call that this takes, and without one it costs nothing. A
- * `guess` stands for what nobody looked for yet: some call at least, until the point is opened.
+ * `guess` stands for what nobody looked for yet: some call at least, until the point is opened. `at`: its place among the links.
  */
-export type Link = { from: number[]; to: number; step?: Ground; guess?: true };
+export type Link = { at: number; from: number[]; to: number; step?: Ground; guess?: true };
 
 /** Things by the names of a shape: its tags, and a name of its own for each noun. */
 type Bound = Readonly<Record<string, Value>>;
@@ -177,6 +177,8 @@ export type RelevanceAsking = {
 export type Relevance = {
   points: readonly Point[];
   links: readonly Link[];
+  /** How many points were asked about. */
+  readonly opened: number;
   /** Each step that could help, in the order they were found. */
   steps: readonly { step: Ground; link: Link }[];
   /** Each is so once one of its set of {@link RelevanceAsking.through} was taken. */
@@ -207,6 +209,10 @@ export type Relevance = {
   dutyOf: (time: Time) => Point;
   /** By their places, the instructions that a step found so far sets off whatever the state: the links of those steps, and a point that is so once one of the acts asked for then is done. `acts`: the links of all steps that may be such an act. */
   setters: () => ReadonlyMap<number, { links: ReadonlySet<Link>; point: Point; acts: ReadonlySet<Link> }>;
+  /** By the place of an instruction, the links of the steps that may be its act; {@link setters} takes in those found since. */
+  acts: readonly ReadonlySet<Link>[];
+  /** Whether a step is an act that an instruction was seen to ask for. */
+  isFor: (step: Link, of: number) => boolean;
   /** Find what could bring a point about: each step and each rule, with what they need. */
   open: (point: Point) => void;
   /** What had to be otherwise for this to stay as it was: what the rules that ended it, between the two copies, went by. */
@@ -229,7 +235,7 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
   const newPoint = (rest: Partial<Point> = {}): Point => {
     const point: Point = { at: points.length, by: [], opened: false, ended: [], ...rest };
     points.push(point);
-    if (!point.opened) links.push({ from: [], to: point.at, guess: true });
+    if (!point.opened) links.push({ at: links.length, from: [], to: point.at, guess: true });
     return point;
   };
   const pointOf = (wanted: Wanted): Point => {
@@ -247,7 +253,7 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
   /** By a point, those that some link leads to from it. */
   const onward: Set<Point>[] = [];
   const link = (from: readonly Point[], to: Point, step?: Ground): Link => {
-    const one: Link = { from: [...new Set(from.map((p) => p.at))], to: to.at, ...(step ? { step } : {}) };
+    const one: Link = { at: links.length, from: [...new Set(from.map((p) => p.at))], to: to.at, ...(step ? { step } : {}) };
     for (const at of one.from) (onward[at] ??= new Set()).add(to);
     links.push(one);
     to.by.push(one);
@@ -553,7 +559,7 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
       asked.forEach((one, of) => {
         const tags = one.requires && !Object.values(one.condition.kinds).some((key) => changes.has(`-${key}`)) ? setAlone(first, one, step) : undefined;
         if (!tags) return;
-        const had = setBy.get(of) ?? { links: new Set(), point: newPoint({ opened: true }), acts: actsOf[of]! };
+        const had = setBy.get(of) ?? { links: new Set(), point: newPoint({ opened: true, later: true }), acts: actsOf[of]! };
         setBy.set(of, had);
         had.links.add(own);
         link([dutyOf({ of, tags, so: "yes" })], had.point);
@@ -567,8 +573,10 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
     if (!endedAt.has(tool)) endedAt.set(tool, ended);
   };
 
+  let opened = 0;
   function openPoint(point: Point): void {
     point.opened = true;
+    opened++;
     const { wanted, duty } = point;
     if (duty) openDuty(point, duty);
     if (!wanted) return;
@@ -656,5 +664,5 @@ export function relevanceOf(first: TrialCopy, { tools, rules, doer, lenient, thr
     return [...new Map([...later, ...endedAt])].flatMap(([tool, ended]) => (looked.has(tool) ? [] : [ended]));
   };
 
-  return { points, links, steps, taken, get tracks() { return [...tracks.values()]; }, live, enliven, tracksTo, leftOut, onlyFor, needsFor, bringing: (point) => bringing(point), lookedAt, turned, pointOf, dutyOf, setters, open, keepers: (w, before, after) => keepers(w, before, after), never };
+  return { points, links, get opened() { return opened; }, steps, taken, get tracks() { return [...tracks.values()]; }, live, enliven, tracksTo, leftOut, onlyFor, needsFor, bringing: (point) => bringing(point), lookedAt, turned, pointOf, dutyOf, setters, acts: actsOf, isFor: ({ to }, of) => [...(onward[to] ?? [])].some((p) => p.duty?.of === of), open, keepers: (w, before, after) => keepers(w, before, after), never };
 }

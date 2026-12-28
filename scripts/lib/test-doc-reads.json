@@ -9475,7 +9475,7 @@
     "unread": "832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 d3b48cfc ddc8cdcd"
   },
   "src/game/planner-standing.test.ts": {
-    "hash": "1ad8b4a6212c",
+    "hash": "6454b92c33a3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -13560,7 +13560,7 @@
     "unread": "1a51fa62 51a1911f ad6fd6e1 bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd"
   },
   "src/plan/heeding.test.ts": {
-    "hash": "ed24476c6379",
+    "hash": "6d903932dd04",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
