@@ -3,7 +3,13 @@
   "stories": {
     "forms-tree-trade-trial-9": {
       "life": {
-        "status": "todo"
+        "status": "planned",
+        "takenUp": "2026-12-28T20:32:51.904Z",
+        "phases": [
+          "1"
+        ],
+        "phase": "1",
+        "rest": false
       },
       "priority": {
         "value": 2,
@@ -16,5 +22,37 @@
     }
   },
   "epics": {},
-  "events": []
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-28T20:32:51.905Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "forms-tree-trade-trial-9"
+      },
+      "command": {
+        "kind": "taken-up",
+        "id": "forms-tree-trade-trial-9",
+        "at": "2026-12-28T20:32:51.904Z"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-28T20:32:51.981Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "forms-tree-trade-trial-9"
+      },
+      "command": {
+        "kind": "planned",
+        "id": "forms-tree-trade-trial-9",
+        "phases": [
+          "1"
+        ],
+        "small": false
+      }
+    }
+  ]
 }
