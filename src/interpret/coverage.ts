@@ -24,7 +24,7 @@
  */
 import { wordsInTree, type TreeWord } from "../parse/tree-words.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
-import { invariant } from "../assert.js";
+import { assertNever, invariant } from "../assert.js";
 import { classOf } from "./classes.js";
 import { constructionFor, wordKey } from "./read-context.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
@@ -78,8 +78,17 @@ function ownTerm(t: Term | undefined, word: LexWord): Term | undefined {
       }
       return undefined;
     }
-    default:
+    case "speaker":
+    case "listener":
+    case "we":
+    case "pronoun":
+    case "blank":
+    case "literal":
+    case "number":
+    case "quote":
       return t.word === word ? t : undefined;
+    default:
+      return assertNever(t);
   }
 }
 
