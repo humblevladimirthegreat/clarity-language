@@ -222634,5 +222634,394 @@
       "id": "runner-project-settings",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-28T06:38:48.347Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-project-settings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 11085,
+    "subject": {
+      "id": "runner-project-settings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:11:22.948Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "phase-started"
+    },
+    "seq": 11086,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:11:24.618Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4
+      },
+      "finished": "1",
+      "id": "full-check-refill-2026-12-27",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 4
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4
+      }
+    },
+    "seq": 11087,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:11:24.847Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "finishing"
+    },
+    "seq": 11088,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:11:24.900Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:11:24.877Z",
+      "id": "full-check-refill-2026-12-27",
+      "kind": "step-begun",
+      "main": "5fd9644257192b22ab1a854cebe2b53204209eef",
+      "step": "audit",
+      "tip": "aadeb724789739294f253ec5ea9407df40e84723"
+    },
+    "seq": 11089,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:11:46.023Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "session-added",
+      "session": "ab97b935e0baefb62"
+    },
+    "seq": 11090,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:11:47.974Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "cells": {
+          "opus/session": 0.28
+        },
+        "step": "audit",
+        "usd": 0.28
+      }
+    },
+    "seq": 11091,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:11:47.996Z",
+    "by": "runner",
+    "command": {
+      "auto": 0,
+      "id": "full-check-refill-2026-12-27",
+      "kind": "refill-recorded",
+      "written": 4
+    },
+    "seq": 11092,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:11:48.040Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:11:48.016Z",
+      "id": "full-check-refill-2026-12-27",
+      "kind": "step-begun",
+      "main": "5fd9644257192b22ab1a854cebe2b53204209eef",
+      "step": "retro",
+      "tip": "aadeb724789739294f253ec5ea9407df40e84723"
+    },
+    "seq": 11093,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:11:48.100Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 11094,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:11:48.140Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:11:48.122Z",
+      "id": "full-check-refill-2026-12-27",
+      "kind": "step-begun",
+      "main": "5fd9644257192b22ab1a854cebe2b53204209eef",
+      "step": "rebase",
+      "tip": "aadeb724789739294f253ec5ea9407df40e84723"
+    },
+    "seq": 11095,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:11:48.240Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:11:48.222Z",
+      "id": "full-check-refill-2026-12-27",
+      "kind": "step-begun",
+      "main": "5fd9644257192b22ab1a854cebe2b53204209eef",
+      "step": "rebase",
+      "tip": "927354e55cd40941bb00d38a0fa07177da805f07"
+    },
+    "seq": 11096,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:11:50.614Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:11:50.598Z",
+      "id": "full-check-refill-2026-12-27",
+      "kind": "step-begun",
+      "main": "5fd9644257192b22ab1a854cebe2b53204209eef",
+      "step": "verify",
+      "tip": "32ee236b6d7898780ae495c402096c40616525cc"
+    },
+    "seq": 11097,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:16:28.410Z",
+    "by": "runner",
+    "command": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 78
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 11098,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:16:28.472Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:16:28.456Z",
+      "id": "full-check-refill-2026-12-27",
+      "kind": "step-begun",
+      "main": "5fd9644257192b22ab1a854cebe2b53204209eef",
+      "step": "merge",
+      "tip": "32ee236b6d7898780ae495c402096c40616525cc"
+    },
+    "seq": 11099,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:16:28.637Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:16:28.621Z",
+      "id": "full-check-refill-2026-12-27",
+      "kind": "step-begun",
+      "main": "0e41ee745a5135d207379f602bc01c2979066fee",
+      "step": "fold",
+      "tip": "32ee236b6d7898780ae495c402096c40616525cc"
+    },
+    "seq": 11100,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:16:29.177Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T07:16:29.159Z",
+      "id": "full-check-refill-2026-12-27",
+      "kind": "step-begun",
+      "main": "0e41ee745a5135d207379f602bc01c2979066fee",
+      "step": "cleanup",
+      "tip": "32ee236b6d7898780ae495c402096c40616525cc"
+    },
+    "seq": 11101,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T07:16:29.705Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 7,
+        "lines": {
+          "backlog": {
+            "added": 247,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 18,
+            "moved": 0,
+            "removed": 15
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 265,
+        "lines_modified": 16,
+        "lines_removed": 16
+      },
+      "id": "full-check-refill-2026-12-27",
+      "kind": "done"
+    },
+    "seq": 11102,
+    "subject": {
+      "id": "full-check-refill-2026-12-27",
+      "kind": "story"
+    }
   }
 ]
