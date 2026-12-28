@@ -23774,3 +23774,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /full-check -- --check read-records/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-296 Warn to ask read-records about one test with --only
+
+- **Tier:** unattended
+- **Applied:** 2026-12-28, `1d4136a0d`, `tips-from_cache-unread-marks.md` #1 (sketch 1)
+- **Cause:** in `cache-unread-marks` P1 (calls 30 and 31) the owner ran the whole `read-records` check for 1,197 s, and did nothing else meanwhile, to settle an item of the Definition of Done about one test. The item gave the command with no `--only`, though the help the owner had just read names the flag (OPT-295). `cache-folders-listed-by-git` paid 997 s for the same cause
+- **Change:** `scripts/hooks/edit-advice.mjs` (a `read-records-only` warning, once per context, on an edit of the code behind a test's key or its record, or on `full-check -- --help`), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 19 critical-path minutes per run whose Definition of Done asks `read-records` about one test
+- **Watch:** phase owners that run `full-check -- --check read-records`: whether the warning came before the run, and whether they pass `--only` when the item asks about one test, also when it gives the command without the flag
+- **Harm:** an owner that uses `--only` where the item asks for every test, and so misses a gap
+- **Probe:** `phase-owner: bash /full-check -- --check read-records/`
+- **Status:** trial
+- **Runs:**
