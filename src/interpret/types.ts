@@ -429,6 +429,9 @@ export type Unread = {
   construction: string;
   key?: string;
   word?: LexWord;
-  /** `dropped`: no code of the reader met the word, and the word accounting found it missing (interpreter.md#every-word). */
-  reason: "noRow" | "unknownWord" | "unplaced" | "quoteParse" | "dropped";
+  /**
+   * `dropped`: no code of the reader met the word, and the word accounting found it missing. `doubled`: two parts of the
+   * reader each read the word as theirs (interpreter.md#every-word).
+   */
+  reason: "noRow" | "unknownWord" | "unplaced" | "quoteParse" | "dropped" | "doubled";
 };

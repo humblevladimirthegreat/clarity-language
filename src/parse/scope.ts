@@ -455,20 +455,16 @@ export function titledPhrases(units: readonly Unit[]): Set<NpCoord> {
   return out;
 }
 
-/** The frame row of a `/w/` word on a hook (a restrictor or a mood on one word), if it has one. */
+/** The frame row of a `/w/` word on a hook (a restrictor, a sake, an ability or a mood on one word), if it has one. */
 function hookModifierFrame(word: LexWord): FrameKeyRow | undefined {
   const pos = word.pos ?? "";
   if (word.reading === "restrictor") return FRAME_KEYS[pos === ROLE.nextDescriber ? "lexReading:restrictor:nextDescriber" : "lexReading:restrictor"];
+  if (word.reading === "sake") return FRAME_KEYS["lexReading:sake"];
+  if (word.reading === "ability") return FRAME_KEYS[word.hostOverlay?.kind === "ability" ? "overlay:ability:nextDescriber" : "xFamily:ability"];
   if (word.reading === "overlay" && word.overlay) return FRAME_KEYS[`overlay:${word.overlay.kind}:${word.pos ?? ""}`];
   return undefined;
 }
 
-/**
- * The landmarks of hooks that carry a frame word (`wal al bohahal`, *never in a house*): the frame comes first and
- * reaches only the hook's phrase, so by the earlier-covers-later rule it covers the new member the landmark brings in
- * (clause.md#which-covers-which, joins.md#everything-ua, in-clause-hooks.md#hook-w). Such a landmark binds under that
- * frame, not over the clause.
- */
 /** The phrases right after a hook: its landmark, a `bl-` word that brings in a new member as a role phrase does (hooks.md#extra-noun). */
 function hookLandmarks(units: readonly Unit[]): Set<NpCoord> {
   const out = new Set<NpCoord>();
@@ -479,6 +475,12 @@ function hookLandmarks(units: readonly Unit[]): Set<NpCoord> {
   return out;
 }
 
+/**
+ * The landmarks of hooks that carry a frame word (`wal al bohahal`, *never in a house*): the frame comes first and
+ * reaches only the hook's phrase, so by the earlier-covers-later rule it covers the new member the landmark brings in
+ * (clause.md#which-covers-which, joins.md#everything-ua, in-clause-hooks.md#hook-w). Such a landmark binds under that
+ * frame, not over the clause.
+ */
 export function framedLandmarks(units: readonly Unit[]): Set<NpCoord> {
   const out = new Set<NpCoord>();
   units.forEach((unit, k) => {

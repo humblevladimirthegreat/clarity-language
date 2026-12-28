@@ -10894,7 +10894,7 @@
     "tracked": true
   },
   "src/interpret/coverage.test.ts": {
-    "hash": "cce7706519b3",
+    "hash": "52616a6ab6b4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10902,8 +10902,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/interpret/equal.test.ts": {
     "hash": "b3aac4dce146",
@@ -11111,7 +11111,7 @@
     "tracked": true
   },
   "src/interpret/read-clauses.test.ts": {
-    "hash": "119851ea7666",
+    "hash": "2fb5c613fd45",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11119,8 +11119,8 @@
       "package.json",
       "tsconfig.json"
     ],
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91",
-    "tracked": true
+    "tracked": true,
+    "unread": "bced124c 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc 51cc9e6d e0c954e5 ddc8cdcd 8f2c0091 41f16d91"
   },
   "src/interpret/read-degree.test.ts": {
     "hash": "1ccc67cc0492",

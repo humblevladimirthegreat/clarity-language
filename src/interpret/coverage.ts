@@ -8,27 +8,33 @@
  *   another place that already holds the same word (a holder seam's `party` cut from its own word, a hooked join's
  *   `bound` detail on the join that closes its list) is the same place, not a second one. A term a frame or a
  *   detail hosts (a binder frame's list, a quote frame's quote) and that also fills a role is one place: it counts
- *   nested in the frame that keeps its word, and the role's copy of the same object is skipped. A frame a scope record
- *   copies into a later clause-join member (a tone mark, an earlier member's binder) is its word's earlier place in
- *   the sentence, not a second one.
- * - **pointer places**: a link and an `unread` entry. A link marks the word that carries it, and that word usually has
- *   an own place too (a pronoun's term and its `anaphor` link); an `unread` entry may annotate a frame (`unknown`).
- *   So a pointer place counts only for a word with no own place, and never doubles one.
+ *   nested in the frame that keeps its word, and the role's copy of the same object is skipped. So is a frame on a word
+ *   of the term it hosts, where another host met that term first (a hook's landmark `blar`, and the binder that the
+ *   same `blar` is). A frame a scope record copies into a later clause-join member (a tone mark, an earlier member's
+ *   binder) is its word's earlier place in the sentence, not a second one.
+ * - **pointer places**: a link, an `unread` entry, and the frame of a word the lexicon lacks (family `unknown`). A
+ *   link marks the word that carries it, and that word usually has an own place too (a pronoun's term and its
+ *   `anaphor` link). So a pointer place counts only for a word with no own place, and never doubles one.
  *
  * The reader runs it on every text it reads and makes each word placed nowhere an `unread` entry whose reason is
- * `dropped` (`reportDropped`, read.ts), so no text loses a word with nothing to show it.
+ * `dropped`, and each word placed twice one whose reason is `doubled` ({@link reportMisplaced}), so no text loses a
+ * word, or counts one twice, with nothing to show it.
  *
  * Words of a quote's own parse (a cite's or an aside's readings) are not words of this parse and are skipped.
  */
 import { wordsInTree, type TreeWord } from "../parse/tree-words.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
+import { invariant } from "../assert.js";
 import { classOf } from "./classes.js";
-import { wordKey } from "./read-context.js";
+import { constructionFor, wordKey } from "./read-context.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 
-/** `reading` is the reading the place sits in; `sentence` the top-level reading (one sentence body) it nests under. */
-export type Placement = { reading: string; sentence: string; place: string; frame?: Frame };
+/**
+ * `reading` is the reading the place sits in; `sentence` the top-level reading (one sentence body) it nests under;
+ * `term` the term whose own word it is, at the term's place or at a frame's that hosts it ({@link ownTerm}).
+ */
+export type Placement = { reading: string; sentence: string; place: string; frame?: Frame; term?: Term };
 
 /** Where every word of one parse landed in its readings: the words placed nowhere, twice, or only by a pointer. */
 export type Coverage = {
@@ -53,15 +59,39 @@ export const EXEMPT: ReadonlySet<string> = new Set<string>([]);
 
 type Hit = { own: Placement[]; pointer: Placement[] };
 
+/** The joins of a list: its closing join and each part's, one place each. */
+const joinsOf = (t: Extract<Term, { kind: "list" }>): LexWord[] => [...new Set([t.join, ...t.parts.map((p) => p.join)].filter((w): w is LexWord => !!w))];
+
+/** The term whose own word `word` is, in the term a frame hosts: that term, or a member of a list. */
+function ownTerm(t: Term | undefined, word: LexWord): Term | undefined {
+  if (!t) return undefined;
+  switch (t.kind) {
+    case "clause":
+      return undefined;
+    case "thing":
+      return t.head === word || t.join === word ? t : undefined;
+    case "list": {
+      if (joinsOf(t).includes(word)) return t;
+      for (const member of t.members) {
+        const own = ownTerm(member, word);
+        if (own) return own;
+      }
+      return undefined;
+    }
+    default:
+      return t.word === word ? t : undefined;
+  }
+}
+
 /** Every place each word lands in the readings, and the frame pairs the readings order by word shape. */
 export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; wordShape: Map<Frame, Set<Frame>> } {
   const hits = new Map<LexWord, Hit>();
   const wordShape = new Map<Frame, Set<Frame>>();
   let sentence = "";
-  const hit = (word: LexWord | undefined, reading: Reading, place: string, held: Set<LexWord>, pointer = false, frame?: Frame): void => {
+  const hit = (word: LexWord | undefined, reading: Reading, place: string, held: Set<LexWord>, { pointer = false, frame, term }: { pointer?: boolean; frame?: Frame; term?: Term | undefined } = {}): void => {
     if (!word || (!pointer && held.has(word))) return;
     const row = hits.get(word) ?? { own: [], pointer: [] };
-    (pointer ? row.pointer : row.own).push({ reading: reading.id, sentence, place, ...(frame ? { frame } : {}) });
+    (pointer ? row.pointer : row.own).push({ reading: reading.id, sentence, place, ...(frame ? { frame } : {}), ...(term ? { term } : {}) });
     hits.set(word, row);
   };
   const pair = (a: Frame, b: Frame): void => {
@@ -86,10 +116,7 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
   };
 
   const frame = (f: Frame, r: Reading, held: Set<LexWord>): void => {
-    // A new member's frame word is its hosted term's head. When another host met that term first (a join's shared
-    // hook, as in `zual ul banaham`), the word already has its place there.
-    const placed = f.hosted?.kind === "thing" && hostedSeen.has(f.hosted) ? f.hosted.head : undefined;
-    for (const w of f.words) if (w !== placed) hit(w, r, `frame:${f.key}`, held, false, f);
+    for (const w of f.words) hit(w, r, `frame:${f.key}`, held, { pointer: f.family === "unknown", frame: f, term: ownTerm(f.hosted, w) });
     const inside = within(held, f.words);
     term(f.party, r, inside);
     term(f.hosted, r, inside, true);
@@ -116,8 +143,8 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
     }
     switch (t.kind) {
       case "thing": {
-        hit(t.head, r, "term:thing", held);
-        if (t.join) hit(t.join, r, "term:kind", held);
+        hit(t.head, r, "term:thing", held, { term: t });
+        if (t.join) hit(t.join, r, "term:kind", held, { term: t });
         const inside = within(held, t.join ? [t.head, t.join] : [t.head]);
         for (const d of t.details) detail(d, r, inside);
         for (const f of t.frames ?? []) frame(f, r, inside);
@@ -129,9 +156,8 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
         reading(t.reading);
         return;
       case "list": {
-        // The closing join and each part's join are one list's joins: one place each.
-        const joins = [...new Set([t.join, ...t.parts.map((p) => p.join)].filter((w): w is LexWord => !!w))];
-        for (const j of joins) hit(j, r, "list:join", held);
+        const joins = joinsOf(t);
+        for (const j of joins) hit(j, r, "list:join", held, { term: t });
         const inside = within(held, joins);
         for (const m of t.members) term(m, r, inside);
         for (const f of t.frames ?? []) frame(f, r, inside);
@@ -143,12 +169,12 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
       }
       case "quote":
         // The readings belong to the quote's own parse.
-        hit(t.word, r, "term:quote", held);
+        hit(t.word, r, "term:quote", held, { term: t });
         for (const f of t.frames ?? []) frame(f, r, within(held, [t.word]));
         return;
       default: {
         // A pronoun's antecedent is a pointer into another place, never a place of its own.
-        hit(t.word, r, `term:${t.kind}`, held);
+        hit(t.word, r, `term:${t.kind}`, held, { term: t });
         const inside = within(held, [t.word]);
         for (const d of t.details ?? []) detail(d, r, inside);
         for (const f of t.frames ?? []) frame(f, r, inside);
@@ -176,12 +202,12 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
     for (const p of claim.predicate) term(p, r, none);
     for (const d of claim.details) detail(d, r, none);
     term(claim.clauses, r, none);
-    for (const l of r.links) for (const w of l.words) hit(w, r, `link:${l.kind}`, none, true);
+    for (const l of r.links) for (const w of l.words) hit(w, r, `link:${l.kind}`, none, { pointer: true });
     // The unpicked marker beside a stand-in is a detail of its link (stand-in-vowels.md#stand-in).
     // A shared `/h/` adverb's verbShared link names a claim detail, met above: the same object is not a second place.
     for (const l of r.links) for (const d of l.details ?? []) if (!claim.details.includes(d)) detail(d, r, none);
     // A `dropped` entry is this check's own report of a word with no place, not a place.
-    for (const u of r.unread) if (u.reason !== "dropped") hit(u.word, r, `unread:${u.reason}`, none, true);
+    for (const u of r.unread) if (u.reason !== "dropped") hit(u.word, r, `unread:${u.reason}`, none, { pointer: true });
     path.delete(r);
     hostedHere = outer;
   };
@@ -212,14 +238,16 @@ function memberCopy(earlier: Placement, later: Placement): boolean {
 /**
  * The own places of one word that are distinct places in one sentence. Two frames the reading orders by word shape
  * (a holder seam and the stance it sits on, interpreter.md#pair-table) are one word's fixed slots: one place. A frame
- * copied into a later clause-join member is its word's earlier place again ({@link memberCopy}).
+ * copied into a later clause-join member is its word's earlier place again ({@link memberCopy}), and so is a frame that
+ * hosts the term the word already has its place in.
  */
 function distinct(places: Placement[], wordShape: Map<Frame, Set<Frame>>): Placement[] {
   const out: Placement[] = [];
   const seen: Placement[] = [];
   for (const place of places) {
     // A member holds one copy: a second frame of the same key in the same reading is a second place.
-    const copy = !seen.some((o) => o.reading === place.reading && o.place === place.place) && out.some((o) => memberCopy(o, place));
+    const repeated = seen.some((o) => o.reading === place.reading && o.place === place.place);
+    const copy = !repeated && out.some((o) => memberCopy(o, place) || (place.term && o.term === place.term && (o.frame || place.frame)));
     seen.push(place);
     const same = copy || out.some((o) => place.frame && o.frame && wordShape.get(o.frame)?.has(place.frame));
     if (!same) out.push(place);
@@ -249,4 +277,22 @@ export function coverage(result: ParseResult, readings: Reading[]): Coverage {
     else out.missing.push(entry);
   }
   return out;
+}
+
+/**
+ * Every word of the text has one place in its readings, or an `unread` entry says it has none or two
+ * (interpreter.md#every-word). The reader's own `unread` entries name the states it knows it can't place; this names the
+ * words no code of it met and the words two parts of it read, on the sentence that holds them, so a consumer that
+ * refuses an unread reading refuses these too.
+ */
+export function reportMisplaced(result: ParseResult, sentences: Reading[]): void {
+  const { missing, doubled } = coverage(result, sentences);
+  const report = ({ word, utterance, body }: TreeWord, reason: "dropped" | "doubled"): void => {
+    const reading = sentences.find((r) => r.source.utterance === utterance && r.source.body === body);
+    invariant(reading, () => `no reading holds sentence ${utterance}.${body}, whose word "${word.raw}" is ${reason}`);
+    const key = wordKey(word);
+    reading.unread.push({ construction: constructionFor(key, word), key, word, reason });
+  };
+  for (const entry of missing) report(entry, "dropped");
+  for (const entry of doubled) report(entry, "doubled");
 }
