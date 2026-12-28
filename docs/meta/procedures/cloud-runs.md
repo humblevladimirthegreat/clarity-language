@@ -20,7 +20,7 @@ A story is in the cloud while its record in the [store](backlog-store.md#story-s
 ## The routine
 <!-- when: task=launch-story, change-run-story; edits=scripts/lib/run-story-routine.md -->
 
-The user sets this up once. On claude.ai, make a routine named `ageben run-story` with the repo, an environment, and as its saved prompt everything below the line in `scripts/lib/run-story-routine.md`; whenever that file changes, paste it in again. In the routine's settings, add an API trigger and make its token with **Generate token**. Put the routine's id and the token into the main checkout's `.env` as `AGEBEN_ROUTINE_ID` and `AGEBEN_ROUTINE_TOKEN` (`.env.example` names both). The token can fire that routine and nothing else: it grants no read access and no access to the account. No script prints it, and a failure message shows it as `<token>`.
+The user sets this up once. On claude.ai, make a routine with a name that says which project it runs, with the repo, an environment, and as its saved prompt everything below the line in `scripts/lib/run-story-routine.md`; whenever that file changes, paste it in again. In the routine's settings, add an API trigger and make its token with **Generate token**. Put the routine's id and the token into the main checkout's `.env`, under the two keys the launch reads (`.env.example` names both). The token can fire that routine and nothing else: it grants no read access and no access to the account. No script prints it, and a failure message shows it as `<token>`.
 
 ## The launch
 <!-- when: task=launch-story -->
@@ -107,7 +107,7 @@ The repo's hooks run in a cloud session, and `npm run -s unit-cap` gives the cap
 
 The proxy also takes `git push --force-with-lease`, so a session can push a branch again after rewriting its commits.
 
-The test world proves the launch, the session, the copy and the landing, but not the cloud itself. `cloud-push-probe` is the first real cloud run since the record moved onto the branch, launch to landing.
+The test world proves the launch, the session, the copy and the landing, but not the cloud itself.
 
 ## Limits
 <!-- when: task=change-run-story, launch-story; edits=scripts/run-story.ts, scripts/lib/run-story-*.ts -->

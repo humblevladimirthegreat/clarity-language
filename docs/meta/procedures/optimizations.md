@@ -40,7 +40,7 @@ Each sketch in a tips file carries one **Tier:** line:
 | Label | Means |
 |-------|-------|
 | `unattended` | The applier applies it |
-| `needs-user: <reason>` | It stays in the tips file for the user, until the tips scout of an `optimization.md` refill writes it as a story, or moves it to `docs/backlog/follow-ups.md` when it is outside that epic's charter |
+| `needs-user: <reason>` | It stays in the tips file for the user, until the tips scout of a refill of the optimization epic writes it as a story, or moves it to `docs/backlog/follow-ups.md` when it is outside that epic's charter |
 | `deferred: <trigger>` | It goes in the ledger with that trigger, and a `promote` [watch line](#watch-verdicts) applies it |
 | `opportunity: <cause key>, <cost per run>` | It goes in the ledger's opportunities under its key ([opportunities](#opportunities)) |
 
@@ -56,16 +56,16 @@ A sketch is `unattended` only when all of these hold:
 - **Its kind** is one of:
   - an advisory nudge (`additionalContext`) that fires at most once per agent and never denies
   - a wider pattern on an existing deny hook, whose test uses the exact command from the transcript
-  - a sentence or two added to the `phase-owner`, `worker` or `checkpoint-writer` agent file that names a failure
+  - a sentence or two added to the `phase-owner` or `worker` agent file, or to that of an agent of the project's own that its rules allow here, that names a failure
   - an advisory path warning in the edit-time hook (`scripts/hooks/procedure-at-edit.mjs`)
   - a new flag or summary mode on an existing script, with no change to output that other code reads
   - a threshold moved by no more than 50% of its current value
   - procedure wording about how an agent reads, searches or waits
   - registering a new nudge-only hook in `.claude/settings.json`
-- **Its carrier** is the first that can hold the fix, in the order of [where a new sentence goes](../meta-docs.md#where-a-new-sentence-goes): a sentence goes in an agent file or a procedure only when no hook, path warning or flag on this list can carry it, and it replaces or tightens a line already there when it can.
+- **Its carrier** is the first that can hold the fix, in the project's order of carriers: a sentence goes in an agent file or a procedure only when no hook, path warning or flag on this list can carry it, and it replaces or tightens a line already there when it can.
 - **Its size:** about 3 files and 80 changed lines at most, not counting tests.
 - **Its confidence:** the retro gave its recommendation **medium** confidence or higher.
-- **No conflicts:** it contradicts no rule the user set: in [design-decisions.md](../design-decisions.md), in an agent file, or in a *Not proposed* note of a tips file.
+- **No conflicts:** it contradicts no rule the user set: in the project's record of its design decisions, in an agent file, or in a *Not proposed* note of a tips file.
 - **Not reverted before:** it is not a ledger entry that was reverted once.
 
 ### Needs-user
@@ -80,7 +80,7 @@ Everything else is `needs-user`, including:
 - spending: models, efforts, how many workers a phase runs at once, the ceiling and its check
 - decision classes, `AGENTS.md`, permissions
 - removing a rule or a step
-- anything under `src/`, `data/` or `docs/grammar/`
+- anything in the folders of the product itself, which the project's rules name
 
 ### Deferred
 <a id="deferred"></a>
@@ -167,7 +167,7 @@ Each entry is `### OPT-NNN <short title>`. Ids are three digits or more, never r
 | **Expected:** | The saving, in weighted tokens or critical-path minutes per run |
 | **Watch:** | The check a retro runs |
 | **Harm:** | What would show harm |
-| **Probe:** | Optional: what in a run could exercise the entry, in the [probe grammar](#probe) |
+| **Probe:** | Optional: what in a run could exercise the entry, in the [probe syntax](#probe) |
 | **Status:** | One of the statuses below |
 | **Runs:** | Empty before the first run, then one sub-item per observed run: `<plan> <YYYY-MM-DD>: <verdict>, <evidence>` |
 
@@ -191,7 +191,7 @@ When a change removes a role, agent or tool that open entries watch, it re-point
 <a id="probe"></a>
 <!-- when: task=edit-ledger, write-fixes, apply-fixes; edits=docs/meta/optimization-ledger.md, scripts/lib/ledger-probe.ts -->
 
-A **Probe:** is one or more clauses, each in backticks, joined by ` or `: `` **Probe:** `worker: bash /engine-diff/` or `hook deny-prettier` ``. It matches a run when any clause does. A clause is `[<agent type>: ]<kind> <argument>`:
+A **Probe:** is one or more clauses, each in backticks, joined by ` or `: `` **Probe:** `worker: bash /token-report/` or `hook guard-long-read` ``. It matches a run when any clause does. A clause is `[<agent type>: ]<kind> <argument>`:
 
 | Clause | Matches |
 |--------|---------|
@@ -262,7 +262,7 @@ The `optimization-applier` agent (`.claude/agents/optimization-applier.md`) work
 1. **Unlabeled sketches.** It labels each sketch that has no **Tier:** by the [tiers](#tiers), and notes the label for step 6.
 2. **Unattended sketches.** One at a time. It notes the commit it starts from (`git rev-parse HEAD`) and re-checks the [envelope](#unattended) against the code as it stands now, not as the retro saw it. A sketch that fails any part of it is `needs-user`, with the reason. A fix already in place counts as applied for step 6, with no commit and no entry. Otherwise it:
    - makes the edit and the test the sketch names, nothing more
-   - runs `npm test -- <file>` for each test file the edit adds or changes, then `npm run verify -- --changed`
+   - runs each test file the edit adds or changes, then the `quick` check
    - commits the fix alone: `optimization OPT-NNN: <title>`, with the next free id ([entries](#ledger-entries))
    - adds its ledger entry: the fix commit's short hash in **Applied:**, **Tier:** `unattended`, **Status:** `trial`, and a **Probe:** after **Harm:**, the retro's suggested probe or one written from the **Watch:** wording ([probe](#probe)). It runs `npm run -s optimization-ledger -- --check` and commits the ledger alone, `optimization-ledger: OPT-NNN <title>`, so a revert of the fix keeps the record.
 
@@ -274,7 +274,7 @@ The `optimization-applier` agent (`.claude/agents/optimization-applier.md`) work
 <!-- when: task=apply-verdicts -->
 
 4. **Watch lines.** For each line under `## Ledger watch`, `OPT-NNN: <verdict>, <evidence>`, it adds a sub-item to that entry's **Runs:**, `<plan> <YYYY-MM-DD>: <verdict>, <evidence>`: the plan is the tips file's name after `tips-from_`, the date today's. It sets the [lifecycle](#lifecycle) statuses that need no change to the code, `kept` and, for a `user-applied` entry, `regressed`. Then it runs `npm run -s optimization-ledger -- --dormant`, which marks and wakes [dormant](#lifecycle) entries; it never sets or clears `dormant` by hand. It runs `--check` and commits the ledger edits of [step 3](#applier) and step 4: `optimization-ledger: deferred and watch from <tips file>`. Then, one entry at a time, from a clean tree:
-   - **Revert**, as the lifecycle says: it runs `git revert --no-edit <the entry's commit>` and `npm run verify -- --changed`, and sets **Status:** `reverted <the revert's short hash> <YYYY-MM-DD>: <reason>`. When the revert conflicts (`git revert --abort`) or fails its check (`git reset --hard HEAD~1`), the fix stays and the entry becomes `regressed`, for the user, with the failure added to its run line. It commits the ledger alone: `optimization-ledger: OPT-NNN <new status>`.
+   - **Revert**, as the lifecycle says: it runs `git revert --no-edit <the entry's commit>` and the `quick` check, and sets **Status:** `reverted <the revert's short hash> <YYYY-MM-DD>: <reason>`. When the revert conflicts (`git revert --abort`) or fails its check (`git reset --hard HEAD~1`), the fix stays and the entry becomes `regressed`, for the user, with the failure added to its run line. It commits the ledger alone: `optimization-ledger: OPT-NNN <new status>`.
    - **`promote`**: it applies the deferred entry as in [step 2](#applier), from its sketch in the source tips file, or from its **Cause:** and **Change:** when that file is gone. When it lands, **Applied:** takes the fix commit and **Status:** becomes `trial`; when it fails the envelope or its check, it stays `deferred`, with the reason added to its run line. It commits the ledger alone, as in step 2.
 
 ### Opportunity sketches
@@ -290,7 +290,7 @@ The `optimization-applier` agent (`.claude/agents/optimization-applier.md`) work
 6. **Tips file.** It removes from the tips file each sketch it applied, with its finding under *Problem* and its open question, each `opportunity` sketch it recorded, and the `## Ledger watch` section, and removes a promoted sketch from the tips file that holds it. It writes the labels of [steps 1 and 2](#applier) onto the sketches that stay. When only the header is left, it deletes the file (`git rm`). It commits: `optimization: trim <tips file>`.
 7. **Result.** It writes the result file its prompt names, even when it applied nothing or stopped on a failure: `{ "applied": [OPT ids], "reverted": [OPT ids], "needsUser": <count>, "opportunities": [{ "key": "<cause key>", "line": "<estimate> <idea file>", "notify": <bool> }] }`. `applied` holds the ids that landed in step 2 or a promote, `reverted` those step 4 reverted, `needsUser` the count of `needs-user` sketches left in the tips file, and `opportunities` one item per opportunity step 5 touched; the idea file is the tips file that holds its sketch.
 
-It never applies a `needs-user` sketch, or one whose tier it is unsure of: it labels that one `needs-user`, with the doubt as the reason. It edits the ledger only as these steps say. It never edits `src/`, `data/`, `docs/grammar/`, `AGENTS.md`, the permissions in `.claude/settings.json`, `.claude/agents/retro.md` or its own agent file.
+It never applies a `needs-user` sketch, or one whose tier it is unsure of: it labels that one `needs-user`, with the doubt as the reason. It edits the ledger only as these steps say. It never edits the folders of the product itself, which the project's rules name, `AGENTS.md`, the permissions in `.claude/settings.json`, `.claude/agents/retro.md` or its own agent file.
 
 ## Keeping in step
 <a id="keeping-in-step"></a>
