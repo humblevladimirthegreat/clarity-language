@@ -4,8 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { resultIssues } from "./phase-gate.ts";
-import { readCheckResult } from "./project-checks.ts";
+import { readCheckResult, resultIssues } from "../../runner/src/exports/checks.ts";
 import { keyFiles, verifyErrors, type VerifyResult, writeVerifyResult } from "./verify-result.ts";
 
 const HANDOFF = "## Closed files\n\n- `scripts/a.ts`\n\n## Clusters left\n\n1. C2: `scripts/c.ts`\n";

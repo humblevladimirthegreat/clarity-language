@@ -15,7 +15,7 @@ export const SCENES = defineScenes("meta-docs-code-cites", {
     repo: {
       files: {
         "docs/meta/meta-docs.md": "# Meta docs\n",
-        "docs/meta/procedures/backlog.md": "# Backlog\n",
+        "runner/docs/backlog.md": "# Backlog\n",
         "docs/guide/backlog.md": "# The backlog\n",
         "docs/backlog/x.md": "# X\n",
         "docs/backlog/done/only-a-story.md": "# A story\n",

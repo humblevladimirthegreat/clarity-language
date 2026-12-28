@@ -12,9 +12,12 @@ import { join } from "node:path";
 import { PLAN_ONLY_PATHS, RECORD_KINDS, type SavedRecords } from "../engine-diff-record.ts";
 import { defineScenes, logged, type Scene, type SceneContext, type SceneSetup, thrown } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
-import { WORKTREE_SETTINGS_FILE } from "../run-queue-world.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "../shared-store.ts";
-import { headOf, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, type SnapshotNeeds, type SnapshotSys, snapshotPath } from "../verify-snapshot.ts";
+import { makeSnapshot, removeSnapshot, snapshotPath } from "../../../runner/src/exports/worktrees.ts";
+import { headOf, keptEngineRecord, reuseEngineRecord, snapshotBaseline, type SnapshotNeeds, type SnapshotSys } from "../verify-snapshot.ts";
+
+/** The scene's project settings, whose new worktrees get what this repo's do. */
+const SETTINGS = JSON.stringify({ version: 1, name: "scene", worktrees: { link: ["node_modules", ".venv"], copy: ["tmp/cache", "tmp/state"], make: ["tmp/scratch"], unitLeaves: ["tmp/state/verify-baseline.json", "tmp/state/engine-diff.json", "tmp/state/*/", "tmp/state/*.jsonl"] }, checks: { full: { command: ["make"] } } });
 
 /** The kinds of an `engine-diff` record that holds every kind. */
 export const KINDS = Object.fromEntries(RECORD_KINDS.map((kind) => [kind, { a: "b" }]));
@@ -165,7 +168,7 @@ export const SCENES = defineScenes("verify-snapshot", {
       commit({ "file.txt": "two" }, "two");
       git("checkout", "-q", "main");
       git("worktree", "add", "-q", "wt/unit", "unit");
-      write({ "wt/unit/file.txt": "edited", "wt/unit/tmp/state/other.json": "{}", ...Object.fromEntries(Object.entries(WORKTREE_SETTINGS_FILE).map(([path, settings]) => [`wt/unit/${path}`, settings])) });
+      write({ "wt/unit/file.txt": "edited", "wt/unit/tmp/state/other.json": "{}", "wt/unit/.runner/project.json": SETTINGS });
     },
     ignore: [{ path: "tmp/worktrees", why: "the snapshot worktree git adds in the recording, which replay does not make" }],
     run: ({ root, clean }) => {

@@ -1,7 +1,7 @@
 # Tips from the run of `solver-keeps-clingo-runs.md`
 
 **Status:** IDEA (2026-12-27)
-**Related:** [conducting.md](../../../meta/procedures/conducting.md), [phase-owner.md](../../../../.claude/agents/phase-owner.md)
+**Related:** [conducting.md](../../../../runner/docs/conducting.md), [phase-owner.md](../../../../.claude/agents/phase-owner.md)
 
 One phase, 28 minutes, 669k weighted tokens, no subagents. The story landed no code: its record would save 37 to 45 s, and a Done item asked for a minute.
 

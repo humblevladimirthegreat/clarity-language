@@ -1,6 +1,6 @@
 // Where a scoped verify (`verify --changed`, `--since`) reads its baseline, and the warning it prints
 // about it. A checkout reads its own `tmp/state/verify-baseline.json`. A unit worktree (one with
-// `unit-owner.json`, unitOwner in scripts/lib/heavy-lock.mjs) that has none of its own reads the one
+// `unit-owner.json`, unitOwner in runner/src/lib/heavy-lock.mjs) that has none of its own reads the one
 // of the checkout that made it: `unit-worktree add` no longer copies it, so a unit can start while the
 // phase's baseline still runs. verify.ts reads it after it takes that checkout's heavy lock shared, so
 // a running baseline ends before the file is read. In a unit, the baseline should come from the
@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { cleanGit, type GitRun } from "./git-run.ts";
-import { unitOwner } from "./heavy-lock.mjs";
+import { unitOwner } from "../../runner/src/exports/locks.ts";
 
 const BASELINE = join("tmp", "state", "verify-baseline.json");
 const UNIT_FORK = join("tmp", "state", "unit-fork.json");

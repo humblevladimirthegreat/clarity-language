@@ -1,0 +1,5 @@
+# Optimization ledger
+
+## Opportunities
+
+## Entries

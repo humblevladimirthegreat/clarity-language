@@ -15,8 +15,11 @@ import { gitRaw, type GitRun } from "./git-run.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** What a cite resolves against. */
+/** A git scene file, of this project or of the runner. */
+const SCENES = /^(?:scripts|runner\/src)\/lib\/git-scenes\//;
+
 export interface CodeCiteTargets {
-  /** Every page under `docs/meta/` and `docs/meta/procedures/`, the record files included. */
+  /** Every page under `docs/meta/`, `docs/meta/procedures/` and `runner/docs/`, the record files included. */
   pages: readonly MetaPage[];
   /** Pages elsewhere whose file name a meta page has too (`lexicon.md`): a bare cite's id may be theirs. */
   namesakes: readonly MetaPage[];
@@ -39,13 +42,13 @@ export const CODE_CITES_ALLOW: readonly { span: string; why: string; file?: stri
 ];
 
 const RULE = "code-cites";
-const META = /(?:^|\/)(docs\/meta\/(?:procedures\/)?)$/;
-const META_DIR = /^docs\/meta\/(?:procedures\/)?$/;
+const META = /(?:^|\/)(docs\/meta\/(?:procedures\/)?|runner\/docs\/)$/;
+const META_DIR = /^(?:docs\/meta\/(?:procedures\/)?|runner\/docs\/)$/;
 // A link a script writes into a page one or more folders under `docs/` (`../meta/procedures/`).
 const DOCS_RELATIVE = /^(?:\.\.\/)+(meta\/(?:procedures\/)?)$/;
 
 /**
- * The meta folder a cite's path prefix names, as a one-element match like `META`'s: a path ending in `docs/meta/`, a
+ * The meta folder a cite's path prefix names, as a one-element match like `META`'s: a path ending in `docs/meta/` or `runner/docs/`, a
  * relative prefix that resolves there from the citing file's folder, or a `../meta/` link written for a page under `docs/`.
  */
 function metaPrefix(prefix: string, sourceFile: string): [string, string] | null {
@@ -215,7 +218,7 @@ export function scanCodeCites(sources: readonly MetaPage[], targets: CodeCiteTar
     });
     if (found.length === 0) continue;
     // A git scene holds a test's fixtures, so only its comments and titles are read, as in a test file.
-    const fixtures = source.file.endsWith(".test.ts") || source.file.startsWith("scripts/lib/git-scenes/");
+    const fixtures = source.file.endsWith(".test.ts") || SCENES.test(source.file);
     const ranges = fixtures ? rangesOf(source, true) : undefined;
     for (const { at, cite } of found) {
       cite.line = source.text.slice(0, at).split("\n").length;
@@ -262,7 +265,7 @@ export function codeCitesOf(sources: readonly MetaPage[], targets: CodeCiteTarge
   for (const source of sources) {
     if (!source.text.includes(name)) continue;
     // A git scene holds a test's fixtures, so only its comments and titles are read, as in a test file.
-    const fixtures = source.file.endsWith(".test.ts") || source.file.startsWith("scripts/lib/git-scenes/");
+    const fixtures = source.file.endsWith(".test.ts") || SCENES.test(source.file);
     const ranges = fixtures ? rangesOf(source, true) : undefined;
     for (const m of citeMatches(source)) {
       const [whole, prefix, cited, id] = m as unknown as [string, string, string, string | undefined];
@@ -397,14 +400,14 @@ export function loadCodeCites(root: string, run: GitRun = gitRaw): { sources: Me
   // Untracked files are listed too, so a scoped verify checks a new file before its first commit; a tracked file the
   // working tree has deleted is dropped.
   const onDisk = (...paths: string[]): string[] => checkoutFiles(root, run, ...paths).filter((file) => existsSync(join(root, file)));
-  const tracked = onDisk("src", "scripts", "docs");
+  const tracked = onDisk("src", "scripts", "runner", "docs");
   const allMd = onDisk("*.md");
   const page = (file: string): MetaPage => ({ file, text: readFileSync(join(root, file), "utf8") });
-  const pages = tracked.filter((f) => /^docs\/meta\/(?:procedures\/)?[^/]+\.md$/.test(f)).map(page);
+  const pages = tracked.filter((f) => /^(?:docs\/meta\/(?:procedures\/)?|runner\/docs\/)[^/]+\.md$/.test(f)).map(page);
   const names = new Set(pages.map((p) => baseName(p.file)));
   // The doc pages that are neither meta pages nor backlog or plan files are the site's pages.
   const sitePage = (f: string) => f.startsWith("docs/") && f.endsWith(".md") && !/^docs\/(?:meta|backlog|plans)\//.test(f);
   const namesakes = tracked.filter((f) => sitePage(f) && names.has(baseName(f))).map(page);
-  const sources = tracked.filter((f) => /^(?:src|scripts)\/.*\.(?:ts|mts|mjs|js|vue)$/.test(f)).map(page);
+  const sources = tracked.filter((f) => /^(?:src|scripts|runner)\/.*\.(?:ts|mts|mjs|js|vue)$/.test(f)).map(page);
   return { sources, targets: { pages, namesakes, backlogNames: backlogNamesOf(allMd) } };
 }

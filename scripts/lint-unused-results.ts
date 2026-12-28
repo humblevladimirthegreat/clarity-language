@@ -7,7 +7,7 @@
 // is neither awaited, `void`-ed, handled by `.catch(handler)` or `.then(onFulfilled, onRejected)`, nor assigned
 // (node's test runner `it` / `describe` pass), as in the stock no-floating-promises, which needs a type-aware ESLint run.
 // A run-queue rule sits beside it, matched by the declaration the checker resolves, never by name alone: a call of `stop`,
-// `halt` or `giveUpSlot` (scripts/lib/run-queue-taken-up.ts), or of `blocked` (scripts/lib/run-queue-park.ts), must be
+// `halt` or `giveUpSlot` (runner/src/lib/run-queue-taken-up.ts), or of `blocked` (runner/src/lib/run-queue-park.ts), must be
 // returned (`return stop(tr, ...)`, `return await ...`, or an arrow's body), since each ends the step and the code after
 // it must not seem to run.
 // The return rule passes over test files, which drive a stop on its own.
@@ -27,8 +27,8 @@ const cli = defineCli({
   exits: { 0: "no finding", 1: "a finding; each is listed on stdout" },
 });
 
-/** The module whose `Git` / `GitResult` type is the git result. */
-export const GIT_MODULE = "scripts/lib/git-run.ts";
+/** The modules whose `Git` / `GitResult` type is the git result: this project's and the runner's. */
+export const GIT_MODULES = ["scripts/lib/git-run.ts", "runner/src/lib/git-run.ts"] as const;
 const GIT_TYPES = ["Git", "GitResult"];
 
 export type Finding = { file: string; line: number; message: string };
@@ -36,14 +36,14 @@ export type Finding = { file: string; line: number; message: string };
 /** The types the git module declares as the git result; empty when it declares neither. */
 function gitResultTypes(program: ts.Program, checker: ts.TypeChecker, root: string): Set<ts.Type> {
   const out = new Set<ts.Type>();
-  const gitModule = program.getSourceFile(resolve(root, GIT_MODULE));
-  if (!gitModule) return out;
-  const module = checker.getSymbolAtLocation(gitModule);
-  if (!module) return out;
-  for (const sym of checker.getExportsOfModule(module)) {
-    if (!GIT_TYPES.includes(sym.name)) continue;
-    const target = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;
-    if (target.flags & ts.SymbolFlags.TypeAlias) out.add(checker.getDeclaredTypeOfSymbol(target));
+  for (const path of GIT_MODULES) {
+    const gitModule = program.getSourceFile(resolve(root, path));
+    const module = gitModule && checker.getSymbolAtLocation(gitModule);
+    for (const sym of module ? checker.getExportsOfModule(module) : []) {
+      if (!GIT_TYPES.includes(sym.name)) continue;
+      const target = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;
+      if (target.flags & ts.SymbolFlags.TypeAlias) out.add(checker.getDeclaredTypeOfSymbol(target));
+    }
   }
   return out;
 }
@@ -91,10 +91,10 @@ function resultKind(e: ts.Expression, checker: ts.TypeChecker, gitTypes: Set<ts.
 }
 
 /** The modules the run-queue rules match declarations in. */
-export const QUEUE_RUN_MODULE = "scripts/run-queue.ts";
-export const PHASES_MODULE = "scripts/lib/run-queue-phases.ts";
-export const PARK_MODULE = "scripts/lib/run-queue-park.ts";
-export const TAKEN_UP_MODULE = "scripts/lib/run-queue-taken-up.ts";
+export const QUEUE_RUN_MODULE = "runner/src/run-queue.ts";
+export const PHASES_MODULE = "runner/src/lib/run-queue-phases.ts";
+export const PARK_MODULE = "runner/src/lib/run-queue-park.ts";
+export const TAKEN_UP_MODULE = "runner/src/lib/run-queue-taken-up.ts";
 /** The functions whose call ends the step, so it must be returned, by the module that declares them. */
 const ENDING: Record<"taken-up" | "park", ReadonlySet<string>> = { "taken-up": new Set(["stop", "halt", "giveUpSlot"]), park: new Set(["blocked"]) };
 
@@ -233,8 +233,8 @@ function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, gitTypes: Set<
   const out: Finding[] = [];
   const file = relative(root, sf.fileName).split(sep).join("/");
   const test = file.endsWith(".test.ts");
-  // The git, npm and run-queue rules are for scripts/; the dropped-promise rule is for src/ too.
-  const scriptRules = file.startsWith("scripts/");
+  // The git, npm and run-queue rules are for scripts/ and runner/; the dropped-promise rule is for src/ too.
+  const scriptRules = file.startsWith("scripts/") || file.startsWith("runner/");
   const visit = (node: ts.Node): void => {
     if (ts.isExpressionStatement(node)) {
       const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
@@ -274,7 +274,7 @@ export function unusedResults(root: string, program?: ts.Program): Finding[] {
   program ??= lintProgram(readProject(resolve(root, "tsconfig.json")));
   const checker = program.getTypeChecker();
   const gitTypes = gitResultTypes(program, checker, root);
-  const dirs = [resolve(root, "scripts") + sep, resolve(root, "src") + sep];
+  const dirs = [resolve(root, "scripts") + sep, resolve(root, "runner", "src") + sep, resolve(root, "src") + sep];
   const out: Finding[] = [];
   for (const sf of program.getSourceFiles()) {
     if (sf.isDeclarationFile || !dirs.some((d) => resolve(sf.fileName).startsWith(d))) continue;

@@ -111,7 +111,7 @@
     },
     {
       "id": "hook-long-md",
-      "text": "A hook refuses a Read of a Markdown file over 150 lines with no `limit`, and a `cat` of over 150 lines of Markdown under `docs/`.",
+      "text": "A hook refuses a Read of a Markdown file over 150 lines with no `limit`, and a `cat` of over 150 lines of Markdown under `docs/` or `runner/docs/`.",
       "agents": [
         "optimization-applier",
         "researcher"
@@ -216,7 +216,7 @@
     },
     {
       "id": "hook-fire-log",
-      "text": "A hook that denies or nudges calls `logFire` from `scripts/hooks/fire-log.mjs`, so a retro can watch it; its test sets `HOOK_FIRE_LOG=/dev/null`.",
+      "text": "A hook that denies or nudges calls `logFire` from `runner/src/hooks/fire-log.mjs`, so a retro can watch it; its test sets `HOOK_FIRE_LOG=/dev/null`.",
       "agents": [
         "optimization-applier"
       ]

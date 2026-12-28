@@ -1,7 +1,7 @@
 # Tips from agent-ideas-refill-2026-12-25
 
 **Status:** IDEA, 2026-12-26 (retro of `agent-ideas-refill-2026-12-25.md`).
-**Related:** [quiet verification](../../../meta/procedures/conducting.md#quiet-verification), [the refill's work](../../../meta/procedures/standing-epics.md#refill-work), [`scripts/verify.ts`](../../../../scripts/verify.ts)
+**Related:** [quiet verification](../../../../runner/docs/conducting.md#quiet-verification), [the refill's work](../../../../runner/docs/standing-epics.md#refill-work), [`scripts/verify.ts`](../../../../scripts/verify.ts)
 
 One phase, one owner (`96893ef2`), no subagents, then the auditor: 2.0M weighted tokens, $6.57, 17 minutes for the phase. The effort (`xhigh`) fitted: the refill settles rulings itself, and no later check judges whether a ruling is right.
 

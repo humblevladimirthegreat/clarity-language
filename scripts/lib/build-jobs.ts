@@ -123,8 +123,8 @@ export function splitParts(out: string, parts: readonly string[], exitCode: numb
  * Runs the build's jobs with `run`: every job but `test` side by side, then the test job alone once they have all
  * ended, and returns their results in that order. Side by side, the test shards and the heaviest other jobs
  * (`lint-typed`, vitepress, and the variants' round trip, a job until 2026-12-26) held about 17.6 GB at once, past the
- * free memory a heavy run starts with (HEAVY_MIN_FREE_MB, scripts/lib/heavy-lock.mjs) and near the memory guard's limit
- * for one job (scripts/lib/mem-guard.mjs).
+ * free memory a heavy run starts with (HEAVY_MIN_FREE_MB, runner/src/lib/heavy-lock.mjs) and near the memory guard's limit
+ * for one job (runner/src/lib/mem-guard.mjs).
  * A job with an `after` starts once that job has ended, passed or not.
  */
 export async function runBuildJobs<J extends { label: string; after?: string }, R>(jobs: readonly J[], run: (job: J) => Promise<R[]>): Promise<R[]> {
@@ -164,7 +164,7 @@ const TABLE: readonly BuildJob[] = [
   // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
   { label: "test", command: "npm", args: ["test", "--silent"], env: { TEST_REPORT: "raw" }, cache: { own: "npm test's result cache" } },
   { label: "tsc vitepress", command: "vue-tsc", args: ["-p", "docs/grammar/.vitepress"], cache: { own: "its build info" } },
-  { label: "tsc runner-ui", command: "tsc", args: ["-p", "scripts/runner-ui"], cache: cached("scripts/runner-ui/tsconfig.json", { caches: ["tmp/cache/tsc-runner-ui.tsbuildinfo"] }) },
+  { label: "tsc runner-ui", command: "tsc", args: ["-p", "runner/src/runner-ui", "--incremental", "--tsBuildInfoFile", tmpRel("cache", "tsc-runner-ui.tsbuildinfo")], cache: cached("runner/src/runner-ui/tsconfig.json", { caches: ["tmp/cache/tsc-runner-ui.tsbuildinfo"] }) },
   { label: "lint md balance", command: "node", args: ["scripts/lint-md-balance.mjs"], cache: cached("scripts/lint-md-balance.mjs") },
   { label: "lint sidebar", ...tsx("scripts/lint-sidebar-pages.ts"), cache: cached("scripts/lint-sidebar-pages.ts") },
   { label: "lint forward links", ...tsx("scripts/lint-forward-links.ts"), cache: cached("scripts/lint-forward-links.ts") },
@@ -179,6 +179,7 @@ const TABLE: readonly BuildJob[] = [
   { label: "lint test git", ...tsx("scripts/lint-test-git.ts"), cache: cached("scripts/lint-test-git.ts") },
   { label: "lint workarounds", ...tsx("scripts/lint-workarounds.ts"), cache: cached("scripts/lint-workarounds.ts") },
   { label: "lint life writes", ...tsx("scripts/lint-life-writes.ts"), cache: cached("scripts/lint-life-writes.ts") },
+  { label: "lint runner edge", ...tsx("scripts/lint-runner-edge.ts"), cache: cached("scripts/lint-runner-edge.ts") },
   { label: "lint cli entries", ...tsx("scripts/lint-cli-entries.ts"), cache: cached("scripts/lint-cli-entries.ts") },
   { label: "lint prose style", ...tsx("scripts/lint-prose-style.ts"), cache: cached("scripts/lint-prose-style.ts") },
   { label: "lint agent summaries", ...tsx("scripts/lint-agent-summaries.ts"), seeds: true, cache: cached("scripts/lint-agent-summaries.ts") },
@@ -191,8 +192,8 @@ const TABLE: readonly BuildJob[] = [
   { label: "lint game", ...tsx("scripts/lint-game.ts"), cache: cached("scripts/lint-game.ts") },
   { label: "cheat sheet blocks", ...tsx("scripts/cheat-sheet-blocks.ts"), cache: cached("scripts/cheat-sheet-blocks.ts") },
   { label: "page readers", ...tsx("scripts/page-readers.ts"), cache: cached("scripts/page-readers.ts") },
-  { label: "agent rules", ...tsx("scripts/agent-rules.ts"), cache: cached("scripts/agent-rules.ts") },
-  { label: "runner setup", ...tsx("scripts/setup.ts", "--check"), cache: cached("scripts/setup.ts") },
+  { label: "agent rules", ...tsx("runner/src/agent-rules.ts"), cache: cached("runner/src/agent-rules.ts") },
+  { label: "runner setup", ...tsx("runner/src/setup.ts", "--check"), cache: cached("runner/src/setup.ts") },
   // The grammar rows' witnesses and cites, their generated blocks on the pages (check mode: fails when stale), and the
   // judged pages' absolutes (fails on a sentence with no verdict); first, the agent rulings ledger (fails on a
   // malformed line or an unknown target).
@@ -215,7 +216,7 @@ const TABLE: readonly BuildJob[] = [
   // with nothing kept holds the most while it runs, 16.8 to 17.0 GB (2026-12-27) of the 18.7 at which the memory guard
   // stops it, and it ends long before the site build and the claims do (73 against 167 s).
   { label: "word test", ...tsx("scripts/word-test.ts", "--jobs", "3"), after: "lint ageben", cache: cached("scripts/word-test.ts", { pages: "examples" }) },
-  { label: "eslint", command: "eslint", args: ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components", "scripts", "src"], cache: { own: "eslint --cache" } },
+  { label: "eslint", command: "eslint", args: ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components", "scripts", "runner/src", "src"], cache: { own: "eslint --cache" } },
   // VitePress builds dist/grammar/, then the publish extras; .venv/bin/python packages the flashcard decks from the pack
   // JSON Node has just written, so it reads only its script and the genanki pin besides.
   {

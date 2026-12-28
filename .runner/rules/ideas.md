@@ -24,5 +24,5 @@ Grammar decisions belong to the user. An idea may leave them open; it never sett
 <a id="idea-dropping-here"></a>
 <!-- when: adds=dropping-and-cutting-back -->
 
-- **A dropped idea** whose reason goes beyond *no reading yet* is also logged per [open decisions](../../docs/meta/procedures/decisions.md#open-decisions).
+- **A dropped idea** whose reason goes beyond *no reading yet* is also logged per [open decisions](../../runner/docs/decisions.md#open-decisions).
 - **The landed part** of a story or epic cut back to an idea is owned by its grammar or meta doc.

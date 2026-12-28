@@ -6,7 +6,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { tmpPath, tmpRel } from "../../src/tmp-paths.js";
-import { clip } from "./build-output.ts";
+import { clip } from "./clip.ts";
 
 /** The fields of a `Trip` (src/round-trip/round-trip.ts) that triage reads. */
 export type TriageTrip = { verdict: string; key: string; ageben: string; source: string; detail?: string | undefined };

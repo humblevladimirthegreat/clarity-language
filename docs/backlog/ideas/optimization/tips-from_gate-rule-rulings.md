@@ -1,7 +1,7 @@
 # Tips from gate-rule-rulings
 
 **Status:** IDEA, 2026-12-24 (retro of `gate-rule-rulings.md`).
-**Related:** [conducting.md](../../../meta/procedures/conducting.md#quiet-verification)
+**Related:** [conducting.md](../../../../runner/docs/conducting.md#quiet-verification)
 
 One phase in one session (`c219dac1`), with no subagents: $4.65, 1.5M weighted tokens, 28 min. The effort (`high`) fitted: the refill had settled the six decisions, so the owner chose only how to build them, and nothing was overturned.
 
@@ -19,7 +19,7 @@ Tokens:
 
 ## Sketch
 
-1. **Warn at the edit of a fixture.** In `scripts/hooks/procedure-at-edit.mjs`, add a path warning `shared-fixture` beside `unwalked-fixture`, for a file in a `fixtures/` folder under `src/`: `shared-fixture: other tests may read this file and pin its ids, counts or lines. List them with git grep -l 'FILE NAME' -- '*.test.ts' and run them all before the commit; verify -- --changed selects the recorded ones, but only while the edit is uncommitted.` Add a case to `scripts/hooks/procedure-at-edit.test.ts`. The hook does see this run's edit: `bashEdits` on call 43's command lists the fixture. About 18 of the 123 fixtures have two or more recorded readers.
+1. **Warn at the edit of a fixture.** In `runner/src/hooks/procedure-at-edit.mjs`, add a path warning `shared-fixture` beside `unwalked-fixture`, for a file in a `fixtures/` folder under `src/`: `shared-fixture: other tests may read this file and pin its ids, counts or lines. List them with git grep -l 'FILE NAME' -- '*.test.ts' and run them all before the commit; verify -- --changed selects the recorded ones, but only while the edit is uncommitted.` Add a case to `runner/src/hooks/procedure-at-edit.test.ts`. The hook does see this run's edit: `bashEdits` on call 43's command lists the fixture. About 18 of the 123 fixtures have two or more recorded readers.
    - **Confidence:** high on the cause, medium on the fix: the owner already had the rule about the scoped check and skipped it, but a warning comes at the edit itself.
    - **Tier:** unattended
    - **Probe:** `edit src/**/fixtures/*` or `bash /(?:open\(|sub\(|p=)['"]src\/[^'"]*fixtures\//`

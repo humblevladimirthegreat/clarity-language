@@ -44,7 +44,7 @@ import { runLog } from "../src/plan/run-log.js";
 import { MOST_CALLS } from "../src/plan/search.js";
 import { rulesOf, type Rules } from "../src/plan/trial-copy.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
-import { clip } from "./lib/build-output.js";
+import { clip } from "./lib/clip.js";
 import { casesOf, runCases, type Tried } from "./lib/plan-cases.js";
 import { newRecord, openRecord, RecordRefused, writeWhole, type RecordFile } from "./lib/plan-record-file.js";
 

@@ -6,10 +6,10 @@
 # available it sends SIGTERM to the process the kernel would kill first, and SIGKILL under 3%, so a runaway costs one
 # process, not a frozen machine. Swap is left out of the test (`-s 100`): by the time swap is full the machine has
 # already stopped answering. A test run, a build or a verify is stopped earlier and whole by its own guard
-# (scripts/lib/mem-guard.mjs), which also marks its processes to die first here; earlyoom covers everything else.
+# (runner/src/lib/mem-guard.mjs), which also marks its processes to die first here; earlyoom covers everything else.
 #
-# Then starts the grant launcher (scripts/run-queue-grants.ts), which runs the runner commands the user grants with
-# `authorize run-queue [flags]` (docs/meta/procedures/queues.md#granted-commands), detached and logging to
+# Then starts the grant launcher (runner/src/run-queue-grants.ts), which runs the runner commands the user grants with
+# `authorize run-queue [flags]` (runner/docs/queues.md#granted-commands), detached and logging to
 # tmp/logs/queue/grants.log; it exits at once when one already runs.
 set -euo pipefail
 
@@ -29,13 +29,13 @@ start_earlyoom() {
 start_grant_launcher() {
   local root
   root="$(cd "$(dirname "$0")/.." && pwd)"
-  if pgrep -f "scripts/run-queue-grants\.ts" >/dev/null; then
+  if pgrep -f "/run-queue-grants\.ts" >/dev/null; then
     return 0
   fi
   mkdir -p "$root/tmp/logs/queue"
   # The hangup is ignored before the launcher forks: this script is the container's last start step, and its terminal
   # closes as it exits, which otherwise kills the launcher before setsid and nohup have run.
-  (trap '' HUP; cd "$root" && setsid nohup node --import tsx scripts/run-queue-grants.ts >>tmp/logs/queue/grants.log 2>&1 </dev/null &)
+  (trap '' HUP; cd "$root" && setsid nohup node --import tsx runner/src/run-queue-grants.ts >>tmp/logs/queue/grants.log 2>&1 </dev/null &)
   echo "post-start: grant launcher started (log: tmp/logs/queue/grants.log)"
 }
 

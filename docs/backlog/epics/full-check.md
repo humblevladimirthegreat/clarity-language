@@ -4,7 +4,7 @@
 **Standing:** stories 6
 **Passes:** `scripts/lib/full-check-passes.json`
 **Parallel:** yes
-**Related:** the [truth check](../../meta/truth-check.md#truth-check) and the [laws](../../meta/truth-check.md#laws), [claims](../../meta/grammar-tables.md#claims-words), [one tree per sentence](../../meta/procedures/read-ageben.md#grammar-check), the [forms drill](../../meta/forms-drill.md#forms-drill), the variants' round trip in [realizer.md](../../meta/realizer.md), [test caches](../../meta/test-caches.md), [hygiene checks](../../meta/hygiene-checks.md), [standing epics](../../meta/procedures/standing-epics.md)
+**Related:** the [truth check](../../meta/truth-check.md#truth-check) and the [laws](../../meta/truth-check.md#laws), [claims](../../meta/grammar-tables.md#claims-words), [one tree per sentence](../../meta/procedures/read-ageben.md#grammar-check), the [forms drill](../../meta/forms-drill.md#forms-drill), the variants' round trip in [realizer.md](../../meta/realizer.md), [test caches](../../meta/test-caches.md), [hygiene checks](../../meta/hygiene-checks.md), [standing epics](../../../runner/docs/standing-epics.md)
 **Design authority:** none (a story puts an engine back to what a page or a row already says; a reading no page settles goes to the user)
 
 ## Charter
@@ -70,7 +70,7 @@ Every kind is `review`: most fixes change what an engine answers, which is on th
 | `check` | review | high | a check added to the command, moved into it, or made faster, with what stays behind in the build |
 | `other` | review | by its hardest item | anything else: a check that fails by luck or crashes, a page break in a printed sheet |
 
-**Always review:** a change to any output, the runner's machinery (`scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/`, `scripts/lib/runner-lock.ts`, `scripts/lib/runner-status.ts`, `scripts/lib/runner-launch.ts`), spending (models, efforts, workers, budgets), `data/`, `docs/grammar/`, a new dependency, and removing or weakening a check.
+**Always review:** a change to any output, the runner's machinery (`runner/src/run-queue.ts`, `runner/src/lib/run-queue-*.ts`, `runner/src/conduct.ts`, `runner/src/lib/plan-paths.ts`, `runner/src/optimize.ts`, `runner/src/runner-ui.ts`, `runner/src/runner-ui/`, `runner/src/lib/runner-lock.ts`, `runner/src/lib/runner-status.ts`, `runner/src/lib/runner-launch.ts`), spending (models, efforts, workers, budgets), `data/`, `docs/grammar/`, a new dependency, and removing or weakening a check.
 
 A story's proof commands are its Definition of Done: its phase owner runs each before it reports `DONE`. A `fault` or `question` story under `src/` runs `npm run engine-diff -- --diff`, `npm run round-trip -- --check` and `npm test`.
 
@@ -98,7 +98,7 @@ The stories that build the command and make the moves. A refill's stories are no
 
 Full-check refill `{story}` runs `npm run full-check`, finds the cause of each failure, and writes at most **Standing:**'s `stories` stories of this epic. It needs the command, so none is written before `full-check-command` has landed.
 
-Terms are the backlog's (`docs/meta/procedures/backlog.md`, `docs/meta/procedures/standing-epics.md`): epic, story, **standing epic**, **refill**, **kind**, **audit** (`auto` or `review`). Procedure: `backlog#stories` and `backlog#commands-and-checks`.
+Terms are the backlog's (`runner/docs/backlog.md`, `runner/docs/standing-epics.md`): epic, story, **standing epic**, **refill**, **kind**, **audit** (`auto` or `review`). Procedure: `backlog#stories` and `backlog#commands-and-checks`.
 
 ### The run
 
@@ -111,10 +111,10 @@ Terms are the backlog's (`docs/meta/procedures/backlog.md`, `docs/meta/procedure
 
 1. **Group by cause, not by check.** Failures that one merge brought in, or that one rule explains, are one story, even where two checks found them. Read the page section and the row of one case of each group before you name its kind.
 2. **Rank** the stories: `fault`, then `cache`, `question`, `other` and `baseline`. Write at most **Standing:**'s `stories`; the cap is a ceiling, not a target. A cause left out is found again by the next run, so list it under *Left*.
-3. **Write** each with `npm run backlog -- new <id> --epic full-check.md --kind K --audit review --areas A,B --effort E`, with `--cloud` or `--no-cloud` by the [`cloud` field](../../meta/procedures/backlog.md#frontmatter-fields)'s rule, after checking the id is free in `docs/backlog/stories/` and `docs/backlog/done/`. Never pass `--priority`. The body holds: one sentence on what is wrong; **Cases:** the shortest failing case with its command and its wrong output, the count of the rest, and up to five more; **Since:** the merge `--blame` named, or that the case is older than the check's last pass; **What the page says:** the sentence, quoted, with its anchor; and a `## Definition of Done` of proof commands as `- ` bullets, the check's run on the failing cases among them.
+3. **Write** each with `npm run backlog -- new <id> --epic full-check.md --kind K --audit review --areas A,B --effort E`, with `--cloud` or `--no-cloud` by the [`cloud` field](../../../runner/docs/backlog.md#frontmatter-fields)'s rule, after checking the id is free in `docs/backlog/stories/` and `docs/backlog/done/`. Never pass `--priority`. The body holds: one sentence on what is wrong; **Cases:** the shortest failing case with its command and its wrong output, the count of the rest, and up to five more; **Since:** the merge `--blame` named, or that the case is older than the check's last pass; **What the page says:** the sentence, quoted, with its anchor; and a `## Definition of Done` of proof commands as `- ` bullets, the check's run on the failing cases among them.
 4. Write the passes with `npm run full-check -- --save-passes`, which records the checks that passed and leaves the others as they were.
 5. Write `docs/plans/run-state/{story}/S.md`: `## Run`, each check with its verdict and time; `## Written`, a `### <story id>` per story with its cases; and `## Left`, each cause left out, with its reason. Write `None.` under an empty section.
-6. Run `npm test -- scripts/backlog.test.ts`, then `npm run verify -- --changed`, and commit the stories, the passes and `S.md` as `{story} S: write N stories`.
+6. Run `npm test -- runner/src/backlog.test.ts`, then `npm run verify -- --changed`, and commit the stories, the passes and `S.md` as `{story} S: write N stories`.
 
 A run with no failure and no fall worth locking in writes no story: it saves the passes, and it is done.
 
@@ -126,7 +126,7 @@ The refill fixes nothing itself: it writes stories, the passes and its run-state
 - The refill wrote at most **Standing:**'s `stories` stories, each with one cause, a kind of `## Kinds`, a failing case with its command, and a `## Definition of Done` of proof commands.
 - Every story the refill wrote has `priority: null` and `audit: "review"`.
 - `scripts/lib/full-check-passes.json` names this run's commit of `main` for each check that passed, and is unchanged for each that did not.
-- `npm test -- scripts/backlog.test.ts` and `npm run verify -- --changed` pass after the last edit.
+- `npm test -- runner/src/backlog.test.ts` and `npm run verify -- --changed` pass after the last edit.
 
 ## Open decisions
 

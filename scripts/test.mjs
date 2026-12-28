@@ -17,7 +17,7 @@
 // prints failing shards' full output, so the build log keeps it for `npm run verify`.
 // TEST_SHARDS sets the shard count (a positive integer; otherwise 4).
 // TEST_HEAP_MB caps a shared shard's V8 heap (a positive integer; otherwise HEAP_MB).
-// A full run takes this checkout's heavy lock (scripts/lib/heavy-lock.mjs). A run of named files never waits for that
+// A full run takes this checkout's heavy lock (runner/src/lib/heavy-lock.mjs). A run of named files never waits for that
 // lock: it holds one of the machine's TEST_SLOTS test slots (default 2) from before its first shard to its exit, and
 // waits for one, saying so on stderr, while that many named runs are under way on the machine. Its shards get
 // TEST_SLOT_HELD=1, so nothing a test starts asks for a second slot.
@@ -33,8 +33,7 @@ import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
-import { holdHeavyLock, holdTestSlot } from "./lib/heavy-lock.mjs";
-import { guardJob } from "./lib/mem-guard.mjs";
+import { guardJob, holdHeavyLock, holdTestSlot } from "../runner/src/exports/locks.ts";
 import { DROPPED_ENV, TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
 import { keepFailedLog } from "./lib/failed-log.ts";
 import { crashFilesLine, namesReporter, shardLine } from "./lib/test-shard-line.ts";
@@ -43,7 +42,7 @@ import { cacheMode, carriedTimes, planFromCache, updateCache, writeResults } fro
 import { NO_LOADS, parseLoads, parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
 import { testCostReport, timeAlone } from "./lib/test-cost.ts";
 import { PRELOAD, summarizeLog } from "./lib/test-processes.ts";
-import { fullRunRefusal } from "./lib/wave-active.ts";
+import { fullRunRefusal } from "../runner/src/exports/worktrees.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 import { holdRunTmp } from "./lib/test-tmpdir.ts";
 
@@ -77,7 +76,7 @@ const cli = defineCli({
     "Every file of a shard runs in one process: register beforeEach / afterEach inside a describe, never at top level.\n" +
     "A memory guard stops a run that runs away, with every process it started, and says why on stderr and in the\n" +
     "main checkout's tmp/state/mem-guard.jsonl: over 250 processes, over 60% of the machine's memory, or the machine nearly out of it\n" +
-    "(MEM_GUARD_MAX_PROCS, MEM_GUARD_MAX_MB, MEM_GUARD_FLOOR_MB; MEM_GUARD=0 turns it off; scripts/lib/mem-guard.mjs).",
+    "(MEM_GUARD_MAX_PROCS, MEM_GUARD_MAX_MB, MEM_GUARD_FLOOR_MB; MEM_GUARD=0 turns it off; runner/src/lib/mem-guard.mjs).",
   flags: {
     "test-name-pattern": { type: "string", value: "NAME", multiple: true, help: "run only the tests whose name matches NAME (a regular expression): one test of a file" },
     "test-skip-pattern": { type: "string", value: "NAME", multiple: true, help: "skip the tests whose name matches NAME" },
@@ -149,7 +148,7 @@ try {
   console.error(error.message);
   process.exit(2);
 }
-// Before any process starts: the guard stops the run, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
+// Before any process starts: the guard stops the run, and everything it started, if it runs away (runner/src/lib/mem-guard.mjs).
 guardJob(named.length ? `npm test -- ${named.join(" ")}` : "npm test");
 if (!named.length) await holdHeavyLock(root);
 // A run of named files waits here for a test slot, and runs again under it; under a slot already, it goes on.

@@ -23,13 +23,13 @@ Everything else below is a starting point and may change where the code makes a 
 **Why.** Today `next` returns a refill whenever a standing epic with a priority has no open story, its **Source:** file has items, and its back-off has passed. The runner then writes the refill story with priority `0` and runs it ([the refill](../../meta/procedures/backlog.md#refill)). The user wants to decide when a refill runs, and to rank it against other work, rather than have the epic's priority decide for them.
 
 **State now.**
-- [`scripts/lib/backlog-standing.ts`](../../../scripts/lib/backlog-standing.ts): `RefillDue`, `refillDue`, `backOffUntil`, `STORIES_BACK_OFF`, `refillId`, `refillStoryFront`, `refillPlanText`, `setsPriorityByRule`, `PRIORITY_COMMIT_PREFIX`, and the back-off number parsed by `epicStanding`.
-- [`scripts/lib/backlog-queue.ts`](../../../scripts/lib/backlog-queue.ts): the `{ kind: "refill" }` slot pick and `--count`.
+- [`scripts/lib/backlog-standing.ts`](../../../runner/src/lib/backlog-standing.ts): `RefillDue`, `refillDue`, `backOffUntil`, `STORIES_BACK_OFF`, `refillId`, `refillStoryFront`, `refillPlanText`, `setsPriorityByRule`, `PRIORITY_COMMIT_PREFIX`, and the back-off number parsed by `epicStanding`.
+- [`scripts/lib/backlog-queue.ts`](../../../runner/src/lib/backlog-queue.ts): the `{ kind: "refill" }` slot pick and `--count`.
 - `next` and its `refill` option, in `scripts/lib/backlog.ts`.
-- [`scripts/run-queue.ts`](../../../scripts/run-queue.ts): `QueueRun.refills`, the map holding a refill whose file is not written yet, and the pick at about line 899.
-- [`scripts/lib/run-queue-planning.ts`](../../../scripts/lib/run-queue-planning.ts): `planRefill`, which writes the story file and then the plan. Planning already branches on `kind === "refill"` (line 90).
-- [`scripts/lib/run-queue-standing.ts`](../../../scripts/lib/run-queue-standing.ts): `writeRefillStory`, `writeRefillPlan`, `refillAdded`, `refillOutcome`, and the audit.
-- The runner UI: [`scripts/runner-ui.ts`](../../../scripts/runner-ui.ts), and [`scripts/runner-ui/page.ts`](../../../scripts/runner-ui/page.ts), whose epic head shows a `refill <id>` badge at about line 689.
+- [`scripts/run-queue.ts`](../../../runner/src/run-queue.ts): `QueueRun.refills`, the map holding a refill whose file is not written yet, and the pick at about line 899.
+- [`scripts/lib/run-queue-planning.ts`](../../../runner/src/lib/run-queue-planning.ts): `planRefill`, which writes the story file and then the plan. Planning already branches on `kind === "refill"` (line 90).
+- [`scripts/lib/run-queue-standing.ts`](../../../runner/src/lib/run-queue-standing.ts): `writeRefillStory`, `writeRefillPlan`, `refillAdded`, `refillOutcome`, and the audit.
+- The runner UI: [`scripts/runner-ui.ts`](../../../runner/src/runner-ui.ts), and [`scripts/runner-ui/page.ts`](../../../runner/src/runner-ui/page.ts), whose epic head shows a `refill <id>` badge at about line 689.
 - `scripts/lib/runner-status.ts`.
 - The refinement report in `scripts/lib/backlog-refine.ts`.
 - Tests in `scripts/lib/backlog-standing.test.ts`, `scripts/backlog.test.ts`, `scripts/lib/backlog.test.ts`, `scripts/run-queue*.test.ts`, `scripts/lib/run-queue-*.test.ts` and `scripts/runner-ui.test.ts`.

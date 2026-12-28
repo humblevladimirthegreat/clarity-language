@@ -1,0 +1,11 @@
+{
+  "name": "sample",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "quick": "true",
+    "check": "true",
+    "setup": "tsx runner/src/setup.ts",
+    "procedure": "tsx runner/src/procedure.ts"
+  }
+}

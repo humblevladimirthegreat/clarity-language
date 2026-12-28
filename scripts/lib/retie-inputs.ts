@@ -8,7 +8,7 @@ import { join, relative } from "node:path";
 import { listMarkdown } from "../../src/markdown-files.js";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { listFixtures } from "../../src/retie/fixtures.js";
-import { BACKLOG_ROOT, PLANS_ROOT, REJECTED_DIR } from "./plan-paths.js";
+import { BACKLOG_ROOT, PLANS_ROOT, REJECTED_DIR } from "../../runner/src/exports/backlog-paths.ts";
 
 /** The backlog and plan folders: retied like the docs, but a collision only they see is theirs to fix. */
 export const NOTE_DIRS = [BACKLOG_ROOT, PLANS_ROOT].map((root) => join(REPO_ROOT, root.slice(0, -1)));

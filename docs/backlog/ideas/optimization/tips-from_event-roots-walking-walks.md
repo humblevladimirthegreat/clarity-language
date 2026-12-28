@@ -30,7 +30,7 @@ Not findings: the 2.9 minutes on the heavy lock, and the mapping reads, whose av
    - **Confidence:** medium
    - **Tier:** `deferred: a later retro finds another solver change reverted because a test had settled the answer`
    - **Probe:** `phase-owner: bash /truth-check -- [^;&|]*--sentences/`
-4. **For finding 4:** `scripts/hooks/guard-long-output.mjs` refuses a call that pipes a `lint:*` script, or follows it with `;`, and then runs `git commit` or `npm run verify`. The refusal names the form that works: `npm run -s lint:inventory-sides && git commit …`, with no pipe.
+4. **For finding 4:** `runner/src/hooks/guard-long-output.mjs` refuses a call that pipes a `lint:*` script, or follows it with `;`, and then runs `git commit` or `npm run verify`. The refusal names the form that works: `npm run -s lint:inventory-sides && git commit …`, with no pipe.
    - More warning text would probably not help: `interpret-tests` had told this owner to run the lint before each commit, and `check-then-verify` (OPT-207) had said that a `;` or a pipe drops an exit code, though only for `npm test` and `grammar-rows -- --check`.
    - OPT-209 plans the same refusal for a piped named `npm test`, so build the two together.
    - **Confidence:** medium

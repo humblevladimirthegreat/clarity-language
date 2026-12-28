@@ -24,19 +24,18 @@ import { failedLogOf, keepFailedLog } from "./lib/failed-log.ts";
 import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { changedPaths, statusEntries } from "./lib/git-status.ts";
-import { isSceneFile } from "./lib/git-scene.ts";
+import { isReadThrough } from "./lib/git-scene.ts";
 import { firstNames, lockDrift } from "./lib/lock-drift.ts";
 import { shownWarnings } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { readImportGraph } from "./lib/test-imports.ts";
 import { holdRunTmp } from "./lib/test-tmpdir.ts";
-import { holdHeavyLock, LOW_MEMORY, waitForMemory } from "./lib/heavy-lock.mjs";
-import { guardJob, noteGuardedJob } from "./lib/mem-guard.mjs";
+import { guardJob, holdHeavyLock, LOW_MEMORY, noteGuardedJob, waitForMemory } from "../runner/src/exports/locks.ts";
 import { RESULT_ENV, verifyErrors, writeVerifyResult } from "./lib/verify-result.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
-import { fullRunRefusal, inUnitWorktree, waveActive } from "./lib/wave-active.ts";
+import { fullRunRefusal, inUnitWorktree, makeSnapshot, removeSnapshot, waveActive } from "../runner/src/exports/worktrees.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, unkeyedFailure, type PickedRecord } from "./lib/verify-reuse.ts";
-import { engineStartCommit, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
+import { engineStartCommit, keptEngineRecord, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { BUILD_JOBS, jobLabels, scopedJob, type ScopedJob } from "./lib/build-jobs.ts";
 import { NO_CACHE_ENV, openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
 import { buildCrashed, jobsNotRun, missingPackageLines, PACKAGE_REPAIR, waitLines, VERIFY_JOB_ENV, WAIT_SCOPE, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
@@ -158,7 +157,7 @@ export const cli = defineCli({
         "check only this checkout's uncommitted change: `git status --porcelain` (modified, added and untracked files;\n" +
         "workers never commit, so that is the unit's whole change); on a clean tree it runs nothing and fails, naming how\n" +
         "many commits HEAD is past main for `--since main`. It takes its orchestrator's heavy lock shared\n" +
-        "(scripts/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for that orchestrator's full build.\n" +
+        "(runner/src/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for that orchestrator's full build.\n" +
         "Before its lint step and its test step it waits, with no slot, for the free memory a heavy run needs\n" +
         "(HEAVY_MIN_FREE_MB), saying so; after HEAVY_MEMORY_WAIT_MS it gives up with exit 69 and runs no further step.\n" +
         "In a unit worktree with no baseline of its own, it then reads the orchestrator's (so it waits for a running\n" +
@@ -172,7 +171,7 @@ export const cli = defineCli({
         "change, and the tests recorded as reading a changed file, a doc or not, such as a data file, the store's version file\n" +
         "or a scene folder (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts; package.json and tsconfig.json select none;\n" +
         "a test with no current record runs for any doc change, and `npm run test-doc-reads -- --write FILE…` records it).\n" +
-        "While unit worktrees of this run exist (scripts/lib/wave-active.ts) the\n" +
+        "While unit worktrees of this run exist (runner/src/lib/wave-active.ts) the\n" +
         `doc-reading tests and the importing tests of a hub source (more than ${HUB_IMPORTERS}) are left to the phase's \`npm test\` and\n` +
         "full verify, so four checks fit beside it. It runs every job of the build\n" +
         "(scripts/lib/build-jobs.ts), a project's `tsc -p` only when a file under its folder changed, except:\n" +
@@ -469,7 +468,7 @@ export function unrecordedRefusal(paths: readonly string[], testFiles: ReadonlyS
 
 /**
  * The test files that import a source directly, from one scan of every test file on the first lookup. A test's git
- * scene files count as part of it (isSceneFile), so a change to the module a scene calls selects the test that replays
+ * scene files count as part of it (isReadThrough), so a change to the module a scene calls selects the test that replays
  * it, whose replay then names `npm run record-git` if the module's git calls changed.
  * In a wave, a hub (more than {@link HUB_IMPORTERS} importing tests, such as src/parse/index.ts) gives
  * none and is pushed to `hubs`: its importers wait for the phase's `npm test`, like the doc-reading tests.
@@ -477,7 +476,7 @@ export function unrecordedRefusal(paths: readonly string[], testFiles: ReadonlyS
 function importerTestsOf(wave: boolean, hubs: string[]): (source: string) => string[] {
   let index: Map<string, Set<string>> | undefined;
   return (source) => {
-    index ??= directImporterIndex(globSync(TEST_PATTERNS, { cwd: REPO_ROOT }), readProject(join(REPO_ROOT, "tsconfig.json")).options, REPO_ROOT, readSiteAliases(REPO_ROOT), isSceneFile);
+    index ??= directImporterIndex(globSync(TEST_PATTERNS, { cwd: REPO_ROOT }), readProject(join(REPO_ROOT, "tsconfig.json")).options, REPO_ROOT, readSiteAliases(REPO_ROOT), isReadThrough);
     const tests = [...(index.get(source) ?? [])];
     if (wave && tests.length > HUB_IMPORTERS) return (hubs.push(source), []);
     return tests;
@@ -1048,7 +1047,7 @@ export async function start(options: VerifyOptions, root: string = REPO_ROOT, wo
     console.error(refusal);
     return 1;
   }
-  // The guard stops the verify, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
+  // The guard stops the verify, and everything it started, if it runs away (runner/src/lib/mem-guard.mjs).
   // A scoped check's peak is logged too, with its size (noteGuardedJob in runChanged), to size checks run side by side.
   if (!options.last) guardJob(scoped ? "npm run verify --changed" : "npm run verify", { peaks: !options.wait });
   if (scoped || options.wait) await holdHeavyLock(root, { shared: true });

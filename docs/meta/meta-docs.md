@@ -1,6 +1,6 @@
 # Meta docs policy
 
-Editors only. What belongs in the pages agents read to do their work: the notes under `docs/meta/`, the procedures under `docs/meta/procedures/`, `AGENTS.md`, and the agent definitions under `.claude/agents/`. [AGENTS.md policy](agents-md.md) adds the rules for `AGENTS.md` alone.
+Editors only. What belongs in the pages agents read to do their work: the notes under `docs/meta/`, the procedures under `docs/meta/procedures/`, the queue runner's pages under `runner/docs/`, `AGENTS.md`, and the agent definitions under `.claude/agents/`. [AGENTS.md policy](agents-md.md) adds the rules for `AGENTS.md` alone.
 
 ## Why this policy exists
 
@@ -47,7 +47,7 @@ A fix or a lesson goes to the first of these that can carry it:
 
 1. a tool or a hook, which enforces it and says the fix in its message
 2. a test, which pins it
-3. a warning of the edit-time hook (`WARNINGS` in `scripts/hooks/procedure-at-edit.mjs`), when only the sessions that edit a path or run a script need it
+3. a warning of the edit-time hook (`WARNINGS` in `scripts/hooks/edit-advice.mjs`, or, for one about the runner itself, in `runner/src/hooks/procedure-at-edit.mjs`), when only the sessions that edit a path or run a script need it
 4. a section of the procedure the task already reads
 5. an agent definition, when most launches of that agent need it
 
@@ -71,7 +71,7 @@ An engine page describes one engine under `src/`: the parser, the interpreter, t
 
 ## Record files
 
-A record file is a log, not guidance: the [optimization ledger](optimization-ledger.md), [design-decisions.md](design-decisions.md), [unassigned-reserved.md](unassigned-reserved.md), [syntax-test-corpus.md](syntax-test-corpus.md), [syntax-test-results.md](syntax-test-results.md), [cool-features.md](cool-features.md), [cool-features-archive.md](cool-features-archive.md) and [lexicon-review.md](lexicon-review.md). Dates and history belong there, and the cut-or-move table does not apply to their entries. The procedure that writes a record file owns its format.
+A record file is a log, not guidance: the [optimization ledger](optimization-ledger.md), [design-decisions.md](design-decisions.md), [unassigned-reserved.md](unassigned-reserved.md), [syntax-test-corpus.md](syntax-test-corpus.md), [syntax-test-results.md](syntax-test-results.md), [cool-features.md](cool-features.md), [cool-features-archive.md](cool-features-archive.md) and [lexicon-review.md](lexicon-review.md). The settings name them (`notes.ledger` and `notes.records` in `.runner/project.json`). Dates and history belong there, and the cut-or-move table does not apply to their entries. The procedure that writes a record file owns its format.
 
 ## Always-loaded files
 
@@ -108,14 +108,14 @@ A reader that matches no key may skip the section. A subsection takes its parent
 - **The task table declares the names.** A tagged page opens with a table of its tasks: each one's short name, and the words that tell a reader the task is theirs. A task name is declared nowhere else.
 - **The core is what every reader must meet.** A section with no tag, its own or a parent's, is core, and every task gets it. It holds the ordered steps and the stop conditions that bind every reader of the page, and anything else gets a tag. No tag means core because a forgotten tag then delivers too much and never too little.
 - **A tagged section stands alone.** It is read without its neighbours, so it links to what it relies on and never says *as above* or *the next section*.
-- **`edits` and `runs` arrive at edit time.** The [edit-time hook](procedures/queues.md#the-edit-time-hook) delivers a section, once per context, the first time a session or subagent edits a file its `edits` glob matches or runs its `runs` script.
+- **`edits` and `runs` arrive at edit time.** The [edit-time hook](../../runner/docs/queues.md#the-edit-time-hook) delivers a section, once per context, the first time a session or subagent edits a file its `edits` glob matches or runs its `runs` script.
 - **A miss is fixed with a tag.** `npm run token-report -- --retro` lists each section a reader pulled by id, or read from the page, after the hook or its task call left it out. The fix is a tag on that section, routed as any fix is ([where a new sentence goes](#where-a-new-sentence-goes)).
 - **Not tagged:** the [engine pages](#engine-pages), [doc-style.md](doc-style.md) and the [record files](#record-files), which are read whole.
 
 ## A project's rules
 <a id="project-rules"></a>
 
-A procedure page on running, planning or the backlog is the queue runner's and holds for any project, so it names no part of this one: no check, tool, page or folder that another project lacks. What it means here is in `.runner/rules/<page>.md`, under the same file name, and `npm run -s procedure` prints it after the general sections. `scripts/lib/project-rules.ts` reads the two together.
+A page under `runner/docs/`, on running, planning or the backlog, is the queue runner's and holds for any project, so it names no part of this one: no check, tool, page or folder that another project lacks. What it means here is in `.runner/rules/<page>.md`, under the same file name, and `npm run -s procedure` prints it after the general sections. `runner/src/lib/project-rules.ts` reads the two together.
 
 A section of a rules page names the general section it belongs to with a key of its tag:
 
@@ -130,7 +130,7 @@ A section of a rules page names the general section it belongs to with a key of 
 
 ## What the build checks
 
-`npm run lint:meta-docs` runs five groups of rules on the pages under `docs/meta/` (the [record files](#record-files) excepted) and `.runner/rules/`, in `AGENTS.md` and in the agent definitions, inside code spans as well as outside. A references, shape or tasks finding fails the build. A size finding never does, on any page, and a content finding fails only on `AGENTS.md` and an agent definition: the rest are [hygiene](hygiene-checks.md) findings, which the lint does not print and `npm run hygiene` reports.
+`npm run lint:meta-docs` runs five groups of rules on the pages under `docs/meta/` (the [record files](#record-files) excepted), `runner/docs/` and `.runner/rules/`, in `AGENTS.md` and in the agent definitions, inside code spans as well as outside. A references, shape or tasks finding fails the build. A size finding never does, on any page, and a content finding fails only on `AGENTS.md` and an agent definition: the rest are [hygiene](hygiene-checks.md) findings, which the lint does not print and `npm run hygiene` reports.
 
 A change that retires a name (a file, a folder, a role, a concept) adds it to `RETIRED_TERMS` in the same commit, with what to say instead.
 
@@ -163,7 +163,7 @@ The `tasks` group checks the tags that [sections by task](#sections-by-task) des
 | `tag-targets` | tasks | A `runs` value that is no script in `package.json`, an `edits` glob that matches no tracked file, or an `adds` or `replaces` value that is no section of the general page |
 | `tag-shape` | tasks | A tag that is not directly under its heading or the heading's id line, or one with an unknown key, a repeated key or an empty value |
 | `procedure-calls` | tasks | An `npm run -s procedure -- …` call, in a code span or a fenced block, that names a page, a task or an id that does not exist. Skipped: a call with a flag or a placeholder (a word with an upper-case letter, an angle bracket or an ellipsis) |
-| `general-names` | tasks | A part of this project (a tool, script, page or folder of its own) that a page of the queue runner names: its procedure pages, `runner/agents/` and `runner/agent-rules.json` ([a project's rules](#project-rules)). `NAMES` in `scripts/lib/general-names.ts` lists them |
+| `general-names` | tasks | A part of this project (a tool, script, page or folder of its own) that a page of the queue runner names: `runner/docs/`, `runner/agents/` and `runner/agent-rules.json` ([a project's rules](#project-rules)). `NAMES` in `scripts/lib/general-names.ts` lists them |
 | `history` | content | A date, a unit id such as `P3 E2`, a duration or a token count in prose outside code |
 | `tool-output` | content | A code span that starts with a script's log prefix, `name: ` |
 | `restated` | content | A run of 12 words or more, within one line, that two pages share outside fenced code and generated blocks |

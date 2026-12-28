@@ -3,7 +3,7 @@
  * and the helper's LLM prompt on English with a reference translation, and checks how much of
  * the reference the helper suggests and how much of it the prompt actually shows.
  *
- * The baseline check and the baseline write hold the checkout's recall lock (scripts/lib/heavy-lock.mjs),
+ * The baseline check and the baseline write hold the checkout's read lock (runner/src/lib/heavy-lock.mjs),
  * so two of them never overlap and `unit-worktree merge` waits for them; a wait takes it shared.
  *
  * Sets, scored apart:
@@ -89,8 +89,8 @@ import { constructionRegistry } from "../src/grammar/registry.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { ENDING } from "../src/grammar/jobs.generated.js";
 import { listMarkdown } from "../src/markdown-files.js";
-import { clip } from "./lib/build-output.ts";
-import { holdRecallLock } from "./lib/heavy-lock.mjs";
+import { clip } from "./lib/clip.ts";
+import { holdReadLock } from "../runner/src/exports/locks.ts";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 
@@ -129,7 +129,7 @@ const cli = defineCli({
         "on the sentences both runs have. The per-set printout is skipped (the report file holds it): stdout carries only\n" +
         "the check's summary, each metric that moved with the first few sentences of each one past tolerance, and a closing\n" +
         "line naming the failing metrics; the full check, every sentence included, goes to tmp/logs/english-helper-check.log.\n" +
-        "Holds the checkout's recall lock",
+        "Holds the checkout's read lock",
     },
     "write-baseline": { type: "boolean", help: "save this run's headline metrics, and each sentence's share, for the sets it ran. Holds the recall lock" },
     unchecked: { type: "boolean", help: "with --write-baseline while --check is deferred: write anyway, after a measured helper change" },
@@ -153,7 +153,7 @@ if (CHECK_DEFERRED && writeBaseline && !flags.unchecked) {
   console.error("english-helper-recall --write-baseline: refused while --check is deferred (an unchecked write can record drift the change did not cause); pass --unchecked to write after a measured helper change");
   process.exit(1);
 }
-if (wait || check || writeBaseline) await holdRecallLock(REPO_ROOT, { shared: wait });
+if (wait || check || writeBaseline) await holdReadLock(REPO_ROOT, { shared: wait });
 if (wait) process.exit(0);
 const setArg = flags.set;
 const sets: readonly SetName[] = setArg === "all" ? SETS : [setArg as SetName];

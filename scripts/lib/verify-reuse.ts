@@ -17,7 +17,7 @@ import { mkdirSync, readFileSync, existsSync, rmSync, writeFileSync } from "node
 import { dirname, join } from "node:path";
 
 import type { GitRun } from "./git-run.ts";
-import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
+import { BACKLOG_ROOT, PLANS_ROOT } from "../../runner/src/exports/backlog-paths.ts";
 import { fileSharedRecord, readSharedRecord, STORE_GIT, treeInputsKey, VERIFY_STORE } from "./shared-store.ts";
 import type { ErrorKey } from "./verify.ts";
 

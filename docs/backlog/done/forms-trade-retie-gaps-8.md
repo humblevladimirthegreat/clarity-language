@@ -32,7 +32,7 @@ Written on 2026-12-28 by the trial of `forms-tree-trade-trial-8`, which traded `
 
 The scan of the lines the retie changed counts 8 beside the ninth run's 37: the 5 fronts of 1 and the 3 foreign spans of 4, all in grammar rows, none on a page. The name labels and the other lines of `forms-trade-retie-gaps-7` all moved or were listed.
 
-Not gaps: comments, endings in bold with no backticks, a page with a `retie: skip` line, the records of past text (`src/grammar/agent-rulings.tsv`, `scripts/lib/backlog-clusters-fixture.txt`), Markdown outside the walked folders, the quote of `phonology.md` in `src/grammar/sounds.ts` (160), whose syllables the page's own `review` lines name, and the pair `dramolx…` and `dramonx…` in `src/grammar/numeric-prefixes.ts` (1162, 1163), two claims alike but for the ending, which trade places.
+Not gaps: comments, endings in bold with no backticks, a page with a `retie: skip` line, the records of past text (`src/grammar/agent-rulings.tsv`, `runner/src/lib/backlog-clusters-fixture.txt`), Markdown outside the walked folders, the quote of `phonology.md` in `src/grammar/sounds.ts` (160), whose syllables the page's own `review` lines name, and the pair `dramolx…` and `dramonx…` in `src/grammar/numeric-prefixes.ts` (1162, 1163), two claims alike but for the ending, which trade places.
 
 ## Definition of Done
 

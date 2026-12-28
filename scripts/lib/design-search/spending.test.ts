@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { loadModels } from "../models/registry.js";
-import { INPUT_USD_PER_TOKEN } from "../token-report-story.js";
+import { INPUT_USD_PER_TOKEN } from "../../../runner/src/exports/spend.ts";
 import { callTokens, CostUnknownError, estimateCallUsd, guardSpend, helperUsd, logCall, OverCapError, SPENDING_CAP_USD, spentLine } from "./spending.js";
 
 describe("design-search spending guard", () => {

@@ -165,11 +165,11 @@ describe("CODE_CITES_ALLOW", () => {
 
 describe("citeNumber", () => {
   const STEPS = ["# Steps", "## The loop", "1. First.", "2. Second.", "## Rows", "- **Step 4. A labelled step.** Kept.", ""].join("\n");
-  const NUMBERED: CodeCiteTargets = { pages: [{ file: "docs/meta/procedures/queues.md", text: STEPS }], namesakes: [] };
+  const NUMBERED: CodeCiteTargets = { pages: [{ file: "runner/docs/queues.md", text: STEPS }], namesakes: [] };
   const flagged = (text: string, file = "src/a.ts") => citeNumber([{ file, text }], NUMBERED).map((f) => `${f.line} ${f.span}`);
   it("fails a cite of a meta page whose sentence names a step by its place in a list, before or after the cite", () => {
     assert.deepEqual(flagged("/** Waits (queues.md#the-loop, step 2). */"), ["1 queues.md#the-loop … step 2"]);
-    assert.deepEqual(flagged("// Step 2 of docs/meta/procedures/queues.md#the-loop says so."), ["1 docs/meta/procedures/queues.md#the-loop … Step 2"]);
+    assert.deepEqual(flagged("// Step 2 of runner/docs/queues.md#the-loop says so."), ["1 runner/docs/queues.md#the-loop … Step 2"]);
   });
   it("passes a number the section gives as a label, a row number, a number in another sentence, and a cite of no meta page", () => {
     assert.deepEqual(flagged("// (queues.md#rows, step 4)"), []);

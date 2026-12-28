@@ -1,6 +1,6 @@
 /**
  * The `general-names` rule of the meta-docs lint: a page of the queue runner holds for any project, so it names no part
- * of this one (docs/meta/meta-docs.md, *A project's rules*). It reads the general procedure pages, the general agents'
+ * of this one (docs/meta/meta-docs.md, *A project's rules*). It reads the runner's pages (`runner/docs/`), the general agents'
  * sources (`runner/agents/`) and the general short rules (`runner/agent-rules.json`). What a page may name is the
  * runner's: its commands, its pages and the settings. Everything else goes to `.runner/rules/` or `.runner/agents/`.
  */
@@ -8,26 +8,11 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
-import { GENERAL_DIR } from "./project-rules.ts";
+import { GENERAL_DIR, PAGE_SCRIPTS } from "../../runner/src/exports/procedures.ts";
+import { REPO_ROOT } from "../../src/repo-paths.ts";
 
-/** The runner's own commands, which its code and its pages may name. */
-export const RUNNER_SCRIPTS: ReadonlySet<string> = new Set([
-  "agent-rules", "backlog", "conduct", "fold-run-state", "handoff-check", "launch-driver", "optimization-ledger", "optimize",
-  "outline", "procedure", "run-queue", "run-story", "runner-ui", "setup", "token-report",
-]);
-
-/** The runner's commands that a person or an agent runs, and its code does not name. */
-const PAGE_SCRIPTS: ReadonlySet<string> = new Set([...RUNNER_SCRIPTS, "land", "machine-load", "record-runs", "run-queue-grants", "run-stats", "unit-cap", "unit-worktree", "usage-window"]);
-
-/** The procedure pages that are the runner's, by name: each is for any project. The others are this project's own. */
-export const GENERAL_PAGES: readonly string[] = [
-  "backlog", "backlog-store", "cloud-runs", "conducting", "decisions", "driver-session", "final-phase", "ideas",
-  "implementation-experiments", "optimizations", "planning", "queues", "refinement", "runner-ui", "runs", "session-builds",
-  "slots", "standing-epics", "stops",
-];
-
-/** The editor notes outside the procedures that are the runner's. */
-const GENERAL_NOTES: ReadonlySet<string> = new Set(["model-providers", "optimization-ledger", "project-settings", "run-recordings"]);
+/** The runner's pages, by name. */
+const GENERAL_PAGES: ReadonlySet<string> = new Set(readdirSync(join(REPO_ROOT, GENERAL_DIR)).map((name) => name.replace(/\.md$/, "")));
 
 /** What a general page may not name of this project, each a word or a path. */
 const NAMES: readonly RegExp[] = [
@@ -53,7 +38,7 @@ export function projectNames(text: string): { line: number; span: string }[] {
     const line = i + 1;
     const words = NAMES.flatMap((name) => [...raw.matchAll(name)].map((m) => m[0]));
     const scripts = [...raw.matchAll(SCRIPT)].filter((m) => !PAGE_SCRIPTS.has(m[1] ?? m[2]!)).map((m) => m[0]);
-    const links = [...raw.matchAll(LINK)].filter((m) => !GENERAL_NOTES.has(m[1]!) && !GENERAL_PAGES.includes(m[1]!)).map((m) => m[0]);
+    const links = [...raw.matchAll(LINK)].filter((m) => !GENERAL_PAGES.has(m[1]!)).map((m) => m[0]);
     return [...new Set([...words, ...scripts, ...links])].map((span) => ({ line, span: span.trim() }));
   });
 }
@@ -67,8 +52,7 @@ function runnerTexts(root: string): MetaPage[] {
 
 /** The `general-names` findings: each part of this project that a page of the runner names. */
 export function generalNames(pages: readonly MetaPage[], root: string): MetaFinding[] {
-  const general = new Set(GENERAL_PAGES.map((name) => `${GENERAL_DIR}/${name}.md`));
-  return [...pages.filter((page) => general.has(page.file)), ...runnerTexts(root)].flatMap(({ file, text }) =>
+  return [...pages.filter((page) => page.file.startsWith(`${GENERAL_DIR}/`)), ...runnerTexts(root)].flatMap(({ file, text }) =>
     projectNames(text).map(({ line, span }) => ({ file, line, rule: "general-names", span, note: "a page of the runner names no part of this project" })),
   );
 }

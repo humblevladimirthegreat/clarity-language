@@ -193,7 +193,7 @@ A retie changes the spelling of the same sense everywhere. Never bulk-replace ol
    A listed compound whose hook changes while its root stays (the *walk* + hook verbs of [`lexicon-compounds.csv`](../../../data/lexicon-compounds.csv), such as `owurolao` → `owurolae`) gets no map from `convert-word`. Write one under `tmp/state/` with a `compounds` list of `{ "oldStem", "newStem" }`, each stem the compound without its last letter, as [`src/retie/map.ts`](../../../src/retie/map.ts) reads it, and pass it to steps 2 and 3 as `npm run retie-docs -- --map PATH`.
 
 2. `npm run retie-docs` (dry run). When it prints `language name 👓 old → new`, also run `npm run rename-language` (dry run), then `-- --write`, in the same change.
-3. Commit, then `npm run retie-docs -- --write`, then commit again, so the rewrite's diff stands alone ([fence automated rewrites](conducting.md#fence-automated-rewrites)).
+3. Commit, then `npm run retie-docs -- --write`, then commit again, so the rewrite's diff stands alone ([fence automated rewrites](../../../runner/docs/conducting.md#fence-automated-rewrites)).
 4. `npm run build` and `npm test`, and read the review list and warnings.
 
 What the retie still leaves to a person (the language name, skipped pages, tests it cannot follow): [retie known issues](retie.md). Writing rules that keep pages retie-safe: [retie-safe writing](../grammar-docs.md#retie-safe-writing).

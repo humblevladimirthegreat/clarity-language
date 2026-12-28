@@ -30,7 +30,7 @@ Not findings:
 
 2. **For finding 2:** in `.claude/agents/phase-owner.md`, *Hand off at a cluster boundary*, after "finish your cluster, run its tests, commit, and stop": a cluster that betters a measure step by step (a time, a memory use) ends at its next commit after the warning, so hand off there with the measurements so far.
    - **Confidence:** medium
-   - **Tier:** `needs-user: the warning of scripts/hooks/context-threshold.mjs, which the owner gets at that moment, can carry it, so the sentence in the agent file fails the carrier rule: choose the warning or the sentence`
+   - **Tier:** `needs-user: the warning of runner/src/hooks/context-threshold.mjs, which the owner gets at that moment, can carry it, so the sentence in the agent file fails the carrier rule: choose the warning or the sentence`
    - **Probe:** `report /past the context (?:threshold|warning)/i`
 6. **For finding 6:** in `docs/backlog/stories/claims-advanced.md`, give the time item a margin: no part of the claims takes more than 10% longer than the build's slowest other job, in one build with no pass kept.
    - **Confidence:** medium-low

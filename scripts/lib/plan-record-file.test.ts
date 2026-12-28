@@ -11,7 +11,6 @@ import { fileURLToPath } from "node:url";
 import { writeLine, type RecordLine } from "../../src/plan/record.js";
 import { fakeMachine } from "./live-process-fake.ts";
 import { newRecord, openRecord, RecordRefused, writeWhole } from "./plan-record-file.ts";
-import { tsxChild } from "./tsx-child.ts";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const MODULE = new URL("./plan-record-file.ts", import.meta.url).href;
@@ -246,8 +245,7 @@ describe("a record that two programs want", () => {
   before(async () => {
     const file = join(folder(), "program.mjs");
     writeFileSync(file, PROGRAM);
-    const { command, args } = tsxChild(file);
-    for (let i = 0; i < 2; i++) programs.push(spawn(command, args, { cwd: ROOT, stdio: ["ignore", "inherit", "inherit", "ipc"] }));
+    for (let i = 0; i < 2; i++) programs.push(spawn(process.execPath, ["--import", "tsx", file], { cwd: ROOT, stdio: ["ignore", "inherit", "inherit", "ipc"] }));
     // A program that crashes answers with that, so no test waits for it.
     for (const program of programs) program.once("exit", () => program.emit("message", "it has ended"));
     await Promise.all(programs.map((program) => once(program, "message")));

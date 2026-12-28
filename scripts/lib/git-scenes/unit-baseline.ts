@@ -7,8 +7,8 @@ import { join } from "node:path";
 
 import { defineScenes, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
-import { busyFlock } from "../heavy-lock-fake.ts";
-import { heavyLockPath, holdHeavyLock, recordUnitOwner } from "../heavy-lock.mjs";
+import { busyFlock, recordUnitOwner } from "../../../runner/src/exports/testing.ts";
+import { heavyLockPath, holdHeavyLock } from "../../../runner/src/exports/locks.ts";
 import { forkCommit, readUnitBaseline, unitBaselinePath } from "../unit-baseline.ts";
 
 export const BASELINE = join("tmp", "state", "verify-baseline.json");

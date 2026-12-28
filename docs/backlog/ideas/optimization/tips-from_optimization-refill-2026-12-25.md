@@ -1,7 +1,7 @@
 # Tips from optimization-refill-2026-12-25
 
 **Status:** IDEA, 2026-12-26 (retro of `optimization-refill-2026-12-25.md`).
-**Related:** [a docs-only story](../../../../.runner/rules/conducting.md#docs-only), [the refill's work](../../../meta/procedures/standing-epics.md#refill-work), [`scripts/verify.ts`](../../../../scripts/verify.ts)
+**Related:** [a docs-only story](../../../../.runner/rules/conducting.md#docs-only), [the refill's work](../../../../runner/docs/standing-epics.md#refill-work), [`scripts/verify.ts`](../../../../scripts/verify.ts)
 
 One phase with four scouts, then the auditor: 4.7M weighted tokens, $15.16, 52 minutes for the phase. The owner's own work took 13 of those minutes and scout S1 took 39. The effort (`high`) fitted: the recipe is settled, and the owner ranks the candidates and writes the stories. Savings are estimates.
 
@@ -30,7 +30,7 @@ Below the threshold:
 
 ## Sketch
 
-1. **For finding 1:** in `docs/meta/procedures/conducting.md` (the paragraph after *A docs-only story*), widen the sentence that starts *A leaf runs each long check*: each long check or timing goes alone in its message, since the Bash calls of one message run one after another and the turn lasts their sum. A brief that asks for timings says so, to a `researcher` too.
+1. **For finding 1:** in `runner/docs/conducting.md` (the paragraph after *A docs-only story*), widen the sentence that starts *A leaf runs each long check*: each long check or timing goes alone in its message, since the Bash calls of one message run one after another and the turn lasts their sum. A brief that asks for timings says so, to a `researcher` too.
    - **Confidence:** medium
    - **Tier:** unattended
    - **Probe:** `hook long-turn`

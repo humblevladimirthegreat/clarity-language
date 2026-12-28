@@ -59,4 +59,4 @@ Both go in the epic's table of stories. With no gap, neither is written, and the
 - The lines the retie changed were scanned for words it left without a `review` line, and the report gives their count beside the tenth run's 8 lines (all in grammar rows).
 - Every gap is in a story of `forms-from-rows.md`, and a next trial waits on those stories; or there is no gap, and the report says so.
 - Nothing of the trade is merged, and the scratch worktree is removed.
-- `npm test -- scripts/backlog.test.ts` and `npm run verify -- --changed` pass after the last edit.
+- `npm test -- runner/src/backlog.test.ts` and `npm run verify -- --changed` pass after the last edit.

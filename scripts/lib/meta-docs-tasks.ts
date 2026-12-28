@@ -14,8 +14,7 @@ import { gitRaw, type GitRun } from "./git-run.ts";
 import { commandRefs } from "./meta-docs-commands.ts";
 import { recordFor } from "./meta-docs-shape.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
-import { pageLoads, type ProcedurePage, type Tag } from "./procedure-sections.ts";
-import { generalFileOf, parseTogether, rulesProblems } from "./project-rules.ts";
+import { generalFileOf, pageLoads, parseTogether, type ProcedurePage, rulesProblems, type Tag } from "../../runner/src/exports/procedures.ts";
 
 /** The task size records, repo-relative: the ratchet that `--record` writes. */
 export const TASK_SIZES_FILE = "scripts/lib/meta-docs-task-sizes.json";
@@ -154,7 +153,7 @@ export function taskSize(pages: readonly MetaPage[], records: TaskSizeRecords["p
   return out;
 }
 
-/** What one `procedure` call comes to: the exit code of `runProcedure` (scripts/procedure.ts) and its stderr lines. */
+/** What one `procedure` call comes to: the exit code of `runProcedure` (runner/src/procedure.ts) and its stderr lines. */
 export interface ProcedureOutcome {
   code: number;
   errors: readonly string[];

@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" bash",
+            "command": "node \"$CLAUDE_PROJECT_DIR/runner/src/hooks/launch.mjs\" bash",
             "timeout": 10
           }
         ]
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" guard-long-read",
+            "command": "node \"$CLAUDE_PROJECT_DIR/runner/src/hooks/launch.mjs\" guard-long-read",
             "timeout": 10
           }
         ]
@@ -26,12 +26,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" deny-run-queue",
+            "command": "node \"$CLAUDE_PROJECT_DIR/runner/src/hooks/launch.mjs\" deny-run-queue",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" procedure-at-edit",
+            "command": "node \"$CLAUDE_PROJECT_DIR/runner/src/hooks/launch.mjs\" procedure-at-edit",
             "timeout": 10
           }
         ]
@@ -41,17 +41,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" deny-generic-agent",
+            "command": "node \"$CLAUDE_PROJECT_DIR/runner/src/hooks/launch.mjs\" deny-generic-agent",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" model-override",
+            "command": "node \"$CLAUDE_PROJECT_DIR/runner/src/hooks/launch.mjs\" model-override",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" nudge-leaf-cap",
+            "command": "node \"$CLAUDE_PROJECT_DIR/runner/src/hooks/launch.mjs\" nudge-leaf-cap",
             "timeout": 10
           }
         ]
@@ -61,7 +61,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" grant-run-queue",
+            "command": "node \"$CLAUDE_PROJECT_DIR/runner/src/hooks/launch.mjs\" grant-run-queue",
             "timeout": 10
           }
         ]
@@ -72,7 +72,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" grant-run-queue",
+            "command": "node \"$CLAUDE_PROJECT_DIR/runner/src/hooks/launch.mjs\" grant-run-queue",
             "timeout": 10
           }
         ]
@@ -84,12 +84,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" count-calls",
+            "command": "node \"$CLAUDE_PROJECT_DIR/runner/src/hooks/launch.mjs\" count-calls",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" context-threshold",
+            "command": "node \"$CLAUDE_PROJECT_DIR/runner/src/hooks/launch.mjs\" context-threshold",
             "timeout": 10
           }
         ]
@@ -99,7 +99,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" diagnose-background",
+            "command": "node \"$CLAUDE_PROJECT_DIR/runner/src/hooks/launch.mjs\" diagnose-background",
             "timeout": 10
           }
         ]

@@ -61,7 +61,7 @@ The realizer's rules live in family files, one file per family, so the files tha
 - A choice with a condition, a rewrite or a label names its function in `prefer.realize`, which `REALIZE_FNS` ([`realize-fns.ts`](../../src/realize/realize-fns.ts)) ties to its function and to a `why`, one line on why it stays code, as the parser's [`PREDICATE_FNS`](grammar-tables.md#functions-that-stay) does (`src/realize/realize-fns.test.ts`).
 - The reader puts `wohevem` ([knowing.md#when-unsure](../grammar/beginner/knowing.md#when-unsure)) on the frame of the word it marks, as an `unpicked` detail. A word writer passes the frame through `unpickedPieces` in `src/realize/unpicked.ts`, so the marker's word goes right before the marked word, in the same unit; before the tie `zoem` or a hooked join on `-m`, the marker is in the list part's `details` and goes right before the join word (`src/realize/unpicked.test.ts`). A writer that does not do this leaves the frame as a `noRule` gap.
 - A leaf's candidate forms keep the leaf families' order, and a family that marks its forms `last` stops the families after it, so the order changes what a leaf spells as. A new family takes a free order number between its neighbors, and `tableOf` sorts the families by number and throws when two share one (`src/realize/tables.test.ts`).
-- Only the tool writes a `*.generated.ts` file: a unit runs `--write` in its worktree so that its own checks see its entries, and never stages the output ([commits](procedures/conducting.md#commits)).
+- Only the tool writes a `*.generated.ts` file: a unit runs `--write` in its worktree so that its own checks see its entries, and never stages the output ([commits](../../runner/docs/conducting.md#commits)).
 
 **Adding a family.**
 

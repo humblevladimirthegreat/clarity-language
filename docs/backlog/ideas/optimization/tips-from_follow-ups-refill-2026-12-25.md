@@ -1,7 +1,7 @@
 # Tips from follow-ups-refill-2026-12-25
 
 **Status:** IDEA, 2026-12-28 (retro of `follow-ups-refill-2026-12-25.md`).
-**Related:** [the item reader](../../../../scripts/lib/backlog-standing.ts), [ideas](../../../meta/procedures/ideas.md)
+**Related:** [the item reader](../../../../runner/src/lib/backlog-standing.ts), [ideas](../../../../runner/docs/ideas.md)
 
 One phase and an audit, no subagents: 1.0M weighted tokens, $3.55, about 10 minutes, for 169 items sorted into six stories and three ideas. The effort (`high`) fitted. The story did not run far from its size. Savings are estimates.
 
@@ -20,7 +20,7 @@ Not findings:
 
 ## Sketch
 
-1. **For finding 1:** in `docs/backlog/epics/follow-ups.md`, *The stories*, step 2, and the same words for `S.md` in step 3: quote each item verbatim, except that a relative link's target gains one `../` in a story (as many as the folder needs in `S.md` or an idea). This holds only once `itemKey` in `scripts/lib/backlog-standing.ts` leaves out the leading `../` of a link's target, which the item this run added to `docs/backlog/follow-ups.md` asks for, so make both changes together. High confidence. Saves about 67k and half a minute in a refill that meets such an item.
+1. **For finding 1:** in `docs/backlog/epics/follow-ups.md`, *The stories*, step 2, and the same words for `S.md` in step 3: quote each item verbatim, except that a relative link's target gains one `../` in a story (as many as the folder needs in `S.md` or an idea). This holds only once `itemKey` in `runner/src/lib/backlog-standing.ts` leaves out the leading `../` of a link's target, which the item this run added to `docs/backlog/follow-ups.md` asks for, so make both changes together. High confidence. Saves about 67k and half a minute in a refill that meets such an item.
    - **Tier:** needs-user: it changes an epic's step, and which items a prune removes
    - **Probe:** `phase-owner: bash /grep[^;&|]*(?:itemKey|pruneQuoted|quotedItems)[^;&|]*scripts\/lib/`
 

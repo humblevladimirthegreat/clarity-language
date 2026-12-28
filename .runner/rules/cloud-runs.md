@@ -5,7 +5,7 @@
 <!-- when: adds=the-routine -->
 
 - **Name.** The routine on claude.ai is named `ageben run-story`.
-- **Keys.** In the main checkout's `.env`, the routine's id is `AGEBEN_ROUTINE_ID` and its token is `AGEBEN_ROUTINE_TOKEN`.
+- **Keys.** The routine's id and its token are in the main checkout's `.env`, under the two keys that `.env.example` lists for `run-story --in-cloud`.
 
 ## The real cloud run
 <a id="real-cloud-run"></a>

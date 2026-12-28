@@ -1,7 +1,7 @@
 # Tips from claims-not-follow
 
 **Status:** IDEA, 2026-12-27 (retro of `claims-not-follow.md`).
-**Related:** [the phase owner](../../../../.claude/agents/phase-owner.md), [the edit-time hook](../../../../scripts/hooks/procedure-at-edit.mjs)
+**Related:** [the phase owner](../../../../.claude/agents/phase-owner.md), [the edit-time hook](../../../../runner/src/hooks/procedure-at-edit.mjs)
 
 Two phases, two researchers: 4.1M weighted tokens, $12.70, 83 minutes. The effort (`xhigh`) fitted: a claim that something does not follow also holds when the solver fails to read the question, so a wrong guard would pass every check. The story ran its forecast of 2 phases. Savings are estimates.
 
@@ -26,7 +26,7 @@ Not findings:
 
 2. **For finding 2, the heap cap:** apply OPT-240, whose trigger this run met. Its sentence for `.claude/agents/phase-owner.md` should name what to hold back, a sweep of memory flags or limits, and leave out profiles of where the time goes, since the CPU profile here led to the design. It goes in as OPT-240, not as a second entry.
    - **Confidence:** medium, on two runs
-   - **Tier:** `needs-user: a warning in scripts/hooks/procedure-at-edit.mjs, on a command with one of the two memory flags, can carry it, so the sentence in the agent file fails the carrier rule: choose the warning or the sentence`
+   - **Tier:** `needs-user: a warning in runner/src/hooks/procedure-at-edit.mjs, on a command with one of the two memory flags, can carry it, so the sentence in the agent file fails the carrier rule: choose the warning or the sentence`
    - **Probe:** `phase-owner: bash /--max-semi-space-size|--max-old-space-size|--heap-prof/`
 3. **For finding 2, the repeated rounds:** in `.claude/agents/phase-owner.md`, beside the rule on running a one-off script on a few cases: when a timing runs again with one thing changed, leave out each round and variant that the last run already settled.
    - **Confidence:** medium-low, on one run

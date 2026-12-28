@@ -1,0 +1,731 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "ccfa5eb779b9af4e",
+  "scenes": {
+    "dates": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/ideas/i.md": "# i\n",
+          "docs/backlog/stories/a.md": "two\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": true,
+          "out": "\u00001793534400\n\ndocs/backlog/stories/a.md\n\u00001788264000\n\ndocs/backlog/stories/a.md\n",
+          "tree": "0cd62efe96b6fe65"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-M",
+            "--diff-filter=AR",
+            "--name-status",
+            "--format=%x00%ct"
+          ],
+          "ok": true,
+          "out": "\u00001793534400\n\nR100\told/i.md\tdocs/backlog/ideas/i.md\n\u00001788264000\n\nA\tdocs/backlog/stories/a.md\nA\told/i.md\n",
+          "tree": "0cd62efe96b6fe65"
+        }
+      ]
+    },
+    "recheck": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/epics/e.md": "# e\n\n**Status:** READY\n\n",
+          "docs/backlog/epics/f.md": "# f\n\n**Status:** READY\n\n",
+          "docs/backlog/epics/r.md": "# r\n\n**Status:** REFINING\n\n",
+          "docs/backlog/rejected/x.md": "# x\n",
+          "docs/backlog/stories/a.md": "---\n{\n  \"epic\": \"e.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n\n",
+          "docs/backlog/stories/b.md": "---\n{\n  \"epic\": \"f.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n\n",
+          "docs/backlog/stories/c.md": "---\n{\n  \"epic\": \"r.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n\n",
+          "docs/backlog/stories/d.md": "---\n{\n  \"epic\": \"x.md\",\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null\n}\n---\nThe part.\n\n## Definition of Done\n\n- The part is done.\n\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": true,
+          "out": "\u00001794312000\n\ndocs/backlog/stories/a.md\ndocs/backlog/stories/b.md\ndocs/backlog/stories/c.md\ndocs/backlog/stories/d.md\n",
+          "tree": "ab32032940c47c9d"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/e.md",
+            "docs/backlog/epics/f.md",
+            "docs/backlog/epics/r.md"
+          ],
+          "ok": true,
+          "out": "\u00001795176000\n\ndocs/backlog/epics/e.md\n\u00001793534400\n\ndocs/backlog/epics/e.md\ndocs/backlog/epics/f.md\ndocs/backlog/epics/r.md\n",
+          "tree": "ab32032940c47c9d"
+        }
+      ]
+    },
+    "skipRetro": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "785e4fbefc3a5f23"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/e.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "785e4fbefc3a5f23"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "785e4fbefc3a5f23"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/e.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "785e4fbefc3a5f23"
+        }
+      ]
+    },
+    "noDefinitionOfDone": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "bcf6144f53d78763"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/e.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "bcf6144f53d78763"
+        }
+      ]
+    },
+    "noPriority": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/backlog/ideas/new.md": "# new\n",
+          "docs/backlog/ideas/old.md": "# old\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8e9f935d6addfad6"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/empty.md",
+            "docs/backlog/epics/n.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8e9f935d6addfad6"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "-M",
+            "--diff-filter=AR",
+            "--name-status",
+            "--format=%x00%ct"
+          ],
+          "ok": true,
+          "out": "\u00001796040000\n\nA\tdocs/backlog/ideas/new.md\n\u00001790856000\n\nA\tdocs/backlog/ideas/old.md\n",
+          "tree": "8e9f935d6addfad6"
+        }
+      ]
+    },
+    "finished": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "e003143e691242a0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/empty.md",
+            "docs/backlog/epics/fin.md",
+            "docs/backlog/epics/kept.md",
+            "docs/backlog/epics/open.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "e003143e691242a0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "496362357d57d879"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/empty.md",
+            "docs/backlog/epics/fin.md",
+            "docs/backlog/epics/kept.md",
+            "docs/backlog/epics/open.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "496362357d57d879"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "d8a6b1d10e26f9b0"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/empty.md",
+            "docs/backlog/epics/fin.md",
+            "docs/backlog/epics/kept.md",
+            "docs/backlog/epics/open.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "d8a6b1d10e26f9b0"
+        }
+      ]
+    },
+    "blocked": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "ccd1b0933457c487"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/e.md",
+            "docs/backlog/epics/f.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "ccd1b0933457c487"
+        }
+      ]
+    },
+    "sizes": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "903a4f173948b76e"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/e.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "903a4f173948b76e"
+        }
+      ]
+    },
+    "standing": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "adf105c514b50393"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/s.md",
+            "docs/backlog/epics/t.md",
+            "docs/backlog/epics/u.md",
+            "docs/backlog/epics/v.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "adf105c514b50393"
+        }
+      ]
+    },
+    "awaiting": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "449e510d5c81814a"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/e.md",
+            "docs/backlog/epics/s.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "449e510d5c81814a"
+        }
+      ]
+    },
+    "agentSet": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {}
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "2040d4df4b7d987f"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/e.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "2040d4df4b7d987f"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/stories"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "2040d4df4b7d987f"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "log",
+            "--relative",
+            "--format=%x00%ct",
+            "--name-only",
+            "--fixed-strings",
+            "--invert-grep",
+            "--grep=backlog: migrate --write, the stories' state and the epics' priorities are in the store",
+            "--grep=backlog: every epic in one folder, ready or refining by its Status keyword",
+            "--",
+            "docs/backlog/epics/e.md"
+          ],
+          "ok": false,
+          "out": "fatal: your current branch 'main' does not have any commits yet",
+          "reason": "other",
+          "tree": "2040d4df4b7d987f"
+        }
+      ]
+    }
+  }
+}

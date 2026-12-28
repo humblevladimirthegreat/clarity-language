@@ -9,7 +9,7 @@ import { dirname, relative, resolve } from "node:path";
 import { invariant } from "../../src/assert.js";
 import { hasErrnoCode } from "../../src/fs-required.js";
 import { readLines, writeLine, type RecordLine } from "../../src/plan/record.js";
-import { type Holder, holderOf, holderState, type Machine, realMachine, stillHeld } from "./live-process.mjs";
+import { type Holder, holderOf, holderState, type Machine, realMachine, stillHeld } from "./live-process.ts";
 
 /** A record's file, held by this program alone until it is closed. */
 export type RecordFile = { lines: readonly RecordLine[]; write: (line: RecordLine) => void; close: () => void };

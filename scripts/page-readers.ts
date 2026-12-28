@@ -42,7 +42,7 @@ import { GRAMMAR_DIR, readData, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import * as pageContracts from "../src/page-contracts.ts";
 import { coversPage, type PageContract } from "../src/page-contracts.ts";
-import { clip } from "./lib/build-output.ts";
+import { clip } from "./lib/clip.ts";
 import { pageKeyFile, pageKeyOf, resolveLinkPage } from "./lib/link-rewrite.ts";
 import { importersOf, projectSourceFiles, readProject, readSiteAliases } from "./lib/deps.ts";
 import {
@@ -175,7 +175,8 @@ const WHOLE_SITE = [
   "scripts/forms.ts",
   "scripts/free-english-diff-guard.ts",
   "scripts/free-english-review.ts",
-  "scripts/hooks/procedure-at-edit.mjs",
+  "scripts/hooks/edit-advice.mjs",
+  "scripts/hooks/summary-notes.mjs",
   "scripts/lib/build-job-cache.ts",
   "scripts/lib/changed-scope.ts",
   "scripts/lib/design-search/count-rows.ts",
@@ -183,7 +184,7 @@ const WHOLE_SITE = [
   "scripts/lib/full-check-output.ts",
   "scripts/lib/guess-test/ask.ts",
   "scripts/lib/guess-test/taught.ts",
-  "scripts/lib/git-line-stats.ts",
+  "runner/src/lib/git-line-stats.ts",
   "scripts/lib/grammar-git.ts",
   "scripts/lib/grammar-rows-impact.ts",
   "scripts/lib/grammar-rows-own-text.ts",
@@ -241,7 +242,7 @@ function newReaders(): string[] {
   return projectSourceFiles(REPO_ROOT)
     .map(rel)
     // A git scene (scripts/lib/git-scenes/) is a test's fixture: the paths it names are files of its temp repo.
-    .filter((f) => !/\.test\.[cm]?[jt]s$/.test(f) && !f.startsWith("scripts/lib/git-scenes/") && !f.endsWith(".d.ts") && !/\.timestamp-\d+/.test(f) && !covered.has(f))
+    .filter((f) => !/\.test\.[cm]?[jt]s$/.test(f) && !/^(?:scripts|runner\/src)\/lib\/git-scenes\//.test(f) && !f.endsWith(".d.ts") && !/\.timestamp-\d+/.test(f) && !covered.has(f))
     .filter((f) => namesGrammarPath(f, readFileSync(join(REPO_ROOT, f), "utf8")))
     .sort();
 }

@@ -1,7 +1,7 @@
 # Tips from forms-job-role-letters-rows
 
 **Status:** IDEA, 2026-12-22.
-**Related:** `scripts/engine-diff.ts`, `scripts/lib/engine-diff-record.ts`, `scripts/hooks/context-threshold.mjs`, the optimization ledger (OPT-065, OPT-071, OPT-115, OPT-123).
+**Related:** `scripts/engine-diff.ts`, `scripts/lib/engine-diff-record.ts`, `runner/src/hooks/context-threshold.mjs`, the optimization ledger (OPT-065, OPT-071, OPT-115, OPT-123).
 
 One phase, 107 min, 8.5M weighted, $22.14. The phase owner plus three workers: C1 and C3 ran side by side, then C2 alone (37 min, the slowest subagent on the 79-min critical path).
 

@@ -33,7 +33,7 @@ export const ENGINE_DIRS = ["src/forms", "src/parse", "src/interpret", "src/real
  */
 export const MIN_LENGTH = 3;
 /** The folders read for a list of ending letters: all code, since a flashcard or an English helper row reads endings too. */
-export const ENDING_DIRS = ["src", "scripts"];
+export const ENDING_DIRS = ["src", "scripts", "runner/src"];
 const MARKER = /\/\/\s*form:(.*)$/;
 /** The word grammar, which the lint reads as a grammar rather than as code. */
 export const WORD_GRAMMAR = "src/forms/word.peggy";

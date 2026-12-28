@@ -8,9 +8,9 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
-import { clipTo } from "./build-output.ts";
+import { clipTo } from "./clip.ts";
 import type { TreeCode } from "./full-check-passes.ts";
-import { LOW_MEMORY } from "./heavy-lock.mjs";
+import { LOW_MEMORY } from "../../runner/src/exports/locks.ts";
 import { stripAnsi } from "./verify.ts";
 
 /** What names a failing case on its check's command line: the kind of name, and any one of the values that asks it again. */

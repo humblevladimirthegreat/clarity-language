@@ -8,7 +8,6 @@ import { fileURLToPath } from "node:url";
 
 import { replay } from "../lib/git-replay.ts";
 import { SCENES } from "../lib/git-scenes/install.ts";
-import { gitAttributeDrivers } from "./attributes.ts";
 import { DRIVERS } from "./install.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -52,7 +51,8 @@ describe("merge-drivers install", () => {
 
   it("installs every driver .gitattributes names, from npm's prepare script", () => {
     const attributes = readFileSync(join(ROOT, ".gitattributes"), "utf8");
-    assert.deepEqual(gitAttributeDrivers(attributes).sort(), DRIVERS.map((d) => d.name).sort());
+    const named = new Set([...attributes.matchAll(/^[^#\s].*\smerge=([\w-]+)/gm)].map((m) => m[1]!).filter((name) => !["text", "binary", "union"].includes(name)));
+    assert.deepEqual([...named].sort(), DRIVERS.map((d) => d.name).sort());
     const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> };
     assert.equal(pkg.scripts["prepare"], "node scripts/merge-drivers/install.mjs");
   });

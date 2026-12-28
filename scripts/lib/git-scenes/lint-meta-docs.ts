@@ -12,7 +12,7 @@ import type { MetaPage } from "../meta-docs-types.ts";
 
 /** This checkout's pages, from its tree rather than git's listing: what the rules read, not what git tracks. */
 function repoPages(): MetaPage[] {
-  const files = ["", ".claude/agents", "docs/meta", "docs/meta/procedures"].flatMap((dir) =>
+  const files = ["", ".claude/agents", "docs/meta", "docs/meta/procedures", "runner/docs"].flatMap((dir) =>
     readdirSync(join(REPO_ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.isFile() ? [dir ? `${dir}/${e.name}` : e.name] : [])),
   );
   return files
@@ -29,7 +29,7 @@ export const SCENES = defineScenes("lint-meta-docs", {
    * No spec is read: running every script's `--help=json` belongs to the lint.
    */
   stamps: {
-    repo: { files: { "package.json": '{ "scripts": {} }\n', "scripts/a.ts": "// see docs/meta/glosses.md#nope\nexport const A = 1;\n" } },
+    repo: { files: { "package.json": '{ "scripts": {} }\n', "runner/src/b.ts": "export {};\n", "scripts/a.ts": "// see docs/meta/glosses.md#nope\nexport const A = 1;\n" } },
     run: ({ root, gitRaw }) => {
       // An empty `src`, which the tree records no file of: the identifiers rule lists it.
       mkdirSync(join(root, "src"), { recursive: true });

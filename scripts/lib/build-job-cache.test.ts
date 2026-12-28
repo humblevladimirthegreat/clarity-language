@@ -2,14 +2,14 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { after, beforeEach, describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { BUILD_JOBS, SEED_PRELOAD, seededJob, splitParts, type BuildJob } from "./build-jobs.ts";
 import { exampleView } from "./example-view.ts";
-import { openRecording, planJobs, recordedReason, recordOf, saveResults, type JobRecord, type JobRecords, type JobRun } from "./build-job-cache.ts";
-import { blobHash } from "./test-cache.ts";
+import { openRecording, planJobs, recordedReason, recordOf, RESULTS_FILE, saveResults, SCANS_FILE, type JobRecord, type JobRecords, type JobRun } from "./build-job-cache.ts";
+import { blobHash, RESULTS_FILE as TEST_RESULTS_FILE, SCANS_FILE as TEST_SCANS_FILE } from "./test-cache.ts";
 import { importSpecifiers } from "./test-imports.ts";
 import type { GitRun } from "./git-run.ts";
 
@@ -40,6 +40,12 @@ const PUBLISH: BuildJob = {
 const JOBS = [LINT, PUBLISH];
 
 describe("the build job cache", () => {
+  it("is among the files a story's merge hands back to the main checkout", () => {
+    const { worktrees } = JSON.parse(readFileSync(join(REPO_ROOT, ".runner/project-added.json"), "utf8")) as { worktrees: { handBack: string[] } };
+    const kept = [RESULTS_FILE, SCANS_FILE, TEST_RESULTS_FILE, TEST_SCANS_FILE].map((file) => relative(REPO_ROOT, resolve(REPO_ROOT, file)));
+    assert.deepEqual(kept.filter((file) => !worktrees.handBack.includes(file)), []);
+  });
+
   const root = mkdtempSync(join(tmpdir(), "build-job-cache-"));
   after(() => rmSync(root, { recursive: true, force: true }));
   const write = (path: string, text: string): void => {

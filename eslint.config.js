@@ -7,6 +7,7 @@ import vueParser from 'vue-eslint-parser'
 const componentFiles = ['docs/grammar/.vitepress/components/**/*.vue']
 // The code: stock rules that tsc and the repo's own lints (scripts/lint-*.ts) do not cover, each one the code
 // follows by habit, so a finding is a slip. No type information: these rules need none.
+// The runner has rules of its own, `runner/eslint.config.js`, which eslint finds as the config nearest its files.
 const codeFiles = ['scripts/**/*.{ts,mjs}', 'src/**/*.ts']
 
 export default [

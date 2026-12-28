@@ -9,7 +9,7 @@ import { listsOf } from "../src/argument/lists.js";
 import { defineCli } from "../src/define-cli.mjs";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
-import { clip } from "./lib/build-output.js";
+import { clip } from "./lib/clip.js";
 
 /** A report longer than this many lines goes to a log file. */
 const LONG_LINES = 80;

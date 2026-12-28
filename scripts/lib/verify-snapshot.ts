@@ -28,14 +28,13 @@
  */
 import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 
-import { endTrimmed, type GitRun } from "./git-run.ts";
+import type { GitRun } from "./git-run.ts";
 import { PLAN_ONLY_PATHS, RECORD_KINDS, reusable, type SavedRecords, type TreeState } from "./engine-diff-record.ts";
-import { holdHarnessLock, holdHeavyLock, mainCheckoutRoot } from "./heavy-lock.mjs";
-import { seedWorktree } from "./seed-worktree.ts";
+import { holdHarnessLock, holdHeavyLock } from "../../runner/src/exports/locks.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, readSharedRecord, STORE_GIT, treeInputsKey } from "./shared-store.ts";
-import { SNAPSHOT_SUFFIX } from "./wave-active.ts";
+import { makeSnapshot, removeSnapshot, SNAPSHOT_SUFFIX } from "../../runner/src/exports/worktrees.ts";
 
 /** The command that builds the baseline in the snapshot; the default when unset. */
 export const SNAPSHOT_BUILD_ENV = "VERIFY_SNAPSHOT_BUILD";
@@ -48,7 +47,7 @@ export const SNAPSHOT_NEEDS_ENV = "VERIFY_SNAPSHOT_NEEDS";
 /** Set for the snapshot's build: the checkout it builds for, which its full run names in the shared store. */
 export const SNAPSHOT_OF_ENV = "VERIFY_SNAPSHOT_OF";
 
-// One `node` with the tsx loader (scripts/lib/tsx-child.ts), with no launcher process above it.
+// One `node` with the tsx loader (runner/src/lib/tsx-child.ts), with no launcher process above it.
 const DEFAULT_BUILD = "node --import tsx scripts/verify.ts --baseline";
 const DEFAULT_SAVE = "node --import tsx scripts/engine-diff.ts --save";
 const BASELINE_REL = "tmp/state/verify-baseline.json";
@@ -96,37 +95,6 @@ function realSys(): SnapshotSys {
     spawnShell: (command, cwd, env) => spawn("sh", ["-c", command], { cwd, env, stdio: "inherit" }),
     signals: process,
   };
-}
-
-/**
- * The snapshot worktree of the checkout at `root`: `tmp/worktrees/<checkout folder><suffix>` of the main checkout, by
- * default `<checkout folder>.baseline`. A suffix ends in `.baseline` (SNAPSHOT_SUFFIX), so no snapshot is a unit worktree.
- */
-export function snapshotPath(root: string, git: GitRun = STORE_GIT, suffix: string = SNAPSHOT_SUFFIX): string {
-  // mainCheckoutRoot reads a path whole, and `git` (STORE_GIT) gives stdout with its last newline.
-  return join(mainCheckoutRoot(root, endTrimmed(git)) ?? root, "tmp", "worktrees", `${basename(root)}${suffix}`);
-}
-
-/** Removes the checkout's snapshot worktree of `suffix` (snapshotPath), and git's entry for it, if either is there. */
-export function removeSnapshot(root: string, git: GitRun = STORE_GIT, suffix: string = SNAPSHOT_SUFFIX): void {
-  const path = snapshotPath(root, git, suffix);
-  const remove = () => git(root, "worktree", "remove", "--force", "--force", path);
-  const removed = remove();
-  rmSync(path, { recursive: true, force: true });
-  if (removed.ok) return;
-  // Best-effort cleanup: git refuses when no snapshot is there, or when its folder is damaged. With the folder gone it
-  // drops the entry alone, and never another worktree's, as `git worktree prune` would (worktree-gc.ts says why).
-  void remove();
-}
-
-/** Makes the checkout's snapshot worktree of `suffix` (snapshotPath) of commit `head`, seeded; first removes one a killed run left behind. */
-export function makeSnapshot(root: string, head: string, git: GitRun = STORE_GIT, suffix: string = SNAPSHOT_SUFFIX): string {
-  removeSnapshot(root, git, suffix);
-  const path = snapshotPath(root, git, suffix);
-  mkdirSync(dirname(path), { recursive: true });
-  if (!git(root, "worktree", "add", "--quiet", "--detach", path, head).ok) throw new Error(`git worktree add ${path} ${head} failed in ${root}`);
-  seedWorktree(root, path);
-  return path;
 }
 
 /** HEAD's sha in the checkout at `root`. */

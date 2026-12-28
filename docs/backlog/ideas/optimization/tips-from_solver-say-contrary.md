@@ -17,7 +17,7 @@ Time finding:
 
 ## Sketch
 
-2. **Say that a story whose fix is already on `main` is docs-only.** In `docs/meta/procedures/conducting.md#docs-only`, one sentence: when the map shows that `main` already holds the fix and its test, the story becomes docs-only; the owner proves the items about behavior with their own commands, and `npm run verify -- --since main` stands for its `npm test` and full `verify` items. Confidence: medium.
+2. **Say that a story whose fix is already on `main` is docs-only.** In `runner/docs/conducting.md#docs-only`, one sentence: when the map shows that `main` already holds the fix and its test, the story becomes docs-only; the owner proves the items about behavior with their own commands, and `npm run verify -- --since main` stands for its `npm test` and full `verify` items. Confidence: medium.
    - **Tier:** needs-user: it lets a phase skip a full check that its Definition of Done names
    - **Probe:** `phase-owner: report /^No code changed/`
 

@@ -31,6 +31,7 @@ A lint does not belong here, since what it finds is most often the edit just mad
 | `round-trip-variants` | [variants](realizer.md#variants) | the doc examples' own round trip, in `npm test` |
 | `goal-slices` | [what a slice saves](knowledge-store.md#slice-measure) | one goal for each verdict, in `npm test` |
 | `word-diff` | [the differential test](form-tables.md#word-grammar) | three of the reversed choices, in `npm test` |
+| `runner-alone` | [the runner's edge](code-layout.md#runner-edge) | the same tests on this project's settings, in `npm test` |
 
 - **`no-cache-build`** marks a failure as the cache's fault when the keys the caches held before the run would have skipped that job or test. The fix is then the key or the record, as well as what failed.
 - **`read-records`** makes each test's record of what it reads again, and fails on a file the test's key by the record in git [does not lead to](test-caches.md#result-cache): a change to that file skips the test. A build job is not compared, since each run of it [records itself](test-caches.md#build-job-cache) and no record of it is in git. A file that only the old record names is no failure, and neither is one that every key holds or that git ignores. It leaves out a test with no key, which always runs, and it puts the record file back.
@@ -47,7 +48,7 @@ A lint does not belong here, since what it finds is most often the edit just mad
 
 A pass speaks for one commit's code, so the command refuses a run on any other code, and a checkout that has changed since. Files under `docs/plans/` and `docs/backlog/` do not count as code. So run the checks before the branch's first change, and write only stories and plans before you save.
 
-How old the oldest pass is shows wherever a refill of the epic can be started ([how old the last passes are](procedures/standing-epics.md#passes-age)), and [a release](releases.md#releasing) warns once it is more than 14 days old or a check never passed.
+How old the oldest pass is shows wherever a refill of the epic can be started ([how old the last passes are](../../runner/docs/standing-epics.md#passes-age)), and [a release](releases.md#releasing) warns once it is more than 14 days old or a check never passed.
 
 ## Which merge broke it
 <a id="blame"></a>

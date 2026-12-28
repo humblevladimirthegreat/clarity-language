@@ -17,7 +17,7 @@
 // prints every job's full output. BUILD_OFFLINE=1 (set by .claude/cloud-setup-script.sh) builds the
 // site without downloading the CMU dictionary when it isn't cached (docs/grammar/.vitepress/config.ts).
 // One build at a time per orchestrator checkout and its unit worktrees: it runs under that checkout's
-// heavy lock (scripts/lib/heavy-lock.mjs), and SIGINT / SIGTERM stop its jobs too.
+// heavy lock (runner/src/lib/heavy-lock.mjs), and SIGINT / SIGTERM stop its jobs too.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -27,9 +27,8 @@ import { defineCli } from "../src/define-cli.mjs";
 import { buildFooter, exitNote } from "./lib/build-output.ts";
 import { BUILD_JOBS, runBuildJobs, splitParts } from "./lib/build-jobs.ts";
 import { openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
-import { holdHeavyLock } from "./lib/heavy-lock.mjs";
-import { guardJob } from "./lib/mem-guard.mjs";
-import { fullRunRefusal } from "./lib/wave-active.ts";
+import { guardJob, holdHeavyLock } from "../runner/src/exports/locks.ts";
+import { fullRunRefusal } from "../runner/src/exports/worktrees.ts";
 import { mtime } from "./lib/run-bundled.mjs";
 import { holdRunTmp } from "./lib/test-tmpdir.ts";
 import { strayTmpEntries, sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
@@ -149,7 +148,7 @@ if (refusal) {
   console.error(refusal);
   process.exit(1);
 }
-// The guard stops the build, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
+// The guard stops the build, and everything it started, if it runs away (runner/src/lib/mem-guard.mjs).
 guardJob("npm run build", { peaks: true });
 await holdHeavyLock(root);
 

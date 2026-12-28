@@ -1,5 +1,5 @@
 /**
- * The repo's own product backlog passes the checks its files alone answer (`docs/meta/procedures/backlog.md#story-checks`):
+ * The repo's own product backlog passes the checks its files alone answer (`runner/docs/backlog.md#story-checks`):
  * every story file parses, ids are unique and match file names, every link names a story, no `after` cycle, every story
  * not done names an epic in an epic folder or none. A missing priority is not a problem. Each standing epic's **Source:**
  * file names `urgent` in an item's head only as the tag (`backlog.md#follow-ups`), and each **Passes:** file parses
@@ -15,8 +15,7 @@ import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { backlogDecisionFiles, backlogDoneDecisionFiles, decisionProblems, problemLine } from "./lib/backlog-decision-check.ts";
-import { loadFiles, validateFiles } from "./lib/backlog-files.ts";
-import { urgentTagProblems } from "./lib/backlog-standing.ts";
+import { loadFiles, urgentTagProblems, validateFiles } from "../runner/src/exports/backlog.ts";
 import { checkoutAt } from "./lib/checkouts.ts";
 import { PASSES_REL, readPasses } from "./lib/full-check-passes.ts";
 

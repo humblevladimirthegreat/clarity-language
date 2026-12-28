@@ -1,13 +1,13 @@
 /**
  * The result file `npm run verify` writes for the runner's gate, when `VERIFY_RESULT` names one (`checkResultSchema`,
- * docs/meta/project-settings.md#checks): each new key with the files it names, and whether a reused full run stands for
+ * runner/docs/project-settings.md#checks): each new key with the files it names, and whether a reused full run stands for
  * the whole check. A verify that crashes writes none, so the gate takes its whole failure as one.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { z } from "zod";
 
-import type { checkResultSchema } from "./project-checks.ts";
+import type { checkResultSchema } from "../../runner/src/exports/checks.ts";
 import { jobOf, type ErrorKey } from "./verify.ts";
 
 /** The variable that names the file; `.runner/project.json` fills it in. */

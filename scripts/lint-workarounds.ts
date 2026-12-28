@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { BACKLOG_ROOT } from "./lib/plan-paths.ts";
+import { BACKLOG_ROOT } from "../runner/src/exports/backlog-paths.ts";
 import { workaroundFindings } from "./lib/workarounds.ts";
 
 const ANCHOR = "docs/meta/code-layout.md#workarounds";
@@ -19,7 +19,7 @@ defineCli({
 }).parse(process.argv.slice(2));
 
 /** The folders that hold our code, and the folders in them that hold none. */
-const CODE = ["src", "scripts", "docs/grammar/.vitepress"].map((dir) => `${dir}/**/*.{ts,mts,cts,js,mjs,cjs}`);
+const CODE = ["src", "scripts", "runner/src", "docs/grammar/.vitepress"].map((dir) => `${dir}/**/*.{ts,mts,cts,js,mjs,cjs}`);
 const NOT_OURS = /(^|\/)(node_modules|dist|cache|\.temp|generated)(\/|$)/;
 
 const read = (file: string): string => readFileSync(join(REPO_ROOT, file), "utf8");

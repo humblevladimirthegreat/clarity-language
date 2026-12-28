@@ -11,7 +11,7 @@ A phase owner, or the session the user talks to, launches you for the style pass
 ## Read first
 
 - `docs/meta/doc-style.md`: its `#checklist`, `#which-page` and `#before-you-finish` sections (`grep -n '^#'`, then those ranges). Open other sections, or another style guide your prompt names, only when a test needs them.
-- Skip `docs/meta/procedures/conducting.md` and any handoff, epic or story.
+- Skip `runner/docs/conducting.md` and any handoff, epic or story.
 
 ## Rules
 

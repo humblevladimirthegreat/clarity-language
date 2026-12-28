@@ -653,7 +653,7 @@ const SKIP_DIR = /(?:^|\/)(?:node_modules|dist|cache|\.git|\.temp)(?:\/|$)/;
  */
 export function projectSourceFiles(root = process.cwd()): string[] {
   const out: string[] = [];
-  for (const dir of ["src", "scripts", "docs/grammar/.vitepress"]) {
+  for (const dir of ["src", "scripts", "runner/src", "docs/grammar/.vitepress"]) {
     let entries: import("node:fs").Dirent[];
     try {
       entries = readdirSync(join(root, dir), { recursive: true, withFileTypes: true });
@@ -857,7 +857,7 @@ export function importersOf(target: string, files: string[], options: ts.Compile
 /**
  * The files each of `files` imports directly, inverted: resolved path (relative to `root`) → the
  * files that import it with at least one import that is not type-only. A bare specifier counts only through `aliases`. One scan, for many lookups.
- * A file `through` names (a test's git scene file, which calls the module its recording replays) counts as part of
+ * A file `through` names (a test's git scene file, which calls the module its recording replays; an exported module of the runner's) counts as part of
  * each file that imports it: its own direct imports, and those of a `through` file it imports in turn, index that file too.
  */
 export function directImporterIndex(files: readonly string[], options: ts.CompilerOptions, root = process.cwd(), aliases?: SiteAliases, through: (target: string) => boolean = () => false): Map<string, Set<string>> {
@@ -898,7 +898,7 @@ const SIZED_FILE = /\.(?:ts|mjs)$/;
  * Hand-written `.ts` / `.mjs` files over `n` lines under `paths` (default src/ and scripts/), largest first.
  * Skips `.d.ts`, generated files (`src/generated/`, `*.generated.ts`) and node_modules. Paths in the result are relative to `root`.
  */
-export function filesOver(n: number, paths: string[] = ["src", "scripts"], root = process.cwd()): { file: string; lines: number }[] {
+export function filesOver(n: number, paths: string[] = ["src", "scripts", "runner/src"], root = process.cwd()): { file: string; lines: number }[] {
   const out: { file: string; lines: number }[] = [];
   const consider = (abs: string): void => {
     const rel = relative(root, abs);

@@ -14,9 +14,7 @@
  */
 import { fileURLToPath } from "node:url";
 
-import { scriptWordIndex } from "./deny-run-queue.mjs";
-import { runRules } from "./rules.mjs";
-import { allCommands, commandCall, gitCall, readCommand, textsOf, UNREAD_REASON } from "./shell-read.mjs";
+import { allCommands, commandCall, gitCall, readCommand, runRules, scriptWordIndex, textsOf, UNREAD_REASON } from "../../runner/src/exports/hooks.mjs";
 
 /** `git tag` options that make it list or verify, never create or delete. */
 const TAG_READ_OPTION = /^(?:-l|--list|-v|--verify|-n\d*|--contains|--no-contains|--points-at|--merged|--no-merged|--column|--no-column)(?:=|$)/;

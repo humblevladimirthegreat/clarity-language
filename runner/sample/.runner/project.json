@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "sample",
+  "areas": {
+    "language": [
+      "docs/guide/",
+      "src/forms/"
+    ],
+    "engine": [
+      "src/agent/"
+    ],
+    "learner": [
+      "src/tts/"
+    ],
+    "workflow": [
+      ".claude/",
+      ".runner/",
+      "runner/",
+      "docs/meta/procedures/"
+    ],
+    "tooling": [
+      "src/",
+      "scripts/",
+      "data/",
+      "docs/meta/"
+    ]
+  },
+  "shared": {
+    "noArea": [
+      "docs/backlog/",
+      "docs/plans/",
+      "docs/meta/optimization-ledger.md",
+      "AGENTS.md",
+      "package.json"
+    ],
+    "mergeSafe": [
+      "AGENTS.md"
+    ],
+    "hubs": [
+      "src/**/*.generated.ts",
+      "package.json"
+    ],
+    "generated": [
+      "src/generated/",
+      "**/*.generated.*"
+    ],
+    "tests": [
+      "**/*.test.*"
+    ]
+  },
+  "hooks": {
+    "folders": [
+      "src",
+      "data",
+      "scripts"
+    ]
+  },
+  "checks": {
+    "quick": {
+      "command": [
+        "npm",
+        "run",
+        "-s",
+        "quick"
+      ]
+    },
+    "full": {
+      "command": [
+        "npm",
+        "run",
+        "-s",
+        "check"
+      ]
+    }
+  }
+}

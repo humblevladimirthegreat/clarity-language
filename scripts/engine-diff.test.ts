@@ -28,12 +28,11 @@ import {
 } from "./lib/engine-diff-record.js";
 import { dealShares, mergeShares } from "./lib/shares.js";
 import { realizeItemOf, realizeOne } from "./lib/engine-diff-shard.js";
-import { flockFlags } from "./lib/heavy-lock-fake.ts";
+import { flockFlags, harnessRunLine } from "../runner/src/exports/testing.ts";
 import { memberText } from "../src/forms/set-jobs.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { project } from "../src/realize/meaning.js";
 import { readTurn } from "../src/round-trip/corpus.js";
-import { harnessRunLine } from "./lib/heavy-lock.mjs";
 
 const records = (kind: "parse" | "read", entries: Record<string, string>): EngineRecords => ({ [kind]: new Map(Object.entries(entries)) });
 

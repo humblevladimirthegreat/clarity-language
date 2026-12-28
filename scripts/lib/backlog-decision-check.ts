@@ -1,17 +1,16 @@
 /**
- * The decision checks of `npm test`'s story checks (docs/meta/procedures/backlog.md#story-checks): on every epic and
+ * The decision checks of `npm test`'s story checks (runner/docs/backlog.md#story-checks): on every epic and
  * every story not done, each **Open decisions** section keeps the one shape (`fileDepartures`), and each citation of a
- * decision names an item that is there (docs/meta/procedures/planning.md, *Cites, not copies*). A standing epic's
+ * decision names an item that is there (runner/docs/planning.md, *Cites, not copies*). A standing epic's
  * **Source:** file is read too, since its items are quoted word for word by the stories a refill writes: the change that
  * deletes an epic an item cites fails here, not the refill.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
-import { epicStanding } from "./backlog-standing.ts";
-import { fileDecisions, fileDepartures, outsideDecisions } from "./backlog-decisions.ts";
+import { epicStanding, fileDecisions, fileDepartures, outsideDecisions } from "../../runner/src/exports/backlog.ts";
 import type { Checkout } from "./checkouts.ts";
-import { epicFiles, storyDir } from "./plan-paths.ts";
+import { epicFiles, storyDir } from "../../runner/src/exports/backlog-paths.ts";
 
 /** A file the checks read: its path from the checkout's root, and its text. */
 export type DecisionFile = { path: string; text: string };

@@ -18,7 +18,7 @@
 ---
 Fixes 26 follow-ups in the runner, in the procedure pages and the hooks that repeat them, and in the standing epics, the optimization ledger and the notes.
 
-*Its items are quoted as they were found: phase 1 [checks each one](../../meta/procedures/conducting.md#check-items) before its work map.*
+*Its items are quoted as they were found: phase 1 [checks each one](../../../runner/docs/conducting.md#check-items) before its work map.*
 
 It runs at `xhigh` for Part 1: the runner is on the always-review list, and a fault in its stops or its spend shows only in a later run.
 
@@ -44,7 +44,7 @@ Parts, in order: Part 1, The runner; Part 2, Procedures and the hooks that repea
 - 2026-12-27 (`runner-recordings`, phase 2): a story resumed after its `npm ci` failed, or after the runner died during one, starts its next phase with packages that do not match its lockfile: `syncWorktree` in `scripts/lib/run-queue-phases.ts` runs only after the worktree is made and after a rebase, and the branch holds all of main by then. `stop-install.jsonl` and `restart-install.jsonl` under `scripts/lib/run-recordings/scenes/` show it, marked with what should happen: check the packages before each phase too
 - 2026-12-27 (`runner-state-table`, phase 2): a runner that dies in the gate or in a gate fix loses what the phase's owner and the fix cost: `phase-started` says that the owner returned, but its spend is written only with `phase-ended`, and the rest of the phase then measures from its own start (`recordEnd`, `scripts/lib/run-queue-phases.ts`). The work is not lost, only its `spent` entry, so the story reads cheaper than it was. Write the owner's spend as it returns.
 
-**Files:** `scripts/lib/machine-load-report.ts`, `scripts/lib/machine-stops.ts`, `scripts/lib/parallel-advice.test.ts`, `scripts/lib/run-queue-standing.ts`, `docs/meta/optimization-ledger.md`, `scripts/run-queue.ts`, `scripts/lib/run-recordings/scenes/stop-abort.jsonl`, `scripts/lib/run-queue-phases.ts`
+**Files:** `runner/src/lib/machine-load-report.ts`, `runner/src/lib/machine-stops.ts`, `runner/src/lib/parallel-advice.test.ts`, `runner/src/lib/run-queue-standing.ts`, `docs/meta/optimization-ledger.md`, `runner/src/run-queue.ts`, `runner/src/lib/run-recordings/scenes/stop-abort.jsonl`, `runner/src/lib/run-queue-phases.ts`
 
 ## Part 2: Procedures and the hooks that repeat them
 
@@ -63,7 +63,7 @@ Parts, in order: Part 1, The runner; Part 2, Procedures and the hooks that repea
 - 2026-12-26 (optimization-refill-2026-12-25, tips `tips-from_solver-small-readings.md` sketch 1): a phase owner has no tool to stop its own background task: `scripts/hooks/deny-pattern-kill.mjs` (line 66) tells it to use `TaskStop`, which the `tools:` line of `.claude/agents/phase-owner.md` does not list. One run spent about 78k weighted tokens stopping two tasks by process group. Add `TaskStop` to that line. No run has yet tried the tool in a phase owner. Needs-user reason: "it changes which tools an agent may use".
 - 2026-12-27 (retro of `hygiene-wrong-findings.md`): `docs/meta/procedures/planning.md` (lines 24 and 40) has the last phase of each story that lands add *story `x.md` landed <date>* to its epic's Status line, but the Status line of the standing epic `hygiene.md` names only 2 of its 42 stories in `docs/backlog/done/`, and this run's owner added none for that reason. *A story that lands* in `docs/meta/procedures/conducting.md` does not name the step. Say in `planning.md` that a story of a standing epic adds no clause, since `docs/backlog/done/` lists it.
 
-**Files:** `.claude/agents/phase-owner.md`, `docs/meta/procedures/optimizations.md`, `.claude/settings.json`, `scripts/hooks/bash.mjs`, `docs/meta/code-layout.md`, `docs/meta/procedures/conducting.md`, `scripts/hooks/procedure-at-edit.mjs`, `scripts/test-doc-reads.ts`, `docs/meta/solver.md`, `scripts/hooks/deny-pattern-kill.mjs`, `docs/meta/procedures/planning.md`
+**Files:** `.claude/agents/phase-owner.md`, `runner/docs/optimizations.md`, `.claude/settings.json`, `runner/src/hooks/bash.mjs`, `docs/meta/code-layout.md`, `runner/docs/conducting.md`, `runner/src/hooks/procedure-at-edit.mjs`, `scripts/test-doc-reads.ts`, `docs/meta/solver.md`, `runner/src/hooks/deny-pattern-kill.mjs`, `runner/docs/planning.md`
 
 ## Part 3: The standing epics, the ledger and the notes
 
@@ -79,16 +79,16 @@ Parts, in order: Part 1, The runner; Part 2, Procedures and the hooks that repea
 - 2026-12-26 (retro of `cache-records-fresh.md`): `cache-records-fresh` deleted `scripts/build-job-reads.ts` and `scripts/lib/build-job-reads.json`, since each build job now records what it reads as it runs, but three texts still ask for them. Remove two items of this file, which have nothing left to fix: `solver-word-test`, phase 5 (a check on a build job's out-of-date record) and the retro of `claims-solver-in-shares.md` (record `grammar exceptions` and `page readers`). Close `OPT-203` in `docs/meta/optimization-ledger.md`, which watches `build-job-reads -- --write`.
 - 2026-12-27 (`hygiene-trim-solver-layout-pages`, phase 1): one open opportunity of `docs/meta/optimization-ledger.md` names `docs/meta/solver.md` (*Gaps and known wrong answers*) as the place for its fix, and that section is now `docs/meta/truth-check.md#truth-gaps`. Only the applier and the user edit the ledger, so whoever next applies from it points the **Change:** line at the new page.
 
-**Files:** `scripts/page-readers.ts`, `docs/meta/optimization-ledger.md`, `docs/meta/procedures/cloud-runs.md`, `docs/backlog/epics/hygiene.md`, `scripts/lib/command-readers.ts`, `docs/backlog/epics/optimization.md`, `docs/meta/solver.md`, `docs/meta/truth-check.md`
+**Files:** `scripts/page-readers.ts`, `docs/meta/optimization-ledger.md`, `runner/docs/cloud-runs.md`, `docs/backlog/epics/hygiene.md`, `scripts/lib/command-readers.ts`, `docs/backlog/epics/optimization.md`, `docs/meta/solver.md`, `docs/meta/truth-check.md`
 
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason
 - Part 1: each fix has a test or a recorded scene that shows it
-- Part 1: `npm test -- scripts/run-queue.test.ts scripts/lib/run-queue-standing.test.ts scripts/run-queue-standing.test.ts scripts/lib/parallel-advice.test.ts` passes
+- Part 1: `npm test -- runner/src/run-queue.test.ts runner/src/lib/run-queue-standing.test.ts runner/src/run-queue-standing.test.ts runner/src/lib/parallel-advice.test.ts` passes
 - Part 2: every item is fixed, or listed under `## Dropped` with its reason
 - Part 2: no two pages say two things about a step a fixed item changed
-- Part 2: `npm test -- scripts/hooks/procedure-at-edit.test.ts scripts/hooks/deny-pattern-kill.test.ts` passes
+- Part 2: `npm test -- runner/src/hooks/procedure-at-edit.test.ts runner/src/hooks/deny-pattern-kill.test.ts` passes
 - Part 3: every item is fixed, or listed under `## Dropped` with its reason
-- Part 3: `npm test -- scripts/backlog.test.ts scripts/backlog-data.test.ts` passes
+- Part 3: `npm test -- runner/src/backlog.test.ts scripts/backlog-data.test.ts` passes
 - `npm run verify -- --changed`

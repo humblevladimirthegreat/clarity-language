@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "e1406777bbb18f63",
+  "sceneHash": "3969961ffbebeadc",
   "scenes": {
     "inputs": {
       "tree": {
@@ -11,7 +11,7 @@
           "docs/backlog/x.md": "# X\n",
           "docs/guide/backlog.md": "# The backlog\n",
           "docs/meta/meta-docs.md": "# Meta docs\n",
-          "docs/meta/procedures/backlog.md": "# Backlog\n",
+          "runner/docs/backlog.md": "# Backlog\n",
           "scripts/lib/meta-docs-sizes.json": "{}\n",
           "scripts/lint-meta-docs.ts": "export const RULES = [];\n",
           "scripts/new.ts": "export {};\n"
@@ -30,11 +30,12 @@
             "--",
             "src",
             "scripts",
+            "runner",
             "docs"
           ],
           "ok": true,
-          "out": "docs/backlog/stories/new-story.md\u0000scripts/new.ts\u0000docs/backlog/done/only-a-story.md\u0000docs/backlog/x.md\u0000docs/guide/backlog.md\u0000docs/meta/meta-docs.md\u0000docs/meta/procedures/backlog.md\u0000scripts/gone.ts\u0000scripts/lib/meta-docs-sizes.json\u0000scripts/lint-meta-docs.ts\u0000",
-          "tree": "8cd04bf34fc88fb8"
+          "out": "docs/backlog/stories/new-story.md\u0000scripts/new.ts\u0000docs/backlog/done/only-a-story.md\u0000docs/backlog/x.md\u0000docs/guide/backlog.md\u0000docs/meta/meta-docs.md\u0000runner/docs/backlog.md\u0000scripts/gone.ts\u0000scripts/lib/meta-docs-sizes.json\u0000scripts/lint-meta-docs.ts\u0000",
+          "tree": "a60bf2a2b4c02c42"
         },
         {
           "runner": "gitRaw",
@@ -49,8 +50,8 @@
             "*.md"
           ],
           "ok": true,
-          "out": "docs/backlog/stories/new-story.md\u0000docs/backlog/done/only-a-story.md\u0000docs/backlog/x.md\u0000docs/guide/backlog.md\u0000docs/meta/meta-docs.md\u0000docs/meta/procedures/backlog.md\u0000",
-          "tree": "8cd04bf34fc88fb8"
+          "out": "docs/backlog/stories/new-story.md\u0000docs/backlog/done/only-a-story.md\u0000docs/backlog/x.md\u0000docs/guide/backlog.md\u0000docs/meta/meta-docs.md\u0000runner/docs/backlog.md\u0000",
+          "tree": "a60bf2a2b4c02c42"
         }
       ]
     }

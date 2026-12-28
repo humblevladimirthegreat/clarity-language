@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 import { blankCode } from "../lint-anchors.ts";
 import { tokensOf } from "./cluster-size.ts";
-import { clip } from "./build-output.ts";
+import { clip } from "./clip.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** A stretch between headings over this many tokens is a `section-size` finding, unless {@link SizeRecords.sections} lists it. */

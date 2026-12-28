@@ -17,7 +17,7 @@
 ---
 Fixes 23 follow-ups where the solver gives a wrong answer with no error or misreads a question or a reply, and where the parser and `topic.md` differ on a topic word.
 
-*Its items are quoted as they were found: phase 1 [checks each one](../../meta/procedures/conducting.md#check-items) before its work map.*
+*Its items are quoted as they were found: phase 1 [checks each one](../../../runner/docs/conducting.md#check-items) before its work map.*
 
 It runs at `xhigh` for Part 1: each item changes a solver encoding, where a mistake gives a wrong answer that no check sees.
 

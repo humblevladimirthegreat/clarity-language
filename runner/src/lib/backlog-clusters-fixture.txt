@@ -1,0 +1,66 @@
+# Follow-ups
+
+## Items
+
+- 2026-12-16 (user): see `entryLine`, `src/forms/render-reserved.ts`, `noSpelling`
+- 2026-12-16 (user): see `docs/plans/active/units.md`, `units.md`
+- 2026-12-16 (user): see `.claude/agents/phase-owner.md`
+- 2026-12-16 (user): see `rerunReaders`, `scripts/verify.ts`, `runJobs`, `runTestJob`
+- 2026-12-16 (user): see `src/forms/numbers/measures.ts`
+- 2026-12-16 (user): an item that names no file
+- 2026-12-16 (user): see `src/agent/translate.ts`, `docs/meta/rules.md`
+- 2026-12-16 (user): see `docs/meta/rules.md`, `claimMemberLists`, `src/agent/steps.ts`
+- 2026-12-16 (user): see `style.md`, `standInHost`, `src/forms/dependents/stand-ins.ts`
+- 2026-12-16 (user): an item that names no file
+- 2026-12-16 (user): see `talkOf`, `src/agent/translate-links.ts`
+- 2026-12-16 (user): see `src/agent/read-reply.ts`
+- 2026-12-16 (user): see `src/agent/read-reply.ts`, `src/forms/fill-ask.ts`
+- 2026-12-16 (user): see `src/forms/questions/core.ts`
+- 2026-12-16 (user): see `rebuildReplies`, `src/agent/read-reply.ts`
+- 2026-12-16 (user): see `relationWord`, `src/write/details-likeness.ts`
+- 2026-12-16 (user): see `tips-from_hygiene-untangle-interpret.md`, `hygiene.md`
+- 2026-12-16 (user): see `tips-from_lean-tests-corpus.md`, `runNames`, `runner/src/hooks/procedure-at-edit.mjs`, `runner/src/hooks/procedure-at-edit.test.ts`
+- 2026-12-16 (user): see `tips-from_lean-tests-trim-engine.md`, `scripts/verify.ts`
+- 2026-12-16 (user): see `tips-from_rulings-clause.md`, `testFailureClose`, `scripts/lib/build-output.ts`, `scripts/test.mjs`, `testFailureLines`
+- 2026-12-16 (user): see `tips-from_rulings-numbers.md`, `runner/src/hooks/context-threshold.mjs`
+- 2026-12-16 (user): see `tips-from_token-report-story-sessions.md`
+- 2026-12-16 (user): see `pitchOf`, `importersOf`, `scripts/lib/deps.ts`
+- 2026-12-16 (user): see `src/define-cli.mjs`, `runner/src/backlog.ts`, `scripts/move-decl.ts`
+- 2026-12-16 (user): see `src/forms/numbers/special-values.ts`, `src/forms/numeric-prefixes.ts`
+- 2026-12-16 (user): see `scripts/page-readers.ts:116`, `importersOf`, `scripts/lib/deps.ts`
+- 2026-12-16 (user): see `planMove`, `scripts/move-decl.ts`
+- 2026-12-16 (user): see `hygiene-dead-exports-check.md`
+- 2026-12-17 (user): see `docs/guide/beginner/plurality.md`, `data/closed-words.csv`, `src/lint/table-sources-record.json`
+- 2026-12-17 (user): see `data/closed-words.csv`
+- 2026-12-17 (user): see `src/forms/numeric-prefixes.ts`, `bodyMatches`, `src/text/number-body.ts`
+- 2026-12-17 (user): see `retiredDespiteHinge`, `src/forms/types.ts`, `partnerFound`, `src/text/enforce-rows.ts`, `src/text/enforce-rows.test.ts`
+- 2026-12-17 (user): see `handDepth`, `src/forms/knowing/channels.ts`, `src/forms/comparatives/arity.ts`
+- 2026-12-17 (user): see `zoneOf`, `src/agent/translate-say.ts`, `src/forms/residue/contrary.ts`
+- 2026-12-17 (user): see `zoneGloss`, `src/write/details.ts`
+- 2026-12-17 (user): see `readHook`, `src/agent/read.ts`
+- 2026-12-17 (user): see `src/forms/types.ts`
+- 2026-12-16 (user): see `carriedChannelOf`, `src/agent/translate.ts`
+- 2026-12-16 (user): see `contraryToStance`, `src/agent/host.ts`, `src/agent/standing.ts`, `solve-questions.ts`, `host.ts`
+- 2026-12-17 (user): see `src/agent/translate.ts`, `detailMatch`, `src/agent/match.ts`
+- 2026-12-17 (user): see `equal.ts`, `detailAbility`, `src/agent/translate-ability.ts`
+- 2026-12-17 (user): see `src/agent/standing.ts`, `predicateFrames`
+- 2026-12-17 (user): see `rulings-knowing-frames.md`, `runner/src/hooks/diagnose-background.mjs`, `backgroundTaskId`, `timedOutAfterMs`
+- 2026-12-17 (user): see `src/agent/translate.ts`, `ownActOf`, `src/agent/translate-speech-acts.ts`
+- 2026-12-17 (user): see `splitUnits`, `src/text/sentence-build.ts`, `standInIn`, `namedStandInIn`, `src/text/parse.test.ts`
+- 2026-12-17 (user): see `holdsSentence`, `src/write/claim.ts`, `src/write/body-order.ts`, `noRule`
+- 2026-12-17 (user): see `scripts/verify.test.ts`
+- 2026-12-17 (user): see `enterMove`, `src/text/resolve.ts`, `asOfResume`, `goodbyeEndsAfter`, `landmarksLeaving`
+- 2026-12-17 (user): see `blNoHost`, `blListItem`, `joinClosesAhead`, `skipHosted`, `gListTypeAt`, `glTypeAt`, `src/text/mark-context.ts`, `hostedListCloses`, `src/text/enforce-word.ts`, `boundJoinTail`, `src/text/rules/package-rules.ts`
+- 2026-12-17 (user): an item that names no file
+- 2026-12-17 (user): an item that names no file
+- 2026-12-17 (user): an item that names no file
+- 2026-12-17 (user): see `src/game/engine.ts`, `afterSentence`
+- 2026-12-17 (user): see `src/agent/solve-questions.ts`, `deniedList`
+- 2026-12-17 (user): see `src/agent/read.ts`
+- 2026-12-17 (user): see `rename.md`
+- 2026-12-17 (user): see `startsContent`, `src/text/sentence-build.ts`, `allowsImpliedSubject`, `joinlessRun`, `splitUnits`
+- 2026-12-17 (user): see `standInSeries`, `src/forms/dependents/stand-in-vowels.ts`, `standInNamedSeries`
+- 2026-12-17 (user): see `src/agent/read-reply.ts`
+- 2026-12-17 (user): see `fillAnswers`, `src/text/resolve.ts`, `replyLetterMismatch`
+- 2026-12-17 (user): see `src/forms/sakes/core.ts`, `notional.md`, `carriedFrame`
+- 2026-12-17 (user): see `rulings-pages-and-data.md`, `runner/src/lib/token-report-clusters.ts`

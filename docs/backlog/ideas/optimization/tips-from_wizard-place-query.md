@@ -1,7 +1,7 @@
 # Tips from wizard-place-query
 
 **Status:** IDEA, 2026-12-23 (retro of `wizard-place-query.md`).
-**Related:** [phase-owner.md](../../../../.claude/agents/phase-owner.md), [follow-ups](../../../meta/procedures/backlog.md#follow-ups)
+**Related:** [phase-owner.md](../../../../.claude/agents/phase-owner.md), [follow-ups](../../../../runner/docs/backlog.md#follow-ups)
 
 One phase, one phase owner (`243f1971`), no subagents: 69 tool calls, 39 API calls, 1.63M weighted, $5.11, 32 min. The story's effort (`xhigh`) fitted: a query that fits a claim it should not would pass every other check.
 
@@ -28,7 +28,7 @@ Time:
 
 1. **Record the cause; add no text.** This is one more run of an open opportunity, whose proposed fix is a hook that answers a long code read before the preflight commit with the file's outline. Confidence: medium-low on the amount, low on the fix.
    **Tier:** `opportunity: owner-reads-code-whole-while-mapping, about 55k weighted tokens per run`
-2. **Close *Fix it instead* once the full verify has started.** In `docs/meta/procedures/backlog.md`, *Follow-ups*, add to **Fix it instead**: "Decide it before the phase's full `verify` starts. Once that runs or waits, a fault the story did not cause is an item, since stopping the verify gives up its place in the heavy-slot queue." In `.claude/agents/phase-owner.md`, **Check a cluster scoped**, extend the sentence that puts every other edit before the full `verify` with "and settle there which noticed faults you fix". A fault in the story's own work still stops the verify. Confidence: medium.
+2. **Close *Fix it instead* once the full verify has started.** In `runner/docs/backlog.md`, *Follow-ups*, add to **Fix it instead**: "Decide it before the phase's full `verify` starts. Once that runs or waits, a fault the story did not cause is an item, since stopping the verify gives up its place in the heavy-slot queue." In `.claude/agents/phase-owner.md`, **Check a cluster scoped**, extend the sentence that puts every other edit before the full `verify` with "and settle there which noticed faults you fix". A fault in the story's own work still stops the verify. Confidence: medium.
    **Tier:** `needs-user: it narrows when a phase owner fixes a small fault, and the rule is on a procedure page that wins over the agent file`
    **Probe:** `phase-owner: bash /\bkill \$?\w/` or `phase-owner: report /Inefficient:.*verify stopped/`
 

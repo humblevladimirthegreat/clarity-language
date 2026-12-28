@@ -66,8 +66,8 @@ export function gitStarts(file: string, source: string): TestGitFinding[] {
   return found;
 }
 
-/** The folder of the git scenes, which are test-side whoever imports them. */
-const SCENES_DIR = "scripts/lib/git-scenes/";
+/** The folders of the git scenes, which are test-side whoever imports them. */
+const SCENES = /^(?:scripts|runner\/src)\/lib\/git-scenes\//;
 
 /** A test file's path, as `TEST_PATTERNS` names them. */
 const isTest = (path: string): boolean => /\.test\.(?:ts|mjs)$/.test(path);
@@ -100,9 +100,9 @@ const importsByFile = (files: ReadonlyMap<string, string>): Map<string, ValueImp
 export function testSideFiles(files: ReadonlyMap<string, string>, imports = importsByFile(files)): Set<string> {
   const importers = new Map<string, string[]>();
   for (const [from, list] of imports) for (const { path } of list) importers.set(path, [...(importers.get(path) ?? []), from]);
-  const side = new Set([...files.keys()].filter((path) => path.startsWith(SCENES_DIR)));
+  const side = new Set([...files.keys()].filter((path) => SCENES.test(path)));
   const candidate = (path: string): boolean =>
-    !isTest(path) && !side.has(path) && !Object.keys(STARTERS).some((name) => path === `scripts/lib/${name}.ts`) && !/process\.argv/.test(files.get(path)!) && (importers.get(path)?.length ?? 0) > 0;
+    !isTest(path) && !side.has(path) && !Object.keys(STARTERS).some((name) => path === `scripts/lib/${name}.ts` || path === `runner/src/lib/${name}.ts`) && !/process\.argv/.test(files.get(path)!) && (importers.get(path)?.length ?? 0) > 0;
   for (let grew = true; grew; ) {
     grew = false;
     for (const path of files.keys())
