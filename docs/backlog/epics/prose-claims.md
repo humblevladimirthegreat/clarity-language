@@ -1,6 +1,6 @@
 # Claims for the rule sentences
 
-**Status:** READY, 2026-12-24. Written from the trial's idea of that day. The user asked for this epic on 2026-12-24, with three parts: claims for the rule sentences the trial left, a claim for what does not follow from a sentence, and rows that quote whole sentences. Story `claims-not-follow.md` landed 2026-12-27. Story `claims-beginner.md` landed 2026-12-27. Story `claims-intermediate-first.md` landed 2026-12-27. Story `claims-intermediate-rest.md` landed 2026-12-27.
+**Status:** READY, 2026-12-24. Written from the trial's idea of that day. The user asked for this epic on 2026-12-24, with three parts: claims for the rule sentences the trial left, a claim for what does not follow from a sentence, and rows that quote whole sentences. Story `claims-not-follow.md` landed 2026-12-27. Story `claims-beginner.md` landed 2026-12-27. Story `claims-intermediate-first.md` landed 2026-12-27. Story `claims-intermediate-rest.md` landed 2026-12-27. Story `claims-advanced.md` landed 2026-12-27, the last.
 
 **Related:** [claims](../../meta/grammar-tables.md#claims), [cites and verdicts](../../meta/grammar-tables.md#verdicts), `src/grammar/claims.ts`, `src/lint/claim-sentences.ts`, `src/lint/grammar-absolutes.ts`, `npm run grammar-rows -- --claims`, `npm run claims`.
 
@@ -83,7 +83,7 @@ The claims are two build jobs: the parser's (`npm run claims`) and the solver's 
 - **An edit that changes no claim runs none,** the solver's included, and a changed claim runs alone ([when claims run](../../meta/grammar-tables.md#claims-words)).
 - **A change to the parser or the solver runs every claim it can reach.** That work is split into parts that run beside each other, one part for each 400 claims of the parser or 50 of the solver, so that no part takes longer than the build's slowest other job. Memory allows 2 parts for the parser and 5 for the solver, and past that each part takes more claims.
 
-With nothing kept, on 2026-12-27. The first two rows are from a build with another story's tests beside it, the next three from after `claims-beginner`, the four after them from after `claims-intermediate-first`, and the last six from builds of `claims-intermediate-rest`, with other sessions' builds beside them:
+With nothing kept, on 2026-12-27. The first two rows are from a build with another story's tests beside it, the next three from after `claims-beginner`, the four after them from after `claims-intermediate-first`, the next six from builds of `claims-intermediate-rest`, with other sessions' builds beside them, and the last three from the build that ended `claims-advanced`:
 
 | Job | Claims | Parts | Time |
 |---|---|---|---|
@@ -103,6 +103,9 @@ With nothing kept, on 2026-12-27. The first two rows are from a build with anoth
 | the parser's, at the story's end | 3,403 | 2 | 137 and 145 s |
 | the solver's, in the same build | 1,535 | 5 | 145, 149, 149, 153 and 161 s |
 | `docs:publish`, in the same build | | | 167 s |
+| the parser's, at the end of `claims-advanced` | 4,006 | 2 | 156 and 165 s |
+| the solver's, in the same build | 1,658 | 5 | 150, 153, 154, 157 and 167 s |
+| `docs:publish`, in the same build | | | 182 s |
 
 A claim costs by the words it tries, 3 to 5 ms each for the solver, and a claim about one form tries one. That is why `claims-beginner` brought four times the claims in no more time.
 
@@ -123,7 +126,7 @@ A claim costs by the words it tries, 3 to 5 ms each for the solver, and a claim 
 
 It also found that such a build held 18.3 GB, just under the 18.7 GB at which the memory guard stops it. A word that is no word kept its whole parse alive, 70 KB each (`src/forms/word.ts`), and a fork was sent every word with its reading. The build now holds 16.8 to 17.0 GB, with one process more for the solver and one less for the word test.
 
-The one story left has 71 sentences. This story's 335 new claims for the solver brought only about 1,200 words more, so the last ones should fit, but the parts have 6 s to spare and the memory has room for no more of them. So measure them in one build with no pass kept: give both claims jobs `--no-cache` in `scripts/lib/build-jobs.ts` for that build only, since `BUILD_NO_CACHE=1` still uses the claims' own passes.
+`claims-advanced` wrote 603 more claims for the parser and 123 for the solver, and changed nothing in how they run. With no pass kept (`BUILD_NO_CACHE=1 CLAIMS_NO_CACHE=1 npm run build`), its slowest part took 167 s, where `docs:publish` took 182 and `test` 188. The parser's job as a whole took 196 s and was the last of the build to end, since it finds every claim's words before its parts start and checks the sentences once they are done. Those checks take 9 s on a quiet machine and could run beside the parts, as `follow-ups.md` says.
 
 ## Once a page has all its claims
 <a id="gate"></a>
