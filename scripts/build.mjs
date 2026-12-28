@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { buildFooter, exitNote } from "./lib/build-output.ts";
-import { BUILD_JOBS, runBuildJobs, splitParts } from "./lib/build-jobs.ts";
+import { BUILD_JOBS, jobsAtOnce, runBuildJobs, splitParts } from "./lib/build-jobs.ts";
 import { openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
 import { guardJob, holdHeavyLock } from "../runner/src/exports/locks.ts";
 import { fullRunRefusal } from "../runner/src/exports/worktrees.ts";
@@ -44,7 +44,10 @@ const cli = defineCli({
     "  BUILD_OFFLINE=1     build the site without downloading the CMU dictionary when it is not cached\n" +
     "  BUILD_NO_CACHE=1    run every job, skipping none whose inputs are unchanged since it last passed, and still save\n" +
     "                      the passes (npm run verify -- --baseline sets it)\n" +
-    "  TEST_SHARDS=N       test shard count (default 4)\n\n" +
+    "  TEST_SHARDS=N       test shard count (default 4)\n" +
+    "  BUILD_JOBS_AT_ONCE=N\n" +
+    "                      run at most N jobs side by side (default: all; the test job always runs alone, last): set it when\n" +
+    "                      the memory guard stops the build, whose limit is 60% of the machine's memory (try 3 on 16 GB)\n\n" +
     "stdout carries the status lines, warnings, build ok / build FAILED, and on failure a Failures footer, last: each\n" +
     "failing job's issue lines with file:line (the fix and the rule's docs/meta/ anchor where the check states them).\n" +
     "Read it instead of rerunning. Full output: tmp/logs/build-last.log (npm run verify reads it).\n\n" +
@@ -62,6 +65,7 @@ const cli = defineCli({
   },
 });
 cli.parse(process.argv.slice(2));
+const atOnce = jobsAtOnce(process.env.BUILD_JOBS_AT_ONCE);
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const bin = (name) => join(root, "node_modules", ".bin", name);
@@ -212,7 +216,7 @@ async function job(entry) {
 }
 
 // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast). The test job runs alone, after the others (runBuildJobs).
-const results = await runBuildJobs(BUILD_JOBS.filter((entry) => !(entry.label === "test" && process.env.BUILD_SKIP_TEST)), job);
+const results = await runBuildJobs(BUILD_JOBS.filter((entry) => !(entry.label === "test" && process.env.BUILD_SKIP_TEST)), job, atOnce);
 if (recording) {
   for (const [label, why] of saveResults(root, plan, runs)) {
     const line = `warning: build cache: ${label} runs on the next build too: ${why}`;

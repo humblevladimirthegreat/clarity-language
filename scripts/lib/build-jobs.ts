@@ -125,20 +125,42 @@ export function splitParts(out: string, parts: readonly string[], exitCode: numb
  * (`lint-typed`, vitepress, and the variants' round trip, a job until 2026-12-26) held about 17.6 GB at once, past the
  * free memory a heavy run starts with (HEAVY_MIN_FREE_MB, runner/src/lib/heavy-lock.mjs) and near the memory guard's limit
  * for one job (runner/src/lib/mem-guard.mjs).
- * A job with an `after` starts once that job has ended, passed or not.
+ * A job with an `after` starts once that job has ended, passed or not. With `atOnce`, no more than that many of the
+ * others run side by side, and a job that waits for its `after` counts as none of them.
  */
-export async function runBuildJobs<J extends { label: string; after?: string }, R>(jobs: readonly J[], run: (job: J) => Promise<R[]>): Promise<R[]> {
+export async function runBuildJobs<J extends { label: string; after?: string }, R>(jobs: readonly J[], run: (job: J) => Promise<R[]>, atOnce = Infinity): Promise<R[]> {
   const started = new Map<string, Promise<R[]>>();
+  const waiting: (() => void)[] = [];
+  let running = 0;
+  const runInTurn = async (job: J): Promise<R[]> => {
+    if (running < atOnce) running++;
+    else await new Promise<void>((resolve) => waiting.push(resolve));
+    try {
+      return await run(job);
+    } finally {
+      // The next in line takes over this job's place, so `running` stays as it is.
+      const next = waiting.shift();
+      if (next) next();
+      else running--;
+    }
+  };
   const start = (job: J): Promise<R[]> => {
     const first = job.after === undefined ? undefined : started.get(job.after);
     invariant(job.after === undefined || first, () => `build: no job \`${job.after}\` stands above \`${job.label}\`, which waits for it`);
-    const ends = first ? first.then(() => run(job)) : run(job);
+    const ends = first ? first.then(() => runInTurn(job)) : runInTurn(job);
     started.set(job.label, ends);
     return ends;
   };
   const others = await Promise.all(jobs.filter((job) => job.label !== "test").map(start));
   const tests = await Promise.all(jobs.filter((job) => job.label === "test").map(run));
   return [...others, ...tests].flat();
+}
+
+/** How many jobs `BUILD_JOBS_AT_ONCE` lets run side by side: every one when it is unset or empty. */
+export function jobsAtOnce(value: string | undefined): number {
+  if (!value) return Infinity;
+  invariant(/^[1-9]\d*$/.test(value), () => `BUILD_JOBS_AT_ONCE=${value}: give a whole number of 1 or more`);
+  return Number(value);
 }
 
 /** Every label the jobs report, parts included, in order. */

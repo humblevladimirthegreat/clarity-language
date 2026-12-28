@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { BUILD_JOBS, commandLine, runBuildJobs, scopedJob, SEED_PRELOAD, seededJob, type BuildJob } from "./build-jobs.ts";
+import { BUILD_JOBS, commandLine, jobsAtOnce, runBuildJobs, scopedJob, SEED_PRELOAD, seededJob, type BuildJob } from "./build-jobs.ts";
 import { readImportGraph } from "./test-imports.ts";
 
 // The imports of each entry the job table names.
@@ -89,6 +89,37 @@ describe("runBuildJobs", () => {
     assert.deepEqual(await done, ["first", "second", "third"], "results in the table's order");
     assert.deepEqual(events, ["first", "third", "second"]);
     await assert.rejects(runBuildJobs([{ label: "second", after: "first" }], run), /no job `first` stands above `second`/);
+  });
+
+  it("keeps to `atOnce` jobs side by side, a job that waits for its `after` counting as none, and still runs test last", async () => {
+    const events: string[] = [];
+    const ends = new Map<string, () => void>();
+    const run = (job: { label: string }): Promise<string[]> => {
+      events.push(job.label);
+      return new Promise((resolve) => ends.set(job.label, () => resolve([job.label])));
+    };
+    const settle = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+    const end = async (label: string): Promise<void> => {
+      ends.get(label)!();
+      await settle();
+    };
+    const done = runBuildJobs([{ label: "test" }, { label: "a" }, { label: "b", after: "a" }, { label: "c" }, { label: "d" }], run, 2);
+    await settle();
+    assert.deepEqual(events, ["a", "c"]);
+    await end("c");
+    assert.deepEqual(events, ["a", "c", "d"]);
+    await end("a");
+    assert.deepEqual(events, ["a", "c", "d", "b"]);
+    await end("b");
+    assert.ok(!events.includes("test"), "`d` still runs");
+    await end("d");
+    await end("test");
+    assert.deepEqual(await done, ["a", "b", "c", "d", "test"], "results in the table's order");
+  });
+
+  it("reads BUILD_JOBS_AT_ONCE, every job when unset, and refuses what is no count", () => {
+    assert.deepEqual([undefined, "", "3"].map(jobsAtOnce), [Infinity, Infinity, 3]);
+    for (const value of ["0", "-1", "two", "1.5"]) assert.throws(() => jobsAtOnce(value), /BUILD_JOBS_AT_ONCE=.*a whole number of 1 or more/);
   });
 
   it("runs the others alone when the test job is left out", async () => {
