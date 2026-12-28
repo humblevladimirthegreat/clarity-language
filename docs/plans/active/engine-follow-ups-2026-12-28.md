@@ -46,16 +46,16 @@ None yet.
 
 ## Clusters left
 
-1. C7: `src/generic-ui/host.ts`, `src/plan/machine.ts`, `src/plan/driver-world.test.ts`, `src/plan/machine.test.ts`, `docs/meta/generic-ui.md`, `docs/meta/plan-executor.md`
-2. C1: `src/grammar/*.ts` (quotes), `src/lint/grammar-absolutes.ts`, `src/grammar/render.ts`, `src/grammar/pronouns/resume.ts`, `src/grammar/knowing/holder.ts`, `src/parse/invalid-forms.test.ts`
-3. C2: `src/interpret/` (`read.ts`, `read-reply.ts`, `coverage.ts` and what they call), `src/grammar/dependents/stand-in-vowels.ts`, `src/grammar/hooks/in-clause.ts`, `docs/meta/interpreter.md`
-4. C3: `src/realize/`, `docs/meta/realizer.md`
-5. C4: `src/grammar/claims.ts`, `src/grammar/claim-words.ts`, `src/grammar/claim-checks.ts`, `src/grammar/claims.test.ts`, `src/grammar/word-groups.ts`, `src/grammar/numeric-prefixes.ts`, `docs/meta/grammar-tables.md`
-6. C5: `src/english-helper/analyze.ts`, `src/retie/map.ts`, `scripts/retie-docs.ts`, `docs/grammar/.vitepress/components/NameHelper.vue`
-7. C6: `scripts/lib/guess-test/judge.ts`, `scripts/lib/guess-test/ask.ts`, `src/forms/word-diff.test.ts`
-8. C8: `src/plan/write-plan.ts`, `src/game/engine.ts`, `src/game/planner-run.test.ts`, `docs/meta/plan-planner.md`
-9. C9: `src/plan/search.ts`, `src/plan/relevance.ts`
-10. C10: `src/grammar/word-reach.ts`, the rows of the four advanced pages, `data/claim-stamps.csv`
+1. C7 (D7, D8): `src/generic-ui/host.ts`, `src/plan/machine.ts`, `src/plan/driver-world.test.ts`, `src/plan/machine.test.ts`, `docs/meta/generic-ui.md`, `docs/meta/plan-executor.md`
+2. C1 (D3, D4): `src/grammar/*.ts` (quotes), `src/lint/grammar-absolutes.ts`, `src/grammar/render.ts`, `src/grammar/pronouns/resume.ts`, `src/grammar/knowing/holder.ts`, `src/parse/invalid-forms.test.ts`
+3. C2 (D1, D2, D9): `src/interpret/` (`read.ts`, `read-reply.ts`, `coverage.ts` and what they call), `src/grammar/dependents/stand-in-vowels.ts`, `src/grammar/hooks/in-clause.ts`, `docs/meta/interpreter.md`
+4. C3 (D1, D2, D9, D10): `src/realize/`, `docs/meta/realizer.md`
+5. C4 (D3, D4, D10): `src/grammar/claims.ts`, `src/grammar/claim-words.ts`, `src/grammar/claim-checks.ts`, `src/grammar/claims.test.ts`, `src/grammar/word-groups.ts`, `src/grammar/numeric-prefixes.ts`, `docs/meta/grammar-tables.md`
+6. C5 (D5, D6): `src/english-helper/analyze.ts`, `src/retie/map.ts`, `scripts/retie-docs.ts`, `docs/grammar/.vitepress/components/NameHelper.vue`
+7. C6 (D5, D6): `scripts/lib/guess-test/judge.ts`, `scripts/lib/guess-test/ask.ts`, `src/forms/word-diff.test.ts`
+8. C8 (D7, D8): `src/plan/write-plan.ts`, `src/game/engine.ts`, `src/game/planner-run.test.ts`, `docs/meta/plan-planner.md`
+9. C9 (D7, D8): `src/plan/search.ts`, `src/plan/relevance.ts`
+10. C10 (D3, D10, and at the phase's end D11, D12): `src/grammar/word-reach.ts`, the rows of the four advanced pages, `data/claim-stamps.csv`
 
 ## Open files
 
