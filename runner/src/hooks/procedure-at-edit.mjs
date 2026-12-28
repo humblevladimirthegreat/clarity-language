@@ -181,6 +181,17 @@ export const WARNINGS = [
       "Run `npm test -- runner/src/lib/main-commit-scan.test.ts` (about 1 s) before the commit.",
   },
   {
+    id: "kept-cluster",
+    command: (command) =>
+      commandsIn(command).some((c) => {
+        const run = npmCall(c);
+        return run?.script === "unit-worktree" && run.args[0] === "--" && run.args[1] === "add";
+      }),
+    text:
+      "kept-cluster: when your prompt names a driver worktree, your Agent calls return only when the slowest leaf has reported, and you do nothing " +
+      "meanwhile: give each cluster you meant to keep to a leaf of its own, or, at the leaf cap, to the leaf with the least work, unless it waits on a leaf's result.",
+  },
+  {
     id: "npm-through-link",
     command: (command) =>
       commandsIn(command).some((c) => {

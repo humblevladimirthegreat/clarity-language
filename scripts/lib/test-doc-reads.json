@@ -471,7 +471,7 @@
     "unread": "7030d0b2 d57e9246 8fc0e2b5"
   },
   "runner/src/hooks/procedure-at-edit.test.ts": {
-    "hash": "ecf1e6eae8b8",
+    "hash": "bc97002be1c8",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",

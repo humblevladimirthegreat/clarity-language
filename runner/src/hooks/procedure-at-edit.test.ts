@@ -354,6 +354,18 @@ describe("procedure-at-edit", () => {
     assert.match(WARNINGS.find((rule: { id: string }) => rule.id === "npm-through-link").text, /`test -L node_modules && unlink node_modules`/);
   });
 
+  it("warns once a call that adds unit worktrees, to give a leaf each cluster the owner meant to keep", () => {
+    const key = "warning:kept-cluster";
+    const warned = (command: string, delivered = new Set<string>()): boolean => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys.includes(key) : false;
+    };
+    const add = "cd /repo && npm run -s unit-worktree -- add C2 C4 C10 2>&1 | tail -5";
+    assert.ok(warned(add));
+    assert.ok(!warned(add, new Set([key])), "once");
+    for (const other of ["npm run unit-worktree -- merge C2", "npm run -s unit-worktree -- path C2", "grep -rn 'npm run unit-worktree -- add' docs"]) assert.ok(!warned(other), other);
+  });
+
   it("in block mode denies the call once with the text as the reason, and the retry passes", async () => {
     const { result } = await replayAsync(SCENES, "decide");
     const [out, retry] = result.block;
