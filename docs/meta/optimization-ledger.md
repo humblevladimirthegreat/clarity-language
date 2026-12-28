@@ -3979,6 +3979,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: helped, 1 `diagnose-background` fire (P3 call 40, a scoped check past its timeout); the owner went on with calls 41 to 44, killed nothing and started no second check; 0 `deny-stdin-read` fires over more than 120 heredoc calls
   - engine-follow-ups-2026-12-28 2026-12-28: helped, 1 `deny-stdin-read` fire (P2 call 57, an unquoted `$F` beside a heredoc), right by its rule; 28 `diagnose-background` fires, after which no agent killed anything
   - runner-any-project 2026-12-28: helped, 1 `diagnose-background` fire (P3 call 45, a full `verify` past its 600 s timeout); the owner waited on its output in call 46, killed nothing and started no second run; 0 `deny-stdin-read` fires, and no heredoc hung
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, 0 fires of either hook; the heredoc calls did not hang
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -4438,6 +4439,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, no refill: P1 only read the list's head before adding items
   - runner-any-project 2026-12-28: not exercised, no follow-ups refill; the owners only read the list's end and added items
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no refill and no `follow-ups-prune`
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -5015,6 +5017,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: helped, 2 owner fires (P1 near call 47, P3 near call 56), and neither owner made a chain of three single lookups after it
   - runner-any-project 2026-12-28: helped, 1 fire (P2, after call 45, at about 205k); the later lookups went out in batches or beside other work, with no chain of three single ones
+  - forms-tree-trade-trial-9 2026-12-28: helped, 1 `lookup-chain` fire (after call 48); later independent lookups came in pairs (calls 50 and 51, 54 and 55, 62 and 63, 64 and 65), and no chain of three followed
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -5828,6 +5831,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: helped, the same 2 fires, no later chain and so no second fire
   - runner-any-project 2026-12-28: helped, the same fire, and no later chain
+  - forms-tree-trade-trial-9 2026-12-28: helped, the same fire; no later chain came up to fire it again
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -7080,6 +7084,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, nobody ran `english-helper-recall`; P7 only renamed its lock
   - engine-follow-ups-2026-12-28 2026-12-28: no effect, C5 started its first recall run in the background and polled in calls of at most 170 s, but sent up to three polls in one message, and two whole-context rewrites followed (397k, finding 1)
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no `english-helper-recall` run
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -9824,6 +9829,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: no effect, 2 `guard-long-read` fires in C8: after the first (a page) it read the whole page with `limit: 335`; after the second (a saved output) it went on with greps
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no `guard-long-read` fire and no subagents
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -10466,6 +10472,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, 8 leaves under a cap of 8, all in one wave
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no leaves
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -16363,6 +16370,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, the pack has no *Machine stops* section, and P3's long waits have a printed cause (memory, a test slot, the heavy slot)
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, the pack has no *Machine stops* section
   - runner-any-project 2026-12-28: not exercised, the pack has no *Machine stops* section, and the long waits have a cause in the heavy-run log
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no retro pack was made
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -16663,6 +16671,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: helped, P2 (two rounds, calls between 15:01 and 15:04), P4 and P5 ran `--lints` first and no scoped check of theirs then failed on a lint; P3 (998 s, one of its failed jobs `lint cli entries`) and P6's second cluster (188 s, only `lint meta docs`) skipped it and paid for the tests
   - engine-follow-ups-2026-12-28 2026-12-28: no effect, nobody ran `--lints`; P3 added code and went straight to the full `verify`, which failed on two lint jobs, one of which `--lints` would have shown
   - runner-any-project 2026-12-28: helped, `--lints` caught `lint test git` in P2 (51 s) and `lint runner edge` in P3 (114 s), and no scoped or full check then failed on a lint; P3's full `verify` failed on a test that `--lints` does not run (finding 4)
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, `verify -- --changed` ran once (call 68), without `--lints`, and passed
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -17131,6 +17140,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: helped, P2's recording named three failing tests (`runner-script-names`, `lint-life-writes`, `page-refs`); the owner fixed them by name before the full `verify`, which failed on other tests
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, no recording step named a test that a full `verify` then failed on
   - runner-any-project 2026-12-28: not exercised, trigger not met: neither test that failed a full `verify` had been recorded in its phase before it
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no `test-doc-reads -- --write`
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -19270,6 +19280,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no plain full `verify`; call 69 ran `verify -- --since main` after a commit that passed
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -20052,6 +20063,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: no effect, the `check-then-verify` warning reached every phase, and P7 call 38 still put `| tail -2;` between a named `npm test` and its commit: the test's file did not exist, nothing ran, and the commit went through
   - engine-follow-ups-2026-12-28 2026-12-28: no effect, the warning reached all three owners, and P2 still put `| tail …;` between checks after it (calls 43 and 44)
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: no effect, the warning came with call 20, and call 64 still put `;` between `npm test`, its log's `tail` and `grammar-rows -- --check`, though redirected and with the exit codes printed; it cost nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -20202,6 +20214,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, P7 call 36 piped a named test and joined it to a commit with `&&`, and that commit did not happen; in call 38 the named file did not exist, so no test had failed
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, trigger not met: P3 calls 42 and 48 joined a commit to a piped named test, and those tests had passed
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no commit joined to a piped test
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -21042,6 +21055,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: no effect, C2's one `engine-diff` moved at 175 s and was waited for in calls of at most 170 s with no rewrite, but 4 `long-turn` fires and 5 rewrites (1.20M) followed messages of several waits (finding 1); the third exercised run in a row with no effect, but `git revert 278751bda` conflicts (`runner/src/hooks/guard-wait-loop.mjs`, `scripts/lib/test-doc-reads.json`, and `scripts/hooks/procedure-at-edit.mjs` and its test, which moved to `runner/src/hooks/`), so the fix stays
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no leaves
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -21871,6 +21885,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, no cluster reworded a message that a test quotes; the matches are new lint code
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: no effect, P1 reworded the hooks' message for a missing parser and looked for the old words only in `runner/src/hooks/parser-missing.test.ts`; `scripts/hooks/parser-missing.test.ts` quotes them too and failed P2's full `verify` (about 137k)
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no message reworded
 
 ### OPT-242 Show the edit-time warnings again after a compaction
 
@@ -22169,6 +22184,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no probe scripts of that kind
 
 ### OPT-248 Warn before npm writes through a linked node_modules
 
@@ -22854,6 +22870,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, the only new git commit call was in P8's rehearsal script outside `scripts/`, and no `verify` failed on `main-commit-scan.test.ts`
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: helped, the `git-commit` warning reached P2 as it wrote `runner/src/lib/sample-project.ts`, which commits in a temporary repo; the owner read `COMMITTERS`, added the file with that reason as its like rows have, and no `verify` failed on `main-commit-scan.test.ts`
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no script that writes a commit
 
 ### OPT-263 Have a one-off script check its own setup first
 
@@ -23327,6 +23344,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no Done item that a measurement ends
 
 ### OPT-280 Time each side of a comparison in fresh processes
 
@@ -23350,6 +23368,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no timings compared
 
 ### OPT-281 Count the claims not compared yet on one line of a check
 
@@ -23371,6 +23390,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no leaves
 
 ### OPT-282 List the sentences with no claim without trying any
 
@@ -23392,6 +23412,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, nobody looked for sentences with no claim
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no search for sentences with no claim
 
 ### OPT-283 Stamp the claims a reader's brief lists in one call
 
@@ -23413,6 +23434,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: helped, 3 stampings (P1 call 71, P2 calls 47 and 50), each by `--confirm-claims --brief DIR` with no ids gathered
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, claims were stamped (call 19, 327 ids in one call), but from the retie's list, with no reader's brief
 
 ### OPT-284 Let a build time the claims with no pass kept
 
@@ -23434,6 +23456,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no build timed
 
 ### OPT-285 Size a cluster with the tests its new refusals break
 
@@ -23454,6 +23477,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, no shared function came to refuse more
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, no owner sized a cluster that makes a shared function refuse more
   - runner-any-project 2026-12-28: not exercised, no cluster was outgrown by tests that a new refusal broke
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no refusal added
 
 ### OPT-286 Name --unclaimed where grammar-rows --claims is described
 
@@ -23473,6 +23497,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no `grammar-rows -- --claims`
 
 ### OPT-287 Deliver the idea-folder rules to an owner writing a sorted idea
 
@@ -23491,6 +23516,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, call 67 only touched up an idea already in `root-cause/`, through a script, and the hook did not give the section
 
 ### OPT-288 Have leaves print a shared brief with cat
 
@@ -23507,6 +23533,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: helped, the 10 leaves printed the shared brief with `cat`, and no leaf's transcript holds a worktree's `AGENTS.md`
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no leaves
 
 ### OPT-289 Put the facts every leaf opens first in a shared brief
 
@@ -23523,6 +23550,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no leaves
 
 ### OPT-290 Warn an owner to give a kept cluster to a leaf
 
@@ -23537,6 +23565,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, no unit worktrees
 
 ### OPT-291 Name the stored-hashes test in the pinned-lines warning
 
@@ -23551,6 +23580,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - forms-tree-trade-trial-9 2026-12-28: not exercised, none of those files edited
 
 ### OPT-292 verify --changed --lints names the tests that import the change
 
@@ -23572,7 +23602,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Cause:** `npm run build` starts every job but `test` at once, which holds more than the memory guard allows on a 16 GB machine (60%, 9.4 GB): in `forms-tree-trade-trial-9` the guard stopped it twice at 9.5 GB, with the tests and without, and the owner looked for a setting and then wrote a script that ran the 11 jobs left one at a time in 22 minutes (calls 36 to 43 and 50 to 53; high confidence on the cause, low on the minutes)
 - **Change:** `scripts/lib/build-jobs.ts` (`runBuildJobs` takes `atOnce`, and `jobsAtOnce` reads the variable), `scripts/build.mjs` (passes it on, and `--help` names it with the guard's limit), `scripts/lib/build-jobs.test.ts`, `scripts/lib/test-doc-reads.json`, `docs/backlog/stories/forms-tree-trade-trial-10.md` (*On a small machine* names it)
 - **Expected:** about 10 critical-path minutes and 170k weighted tokens per run that builds on a 16 GB machine
-- **Watch:** sessions on a machine where the memory guard stops a build: whether they set `BUILD_JOBS_AT_ONCE`, with which N the build fits, and how long it takes
+- **Watch:** sessions on a machine where the memory guard stops a build: whether they set `BUILD_JOBS_AT_ONCE`, with which N the build fits, and how long it takes; once a run shows which N fits, the build could hold jobs back by itself when the guard's limit is under what a whole build needs
 - **Harm:** a session that sets it on a machine where the whole build fits, and so builds more slowly, or a build that the guard still stops at N = 3
 - **Probe:** `bash /BUILD_JOBS_AT_ONCE/` or `report /memory guard|mem-guard/i`
 - **Status:** trial
