@@ -23620,3 +23620,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /npm run (?:-s )?(?:build|verify)[^\n]*>[^\n]*echo "?exit[^\n]*>>/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-295 Record and compare some tests with full-check --only
+
+- **Tier:** unattended
+- **Applied:** 2026-12-28, `450deced1`, `tips-from_cache-folders-listed-by-git.md` #1 (sketch 1)
+- **Cause:** `read-records` could only record every test: in `cache-folders-listed-by-git` P1 (calls 23 to 25) it took 997 s to answer two items of the Definition of Done, about one test and about the tests that reach `scripts/lib/git-files.ts`, while the owner had nothing else to do (high confidence for a test, medium for a module, since a record out of date can miss a script that reaches it)
+- **Change:** `scripts/full-check.ts` (`--only FILE` with `--check read-records`, and `runOnly`, which keeps no result), `scripts/lib/full-check-records.ts` (`readRecords` takes the file: a test alone, or each test whose key leads to it), `docs/meta/full-check.md` (the `read-records` bullet), `scripts/lib/full-check-records.test.ts`, `scripts/lib/full-check-run.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 14 critical-path minutes per run that asks `read-records` about a few tests; with `--only scripts/lib/git-files.ts` it took 21 s for 19 tests when applied
+- **Watch:** sessions that run `full-check -- --check read-records`: whether they pass `--only` when the question is about a few tests, and how long that run takes
+- **Harm:** a session that takes an `--only` run for a pass of the whole check, or a gap missed because a record out of date did not lead to the file
+- **Probe:** `bash /full-check -- --check read-records/`
+- **Status:** trial
+- **Runs:**
