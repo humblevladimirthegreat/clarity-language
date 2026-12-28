@@ -236,6 +236,7 @@ group:lateral,1d5f35f65437,agent,2026-12-25,"viewpoint lateral, viewpoint latera
 group:limitNumber,739becabb212,agent,2026-12-25,"special number, special numbers"
 group:linker,681d61c7fed2,agent,2026-12-25,"linker, linkers, sentence linker, sentence linkers"
 group:listVerb,cbae8cb96182,agent,2026-12-27,"list verb, list verbs"
+group:moodWord,ad2b5ed98ea4,agent,2026-12-28,"mood word, mood words"
 group:name,c41f49b2f5e3,agent,2026-12-25,"name, names"
 group:nameInstance,27c0702ddb0e,agent,2026-12-27,"`-ln` word, `-ln` words"
 group:noun,5126d9c21e2d,agent,2026-12-25,"noun, nouns"
@@ -262,6 +263,7 @@ group:sameRoleWord,1810b3881885,agent,2026-12-27,"same-role word, same-role word
 group:sayWord,e4e4826e106f,agent,2026-12-27,"say word, say words, intention adverb, intention adverbs, le"
 group:shoutedNumber,2df2489364d9,agent,2026-12-25,"`/y/` number, `/y/` numbers"
 group:signedNumber,31453b830035,agent,2026-12-25,signed number
+group:speechActVerb,a89b5c5ae56e,agent,2026-12-28,"speech-act verb, speech-act verbs"
 group:stackedHook,e896c6fc1e2c,agent,2026-12-25,"two-vowel hook, two-vowel hooks, stacked hook, stacked hooks"
 group:stageWord,8995f333e689,agent,2026-12-25,stage word
 group:stance,9da63d989e2e,agent,2026-12-25,"stance, stances"
@@ -337,6 +339,8 @@ in-clause-hooks.md#parallel-chains,ebe228f660ec,agent,2026-12-27,"In Ageben, C n
 intention.md#endings-how-much-of-the-plan-is-worked-out,93bc850fa76c,agent,2026-12-27,The ending on PLAN says how fully you have planned it: `-l` 
 intention.md#plan,31b7feadede3,agent,2026-12-27,"Take `thagom` out, and the same words report the walk as hap"
 intention.md#plan,c7d9c5028eb1,agent,2026-12-27,"Don't put the map root on `/h/`, as if *plan* were an adverb"
+join-limits.md#allowed-joins-by-pos,10b28159b508,agent,2026-12-28,On a `/v/` join it follows any ending and means one shared a
+join-limits.md#allowed-joins-by-pos,939113b4cd07,agent,2026-12-28,A `/th/` join takes no `-n`.
 join-relations.md#join-relations,81891d330bf2,agent,2026-12-25,The adverbs work the same way: `zazozon han vowurol.` is *Az
 join-relations.md#join-relations,c6629e1601fa,agent,2026-12-27,"For an unnamed member or none at all, use a [standalone](/jo"
 joins.md#and-lists-a,3ed4a0594fe4,agent,2026-12-27,"To say *and*, write every item, then one join word with the "
@@ -621,6 +625,7 @@ resume-sense.md#resume-sense,754d60656f3d,agent,2026-12-27,"So after a name, a p
 resume-sense.md#resume-sense,be1ba25727fa,agent,2026-12-27,"Unless an earlier word with its stem is a name, a pinned res"
 resume-sense.md#resume-sense,d07df90633c5,agent,2026-12-27,"They have no earlier word to pin, so `thagorl` is not a word"
 resume-sense.md#resuming-in-a-different-role,edb6ae903c75,agent,2026-12-27,"To recast it, change only the first letter to the new role l"
+review-advanced.md#advanced-pick-one,6668835e3298,agent,2026-12-28,**`vorn`** takes the next sentence as an instruction; **`var
 review-intermediate.md#intermediate-pick-one,34cf769325a1,agent,2026-12-27,**`oel`** names the range; **`zal`** is only the two ends.
 review-intermediate.md#intermediate-pick-one,55017bb7f081,agent,2026-12-27,**`-l`** keeps coming back; **`-m`** holds only through thes
 review-intermediate.md#intermediate-pick-one,6b4d6d242292,agent,2026-12-27,"Inside braces, **`hogugem`** reaches only that chunk."
@@ -681,6 +686,7 @@ social-ties.md#genitive,11ba8fa55ce4,agent,2026-12-27,After a verb or at the sta
 social-ties.md#genitive,1de265ca4017,agent,2026-12-27,In `zodozel om blazozon veruvol.` it follows `zodozel`; move
 social-ties.md#genitive,b1156123eed3,agent,2026-12-27,`om` always needs a noun on its left: it belongs to the near
 social-ties.md#genitive,f3bfd5746448,agent,2026-12-25,`gegunum` after a person is odd in the same way: `zazozon ge
+span-nesting.md#close-forms-complete-editorial-close-all,04b8d935acb2,agent,2026-12-28,"**`|`** closes every span still open around it at once, so y"
 spans-as-words.md#gl-spans,0c4df3e59b08,agent,2026-12-25,"A span on `/ɡ/` follows its noun, like any adjective."
 spans-as-words.md#gl-spans,44b79310e993,agent,2026-12-25,"A cite goes before the noun the same way, and so does a noun"
 spans-as-words.md#mention,02ed30796679,agent,2026-12-27,"A `/w/` word is never a marker either, because `/w/` grades "
