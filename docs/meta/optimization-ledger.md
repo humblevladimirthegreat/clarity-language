@@ -23412,3 +23412,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit src/interpret/read*.ts` or `edit src/interpret/equal.ts` or `edit src/interpret/normalize.ts` or `bash /stored-hashes|pack-hashes/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-292 verify --changed --lints names the tests that import the change
+
+- **Tier:** unattended
+- **Applied:** 2026-12-28, `f63a4dd7d`, `tips-from_runner-any-project.md` #4
+- **Cause:** a phase's last cluster takes no scoped check, so its owner picks the tests of the changed code by hand and can miss one: in `runner-any-project` P3, C5 changed `runner/src/lib/runner-scripts.ts`, the owner ran `--lints` three times and four tests by name, and `runner-script-names.test.ts`, which imports that file, failed the full `verify`
+- **Change:** `scripts/verify.ts` (`importersNotRun`: a line at the end of a `--lints` run names the tests that import a changed file directly, as an `npm test` command, leaving out a file that more than five tests import) and `scripts/verify.test.ts`
+- **Expected:** about 7 critical-path minutes and 61k weighted tokens per run whose last cluster would fail the full `verify` on such a test
+- **Watch:** phase owners that run `verify -- --changed --lints`: whether they run the tests its last line names before the full `verify`, and whether a full `verify` still fails on a test that imports a changed file
+- **Harm:** an owner that takes the named tests for the whole scoped check of a cluster that is not the phase's last, or a named list that costs more to run than the failures it catches
+- **Probe:** `phase-owner: bash /verify -- --changed --lints/`
+- **Status:** trial
+- **Runs:**
