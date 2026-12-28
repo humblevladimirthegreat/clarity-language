@@ -322,11 +322,11 @@ describe("run-queue loop", () => {
     // The flag reaches conduct's arguments, with the session transport's or without.
     const launch: PhaseLaunch = { rest: true, final: true, model: "opus", effort: "high", modelOverrides: {}, contextThreshold: 200000, transport: "session" };
     const conduct = ["alpha", "2", "--model", "opus", "--effort", "high", "--context", "200000"];
-    assert.deepEqual(phaseArgs("alpha", "2", launch).slice(3), [...conduct, "--rest", "--transport", "session", "--final"]);
-    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, rest: false, transport: undefined, fix: ["an issue"] }).slice(3), [...conduct, "--final", "--fix-handoff"]);
-    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, final: false }).slice(3), [...conduct, "--rest", "--transport", "session"]);
+    assert.deepEqual(phaseArgs("alpha", "2", launch), [...conduct, "--rest", "--transport", "session", "--final"]);
+    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, rest: false, transport: undefined, fix: ["an issue"] }), [...conduct, "--final", "--fix-handoff"]);
+    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, final: false }), [...conduct, "--rest", "--transport", "session"]);
     // The rest of a phase that ended partway says so (driver-session.md#the-driver-session).
-    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, ended: true }).slice(3), [...conduct, "--rest", "--ended", "--transport", "session", "--final"]);
+    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, ended: true }), [...conduct, "--rest", "--ended", "--transport", "session", "--final"]);
   });
 
   it("takes a split from the final phase's DONE: marks it with the parent's cloud, stages the parent's priority plus 0.001 or none, and adds it to each dependent's after before the merge", async () => {

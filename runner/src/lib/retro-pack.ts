@@ -10,6 +10,7 @@ import type { GitRun } from "./git-run.ts";
 import { mainCheckoutRoot, memGuardLogPath } from "./heavy-lock.mjs";
 import { readGuardRecords, stopLines } from "./mem-guard-log.ts";
 import { storyOf } from "./run-queue-life.ts";
+import { ownCommand } from "./runner-commands.ts";
 import { MAIN_BRANCH } from "./this-project.ts";
 
 /**
@@ -50,8 +51,8 @@ export function guardPackSection(cwd: string, since: string | null, now: Date, g
 
 /** The commands whose output, one after the other, makes the retro pack. */
 const PACK_COMMANDS = (id: string): string[][] => [
-  ["npm", "run", "-s", "token-report", "--", "--story", id, "--retro"],
-  ["npm", "run", "-s", "optimization-ledger", "--", "--triage", id],
+  ownCommand("token-report", ["--story", id, "--retro"]),
+  ownCommand("optimization-ledger", ["--triage", id]),
 ];
 
 /**

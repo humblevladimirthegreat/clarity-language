@@ -32,11 +32,12 @@
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { relative, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { logFire } from "./fire-log.mjs";
 import { checkoutOf, guarded, LIMIT, lineCount, procedureAdvice, procedureArg, readsWhole } from "./guard-long-output.mjs";
+import { INSTALLED } from "../lib/checkout-root.ts";
 import { failClosed } from "./fail-closed.mjs";
 import { firstForAgent } from "./nudge-read-before-edit.mjs";
 import { projectFolders } from "./project-rules.mjs";
@@ -53,7 +54,9 @@ const LISTING_MS = 6000;
  */
 export function listing(own, script, args) {
   try {
-    const out = execFileSync("npm", ["run", "-s", script, "--", ...args], {
+    // An installed runner's project may have no npm scripts; a project that holds the runner may list a file its own way.
+    const program = [join(import.meta.dirname, "..", "story-runner.mjs"), script, ...args];
+    const out = execFileSync(...(INSTALLED ? [process.execPath, program] : ["npm", ["run", "-s", script, "--", ...args]]), {
       cwd: own,
       encoding: "utf8",
       timeout: LISTING_MS,

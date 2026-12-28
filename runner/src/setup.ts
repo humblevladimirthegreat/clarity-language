@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "./lib/define-cli.mjs";
+import { commandLine, inProjectForm } from "./lib/runner-commands.ts";
 import { REPO_ROOT } from "./lib/repo-paths.ts";
 import { AGENTS_LINES, setupChanges, writeSetup } from "./lib/runner-setup.ts";
 
@@ -21,7 +22,7 @@ function main(): void {
   const { check } = cli.parse(process.argv.slice(2)).flags;
   const changes = setupChanges(REPO_ROOT);
   if (check) {
-    for (const { file } of changes) console.error(`${file}: differs from its sources: run \`npm run setup\``);
+    for (const { file } of changes) console.error(`${file}: differs from its sources: run \`${commandLine(REPO_ROOT, "setup")}\``);
     if (changes.length > 0) process.exitCode = 1;
     else console.log("OK: the runner's agents and hooks are as setup writes them.");
     return;
@@ -29,7 +30,7 @@ function main(): void {
   for (const file of writeSetup(REPO_ROOT, changes)) console.log(`wrote ${file}`);
   if (changes.length === 0) console.log("setup: nothing to change");
   const guide = join(REPO_ROOT, "AGENTS.md");
-  if (!existsSync(guide) || !readFileSync(guide, "utf8").includes("npm run -s procedure -- ")) console.log(["Add to AGENTS.md:", ...AGENTS_LINES].join("\n"));
+  if (!existsSync(guide) || !readFileSync(guide, "utf8").includes(inProjectForm(REPO_ROOT, "npm run -s procedure -- "))) console.log(inProjectForm(REPO_ROOT, ["Add to AGENTS.md:", ...AGENTS_LINES].join("\n")));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

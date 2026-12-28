@@ -48,7 +48,7 @@ export const BROKEN_BASELINE =
  * script fails or prints no whole number of at least 1.
  */
 export function leafCap(root = checkoutRoot()) {
-  const run = spawnSync(join(root, "node_modules", ".bin", "tsx"), [join(root, "runner", "src", "lib", "unit-cap.ts")], { encoding: "utf8" });
+  const run = spawnSync(process.execPath, ["--import", import.meta.resolve("tsx"), join(import.meta.dirname, "..", "lib", "unit-cap.ts")], { cwd: root, encoding: "utf8" });
   const cap = Number(run.stdout?.trim() || NaN);
   if (run.status !== 0 || !Number.isInteger(cap) || cap < 1) throw new Error(`unit-cap printed no leaf cap: ${run.error?.message ?? (run.stderr || run.stdout)}`);
   return cap;

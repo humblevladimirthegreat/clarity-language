@@ -8,6 +8,16 @@ What the queue runner may not take for granted about the repo it runs is in one 
 - **A new setting, under a running runner.** Until its reload, a runner reads the merged file with the code it was started on, and a setting that code doesn't know ends it. So a story that adds a setting to the schema writes it in `.runner/project-added.json`, which is read together with the file: a group in both, such as `hooks`, is joined key by key, and a setting in both is refused. Once every runner and branch knows the setting, it moves to the file.
 - **Read as a program loads.** `runner/src/lib/this-project.ts` reads the file of the checkout its code is in, once, for what the code names everywhere: the areas and the shared paths, the main branch, the folders and the attribution line. A program whose settings can't be used ends there with one line. A test fails on code of the runner that writes one of these out, or that names a script of this repo.
 
+## Where the runner is
+<a id="where"></a>
+
+A project has the runner in one of two places, and `RUNNER_DIR` in `runner/src/lib/checkout-root.ts` says which.
+
+- **Installed,** in `.runner/node_modules/story-runner/`. Such a project needs no `package.json` and no `node_modules` of its own. Its one program is `.runner/node_modules/.bin/story-runner <command>`, with the commands that these pages write as `npm run <command>`. Every worktree links the main checkout's install, so one version serves them all, and the runner works for the project of the folder it is started in.
+- **In a folder of its own,** `runner/`, with an npm script for each command. The runner then works for the checkout that holds it, on that checkout's code.
+
+These pages, the agents and the prompts are written for the second. What `setup` writes, what `procedure` prints and what a phase is told use the project's own form (`inProjectForm` in `runner/src/lib/runner-commands.ts`): the program, unless the project's `package.json` has the scripts.
+
 ## The settings
 
 | Setting | Default | What it says |

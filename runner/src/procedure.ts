@@ -14,6 +14,7 @@ import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { CliRefusal, defineCli } from "./lib/define-cli.mjs";
+import { inProjectForm } from "./lib/runner-commands.ts";
 import { REPO_ROOT } from "./lib/repo-paths.ts";
 import { tmpPath } from "./lib/tmp-paths.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
@@ -280,8 +281,9 @@ function main(): void {
   cli.parse(argv);
   exitOnClosedPipe();
   const result = runProcedure(argv, REPO_ROOT);
-  for (const line of result.errors) console.error(line);
-  for (const line of deliver(result.lines)) console.log(line);
+  const said = (lines: readonly string[]): string[] => lines.map((line) => inProjectForm(REPO_ROOT, line));
+  for (const line of said(result.errors)) console.error(line);
+  for (const line of deliver(said(result.lines))) console.log(line);
   process.exitCode = result.code;
 }
 

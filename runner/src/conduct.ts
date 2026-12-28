@@ -43,6 +43,7 @@ import { REPO_ROOT } from "./lib/repo-paths.js";
 import { lineTransport, parseRunLine, phaseLabel, readRunLines } from "./lib/full-runs-line.js";
 import { lineCells } from "./lib/calculated-points.js";
 import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
+import { inProjectForm } from "./lib/runner-commands.ts";
 import { git, type GitRun } from "./lib/git-run.js";
 import { readStatus, type StatusEntry, statusEntries } from "./lib/git-status.js";
 import { handoffIssues } from "./lib/handoff-check.js";
@@ -423,7 +424,7 @@ export function unitWorktreesDir(root: string, run: GitRun = git): string {
 export function claudeArgs(project: ProjectSettings, args: LaunchArgs, session: string, started: Date = new Date(), units?: string, issues: string[] = []): string[] {
   return [
     "-p",
-    buildPrompt(project, args, session, started, issues),
+    inProjectForm(REPO_ROOT, buildPrompt(project, args, session, started, issues)),
     "--agent",
     "phase-owner",
     "--model",
@@ -456,7 +457,7 @@ export function phaseRequest(project: ProjectSettings, args: LaunchArgs, o: { id
     story: args.name,
     phase: args.phase,
     description: `${args.name} phase ${args.phase}`,
-    prompt: `${launchNote(o.cwd, o.id)}${buildPrompt(project, args, o.id, o.started, o.issues, o.report)}`,
+    prompt: `${launchNote(o.cwd, o.id)}${inProjectForm(REPO_ROOT, buildPrompt(project, args, o.id, o.started, o.issues, o.report))}`,
     cwd: o.cwd,
     addDirs: [o.units],
     model: args.model,

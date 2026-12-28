@@ -5,16 +5,18 @@
 import { cpSync, existsSync, lstatSync, mkdirSync, realpathSync, symlinkSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
+import { INSTALLED } from "./checkout-root.ts";
 import { matchesAny } from "./path-patterns.ts";
 import { PROJECT_SETTINGS_FILE, type ProjectSettings, readProjectSettings } from "./project-settings.ts";
 
 export type WorktreeSettings = ProjectSettings["worktrees"];
 
-/** What the settings of the checkout at `root` say of its worktrees; nothing when it has no settings file. */
+/** What the settings of the checkout at `root` say of its worktrees, and the link to an installed runner, which every worktree shares; nothing when it has no settings file. */
 export function worktreeSettings(root: string): WorktreeSettings {
   // fallback: a checkout with no settings is of no project the runner runs, since it refuses to start without them
   if (!existsSync(join(root, PROJECT_SETTINGS_FILE))) return { link: [], copy: [], make: [], handBack: [], unitLeaves: [], unitIgnores: [] };
-  return readProjectSettings(root).worktrees;
+  const settings = readProjectSettings(root).worktrees;
+  return INSTALLED ? { ...settings, link: [...new Set([".runner/node_modules", ...settings.link])] } : settings;
 }
 
 /**

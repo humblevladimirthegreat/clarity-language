@@ -22,7 +22,7 @@ import { mergeChanges } from "./git-line-stats.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { LOW_MEMORY } from "./heavy-lock.mjs";
 import { statusEntries } from "./git-status.ts";
-import { changedFiles, OWN_RUN, ownScript, resultPath } from "./run-queue-procs.ts";
+import { changedFiles, OWN_RUN, ownScript, programOf, resultPath } from "./run-queue-procs.ts";
 import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, checkFixPrompt } from "./run-queue-prompts.ts";
 import { type ModelOverrides, overridesOf, type RunnerSettings, contextTokens, countedMerge, type Transport } from "./run-queue-settings.ts";
@@ -1332,7 +1332,7 @@ export async function optimizeMerged(tr: QueueRun, id: string): Promise<void> {
     for (;;) {
       if (transport.length) await tr.driverFor(id, "the optimization applier", stopped);
       if (stopped()) return null;
-      const exit = await tr.deps.runLogged(root, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, ...transport, id]);
+      const exit = await tr.deps.runLogged(root, logFile, ...programOf(ownScript("optimize", "--model", model, ...transport, id)));
       tr.deps.log(exit === null ? `run-queue: optimize for ${id} did not start` : `run-queue: optimize for ${id} exit ${exit}, log ${log}`);
       if (!transport.length || exit !== DRIVER_EXIT || stopped()) return exit;
       await tr.waitInSlot(id, "driver-gone", DRIVER_WAIT, `the optimization applier was given up on the driver session's side (log ${log}); it launches again from its start once a driver session is there`);

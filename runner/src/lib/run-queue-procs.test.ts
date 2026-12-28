@@ -334,8 +334,8 @@ function sessionRequest(id: string, story: string): LaunchRequest {
 describe("run-queue procs: a phase's conduct arguments", () => {
   it("passes one --model-override FROM=TO per pair of the map, and none for an empty map", () => {
     const launch = { rest: false, final: false, model: "opus", effort: "high", modelOverrides: { opus: "fable", sonnet: "haiku" }, contextThreshold: 200000 };
-    const conduct = ["runner/src/conduct.ts", "alpha", "2", "--model", "opus", "--effort", "high", "--context", "200000"];
-    assert.deepEqual(phaseArgs("alpha", "2", launch).slice(2), [...conduct, "--model-override", "opus=fable", "--model-override", "sonnet=haiku"]);
-    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, modelOverrides: {} }).slice(2), conduct);
+    const conduct = ["alpha", "2", "--model", "opus", "--effort", "high", "--context", "200000"];
+    assert.deepEqual(phaseArgs("alpha", "2", launch), [...conduct, "--model-override", "opus=fable", "--model-override", "sonnet=haiku"]);
+    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, modelOverrides: {} }), conduct);
   });
 });

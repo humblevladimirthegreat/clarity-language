@@ -3,7 +3,7 @@
  * Bash call.
  */
 import { existsSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, sep } from "node:path";
 
 /** The project's settings, from its root. */
 export const PROJECT_SETTINGS_FILE = ".runner/project.json";
@@ -29,13 +29,35 @@ export function withAdded(settings: Record<string, unknown>, added: Record<strin
   return joined;
 }
 
-/** The checkout that holds this module: the nearest folder above it with settings, or with a `.git` when it has none. */
-export function checkoutRoot(): string {
-  let dir = import.meta.dirname;
+/** Where a project that installs the runner as a package has it, from its root. */
+export const INSTALLED_DIR = ".runner/node_modules/story-runner";
+
+/** The files that say which version an installed runner is, from the project's root. */
+export const PIN_FILES: readonly string[] = [".runner/package.json", ".runner/package-lock.json"];
+
+/** Whether this runner is an installed package, not a folder of the project's own. */
+export const INSTALLED: boolean = import.meta.dirname.split(sep).includes("node_modules");
+
+/** The runner's folder, from the project's root. */
+export const RUNNER_DIR: string = INSTALLED ? INSTALLED_DIR : "runner";
+
+/** The variable that names the project to an installed runner's hook, whose working folder may lie outside it. */
+export const PROJECT_ENV = "STORY_RUNNER_PROJECT";
+
+/** The nearest folder from `start` up with settings, or with a `.git` when it has none. */
+export function rootFrom(start: string): string {
+  let dir = start;
   while (![PROJECT_SETTINGS_FILE, ".git"].some((name) => existsSync(join(dir, name)))) {
     const parent = dirname(dir);
-    if (parent === dir) throw new Error(`no folder above ${import.meta.dirname} has ${PROJECT_SETTINGS_FILE} or .git`);
+    if (parent === dir) throw new Error(`neither ${start} nor a folder above it has ${PROJECT_SETTINGS_FILE} or .git`);
     dir = parent;
   }
   return dir;
 }
+
+/**
+ * The checkout this code runs for. A runner in the project's own `runner/` runs for the checkout that holds it. An
+ * installed one is shared by the main checkout and every worktree, which reach it through a link, so its own place says
+ * nothing: it runs for the checkout it was started in.
+ */
+export const checkoutRoot = (): string => rootFrom(INSTALLED ? (process.env[PROJECT_ENV] ?? process.cwd()) : import.meta.dirname);

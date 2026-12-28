@@ -10,16 +10,19 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join } from "node:path";
 
 import { type AgentRule, blockFor, readAllRules, RULE_FILES, withBlock } from "../agent-rules.ts";
+import { RUNNER_DIR } from "./checkout-root.ts";
+import { commandLine, inProjectForm } from "./runner-commands.ts";
 import { parsePage, type PageSection, type ProcedurePage } from "./procedure-sections.ts";
 
-const GENERAL_AGENTS = "runner/agents";
+const GENERAL_AGENTS = `${RUNNER_DIR}/agents`;
 const PROJECT_AGENTS = ".runner/agents";
 const AGENTS = ".claude/agents";
-const HOOKS = "runner/hooks.json";
+const HOOKS = `${RUNNER_DIR}/hooks.json`;
 const SETTINGS = ".claude/settings.json";
 
-/** The start of the line that marks an agent definition as written here. */
+/** The start of the line that marks an agent definition as written here, and what tells one, however its project calls setup. */
 const MARK = "<!-- written by `npm run setup`";
+const MARKED = /\n<!-- written by `[^`\n]*\bsetup`/;
 /** The end of a hook command written here: a comment to the shell that runs it. */
 export const HOOK_MARK = " # story-runner";
 
@@ -107,7 +110,8 @@ const agentNames = (root: string, dir: string): string[] =>
  * is not sound, and on an agent definition of the project's own that has the name of one of the runner's.
  */
 export function setupChanges(root: string): SetupChange[] {
-  const rules = readAllRules(RULE_FILES.map((file) => join(root, file)));
+  // The project's own rules are optional; the runner's are not.
+  const rules = readAllRules(RULE_FILES.map((file) => join(root, file)).filter((file, i) => i === 0 || existsSync(file)));
   const general = agentNames(root, GENERAL_AGENTS);
   for (const name of agentNames(root, PROJECT_AGENTS)) {
     if (!general.includes(name)) throw new Error(`${PROJECT_AGENTS}/${name}.md adds to an agent of the runner's, and there is no ${GENERAL_AGENTS}/${name}.md`);
@@ -116,15 +120,15 @@ export function setupChanges(root: string): SetupChange[] {
   for (const name of general) {
     const file = `${AGENTS}/${name}.md`;
     const old = textAt(root, file);
-    if (old !== null && !old.includes(`\n${MARK}`)) throw new Error(`${file} was not written by setup, and ${GENERAL_AGENTS}/${name}.md is an agent of the runner's with its name: rename the project's`);
-    const text = agentText(name, readFileSync(join(root, GENERAL_AGENTS, `${name}.md`), "utf8"), textAt(root, `${PROJECT_AGENTS}/${name}.md`), rules);
+    if (old !== null && !MARKED.test(old)) throw new Error(`${file} was not written by setup, and ${GENERAL_AGENTS}/${name}.md is an agent of the runner's with its name: rename the project's`);
+    const text = inProjectForm(root, agentText(name, readFileSync(join(root, GENERAL_AGENTS, `${name}.md`), "utf8"), textAt(root, `${PROJECT_AGENTS}/${name}.md`), rules));
     if (old !== text) changes.push({ file, text });
   }
   for (const name of agentNames(root, AGENTS)) {
-    if (!general.includes(name) && textAt(root, `${AGENTS}/${name}.md`)!.includes(`\n${MARK}`)) changes.push({ file: `${AGENTS}/${name}.md`, text: null });
+    if (!general.includes(name) && MARKED.test(textAt(root, `${AGENTS}/${name}.md`)!)) changes.push({ file: `${AGENTS}/${name}.md`, text: null });
   }
   const settings = textAt(root, SETTINGS);
-  const hooks = (JSON.parse(readFileSync(join(root, HOOKS), "utf8")) as { hooks: Hooks }).hooks;
+  const hooks = (JSON.parse(readFileSync(join(root, HOOKS), "utf8").replaceAll("/runner/src/", `/${RUNNER_DIR}/src/`)) as { hooks: Hooks }).hooks;
   const text = `${JSON.stringify(settingsWith(JSON.parse(settings ?? "{}") as Record<string, unknown>, hooks), null, 2)}\n`;
   if (settings !== text) changes.push({ file: SETTINGS, text });
   return changes;
@@ -153,7 +157,7 @@ export function setupRefusal(root: string): string | null {
     return `the runner's agents and hooks can't be put together: ${error instanceof Error ? error.message : String(error)}`;
   }
   if (changes.length === 0) return null;
-  return `${changes.map((change) => change.file).join(", ")} ${changes.length === 1 ? "differs" : "differ"} from what \`npm run setup\` writes: run it and commit the result`;
+  return `${changes.map((change) => change.file).join(", ")} ${changes.length === 1 ? "differs" : "differ"} from what \`${commandLine(root, "setup")}\` writes: run it and commit the result`;
 }
 
 /** The lines a project's `AGENTS.md` needs to send a session to the runner's pages. */

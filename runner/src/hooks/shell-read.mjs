@@ -92,6 +92,9 @@ export function parserLoads() {
   }
 }
 
+/** The installed runner's program, by its base name (`story-runner.mjs`), whose first word is one of the runner's commands. */
+export const RUNNER_PROGRAM = "story-runner";
+
 const MISSING_REASON =
   "Blocked: the hooks read a shell command with the package unbash, which is not installed here, and no command runs unread. " +
   "Run `npm ci` as the whole command, with nothing before or after it, then this command again.\n";
@@ -294,10 +297,12 @@ export function commandCall(command, more) {
 
 /**
  * The script a command has npm run: `{ script, args }`, `args` the words after the script, or null. `npm test` runs `test`.
+ * A call of the installed runner's program (`story-runner backlog next`) reads as the npm script of that name.
  * npm's own flags are passed over, with the values of those that take one; a script named by a variable gives null.
  */
 export function npmRun(command) {
   const call = commandCall(command);
+  if (call?.name === RUNNER_PROGRAM) return call.args.length > 0 ? { script: call.args[0], args: call.args.slice(1) } : null;
   if (call?.name !== "npm") return null;
   const { args } = call;
   const plain = (from) => {
