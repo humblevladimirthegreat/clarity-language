@@ -64,8 +64,8 @@ function ownerName(decl: ts.Declaration): string | undefined {
   return undefined;
 }
 
-/** The members of a `Deps` type that run an npm script, whose result must be read. */
-const NPM_MEMBERS: ReadonlySet<string> = new Set(["npm", "npmExit"]);
+/** The members of a `Deps` type that run a check or an npm script, whose result must be read. */
+const NPM_MEMBERS: ReadonlySet<string> = new Set(["npm", "check"]);
 
 /** True when `decl` declares an `NPM_MEMBERS` member of a `Deps` type: a method signature, or a property of function type. */
 function declaresDepsNpm(decl: ts.SignatureDeclaration): boolean {

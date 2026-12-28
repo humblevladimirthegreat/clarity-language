@@ -32,11 +32,10 @@ import { readImportGraph } from "./lib/test-imports.ts";
 import { holdRunTmp } from "./lib/test-tmpdir.ts";
 import { holdHeavyLock, LOW_MEMORY, waitForMemory } from "./lib/heavy-lock.mjs";
 import { guardJob, noteGuardedJob } from "./lib/mem-guard.mjs";
-// The line that opens the full list of new keys at the end of the log, which `--last` prints and the runner's gate reads.
-import { NEW_KEYS_MARK, UNRECORDED_MARK } from "./lib/phase-gate.ts";
+import { RESULT_ENV, verifyErrors, writeVerifyResult } from "./lib/verify-result.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, inUnitWorktree, waveActive } from "./lib/wave-active.ts";
-import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, SINCE_REUSE_REL, unkeyedFailure, type PickedRecord, type SinceReuse } from "./lib/verify-reuse.ts";
+import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, unkeyedFailure, type PickedRecord } from "./lib/verify-reuse.ts";
 import { engineStartCommit, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { BUILD_JOBS, jobLabels, scopedJob, type ScopedJob } from "./lib/build-jobs.ts";
 import { NO_CACHE_ENV, openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
@@ -45,6 +44,8 @@ import { buildCrashed, jobsNotRun, missingPackageLines, PACKAGE_REPAIR, waitLine
 const BASELINE = tmpPath("state", "verify-baseline.json");
 const LAST_LOG = tmpPath("logs", "verify-last.log");
 const LAST_LOG_REL = tmpRel("logs", "verify-last.log");
+/** The line that opens the full list of new keys at the end of the log, which `--last` prints. */
+const NEW_KEYS_MARK = "$ verify: new since the baseline";
 /** The tests the last scoped check left to the full run, one a line (`leftNote`). */
 const LEFT_OUT = ["logs", "verify-left-out.txt"] as const;
 const BUILD_LOG = tmpPath("logs", "build-last.log");
@@ -430,7 +431,7 @@ export function unrecordedChanged(paths: readonly string[], testFiles: ReadonlyS
   return [...new Set(paths)].filter((path) => testFiles.has(path) && !recorded(map, path, hashOf(path))).sort();
 }
 
-/** --changed without --since: the warning that names the change's test files with no current doc-reads record; none when each has one. It fails nothing, so it never holds `UNRECORDED_MARK`, which the runner's gate reads. */
+/** --changed without --since: the warning that names the change's test files with no current doc-reads record; none when each has one. */
 export function unrecordedWarning(tests: readonly string[]): string[] {
   return tests.length ? [`warning: this change's own test(s) lack a current doc-reads record; before the commit: npm run test-doc-reads -- --write ${tests.join(" ")}`] : [];
 }
@@ -743,11 +744,11 @@ async function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, hea
  * the reruns a reuse makes, when the record serves HEAD, each changed test file has a current doc-reads record
  * (`unrecordedRefusal`, asked before any rerun). It gives the full run's own verdict, since the scoped check runs fewer
  * jobs and could pass a commit known to fail. With no new key it prints PASS, closes the log with an empty list of new
- * keys and writes SINCE_REUSE_REL for the runner's gate; with one, or with jobs the full run never reached, it prints
+ * keys and says so in the result file at `resultFile`; with one, or with jobs the full run never reached, it prints
  * FAIL and closes the log with them (`reusedFailure`). When the full run cannot serve, it says why and returns null, and
  * the scoped check runs.
  */
-async function reuseSince(since: string, allowGenerate: boolean): Promise<"pass" | "fail" | null> {
+async function reuseSince(since: string, allowGenerate: boolean, resultFile: string | undefined): Promise<"pass" | "fail" | null> {
   const started = Date.now();
   const { head, dirty } = gitState();
   const pick = pickRecord(ownCandidate(REPO_ROOT, head), () => sharedCandidate(REPO_ROOT, head), dirty);
@@ -782,22 +783,24 @@ async function reuseSince(since: string, allowGenerate: boolean): Promise<"pass"
     for (const line of failure.printed) console.log(line);
     appendFileSync(LAST_LOG, failure.closing);
     keepFailedLog(LAST_LOG);
+    writeVerifyResult(resultFile, { errors: verifyErrors(fresh, new Map(), { missed }) });
     return "fail";
   }
   if ("unkeyed" in reruns) {
     console.log(`verify: no reuse: a rerun job failed with no error line (${reruns.unkeyed}); running the scoped check`);
     return null;
   }
-  const word: SinceReuse = { head, reusedFrom: pick.record.head, testKeys: keys.filter((key) => jobOf(key) === "test").length };
-  writeJson(join(REPO_ROOT, SINCE_REUSE_REL), word);
+  const testKeys = keys.filter((key) => jobOf(key) === "test").length;
+  // The full run's build ran the whole suite, so with no failed test in it nothing is left to run.
+  writeVerifyResult(resultFile, { reused: pick.record.head, complete: testKeys === 0 });
   appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (0)\n`);
-  console.log(`verify --since ${since}: PASS, 0 new, reused the full run of ${sha} (${folder}) (${keys.length} error key(s), ${word.testKeys} of them test keys; ${reruns.reran}; ${Math.round((Date.now() - started) / 1000)}s)`);
+  console.log(`verify --since ${since}: PASS, 0 new, reused the full run of ${sha} (${folder}) (${keys.length} error key(s), ${testKeys} of them test keys; ${reruns.reran}; ${Math.round((Date.now() - started) / 1000)}s)`);
   return "pass";
 }
 
 /**
  * What `--since REV --reuse` says when `run`, the full run it reuses, is known to fail: the lines it prints, and the
- * list of new keys that closes the log, which the runner's gate reads (`verifyIssues`). `missed`: the jobs that run
+ * list of new keys that closes the log. `missed`: the jobs that run
  * never reached. Null when it found no new key and missed no job, so it passes. The keys come with no line numbers,
  * which a full run's record does not keep.
  */
@@ -918,10 +921,11 @@ async function main(options: VerifyOptions): Promise<void> {
   // --wait: the shared heavy lock taken before main() let a running baseline end.
   if (options.wait) return void console.log([...waitLines(readUnitBaseline(REPO_ROOT).text, listedPackages()), WAIT_SCOPE].join("\n"));
   if (options.snapshot) process.exit(await snapshotBaseline(REPO_ROOT, (head) => decideSnapshot(head, options), undefined, undefined, options.reuse ? reuseFiledMeanwhile : undefined));
-  // A word from an earlier `--since --reuse` would vouch for a check that did not run.
-  if (options.changed) rmSync(join(REPO_ROOT, SINCE_REUSE_REL), { force: true });
+  // Taken out of the environment, so that no verify a job or a test starts writes this one's result.
+  const resultFile = process.env[RESULT_ENV];
+  delete process.env[RESULT_ENV];
   if (options.reuse && options.since !== undefined) {
-    const verdict = await reuseSince(options.since, options.allowGenerate);
+    const verdict = await reuseSince(options.since, options.allowGenerate, resultFile);
     if (verdict === "fail") process.exit(1);
     if (verdict === "pass") return;
   }
@@ -1017,7 +1021,7 @@ async function main(options: VerifyOptions): Promise<void> {
   const fixes = changed && !unit ? staleBlockFixes(fresh) : [];
   for (const line of fixes) console.log(`  ${line}`);
   const kept = [
-    ...(unrecorded.length ? [`${unrecorded.length} ${UNRECORDED_MARK} ${unrecorded.join(" ")}`, `record them: npm run test-doc-reads -- --write ${unrecorded.join(" ")}`] : []),
+    ...(unrecorded.length ? [`${unrecorded.length} test file(s) this branch changed with no current doc-reads record: ${unrecorded.join(" ")}`, `record them: npm run test-doc-reads -- --write ${unrecorded.join(" ")}`] : []),
   ];
   for (const line of kept) console.log(`  ${line}`);
   // The whole list, uncapped, closes the log; --last prints it again.
@@ -1029,6 +1033,7 @@ async function main(options: VerifyOptions): Promise<void> {
     console.log(`  full log: ${LAST_LOG_REL}, kept past the next run that passes as ${failedLogOf(LAST_LOG_REL)}`);
   }
   if (options.since === undefined) for (const line of unrecordedWarning(lacking)) console.log(`  ${line}`);
+  writeVerifyResult(resultFile, { errors: pass ? [] : verifyErrors(fresh, locations, { unrecorded, missed }) });
   process.exit(pass ? 0 : 1);
 }
 

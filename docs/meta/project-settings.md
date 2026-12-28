@@ -5,7 +5,7 @@ What the queue runner may not take for granted about the repo it runs is in one 
 - **A missing setting.** One with a default may be left out. Without a required one (`version`, `name`, `checks.full.command`), or with a key the schema doesn't know, the runner refuses to start and names it.
 - **Whose file counts.** The runner reads the main checkout's file, never that of a branch it checks, so no branch changes its own gate.
 - **When a change takes effect.** The file counts as the runner's code, so a change on `main` takes effect at the next [reload](procedures/queues.md#reload).
-- **What reads it so far:** the launch's check and the tests. The gate, the merge and the rest still use constants in the code, and a test keeps the two the same.
+- **What reads it so far:** the launch's check, the gate, and the merge's whole check. `land`, a new worktree, the areas and the rest still use constants in the code, and a test keeps the two the same.
 
 ## The settings
 
@@ -47,7 +47,8 @@ A check is a command line, run in a worktree. It passed when it exits 0. An exit
 - **`full` in parts.** `gate` lists the command lines that the gate runs in place of `command`, in turn. `since` is a narrower check from `{since}` on, for a merge whose earlier round passed the whole check, and for `land`. `ignores` names the paths that `full` doesn't read: a rebase that brings changes to these alone needs no new check.
 - **How a check runs.** Each has a `weight`, `light` by default; `heavy` takes one of the [machine's slots](procedures/slots.md#slots), so a command that takes one itself stays `light`. `minutes` is its time limit, 120 by default, and `env` adds variables to its environment, whose values may hold placeholders.
 - **Placeholders.** `{main}`, `{worktree}`, `{since}`, `{log}` and `{result}` each stand for one value, and `{files}`, alone in its argument, becomes one argument for each file. A command line is a list of arguments that no shell reads, so a path with a space, a quote or a `$` arrives as it is. The schema refuses a placeholder that a check doesn't fill in.
-- **What a check may say at `{result}`** is `checkResultSchema` in `scripts/lib/project-checks.ts`: the new errors with their files, whether it took over an earlier pass, and whether that pass stands for the whole of `full`.
+- **What a check may say at `{result}`** is `checkResultSchema` in `scripts/lib/project-checks.ts`: the new errors with their files, whether it took over an earlier pass, and whether that pass stands for the whole of `full`. The [gate](procedures/queues.md#the-gate) goes by it. An error marked `later` is left to the next command of `gate`, which finds it too, and one marked `always` counts whoever owns its files.
+- **When a check failed without a result,** the gate asks `failures` for a list, and drops what passes on a `rerun` or fails on the main branch too. Only `failures`' stdout counts. An empty list, or an exit of 69, 124 (its time ran out), 126 or 127 (it could not start), fails the gate as it stands, since it says nothing of the code.
 
 ## Changing the settings' shape
 <a id="changing-the-shape"></a>

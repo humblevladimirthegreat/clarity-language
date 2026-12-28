@@ -348,6 +348,31 @@
         "docs/backlog/",
         "docs/plans/",
         "*.md"
+      ],
+      "minutes": 240,
+      "env": {
+        "VERIFY_RESULT": "{result}"
+      }
+    },
+    "failures": {
+      "command": [
+        "npm",
+        "run",
+        "-s",
+        "failed-tests",
+        "--",
+        "{log}"
+      ],
+      "minutes": 5
+    },
+    "rerun": {
+      "command": [
+        "npm",
+        "run",
+        "-s",
+        "test",
+        "--",
+        "{files}"
       ]
     },
     "extra": []

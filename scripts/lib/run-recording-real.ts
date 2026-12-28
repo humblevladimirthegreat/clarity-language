@@ -119,7 +119,7 @@ export async function recordReal(name: string, events: readonly Logged[]): Promi
       return result;
     };
     // The recorder keeps the world's own calls, which these stand before.
-    const { phase, agent, npmExit, runLogged } = r.stands;
+    const { phase, agent, check, runLogged } = r.stands;
     r.stands.phase = (cwd, story, n, launch) => {
       meanwhile();
       const after = own(log.findIndex((e, i) => i >= next && e.command.kind === "phase-ended") + 1);
@@ -133,7 +133,7 @@ export async function recordReal(name: string, events: readonly Logged[]): Promi
       const run = await agent(launch);
       return launch.role === "run-merger" ? { ...run, result: { outcome: conflict ? "rebased" : "fixed" } } : run;
     };
-    r.stands.npmExit = (...args) => (meanwhile(), npmExit(...args));
+    r.stands.check = (...args) => (meanwhile(), check(...args));
     r.stands.runLogged = (...args) => (meanwhile(), runLogged(...args));
 
     const run = r.launch();

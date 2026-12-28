@@ -16,13 +16,14 @@ import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import { liftHold, planText, queueRunSession, phasesLeft, yieldOverParallel } from "./run-queue-planning.ts";
 import { z } from "zod";
 
+import { tmpRel } from "../../src/tmp-paths.ts";
 import { narrow, storyOf, type Running, type StoryRun } from "./run-queue-life.ts";
 import { JOURNAL_STEPS, type JournalStep, type MergeChanges, phaseStep, rebaseStep, type SpentStep } from "./backlog-schemas.ts";
 import { mergeChanges } from "./git-line-stats.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { LOW_MEMORY } from "./heavy-lock.mjs";
 import { statusEntries } from "./git-status.ts";
-import { changedFiles, resultPath } from "./run-queue-procs.ts";
+import { changedFiles, OWN_RUN, ownScript, resultPath } from "./run-queue-procs.ts";
 import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt } from "./run-queue-prompts.ts";
 import { type ModelOverrides, overridesOf, type RunnerSettings, contextTokens, countedMerge, type Transport } from "./run-queue-settings.ts";
@@ -39,10 +40,10 @@ import { pushMain } from "./push-main.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
 import { handoffIssues, landableCut } from "./handoff-check.ts";
 import { acceptSplit, addSplitDependents, logSplitNotes } from "./run-queue-split.ts";
-import { TEST_LOG, VERIFY_LOG, verifyIssues } from "./phase-gate.ts";
-import { gateTestIssues, type GateTestDeps } from "./gate-test-reruns.ts";
+import { type GateDeps, runGate } from "./gate-test-reruns.ts";
+import { type CheckResult, CheckResultError, commandText, fillCommand, readCheckResult } from "./project-checks.ts";
+import type { ProjectSettings } from "./project-settings.ts";
 import { makeSnapshot, removeSnapshot } from "./verify-snapshot.ts";
-import { sinceReuse } from "./verify-reuse.ts";
 import { withRefillDone } from "./handoff-progress.ts";
 import type { MainCheckout, RunCheckout } from "./checkouts.ts";
 import { retroPack } from "./retro-pack.ts";
@@ -476,50 +477,51 @@ function handoffCheck(cwd: RunCheckout, id: string): string[] {
 }
 
 /**
- * The gate after a handoff that passes the handoff check (docs/meta/procedures/queues.md#the-gate):
- * `npm run verify -- --since main --reuse` in the run worktree, which the runner rebased onto `main` before the phase,
- * then the full `npm test`, unless that verify passed on the owner's own full run of the same code with no `test` key
- * (`sinceReuse`), whose build ran the whole suite. Its issues: a failing test, and what `verifyIssues`
- * finds in a failed verify's log (a new error in a closed file or naming no file, a changed test with no doc-reads
- * record, a failure the log does not explain); empty when it passes. Once `ended` (a mark ended the gate, `watched`),
- * no test starts after the verify, and the gate fails with `GATE_ENDED`. Each test failure it drops as not the branch's is
- * logged, and with `phase` also added to that phase's report as a `- Gate:` line, where the ledger's probes read it.
+ * The gate of story `id` in its run worktree `cwd`, which the runner rebased onto the main branch before the phase, after
+ * a handoff that passes the handoff check (docs/meta/procedures/queues.md#the-gate): `runGate`'s issues, none when it
+ * passes. Once `ended` (a mark ended the gate, `watched`), no check starts, and the gate fails with `GATE_ENDED`. Each
+ * failure it drops as not the branch's is logged, and with `phase` also added to that phase's report as a `- Gate:`
+ * line, where the ledger's probes read it.
  */
 export async function phaseGate(tr: QueueRun, id: string, cwd: RunCheckout, ended: () => boolean = () => false, phase?: PhaseName): Promise<string[]> {
-  const read = (rel: string): string | null => (existsSync(join(cwd, rel)) ? readFileSync(join(cwd, rel), "utf8") : null);
-  const verified = await tr.deps.npm(cwd, "verify", "--since", "main", "--reuse");
-  if (ended()) return [GATE_ENDED];
-  const { issues: verifyFailures, held } = verified ? { issues: [], held: 0 } : verifyIssues(read(VERIFY_LOG) ?? "", planText(cwd, id) ?? "");
-  if (held) tr.deps.log(`run-queue: ${id}: ${held} new verify error(s) are in files a cluster left still owns, so they do not fail the gate`);
-  const head = tr.deps.git(cwd, "rev-parse", "HEAD");
-  const reused = verified && head.ok ? sinceReuse(cwd, head.out) : null;
-  if (reused?.testKeys === 0) {
-    tr.deps.log(`run-queue: ${id}: the full npm test is skipped: verify reused the owner's full run of ${reused.reusedFrom.slice(0, 12)}, whose tests all passed`);
-    return verifyFailures;
-  }
-  const tests = (await tr.deps.npm(cwd, "test")) ? [] : await gateTestIssues(gateTestDeps(tr, cwd, ended, phase === undefined ? null : join(cwd, "tmp", "state", "full-runs", `${id}-phase-${phase}.md`)), id, read(TEST_LOG));
-  if (tests === "ended") return [GATE_ENDED];
-  return [...tests, ...verifyFailures];
+  const project = tr.deps.project();
+  const report = phase === undefined ? null : join(cwd, "tmp", "state", "full-runs", `${id}-phase-${phase}.md`);
+  return runGate(gateDeps(tr, project, cwd, ended, report), project.checks, id, planText(cwd, id) ?? "");
 }
 
-/** The suffix of the detached checkout of `main` the gate reruns failing tests in; it ends in `.baseline`, so it is no unit worktree. */
+/** Where a check writes its result, from the checkout it runs in. */
+const CHECK_RESULT = tmpRel("state", "check-result.json");
+
+/** The suffix of the detached checkout of the main branch the gate runs a failed check in; it ends in `.baseline`, so it is no unit worktree. */
 const GATE_MAIN_SUFFIX = ".gate.baseline";
 
-/**
- * The real runs of the gate's test reruns (`gateTestIssues`) for run worktree `cwd`: `npm test -- files`, and a snapshot
- * of local `main` (`makeSnapshot`). Each line it logs (a dropped failure) is also added to the phase report `report`
- * when there is one.
- */
-function gateTestDeps(tr: QueueRun, cwd: RunCheckout, ended: () => boolean, report: string | null): GateTestDeps {
+/** The real runs of the gate (`runGate`) for run worktree `cwd` of `project`; `report`: the phase report that keeps each dropped failure, if any. */
+function gateDeps(tr: QueueRun, { checks, mainBranch: main }: ProjectSettings, cwd: RunCheckout, ended: () => boolean, report: string | null): GateDeps {
+  const valuesAt = (checkout: string, log: string) => ({ main, log: join(checkout, log), result: join(checkout, CHECK_RESULT) });
+  const resultAt = (file: string): CheckResult | null => {
+    try {
+      return readCheckResult(file);
+    } catch (error) { // fallback: a file the project's check wrote, reported: the check counts as one that wrote none
+      if (!(error instanceof CheckResultError)) throw error;
+      tr.deps.log(`run-queue: ${error.message}`);
+      return null;
+    }
+  };
   return {
     cwd,
-    run: (checkout, files) => tr.deps.npm(checkout, "test", ...files),
-    readLog: (checkout) => (existsSync(join(checkout, TEST_LOG)) ? readFileSync(join(checkout, TEST_LOG), "utf8") : null),
+    run: async (checkout, command, spec, log, files) => {
+      const values = { ...valuesAt(checkout, log), ...(files ? { files } : {}) };
+      const exit = await tr.deps.check(command, spec, { cwd: checkout, values, log: values.log });
+      return { exit, result: resultAt(values.result) };
+    },
+    failures: async (checkout, log) => (checks.failures ? await tr.deps.failures(checks.failures.command, checks.failures, { cwd: checkout, values: { main, log: join(checkout, log) } }) : ""),
+    named: (command) => commandText(fillCommand(command, { worktree: cwd, ...valuesAt(cwd, tmpRel("logs", "gate.log")) })),
+    readLog: (checkout, log) => (existsSync(join(checkout, log)) ? readFileSync(join(checkout, log), "utf8") : null),
     has: (checkout, file) => existsSync(join(checkout, file)),
     onMain: async (body) => {
-      const main = tr.deps.git(cwd, "rev-parse", "--verify", "main^{commit}");
-      if (!main.ok) throw new Error(`the gate cannot read main's commit in ${cwd} to rerun its failing tests there`);
-      const checkout = makeSnapshot(cwd, main.out.trim(), tr.deps.git, GATE_MAIN_SUFFIX);
+      const commit = tr.deps.git(cwd, "rev-parse", "--verify", `${main}^{commit}`);
+      if (!commit.ok) throw new Error(`the gate cannot read the commit of ${main} in ${cwd} to run its failed check there`);
+      const checkout = makeSnapshot(cwd, commit.out.trim(), tr.deps.git, GATE_MAIN_SUFFIX);
       try {
         return await body(checkout);
       } finally {
@@ -527,15 +529,13 @@ function gateTestDeps(tr: QueueRun, cwd: RunCheckout, ended: () => boolean, repo
       }
     },
     ended,
-    log: (line) => {
+    log: (line) => tr.deps.log(line),
+    dropped: (line) => {
       tr.deps.log(line);
       if (report !== null && existsSync(report)) appendFileSync(report, `- Gate: ${line}\n`);
     },
   };
 }
-
-/** The issue of a gate a mark ended at once (`phaseGate`), which runs again when the story goes on. */
-const GATE_ENDED = "the gate was ended at once, before its test";
 
 /**
  * The phase cap: story `id` is at phase `phase`, past the `phaseCap` setting, with its Definition of Done not held and
@@ -709,7 +709,7 @@ export async function merge(tr: QueueRun, id: string, { push = true, optimize = 
           const at = relative(root, cwd);
           beginEnd(tr, id, "fold");
           // The fold carries the run's `tmp/state` to main: on a failure the worktree stays, so nothing of it is lost.
-          if (!(await tr.deps.npm(root, "fold-run-state", at, "--caches"))) return stop(tr, id, `npm run fold-run-state ${at} failed, so the run worktree and its run state are kept; resume to fold again`, "runner");
+          if ((await tr.deps.check(ownScript("fold-run-state", at, "--caches"), OWN_RUN, { cwd: root })) !== 0) return stop(tr, id, `npm run fold-run-state ${at} failed, so the run worktree and its run state are kept; resume to fold again`, "runner");
         }
         if (!past(tr, id, "cleanup")) {
           beginEnd(tr, id, "cleanup");
@@ -947,7 +947,7 @@ function logAreaNotes(tr: QueueRun, id: string): void {
  * writes no usable result, or leaves the verify failing stops the story; a fix's note is logged.
  */
 async function verifyAfterRebase(tr: QueueRun, id: string, cwd: string, since: string | null): Promise<void> {
-  const scoped = since !== null && (await tr.deps.npm(cwd, "verify", "--since", since));
+  const scoped = since !== null && (await runFull(tr, cwd, since)) === 0;
   if (since !== null && !scoped) tr.deps.log(`run-queue: ${id} the scoped check of what main brought since the full verify did not pass; the full verify runs`);
   if (scoped || (await verifyPasses(tr, id, cwd))) return;
   const failed = "the full verify failed after the rebase onto main";
@@ -967,16 +967,22 @@ async function verifyAfterRebase(tr: QueueRun, id: string, cwd: string, since: s
   tr.deps.log(`run-queue: ${id} the verify passes after the run merger's fix${note ? `: ${note}` : ""}`);
 }
 
+/** Runs the project's whole check in run worktree `cwd`, or, with `since`, its narrower one of what changed since that commit when it has one: the exit code. */
+function runFull(tr: QueueRun, cwd: string, since?: string): Promise<number> {
+  const { checks: { full }, mainBranch: main } = tr.deps.project();
+  return tr.deps.check(since === undefined ? full.command : (full.since ?? full.command), full, { cwd, values: { main, result: join(cwd, CHECK_RESULT), ...(since === undefined ? {} : { since }) } });
+}
+
 /**
  * Whether the full verify passes in story `id`'s run worktree `cwd`. One that gives up waiting for memory
  * (`LOW_MEMORY`) checked nothing, so there is nothing to fix: it runs once more, which waits for the memory again
  * (`HEAVY_MEMORY_WAIT_MS`), and a second give-up stops the story, whose resume runs the verify it still owes.
  */
 async function verifyPasses(tr: QueueRun, id: string, cwd: string): Promise<boolean> {
-  let exit = await tr.deps.npmExit(cwd, "verify");
+  let exit = await runFull(tr, cwd);
   if (exit === LOW_MEMORY) {
     tr.deps.log(`run-queue: ${id} the full verify gave up waiting for memory and checked nothing; it runs once more`);
-    exit = await tr.deps.npmExit(cwd, "verify");
+    exit = await runFull(tr, cwd);
   }
   if (exit === LOW_MEMORY) return stop(tr, id, "the full verify gave up waiting for memory twice after the rebase onto main, so nothing was checked; resume once the machine has memory free", "story");
   return exit === 0;

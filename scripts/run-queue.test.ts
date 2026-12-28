@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 import { explainNext, loadBacklog, next } from "./lib/backlog.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, epicFile, epicPath, runStateDir, STORIES_DIR, storyFile, storyId, phaseName } from "./lib/plan-paths.ts";
@@ -12,7 +12,7 @@ import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
 import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
 import { countMerge, MERGE_REBASES, type PhaseLaunch } from "./lib/run-queue-phases.ts";
 import { phaseArgs } from "./lib/run-queue-procs.ts";
-import { NEW_KEYS_MARK, TEST_LOG, UNRECORDED_MARK, VERIFY_LOG } from "./lib/phase-gate.ts";
+import { verifyErrors, writeVerifyResult } from "./lib/verify-result.ts";
 import { NO_STANDING, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { pendingReload, sendSettings, settingsStatusLines, storedSettings } from "./lib/runner-settings-store.ts";
 import { fakeMachine } from "./lib/live-process-fake.ts";
@@ -186,20 +186,17 @@ describe("run-queue loop", () => {
     const w = world(["alpha"]);
     w.usage = [10];
     const runs: string[] = [];
-    w.npmHook = (cwd, script, args) => {
+    w.npmHook = (_cwd, script, args) => {
       runs.push([script, ...args].join(" "));
-      if (script !== "test") return null;
-      mkdirSync(join(cwd, "tmp", "logs"), { recursive: true });
-      writeFileSync(join(cwd, TEST_LOG), "✖ failing tests:\n\n✖ a test breaks (1ms)\n");
-      return runs.filter((r) => r === "test").length > 1;
+      return script === "test" ? runs.filter((r) => r === "test").length > 1 : null;
     };
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix", "alpha:2"]);
     assert.deepEqual(runs.slice(0, 4), ["verify --since main --reuse", "test", "verify --since main --reuse", "test"], "verify since main, then the full npm test, after the handoff and again after its fix");
     const fix = w.owners[1]!;
     assert.equal(fix.fix, undefined);
-    assert.match(fix.gate!.join("\n"), /^the full `npm test` fails: .*a test breaks.*tmp\/logs\/test-last\.log/);
-    assert.ok(w.lines.some((l) => l.startsWith("run-queue: alpha phase 1's handoff fails the gate (the full `npm test` fails")), w.lines.join("\n"));
+    assert.match(fix.gate!.join("\n"), /^`npm run -s test` fails; its output is in `tmp\/logs\/gate-2\.log`$/);
+    assert.ok(w.lines.some((l) => l.startsWith("run-queue: alpha phase 1's handoff fails the gate (`npm run -s test` fails")), w.lines.join("\n"));
     assert.equal(w.story("alpha").status, "done");
   });
 
@@ -209,41 +206,70 @@ describe("run-queue loop", () => {
     w.npmHook = (_cwd, script) => (script === "test" ? false : null);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix"]);
-    assert.match(w.story("alpha").stop!.reason, /^phase 1's handoff still fails the gate after one fix: the full `npm test` fails/);
+    assert.match(w.story("alpha").stop!.reason, /^phase 1's handoff still fails the gate after one fix: `npm run -s test` fails/);
   });
 
   /** The npm scripts a replayed reuse scene's gate ran: its verify since main, and its full npm test if any. */
   const gateRuns = (runs: string[]): string[] => runs.filter((r) => r === "test" || r.startsWith("verify --since"));
+
+  it("drops from the gate's failures one that main has too, logging it and adding it to the phase's report, and fails on the branch's own", async () => {
+    const both = "a.test.ts\tboth sides\n";
+    for (const [onBranch, phases] of [[both, ["alpha:1", "alpha:2"]], [`${both}a.test.ts\tthe branch's\n`, ["alpha:1", "alpha:1:rest:fix"]]] as const) {
+      const w = world(["alpha"]);
+      w.usage = [10];
+      const reruns: string[] = [];
+      w.onPhase = (cwd) => void writeFileSync(join(cwd, "a.test.ts"), "x\n");
+      w.npmHook = (cwd, script, args) => {
+        if (script !== "test") return null;
+        if (args.length) reruns.push(`${basename(cwd)}: ${args.join(" ")}`);
+        return false;
+      };
+      w.failuresHook = (cwd) => (cwd.endsWith(".baseline") ? both : onBranch);
+      const makeWorktree = w.deps.git;
+      w.deps.git = (cwd, ...args) => {
+        // The checkout of main the gate makes holds the file too.
+        if (args[0] === "worktree" && args[1] === "add") {
+          const at = args.find((a) => a.endsWith(".baseline"));
+          if (at) mkdirSync(at, { recursive: true });
+          if (at) writeFileSync(join(at, "a.test.ts"), "x\n");
+        }
+        return makeWorktree(cwd, ...args);
+      };
+      assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+      assert.deepEqual(w.phases, phases, w.lines.join("\n"));
+      assert.deepEqual(reruns.slice(0, 2), ["alpha: a.test.ts", "alpha.gate.baseline: a.test.ts"]);
+      const line = `run-queue: alpha: "both sides" in a.test.ts also fails on main; not the branch's`;
+      assert.ok(w.lines.includes(line), w.lines.join("\n"));
+      if (phases.length === 2 && phases[1] !== "alpha:2") assert.match(w.owners[1]!.gate!.join("\n"), /^`npm run -s test` fails: "the branch's" in a\.test\.ts; /);
+    }
+  });
 
   it("skips the gate's full npm test when verify passed on the owner's full run with no test key", async () => {
     const { result: r } = await replayAsync(SCENES, "reuseSkips");
     assert.equal(r.exit, 0);
     assert.deepEqual(r.w.phases, ["alpha:1", "alpha:2"]);
     assert.deepEqual(gateRuns(r.runs), ["verify --since main --reuse"], "one verify, no npm test, at the one gate");
-    assert.ok(r.w.lines.some((l) => l.includes("the full npm test is skipped: verify reused the owner's full run of abc123abc123")), r.w.lines.join("\n"));
+    assert.ok(r.w.lines.some((l) => l.includes("the rest of the gate is skipped: `npm run -s verify -- --since main --reuse` took over the pass of abc123abc123")), r.w.lines.join("\n"));
   });
 
-  it("runs the gate's full npm test when the reused full run holds a test key, or was judged at another commit", async () => {
-    for (const name of ["reuseKeys", "reuseElsewhere"] as const) {
-      const { result: r } = await replayAsync(SCENES, name);
-      assert.equal(r.exit, 0);
-      assert.deepEqual(gateRuns(r.runs), ["verify --since main --reuse", "test"], name);
-    }
+  it("runs the gate's full npm test when the reused full run holds a test key", async () => {
+    const { result: r } = await replayAsync(SCENES, "reuseKeys");
+    assert.equal(r.exit, 0);
+    assert.deepEqual(gateRuns(r.runs), ["verify --since main --reuse", "test"]);
   });
 
-  /** A world whose handoff closes its own file and leaves the story file to a cluster, and whose verify since main lists `keys` as new. */
-  function verifyWorld(keys: string[], passes: () => boolean = () => false): World {
+  /** A world whose handoff closes its own file and leaves the story file to a cluster, and whose verify since main finds `keys` new and `unrecorded` tests with no doc-reads record. */
+  function verifyWorld(keys: string[], unrecorded: string[] = [], passes: () => boolean = () => false): World {
     const w = world(["alpha"]);
     w.usage = [10];
     const handoff = handoffWith("alpha", "1")
       .replace("## Closed files\n\n- none", "## Closed files\n\n- `docs/plans/active/alpha.md`")
       .replace("1. D1, the rest", "1. D1, the rest: `docs/backlog/stories/alpha.md`");
     w.handoffHook = () => handoff;
-    w.npmHook = (cwd, script, args) => {
+    w.npmHook = (_cwd, script, args, values) => {
       if (script !== "verify" || args[0] !== "--since") return null;
       if (passes()) return true;
-      mkdirSync(join(cwd, "tmp", "logs"), { recursive: true });
-      writeFileSync(join(cwd, VERIFY_LOG), `verify: building\n\n${NEW_KEYS_MARK} (${keys.length})\n${keys.map((k) => `  ${k}`).join("\n")}\n`);
+      writeVerifyResult(values.result, { errors: verifyErrors(keys, new Map(), { unrecorded }) });
       return false;
     };
     return w;
@@ -254,23 +280,23 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix"]);
     const gate = w.owners[1]!.gate!;
-    assert.deepEqual(gate, ["`npm run verify -- --since main --reuse` has 1 new error(s) in closed files or naming no file: lint meta-docs | docs/plans/active/alpha.md | a broken link"]);
-    assert.match(w.story("alpha").stop!.reason, /^phase 1's handoff still fails the gate after one fix: `npm run verify -- --since main --reuse` has 1 new error/);
+    assert.deepEqual(gate, ["`npm run -s verify -- --since main --reuse` has 1 new error(s) in closed files or naming no file: lint meta-docs | docs/plans/active/alpha.md | a broken link"]);
+    assert.match(w.story("alpha").stop!.reason, /^phase 1's handoff still fails the gate after one fix: `npm run -s verify -- --since main --reuse` has 1 new error/);
   });
 
   it("fails a handed-off phase whose verify names only a changed test with no doc-reads record: one fix, whose gate then passes", async () => {
     let gates = 0;
-    const w = verifyWorld([`1 ${UNRECORDED_MARK} scripts/x.test.ts`], () => gates++ > 0);
+    const w = verifyWorld([], ["scripts/x.test.ts"], () => gates++ > 0);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix", "alpha:2"]);
-    assert.deepEqual(w.owners[1]!.gate, ["`npm run verify -- --since main --reuse` found 1 changed test file(s) with no current doc-reads record: scripts/x.test.ts; run `npm run test-doc-reads -- --write scripts/x.test.ts` and commit the record"]);
+    assert.deepEqual(w.owners[1]!.gate, ["`npm run -s verify -- --since main --reuse` fails: 1 changed test file(s) with no current doc-reads record: scripts/x.test.ts; run `npm run test-doc-reads -- --write scripts/x.test.ts` and commit the record"]);
   });
 
   it("does not fail a phase on new verify errors only in files a cluster left still owns, or on verify's test keys", async () => {
     const w = verifyWorld(["lint meta-docs | docs/backlog/stories/alpha.md | left to the cluster", "test | a test that npm test judges"]);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
-    assert.ok(w.lines.some((l) => l === "run-queue: alpha: 1 new verify error(s) are in files a cluster left still owns, so they do not fail the gate"), w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => l === "run-queue: alpha: 1 new error(s) of `npm run -s verify -- --since main --reuse` are in files a cluster left still owns, so they do not fail the gate"), w.lines.join("\n"));
   });
 
   it("parks a story whose next phase is past the phaseCap setting, before that phase runs", async () => {

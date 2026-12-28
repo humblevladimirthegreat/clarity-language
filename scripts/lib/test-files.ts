@@ -9,7 +9,8 @@ export const TEST_PATTERNS = ["src/**/*.test.ts", "scripts/**/*.test.ts", "docs/
 // A cloud session's CLAUDE_CODE_REMOTE is dropped, so a test reads the same there as here; one that needs it sets it.
 // So is a reloaded runner's RUN_QUEUE_RELOADED, which its phases inherit: with it, `isRunning` reads a lock held
 // by the test's parent as a reload's launcher, not as a live runner.
-export const DROPPED_ENV = { CLAUDE_CODE_REMOTE: undefined, RUN_QUEUE_RELOADED: undefined };
+// And VERIFY_RESULT, which the runner's gate gives its test run too: a verify that a test starts writes no result for it.
+export const DROPPED_ENV = { CLAUDE_CODE_REMOTE: undefined, RUN_QUEUE_RELOADED: undefined, VERIFY_RESULT: undefined };
 
 // The files `npm test -- ARG…` runs: a named file passes through as given; a named directory
 // becomes the test files under it that match TEST_PATTERNS, sorted, as paths from `root`.

@@ -57,6 +57,14 @@
               "additionalProperties": {},
               "description": "The runner's settings, by key."
             },
+            "project": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {},
+              "description": "The project's settings, as its settings file holds them: the checks, and whatever else is not the default."
+            },
             "stories": {
               "type": "object",
               "propertyNames": {
@@ -97,6 +105,7 @@
           "required": [
             "time",
             "settings",
+            "project",
             "stories",
             "epics",
             "files"
@@ -647,7 +656,7 @@
                 "args"
               ],
               "additionalProperties": false,
-              "description": "Runs one of the project's checks or scripts."
+              "description": "Runs a check, or a script of the runner's own, whose command line is `npm run -s <script> -- <args>`. A check of any other command line is a `process`."
             },
             {
               "type": "object",
@@ -1426,7 +1435,7 @@
                       "args"
                     ],
                     "additionalProperties": false,
-                    "description": "Runs one of the project's checks or scripts."
+                    "description": "Runs a check, or a script of the runner's own, whose command line is `npm run -s <script> -- <args>`. A check of any other command line is a `process`."
                   },
                   {
                     "type": "object",

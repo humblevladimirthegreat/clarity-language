@@ -20,6 +20,7 @@ import type { Transport } from "./run-queue-settings.ts";
 import type { RunLine, UsageReading } from "./full-runs-line.ts";
 import { gitHead, sessionLineStats } from "./git-line-stats.ts";
 import { gateRel } from "./phase-gate.ts";
+import type { RunSpec } from "./project-settings.ts";
 import { endFields, startFields } from "./run-line.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { mainCheckoutRoot } from "./token-report-story.ts";
@@ -653,6 +654,14 @@ export function tick(ms: number, alive = false): Promise<void> {
     if (!alive) timer.unref();
   });
 }
+
+/** The command line of the runner's own script `script`, which moves with its code and is no check of the project's. */
+export function ownScript(script: string, ...args: string[]): string[] {
+  return ["npm", "run", "-s", script, ...(args.length ? ["--", ...args] : [])];
+}
+
+/** How the runner runs a script of its own (`ownScript`). */
+export const OWN_RUN: RunSpec = { weight: "light", minutes: 120, env: {} };
 
 /** Runs an npm script in `cwd` and waits for it, in a process group of its own: its exit code, 127 when it did not start. Its output goes to this process's. */
 export async function npmExit(cwd: string, script: string, ...args: string[]): Promise<number> {

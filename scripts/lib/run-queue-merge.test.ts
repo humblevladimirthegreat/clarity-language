@@ -391,7 +391,7 @@ describe("merge: a verify that gives up waiting for memory", () => {
     assert.deepEqual(checks, ["verify", "verify"]);
     assert.deepEqual(mergerTags(w), []);
     assert.equal(w.story("alpha").status, "done");
-    assert.ok(w.lines.some((l) => l.endsWith("npm run verify GAVE UP waiting for memory, 0s")), w.lines.join("\n"));
+    assert.ok(w.lines.some((l) => l.endsWith("npm run -s verify GAVE UP waiting for memory, 0s")), w.lines.join("\n"));
   });
 
   it("gives a failure of the second run its fix, and stops the story on a second give-up, with no fix", async () => {

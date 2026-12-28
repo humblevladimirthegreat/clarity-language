@@ -44,7 +44,7 @@ const DEPS = `import type { Git } from "./lib/git-run.ts";
 export type Deps = {
   git(cwd: string, ...args: string[]): Git;
   npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
-  npmExit(cwd: string, script: string, ...args: string[]): Promise<number>;
+  check(command: string[]): Promise<number>;
   other(cwd: string): Promise<boolean>;
 };
 `;
@@ -79,16 +79,16 @@ describe("unusedResults", () => {
     assert.deepEqual(findings(body), ["scripts/use.ts:4: git", "scripts/use.ts:5: git", "scripts/use.ts:6: git"]);
   });
 
-  it("finds a discarded `Deps.npm` or `Deps.npmExit` result, awaited or not, but not another `Promise<boolean>`", () => {
+  it("finds a discarded `Deps.npm` or `Deps.check` result, awaited or not, but not another `Promise<boolean>`", () => {
     const body = `export async function f(deps: Deps): Promise<void> {
   await deps.npm(".", "verify");
   deps.npm(".", "verify");
   await deps.other(".");
-  await deps.npmExit(".", "verify");
+  await deps.check(["verify"]);
 }
 `;
     // An npm member is matched by its declaration, whatever it returns.
-    const extra = { "scripts/void-deps.ts": `type Deps = { npm(cwd: string): void; npmExit: (cwd: string) => number };\nexport function f(deps: Deps): void {\n  deps.npm(".");\n  deps.npmExit(".");\n}\n` };
+    const extra = { "scripts/void-deps.ts": `type Deps = { npm(cwd: string): void; check: (command: string[]) => number };\nexport function f(deps: Deps): void {\n  deps.npm(".");\n  deps.check(".");\n}\n` };
     assert.deepEqual(findings(body, extra), ["scripts/use.ts:4: npm", "scripts/use.ts:5: npm", "scripts/use.ts:7: npm", "scripts/void-deps.ts:3: npm", "scripts/void-deps.ts:4: npm"]);
   });
 

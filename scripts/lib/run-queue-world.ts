@@ -11,6 +11,7 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, mkdirSync, renameSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { basename, join, dirname, relative } from "node:path";
 import { mock } from "node:test";
+import type { z } from "zod";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { LEDGER_PATH } from "../optimization-ledger.ts";
 import type { Deps } from "../run-queue.ts";
@@ -23,6 +24,9 @@ import { SEED_VERSION, seedPriority, seedRoot, seedSettings, seedState } from ".
 import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicPath, PLANS_ACTIVE_DIR, runRecordFile, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
+import { type CommandValues, fillCommand } from "./project-checks.ts";
+import { parseProjectSettings, type settingsSchema } from "./project-settings.ts";
+import { npmScript } from "./run-recording-world.ts";
 import { type AgentLaunch, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { endTrimmed, type GitResult, type GitRun } from "./git-run.ts";
 import { DRIVER_EXIT } from "./launch-requests.ts";
@@ -229,8 +233,12 @@ export type World = {
   driverGone: string | null;
   /** Answers a git call before the default success, its stdout untrimmed, or null to fall through. */
   gitHook: ((cwd: string, args: string[]) => GitResult | null) | null;
-  /** Answers an npm script before the default success, with whether it passes or its exit code, or null to fall through. */
-  npmHook: ((cwd: string, script: string, args: string[]) => boolean | number | null) | null;
+  /** Answers a check before the default success, by its npm script (or its program) and arguments, with whether it passes or its exit code, or null to fall through. */
+  npmHook: ((cwd: string, script: string, args: string[], values: CommandValues) => boolean | number | null) | null;
+  /** The project's settings, as its settings file holds them; `WORLD_PROJECT` until a test sets others. */
+  project: z.input<typeof settingsSchema>;
+  /** What `checks.failures` prints of the log at `log` in `cwd`; null for nothing listed. */
+  failuresHook: ((cwd: string, log: string) => string) | null;
   /** Answers an `npm ci` before the default success, or null to fall through. */
   npmCiHook: ((checkout: string, log: string) => boolean | null) | null;
   /** Each `npm ci` the run started, in order. */
@@ -319,6 +327,25 @@ export type WorldOptions = {
    * makes itself. The repo's main holds the world's files (`writeWorldFiles`), and ignores `wt/` and `tmp/`.
    */
   repo?: { root: string; git: GitRun; gitRaw: GitRun };
+};
+
+/** The settings of a world's project: the checks of a repo such as this one, and each other setting's default. */
+export const WORLD_PROJECT: World["project"] = {
+  version: 1,
+  name: "world",
+  checks: {
+    full: {
+      command: ["npm", "run", "-s", "verify"],
+      gate: [
+        ["npm", "run", "-s", "verify", "--", "--since", "{main}", "--reuse"],
+        ["npm", "run", "-s", "test"],
+      ],
+      since: ["npm", "run", "-s", "verify", "--", "--since", "{since}"],
+      ignores: ["docs/meta/", "docs/backlog/", "docs/plans/", "*.md"],
+    },
+    failures: { command: ["npm", "run", "-s", "failed-tests", "--", "{log}"] },
+    rerun: { command: ["npm", "run", "-s", "test", "--", "{files}"] },
+  },
 };
 
 /** Leaves the packages of `checkout` as `npm ci` does: a folder for each its lockfile names, and npm's record of them. */
@@ -410,6 +437,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     driverGone: null,
     gitHook: null,
     npmHook: null,
+    project: WORLD_PROJECT,
+    failuresHook: null,
     npmCiHook: null,
     npmCis: [],
     workHook: null,
@@ -638,12 +667,17 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return endTrimmed(gitRaw)(cwd, ...args);
     }),
     gitRaw,
-    npm: async (cwd, script, ...args) => (await w.deps.npmExit(cwd, script, ...args)) === 0,
-    npmExit: async (cwd, script, ...args) => {
+    project: () => parseProjectSettings(JSON.stringify(w.project)),
+    check: async (command, _spec, run) => {
+      const { cwd, values = {} } = run;
+      const argv = fillCommand(command, { worktree: cwd, ...values });
+      const { script, args } = npmScript(argv) ?? { script: argv[0]!, args: argv.slice(1) };
+      if (values.result !== undefined) rmSync(values.result, { force: true });
       if (await held(basename(cwd), script)) return 143;
-      const answer = w.npmHook?.(cwd, script, args) ?? true;
+      const answer = w.npmHook?.(cwd, script, args, values) ?? true;
       return typeof answer === "number" ? answer : answer ? 0 : 1;
     },
+    failures: async (_command, _spec, run) => w.failuresHook?.(run.cwd, run.values.log) ?? "",
     npmCi: async (checkout, log) => {
       w.npmCis.push({ checkout, log });
       const ok = w.npmCiHook?.(checkout, log) ?? true;

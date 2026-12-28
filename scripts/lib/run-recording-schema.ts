@@ -30,6 +30,7 @@ const startSchema = z.strictObject({
   start: z.strictObject({
     time: text,
     settings: fields.describe("The runner's settings, by key."),
+    project: fields.describe("The project's settings, as its settings file holds them: the checks, and whatever else is not the default."),
     stories: fields.describe("Each story's record, by id."),
     epics: fields.describe("Each epic's record, by file name."),
     files: z.array(z.strictObject({ path: text, text })).describe("The files of the main checkout."),
@@ -58,7 +59,7 @@ const actSchema = z.discriminatedUnion("act", [
   z.strictObject({ act: z.literal("worktree"), story }).describe("Makes the story's run worktree and branch from main."),
   z.strictObject({ act: z.literal("phase"), call, story, phase: text, launch: fields }).describe("Starts a phase owner."),
   z.strictObject({ act: z.literal("agent"), call, story, role: text, in: checkout, launch: fields }).describe("Starts another agent."),
-  z.strictObject({ act: z.literal("check"), call, in: checkout, script: text, args: z.array(text) }).describe("Runs one of the project's checks or scripts."),
+  z.strictObject({ act: z.literal("check"), call, in: checkout, script: text, args: z.array(text) }).describe("Runs a check, or a script of the runner's own, whose command line is `npm run -s <script> -- <args>`. A check of any other command line is a `process`."),
   z.strictObject({ act: z.literal("install"), call, in: checkout }).describe("Installs the packages."),
   z.strictObject({ act: z.literal("process"), call, in: checkout, command: z.array(text) }).describe("Runs another process."),
   z.strictObject({ act: z.literal("end-step"), call, story, transport: text }).describe("Ends the story's step under way at once."),
