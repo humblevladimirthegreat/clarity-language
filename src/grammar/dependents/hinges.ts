@@ -558,7 +558,7 @@ export const grammar = {
       ],
       agentText: [{ anchor: "dependents.md#hinges", saidBy: "retiredDespiteHinge" }],
       accept: [{ text: "zalazun vehohel hezem blarl zagayul veruvol.", teach: true }, { text: "zazozon vozuyel thahum blarl zalazun vowurol.", teach: true }, "zazozon vowurol thebem thahum blerulal.", "hezem", "thebem thahum", "zazozon dual gohel vagobol."],
-      reject: ["zazozon vowurol hezem.", "zazozon vowurol thahum.", "zazozon vowurol herom.", "zazozon vowurol hahom.", "zazozon vowurol thezem thohem.", "zazozon hezem vowurol.", "zerulal gebem gahum.", "zazozon zalazun zal vowurol hezem.", "zalazun thohem henam bl_#22,7 haram vudurul."],
+      reject: ["zazozon vowurol thezem hwovol blerulal.", "zazozon vowurol thezem hwovol thohem blarl zalazun vezuvel.", "zazozon vowurol hezem.", "zazozon vowurol thahum.", "zazozon vowurol herom.", "zazozon vowurol hahom.", "zazozon vowurol thezem thohem.", "zazozon hezem vowurol.", "zerulal gebem gahum.", "zazozon zalazun zal vowurol hezem.", "zalazun thohem henam bl_#22,7 haram vudurul."],
     },
   ],
   prose: {

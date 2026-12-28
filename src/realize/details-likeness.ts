@@ -12,6 +12,7 @@ import { detailEntry } from "./entries.js";
 import { isSameRole, rangeDetail } from "./details-range.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { frontLeaf, type LeafFront } from "../forms/leaf-front.js";
+import { builtLeaf } from "./built.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -32,7 +33,7 @@ export function relationWord(detail: MeaningDetail, pos: LeafFront, writers: Rel
     return writers.degree(d);
   });
   // A collective `-x` on the relation word (`gorelx`, collectives.md#adjectives-g) is written back after its gloss.
-  const word = unit([...degrees, frontLeaf(pos, `${gloss}${detail.values["plural"] ? "-x" : ""}`)]);
+  const word = unit([...degrees, detail.values["built"] ? builtLeaf(detail.values, pos, gloss) : frontLeaf(pos, `${gloss}${detail.values["plural"] ? "-x" : ""}`)]);
   return detail.hosted ? unit([word, writers.landmark(detail.hosted)]) : word;
 }
 

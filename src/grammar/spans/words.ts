@@ -160,6 +160,29 @@ export const grammar = {
       ],
     },
 
+    // `~` after `^@`: the word grammar gives no word (`WritingMarks`, shape-rows.ts).
+    {
+      id: "reserved.spanMarkOrder",
+      shape: "word",
+      noWord: true,
+      wordShape: {
+        parts: [
+          { optional: { seq: [{ name: "PoS", set: "form.roleLetter" }, { optional: { name: "hosted", set: "form.wordMark", jobs: ["hosted"] } }] } },
+          { repeat: { name: "before", set: "form.writingMark", notJobs: ["nameInstance"] }, min: 0 },
+          { name: "instance", set: "form.writingMark", jobs: ["nameInstance"] },
+          { repeat: { name: "after", set: "form.writingMark", notJobs: ["abstract"] }, min: 0 },
+          { name: "approximate", set: "form.writingMark", jobs: ["abstract"] },
+          { name: "span", rest: true },
+        ],
+      },
+      status: "open",
+      note: "`~` goes before `^@`, never after it.",
+      advice: "Write `d~^@[…]` for `d^@~[…]`.",
+      cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, can go before `^@`, as in the last row:" },
+      accept: ["zalazun varuyol d~^@[onuren alazun].", "zalazun varuyol d@~[onuren alazun]."],
+      reject: ["zalazun varuyol d^@~[onuren alazun].", "zalazun d^@~<iPhone> vayebel."],
+    },
+
     // ---- a topic word inside an aside (`enforceAsides`, enforce.ts) ----
     // The outer parse reads a span as one word, so the rule reads each aside's words after the sentence is resolved, at
     // any depth of asides; a cite's words are the quoted speaker's, and are not read for it. A topic word is an `/x/`

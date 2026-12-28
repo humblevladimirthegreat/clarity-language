@@ -185,7 +185,7 @@ export const grammar = {
       cite: [{ anchor: "relations.md#likeness", quote: "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles the others." }],
       agentText: [{ anchor: "relations.md#likeness", saidBy: "overlay.like.adjective#joined-subject-and" }],
       accept: [{ text: "zazozon zalazun zal hewem vowurol.", teach: true }, { text: "zazozon zalazun zal gewem.", teach: true }, "zodozelx hewem vowurol.", "zazozon dodozelx gewem vagobol.", "zazozon hewem bladozal vowurol.", "hewem"],
-      reject: ["zazozon vowurol hewem.", "zazozon vowurol hewem bar.", "zazozon hewel vowurol.", "zodozel gewem vowurol."],
+      reject: ["zazozon hewem vowurol.", "zazozon dalazun dahelan dal hewem vayebel.", "zazozon vowurol hewem.", "zazozon vowurol hewem bar.", "zazozon hewel vowurol.", "zodozel gewem vowurol."],
     },
 
     // ---- exchange (`eham`) and proxy (`anem`): one-member overlay sets, plain rows ----

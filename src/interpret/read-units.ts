@@ -222,7 +222,7 @@ export function holderParty(word: LexWord, here: Here): Term | undefined {
   if (root === pronounRoot("listener")) return word.ending === ENDING.named ? { kind: "listener", word, values: termValues(word) } : undefined;
   const named = word.ending === ENDING.named || word.ending === ENDING.nameInstance || word.ending === ENDING.resume;
   if (root === pronounRoot("youAndMe") && named) return { kind: "we", word };
-  return { kind: "thing", head: word, root: family.rightRoots.join(""), named, values: termValues(word), details: [] };
+  return { kind: "thing", head: word, root: family.rightRoots.join("x"), named, values: termValues(word), details: [] };
 }
 
 const DATED_CHANNEL = "dated-channel.md#counting-from-now";
