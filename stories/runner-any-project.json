@@ -8,6 +8,21 @@
     "by": "session",
     "value": 6
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "runner-own-folder",
+        "phases": 8,
+        "size": 3
+      },
+      "at": "2026-12-28T18:52:47.598Z",
+      "by": "agent",
+      "from": 3,
+      "phase": null,
+      "reason": "converts the same kind of site as the clusters that grew in runner-own-folder (C6, C8, C9: this repo's facts in the runner's code and tests, each judged by hand and moved to the settings), then adds three sample projects, init and doctor; under the ratio's 8, since the move of files is done and one sample project stands",
+      "to": 5
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

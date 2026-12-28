@@ -224232,5 +224232,998 @@
       "id": "forms-trade-retie-gaps-8",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-28T15:24:55.048Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T15:24:55.029Z",
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "taken-up"
+    },
+    "seq": 11167,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:25:01.264Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11168,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:25:01.737Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "run-started"
+    },
+    "seq": 11169,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:25:05.160Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11170,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:25:47.644Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.33
+      },
+      "finished": "2",
+      "id": "runner-own-folder",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 79
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 79
+        },
+        "cells": {
+          "opus/session": 5.33
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.33
+      }
+    },
+    "seq": 11171,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:25:48.105Z",
+    "by": "runner",
+    "command": {
+      "event": "rebase-started",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11172,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:25:50.720Z",
+    "by": "runner",
+    "command": {
+      "event": "rebased",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11173,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:25:52.897Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 79
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 79
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 11174,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T15:25:55.306Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11175,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T16:19:20.074Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "phase-started"
+    },
+    "seq": 11176,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T16:19:25.254Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11177,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T16:19:47.416Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 5.57
+      },
+      "finished": "3",
+      "id": "runner-own-folder",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 80
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 79
+        },
+        "cells": {
+          "opus/session": 5.57
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 5.57
+      }
+    },
+    "seq": 11178,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T16:19:50.617Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11179,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T16:45:59.019Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "phase-started"
+    },
+    "seq": 11180,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T16:46:00.962Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11181,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T16:46:08.519Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 4.36
+      },
+      "finished": "4",
+      "id": "runner-own-folder",
+      "kind": "phase-ended",
+      "next": "5",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 80
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 80
+        },
+        "cells": {
+          "opus/session": 4.36
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 4.36
+      }
+    },
+    "seq": 11182,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T16:46:10.348Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11183,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T17:03:45.198Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "phase-started"
+    },
+    "seq": 11184,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T17:03:46.957Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11185,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T17:10:00.096Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "5",
+        "units": 0,
+        "usd": 4.19
+      },
+      "finished": "5",
+      "id": "runner-own-folder",
+      "kind": "phase-ended",
+      "next": "6",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 80
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 80
+        },
+        "cells": {
+          "opus/session": 4.19
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 5",
+        "usd": 4.19
+      }
+    },
+    "seq": 11186,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T17:10:02.712Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11187,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T17:36:30.700Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "phase-started"
+    },
+    "seq": 11188,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T17:36:34.465Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11189,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T17:44:40.339Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "phase-started"
+    },
+    "seq": 11190,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T17:44:42.750Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11191,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T17:44:53.427Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "6",
+        "units": 0,
+        "usd": 4.75
+      },
+      "finished": "6",
+      "id": "runner-own-folder",
+      "kind": "phase-ended",
+      "next": "7",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 80
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 80
+        },
+        "cells": {
+          "opus/session": 4.75
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 6",
+        "usd": 4.75
+      }
+    },
+    "seq": 11192,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T17:44:55.730Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11193,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T17:52:19.018Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 38.03
+      },
+      "finished": "1",
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 80
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 79
+        },
+        "cells": {
+          "opus/session": 38.03
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 38.03
+      }
+    },
+    "seq": 11194,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T17:52:22.920Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11195,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:19:03.171Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "phase-started"
+    },
+    "seq": 11196,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:19:06.295Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11197,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:19:22.087Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "7",
+        "units": 0,
+        "usd": 4.64
+      },
+      "finished": "7",
+      "id": "runner-own-folder",
+      "kind": "phase-ended",
+      "next": "8",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 80
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 80
+        },
+        "cells": {
+          "opus/session": 4.64
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 7",
+        "usd": 4.64
+      }
+    },
+    "seq": 11198,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:19:25.069Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-own-folder",
+      "kind": "moved"
+    },
+    "seq": 11199,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:41:53.373Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-repository",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 11200,
+    "subject": {
+      "id": "runner-repository",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:48:09.735Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "phase-started"
+    },
+    "seq": 11201,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:48:11.710Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "8",
+        "units": 0,
+        "usd": 4.16
+      },
+      "finished": "8",
+      "id": "runner-own-folder",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 81
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 80
+        },
+        "cells": {
+          "opus/session": 4.16
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 8",
+        "usd": 4.16
+      }
+    },
+    "seq": 11202,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:48:11.997Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "finishing"
+    },
+    "seq": 11203,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:48:12.052Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T18:48:12.032Z",
+      "id": "runner-own-folder",
+      "kind": "step-begun",
+      "main": "803b48ec5f57d42c4a8cefb633b04470335af704",
+      "step": "retro",
+      "tip": "8aa955c742da3c260ab041f1f97519c4669c58f9"
+    },
+    "seq": 11204,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:50:06.880Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-repository",
+        "kind": "story"
+      },
+      "value": null
+    },
+    "seq": 11205,
+    "subject": {
+      "id": "runner-repository",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:52:47.598Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "runner-own-folder",
+        "phases": 8,
+        "size": 3
+      },
+      "from": 3,
+      "id": "runner-any-project",
+      "kind": "resize",
+      "phase": null,
+      "reason": "converts the same kind of site as the clusters that grew in runner-own-folder (C6, C8, C9: this repo's facts in the runner's code and tests, each judged by hand and moved to the settings), then adds three sample projects, init and doctor; under the ratio's 8, since the move of files is done and one sample project stands",
+      "to": 5
+    },
+    "seq": 11206,
+    "subject": {
+      "id": "runner-any-project",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:54:22.719Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 81
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 81
+        },
+        "cells": {
+          "opus/session": 2.94
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.94
+      }
+    },
+    "seq": 11207,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:54:22.827Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T18:54:22.775Z",
+      "id": "runner-own-folder",
+      "kind": "step-begun",
+      "main": "1032659a70e64d1ab465458779ac3b408ec6833b",
+      "step": "rebase",
+      "tip": "cb637e95d5b2de90c46d1be4044c40c47cbf7d19"
+    },
+    "seq": 11208,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:54:23.156Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T18:54:23.117Z",
+      "id": "runner-own-folder",
+      "kind": "step-begun",
+      "main": "1032659a70e64d1ab465458779ac3b408ec6833b",
+      "step": "rebase",
+      "tip": "4bf7be678ff2951840d4b1e674edca59853a6783"
+    },
+    "seq": 11209,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:54:30.796Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-own-folder",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 81
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 81
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 11210,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:54:30.927Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T18:54:30.899Z",
+      "id": "runner-own-folder",
+      "kind": "step-begun",
+      "main": "1032659a70e64d1ab465458779ac3b408ec6833b",
+      "step": "merge",
+      "tip": "c9656d5ce58aec72f21164ca223cd2d2f1de2c09"
+    },
+    "seq": 11211,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:54:34.008Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "story flag: runner-own-folder"
+    },
+    "seq": 11212,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-28T18:54:34.124Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T18:54:34.066Z",
+      "id": "runner-own-folder",
+      "kind": "step-begun",
+      "main": "14109d984a69b2414843330f68f5cd0f90f45ead",
+      "step": "fold",
+      "tip": "c9656d5ce58aec72f21164ca223cd2d2f1de2c09"
+    },
+    "seq": 11213,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:54:36.354Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T18:54:36.310Z",
+      "id": "runner-own-folder",
+      "kind": "step-begun",
+      "main": "14109d984a69b2414843330f68f5cd0f90f45ead",
+      "step": "cleanup",
+      "tip": "c9656d5ce58aec72f21164ca223cd2d2f1de2c09"
+    },
+    "seq": 11214,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T18:54:40.996Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 26,
+        "files_changed": 1136,
+        "lines": {
+          "backlog": {
+            "added": 378,
+            "moved": 0,
+            "removed": 155
+          },
+          "code": {
+            "added": 1171,
+            "moved": 489,
+            "removed": 7309
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 111,
+            "moved": 0,
+            "removed": 274
+          },
+          "other": {
+            "added": 23213,
+            "moved": 8241,
+            "removed": 12123
+          },
+          "test": {
+            "added": 3438,
+            "moved": 914,
+            "removed": 1755
+          }
+        },
+        "lines_added": 28311,
+        "lines_modified": 10794,
+        "lines_removed": 21616
+      },
+      "id": "runner-own-folder",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 11215,
+    "subject": {
+      "id": "runner-own-folder",
+      "kind": "story"
+    }
   }
 ]
