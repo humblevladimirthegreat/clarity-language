@@ -221168,5 +221168,426 @@
       "id": "forms-trade-retie-gaps-7",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-28T05:04:17.174Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T05:04:17.143Z",
+      "id": "forms-tree-trade-trial-8",
+      "kind": "taken-up"
+    },
+    "seq": 11012,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:04:18.735Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11013,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:04:18.792Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "run-started"
+    },
+    "seq": 11014,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:04:24.166Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "forms-tree-trade-trial-8",
+      "kind": "moved"
+    },
+    "seq": 11015,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:09:28.374Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-project-settings",
+      "kind": "phase-started"
+    },
+    "seq": 11016,
+    "subject": {
+      "id": "runner-project-settings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:09:30.090Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-project-settings",
+      "kind": "moved"
+    },
+    "seq": 11017,
+    "subject": {
+      "id": "runner-project-settings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:11:48.302Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.49
+      },
+      "finished": "2",
+      "id": "runner-project-settings",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 77
+        },
+        "cells": {
+          "opus/session": 5.49
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.49
+      }
+    },
+    "seq": 11018,
+    "subject": {
+      "id": "runner-project-settings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:11:48.618Z",
+    "by": "runner",
+    "command": {
+      "event": "rebase-started",
+      "id": "runner-project-settings",
+      "kind": "moved"
+    },
+    "seq": 11019,
+    "subject": {
+      "id": "runner-project-settings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:11:50.535Z",
+    "by": "runner",
+    "command": {
+      "event": "rebased",
+      "id": "runner-project-settings",
+      "kind": "moved"
+    },
+    "seq": 11020,
+    "subject": {
+      "id": "runner-project-settings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:11:52.459Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-project-settings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 77
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 11021,
+    "subject": {
+      "id": "runner-project-settings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:11:54.679Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-project-settings",
+      "kind": "moved"
+    },
+    "seq": 11022,
+    "subject": {
+      "id": "runner-project-settings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:38:04.467Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "phase-started"
+    },
+    "seq": 11023,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:38:06.956Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.15
+      },
+      "finished": "1",
+      "id": "forms-tree-trade-trial-8",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 77
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 77
+        },
+        "cells": {
+          "opus/session": 4.15
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.15
+      }
+    },
+    "seq": 11024,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:38:07.351Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "finishing"
+    },
+    "seq": 11025,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:38:07.443Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T05:38:07.394Z",
+      "id": "forms-tree-trade-trial-8",
+      "kind": "step-begun",
+      "main": "e96c67d66b67d818e2fc6331c385cb39f5da2394",
+      "step": "retro",
+      "tip": "268dae62df3db2588c3278f5d41569745ea6c7fa"
+    },
+    "seq": 11026,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:38:07.580Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 11027,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:38:07.754Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T05:38:07.700Z",
+      "id": "forms-tree-trade-trial-8",
+      "kind": "step-begun",
+      "main": "e96c67d66b67d818e2fc6331c385cb39f5da2394",
+      "step": "rebase",
+      "tip": "268dae62df3db2588c3278f5d41569745ea6c7fa"
+    },
+    "seq": 11028,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:38:08.075Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T05:38:08.044Z",
+      "id": "forms-tree-trade-trial-8",
+      "kind": "step-begun",
+      "main": "e96c67d66b67d818e2fc6331c385cb39f5da2394",
+      "step": "merge",
+      "tip": "23457b228516223a339c16231a9015a545d5a1a9"
+    },
+    "seq": 11029,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:38:08.431Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T05:38:08.404Z",
+      "id": "forms-tree-trade-trial-8",
+      "kind": "step-begun",
+      "main": "494009a4abd6a3e45325301a0cf1fa72539d56f1",
+      "step": "fold",
+      "tip": "23457b228516223a339c16231a9015a545d5a1a9"
+    },
+    "seq": 11030,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:38:09.607Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T05:38:09.574Z",
+      "id": "forms-tree-trade-trial-8",
+      "kind": "step-begun",
+      "main": "494009a4abd6a3e45325301a0cf1fa72539d56f1",
+      "step": "cleanup",
+      "tip": "23457b228516223a339c16231a9015a545d5a1a9"
+    },
+    "seq": 11031,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T05:38:10.250Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 3,
+        "files_changed": 5,
+        "lines": {
+          "backlog": {
+            "added": 110,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 110,
+        "lines_modified": 1,
+        "lines_removed": 1
+      },
+      "id": "forms-tree-trade-trial-8",
+      "kind": "done"
+    },
+    "seq": 11032,
+    "subject": {
+      "id": "forms-tree-trade-trial-8",
+      "kind": "story"
+    }
   }
 ]
