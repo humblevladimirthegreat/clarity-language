@@ -1,19 +1,81 @@
 {
   "cloud": {
-    "copied": "2026-12-28T20:37:18.351Z",
+    "copied": "2026-12-28T21:41:35.367Z",
     "fired": "2026-12-28T20:31:54.838Z",
+    "landingBegun": {
+      "at": "2026-12-28T21:41:35.418Z",
+      "main": "5b66e8d675b16c4327b50b932ceeaf2f4dd90acd",
+      "step": "merged",
+      "tip": "239ebe519879e0ad63e58e74566474e03503464c"
+    },
     "session": "cse_01Ly1cjtKE78twDFxHFKVb96",
-    "tip": "73337dbe15517708de5a256cfa43b4854854439e",
+    "tip": "239ebe519879e0ad63e58e74566474e03503464c",
     "url": "https://claude.ai/code/cse_01Ly1cjtKE78twDFxHFKVb96"
   },
   "created": "2026-12-28T14:28:24.070Z",
   "life": {
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.89
+      }
+    ],
+    "end": {
+      "at": "2026-12-28T21:41:41.019Z",
+      "main": "5b66e8d675b16c4327b50b932ceeaf2f4dd90acd",
+      "step": "verify",
+      "tip": "4ae5630cc8a2aa72626c4e5504ed19f74124f76a"
+    },
+    "finished": [
+      "1"
+    ],
     "phase": "1",
     "phases": [
       "1"
     ],
-    "rest": false,
-    "status": "planned",
+    "rest": true,
+    "sessions": [
+      "8494df1b-30d8-43bb-ab5f-80e3efb4789a"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 82
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 82
+        },
+        "cells": {
+          "opus/process": 4.89
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 4.89
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 82
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 82
+        },
+        "cells": {
+          "opus/process": 1.93
+        },
+        "exit": 0,
+        "id": "runner-2",
+        "step": "retro",
+        "usd": 1.93
+      }
+    ],
+    "status": "finishing",
     "takenUp": "2026-12-28T20:32:51.904Z"
   },
   "priority": {

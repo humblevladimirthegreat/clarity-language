@@ -1,4 +1,9 @@
 {
+  "cloud": {
+    "fired": null,
+    "session": null,
+    "url": null
+  },
   "created": "2026-12-28T14:29:13.491Z",
   "life": {
     "status": "todo"

@@ -11,7 +11,7 @@
   "parallelNow": false,
   "phaseCap": 8,
   "prioritize": null,
-  "reload": true,
+  "reload": false,
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": null,
