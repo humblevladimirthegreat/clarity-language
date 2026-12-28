@@ -244,7 +244,7 @@ function requestAgent(dirs: string[], request: string, line: RunLine | undefined
   return found && !ids.includes(found.agent) ? found : null;
 }
 
-/** The role of a runner session ([runs.md](../../../docs/meta/procedures/runs.md)): the session that launched a story's phase owners. */
+/** The role of a runner session ([runs.md](../../../runner/docs/runs.md)): the session that launched a story's phase owners. */
 export const RUNNER = "runner";
 
 /**

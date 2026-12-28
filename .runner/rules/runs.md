@@ -11,7 +11,7 @@
 <!-- when: adds=running-in-a-worktree -->
 
 - **Not under `tmp/worktrees/`.** Heavy builds refuse to start in a unit worktree, and a run worktree made there counts as one.
-- **What to link.** `node_modules` and `.venv`, to the main checkout's. When the worktree's `package-lock.json` needs packages of its own, remove the `node_modules` link and run `npm ci` in the worktree ([dependency sync](../../docs/meta/procedures/queues.md#dependency-sync)).
+- **What to link.** `node_modules` and `.venv`, to the main checkout's. When the worktree's `package-lock.json` needs packages of its own, remove the `node_modules` link and run `npm ci` in the worktree ([dependency sync](../../runner/docs/queues.md#dependency-sync)).
 - **What to copy.** `tmp/cache/` and `tmp/state/`.
 - **The heavy-build lock.** The run worktree has a lock of its own, shared with its unit worktrees, so its builds never wait on the lock of the main checkout or of another run. Each of several runs at once runs its own full build.
 

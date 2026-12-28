@@ -78,7 +78,7 @@ const lockOf = (root: Checkout): string[] => (isRunning(root).running ? (readLoc
  * every story not done that is in the cloud, held
  * launches included, and every one claimed by a session build; less each story whose held launch waits for
  * `candidate` (`exceptCloudHolders`), and less `candidate` itself. So a launch's hold lifts exactly when the runner
- * would let the story start (docs/meta/procedures/cloud-runs.md#a-held-launch). A session's claim's slot checks
+ * would let the story start (runner/docs/cloud-runs.md#a-held-launch). A session's claim's slot checks
  * (`run-story --session`) read the same list.
  */
 export function underWayBeside(root: Checkout, backlog: Backlog, candidate: Story): Story[] {

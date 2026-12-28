@@ -35,7 +35,7 @@ The **Standing:** line's number is the most stories one refill writes. Nothing c
 ## The stories' fields
 <a id="story-fields"></a>
 
-A standing epic's stories carry three more fields: `kind` (a row of `## Kinds`), `audit` (`auto` or `review`), and `opportunity`, the [optimization ledger](../optimization-ledger.md) opportunity the story fixes, if any. Its refill story is not one of them: it is a lone story with `kind: "refill"`, `standing` naming the epic, and `scope: "urgent"` when it is an urgent refill ([the refill](#refill)).
+A standing epic's stories carry three more fields: `kind` (a row of `## Kinds`), `audit` (`auto` or `review`), and `opportunity`, the [optimization ledger](../../docs/meta/optimization-ledger.md) opportunity the story fixes, if any. Its refill story is not one of them: it is a lone story with `kind: "refill"`, `standing` naming the epic, and `scope: "urgent"` when it is an urgent refill ([the refill](#refill)).
 
 ## The refill
 <a id="refill"></a>

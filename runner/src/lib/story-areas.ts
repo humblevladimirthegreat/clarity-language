@@ -1,5 +1,5 @@
 /**
- * The repo's **areas** (`docs/meta/procedures/backlog.md#areas`): the sides of the repo a story changes in substance,
+ * The repo's **areas** (`runner/docs/backlog.md#areas`): the sides of the repo a story changes in substance,
  * which it names in its `areas` key, or its epic on its **Areas:** line, so the runner fills a free slot first with a
  * ready story whose areas are free (`slots.md#slots`); a minor touch (a local addition or fix) names no area. The
  * project's settings give each area its path patterns (`areas`), and name the paths that no area owns

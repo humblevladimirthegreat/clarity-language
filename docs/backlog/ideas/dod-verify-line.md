@@ -2,7 +2,7 @@
 
 **Status:** IDEA (2026-12-20). From two follow-ups of the retro of `tooling-follow-ups-2026-12-17.md`, taken up by the refill `follow-ups-refill-2026-12-20` (area 4).
 
-**Related:** [conducting](../../meta/procedures/conducting.md#commits) (the phase's checks), [planning](../../meta/procedures/planning.md#what-a-plan-holds); code `scripts/lib/verify.ts` (`cleanTreeLine`), `scripts/verify.ts`.
+**Related:** [conducting](../../../runner/docs/conducting.md#commits) (the phase's checks), [planning](../../../runner/docs/planning.md#what-a-plan-holds); code `scripts/lib/verify.ts` (`cleanTreeLine`), `scripts/verify.ts`.
 
 ## Problem
 

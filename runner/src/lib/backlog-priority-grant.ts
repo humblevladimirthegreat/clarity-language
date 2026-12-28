@@ -1,5 +1,5 @@
 /**
- * A granted priority (docs/meta/procedures/backlog.md#who-sets-a-priority): the user's message `authorize backlog
+ * A granted priority (runner/docs/backlog.md#who-sets-a-priority): the user's message `authorize backlog
  * priority <id|epic file> <n|none>` sets one story's or epic's priority with the user's authority. The UserPromptSubmit
  * hook `runner/src/hooks/grant-run-queue.mjs` reads the message (`priorityGrantOf`) and sets it at once
  * (`setGrantedPriority`), with no launcher: it is one quick write to the store. Plain node imports this module (the

@@ -1,4 +1,4 @@
-// Keeps a checkout set up as the project's settings say (`checks.setup`, docs/meta/project-settings.md#checks).
+// Keeps a checkout set up as the project's settings say (`checks.setup`, runner/docs/project-settings.md#checks).
 // `setupDue` says whether its setup has to run; `syncCheckout` runs it then, after unlinking a linked folder that it
 // fills, so it never writes through the link into the main checkout's. `launchSync` is that step for the main checkout
 // at launch and resume, and `reloadSync` at a reload.

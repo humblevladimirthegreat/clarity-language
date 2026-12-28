@@ -130,7 +130,7 @@ A phase owner runs at most the machine's **leaf cap** of leaves at once ([leaves
 
 **Test runs hold the memory.** Leaves start up to the leaf cap, whatever their work. A test run holds the memory, not the leaf that starts it, so a project whose test runs are large bounds how many run at once across every checkout of the clone. Seven leaves whose work was running tests, started at once, ran a 32 GB machine out of memory and left empty object files in the clone's `.git`. After a crash, `find .git/objects -type f -empty` lists the damage: reset a branch that names one to the last good commit in its reflog, then delete them.
 
-Heavy builds (each check whose [`weight`](../project-settings.md#checks) is `heavy`, and each command that takes a slot itself) also share `HEAVY_SLOTS` slots across every checkout of the clone, so however many [run worktrees](runs.md#running-in-a-worktree) are at work, the machine runs at most that many heavy builds at once; a further one waits for a slot. It defaults to one, because two `full` checks beside several stories' phases ran the machine nearly out of memory.
+Heavy builds (each check whose [`weight`](project-settings.md#checks) is `heavy`, and each command that takes a slot itself) also share `HEAVY_SLOTS` slots across every checkout of the clone, so however many [run worktrees](runs.md#running-in-a-worktree) are at work, the machine runs at most that many heavy builds at once; a further one waits for a slot. It defaults to one, because two `full` checks beside several stories' phases ran the machine nearly out of memory.
 
 A runner with `parallel` above `1` ([the settings](queues.md#the-settings)) gives each story the whole cap, so the machine may run that many phases' `quick` checks at once. Lowering `MAX_WORKERS` is the lever when memory is short, and `HEAVY_SLOTS` caps the `full` checks.
 
@@ -161,7 +161,7 @@ Read the **Definition of Done** and take the first row that fits its hardest ite
 <!-- when: task=size-story -->
 
 - **Every call re-sends the whole context.** Earlier turns are a cached prefix, billed at a discount while the cache is warm, but sent again on every call. So a session's input grows with the square of its call count, and a phase ends at the context threshold rather than running on.
-- **Separate contexts reading the same files pay for them each time.** One owner reads each file once, makes every change it needs ([close each file you open](../../../.claude/agents/phase-owner.md)), and passes the facts on in the handoff.
+- **Separate contexts reading the same files pay for them each time.** One owner reads each file once, makes every change it needs ([close each file you open](../../.claude/agents/phase-owner.md)), and passes the facts on in the handoff.
 - **A later phase that reopens a closed file pays twice.** The retro pack's *File closure* counts each read by a later phase of a file an earlier phase closed, with its tokens; a handoff whose **Facts** held what the reader needed would have saved them.
 - **Bulk output is the biggest waste.** Raw build output, whole-page reads, and per-link hand edits each add thousands of tokens that every later call pays for again. The tools in [quiet verification](conducting.md#quiet-verification) and [script bulk work](conducting.md#script-bulk-work) keep them out of the context.
 - **Parallel leaves save time, not tokens.** Each one pays its own cold start.

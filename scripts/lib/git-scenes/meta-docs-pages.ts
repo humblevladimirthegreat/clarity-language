@@ -16,7 +16,7 @@ export const SCENES = defineScenes("meta-docs-pages", {
         "AGENTS.md": "# Agents\n",
         ".claude/agents/worker.md": "# Worker\n",
         "docs/meta/meta-docs.md": "# Meta docs\n\n## Record files\n",
-        "docs/meta/procedures/backlog.md": "# Backlog\n",
+        "runner/docs/backlog.md": "# Backlog\n",
         "docs/meta/optimization-ledger.md": "# Ledger\n",
         "docs/meta/gone.md": "# Gone\n",
         "docs/meta/x/y.md": "# Deeper\n",

@@ -4,7 +4,7 @@ Design docs and tooling for [Ageben](https://www.reddit.com/r/ClarityLanguage), 
 
 ## Run queues
 
-The runner plans and runs the product backlog's stories one after another, unattended, in priority order. Start, resume and stop it yourself, from the main checkout in a terminal; a hook denies these to agent sessions. Its settings are in the backlog's store, set by its flags or its local page (`npm run runner-ui`), and [queues.md](docs/meta/procedures/queues.md) covers the rest.
+The runner plans and runs the product backlog's stories one after another, unattended, in priority order. Start, resume and stop it yourself, from the main checkout in a terminal; a hook denies these to agent sessions. Its settings are in the backlog's store, set by its flags or its local page (`npm run runner-ui`), and [queues.md](runner/docs/queues.md) covers the rest.
 
 ```bash
 # Start with a limit: --stories (how many stories this run may merge) or --ceiling (the share of the 7-day window

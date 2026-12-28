@@ -182,15 +182,15 @@ describe("test failures", () => {
   });
 
   it("names the files behind the new meta-docs keys on one lint rerun line, once each", () => {
-    const sizeKey = "lint meta docs | docs/meta/procedures/backlog.md: section-size: ## Stories";
+    const sizeKey = "lint meta docs | runner/docs/backlog.md: section-size: ## Stories";
     const pathKey = "lint meta docs | docs/meta/runs.md: paths: missing.md";
     const locations = new Map([
-      [sizeKey, ["docs/meta/procedures/backlog.md:18"]],
-      [pathKey, ["docs/meta/runs.md:4", "docs/meta/procedures/backlog.md:30"]],
+      [sizeKey, ["runner/docs/backlog.md:18"]],
+      [pathKey, ["docs/meta/runs.md:4", "runner/docs/backlog.md:30"]],
       ["lint anchors | x", ["docs/grammar/a.md:3"]],
     ]);
     const keys = ["test | renders", sizeKey, "lint anchors | x", pathKey];
-    assert.equal(metaDocsRerunLine(keys, locations), "rerun: npm run lint:meta-docs -- docs/meta/procedures/backlog.md docs/meta/runs.md");
+    assert.equal(metaDocsRerunLine(keys, locations), "rerun: npm run lint:meta-docs -- runner/docs/backlog.md docs/meta/runs.md");
     assert.equal(metaDocsRerunLine(["lint meta docs | AGENTS.md: cap"], new Map()), "rerun: npm run lint:meta-docs");
     assert.equal(metaDocsRerunLine(["test | renders", "lint anchors | x"], locations), null);
   });

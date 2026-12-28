@@ -1,5 +1,5 @@
 /**
- * The kinds of a story's readiness blocks (`docs/meta/procedures/backlog.md#ready-and-next`): what clears each, and an
+ * The kinds of a story's readiness blocks (`runner/docs/backlog.md#ready-and-next`): what clears each, and an
  * item's kind for the runner UI's badge and `run-queue --status`. No Node APIs: the runner API's schema and the runner
  * UI read it in the browser. `readiness` (`backlog.ts`) gives each block its kind where it writes it; no reader decides
  * a kind from a block's text.

@@ -1,6 +1,6 @@
 # Recorded runs (editors)
 
-A **recorded run** is a file that says what the [queue runner](procedures/queues.md) met and what it did about it, in order. A replay gives the same events to a runner and checks that it does the same things. The recordings hold the runner to its behavior while its code changes, and would hold a port in another language to it, so nothing in them depends on how the runner is written.
+A **recorded run** is a file that says what the [queue runner](queues.md) met and what it did about it, in order. A replay gives the same events to a runner and checks that it does the same things. The recordings hold the runner to its behavior while its code changes, and would hold a port in another language to it, so nothing in them depends on how the runner is written.
 
 ## The runner in short
 <a id="the-runner"></a>
@@ -10,7 +10,7 @@ The runner takes the stories of a backlog one after another, or several at once 
 ## The file
 <a id="the-file"></a>
 
-A recording is a JSON Lines file, one object a line. [`schema.json`](../../runner/src/lib/run-recordings/schema.json) describes every line, with a word on each field.
+A recording is a JSON Lines file, one object a line. [`schema.json`](../src/lib/run-recordings/schema.json) describes every line, with a word on each field.
 
 1. The first line has the format's version (`recording`), the recording's `name`, what it `shows`, and whether it is `from` a `scene` or the `store` ([real runs](#real-runs)).
 2. The second is the `start`: the time, the runner's settings, the [project's settings](project-settings.md) that say which checks it runs, each story's and each epic's record, and the files of the main checkout.
@@ -82,7 +82,7 @@ A place the runner writes down as it starts a step (the store's `moved` command,
 ## Real runs
 <a id="real-runs"></a>
 
-The recordings under `runner/src/lib/run-recordings/real/` are runs of this repo's own queue. The [store](procedures/backlog-store.md#story-state-files) logs each change of a story's record, with its time and writer, and nothing else of a run. So a real run is played again in the test world, which takes from the log how each phase, rebase and verify ended, when, how full the usage window was, and what the user or an agent changed meanwhile. The recording is written only when today's runner makes the same changes to the record in the same order.
+The recordings under `runner/src/lib/run-recordings/real/` are runs of this repo's own queue. The [store](backlog-store.md#story-state-files) logs each change of a story's record, with its time and writer, and nothing else of a run. So a real run is played again in the test world, which takes from the log how each phase, rebase and verify ended, when, how full the usage window was, and what the user or an agent changed meanwhile. The recording is written only when today's runner makes the same changes to the record in the same order.
 
 | Recording | The run |
 |-----------|---------|

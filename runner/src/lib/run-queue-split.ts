@@ -1,5 +1,5 @@
 /**
- * The runner's side of the cut at the phase cap (docs/meta/procedures/final-phase.md#cap-cut), and of a user's cut
+ * The runner's side of the cut at the phase cap (runner/docs/final-phase.md#cap-cut), and of a user's cut
  * (stops.md#cutting-a-story): a final phase's `DONE` with a `- Split:` field taken or refused, the split's story
  * marked `capSplit` and its priority staged, the split added to the `after` of each story that waits on its parent
  * before the merge, and the merge's note. Their log lines and commits say *cut by the user* for a split of a user's cut,

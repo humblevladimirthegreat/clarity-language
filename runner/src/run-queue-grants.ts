@@ -1,4 +1,4 @@
-// The grant launcher (docs/meta/procedures/queues.md#granted-commands): runs in the dev container, started by
+// The grant launcher (runner/docs/queues.md#granted-commands): runs in the dev container, started by
 // .devcontainer/post-start.sh, and runs each runner command the user granted with `authorize run-queue [flags]`
 // (runner/src/hooks/grant-run-queue.mjs) as the user's own: `run-queue` with the grant's words, detached, in the main
 // checkout, with no Claude Code session's variables (`grantEnv`). It polls the grants folder every LAUNCHER_POLL_MS,

@@ -1,5 +1,5 @@
 /**
- * Runs the commands that the project's settings name (`project-settings.ts`, docs/meta/project-settings.md). A command
+ * Runs the commands that the project's settings name (`project-settings.ts`, runner/docs/project-settings.md). A command
  * line is a list of arguments: its placeholders are filled here, each value as one argument, and no shell reads it, so a
  * path with a space, a quote or a `$` arrives as it is. A command passed when it exits 0. It may write what it found at
  * `{result}`, as `checkResultSchema` says.

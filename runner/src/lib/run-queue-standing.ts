@@ -1,5 +1,5 @@
 /**
- * The runner's part in standing epics (`standing-epics.md#refill`, docs/meta/procedures/queues.md#the-loop): the
+ * The runner's part in standing epics (`standing-epics.md#refill`, runner/docs/queues.md#the-loop): the
  * audit after a refill's phases, which finds the
  * stories the refill added and records its outcome; and the ledger opportunity a done story closes. `run-queue.ts`
  * makes the git commits and the agent launch; this module writes the files and builds the messages.

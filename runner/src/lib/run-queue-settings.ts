@@ -1,4 +1,4 @@
-// The runner's settings (docs/meta/procedures/queues.md#the-settings): the standing settings (parallel,
+// The runner's settings (runner/docs/queues.md#the-settings): the standing settings (parallel,
 // the model overrides, halt on park, the automatic reload, the phase cap, the context threshold, the order of new stories, the focus epic), which carry over
 // from one launch to the next, and the run keys (the ceiling, the stories left, a reload, skipRetro, the stops at a time
 // and after a story, the story to take next, the transport its agents are launched by, and an end at once of the steps a lowered parallel owes). The backlog's store holds them, one row per key; this module is their

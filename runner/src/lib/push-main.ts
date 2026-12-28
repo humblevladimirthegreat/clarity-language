@@ -1,6 +1,6 @@
 /**
  * Pushing `main` to `origin`, as a cloud launch, a cloud landing and the runner's merge do
- * (docs/meta/procedures/queues.md). A push of `main` deploys nothing: the site deploys only from a release tag.
+ * (runner/docs/queues.md). A push of `main` deploys nothing: the site deploys only from a release tag.
  * Each push is followed by a backup of the backlog's store, whose failure is logged and stops nothing.
  */
 import { assertNever } from "./assert.ts";

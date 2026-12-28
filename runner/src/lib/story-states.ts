@@ -1,5 +1,5 @@
 /**
- * The one way a story's `life` changes (docs/meta/procedures/queues.md#places): `story-states.json` holds every place
+ * The one way a story's `life` changes (runner/docs/queues.md#places): `story-states.json` holds every place
  * a story's run can be in, every event, and for each pair the next place and what the runner may then do, or why the
  * pair can't come. `follow` applies the table and nothing else. `moveLife` changes a life by it: it takes the pair's
  * row, runs the change, writes the place where the rest of the life does not say it, and checks that the life then

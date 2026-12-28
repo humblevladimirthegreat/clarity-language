@@ -1,7 +1,7 @@
 /**
  * The machine's stops, read from the load samples (runner/src/lib/machine-load.ts): a gap in them longer than
  * `STOP_INTERVAL_S` that no asked end of the runner explains, so the machine or the runner stopped. The runner's log,
- * its status, the runner UI and the retro pack name them (docs/meta/procedures/queues.md#starting-stopping-resuming). The
+ * its status, the runner UI and the retro pack name them (runner/docs/queues.md#starting-stopping-resuming). The
  * runner UI's page bundles this file, so it imports no Node module and touches no DOM.
  */
 

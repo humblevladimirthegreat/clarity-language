@@ -1,6 +1,6 @@
 ---
 name: run-merger
-description: Rebases a run's branch onto main, between phases or once the run has finished, when a plain rebase conflicts, settling tool-written files and stopping on a hand-written choice; and fixes once the `full` check that failed after the merge's rebase. The run queue (`npm run run-queue`, docs/meta/procedures/queues.md) starts it as a claude -p process, or under the session transport as a subagent of the driver session; use it for nothing else.
+description: Rebases a run's branch onto main, between phases or once the run has finished, when a plain rebase conflicts, settling tool-written files and stopping on a hand-written choice; and fixes once the `full` check that failed after the merge's rebase. The run queue (`npm run run-queue`, runner/docs/queues.md) starts it as a claude -p process, or under the session transport as a subagent of the driver session; use it for nothing else.
 tools: Bash, Read, Edit
 experimental:
   cacheTtl: 1h

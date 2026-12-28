@@ -1,5 +1,5 @@
 /**
- * Open decisions in Markdown (docs/meta/procedures/decisions.md#open-decisions): the one shape of an **Open
+ * Open decisions in Markdown (runner/docs/decisions.md#open-decisions): the one shape of an **Open
  * decisions** section, read into decisions and checked for each way it departs from the shape, and the user's answer
  * written back into a story body or an epic.
  */
@@ -282,7 +282,7 @@ export function parseDecisions(section: string): DecisionInput[] {
   return readSection(section.split("\n")).decisions.map(({ n, text, recommendation, confidence }) => ({ n, text, recommendation, confidence }));
 }
 
-/** Each way an **Open decisions** section's content departs from the shape (docs/meta/procedures/decisions.md#open-decisions); none when it keeps it. */
+/** Each way an **Open decisions** section's content departs from the shape (runner/docs/decisions.md#open-decisions); none when it keeps it. */
 export function sectionDepartures(section: string): Departure[] {
   return readSection(section.split("\n")).departures;
 }

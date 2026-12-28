@@ -8,7 +8,7 @@ const FILES: Record<string, string> = {
   "AGENTS.md": "# Agents\n\n## Layout\n",
   "docs/README.md": "# Docs\n",
   "docs/meta/solver.md": "# Solver\n\n## Terms\n\n## How to change it\n",
-  "docs/meta/procedures/runs.md": "# Runs\n\n## Where a run lives\n",
+  "runner/docs/runs.md": "# Runs\n\n## Where a run lives\n",
   "src/parse/browser.ts": "",
   "scripts/lib/build-output.ts": "",
   "data/roots.csv": "",
@@ -75,7 +75,7 @@ describe("pathFindings", () => {
       "1 gone.md",
     ]);
     assert.deepEqual(found("[solver](docs/meta/solver.md) and [gone](docs/gone/)", "AGENTS.md"), ["1 docs/gone/"]);
-    assert.deepEqual(found("[solver](../solver.md) and [gone](solver.md)", "docs/meta/procedures/runs.md"), ["1 solver.md"]);
+    assert.deepEqual(found("[solver](../solver.md) and [gone](solver.md)", "runner/docs/runs.md"), ["1 solver.md"]);
   });
   it("fails an id the page does not publish, on a backticked path and on a link", () => {
     assert.deepEqual(found("`docs/meta/solver.md#terms` and `docs/meta/solver.md#gone`."), ["1 docs/meta/solver.md#gone"]);

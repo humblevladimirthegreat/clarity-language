@@ -1,4 +1,4 @@
-// Fails on code that changes a story's life past the table of its places and events (docs/meta/procedures/queues.md#places;
+// Fails on code that changes a story's life past the table of its places and events (runner/docs/queues.md#places;
 // runner/src/lib/story-states.json), which `applyCommand` alone goes through (runner/src/lib/backlog-commands.ts):
 // - an import of a transition of runner/src/lib/run-queue-life.ts, or of `moveLife`, outside the module that applies commands;
 // - a `life` written anywhere but there as more than a copy of a record's: a life put together, or a field of one set.
@@ -15,7 +15,7 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { bareMarkers, isMarked, lineMarkers } from "./lib/line-markers.ts";
 import { testSideFiles } from "./lib/test-git.ts";
 
-const ANCHOR = "docs/meta/procedures/queues.md#places";
+const ANCHOR = "runner/docs/queues.md#places";
 
 const cli = defineCli({
   summary:

@@ -1,5 +1,5 @@
 // `node --import tsx runner/src/runner-ui.ts [flags]`, one process (`npm run runner-ui` runs that same command under an npm
-// process): one local page (docs/meta/procedures/runner-ui.md#the-runner-ui) that shows the runner's
+// process): one local page (runner/docs/runner-ui.md#the-runner-ui) that shows the runner's
 // status and the product backlog (it still answers the log routes below, which the page no longer reads), and sets the run keys (`stories` 0 is a stop), reloads,
 // starts and resumes the runner with the runner's own checks and messages, and sets the backlog's priorities. A
 // `node:http` server on 127.0.0.1 only
@@ -478,7 +478,7 @@ const MARK_WORDS = { stopAfter: "stop after", forceNext: "force next" } as const
 
 /**
  * Sets (`on` true) or clears the settings' `stopAfter` or `forceNext` (`key`) for story `name` (`{ name, on }`), with
- * one settings command as the writer `ui` (`settings-mark`), as `docs/meta/procedures/queues.md#run-keys` says: a set
+ * one settings command as the writer `ui` (`settings-mark`), as `runner/docs/queues.md#run-keys` says: a set
  * writes `name`, moving the mark off any other story; a clear writes `null` only while the mark names `name`, which the
  * store checks as it applies it, so a press on a story another press already unmarked changes nothing. A set is
  * refused for a name with no open story in the backlog, as `--stop after-story <id>` refuses it; a clear never is, so
@@ -497,7 +497,7 @@ function storyMark(root: Checkout, key: keyof typeof MARK_WORDS, body: ActionBod
 /**
  * Sets (`on` true) the standing key `focusEpic` to epic `epic` (`{ epic, on }`), moving it off any other, or clears it
  * while it names `epic`, with one settings command as the writer `ui` (`settings-mark`), as
- * `docs/meta/procedures/queues.md#standing-keys` says. A set is refused for a name with no epic file, as `run-queue
+ * `runner/docs/queues.md#standing-keys` says. A set is refused for a name with no epic file, as `run-queue
  * --focus-epic` refuses it; a clear never is, so a focus left on an epic since closed can still be taken off.
  */
 function focusMark(root: Checkout, body: ActionBody<"focus-epic">): Answer {
@@ -947,7 +947,7 @@ const minutes = (text: string): true | string => {
 export const cli = defineCli({
   summary:
     "Serves one local page that shows the runner's status and the product backlog, sets the run keys, starts and\n" +
-    "resumes the runner, and sets the backlog's priorities (docs/meta/procedures/runner-ui.md#the-runner-ui). Its start\n" +
+    "resumes the runner, and sets the backlog's priorities (runner/docs/runner-ui.md#the-runner-ui). Its start\n" +
     "command is `node --import tsx runner/src/runner-ui.ts`, one process; `npm run runner-ui` runs that same command\n" +
     "under an npm process. It serves until SIGTERM, SIGINT or SIGHUP, which also end each child it waits on (the\n" +
     "doctor, run-story); a store at another version than this code starts it again as a fresh process, whose exit code\n" +

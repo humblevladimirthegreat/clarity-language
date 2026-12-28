@@ -1,5 +1,5 @@
 /**
- * The runner's take-up of a story, before its first phase (docs/meta/procedures/queues.md#the-loop): the run worktree,
+ * The runner's take-up of a story, before its first phase (runner/docs/queues.md#the-loop): the run worktree,
  * a refill's source pruned, the story recorded with phase 1 to run, and its run started (`startRun`). No planner and no
  * plan: the first phase owner maps the story into its handoff. Also `liftHold`, shared with the phase loop.
  */
@@ -56,7 +56,7 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
 }
 
 /**
- * The story is ready (`docs/meta/procedures/backlog.md#ready-and-next`): a story that is not, such as one whose epic
+ * The story is ready (`runner/docs/backlog.md#ready-and-next`): a story that is not, such as one whose epic
  * is parked, ends its slot here with its blocks and no stop or park, as no decision is due; `next` checks it again at
  * the next pick. A cloud run's story needs no priority, as its launch does not (`cloudReadiness`), and neither does one
  * the run took up as its `forceNext` (`withoutPriority`).

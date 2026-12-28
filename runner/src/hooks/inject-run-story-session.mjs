@@ -6,7 +6,7 @@
  *
  * `run-story <id> --session` (with `--force`, `--again`, `--footprint`, `--stop` or `--release`) and `<id> --land`
  * take the session's id from `RUN_STORY_SESSION` alone and refuse when it is unset
- * (docs/meta/procedures/cloud-runs.md#a-session-build-claim). The model cannot see its own id, and a guessed one can
+ * (runner/docs/cloud-runs.md#a-session-build-claim). The model cannot see its own id, and a guessed one can
  * name another open session, so this hook sets it from the hook input's `session_id`: when such a call is the
  * command's lone command (`loneCommand`) and `deny-run-queue.mjs` would not deny it, it prints an "allow" whose `updatedInput` runs
  * it as `RUN_STORY_SESSION='<session_id>' <command>`. The guard denies a first claim or `--again` that is not the

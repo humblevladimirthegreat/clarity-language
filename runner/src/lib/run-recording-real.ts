@@ -1,5 +1,5 @@
 /**
- * The real runs `npm run record-runs -- --real` records (docs/meta/run-recordings.md#real-runs). The store logs each
+ * The real runs `npm run record-runs -- --real` records (runner/docs/run-recordings.md#real-runs). The store logs each
  * change of a story's record, and no more, so each run is played again in the test world: the log says how each phase,
  * rebase and verify ended, when, and what others wrote meanwhile. The world gives those answers, and today's runner must
  * make the same changes in the same order, or there is no recording. Names, texts, ids and costs are the world's own.

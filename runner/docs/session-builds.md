@@ -88,7 +88,7 @@ Once the claim is released, the runner's next pick or a cloud launch carries the
 4. Land as [landing](#landing) says. The handoff goes in the last commit.
 
 ## Keeping in step
-<!-- when: edits=docs/meta/procedures/session-builds.md, runner/src/run-queue.ts, runner/src/lib/run-queue-planning.ts, runner/src/lib/run-queue-phases.ts -->
+<!-- when: edits=runner/docs/session-builds.md, runner/src/run-queue.ts, runner/src/lib/run-queue-planning.ts, runner/src/lib/run-queue-phases.ts -->
 
 This page repeats, step for step, what the runner does for one story ([the loop](queues.md#the-loop)). When a step is added to or removed from the runner's loop, change this page in the same commit.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env -S npx tsx
 /**
- * `npm run failed-tests -- LOG`: this repo's `checks.failures` (docs/meta/project-settings.md#checks), which the
+ * `npm run failed-tests -- LOG`: this repo's `checks.failures` (runner/docs/project-settings.md#checks), which the
  * runner's gate asks what failed after a failed check.
  */
 import { existsSync, readFileSync } from "node:fs";

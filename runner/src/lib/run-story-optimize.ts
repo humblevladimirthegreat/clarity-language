@@ -1,4 +1,4 @@
-// The optimize after a cloud story's landing (docs/meta/procedures/cloud-runs.md#the-watcher-and-the-landing): a cloud
+// The optimize after a cloud story's landing (runner/docs/cloud-runs.md#the-watcher-and-the-landing): a cloud
 // session runs its retro, or the retro gate's skip, and no optimize, as no run does before its merge. Once the landing has
 // pushed `main`, which put the retro's tips file there, the story's watcher runs the plain launcher,
 // `npm run optimize -- <id>`, in the main checkout, its output in `tmp/logs/queue/optimize-<id>.log`, and records the

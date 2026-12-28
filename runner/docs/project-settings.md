@@ -1,10 +1,10 @@
 # The project's settings (editors)
 
-What the queue runner may not take for granted about the repo it runs is in one tracked file, `.runner/project.json`. Its schema is `settingsSchema` in `runner/src/lib/project-settings.ts`. The runner's own settings (`parallel`, `ceiling` and the rest) are in the [store](procedures/queues.md#the-settings), since they change while it runs.
+What the queue runner may not take for granted about the repo it runs is in one tracked file, `.runner/project.json`. Its schema is `settingsSchema` in `runner/src/lib/project-settings.ts`. The runner's own settings (`parallel`, `ceiling` and the rest) are in the [store](queues.md#the-settings), since they change while it runs.
 
 - **A missing setting.** One with a default may be left out. Without a required one (`version`, `name`, `checks.full.command`), or with a key the schema doesn't know, the runner refuses to start and names it.
 - **Whose file counts.** The runner reads the main checkout's file, never that of a branch it checks, so no branch changes its own gate. What decides no check is read from the checkout at hand: what a worktree gets, from the one it is made from, and the generators after a unit merge, from the one the leaf's commits join, and the checks a phase owner's prompt names, from the one it works in.
-- **When a change takes effect.** The file counts as the runner's code, so a change on `main` takes effect at the next [reload](procedures/queues.md#reload).
+- **When a change takes effect.** The file counts as the runner's code, so a change on `main` takes effect at the next [reload](queues.md#reload).
 - **Read as a program loads.** `runner/src/lib/this-project.ts` reads the file of the checkout its code is in, once, for what the code names everywhere: the areas and the shared paths, the main branch, the folders and the attribution line. A program whose settings can't be used ends there with one line. A test fails on code of the runner that writes one of these out, or that names a script of this repo.
 
 ## The settings
@@ -16,16 +16,16 @@ What the queue runner may not take for granted about the repo it runs is in one 
 | `mainBranch` | `main` | the branch that stories merge into |
 | `attribution` | `Co-Authored-By: Claude` | how the line starts that ends the message of an agent's commit: a trailer's key, a colon and the start of its value |
 | `folders.backlog`, `folders.plans`, `folders.runState` | `docs/backlog`, `docs/plans`, `docs/plans/run-state` | the folders of the backlog, the handoffs and the stories' run state |
-| `areas` | one area, `all` | each [area](procedures/backlog.md#areas) with its path patterns |
+| `areas` | one area, `all` | each [area](backlog.md#areas) with its path patterns |
 | `shared.noArea` | none | the paths that belong to no area |
-| `shared.mergeSafe` | none | the files that two runs may [both change](procedures/slots.md#merge-safe-paths) |
+| `shared.mergeSafe` | none | the files that two runs may [both change](slots.md#merge-safe-paths) |
 | `shared.hubs` | none | the paths a tool rewrites across the repo, where two runs overlap |
 | `shared.generated`, `shared.tests` | none | the files whose changed lines don't count toward an area |
 | `worktrees.link`, `worktrees.copy`, `worktrees.make` | none | what a new worktree links from the main checkout, what it copies, and the empty folders it gets |
 | `worktrees.handBack` | none | the files a story's merge copies from its worktree to the main checkout, where they are newer: what the checks keep for their next run, keyed by content, with no absolute path in it |
 | `worktrees.unitLeaves` | none | patterns of what a leaf's worktree doesn't copy: records it reads from its parent checkout, and what is that checkout's alone |
 | `worktrees.unitIgnores` | none | the files whose uncommitted change doesn't keep a leaf's worktree from being made |
-| `hooks.bash` | none | the project's own rules about a Bash call, each a file that exports `rule` ([the launcher](code-layout.md#hook-launcher)) |
+| `hooks.bash` | none | the project's own rules about a Bash call, each a file that exports `rule` ([the launcher](../../docs/meta/code-layout.md#hook-launcher)) |
 | `hooks.longScripts` | none | the npm scripts that take minutes, beside `test`: the runner's hook lets no subagent but the phase owner chain two of them in one call |
 | `hooks.wholePages` | none | the project's agents that may read a long page whole, beside the phase owner |
 | `checks` | `checks.full` is required | [the checks](#checks) |
@@ -49,9 +49,9 @@ A check is a command line, run in a worktree. It passed when it exits 0. An exit
 | `checks.extra` | a list: each runs once at the merge, after a `full` the merge owes, when the branch changes one of its `paths`, and again after a rebase or a fix that brings something new; `name` is what the log calls it | none |
 
 - **`full` in parts.** `gate` lists the command lines that the gate runs in place of `command`, in turn. `since` is a narrower check from `{since}` on, for a merge whose earlier round passed the whole check, and for `land`. `ignores` names the paths that `full` doesn't read: a rebase that brings changes to these alone needs no new check.
-- **How a check runs.** Each has a `weight`, `light` by default; `heavy` takes one of the [machine's slots](procedures/slots.md#slots), so a command that takes one itself stays `light`. `minutes` is its time limit, 120 by default, and `env` adds variables to its environment, whose values may hold placeholders.
+- **How a check runs.** Each has a `weight`, `light` by default; `heavy` takes one of the [machine's slots](slots.md#slots), so a command that takes one itself stays `light`. `minutes` is its time limit, 120 by default, and `env` adds variables to its environment, whose values may hold placeholders.
 - **Placeholders.** `{main}`, `{worktree}`, `{since}`, `{log}` and `{result}` each stand for one value, and `{files}`, alone in its argument, becomes one argument for each file. A command line is a list of arguments that no shell reads, so a path with a space, a quote or a `$` arrives as it is. The schema refuses a placeholder that a check doesn't fill in.
-- **What a check may say at `{result}`** is `checkResultSchema` in `runner/src/lib/project-checks.ts`: the new errors with their files, whether it took over an earlier pass, and whether that pass stands for the whole of `full`. The [gate](procedures/queues.md#the-gate) goes by it. An error marked `later` is left to the next command of `gate`, which finds it too, and one marked `always` counts whoever owns its files.
+- **What a check may say at `{result}`** is `checkResultSchema` in `runner/src/lib/project-checks.ts`: the new errors with their files, whether it took over an earlier pass, and whether that pass stands for the whole of `full`. The [gate](queues.md#the-gate) goes by it. An error marked `later` is left to the next command of `gate`, which finds it too, and one marked `always` counts whoever owns its files.
 - **When a check fails at the merge,** the run merger fixes it once and it runs again; a second failure stops the story.
 - **When a check failed at the gate without a result,** the gate asks `failures` for a list, and drops what passes on a `rerun` or fails on the main branch too. Only `failures`' stdout counts. An empty list, or an exit of 69, 124 (its time ran out), 126 or 127 (it could not start), fails the gate as it stands, since it says nothing of the code.
 

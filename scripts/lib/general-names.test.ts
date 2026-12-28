@@ -29,8 +29,8 @@ describe("projectNames", () => {
 describe("generalNames", () => {
   it("reads the runner's pages alone", () => {
     const page = (file: string) => ({ file, text: "the lexicon" });
-    const found = generalNames([page("docs/meta/procedures/queues.md"), page("docs/meta/procedures/lexicon.md"), page(".runner/rules/queues.md")], "/nowhere");
-    assert.deepEqual(found.map(({ file }) => file), ["docs/meta/procedures/queues.md"]);
+    const found = generalNames([page("runner/docs/queues.md"), page("docs/meta/procedures/lexicon.md"), page(".runner/rules/queues.md")], "/nowhere");
+    assert.deepEqual(found.map(({ file }) => file), ["runner/docs/queues.md"]);
   });
 
   it("lists pages that exist", () => {

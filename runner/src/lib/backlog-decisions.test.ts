@@ -190,7 +190,7 @@ describe("withReady", () => {
 
 describe("DECISION_CLASSES", () => {
   it("is the classes and the bold test names of decisions.md#decision-classes and #audited-runs", () => {
-    const lines = readFileSync(join(REPO_ROOT, "docs/meta/procedures/decisions.md"), "utf8").split("\n");
+    const lines = readFileSync(join(REPO_ROOT, "runner/docs/decisions.md"), "utf8").split("\n");
     const slice = (id: string, stop: RegExp): string[] => {
       const at = lines.indexOf(`<a id="${id}"></a>`);
       assert.ok(at > 0, id);

@@ -1,6 +1,6 @@
 /**
  * Folds a run checkout's run state into this checkout's, so the token report and the usage forecast
- * keep a full run's history after its worktree is removed (docs/meta/procedures/runs.md#running-in-a-worktree).
+ * keep a full run's history after its worktree is removed (runner/docs/runs.md#running-in-a-worktree).
  *
  * Merges the run checkout's tmp/state/full-runs.jsonl (one line per executor session; the line
  * with the exit fields wins, the later end when both have them, as a resumed session's does),tmp/state/rate-limits.jsonl and tmp/state/hook-fires.jsonl (each a

@@ -48,7 +48,7 @@ export function clearParkedStops(tr: QueueRun, backlog: Backlog): void {
  * `--rest`: rebases the run branch onto main, which may have moved while it waited and where `decide` committed the
  * user's answers into the story file (a conflict goes to the run merger), then clears the park once the rebase has gone
  * through (a refused one leaves its stop beside the lifted park, and `--resume` takes it up again with its rebase)
- * (docs/meta/procedures/runs.md#resuming-a-stopped-run). The phase's rest reads the answers in the story file.
+ * (runner/docs/runs.md#resuming-a-stopped-run). The phase's rest reads the answers in the story file.
  */
 export async function carryDecision(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
@@ -61,7 +61,7 @@ export async function carryDecision(tr: QueueRun, id: string): Promise<void> {
 }
 
 /**
- * The stopping-early move (docs/meta/procedures/runs.md#stopping-early), on the run branch: the story's launch-log
+ * The stopping-early move (runner/docs/runs.md#stopping-early), on the run branch: the story's launch-log
  * lines merge into the run-state copy by session, as `fold-run-state` merges them, so a second stop adds no
  * duplicate. Null once committed (or with nothing to move); git's message when the `add` or `commit` fails.
  */

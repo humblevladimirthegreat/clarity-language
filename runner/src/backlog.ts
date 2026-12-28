@@ -1,5 +1,5 @@
 /**
- * The product backlog from the command line (`docs/meta/procedures/backlog.md#commands-and-checks`): the next
+ * The product backlog from the command line (`runner/docs/backlog.md#commands-and-checks`): the next
  * story, the ready ones, a story and its record, the epic tree, new stories and their priorities, parks and stops,
  * marking a story done or turned down, the review of agent decisions, the store's log, backup, restore and doctor. The library is
  * `runner/src/lib/backlog.ts`; this file reads the command line and prints.

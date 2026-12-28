@@ -1,5 +1,5 @@
 // The runner's code names no npm script of the project it runs, nor its main branch, its folders or its attribution
-// line: each is the settings' (`.runner/project.json`, docs/meta/project-settings.md). A command of the runner's own
+// line: each is the settings' (`.runner/project.json`, runner/docs/project-settings.md). A command of the runner's own
 // moves with it, so it may be named.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

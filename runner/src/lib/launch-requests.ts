@@ -1,5 +1,5 @@
 // Launch requests: how the runner, under the run key `transport` `session`, has a driver session start each of its
-// agents as a subagent (docs/meta/procedures/driver-session.md#the-driver-session). The runner's side (`conduct` for a phase
+// agents as a subagent (runner/docs/driver-session.md#the-driver-session). The runner's side (`conduct` for a phase
 // owner, `runAgent` for the others) writes a request into the main checkout's tmp/state/queues/launches/ and waits for
 // its response, the agent's prompt in a file beside the request. The driver command (runner/src/launch-driver.ts) claims
 // a request, prints it for the driver session with a one-line prompt that points to that file, and

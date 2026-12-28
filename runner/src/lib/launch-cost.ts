@@ -1,4 +1,4 @@
-// What a launch through the driver session cost (docs/meta/procedures/queues.md#sessions-and-costs): the subagent's
+// What a launch through the driver session cost (runner/docs/queues.md#sessions-and-costs): the subagent's
 // own transcript and the transcript of every subagent under it, priced as `token-report` prices them
 // (`billedTokens` at `INPUT_USD_PER_TOKEN`), as the launch-log fields a `claude -p` result gives (`parseResult` of
 // runner/src/conduct.ts). A subagent reports no cost of its own, and a hook sees only its last request, so the

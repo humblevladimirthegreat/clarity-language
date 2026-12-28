@@ -21,7 +21,7 @@ describe("phase gate", () => {
   it("fails on an error in a closed file (or under a closed folder, or at a path relative to a folder below it) or naming no file, never on one in a file a cluster left names", () => {
     const errors = [
       { message: "one", files: ["scripts/a.ts", "scripts/c.ts"] },
-      { message: "two", files: ["docs/meta/procedures/queues.md"] },
+      { message: "two", files: ["runner/docs/queues.md"] },
       { message: "three", files: ["beginner/clause.md"] },
       { message: "four" },
       { message: "closed, then reopened by a cluster", files: ["scripts/reopened.ts"] },

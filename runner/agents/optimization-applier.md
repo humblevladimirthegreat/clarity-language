@@ -1,6 +1,6 @@
 ---
 name: optimization-applier
-description: Applies the unattended fixes of one retro's tips file (docs/backlog/ideas/optimization/tips-from_*.md) in a worktree of its own, acts on the tips file's ledger watch lines and opportunities in docs/meta/optimization-ledger.md, and writes a result file. Started only by `npm run optimize` (docs/meta/procedures/optimizations.md); not for other work.
+description: Applies the unattended fixes of one retro's tips file (docs/backlog/ideas/optimization/tips-from_*.md) in a worktree of its own, acts on the tips file's ledger watch lines and opportunities in docs/meta/optimization-ledger.md, and writes a result file. Started only by `npm run optimize` (runner/docs/optimizations.md); not for other work.
 tools: Bash, Read, Edit, Write
 omitClaudeMd: true
 model: opus

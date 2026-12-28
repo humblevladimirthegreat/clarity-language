@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PreToolUse hook on Edit, Write, MultiEdit and Bash: procedure sections at edit time (docs/meta/procedures/queues.md,
+ * PreToolUse hook on Edit, Write, MultiEdit and Bash: procedure sections at edit time (runner/docs/queues.md,
  * the edit-time hook). Wired in .claude/settings.json. With no plan to name a session's paths in advance, it delivers
  * each procedure section tagged for what the session edits or runs, the first time it does, once per session:
  *
@@ -223,7 +223,7 @@ export const WARNINGS = [
     id: "store",
     applies: (path) => path === STORE_SCHEMAS,
     text:
-      "store: a change to the store's schemas raises the store version and adds an upgrade step (docs/meta/procedures/backlog.md, The store): " +
+      "store: a change to the store's schemas raises the store version and adds an upgrade step (runner/docs/backlog.md, The store): " +
       "edit `runner/src/lib/backlog-store-version.json` and `runner/src/lib/backlog-store.ts` too, or say in your report why the change needs no raise. " +
       "A raise changes no git recording: a seeded store and a scene's store version file stand at `SEED_VERSION` (`runner/src/lib/backlog-store-seed.ts`), so a recording that moves names a scene that wrote `STORE_VERSION`.",
   },

@@ -1,7 +1,7 @@
 /**
  * The processes `npm run run-queue` starts: the runner's own `claude -p` agents (run merger, auditor,
  * retro; and the optimization applier `npm run optimize` starts), the phase owners through `conduct`, usage readings, git, the run worktree's setup,
- * and `npm run optimize`, waited for, after a retro (docs/meta/procedures/queues.md). Each returns plain data, so the loop in runner/src/run-queue.ts can be tested
+ * and `npm run optimize`, waited for, after a retro (runner/docs/queues.md). Each returns plain data, so the loop in runner/src/run-queue.ts can be tested
  * with fakes in their place.
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
@@ -591,7 +591,7 @@ export function worktreePath(id: string, root = REPO_ROOT): string {
 
 /**
  * Makes and seeds the run worktree of a plan from `start` (`main` by default; a landing's `origin/run/<id>`)
- * (docs/meta/procedures/runs.md#running-in-a-worktree): branch `branch` (`run/<id>` by default),
+ * (runner/docs/runs.md#running-in-a-worktree): branch `branch` (`run/<id>` by default),
  * seeded as the project's settings say (`seedWorktree`). The runner then checks what the worktree
  * links against its own inputs of `checks.setup` (`syncWorktree` of run-queue-phases.ts), which replaces the link with the
  * worktree's own when they need it. `run` adds the worktree; default: the real git.

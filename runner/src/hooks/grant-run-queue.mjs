@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Grants one runner command (docs/meta/procedures/queues.md#granted-commands) or one priority
- * (docs/meta/procedures/backlog.md#who-sets-a-priority) from the user's own message. Wired in .claude/settings.json on
+ * Grants one runner command (runner/docs/queues.md#granted-commands) or one priority
+ * (runner/docs/backlog.md#who-sets-a-priority) from the user's own message. Wired in .claude/settings.json on
  * UserPromptSubmit, and on PreToolUse for Bash and the tools that send or schedule a prompt.
  *
  * UserPromptSubmit: a message whose whole text is `authorize run-queue [flags]` (`grantOf` in
@@ -51,8 +51,8 @@ export const PROMPT_TOOLS = new Set([
 const PHRASES = [GRANT_PHRASE, PRIORITY_PHRASE];
 const QUOTED = PHRASES.map((phrase) => `"${phrase}"`).join(" or ");
 const ONLY_THE_USER =
-  "only the user's own message grants a runner command or a priority (docs/meta/procedures/queues.md#granted-commands, " +
-  "docs/meta/procedures/backlog.md#who-sets-a-priority).";
+  "only the user's own message grants a runner command or a priority (runner/docs/queues.md#granted-commands, " +
+  "runner/docs/backlog.md#who-sets-a-priority).";
 
 export const SENT_REASON =
   `A prompt this session sends or schedules may not hold ${QUOTED}: it would come back as a message the user did not type, and ${ONLY_THE_USER}`;

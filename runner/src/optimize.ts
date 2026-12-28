@@ -1,5 +1,5 @@
 // Applies a retro's optimization tips in a worktree of its own and lands them on main
-// (`optimizations.md#launcher`; the landing mirrors docs/meta/procedures/runs.md#merging-the-run-branch).
+// (`optimizations.md#launcher`; the landing mirrors runner/docs/runs.md#merging-the-run-branch).
 //
 // Steps: takes tmp/state/optimize.lock in the main checkout (a second launcher waits for it; a lock whose pid is
 // gone is taken); finds the tips file; for a launch through the driver session, installs the main checkout's packages
@@ -82,7 +82,7 @@ export type Deps = Pick<LandingDeps, "gitRaw" | "project" | "check" | "setup"> &
   pause(ms: number): void;
 };
 
-/** The applier's result file (`docs/meta/procedures/optimizations.md#applier-result`). */
+/** The applier's result file (`runner/docs/optimizations.md#applier-result`). */
 export type ApplierResult = {
   applied: string[];
   reverted: string[];

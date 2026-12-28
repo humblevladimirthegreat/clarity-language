@@ -326,7 +326,7 @@ export function joinBacklog(files: BacklogFiles, records: BacklogRecords): Backl
 // Checks
 
 /**
- * The problems the files alone show, as messages (`docs/meta/procedures/backlog.md#commands-and-checks`): a file that
+ * The problems the files alone show, as messages (`runner/docs/backlog.md#commands-and-checks`): a file that
  * does not parse, an id that is not a plan file name or not unique, a frontmatter `id` that is not the file name, a
  * link to no story, an open story with no `effort` or no `cloud`, an open story whose epic is in no epic folder or with no areas, the
  * refill rules, and a cycle of `after` links. A

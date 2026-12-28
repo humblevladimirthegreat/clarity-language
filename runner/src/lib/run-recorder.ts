@@ -1,5 +1,5 @@
 /**
- * Records a scene of the test world (`run-queue-world.ts`) as a recorded run (docs/meta/run-recordings.md). `record`
+ * Records a scene of the test world (`run-queue-world.ts`) as a recorded run (runner/docs/run-recordings.md). `record`
  * puts itself between the runner and the world: each thing the runner does is an act, and each answer the world gives,
  * each command another writer sends the store and each file the scene writes is an event. What the world answers
  * without being asked to by a hook goes unwritten, since a replay's world answers the same.

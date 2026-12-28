@@ -67,7 +67,7 @@ describe("the project's settings", () => {
   });
 
   it("each have a mention on their page", () => {
-    const page = readRequired(join(REPO_ROOT, "docs/meta/project-settings.md"));
+    const page = readRequired(join(REPO_ROOT, "runner/docs/project-settings.md"));
     type Node = { properties?: Record<string, Node>; items?: Node };
     // A group's keys go by their path (`folders.plans`), those of a check or a generator by their own name (`minutes`).
     const named = (node: Node, path: string, deep: number): string[] =>

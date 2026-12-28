@@ -1,6 +1,6 @@
 /**
  * The dossier (docs/meta/design-search.md): one built candidate written as an idea file, per the ideas procedure
- * (docs/meta/procedures/ideas.md). It holds, in order, the move and its route, the cost terms before and after, the
+ * (runner/docs/ideas.md). It holds, in order, the move and its route, the cost terms before and after, the
  * oracle's counts, how it lands and what that respells, the design decisions it touches and the limits near it, the draft, the
  * simulated learner, and the feature criteria, unanswered. The dossier is where the tools stop: it writes the idea file
  * and nothing else, sets no priority and writes no epic.

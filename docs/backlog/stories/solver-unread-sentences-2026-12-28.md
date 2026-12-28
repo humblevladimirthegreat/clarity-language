@@ -16,7 +16,7 @@
 ---
 Fixes 26 follow-ups where the solver leaves out a sentence, or a part of one, that a page teaches, and so answers *unknown* or `beyond`.
 
-*Its items are quoted as they were found: phase 1 [checks each one](../../meta/procedures/conducting.md#check-items) before its work map.*
+*Its items are quoted as they were found: phase 1 [checks each one](../../../runner/docs/conducting.md#check-items) before its work map.*
 
 It runs at `xhigh` for every part: each item adds to a solver encoding, where a mistake gives a wrong answer that no check sees.
 

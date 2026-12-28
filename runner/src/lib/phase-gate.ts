@@ -1,5 +1,5 @@
 /**
- * What the runner's gate makes of a failed check (docs/meta/procedures/queues.md#the-gate): which errors of the result a
+ * What the runner's gate makes of a failed check (runner/docs/queues.md#the-gate): which errors of the result a
  * check wrote (`checkResultSchema`) fail a phase that hands off, which of the failures that `checks.failures` lists are
  * the branch's, and the words of the gate's issues. `gate-test-reruns.ts` runs the commands.
  */

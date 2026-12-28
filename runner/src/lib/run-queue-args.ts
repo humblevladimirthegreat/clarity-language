@@ -49,7 +49,7 @@ export type QueueArgs = {
 export const QUEUE_SPEC = {
   summary:
     "Runs the stories of the product backlog one after another, unattended, one phase owner a phase\n" +
-    "(docs/meta/procedures/queues.md). With no --stop, --reload or --status it runs the backlog's ready stories, the\n" +
+    "(runner/docs/queues.md). With no --stop, --reload or --status it runs the backlog's ready stories, the\n" +
     "one `next` names before each (runner/src/lib/backlog.ts), in the foreground: after its launch checks it starts itself\n" +
     "again as a child and copies the child's output to the terminal and to tmp/logs/queue/runner.log (appended to by\n" +
     "each launch), exiting with its code (128 plus the signal's number when a signal ended it); a child that exits for\n" +
@@ -192,7 +192,7 @@ export const QUEUE_SPEC = {
         "as the runner ends for its next reload, once every slot has ended, for at most 30 minutes; needs --reason. Several may\n" +
         "wait, each with a number, and run in the order set; one that fails is logged and the reload goes on. A Claude Code\n" +
         "session may set one too, but for a command a hook would deny it, and its command runs as an agent's\n" +
-        "(docs/meta/procedures/queues.md#commands-at-reload)",
+        "(runner/docs/queues.md#commands-at-reload)",
     },
     reason: { type: "string", value: "WHY", help: "with --at-reload: why the command is to run, shown beside it in --status and the runner UI" },
     after: { type: "string", value: "STORY", help: "with --at-reload: hold the command until the first reload after story STORY has merged" },

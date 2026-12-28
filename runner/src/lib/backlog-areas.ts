@@ -1,6 +1,6 @@
 /**
  * A story's areas (`story-areas.ts`) as the backlog reads them, and `npm run backlog -- areas`, which measures them
- * against what merged (`docs/meta/procedures/backlog.md#areas`). A story's own `areas` replaces its epic's **Areas:**
+ * against what merged (`runner/docs/backlog.md#areas`). A story's own `areas` replaces its epic's **Areas:**
  * line (`declaredAreas`); a global story counts as every area for the slot preference (`slotAreas`). The measure reads
  * the patch of a story's own commits (`readOwnChanges`): those its `<id>: merge run/<id>` commit on `main`'s
  * first-parent line brought in, or, for a story not merged yet, its run branch's since it left `main`; the retro's and

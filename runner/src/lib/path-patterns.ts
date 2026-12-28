@@ -1,5 +1,5 @@
 /**
- * The path patterns that the project's settings hold (docs/meta/project-settings.md): a file, a folder ending in `/`, or
+ * The path patterns that the project's settings hold (runner/docs/project-settings.md): a file, a folder ending in `/`, or
  * a glob.
  */
 

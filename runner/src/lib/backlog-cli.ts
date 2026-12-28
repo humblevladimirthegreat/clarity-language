@@ -108,7 +108,7 @@ const STORE_REFUSED = "the folder is not a checkout, or its store cannot be open
 /** The command line: the spec drives parsing, refusal and `--help`. */
 export const cli = defineCli({
   summary:
-    "The product backlog from the command line (docs/meta/procedures/backlog.md#commands-and-checks). Output is a\n" +
+    "The product backlog from the command line (runner/docs/backlog.md#commands-and-checks). Output is a\n" +
     "short summary on stdout, and each error line on stderr.",
   commands: {
     next: {

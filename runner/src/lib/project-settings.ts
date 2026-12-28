@@ -1,5 +1,5 @@
 /**
- * The project's settings (docs/meta/project-settings.md): what the queue runner may not take for granted about the repo
+ * The project's settings (runner/docs/project-settings.md): what the queue runner may not take for granted about the repo
  * it runs, in one tracked file, `.runner/project.json`, held to `settingsSchema`. The runner's own settings (`parallel`,
  * `ceiling` and the rest) are in the store (`run-queue-settings.ts`), since they change while it runs.
  *

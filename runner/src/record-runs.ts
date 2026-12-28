@@ -1,4 +1,4 @@
-// Records the runner's scenes as recorded runs, for the test that replays them (docs/meta/run-recordings.md).
+// Records the runner's scenes as recorded runs, for the test that replays them (runner/docs/run-recordings.md).
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineCli } from "./lib/define-cli.mjs";

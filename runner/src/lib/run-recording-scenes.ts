@@ -1,5 +1,5 @@
 /**
- * The scenes `npm run record-runs` records from the test world (docs/meta/run-recordings.md#scenes), by name, which is
+ * The scenes `npm run record-runs` records from the test world (runner/docs/run-recordings.md#scenes), by name, which is
  * the recording's file name.
  */
 import { ASKED_SCENES } from "./run-recording-scenes-asked.ts";

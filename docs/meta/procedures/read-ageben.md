@@ -56,7 +56,7 @@ When a grammar change breaks or changes more than 5 doc examples and the edit ca
 1. Measure: run `node scripts/find.mjs QUERY --count` and record the count.
 2. Make the grammar and parser change in the working tree.
 3. Dry run the edit with `--from HEAD`, which still holds the parser from before the change, and read its changes, reviews and free glosses.
-4. Commit the hand-made work. Then run the same command with `--write`, its `--from` naming the commit before the grammar change, and commit its output alone, with the command in the message ([fence automated rewrites](conducting.md#fence-automated-rewrites)).
+4. Commit the hand-made work. Then run the same command with `--write`, its `--from` naming the commit before the grammar change, and commit its output alone, with the command in the message ([fence automated rewrites](../../../runner/docs/conducting.md#fence-automated-rewrites)).
 5. Run `--from REV` with no edit flag, where `REV` is the commit before the grammar change, and fix what it lists, with the reviews and free glosses, by hand in the next commit.
 
 ## Finding a form from an English cue {#find-english}

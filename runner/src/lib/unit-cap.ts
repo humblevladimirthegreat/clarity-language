@@ -1,6 +1,6 @@
 /**
  * The leaf cap: how many leaves (subagents in unit worktrees) a phase owner runs at once on this machine
- * (docs/meta/procedures/planning.md#the-unit-cap).
+ * (runner/docs/planning.md#the-unit-cap).
  * `MAX_WORKERS` sets it, from the environment or else the main checkout's `.env`; unset or empty in both, it is 4,
  * which fits the cloud machine's memory. Run as a script, it prints this machine's cap.
  */

@@ -5,26 +5,26 @@ import { describe, it } from "node:test";
 import type { CodeCiteTargets } from "./lib/meta-docs-code-cites.ts";
 import { metaRefs, refLines } from "./page-refs.ts";
 
-const TARGET = "docs/meta/procedures/cloud-runs.md";
+const TARGET = "runner/docs/cloud-runs.md";
 const PAGE = ["# Cloud runs", "", "## The launch", "", "See [the launch](#the-launch).", "", "## The merge lock", ""].join("\n");
 const TARGETS: CodeCiteTargets = {
   pages: [
     { file: TARGET, text: PAGE },
-    { file: "docs/meta/procedures/queues.md", text: "# Queues" },
+    { file: "runner/docs/queues.md", text: "# Queues" },
   ],
   namesakes: [],
 };
 
 const PAGES = [
   { file: TARGET, text: PAGE },
-  { file: "docs/meta/procedures/queues.md", text: "# Queues\n\nIt holds the [merge lock](cloud-runs.md#the-merge-lock); see `cloud-runs.md`." },
+  { file: "runner/docs/queues.md", text: "# Queues\n\nIt holds the [merge lock](cloud-runs.md#the-merge-lock); see `cloud-runs.md`." },
   { file: "docs/meta/meta-docs.md", text: "Read [cloud runs](procedures/cloud-runs.md), not [queues](procedures/queues.md)." },
-  { file: "AGENTS.md", text: "| One story in the cloud | [`cloud-runs.md`](docs/meta/procedures/cloud-runs.md#the-launch) |" },
-  { file: ".claude/agents/worker.md", text: "A run in the cloud (docs/meta/procedures/cloud-runs.md#the-launch)." },
+  { file: "AGENTS.md", text: "| One story in the cloud | [`cloud-runs.md`](runner/docs/cloud-runs.md#the-launch) |" },
+  { file: ".claude/agents/worker.md", text: "A run in the cloud (runner/docs/cloud-runs.md#the-launch)." },
   { file: "docs/backlog/epics/e.md", text: "The watcher (`cloud-runs.md#the-merge-lock`) lands it." },
 ];
 const CODE = [
-  { file: "runner/src/lib/run-story-deps.ts", text: "// The cloud's deps (docs/meta/procedures/cloud-runs.md#the-launch).\nconst a = 1;" },
+  { file: "runner/src/lib/run-story-deps.ts", text: "// The cloud's deps (runner/docs/cloud-runs.md#the-launch).\nconst a = 1;" },
   { file: "runner/src/lib/runner-lock.ts", text: "/** The merge lock (`cloud-runs.md#the-merge-lock`). */" },
   { file: "scripts/lib/a.test.ts", text: 'it("lands", () => run("cloud-runs.md#the-launch")); // cloud-runs.md' },
   { file: "scripts/lib/b.ts", text: "// docs/meta/cloud-runs.md, a page that is not this one" },
@@ -39,9 +39,9 @@ describe("metaRefs", () => {
       "AGENTS.md:1 [`cloud-runs.md`] the-launch",
       "docs/backlog/epics/e.md:1 (bare) the-merge-lock",
       "docs/meta/meta-docs.md:1 [cloud runs] (page)",
-      "docs/meta/procedures/cloud-runs.md:5 [the launch] the-launch",
-      "docs/meta/procedures/queues.md:3 [merge lock] the-merge-lock",
-      "docs/meta/procedures/queues.md:3 (bare) (page)",
+      "runner/docs/cloud-runs.md:5 [the launch] the-launch",
+      "runner/docs/queues.md:3 [merge lock] the-merge-lock",
+      "runner/docs/queues.md:3 (bare) (page)",
       "runner/src/lib/run-story-deps.ts:1 (code) the-launch",
       "runner/src/lib/runner-lock.ts:1 (code) the-merge-lock",
       "scripts/lib/a.test.ts:1 (code) (page)",

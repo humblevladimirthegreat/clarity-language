@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PostToolUse hook on every tool: the context hook of a phase owner (docs/meta/procedures/queues.md, the context
+ * PostToolUse hook on every tool: the context hook of a phase owner (runner/docs/queues.md, the context
  * hook). Wired in .claude/settings.json. The first time the owner's context passes the context threshold, it tells
  * the owner to finish the cluster it is in and hand off; it fires once per owner.
  *

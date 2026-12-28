@@ -24,7 +24,7 @@ The result cache of `npm test` does not see a page added to a folder that a test
 runner/src/hooks/procedure-at-edit.test.ts reads docs/meta/truth-check.md, which its record lacks (…)
 ```
 
-The other two are the same test with `docs/meta/generic-ui-adapters.md` and `docs/meta/run-recordings.md`.
+The other two are the same test with `docs/meta/generic-ui-adapters.md` and `runner/docs/run-recordings.md`.
 
 **The cause.** The test runs its hook, whose `loadMetaPages` (`scripts/lib/meta-docs-pages.ts`) asks `git ls-files` for the pages under `docs/meta/` and `.claude/agents/` and reads each one. The recorder logs each file read and each folder listed by Node, and a list that git gives is neither. So the record names each page of the day it was made and no folder, and a page added since is not in the key until the test is recorded again.
 

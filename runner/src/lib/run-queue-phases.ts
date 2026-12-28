@@ -1,5 +1,5 @@
 /**
- * The runner's phase loop and the end of a story (docs/meta/procedures/runs.md#after-each-phase): the phases, the
+ * The runner's phase loop and the end of a story (runner/docs/runs.md#after-each-phase): the phases, the
  * merge, the rebases onto `main`, the audit, the retro and the optimize step. `runner/src/run-queue.ts` calls them,
  * with its `QueueRun` passed as `tr`.
  */
@@ -61,7 +61,7 @@ const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), n
 const verifyFixSchema = z.object({ outcome: z.enum(["fixed", "stopped"]), note: z.string().optional() });
 type MergerResult = z.infer<typeof mergerResultSchema>;
 
-/** Each phase through `conduct`, one phase owner a phase, until an owner reports `DONE` (docs/meta/procedures/runs.md#after-each-phase). */
+/** Each phase through `conduct`, one phase owner a phase, until an owner reports `DONE` (runner/docs/runs.md#after-each-phase). */
 export async function runPhases(tr: QueueRun, id: string): Promise<void> {
   const cwd = tr.deps.worktree(id);
   const running = (): StoryRun<Running> => narrow(tr.get(id), "running");
@@ -251,7 +251,7 @@ type PhaseEnd = {
 };
 
 /**
- * After story `ctx.id`'s phase `ctx.phase` reported (docs/meta/procedures/runs.md#after-each-phase): a handoff that
+ * After story `ctx.id`'s phase `ctx.phase` reported (runner/docs/runs.md#after-each-phase): a handoff that
  * fails the handoff check, or then the gate (the full `npm test` and verify), gets one fix, a fresh owner session on
  * the same phase, as a step of its own, and the check and the gate run again after it; then how the phase ended is
  * recorded (`recordEnd`) with the phase to run next. A gate a mark ended at once (`watched`) that had not passed is
@@ -479,7 +479,7 @@ function handoffCheck(cwd: RunCheckout, id: string): string[] {
 
 /**
  * The gate of story `id` in its run worktree `cwd`, which the runner rebased onto the main branch before the phase, after
- * a handoff that passes the handoff check (docs/meta/procedures/queues.md#the-gate): `runGate`'s issues, none when it
+ * a handoff that passes the handoff check (runner/docs/queues.md#the-gate): `runGate`'s issues, none when it
  * passes. Once `ended` (a mark ended the gate, `watched`), no check starts, and the gate fails with `GATE_ENDED`. Each
  * failure it drops as not the branch's is logged, and with `phase` also added to that phase's report as a `- Gate:`
  * line, where the ledger's probes read it.
@@ -564,7 +564,7 @@ async function cutStop(tr: QueueRun, id: string, cut: CutMark): Promise<never> {
 
 /**
  * Lands the handoff (or an older story's plan) of story `id` that its last phase `phase` left in the run worktree, as
- * a phase that reports `DONE` deletes it (docs/meta/procedures/runs.md#after-each-phase): `git rm` of the file and its
+ * a phase that reports `DONE` deletes it (runner/docs/runs.md#after-each-phase): `git rm` of the file and its
  * run-state folder, if it has one, in one commit. A *landed* clause goes on the epic's Status line in the same commit.
  * With no epic to take the clause (a lone story, an epic file the worktree lacks, or an epic with no Status line) the
  * plan is removed with no clause, and the log says so. The story's agent decisions are already lines of the ledger
@@ -672,7 +672,7 @@ export async function cloudFinish(tr: QueueRun, id: string): Promise<void> {
 }
 
 /**
- * The end of a run in a worktree (docs/meta/procedures/runs.md#merging-the-run-branch): `mergePrep`, then the
+ * The end of a run in a worktree (runner/docs/runs.md#merging-the-run-branch): `mergePrep`, then the
  * rebase, the merge and the fold, holding the merge lock (`withMergeLock`), so one merge runs at a time across the
  * runner and a watcher; then the push of `main`, unless `push` is false (`run-story --land --no-push`). With `optimize`
  * the caller goes on to `optimizeMerged`, and the story's end says so when one is due (`optimizeDue`). The story's
@@ -784,7 +784,7 @@ async function closeOnBranch(tr: QueueRun, id: string, cwd: RunCheckout): Promis
 }
 
 /**
- * The end of `story`'s epic when its merge finishes it (`finishedEpic`, docs/meta/procedures/refinement.md, *Finished
+ * The end of `story`'s epic when its merge finishes it (`finishedEpic`, runner/docs/refinement.md, *Finished
  * epics*), as the changes the story's last commit on its run branch carries: its file deleted (`closeFinishedEpic`),
  * with a line for the runner's log. The epic is
  * read in the run worktree `cwd`, which holds the stories the run wrote (a carryover), and must be finished in the
@@ -1149,7 +1149,7 @@ export async function syncWorktree(tr: QueueRun, id: string, cwd: string): Promi
 }
 
 /**
- * The rebase between phases (docs/meta/procedures/runs.md#after-each-phase): before a phase starts, never before a
+ * The rebase between phases (runner/docs/runs.md#after-each-phase): before a phase starts, never before a
  * phase's rest, whose leaves' worktrees may still branch from the old commits. No verify follows: the next phase
  * owner's baseline takes main's changes in. A tracked change left in the worktree defers it to the next phase.
  * The local runner's (`LocalMode`), and a cloud session's once it has brought the clone's main to `origin/main`

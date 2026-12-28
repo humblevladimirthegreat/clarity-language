@@ -17,7 +17,7 @@
 ---
 Fixes 24 follow-ups in what the parser accepts and refuses beside what the pages say, in its messages and glosses, and in two places of the pages and data.
 
-*Its items are quoted as they were found: phase 1 [checks each one](../../meta/procedures/conducting.md#check-items) before its work map.*
+*Its items are quoted as they were found: phase 1 [checks each one](../../../runner/docs/conducting.md#check-items) before its work map.*
 
 It runs at `xhigh` for Part 1: each item changes a grammar row with its parser and page, or leaves one as it is with a reason.
 

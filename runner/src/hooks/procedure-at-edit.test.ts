@@ -755,7 +755,7 @@ describe("procedure-at-edit", () => {
     for (const command of [
       `grep -n "always-hual" docs/grammar/*/restrictors.md`,
       `grep -rln 'id="stand-in"\\|{#stand-in}' docs/grammar/`,
-      `grep -n 'id="ledger"' docs/meta/procedures/optimizations.md`,
+      `grep -n 'id="ledger"' runner/docs/optimizations.md`,
       `echo 'id="stand-in"' docs/grammar/`,
     ])
       assert.ok(!warned(command), command);

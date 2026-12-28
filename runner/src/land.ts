@@ -1,4 +1,4 @@
-// Lands a session's branch on main (docs/meta/procedures/conducting.md#rebasing-onto-main): the one check of the
+// Lands a session's branch on main (runner/docs/conducting.md#rebasing-onto-main): the one check of the
 // branch, made while no runner merge, cloud landing or other session can move main under it. The rebase, the check and
 // the merge are `landBranch`'s (runner/src/lib/land-branch.ts), which `npm run optimize` lands through too; its lines and
 // exit codes are in its help. A hook (runner/src/hooks/deny-merge-main.mjs) denies a session the merge by hand.

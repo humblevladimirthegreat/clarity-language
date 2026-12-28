@@ -1,7 +1,7 @@
 /**
  * What `npm run run-queue` keeps per story and the pure decisions the loop makes: the cost records of a story's run
  * (its run is `run-queue-life.ts`), the ceiling the ceiling check reads, a phase report's outcome,
- * and which dirty paths a run may keep going past (docs/meta/procedures/queues.md). An old plan's phases are
+ * and which dirty paths a run may keep going past (runner/docs/queues.md). An old plan's phases are
  * `old-plans.ts`'s.
  */
 import { existsSync, readdirSync } from "node:fs";
@@ -249,7 +249,7 @@ export function reportResized(report: string): string {
 
 /**
  * The dirty paths of a checkout's status entries (`statusEntries`) that stop a run
- * (docs/meta/procedures/runs.md#after-each-phase): every path but Markdown editor notes that are not the
+ * (runner/docs/runs.md#after-each-phase): every path but Markdown editor notes that are not the
  * story's handoff and that the handoff does not name, and the story's own record and log files on its branch
  * (`runRecordFile`, `runLogFile`), which the runner writes: in a cloud run the run tree is the checkout that holds
  * them. Their folder is passed over too when git lists it as one entry, as it does a folder it tracks nothing of,

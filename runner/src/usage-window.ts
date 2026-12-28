@@ -1,6 +1,6 @@
 /**
  * Reads the account's 5-hour and 7-day usage windows with one minimal haiku call (under $0.001),
- * for the ceiling check before each phase of a run (docs/meta/procedures/runs.md#phase-budget-check),
+ * for the ceiling check before each phase of a run (runner/docs/runs.md#phase-budget-check),
  * or prints what each labeled phase cost from the saved readings.
  *
  * Each probe overwrites tmp/state/rate-limits.json and appends to tmp/state/rate-limits.jsonl, in

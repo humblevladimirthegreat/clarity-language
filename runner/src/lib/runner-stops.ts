@@ -1,6 +1,6 @@
 /**
  * The runner's two graceful stops at a start, `stopAt` (a time) and `stopAfter` (a story), as the runner's settings hold
- * them (docs/meta/procedures/queues.md#the-settings): when the time comes round, whether a new story may start,
+ * them (runner/docs/queues.md#the-settings): when the time comes round, whether a new story may start,
  * and the status words. The runner UI's page bundles this file, so it imports no Node module and touches no DOM.
  */
 

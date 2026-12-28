@@ -1,5 +1,5 @@
 /**
- * Granted runner commands (docs/meta/procedures/queues.md#granted-commands): the user's message `authorize run-queue
+ * Granted runner commands (runner/docs/queues.md#granted-commands): the user's message `authorize run-queue
  * [flags]` grants one `npm run run-queue` command, which the grant launcher (`runner/src/run-queue-grants.ts`) runs in
  * the main checkout with the user's authority. The UserPromptSubmit hook `runner/src/hooks/grant-run-queue.mjs` reads the
  * message (`grantOf`) and writes the grant (`writeGrant`); the launcher reads each pending grant, checks it again

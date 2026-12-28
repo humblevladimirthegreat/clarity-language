@@ -1,4 +1,4 @@
-/** The recordings of real runs (docs/meta/run-recordings.md#real-runs): each replays, and holds nothing private. */
+/** The recordings of real runs (runner/docs/run-recordings.md#real-runs): each replays, and holds nothing private. */
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

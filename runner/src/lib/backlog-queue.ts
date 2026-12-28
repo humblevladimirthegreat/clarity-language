@@ -1,4 +1,4 @@
-// What the runner picks, and what it would take beyond that (`docs/meta/procedures/backlog.md#commands-and-checks`): the
+// What the runner picks, and what it would take beyond that (`runner/docs/backlog.md#commands-and-checks`): the
 // runner's own pick (`pickStory`, which `QueueRun.pickNext` in `runner/src/run-queue.ts` calls), the runner's slots now
 // (`fillSlots`, the stories under way and what each free slot would start) and the queue after the stories under way
 // (`queueAhead`, each story taken counted as merged before the next is chosen), and what starts when each story in a

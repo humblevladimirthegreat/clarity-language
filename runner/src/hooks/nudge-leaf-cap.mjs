@@ -2,7 +2,7 @@
 /**
  * PreToolUse hook on Agent: when a session starts a `worker` in the background while the leaf cap of background
  * `worker` launches in its transcript (leafCap, what `npm run -s unit-cap` prints) have no completion notice yet, add
- * one line of context naming the cap (docs/meta/procedures/planning.md#the-unit-cap). A phase owner started eight
+ * one line of context naming the cap (runner/docs/planning.md#the-unit-cap). A phase owner started eight
  * test-running leaves in one message and their scoped verifies ran the container out of memory (OPT-085 in
  * docs/meta/optimization-ledger.md); test runs now share the machine's test slots (runner/src/lib/heavy-lock.mjs), so the
  * cap counts leaves, whatever their work. Wired in .claude/settings.json.

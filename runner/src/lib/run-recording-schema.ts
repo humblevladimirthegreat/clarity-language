@@ -1,5 +1,5 @@
 /**
- * The format of a recorded run (docs/meta/run-recordings.md): a JSON Lines file whose first line says what it shows,
+ * The format of a recorded run (runner/docs/run-recordings.md): a JSON Lines file whose first line says what it shows,
  * whose second is how things stood at the start, and whose other lines are each an event the runner met or an act it
  * took. `run-recordings/schema.json` is this schema as JSON Schema, for a reader in another language
  * (`npm run record-runs`).

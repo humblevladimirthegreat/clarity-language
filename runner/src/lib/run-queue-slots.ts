@@ -345,7 +345,7 @@ export function carried(status: StoryStatus, stop: StoryState["stop"], park?: Pa
 // ── The stops at a start ──
 
 /**
- * Reads `stopAt` and `stopAfter` for the start check (docs/meta/procedures/queues.md#the-settings), at each pick
+ * Reads `stopAt` and `stopAfter` for the start check (runner/docs/queues.md#the-settings), at each pick
  * and at each slot's end: the settings again, a `stopAfter` that names no story file in `backlog` cleared (when given),
  * and the marked story recorded once it is under way in a slot (`run.fired`, and the lock through `deps.stopAfter`).
  * Why no new story may start (`startHold`), or null.
@@ -387,7 +387,7 @@ export function stopsEnd(run: QueueRun, hold: string, next: string | null): numb
  * Clears a fired `stopAfter` as the run ends with no slot busy, whatever ended it (the stop's own hold, the `stories`
  * limit, a park, a reload, no story left), so the mark never outlives the story it fired for. A recorded stop of the
  * marked story leaves the mark, so `--resume` takes it up and the runner stops once it finishes
- * (docs/meta/procedures/queues.md#stop-keys).
+ * (runner/docs/queues.md#stop-keys).
  */
 export function clearFiredStop(run: QueueRun): void {
   const { fired } = run;
@@ -411,7 +411,7 @@ function clearMark(run: QueueRun, key: MarkKey, id: string): RunnerSettings {
 
 /**
  * Clears the settings' `forceNext` once the runner takes up story `id`, the story it names, and logs it; a
- * `forceNext` that names another story is left (docs/meta/procedures/queues.md#run-keys).
+ * `forceNext` that names another story is left (runner/docs/queues.md#run-keys).
  */
 export function forceNextTaken(run: QueueRun, id: string): void {
   if (run.refreshLimits().forceNext !== id) return;
@@ -436,7 +436,7 @@ export function forceNextOf(run: QueueRun, backlog: Backlog): string | null {
 
 /**
  * The settings' `focusEpic` for a pick, read again: one that names no epic file in the runner's checkout (an epic is
- * deleted once its last story lands) is cleared and logged, and null comes back (docs/meta/procedures/queues.md#standing-keys).
+ * deleted once its last story lands) is cleared and logged, and null comes back (runner/docs/queues.md#standing-keys).
  */
 export function focusEpicOf(run: QueueRun): string | null {
   const { focusEpic } = run.refreshLimits();

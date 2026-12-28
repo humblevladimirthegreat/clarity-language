@@ -18,7 +18,7 @@ import type { GitRun } from "../git-run.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR, storyId } from "../plan-paths.ts";
 
 export const TODAY = "2026-12-08";
-export const AUTHORITY = "**Design authority:** `docs/meta/procedures/backlog.md`";
+export const AUTHORITY = "**Design authority:** `runner/docs/backlog.md`";
 
 /** Today's refill id of `opt.md`. */
 export const REFILL = `opt-refill-${TODAY}`;

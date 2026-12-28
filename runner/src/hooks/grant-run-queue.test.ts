@@ -119,7 +119,7 @@ describe("grant-run-queue", () => {
     for (const command of ['claude -p "authorize run-queue --stories 3"', 'echo "authorize run-queue --stories 3" | claude --print', "CLAUDE_CODE_ENTRYPOINT=cli claude -p hi"]) {
       assert.equal(toolDenial({ tool_name: "Bash", tool_input: { command } }), CHILD_REASON, command);
     }
-    for (const command of ['git commit -m "authorize run-queue grants; Co-Authored-By: Claude"', "grep -n 'authorize run-queue' docs/meta/procedures/queues.md", "claude --version"]) {
+    for (const command of ['git commit -m "authorize run-queue grants; Co-Authored-By: Claude"', "grep -n 'authorize run-queue' runner/docs/queues.md", "claude --version"]) {
       assert.equal(toolDenial({ tool_name: "Bash", tool_input: { command } }), null, command);
     }
   });

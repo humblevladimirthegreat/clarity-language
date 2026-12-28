@@ -1,4 +1,4 @@
-// Where a driver session's subagent transcripts are (docs/meta/procedures/queues.md#sessions-and-costs):
+// Where a driver session's subagent transcripts are (runner/docs/queues.md#sessions-and-costs):
 // `<project>/<driver session>/subagents/agent-<id>.jsonl`, each beside a `.meta.json` whose `parentAgentId` names
 // the agent that started it, and the tree of an agent's transcripts and those of every agent under it.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";

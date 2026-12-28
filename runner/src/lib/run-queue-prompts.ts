@@ -1,5 +1,5 @@
 /**
- * The one-message prompts `npm run run-queue` gives its agents (docs/meta/procedures/queues.md). Each names the
+ * The one-message prompts `npm run run-queue` gives its agents (runner/docs/queues.md). Each names the
  * agent's worktree and the JSON result file it must write last; the agent files under .claude/agents/ hold the rest.
  * A phase owner's prompt is `conduct.ts`'s (`buildPrompt`).
  */

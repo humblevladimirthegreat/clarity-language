@@ -1,5 +1,5 @@
 /**
- * The scripted handoff check of `npm run run-queue` (docs/meta/procedures/queues.md, the handoff check): what a phase
+ * The scripted handoff check of `npm run run-queue` (runner/docs/queues.md, the handoff check): what a phase
  * owner's handoff must hold before the next phase starts, checked with no model.
  *
  * - Every section is there, as a `##` heading (`HANDOFF_SECTIONS`).
@@ -10,7 +10,7 @@
  *   under both. A file the story deletes is named under *Facts*, not as closed.
  * - The preamble (the text before the first `##` heading) holds a `**Landable cut:**` line, after its `**Status:**`
  *   line when it has one: `none` with its reason, or the id of a cluster *Work map* marks `landable`
- *   (docs/meta/procedures/conducting.md#consolidate).
+ *   (runner/docs/conducting.md#consolidate).
  * - Every cluster id (`C1`, `C2`, …) named under *Work map* or *Clusters left* has a line under *Work map* that starts
  *   with it and says `landable` or `not landable (<reason>)`.
  */

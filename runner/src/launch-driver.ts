@@ -1,5 +1,5 @@
 // The driver command: what the driver session runs to start the runner's agents as its subagents, under the run key
-// `transport` `session` (docs/meta/procedures/driver-session.md#the-driver-session). `wait` claims the next launch request
+// `transport` `session` (runner/docs/driver-session.md#the-driver-session). `wait` claims the next launch request
 // and prints it, its prompt a one-line pointer to the prompt file the runner wrote beside the request; the session
 // starts the agent it names with the Agent tool, in the background. `done` records how a
 // launch ended once its agent has finished: its cost, read from the transcripts (runner/src/lib/launch-cost.ts), on its

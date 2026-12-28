@@ -1,5 +1,5 @@
 /**
- * Replays a recorded run (docs/meta/run-recordings.md) against this runner: a test world holding the recording's
+ * Replays a recorded run (runner/docs/run-recordings.md) against this runner: a test world holding the recording's
  * start, whose runner gets each event in turn and whose every act is held to the next one recorded. No process starts.
  */
 import { readFileSync } from "node:fs";

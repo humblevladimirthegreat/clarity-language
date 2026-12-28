@@ -6,7 +6,7 @@
  * Denied: `general-purpose`, `claude`, or no `subagent_type` (which starts
  * general-purpose). These carry every tool the session has and pay for them
  * on every turn; `worker` or a more specific agent usually fits
- * (docs/meta/procedures/conducting.md#running-with-subagents).
+ * (runner/docs/conducting.md#running-with-subagents).
  * Also denied: an `Explore` call with no `model` or no `effort`, which that
  * section's *Model and effort* asks for on every launch. Every other type, `fork`
  * included, runs without a prompt.
@@ -68,7 +68,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       logFire("deny-generic-agent", "deny", input);
       deny(
         `This Explore launch has no ${missing.join(" and ")}. ` +
-          `docs/meta/procedures/conducting.md#running-with-subagents, *Model and effort*: pass the Agent tool's model and effort ` +
+          `runner/docs/conducting.md#running-with-subagents, *Model and effort*: pass the Agent tool's model and effort ` +
           `on every launch; "an \`Explore\` launch passes \`effort: low\`", with the model the question needs. ` +
           `Relaunch with both set.`,
       );

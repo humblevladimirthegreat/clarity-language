@@ -1,6 +1,6 @@
 // The retro pack's *File closure* (`token-report --story <id> --retro`): each read by a later phase of a file that an
 // earlier phase's handoff listed under *Closed files*, with its calls and result tokens. A phase owner closes a file so
-// that no later phase reopens it (docs/meta/procedures/queues.md, *The phase owner*); each row is a read that rule was
+// that no later phase reopens it (runner/docs/queues.md, *The phase owner*); each row is a read that rule was
 // meant to save. The handoff of a phase is read from git at the phase's last `head_end`.
 import { PHASE_OWNER, phaseLabel } from "./full-runs-line.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";

@@ -58,7 +58,7 @@ For an id with no heading cluster to cut, such as an `<a id>` line whose teachin
 ## After any of these {#after}
 <!-- when: task=peel-band, peel-h3s, move-h3, split-h3, move-anchor; runs=peel-band, peel-headings, move-heading, retarget-id -->
 
-1. Commit before and after each `--write` so its diff stands alone ([fence automated rewrites](conducting.md#fence-automated-rewrites)).
+1. Commit before and after each `--write` so its diff stands alone ([fence automated rewrites](../../../runner/docs/conducting.md#fence-automated-rewrites)).
 2. Run `npm run cheat-sheet-blocks -- --write`, then `npm run build`. When a sheet's layout changed, run the [print check](cheat-sheets.md#print-breaks).
 3. Keep `AGENTS.md` a routing table of topic nouns ([how to apply](../learning-levels.md#how-to-apply)).
 4. When the restructure moved, peeled, merged, or rewrote sections, its tail is a style tail. Run `npm run changed-sections -- <rev>` with the commit before the restructure, and hand that list to a fresh `style-editor` subagent that made none of the changes ([what the build checks](../doc-style.md#what-the-build-checks)). A move changes what comes before a section, so a lead, a first-use gloss, or a preview that was right in the old place can be wrong in the new one.

@@ -3,7 +3,7 @@
  * PreToolUse hook on Bash: deny starting, resuming, stopping or reloading the runner (`runner/src/run-queue.ts`). The runner runs for
  * days and starts its own `claude -p` phase owners, so the user starts it from a terminal: a session's
  * Bash call is killed after two hours and would take the runner with it. Wired in .claude/settings.json; the rule is
- * in docs/meta/procedures/queues.md (starting, stopping, resuming).
+ * in runner/docs/queues.md (starting, stopping, resuming).
  *
  * Denied: `run-queue` as the script of a package manager's `run` (`npm run run-queue`, `npm run -s run-queue`,
  * `pnpm run run-queue`, `yarn run-queue`, `bun run run-queue`), whatever flags and flag values stand before it
@@ -40,7 +40,7 @@
  * redirect, substitution, `VAR=` or other word beside it.
  *
  * Add no new spelling of a runner or UI start here: both programs refuse a Claude Code session's start themselves,
- * whatever command line made it (docs/meta/procedures/runner-ui.md#the-runner-ui).
+ * whatever command line made it (runner/docs/runner-ui.md#the-runner-ui).
  *
  * The commands are the shell reader's (`shell-read.mjs`), so a heredoc's body, a quoted string or a backticked path inside
  * double quotes (a commit message, a `grep "a\|b"` pattern) is never read as a command, and a `$(…)` is, inside double
@@ -52,11 +52,11 @@
  * which the runner runs at a reload, outside any session's permissions: the command line is a session's one way to set
  * one. Wired on Bash and on Edit|Write|MultiEdit. The
  * runner's settings need no rule here: they live in the backlog's store, which refuses every settings command from a
- * Claude Code session (docs/meta/procedures/queues.md#the-settings).
+ * Claude Code session (runner/docs/queues.md#the-settings).
  *
  * Also denied, the same way: a write to the grants folder (`tmp/state/queues/run-queue-grants/`), whose grants the grant
  * launcher runs as the user's commands; only grant-run-queue.mjs writes a grant, from the user's own message
- * (docs/meta/procedures/queues.md#granted-commands).
+ * (runner/docs/queues.md#granted-commands).
  *
  * A rule of `bash.mjs`, which every Bash call runs, and a hook of its own on Edit, Write and MultiEdit; a crash blocks the call (`rules.mjs`).
  */
@@ -442,7 +442,7 @@ function writesMentioned(command, mention) {
 export const REASON =
   "Starting, resuming, stopping or reloading the runner is the user's to do, in their own terminal: the runner runs for days " +
   "and starts its own claude -p sessions, and a session's Bash call is killed after two hours. Give the user the command " +
-  "from docs/meta/procedures/queues.md#starting-stopping-resuming to run instead; with no terminal, the user may grant one " +
+  "from runner/docs/queues.md#starting-stopping-resuming to run instead; with no terminal, the user may grant one " +
   "command by sending `authorize run-queue [flags]` as a message of its own (queues.md#granted-commands). " +
   "`npm run run-queue -- --status` is allowed, and so is a command for the runner's next reload, as the whole command with each value " +
   "one plain or quoted word and no $ or backtick in double quotes: `npm run run-queue -- --at-reload '<command>' --reason '<why>' [--after <story>]`, " +

@@ -9,7 +9,7 @@
 # (runner/src/lib/mem-guard.mjs), which also marks its processes to die first here; earlyoom covers everything else.
 #
 # Then starts the grant launcher (runner/src/run-queue-grants.ts), which runs the runner commands the user grants with
-# `authorize run-queue [flags]` (docs/meta/procedures/queues.md#granted-commands), detached and logging to
+# `authorize run-queue [flags]` (runner/docs/queues.md#granted-commands), detached and logging to
 # tmp/logs/queue/grants.log; it exits at once when one already runs.
 set -euo pipefail
 

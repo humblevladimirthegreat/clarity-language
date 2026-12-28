@@ -1,5 +1,5 @@
-// A session build's claim on a story (docs/meta/procedures/session-builds.md,
-// docs/meta/procedures/cloud-runs.md#a-session-build-claim): `npm run run-story -- <id> --session` with
+// A session build's claim on a story (runner/docs/session-builds.md,
+// runner/docs/cloud-runs.md#a-session-build-claim): `npm run run-story -- <id> --session` with
 // `--force "<reason>"`, `--again`, `--footprint <paths…>`, `--stop` or `--release`. The claim checks the story as the
 // cloud launch does, runs the doctor, runs the slot checks against every story under way and refuses on a block
 // (exit 2, the blocking stories grouped by kind) unless the user's `--force` passes it, makes and seeds the run

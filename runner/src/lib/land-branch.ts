@@ -3,7 +3,7 @@
  * branch) and `npm run optimize` (the applier's). It holds the merge lock that the runner's merges and the cloud
  * landings hold (`withMergeLock`) from the rebase to the merge, so nothing of theirs lands in between and none of
  * theirs has this landing land during its own rebase or verify; the branch is then checked once, on the `main` it lands
- * on (`docs/meta/procedures/queues.md#the-merge` is the runner's own merge, which makes a merge commit).
+ * on (`runner/docs/queues.md#the-merge` is the runner's own merge, which makes a merge commit).
  */
 import { join } from "node:path";
 

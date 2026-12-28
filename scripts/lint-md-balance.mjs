@@ -347,7 +347,7 @@ function findProposalLinks(file, text) {
           col: (m.index ?? 0) + 1,
           url,
           reason:
-            "do not link into docs/backlog/ or docs/plans/: name the file in backticks (see docs/meta/procedures/conducting.md)",
+            "do not link into docs/backlog/ or docs/plans/: name the file in backticks (see runner/docs/conducting.md)",
         });
       }
     }

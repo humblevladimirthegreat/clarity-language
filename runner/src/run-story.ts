@@ -1,5 +1,5 @@
-// Runs one story of the product backlog in a cloud session instead of the local runner (docs/meta/procedures/cloud-runs.md),
-// or claims one for the session that builds it (docs/meta/procedures/session-builds.md): the
+// Runs one story of the product backlog in a cloud session instead of the local runner (runner/docs/cloud-runs.md),
+// or claims one for the session that builds it (runner/docs/session-builds.md): the
 // cloud launch, the cloud run itself, the story's watcher and its landing, a held launch's cancel, the claim with its
 // stop, release and landing, and the status of both. The command line's spec, which the help prints, is `cli` below.
 import { spawn } from "node:child_process";
@@ -52,8 +52,8 @@ const STORY_ID = /^[a-z0-9-]+$/;
 export const cli = defineCli({
   summary:
     "Runs one story of the product backlog in a cloud session instead of the local runner\n" +
-    "(docs/meta/procedures/cloud-runs.md), or claims one for the session that builds it\n" +
-    "(docs/meta/procedures/session-builds.md). Give one mode: --cloud, --in-cloud, --watch, --land,\n" +
+    "(runner/docs/cloud-runs.md), or claims one for the session that builds it\n" +
+    "(runner/docs/session-builds.md). Give one mode: --cloud, --in-cloud, --watch, --land,\n" +
     "--cancel, --session or --status; each but --status needs the story id. A story in the cloud or claimed counts as under\n" +
     "way: `next` and the runner's pick pass it over, and the launch's slot checks count it as the runner's do.",
   flags: {

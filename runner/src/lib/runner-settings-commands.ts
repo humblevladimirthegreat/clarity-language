@@ -1,5 +1,5 @@
 /**
- * The backlog store's commands that change the runner's settings (docs/meta/procedures/queues.md#the-settings), and the
+ * The backlog store's commands that change the runner's settings (runner/docs/queues.md#the-settings), and the
  * pure function that applies one to the settings the store holds. Each command is one event about the settings as a
  * whole (`SETTINGS_SUBJECT`), and computes its change from the settings it finds inside the store's transaction, never
  * from a value its sender read, so two writers at once never lose each other's change. Who may send each command is

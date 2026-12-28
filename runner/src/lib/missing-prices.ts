@@ -1,5 +1,5 @@
 /**
- * Models with no price (docs/meta/procedures/queues.md#sessions-and-costs): a run line that names a model the token
+ * Models with no price (runner/docs/queues.md#sessions-and-costs): a run line that names a model the token
  * report has no price for (`INPUT_USD_PER_TOKEN`), so an in-session line with its calls has no `cost_usd`, or a model
  * whose family `POINTS_PER_USD` has no rates for, so its dollars convert at opus's. The runner notes each at a step's
  * end in a pending file outside git, and at the next take-up writes each as an urgent follow-up on the run branch, so

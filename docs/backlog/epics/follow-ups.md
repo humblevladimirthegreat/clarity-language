@@ -4,7 +4,7 @@
 **Standing:** stories 6
 **Parallel:** yes
 **Source:** `docs/backlog/follow-ups.md`
-**Related:** [backlog.md](../../meta/procedures/backlog.md), [conducting.md](../../meta/procedures/conducting.md), [code layout](../../meta/code-layout.md), [ideas.md](../../meta/procedures/ideas.md)
+**Related:** [backlog.md](../../../runner/docs/backlog.md), [conducting.md](../../../runner/docs/conducting.md), [code layout](../../meta/code-layout.md), [ideas.md](../../../runner/docs/ideas.md)
 **Design authority:** none (small fixes; a design decision is out of scope)
 
 ## Charter
@@ -60,9 +60,9 @@ A story's proof commands are its Definition of Done: its phase owner runs each b
 
 Follow-ups refill `{story}` sorts the items under `## Items` of `docs/backlog/follow-ups.md` into a handful of stories of this epic, writes an item too big for a story as an idea, and then clears from that file every item it took. Before the owner starts, the runner has removed each item a story already quotes (`npm run backlog -- follow-ups-prune --write`, committed alone on the run branch). An urgent refill, whose story has `scope: "urgent"`, takes only the items tagged urgent, and its owner reads this section with the changes `### Urgent scope` below makes.
 
-**It groups and does not check.** Whether an item still holds is checked by the phase owner that builds its story, before anything else ([checking a refill's items](../../meta/procedures/conducting.md#check-items)): other stories land between the refill and the build, and that owner reads the same code anyway. So the refill works from the items' text. It opens no file to see whether an item still holds, looks up no line numbers, and writes no steps for a fix.
+**It groups and does not check.** Whether an item still holds is checked by the phase owner that builds its story, before anything else ([checking a refill's items](../../../runner/docs/conducting.md#check-items)): other stories land between the refill and the build, and that owner reads the same code anyway. So the refill works from the items' text. It opens no file to see whether an item still holds, looks up no line numbers, and writes no steps for a fix.
 
-Terms are the backlog's (`docs/meta/procedures/backlog.md`, `docs/meta/procedures/standing-epics.md`): epic, story, **standing epic**, **refill**, **kind**, **audit** (`auto` or `review`). Procedure: `backlog#stories` and `backlog#commands-and-checks` for the stories; `ideas#write-idea` for an item too big for a story; `backlog#follow-ups` for the clean-up.
+Terms are the backlog's (`runner/docs/backlog.md`, `runner/docs/standing-epics.md`): epic, story, **standing epic**, **refill**, **kind**, **audit** (`auto` or `review`). Procedure: `backlog#stories` and `backlog#commands-and-checks` for the stories; `ideas#write-idea` for an item too big for a story; `backlog#follow-ups` for the clean-up.
 
 Every story costs the same overhead however many items it holds: an audit or the user's review, a phase owner's start, a retro, an optimize pass and a merge. So the refill writes few stories and fills each one. The owner does the whole refill itself and starts no subagent, since the items are short and one session holds them all.
 
@@ -72,7 +72,7 @@ The **area rule** gives each item one of five areas: the area of the first file 
 
 1. **Grammar pages and data:** pages under `docs/grammar/` other than `.vitepress/`, their cheat sheets and their agent summaries, and `data/`. Every group here is `review`.
 2. **The language engine:** `src/` (the parser, glosses, reader, interpreter, solver, realizer and round trip, grammar rows, wizard, spec, mind map) and `docs/grammar/.vitepress/`.
-3. **The runner:** the always-review list's runner files in `docs/meta/procedures/standing-epics.md` (*Kinds*), `runner/src/lib/run-story*.ts`, `runner/src/run-story.ts` and their tests. Every group here is `review`.
+3. **The runner:** the always-review list's runner files in `runner/docs/standing-epics.md` (*Kinds*), `runner/src/lib/run-story*.ts`, `runner/src/run-story.ts` and their tests. Every group here is `review`.
 4. **Tooling:** every other file under `scripts/` (verify, worktrees, the heavy lock, engine-diff, lints, tests, deps, outline, the token report and the ledger), `package.json`, `.devcontainer/` and the dev environment. An item whose proof needs a browser or a local transcript makes its group not cloud-safe.
 5. **Notes and the rest:** `docs/meta/` (the procedure pages among them), `docs/backlog/`, `docs/plans/`, `.claude/`, `AGENTS.md`, `.gitattributes`, and every item the area rule gives no other area. A group that only makes a sentence, link or name agree is `meta-doc`; one that changes a procedure step, `AGENTS.md` or `.claude/` is `other` and `review`.
 
@@ -97,7 +97,7 @@ The **area rule** gives each item one of five areas: the area of the first file 
    - **No small stories.** A story holds at least 5 items. A smaller group joins the story whose files or subsystem are nearest, or stays under *Left*. A group that holds an urgent item may stand alone, with the reason in the story's first sentence.
    - **Rank and cap.** Rank the stories best first by benefit for the cost, and write at most **Standing:**'s `stories`. The cap is a ceiling, not a target: write fewer when the items fill fewer. The groups of the stories past the cap stay under *Left* for the next refill.
 2. Write each story with `npm run backlog -- new <id> --epic follow-ups.md --kind K --audit auto|review --areas A,B --effort E` (the areas its items change in substance, by the rule of `backlog.md#areas`; an area its items only touch with local additions or fixes is left out; the effort its hardest item needs, by `planning.md#choosing-effort`), after checking the id is free in `docs/backlog/stories/` and `docs/backlog/done/`. Give a story of several groups the kind its most groups share, or `other`. Add `--after` each open story of any epic that a group names; a runner story also goes `--after` every other story it shares a file with. Add `--cloud` only when every group in it is cloud-safe, else `--no-cloud`. Never pass `--priority`: the auditor sets the priority of an `auto` story it passes. Set `size` to the phases it needs. The body after the frontmatter holds, in order:
-   - one sentence on what the story does, then: *Its items are quoted as they were found: phase 1 [checks each one](../../meta/procedures/conducting.md#check-items) before its work map.*
+   - one sentence on what the story does, then: *Its items are quoted as they were found: phase 1 [checks each one](../../../runner/docs/conducting.md#check-items) before its work map.*
    - for a story of one group, `**Items:**`, each item quoted verbatim, the exact line from `## Items` (a later refill's prune matches on it), then `**Files:**`, the files the items name. For a story of several groups, a line naming its parts in order, then a `## Part N: <group name>` section per group with those two.
    - `## Definition of Done`, as `- ` bullets, each prefixed `Part N:` in a story of several parts: for each group, *every item is fixed, or listed under `## Dropped` with its reason*, and the proof its kind asks for in `## Kinds`, as commands; then `npm run verify -- --changed` once, last.
 3. Write `docs/plans/run-state/{story}/S.md` with six sections, each item quoted verbatim as one bullet. Write `None.` under an empty section.

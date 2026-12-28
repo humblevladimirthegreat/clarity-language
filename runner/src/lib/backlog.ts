@@ -1,5 +1,5 @@
 /**
- * The product backlog: stories and their epics, read from a checkout (`docs/meta/procedures/backlog.md`, *Stories*,
+ * The product backlog: stories and their epics, read from a checkout (`runner/docs/backlog.md`, *Stories*,
  * *The queue*, *Ready and next*). It joins the story files with the records of the checkout's store
  * (`backlog-store-for.ts`), decides which story is ready and which runs next, and lists the backlog's problems. Every
  * function that reads files takes the checkout's root; the folders come from `plan-paths.ts`. No CLI.
@@ -240,7 +240,7 @@ export function landed(root: Checkout, epic: string): boolean {
 }
 
 /**
- * Whether epic `epic` is finished (`docs/meta/procedures/refinement.md`, *Finished epics*): false while a story naming it
+ * Whether epic `epic` is finished (`runner/docs/refinement.md`, *Finished epics*): false while a story naming it
  * is not done, apart from story `doneNow` (the one being merged), while no story names it, while its keyword is not
  * `READY`, and for a standing epic. A finished epic is closed (`closeFinishedEpic`), whatever its Status line holds.
  */
@@ -360,7 +360,7 @@ function parkBlocks(backlog: Backlog, story: Story): Block[] {
 }
 
 /**
- * Whether `story` is ready (`docs/meta/procedures/backlog.md#ready-and-next`), or each block with its kind and, as its text,
+ * Whether `story` is ready (`runner/docs/backlog.md#ready-and-next`), or each block with its kind and, as its text,
  * a reason in the shape of the `next --explain` log, without its `blocked` lead (`after grammar-tables-numbers (todo)`,
  * `epic refining`); an `after` block names its story as `on`.
  */
@@ -505,7 +505,7 @@ function storyOrder(backlog: Backlog): (a: Story, b: Story) => number {
 }
 
 /**
- * The story to run next (`docs/meta/procedures/backlog.md#ready-and-next`): the open top-level items (lone
+ * The story to run next (`runner/docs/backlog.md#ready-and-next`): the open top-level items (lone
  * stories not done, and epics holding one) by priority, ties to the older one (`ageOf`) and then the name; for an epic,
  * its best ready story; an item with open stories but none ready is passed over. An item with no priority is never next.
  * A standing epic is an item even with no open story, ranked by its stories; with none ready, it is passed over with
@@ -604,7 +604,7 @@ export function explainNext(result: NextResult): string {
 // Checks
 
 /**
- * The backlog's problems as messages (`docs/meta/procedures/backlog.md#commands-and-checks`); a missing priority is not
+ * The backlog's problems as messages (`runner/docs/backlog.md#commands-and-checks`); a missing priority is not
  * one. First the problems `backlog` was loaded with: a file or a record that does not parse, and a file that still
  * holds state of its own. Then what the files alone show (`validateFiles`), read again from the checkout.
  */

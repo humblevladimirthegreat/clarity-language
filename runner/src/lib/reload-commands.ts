@@ -1,5 +1,5 @@
 /**
- * The waiting commands at reload (docs/meta/procedures/queues.md#commands-at-reload): shell commands set with
+ * The waiting commands at reload (runner/docs/queues.md#commands-at-reload): shell commands set with
  * `npm run run-queue -- --at-reload`, by the user or a Claude Code session, that the runner's child runs in the main
  * checkout as it ends for a reload. Each is one file, `tmp/state/queues/reload-commands/<n>.json`, made by an exclusive
  * link, so two sessions may set one at once; one that ran or was taken back is in `done/` there, so no number comes

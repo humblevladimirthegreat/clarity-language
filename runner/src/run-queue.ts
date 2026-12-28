@@ -1,5 +1,5 @@
 // Runs the stories of the product backlog one after another, unattended, one phase owner a phase
-// (docs/meta/procedures/queues.md); or asks the running runner to stop or to reload, or prints the backlog's and the
+// (runner/docs/queues.md); or asks the running runner to stop or to reload, or prints the backlog's and the
 // runner's status. The command line's spec, which the help prints, is in runner/src/lib/run-queue-args.ts.
 //
 // Every setting lives in the backlog's store, one row per key (runner/src/lib/run-queue-settings.ts,

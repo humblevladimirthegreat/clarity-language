@@ -25,7 +25,7 @@ describe("nudge-read-before-edit", () => {
       ["cat runner/src/lib/run-queue-life.ts", "runner/src/lib/run-queue-life.ts"],
       ["cd /workspaces/x/.claude/worktrees/F3 && cat runner/src/lib/run-queue-life.ts", "runner/src/lib/run-queue-life.ts"],
       ["sed -n '120,180p' /w/wt/src/interpret/read.ts", "/w/wt/src/interpret/read.ts"],
-      ["head -40 docs/meta/procedures/conducting.md | tail -5", "docs/meta/procedures/conducting.md"],
+      ["head -40 runner/docs/conducting.md | tail -5", "runner/docs/conducting.md"],
       ["sed -n '1,43p;248,312p' docs/a.md", "docs/a.md"],
       ["for l in 5 9; do sed -n ${l}p docs/a.md; done", "docs/a.md"],
       ["head -5 < docs/a.md", "docs/a.md"],

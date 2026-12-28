@@ -26,7 +26,7 @@ Not findings:
 
 ## Sketch
 
-3. **For finding 3:** in `docs/meta/procedures/conducting.md`, where it says that `add` refuses uncommitted changes: join `add` to what follows with `&&`, with no pipe, and start the leaf in a later message.
+3. **For finding 3:** in `runner/docs/conducting.md`, where it says that `add` refuses uncommitted changes: join `add` to what follows with `&&`, with no pipe, and start the leaf in a later message.
    - **Confidence:** medium
    - **Tier:** `deferred: a later retro finds another leaf started on a worktree that add had refused to make`
    - **Probe:** `phase-owner: bash /unit-worktree -- add [^\n;&]*\| *tail/`

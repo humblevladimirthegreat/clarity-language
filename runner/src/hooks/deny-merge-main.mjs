@@ -2,12 +2,12 @@
 /**
  * PreToolUse hook on Bash: deny a `git merge` of a branch into `main`, the settings' `mainBranch`, by hand. It would land without the merge lock, so
  * the branch and a runner merge under way would each find `main` moved and check again; `npm run land` takes the lock
- * (docs/meta/procedures/conducting.md#rebasing-onto-main). Wired in .claude/settings.json.
+ * (runner/docs/conducting.md#rebasing-onto-main). Wired in .claude/settings.json.
  *
  * Denied: `git merge <branch>` in a checkout on `main`, the one the call runs in, a `cd` before it or `git -C` names.
  * Passed: a merge in a checkout on another branch; `--abort`, `--continue` and `--quit`; a merge with no branch named,
  * or of `origin/…` or `FETCH_HEAD`, which bring in what is on `main` already; and `run/<id>`, which a runner session
- * merges by hand (docs/meta/procedures/runs.md#merging-the-run-branch). A folder it cannot read from the command (a
+ * merges by hand (runner/docs/runs.md#merging-the-run-branch). A folder it cannot read from the command (a
  * variable) passes too, and so does a command the shell reader cannot read: this keeps a session from a mistake, and is
  * no guard against one that means to.
  *
@@ -79,7 +79,7 @@ export function mergedIntoMain(command, cwd, branch = branchOf) {
 
 export const reason = (name) =>
   `Merging ${name} into main by hand skips the merge lock, so main can move under your check, and yours under a runner ` +
-  "merge's, and each checks again (docs/meta/procedures/conducting.md#rebasing-onto-main). Commit everything on the " +
+  "merge's, and each checks again (runner/docs/conducting.md#rebasing-onto-main). Commit everything on the " +
   `branch and run \`npm run land -- ${name}\` instead, in the background: it waits for the lock, rebases, runs the one ` +
   "check and fast-forwards main, so run no rebase or verify of your own first.";
 

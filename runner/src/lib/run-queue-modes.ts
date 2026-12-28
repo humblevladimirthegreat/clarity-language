@@ -31,7 +31,7 @@ import { MAIN_BRANCH } from "./this-project.ts";
 type SlotEndKind = "stop" | "story-stop" | "parked" | "reload" | "no-stories-left" | "requested" | "halted" | "yielded" | "skipped";
 
 /**
- * How far a recorded stop reaches (docs/meta/procedures/stops.md#stops): `story` ends only its own slot, and the
+ * How far a recorded stop reaches (runner/docs/stops.md#stops): `story` ends only its own slot, and the
  * runner goes on; `runner` ends every slot at its next boundary and the run. Each `QueueRun.stop` call names one.
  */
 export type StopScope = "story" | "runner";

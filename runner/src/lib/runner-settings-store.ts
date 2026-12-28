@@ -1,5 +1,5 @@
 /**
- * The runner's settings in the backlog's store (docs/meta/procedures/queues.md#the-settings): read them
+ * The runner's settings in the backlog's store (runner/docs/queues.md#the-settings): read them
  * (`storedSettings`), change them with one settings command as its writer (`sendSettings`), and read who asked for a
  * pending reload and why (`pendingReload`), set or clear the focus epic (`askFocus`), set `parallel` with or without
  * an end at once of the steps it owes (`askParallel`), and set `cloudCap` (`askCloudCap`), with the last event that

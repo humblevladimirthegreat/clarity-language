@@ -13,7 +13,7 @@ For whoever runs the design search's audit, a feature search, its builds and dos
 <a id="audit-run"></a>
 <!-- when: task=run-audit; runs=design-search -->
 
-`npm run design-search -- --audit` takes under two minutes and calls no model. It changes no form: a recommendation reaches the language only as an [idea](ideas.md) the user decides on, which names the recommendation's id.
+`npm run design-search -- --audit` takes under two minutes and calls no model. It changes no form: a recommendation reaches the language only as an [idea](../../../runner/docs/ideas.md) the user decides on, which names the recommendation's id.
 
 - **Read the first line first.** It gives how many of the backtest's measurable entries agree. Each miss is a place where the cost order and a past decision disagree, so weigh the ranking with it; `--backtest` prints the misses with their terms.
 - **The ranking** is the report's body. An *improvement* lowers the first term that differs; a *trade* lowers a later term by raising an earlier one, and is the user's call; *not robust* is an improvement that does not hold on the low and high frequency estimates; *blocked* names the pin or the closed decision that stops it. An exceptions line says which of *move*, *allow* and *drop* it is: *allow* removes an exception so the rule holds, which needs no reason beyond the form being guessable.
@@ -27,7 +27,7 @@ For whoever runs the design search's audit, a feature search, its builds and dos
 <a id="feature-search"></a>
 <!-- when: task=run-feature -->
 
-`npm run design-search -- --feature FILE` takes a feature you name and returns the ways to implement it, the cheapest first. It calls no model and changes no form; a route reaches the language only as an [idea](ideas.md) the user decides on, which names the route.
+`npm run design-search -- --feature FILE` takes a feature you name and returns the ways to implement it, the cheapest first. It calls no model and changes no form; a route reaches the language only as an [idea](../../../runner/docs/ideas.md) the user decides on, which names the route.
 
 **The spec** is a small text file of `key: value` lines; a line starting with `#` is a comment.
 
@@ -57,7 +57,7 @@ rate: 2 (low 1, high 3)
 <a id="dossier-run"></a>
 <!-- when: task=run-dossier; runs=design-search -->
 
-A dossier is where the design search stops. It writes up one built candidate as an [idea](ideas.md) for you to decide on. The tools never take it further: they set no priority and write no epic.
+A dossier is where the design search stops. It writes up one built candidate as an [idea](../../../runner/docs/ideas.md) for you to decide on. The tools never take it further: they set no priority and write no epic.
 
 1. **Audit.** Run `npm run design-search -- --audit` (add `--structural` for the paid structural proposals). The audit saves its buildable candidates, ranked, for the build.
 2. **Build.** Run `npm run design-search -- --build N`.
@@ -75,7 +75,7 @@ A dossier is where the design search stops. It writes up one built candidate as 
 - **The simulated learner's share** says whether the draft teaches the form.
 - **The feature criteria** at its end are yours to answer.
 
-Then turn it into an epic, edit it, or drop it, by [ideas](ideas.md#dropping-and-cutting-back). Delete a structural build's worktree with `npm run unit-worktree -- remove build-<id>` once you no longer need its branch.
+Then turn it into an epic, edit it, or drop it, by [ideas](../../../runner/docs/ideas.md#dropping-and-cutting-back). Delete a structural build's worktree with `npm run unit-worktree -- remove build-<id>` once you no longer need its branch.
 
 ## Frequency run (paid)
 <a id="frequency-run"></a>

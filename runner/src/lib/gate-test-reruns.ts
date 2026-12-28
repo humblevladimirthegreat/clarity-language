@@ -1,5 +1,5 @@
 /**
- * The runner's gate after a phase that hands off (docs/meta/procedures/queues.md#the-gate): the commands of the project's
+ * The runner's gate after a phase that hands off (runner/docs/queues.md#the-gate): the commands of the project's
  * `checks.full.gate` in turn, or `checks.full.command`, and for one that fails with no result, what of it is the
  * branch's. `checks.failures` lists what failed, and `checks.rerun` runs those files once more on the branch, then the
  * ones still failing on the main branch's commit; a failure that passed again, or that main has too, is dropped with a

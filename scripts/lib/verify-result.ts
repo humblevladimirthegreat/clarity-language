@@ -1,6 +1,6 @@
 /**
  * The result file `npm run verify` writes for the runner's gate, when `VERIFY_RESULT` names one (`checkResultSchema`,
- * docs/meta/project-settings.md#checks): each new key with the files it names, and whether a reused full run stands for
+ * runner/docs/project-settings.md#checks): each new key with the files it names, and whether a reused full run stands for
  * the whole check. A verify that crashes writes none, so the gate takes its whole failure as one.
  */
 import { mkdirSync, writeFileSync } from "node:fs";

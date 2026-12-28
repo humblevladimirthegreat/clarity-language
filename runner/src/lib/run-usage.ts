@@ -1,7 +1,7 @@
 /**
  * The runner's tracking of what a run spends: the USD total of every session it starts since tracking started and the
  * usage reading then (`tmp/state/queues/run-usage.json`), and the report after each story, appended to
- * `tmp/state/runner-usage.jsonl` (docs/meta/procedures/queues.md#sessions-and-costs).
+ * `tmp/state/runner-usage.jsonl` (runner/docs/queues.md#sessions-and-costs).
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

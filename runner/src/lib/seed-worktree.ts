@@ -1,6 +1,6 @@
 /**
  * What a new worktree gets from the checkout it is made from, by the project's settings (`worktrees`,
- * docs/meta/project-settings.md): links to installed packages, copies of caches and saved state, and empty folders.
+ * runner/docs/project-settings.md): links to installed packages, copies of caches and saved state, and empty folders.
  */
 import { cpSync, existsSync, lstatSync, mkdirSync, realpathSync, symlinkSync } from "node:fs";
 import { dirname, join, relative } from "node:path";

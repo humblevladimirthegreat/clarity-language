@@ -1,4 +1,4 @@
-// The runner UI's live readouts of a slot's checkouts (docs/meta/procedures/runner-ui.md#the-runner-ui): their memory in
+// The runner UI's live readouts of a slot's checkouts (runner/docs/runner-ui.md#the-runner-ui): their memory in
 // the load log's latest sample, the heavy-lock and test-slot waits under way (runner/src/lib/heavy-lock.mjs's ticket and
 // holder files), the merge-lock wait the runner records in its lock, and the phase's lock waits so far from the
 // heavy-run log. A story's checkouts are its run worktree and each unit worktree whose `unit-owner.json` names it.

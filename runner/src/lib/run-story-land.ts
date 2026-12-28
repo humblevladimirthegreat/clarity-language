@@ -4,7 +4,7 @@
 // pushes `main` and deletes the branch on `origin`. Each step it ends, a stop it meets and its end are cloud commands,
 // sent to the store as `watcher`. `--land` on a story a session build claimed (`run-story --session`) lands it with
 // the same steps from its run worktree and `run/<id>` in this clone, as `session` commands sent as `session`
-// (docs/meta/procedures/session-builds.md#landing). Everything outside this file comes in through
+// (runner/docs/session-builds.md#landing). Everything outside this file comes in through
 // `WatchDeps`, so tests need no network.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -163,7 +163,7 @@ export function removeRunState(cwd: RunCheckout, id: string, git: WatchDeps["git
 
 /**
  * Lands story `id` from its record in the backlog's store, which its watcher's copies of `run/<id>` keep current
- * (docs/meta/procedures/cloud-runs.md#the-watcher-and-the-landing): refuses (exit 2) unless the record says `finishing` with no stop; else
+ * (runner/docs/cloud-runs.md#the-watcher-and-the-landing): refuses (exit 2) unless the record says `finishing` with no stop; else
  * the run worktree from the tip of `run/<id>` the record copied, the branch's run-state folder removed there (`removeRunState`), the
  * runner's `merge`, `git push origin main`, the branch deleted on `origin` and the story taken out of the cloud
  * (`cloud-ended`): exit 0. A merge that stops has recorded its stop in the story's lifecycle as the runner's does;
@@ -464,7 +464,7 @@ const retroPackRel = (id: string): string => tmpRel("state", "full-runs", `${id}
 
 /**
  * The merge of story `id`, which a session build claimed, from its run worktree and the local `run/<id>`
- * (docs/meta/procedures/session-builds.md#landing): refuses (exit 2) a story not claimed, parked, or
+ * (runner/docs/session-builds.md#landing): refuses (exit 2) a story not claimed, parked, or
  * neither running nor finishing. A stop the runner's merge recorded in an earlier landing is cleared (`stop-cleared`),
  * as a resume clears one. A story still running has its build's cost recorded (`cost`), its retro gate and pack run
  * (`claimRetro`), and goes to `finishing` with its journal at the rebase, so the runner's merge runs no audit, retro or
@@ -528,7 +528,7 @@ async function mergeClaim(root: Checkout, id: string, deps: WatchDeps): Promise<
 }
 
 /**
- * The retro gate of claimed story `id` (`retroGate`, docs/meta/procedures/queues.md#the-retro-gate), with its build
+ * The retro gate of claimed story `id` (`retroGate`, runner/docs/queues.md#the-retro-gate), with its build
  * counted as one phase, on its record's `spent` and stops, the phase reports in its run worktree `cwd`, whether it ran
  * far from its size (`retroSizes`), and the runner's `skipRetro` setting; the story's own `skipRetro` skips it. A story
  * that ran far from its size has the log name `resize-candidates` for the retro's resize step. When the gate runs the retro, the retro pack is
