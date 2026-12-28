@@ -1,7 +1,7 @@
 /**
  * The `read-records` check of `npm run full-check` (docs/meta/full-check.md): makes the record of what each test reads
  * again (`test-doc-reads`) and compares it with what the test's key holds by the one in git: the files its record names,
- * the import closure of each module among them, and the files that code has come to name since (docs/meta/test-caches.md#result-cache). A file a test reads and its
+ * the import closure of each module among them, and the files that code names (docs/meta/test-caches.md#result-cache). A file a test reads and its
  * key lacks is a change the result cache would miss. A file only the old record names costs a run too many, and is no
  * failure, nor is a file every key holds. A test with no key always runs, so it is left out. A build job
  * has no record in git to compare: each run of it records itself.
@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { type DocReads, recorded, readsCover, sourceHash } from "./doc-reads.ts";
 import { allNamed, valuesBy } from "./full-check-output.ts";
 import { endedText, type Failure, type Found, NotRun, type Tree } from "./full-check-run.ts";
-import { type ModuleScan, namedSince, readTree, scanModule, SHARED_INPUTS, testCovers } from "./test-cache.ts";
+import { type ModuleScan, readTree, scanModule, SHARED_INPUTS, testCovers } from "./test-cache.ts";
 import { fileUnder } from "./test-imports.ts";
 import { stripAnsi } from "./verify.ts";
 
@@ -27,7 +27,7 @@ function followed(root: string, paths: readonly string[], was: DocReads, tests: 
     return found;
   };
   const covers = testCovers(new Map(tests.map((test) => [test, was[test]!])), { paths, scan, exists: fileUnder(root) });
-  return new Map([...covers].filter(([, cover]) => cover.blind === undefined).map(([test, cover]) => [test, new Set([...cover.files, ...namedSince(cover, was[test]!)])]));
+  return new Map([...covers].filter(([, cover]) => cover.blind === undefined).map(([test, cover]) => [test, new Set([...cover.files, ...cover.named])]));
 }
 
 /** Every tracked and untracked file of the checkout at `root`. */

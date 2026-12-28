@@ -8,8 +8,6 @@
  * (`tracked: true`; an older entry has only the docs), less the modules its own imports reach. A path
  * ending in `/` is a directory the test listed, itself or through `git ls-files`, and stands for every file under it; `./` is the root.
  * `scripts` names each script a process of the test ran that `reads` holds only through its directory.
- * `unread` marks the files its code named and it did not read ({@link pathMark} of each), so that a name the code gains
- * later is seen.
  * A test whose reads follow from data (the pages a table names) states them on a `// reads:` line of its
  * own ({@link statedReads}), and its record holds them whatever the recorded run read.
  * A test with no entry, or whose source has changed since, counts as reading every doc: it runs for
@@ -20,12 +18,7 @@
 import { createHash } from "node:crypto";
 
 /** Each test file's record: `tracked` when its reads cover every file of the checkout, not the docs alone. */
-export type DocReads = Record<string, { hash: string; reads: string[]; scripts?: string[]; unread?: string; tracked?: true }>;
-
-/** The mark a record's `unread` holds for a path: the start of its hash, since a test's code names a score of files. */
-export function pathMark(path: string): string {
-  return createHash("sha1").update(path).digest("hex").slice(0, 8);
-}
+export type DocReads = Record<string, { hash: string; reads: string[]; scripts?: string[]; tracked?: true }>;
 
 /** The hash the map stores for a test file's source. */
 export function sourceHash(text: string): string {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { pathMark, sourceHash, type DocReads } from "./doc-reads.ts";
+import { sourceHash, type DocReads } from "./doc-reads.ts";
 import { replay } from "./git-replay.ts";
 import type { GitRun } from "./git-run.ts";
 import { KINDS, SCENES } from "./git-scenes/test-cache.ts";
@@ -98,14 +98,26 @@ describe("the key", () => {
     assert.deepEqual(keyOf(["docs/grammar/added-since.md", "h"]), before, "a page of another folder is not");
   });
 
-  it("keys a file on each file its code has come to name since its record, and on none it named and did not read", () => {
-    const files: Record<string, string> = { "a.test.ts": 'import "./src/load.ts";', "src/load.ts": '// the page of "new.txt");\nread("old.csv"); cites(["listed.csv", 1]); read(join(DATA, "new.csv")); read(`${root}/data/deep/newer.csv`);' };
-    const cover = ["data/old.csv", "data/new.csv", "data/deep/newer.csv", "other/newer.csv", "data/new.txt", "data/listed.csv"];
+  it("keys a file on each file its code names, and on none a comment, a list or a quoted note names", () => {
+    const files: Record<string, string> = { "a.test.ts": 'import "./src/load.ts";', "src/load.ts": '// the page of "new.txt");\ncites(["listed.csv", 1]); note("by the key (`noted.csv`)"); read(join(DATA, "new.csv")); read(`${root}/data/deep/newer.csv`); read(`plain.csv`);' };
+    const cover = ["data/new.csv", "data/deep/newer.csv", "data/plain.csv", "other/newer.csv", "data/new.txt", "data/listed.csv", "data/noted.csv"];
     const tree = new Map([...Object.keys(files), ...cover].map((path) => [path, `h-${path}`]));
-    const record = { hash: sourceHash(files["a.test.ts"]!), reads: [], unread: pathMark("data/old.csv"), tracked: true as const };
+    const record = { hash: sourceHash(files["a.test.ts"]!), reads: [], tracked: true as const };
     const keyOf = (edited?: string) => fileKeys(["a.test.ts"], { tree: edited ? new Map([...tree, [edited, "edited"]]) : tree, scan: (path) => scanModule(files[path]!), reads: { "a.test.ts": record }, source: (test) => files[test]!, node: "v24.0.0" }).get("a.test.ts");
     assert.ok("key" in keyOf()!);
-    assert.deepEqual(cover.filter((path) => JSON.stringify(keyOf(path)) !== JSON.stringify(keyOf())), ["data/new.csv", "data/deep/newer.csv"]);
+    assert.deepEqual(cover.filter((path) => JSON.stringify(keyOf(path)) !== JSON.stringify(keyOf())), ["data/new.csv", "data/deep/newer.csv", "data/plain.csv"]);
+  });
+
+  it("runs a file again when a file its code named and did not read at its recording changes, once a module it imports has changed to read it", () => {
+    const files = { "a.test.ts": 'import "./src/steps.ts";', "src/steps.ts": 'import { load } from "./load.ts";\nexport const steps = [];', "src/load.ts": 'export const load = () => read("data/x.csv");' };
+    // The record of the first run, which called no `load`.
+    const reads: DocReads = { "a.test.ts": { hash: sourceHash(files["a.test.ts"]), reads: [], tracked: true } };
+    const keysOf = (now: Record<string, string>, csv: string) =>
+      fileKeys(["a.test.ts"], { tree: new Map([...Object.entries(now).map(([path, text]): [string, string] => [path, blobHash(text)]), ["data/x.csv", csv]]), scan: (path) => scanModule(now[path]!), reads, source: (test) => now[test]!, node: "v24.0.0" });
+    const calls = { ...files, "src/steps.ts": 'import { load } from "./load.ts";\nexport const steps = [load()];' };
+    const cache = updateCache(EMPTY_CACHE, ["a.test.ts"], keysOf(calls, "h"), ["a.test.ts"], { files: new Map([["a.test.ts", 1]]), tests: new Map(), failed: new Set() }, new Set(["a.test.ts"]));
+    assert.deepEqual(selectRuns(["a.test.ts"], keysOf(calls, "h"), cache).skip, ["a.test.ts"]);
+    assert.deepEqual(selectRuns(["a.test.ts"], keysOf(calls, "h-edited"), cache).run, ["a.test.ts"]);
   });
 
   it("gives no key to a file whose script imports a computed path", () => {

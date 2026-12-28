@@ -16,11 +16,11 @@ import { join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
-import { normalizeReads, pathMark, recorded, sourceHash, statedReads, type DocReads } from "./lib/doc-reads.ts";
+import { normalizeReads, recorded, sourceHash, statedReads, type DocReads } from "./lib/doc-reads.ts";
 import { git } from "./lib/git-run.ts";
-import { readTree, scanModule, testCovers, type ModuleScan } from "./lib/test-cache.ts";
+import { readTree } from "./lib/test-cache.ts";
 import { DROPPED_ENV, TEST_PATTERNS } from "./lib/test-files.ts";
-import { fileUnder, readImportGraph } from "./lib/test-imports.ts";
+import { readImportGraph } from "./lib/test-imports.ts";
 
 export const DOC_READS_FILE = join(REPO_ROOT, "scripts", "lib", "test-doc-reads.json");
 const PRELOAD = join(REPO_ROOT, "scripts", "lib", "doc-reads-preload.cjs");
@@ -136,15 +136,6 @@ async function main(): Promise<void> {
     }
   };
   await Promise.all(Array.from({ length: Number(flags.jobs) }, worker));
-  const scans = new Map<string, ModuleScan>();
-  const scan = (path: string): ModuleScan => {
-    let found = scans.get(path);
-    if (!found) scans.set(path, (found = scanModule(readFileSync(join(REPO_ROOT, path), "utf8"))));
-    return found;
-  };
-  for (const [test, { named }] of testCovers(new Map(todo.map((test) => [test, map[test]!])), { paths, scan, exists: fileUnder(REPO_ROOT) })) {
-    if (named.length) map[test] = { ...map[test]!, unread: named.map(pathMark).join(" ") };
-  }
   // Drop tests that no longer exist, and keep the file's order stable.
   const sorted: DocReads = {};
   for (const t of all) if (map[t]) sorted[t] = map[t]!;
