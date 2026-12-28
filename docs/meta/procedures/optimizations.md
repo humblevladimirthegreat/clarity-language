@@ -241,8 +241,8 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
 4. **Applier.** Runs the `optimization-applier` agent there (on `--model`, at effort `medium`, with `AGENTS.md` off), as a `claude -p` process, or with `--transport session` as a subagent of [the driver session](driver-session.md#the-driver-session), where its agent file's `omitClaudeMd` turns `AGENTS.md` off. Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
 5. **Landing.** The main checkout must be on `main`. Holding the merge lock that the runner's merges and the cloud landings hold (`landBranch`, `scripts/lib/land-branch.ts`, which `npm run land` shares), and waiting for it while a live pid holds it, so that nothing of theirs lands between its rebase and its merge and it lands during none of their rebases or verifies, up to five tries of:
    - rebase onto `main`
-   - `npm run test-doc-reads -- --write --since main`, its record committed when it changed
-   - when `main` moved, `npm run verify -- --since <the old base>`
+   - the [settings](../project-settings.md)' `generators.afterRebase`, what each wrote committed alone
+   - when `main` moved, their check of what changed since the old base (`checks.full.since`)
    - `git merge --ff-only opt/<name>` in the main checkout, retried while git reports another process writing there (`gitPatient`, `scripts/lib/git-run.ts`)
 6. **Cleanup.** Runs `npm run fold-run-state` on the worktree, then removes the worktree and the branch.
 7. **Output.** Its summary line, then one line per opportunity marked to notify.

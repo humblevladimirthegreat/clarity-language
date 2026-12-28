@@ -7,8 +7,8 @@
 // from main, with packages of its own when its lockfile asks for others than the main checkout has (`syncCheckout`);
 // runs the optimization-applier agent there; lands the branch, holding the merge lock the runner's merges and the
 // cloud landings hold (`withMergeLock`), so nothing lands on main between its rebase and its merge (up to five tries
-// of: rebase onto main, record the doc reads of the tests the branch changed, `npm run verify -- --since <old
-// base>` when main moved, `git merge --ff-only opt/<name>` in the main checkout, retried while git is busy there);
+// of: rebase onto main, the settings' generators for after a rebase, their check of what changed since the old base
+// when main moved, `git merge --ff-only opt/<name>` in the main checkout, retried while git is busy there);
 // folds the worktree's run state into the main checkout's and removes the worktree and the branch. Run in place, in
 // a run worktree, it takes the same lock in the main checkout, so no two appliers ever work at once, and the applier
 // works on that checkout's branch, with no worktree of its own, landing or cleanup; the run's merge lands the
@@ -22,12 +22,14 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { resolveAlias } from "./lib/models/registry.ts";
 import { IDEAS_DIR } from "./lib/plan-paths.ts";
-import { killActive, makeWorktree, npmRun, pause, resultPath, runAgent, worktreePath, type AgentLaunch, type AgentRun } from "./lib/run-queue-procs.ts";
+import { childEnv, killActive, makeWorktree, OWN_RUN, ownScript, pause, resultPath, runAgent, track, worktreePath, type AgentLaunch, type AgentRun } from "./lib/run-queue-procs.ts";
 import { DRIVER_EXIT } from "./lib/launch-requests.ts";
-import { git, type GitResult } from "./lib/git-run.ts";
+import { git, gitRaw, type GitResult } from "./lib/git-run.ts";
 // @ts-expect-error: a plain .mjs helper with no type declarations
 import { parserLoads } from "./hooks/shell-read.mjs";
-import { landBranch } from "./lib/land-branch.ts";
+import { landBranch, type LandingDeps } from "./lib/land-branch.ts";
+import { runCheck } from "./lib/project-checks.ts";
+import { readProjectSettings, settingsRefusal } from "./lib/project-settings.ts";
 import { type Holder, holderOf, type Machine, realMachine } from "./lib/live-process.mjs";
 import { launchSync, npmCiLog, realNpmCi, syncCheckout } from "./lib/node-modules-sync.ts";
 import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
@@ -41,7 +43,7 @@ export const LEDGER = "docs/meta/optimization-ledger.md";
 export const LOCK_POLL_MS = 5000;
 
 /** Everything the launcher does outside its own logic, so a test can put fakes in its place. */
-export type Deps = {
+export type Deps = Pick<LandingDeps, "gitRaw" | "project" | "check"> & {
   /** The main checkout: the lock, the tips file and the merge are its. With `inPlace`, the run worktree the launcher was started in. */
   root: string;
   /**
@@ -72,7 +74,6 @@ export type Deps = {
   /** Brings the packages of worktree `cwd` (`opt-<name>`) in step with its lockfile: null, or why it failed. */
   sync(id: string, cwd: string): Promise<string | null>;
   agent(launch: AgentLaunch): Promise<AgentRun>;
-  npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
   /** The machine that says whether the lock's holder is alive; the real one when absent. */
   machine?: Machine;
   sleep(ms: number): Promise<void>;
@@ -231,13 +232,14 @@ async function apply(arg: string, deps: Deps): Promise<number> {
   }
 
   const head = deps.git(root, "symbolic-ref", "--short", "HEAD").out;
-  if (head !== "main") return fail(`the main checkout is on ${head || "a detached HEAD"}, not main`);
+  const { mainBranch } = deps.project();
+  if (head !== mainBranch) return fail(`the main checkout is on ${head || "a detached HEAD"}, not ${mainBranch}`);
   // The tips' branch was checked by its applier, so only a main that moved owes a check: of both sides since the old base.
-  const landing = await landBranch({ branch, cwd, name: "optimize", readsMessage: "optimization: record the changed tests' doc reads", since: ({ base, moved }) => (moved ? base : null) }, deps);
+  const landing = await landBranch({ branch, cwd, name: "optimize", writesMessage: "optimization", since: ({ base, moved }) => (moved ? base : null) }, deps);
   if (landing !== null) return fail(landing);
 
   let code = 0;
-  if (!(await deps.npm(root, "fold-run-state", relative(root, cwd)))) code = fail("npm run fold-run-state failed");
+  if ((await deps.check(ownScript("fold-run-state", relative(root, cwd)), OWN_RUN, { cwd: root })) !== 0) code = fail("npm run fold-run-state failed");
   else {
     for (const args of [
       ["worktree", "remove", cwd],
@@ -306,7 +308,8 @@ export const cli = defineCli({
       "a retro name with no tips file: prints `optimize: nothing to apply (no <the file looked for>)`",
     ],
     1: [
-      "each prints `optimize: FAIL …`; all but the first three name the branch and the worktree, which it leaves:",
+      "each prints `optimize: FAIL …`; all but the first four name the branch and the worktree, which it leaves:",
+      "the project's settings (.runner/project.json) can't be used",
       "the tips file is outside the main checkout",
       "under `--transport session`, `npm ci` failed in the main checkout, whose hooks lack the package they read a command with",
       "`git worktree add` for opt/<name> refused",
@@ -315,8 +318,8 @@ export const cli = defineCli({
       "the applier wrote no result",
       "the main checkout is not on main",
       "the rebase onto main conflicts",
-      "`npm run verify -- --since <old base>` failed after the rebase onto main",
-      "`npm run test-doc-reads -- --write --since main` failed, or the commit of its record was refused",
+      "the check of what changed since the old base (`checks.full.since` of the project's settings) failed after the rebase onto main",
+      "a generator of the settings (`generators.afterRebase`) failed, or the commit of what it wrote was refused",
       "`git merge --ff-only opt/<name>` refused, after 3 retries while git reports another process writing",
       "main moved after each of the five rebases",
       "`npm run fold-run-state` failed",
@@ -348,6 +351,12 @@ async function main(): Promise<void> {
   }
   const main = mainCheckout();
   const root = inPlace ? REPO_ROOT : main;
+  const refusal = settingsRefusal(main);
+  if (refusal !== null) {
+    console.log(`optimize: FAIL ${refusal}`);
+    process.exit(1);
+  }
+  const project = readProjectSettings(main);
   const io = { log: (line: string) => console.log(line), npmCi: realNpmCi };
   const deps: Deps = {
     root,
@@ -366,7 +375,9 @@ async function main(): Promise<void> {
       return synced.ok ? null : synced.reason;
     },
     agent: runAgent,
-    npm: npmRun,
+    gitRaw,
+    project: () => project,
+    check: (command, spec, run) => runCheck(command, spec, { ...run, env: childEnv(), track }),
     sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
     pause,
   };

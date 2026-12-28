@@ -7,18 +7,17 @@ import { pathToFileURL } from "node:url";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { checkoutAt, mainOf } from "./lib/checkouts.ts";
-import { git, gitRaw, type GitRun } from "./lib/git-run.ts";
+import { git, gitRaw } from "./lib/git-run.ts";
 import { readStatus, statusLines } from "./lib/git-status.ts";
 import { landBranch, LANDING_TRIES, type LandingDeps } from "./lib/land-branch.ts";
-import { buildReads } from "./lib/run-queue-state.ts";
-import { changedFiles, killActive, npmRun, pause } from "./lib/run-queue-procs.ts";
+import { readProjectSettings, settingsRefusal } from "./lib/project-settings.ts";
+import { runCheck } from "./lib/project-checks.ts";
+import { childEnv, killActive, pause, track } from "./lib/run-queue-procs.ts";
 import { parseWorktrees } from "./lib/worktree-gc.ts";
 
 export type LandDeps = LandingDeps & {
   /** The checkout the command starts in, whose branch it lands when none is named. */
   cwd: string;
-  /** `git` with its stdout untrimmed, for `changedFiles`. */
-  gitRaw: GitRun;
 };
 
 /** The branches another command lands, by prefix, with what lands them. */
@@ -36,23 +35,24 @@ export async function land(named: string | undefined, deps: LandDeps): Promise<n
     return 1;
   };
   const branch = named ?? git(deps.cwd, "symbolic-ref", "--short", "HEAD").out;
-  if (branch === "main") return refuse("main lands nowhere: run it in the branch's worktree, or name the branch");
+  const { mainBranch: main } = deps.project();
+  if (branch === main) return refuse(`${main} lands nowhere: run it in the branch's worktree, or name the branch`);
   const elsewhere = LANDED_ELSEWHERE.find(([prefix]) => branch.startsWith(prefix));
   if (elsewhere) return refuse(`${branch}: ${elsewhere[1]}`);
   const list = git(root, "worktree", "list", "--porcelain");
   if (!list.ok) return refuse(`git worktree list: ${list.out}`);
   const worktrees = parseWorktrees(list.out);
   // git lists the main checkout first.
-  if (worktrees[0]?.branch !== "main") return refuse(`the main checkout is on ${worktrees[0]?.branch ?? "a detached HEAD"}, not main`);
+  if (worktrees[0]?.branch !== main) return refuse(`the main checkout is on ${worktrees[0]?.branch ?? "a detached HEAD"}, not ${main}`);
   const cwd = worktrees.find((w) => w.branch === branch)?.path;
   if (cwd === undefined) return refuse(`no worktree has ${branch || "a branch"} checked out: land it from its own worktree`);
   const status = readStatus(cwd, git);
   if (!status.ok) return refuse(`git status in ${cwd}: ${status.out}`);
   if (status.entries.length) return refuse(`${cwd} has uncommitted changes, which would not land: commit or drop them first\n${statusLines(status.entries)}`);
-  const ahead = git(cwd, "rev-list", "--count", "main..HEAD");
-  if (!ahead.ok) return refuse(`git rev-list main..HEAD: ${ahead.out}`);
+  const ahead = git(cwd, "rev-list", "--count", `${main}..HEAD`);
+  if (!ahead.ok) return refuse(`git rev-list ${main}..HEAD: ${ahead.out}`);
   if (ahead.out === "0") {
-    log(`land: ${branch} has no commit that main lacks`);
+    log(`land: ${branch} has no commit that ${main} lacks`);
     return 0;
   }
   const failed = await landBranch(
@@ -60,18 +60,18 @@ export async function land(named: string | undefined, deps: LandDeps): Promise<n
       branch,
       cwd,
       name: "land",
-      readsMessage: `${branch}: record the changed tests' doc reads`,
+      writesMessage: branch,
       // Nothing checked the branch as a whole before, so the first round checks all of it. A later one checks it again,
-      // with what main brought, only when main changed something the build reads, as the runner's merge does.
-      since: ({ attempt, base, moved }) => (attempt === 1 ? "main" : moved && buildReads(changedFiles(cwd, [base, "main"], deps.gitRaw)) ? base : null),
+      // with what main brought, only when main changed something the check reads, as the runner's merge does.
+      since: ({ attempt, base, movedCode }) => (attempt === 1 ? main : movedCode() ? base : null),
     },
     deps,
   );
   if (failed !== null) {
-    const next = failed === "the rebase onto main conflicts" ? "; it was aborted: run `git rebase main` in the worktree, settle it, and land again" : "";
+    const next = failed === `the rebase onto ${main} conflicts` ? `; it was aborted: run \`git rebase ${main}\` in the worktree, settle it, and land again` : "";
     return refuse(`${failed}${next}; nothing landed, and the merge lock is free; ${branch} is in ${cwd}`);
   }
-  log(`land: ${branch} landed, main is ${git(root, "rev-parse", "--short", "main").out}`);
+  log(`land: ${branch} landed, ${main} is ${git(root, "rev-parse", "--short", main).out}`);
   log(`land: once done with it: git worktree remove ${cwd} && git branch -d ${branch}`);
   return 0;
 }
@@ -80,10 +80,10 @@ export async function land(named: string | undefined, deps: LandDeps): Promise<n
 export const cli = defineCli({
   summary:
     "Lands a session's branch on main from its own worktree. It waits for the merge lock, which the runner's merges and\n" +
-    "the cloud landings hold too, and holding it rebases the branch onto main, records and commits the changed tests' doc\n" +
-    "reads, runs `npm run verify -- --since main` once and fast-forwards main, so nothing that lands makes the check\n" +
-    "stale. Commit everything first, and run no check or rebase of your own before it. A commit made straight on main\n" +
-    `meanwhile starts another round, up to ${LANDING_TRIES}, checked only when it changed something the build reads. The wait and the\n` +
+    "the cloud landings hold too, and holding it rebases the branch onto main, runs and commits the generators that the\n" +
+    "project's settings name for after a rebase, runs their check of what the branch changed (`checks.full.since`, else\n" +
+    "`checks.full.command`) once and fast-forwards main, so nothing that lands makes the check stale. Commit everything first, and run no check or rebase of your own before it. A commit made straight on main\n" +
+    `meanwhile starts another round, up to ${LANDING_TRIES}, checked only when it changed something the check reads. The wait and the\n` +
     "check can pass 10 minutes together: run it in the background. It pushes nothing and leaves the worktree.",
   args: [{ name: "branch", optional: true, help: "the branch to land, checked out in a worktree; the current checkout's when left out" }],
   exits: {
@@ -94,8 +94,9 @@ export const cli = defineCli({
       "no worktree has the branch checked out, or its worktree has uncommitted changes",
       "the main checkout is not on main",
       "the rebase onto main conflicts (it is aborted: settle it by hand, then land again)",
-      "the changed tests' doc reads could not be recorded",
-      "`npm run verify -- --since main` failed",
+      "the project's settings (.runner/project.json) can't be used",
+      "a generator of the settings failed, or the commit of what it wrote was refused",
+      "the check failed; its output is in tmp/logs/land-check.log in the worktree",
       "`git merge --ff-only` refused, as when the main checkout holds an uncommitted edit to a file the branch changes",
       `main moved after each of the ${LANDING_TRIES} rebases`,
     ],
@@ -113,7 +114,13 @@ async function main(): Promise<void> {
     });
   }
   const root = mainOf(checkoutAt(REPO_ROOT), git);
-  process.exit(await land(args.branch, { root, cwd: REPO_ROOT, pid: process.pid, log: (line) => console.log(line), git, gitRaw, npm: npmRun, pause }));
+  const refusal = settingsRefusal(root);
+  if (refusal !== null) {
+    console.log(`land: FAIL ${refusal}`);
+    process.exit(1);
+  }
+  const project = readProjectSettings(root);
+  process.exit(await land(args.branch, { root, cwd: REPO_ROOT, pid: process.pid, log: (line) => console.log(line), git, gitRaw, project: () => project, check: (command, spec, run) => runCheck(command, spec, { ...run, env: childEnv(), track }), pause }));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) void main();

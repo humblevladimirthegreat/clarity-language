@@ -103,7 +103,7 @@ describe("run-story landing", () => {
       assert.ok(!r.w.gitCalls.some((a) => a.includes("--delete")));
       noMainRewrite(r.w.gitCalls);
     };
-    failed(stops, /^the full verify failed after the rebase onto main$/, [["watcher", "cloud-landing-begun", "merged"], ["watcher", "cloud-stopped", null]]);
+    failed(stops, /^the whole check failed after the rebase onto main$/, [["watcher", "cloud-landing-begun", "merged"], ["watcher", "cloud-stopped", null]]);
     const pushed = [["watcher", "cloud-landing-begun", "merged"], ["watcher", "cloud-landing", "merged"], ["watcher", "cloud-landing-begun", "pushed"], ["watcher", "cloud-stopped", null]];
     failed(refused.refused, REFUSED, pushed);
   });

@@ -270,9 +270,4 @@ export function blockingDirtyPaths(status: readonly { code: string; path: string
     });
 }
 
-/** Whether a change to these paths reaches the build (anything but editor notes and root Markdown). */
-export function buildReads(paths: string[]): boolean {
-  return paths.some((p) => p && !isEditorNote(p) && !/^[^/]+\.md$/.test(p));
-}
-
 export { EFFORTS, type Effort } from "./agent-words.ts";

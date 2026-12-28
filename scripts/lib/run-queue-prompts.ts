@@ -13,13 +13,19 @@ export function mergerPrompt(id: string, cwd: string, result: string): string {
   ].join("\n\n");
 }
 
-/** The run merger's one fix of the full verify that failed after the merge's rebase onto main (`queues.md#the-merge`). */
-export function verifyFixPrompt(id: string, cwd: string, result: string): string {
+/** The check that failed at the merge, for its fix's prompt: its command line, when it ran, its log and the result it may have written (both from the worktree), and the project's narrower checks as command lines, null for one it has not. */
+export type FailedCheck = { what: string; at: string; log: string; result: string; quick: string | null; rerun: string | null };
+
+/** The run merger's one fix of a check that failed at the merge (`queues.md#the-merge`). */
+export function checkFixPrompt(id: string, cwd: string, result: string, check: FailedCheck): string {
+  const narrower = [check.quick, check.rerun].filter((command) => command !== null).map((command) => `\`${command}\``);
   return [
-    `\`${runBranch(id)}\` is rebased onto \`main\` in the run worktree \`${cwd}\`, and the full \`npm run verify\` then failed: fix, once, what \`main\`'s changes met in this branch's work (a type check \`main\` turned on, a function it renamed, a section it moved). This replaces the rebase your definition describes.`,
-    "- Read the new errors in `tmp/logs/verify-last.log` (`npm run verify -- --last`), and fix each on the run branch with the smallest change that keeps both sides' intent.",
-    "- Check each with the `rerun:` line the verify printed, or `npm run verify -- --changed`; do not run the full verify, which the queue runs after you.",
-    `- Commit your fixes with a message that starts \`${id}:\` and names the verify after the rebase, then the attribution line.`,
+    `\`${runBranch(id)}\` is rebased onto \`main\` in the run worktree \`${cwd}\`, and \`${check.what}\` then failed ${check.at}: fix, once, what \`main\`'s changes met in this branch's work (a type check \`main\` turned on, a function it renamed, a section it moved), or what the branch's own work left. This replaces the rebase your definition describes.`,
+    `- Read what failed in \`${check.log}\`, and in \`${check.result}\` when the check wrote its errors there, and fix each on the run branch with the smallest change that keeps both sides' intent.`,
+    narrower.length
+      ? `- Check each with ${narrower.join(" or ")}; do not run \`${check.what}\`, which the queue runs after you.`
+      : `- Do not run \`${check.what}\`, which the queue runs after you.`,
+    `- Commit your fixes with a message that starts \`${id}:\` and names the check, then the attribution line.`,
     "- When a fix would mean choosing between two rules, readings or teachings, or changing what the story built, change nothing and report `stopped`.",
     `Your last act writes \`${result}\`: \`{ "outcome": "fixed" }\`, or \`{ "outcome": "stopped", "note": "the error, and the choice it needs" }\`.`,
   ].join("\n\n");

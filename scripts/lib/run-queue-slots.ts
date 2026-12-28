@@ -20,6 +20,7 @@ import type { MarkKey } from "./runner-settings-commands.ts";
 import { startHold } from "./runner-stops.ts";
 import type { QueueRun } from "../run-queue.ts";
 import { mergeAttributes, REPO_DRIVERS } from "../merge-drivers/attributes.ts";
+import { globMatch } from "./path-patterns.ts";
 
 // ── Hubs ──
 
@@ -74,29 +75,6 @@ const literalPrefix = (pattern: string): string => {
 
 /** Whether a footprint entry or hub names a folder or a glob rather than one file. */
 const isWide = (entry: string): boolean => entry.includes("*") || entry.endsWith("/");
-
-/**
- * Whether `pattern` matches the file `path`: `**` matches any characters (`**` followed by `/` also matches no
- * folder at all), `*` any characters but `/`, and a trailing `/` makes the pattern a folder prefix.
- */
-export function globMatch(pattern: string, path: string): boolean {
-  const folder = pattern.endsWith("/");
-  let re = "";
-  for (let i = 0; i < pattern.length; i++) {
-    const c = pattern[i]!;
-    if (c === "*" && pattern[i + 1] === "*") {
-      if (pattern[i + 2] === "/") {
-        re += "(?:.*/)?";
-        i += 2;
-      } else {
-        re += ".*";
-        i += 1;
-      }
-    } else if (c === "*") re += "[^/]*";
-    else re += c.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
-  }
-  return new RegExp(`^${re}${folder ? "" : "$"}`).test(path);
-}
 
 /**
  * Whether the footprint entry or changed file `entry` touches `hub`. A file touches a hub that matches it; a folder

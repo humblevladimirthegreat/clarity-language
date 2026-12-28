@@ -53,7 +53,7 @@
 {"act":"check","call":10,"in":"run/alpha","script":"verify","args":[]}
 {"event":"answered","call":10,"result":{"exit":1}}
 {"act":"record","command":{"kind":"spend-recorded","id":"alpha","spent":{"step":"rebase","before":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"after":{"used":10,"resets_at":"1970-01-01T00:00:01.000Z"},"usd":0}}}
-{"act":"record","command":{"kind":"stopped","id":"alpha","reason":"the full verify failed after the rebase onto main, and failed again after the run merger's fix; see tmp/logs/verify-last.log in the run worktree"}}
+{"act":"record","command":{"kind":"stopped","id":"alpha","reason":"the whole check failed after the rebase onto main, and failed again after the run merger's fix; see tmp/logs/merge-verify.log in the run worktree"}}
 {"act":"waiting","for":"idle","on":true}
 {"event":"signal"}
 {"event":"poll-due","of":"slots"}

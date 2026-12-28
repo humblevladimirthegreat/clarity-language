@@ -165,7 +165,7 @@ describe("optimize", () => {
   it("fails when the verify after the rebase fails, or the merge would overwrite a dirty path", async () => {
     const failed = (await replayAsync(SCENES, "verifyFails")).result;
     assert.equal(failed.code, 1);
-    assert.match(failed.fake.lines[0]!, new RegExp(`^optimize: FAIL npm run verify -- --since ${failed.base} failed .*; left branch opt/alpha`));
+    assert.match(failed.fake.lines[0]!, new RegExp(`^optimize: FAIL npm run -s verify -- --since ${failed.base} failed .*; left branch opt/alpha`));
     const dirty = (await replayAsync(SCENES, "dirty")).result;
     assert.equal(dirty.code, 1);
     assert.deepEqual(dirty.fake.lines, [
@@ -177,7 +177,7 @@ describe("optimize", () => {
   it("records the changed tests' doc reads and commits the record alone before it merges", async () => {
     const { code, fake } = (await replayAsync(SCENES, "recordsReads")).result;
     assert.equal(code, 0);
-    const commit = fake.gitCalls.indexOf("wt: commit -q -m optimization: record the changed tests' doc reads -- scripts/lib/test-doc-reads.json");
+    const commit = fake.gitCalls.indexOf("wt: commit -q -m optimization: npm run -s test-doc-reads -- --write --since main -- scripts/lib/test-doc-reads.json");
     assert.ok(commit > 0 && commit < fake.gitCalls.indexOf("root: merge --ff-only opt/alpha"), fake.gitCalls.join("\n"));
   });
 

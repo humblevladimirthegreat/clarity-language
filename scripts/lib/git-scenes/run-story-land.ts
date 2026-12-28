@@ -395,7 +395,7 @@ export const SCENES = defineScenes("run-story-land", {
     const l = begin(c, ["aaa"]);
     copied(l);
     moveRun(l, "aaa");
-    const w = world(l, { mergeFn: async () => "the full verify failed after the rebase onto main" });
+    const w = world(l, { mergeFn: async () => "the whole check failed after the rebase onto main" });
     const before = count(l.root);
     const code = await landStory(l.root, "w", w.deps);
     return { code, w, events: events(l.root, before), cloud: cloudOf(l.root, "w") };
@@ -485,7 +485,7 @@ export const SCENES = defineScenes("run-story-land", {
     const mergeFn = async () => {
       const sent = storeFor(l.root).apply({ kind: "spend-recorded", id: "w", spent: OPTIMIZE }, "watcher");
       if (!sent.ok) throw new Error(sent.refusal);
-      return "the full verify failed after the rebase onto main";
+      return "the whole check failed after the rebase onto main";
     };
     const first = world(l, { mergeFn });
     const stopped = { code: await landStory(l.root, "w", first.deps), spent: spentOf(l.root) };

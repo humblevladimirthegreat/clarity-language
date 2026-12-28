@@ -24,8 +24,8 @@ import { SEED_VERSION, seedPriority, seedRoot, seedSettings, seedState } from ".
 import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicPath, PLANS_ACTIVE_DIR, runRecordFile, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
-import { type CommandValues, fillCommand } from "./project-checks.ts";
-import { parseProjectSettings, type settingsSchema } from "./project-settings.ts";
+import { type CheckRun, type CommandValues, fillCommand } from "./project-checks.ts";
+import { parseProjectSettings, type ProjectSettings, type settingsSchema } from "./project-settings.ts";
 import { npmScript } from "./run-recording-world.ts";
 import { type AgentLaunch, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
 import { endTrimmed, type GitResult, type GitRun } from "./git-run.ts";
@@ -347,6 +347,21 @@ export const WORLD_PROJECT: World["project"] = {
     rerun: { command: ["npm", "run", "-s", "test", "--", "{files}"] },
   },
 };
+
+/** The settings of a project whose landings record what the changed tests read after a rebase, as this repo's do. */
+export const LANDING_PROJECT: ProjectSettings = parseProjectSettings(
+  JSON.stringify({
+    ...WORLD_PROJECT,
+    generators: { afterRebase: [{ command: ["npm", "run", "-s", "test-doc-reads", "--", "--write", "--since", "{main}"], writes: ["scripts/lib/test-doc-reads.json"] }] },
+  }),
+);
+
+/** The npm script and its arguments that a landing's `check` was asked to run, its placeholders filled in. */
+export function askedScript(command: readonly string[], run: CheckRun): string[] {
+  const asked = npmScript(fillCommand(command, { worktree: run.cwd, ...run.values }));
+  if (asked === null) throw new Error(`no npm script: ${command.join(" ")}`);
+  return [asked.script, ...asked.args];
+}
 
 /** Leaves the packages of `checkout` as `npm ci` does: a folder for each its lockfile names, and npm's record of them. */
 export function installPackages(checkout: string): void {

@@ -9,7 +9,7 @@ import { basename, dirname, join } from "node:path";
 import { explainNext, loadBacklog, next } from "./lib/backlog.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, epicFile, epicPath, runStateDir, STORIES_DIR, storyFile, storyId, phaseName } from "./lib/plan-paths.ts";
 import { agentArgs, type AgentLaunch } from "./lib/run-queue-procs.ts";
-import { backlogSpentLine, blockingDirtyPaths, buildReads, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
+import { backlogSpentLine, blockingDirtyPaths, defaultCeiling, reportOutcome, remainingLine, storySpentLine, type StepReading } from "./lib/run-queue-state.ts";
 import { countMerge, MERGE_REBASES, type PhaseLaunch } from "./lib/run-queue-phases.ts";
 import { phaseArgs } from "./lib/run-queue-procs.ts";
 import { verifyErrors, writeVerifyResult } from "./lib/verify-result.ts";
@@ -92,11 +92,6 @@ describe("run-queue state", () => {
     assert.deepEqual(blockingDirtyPaths(notes, "p", "edits `docs/meta/named.md`"), ["docs/backlog/epics/p.md", "src/a.ts", "docs/meta/named.md"]);
     const status = entries(" M docs/plans/run-state/p/record.json", "?? docs/plans/run-state/p/cloud.log", " M docs/plans/run-state/q/record.json", " M docs/backlog/stories/p.state.json", "R  src/c.ts");
     assert.deepEqual(blockingDirtyPaths(status, "p", ""), ["docs/plans/run-state/q/record.json", "docs/backlog/stories/p.state.json", "src/c.ts"]);
-  });
-
-  it("knows which changes reach the build", () => {
-    assert.equal(buildReads(["docs/meta/a.md", "README.md", "docs/backlog/x.md"]), false);
-    assert.equal(buildReads(["docs/grammar/a.md"]), true);
   });
 });
 

@@ -5,7 +5,7 @@ What the queue runner may not take for granted about the repo it runs is in one 
 - **A missing setting.** One with a default may be left out. Without a required one (`version`, `name`, `checks.full.command`), or with a key the schema doesn't know, the runner refuses to start and names it.
 - **Whose file counts.** The runner reads the main checkout's file, never that of a branch it checks, so no branch changes its own gate.
 - **When a change takes effect.** The file counts as the runner's code, so a change on `main` takes effect at the next [reload](procedures/queues.md#reload).
-- **What reads it so far:** the launch's check, the gate, and the merge's whole check. `land`, a new worktree, the areas and the rest still use constants in the code, and a test keeps the two the same.
+- **What reads it so far:** the launch's check, the gate, the merge, `land` and `optimize`. A new worktree, the areas and the rest still use constants in the code, and a test keeps the two the same.
 
 ## The settings
 
@@ -26,7 +26,7 @@ What the queue runner may not take for granted about the repo it runs is in one 
 | `worktrees.unitIgnores` | none | the files whose uncommitted change doesn't keep a leaf's worktree from being made |
 | `checks` | `checks.full` is required | [the checks](#checks) |
 | `generators.afterUnitMerge` | none | commands run in order once a leaf's commits are on the story's branch |
-| `generators.afterRebase` | none | commands run after `land`'s rebase, before its check |
+| `generators.afterRebase` | none | commands run after the rebase of `land` and `optimize`, before their check |
 
 In a pattern, a `/` at the end makes a folder, `*` matches any characters but `/`, and `**` any at all. The output of each generator is committed alone. Its `command` is as a check's; with `paths` it runs only when one of them changed, and `writes` names the files to commit.
 
@@ -42,13 +42,14 @@ A check is a command line, run in a worktree. It passed when it exits 0. An exit
 | `checks.full` | the gate after a phase, and the merge | the runner refuses to start |
 | `checks.failures` | after a failed `full`: prints what failed, one a line, as a file, or a file, a tab and the test's name | the whole failure is one item |
 | `checks.rerun` | runs the failed files again, on the branch and on the main branch's commit; needs `failures` | `full` runs on the main branch's commit |
-| `checks.extra` | a list: each runs at the merge after `full`, when the branch changes one of its `paths`; `name` is what the log calls it | none |
+| `checks.extra` | a list: each runs once at the merge, after a `full` the merge owes, when the branch changes one of its `paths`, and again after a rebase or a fix that brings something new; `name` is what the log calls it | none |
 
 - **`full` in parts.** `gate` lists the command lines that the gate runs in place of `command`, in turn. `since` is a narrower check from `{since}` on, for a merge whose earlier round passed the whole check, and for `land`. `ignores` names the paths that `full` doesn't read: a rebase that brings changes to these alone needs no new check.
 - **How a check runs.** Each has a `weight`, `light` by default; `heavy` takes one of the [machine's slots](procedures/slots.md#slots), so a command that takes one itself stays `light`. `minutes` is its time limit, 120 by default, and `env` adds variables to its environment, whose values may hold placeholders.
 - **Placeholders.** `{main}`, `{worktree}`, `{since}`, `{log}` and `{result}` each stand for one value, and `{files}`, alone in its argument, becomes one argument for each file. A command line is a list of arguments that no shell reads, so a path with a space, a quote or a `$` arrives as it is. The schema refuses a placeholder that a check doesn't fill in.
 - **What a check may say at `{result}`** is `checkResultSchema` in `scripts/lib/project-checks.ts`: the new errors with their files, whether it took over an earlier pass, and whether that pass stands for the whole of `full`. The [gate](procedures/queues.md#the-gate) goes by it. An error marked `later` is left to the next command of `gate`, which finds it too, and one marked `always` counts whoever owns its files.
-- **When a check failed without a result,** the gate asks `failures` for a list, and drops what passes on a `rerun` or fails on the main branch too. Only `failures`' stdout counts. An empty list, or an exit of 69, 124 (its time ran out), 126 or 127 (it could not start), fails the gate as it stands, since it says nothing of the code.
+- **When a check fails at the merge,** the run merger fixes it once and it runs again; a second failure stops the story.
+- **When a check failed at the gate without a result,** the gate asks `failures` for a list, and drops what passes on a `rerun` or fails on the main branch too. Only `failures`' stdout counts. An empty list, or an exit of 69, 124 (its time ran out), 126 or 127 (it could not start), fails the gate as it stands, since it says nothing of the code.
 
 ## Changing the settings' shape
 <a id="changing-the-shape"></a>

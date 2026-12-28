@@ -9,6 +9,7 @@ import { writeFileSync } from "node:fs";
 import { land } from "../../land.ts";
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
+import { askedScript, LANDING_PROJECT } from "../run-queue-world.ts";
 
 const WT = ".claude/worktrees/topic";
 const BASE = { files: { ".gitignore": "tmp/\n.claude/worktrees/\n", "scripts/x.ts": "x\n", "TODO.md": "todo\n" } };
@@ -36,11 +37,13 @@ async function landing(c: SceneContext, opts: { named?: string; from?: string; d
     log: (line) => lines.push(line),
     git: logged(c.git),
     gitRaw: logged(c.gitRaw),
-    npm: async (_cwd, script, ...args) => {
-      npm.push([script, ...args].join(" "));
-      if (script !== "verify") return true;
+    project: () => LANDING_PROJECT,
+    check: async (command, _spec, run) => {
+      const asked = askedScript(command, run);
+      npm.push(asked.join(" "));
+      if (asked[0] !== "verify") return 0;
       opts.during?.(++checks);
-      return !opts.red;
+      return opts.red ? 1 : 0;
     },
     pause: () => {},
   });

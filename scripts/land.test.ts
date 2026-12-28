@@ -6,6 +6,7 @@ import { land } from "./land.ts";
 import { replayAsync } from "./lib/git-replay.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { SCENES } from "./lib/git-scenes/land.ts";
+import { LANDING_PROJECT } from "./lib/run-queue-world.ts";
 import { mergeLockPath } from "./lib/runner-lock.ts";
 
 const RECORD = "test-doc-reads --write --since main";
@@ -32,7 +33,7 @@ describe("land", () => {
   it("lands nothing, and frees the lock, when the check fails or the rebase conflicts", async () => {
     const red = await replayAsync(SCENES, "red");
     assert.equal(red.result.code, 1);
-    assert.match(red.result.lines[0]!, /^land: FAIL npm run verify -- --since main failed .*; nothing landed, and the merge lock is free; topic is in /);
+    assert.match(red.result.lines[0]!, /^land: FAIL npm run -s verify -- --since main failed after the rebase onto main; see tmp\/logs\/land-check\.log in the worktree; nothing landed, and the merge lock is free; topic is in /);
     const conflict = await replayAsync(SCENES, "conflict");
     assert.equal(conflict.result.code, 1);
     assert.match(conflict.result.lines[0]!, /^land: FAIL the rebase onto main conflicts; it was aborted: run `git rebase main` in the worktree/);
@@ -55,7 +56,7 @@ describe("land", () => {
     const git: GitRun = (_cwd, ...args) => assert.fail(`git ${args.join(" ")}`);
     for (const branch of ["run/alpha", "opt/alpha", "unit/a.U1"]) {
       const lines: string[] = [];
-      const code = await land(branch, { root: "/r", cwd: "/r", pid: 1, log: (l) => lines.push(l), git, gitRaw: git, npm: () => assert.fail("npm"), pause: () => {} });
+      const code = await land(branch, { root: "/r", cwd: "/r", pid: 1, log: (l) => lines.push(l), git, gitRaw: git, project: () => LANDING_PROJECT, check: () => assert.fail("a check"), pause: () => {} });
       assert.deepEqual([code, lines.length, lines[0]!.startsWith(`land: FAIL ${branch}: `)], [1, 1, true]);
     }
   });
