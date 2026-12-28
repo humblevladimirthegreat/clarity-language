@@ -48,6 +48,8 @@ import { readStatus, type StatusEntry, statusEntries } from "./lib/git-status.js
 import { handoffIssues } from "./lib/handoff-check.js";
 import { gateRel } from "./lib/phase-gate.js";
 import { parseStoryFile } from "./lib/backlog-files.ts";
+import { commandText, fillCommand } from "./lib/project-checks.ts";
+import { type ProjectSettings, readProjectSettings } from "./lib/project-settings.ts";
 import { planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.js";
 import { endFields, startFields } from "./lib/run-line.js";
 import { contextTokens, DEFAULT_CONTEXT_THRESHOLD, isModelWord, MODEL_OVERRIDES_ENV, type ModelOverrides, modelOverridesEnv, parseModelOverride } from "./lib/run-queue-settings.js";
@@ -176,8 +178,8 @@ export const cli = defineCli({
     "fix-gate": {
       type: "boolean",
       help:
-        "the prompt asks the owner to fix what the runner's gate after the handoff found (a failing full\n" +
-        "`npm test`, new verify errors in closed files), naming the issues the runner left in\n" +
+        "the prompt asks the owner to fix what the runner's gate after the handoff found (failing tests,\n" +
+        "new errors of the project's check in closed files), naming the issues the runner left in\n" +
         "tmp/state/full-runs/<story>-phase-<N>-gate.txt (scripts/lib/phase-gate.ts); the runner's one fix of a failed gate",
     },
     model: {
@@ -347,12 +349,16 @@ export function handoffRel(name: string): string {
  * fresh phase, a rest and either fix alike), its session id, and its report's path. A rest under `--ended` adds that
  * the phase ended partway and names each file in `args.changed` and each unit worktree in `args.left`.
  * `issues` are the handoff check's issues now (with `--fix-handoff`), or the runner's gate's (with `--fix-gate`).
+ * `project` is the settings of the checkout the owner works in, whose checks the prompt names.
  * `reportPath` is where the launcher looks for the report: a session launch passes its absolute path, since the driver
  * session's own checkout is not the run worktree the launcher checks.
  */
-export function buildPrompt(args: ConductArgs, session: string, started: Date = new Date(), issues: string[] = [], reportPath: string = reportRel(args.name, args.phase)): string {
+export function buildPrompt(project: Pick<ProjectSettings, "checks" | "mainBranch">, args: ConductArgs, session: string, started: Date = new Date(), issues: string[] = [], reportPath: string = reportRel(args.name, args.phase)): string {
   const story = `${STORIES_DIR}/${args.name}.md`;
   const handoff = handoffRel(args.name);
+  const { quick, full } = project.checks;
+  const { mainBranch: main } = project;
+  const asked = (command: readonly string[]): string => `\`${commandText(fillCommand(command, { main, since: main, worktree: ".", result: tmpRel("state", "check-result.json"), files: ["FILE"] }))}\``;
   const final = args.cut
     ? ` The user cut this story (\`npm run backlog -- cut\`): ${args.cut}. This is its final phase, whatever the \`phaseCap\`: start no new cluster, and end the phase at a landable cut (the one the handoff's **Landable cut:** line names, or the end of the cluster under way when that is nearer), ${cutRestText(args.cutRest)} When the Definition of Done already holds, report \`DONE\` with no split. The cut is taught in \`final-phase.md#cap-cut\` (\`npm run -s procedure -- final-phase cap-cut --no-core\`).`
     : args.final
@@ -364,8 +370,9 @@ export function buildPrompt(args: ConductArgs, session: string, started: Date = 
     return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase's handoff \`${handoff}\` fails the handoff check (\`${check}\`): ${issues.length ? issues.join("; ") : "rerun the check to see why"}. Fix the handoff alone, from the phase's commits and the story, so the check passes, commit it, and report \`HANDOFF\`.${final} ${report}`;
   }
   if (args.fixGate) {
-    const found = issues.length ? issues.join("; ") : `the runner left no issues in \`${gateRel(args.name, args.phase)}\`; rerun the full \`npm test\` and \`npm run verify -- --since main --reuse\` to see them`;
-    return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase handed off, and the runner's gate after it failed: ${found}. Fix these alone, from the phase's commits, the story and the handoff \`${handoff}\` (a new verify error counts only in a file the handoff lists under *Closed files*); check with \`npm test -- FILE\` for each failing test file and \`npm run verify -- --since main\`, commit, update the handoff if the fix changed what it says, and report \`HANDOFF\`.${final} ${report}`;
+    const found = issues.length ? issues.join("; ") : `the runner left no issues in \`${gateRel(args.name, args.phase)}\`; run ${(full.gate ?? [full.command]).map(asked).join(" and ")} to see them`;
+    const rerun = project.checks.rerun ? `${asked(project.checks.rerun.command)} for each failing test file and ` : "";
+    return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase handed off, and the runner's gate after it failed: ${found}. Fix these alone, from the phase's commits, the story and the handoff \`${handoff}\` (a new error of the check counts only in a file the handoff lists under *Closed files*); check with ${rerun}${asked(full.since ?? full.command)}, commit, update the handoff if the fix changed what it says, and report \`HANDOFF\`.${final} ${report}`;
   }
   const start =
     args.phase === "1" && !args.rest && !args.handoff
@@ -377,7 +384,9 @@ export function buildPrompt(args: ConductArgs, session: string, started: Date = 
   const rest = args.rest
     ? ` This is the rest of phase ${args.phase}: it was started before, and what it committed is on the branch. ${settled}${args.ended ? endedText(args.left ?? [], args.changed ?? []) : ""}`
     : "";
-  return `Carry out phase ${args.phase} of story \`${story}\` as its phase owner. ${start}${rest}${final} ${report}`;
+  // The commands the settings name, so that an owner in any project checks its clusters with that project's own.
+  const checks = quick ? ` This project checks a cluster with ${asked(quick.command)}, and the whole branch with ${asked(full.command)}.` : ` This project checks a cluster, as the whole branch, with ${asked(full.command)}.`;
+  return `Carry out phase ${args.phase} of story \`${story}\` as its phase owner. ${start}${checks}${rest}${final} ${report}`;
 }
 
 /**
@@ -411,10 +420,10 @@ export function unitWorktreesDir(root: string, run: GitRun = git): string {
  * The `claude` arguments for one phase owner's process; `units` is the unit worktrees' folder (`unitWorktreesDir`),
  * added to the session's folders so its leaves' Bash views count as reads.
  */
-export function claudeArgs(args: LaunchArgs, session: string, started: Date = new Date(), units?: string, issues: string[] = []): string[] {
+export function claudeArgs(project: ProjectSettings, args: LaunchArgs, session: string, started: Date = new Date(), units?: string, issues: string[] = []): string[] {
   return [
     "-p",
-    buildPrompt(args, session, started, issues),
+    buildPrompt(project, args, session, started, issues),
     "--agent",
     "phase-owner",
     "--model",
@@ -438,7 +447,7 @@ export function claudeArgs(args: LaunchArgs, session: string, started: Date = ne
  * launch); the model and effort; the context threshold and the model overrides in place of their variables; the
  * report's path, the launch log and the line's key (the request id), and the HEAD at the launch.
  */
-export function phaseRequest(args: LaunchArgs, o: { id: string; cwd: string; units: string; started: Date; issues: string[]; report: string; runs: string; headStart: string | null }): LaunchRequest {
+export function phaseRequest(project: ProjectSettings, args: LaunchArgs, o: { id: string; cwd: string; units: string; started: Date; issues: string[]; report: string; runs: string; headStart: string | null }): LaunchRequest {
   return {
     schema: 1,
     id: o.id,
@@ -447,7 +456,7 @@ export function phaseRequest(args: LaunchArgs, o: { id: string; cwd: string; uni
     story: args.name,
     phase: args.phase,
     description: `${args.name} phase ${args.phase}`,
-    prompt: `${launchNote(o.cwd, o.id)}${buildPrompt(args, o.id, o.started, o.issues, o.report)}`,
+    prompt: `${launchNote(o.cwd, o.id)}${buildPrompt(project, args, o.id, o.started, o.issues, o.report)}`,
     cwd: o.cwd,
     addDirs: [o.units],
     model: args.model,
@@ -701,6 +710,9 @@ async function main(): Promise<void> {
   const start = new Date();
   const runs = tmpPath("state", "full-runs.jsonl");
   const headStart = gitHead(REPO_ROOT);
+  // The owner runs the commands of the checkout it works in, so it is told that checkout's. An unusable file ends the
+  // launch here, before its line starts.
+  const project = readProjectSettings(REPO_ROOT);
   recordStart(runs, {
     ...startFields(root, args.name, "phase"),
     proposal: `${args.name}.md`,
@@ -718,8 +730,8 @@ async function main(): Promise<void> {
   const units = unitWorktreesDir(REPO_ROOT);
   mkdirSync(units, { recursive: true });
   const launched = inSession
-    ? await launchInSession(phaseRequest(args, { id: session, cwd: REPO_ROOT, units, started: start, issues, report, runs, headStart }), log)
-    : await launchProcess(args, session, start, units, issues, log);
+    ? await launchInSession(phaseRequest(project, args, { id: session, cwd: REPO_ROOT, units, started: start, issues, report, runs, headStart }), log)
+    : await launchProcess(project, args, session, start, units, issues, log);
   const end = new Date();
   const ok = existsSync(report) && statSync(report).mtimeMs >= start.getTime();
   const reportOut = { report: reportRel(args.name, args.phase), ...reportFields(ok ? readFileSync(report, "utf8") : null) };
@@ -751,11 +763,11 @@ type Launched = { exit: number; session: string; ended: boolean; output: Record<
  * Starts the owner as a `claude -p` process and waits for it: its stdout (the JSON result) beside `log`, its stderr and
  * final text in `log`; a signal to this launcher reaches it.
  */
-async function launchProcess(args: LaunchArgs, session: string, start: Date, units: string, issues: string[], log: string): Promise<Launched> {
+async function launchProcess(project: ProjectSettings, args: LaunchArgs, session: string, start: Date, units: string, issues: string[], log: string): Promise<Launched> {
   const logFd = openSync(log, "w");
   const json = resultJsonPath(log);
   const jsonFd = openSync(json, "w");
-  const child = spawn("claude", claudeArgs(args, session, start, units, issues), { cwd: REPO_ROOT, env: claudeEnv(process.env, args.modelOverrides, args.context), stdio: ["ignore", jsonFd, logFd] });
+  const child = spawn("claude", claudeArgs(project, args, session, start, units, issues), { cwd: REPO_ROOT, env: claudeEnv(process.env, args.modelOverrides, args.context), stdio: ["ignore", jsonFd, logFd] });
   for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));
   const exit = await new Promise<number>((resolve) => {
     child.on("error", (e) => {

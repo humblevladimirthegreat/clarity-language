@@ -72,7 +72,7 @@ export const cli = defineCli({
       type: "boolean",
       help:
         "the run, in the cloud session: refuse with `payload rejected` and exit 2, before anything else, unless the line\n" +
-        "matches the payload's pattern and names a story in docs/backlog/stories/; run `npm ci` when node_modules is\n" +
+        "matches the payload's pattern and names a story in docs/backlog/stories/; run the project's setup when the clone is\n" +
         "missing; then the runner's steps on the one story, with --resume semantics (a recorded stop is cleared and\n" +
         "logged), in the clone, which is the main checkout and the run worktree at once, on `run/<id>` (from\n" +
         "`origin/run/<id>` when the branch is there, a re-fire after a lost session, else `origin/main`); push the branch\n" +
@@ -188,7 +188,7 @@ export const cli = defineCli({
     ],
     1: [
       "the routine's fire failed",
-      "in the cloud: `npm ci` failed, or `run/<id>` could not be checked out",
+      "in the cloud: the project's setup failed, or `run/<id>` could not be checked out",
       "the cloud run's child could not start",
       "a watcher on code at another store version could not start a fresh one",
     ],

@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { CliRefusal } from "../src/define-cli.mjs";
+import { parseProjectSettings } from "./lib/project-settings.ts";
 import { STORIES_DIR } from "./lib/plan-paths.ts";
 import { replay } from "./lib/git-replay.ts";
 import { SCENES } from "./lib/git-scenes/conduct.ts";
@@ -13,6 +14,20 @@ import { launchNote } from "./lib/launch-requests.ts";
 import { buildPrompt, claudeArgs, claudeEnv, CONTEXT_ENV, finishOutput, launchEffort, launchModel, ownerModel, parseArgs, parseResult, phaseIndex, phaseRequest, recordEnd, recordStart, reportFields, resultJsonPath, resultLine, versionAtLeast } from "./conduct.ts";
 
 const UUID = "00000000-0000-4000-8000-000000000000";
+
+const PROJECT = parseProjectSettings(
+  JSON.stringify({
+    version: 1,
+    name: "p",
+    mainBranch: "trunk",
+    checks: {
+      quick: { command: ["make", "quick"] },
+      full: { command: ["make", "check"], gate: [["make", "check", "FROM={main}"], ["make", "test"]], since: ["make", "check", "FROM={since}"] },
+      failures: { command: ["make", "failed", "{log}"] },
+      rerun: { command: ["make", "test", "{files}"] },
+    },
+  }),
+);
 
 describe("conduct arguments", () => {
   it("takes a story by id, file name or path, and defaults to no model, no overrides, the story's effort and a 300k context", () => {
@@ -68,7 +83,7 @@ describe("conduct arguments", () => {
     assert.deepEqual([cut.final, cut.cut], [true, "scope grew"]);
     assert.equal("cut" in parseArgs(["x", "3", "--final"]), false);
     assert.throws(() => parseArgs(["x", "3", "--cut", "scope grew"]), (e) => e instanceof CliRefusal && /goes with --final/.test(e.message));
-    const prompt = buildPrompt(cut, "00000000-0000-4000-8000-000000000000", new Date("2026-12-18T10:00:00Z"));
+    const prompt = buildPrompt(PROJECT, cut, "00000000-0000-4000-8000-000000000000", new Date("2026-12-18T10:00:00Z"));
     assert.match(prompt, /The user cut this story \(`npm run backlog -- cut`\): scope grew\. This is its final phase, whatever the `phaseCap`: start no new cluster/);
     assert.doesNotMatch(prompt, /This is the last phase the runner's `phaseCap` allows/);
     assert.match(prompt, /the rest moving into a new story, as at the phase cap\./);
@@ -78,8 +93,8 @@ describe("conduct arguments", () => {
     const UUID = "00000000-0000-4000-8000-000000000000";
     const idea = parseArgs(["x", "3", "--final", "--cut", "scope grew", "--cut-rest", "idea"]);
     assert.equal(idea.cutRest, "idea");
-    assert.match(buildPrompt(idea, UUID), /the rest cut back to an idea in `docs\/backlog\/ideas\/agent-created\/` .* names no `- Split:`/);
-    assert.match(buildPrompt(parseArgs(["x", "3", "--final", "--cut", "scope grew", "--cut-rest", "drop"]), UUID), /the rest dropped, with no new story and no idea/);
+    assert.match(buildPrompt(PROJECT, idea, UUID), /the rest cut back to an idea in `docs\/backlog\/ideas\/agent-created\/` .* names no `- Split:`/);
+    assert.match(buildPrompt(PROJECT, parseArgs(["x", "3", "--final", "--cut", "scope grew", "--cut-rest", "drop"]), UUID), /the rest dropped, with no new story and no idea/);
     assert.throws(() => parseArgs(["x", "3", "--final", "--cut-rest", "idea"]), (e) => e instanceof CliRefusal && /goes with --cut/.test(e.message));
     assert.throws(() => parseArgs(["x", "3", "--final", "--cut", "r", "--cut-rest", "story"]), CliRefusal);
   });
@@ -97,30 +112,36 @@ describe("conduct arguments", () => {
     const started = new Date("2026-11-25T18:03:19.490Z");
     const report = `Your session id is \`${UUID}\`; write your report to \`tmp/state/full-runs/x-phase-1.md\`, its first line \`DONE\`, \`HANDOFF\` or \`PARKED\`. You started at 2026-11-25T18:03:19.490Z.`;
     assert.equal(
-      buildPrompt(parseArgs(["x", "1"]), UUID, started),
-      `Carry out phase 1 of story \`docs/backlog/stories/x.md\` as its phase owner. No handoff exists yet: map the story and write the handoff at \`docs/plans/active/x.md\` before your first edit, with the decisions it leaves open. ${report}`,
+      buildPrompt(PROJECT, parseArgs(["x", "1"]), UUID, started),
+      `Carry out phase 1 of story \`docs/backlog/stories/x.md\` as its phase owner. No handoff exists yet: map the story and write the handoff at \`docs/plans/active/x.md\` before your first edit, with the decisions it leaves open. This project checks a cluster with \`make quick\`, and the whole branch with \`make check\`. ${report}`,
     );
-    assert.match(buildPrompt(parseArgs(["x", "2"]), UUID, started), /as its phase owner\. Start from the handoff at `docs\/plans\/active\/x\.md` and the commits before it\. Your session id/);
-    const rest = buildPrompt(parseArgs(["x", "1", "--rest"]), UUID, started);
+    assert.match(buildPrompt(PROJECT, parseArgs(["x", "2"]), UUID, started), /as its phase owner\. Start from the handoff at `docs\/plans\/active\/x\.md` and the commits before it\. This project checks/);
+    const rest = buildPrompt(PROJECT, parseArgs(["x", "1", "--rest"]), UUID, started);
     assert.match(rest, /Start from the handoff .* This is the rest of phase 1: .* recorded in the story file under its \*\*User decision\*\* line\./);
-    assert.match(buildPrompt({ ...parseArgs(["x", "1"]), handoff: true }, UUID, started), /as its phase owner\. Start from the handoff at `docs\/plans\/active\/x\.md` and the commits before it\. Your session id/);
-    const restHandoff = buildPrompt({ ...parseArgs(["x", "2", "--rest"]), handoff: true }, UUID, started);
+    assert.match(buildPrompt(PROJECT, { ...parseArgs(["x", "1"]), handoff: true }, UUID, started), /as its phase owner\. Start from the handoff at `docs\/plans\/active\/x\.md` and the commits before it\. This project checks/);
+    const restHandoff = buildPrompt(PROJECT, { ...parseArgs(["x", "2", "--rest"]), handoff: true }, UUID, started);
     assert.match(restHandoff, /This is the rest of phase 2: .* recorded under its \*\*User decision\*\* line, in the handoff's \*\*Decisions for the user\*\* or the story file's \*\*Open decisions\*\*\. Your session id/);
-    const fix = buildPrompt(parseArgs(["x", "2", "--fix-handoff"]), UUID, started, ["no section *Facts*", "`a.ts` is under both"]);
+    const fix = buildPrompt(PROJECT, parseArgs(["x", "2", "--fix-handoff"]), UUID, started, ["no section *Facts*", "`a.ts` is under both"]);
     assert.match(fix, /^You are the phase owner of phase 2 of story `docs\/backlog\/stories\/x\.md`\. The phase's handoff `docs\/plans\/active\/x\.md` fails the handoff check \(`npm run -s handoff-check -- docs\/plans\/active\/x\.md docs\/backlog\/stories\/x\.md`\): no section \*Facts\*; `a\.ts` is under both\. Fix the handoff alone/);
-    const gate = buildPrompt(parseArgs(["x", "2", "--fix-gate"]), UUID, started, ["the full `npm test` fails: ✖ a test"]);
-    assert.match(gate, /^You are the phase owner of phase 2 of story `docs\/backlog\/stories\/x\.md`\. The phase handed off, and the runner's gate after it failed: the full `npm test` fails: ✖ a test\. Fix these alone/);
-    assert.match(buildPrompt(parseArgs(["x", "2", "--fix-gate"]), UUID, started), /the runner left no issues in `tmp\/state\/full-runs\/x-phase-2-gate\.txt`/);
+    const gate = buildPrompt(PROJECT, parseArgs(["x", "2", "--fix-gate"]), UUID, started, ["`make test` fails: ✖ a test"]);
+    assert.match(gate, /^You are the phase owner of phase 2 of story `docs\/backlog\/stories\/x\.md`\. The phase handed off, and the runner's gate after it failed: `make test` fails: ✖ a test\. Fix these alone/);
+    assert.match(buildPrompt(PROJECT, parseArgs(["x", "2", "--fix-gate"]), UUID, started), /the runner left no issues in `tmp\/state\/full-runs\/x-phase-2-gate\.txt`; run `make check FROM=trunk` and `make test` to see them\. .* check with `make test FILE` for each failing test file and `make check FROM=trunk`, commit/);
+  });
+
+  it("has an owner check its clusters as the whole branch when the settings name the whole check alone", () => {
+    const alone = parseProjectSettings(JSON.stringify({ version: 1, name: "p", checks: { full: { command: ["make", "check"] } } }));
+    assert.match(buildPrompt(alone, parseArgs(["x", "2"]), UUID), /This project checks a cluster, as the whole branch, with `make check`\./);
+    assert.match(buildPrompt(alone, parseArgs(["x", "2", "--fix-gate"]), UUID), /; run `make check` to see them\. .*; check with `make check`, commit/);
   });
 
   it("adds the last phase's note under --final, to a fresh phase, a rest and either fix, before the report line", () => {
     const started = new Date("2026-11-25T18:03:19.490Z");
     const note = /This is the last phase the runner's `phaseCap` allows: .* `final-phase\.md#cap-cut` \(`npm run -s procedure -- final-phase cap-cut --no-core`\)\. Your session id/;
     for (const flags of [[], ["--rest"], ["--fix-handoff"], ["--fix-gate"]]) {
-      assert.match(buildPrompt(parseArgs(["x", "2", ...flags, "--final"]), UUID, started), note, flags.join(" "));
-      assert.doesNotMatch(buildPrompt(parseArgs(["x", "2", ...flags]), UUID, started), /phaseCap|cap-cut/, flags.join(" "));
+      assert.match(buildPrompt(PROJECT, parseArgs(["x", "2", ...flags, "--final"]), UUID, started), note, flags.join(" "));
+      assert.doesNotMatch(buildPrompt(PROJECT, parseArgs(["x", "2", ...flags]), UUID, started), /phaseCap|cap-cut/, flags.join(" "));
     }
-    assert.match(buildPrompt(parseArgs(["x", "2", "--rest", "--final"]), UUID, started), /\*\*User decision\*\* line\. This is the last phase/);
+    assert.match(buildPrompt(PROJECT, parseArgs(["x", "2", "--rest", "--final"]), UUID, started), /\*\*User decision\*\* line\. This is the last phase/);
   });
 
   it("builds a session launch's request with every field: the prompt with its note, the context and model overrides in place of the environment", () => {
@@ -129,7 +150,7 @@ describe("conduct arguments", () => {
     const id = "x-phase-owner-p2-ab12cd34";
     const cwd = "/r/.claude/worktrees/x";
     const paths = { report: `${cwd}/tmp/state/full-runs/x-phase-2.md`, runs: `${cwd}/tmp/state/full-runs.jsonl` };
-    assert.deepEqual(phaseRequest(args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: "abc123" }), {
+    assert.deepEqual(phaseRequest(PROJECT, args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: "abc123" }), {
       schema: 1,
       id,
       role: "phase-owner",
@@ -137,7 +158,7 @@ describe("conduct arguments", () => {
       story: "x",
       phase: "2",
       description: "x phase 2",
-      prompt: `${launchNote(cwd, id)}${buildPrompt(args, id, started, [], paths.report)}`,
+      prompt: `${launchNote(cwd, id)}${buildPrompt(PROJECT, args, id, started, [], paths.report)}`,
       cwd,
       addDirs: ["/r/tmp/worktrees"],
       model: "fable",
@@ -151,18 +172,18 @@ describe("conduct arguments", () => {
       headStart: "abc123",
       start: started.toISOString(),
     });
-    assert.deepEqual(phaseRequest({ ...args, modelOverrides: {} }, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).modelOverrides, {}, "none: an empty object");
-    assert.match(phaseRequest(args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /write your report to `\/r\/\.claude\/worktrees\/x\/tmp\/state\/full-runs\/x-phase-2\.md`/);
-    assert.doesNotMatch(phaseRequest(args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /cap-cut/);
+    assert.deepEqual(phaseRequest(PROJECT, { ...args, modelOverrides: {} }, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).modelOverrides, {}, "none: an empty object");
+    assert.match(phaseRequest(PROJECT, args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /write your report to `\/r\/\.claude\/worktrees\/x\/tmp\/state\/full-runs\/x-phase-2\.md`/);
+    assert.doesNotMatch(phaseRequest(PROJECT, args, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /cap-cut/);
     const last = { ...args, final: true };
-    assert.match(phaseRequest(last, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /This is the last phase the runner's `phaseCap` allows: .* `final-phase\.md#cap-cut`/);
+    assert.match(phaseRequest(PROJECT, last, { id, cwd, units: "/r/tmp/worktrees", started, issues: [], ...paths, headStart: null }).prompt, /This is the last phase the runner's `phaseCap` allows: .* `final-phase\.md#cap-cut`/);
   });
 
   it("builds the staging path and the claude flags, with the phase-owner agent", () => {
     const args = { ...parseArgs(["full-run-costs", "2"]), effort: "high", model: "opus" };
-    const flags = claudeArgs(args, UUID);
+    const flags = claudeArgs(PROJECT, args, UUID);
     assert.deepEqual([flags[0], ...flags.slice(2)], ["-p", "--agent", "phase-owner", "--model", "opus", "--effort", "high", "--permission-mode", "auto", "--strict-mcp-config", "--output-format", "json", "--session-id", UUID]);
-    assert.deepEqual(claudeArgs(args, UUID, new Date(), "/repo/tmp/worktrees").slice(-2), ["--add-dir", "/repo/tmp/worktrees"]);
+    assert.deepEqual(claudeArgs(PROJECT, args, UUID, new Date(), "/repo/tmp/worktrees").slice(-2), ["--add-dir", "/repo/tmp/worktrees"]);
   });
 
   it("puts the unit worktrees' folder in the main checkout's tmp/worktrees, from a run worktree or the main checkout", () => {
@@ -182,13 +203,13 @@ describe("conduct arguments", () => {
     assert.equal(ended.ended, true);
     const kept = "The phase ended partway, with no report: the run worktree is as it was left, with uncommitted edits in 3 files that were never checked: `src/a.ts`, `src/b.ts` (new), `src/c.ts` (deleted).";
     const changed = [{ code: " M", path: "src/a.ts" }, { code: "??", path: "src/b.ts" }, { code: " D", path: "src/c.ts" }];
-    const with2 = buildPrompt({ ...ended, left: result, changed }, UUID, started);
+    const with2 = buildPrompt(PROJECT, { ...ended, left: result, changed }, UUID, started);
     const rest = "This is the rest of phase 2: it was started before, and what it committed is on the branch. A decision the user settled is recorded in the story file under its **User decision** line.";
     const units = "Its leaves left these unit worktrees: `tmp/worktrees/a.C1` on `unit/a.C1`, uncommitted changes; `tmp/worktrees/a.C2` on `unit/a.C2`, clean. Take up each as it stands, continuing or relaunching that leaf from it, and remove none; `conducting.md#resuming` has the rule.";
     assert.equal(with2.slice(with2.indexOf("This is the rest"), with2.indexOf(" Your session id")), `${rest} ${kept} ${units}`);
-    const none = buildPrompt(ended, UUID, started);
+    const none = buildPrompt(PROJECT, ended, UUID, started);
     assert.equal(none.slice(none.indexOf("The phase ended"), none.indexOf(" Your session id")), "The phase ended partway, with no report: the run worktree holds no uncommitted edit. Its leaves left no unit worktree. `conducting.md#resuming` has the rule.");
-    const many = buildPrompt({ ...ended, changed: Array.from({ length: 32 }, (_, i) => ({ code: " M", path: `f${i}` })) }, UUID, started);
+    const many = buildPrompt(PROJECT, { ...ended, changed: Array.from({ length: 32 }, (_, i) => ({ code: " M", path: `f${i}` })) }, UUID, started);
     assert.match(many, /in 32 files that were never checked: `f0`, .*`f29`, and 2 more \(`git status --short`\)\. Its leaves/);
     assert.equal("ended" in parseArgs(["a", "2", "--rest"]), false);
     assert.throws(() => parseArgs(["a", "2", "--ended"]), (e) => e instanceof CliRefusal && /goes with --rest/.test(e.message));
