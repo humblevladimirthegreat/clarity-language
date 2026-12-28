@@ -227764,5 +227764,545 @@
       "id": "cache-folders-listed-by-git",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-28T22:59:53.213Z",
+    "by": "watcher",
+    "command": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "cloud-copied",
+      "life": {
+        "costs": [
+          {
+            "model": "opus",
+            "phase": "1",
+            "units": 0,
+            "usd": 7.34
+          }
+        ],
+        "finished": [
+          "1"
+        ],
+        "phase": "2",
+        "phases": [
+          "1",
+          "2"
+        ],
+        "place": "rebasing",
+        "rest": false,
+        "sessions": [
+          "3c47ed23-3cd8-45e7-bd9c-f7365465081f"
+        ],
+        "spent": [
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "cells": {
+              "opus/process": 7.34
+            },
+            "id": "runner-1",
+            "model": "opus",
+            "step": "phase 1",
+            "usd": 7.34
+          },
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "id": "runner-2",
+            "step": "rebase before phase 2",
+            "usd": 0
+          }
+        ],
+        "status": "running",
+        "stop": {
+          "at": "2026-12-28T22:58:50.689Z",
+          "reason": "git rebase main failed (dirty): error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them."
+        },
+        "stops": 1,
+        "takenUp": "2026-12-28T21:45:17.935Z"
+      },
+      "tip": "e714f36a8223a0b2851c3c15cfb98bde1c8fcef3"
+    },
+    "seq": 11338,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T22:59:53.299Z",
+    "by": "watcher",
+    "command": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "cloud-stopped",
+      "reason": "stopped on run/solver-unread-sentences-2026-12-28: git rebase main failed (dirty): error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them."
+    },
+    "seq": 11339,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:05:13.278Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 11340,
+    "subject": {
+      "id": "cache-folders-listed-by-git",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:05:15.536Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T23:05:15.503Z",
+      "id": "cache-unread-marks",
+      "kind": "taken-up"
+    },
+    "seq": 11341,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:05:18.829Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-unread-marks",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11342,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:05:18.917Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-unread-marks",
+      "kind": "run-started"
+    },
+    "seq": 11343,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:05:21.072Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "cache-unread-marks",
+      "kind": "moved"
+    },
+    "seq": 11344,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:14:17.711Z",
+    "by": "ui",
+    "command": {
+      "accepted": false,
+      "at": "2026-12-28T23:14:17.623Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "runner-machine-limits",
+        "kind": "story"
+      },
+      "text": "actually two projects will not be run on the same computer simultaneously. This is intended for a different machine"
+    },
+    "seq": 11345,
+    "subject": {
+      "id": "runner-machine-limits",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:38:19.219Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "phase-started"
+    },
+    "seq": 11346,
+    "subject": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:38:22.644Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11347,
+    "subject": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:41:43.428Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-unread-marks",
+      "kind": "phase-started"
+    },
+    "seq": 11348,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:41:45.307Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.51
+      },
+      "finished": "1",
+      "id": "cache-unread-marks",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 84
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "cells": {
+          "opus/session": 2.51
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.51
+      }
+    },
+    "seq": 11349,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:41:45.576Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-unread-marks",
+      "kind": "finishing"
+    },
+    "seq": 11350,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:41:45.638Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T23:41:45.619Z",
+      "id": "cache-unread-marks",
+      "kind": "step-begun",
+      "main": "6e86f8b65725c1e815d09c8b8edbf543290d183c",
+      "step": "retro",
+      "tip": "9e823854409e7dc907f1afc41e7e87c1352406cc"
+    },
+    "seq": 11351,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:44:22.578Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-unread-marks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 84
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 84
+        },
+        "cells": {
+          "opus/session": 1.4
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.4
+      }
+    },
+    "seq": 11352,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:44:22.628Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T23:44:22.605Z",
+      "id": "cache-unread-marks",
+      "kind": "step-begun",
+      "main": "6e86f8b65725c1e815d09c8b8edbf543290d183c",
+      "step": "rebase",
+      "tip": "f3e480326584de1f88a2abb1d7dc9475d9968f7b"
+    },
+    "seq": 11353,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:44:22.776Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T23:44:22.755Z",
+      "id": "cache-unread-marks",
+      "kind": "step-begun",
+      "main": "6e86f8b65725c1e815d09c8b8edbf543290d183c",
+      "step": "rebase",
+      "tip": "1fc851d38255bbd5f93060bdc6594b742a5d7c6a"
+    },
+    "seq": 11354,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:45:04.740Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-unread-marks",
+      "kind": "session-added",
+      "session": "a82a31e550c485588"
+    },
+    "seq": 11355,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:45:04.783Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T23:45:04.764Z",
+      "id": "cache-unread-marks",
+      "kind": "step-begun",
+      "main": "6e86f8b65725c1e815d09c8b8edbf543290d183c",
+      "step": "verify",
+      "tip": "b4b46471e0db039a5bc3ca608c941423e32230fb"
+    },
+    "seq": 11356,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:48:49.357Z",
+    "by": "runner",
+    "command": {
+      "id": "cache-unread-marks",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 84
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 84
+        },
+        "cells": {
+          "opus/session": 0.48
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.48
+      }
+    },
+    "seq": 11357,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:48:49.528Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T23:48:49.482Z",
+      "id": "cache-unread-marks",
+      "kind": "step-begun",
+      "main": "6e86f8b65725c1e815d09c8b8edbf543290d183c",
+      "step": "merge",
+      "tip": "b4b46471e0db039a5bc3ca608c941423e32230fb"
+    },
+    "seq": 11358,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:48:49.990Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T23:48:49.943Z",
+      "id": "cache-unread-marks",
+      "kind": "step-begun",
+      "main": "b41bd2157a9861ef027e380489f4da8eadeff304",
+      "step": "fold",
+      "tip": "b4b46471e0db039a5bc3ca608c941423e32230fb"
+    },
+    "seq": 11359,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:48:52.912Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-28T23:48:52.884Z",
+      "id": "cache-unread-marks",
+      "kind": "step-begun",
+      "main": "b41bd2157a9861ef027e380489f4da8eadeff304",
+      "step": "cleanup",
+      "tip": "b4b46471e0db039a5bc3ca608c941423e32230fb"
+    },
+    "seq": 11360,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-28T23:48:54.293Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 10,
+        "lines": {
+          "backlog": {
+            "added": 174,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 41,
+            "moved": 0,
+            "removed": 41
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 297,
+            "moved": 0,
+            "removed": 1147
+          },
+          "test": {
+            "added": 18,
+            "moved": 0,
+            "removed": 6
+          }
+        },
+        "lines_added": 532,
+        "lines_modified": 318,
+        "lines_removed": 1197
+      },
+      "id": "cache-unread-marks",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 11361,
+    "subject": {
+      "id": "cache-unread-marks",
+      "kind": "story"
+    }
   }
 ]

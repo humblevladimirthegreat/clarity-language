@@ -1,19 +1,73 @@
 {
   "cloud": {
-    "copied": "2026-12-28T21:50:09.247Z",
+    "copied": "2026-12-28T22:59:53.213Z",
     "fired": "2026-12-28T21:44:44.820Z",
     "session": "cse_01Ly1cjrmoDyLsNqvQdDBRa3",
-    "tip": "55e3dad2885a64f1bd35950af6dcc6686c59e7c0",
+    "stop": "stopped on run/solver-unread-sentences-2026-12-28: git rebase main failed (dirty): error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them.",
+    "tip": "e714f36a8223a0b2851c3c15cfb98bde1c8fcef3",
     "url": "https://claude.ai/code/cse_01Ly1cjrmoDyLsNqvQdDBRa3"
   },
   "created": "2026-12-28T14:29:13.491Z",
   "life": {
-    "phase": "1",
-    "phases": [
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.34
+      }
+    ],
+    "finished": [
       "1"
     ],
+    "phase": "2",
+    "phases": [
+      "1",
+      "2"
+    ],
+    "place": "rebasing",
     "rest": false,
-    "status": "planned",
+    "sessions": [
+      "3c47ed23-3cd8-45e7-bd9c-f7365465081f"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "cells": {
+          "opus/process": 7.34
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "step": "phase 1",
+        "usd": 7.34
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "id": "runner-2",
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    ],
+    "status": "running",
+    "stop": {
+      "at": "2026-12-28T22:58:50.689Z",
+      "reason": "git rebase main failed (dirty): error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them."
+    },
+    "stops": 1,
     "takenUp": "2026-12-28T21:45:17.935Z"
   },
   "priority": {
