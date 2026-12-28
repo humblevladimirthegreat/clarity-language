@@ -46,7 +46,7 @@ The driver session reads no report, handoff or diff, and edits nothing:
      then: npm run -s launch-driver -- done <request> --agent <its agent id> --error cancelled
    ```
 
-Each of its turns ends in one line: `<request> launched; wait running` after a launch, `<request> done` after a `done`, `<request> cancelled` after a cancel. It says more only for a hand-back that is `PARKED`, giving its open decisions with their options (or its `- Blocked:` line), or that names a failed verify, giving that line.
+Each of its turns ends in one line: `<request> launched; wait running` after a launch, `<request> done` after a `done`, `<request> cancelled` after a cancel. It says more only for a hand-back that is `PARKED`, giving its open decisions with their options (or its `- Blocked:` line), or that names a failed `quick` or `full` check, giving that line.
 
 ### The request's life {#the-requests-life}
 
