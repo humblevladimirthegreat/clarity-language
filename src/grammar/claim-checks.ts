@@ -22,8 +22,8 @@ function formsNamed(sentence: string): string[] {
 /** Part of a word written alone: a vowel run (`ua`), or a letter, `bl` or `gl` with or without one (`x`, `mo`, `the`). */
 const PART = /^(?:th|bl|gl|[^aeiou])?[aeiou]*$/;
 
-/** A word less its role letter. */
-const bareOf = (word: string): string => word.replace(/^(?:bl|gl|th|[^aeiou])(?=[aeiou])/, "");
+/** A word less its role letter, which stands before a vowel or before the `r` of a number body (`rawaxazulam` of `zrawaxazulam`). */
+const bareOf = (word: string): string => word.replace(/^(?:bl|gl|th|[^aeiou])(?=r?[aeiou])/, "");
 
 /** What a word has after its root: an ending or none, then a plural or none. */
 let afterRoot: RegExp | undefined;
@@ -43,12 +43,13 @@ function holds(word: string, form: string): boolean {
 /** How a group's percent and percentage points are written. */
 const WRITTEN_PERCENT = { yo: "%", yu: "%*" } as const;
 
-/** A word's number as written (`+25%` in `zradozayoxunugem`), a free number's or a numeric prefix's; a free one's with its role letter too (`#2` and `w#2` in `wrodol`). */
+/** A word's number as written (`+25%` in `zradozayoxunugem`), a free number's or a numeric prefix's; a free one's with its role letter too (`#2` and `w#2` in `wrodol`), a prefix's with `xROOT` for its root too (`+exROOT` in `zrawaxolamal`), unless the seam is `mx`, which writes another number. */
 function writtenNumbers(word: LexWord | undefined): string[] {
   const family = word?.family;
   const stem = family?.kind === "number" ? family.stem : family?.kind === "x" ? family.numberStem : undefined;
   if (!stem) return [];
   const number = `${stem.marker}${stem.groups.length ? stem.groups.map(({ percent, ...group }) => formatNumberGroup(group) + (percent ? WRITTEN_PERCENT[percent] : "")).join(",") : (stem.digitlessExp ?? "")}`;
+  if (family?.kind === "x") return family.approx ? [number] : [number, `${number}xROOT`];
   const [role] = family?.kind === "number" ? (/^(?:bl|gl|th|[^aeiou\W\d_])/.exec(word!.raw) ?? []) : [];
   return role ? [number, role + number] : [number];
 }

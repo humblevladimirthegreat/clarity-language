@@ -15,8 +15,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #from-the-end-end-relative-ordinal-marker-uo: 1 construction home, 16 grammar row cites (src/grammar/)
-- #stacked-markers: 2 construction homes, 2 rejections, 38 grammar row cites (src/grammar/)
+- #from-the-end-end-relative-ordinal-marker-uo: 1 construction home, 48 grammar row cites (src/grammar/)
+- #stacked-markers: 2 construction homes, 2 rejections, 97 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stacked-markers.md
 -->
 
@@ -78,7 +78,7 @@ The table shows other places from the end, then the [ending marks](/number-marke
 | **`g=#-2`** | resume that prior end-relative place |
 | **`g#-`** | unspecified end-relative rank ([zero groups](/digitless-exponents#a-number-with-no-digits)) |
 
-Each form is said the way `g#-2` is: `g#-1` is `gruobal`, `g#-3` is `gruogel`, and the endings give `gruodom` (`g~#-2`), `gruodon` (`g@#-2`) and `gruodor` (`g=#-2`). Use `g=#-2` when the place has been stated and you mean that same place again. With no digits, `g#-` (`gruol`) says the rank is counted from the end and gives no place, as a digitless number does for any marker.
+Each form is said the way `g#-2` is: `g#-1` is `gruobal`, `g#-3` is `gruogel`, and the endings give `gruodom` (`g~#-2`), `gruodon` (`g@#-2`) and `gruodor` (`g=#-2`). Use `g=#-2` when the place has been stated and you mean that same place again. With no digits, `g#-` (`gruol`) says the rank is counted from the end and gives no place, as a digitless number does for the markers you already know.
 
 `#-` counts back within the same generation, among peers at one level, so it takes no digitless exponent and has no landmark or special value of its own: the two ends are already `#e` and `#e-`. That holds on a plain rank, on an `/x/` point, and in front of a root, where a number becomes a prefix in a later lesson. Landmarks and the other special values, `#e` and `#e-` among them, are the next lesson.
 

@@ -280,7 +280,7 @@ export const grammar = {
       },
     ],
   },
-  claimedPages: ["measures-and-percent.md"],
+  claimedPages: ["measures-and-percent.md", "open-ranges.md", "initials.md"],
   claims: [
     { cite: { anchor: "measures-and-percent.md#measure-phrases", quote: "To say how much of a unit you mean (*two meters*, *three hours*), use the unit's noun and put the amount after it as a `/ɡ/` number, the same way a count goes on a noun." }, worksIn: "zogozelx … vowurol.", soWorksIn: "zazozon bozerom … vowurol.", fill: [{ group: "number", as: "adjective" }], firstLeavesOut: ["numberResumeUnbound"] },
     { cite: { anchor: "measures-and-percent.md#measure-phrases", quote: "To say how much of a unit you mean (*two meters*, *three hours*), use the unit's noun and put the amount after it as a `/ɡ/` number, the same way a count goes on a noun." }, works: "zazozon … gragel vowurol.", fill: [{ group: "noun", as: "extraNoun" }] },
@@ -367,6 +367,17 @@ export const grammar = {
     { cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "At this stage, only a `ra` or `ru` number takes `yo` or `yu`." }, refused: "zazozon … b+-25%.", by: "percentMarker", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
     { cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "At this stage, only a `ra` or `ru` number takes `yo` or `yu`." }, refused: "zogozelx g#-25%* ….", by: "percentMarker", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
     { cite: { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "At this stage, only a `ra` or `ru` number takes `yo` or `yu`." }, refused: "zogozelx g_#25%* ….", by: "percentMarker", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." }, works: "zrazal oem zrawal ….", fill: [{ group: "verb" }] },
+    { cite: { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." }, works: "zazozon … grazal oem grawal vayebel.", fill: [{ group: "noun", as: "object" }] },
+    { cite: { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." }, works: "zogozelx … oem grawal vehohel.", fill: [{ group: "count", as: "adjective" }], leftOut: ["numberResumeUnbound"] },
+    { cite: { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." }, works: "… oem zrazal vezuvel.", fill: [{ group: "count", as: "subject" }], leftOut: ["numberResumeUnbound"] },
+    { cite: { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." }, given: "zrazal … zrawal vezuvel.", follows: "zrazal vezuvel.", fill: [{ kind: "hook", vowels: ["backFront"], endings: ["abstract"] }, { kind: "hook", vowels: ["backFront"], endings: ["concrete"] }] },
+    { cite: { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." }, given: "zrazal … zrawal vezuvel.", notFollows: "zrazal oel zrawal vezuvel.", answer: "unknown", yesFrom: "zrazal oel zrawal vezuvel.", fill: [{ kind: "hook", vowels: ["backFront"], endings: ["abstract"] }] },
+    { cite: { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." }, given: "… dogozelx grazal vayebel.", follows: "… dogozelx grazal oem grawal vayebel.", fill: [{ roles: ["subject"], root: "azozo", endings: ["named"], plural: false }] },
+    { cite: { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." }, given: "… dogozelx grazal vayebel.", notFollows: "… dogozelx grawal uem grazal vayebel.", answer: "unknown", yesFrom: "… dogozelx grawal uem grazal vayebel.", fill: [{ roles: ["subject"], root: "azozo", endings: ["named"], plural: false }] },
+    { cite: { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." }, given: "zragel … zrazal vezuvel.", follows: "zrazal vezuvel.", fill: [{ kind: "hook", vowels: ["backFront"], endings: ["abstract"] }] },
+    { cite: { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." }, given: "zragel … zrazal vezuvel.", notFollows: "zragel oel zrazal vezuvel.", answer: "unknown", yesFrom: "zragel oel zrazal vezuvel.", fill: [{ kind: "hook", vowels: ["backFront"], endings: ["abstract"] }] },
+    { cite: { anchor: "open-ranges.md#rays", quote: "As on any range, the 5 stays in and only its place is rough: `zrazal oem zrawal` is *about 5 or more*." }, untestable: "How far from 5 is still *about 5*: no question of the solver asks it." },
   ],
   summaries: {
     texts: [

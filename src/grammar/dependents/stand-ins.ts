@@ -128,7 +128,7 @@ export const grammar = {
         { anchor: "dependents.md#dependent-clauses", quote: "Like any sentence, an inner sentence with no `/z/` word [says nothing about who does it](no-subject.md#no-subject)." },
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "**Compare with:** a speaking verb with [`darl`](/dependents#dependent-clauses) reports the act of speaking, and the content is its object, what was said." },
         { anchor: "stand-in-roles.md#sentence-as-subject", quote: "With the subject letter it is **`zarl`**, and the whole following sentence is the subject." },
-        { anchor: "stand-in-roles.md#sentence-as-subject", quote: "Here `zarl` is the subject, and the `/ɡ/` word comes before it, as before any [stand-in](/dependents#dependent-clauses), or right after it, as after any noun: `zarl gamahum zazozon vowurol.` says the same thing." },
+        { anchor: "stand-in-roles.md#sentence-as-subject", quote: "Here `zarl` is the subject, and the `/ɡ/` word comes before it, as before any [stand-in](/dependents#dependent-clauses) on `/z/`, `/d/` or `/b/`, or right after it, as after any noun: `zarl gamahum zazozon vowurol.` says the same thing." },
         { anchor: "nested-dependents.md#nested-dependents", quote: "A clause has at most one stand-in, since a stand-in [ends its clause](/dependents#dependent-clauses)." },
         { anchor: "nested-dependents.md#nested-dependents", quote: "A sentence that follows [`darl`](/dependents#dependent-clauses) may end in its own `darl`:" },
       ],
@@ -143,7 +143,7 @@ export const grammar = {
         { anchor: "stand-in-roles.md#speech-act-verbs", says: "Near miss: speaking verb + `darl` = the speaking is the event and the content is its object (`zazozon vezuyol balazun darl zalazun vehohel.`); the fixed word = the act (confirming, denying) is the event." },
         { anchor: "stand-in-roles.md#sentence-as-subject", says: "`/z/` stand-in `zarl` = the whole following sentence is the subject.", name: "stand-in-whole" },
         { anchor: "stand-in-roles.md#sentence-as-subject", says: "A `/ɡ/` word describing that sentence + `zarl` + the sentence = English *it is … that* / *it is … to* (`gamahum zarl zazozon vowurol.` = it is hard for Azozon to walk).", name: "word-describing-that" },
-        { anchor: "stand-in-roles.md#sentence-as-subject", says: "The `/ɡ/` word comes before `zarl`, as before any stand-in (dependents.md#dependent-clauses), or right after it, as after any noun, with the same reading (`zarl gamahum zazozon vowurol.`); the following sentence names its own `/z/`.", name: "word-comes-before" },
+        { anchor: "stand-in-roles.md#sentence-as-subject", says: "The `/ɡ/` word comes before `zarl`, as before any stand-in on `/z/`, `/d/` or `/b/` (dependents.md#dependent-clauses), or right after it, as after any noun, with the same reading (`zarl gamahum zazozon vowurol.`); the following sentence names its own `/z/`.", name: "word-comes-before" },
       ],
       // The dependent with no `/z/` is any sentence with none (no-subject.md#no-subject): nothing is said of who does it.
       // A stance word in the main sentence is a frame of the main reading; in the dependent it is the nested reading's.
@@ -286,7 +286,7 @@ export const grammar = {
     ],
     pending: [],
   },
-  claimedPages: ["dependents.md"],
+  claimedPages: ["dependents.md", "nested-dependents.md"],
   claims: [
     { cite: { anchor: "dependents.md#dependent-clauses", quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl` (a `/ɡ/` word right after `darl` still describes it, as after any noun), and the next full sentence is the content that `darl` stands for." }, refused: "… vayebel.", by: "shortReplyNoSentence", fill: [{ group: "standIn", as: "subject" }, { group: "standIn", as: "object" }, { group: "standIn", as: "extraNoun" }] },
     { cite: { anchor: "dependents.md#dependent-clauses", quote: "A stand-in ends its sentence because the sentence it stands for comes right after it: the main sentence stops after `darl` (a `/ɡ/` word right after `darl` still describes it, as after any noun), and the next full sentence is the content that `darl` stands for." }, refused: "thahum … vayebel.", by: "shortReplyNoSentence", fill: [{ kind: "standIn", root: "and", roles: ["extraNoun"], bl: true, endings: ["standInLocked"] }] },

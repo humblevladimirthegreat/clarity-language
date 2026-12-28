@@ -45,6 +45,10 @@ export const WORD_GROUPS = {
 
   // ---- closed function words ----
   hook: { phrases: ["hook", "hooks", "extra-noun hook", "extra-noun hooks"], places: ["bare"], pick: { kind: "hook" } },
+  // The twenty hooks that bring in a landmark of their own (`ul`, `um`): none on `-r`, which points back, and none on `-n`, which makes one name of two.
+  gridHook: { phrases: ["hook in the extra-noun grid", "hook in the grid"], places: ["bare"], pick: { kind: "hook", endings: ["concrete", "abstract"] } },
+  // What a join is written with after its role letter or its seam (`ual` in `zual` and `zexual`): the ten vowels and vowel pairs on each ending, spelled as the hooks are.
+  joinPart: { phrases: ["join ending", "join endings", "vowels and an ending"], places: ["bare"], pick: { kind: "hook" } },
   // A hook after B in a chain `A HOOK B HOOK C`. A plain `-r` hook takes no noun, the `ae` hooks stand between no two phrases of one role, and `-n` makes B and C one name.
   laterHook: {
     phrases: ["later hook"],
@@ -70,6 +74,8 @@ export const WORD_GROUPS = {
   hookedJoin: { phrases: ["hooked join", "hooked joins"], places: ["subject", "object", "extraNoun", "hosted", "adverb"], pick: { set: "parser.JOIN_SERIES", vowels: ["open", "front", "back", "close", "openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"] } },
   restrictor: { phrases: ["restrictor", "restrictors"], places: ["adverb", "nextDescriber"], pick: { reading: ["restrictor"] } },
   standIn: { phrases: ["stand-in", "stand-ins"], places: ["subject", "object", "extraNoun", "hosted"], pick: { kind: "standIn" } },
+  // A stand-in on `-rn` under `/v/`, a verb that names a speech act (`varn`, `vuorn`, stand-in-roles.md).
+  speechActVerb: { phrases: ["speech-act verb", "speech-act verbs"], places: ["verb"], pick: { set: "parser.JOIN_SERIES", endings: ["standInNamed"] } },
   // Every word that names what comes next: any content word that opens a sentence on `/x/`, a person pronoun (`xayan`) and a call for one
   // bearer of a name (`xazozoln`) too. The words `except` lists are the six linkers, and each of them again on `-r` (`xahor`). A number
   // there gives a point its place in the talk (`xrodol`) and names no topic, and no tag stands after `/x/`.
@@ -80,6 +86,8 @@ export const WORD_GROUPS = {
   polarWord: { phrases: ["polar word", "polar words"], places: ["act"], pick: { set: "closed.polar" }, except: [{ set: "closed.polar", root: "wonder" }] },
   personPronoun: { phrases: ["person pronoun"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "bare"], pick: { set: "closed.pronoun" }, except: [{ set: "closed.pronoun", root: "topic" }] },
   sayWord: { phrases: ["say word", "say words", "intention adverb", "intention adverbs", "letters and answers", "word about the whole claim"], places: ["adverb"], pick: { answer: ["open", "close", "back", "front"] } },
+  // The words that say how you know something or how it stands (mood-on-one-adjective.md): the channels, MAY and NOTIONAL on `/th/`, RESIDUE and FORMER on `/h/`, and each of them on `/w/`.
+  moodWord: { phrases: ["mood word", "mood words"], places: ["stance", "adverb", "nextDescriber"], pick: { overlayKind: ["evidential", "may", "notional", "residue", "former_climate"] } },
   // An intention adverb is a say word, an ability word or one of these (can-and-cant.md#intention-adverbs), so its phrases stand in all three groups.
   tryWord: { phrases: ["intention adverb", "intention adverbs", "word about the whole claim"], places: ["adverb"], pick: { set: "overlay.attempt" } },
 
@@ -148,6 +156,11 @@ export const WORD_GROUPS = {
   // `alel` is a feeling tail too: after a sake root and `th` it makes a feeling word (`guwathalel`).
   rootShaped: { phrases: ["root-shaped piece", "root-shaped pieces"], places: ["bare"], pick: { family: ["content"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"] }, except: [{ root: "ale" }] },
   compound: { phrases: ["compound", "compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0 }, except: [{ seam: "th" }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
+  // What may follow a number body and its `x`, such as `ezuyol` in `zragexezuyol`: a content root and one ending. It leaves out a
+  // pinned resume (`-rl`, `-rm`), an ending that no numeric prefix takes (`numeric.ending`).
+  numericStem: { phrases: ["stem of a numeric prefix", "stems of a numeric prefix"], places: ["bare"], pick: { family: ["content"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"], pinned: false } },
+  // The same words as `compound`, where a page names the seam: roots joined by `x`, and no number body, part consonant or `th`.
+  xCompound: { phrases: ["`x` compound", "`x` compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0 }, except: [{ seam: "th" }, { body: {} }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
   // A two-part name (`zazozoxalazuln`) is one too, but the word lists spell none on `-ln` yet (`rootSpellings`, claim-words.ts), so a
   // claim writes one in its frame.
   nameInstance: { phrases: ["`-ln` word", "`-ln` words"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "act", "bare"], pick: { family: ["content", "x"], reading: ["ordinary"], endings: ["nameInstance"] } },
@@ -163,6 +176,7 @@ export const WORD_GROUPS = {
   shoutedNumber: { phrases: ["`/y/` number", "`/y/` numbers"], places: ["act"], pick: { family: ["number"] } },
   count: { phrases: ["count", "counts"], places: ["adjective", "adverb", "subject", "object", "extraNoun", "hosted", "bare"], pick: { family: ["number"], body: { plain: true, markers: ["ra"], digits: { min: 1 } } } },
   ordinal: { phrases: ["ordinal", "ordinals"], places: ["adjective", "verb", "adverb", "act", "nextDescriber", "joiner", "stance", "subject", "object", "extraNoun", "hosted", "bare"], pick: { family: ["number"], body: { plain: true, markers: ["ro", "ruo"], digits: { min: 1 } } } },
+  numberLabel: { phrases: ["number label", "number labels"], places: ["subject", "object", "extraNoun", "hosted", "bare"], pick: { family: ["number"], body: { markers: ["re"], digits: { min: 1 } } }, except: [{ body: { markers: ["roe"] } }] },
   signedNumber: { phrases: ["signed number"], places: ["adjective", "adverb", "bare"], pick: { family: ["number"], body: { plain: true, sign: ["+", "-"] } } },
   errorBound: { phrases: ["error bound", "error bounds"], places: ["nextDescriber"], pick: { family: ["number"], body: { markers: ["rua"], digits: { min: 1 }, tails: [] } } },
   emptyNumber: { phrases: ["number with no digits"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "adverb", "stance", "nextDescriber", "joiner", "act"], pick: { family: ["number"], body: { digits: { min: 0, max: 0 }, tails: [], groupCount: { max: 0 } } } },
@@ -187,6 +201,10 @@ export const NO_GROUP_NOUNS = [
   "label reach vowel",
   // what a written number has
   "sign",
+  "exponent digit", "digitless exponent",
+  // what a number under `/x/` numbers
+  "point",
+  "earlier pair", "snapshot",
   // things in an example, not words
   "thing", "building", "earlier building", "cat", "farmer", "book", "box", "drink", "loyalty mentioned",
 ] as const satisfies readonly string[];
@@ -201,6 +219,16 @@ export const NO_GROUP = [
   "no `ya`", "no manner word", "no more than", "each closes", "each follows", "each keeping", "each opens", "each need", "each has its own", "other to differ from", "any, then",
   "no landmark",
   "each of the eight ranks",
+  // the letter a fused verb goes without, and the ten hooks taken up again as one (hook-compounds.md, hooked-joins.md)
+  "no `x` in the middle", "every one takes",
   // a part consonant that builds no role compound, and a clause with none of the words the sentence before lists (role-parts.md)
   "no compound", "no such word",
+  // what the body of a numeric prefix lacks (numeric-derivation.md)
+  "no `wa`", "no ones band", "no exponent digits",
+  // a piece of a number word, and *all but a hair* (special-values.md)
+  "no `yo` / `yu`", "no `ye`", "all but a hair",
+  // what a number from the end, a bound and a kin number lack (stacked-markers.md, generations.md)
+  "no place", "no digitless exponent", "no bound", "no other stacked marker", "no count from the end", "no farthest relative",
+  // an ending (join-limits.md)
+  "no `-n`",
 ] as const satisfies readonly string[];

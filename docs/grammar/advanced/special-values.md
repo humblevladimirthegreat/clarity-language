@@ -21,18 +21,18 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #infinity-zero-and-hyperbole: 4 grammar row cites (src/grammar/)
-- #special-values: 1 construction home, 2 rejections, 28 grammar row cites (src/grammar/)
-- #special-referential: 1 construction home, 3 grammar row cites (src/grammar/)
-- #special-number-as-verb-and-adverb: 16 grammar row cites (src/grammar/)
+- #infinity-zero-and-hyperbole: 11 grammar row cites (src/grammar/)
+- #special-values: 1 construction home, 2 rejections, 40 grammar row cites (src/grammar/)
+- #special-referential: 1 construction home, 13 grammar row cites (src/grammar/)
+- #special-number-as-verb-and-adverb: 36 grammar row cites (src/grammar/)
 - #special-number-as-interjection: 7 grammar row cites (src/grammar/)
-- #special-number-as-discourse: 1 rejection, 3 grammar row cites (src/grammar/)
-- #zero-exponent: 1 construction home, 20 grammar row cites (src/grammar/)
+- #special-number-as-discourse: 1 rejection, 10 grammar row cites (src/grammar/)
+- #zero-exponent: 1 construction home, 34 grammar row cites (src/grammar/)
 - #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
-- #ordinal-rank-annihilated-0e: 1 rejection, 2 grammar row cites (src/grammar/)
+- #ordinal-rank-annihilated-0e: 1 rejection, 10 grammar row cites (src/grammar/)
 - #hyperbole: 1 construction home, 11 grammar row cites (src/grammar/)
 - #scalar-ra-ru: 3 grammar row cites (src/grammar/)
-- #the-umpteenth-place-toward-the-end-or-the-start: 5 grammar row cites (src/grammar/)
+- #the-umpteenth-place-toward-the-end-or-the-start: 24 grammar row cites (src/grammar/)
 - #special-number-as-stance: 10 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #value-exceptions: 6 grammar row cites (src/grammar/)
 - #advanced-ageben-to-english: 1 grammar row cite (src/grammar/)
@@ -612,9 +612,9 @@ On a free-standing number, `grawamol` is a bare order of magnitude and `g+Ne0` a
 ### Hyperbole {#hyperbole}
 <a id="gazillion"></a>
 <a id="hyperbole-gazillion"></a>
-<!-- Agent summary: Nonzero mantissa + digitless `wa`{data-form=form.numberWord.exponentUp}/`wu`{data-form=form.numberWord.exponentDown} = hyperbole. Amount: `grabawal` *one gazillion*, `g+1e-` *one gazillionth*, `grubawal` *minus one gazillion*; the mantissa counts the gazillions. Rank: `grobawal` *the umpteenth* (comic late place), `g#1e-` comic early place; the place is still finite. Not hyperbole: no mantissa → `grawal` +∞ / `growal` last place; mantissa classes stated once in the page lead (linked back); digitful exponent `g+1e9` → real power of ten; from the end → marker `#-`. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} committed, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} hedged (`grabawam` *about a gazillion*), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} proper name, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume and keep the mantissa (`g=+1e`; `g=+e` resumes +∞). Same on `/z/` `/d/` `/b/` and on `/v/` `/h/` `/y/` `/x/`: `hrabawal` *a gazillion times*, `hrobawal` *for the gazillionth time*. The digitless exponent sits in its own group: no `ye`{data-form=form.numberWord.decimalPoint} / `yo`{data-form=form.numberWord.percent} / `yu`{data-form=form.numberWord.percentagePoints} stacked in it. -->
+<!-- Agent summary: Nonzero mantissa + digitless `wa`{data-form=form.numberWord.exponentUp}/`wu`{data-form=form.numberWord.exponentDown} = hyperbole. Amount: `grabawal` *one gazillion*, `g+1e-` *one gazillionth*, `grubawal` *minus one gazillion*; the mantissa counts the gazillions. Rank: `grobawal` *the umpteenth* (comic late place), `g#1e-` comic early place; the place is still finite. Not hyperbole: no mantissa → `grawal` +∞ / `growal` last place; mantissa classes stated once in the page lead (linked back); digitful exponent `g+1e9` → real power of ten; from the end → marker `#-`. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} committed, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} hedged (`grabawam` *about a gazillion*), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} proper name, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume and keep the mantissa (`g=+1e`; `g=+e` resumes +∞). Same on `/z/` `/d/` `/b/` and on `/v/` `/h/` `/y/` `/x/`: `hrabawal` *a gazillion times*, `hrobawal` *for the gazillionth time*. The digitless exponent ends its number: no `ye`{data-form=form.numberWord.decimalPoint} after it, and no `yo`{data-form=form.numberWord.percent} / `yu`{data-form=form.numberWord.percentagePoints} anywhere in that number. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hyperbole | rows 0e63d79a2c6a | prose 6c8c7e7231f3 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #hyperbole | rows 8d26f80ce5ab | prose 6c8c7e7231f3 | confirmed by agent 2026-12-28, prose unchanged
 rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.hyperbole | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.hyperbole | word | allowed
@@ -693,7 +693,7 @@ With `ra`{data-form=form.numberMarker.plus} in place of `ro`{data-form=form.numb
 - `y+1e` *a gazillion more!*, `y#1e` *Gazillionth!*, a comic late-place cheer, and `y#1e-` *Gazillionth-first!*, a comic early-place cheer
 - `x#1e` *umpteenth point:*, a joke late agenda item, and `x#1e-` *umpteenth-first point:*, a joke early agenda item
 
-Digitless `e`{data-form=parser.JOIN_SERIES.orExactlyOne} / `e-`{data-form=parser.JOIN_SERIES.orExactlyOne} sits in its own group, and no `ye`{data-form=form.numberWord.decimalPoint} / `yo`{data-form=form.numberWord.percent} / `yu`{data-form=form.numberWord.percentagePoints} is stacked in that group.
+A digitless exponent ends its number: no `ye`{data-form=form.numberWord.decimalPoint} comes after it, and that number takes no `yo`{data-form=form.numberWord.percent} / `yu`{data-form=form.numberWord.percentagePoints}.
 
 ### Number as stance {#special-number-as-stance}
 <!-- Agent summary: Digitless special, zero × exponent, or hyperbole on `/th/` keeps its meaning as a stance. `thrawal` certain (no exceptions; not an estimate); `thramowal` no chance at all (ruled out, not just 0%); `thrabawal` *a gazillion percent sure*; `thruwul` *virtually* / *practically* (the claim holds all but a hair); `thruwum` *more or less*. An exponent with a figure is an ordinary size, no special value: `th+e2` (*hundreds*) is over 100 percent, so not used. Plain numbers stay estimates: `th+100`, `thramol`. -->

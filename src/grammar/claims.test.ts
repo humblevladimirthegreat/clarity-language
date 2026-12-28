@@ -243,6 +243,15 @@ test("a sentence's forms are tried or in a frame, and what it says of a group ha
     assert.deepEqual(framed(`\`${form}\` goes there.`, held), []);
     assert.match(framed(`\`${form}\` goes there.`, other)[0]!, new RegExp(`names \`${form}\``));
   }
+  // `xROOT` stands for any root after a number body, and the body is named as spoken too: a word with another body holds neither.
+  for (const [form, held, others] of [
+    ["+exROOT", "zrawaxolamal", ["zragexezuyol", "zrabawaxazulam", "zruwaxazulam", "zrawamxazulam", "zrawal"]],
+    ["_xROOT", "zrexubewal", ["zrebaxubewal", "zruexubewal", "zraxehahal"]],
+    ["rawa", "zrawaxazulam", ["zrabawaxazulam", "zrawagexezuyol", "zruwaxazulam"]],
+  ] as const) {
+    assert.deepEqual(framed(`\`${form}\` goes there.`, `… ${held} vowurol.`), []);
+    for (const other of others) assert.ok(framed(`\`${form}\` goes there.`, `… ${other} vowurol.`)[0]?.startsWith(`names \`${form}\``), `${other} holds ${form}`);
+  }
   // `bl` and `gl` are parts of a word, as `th` is.
   for (const [form, held] of [["bl", "… hewem bl@<Ann> vezuvel."], ["gl", "… glodozel vowurol."]] as const) {
     assert.deepEqual(framed(`\`${form}\` goes there.`, held), []);

@@ -10,9 +10,10 @@ The build checks that a sentence's claims try each form the sentence names in ba
 
 - `edb7bfb44` (`claims-beginner` C1): the capitals of a pattern (`A xel B`) name no form;
 - `a54de1283` (`claims-intermediate-first` C10): `…thom` is an ending, as `-thom` is;
-- `claims-intermediate-rest` C12: `bl` and `gl` are parts of a word, as `th` is, and a number has its role letter (`w#N`).
+- `claims-intermediate-rest` C12: `bl` and `gl` are parts of a word, as `th` is, and a number has its role letter (`w#N`);
+- `claims-advanced` C2: `xROOT` after a number body is any root (`+exROOT` by `zrawaxolamal`), and a role letter comes off before the `r` of a number body (`rawa` in `zrawaxazulam`).
 
-The user had to rule on two of the three, since each makes a check take more. A part is still found anywhere in a word: a sentence about the role letter `h` passes on any word with an `h` in it.
+The user had to rule on two of the first three, and a phase owner decided the fourth the same way (`claims-advanced-1` in the agent decisions ledger), since each makes a check take more. Before the fourth, three claims held such a form as text that is no word, which passed the check and said nothing of the sentence. A pattern with a capital in its number too (`_NxROOT`, `#NxROOT`) is still held by no word. A part is still found anywhere in a word: a sentence about the role letter `h` passes on any word with an `h` in it.
 
 ## The general change
 

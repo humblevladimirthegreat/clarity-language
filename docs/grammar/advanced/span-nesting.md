@@ -16,7 +16,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #closing-and-nesting-spans: 1 grammar row cite (src/grammar/)
-- #close-forms-complete-editorial-close-all: 3 rejections, 16 grammar row cites (src/grammar/)
+- #close-forms-complete-editorial-close-all: 3 rejections, 49 grammar row cites (src/grammar/)
 - #nesting: 8 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #advanced-what-changes: 1 grammar row cite (src/grammar/)
@@ -28,9 +28,9 @@ Inbound links: npm run page-refs -- span-nesting.md
 Two marks written just inside a span's closing bracket change how it closes: one keeps faulty wording as said, and one closes every open span at once. Spans can also sit inside one another, each closed by its own bracket.
 
 ### Editorial close and close-all {#close-forms-complete-editorial-close-all}
-<!-- Agent summary: a closing bracket normally ends one span, wording complete (`d[…]`). Two written marks go just inside the closing bracket. `#` = editorial: the wording is kept as written but is cut off, trails off or is faulty (`zazozon d[abezum#] vezuyol.` = Azozon said "flaw…"). `|` = closes every span still open around it at once, no closing bracket for each (`d[…|]`). Both: `#` first, then `|` (`d[…#|]`). `#` is how faulty wording goes into a cite: without it, a cite's words must be Ageben. Each mark once, just inside the bracket: a doubled `#` or a stray `|` among the words is refused, with `#` or without. An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite. -->
+<!-- Agent summary: a closing bracket normally ends one span, wording complete (`d[…]`). Two written marks go just inside the closing bracket. `#` = editorial: the wording is kept as written but is cut off, trails off or is faulty (`zazozon d[abezum#] vezuyol.` = Azozon said "flaw…"). `|` = closes every span still open around it at once, no closing bracket for each (`d[…|]`). Both: `#` first, then `|` (`d[…#|]`). `#` is how faulty wording goes into a cite: without it, a cite's words must be Ageben. Each mark once, just inside the bracket: a doubled `#` or a stray `|` among the words of a cite or an aside is refused, with `#` or without. An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #close-forms-complete-editorial-close-all | rows 22a35282ebf6 | prose 7f8c5f585f8f | confirmed by agent 2026-12-22, prose unchanged
+stamp: #close-forms-complete-editorial-close-all | rows 782d80042cdb | prose 7b78cc404b35 | confirmed by agent 2026-12-28, prose changed
 rows: 4 (src/grammar/spans/core.ts)
 row closedSpanBracket | predicate | allowed | rejects closedSpanBracket
   predicate: enforceSpanClosers (kept as code)
@@ -91,7 +91,7 @@ The quote trails off as before. Only one span is open here, so that one is what 
 | `d[…|]` | close all open spans | sweep everything | `\|` one bar through every bracket |
 | `d[…#|]` | editorial, then close all | | write `#` first, then `\|` |
 
-`#` is how faulty wording goes into a cite: without it, a cite's words must be Ageben. Each mark is written once, just inside the closing bracket, so a doubled `#` or a stray `|` among the words is refused, with `#` or without.
+`#` is how faulty wording goes into a cite: without it, a cite's words must be Ageben. Each mark is written once, just inside the closing bracket, so a doubled `#` or a stray `|` among the words of a cite or an aside is refused, with `#` or without.
 
 An editorial span still counts as quoted: a [role pointer](/pronouns#role-pointers), which points back by naming a part played in an earlier event, can reach it as it reaches any cite.
 
