@@ -3,6 +3,7 @@
  * from each `/api/status` poll, which holds the last status (`lastStatus`) the other parts read.
  */
 import type { DoctorLine, StatusBody, StatusSlot } from "../lib/runner-api.ts";
+import { machineRunnerText } from "../lib/machine-runner-text.ts";
 import { stopText } from "../lib/machine-stops.ts";
 import { type StopKeys, stopNotes, stopAtLabel } from "../lib/runner-stops.ts";
 import { lastBacklog, renderBacklog } from "./backlog-panel.ts";
@@ -27,7 +28,7 @@ export let lastStatus: RunnerStatus | null = null;
 /**
  * The **Runner** panel: the runner's own rows, `usage` first, then `status` (running or not), a `machine` row in orange for each stop of the machine or the runner with a story under way (`load.machineStops`), an `idle` row naming why
  * the runner idles with no story in its slots while it does (`idleReason`), the `load` and `units` rows from the
- * last load sample, the `parallel`, `measured` (with its table and the line of the samples with no story under way) and `heavy slots` rows of the advice on `parallel` (`adviceRows`), with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `reload` row naming who asked for a pending reload and why, the
+ * last load sample, an `other runner` row for each other runner on the machine (`otherRunners`), the `parallel`, `measured` (with its table and the line of the samples with no story under way) and `heavy slots` rows of the advice on `parallel` (`adviceRows`), with a `code` row in orange after them while the runner's code is stale, a `backup` row in orange while `origin` lacks events of the backlog's store past the backup's limits, a `reload` row naming who asked for a pending reload and why, the
  * `cloud` rows of the cloud's head (`cloudHead`: its count against `cloudCap`, and in orange why the runner's cloud launches stopped) while `cloudCap` is above 0, a story in the cloud is the runner's launch or the launches stopped, the
  * doctor's lines (`doctorBlock`), the cards (local
  * slots, then each story in the cloud, then each story a session build has claimed, **Session**), then what this run merged. Each stop shows on its story's card. The settings, the `stopAt` note and the `stopAfter` mark show in the
@@ -46,6 +47,7 @@ export function renderStatus(status: RunnerStatus): void {
     ["started", when(status.started)],
     ["load", loadEntry(status.load)],
     ["units", unitsEntry(status.load)],
+    ...status.otherRunners.map((r): [string, Child] => ["other runner", machineRunnerText(r, r.started === null ? null : when(r.started))]),
     ...adviceRows(status.load, status.parallel),
   ];
   const guard = status.load?.guard ?? null;

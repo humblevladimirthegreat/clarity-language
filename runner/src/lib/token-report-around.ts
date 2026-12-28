@@ -1,7 +1,7 @@
 // `token-report --around <time>`: what ran on the machine around one moment, such as a crash, in one time-ordered list.
 // It reads every transcript of the repo's project folders (main sessions and subagents alike) for their Bash calls, the
 // heavy lock's runs (`tmp/state/heavy-runs.jsonl`), the memory guard's records (`tmp/state/mem-guard.jsonl`) and the
-// runner's machine-load samples (`tmp/state/machine-load.jsonl`). A call or run that overlaps the window is listed at its
+// runner's machine-load samples (`machineLoadLog`, runner/src/lib/machine-load.ts). A call or run that overlaps the window is listed at its
 // start, so a background `npm test` started before the window, or a call the crash cut off, shows too.
 import fs from "node:fs";
 import path from "node:path";

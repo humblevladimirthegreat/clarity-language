@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 import type { MainCheckout } from "./checkouts.ts";
 
@@ -174,9 +175,26 @@ describe("runner-status", () => {
     it("shows the load log's last sample on its own line after the lock line, the advice on parallel after it, and the samples with no story under way last", () => {
       const s = cases().load.result;
       const idleLine = "no story under way: no time measured in 24h";
-      const advice = { since: null, verdict: "hold", line: "hold: no time measured at 1 story in 24h, needs 2h 00m", rows: [{ stories: 1, seconds: 0, overShare: 0, memorySamples: 0, guardStops: 0, slotBusy: 0, waitP90Ms: 0, waitRuns: 0 }], idleLine, heavyLine: "no heavy runs in 24h", failures: false };
+      const advice = { since: null, verdict: "hold", line: "hold: no time measured at 1 story in 24h, needs 2h 00m", rows: [{ stories: 1, others: 0, seconds: 0, overShare: 0, memorySamples: 0, guardStops: 0, slotBusy: 0, waitP90Ms: 0, waitRuns: 0 }], idleLine, heavyLine: "no heavy runs in 24h", failures: false };
       assert.deepEqual(s.load, { at: "2026-12-06T10:05:00.000Z", line: "memory 12.5 GB available of 32 GB, no swap, load 3.4 on 12 cores", overloaded: [], units: null, advice, guard: null, machineStops: [] });
       assert.match(runnerLine(s), new RegExp(`^running, pid [^\\n]+\\nload at \\d\\d:\\d\\d: memory 12\\.5 GB available of 32 GB, no swap, load 3\\.4 on 12 cores\\nparallel: hold: no time measured at 1 story in 24h, needs 2h 00m\\n${idleLine}$`));
+    });
+
+    it("lists the machine's other runners with what each is at, a line for each, and tells them what this one is at", () => {
+      const { s, own, idle, left } = cases().otherRunners.result;
+      const started = "2026-12-06T09:00:00.000Z";
+      const clone = (project: string) => join(statuses().root, "tmp", "clones", project);
+      assert.deepEqual(s.otherRunners, [
+        { project: "acme", root: clone("acme"), host: null, started, stories: [{ id: "login-form", stage: "P2" }, { id: "search", stage: "retro" }], idle: null },
+        { project: "tools", root: clone("tools"), host: null, started, stories: [], idle: "parallel 0 starts no story" },
+      ]);
+      const since = logStamp(new Date(started));
+      assert.deepEqual(runnerLine(s).split("\n").slice(1), [
+        `other runner: acme (${clone("acme")}), running since ${since}: at login-form (P2), search (retro)`,
+        `other runner: tools (${clone("tools")}), running since ${since}: parallel 0 starts no story`,
+      ]);
+      assert.deepEqual(own, { stories: [{ id: "s-run", stage: "P2 (rest)" }, { id: "s-stop", stage: "stopped at taking up" }], idle: null });
+      assert.deepEqual([idle, left], [{ stories: [], idle: "no ready story" }, []]);
     });
 
     it("names the signal an overloaded sample tripped, and the units running and their memory from a sample that scanned the checkouts", () => {

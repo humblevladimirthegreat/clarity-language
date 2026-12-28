@@ -54,9 +54,9 @@ export function storyCheckouts(mainRoot: string, id: string): StoryCheckout[] {
   return found;
 }
 
-/** The memory of `checkouts` in the load log's latest sample under `mainRoot`, or null when it is older than `SAMPLE_FRESH_MS` at `now`. */
-export function checkoutsMemory(mainRoot: string, checkouts: readonly StoryCheckout[], now: number): { kb: number; at: string; parts: { checkout: string; kb: number }[] } | null {
-  const sample = latestSample(machineLoadLog(mainRoot));
+/** The memory of `checkouts` in the latest sample of the load log of the clone at `mainRoot`, found as `env` says, or null when it is older than `SAMPLE_FRESH_MS` at `now`. */
+export function checkoutsMemory(mainRoot: string, checkouts: readonly StoryCheckout[], now: number, env: NodeJS.ProcessEnv = process.env): { kb: number; at: string; parts: { checkout: string; kb: number }[] } | null {
+  const sample = latestSample(machineLoadLog(mainRoot, env));
   if (!sample) return null;
   if (now - Date.parse(sample.t) > SAMPLE_FRESH_MS) return null;
   const parts = checkouts.map((c) => ({ checkout: c.label, kb: sample.checkoutKb?.[c.label] ?? 0 })).filter((p) => p.kb > 0);

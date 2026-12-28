@@ -212,7 +212,7 @@ export const cli = defineCli({
         "this repo's folders under ~/.claude/projects (main sessions and subagents) that overlaps the window,\n" +
         "with its call number, background task id and when it ended, or that it never did; the heavy lock's runs\n" +
         "(tmp/state/heavy-runs.jsonl), the memory guard's stops and job ends (tmp/state/mem-guard.jsonl), and the\n" +
-        "runner's machine-load samples (tmp/state/machine-load.jsonl). Only --minutes, --dir and --skip combine\n" +
+        "runner's machine-load samples (in the machine's folder). Only --minutes, --dir and --skip combine\n" +
         "with it",
       check: (value) => (value !== "" && isDate(value)) || "a time such as 2026-12-13T12:44:55Z",
     },

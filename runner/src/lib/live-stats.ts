@@ -295,7 +295,7 @@ export function slotLive(id: string, lock: RunnerLock | null, now: number, env: 
     lastCheck: read.lastCheck,
     quietSince: quiet ? new Date(read.lastWriteMs!).toISOString() : null,
     context: read.context,
-    memory: checkoutsMemory(env.mainRoot, checkouts, now),
+    memory: checkoutsMemory(env.mainRoot, checkouts, now, env.procEnv),
     waits,
     phaseWaits: phaseAt ? phaseWaits(files, checkouts, phaseAt) : null,
   };

@@ -2,8 +2,8 @@
  * Reports how the machine fared under heavy builds, from the runner's load samples and the heavy-run log, and
  * optionally the heavy builds past phases ran, read from their transcripts.
  *
- * Both logs are read from the main checkout (tmp/state/machine-load.jsonl and the heavy-run log), whichever
- * worktree it runs in. The summary goes to stdout; the full listings go to tmp/logs/machine-load.txt, named on
+ * Both logs are the clone's, whichever worktree it runs in: its samples in the machine's folder (`machineLoadLog`) and
+ * the main checkout's heavy-run log. The summary goes to stdout; the full listings go to tmp/logs/machine-load.txt, named on
  * the last line.
  */
 import { mkdirSync, writeFileSync } from "node:fs";

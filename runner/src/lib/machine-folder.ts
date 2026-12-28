@@ -3,9 +3,10 @@
  * (runner/docs/slots.md#one-machine). Plain `node` loads this module too, through heavy-lock.mjs, so it imports node's
  * own modules and the project's root finder only, and reads the one setting it needs without the settings' schema.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { isAbsolute, join } from "node:path";
+import { basename, isAbsolute, join } from "node:path";
 
 import { ADDED_SETTINGS_FILE, PROJECT_SETTINGS_FILE, withAdded } from "./checkout-root.ts";
 
@@ -55,6 +56,17 @@ export function machineFolder(mainRoot: string, env: NodeJS.ProcessEnv = process
   const folder = set.startsWith("~/") ? join(home, set.slice(2)) : set;
   if (!isAbsolute(folder)) throw new Error(`the machine's folder must be an absolute path or start with ~/, not ${set}`);
   return folder;
+}
+
+/**
+ * What the machine's folder calls the clone whose main checkout is `mainRoot`, in the name of each file of the clone's
+ * own there: its project, or its folder's name with no settings, and a hash of its path and its folder's inode. The
+ * inode tells two clones apart that two containers each have at one path.
+ */
+export function cloneName(mainRoot: string): string {
+  const inode = statSync(mainRoot, { throwIfNoEntry: false })?.ino ?? 0;
+  const hash = createHash("sha256").update(`${mainRoot}\0${inode}`).digest("hex").slice(0, 8);
+  return `${(projectName(mainRoot) ?? basename(mainRoot)).replace(/[^\w.-]+/g, "-")}-${hash}`;
 }
 
 /** The limits in the machine's folder; none when it has no file for them. A file that says anything else throws, naming what is wrong. */

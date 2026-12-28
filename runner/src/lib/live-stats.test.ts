@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { appendFileSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 
 import { checkoutsMemory, phaseWaits, slotWaits, storyCheckouts } from "./live-locks.ts";
@@ -10,6 +10,7 @@ import { fakeMachine } from "./live-process-fake.ts";
 import { slotLive, summarize, tailReads, transcriptReadouts } from "./live-stats.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import type { RunnerLock } from "./runner-lock.ts";
+import { machineLoadLog } from "./machine-load.ts";
 
 const T0 = Date.parse("2026-12-18T10:00:00.000Z");
 const at = (min: number): string => new Date(T0 + min * 60_000).toISOString();
@@ -160,9 +161,10 @@ describe("live stats: checkouts and locks", () => {
       unit(f.root, "s9.C1", worktreePath("s9", f.root));
       const checkouts = storyCheckouts(f.root, "s1");
       assert.deepEqual(checkouts.map((c) => c.label), ["run/s1", "unit/s1.C1"]);
-      mkdirSync(join(f.root, "tmp", "state"), { recursive: true });
+      const log = machineLoadLog(f.root);
+      mkdirSync(dirname(log), { recursive: true });
       const sample = { t: at(10), checkoutKb: { main: 9, "run/s1": 1000, "unit/s1.C1": 500, "unit/s9.C1": 7 }, overload: [] };
-      writeFileSync(join(f.root, "tmp", "state", "machine-load.jsonl"), line(sample));
+      writeFileSync(log, line(sample));
       assert.deepEqual(checkoutsMemory(f.root, checkouts, T0 + 11 * 60_000), { kb: 1500, at: at(10), parts: [{ checkout: "run/s1", kb: 1000 }, { checkout: "unit/s1.C1", kb: 500 }] });
       assert.equal(checkoutsMemory(f.root, checkouts, T0 + 13 * 60_000), null, "older than two minutes");
     } finally {

@@ -19,7 +19,7 @@ import { workersLine } from "./run-queue-slots.ts";
 import { stopNotes } from "./runner-stops.ts";
 import { unitCap } from "./unit-cap.ts";
 import { logStamp } from "./run-queue-args.ts";
-import { isRunning, readLockChecked, runnerLogPath } from "./runner-lock.ts";
+import { isRunning, readLock, readLockChecked, runnerLogPath } from "./runner-lock.ts";
 import { cloudCounted, cloudIds, cloudLines, cloudViews, type CloudView } from "./run-story-cloud.ts";
 import { cloudHead } from "../runner-ui/cloud-view.ts";
 import { claimIds, claimLines, claimViews, type ClaimReadOptions, type ClaimView } from "./run-story-claim.ts";
@@ -30,6 +30,8 @@ import { guardLogBeside, heavyRunLogPath, mainCheckoutRoot } from "./heavy-lock.
 import { guardWindow, readGuardRecords, recentGuardStops, stopsText } from "./mem-guard-log.ts";
 import { latestSample, loadStatusLine, machineLoadLog, readHeavyRuns, readSamples } from "./machine-load.ts";
 import { duration } from "./machine-load-report.ts";
+import { type MachineRunner, machineRunnerText, type RunnerFacts } from "./machine-runner-text.ts";
+import { otherRunners } from "./machine-runners.ts";
 import { recentStops, stopText, type StopView } from "./machine-stops.ts";
 import { parallelAdvice, type ParallelAdvice, type StoriesRow } from "./parallel-advice.ts";
 import { readAdviceMark } from "./advice-mark.ts";
@@ -122,7 +124,7 @@ export type RunnerSlot = {
  * the lock's fired mark while the runner runs (the `stopAfter` story it has seen under way), null otherwise; a reload
  * keeps it. `backupBehind` is the events of the backlog's store's snapshot that `origin` lacks, by the clone's own
  * refs (`backupBehind`; no network), as after a backup whose push failed or was refused; null unless they are past the
- * backup's limits (`lagReported`).
+ * backup's limits (`lagReported`). `otherRunners` holds the machine's other runners, whether or not this clone's runs.
  * `parked` holds each open story parked on its own decisions, by the backlog's order, then each parked epic by file
  * name (`id` the epic's file name, `on` `epic`); a story waiting only on its epic's park is not listed, nor idle.
  */
@@ -149,6 +151,7 @@ export type RunnerStatus = {
   cloudStop: string | null;
   sessionBuilds: (ClaimView & { story: RunnerSlot | null })[];
   load: RunnerLoad | null;
+  otherRunners: MachineRunner[];
   usage: RunnerUsage | null;
   staleCode: StaleCode | null;
   stopAfterFired: string | null;
@@ -184,8 +187,8 @@ export type RunnerLoad = {
   machineStops: StopView[];
 };
 
-/** What the runner card shows of one number of stories under way (`StoriesRow`): its time, overload, heavy slots' busy share and waits. */
-export type AdviceRowView = Pick<StoriesRow, "stories" | "seconds" | "overShare" | "memorySamples" | "guardStops" | "slotBusy" | "waitP90Ms" | "waitRuns">;
+/** What the runner card shows of one number of stories under way (`StoriesRow`): the other projects' stories beside them, its time, overload, heavy slots' busy share and waits. */
+export type AdviceRowView = Pick<StoriesRow, "stories" | "others" | "seconds" | "overShare" | "memorySamples" | "guardStops" | "slotBusy" | "waitP90Ms" | "waitRuns">;
 
 /**
  * The advice the runner card shows: the verdict, its line, a row per number of stories under way, the line of the
@@ -194,12 +197,12 @@ export type AdviceRowView = Pick<StoriesRow, "stories" | "seconds" | "overShare"
 export type AdviceView = Pick<ParallelAdvice, "since" | "verdict" | "line" | "idleLine" | "heavyLine" | "failures"> & { rows: AdviceRowView[] };
 
 /**
- * The last load sample of the main checkout's load log (`root` itself outside git) with the advice for `parallel`
- * at `now`, or null with no sample; `env` names the heavy-run log, `run` runs git.
+ * The last sample of the clone's load log (of `root` itself outside git) with the advice for `parallel`
+ * at `now`, or null with no sample; `env` names the machine's folder and the heavy-run log, `run` runs git.
  */
 function loadOf(root: string, parallel: number, now: Date, env: NodeJS.ProcessEnv, run?: GitRun): RunnerLoad | null {
   const main = mainCheckoutRoot(root, run) ?? root;
-  const file = machineLoadLog(main);
+  const file = machineLoadLog(main, env);
   const sample = latestSample(file);
   if (!sample) return null;
   const unitKb = Object.entries(sample.checkoutKb ?? {}).reduce((sum, [label, kb]) => (label.startsWith("unit/") ? sum + kb : sum), 0);
@@ -211,7 +214,7 @@ function loadOf(root: string, parallel: number, now: Date, env: NodeJS.ProcessEn
   const advice = parallelAdvice(samples, runsFile === null ? [] : cachedRead(runsFile, readHeavyRuns), parallel, now, mark, records);
   const { since, verdict, line, idleLine, heavyLine, failures } = advice;
   const guard = runsFile === null ? null : recentGuardStops(records, now, mark);
-  const rows = advice.rows.map(({ stories, seconds, overShare, memorySamples, guardStops, slotBusy, waitP90Ms, waitRuns }) => ({ stories, seconds, overShare, memorySamples, guardStops, slotBusy, waitP90Ms, waitRuns }));
+  const rows = advice.rows.map(({ stories, others, seconds, overShare, memorySamples, guardStops, slotBusy, waitP90Ms, waitRuns }) => ({ stories, others, seconds, overShare, memorySamples, guardStops, slotBusy, waitP90Ms, waitRuns }));
   return { at: sample.t, line: loadStatusLine(sample), overloaded: [...(sample.overload ?? [])], units, advice: { since, verdict, line, rows, idleLine, heavyLine, failures }, guard, machineStops: recentStops(samples, now) };
 }
 
@@ -458,6 +461,7 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     cloudStop: lock?.cloudStop?.why ?? null,
     sessionBuilds,
     load,
+    otherRunners: otherRunners(main, { env }),
     usage: latestUsage(main, opts.claims?.now ?? new Date()),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files, read?.autoReload === true) } : null,
     stopAfterFired: lock?.stopAfter ?? null,
@@ -467,6 +471,24 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     reloadCommand: readReloadCommand(root),
     waitingCommands: waitingCommands(main),
   };
+}
+
+/**
+ * What the runner under `root` is at, for the machine's other runners (`announceRunner`): each story in its slots with its
+ * stage word (`slotStage`, without its size and the phase cap), and with none why it idles or holds its slots free. Read
+ * from the lock and those stories' records alone, since the runner asks at each write of its file.
+ */
+export function runnerFacts(root: string): RunnerFacts {
+  const lock = readLock(root);
+  const store = storeFor(root);
+  const stories = (lock?.stories ?? []).map((id) => {
+    const record = store.story(storyId(id));
+    // A story the lock names before the store has its record is one the runner is taking up.
+    const { status, state } = saveParts({ id, spec: NO_SPEC, life: record?.life ?? { status: "todo" } });
+    const facts = { status, step: lock?.steps?.[id] ?? null, phase: state.phase || null, rest: !!state.rest, stop: stopOf(state), park: (record && parkOf(record.life)) ?? null, held: state.held ?? null };
+    return { id, stage: slotStage({ ...facts, paused: record?.paused !== undefined, pauseNow: record?.paused?.now === true }, false, true).word };
+  });
+  return { stories, idle: lock?.idle ?? lock?.hold ?? null };
 }
 
 /**
@@ -552,6 +574,7 @@ function cap(env: NodeJS.ProcessEnv): number {
  * the machine load (`load at HH:MM: …`, ending with the signals when overloaded), the advice on `parallel`
  * (`parallel: raise: …`) and the samples with no story under way (`no story under way: …`), then the memory guard's
  * stops of the last 24 hours (from the mark, `since HH:MM`, when one is set) when it made any (`memory guard: 2 stops (floor 2) in the last 24 h, the last at HH:MM`),
+ * then a line for each other runner on the machine (`other runner: acme (/home/u/acme), running since <time>: at login-form (P2)`),
  * then, while `cloudCap` is above 0 or the cloud holds a story the runner launched or its cloud launches stopped,
  * the cloud's head as the runner UI shows it (`cloudHead`): its count against `cloudCap` (`cloud: 2 stories of cloudCap 3`) and the stop's reason
  * while it stands, then, when stories are in the cloud,
@@ -569,13 +592,14 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const guard = status.load?.guard ? `\nmemory guard: ${stopsText(status.load.guard)} ${guardWindow(status.load.advice.since, clock)}, the last at ${clock(status.load.guard.last)}` : "";
   const stopped = (status.load?.machineStops ?? []).map((stop) => `\n${stopLine(stop, now)}`).join("");
   const load = status.load ? `\nload at ${clock(status.load.at)}: ${status.load.line}\nparallel: ${status.load.advice.line}\n${status.load.advice.idleLine}${guard}` : "";
+  const others = status.otherRunners.map((r) => `\nother runner: ${machineRunnerText(r, r.started === null ? null : logStamp(new Date(r.started)))}`).join("");
   const head = cloudHead(status);
   const headLines = head ? [head.count, ...(head.stop ? [head.stop] : [])] : [];
   const cloud = [...headLines, ...(status.cloud.length ? cloudLines(status.cloud) : [])].map((l) => `\n${l}`).join("");
   const builds = status.sessionBuilds.length ? claimLines(status.sessionBuilds, now).map((l) => `\n${l}`).join("") : "";
   const command = status.reloadCommand ? `\ncommand at next reload: ${status.reloadCommand.command}` : "";
   const waiting = status.waitingCommands.map((c) => `\n${waitingLine(c)}`).join("");
-  return `${lockLine(status)}${stopped}${idle}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${waiting}${cloud}${builds}`;
+  return `${lockLine(status)}${stopped}${idle}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${others}${command}${waiting}${cloud}${builds}`;
 }
 
 /**
