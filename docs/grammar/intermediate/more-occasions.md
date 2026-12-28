@@ -96,7 +96,6 @@ form set | set parser.RESTRICTOR_CONSTRUCTIONS
 form e / ae / u / ue / o / ao / oe / uo | set parser.JOIN_SERIES
 row restrictor.set | word | allowed
   slot: root set {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#more-occasions
   accept: zazozon vowurol herulal hanurul hel.
   teach: zazozon vowurol herulal hanurul hel. ; zazozon vowurol herulal hanurul hem. ; zalazun vezuvel herulal hozulal hael. ; zazozon vowurol herulal hul. ; zazozon vowurol herulal huel. ; zazozon werulal wanurul wael guzemel. ; zazozon werulal wanurul wel guzemel.
 row bareRestrictor | predicate | closed | rejects bareRestrictor
@@ -104,7 +103,7 @@ row bareRestrictor | predicate | closed | rejects bareRestrictor
   predicate: enforceRestrictorOccasion (kept as code)
   decision: D-98
   advice: Name an occasion before it (`herulal hel`, `werulal wel`), or use a bare restrictor: `hal` *never*, `hual` *always*, `har` *sometimes*, `her` *anytime*, `hor` *at the preferred time*.
-  also cites: more-occasions.md#more-occasions, more-occasions.md#more-occasions, more-occasions.md#ranked-with-listed-occasions
+  also cites: more-occasions.md#ranked-with-listed-occasions
   accept: zazozon vowurol herulal hel.
   reject: zazozon vowurol hel.
 -->
@@ -209,7 +208,7 @@ rows: 1 (src/grammar/restrictors/occasions.ts)
 form ranked | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.ranked | word | allowed
   slot: root ranked {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#ranked-with-listed-occasions, more-occasions.md#unspecified-member-r, more-occasions.md#ranked-with-listed-occasions
+  also cites: more-occasions.md#unspecified-member-r
   accept: zazozon vowurol heyaham hanurul hol.
   teach: zazozon vowurol heyaham hanurul hol. ; zazozon vowurol heyaham hanurul hom. ; zazozon vowurol heyaham hanurul haol. ; zazozon vowurol heyaham hanurul hoel. ; zazozon vowurol herulal huol. ; zazozon vowurol hor. ; zazozon vowurol heyaham hanurul hor. ; yel hor zayan vowurol. ; yel heyaham hanurul hor zayan vowurol.
 -->

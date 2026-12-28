@@ -32,7 +32,7 @@ form stance.front / ending.front.concrete / ending.front.abstract / ending.front
 row sake.stance.front | word | allowed
   slot: root stance.front {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn prescriptionRow
-  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake, for-a-sake.md#motive-tho-time-horizon, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake, for-a-sake.md#whose-stake, clause.md#which-covers-which, word-reach.md#layer
+  also cites: for-a-sake.md#whose-stake, for-a-sake.md#motive-tho-time-horizon, clause.md#which-covers-which, word-reach.md#layer
   accept: zahelan vozuyel thobathel blwuzor.
   teach: zahelan vozuyel thobathel blwuzor. ; zazozon vezuyol thawethem. ; zalazun vabuyol thawethem blazozon. ; yel zuwen vowurol thobathel. ; yel zazozon vowurol thobathem.
 row sake.ending.front.concrete | word | allowed
@@ -42,12 +42,11 @@ row sake.ending.front.concrete | word | allowed
   teach: zahelan vozuyel thobathel blwuzor. ; thawethel
 row sake.ending.front.abstract | word | allowed
   slot: root ending.front.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: for-a-sake.md#which-ending-table, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
+  also cites: for-a-sake.md#which-ending-table
   accept: zahelan vozuyel thobathem blwuzor.
   teach: zahelan vozuyel thobathem blwuzor. ; zazozon vezuyol thawethem. ; zalazun vazuvol thobathem blwuzor.
 row sake.ending.front.resume | word | allowed
   slot: root ending.front.resume {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
   accept: zalazun vabuyol thawether blwuzor.
   teach: zalazun vabuyol thawether blwuzor.
 row reserved.prescriptionSlot | word | open | rejects prescriptionSlot

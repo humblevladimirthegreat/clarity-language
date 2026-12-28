@@ -53,7 +53,7 @@ row overlay.like.adjective | word | allowed
   slot: g root like {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:adjective
   prefer: slot afterHost | realizer relationWord
-  also cites: relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#exactly-like
+  also cites: relations.md#exactly-like
   accept: zohahal gewem blazozon
   teach: zohahal gewem blazozon ; zazozon gewem bladozal. ; zodozel gewem blohahal vowurol. ; zazozon zalazun zal gewem. ; zohahal wuhuram gewem blazozon
 row overlay.like.nextDescriber | word | allowed
@@ -64,7 +64,6 @@ row overlay.like.nextDescriber | word | allowed
 row sentence.adjectivePackage.likenessWPair | placement | allowed
   template: [clause] likeness:(w {overlay.likeness}) model:(b bl) adjective:g
   reads: detail:likeness | key slot:likeness
-  also cites: relations.md#likeness, relations.md#likeness
   accept: zodozel wewem blohahal gelazem vowurol.
   teach: zodozel wewem blohahal gelazem vowurol. ; zodozel wuhuram wewem bladozal gelazem vowurol.
 row sentence.likenessWPair.W | placement | allowed
@@ -250,7 +249,6 @@ row likenessDegreeClosed | word | open | rejects likenessDegreeClosed
   slot: w root ewe -l
   note: A match of degree with B is a match with everything of that degree, so leaving the other models out says nothing.
   advice: For *exactly as … as*, use `wuhuram wewem`.
-  also cites: relations.md#like-nothing-else
   accept: zodozel wuhuram wewem bladozal gelazem vowurol.
   reject: zodozel wewel bladozal gelazem vowurol.
 -->
@@ -338,7 +336,7 @@ row overlay.onBehalfOf.adverb | word | allowed
   its /b/: person
   reads: detail:relation | key overlay:proxy:adverb
   prefer: slot detailsBefore
-  also cites: relations.md#proxy, relations.md#likeness
+  also cites: relations.md#likeness
   accept: zazozon hanem blalazun vezuyol.
   teach: zazozon hanem blalazun vezuyol. ; zazozon hanem blalazun vezuyol bahelan.
 row overlay.onBehalfOf.adjective | word | allowed

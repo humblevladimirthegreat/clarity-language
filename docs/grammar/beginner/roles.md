@@ -46,7 +46,7 @@ row word.xFamily.role | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: label | key xFamily:role | -n / -ln marks no name
   solve: fn builtKind
-  also cites: roles.md#role-compounds, roles.md#role-compounds, roles.md#the-extra-b-party-b, role-parts.md#reach, roles.md#one-time-or-a-practice, roles.md#the-event-itself, compound-families.md#families-by-shape, compound-families.md#ordinary-compound-order, compound-families.md#which-family-is-this
+  also cites: roles.md#the-extra-b-party-b, role-parts.md#reach, roles.md#one-time-or-a-practice, roles.md#the-event-itself, compound-families.md#families-by-shape, compound-families.md#ordinary-compound-order, compound-families.md#which-family-is-this
   exception to: word.xFamily.compound
   accept: zwuzeduyol
   teach: zwuzeduyol ; zwuzeduyol veruvol. ; zazozon dwuzeduyol vayebel. ; zazozon vezuyol. zwubezuyor veruvol. ; zwuzuvuvul veruvol. ; zwuzuvuvum veruvol. ; zwuzuvuvul vezuvel. ; zazozon dwuzuvuvul vayebel. ; zwuzeduyol
@@ -239,14 +239,12 @@ rows: 2 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.part.extraNoun | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b
   accept: zazozon vezuyol. zwubezuyor veruvol.
   teach: zazozon vezuyol. zwubezuyor veruvol. ; zazozon daral varal balazun. zwubarar veruvol. ; zazozon gawem blalazun. zwubawer veruvol.
 row roleCompoundStem | word | open | rejects roleCompoundStem
   slot: -n right uwe|awa|aya|eye
   note: It is neither an event nor a label.
   advice: Use the root on `-l` as the stem (`zwuzuwel`).
-  also cites: roles.md#the-extra-b-party-b
   accept: zwuzuwel vezuvel.
   reject: zwuzuwen vezuvel.
 -->
@@ -341,7 +339,7 @@ rows: 3 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row roleCompoundSlot | word | allowed | rejects roleCompoundSlot
   slot: z|d|b|g|x ; y -n|r ; h
-  also cites: roles.md#saying-someone-does-it, roles.md#saying-someone-does-it, roles.md#the-extra-b-party-b
+  also cites: roles.md#the-extra-b-party-b
   accept: zazozon gwozeduyol.
   teach: zazozon gwozeduyol. ; zazozon daral varal bwozeduyol. ; ywozebebun. ; zazozon dagayul gwuzuvuvul vayebel.
   reject: ywozebebul.

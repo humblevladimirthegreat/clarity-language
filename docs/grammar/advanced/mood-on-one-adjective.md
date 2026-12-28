@@ -65,7 +65,7 @@ form weyul = NOTIONAL-rehearse | job notionalRehearse | set overlay.notional
 row overlay.evidential.nextDescriber | word | allowed | each member of overlay.evidential
   slot: w {overlay.evidential}
   reads: frame:stance | family stance | reach adjective | key overlay:evidential:nextDescriber
-  also cites: mood-on-one-adjective.md#mood-on-one-adjective, review-advanced.md#advanced-pick-one
+  also cites: review-advanced.md#advanced-pick-one
   accept: zazozon dahobal w{member} gerulol vayebel.
   teach: zazozon wevum guzemel vezuvel. ; zazozon dahobal wevum gerulol vayebel.
 row overlay.residue.nextDescriber | word | allowed
@@ -81,7 +81,6 @@ row overlay.former.nextDescriber | word | allowed
 row overlay.may.nextDescriber | word | allowed | each member of overlay.may
   slot: w {overlay.may}
   reads: frame:stance | family stance | reach adjective | key overlay:may:nextDescriber
-  also cites: mood-on-one-adjective.md#mood-on-one-adjective
   accept: zazozon dahobal w{member} gerulol vayebel.
   teach: zazozon dahobal wohevem womam gerulol vayebel.
   reject: zazozon dahobal wohevem womal gerulol vayebel. (unpickedEnding)

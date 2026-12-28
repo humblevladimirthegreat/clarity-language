@@ -82,7 +82,7 @@ rows: 1 (src/grammar/endings.ts)
 row word.ending.abstract | word | allowed
   slot: -m
   reads: label | key ending:abstract
-  also cites: word-endings.md#abstract-m, word-endings.md#abstract-m, predication.md#property-is-adj, proper-names.md#countries-traditions
+  also cites: predication.md#property-is-adj, proper-names.md#countries-traditions
   accept: azozom
   teach: azozom ; anam ; zazozon gazabanam.
   reject: ovemem
@@ -185,7 +185,7 @@ row reading.greeting | predicate | allowed
   reads: frame:force | reach clause | key reading:greeting
   prefer: realizer isGreeting
   predicate: greetingHead (kept as code)
-  also cites: word-endings.md#greeting, word-endings.md#greeting, word-endings.md#citation-forms
+  also cites: word-endings.md#citation-forms
   accept: azozon.
   teach: azozon.
   reject: zazozon.

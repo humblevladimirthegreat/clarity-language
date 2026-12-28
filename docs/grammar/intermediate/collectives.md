@@ -226,7 +226,6 @@ row reciprocal.each | word | allowed
   slot: h root ewu -m|l !plural !bl
   reads: detail:adverb | key reading:reciprocal
   solve: fn reciprocalOf | holds(M) :- holds(T), on(Id).
-  also cites: collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal
   accept: zazozon zalazun zal vayebel hewum.
   teach: zazozon zalazun zal vayebel hewum. ; zazozon zalazun zahelan zal vayebel hewum. ; zazozon zalazun zahelan zal vayebel hewul.
 -->
@@ -273,7 +272,7 @@ row shared.collective | partner | allowed
   prefer: slot afterHost
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
-  also cites: collectives.md#intermediate-pick-one, collectives.md#adjectives-g
+  also cites: collectives.md#intermediate-pick-one
   accept: zavonal zuwal zal garolemx.
   teach: zavonal zuwal zal garolemx. ; zadorol zehorol zal garolemx.
 -->
@@ -359,7 +358,7 @@ row link.addressees | predicate | allowed
   slot: root youAll {closed.pronoun}
   reads: link | key slot:addressees
   predicate: buildHeadTerm (kept as code)
-  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y, plurality.md#person-role-x
+  also cites: plurality.md#person-role-x, collectives.md#vocatives-y
   exception to: word.plural.subject
   accept: zawanx vehohel.
   teach: zawanx vehohel. ; yazozon yalazun zawanx vehohel. ; yazozon. zawan vowurol. yalazun. zawanx vehohel. ; zawanx vowurol. ; yawanx.
@@ -367,7 +366,6 @@ row word.softWe | word | allowed
   slot: z|d|b root softWe {closed.pronoun}
   reads: label | key word:softWe
   solve: fn softWeRows | holds(may(T)) :- on(Id).
-  also cites: collectives.md#addressing-several-people
   accept: zayam vowurol.
   teach: zayam vowurol.
 -->
@@ -477,7 +475,6 @@ stamp: #where-x-sits | rows d9595b81a41a | prose 364ef47fc588 | confirmed by age
 rows: 1 (src/grammar/plurality.ts)
 row pluralOnPos | word | allowed | rejects pluralOnPos
   slot: z|d|b|v|g|y
-  also cites: collectives.md#where-x-sits
   accept: zazozonx vowurol.
   teach: yogozenx.
   reject: zazozon vowurol hurolx.

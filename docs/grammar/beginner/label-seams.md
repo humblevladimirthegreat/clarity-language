@@ -43,22 +43,22 @@ row word.xFamily.scope | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: label | key xFamily:scope
   solve: fn builtKind
-  also cites: label-seams.md#reach-vowels, label-seams.md#reach-vowels, compound-families.md#families-by-shape, compound-families.md#which-family-is-this
+  also cites: compound-families.md#families-by-shape, compound-families.md#which-family-is-this
   accept: gonumuthul
   teach: gonumuthul ; zalazun gonumuthul. ; zazozon venumuthul. ; zazozon hadurothul vowurol. ; zodozethul vowurol.
 row scope.vowel.open | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-type, label-seams.md#reach-type
+  also cites: label-seams.md#reach-type
   accept: zalazun gonumuthal.
   teach: zalazun gonumuthal. ; zalazun ganomuthal. ; zazozon venumuthal.
 row scope.vowel.front | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-relative, label-seams.md#reach-relative, label-seams.md#reach-relative
+  also cites: label-seams.md#reach-relative
   accept: zazozon gulayethem blalazun.
   teach: zazozon gulayethem blalazun. ; zazozon gulayethem. ; zazozon venumuthel blalazun.
 row scope.vowel.back | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-occupation, label-seams.md#reach-occupation
+  also cites: label-seams.md#reach-occupation
   accept: zazozon venumuthol.
   teach: zazozon venumuthol.
 row scope.vowel.close | word | allowed
@@ -250,7 +250,7 @@ row reserved.labelReachStem | word | open | rejects labelReachStem
   slot: -n left uwe|awa|aya|eye
   note: A special pronoun or the generic pronoun is neither an event nor a label.
   advice: Put the reach on a content word (`zeyethul`).
-  also cites: label-seams.md#reach-vowels, label-seams.md#reach-vowels
+  also cites: label-seams.md#reach-vowels
   accept: zuwethul vowurol.
   reject: zuwethun gelazem.
 -->
@@ -275,7 +275,6 @@ rows: 12 (src/grammar/predication/reach.ts)
 form scope / role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row scope.vowel.openFront | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-stacks, label-seams.md#reach-stacks
   accept: zalazun gonumuthael.
   teach: zalazun gonumuthael. ; zalazun gonumuthael blerulal.
 row scope.vowel.openBack | word | allowed
@@ -292,7 +291,6 @@ row scope.vowel.closeOpen | word | allowed
   teach: zazozon venumuthual.
 row scope.vowel.closeFront | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-stacks
   accept: zazozon gonumuthuel blalazun.
   teach: zazozon gonumuthuel blalazun.
 row scope.vowel.closeBack | word | allowed

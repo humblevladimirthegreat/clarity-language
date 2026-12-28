@@ -17,7 +17,7 @@ Sections named by data:
 - #say-words: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 23 grammar row cites (src/grammar/)
 - #permission: 2 rejections, 24 grammar row cites (src/grammar/)
 - #consent: 41 grammar row cites (src/grammar/)
-- #say-reach: 1 pair-table rule, 131 grammar row cites (src/grammar/)
+- #say-reach: 1 pair-table rule, 78 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- permission-consent.md
@@ -43,7 +43,7 @@ row word.family.say | word | allowed
   its /b/: sayer for family say
   reads: frame:say | family say | reach clause | key wordFamily:say
   prefer: slot says | implied when absent: speaker
-  also cites: permission-consent.md#say-words, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#say-words, permission-consent.md#permission
+  also cites: permission-consent.md#consent, permission-consent.md#say-reach, permission-consent.md#permission
   accept: zazozon vowurol hwuvam.
   teach: zazozon vowurol hwuvam. ; zalazun vezuvel hwuzam. ; zazozon dalazun vayebel hwudam. ; yem zazozon vayebel dalazun hwudam. ; zazozon vowurol hwovam hwuvum. ; zuwen dodozel om blalazun vowurol hwudar hwevam blalazun. ; zazozon vowurol hwuvum. ; zahelan vehohel hwuval. ; zahelan vehohel hwuvar. ; zahelan vehohel hwuvul. ; zalazun vezuvel hwuvor. ; zahelan vehohel hwuvel. ; zazozon vowurol hwuvam blalazun. ; zuwen vowurol hwuvom blalazun. ; zazozon dalazun vayebel hwuvam. ; yem zuwen vezuyol bawan hwubam. ; zawan dugaval vageral buwen hwuzem. ; zazozon dalazun vayebel hwodam. ; zazozon zalazun zal vowurol hwuvul. ; zazozon zalazun zal zul vowurol hwuvol. ; hwuvam zazozon vowurol thohem blerulal. ; zazozon vowurol thohem blerulal hwuvam. ; zazozon thomam vowurol hwuvam. ; yul yal zahelan vehohel hwuval.
 row retiredDeonticRoot | word | closed | rejects retiredDeonticRoot
@@ -199,7 +199,7 @@ row sayHost | predicate | closed | rejects sayHost
   predicate: enforceSayHost (kept as code)
   decision: D-78
   advice: The yes of someone who holds no role is `v` with a `bl-` word (`hwevam blalazun`).
-  also cites: permission-consent.md#say-reach, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach
+  also cites: permission-consent.md#say-reach
   accept: zazozon vowurol hwevam blalazun.
   teach: zazozon vowurol hwuvam blalazun. ; zahelan dalazun vayebel hwedam blazozon. ; zazozon dalazun vayebel hwudam. ; zuwen danal om blawan vanalayebel hwevar blawan. ; zuwen dodozel om blalazun vowurol hwudar hwevam blalazun.
   reject: zazozon vowurol hwudam blalazun.

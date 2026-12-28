@@ -42,7 +42,7 @@ row word.family.number | word | allowed
   slot: *
   reads: structure | key wordFamily:number
   solve: fn Translator.finish
-  also cites: numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception, number-markers.md#writing-preferred-shorthand, number-markers.md#number-endings, measures-and-percent.md#measure-phrases, number-markers.md#word-shape, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, phonotactics.md#number-word-exception, numbers.md#counts
+  also cites: numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception, number-markers.md#writing-preferred-shorthand, number-markers.md#number-endings, measures-and-percent.md#measure-phrases, number-markers.md#word-shape, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
   exception to: word.family.content, sound.firstStress
   accept: zazozon bozerom gradom vowurol.
   teach: zazozon bozerom gradom vowurol. ; h_15,30 zazozon vowurol. ; zanal grodol vuzuvem. ; zogozelx gragel vuzuvem. ; ragel. ; zazozon d_555,123,4567 vayebel. ; +12 ; zahelan dodoralx gragel vayebel. ; gradomol

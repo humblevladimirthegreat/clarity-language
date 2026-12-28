@@ -16,7 +16,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #stand-in: 3 construction homes, 4 rejections, 1 overlay row, 2 interpreter classes, 161 grammar row cites (src/grammar/)
+- #stand-in: 3 construction homes, 4 rejections, 1 overlay row, 2 interpreter classes, 166 grammar row cites (src/grammar/)
 - #stand-in-back: 6 construction homes, 1 rejection, 2 interpreter classes, 12 pair-table rules, 8 discourse slot cells, 120 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stand-in-vowels.md
 -->
@@ -63,14 +63,12 @@ form gohevem / wohevem = UNPICKED | job unpicked | set overlay.unpicked
 row word.ending.standInOpen | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rm
   reads: link | key ending:standInOpen
-  also cites: stand-in-vowels.md#stand-in
   accept: zazozon vezuyol balazun dorm vehohel.
   teach: zazozon vezuyol balazun dorm vehohel.
 row standInClause | word | closed | rejects standInClause
   slot: x {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
   decision: D-82
   advice: For clause *and*, use the clause join `xal` or `xan` (`zazozon vowurol xal zalazun vehohel.`).
-  also cites: stand-in-vowels.md#stand-in
   accept: zazozon vowurol xal zalazun vehohel.
   teach: zazozon vowurol xal zalazun vehohel.
   reject: xarl
@@ -85,7 +83,6 @@ row reserved.standInSeries | word | open | rejects standInSeries
 row standInHostUndo | partner | allowed | rejects standInHostUndo
   slot: {overlay.clauseHinge}
   partner: after b standIn root not bl [forbidden, adjacent, except root soThat|soThatOnly {overlay.clauseHinge} + b standIn root not bl, except root if {overlay.clauseHinge} + b standIn root not bl]
-  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in
   accept: zazozon vowurol thovam blurl zalazun vezuvel.
   teach: zazozon vowurol thohem blurl zalazun vezuvel. ; zuwen vowurol thovam blurl zuwen vehohel.
   reject: zazozon vowurol thahum blurl zalazun vezuvel.
@@ -93,13 +90,11 @@ row overlay.unpicked.adjective | word | allowed
   slot: g {overlay.unpicked}
   reads: detail:unpicked | key overlay:unpicked:adjective | attaches to the word
   prefer: slot afterHost
-  also cites: stand-in-vowels.md#stand-in
   accept: zazozon vezuyol darm gohevem zalazun vehohel.
   teach: zazozon vezuyol darm gohevem zalazun vehohel. ; zazozon vezuyol glohevem darm zalazun vehohel.
 row unpickedStandIn | predicate | allowed | rejects unpickedStandIn
   slot: {overlay.unpicked} ; z|d|b {parser.STAND_IN_CONSTRUCTIONS}
   predicate: enforceUnpicked (kept as code)
-  also cites: stand-in-vowels.md#stand-in
   accept: zazozon vezuyol darm gohevem zalazun vehohel.
   teach: zazozon vezuyol darm gohevem zalazun vehohel. ; zazozon vezuyol glohevem darm zalazun vehohel.
   reject: zazozon vezuyol wohevem darm zalazun vehohel.
@@ -309,7 +304,6 @@ row word.reading.standInBack | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
   reads: link | key lexReading:standInBack
   solve: fn Translator.term
-  also cites: stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back
   exception to: stand-in-vowels.md#stand-in-back
   accept: zalazun vehohel. zazozon vezuyol darth.
   teach: zalazun vehohel. zazozon vezuyol darth. ; zazozon vowurol. zarth gunugem. ; zalazun vezuyol. zazozon vowurol thahum blarth. ; zazozon vezuyol darth. ; zalazun vezuyol. thahum blarth thagom zazozon vowurol.
@@ -323,7 +317,6 @@ row word.ending.standInBack | word | allowed
 row standInBack | word | allowed | each member of parser.STAND_IN_CONSTRUCTIONS
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
   reads: link | key lexReading:standInBack
-  also cites: stand-in-vowels.md#stand-in-back
   accept: zazozon vezuyol balazun d{member}rl zalazun vehohel. zalazun valom d{member}rth.
   teach: zalazun vehohel. zazozon vezuyol darth.
 -->

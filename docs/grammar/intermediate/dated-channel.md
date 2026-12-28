@@ -67,7 +67,7 @@ row channelOffsetSign | partner | closed | rejects channelOffsetSign
   slot: th {parser.MEMORY_CHANNELS}
   partner: after family number body(sign +) [forbidden, adjacent, or amount family number body(sign +)]
   decision: D-10
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, evidentiality.md#evidentiality, dated-channel.md#now
+  also cites: dated-channel.md#now, knowing.md#live-vs-memory, evidentiality.md#evidentiality
   accept: zazozon thevum blugorum grugel vowurol.
   teach: zazozon thevum blugorum grugel vowurol. ; zazozon thevum blazurom gramol vowurol.
   reject: zazozon thevum blugorum gragel vowurol.
@@ -75,7 +75,7 @@ row channelOffsetSign.live | partner | closed | rejects channelOffsetSign
   slot: th {parser.LIVE_CHANNELS}
   partner: after family number body(sign +|-) [forbidden, adjacent, or amount family number body(sign +|-)]
   decision: D-10
-  also cites: dated-channel.md#now, dated-channel.md#counting-from-now, knowing.md#live-vs-memory, evidentiality.md#evidentiality
+  also cites: dated-channel.md#now, knowing.md#live-vs-memory, evidentiality.md#evidentiality
   accept: zazozon thugem vowurol.
   teach: zazozon thugem vowurol. ; zazozon thugem bl_#22,7 vowurol. ; zazozon thugem blugorum gramol vowurol.
   reject: zazozon thugem blugorum grugel vowurol.
@@ -83,7 +83,7 @@ row channelOffsetSign.plan | partner | closed | rejects channelOffsetSign
   slot: th {overlay.plan}
   partner: after family number body(sign -) [forbidden, adjacent, or amount family number body(sign -)]
   decision: D-10
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#now
+  also cites: dated-channel.md#now
   accept: zuwen thagom blazurom grabal vudurul.
   teach: zuwen thagom blazurom grabal vudurul. ; zuwen thagom blazurom gramol vudurul. ; zuwen thagom bl_#22,7 vudurul.
   reject: zuwen thagom blazurom grubal vudurul.
@@ -92,7 +92,7 @@ row hostedJob | partner | closed | rejects hostedJob
   partner: after * [forbidden, adjacent, unless the word has a job for it]
   decision: D-103
   advice: Put the word where it has a job: an offset on a channel beside the stance word (`zazozon thomam thebam blugorum grugel vowurol.`), a date on a time hinge or `/h/` (`h_#22,7 zazozon vowurol.`), someone else's view, want or plan in a holder (`zazozon theyomazozon thogem vowurol.`), a noun in a role of its own (`zazozon helam dodozel grazal vayebel.`).
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#dated-channel-sitting, evidentiality.md#forecast, evidentiality.md#evidentiality, for-a-sake.md#whose-stake, permission-consent.md#permission, because-and-iff.md#choosing-a-hinge, dependents.md#hinges, dependents.md#so-that, feelings.md#speaker-attitude, digitless-exponents.md#a-number-with-no-digits, dated-channel.md#now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, residue-and-former.md#former-climate, knowing.md#may, notional.md#notional-as-if-framing, mirative.md#mirative, already-still-yet.md#stage-of-change, try.md#trying, can-and-cant.md#ability-fallback, number-roles.md#number-as-stance-by-marker, tone-marks.md#speech-manner, holder.md#naming-a-holder, want-and-decide.md#whose-intention, want-and-decide.md#decision-revisability, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, want-and-decide.md#whose-intention, want-and-decide.md#want, resume-sense.md#how-english-approximates-r
+  also cites: dated-channel.md#dated-channel-sitting, evidentiality.md#forecast, evidentiality.md#evidentiality, for-a-sake.md#whose-stake, permission-consent.md#permission, because-and-iff.md#choosing-a-hinge, dependents.md#hinges, dependents.md#so-that, feelings.md#speaker-attitude, digitless-exponents.md#a-number-with-no-digits, dated-channel.md#now, residue-and-former.md#former-climate, knowing.md#may, notional.md#notional-as-if-framing, mirative.md#mirative, already-still-yet.md#stage-of-change, try.md#trying, can-and-cant.md#ability-fallback, number-roles.md#number-as-stance-by-marker, tone-marks.md#speech-manner, holder.md#naming-a-holder, want-and-decide.md#whose-intention, want-and-decide.md#decision-revisability, stance-bars.md#who-sets-the-bar, want-and-decide.md#want, resume-sense.md#how-english-approximates-r
   accept: zazozon thomam thebam blugorum grugel vowurol.
   teach: zazozon thomam thebam blugorum grugel vowurol. ; zuwen thagom bl_#22,7 vudurul. ; zazozon vowurol harum bl_#22,7. ; zazozon thomam bl_#22,7 vowurol. ; zazozon theyomazozon thogem vowurol. ; zanal thalom blugorum gragel zuol garolem.
   reject: zazozon haram blugorum grugel vowurol.
@@ -101,7 +101,6 @@ row channelRankOffset | partner | open | rejects channelRankOffset
   partner: after b family number body(markers ro|ruo) [forbidden, adjacent]
   note: After a channel the number is the offset, a signed time measure; a rank counts no time from now.
   advice: Use a signed time measure (`blugorum grugel`); a label (`blrel`, `bl_#22,7`) or a measure stays, and so does any number after an as-of word (`henam blrogel`).
-  also cites: dated-channel.md#counting-from-now
   accept: zalazun thebam blazozon vudurul.
   teach: zazozon thebam bl_#22,7 vowurol. ; zazozon thevum blugorum grugel vowurol.
   reject: zazozon thebam blrol vowurol.
@@ -117,7 +116,6 @@ row hingeOffsetWarrant | predicate | closed | rejects hingeOffsetWarrant
   slot: h {parser.ENFORCE_TIME_HINGES}
   predicate: enforceOffsets (kept as code)
   decision: D-10
-  also cites: dated-channel.md#counting-from-now
   accept: yol vuhamum zawan harum blazurom grabal.
   teach: yol vuhamum zawan harum blazurom grabal. ; zazozon thebam vowurol harum blazurom grabal.
   reject: zazozon vowurol harum blazurom grabal.

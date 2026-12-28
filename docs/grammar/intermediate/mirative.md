@@ -39,7 +39,6 @@ row overlay.mirative.stance | word | allowed | each member of overlay.mirative
   its /b/: none
   reads: frame:mirative | family mirative | reach clause | key overlay:mirative:stance
   solve: takes overlay:mirative:stance, carry:channel | no rule of its own
-  also cites: mirative.md#mirative, mirative.md#mirative, mirative.md#mirative
   accept: zalazun th{member} vudurul.
   teach: zalazun themem vudurul. ; zalazun thebam vudurul. zazozon themem vowurol. ; zewal wawethamar goyom themem.
   reject: zazozon th{member} zol bral vavurol. (barKind)

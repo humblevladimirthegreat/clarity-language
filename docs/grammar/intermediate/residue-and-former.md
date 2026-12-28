@@ -30,7 +30,7 @@ Sections named by data:
 - #residue-and-former: 1 grammar row cite (src/grammar/)
 - #residue: 1 overlay row, 1 interpreter class, 1 frame key, 14 grammar row cites (src/grammar/)
 - #former-climate: 1 overlay row, 1 interpreter class, 1 frame key, 1 pair-table rule, 28 grammar row cites (src/grammar/)
-- #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
+- #intermediate-english-to-ageben: 4 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- residue-and-former.md
@@ -56,7 +56,7 @@ row overlay.residue.adverb | word | allowed
   its /b/: none
   reads: frame:residue | family residue | reach clause | key overlay:residue:adverb
   solve: fn climateOf | holds(residue(T)) :- on(Id). % trace Id
-  also cites: residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate
+  also cites: residue-and-former.md#former-climate
   accept: zalazun haram vudurul.
   teach: zalazun haram vudurul. ; zalazun thevum haram vudurul. ; zalazun thugem haram vudurul. ; zalazun vudurul haram.
   reject: zazozon vowurol uom haram. (zoneKind)
@@ -113,7 +113,6 @@ row overlay.former.adverb | word | allowed
   reads: frame:residue | family residue | reach clause | key overlay:former_climate:adverb
   solve: fn climateOf | holds(former(T)) :- on(Id). % trace Id
   solve: fn Translator.ranked | heads more(S, A, former(A)) over one
-  also cites: residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate
   accept: zazozon hual vozuyel helam.
   teach: zazozon hual vozuyel helam. ; zazozon helam hual vozuyel. ; thevum zazozon hual vozuyel helam. ; thubom blral zazozon hual vozuyel helam. ; zazozon helam zol guzemel.
   reject: zazozon vowurol uom helam. (zoneKind)

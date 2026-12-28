@@ -36,7 +36,6 @@ stamp: #generation-counting | rows 44c584c34dda | prose 05857dd86906 | confirmed
 rows: 1 (src/grammar/numbers/generations.ts)
 row number.generation | word | allowed
   slot: x|h|v family number body(markers ro, digits 0, special, exponent) ; x|h|v family number body(markers ro|ruo, tails none, digit 0.., exponent) ; y family number !-n body(markers ro, digits 0, special, exponent) ; y family number !-n body(markers ro|ruo, tails none, digit 0.., exponent)
-  also cites: generations.md#generation-counting, generations.md#generation-counting
   accept: x#3e2 zalazun veruvol.
   teach: x#3e2 zalazun veruvol. ; x#3e-2 zalazun veruvol.
   reject: xrowamoyal zalazun veruvol.
@@ -100,7 +99,7 @@ stamp: #kin-generations | rows a24d93e395ce | prose ecbe1c921f4c | first stamp b
 rows: 3 (src/grammar/numbers/generations.ts)
 row number.kin | word | allowed
   slot: g|z|d|b family number body(markers ro, digits 0, special, exponent) ; g|z|d|b family number body(markers ro, tails none, digit 1.., exponent) ; y family number -n body(markers ro, digits 0, special, exponent) ; y family number -n body(markers ro, tails none, digit 1.., exponent)
-  also cites: generations.md#kin-generations, generations.md#kin-generations, generations.md#kin-nouns, generations.md#kin-nouns
+  also cites: generations.md#kin-nouns
   accept: zalazun growamol blazozon vowurol.
   teach: zalazun growamol blazozon vowurol. ; zalazun g#2e-1 blazozon vowurol. ; zazozon zalazun zal growamol. ; zohoyol grodol growabal blazozon vowurol. ; growubayabal ; zrowubal vowurol. ; zeyel growubal blazozon vowurol. ; zalazun growamom blazozon. ; zrowuban vowurol. ; yrowuban ; zalazun g@#2e-1 vowurol. ; zrowubal vowurol. zrowubar vehohel.
   reject: zalazun growamoyal vowurol.

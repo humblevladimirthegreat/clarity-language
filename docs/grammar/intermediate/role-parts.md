@@ -85,7 +85,6 @@ rows: 1 (src/grammar/roles/parts.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.actingAs | word | allowed
   slot: h root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#acting-as
   accept: zazozon vezuyol hwozeduyol.
   teach: zazozon vezuyol hwozeduyol. ; zalazun vezuyol hwodebebul.
 -->
@@ -202,71 +201,58 @@ rows: 16 (src/grammar/roles/parts.ts)
 form role / pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.part.adverb | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event
   accept: dwuhowurol vayebel.
   teach: dwuhowurol vayebel.
 row role.part.adjective | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event
   accept: dwuguguyol vayebel.
   teach: dwuguguyol
 row role.part.stance | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event
   accept: dwuthowurol vayebel.
   teach: dwuthowurol
 row role.part.nextDescriber | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event
   accept: dwuwowurol vayebel.
   teach: dwuwowurol
 row role.part.act | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event
   accept: dwuyowurol vayebel.
   teach: dwuyowurol
 row role.part.joiner | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event
   accept: dwuxowurol vayebel.
   teach: dwuxowurol
 row pointer.part.adverb | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   solve: fn Translator.term
-  also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol hadurom. zahelan dwuher vayebel.
   teach: zazozon vowurol hadurom. zahelan dwuher vayebel.
 row pointer.part.adjective | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   solve: fn Translator.term
-  also cites: role-parts.md#content-of-the-event
   accept: zazozon dalazun vabuvul. zahelan dwuger vayebel.
   teach: zazozon dalazun vabuvul. zahelan dwuger vayebel. ; zazozon veruvol. zahelan dwuger vayebel.
 row pointer.part.stance | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   solve: fn Translator.term
-  also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuther vayebel.
   teach: zazozon vowurol. zahelan dwuther vayebel.
 row pointer.part.nextDescriber | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   solve: fn Translator.term
-  also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuwer vayebel.
   teach: zazozon vowurol. zahelan dwuwer vayebel.
 row pointer.part.act | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event
   accept: yel zazozon vowurol. zahelan dwuyer vayebel.
   teach: zazozon vowurol. zahelan dwuyer vayebel.
 row pointer.part.joiner | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event
   accept: zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.
   teach: zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.
 row pointer.part.verb | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuver vayebel.
   teach: zazozon vowurol. zahelan dwuver vayebel.
 row pointerOtherState | word | allowed | rejects pointerOtherState

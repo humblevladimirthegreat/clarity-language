@@ -176,7 +176,6 @@ row reading.existence | word | allowed
   slot: v root uzuve -m
   reads: structure | key reading:existence
   prefer: spelling vuzuvem
-  also cites: predication.md#existence, predication.md#existence, predication.md#existence
   accept: zodozel vuzuvem.
   teach: zodozel vuzuvem. ; yel zodozel vuzuvem.
   reject: zodozel. (shortReplyNoSentence)
@@ -235,14 +234,14 @@ row sentence.unit.predicate | placement | allowed
   reads: structure | key unit:predicate
   prefer: slot predicate
   solve: fn underWaySection | [rule] holds(A) :- holds(Q), underway(Q, A). [rule] fired(R, A) :- fired(R, Q), underway(Q, A). [rule] used(R, A, Q) :- fired(R, Q), underway(Q, A). [lapse] holds(A) :- holds(Q), underway(Q, A), not lapsed(Q). [lapse] fired(R, A) :- fired(R, Q), underway(Q, A), not lapsed(Q). [lapse] used(R, A, Q) :- fired(R, Q), underway(Q, A), not lapsed(Q).
-  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#in-progress, predication.md#in-progress, predication.md#existence, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds
+  also cites: predication.md#property-is-adj, predication.md#classification, predication.md#in-progress, predication.md#existence, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds
   accept: zazozon gebayol.
   teach: zazozon gebayol. ; zazozon gamahum. ; zazozon godozel. ; zazozon gowurol. ; zazozon guvuvum. ; zodozel gonumul gelazem. ; zazozon godozel gelazem. ; zodozel gelazem. ; zodozer gelazem. ; zogozelx gragel.
 row overlay.identity.adjective | word | allowed
   slot: g {overlay.identity}
   reads: structure | key overlay:identity:adjective
   prefer: slot afterHost | realizer beforeNounRelations
-  also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g, label-reach.md#identity-endings, universals-domains.md#not-every
+  also cites: collectives.md#adjectives-g, label-reach.md#identity-endings, universals-domains.md#not-every
   accept: zalazun gorel blazozon.
   teach: zalazun gorel blazozon. ; zagayul gorel blazozon. ; zagayul gorel blebayol. ; zagayul gorel bluwen. ; zalazun danal gorel varuyol. ; zalazun zazozon zal gorelx blagayulx. ; zazozon zalazun zal danal gorel varuyol.
 row reserved.identityEnding | word | closed

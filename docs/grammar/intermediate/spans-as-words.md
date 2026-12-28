@@ -68,7 +68,6 @@ row overlay.mention.adjective | word | allowed
   slot: g root mention {overlay.mention}
   reads: structure | edge lexReading:mention | key overlay:mention:adjective
   predicate: markMentions (kept as code)
-  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: glegol z[odoze] gamezem.
   teach: glegol z[odoze] gamezem. ; glegol z[zazozon vozuyel] gamezem. ; glegol z<kimchi> gamezem.
   reject: wegol z[odoze] gamezem.
@@ -76,7 +75,6 @@ row overlay.nameMention.adjective | word | allowed
   slot: g root nameMention {overlay.mention}
   reads: structure | edge lexReading:mention | key overlay:mention:adjective
   predicate: markMentions (kept as code)
-  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: zazozon glegon d[onuren] vegugum.
   teach: zazozon glegon d[onuren] vegugum.
 row word.reading.mention | word | allowed
@@ -84,7 +82,6 @@ row word.reading.mention | word | allowed
   reads: structure | key lexReading:mention
   prefer: realizer literalRoleWord
   predicate: markMentions (kept as code)
-  also cites: spans-as-words.md#mention
   accept: glegol z[odoze] gamezem.
   teach: glegol z[odoze] gamezem. ; zazozon glegon d[onuren] vegugum. ; glegol z[zazozon vozuyel] gamezem.
 row sentence.bodyClause.topicMarker | placement | allowed
@@ -242,7 +239,7 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 stamp: #one-of-a-title | rows 0e547d851916 | prose bef500cfd659 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/spans/words.ts)
 row span.mark.^@ | word | allowed
-  also cites: spans-as-words.md#one-of-a-title, proper-names.md#name-instance--ln
+  also cites: proper-names.md#name-instance--ln
   accept: zalazun d^@<iPhone> vayebel.
   teach: zalazun d^@<iPhone> vayebel.
 -->

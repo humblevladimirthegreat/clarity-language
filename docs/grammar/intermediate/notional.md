@@ -114,7 +114,7 @@ row overlay.notional.stance | word | allowed | each member of overlay.notional
   reads: frame:notional | family notional | reach clause | key overlay:notional:stance
   prefer: implied when absent: carried
   solve: fn wrapOf
-  also cites: notional.md#follow-up-endings-notional, notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional, review-intermediate.md#intermediate-pick-one
+  also cites: notional.md#notional-as-if-framing, review-intermediate.md#intermediate-pick-one
   accept: zahelan th{member} vozuyel.
   teach: zalazun theyum vowurol. ; zazozon theyum vowurol. ; zahelan theyul vozuyel. ; zalazun theyomazozon theyum vudurul.
   reject: zazozon vowurol uom th{member}. (zoneKind)

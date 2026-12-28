@@ -75,7 +75,7 @@ row overlay.evidential.stance | word | allowed | each member of overlay.evidenti
   solve: fn markRows | mark(Id, M) :- on(Id).
   solve: fn channelFacts | [source] source(Id, S) :- on(Id). [at] at(Id, When) :- on(Id).
   solve: takes overlay:evidential:stance | no rule of its own
-  also cites: evidentiality.md#evidence-strength, review-intermediate.md#intermediate-pick-one, knowing.md#live-vs-memory, evidentiality.md#evidence-clause, evidentiality.md#source, evidentiality.md#forecast, evidentiality.md#forecast, evidentiality.md#deduction, evidentiality.md#deduction
+  also cites: evidentiality.md#evidence-strength, review-intermediate.md#intermediate-pick-one, knowing.md#live-vs-memory, evidentiality.md#evidence-clause, evidentiality.md#source, evidentiality.md#forecast, evidentiality.md#deduction
   accept: zazozon th{member} vowurol.
   teach: zalazun theyol vuvuvul. ; zalazun thebal vudurul. ; zalazun thubom vezuvel. ; zazozon thugem blugewel vowurol. ; yel zalazun varuyol. thebam. ; verulal thubol th+50. ; zalazun thebar th+99 vudurul. ; zalazun thebam blazozon vudurul. ; zalazun thugem blugewel vezuvel. ; zalazun thebam blazozon vezuyol bahelan. ; zalazun thebam threbal vudurul. ; zalazun thebam bleyel blar vudurul. yal zuwen vanam derl zar. ; yel thubom blral verulal. ; zezuyol wawethumel goyom thevum blrul. ; zalazun thebam vudurul thahum blarl zazozon vowurol. ; zalazun thebam vudurul thahum blarl zazozon thugem vowurol. ; thahum blarth zalazun vabuvul theyom. ; zazozon veduyol thanam thohem blarl zual gwozeduyol veduyol xam zazozon gwozeduyol. ; zazozon veduyol thanam thewum blarl zazozon gwozeduyol. ; zazozon veduyol vul thanam thohem blarl zazozon vezuvel.
 row retiredChannelRoot | word | closed | rejects retiredChannelRoot
@@ -259,7 +259,7 @@ row handDepth | word | closed | rejects handDepth
   slot: th family number body(markers ro, value ..1) ; th family number body(markers ro, digits 1.., !plain)
   decision: D-38
   advice: First-hand is a channel word (`thugem`, `thevum`); count the hands from 2 (`throdol`).
-  also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#grid-exceptions
+  also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#grid-exceptions
   exception to: word.reading.number
   accept: zazozon thebam throdol vowurol.
   teach: zalazun thebam throgel vudurul. ; zalazun thebal blunonal throdol vudurul. ; zalazun throdol thebam vudurul.
@@ -514,7 +514,7 @@ row stance.channel.grounds | predicate | allowed
   prefer: slot grounds | realizer offsetGroundsOf
   predicate: hostedTerm (kept as code)
   solve: fn groundsOf
-  also cites: evidentiality.md#evidence-clause, evidentiality.md#evidence-clause, evidentiality.md#deduction, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers
+  also cites: evidentiality.md#deduction, holder.md#what-the-holder-covers
   exception to: family holder
   accept: zalazun vabuvul theyom blarl zazozon vozumul.
   teach: zalazun vabuvul theyom blarl zazozon vozumul. ; verulal theyol blarl zugalal gagulel. ; verulal thubol blral blarl zugalal gagulel. ; zalazun vabuvul theyom blarl zazozon thugem vozumul. ; zazozon veduyol thanam blarl zual gwozeduyol veduyol xam zazozon gwozeduyol. ; zalazun vabuvul theyomazozon blarl zahelan vozumul.
@@ -522,7 +522,7 @@ row stance.channel.grounds | predicate | allowed
 row groundsChannel | predicate | allowed | rejects groundsChannel
   slot: th {overlay.evidential} ; b standIn
   predicate: enforceHostedStandIn (kept as code)
-  also cites: evidentiality.md#evidence-clause, stance-bars.md#ranking-a-kind
+  also cites: stance-bars.md#ranking-a-kind
   accept: zalazun vabuvul theyom blarl zazozon vozumul.
   teach: zalazun vabuvul theyom blarl zazozon vozumul. ; zanal theyom blarl zol garolem zanal gamezem.
   reject: zalazun vabuvul thebam blarl zazozon vozumul.
@@ -646,7 +646,7 @@ row resolve.carry.channel | binding | allowed
   slot: th {overlay.evidential} ; th holder on evidential +x
   depends on: priorSentence
   reads: link | key carry:channel
-  also cites: evidentiality.md#deduction, evidentiality.md#carry-forward
+  also cites: evidentiality.md#deduction
   exception to: force.and
   accept: zazozon thebam vowurol. xalazun zalen vehohel.
   teach: zazozon thebam vowurol. xalazun zalen vehohel. ; zalazun thebam vudurul. zalazun veruvol. zalazun vozuyel. ; zalazun thebam vudurul. yel zalazun veruvol. zalazun vozuyel. ; zalazun thebam vudurul. zuwen thagom vowurol. zalazun veruvol. ; zalazun thebam vudurul. zalazun thonumum veruvol. ; zalazun thebam vudurul. zalazun thugem veruvol. zalazun vozuyel. ; zalazun thebam vudurul. yal zalazun vezuvel. ; zalazun thebam vudurul. yal yel zar vegemal. ; zalazun thebam vudurul. xavedam zalazun vezuvel.
@@ -655,7 +655,6 @@ row directiveChannel | predicate | closed | rejects directiveChannel
   predicate: enforceDirectiveRemarks (kept as code)
   decision: D-77
   advice: An order is not a claim: soften it with the act word, and use REPORTED only for an order you pass on (`yol vowurol thebam.`).
-  also cites: evidentiality.md#carry-forward
   accept: yol vowurol thebam.
   teach: yol vowurol thebam.
   reject: yol vowurol thugem.

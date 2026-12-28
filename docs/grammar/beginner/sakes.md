@@ -107,7 +107,6 @@ row sake.stance.open | word | allowed
   teach: zohahal guwatham. ; zazozon vezuyol thuwatham.
 row sake.ending.open.abstract | word | allowed
   slot: root ending.open.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: sakes.md#met
   accept: zohahal guwatham.
   teach: zohahal guwatham.
 -->
@@ -199,12 +198,10 @@ row sake.stance.close | word | allowed
   teach: zanal guwathum. ; zanal godethur guwathal gal.
 row sake.ending.close.concrete | word | allowed
   slot: root ending.close.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathul.
   teach: zanal guwathul.
 row sake.ending.close.abstract | word | allowed
   slot: root ending.close.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathum.
   teach: zanal guwathum.
 row sake.ending.close.resume | word | allowed
@@ -280,7 +277,6 @@ row sakeStackedVowel | word | open | rejects sakeStackedVowel
   slot: stance 2 letters
   note: A sake stance is one vowel, and two vowels after `th` have no reading as a stance.
   advice: Write one stance vowel after `th`: `a` for serves, `u` for detracts from.
-  also cites: sakes.md#word-shape
   accept: zazozon guwatham.
   reject: zazozon guwathaol.
 row sakeEnding | word | allowed | rejects sakeEnding
@@ -402,7 +398,6 @@ row overlay.sake.nextDescriber | word | allowed | each member of overlay.sake
 row overlay.stimulus.adjective | word | allowed
   slot: g root stimulus {overlay.stimulus}
   reads: frame:sake | family sake | reach noun | key overlay:stimulus:adjective
-  also cites: sakes.md#personal-possession
   accept: zewal goyom.
   teach: zanal wuwatham goyom.
 -->

@@ -72,34 +72,30 @@ row sentence.asOfWPair.B | placement | allowed
 row sentence.adjectivePackage.asOfWPair | placement | allowed
   template: [clause] pair:(w {overlay.clauseHinge}) snapshot:b? adjective:g
   reads: detail:time | key slot:asOf
-  also cites: as-of.md#as-of
   accept: zalazun wenam b_#22,7 gamahum vudurul.
   teach: zazozon zalazun zol wenam b_#22,7 gamahum.
 row overlay.asOfLedger.adverb | word | allowed
   slot: h root asOfLedger {overlay.clauseHinge}
   its /b/: snapshot, date
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
-  also cites: as-of.md#as-of, as-of.md#as-of, as-of.md#as-of
   accept: zazozon henam bl_#22,7 vehohel al blohahal.
   teach: zazozon henam bl_#22,7 vehohel al blohahal. ; zazozon henam blalazun vehohel. ; zazozon henam bl_#22,7 h_#22,7 vehohel.
 row overlay.asOfLedger.adjective | word | allowed
   slot: g root asOfLedger {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
   prefer: slot afterHost
-  also cites: as-of.md#as-of
   accept: zalazun dohahal genam bl_#22,7 vudurul.
   teach: zazozon dohahal genam bl_#22,7 vayebel.
 row overlay.asOfLedger.nextDescriber | word | allowed
   slot: w root asOfLedger {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
-  also cites: as-of.md#as-of
   accept: zalazun wenam b_#22,7 gamahum vudurul.
   teach: zazozon zalazun zol wenam b_#22,7 gamahum.
 row overlay.asOfLedger.stance | word | allowed
   slot: th root asOfLedger {overlay.clauseHinge}
   its /b/: snapshot, offset, date
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
-  also cites: as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#as-of
+  also cites: as-of.md#stance-as-of
   accept: zalazun thenam bl_#22,7 thomam vudurul.
   teach: zalazun thenam bl_#22,7 thomam vudurul. ; zalazun thevum thenam bl_#22,7 thomam vudurul.
 row overlay.asOfLedgerResume.adverb | word | allowed
@@ -111,13 +107,11 @@ row overlay.asOfLedgerResume.adverb | word | allowed
 row overlay.asOfLedgerResume.adjective | word | allowed
   slot: g root asOfLedgerResume {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
-  also cites: as-of.md#as-of
   accept: zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.
   teach: zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.
 row overlay.asOfLedgerResume.nextDescriber | word | allowed
   slot: w root asOfLedgerResume {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
-  also cites: as-of.md#as-of
   accept: zalazun dohahal wenam b_#22,7 gamahum vayebel. xazozon dohahal wenar gamahum vayebel.
   teach: zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.
 row overlay.asOfLedgerResume.stance | word | allowed
@@ -131,19 +125,16 @@ row overlay.asOfBookmark.adverb | word | allowed
   slot: h root asOfBookmark {overlay.clauseHinge}
   its /b/: snapshot, date
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
-  also cites: as-of.md#as-of
   accept: zazozon hunom bl_#22,7 vehohel al blohahal.
   teach: zazozon hunom bl_#22,7 vehohel al blohahal.
 row overlay.asOfBookmark.adjective | word | allowed
   slot: g root asOfBookmark {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
-  also cites: as-of.md#as-of
   accept: zalazun dohahal gunom bl_#22,7 vudurul.
   teach: zazozon dohahal gunom bl_#23,7 vayebel.
 row overlay.asOfBookmark.nextDescriber | word | allowed
   slot: w root asOfBookmark {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
-  also cites: as-of.md#as-of
   accept: zalazun wunom b_#22,7 gamahum vudurul.
   teach: zazozon zalazun zol wunom b_#23,7 gamahum.
 row overlay.asOfBookmark.stance | word | allowed
@@ -162,13 +153,11 @@ row overlay.asOfBookmarkResume.adverb | word | allowed
 row overlay.asOfBookmarkResume.adjective | word | allowed
   slot: g root asOfBookmarkResume {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
-  also cites: as-of.md#as-of
   accept: zazozon dohahal gunom bl_#23,7 vayebel. xalazun dohahal gunor vayebel.
   teach: zazozon dohahal gunom bl_#23,7 vayebel. xalazun dohahal gunor vayebel.
 row overlay.asOfBookmarkResume.nextDescriber | word | allowed
   slot: w root asOfBookmarkResume {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
-  also cites: as-of.md#as-of
   accept: zalazun dohahal wunom b_#22,7 gamahum vayebel. xazozon dohahal wunor gamahum vayebel.
   teach: zazozon zalazun zol wunom b_#23,7 gamahum. xalazun wunor gamahum.
 row overlay.asOfBookmarkResume.stance | word | allowed
@@ -187,13 +176,12 @@ row asOfIntroduceBound | partner | allowed | rejects asOfIntroduceBound
 row asOfResumeBound | partner | allowed | rejects asOfResumeBound
   slot: h|g|w|th root asOfLedgerResume|asOfBookmarkResume {overlay.clauseHinge}
   partner: after * [forbidden, adjacent]
-  also cites: as-of.md#as-of, as-of.md#stance-as-of
+  also cites: as-of.md#stance-as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
   teach: zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol. ; zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.
   reject: zazozon henar bl_#22,7 vowurol. (asOfResumeBound)
 row asOfResumeUnbound | predicate | allowed | rejects asOfResumeUnbound
   bind: asOf unbound
-  also cites: as-of.md#as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
   teach: zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel.
   reject: zazozon henar vowurol.
@@ -201,7 +189,6 @@ row resolve.asOf.bound | binding | allowed
   slot: h|g|w|th root asOfLedgerResume|asOfBookmarkResume {overlay.clauseHinge}
   depends on: antecedent
   reads: link | key anaphor:asOf
-  also cites: as-of.md#as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
   teach: zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.
 row asOfPerHost | predicate | allowed | rejects asOfPerHost

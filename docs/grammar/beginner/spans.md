@@ -53,7 +53,7 @@ row sentence.npPackage.WritingSpan | placement | allowed
   template: [clause] span:*
   reads: structure | key wordFamily:writingSpan
   prefer: realizer quoteRoleWord
-  also cites: spans.md#writing, quote-contents.md#topic-quotes, spans-as-words.md#span-noun, quote-contents.md#quote-acts, span-nesting.md#close-forms-complete-editorial-close-all
+  also cites: quote-contents.md#topic-quotes, spans-as-words.md#span-noun, quote-contents.md#quote-acts, span-nesting.md#close-forms-complete-editorial-close-all
   accept: zazozon d[azozon] vezuyol.
   teach: zazozon d[azozon] vezuyol. ; zazozon d[zalazun vezuvel] vezuyol. ; zalazun d[xodozel zalen gamezem] vezuyol. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol. ; zazozon d[abezum#] vezuyol. ; zazozon d[yel zalazun vowurol] vezuyol. ; zalazun d[yol vowurol] vezuyol. ; yel zazozon d[zalazun vowurol] vezuyol.
 row token.writingSpan | word | allowed
@@ -64,7 +64,7 @@ row token.writingSpan | word | allowed
 row token.writingSpanSlot | word | allowed
   reads: structure | key wordFamily:writingSpan
   solve: fn dropAsides | takes unit:writingSpan
-  also cites: spans.md#asides-th, spans.md#asides-th
+  also cites: spans.md#asides-th
   accept: zazozon vezuvel th(odoze).
   teach: zodozel g(gerulol) vowurol. ; zazozon vowurol th(yel zalazun vezuvel).
 row word.family.writingSpan | word | allowed
@@ -77,12 +77,12 @@ row word.reading.unknown | word | allowed
   teach: zazozon d[azozon] vezuyol.
 row span.mark.~ | word | allowed
   reads: structure | key wordFamily:writingSpan
-  also cites: spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper
+  also cites: spans.md#exact-approximate-proper, spans.md#loans
   accept: zalazun d~[zazozon vozuyel] varuyol.
   teach: zalazun d~[zazozon vozuyel] varuyol. ; zahelan d~@[onuren alazun] vozuyel. ; zazozon d~<kimchi> vayebel.
 row span.mark.@ | word | allowed
   reads: structure | key wordFamily:writingSpan
-  also cites: spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, proper-names.md#titled-phrases, spans-as-words.md#mention
+  also cites: spans.md#exact-approximate-proper, spans.md#loans, proper-names.md#titled-phrases, spans-as-words.md#mention
   accept: zahelan d@[onuren alazun] vozuyel.
   teach: zahelan d@[onuren alazun] vozuyel. ; zahelan d~@[onuren alazun] vozuyel. ; zazozon d@<Sam> vayebel. ; zahelan d@[onuren] vozuyel. ; zazozon d@[onuren alazun] vegugum.
 -->
@@ -180,7 +180,7 @@ stamp: #loans | rows a03e90fe1d82 | prose cc01e066cd32 | confirmed by agent 2026
 rows: 1 (src/grammar/spans/core.ts)
 row word.family.foreign | word | allowed
   reads: label | key wordFamily:foreign
-  also cites: spans.md#loans, spans.md#y-spans, spans-as-words.md#written-only
+  also cites: spans.md#y-spans, spans-as-words.md#written-only
   accept: zazozon d<kimchi> vayebel.
   teach: zazozon d<kimchi> vayebel. ; zazozon d@<Sam> vayebel. ; y<Wow>. ; zalazun d<kimchi> varuyol.
 -->
@@ -276,7 +276,6 @@ row asideNotAgeben | predicate | closed | rejects asideNotAgeben
   predicate: enforceCiteInsides (kept as code)
   decision: design-decisions.md#cite-wording
   advice: Write a foreign word in `<…>` inside the aside (`th(<tree>)`), or mark faulty or cut-off wording `#` (`th(tree#)`).
-  also cites: spans.md#asides-th, spans.md#asides-th
   accept: zazozon vowurol th(<tree>).
   teach: zazozon vowurol th(zemem gelazem). ; zazozon vowurol th(zalazun vezuvel).
   reject: zazozon vowurol th(tree).
@@ -385,14 +384,14 @@ rows: 5 (src/grammar/spans/core.ts)
 row spanSlot.aside | word | allowed | rejects spanSlot
   slot: th|g|w|h
   prefer: slot detailsAfter | realizer asideDetail
-  also cites: spans.md#pos, spans.md#asides-th, spans.md#pos, spans.md#asides-th
+  also cites: spans.md#asides-th
   accept: zazozon vowurol th(zemem gelazem).
   teach: zazozon vowurol th(zemem gelazem). ; zodozel g(gerulol) vowurol. ; zazozon vowurol h(hugowul). ; zodozel vezuvel th(zazozon vezuyol).
   reject: zazozon d(zalazun vezuvel) vayebel.
 row spanSlot.cite | word | allowed | rejects spanSlot
   slot: z|d|b|v|g|h|w|x
   prefer: slot detailsBefore | realizer quoteVerbWord
-  also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting, spans-as-words.md#written-only, quote-contents.md#topic-quotes
+  also cites: span-nesting.md#nesting, spans-as-words.md#written-only, quote-contents.md#topic-quotes
   accept: zazozon d[azozon] vezuyol.
   teach: yul zalazun v[vezohul]. ; zodozel g<rouge> vowurol. ; zazozon h<allegro> vowurol. ; zazozon d[ zalazun d<README> varuyol ] vezuyol. ; zalazun dazozon v<google>. ; zalazun d[odoze] varuyol. ; x@[onuren alazun] dalen vozuyel. ; x@<Sam> zalen vowurol.
   reject: zazozon vezuvel th[odoze].

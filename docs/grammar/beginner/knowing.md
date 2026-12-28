@@ -80,7 +80,6 @@ row directiveMay | predicate | closed | rejects directiveMay
   predicate: enforceDirectiveRemarks (kept as code)
   decision: D-77
   advice: Leave MAY off a command and give the command as it is (`yol vowurol.`).
-  also cites: knowing.md#may
   accept: yol vowurol.
   teach: yol vowurol.
   reject: yol thomam vowurol.
@@ -130,7 +129,7 @@ row overlay.may.stance | word | allowed | each member of overlay.may
   slot: th {overlay.may}
   its /b/: date
   reads: frame:stance | family stance | reach clause | key overlay:may:stance
-  also cites: knowing.md#follow-up-endings-may, evidentiality.md#evidence-clause
+  also cites: evidentiality.md#evidence-clause
   accept: zahelan th{member} vagamul.
   teach: zahelan thomal vagamul.
 -->
@@ -199,7 +198,6 @@ form wohevem = UNPICKED | job unpicked | set overlay.unpicked
 row overlay.unpicked.nextDescriber | word | allowed
   slot: w {overlay.unpicked}
   reads: detail:unpicked | key overlay:unpicked:nextDescriber | attaches to the word
-  also cites: knowing.md#when-unsure
   accept: zahelan wohevem thomam vagamul.
   teach: zahelan wohevem thomam vagamul.
 row unpickedEnding | partner | closed | rejects unpickedEnding

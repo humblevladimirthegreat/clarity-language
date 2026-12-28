@@ -59,13 +59,13 @@ row word.reading.restrictor | word | allowed
   prefer: slot restrictors
   solve: fn Translator.body | [always] holds(T) :- on(Id). [alwaysMark] always(T) :- on(Id). [never] holds(neg(T)) :- on(Id). [neverMark] never(T) :- on(Id). [alwaysListed] always(except(T, O)) :- on(Id). [alwaysListedClash] clash(never(T)) :- never(T), always(except(T, O)), on(Id). [alwaysListedClash] clash(never(P)) :- never(P), fits(P, T), always(except(T, O)), on(Id). [alwaysListedClash] clash(never(except(T, O))) :- never(except(T, O)), always(except(T, O)), on(Id). [neverListed] never(except(T, O)) :- on(Id). [neverListedClash] clash(never(T)) :- never(T), never(except(T, O)), on(Id). [neverListedClash] clash(never(P)) :- never(P), fits(P, T), never(except(T, O)), on(Id). [neverListedClash] clash(always(T)) :- always(T), never(except(T, O)), on(Id). [neverListedClash] clash(always(P)) :- always(P), fits(T, P), never(except(T, O)), on(Id). [alwaysOpen] { holds(T[X]) } :- holds(isa(X, K)), not holds(neg(T[X])), on(Id). [alwaysOpen] holds(T[X]) :- holds(isa(X, K)), not holds(neg(T[X])), switch(defaults), on(Id). [alwaysMay] { holds(T) } :- on(Id). [alwaysMay] holds(may(T)) :- on(Id). [alwaysMay] always(may(T)) :- on(Id). [alwaysMay] clash(always(may(T))) :- never(T), on(Id). [alwaysMay] clash(always(may(T))) :- never(P), fits(P, T), on(Id).
   solve: fn Translator.body | [alwaysBound] always(within(T, O)) :- on(Id). [alwaysBoundClaim] holds(B) :- always(within(T, O)), on(Id). [neverBound] never(within(T, O)) :- on(Id). [neverBoundClaim] holds(neg(B)) :- never(within(T, O)), on(Id). [neverBoundClash] clash(always(T)) :- always(T), never(within(T, O)), on(Id). [neverBoundClash] clash(always(P)) :- always(P), fits(T, P), never(within(T, O)), on(Id).
-  also cites: restrictors.md#restrictors, restrictors.md#on-the-following-adjective-w, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, fill-ask-jobs.md#when, label-seams.md#reach-vowels, word-reach.md#earlier-covers-later
+  also cites: restrictors.md#restrictors, restrictors.md#on-the-following-adjective-w, restrictors.md#always-hual, fill-ask-jobs.md#when, label-seams.md#reach-vowels, word-reach.md#earlier-covers-later
   exception to: word-reach.md#earlier-covers-later
   accept: zazozon vowurol herulal hal.
   teach: zazozon vowurol herulal hal. ; zahelan vozuyel hual. ; zalazun veruvol har. ; zazozon wal guzemel. ; zazozon werulal wal guzemel. ; zalazun wanurul wal gwozeduyol. ; yel war guzemel zahelan. ; hual zazozon vowurol thomam. ; zazozon hual vowurol thohem blerulal.
 row restrictor.onlyWhen | word | allowed
   slot: root onlyWhen {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: restrictors.md#only-when-never-hal, restrictors.md#on-the-following-adjective-w, restrictors.md#listed-occasions-open, restrictors.md#listed-occasions-open, review.md#beginner-pick-one, more-occasions.md#occasions-vs-a-dependent-when, more-occasions.md#more-occasions, join-limits.md#allowed-joins-by-pos
+  also cites: restrictors.md#on-the-following-adjective-w, restrictors.md#listed-occasions-open, review.md#beginner-pick-one, more-occasions.md#occasions-vs-a-dependent-when, more-occasions.md#more-occasions, join-limits.md#allowed-joins-by-pos
   accept: zazozon vowurol herulal hal.
   teach: zazozon vowurol herulal hal. ; zalazun vowurol hal. ; zalazun vowurol ham. ; zazozon vezuvel herulal hanurul hal. ; zazozon vezuvel herulal hanurul ham. ; zazozon wal guzemel. ; zazozon werulal wal guzemel. ; zahelan vazuvol hanurul hal. ; zahelan vozuyel herulal hal. ; zazozon vowurol herulal hanurul hal.
 -->
@@ -119,7 +119,7 @@ rows: 1 (src/grammar/restrictors/core.ts)
 form always | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.always | word | allowed
   slot: root always {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#listed-occasions-open, more-occasions.md#more-occasions, review-intermediate.md#intermediate-what-changes, label-reach.md#how-firmly-a-kind-holds
+  also cites: restrictors.md#listed-occasions-open, more-occasions.md#more-occasions, review-intermediate.md#intermediate-what-changes, label-reach.md#how-firmly-a-kind-holds
   accept: zahelan vozuyel hual.
   teach: zahelan vozuyel hual. ; zahelan vozuyel huam. ; zazozon vowurol herulal hual. ; zazozon vowurol herulal huam. ; zalazun vuvuvul hanurul hual. ; zalazun vowurol hanurul huam. ; zazozon godozel hual.
 -->
@@ -184,7 +184,7 @@ rows: 1 (src/grammar/restrictors/core.ts)
 form sometimes | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.sometimes | word | allowed
   slot: root sometimes {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, fill-ask-jobs.md#when, restrictors.md#again, digitless-exponents.md#how-big, more-occasions.md#unspecified-member-r
+  also cites: fill-ask-jobs.md#when, restrictors.md#again, digitless-exponents.md#how-big, more-occasions.md#unspecified-member-r
   accept: zalazun veruvol har.
   teach: zalazun veruvol har. ; zahelan vowurol her. ; zahelan vowurol hur. ; yel zahelan vowurol herulal. yuol. zahelan vowurol hur. ; zahelan vowurol herulal hur. ; zodozel hur veruvol. ; yel har zahelan vowurol. ; yel har zodozel veruvol.
 -->
@@ -246,7 +246,7 @@ rows: 1 (src/grammar/restrictors/core.ts)
 row restrictor.period | placement | allowed
   template: [word] restrictor:(h reading restrictor) time:(b bl)
   solve: fn Translator.body | [alwaysEach] always(M) :- on(Id). [alwaysEachClash] clash(never(T)) :- never(T), always(M), on(Id). [alwaysEachClash] clash(never(E)) :- never(E), always(M), on(Id). [alwaysEachFits] clash(never(P)) :- never(P), fits(P, T), always(M), on(Id). [neverEach] never(M) :- on(Id). [neverEachClash] clash(always(T)) :- always(T), never(M), on(Id). [neverEachFits] clash(always(P)) :- always(P), fits(T, P), never(M), on(Id).
-  also cites: restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, restrictors.md#time-after-restrictor, fill-ask-jobs.md#when
+  also cites: fill-ask-jobs.md#when
   accept: zazozon vowurol hual blazurom.
   teach: zazozon vowurol hual blazurom. ; zazozon vowurol huam blazurom. ; zazozon vowurol herulal hual blazurom. ; yel har blazurom zahelan vowurol.
 -->

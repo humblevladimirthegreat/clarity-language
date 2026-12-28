@@ -156,7 +156,6 @@ row reserved.pinnedEnding | word | open | rejects pinnedEnding
   predicate: pinsNoSense (kept as code)
   note: `-rl` / `-rm` on a word that resumes no root: a pin says which sense of an earlier word you mean, and a word whose `-r` has a meaning of its own (`thagor`), a number, or a word built with `x` other than a compound has no two senses to pick from.
   advice: Take out one of the two letters: `thomar` or `thomal` for `thomarl`.
-  also cites: resume-sense.md#resume-sense
   accept: zodozel vowurol. zodozerl vayebel.
   reject: zazozon thomarl vowurol.
 -->
@@ -165,7 +164,6 @@ stamp: #resume-sense | rows 8c1dbfe14f4b | prose ac485512a0dd | confirmed by age
 rows: 1 (src/grammar/pronouns/resume.ts)
 row resumeSenseName | predicate | allowed | rejects resumeSenseName
   bind: content pinnedName
-  also cites: resume-sense.md#resume-sense
   accept: zazozon vowurol. zazozor vayebel.
   teach: zazozon vowurol. zazozor dodozerm vayebel.
   reject: zazozon vowurol. zazozorl vayebel.
@@ -203,7 +201,6 @@ row recastPlaceOnH | predicate | closed | rejects recastPlaceOnH
   predicate: enforceRecastPlace (kept as code)
   decision: D-102
   advice: To say *there* of a place already named, write the hook that says where and resume the place in `/b/` (`al blohahar`).
-  also cites: resume-sense.md#resuming-in-a-different-role
   accept: zanurul gugowul. zazozon vowurol hanurur.
   teach: zanurul gugowul. zazozon vowurol hanurur.
   reject: zazozon dohahal vayebel. zalazun vowurol hohahar.

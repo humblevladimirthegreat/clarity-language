@@ -69,52 +69,49 @@ row token.standIn | word | allowed
   slot: -rl|rm
   reads: link | key lexReading:standIn
   prefer: slot standInClause | realizer standInWords
-  also cites: dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
   teach: zazozon vezuyol balazun darl zodozel veruvol.
 row word.reading.standIn | word | allowed
   slot: -rl|rm
   reads: link | key lexReading:standIn
   prefer: realizer standInLeaf
-  also cites: dependents.md#dependent-clauses, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period
+  also cites: sentence-linkers.md#past-a-period
   accept: zazozon vezuyol balazun darl zodozel veruvol.
   teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol. ; zazozon vayebel darl gamahum zalazun vowurol. ; zual gogozel vezuvel thahum blarl. zogozer guzemel.
 row word.ending.standInLocked | word | allowed
   slot: -rl
   reads: link | key ending:standInLocked
-  also cites: dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
   teach: zazozon vezuyol balazun darl zodozel veruvol.
 row standIn.that | word | allowed
   slot: root and {parser.STAND_IN_CONSTRUCTIONS}
   reads: link | key lexReading:standIn
-  also cites: dependents.md#dependent-clauses
   accept: zazozon vezuyol balazun darl zodozel veruvol.
   teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vayebel darl zalazun vowurol.
 row standIn.whether | word | allowed
   slot: root orExactlyOne {parser.STAND_IN_CONSTRUCTIONS}
   reads: link | key lexReading:standIn
-  also cites: dependents.md#dependent-clauses, dependents.md#beginner-pick-one
+  also cites: dependents.md#beginner-pick-one
   accept: zazozon vayebel derl zalazun vowurol.
   teach: zazozon vayebel derl zalazun vowurol. ; zalazun vayebel derl zazozon veruvol.
 row sentence.npPackage.Odo | placement | allowed
   template: [clause] standIn:-rl|rm|rn
   reads: structure | key slot:dependent
-  also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#sentence-as-subject, stand-in-roles.md#sentence-as-subject, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents
+  also cites: stand-in-roles.md#speech-act-verbs, stand-in-roles.md#sentence-as-subject, nested-dependents.md#nested-dependents
   accept: zazozon vezuyol balazun darl zodozel veruvol.
   teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon balazun vezuyol darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol. ; thevemem zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vezuyol darl zalazun vayebel darl zahelan vehohel. ; zazozon vezuyol balazun darl zalazun vehohel. ; gamahum zarl zazozon vowurol. ; gagugom zarl zalazun vehohel. ; zarl gamahum zazozon vowurol.
   reject: zazozon vayebel dodozel darl zodozel veruvol. (joinlessRun)
 row sentence.hUnitRule.Odo | placement | allowed
   template: [word] host:h|th standIn:(b -rl|rm)
   reads: structure | key slot:dependent
-  also cites: dependents.md#hinges, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents
+  also cites: dependents.md#hinges, nested-dependents.md#nested-dependents
   accept: zazozon vowurol thahum blarl zalazun veruvol.
   teach: zazozon vozuyel herom blarl zalazun vowurol. ; zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel. ; zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.
   reject: zazozon guzemel thahum blarl zalazun vowurol thahum zahelan vezuvel. (joinlessRun)
 row standInHost | predicate | allowed | rejects standInHost
   slot: h|th ; -rl|rm
   predicate: enforceHostedStandIn (kept as code)
-  also cites: dependents.md#hinges, dependents.md#hinges, dependents.md#beginner-fix-it, more-occasions.md#occasions-vs-a-dependent-when, because-and-iff.md#closed-hinges
+  also cites: dependents.md#hinges, dependents.md#beginner-fix-it, more-occasions.md#occasions-vs-a-dependent-when, because-and-iff.md#closed-hinges
   exception to: because-and-iff.md#closed-hinges
   accept: zazozon vowurol thahum blarl zalazun veruvol.
   teach: zazozon vozuyel thahum blarl zalazun vowurol. ; zalazun vebumol thezem blarl zagayul veruvol. ; zahelan vozuyel thohem blarl zazozon vowurol.
@@ -127,7 +124,7 @@ form o / u | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.to | word | allowed
   slot: z|d|b root rankMore {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
   reads: link | key lexReading:standIn
-  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, cause.md#make
+  also cites: stand-in-vowels.md#stand-in, cause.md#make
   accept: zazozon vezuyol balazun dorl vehohel.
   teach: zazozon vezuyol balazun dorl vehohel. ; zazozon vezuyol balazun dorm vehohel. ; zazozon valom dorl zazozon vehohel. ; zazozon valom dorl vehohel. ; zazozon vezuyol balazun dorl vezuyol.
 row standIn.lest | word | allowed
@@ -145,7 +142,7 @@ row standIn.whether.blank | word | allowed
   slot: root orExactlyOne {parser.STAND_IN_CONSTRUCTIONS}
   reads: link | key lexReading:standIn
   solve: fn reportedQuestion
-  also cites: fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, questions.md#embedded-whether
+  also cites: fill-ask-roles.md#blank-in-dependent, questions.md#embedded-whether
   accept: zazozon vanam derl zar vowurol.
   teach: zazozon vanam derl zar vowurol. ; yel zawan vanam derl zar vowurol. ; yel zar vanam derl zar vowurol. ; zazozon vayebel derl zalazun vowurol. ; zazozon vanam derl zer vowurol. ; zalazun vanam derl dogozelx grar zazozon vayebel.
 -->
@@ -230,7 +227,7 @@ row overlay.because.stance | word | allowed
   its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn nounCondition
-  also cites: dependents.md#hinges, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, word-reach.md#earlier-covers-later, longer-chains.md#complex-chaining, longer-chains.md#complex-chaining, longer-chains.md#complex-chaining, fill-ask-jobs.md#why
+  also cites: because-and-iff.md#choosing-a-hinge, word-reach.md#earlier-covers-later, longer-chains.md#complex-chaining, fill-ask-jobs.md#why
   accept: zazozon vozuyel thahum blarl zalazun vowurol.
   teach: zazozon vozuyel thahum blarl zalazun vowurol. ; thevemem zazozon vozuyel thahum blarl zalazun vowurol. ; zalazun vehohel thahum blarl thevemem zazozon vowurol. ; zazozon vowurol thahum blarl zalazun vezuvel. ; yel thahum blar zazozon vowurol. ; zazozon vowurol thahum blarl zalazun vezuyol. ; zazozon vowurol thahum blarl zalazun thomam vezuvel. ; zalazun vezuvel. thahum blarth thomam zazozon vowurol. ; zazozon vowurol thomam thahum blerulal. ; zahelan vudurul waburom thahum blerulal.
 row overlay.although.stance | word | allowed
@@ -238,7 +235,7 @@ row overlay.although.stance | word | allowed
   its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn although
-  also cites: dependents.md#hinges, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, because-and-iff.md#unless-and-even-if
+  also cites: contrary-to.md#contrary-to-holder, because-and-iff.md#unless-and-even-if
   accept: zazozon vozuyel thezem blarl zalazun vowurol.
   teach: zazozon vozuyel thezem blarl zalazun vowurol. ; zazozon vowurol thezem blalazun. ; zazozon vowurol thezem blarl zalazun vezuvel. ; zazozon vowurol thomam thezem blerulal. ; thomam zazozon vowurol thezem blerulal.
 row overlay.soThat.stance | word | allowed

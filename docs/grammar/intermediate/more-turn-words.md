@@ -68,7 +68,7 @@ row sentence.leftEdge.ForceEcho | placement | allowed
   template: [sentence] act:y echo:y
   act: agree word
   reads: frame:force | family force | key edge:force
-  also cites: more-turn-words.md#doubled-act, more-turn-words.md#insisting
+  also cites: more-turn-words.md#insisting
   accept: yul yul vozuyul.
   teach: yul yul vozuyul. ; yol yol vabuvul dubogal. ; yel yel zazozon vowurol. ; yal yal zazozon vowurol.
 -->
@@ -139,21 +139,19 @@ row sentence.leftEdge.ForceStack | placement | allowed
   template: [sentence] act:y sound:y
   reads: frame:force | family force | key edge:force
   predicate: stackKind (kept as code)
-  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, word-reach.md#earlier-covers-later, word-reach.md#doubling
+  also cites: word-reach.md#earlier-covers-later, word-reach.md#doubling
   accept: yol yel vabuvul dubogal zawan.
   teach: yol yel vabuvul dubogal zawan. ; yol yul vabuvul dubogal. ; yul yol dubogal vabuvul. ; yul yal zayan dubogal vabuvul. ; yom yel vabuvul dubogal zawan. ; yel yol ? zawan vudurul. ; yul yel ? zawan vudurul.
 row sentence.leftEdge.ForceAnswer | placement | allowed
   template: [sentence] statement:y question:y
   act: when act root and, inner root orExactlyOne
   reads: frame:force | family force | key edge:force
-  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
   accept: yal yel ?zar vegemal.
   teach: yal yel ?zar vegemal. ; yal yel ? zazozon vowurol. ; yam yel ?zar vegemal.
 row sentence.leftEdge.ForceQuiz | placement | allowed
   template: [sentence] question:y statement:y
   act: when act root orExactlyOne, inner root and
   reads: frame:force | family force | key edge:force
-  also cites: more-turn-words.md#stacked-acts
   accept: yel yal ?zar dubogal vabuvul.
   teach: yel yal ?zar dubogal vabuvul. ; yel yal ? zazozon vowurol.
 row force.ask.rhetorical | predicate | allowed
@@ -391,14 +389,13 @@ row sentence.reaction.W | partner | allowed
   reads: frame:attitude | key edge:interjection
   prefer: slot beforeHost | realizer thingLeaf
   predicate: turnWord (kept as code)
-  also cites: more-turn-words.md#describe-turn-word, more-turn-words.md#insisting
+  also cites: more-turn-words.md#insisting
   accept: welazem yemem.
   teach: welazem yemem. ; yemem. ; welazem glugomam yuburol.
 row sentence.reaction.glAdj | placement | allowed
   template: [sentence] adjectives:g+ reaction:y
   at: turn
   reads: frame:attitude | key edge:interjection
-  also cites: more-turn-words.md#describe-turn-word
   accept: glugomam yuburol.
   teach: glugomam yuburol. ; welazem glugomam yuburol.
 row turnWordModifier | partner | open | rejects turnWordModifier
