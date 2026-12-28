@@ -12,7 +12,7 @@
 
 - **What it means.** A checkout is set up when its `node_modules` match its own `package-lock.json`.
 - **The setup** (`checks.setup`) is `scripts/npm-ci.mjs`, a heavy run ([slots](../../runner/docs/slots.md#slots)), install scripts included.
-- **The hooks' own package.** The hooks read commands with an npm package. While it is missing, the one Bash call they let through is a lone `npm ci` ([the shell reader](../../docs/meta/code-layout.md#shell-reader)).
+- **The hooks' own package.** The hooks read commands with an npm package. While it is missing, the one Bash call they let through is a lone command that installs it, the setup or `npm ci` ([the shell reader](../../docs/meta/code-layout.md#shell-reader)).
 
 ## What a session's command at reload may not do
 <a id="reload-denials-here"></a>

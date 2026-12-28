@@ -46,17 +46,20 @@ describe("run-queue procs: run worktrees", () => {
 });
 
 describe("run-queue procs: the child environment", () => {
-  it("drops npm_config_allow_scripts and keeps the rest", () => {
-    const saved = process.env["npm_config_allow_scripts"];
-    process.env["npm_config_allow_scripts"] = "true";
+  it("drops what npm sets for the runner's own start, and keeps the rest", () => {
+    const names = ["npm_config_allow_scripts", "INIT_CWD"];
+    const saved = names.map((name) => process.env[name]);
+    for (const name of names) process.env[name] = "/elsewhere";
     try {
       const env = childEnv();
-      assert.ok(!("npm_config_allow_scripts" in env));
+      for (const name of names) assert.ok(!(name in env), name);
       assert.equal(env["PATH"], process.env["PATH"]);
-      assert.equal(process.env["npm_config_allow_scripts"], "true", "this process's own environment is left as it was");
+      for (const name of names) assert.equal(process.env[name], "/elsewhere", "this process's own environment is left as it was");
     } finally {
-      if (saved === undefined) delete process.env["npm_config_allow_scripts"];
-      else process.env["npm_config_allow_scripts"] = saved;
+      for (const [i, name] of names.entries()) {
+        if (saved[i] === undefined) delete process.env[name];
+        else process.env[name] = saved[i];
+      }
     }
   });
 });
@@ -334,8 +337,8 @@ function sessionRequest(id: string, story: string): LaunchRequest {
 describe("run-queue procs: a phase's conduct arguments", () => {
   it("passes one --model-override FROM=TO per pair of the map, and none for an empty map", () => {
     const launch = { rest: false, final: false, model: "opus", effort: "high", modelOverrides: { opus: "fable", sonnet: "haiku" }, contextThreshold: 200000 };
-    const conduct = ["runner/src/conduct.ts", "alpha", "2", "--model", "opus", "--effort", "high", "--context", "200000"];
-    assert.deepEqual(phaseArgs("alpha", "2", launch).slice(2), [...conduct, "--model-override", "opus=fable", "--model-override", "sonnet=haiku"]);
-    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, modelOverrides: {} }).slice(2), conduct);
+    const conduct = ["alpha", "2", "--model", "opus", "--effort", "high", "--context", "200000"];
+    assert.deepEqual(phaseArgs("alpha", "2", launch), [...conduct, "--model-override", "opus=fable", "--model-override", "sonnet=haiku"]);
+    assert.deepEqual(phaseArgs("alpha", "2", { ...launch, modelOverrides: {} }), conduct);
   });
 });

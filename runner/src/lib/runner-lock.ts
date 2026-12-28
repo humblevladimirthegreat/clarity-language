@@ -7,9 +7,11 @@ import { z } from "zod";
 import { REPO_ROOT } from "./repo-paths.ts";
 import { tmpRel } from "./tmp-paths.ts";
 import type { Who } from "./backlog-record.ts";
+import { CloneStoreError } from "./backlog-store-clone.ts";
 import { type Holder, holderOf, holderState, type Machine, realMachine, stillHeld } from "./live-process.mjs";
 import { launchSettings, limitsLine, type LaunchFlags, type StopWhen } from "./run-queue-settings.ts";
 import { MANUAL_RELOAD } from "./runner-settings-commands.ts";
+import { inProjectForm } from "./runner-commands.ts";
 import { sendSettings, settingsWriter, storedSettings } from "./runner-settings-store.ts";
 import { RUN_STEPS, type RunStep } from "./story-stage.ts";
 
@@ -527,7 +529,15 @@ export function launchRefusal(root: string, flags: LaunchFlags, reloaded: boolea
   const { running, pid, host } = isRunning(root);
   if (running) return `run-queue: the runner is already running, pid ${pid}${host ? ` on host ${host}` : ""}`;
   if (settingsWriter(env) === "agent") return "run-queue: a Claude Code session does not launch the runner or change its settings; the user launches it";
-  if (!launchSettings(storedSettings(root, { readOnly: true }), flags, reloaded)) return "run-queue: set a limit: --stories N or --ceiling PERCENT (the store holds no runner settings to take them from; see npm run run-queue -- --help)";
+  let settings: ReturnType<typeof storedSettings>;
+  try {
+    settings = storedSettings(root, { readOnly: true });
+  } catch (e) {
+    if (!(e instanceof CloneStoreError)) throw e;
+    // fallback: a clone with no store yet, say: its message names the command that settles it, and the launch is refused with it
+    return inProjectForm(root, `run-queue: ${e.message}`);
+  }
+  if (!launchSettings(settings, flags, reloaded)) return "run-queue: set a limit: --stories N or --ceiling PERCENT (the store holds no runner settings to take them from; see npm run run-queue -- --help)";
   return null;
 }
 

@@ -22,7 +22,7 @@ import { mergeChanges } from "./git-line-stats.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { LOW_MEMORY } from "./heavy-lock.mjs";
 import { statusEntries } from "./git-status.ts";
-import { changedFiles, OWN_RUN, ownScript, resultPath } from "./run-queue-procs.ts";
+import { changedFiles, OWN_RUN, ownScript, programOf, resultPath } from "./run-queue-procs.ts";
 import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, checkFixPrompt } from "./run-queue-prompts.ts";
 import { type ModelOverrides, overridesOf, type RunnerSettings, contextTokens, countedMerge, type Transport } from "./run-queue-settings.ts";
@@ -35,7 +35,7 @@ import { retroGate } from "./retro-gate.ts";
 import { retroSizes } from "./retro-sizes.ts";
 import { DRIVER_WAIT, optimizeLogPath, unusable, withMergeLock } from "./runner-lock.ts";
 import { DRIVER_EXIT } from "./launch-requests.ts";
-import { pushMain } from "./push-main.ts";
+import { NO_ORIGIN, pushMain } from "./push-main.ts";
 import { reloadCheck } from "./run-queue-reload.ts";
 import { handoffIssues, landableCut } from "./handoff-check.ts";
 import { acceptSplit, addSplitDependents, logSplitNotes } from "./run-queue-split.ts";
@@ -53,7 +53,7 @@ import { noOptimize } from "./run-story-optimize.ts";
 import { readAbort } from "./story-abort.ts";
 import { checkStop, gitMain, park, spend, stop } from "./run-queue-taken-up.ts";
 import { placeOf, type WaitEvent } from "./story-states.ts";
-import { MAIN_BRANCH } from "./this-project.ts";
+import { MAIN_BRANCH, PROJECT } from "./this-project.ts";
 
 /** The run merger's result file. A model writes it, so a key the schema does not know is dropped, never refused. */
 const mergerResultSchema = z.object({ outcome: z.enum(["rebased", "stopped"]), note: z.string().optional() });
@@ -739,10 +739,14 @@ export async function merge(tr: QueueRun, id: string, { push = true, optimize = 
     tr.deps.log(`run-queue: ${id} ${MAIN_BRANCH} not pushed (--no-push)`);
     return;
   }
+  if (!PROJECT.push) {
+    tr.deps.log(`run-queue: ${id} ${MAIN_BRANCH} not pushed (\`push\` is off in the project's settings)`);
+    return;
+  }
   // Outside the merge lock, so a slow push never holds up a landing. A refused push stops nothing: the next merge,
   // cloud launch or landing pushes whatever `main` still holds that `origin` lacks.
   const refused = pushMain(tr.deps.root, tr.deps.git, { log: (line) => tr.deps.log(line) });
-  tr.deps.log(refused === null ? `run-queue: ${id} ${MAIN_BRANCH} pushed` : `run-queue: ${id} ${MAIN_BRANCH} not pushed (${refused}); the next merge pushes it`);
+  tr.deps.log(refused === null ? `run-queue: ${id} ${MAIN_BRANCH} pushed` : `run-queue: ${id} ${MAIN_BRANCH} not pushed (${refused})${refused === NO_ORIGIN ? "" : "; the next merge pushes it"}`);
 }
 
 /**
@@ -1082,16 +1086,22 @@ export function mainMoved(tr: QueueRun, id: string): boolean {
   return !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", MAIN_BRANCH, runBranch(id)).ok;
 }
 
+/** What git says, whatever its words, when it finds a rebase under way: the folder that holds it. */
+const LEFT_REBASE = /rebase-(?:merge|apply)\b/;
+
 /**
  * Rebases the run branch onto local main, measured as `step`; on a conflict the run-merger agent settles it, or the
  * runner stops for the user. A clean rebase or the merger's then brings the worktree in step with the settings'
  * setup (`syncWorktree`), before any verify. Returns the branch's old base, the paths main changed since it, and
- * whether the run merger settled a conflict. The caller ends the step.
+ * whether the run merger settled a conflict. The caller ends the step. A rebase that a runner or its merger left open as
+ * it died is aborted, and the step done `again` from its start: until then the branch's old base can't be read.
  */
-export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: SpentStep): Promise<{ base: string; changed: string[]; settled: boolean }> {
+export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: SpentStep, again = false): Promise<{ base: string; changed: string[]; settled: boolean }> {
   const branch = runBranch(id);
-  tr.deps.log(`run-queue: ${id} rebasing ${branch} onto ${MAIN_BRANCH} (${step})`);
-  tr.begin(id, cwd, step);
+  if (!again) {
+    tr.deps.log(`run-queue: ${id} rebasing ${branch} onto ${MAIN_BRANCH} (${step})`);
+    tr.begin(id, cwd, step);
+  }
   const base = tr.deps.git(cwd, "merge-base", MAIN_BRANCH, "HEAD");
   if (!base.ok) return stop(tr, id, `git merge-base ${MAIN_BRANCH} HEAD failed before the rebase onto ${MAIN_BRANCH}: ${base.out}`, "story");
   let changed: string[];
@@ -1109,6 +1119,10 @@ export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step
   const conflicts = rebase.reason === "conflict" ? conflictsOf(tr, id, cwd, base.out, changed) : null;
   // A rebase refused before it began leaves nothing to abort; the abort's own failure says nothing more.
   void tr.deps.git(cwd, "rebase", "--abort");
+  if (rebase.reason !== "conflict" && !again && LEFT_REBASE.test(rebase.out)) {
+    tr.deps.log(`run-queue: ${id} an earlier rebase was cut off in ${relative(tr.deps.root, cwd)}; aborted it, and rebasing from the start`);
+    return rebaseOntoMain(tr, id, cwd, step, true);
+  }
   if (rebase.reason !== "conflict") return stop(tr, id, `git rebase ${MAIN_BRANCH} failed (${rebase.reason}): ${rebase.out}`, "story");
   tr.deps.log(`run-queue: ${id} rebase conflicted${conflicts ? ` on ${conflicts.paths.join(", ")}` : ""}; the run-merger agent takes over`);
   const result = resultPath(cwd, { id, role: "run-merger" });
@@ -1332,7 +1346,7 @@ export async function optimizeMerged(tr: QueueRun, id: string): Promise<void> {
     for (;;) {
       if (transport.length) await tr.driverFor(id, "the optimization applier", stopped);
       if (stopped()) return null;
-      const exit = await tr.deps.runLogged(root, logFile, "npm", ["run", "-s", "optimize", "--", "--model", model, ...transport, id]);
+      const exit = await tr.deps.runLogged(root, logFile, ...programOf(ownScript("optimize", "--model", model, ...transport, id)));
       tr.deps.log(exit === null ? `run-queue: optimize for ${id} did not start` : `run-queue: optimize for ${id} exit ${exit}, log ${log}`);
       if (!transport.length || exit !== DRIVER_EXIT || stopped()) return exit;
       await tr.waitInSlot(id, "driver-gone", DRIVER_WAIT, `the optimization applier was given up on the driver session's side (log ${log}); it launches again from its start once a driver session is there`);

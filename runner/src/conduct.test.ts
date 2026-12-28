@@ -294,6 +294,8 @@ describe("conduct run record", () => {
     assert.deepEqual(reportFields(report("**HANDOFF**", "verify: FAIL, then verify: PASS after the fix")), { outcome: "handoff", verify: "pass" });
     assert.deepEqual(reportFields(report("PARKED", "Verify: fail (example rows)")), { outcome: "parked", verify: "fail" });
     assert.deepEqual(reportFields("# Phase 1\n\n**Outcome:** BLOCKED\n**Checks:** npm test only\n"), { outcome: "stopped", verify: null });
+    // A project whose check is not called verify.
+    assert.deepEqual(reportFields(report("DONE", "FAILED once, then PASS: 12 tests")), { outcome: "done", verify: "pass" });
     assert.deepEqual(reportFields("# Phase 1\n\n**Outcome:** PARTIAL\n"), { outcome: "partial", verify: null });
     assert.deepEqual(reportFields("no outcome here"), { outcome: "failed", verify: null });
     assert.deepEqual(reportFields(null), { outcome: "failed" });

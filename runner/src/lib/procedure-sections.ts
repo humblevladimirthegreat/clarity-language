@@ -11,7 +11,7 @@
 import { posix } from "node:path";
 
 import { githubSlug, headingText } from "./page-headings.ts";
-import { tokensOf } from "./cluster-size.ts";
+import { tokensOf } from "./token-estimate.ts";
 import { outline } from "./markdown-outline.ts";
 import { resolveSection } from "./page-section.ts";
 

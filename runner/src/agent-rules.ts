@@ -18,12 +18,13 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "./lib/define-cli.mjs";
+import { RUNNER_DIR } from "./lib/checkout-root.ts";
 import { REPO_ROOT } from "./lib/repo-paths.js";
 
 export type AgentRule = { id: string; text: string; agents: string[] };
 
 /** The rules files, repo-relative: the runner's, then the project's. */
-export const RULE_FILES = ["runner/agent-rules.json", ".runner/agent-rules.json"];
+export const RULE_FILES = [`${RUNNER_DIR}/agent-rules.json`, ".runner/agent-rules.json"];
 
 /** Where the rules files and the agent definitions live; tests point it at a fixture folder. */
 export type AgentRulesPaths = { rulesFiles: string[]; agentsDir: string };

@@ -11,6 +11,7 @@ import { storeFor } from "./backlog-store-for.ts";
 import type { Checkout } from "./checkouts.ts";
 import { storyId } from "./plan-paths.ts";
 import type { NewStepCost } from "./run-queue-state.ts";
+import { ownScript, programOf } from "./run-queue-procs.ts";
 import { optimizeLogPath } from "./runner-lock.ts";
 
 /** What the optimize after a landing does outside its own logic. */
@@ -53,7 +54,7 @@ export async function optimizeLanded(root: Checkout, id: string, deps: { log(lin
   const log = relative(root, logFile);
   deps.log(`watch: ${id} optimize started in the main checkout, log ${log}`);
   const ended = deps.optimize.measure(id, root);
-  const exit = await deps.optimize.runLogged(root, logFile, "npm", ["run", "-s", "optimize", "--", id]);
+  const exit = await deps.optimize.runLogged(root, logFile, ...programOf(ownScript("optimize", id)));
   deps.log(exit === null ? `watch: ${id} optimize did not start, log ${log}` : `watch: ${id} optimize exit ${exit}, log ${log}`);
   const entry = ended();
   if (entry === null) return;

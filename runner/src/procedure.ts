@@ -14,13 +14,14 @@ import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { CliRefusal, defineCli } from "./lib/define-cli.mjs";
+import { inProjectForm } from "./lib/runner-commands.ts";
 import { REPO_ROOT } from "./lib/repo-paths.ts";
 import { tmpPath } from "./lib/tmp-paths.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { exitOnClosedPipe } from "./lib/closed-pipe.ts";
 import { type ProcedurePage, type Selection, isSelectionError, leftOut, matchSections, pageLoads, parsePage, selectIds, selectTasks } from "./lib/procedure-sections.ts";
 import { GENERAL_DIR, joinRules, loadScopedPages, rulesFileOf, targetsOf } from "./lib/project-rules.ts";
-import { tokensOf } from "./lib/cluster-size.ts";
+import { tokensOf } from "./lib/token-estimate.ts";
 import { PROJECT } from "./lib/this-project.ts";
 
 // PAGE and --edits are paths from the repo root (a bare page name is no path at all), so neither is marked `path`.
@@ -280,8 +281,9 @@ function main(): void {
   cli.parse(argv);
   exitOnClosedPipe();
   const result = runProcedure(argv, REPO_ROOT);
-  for (const line of result.errors) console.error(line);
-  for (const line of deliver(result.lines)) console.log(line);
+  const said = (lines: readonly string[]): string[] => lines.map((line) => inProjectForm(REPO_ROOT, line));
+  for (const line of said(result.errors)) console.error(line);
+  for (const line of deliver(said(result.lines))) console.log(line);
   process.exitCode = result.code;
 }
 

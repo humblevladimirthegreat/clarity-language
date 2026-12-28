@@ -12,13 +12,14 @@ import { contextTokens, DEFAULT_THRESHOLD } from "../hooks/count-calls.mjs";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { markerDir, markerPath } from "../hooks/context-threshold.mjs";
 import { parseJsonl } from "./jsonl.ts";
-import { activityOf, agentTitle, callLabel, checkVerdict, isCheck, type Activity, type ToolCall } from "./live-activity.ts";
+import { activityOf, agentTitle, callLabel, checkVerdict, type CheckCommands, isCheck, type Activity, type ToolCall } from "./live-activity.ts";
 import { openSession, ownEntries, projectsDir, sessionTranscript, type OpenSession } from "./live-log.ts";
 import { checkoutsMemory, lockFiles, mergeWaitOf, phaseWaits, slotWaits, storyCheckouts, type LockWait } from "./live-locks.ts";
 import type { Machine } from "./live-process.mjs";
 import { worktreePath } from "./run-queue-procs.ts";
 import type { RunnerLock } from "./runner-lock.ts";
 import { QUERIES } from "./report-commands.ts";
+import { PROJECT } from "./this-project.ts";
 
 /** The project's own commands that only look something up, at the start of a command. */
 const LOOKUP = new RegExp(`^${QUERIES}`);
@@ -62,6 +63,20 @@ function agentDescription(input: unknown): string | null {
   return typeof description === "string" ? description : null;
 }
 
+/** The project's checks as the page names them. */
+const { quick, full, rerun } = PROJECT.checks;
+const CHECK_COMMANDS: CheckCommands = [
+  ...(quick ? [{ activity: "scoped verify" as const, command: quick.command }] : []),
+  ...[full.command, ...(full.gate ?? [])].map((command) => ({ activity: "full verify" as const, command })),
+  ...(rerun ? [{ activity: "tests" as const, command: rerun.command }] : []),
+];
+
+/** A Bash call's command, empty for any other input. */
+function commandOf(input: unknown): string {
+  const command = input && typeof input === "object" ? (input as Record<string, unknown>)["command"] : undefined;
+  return typeof command === "string" ? command : "";
+}
+
 /** A tool result's text: its string, or its text blocks joined. */
 function resultText(content: unknown): string {
   if (typeof content === "string") return content;
@@ -89,16 +104,16 @@ export function summarize(text: string): TailSummary {
         const call = open.get(part.tool_use_id);
         open.delete(part.tool_use_id);
         if (!call) continue;
-        const word = activityOf(call.call, LOOKUP);
+        const word = activityOf(call.call, LOOKUP, CHECK_COMMANDS);
         const failed = part.is_error === true;
-        const passed = isCheck(word) ? checkVerdict(resultText(part.content), failed) : failed ? false : null;
+        const passed = isCheck(word) ? checkVerdict(resultText(part.content), failed, commandOf(call.call.input)) : failed ? false : null;
         last = { word, label: callLabel(call.call), at, passed };
         if (isCheck(word) && at) lastCheck = { word, passed, at };
       }
     }
   }
   const latest = [...open.values()].at(-1);
-  const word = latest ? activityOf(latest.call, LOOKUP) : null;
+  const word = latest ? activityOf(latest.call, LOOKUP, CHECK_COMMANDS) : null;
   const agent = latest !== undefined && word === "subagent";
   const context: unknown = contextTokens(text);
   return {

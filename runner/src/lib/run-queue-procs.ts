@@ -29,7 +29,8 @@ import { checkoutAt } from "./checkouts.ts";
 import { type GitRun, gitRaw, type GitResult, git } from "./git-run.ts";
 import { seedWorktree } from "./seed-worktree.ts";
 import { MAIN_BRANCH } from "./this-project.ts";
-import { checkoutFile } from "./tsx-child.ts";
+import { checkoutFile, tsxRun } from "./tsx-child.ts";
+import { ownCommand } from "./runner-commands.ts";
 
 export type AgentRole = "run-merger" | "retro" | "optimization-applier" | "auditor";
 
@@ -54,11 +55,13 @@ export const RESULT_MTIME_SLACK_MS = 1000;
 /**
  * The environment every child of the runner gets: this process's, without `npm_config_allow_scripts`, which npm exports
  * to the children of any npm script from any config file, so an install an agent starts under `npm run run-queue`
- * would fail with `EALLOWSCRIPTS`.
+ * would fail with `EALLOWSCRIPTS`, and without `INIT_CWD`, the folder that npm was called in, which npm sets anew for
+ * a script it runs: a program of the runner's that no npm script starts would take its relative paths from there.
  */
 export function childEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
   delete env["npm_config_allow_scripts"];
+  delete env["INIT_CWD"];
   return env;
 }
 
@@ -478,16 +481,16 @@ export function subagentSpans(cwd: string, session: string, since: Date): Subage
 export type PhaseRun = { ok: boolean; exit: number; session: string | null; report: string | null; line: string; driver?: boolean };
 
 /**
- * The `npx` arguments that run `conduct` for story `id`'s phase `phase`: the owner's model and effort, the context
+ * The arguments that run `conduct` for story `id`'s phase `phase`: the owner's model and effort, the context
  * threshold, `--rest`, one `--model-override FROM=TO` per pair of `modelOverrides` (which moves its subagents' models), `--transport session` under
  * the session transport, `--final` for the last phase the `phaseCap` allows or a cut's, `--cut` with the cut's reason and `--cut-rest` with its rest when that is not a new story, `--ended` for the rest of
  * a phase that ended partway, and `--fix-handoff` for the one fix of a failed handoff, or `--fix-gate` for the one fix
- * of a failed gate. `conduct` is the path of the program in the checkout that the phase runs in.
+ * of a failed gate.
  */
-export function phaseArgs(id: string, phase: string, launch: PhaseLaunch, conduct = checkoutFile(REPO_ROOT, "conduct.ts")): string[] {
+export function phaseArgs(id: string, phase: string, launch: PhaseLaunch): string[] {
   const fixes = [...(launch.fix?.length ? ["--fix-handoff"] : []), ...(launch.gate?.length ? ["--fix-gate"] : [])];
   const flags = [...(launch.rest ? ["--rest"] : []), ...(launch.ended ? ["--ended"] : []), ...Object.entries(launch.modelOverrides).flatMap(([from, to]) => ["--model-override", `${from}=${to}`]), ...(launch.transport === "session" ? ["--transport", "session"] : []), ...(launch.final ? ["--final"] : []), ...(launch.cut ? ["--cut", launch.cut] : []), ...(launch.cut && launch.cutRest ? ["--cut-rest", launch.cutRest] : []), ...fixes];
-  return ["--no-install", "tsx", conduct, id, phase, "--model", launch.model, "--effort", launch.effort, "--context", String(launch.contextThreshold), ...flags];
+  return [id, phase, "--model", launch.model, "--effort", launch.effort, "--context", String(launch.contextThreshold), ...flags];
 }
 
 /**
@@ -501,8 +504,8 @@ export async function runPhase(cwd: string, id: string, phase: string, launch: P
     mkdirSync(dirname(gate), { recursive: true });
     writeFileSync(gate, `${launch.gate.join("\n")}\n`);
   }
-  const args = phaseArgs(id, phase, launch, checkoutFile(cwd, "conduct.ts"));
-  const child = track(spawn("npx", args, { cwd, env: childEnv(), stdio: ["ignore", "pipe", "inherit"], detached: true }), id);
+  const { command, args } = tsxRun(checkoutFile(cwd, "conduct.ts"), phaseArgs(id, phase, launch));
+  const child = track(spawn(command, args, { cwd, env: childEnv(), stdio: ["ignore", "pipe", "inherit"], detached: true }), id);
   let out = "";
   child.stdout?.on("data", (chunk) => (out += chunk));
   const exit = await new Promise<number>((resolve) => {
@@ -545,7 +548,8 @@ const UsageJson = z.object({ rate_limits: z.object({ seven_day: UsageWindowJson.
 
 /** One usage reading of the 7-day window, labeled, taken in `cwd` so it lands in that checkout's history; null when the script fails or reads no 7-day window. Output that is not JSON throws. */
 export function readUsage(cwd: string, label: string): Reading | null {
-  const r = spawnSync("npx", ["--no-install", "tsx", checkoutFile(cwd, "usage-window.ts"), "--label", label, "--json"], { cwd, env: childEnv(), encoding: "utf8" });
+  const { command, args } = tsxRun(checkoutFile(cwd, "usage-window.ts"), ["--label", label, "--json"]);
+  const r = spawnSync(command, args, { cwd, env: childEnv(), encoding: "utf8" });
   if (r.status !== 0) return null;
   let out: unknown;
   try {
@@ -658,8 +662,14 @@ export function tick(ms: number, alive = false): Promise<void> {
 
 /** The command line of the runner's own script `script`, which moves with its code and is no check of the project's. */
 export function ownScript(script: string, ...args: string[]): string[] {
-  return ["npm", "run", "-s", script, ...(args.length ? ["--", ...args] : [])];
+  return ownCommand(script, args);
 }
+
+/** A command line as its program and its arguments. */
+export const programOf = ([program, ...args]: readonly string[]): [string, string[]] => {
+  if (program === undefined) throw new Error("a command line names its program");
+  return [program, args];
+};
 
 /** How the runner runs a script of its own (`ownScript`). */
 export const OWN_RUN: RunSpec = { weight: "light", minutes: 120, env: {} };

@@ -66,7 +66,7 @@ import { fileURLToPath } from "node:url";
 
 import { git } from "../lib/git-run.ts";
 import { runRules } from "./rules.mjs";
-import { allCommands, baseName, commandCall, commandStart, ownText, readCommand, textsOf, UNREAD_REASON } from "./shell-read.mjs";
+import { allCommands, baseName, commandCall, commandStart, ownText, readCommand, RUNNER_PROGRAM, textsOf, UNREAD_REASON } from "./shell-read.mjs";
 
 const PACKAGE_MANAGERS = new Set(["npm", "pnpm", "yarn", "bun"]);
 const RUN_SUBCOMMANDS = new Set(["run", "run-script", "rum", "urn"]);
@@ -148,8 +148,11 @@ function execSubcommandIndex(words, at) {
   return -1;
 }
 
+/** True when a word is the installed runner's program, by its name or its path. */
+const isRunnerProgram = (word) => [RUNNER_PROGRAM, `${RUNNER_PROGRAM}.mjs`].includes(baseName(word));
+
 /** True when a word starts a command that may run a script: a package manager or a runner, by its name or its path, or the script's path. */
-const startsRun = (word, name) => PACKAGE_MANAGERS.has(baseName(word)) || SCRIPT_RUNNERS.has(baseName(word)) || isScriptPath(word, name);
+const startsRun = (word, name) => isRunnerProgram(word) || PACKAGE_MANAGERS.has(baseName(word)) || SCRIPT_RUNNERS.has(baseName(word)) || isScriptPath(word, name);
 
 /**
  * The index of the word that runs script `name` in the command that starts at `words[i]`, or -1. A manager or a runner
@@ -162,6 +165,7 @@ const startsRun = (word, name) => PACKAGE_MANAGERS.has(baseName(word)) || SCRIPT
 function commandScriptIndex(words, i, name) {
   const isScript = (word) => isScriptPath(word, name);
   const head = baseName(words[i]);
+  if (isRunnerProgram(words[i])) return words[i + 1] === name ? i + 1 : -1;
   if (PACKAGE_MANAGERS.has(head)) {
     const at = managerScriptIndex(words, i, name);
     if (at >= 0) return at;
@@ -182,6 +186,7 @@ function commandScriptIndex(words, i, name) {
     if (RUNNER_EVAL_FLAGS.has(word) && !PACKAGE_RUNNERS.has(head)) return -1;
     if (word.startsWith("-") || baseName(word) === "tsx" || EXEC_SUBCOMMANDS.has(word) || (word === "run" && head === "bun")) continue;
     if (RUNNER_VALUE_FLAG.test(words[j - 1])) continue;
+    if (isRunnerProgram(word)) return words[j + 1] === name ? j + 1 : -1;
     return isScript(word) ? j : -1;
   }
   return -1;

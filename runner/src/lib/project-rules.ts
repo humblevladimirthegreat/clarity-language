@@ -5,13 +5,14 @@
  * in its place. Such a section loads with the tasks, files and scripts of that general section, unless its own tag names
  * some. A replaced section, with its subsections, is printed by nothing.
  */
+import { RUNNER_DIR } from "./checkout-root.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import { loadMetaPages } from "./meta-docs-pages.ts";
 import type { MetaPage } from "./meta-docs-types.ts";
 import { type PageSection, parsePage, type ProcedurePage, type Tag } from "./procedure-sections.ts";
 
 /** Where the general pages are, and where a project's rules for them are. */
-export const GENERAL_DIR = "runner/docs";
+export const GENERAL_DIR = `${RUNNER_DIR}/docs`;
 export const RULES_DIR = ".runner/rules";
 
 const nameIn = (dir: string, file: string): string | null => {

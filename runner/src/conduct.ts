@@ -43,6 +43,7 @@ import { REPO_ROOT } from "./lib/repo-paths.js";
 import { lineTransport, parseRunLine, phaseLabel, readRunLines } from "./lib/full-runs-line.js";
 import { lineCells } from "./lib/calculated-points.js";
 import { gitHead, sessionLineStats } from "./lib/git-line-stats.js";
+import { inProjectForm } from "./lib/runner-commands.ts";
 import { git, type GitRun } from "./lib/git-run.js";
 import { readStatus, type StatusEntry, statusEntries } from "./lib/git-status.js";
 import { handoffIssues } from "./lib/handoff-check.js";
@@ -393,7 +394,8 @@ export function buildPrompt(project: Pick<ProjectSettings, "checks" | "mainBranc
  * The report fields of an owner's exit line, from the report's text (null when the report is missing or was not
  * written during this run): `outcome` (`DONE` → `done`, `HANDOFF` → `handoff`, `PARKED` → `parked`; an older
  * conductor's `PARTIAL` → `partial`, `BLOCKED` → `stopped`; else `failed`) and `verify` (`pass` or `fail`, the last
- * `verify: PASS` or `verify: FAIL` on its **Checks** line, any case; null when that line names none). Only `outcome`
+ * `verify: PASS` or `verify: FAIL` on its **Checks** line, any case, or, in a project whose check prints no such line,
+ * the last `PASS` or `FAIL` there; null when that line names none). Only `outcome`
  * when there is no report.
  */
 export function reportFields(text: string | null): Record<string, unknown> {
@@ -401,8 +403,8 @@ export function reportFields(text: string | null): Record<string, unknown> {
   const outcomes = { DONE: "done", HANDOFF: "handoff", PARKED: "parked", PARTIAL: "partial", BLOCKED: "stopped" } as const;
   const found = reportOutcome(text);
   const checks = /^.*Checks:?\**:?(.*)$/m.exec(text)?.[1] ?? "";
-  const verdicts = [...checks.matchAll(/verify:\s*(pass|fail)\b/gi)];
-  const last = verdicts.at(-1)?.[1]?.toLowerCase();
+  const named = [...checks.matchAll(/verify:\s*(pass|fail)\b/gi)];
+  const last = (named.length > 0 ? named : [...checks.matchAll(/\b(PASS|FAIL)(?:ED)?\b/g)]).at(-1)?.[1]?.toLowerCase();
   return { outcome: found ? outcomes[found] : "failed", verify: last === "pass" || last === "fail" ? last : null };
 }
 
@@ -423,7 +425,7 @@ export function unitWorktreesDir(root: string, run: GitRun = git): string {
 export function claudeArgs(project: ProjectSettings, args: LaunchArgs, session: string, started: Date = new Date(), units?: string, issues: string[] = []): string[] {
   return [
     "-p",
-    buildPrompt(project, args, session, started, issues),
+    inProjectForm(REPO_ROOT, buildPrompt(project, args, session, started, issues)),
     "--agent",
     "phase-owner",
     "--model",
@@ -456,7 +458,7 @@ export function phaseRequest(project: ProjectSettings, args: LaunchArgs, o: { id
     story: args.name,
     phase: args.phase,
     description: `${args.name} phase ${args.phase}`,
-    prompt: `${launchNote(o.cwd, o.id)}${buildPrompt(project, args, o.id, o.started, o.issues, o.report)}`,
+    prompt: `${launchNote(o.cwd, o.id)}${inProjectForm(REPO_ROOT, buildPrompt(project, args, o.id, o.started, o.issues, o.report))}`,
     cwd: o.cwd,
     addDirs: [o.units],
     model: args.model,

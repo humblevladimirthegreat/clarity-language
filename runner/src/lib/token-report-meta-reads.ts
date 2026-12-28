@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { pageFile } from "../procedure.ts";
+import { RUNNER_DIR } from "./checkout-root.ts";
 import { bashSimpleCommands, repoPath, sedPrintPaths } from "./ledger-probe.ts";
 import { k, pct } from "./token-report-sections.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
@@ -32,7 +33,7 @@ export type MetaTypeReads = { type: string; transcripts: number; cost: number; m
 // ── Collecting ──
 
 /** Whether a repo-relative path is a meta page: `AGENTS.md`, or a path under the notes' folder, `runner/docs/`, `.runner/rules/` or `.claude/agents/`. */
-export const isMetaPage = (rel: string): boolean => rel === "AGENTS.md" || rel.startsWith(`${PROJECT.folders.notes}/`) || rel.startsWith("runner/docs/") || rel.startsWith(".runner/rules/") || rel.startsWith(".claude/agents/");
+export const isMetaPage = (rel: string): boolean => rel === "AGENTS.md" || rel.startsWith(`${PROJECT.folders.notes}/`) || rel.startsWith(`${RUNNER_DIR}/docs/`) || rel.startsWith(".runner/rules/") || rel.startsWith(".claude/agents/");
 
 /**
  * One call of the resolver (runner/src/procedure.ts) as written: a page alone, which prints its task table; a page

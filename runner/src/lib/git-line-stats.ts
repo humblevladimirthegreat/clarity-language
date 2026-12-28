@@ -1,6 +1,7 @@
 // The git line counts of one session's `tmp/state/full-runs.jsonl` line: what was committed between the HEAD it
 // started at and the HEAD it ended at; and the same counts of a story's merge commit, for its done record.
 import type { MergeChanges } from "./backlog-schemas.ts";
+import { RUNNER_DIR } from "./checkout-root.ts";
 import { git, gitRaw, type GitRun } from "./git-run.ts";
 import { matchesAny } from "./path-patterns.ts";
 import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
@@ -71,7 +72,7 @@ export function pathKind(path: string, kinds: Readonly<Record<string, readonly s
   if (/\.(?:ts|mts|mjs|js|vue|css)$/.test(path)) return "code";
   const own = Object.keys(kinds).find((kind) => matchesAny(kinds[kind]!, path));
   if (own !== undefined) return own;
-  if (path.startsWith(`${PROJECT.folders.notes}/`) || path.startsWith("runner/docs/") || path.startsWith(".claude/") || /^[^/]+\.md$/.test(path)) return "meta";
+  if (path.startsWith(`${PROJECT.folders.notes}/`) || path.startsWith(`${RUNNER_DIR}/docs/`) || path.startsWith(".claude/") || /^[^/]+\.md$/.test(path)) return "meta";
   if (path.startsWith(BACKLOG_ROOT) || path.startsWith(PLANS_ROOT)) return "backlog";
   return "other";
 }

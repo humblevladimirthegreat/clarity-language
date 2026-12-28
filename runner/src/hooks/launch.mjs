@@ -10,10 +10,14 @@
  * While a hook cannot load, `Read`, `Edit`, `MultiEdit` and `Write` pass on a file in this folder and on a file the error
  * names, so that the session that meets the break can repair it: `Edit` needs the file read first.
  *
+ * Node strips no types from a file under `node_modules`, where an installed runner is, and the hooks load TypeScript: this
+ * file strips them there. An installed hook also learns its project from `CLAUDE_PROJECT_DIR`, since its own place says
+ * nothing and a session may stand in any folder.
+ *
  * Node's compile cache, kept in tmp/cache/hooks/, more than halves the time a hook takes to load.
  */
 import { readFileSync } from "node:fs";
-import { enableCompileCache } from "node:module";
+import { enableCompileCache, registerHooks, stripTypeScriptTypes } from "node:module";
 import { isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -48,7 +52,17 @@ function repairs(detail) {
 const asked = process.argv[2] ?? "";
 const file = isAbsolute(asked) ? asked : join(HOOKS, `${asked}.mjs`);
 process.argv.splice(1, 2, file); // a hook runs its body when it is the process's script
-enableCompileCache(join(HOOKS, "../../../tmp/cache/hooks"));
+const project = process.env.CLAUDE_PROJECT_DIR;
+if (HOOKS.includes("/node_modules/")) {
+  if (project) process.env.STORY_RUNNER_PROJECT = project;
+  registerHooks({
+    load(url, context, next) {
+      if (!url.startsWith("file:") || !url.endsWith(".ts")) return next(url, context);
+      return { format: "module", source: stripTypeScriptTypes(readFileSync(new URL(url), "utf8")), shortCircuit: true };
+    },
+  });
+  enableCompileCache(join(project ?? process.cwd(), "tmp/cache/hooks"));
+} else enableCompileCache(join(HOOKS, "../../../tmp/cache/hooks"));
 
 let failure = null;
 try {

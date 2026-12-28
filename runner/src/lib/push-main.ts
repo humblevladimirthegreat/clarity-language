@@ -1,6 +1,6 @@
 /**
  * Pushing `main` to `origin`, as a cloud launch, a cloud landing and the runner's merge do
- * (runner/docs/queues.md). A push of `main` deploys nothing: the site deploys only from a release tag.
+ * (runner/docs/queues.md). A project whose pushes of `main` deploy turns the merge's off (`push` in its settings).
  * Each push is followed by a backup of the backlog's store, whose failure is logged and stops nothing.
  */
 import { assertNever } from "./assert.ts";
@@ -10,6 +10,9 @@ import { storeFor } from "./backlog-store-for.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { git as realGit, type GitRun } from "./git-run.ts";
 import { MAIN_BRANCH } from "./this-project.ts";
+
+/** Why {@link pushMain} pushed nothing in a repository that has no `origin`, as one that was never shared. */
+export const NO_ORIGIN = "the repository has no remote `origin`";
 
 /** The backup a push of `main` is followed by: the store of `root` to its snapshot, and the snapshot to `origin`. */
 export type MainBackup = (root: string) => BackupOutcome;
@@ -57,6 +60,7 @@ export function backupLine(outcome: BackupOutcome): string | null {
  */
 export function pushMain(root: string, git: GitRun, opts: PushMainOptions = {}): string | null {
   const fetched = git(root, "fetch", "origin", MAIN_BRANCH);
+  if (!fetched.ok && /'origin' does not appear to be a git repository/.test(fetched.out)) return NO_ORIGIN;
   if (!fetched.ok) return `git fetch origin ${MAIN_BRANCH} failed: ${fetched.out}`;
   const count = git(root, "rev-list", "--count", `origin/${MAIN_BRANCH}..${MAIN_BRANCH}`);
   if (!count.ok) return `git rev-list --count origin/${MAIN_BRANCH}..${MAIN_BRANCH} failed: ${count.out}`;

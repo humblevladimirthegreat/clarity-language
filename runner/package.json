@@ -4,6 +4,9 @@
   "description": "Runs a project's backlog of stories unattended: the queue, its phases and checks, the merge, and the page that shows them",
   "type": "module",
   "private": true,
+  "bin": {
+    "story-runner": "./src/story-runner.mjs"
+  },
   "scripts": {
     "typecheck": "tsc -p . && tsc -p src/runner-ui",
     "lint": "eslint src",

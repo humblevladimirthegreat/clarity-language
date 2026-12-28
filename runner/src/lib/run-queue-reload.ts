@@ -9,6 +9,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import ts from "typescript";
 
 import type { QueueRun } from "../run-queue.ts";
+import { INSTALLED, PIN_FILES, RUNNER_DIR } from "./checkout-root.ts";
 import { storyFlagReason } from "./runner-settings-commands.ts";
 import { sendSettings } from "./runner-settings-store.ts";
 import { ADDED_SETTINGS_FILE, PROJECT_SETTINGS_FILE } from "./project-settings.ts";
@@ -24,7 +25,9 @@ import { MAIN_BRANCH } from "./this-project.ts";
  * files, but a merge that changes it still reloads only the child (`queues.md#reload`). The project's settings, which
  * the runner reads once at its start, count as its code.
  */
-export function runnerCode(root: string, entry = "runner/src/run-queue.ts"): string[] {
+export function runnerCode(root: string, entry = `${RUNNER_DIR}/src/run-queue.ts`): string[] {
+  // An installed runner's code is not the project's: what changes it is the pin.
+  if (INSTALLED) return [PROJECT_SETTINGS_FILE, ADDED_SETTINGS_FILE, ...PIN_FILES].filter((file) => existsSync(join(root, file))).sort();
   const seen = new Set<string>();
   const todo = [resolve(root, entry)];
   while (todo.length) {
@@ -77,7 +80,8 @@ export const OWN_STORE_VERSION: number | null = storeVersionOf(readRequired(join
  * does, since `mergedStoreVersions` logs that at each merge.
  */
 export function storeRaised(root: string, git: GitRun, unread: (why: string) => void): boolean {
-  if (OWN_STORE_VERSION === null) return false;
+  // An installed runner's version is no file of `main`: only a changed pin brings another.
+  if (INSTALLED || OWN_STORE_VERSION === null) return false;
   const shown = git(root, "show", `HEAD:${STORE_VERSION_FILE}`);
   if (!shown.ok) {
     unread(`git show HEAD:${STORE_VERSION_FILE} failed: ${shown.out.trim()}`);
@@ -216,6 +220,7 @@ function mergedStoreVersions(tr: QueueRun, id: string, sha: string): StoreVersio
     tr.deps.log(`run-queue: ${id} store version unread (${why}); no reload for a raised store version after this merge`);
     return null;
   };
+  if (INSTALLED) return null; // as in `storeRaised`
   if (OWN_STORE_VERSION === null) return unread(`this runner loaded no version from ${STORE_VERSION_FILE}`);
   if (!sha) return unread("no merge commit");
   const shown = tr.deps.git(tr.deps.root, "show", `${sha}:${STORE_VERSION_FILE}`);

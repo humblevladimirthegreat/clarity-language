@@ -8,6 +8,71 @@ What the queue runner may not take for granted about the repo it runs is in one 
 - **A new setting, under a running runner.** Until its reload, a runner reads the merged file with the code it was started on, and a setting that code doesn't know ends it. So a story that adds a setting to the schema writes it in `.runner/project-added.json`, which is read together with the file: a group in both, such as `hooks`, is joined key by key, and a setting in both is refused. Once every runner and branch knows the setting, it moves to the file.
 - **Read as a program loads.** `runner/src/lib/this-project.ts` reads the file of the checkout its code is in, once, for what the code names everywhere: the areas and the shared paths, the main branch, the folders and the attribution line. A program whose settings can't be used ends there with one line. A test fails on code of the runner that writes one of these out, or that names a script of this repo.
 
+## Where the runner is
+<a id="where"></a>
+
+A project has the runner in one of two places, and `RUNNER_DIR` in `runner/src/lib/checkout-root.ts` says which.
+
+- **Installed,** in `.runner/node_modules/story-runner/`. Such a project needs no `package.json` and no `node_modules` of its own. Its one program is `.runner/node_modules/.bin/story-runner <command>`, with the commands that these pages write as `npm run <command>`. Every worktree links the main checkout's install, so one version serves them all, and the runner works for the project of the folder it is started in.
+- **In a folder of its own,** `runner/`, with an npm script for each command. The runner then works for the checkout that holds it, on that checkout's code.
+
+These pages, the agents and the prompts are written for the second. What `setup` writes, what `procedure` prints and what a phase is told use the project's own form (`inProjectForm` in `runner/src/lib/runner-commands.ts`): the program, unless the project's `package.json` has the scripts.
+
+## Starting a project
+<a id="starting"></a>
+
+In the root of a Git repository, which may be empty, on the branch that stories merge into:
+
+1. **Install the runner** by its Git address and a full commit, which is the project's pin. It needs Node 24 or later.
+
+   ```sh
+   npm install --prefix .runner 'git+ssh://git@example.com/story-runner.git#<commit>'
+   ```
+
+2. **Write what it needs.** `init` writes `.runner/project.json`, the backlog's folders and the lines `.gitignore` lacks. It keeps every file that is there.
+
+   ```sh
+   .runner/node_modules/.bin/story-runner init
+   ```
+
+3. **Answer the questions** in `.runner/project.json`. Each is a text that starts with `ANSWER:`, and the answer takes the place of the whole text. The runner refuses settings with one left.
+   - `push`: `true` or `false`.
+   - `checks.setup`: what a new worktree needs, or nothing, with the line deleted ([when it runs](#setup)).
+   - `checks.full.command`: the command that checks the whole project ([checks](#checks)).
+4. **Write the agents and hooks,** and add the lines it prints to `AGENTS.md`.
+
+   ```sh
+   .runner/node_modules/.bin/story-runner setup
+   ```
+
+5. **Commit,** since a story's worktree has only what is committed, and make the backlog's store.
+
+   ```sh
+   git add --all
+   git commit --message='Start the runner'
+   .runner/node_modules/.bin/story-runner backlog migrate --write
+   ```
+
+6. **Ask what is missing.** `doctor` names each thing with what settles it, and tries the setup in a throwaway worktree. It may be run after any step.
+
+   ```sh
+   .runner/node_modules/.bin/story-runner doctor
+   ```
+
+7. **Write a story.** `new` writes its file, `docs/backlog/stories/first-story.md`. Say in it what to build, with the line `**Design authority:** none.` and a list under `## Definition of Done` ([the product backlog](backlog.md)). Then commit it.
+
+   ```sh
+   .runner/node_modules/.bin/story-runner backlog new first-story --effort low --areas all --no-cloud --priority 1
+   git add docs/backlog
+   git commit --message='first-story: the story'
+   ```
+
+8. **Start [the queue runner](queues.md).**
+
+   ```sh
+   .runner/node_modules/.bin/story-runner run-queue
+   ```
+
 ## The settings
 
 | Setting | Default | What it says |
@@ -15,6 +80,7 @@ What the queue runner may not take for granted about the repo it runs is in one 
 | `version` | required | the version of the file's shape, `1` |
 | `name` | required | the project's name |
 | `mainBranch` | `main` | the branch that stories merge into |
+| `push` | `true` | whether the runner pushes the main branch to `origin` after each merge; turn it off where a push deploys. A repository with no `origin` is never pushed. A cloud run needs its launch's own push, which this doesn't stop |
 | `attribution` | `Co-Authored-By: Claude` | how the line starts that ends the message of an agent's commit: a trailer's key, a colon and the start of its value |
 | `folders.backlog`, `folders.plans`, `folders.runState` | `docs/backlog`, `docs/plans`, `docs/plans/run-state` | the folders of the backlog, the handoffs and the stories' run state |
 | `folders.notes`, `folders.procedures` | `docs/meta`, `docs/meta/procedures` | the folder of the project's notes, and of its own procedure pages |

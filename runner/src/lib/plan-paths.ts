@@ -16,6 +16,7 @@
  */
 import { existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { RUNNER_DIR } from "./checkout-root.ts";
 import type { Checkout } from "./checkouts.js";
 import { PROJECT } from "./this-project.ts";
 
@@ -62,7 +63,7 @@ export const PLANS_ROOT = `${PLANS}/`;
 /** Folders whose files move between subfolders: named by backtick filename, never linked. */
 export const NO_LINK_ROOTS = [BACKLOG_ROOT, PLANS_ROOT] as const;
 /** Editor notes: no build job reads them, and no page the project publishes names them. */
-export const EDITOR_NOTE_ROOTS = [`${NOTES}/`, "runner/docs/", BACKLOG_ROOT, PLANS_ROOT] as const;
+export const EDITOR_NOTE_ROOTS = [`${NOTES}/`, `${RUNNER_DIR}/docs/`, BACKLOG_ROOT, PLANS_ROOT] as const;
 
 const slash = (rel: string): string => rel.replace(/\\/g, "/").replace(/^\.\//, "");
 

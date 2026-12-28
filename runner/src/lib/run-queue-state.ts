@@ -8,7 +8,9 @@ import { existsSync, readdirSync } from "node:fs";
 import { relative } from "node:path";
 
 import type { SpentStep, StoredStep } from "./backlog-schemas.ts";
-import { isEditorNote, type PhaseName, runLogFile, runRecordFile, runStateDir } from "./plan-paths.ts";
+import { matchesAny } from "./path-patterns.ts";
+import { PROJECT } from "./this-project.ts";
+import { isNoLinkPath, type PhaseName, runLogFile, runRecordFile, runStateDir } from "./plan-paths.ts";
 import { type Checkout, checkoutAt } from "./checkouts.ts";
 import { addCell, addCells, type Cells, cellOf, FALLBACK_TRANSPORT, roundCells } from "./calculated-points.ts";
 import { UNRECORDED_MODEL } from "./models/names.ts";
@@ -249,13 +251,13 @@ export function reportResized(report: string): string {
 
 /**
  * The dirty paths of a checkout's status entries (`statusEntries`) that stop a run
- * (runner/docs/runs.md#after-each-phase): every path but Markdown editor notes that are not the
- * story's handoff and that the handoff does not name, and the story's own record and log files on its branch
+ * (runner/docs/runs.md#after-each-phase): every path but the Markdown files that no check reads, those of the backlog
+ * and the plans and those the `full` check ignores (`ignores`), that are not the story's handoff and that the handoff does not name, and the story's own record and log files on its branch
  * (`runRecordFile`, `runLogFile`), which the runner writes: in a cloud run the run tree is the checkout that holds
  * them. Their folder is passed over too when git lists it as one entry, as it does a folder it tracks nothing of,
  * while it holds no other file. `root` is the checkout the entries come from; the current directory when not given.
  */
-export function blockingDirtyPaths(status: readonly { code: string; path: string }[], planId: string, handoffText: string, root: Checkout = checkoutAt(".")): string[] {
+export function blockingDirtyPaths(status: readonly { code: string; path: string }[], planId: string, handoffText: string, root: Checkout = checkoutAt("."), ignores: readonly string[] = PROJECT.checks.full.ignores): string[] {
   const own = [runRecordFile(root, planId), runLogFile(root, planId)].map((file) => relative(root, file));
   const dir = runStateDir(root, planId);
   const ownDir = `${relative(root, dir)}/`;
@@ -264,7 +266,7 @@ export function blockingDirtyPaths(status: readonly { code: string; path: string
     .filter((path) => {
       if (own.includes(path)) return false;
       if (path === ownDir && existsSync(dir) && readdirSync(dir).every((name) => own.includes(`${ownDir}${name}`))) return false;
-      if (!(isEditorNote(path) && path.endsWith(".md"))) return true;
+      if (!path.endsWith(".md") || !(isNoLinkPath(path) || matchesAny(ignores, path))) return true;
       if (path.endsWith(`/${planId}.md`)) return true;
       return handoffText.includes(path);
     });
