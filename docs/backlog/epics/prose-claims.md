@@ -36,16 +36,16 @@ Two gaps in the checks themselves came out of the trial:
 ## Which sentences
 <a id="sentences"></a>
 
-A **rule sentence** is a prose sentence of a stage page that names a form in backticks, that a row quotes, and that speaks of a whole group with one of *any*, *every*, *all*, *always*, *never*, *no*, *only*, *none* or *each*. `npm run grammar-rows -- --claims` lists them, and says which have no claim and no [`noise` verdict](../../meta/grammar-tables.md#verdicts), a verdict that they state no rule. On 2026-12-27 it left 600. Once `claims-beginner`, `claims-intermediate-first` and `claims-intermediate-rest` had written their own, 71 were left:
+A **rule sentence** is a prose sentence of a stage page that names a form in backticks, that a row quotes, and that speaks of a whole group with one of *any*, *every*, *all*, *always*, *never*, *no*, *only*, *none* or *each*. `npm run grammar-rows -- --claims` lists them, and says which have no claim and no [`noise` verdict](../../meta/grammar-tables.md#verdicts), a verdict that they state no rule. On 2026-12-27 it left 600. The four `claims-` stories that write claims wrote them all, so none is left:
 
 | Pages | Sentences left |
 |---|---|
 | Beginner | none, from 220 |
 | Intermediate, *Names and spelling* to *Feelings and choices* | none, from 160 |
 | Intermediate, *Quoting and mentioning* to the review | none, from 149 |
-| Advanced | 71 |
+| Advanced | none, from 71 |
 
-272 are quoted by a row that refuses a sentence. The row already names the rejection and holds a sentence that the parser refuses, so its claim starts from there: `refused`, by that id, with the group in place of the one word.
+272 were quoted by a row that refuses a sentence. The row already names the rejection and holds a sentence that the parser refuses, so its claim starts from there: `refused`, by that id, with the group in place of the one word.
 
 For each with no claim, `--claims` prints the rows that quote it, with their rejection ids and witnesses, so that nobody looks them up one at a time.
 
@@ -347,6 +347,52 @@ These wait for the user, with 15 `pending` claims, one of them on a page claimed
 | [Same-role words](../../grammar/intermediate/same-role-words.md#same-role-words) | each later hook of a chain goes with A | the solver: after `am … al …` it says *yes* to B with the later hook |
 
 About 30 reasons on Beginner and Intermediate pages had called a refusal untestable because the parser gives it no rejection id. A claim can now say [that a word is none](../../meta/grammar-tables.md#claims-no-word), so they are claims. Five are left, on words that are refused only for where they stand.
+
+What the solver can't answer yet, and what the parser takes or refuses beside these, is in `follow-ups.md`.
+
+### By `claims-advanced`
+
+The Advanced pages have 758 new claims for their last 71 sentences, about 11 for each. No sentence got a `noise` verdict. A reader that wrote none of the claims compared each sentence with its own, in two rounds at most, and four claims still say less than their sentence, as `follow-ups.md` lists. A sentence with several kinds counts in each:
+
+| Kind | Sentences | Claims |
+|---|---|---|
+| `works`: the parser takes every word | 68 | 241 |
+| `refused`: the parser refuses every word | 54 | 333 |
+| `notFollows`: the solver says it is open, or ruled out | 35 | 84 |
+| `given`: the solver says it follows | 25 | 38 |
+| `worksIn`: what one frame takes, the other takes | 9 | 24 |
+| `untestable`: a part no tool can check | 37 | 38 |
+
+None has only an `untestable` claim. Six more claims are on [opaque and loan words](../../grammar/beginner/spans.md#loans), for a sentence that is no rule sentence.
+
+The wording was false in eight sentences, and all are fixed:
+
+| Page | The sentence said | What was wrong | Now |
+|---|---|---|---|
+| [Which hook](../../grammar/advanced/hooked-joins.md#hooked-joins-hooks) | a hook on `-m` is a looser version of its `-l` relation | `om` *used by* is no looser `ol` | *except `om`*, here and in [hook prefixes](../../grammar/advanced/hook-compounds.md#hook-prefixes) |
+| [Numeric prefixes](../../grammar/advanced/numeric-derivation.md#numeric-derivation-page) | the word is a kind of its root | a quasi-friend is no friend, and a word that says *void of fear* names no fear | *it names the kind* |
+| [Hyperbole sense](../../grammar/advanced/numeric-derivation.md#hyperbole-sense) | a digit before a bare `wa` or `wu` makes the comic number | zero is a digit too, and `zramowaxaram` is a total wipe | *a nonzero digit* |
+| [The umpteenth place](../../grammar/advanced/special-values.md#the-umpteenth-place-toward-the-end-or-the-start) | a digitless exponent sits in its own group, with no `ye` there | the parser takes a decimal before it on purpose (`grabayezawal`, *1.5 gazillion*) | *ends its number: no `ye` comes after it* |
+| [From the end](../../grammar/advanced/stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo) | any marker can stand with no digits | the error bound can't (`wrual grazal`) | *the markers you already know* |
+| [Verbs that name a speech act](../../grammar/advanced/stand-in-roles.md#speech-act-verbs) | the sentence after the verb opens with any word a sentence opens with | a plain `/b/`, `/y/` or `/x/` word is refused there | the three are named |
+| [A whole sentence as the subject](../../grammar/advanced/stand-in-roles.md#sentence-as-subject) | a `/ɡ/` word goes before any stand-in | `blarl` is one, and takes none | *on `/z/`, `/d/` or `/b/`* |
+| [Editorial close and close-all](../../grammar/advanced/span-nesting.md#close-forms-complete-editorial-close-all) | a doubled `#` or a stray `\|` among the words is refused | `<…>` takes both as spelling (`d<abezum##>`) | *among the words of a cite or an aside* |
+
+These wait for the user, with 14 `pending` claims:
+
+| Page | The page says | What differs |
+|---|---|---|
+| [Hook compounds](../../grammar/advanced/hook-compounds.md#hook-compounds) | the word on the left is one the dictionary has | the parser: it takes `vowuromul`, though *walk* has no `vowurom` |
+| [A longer count of parts](../../grammar/advanced/numeric-derivation.md#longer-part-count) | a body of a thousand or more is said in groups | the parser: it takes one run with no `the` too (`dragemomomoxobewom`), as a free number may have. The page may be the side to change. The [other claim on this sentence](#found) is `row-quotes-whole`'s |
+| [The umpteenth place](../../grammar/advanced/special-values.md#the-umpteenth-place-toward-the-end-or-the-start) | a number with a digitless exponent takes no `yo` or `yu` | the parser: it takes both (`grabayowal`, `grabayuwul`) |
+| [The wiped rank](../../grammar/advanced/special-values.md#ordinal-rank-annihilated-0e) | `xromowal` is the one zero with a digitless exponent under `/x/` | the parser: it takes `xromowul` too, which no page reads |
+| [From the end](../../grammar/advanced/stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo) | `#-` takes no digitless exponent | the parser: it takes one after any digit but 0 and 1 (`gruogewal`) |
+| [Verbs that name a speech act](../../grammar/advanced/stand-in-roles.md#speech-act-verbs), two sentences | no plain `/b/` word stands right after the verb, and any other word that opens a sentence can | the parser: it takes a `/b/` stand-in there (`varn barl`), and after a verb with a subject it refuses a `/ɡ/` word before a stand-in (`zodozel varn gamahum zarl …`) |
+| [Editorial close and close-all](../../grammar/advanced/span-nesting.md#close-forms-complete-editorial-close-all) | `\|` closes every span still open, and a mark goes just inside the bracket | the parser: `\|` doesn't close an open `<…>`, and a mark right after an inner bracket is refused where one after a space is taken |
+| [Allowed joins by role letter](../../grammar/advanced/join-limits.md#allowed-joins-by-pos) | `valx` is *do nothing together* | the solver: it reads `val`, so it rules out what one of them does alone |
+| [Endings and items](../../grammar/advanced/hooked-joins.md#hooked-joins-endings) | `zexor blohahal` ranks highest at the house | the solver: it says that this one ranks highest of all |
+
+The 59 `pending` claims of the stories before are as they were, so 73 wait in all. The idea `rulings-pending-claims.md` lists every one with an example and the side that looks wrong, since this file goes when its last story lands.
 
 What the solver can't answer yet, and what the parser takes or refuses beside these, is in `follow-ups.md`.
 
