@@ -102,7 +102,7 @@ export const WORD_GROUPS = {
   timeHinge: { phrases: ["time hinge", "time hinges"], places: ["adverb", "adjective"], pick: { set: "overlay.clauseHinge", roots: ["until", "by", "before", "after", "while"] } },
   closedRoot: {
     phrases: ["closed root", "closed roots"],
-    places: ["adverb", "adjective", "stance", "nextDescriber", "subject", "object", "extraNoun", "verb", "joiner"],
+    places: ["adverb", "adjective", "stance", "nextDescriber", "subject", "object", "extraNoun", "hosted", "verb", "joiner", "act"],
     pick: { roots: ["owa", "ewo", "aba", "aho", "ahu", "ala", "aru", "ebe", "ena", "ero", "ewu", "eze", "ohe", "ova", "uno", "uvahu", "oge", "abe", "ana", "eba", "evu", "eyo", "ubo", "uge", "eha", "ela", "ore", "ewe", "avuna", "eda", "egalo", "eraho", "eva", "oho", "uzuru", "oma", "eme", "eyu", "ada", "aha", "ehugo", "obo", "ozowu", "ulo", "uva", "ave", "awu", "elo", "uvu", "ago", "ane", "ara", "oyo", "alo", "oda", "uba", "ego", "oheve", "uwe", "awa", "aya", "eye", "ugohu", "ugoro", "evewo", "aveda"] },
   },
   hinge: { phrases: ["hinge", "hinges"], places: ["stance", "adverb", "adjective", "nextDescriber"], pick: { set: "overlay.clauseHinge" } },

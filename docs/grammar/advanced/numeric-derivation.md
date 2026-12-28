@@ -45,7 +45,7 @@ Sections named by data:
 - #longer-part-count: 42 grammar row cites (src/grammar/)
 - #part-count-with-exponent: 8 grammar row cites (src/grammar/)
 - #thousands-of-a-kind: 28 grammar row cites (src/grammar/)
-- #portion-of-a-kind: 11 grammar row cites (src/grammar/)
+- #portion-of-a-kind: 12 grammar row cites (src/grammar/)
 - #a-kind-wiped-out-or-left-as-a-residue: 16 grammar row cites (src/grammar/)
 - #zero-exponent-derivation: 1 grammar row cite (src/grammar/)
 - #zero-exp-prefix-by-pos: 13 grammar row cites (src/grammar/)
