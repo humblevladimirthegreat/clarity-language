@@ -47,14 +47,26 @@ function runsOnPastCheck(command) {
 /** The flags with which `npm run verify` is no full run. */
 const NOT_FULL_VERIFY = /^--(?:changed|since|baseline|fast|last|wait|help)(?:=|$)|^-h$/;
 
+/** Whether a command starts a full `verify`, `npm run build` or a full `npm test`. */
+function startsFullRun(c) {
+  const run = npmRun(c);
+  if (run?.script === "verify") return !run.args.some((a) => NOT_FULL_VERIFY.test(a));
+  return run?.script === "build" || (run?.script === "test" && run.args.every((a) => a.startsWith("-")));
+}
+
+/** Whether a Bash command sends a full run to a file with `>` and then has `echo` add its `$?` to the same file. */
+const echoesExitToLog = (command) => {
+  const all = commandsIn(command);
+  const writes = (c, op) => c.redirects.filter((r) => r.op === op).map((r) => r.target?.text);
+  return all.some((c, i) => {
+    const logs = startsFullRun(c) ? writes(c, ">") : [];
+    return all.slice(i + 1).some((d) => commandCall(d)?.name === "echo" && d.words.some((w) => w.text.includes("$?")) && writes(d, ">>").some((file) => logs.includes(file)));
+  });
+};
+
 /** Whether a Bash command sets `TEST_SHARDS` to 1, 2 or 3 for a full `verify`, `npm run build` or a full `npm test`. */
 const cutsFullRunShards = (command) =>
-  commandsIn(command).some((c) => {
-    if (![...c.assigns, ...c.words].some((w) => /^TEST_SHARDS=["']?[1-3]["']?$/.test(w.raw))) return false;
-    const run = npmRun(c);
-    if (run?.script === "verify") return !run.args.some((a) => NOT_FULL_VERIFY.test(a));
-    return run?.script === "build" || (run?.script === "test" && run.args.every((a) => a.startsWith("-")));
-  });
+  commandsIn(command).some((c) => [...c.assigns, ...c.words].some((w) => /^TEST_SHARDS=["']?[1-3]["']?$/.test(w.raw)) && startsFullRun(c));
 
 /** The `engine-diff` runs of a Bash command: the oracle's (`--forms`) when `forms`, else every other. */
 const runsEngineDiff = (command, forms) =>
@@ -325,6 +337,13 @@ export const WARNINGS = [
     text:
       "fewer-shards: fewer shards put more test files under the same 2 GB heap cap, and a shard runs out of heap: keep the default `TEST_SHARDS` " +
       "for a full run, and wait for memory to free instead.",
+  },
+  {
+    id: "exit-line",
+    command: echoesExitToLog,
+    text:
+      "exit-line: a job the memory guard stops can lose the exit line you add to its log, so do not wait for that line. End the command with the " +
+      "check itself, so that its completion notice carries the exit code, and act on that notice; a wait loop also stops at `mem-guard: stopped`.",
   },
   {
     id: "backlog-data",

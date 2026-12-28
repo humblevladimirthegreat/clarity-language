@@ -386,6 +386,29 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(WARNINGS.find((rule: { id: string }) => rule.id === "fewer-shards").text, /same 2 GB heap cap/);
   });
 
+  it("warns once a full run whose exit code an `echo` adds to its own log", () => {
+    const key = "warning:exit-line";
+    const warned = (command: string, delivered = new Set<string>()): boolean => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys.includes(key) : false;
+    };
+    // The command of `forms-tree-trade-trial-9` whose exit line the memory guard's report overwrote.
+    const command = 'npm run build > ../build1.log 2>&1; echo "exit $?" >> ../build1.log; tail -5 ../build1.log';
+    assert.ok(warned(command));
+    assert.ok(!warned(command, new Set([key])));
+    for (const other of ["npm test > t.log 2>&1; echo $? >> t.log", "timeout 900 npm run -s verify > v.log 2>&1\necho \"exit $?\" >> v.log"]) assert.ok(warned(other), other);
+    for (const other of [
+      "npm run build > b.log 2>&1",
+      'npm run build > b.log 2>&1; echo "exit $?"',
+      'npm run build > b.log 2>&1; echo "exit $?" >> other.log',
+      "npm run build > b.log 2>&1; echo done >> b.log",
+      'npm run verify -- --changed > v.log 2>&1; echo "exit $?" >> v.log',
+      'npm test -- a.test.ts > t.log 2>&1; echo "exit $?" >> t.log',
+    ])
+      assert.ok(!warned(other), other);
+    assert.match(WARNINGS.find((rule: { id: string }) => rule.id === "exit-line").text, /completion notice carries the exit code.*`mem-guard: stopped`/);
+  });
+
   it("warns an edit of a story or an epic, by `sed -i` too, to run the backlog's own test before a scoped verify", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "backlog-data");
     assert.ok(warning.applies("docs/backlog/stories/my-story.md"));
