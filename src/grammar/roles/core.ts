@@ -378,6 +378,58 @@ export const grammar = {
       accept: [],
       reject: ["zwazuduyethel vezuvel.", "zwuzuduyethel vezuvel."],
     },
+    // A role word with no reach vowel: the word grammar gives no word.
+    {
+      id: "reserved.roleNoReach",
+      shape: "word",
+      noWord: true,
+      wordShape: {
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adjective", "adverb"] },
+          { optional: { name: "hosted", set: "form.wordMark", jobs: ["hosted"] } },
+          { name: "w", set: "form.wordMark", jobs: ["roleMarker"] },
+          { name: "part", set: "form.roleLetter", notJobs: ["verb"] },
+          { name: "ROOT", root: true },
+          { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
+        ],
+      },
+      status: "closed",
+      decision: "design-decisions.md#role-reach-at-the-front",
+      note: "A role word always has a reach vowel, right after `w` and before the part consonant.",
+      advice: "Write `u` for one time or `o` for a practice: `zwuzeduyol` *someone who teaches* or `zwozeduyol` *a teacher* for `zwzeduyol`.",
+      cite: [{ anchor: "roles.md#one-time-or-a-practice", quote: "A role compound always has a reach vowel at the front, right after `w`." }, { anchor: "roles.md#one-time-or-a-practice", quote: "There's no role word without it, so naming someone from one act and calling them a teacher are each a choice you make." }],
+      accept: ["zwozeduyol vowurol.", "zwuzeduyol vowurol."],
+      reject: ["zwzeduyol vowurol.", "zazozon gwzeduyol.", "zazozon dwduvuvul vayebel."],
+    },
+    // Ability on a role word off `/ɡ/`: the word grammar gives no word (`bodyPosOk`, word-shape-fns.ts).
+    {
+      id: "reserved.roleAbilitySlot",
+      shape: "word",
+      noWord: true,
+      wordShape: {
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adverb"] },
+          { optional: { name: "hosted", set: "form.wordMark", jobs: ["hosted"] } },
+          { name: "w", set: "form.wordMark", jobs: ["roleMarker"] },
+          { name: "reach", set: "form.vowelSeries" },
+          { name: "part", set: "form.roleLetter", notJobs: ["verb"] },
+          { name: "ROOT", root: true },
+          { repeat: { seq: [{ name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "ROOT", root: true }] }, min: 0 },
+          { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] },
+          { name: "ability", set: "form.vowelSeries", jobs: ["open", "front", "back", "close"] },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
+        ],
+      },
+      status: "open",
+      note: "`x` and a vowel after the root say *can* or *can't*, and a role word takes them only on `/ɡ/` (`zazozon gwozeduyoxul.` *Azozon can never be a teacher*).",
+      advice: "End the root in one ending (`zwozeduyol` for `zwozeduyoxul`), or put the word on `/ɡ/`.",
+      cite: { anchor: "can-and-cant.md#can-be-role-ability", quote: "This works only on `/ɡ/`, the same first letter that says *is a teacher* ([classification](predication.md#classification))." },
+      accept: ["zazozon gwozeduyoxul.", "zwozeduyol vowurol."],
+      reject: ["zwozeduyoxul vowurol.", "zazozon dwuzeduyoxal vayebel."],
+    },
     // The § Role compounds hand entry: a role word for a hooked part or a separate result. Their spellings parse as
     // hook-prefix words (`doxezuvel` = `d-for-x-sleep`), so the reservation is of a reading, with no spelling.
     {
@@ -554,10 +606,7 @@ export const grammar = {
       { anchor: "viewpoint.md#viewpoint-vs-landmark", quote: "They give no compass heading.", why: "contrasts the locative relations' meaning; no form is ruled out" },
       { anchor: "viewpoint.md#endings-and-resume", quote: "A bare direction word has no anchor, so it still takes its ending on the direction itself: `gewuhol` *west*, `gabuhol` *up*.", why: "says what the ending reads on a bare direction word; no form is ruled out" },
     ],
-    pending: [
-      { anchor: "roles.md#one-time-or-a-practice", quote: "A role compound always has a reach vowel at the front, right after `w`.", why: "the reach is required by the role word's shape in the word grammar (a bare `zwzeduyol` fails to parse); design-decisions.md#role-reach-at-the-front; no field states it" },
-      { anchor: "roles.md#one-time-or-a-practice", quote: "There's no role word without it, so naming someone from one act and calling them a teacher are each a choice you make.", why: "the reach is required by the role word's shape in the word grammar (a bare `zwzeduyol` fails to parse); design-decisions.md#role-reach-at-the-front; no field states it" },
-    ],
+    pending: [],
   },
   claimedPages: ["roles.md", "viewpoint.md"],
   claims: [

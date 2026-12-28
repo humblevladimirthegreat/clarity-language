@@ -218,6 +218,27 @@ export const grammar = {
     // (`hostedType`, src/parse/mark-context.ts), so a plain `/b/` one (`thezem barl`) fails here too. The host kinds are
     // no parser set, so the rule stays the predicate (run-state R5, Fields). A stand-in after a channel that takes no
     // grounds is the row `groundsChannel` (../knowing/channels.ts), with evidentiality.md's message.
+    // `-x` after `-rth`: the word grammar gives no word. After `-rl` / `-rm` / `-rn` it does, and `joinPlural` (joins/clauses.ts) refuses it.
+    {
+      id: "reserved.standInBackPlural",
+      shape: "word",
+      noWord: true,
+      wordShape: {
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun"] },
+          { optional: { name: "hosted", set: "form.wordMark", jobs: ["hosted"] } },
+          { name: "standIn", set: "form.vowelSeries", jobs: ["open", "front", "back", "close"] },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["standInBack"] },
+          { name: "plural", set: "form.pluralMark" },
+        ],
+      },
+      status: "open",
+      note: "A stand-in takes no plural `-x`: it stands for what a sentence says, which is not a group.",
+      advice: "Take out the `x`: `darth` for `darthx`.",
+      cite: { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in on `/z/`, `/d/` or `/b/` takes no `-x` either: it stands for what a sentence says, which is not a group, so `darlx` is not a word." },
+      accept: ["zalazun vehohel. zazozon vezuyol darth."],
+      reject: ["zazozon vezuyol darthx.", "zarthx gunugem.", "zazozon vowurol hewem blorthx."],
+    },
     {
       id: "standInHost",
       shape: "predicate",
