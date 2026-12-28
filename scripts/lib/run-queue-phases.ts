@@ -9,8 +9,7 @@ import type { QueueRun } from "../run-queue.ts";
 import { type Backlog, closeFinishedEpic, finishedEpic, loadBacklog, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { readOwnChanges, undeclaredAreaLines } from "./backlog-areas.ts";
-import { npmCiLog, syncCheckout } from "./node-modules-sync.ts";
-import { lockDrift } from "./lock-drift.ts";
+import { setupDue, setupLog, syncCheckout } from "./setup-sync.ts";
 import { DONE_STORIES_DIR, epicFile, findEpic, type PhaseName, phaseName, planFile, PLANS_ACTIVE_DIR, runBranch, runStateDir, STORIES_DIR } from "./plan-paths.ts";
 import { type BranchChange, commitChanges } from "./run-queue-branch-files.ts";
 import { liftHold, planText, queueRunSession, phasesLeft, yieldOverParallel } from "./run-queue-planning.ts";
@@ -163,7 +162,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     // The owner's own session has no step: one a resumed phase left in the lock (a gate, a fix) goes.
     tr.deps.step(id, null);
     // The packages a rebase brought may not be installed yet: its install failed before a stop, or was cut off.
-    if (lockDrift(cwd).stale) await syncWorktree(tr, id, cwd);
+    if (setupDue(cwd, tr.deps.project().checks.setup) !== null) await syncWorktree(tr, id, cwd);
     tr.moved(id, "phase-launched");
     const { value: run, ended: endedBy } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its phase under way" }, () => tr.deps.phase(cwd, id, phase, launch));
     // A phase is two writes, both once its owner has returned: that it started, with its session, and how it ended.
@@ -852,7 +851,7 @@ function beginEnd(tr: QueueRun, id: string, step: JournalStep): void {
 
 /**
  * The rebases onto main with their verify, then the merge commit, in the merge lock, each begun in the story's journal
- * (`beginEnd`). Each rebase brings the worktree's node_modules in step with its lockfile (`syncWorktree`) before the
+ * (`beginEnd`). Each rebase brings the worktree in step with the settings' setup (`syncWorktree`) before the
  * verify. A verify the rebase made owed is begun before its stop check, so a merge stopped at or in that verify
  * (`stories` 0, a failed verify) runs it first when it goes on, with no rebase while main has not moved again; when main
  * has, the rebase runs and the verify stays owed after it. A merge begun and stopped before its commit (a dirty main, a
@@ -1084,8 +1083,8 @@ export function mainMoved(tr: QueueRun, id: string): boolean {
 
 /**
  * Rebases the run branch onto local main, measured as `step`; on a conflict the run-merger agent settles it, or the
- * runner stops for the user. A clean rebase or the merger's then brings the worktree's node_modules in step with its
- * lockfile (`syncWorktree`), before any verify. Returns the branch's old base, the paths main changed since it, and
+ * runner stops for the user. A clean rebase or the merger's then brings the worktree in step with the settings'
+ * setup (`syncWorktree`), before any verify. Returns the branch's old base, the paths main changed since it, and
  * whether the run merger settled a conflict. The caller ends the step.
  */
 export async function rebaseOntoMain(tr: QueueRun, id: string, cwd: string, step: SpentStep): Promise<{ base: string; changed: string[]; settled: boolean }> {
@@ -1139,12 +1138,12 @@ function conflictsOf(tr: QueueRun, id: string, cwd: string, base: string, mainPa
 }
 
 /**
- * Brings story `id`'s run worktree `cwd` in step with its own package-lock.json (scripts/lib/node-modules-sync.ts): a
- * stale linked node_modules is unlinked and `npm ci` gives the worktree its own. Called when no phase runs there; a
- * failed `npm ci` stops the story.
+ * Brings story `id`'s run worktree `cwd` in step with the settings' `checks.setup` (scripts/lib/setup-sync.ts): when it
+ * is out of step, a linked folder that the setup fills is unlinked and the worktree gets its own. Called when no phase
+ * runs there; a failed setup stops the story.
  */
 export async function syncWorktree(tr: QueueRun, id: string, cwd: string): Promise<void> {
-  const synced = await syncCheckout({ log: (line) => tr.deps.log(line), npmCi: (checkout, log) => tr.deps.npmCi(checkout, log) }, id, cwd, npmCiLog(tr.deps.root, id));
+  const synced = await syncCheckout(tr.deps, `run-queue: ${id}`, cwd, setupLog(tr.deps.root, id));
   if (!synced.ok) return stop(tr, id, synced.reason, "story");
 }
 

@@ -131,19 +131,19 @@ describe("launchRunner", () => {
     }
   });
 
-  it("adds the npm ci note to a start when node_modules is out of step with the lockfile", () => {
+  it("adds the setup's note to a start when the main checkout is out of step with it", () => {
     const stub = stubSpawn();
-    const drifts: string[] = [];
-    const lockDrift = (checkout: string) => (drifts.push(checkout), { stale: true, changed: ["esbuild"], missing: [] });
+    const setup = { command: ["npm", "ci"], inputs: ["package-lock.json"], installs: "node_modules" };
+    writeFileSync(join(root, PROJECT_SETTINGS_FILE), JSON.stringify({ version: 1, name: "sample", checks: { setup, full: { command: ["true"] } } }));
+    writeFileSync(join(root, "package-lock.json"), JSON.stringify({ packages: {} }));
     seedSettings(root, limitsOf({ stories: 2 }));
-    const out = launchRunner(root, { resume: false, spawn: stub.spawn, lockDrift });
+    const out = launchRunner(root, { resume: false, spawn: stub.spawn });
     assert.deepEqual(out, {
       ok: true,
       message:
-        "started the runner, pid 4242; its log is tmp/logs/queue/runner.log; the main checkout's node_modules is out of step with package-lock.json, so the launch runs npm ci first and stops if it fails: see tmp/logs/queue/runner.log",
+        "started the runner, pid 4242; its log is tmp/logs/queue/runner.log; the main checkout's setup is due (node_modules out of step with package-lock.json (node_modules/.package-lock.json)), so the launch runs npm ci first and stops if it fails: see tmp/logs/queue/runner.log",
       pid: 4242,
     });
-    assert.deepEqual(drifts, [root]);
   });
 
   it("resumes with --resume when an open story has a stop", () => {

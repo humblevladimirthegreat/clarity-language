@@ -13,6 +13,7 @@ import { landBranch, LANDING_TRIES, type LandingDeps } from "./lib/land-branch.t
 import { readProjectSettings, settingsRefusal } from "./lib/project-settings.ts";
 import { runCheck } from "./lib/project-checks.ts";
 import { childEnv, killActive, pause, track } from "./lib/run-queue-procs.ts";
+import { realSetup } from "./lib/setup-sync.ts";
 import { parseWorktrees } from "./lib/worktree-gc.ts";
 
 export type LandDeps = LandingDeps & {
@@ -80,7 +81,7 @@ export async function land(named: string | undefined, deps: LandDeps): Promise<n
 export const cli = defineCli({
   summary:
     "Lands a session's branch on main from its own worktree. It waits for the merge lock, which the runner's merges and\n" +
-    "the cloud landings hold too, and holding it rebases the branch onto main, runs and commits the generators that the\n" +
+    "the cloud landings hold too, and holding it rebases the branch onto main, runs the project's setup when main changed what it reads, runs and commits the generators that the\n" +
     "project's settings name for after a rebase, runs their check of what the branch changed (`checks.full.since`, else\n" +
     "`checks.full.command`) once and fast-forwards main, so nothing that lands makes the check stale. Commit everything first, and run no check or rebase of your own before it. A commit made straight on main\n" +
     `meanwhile starts another round, up to ${LANDING_TRIES}, checked only when it changed something the check reads. The wait and the\n` +
@@ -120,7 +121,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const project = readProjectSettings(root);
-  process.exit(await land(args.branch, { root, cwd: REPO_ROOT, pid: process.pid, log: (line) => console.log(line), git, gitRaw, project: () => project, check: (command, spec, run) => runCheck(command, spec, { ...run, env: childEnv(), track }), pause }));
+  process.exit(await land(args.branch, { root, cwd: REPO_ROOT, pid: process.pid, log: (line) => console.log(line), git, gitRaw, project: () => project, setup: realSetup, check: (command, spec, run) => runCheck(command, spec, { ...run, env: childEnv(), track }), pause }));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) void main();

@@ -5,7 +5,7 @@ What the queue runner may not take for granted about the repo it runs is in one 
 - **A missing setting.** One with a default may be left out. Without a required one (`version`, `name`, `checks.full.command`), or with a key the schema doesn't know, the runner refuses to start and names it.
 - **Whose file counts.** The runner reads the main checkout's file, never that of a branch it checks, so no branch changes its own gate. What decides no check is read from the checkout at hand: what a worktree gets, from the one it is made from, and the generators after a unit merge, from the one the leaf's commits join.
 - **When a change takes effect.** The file counts as the runner's code, so a change on `main` takes effect at the next [reload](procedures/queues.md#reload).
-- **What reads it so far:** the launch's check, the gate, the merge, `land`, `optimize`, a new worktree and the generators after a unit merge. The package step, the areas and the rest still use constants in the code, and a test keeps the two the same.
+- **What reads it so far:** the launch's check, the gate, the merge, `land`, `optimize`, a new worktree and the generators after a unit merge and the setup. The areas and the rest still use constants in the code, and a test keeps the two the same.
 
 ## The settings
 
@@ -37,7 +37,7 @@ A check is a command line, run in a worktree. It passed when it exits 0. An exit
 
 | Check | When it runs | Without it |
 |-------|--------------|------------|
-| `checks.setup` | in a new worktree, and when a file of its `inputs` changed; `installs` names the folder it fills | nothing is set up |
+| `checks.setup` | in a checkout that is out of step with its [inputs](#setup): the main checkout at a launch and a reload, and a worktree once it is made and after each rebase | nothing is set up |
 | `checks.quick` | a phase owner checks a cluster | the owner runs `full` |
 | `checks.full` | the gate after a phase, and the merge | the runner refuses to start |
 | `checks.failures` | after a failed `full`: prints what failed, one a line, as a file, or a file, a tab and the test's name | the whole failure is one item |
@@ -50,6 +50,11 @@ A check is a command line, run in a worktree. It passed when it exits 0. An exit
 - **What a check may say at `{result}`** is `checkResultSchema` in `scripts/lib/project-checks.ts`: the new errors with their files, whether it took over an earlier pass, and whether that pass stands for the whole of `full`. The [gate](procedures/queues.md#the-gate) goes by it. An error marked `later` is left to the next command of `gate`, which finds it too, and one marked `always` counts whoever owns its files.
 - **When a check fails at the merge,** the run merger fixes it once and it runs again; a second failure stops the story.
 - **When a check failed at the gate without a result,** the gate asks `failures` for a list, and drops what passes on a `rerun` or fails on the main branch too. Only `failures`' stdout counts. An empty list, or an exit of 69, 124 (its time ran out), 126 or 127 (it could not start), fails the gate as it stands, since it says nothing of the code.
+
+### When the setup runs
+<a id="setup"></a>
+
+`inputs` names the files it depends on, and `installs` the folder it fills. The runner keeps the hash of each input in that folder, so a worktree that links the main checkout's needs no setup while its inputs are the same. When they aren't, the link is removed and the worktree gets a folder of its own. Without `installs` the hashes are kept for each checkout, so the setup runs once in every worktree. For a `package-lock.json` beside the `node_modules` it fills, npm's own record is read instead, which also shows a package that went missing.
 
 ## Changing the settings' shape
 <a id="changing-the-shape"></a>

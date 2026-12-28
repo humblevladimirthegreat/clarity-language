@@ -17,6 +17,7 @@ import { defineScenes, must, type SceneContext } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { phaseName, runRecordFile, storyId } from "../plan-paths.ts";
 import type { Reading } from "../run-queue-procs.ts";
+import { installPackages, LANDING_PROJECT } from "../run-queue-world.ts";
 import { checkoutRun, type CloudRunDeps, cloudDeps, cloudLimits, runInCloud } from "../run-story-deps.ts";
 
 /** Writes the story file of `id` in the checkout `root`, untracked, marked cloud-safe unless `cloud` is false, of `kind` when given. */
@@ -50,11 +51,13 @@ export const noGit: GitRun = (_cwd, ...args) => {
 
 /** `runInCloud`'s deps, recording each call; `git` is the given one, none by default, and the leaf cap is 3. */
 export function recording(o: { git?: CloudRunDeps["git"]; reading?: Reading | null } = {}) {
-  const calls = { install: 0, usage: 0, lines: [] as string[], runs: [] as { deps: Deps; options: { resume: true; single: string; defaultCeiling: number } }[] };
+  const calls = { setup: 0, usage: 0, lines: [] as string[], runs: [] as { deps: Deps; options: { resume: true; single: string; defaultCeiling: number } }[] };
   const deps: CloudRunDeps = {
     git: o.git ?? noGit,
-    install: () => {
-      calls.install++;
+    project: () => LANDING_PROJECT,
+    setup: async (_setup, checkout) => {
+      calls.setup++;
+      installPackages(checkout);
       return true;
     },
     usage: () => {
@@ -115,12 +118,12 @@ export const SCENES = defineScenes("run-story-deps", {
         const worktree = { made, calls: own.calls };
 
         addRecord(root, "s");
+        writeFileSync(join(root, "package-lock.json"), JSON.stringify({ packages: { "": {}, "node_modules/a": { version: "1.0.0" } } }));
         const first = recording({ git: c.git });
-        const npmCi = [await runInCloud(root, { id: "s", ceiling: 50 }, first.deps)];
-        mkdirSync(join(root, "node_modules"));
+        const codes = [await runInCloud(root, { id: "s", ceiling: 50 }, first.deps)];
         const second = recording({ git: c.git });
-        npmCi.push(await runInCloud(root, { id: "s", ceiling: 50 }, second.deps));
-        const install = { codes: npmCi, installs: [first.calls.install, second.calls.install], runs: first.calls.runs.map((r) => [r.options.single, r.options.resume, r.deps.worktree("s") === String(root)]) };
+        codes.push(await runInCloud(root, { id: "s", ceiling: 50 }, second.deps));
+        const install = { codes, setups: [first.calls.setup, second.calls.setup], runs: first.calls.runs.map((r) => [r.options.single, r.options.resume, r.deps.worktree("s") === String(root)]) };
 
         const ceilings = [];
         for (const [ceiling, reading] of [[40, { used: 50, resetsAt: 0 }], [null, { used: 50, resetsAt: 0 }], [null, null]] as const) {

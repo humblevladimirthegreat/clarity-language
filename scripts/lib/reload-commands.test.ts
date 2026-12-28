@@ -7,7 +7,7 @@ import { QueueRun } from "../run-queue.ts";
 import { replayAsync } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/reload-commands.ts";
 import { lockDrift } from "./lock-drift.ts";
-import { npmCiLog } from "./node-modules-sync.ts";
+import { setupLog } from "./setup-sync.ts";
 import { type AtReload, beforeReload, commandEnv, removeWaitingCommand, runWaitingCommands, setWaitingCommand, waitingCommands, waitingFolder, waitingLine } from "./reload-commands.ts";
 import { RELOAD_EXIT } from "./run-queue-modes.ts";
 import type { StoryStanding } from "./run-queue-settings.ts";
@@ -102,7 +102,7 @@ describe("commands at reload", () => {
     let stop = false;
     await set("true");
     await set("true");
-    const ended = await beforeReload({ ...reach(root, { stopAsked: () => stop, doing: () => void (stop = true) }), sync: { log: () => {}, npmCi: async () => true }, builds: () => [] });
+    const ended = await beforeReload({ ...reach(root, { stopAsked: () => stop, doing: () => void (stop = true) }), sync: world(["alpha"]).deps, builds: () => [] });
     assert.deepEqual(ended, { code: 0, why: null });
     assert.deepEqual(waitingCommands(root).map((c) => c.n), [2]);
   });
@@ -181,34 +181,34 @@ describe("the packages at a reload", () => {
     w.limits = limitsOf({ ceiling: 98, reload: true });
     during(w);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), RELOAD_EXIT);
-    return { w, end: () => beforeReload({ ...reach(w.root), log: w.deps.log, sync: { log: w.deps.log, npmCi: w.deps.npmCi }, builds: () => ["built-here"] }) };
+    return { w, end: () => beforeReload({ ...reach(w.root), log: w.deps.log, sync: w.deps, builds: () => ["built-here"] }) };
   }
 
   it("are installed before the new child starts when the lockfile gained one", async () => {
     const { w, end } = await reloading((at) => lock(at.root, GAINED));
-    w.npmCiHook = (checkout) => (install(checkout, GAINED), true);
+    w.setupHook = (checkout) => (install(checkout, GAINED), true);
     assert.deepEqual(await end(), { code: RELOAD_EXIT, why: null });
-    assert.deepEqual(w.npmCis, [{ checkout: w.root, log: npmCiLog(w.root, null) }]);
+    assert.deepEqual(w.setups, [{ checkout: w.root, log: setupLog(w.root, null) }]);
     assert.ok(w.lines.includes("run-queue: session builds under way lose the main checkout's packages while npm ci runs: built-here"));
     assert.deepEqual(lockDrift(w.root), { stale: false, changed: [], missing: [] }, "the new child finds the package");
   });
 
-  it("run no npm ci when they are in step", async () => {
+  it("run no setup when they are in step", async () => {
     const { w, end } = await reloading(() => {});
     assert.deepEqual(await end(), { code: RELOAD_EXIT, why: null });
-    assert.deepEqual(w.npmCis, []);
+    assert.deepEqual(w.setups, []);
   });
 
-  it("are tried once more after a failed npm ci, which ends the run with the reason when it fails again, no command run", async () => {
+  it("are tried once more after a failed setup, which ends the run with the reason when it fails again, no command run", async () => {
     const { w, end } = await reloading((at) => lock(at.root, GAINED));
     await setWaitingCommand(w.root, { command: "true", reason: "a test", after: null }, { env: USER, standing });
     let tries = 0;
-    w.npmCiHook = () => (tries++, false);
-    const why = `npm ci failed in ${w.root} (package.json and package-lock.json may disagree); see ${npmCiLog(w.root, null)}`;
+    w.setupHook = () => (tries++, false);
+    const why = `npm ci failed in ${w.root}; see ${setupLog(w.root, null)}`;
     assert.deepEqual(await end(), { code: 2, why });
     assert.equal(tries, 2);
     assert.equal(waitingCommands(w.root).length, 1);
-    w.npmCiHook = (checkout) => tries++ % 2 === 1 && (install(checkout, GAINED), true);
+    w.setupHook = (checkout) => tries++ % 2 === 1 && (install(checkout, GAINED), true);
     assert.deepEqual(await end(), { code: RELOAD_EXIT, why: null }, "a second try that passes goes on");
     assert.equal(tries, 4);
     assert.ok(existsSync(join(waitingFolder(w.root), "done", "1.json")));

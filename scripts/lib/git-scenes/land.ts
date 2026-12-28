@@ -38,6 +38,7 @@ async function landing(c: SceneContext, opts: { named?: string; from?: string; d
     git: logged(c.git),
     gitRaw: logged(c.gitRaw),
     project: () => LANDING_PROJECT,
+    setup: async () => true,
     check: async (command, _spec, run) => {
       const asked = askedScript(command, run);
       npm.push(asked.join(" "));

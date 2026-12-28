@@ -239,10 +239,10 @@ export type World = {
   project: z.input<typeof settingsSchema>;
   /** What `checks.failures` prints of the log at `log` in `cwd`; null for nothing listed. */
   failuresHook: ((cwd: string, log: string) => string) | null;
-  /** Answers an `npm ci` before the default success, or null to fall through. */
-  npmCiHook: ((checkout: string, log: string) => boolean | null) | null;
-  /** Each `npm ci` the run started, in order. */
-  npmCis: { checkout: string; log: string }[];
+  /** Answers a setup of the settings before the default success, or null to fall through. */
+  setupHook: ((checkout: string, log: string) => boolean | null) | null;
+  /** Each setup the run started, in order. */
+  setups: { checkout: string; log: string }[];
   /**
    * On a scene's repo (`WorldOptions.repo`), the files story `id`'s `phase` commits on its run branch besides
    * `work/<id>-<phase>.md`, as a phase owner commits its work, by path from the checkout; null for none.
@@ -334,6 +334,7 @@ export const WORLD_PROJECT: World["project"] = {
   version: 1,
   name: "world",
   checks: {
+    setup: { command: ["npm", "ci"], inputs: ["package-lock.json"], installs: "node_modules" },
     full: {
       command: ["npm", "run", "-s", "verify"],
       gate: [
@@ -459,8 +460,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     npmHook: null,
     project: WORLD_PROJECT,
     failuresHook: null,
-    npmCiHook: null,
-    npmCis: [],
+    setupHook: null,
+    setups: [],
     workHook: null,
     commitFiles: (cwd, files, message) => {
       assert.ok(repo, "commitFiles: only a world on a scene's repo commits files");
@@ -698,9 +699,9 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return typeof answer === "number" ? answer : answer ? 0 : 1;
     },
     failures: async (_command, _spec, run) => w.failuresHook?.(run.cwd, run.values.log) ?? "",
-    npmCi: async (checkout, log) => {
-      w.npmCis.push({ checkout, log });
-      const ok = w.npmCiHook?.(checkout, log) ?? true;
+    setup: async (_setup, checkout, log) => {
+      w.setups.push({ checkout, log });
+      const ok = w.setupHook?.(checkout, log) ?? true;
       if (ok) installPackages(checkout);
       return ok;
     },

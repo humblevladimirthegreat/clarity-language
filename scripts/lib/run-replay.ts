@@ -181,7 +181,7 @@ export async function replayRun(recording: RunRecording, opts: { fixed?: boolean
       timed({ act: "phase", call: 1, story: id, phase, launch: launchFields(launch) }, (e) => ({ ...(e.result as Omit<PhaseRun, "report" | "line">), report: e.result["report"] === true ? report(cwd, id, phase) : null, line: `conduct: ${e.result["ok"] === true ? "ok" : "FAIL"}` })),
     check: (command, _spec, run) => timed(checkAct(root, command, run, 1), (e) => e.result["exit"] as number),
     failures: async () => "",
-    npmCi: (checkout) =>
+    setup: (_setup, checkout) =>
       timed({ act: "install", call: 1, in: checkoutName(root, checkout) }, (e) => {
         if (e.result["ok"] === true) installPackages(checkout);
         return e.result["ok"] === true;

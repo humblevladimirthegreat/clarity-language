@@ -114,9 +114,9 @@ import { askReload, askStop, DRIVER_WAIT, isRunning, launchRefusal, lockPath, QU
 import type { RunStep } from "./lib/story-stage.ts";
 import { heldHeavySlots, LOW_MEMORY, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { startSampler } from "./lib/machine-load.ts";
-import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
+import { launchSync, realSetup, type SyncIo } from "./lib/setup-sync.ts";
 import { CHECK_TIMED_OUT, type CheckRun, commandText, fillCommand } from "./lib/project-checks.ts";
-import { type ProjectSettings, type RunSpec, settingsRefusal } from "./lib/project-settings.ts";
+import { type ProjectSettings, readProjectSettings, type RunSpec, settingsRefusal } from "./lib/project-settings.ts";
 import { gcAtLaunch } from "./lib/worktree-gc.ts";
 import { runReloadCommand } from "./lib/reload-command.ts";
 import { askAtReload, beforeReload } from "./lib/reload-commands.ts";
@@ -161,8 +161,8 @@ export type Deps = {
   check(command: readonly string[], spec: RunSpec, run: CheckRun): Promise<number>;
   /** What the command of `checks.failures` prints of a failed check's log; "" when it lists nothing. */
   failures(command: readonly string[], spec: RunSpec, run: CheckRun & { values: { log: string } }): Promise<string>;
-  /** Runs `npm ci` in `checkout`, its output in `log` (scripts/lib/node-modules-sync.ts); false when it fails. */
-  npmCi(checkout: string, log: string): Promise<boolean>;
+  /** Runs the settings' `checks.setup` in a checkout, its output in a log (scripts/lib/setup-sync.ts); false when it fails. */
+  setup: SyncIo["setup"];
   /** Runs a process and waits for it, its output in `log`; its exit code, or null when it did not start. */
   runLogged(cwd: string, log: string, command: string, args: string[]): Promise<number | null>;
   /** Runs a process in `cwd` and waits for it: its exit code (null when it did not start), its stdout and its stderr. */
@@ -1318,7 +1318,7 @@ async function main(): Promise<void> {
     };
     out.write(`\n${logStamp()} run-queue: launch: npm run run-queue -- ${process.argv.slice(2).join(" ")}\n`);
     // The main checkout is brought in step here at a launch or resume; at a reload the old child does it (`beforeReload`).
-    const unsynced = await launchSync({ log: (line) => emit(`${logStamp()} ${line}\n`), npmCi: realNpmCi }, REPO_ROOT);
+    const unsynced = await launchSync({ log: (line) => emit(`${logStamp()} ${line}\n`), project: () => readProjectSettings(REPO_ROOT), setup: realSetup }, REPO_ROOT);
     if (unsynced) {
       console.error(unsynced);
       await new Promise<void>((done) => out.end(`${unsynced}\n`, done));
@@ -1449,14 +1449,14 @@ async function main(): Promise<void> {
         root: checkout,
         log: deps.log,
         emit: (chunk) => void process.stdout.write(chunk),
-        sync: { log: deps.log, npmCi: deps.npmCi },
+        sync: deps,
         builds: () => run.claims(loadBacklog(checkout, new Date())).map((s) => s.id),
         standing: (id) => storyStanding(loadBacklog(checkout, new Date()), id),
         stopAsked: () => asked,
         doing: held.idle,
       });
       code = ended.code;
-      if (ended.why !== null) console.error(`run-queue: ${ended.why}; the run ends here, so launch it again once npm ci passes`);
+      if (ended.why !== null) console.error(`run-queue: ${ended.why}; the run ends here, so launch it again once the setup passes`);
     }
     failed = false;
   } finally {

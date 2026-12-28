@@ -201,7 +201,7 @@ export async function record(w: World, name: string, shows: string, play: (r: Re
         if (listed) throw new Error("a recording holds no answer of `checks.failures`: give the format an event for it first");
         return listed;
       },
-      npmCi: (checkout, log) => timed((call) => ({ act: "install", call, in: checkoutName(root, checkout) }), () => base.npmCi(checkout, log), (ok) => ({ ok })),
+      setup: (setup, checkout, log) => timed((call) => ({ act: "install", call, in: checkoutName(root, checkout) }), () => base.setup(setup, checkout, log), (ok) => ({ ok })),
       runLogged: (cwd, log, command, args) => timed((call) => ({ act: "process", call, in: checkoutName(root, cwd), command: [command, ...args] }), () => base.runLogged(cwd, log, command, args), (exit) => ({ exit })),
       capture: (cwd, command, args) => timed((call) => ({ act: "process", call, in: checkoutName(root, cwd), command: [command, ...args] }), () => base.capture(cwd, command, args), (r) => r),
       tick: (ms) => wait("tick", ms),

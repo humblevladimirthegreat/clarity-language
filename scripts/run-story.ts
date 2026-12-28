@@ -2,7 +2,7 @@
 // or claims one for the session that builds it (docs/meta/procedures/session-builds.md): the
 // cloud launch, the cloud run itself, the story's watcher and its landing, a held launch's cancel, the claim with its
 // stop, release and landing, and the status of both. The command line's spec, which the help prints, is `cli` below.
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createWriteStream, mkdirSync } from "node:fs";
 import { constants as osConstants } from "node:os";
 import { dirname, relative } from "node:path";
@@ -12,6 +12,7 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { CliRefusal, type CliIo, defineCli } from "../src/define-cli.mjs";
 import { checkoutAt, mainCheckout, runCheckout, type MainCheckout } from "./lib/checkouts.ts";
 import { logStamp } from "./lib/run-queue-args.ts";
+import { readProjectSettings, settingsRefusal } from "./lib/project-settings.ts";
 import { ownSettings, queueDeps } from "./lib/run-queue-deps.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
 import { merge } from "./lib/run-queue-phases.ts";
@@ -19,6 +20,7 @@ import { makeWorktree, readUsage, worktreePath } from "./lib/run-queue-procs.ts"
 import { git, gitRaw, type GitRun } from "./lib/git-run.ts";
 import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./lib/run-queue-settings.ts";
 import { storedSettings } from "./lib/runner-settings-store.ts";
+import { realSetup } from "./lib/setup-sync.ts";
 import { catchSigterm, runInCloud } from "./lib/run-story-deps.ts";
 import { fireRoutine, routineEnv } from "./lib/run-story-fire.ts";
 import { cancel, launch, type LaunchDeps, type StoryArgs } from "./lib/run-story-launch.ts";
@@ -336,11 +338,17 @@ const IN_CLOUD_CHILD_ENV = "RUN_STORY_CHILD";
  * in the clone, with the SIGTERM of the session ending caught as the stop that `cloudDeps` reads.
  */
 async function inCloud(args: Extract<StoryArgs, { mode: "in-cloud" }>): Promise<number> {
+  const unusable = settingsRefusal(REPO_ROOT);
+  if (unusable !== null) {
+    console.error(`run-story: ${unusable}`);
+    return 2;
+  }
   if (process.env[IN_CLOUD_CHILD_ENV] === "1") {
     catchSigterm();
     return runInCloud(mainCheckout(REPO_ROOT), args, {
       git,
-      install: (root) => spawnSync("npm", ["ci"], { cwd: root, stdio: ["ignore", "inherit", "inherit"] }).status === 0,
+      project: () => readProjectSettings(REPO_ROOT),
+      setup: realSetup,
       usage: readUsage,
       log: (line) => console.log(`${logStamp()} ${line}`),
     });

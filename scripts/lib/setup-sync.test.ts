@@ -5,7 +5,8 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import { lockDrift } from "./lock-drift.ts";
-import { npmCiLog, type SyncIo, syncCheckout } from "./node-modules-sync.ts";
+import { parseProjectSettings } from "./project-settings.ts";
+import { realSetup, type Setup, setupDue, setupLog, type SyncIo, syncCheckout } from "./setup-sync.ts";
 
 type Entry = { version: string; resolved: string; integrity: string; optional?: boolean };
 
@@ -118,7 +119,13 @@ describe("lockDrift", () => {
   });
 });
 
-describe("syncCheckout", () => {
+/** The settings' setup of `command`, `inputs` and `installs`, as the settings file would hold it. */
+function setupOf(setup: { command: string[]; inputs?: string[]; installs?: string }): Setup {
+  return parseProjectSettings(JSON.stringify({ version: 1, name: "p", checks: { setup, full: { command: ["check"] } } })).checks.setup!;
+}
+
+describe("a setup that npm keeps the record of", () => {
+  const SETUP = setupOf({ command: ["npm", "ci"], inputs: ["package-lock.json"], installs: "node_modules" });
   let dir: string;
   let main: string;
   let wt: string;
@@ -136,18 +143,19 @@ describe("syncCheckout", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  /** A fake io: records log lines and `npmCi` calls, with a clock that moves 42 s per reading. */
+  /** A fake io: records log lines and setups, with a clock that moves 42 s per reading. */
   function fake(ok = true) {
     const lines: string[] = [];
     const calls: { checkout: string; log: string; linkGone: boolean }[] = [];
     let t = 0;
     const io: SyncIo = {
       log: (line) => lines.push(line),
-      npmCi: async (checkout, log) => {
+      project: () => ({ checks: { setup: SETUP } as ReturnType<SyncIo["project"]>["checks"] }),
+      setup: async (_setup, checkout, log) => {
         calls.push({ checkout, log, linkGone: !existsSync(join(checkout, "node_modules")) });
         return ok;
       },
-      now: () => (t += 42_000),
+      millis: () => (t += 42_000),
     };
     return { io, lines, calls };
   }
@@ -155,39 +163,101 @@ describe("syncCheckout", () => {
   it("runs nothing and logs nothing when in step", async () => {
     writeLock(wt, BASE);
     const { io, lines, calls } = fake();
-    assert.deepEqual(await syncCheckout(io, "s", wt, npmCiLog(main, "s")), { ok: true, ran: false });
+    assert.deepEqual(await syncCheckout(io, "run-queue: s", wt, setupLog(main, "s")), { ok: true, ran: false });
     assert.deepEqual([lines, calls], [[], []]);
   });
 
-  it("unlinks a stale link, leaves its target alone, runs npm ci and logs the line and the time", async () => {
+  it("unlinks a stale link, leaves its target alone, runs the setup and logs the line and the time", async () => {
     writeLock(wt, { ...BASE, b: entry("b", "2.0.1") });
     const before = readFileSync(join(main, "node_modules", ".package-lock.json"), "utf8");
     const { io, lines, calls } = fake();
-    const log = npmCiLog(main, "s");
-    assert.deepEqual(await syncCheckout(io, "s", wt, log), { ok: true, ran: true });
+    const log = setupLog(main, "s");
+    assert.deepEqual(await syncCheckout(io, "run-queue: s", wt, log), { ok: true, ran: true });
     assert.deepEqual(calls, [{ checkout: wt, log, linkGone: true }]);
     assert.equal(existsSync(join(wt, "node_modules")), false);
     assert.equal(readFileSync(join(main, "node_modules", ".package-lock.json"), "utf8"), before);
     assert.equal(readFileSync(join(main, "node_modules", "kept.txt"), "utf8"), "kept");
     assert.deepEqual(lines, [`run-queue: s node_modules out of step with package-lock.json (b); running npm ci in ${wt}`, `run-queue: s npm ci done in ${wt} (42 s)`]);
-    assert.equal(log, join(main, "tmp", "logs", "queue", "s-npm-ci.log"));
+    assert.equal(log, join(main, "tmp", "logs", "queue", "s-setup.log"));
   });
 
-  it("names the first three packages and counts the rest, with no id for the main checkout", async () => {
+  it("names the first three packages and counts the rest, and a folder of its own is left to the setup", async () => {
     writeLock(main, { ...BASE, d: entry("d", "1.0.0"), e: entry("e", "1.0.0"), f: entry("f", "1.0.0"), g: entry("g", "1.0.0"), h: entry("h", "1.0.0") });
     const { io, lines, calls } = fake();
-    const log = npmCiLog(main, null);
-    assert.deepEqual(await syncCheckout(io, null, main, log), { ok: true, ran: true });
-    assert.equal(log, join(main, "tmp", "logs", "queue", "npm-ci.log"));
+    const log = setupLog(main, null);
+    await syncCheckout(io, "run-queue:", main, log);
+    assert.equal(log, join(main, "tmp", "logs", "queue", "setup.log"));
     assert.deepEqual(calls, [{ checkout: main, log, linkGone: false }]);
-    assert.deepEqual(lines, [`run-queue: node_modules out of step with package-lock.json (d, e, f, +2 more); running npm ci in ${main}`, `run-queue: npm ci done in ${main} (42 s)`]);
+    assert.equal(lines[0], `run-queue: node_modules out of step with package-lock.json (d, e, f, +2 more); running npm ci in ${main}`);
   });
 
-  it("returns the reason with the log path when npm ci fails", async () => {
+  it("returns the reason with the log path when the setup fails", async () => {
     writeLock(wt, { ...BASE, b: entry("b", "2.0.1") });
     const { io, lines } = fake(false);
-    const log = npmCiLog(main, "s");
-    assert.deepEqual(await syncCheckout(io, "s", wt, log), { ok: false, reason: `npm ci failed in ${wt} (package.json and package-lock.json may disagree); see ${log}` });
-    assert.deepEqual(lines, [`run-queue: s node_modules out of step with package-lock.json (b); running npm ci in ${wt}`]);
+    const log = setupLog(main, "s");
+    assert.deepEqual(await syncCheckout(io, "run-queue: s", wt, log), { ok: false, reason: `npm ci failed in ${wt}; see ${log}` });
+    assert.equal(lines.length, 1);
+  });
+});
+
+describe("a setup of a project that is not Node's", () => {
+  let dir: string;
+  let main: string;
+  let wt: string;
+  const lines: string[] = [];
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "setup-sync-"));
+    main = join(dir, "main");
+    wt = join(dir, "wt");
+    // The git folder of each: a main checkout's own, and one that a worktree's `.git` file names.
+    mkdirSync(join(main, ".git", "worktrees", "wt"), { recursive: true });
+    mkdirSync(wt);
+    writeFileSync(join(wt, ".git"), `gitdir: ${join(main, ".git", "worktrees", "wt")}\n`);
+    for (const checkout of [main, wt]) writeFileSync(join(checkout, "needs.txt"), "a 1\n");
+    lines.length = 0;
+  });
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  /** `syncCheckout` in `checkout`, the setup's command really run: whether it ran, or the reason it failed. */
+  async function sync(setup: Setup | undefined, checkout: string): Promise<boolean | string> {
+    const io: SyncIo = { log: (line) => lines.push(line), project: () => ({ checks: { setup } as ReturnType<SyncIo["project"]>["checks"] }), setup: realSetup };
+    const synced = await syncCheckout(io, "x:", checkout, join(dir, "setup.log"));
+    return synced.ok ? synced.ran : synced.reason;
+  }
+
+  it("is judged by the inputs of the setup that filled the folder, through a link to it", async () => {
+    const env = setupOf({ command: ["sh", "-c", "mkdir -p env && cat needs.txt >> env/has.txt"], inputs: ["needs.txt"], installs: "env" });
+    assert.equal(setupDue(main, env), "has no env");
+    assert.deepEqual([await sync(env, main), await sync(env, main)], [true, false]);
+    symlinkSync(join(main, "env"), join(wt, "env"));
+    assert.equal(await sync(env, wt), false, "the main checkout's folder serves the same inputs");
+    writeFileSync(join(wt, "needs.txt"), "a 2\n");
+    assert.equal(setupDue(wt, env), "changed since its setup (needs.txt)");
+    assert.equal(await sync(env, wt), true);
+    assert.deepEqual([main, wt].map((checkout) => readFileSync(join(checkout, "env", "has.txt"), "utf8")), ["a 1\n", "a 2\n"], "each checkout has its own");
+    rmSync(join(main, "env"), { recursive: true });
+    assert.equal(await sync(env, main), true, "a folder that went is filled again");
+  });
+
+  it("runs once in each checkout when it names no folder, and again when an input changes or goes", async () => {
+    const mark = setupOf({ command: ["sh", "-c", "echo ran >> made.txt"], inputs: ["needs.txt"] });
+    assert.deepEqual([await sync(mark, main), await sync(mark, main), await sync(mark, wt)], [true, false, true]);
+    assert.equal(lines[0], `x: has no record of a setup; running sh -c 'echo ran >> made.txt' in ${main}`);
+    rmSync(join(wt, "needs.txt"));
+    assert.deepEqual([await sync(mark, wt), await sync(mark, wt)], [true, false]);
+  });
+
+  it("fails when the setup does, and when it leaves no folder that it should have filled, leaving no record", async () => {
+    const red = setupOf({ command: ["sh", "-c", "exit 3"], inputs: ["needs.txt"] });
+    const empty = setupOf({ command: ["true"], inputs: ["needs.txt"], installs: "env" });
+    assert.equal(await sync(red, main), `sh -c 'exit 3' failed in ${main}; see ${join(dir, "setup.log")}`);
+    assert.equal(setupDue(main, red), "has no record of a setup");
+    assert.equal(await sync(empty, main), `true passed in ${main} and left no env, which the settings say it fills; see ${join(dir, "setup.log")}`);
+  });
+
+  it("is nothing when the settings name none", async () => {
+    assert.deepEqual([await sync(undefined, wt), lines], [false, []]);
   });
 });

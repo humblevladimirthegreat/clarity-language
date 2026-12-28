@@ -5,8 +5,8 @@
 // below, which look at the folder's `.git` instead of trusting the caller: a main checkout has a `.git` folder, a
 // worktree a `.git` file. The cloud's clone, which is both, gets both from `cloneCheckouts`.
 
-import { existsSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import type { GitRun } from "./git-run.ts";
 
 /** The main checkout's root: the story files and the commits of them. */
@@ -23,6 +23,16 @@ function gitKind(path: string): "folder" | "file" | "none" {
   const git = join(path, ".git");
   if (!existsSync(git)) return "none";
   return statSync(git).isDirectory() ? "folder" : "file";
+}
+
+/** The git folder of the checkout `path`, a worktree's own when it is one, read from its `.git`; null when it has none. */
+export function gitDirOf(path: string): string | null {
+  const kind = gitKind(path);
+  if (kind === "none") return null;
+  const git = join(path, ".git");
+  if (kind === "folder") return git;
+  const to = /^gitdir:\s*(.+)$/m.exec(readFileSync(git, "utf8"))?.[1];
+  return to === undefined ? null : resolve(path, to.trim());
 }
 
 /** Marks `path` as the main checkout: `REPO_ROOT` at a launch, or a test's temp repo. Throws unless `.git` is a folder. */

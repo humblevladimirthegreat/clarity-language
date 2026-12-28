@@ -69,7 +69,7 @@ const checksSchema = z.strictObject({
   setup: z
     .strictObject({
       command: command(SMALL),
-      inputs: paths.default([]).describe("The files whose change means that the packages are out of step, so the setup runs again."),
+      inputs: z.array(z.string().regex(/^[^*]*[^*/]$/, "a file, not a pattern or a folder")).default([]).describe("The files whose change means that the packages are out of step, so the setup runs again. Without any, it runs once in each checkout."),
       installs: z.string().optional().describe("The folder the setup fills. A worktree's link to the main checkout's is removed before a setup of its own."),
       ...runs(),
     })

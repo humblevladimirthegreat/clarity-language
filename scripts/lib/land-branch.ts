@@ -13,6 +13,7 @@ import { readStatus } from "./git-status.ts";
 import { checkReads, matchesAny } from "./path-patterns.ts";
 import { type CheckRun, commandText, fillCommand } from "./project-checks.ts";
 import type { ProjectSettings, RunSpec } from "./project-settings.ts";
+import { syncCheckout, type SyncIo } from "./setup-sync.ts";
 import { changedFiles } from "./run-queue-procs.ts";
 import { withMergeLock } from "./runner-lock.ts";
 
@@ -22,6 +23,9 @@ export const LANDING_TRIES = 5;
 /** Where a landing's check leaves its output, and what it may write as its result, both from the branch's worktree. */
 const LAND_LOG = tmpRel("logs", "land-check.log");
 const LAND_RESULT = tmpRel("state", "check-result.json");
+
+/** The log of the setup that the rebase made due, from the worktree. */
+const LAND_SETUP_LOG = tmpRel("logs", "land-setup.log");
 
 /** How a generator of the settings runs: it has no weight, limit or environment of its own. */
 const GENERATOR_RUN: RunSpec = { weight: "light", minutes: 120, env: {} };
@@ -38,6 +42,8 @@ export type LandingDeps = {
   gitRaw: GitRun;
   /** The project's settings, from the main checkout. */
   project(): ProjectSettings;
+  /** Runs the settings' `checks.setup` in a checkout (`syncCheckout`). */
+  setup: SyncIo["setup"];
   /** Runs a command line of the settings, or a script of the runner's own, its placeholders filled in: the exit code. */
   check(command: readonly string[], spec: RunSpec, run: CheckRun): Promise<number>;
   /** Blocks for `ms`, between the tries of a merge git reports busy (`gitPatient`). */
@@ -90,9 +96,9 @@ async function failedCheck(cwd: string, since: string, deps: LandingDeps): Promi
 }
 
 /**
- * Lands `landing`'s branch: up to `LANDING_TRIES` rounds of the rebase onto main, the settings' generators, the check
- * `since` asks for, and `git merge --ff-only` in the main checkout. Returns why it did not land, with the lock freed and
- * the branch and its worktree left, or null once it has. A conflicting rebase is aborted, so nobody holds the lock
+ * Lands `landing`'s branch: up to `LANDING_TRIES` rounds of the rebase onto main, the settings' setup when it is due,
+ * their generators, the check `since` asks for, and `git merge --ff-only` in the main checkout. Returns why it did not
+ * land, with the lock freed and the branch and its worktree left, or null once it has. A conflicting rebase is aborted, so nobody holds the lock
  * while they settle it.
  */
 export async function landBranch(landing: Landing, deps: LandingDeps): Promise<string | null> {
@@ -108,6 +114,8 @@ export async function landBranch(landing: Landing, deps: LandingDeps): Promise<s
         void git(cwd, "rebase", "--abort");
         return `the rebase onto ${main} conflicts`;
       }
+      const synced = await syncCheckout(deps, `${name}:`, cwd, join(cwd, LAND_SETUP_LOG));
+      if (!synced.ok) return synced.reason;
       const ungenerated = await runGenerators(landing, deps);
       if (ungenerated !== null) return ungenerated;
       const moved = base !== tip;

@@ -4,7 +4,7 @@
 // Steps: takes tmp/state/optimize.lock in the main checkout (a second launcher waits for it; a lock whose pid is
 // gone is taken); finds the tips file; for a launch through the driver session, installs the main checkout's packages
 // when its hooks lack their parser (`syncHooks`); makes the worktree .claude/worktrees/opt-<name> on branch opt/<name>
-// from main, with packages of its own when its lockfile asks for others than the main checkout has (`syncCheckout`);
+// from main, with a setup of its own when it needs other packages than the main checkout has (`syncCheckout`);
 // runs the optimization-applier agent there; lands the branch, holding the merge lock the runner's merges and the
 // cloud landings hold (`withMergeLock`), so nothing lands on main between its rebase and its merge (up to five tries
 // of: rebase onto main, the settings' generators for after a rebase, their check of what changed since the old base
@@ -31,7 +31,7 @@ import { landBranch, type LandingDeps } from "./lib/land-branch.ts";
 import { runCheck } from "./lib/project-checks.ts";
 import { readProjectSettings, settingsRefusal } from "./lib/project-settings.ts";
 import { type Holder, holderOf, type Machine, realMachine } from "./lib/live-process.mjs";
-import { launchSync, npmCiLog, realNpmCi, syncCheckout } from "./lib/node-modules-sync.ts";
+import { launchSync, realSetup, setupLog, syncCheckout } from "./lib/setup-sync.ts";
 import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
 import { holderIn, holderLines, textIfThere, tryLockFile } from "./lib/runner-lock.ts";
 
@@ -43,7 +43,7 @@ export const LEDGER = "docs/meta/optimization-ledger.md";
 export const LOCK_POLL_MS = 5000;
 
 /** Everything the launcher does outside its own logic, so a test can put fakes in its place. */
-export type Deps = Pick<LandingDeps, "gitRaw" | "project" | "check"> & {
+export type Deps = Pick<LandingDeps, "gitRaw" | "project" | "check" | "setup"> & {
   /** The main checkout: the lock, the tips file and the merge are its. With `inPlace`, the run worktree the launcher was started in. */
   root: string;
   /**
@@ -71,7 +71,7 @@ export type Deps = Pick<LandingDeps, "gitRaw" | "project" | "check"> & {
    * added: null, or why it failed. The driver session and its subagents run those hooks, which block their Bash calls until then.
    */
   syncHooks(): Promise<string | null>;
-  /** Brings the packages of worktree `cwd` (`opt-<name>`) in step with its lockfile: null, or why it failed. */
+  /** Brings worktree `cwd` (`opt-<name>`) in step with the settings' setup: null, or why it failed. */
   sync(id: string, cwd: string): Promise<string | null>;
   agent(launch: AgentLaunch): Promise<AgentRun>;
   /** The machine that says whether the lock's holder is alive; the real one when absent. */
@@ -357,7 +357,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const project = readProjectSettings(main);
-  const io = { log: (line: string) => console.log(line), npmCi: realNpmCi };
+  const io = { log: (line: string) => console.log(line), project: () => project, setup: realSetup };
   const deps: Deps = {
     root,
     main,
@@ -371,12 +371,13 @@ async function main(): Promise<void> {
     makeWorktree: (id, branch) => makeWorktree(id, root, branch),
     syncHooks: async () => (parserLoads() ? null : launchSync(io, main)),
     sync: async (id, cwd) => {
-      const synced = await syncCheckout(io, id, cwd, npmCiLog(root, id));
+      const synced = await syncCheckout(io, `run-queue: ${id}`, cwd, setupLog(root, id));
       return synced.ok ? null : synced.reason;
     },
     agent: runAgent,
     gitRaw,
     project: () => project,
+    setup: realSetup,
     check: (command, spec, run) => runCheck(command, spec, { ...run, env: childEnv(), track }),
     sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
     pause,

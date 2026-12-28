@@ -31,8 +31,9 @@ import { holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs
 import { processCwds } from "./lib/machine-load-checkouts.ts";
 import { matchesAny } from "./lib/path-patterns.ts";
 import { commandText, fillCommand } from "./lib/project-checks.ts";
-import { type ProjectSettings, readProjectSettings } from "./lib/project-settings.ts";
+import { PROJECT_SETTINGS_FILE, type ProjectSettings, readProjectSettings } from "./lib/project-settings.ts";
 import { seedWorktree, worktreeSettings } from "./lib/seed-worktree.ts";
+import { realSetup, syncCheckout } from "./lib/setup-sync.ts";
 import { applyBranches, applyGc, branchLines, DEFAULT_IDLE_DAYS, gcLines, liveStories, planBranches, planGc } from "./lib/worktree-gc.ts";
 
 const BRANCH_PREFIX = "unit/";
@@ -198,6 +199,16 @@ export function addUnits(cwd: string, ids: string[], gitRun: GitRun = realGit): 
     writeFileSync(join(path, tmpRel("state", UNIT_FORK_FILE)), JSON.stringify({ head }) + "\n");
     return path;
   });
+}
+
+/**
+ * Runs the settings' setup in the new worktree `path` when what it links does not serve it (`syncCheckout`), as in a
+ * project whose worktrees link nothing. Its lines go to stderr, since stdout holds the paths.
+ */
+async function setUpUnit(path: string): Promise<void> {
+  if (!existsSync(join(path, PROJECT_SETTINGS_FILE))) return;
+  const synced = await syncCheckout({ log: (line) => console.error(line), project: () => readProjectSettings(path), setup: realSetup }, "unit-worktree:", path, join(path, tmpRel("logs", "setup.log")));
+  if (!synced.ok) throw new UnitWorktreeError(synced.reason);
 }
 
 export type MergeResult =
@@ -577,7 +588,9 @@ export async function main(argv: readonly string[], cwd = process.cwd(), io: Cli
   const parsed = cli.parse(argv, io);
   try {
     if (parsed.command === "add") {
-      for (const path of addUnits(cwd, parsed.args.ID, gitRun)) console.log(path);
+      const paths = addUnits(cwd, parsed.args.ID, gitRun);
+      for (const path of paths) console.log(path);
+      for (const path of paths) await setUpUnit(path);
     } else if (parsed.command === "merge") {
       const { generate, trailer } = parsed.flags;
       if (trailer !== undefined && generate === undefined) cli.refuse("--trailer goes with --generate", io);

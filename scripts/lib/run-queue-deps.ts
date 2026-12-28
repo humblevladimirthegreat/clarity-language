@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import type { Deps } from "../run-queue.ts";
 import { runCheckout, type MainCheckout } from "./checkouts.ts";
 import { logStamp } from "./run-queue-args.ts";
-import { realNpmCi } from "./node-modules-sync.ts";
+import { realSetup } from "./setup-sync.ts";
 import { type CheckRun, runCheck } from "./project-checks.ts";
 import { readProjectSettings, type RunSpec } from "./project-settings.ts";
 import { capture, childEnv, endStoryPhase, makeWorktree, pause, readCosts, readUsage, runAgent, runLogged, runPhase, subagentSpans, tick, track, worktreePath } from "./run-queue-procs.ts";
@@ -85,7 +85,7 @@ export function queueDeps(root: MainCheckout, opts: QueueDepsOptions): Deps {
     project: () => readProjectSettings(root),
     check,
     failures,
-    npmCi: realNpmCi,
+    setup: realSetup,
     runLogged,
     capture,
     pause,

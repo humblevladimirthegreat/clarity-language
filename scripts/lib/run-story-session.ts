@@ -26,7 +26,8 @@ import { runCheckout } from "./checkouts.ts";
 import { type GitResult, type GitRun, git as gitRun } from "./git-run.ts";
 import { statusEntries } from "./git-status.ts";
 import { mainCheckoutRoot } from "./heavy-lock.mjs";
-import { npmCiLog, realNpmCi, syncCheckout } from "./node-modules-sync.ts";
+import { readProjectSettings } from "./project-settings.ts";
+import { realSetup, setupLog, syncCheckout } from "./setup-sync.ts";
 import { PLANS_ACTIVE_DIR, runBranch, storyId } from "./plan-paths.ts";
 import { pruneRefillSource } from "./run-queue-planning.ts";
 import { makeWorktree, readUsage, worktreePath } from "./run-queue-procs.ts";
@@ -139,7 +140,7 @@ export function sessionBuildDeps(root: Checkout): SessionBuildDeps {
     git: gitRun,
     makeWorktree: (id) => makeWorktree(id, root, runBranch(id)),
     sync: async (id, worktree) => {
-      const synced = await syncCheckout({ log, npmCi: realNpmCi }, id, worktree, npmCiLog(root, id));
+      const synced = await syncCheckout({ log, project: () => readProjectSettings(root), setup: realSetup }, `run-queue: ${id}`, worktree, setupLog(root, id));
       return synced.ok ? null : synced.reason;
     },
     doctor: () => doctor(root),

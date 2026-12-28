@@ -106,6 +106,7 @@ export class Fake {
       },
       gitRaw: git,
       project: () => LANDING_PROJECT,
+      setup: async () => true,
       check: async (command, _spec, run) => {
         const asked = askedScript(command, run);
         this.npmCalls.push(`${run.cwd === this.root ? "root" : "wt"}: ${asked.join(" ")}`);

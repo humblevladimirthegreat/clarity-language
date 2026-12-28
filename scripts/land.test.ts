@@ -56,7 +56,7 @@ describe("land", () => {
     const git: GitRun = (_cwd, ...args) => assert.fail(`git ${args.join(" ")}`);
     for (const branch of ["run/alpha", "opt/alpha", "unit/a.U1"]) {
       const lines: string[] = [];
-      const code = await land(branch, { root: "/r", cwd: "/r", pid: 1, log: (l) => lines.push(l), git, gitRaw: git, project: () => LANDING_PROJECT, check: () => assert.fail("a check"), pause: () => {} });
+      const code = await land(branch, { root: "/r", cwd: "/r", pid: 1, log: (l) => lines.push(l), git, gitRaw: git, project: () => LANDING_PROJECT, setup: () => assert.fail("a setup"), check: () => assert.fail("a check"), pause: () => {} });
       assert.deepEqual([code, lines.length, lines[0]!.startsWith(`land: FAIL ${branch}: `)], [1, 1, true]);
     }
   });
