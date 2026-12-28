@@ -1,50 +1,76 @@
 # Parser follow-ups, 2026-12-28
 
-**Status:** IN PROGRESS, 2026-12-28, phase 1 (preflight)
-**Landable cut:** none (no cluster is built yet)
+**Status:** IN PROGRESS, 2026-12-28, phase 1 done
+**Landable cut:** C5: D5 to D8 are open, no Done item holds whole; every commit on the branch is a finished change with its rows, pages and tests
 
 ## Work map
 
 Items are numbered by part and place in the story (P1.4 is the fourth item of Part 1); a letter names a part of an item in the order the item gives them.
 
-- D1: Part 1 fixed or dropped. P1.7 dropped; C2 has P1.3, P1.4, P1.5, P1.6, P1.8; C3 has P1.1, P1.9b, P1.11e, P1.12c; C4 has P1.2, P1.9c, P1.10a, c, e, P1.11a, c, f, h, i, P1.13b, c; C5 has P1.9a, d, P1.10d, P1.12e; C1 has P1.12d. Open.
-- D2: Part 1's sentences are tests or claims, newly refused spellings on the unassigned page. With each cluster. Open.
-- D3: Part 2 fixed or dropped. C3 has P2.2b (`zwozeduyoxul`, `zwzeduyol`, a root with no abstract), P2.3, P2.4a; C4 has P2.1, P2.2a, P2.4b, P2.5. Open.
-- D4: each refusal of Part 2 has an id whose message names its cause. C3, C4. Open.
-- D5: Part 3 fixed or dropped. P3.1 dropped; C1 has P3.2, P3.3, P3.4. Open.
-- D6: a gloss test for each word of Part 3. C1. Open.
-- D7: Part 4 fixed or dropped. C5. Open.
-- D8: the pages agree on whether a say word is an intention adverb. C5. Open.
-- D9: `npm run engine-diff -- --diff` changes only what a fixed item names. Last cluster. Open.
-- D10: `npm run claims` and `npm run round-trip -- --check` pass. Last cluster. Open.
-- D11: `npm run build` and `npm test` pass (the full `verify`). Last cluster. Open.
-- D12: `npm run verify -- --changed`. Last cluster. Open.
+- D1: Part 1 fixed or dropped. Done: P1.1, P1.2, P1.3, P1.4, P1.7 (dropped), P1.9, P1.10b (dropped), P1.10d, P1.11a, b (dropped), c, d (dropped), e, g (dropped), P1.12, P1.13a, d, e, f (dropped). Open: P1.5, P1.8 (C2), P1.11h, i (C3), P1.6, P1.10a, c, e, P1.11f, P1.13b, c (C4).
+- D2: Part 1's sentences are tests or claims, newly refused spellings on the unassigned page. Holds for what is done; open with C2, C3, C4.
+- D3: Part 2 fixed or dropped. Done: P2.1, P2.2, P2.4a, P2.5. Open: P2.3, the first sentence of P2.4b (C3), its second (C2).
+- D4: each refusal of Part 2 has an id whose message names its cause. Open with C2, C3.
+- D5: Part 3 fixed or dropped. Done: P3.1 (dropped, with a test), P3.3. Open: P3.2, P3.4 (C1).
+- D6: a gloss test for each word of Part 3. Open: P3.2, P3.4 (C1).
+- D7: Part 4 fixed or dropped. Done: P4.2, all but one cell. Open: P4.1 and that cell (C4).
+- D8: the pages agree on whether a say word is an intention adverb. Open (C4).
+- D9: `npm run engine-diff -- --diff` changes only what a fixed item names. Held at the end of phase 1 (18,630 sentences newly refused, all by `missingLandmark`); again in the last cluster.
+- D10: `npm run claims` and `npm run round-trip -- --check` pass. Held at the end of phase 1; again in the last cluster.
+- D11: `npm run build` and `npm test` pass (the full `verify`). Last cluster.
+- D12: `npm run verify -- --changed`. Last cluster.
 
-- C1 (D5, D6): landable. The gloss and the reader: `src/parse/morph-gloss-labels.ts`, `src/parse/morph-gloss.ts`, `src/parse/sentence-build.ts` (`foldSharedAdjs`), `src/parse/grammar/modifier-rules.ts` (`closedTail`), `src/parse/scope.ts` (`sharedHookJoin`), `src/interpret/read.ts` (`H_RELATION_KEYS`), `src/parse/mark-context.ts` (`isOccasionBeforeH`), with their tests.
-- C2 (D1, D2): landable. The sentence grammar's lists: `src/parse/grammar/clause-rules.ts`, `src/parse/grammar/np-rules.ts`, `src/parse/sentence-build.ts` (`mergeIslandJoins`, `mergeFloatingJoins`), `src/parse/mark-context.ts` (`hostedType`, `joinClosesAhead`), `src/grammar/joins/lists.ts`, `src/grammar/joins/structure.ts`, `src/grammar/spans/islands.ts`, `src/grammar/pronouns/tags.ts`.
-- C3 (D1, D3, D4): landable. The word rules and word shapes: `src/parse/enforce-word.ts`, `src/parse/classify.ts` (`holderSeam`), `src/grammar/knowing/holder.ts`, `src/grammar/endings.ts`, `src/grammar/roles/core.ts`, `src/grammar/numbers/roles.ts`, `src/grammar/joins/structure.ts` (`unpickedJoin`).
-- C4 (D1, D3, D4): landable. The clause checks and the refusals at a sentence's start: `src/parse/resolve-pointers.ts`, `src/parse/enforce-structure.ts`, `src/parse/enforce-binding.ts`, `src/grammar/pronouns/pointers.ts`, `src/grammar/relations/as-of.ts`, `src/grammar/relations/of-and-locative.ts`, `src/grammar/hinge.ts`, `src/grammar/joins/universals.ts`, `src/grammar/knowing/say.ts`, `src/grammar/residue/contrary.ts`, `src/grammar/speech/turns.ts`, `src/grammar/spans/words.ts`.
-- C5 (D1, D7, D8): landable. Pages and data: `data/lexicon-published.csv`, `docs/grammar/intermediate/permission-consent.md`, `docs/grammar/terminology.md`, `docs/grammar/beginner/digit-strings.md`, `docs/grammar/beginner/intention.md`, `docs/grammar/intermediate/label-reach.md`, `docs/grammar/intermediate/digitless-exponents.md`, with the rows that quote the changed sentences.
+- C1 (D5, D6): landable. P3.2, P3.4.
+- C2 (D1, D2, D3, D4): landable. P1.5, P1.8, the second sentence of P2.4b.
+- C3 (D1, D2, D3, D4): landable. P2.3, the first sentence of P2.4b, P1.11h, P1.11i.
+- C4 (D1, D2, D7, D8, D9, D10, D11, D12): landable. P1.6, P1.10a, c, e, P1.11f, P1.13b, c, P4.1, then the landing checks.
+- C5: landable, done in phase 1.
 
 ## Done items that hold
 
-None yet.
+None whole yet; the map says which parts of each do.
 
 ## Closed files
 
-None yet.
+- `src/parse/resolve-pointers.ts`
+- `src/parse/enforce-binding.ts`
+- `src/parse/gloss-leaf-number-label.ts`
+- `src/parse/morph-gloss-labels.ts`
+- `src/interpret/read-units.ts`
+- `src/forms/word-shape-rows.ts`
+- `src/grammar/pronouns/pointers.ts`
+- `src/grammar/knowing/holder.ts`
+- `src/grammar/dependents/hinges.ts`
+- `src/grammar/relations/of-and-locative.ts`
+- `docs/grammar/beginner/digit-strings.md`
+- `docs/grammar/beginner/intention.md`
+- `docs/grammar/intermediate/label-reach.md`
+- `docs/grammar/intermediate/digitless-exponents.md`
 
 ## Clusters left
 
-In order: C1, C3 and C5 share no file with one another and may go to leaves at once; then C2, then C4.
+1. C3 (D1, D2, D3, D4): the rest of the checks on one word, about 40k. Files: `src/parse/enforce-word.ts`, `src/grammar/joins/structure.ts`, `src/grammar/clause/core.ts`, `src/parse/enforce-structure.ts` for P1.11i.
+   - P2.3: `wohevem yel zazozon vowurol.` takes `unpickedHost`, `wohevem thoem` and `wohevem hoem` take `unpickedJoin`.
+   - P2.4b, first sentence: `zazozon zalazun zal hehugom blahelan blogozel wubam blal vowurol.` blames `blogozel` (`blNoHost`), and the wrong word is `blal`.
+   - P1.11h: `zohel gedam bluzahal blurahal gwezeduyol bal.` blames `blurahal`, and the wrong word is `gwezeduyol`. P1.11i: `zazozon gwezeduyol balazun.` says nothing of the `bl-` word that would fix it.
+2. C4 (D1, D2, D7, D8, D9, D10, D11, D12): the rest of the clause checks, about 90k. Files: `src/parse/enforce-structure.ts`, `src/parse/enforce-rows.ts`, `src/parse/enforce.ts`, `src/grammar/joins/universals.ts`, `src/grammar/knowing/say.ts`, `src/grammar/residue/contrary.ts`, `src/grammar/relations/as-of.ts`, `src/grammar/endings.ts` (`reading.greeting`), `docs/grammar/intermediate/permission-consent.md`, `docs/grammar/terminology.md`, `data/lexicon-published.csv` (one cell: the Chagos root takes `chagossian`, since there is such a people, though it was removed from the islands). The rulings are under **Decisions settled**.
+3. C2 (D1, D2, D3, D4): the rest of the lists, about 100k. Files: `src/parse/grammar/vp-rules.ts`, `src/parse/sentence-build.ts`, `src/parse/mark-context.ts`, `src/parse/tokens.ts`, `src/parse/types.ts`, `src/parse/ast-walk.ts`, `src/parse/gloss-structure.ts`, `src/interpret/read-terms.ts`, `src/grammar/spans/islands.ts`, `src/grammar/pronouns/tags.ts`, and `src/parse/enforce.ts` for the verb message.
+   - P1.5: `zazozon vowurol { vehohel val } vam.`; P1.8: `zohel gedam blwol blwel bal.` and `zohel gedam blurahal bwol blurahal bwel bal.`; `zazozon vowurol veruvol thomam val.` blames the two verbs, and the word to blame is `thomam`.
+4. C1 (D5, D6): the gloss, about 70k, after C2, since both edit `src/parse/sentence-build.ts`. Files: `src/parse/grammar/modifier-rules.ts` (`closedTail`), `src/parse/sentence-build.ts` (`foldSharedAdjs`), `src/parse/scope.ts` (`sharedHookJoin`), `src/parse/morph-gloss.ts`, `src/parse/mark-context.ts` (`isOccasionBeforeH`), `src/parse/morph-gloss.test.ts`.
+   - P3.2: in `zalazun hedam bledavol blezahol bal gelazem vehohel.` the `/ɡ/` is SHARED, as `om` is there. P3.4: `zazozon vowurol w(zazozon vezuyol) hual.` glosses plain `h-always`, with the aside on it.
 
 ## Open files
 
-None.
+None: each cluster left opens its files anew.
 
 ## Facts
 
-- `npm run -s rejection-of`, `node scripts/parse.mjs --rejections` print a failed parse's id. A word refused by its letters gets an id only by a `noWord` row with a `wordShape` (`src/forms/word-shape-rows.ts`), printed as `reserved shape <id>`.
+- New ids: `missingLandmark` (rows `missingLandmark`, `.locative`, `.likeness`; `enforceLandmarks` in `src/parse/enforce-structure.ts`), `noAbstractSense`, `callAfterAct`; shape rows `reserved.pinnedLetters`, `reserved.standInBackPlural`, `reserved.roleNoReach`, `reserved.roleAbilitySlot`, `reserved.spanMarkOrder`. A claim whose fill tries bare hinges or relation words needs `leftOut: ["missingLandmark"]`.
+- A sentence-start refusal gets its id from an `onFailure` row: the row, its id in the list of `diagnoseParseError` (`src/parse/enforce.ts`), and a detail line if the rejection is new.
+- C3: `enforceUnpicked` sends every join word to `enforceUnpickedJoin` before it tests `unpickedHost`; `isUnpickedJoinHost` tests series and ending, not the letter. `enforceLocks` raises `blNoHost` at its last line, and its `list` is true only when `hostedListCloses` (`src/parse/mark-context.ts`) finds a closing `/b/` join. The message is on `reserved.blAfterRole` in `src/grammar/clause/core.ts`.
+- C4, all in `src/parse/enforce-structure.ts` by name: P1.6, `enforceUnitList` has `unit.zone` on the `uom` hook. P1.10c, `enforceSaySpeaker` skips a say word with a hosted `bl-`, and `isSpeakerParticipant` counts any `/z/` `/d/` `/b/` phrase, so the owner after `om` too. P1.10e, the plural check is `enforceShared`, called from the visitor's `join` alone; a hosted join is `hosted.boundJoin`. P1.11f, `enforceZone` uses `isZoneStance` (`src/parse/classify.ts`). P1.13c, the `adjectivePackage` case runs `asOfOffset` on `asOf.bound` with no `amount`.
+- C2: the verb message comes from the last loop of `diagnoseParseError`. `VpCoord.parts[].items` is `LexWord[]` and can't hold an island; the leaf's plan, not built, is a part field `islands?: { kind: "island"; at: number; island: IslandUnit }[]`, merged in `mergeIslandJoins` when the island holds a `vp`, and read in `vpTerm` with `readIsland` as `npTerm` does. Two verbs before an island need a run rule in `vp-rules.ts`. A tag is a `TagB` token, which neither `hostedType` nor `isBItemToken` (`src/parse/tokens.ts`) hosts; a noun with its tag needs `skipItemAdjs` and `buildBoundJoin` to take the tag. Nobody checked how a hosted tag binds.
+- A lexicon CSV change needs `npm run english-helper-wordnet`; a claim whose sentence or claims changed needs a fresh reader (`grammar-rows -- --claims --brief DIR`, then `--confirm-claims --brief DIR`).
 
 ## Decisions settled
 
@@ -69,3 +95,6 @@ All autonomous, by the rules of `grammar-tables.md#settling`; the page named sta
 - P1.13b: a resume of an as-of word inside its own pair's sentence is refused (`as-of.md#as-of`: *in any earlier sentence*).
 - P1.13c: `wenam bazurom grubal` is an offset of two words, refused by `asOfOffset` as `henam blazurom grugel` is.
 - P4.1: `can-and-cant.md#intention-adverbs` owns the term, and a say word fits it, so `permission-consent.md` calls it one.
+- P1.9c, P1.11c, as built: a `/ɡ/` relation on `-l` may stand alone (`gohel` is *door*), and a locative may too when its subject has several members (`relations.md#likeness`: every hosted relation but a hinge follows this rule).
+- P2.2b, as built: `zwozeduyoxul` is a role word with an ability vowel, so it breaks `can-and-cant.md#can-be-role-ability` and not `roles.md#one-time-or-a-practice`.
+- The rest of P1.13 and P1.12, dropped or sent on, is under the story's `## Dropped`.
