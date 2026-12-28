@@ -70,7 +70,7 @@ describe("token-report-meta-reads", () => {
     });
 
     it("lists the three places and no page outside them", () => {
-      const a = analyse(transcript([read(join(root, "docs/grammar/verbs.md")), read(join(root, "docs/backlog/meta-docs-by-task.md")), bash("cat docs/grammar/verbs.md scripts/a.ts"), read("/home/node/docs/meta/a.md"), read(join(root, "AGENTS.md")), read(join(root, ".claude/agents/worker.md")), read(join(root, "runner/docs/b.md"))]));
+      const a = analyse(transcript([read(join(root, "docs/guide/verbs.md")), read(join(root, "docs/backlog/meta-docs-by-task.md")), bash("cat docs/guide/verbs.md scripts/a.ts"), read("/home/node/docs/meta/a.md"), read(join(root, "AGENTS.md")), read(join(root, ".claude/agents/worker.md")), read(join(root, "runner/docs/b.md"))]));
       const pages = metaReads([a], opts)[0]!.pages;
       assert.deepEqual(pages.map((p) => p.page).sort(), [".claude/agents/worker.md", "AGENTS.md", "runner/docs/b.md"]);
     });

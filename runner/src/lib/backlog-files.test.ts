@@ -150,7 +150,7 @@ describe("backlog files: a story file", () => {
       [{ epic: null, reload: "yes" }, "`reload` must be true or false, or left out"],
       [{ epic: null, cloud: 1 }, "`cloud` must be true or false"],
       [{ epic: null, global: null }, "`global` must be true or false, or left out"],
-      [{ epic: null, areas: ["grammar"] }, "`areas` must be a list of area names (language, engine, learner, workflow, tooling), or left out"],
+      [{ epic: null, areas: ["kitchen"] }, "`areas` must be a list of area names (language, engine, learner, workflow, tooling), or left out"],
       [{ epic: null, areas: "tooling" }, "`areas` must be a list of area names (language, engine, learner, workflow, tooling), or left out"],
       [{ epic: null, parked: true }, "`parked` is not a key of a story file"],
       [{ epic: null, kind: "" }, "`kind` must be a kind's name, or left out"],
@@ -302,7 +302,7 @@ describe("backlog files: validateFiles", () => {
 
   it("reports an open story with no areas of its own or its epic's, and an epic's unknown area, and passes a done one with none", () => {
     const plain: [string, string] = [`${EPICS_DIR}/plain.md`, "# plain.md\n\n**Status:** READY\n\n## Problem\n"];
-    const odd: [string, string] = [`${EPICS_DIR}/odd.md`, "# odd.md\n\n**Status:** READY\n\n**Areas:** `grammar`, `engine`\n\n## Problem\n"];
+    const odd: [string, string] = [`${EPICS_DIR}/odd.md`, "# odd.md\n\n**Status:** READY\n\n**Areas:** `kitchen`, `engine`\n\n## Problem\n"];
     const files = checkout(
       [
         file("a", { epic: null }),
@@ -318,7 +318,7 @@ describe("backlog files: validateFiles", () => {
     assert.deepEqual(validateFiles(files), [
       "story `a`: no `areas`, its own or its epic's **Areas:** line (`backlog.md#frontmatter-fields`)",
       "story `c`: no `areas`, its own or its epic's **Areas:** line (`backlog.md#frontmatter-fields`)",
-      "epic `odd.md`: **Areas:** names `grammar`, no area (language, engine, learner, workflow, tooling)",
+      "epic `odd.md`: **Areas:** names `kitchen`, no area (language, engine, learner, workflow, tooling)",
     ]);
   });
 

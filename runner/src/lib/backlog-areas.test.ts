@@ -47,8 +47,8 @@ describe("measureAreas, on real git's patches", () => {
     const table: [string, string[], string[]][] = [
       ["upkeep", ["runner/src/lib/backlog-x.ts"], ["workflow: major: 50 lines"]],
       ["rename", ["scripts/y.ts"], ["workflow: major: 1 rename", "tooling: major: 1 rename"]],
-      ["delete", ["src/interpret/a.md"], ["engine: major: 1 delete"]],
-      ["generated", ["src/generated/word-parser.js", "src/grammar/sets.generated.ts"], []],
+      ["delete", ["src/agent/a.md"], ["engine: major: 1 delete"]],
+      ["generated", ["src/forms/sets.generated.ts", "src/generated/word-parser.js"], []],
     ];
     assert.deepEqual(table.map(([name]) => of(name)), table.map(([, paths, want]) => ({ paths, reasons: want })));
   });

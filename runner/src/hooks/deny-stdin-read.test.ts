@@ -18,11 +18,11 @@ const hook = join(root, "runner", "src", "hooks", "deny-stdin-read.mjs");
 const STRAY_CAT = "cd /x && cat > /dev/null; mkdir -p d && cat > d/f.py <<'EOF'\nprint(1)\nEOF\npython3 d/f.py";
 
 /** The command that hung on an empty `tsx -e` until its Bash timeout, as the phase owner sent it. */
-const EMPTY_TSX = String.raw`cat src/realize/details-adverb.ts; sed -n 36,52p src/realize/meaning.ts; sed -n 36,48p src/grammar/fill-ask.ts; grep -n "slot:nextDescriber" -r src/realize src/grammar --include='*.ts' | grep -v generated | grep -v test | head; npx --no-install tsx -e "" ; cat > tmp/scratch/deg.ts <<'EOF'
-import { loadDefaultTables } from "../../../src/parse/default-tables.js";
-import { readTurn } from "../../../src/round-trip/corpus.js";
-import { project, saidOf } from "../../../src/realize/meaning.js";
-import { realize } from "../../../src/realize/realize.js";
+const EMPTY_TSX = String.raw`cat src/write/details-adverb.ts; sed -n 36,52p src/write/meaning.ts; sed -n 36,48p src/forms/fill-ask.ts; grep -n "slot:nextDescriber" -r src/write src/forms --include='*.ts' | grep -v generated | grep -v test | head; npx --no-install tsx -e "" ; cat > tmp/scratch/deg.ts <<'EOF'
+import { loadDefaultTables } from "../../../src/text/default-tables.js";
+import { readTurn } from "../../../src/replay/corpus.js";
+import { project, saidOf } from "../../../src/write/meaning.js";
+import { write } from "../../../src/write/write.js";
 const tables = loadDefaultTables();
 for (const t of ["zodozel guzemel vowurol. welazem.", "zodozel guzemel vowurol. welazem wal.", "zodozel guzemel vowurol. wal welazem.", "zodozel guzemel vowurol. wruwul."]) {
   try { const v = project(readTurn(t, tables), tables).at(-1)!; console.log(t, JSON.stringify(saidOf(v)?.claim.details), JSON.stringify(saidOf(v)?.frames), JSON.stringify(realize(v, tables))); } catch (e) { console.log(t, String(e).split("\n")[0]); }

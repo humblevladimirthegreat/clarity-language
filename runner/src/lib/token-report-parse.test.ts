@@ -14,7 +14,7 @@ function threeCalls(): Transcript {
     { type: "assistant", timestamp: "2026-01-01T10:00:00.000Z", message: { id: "m1", usage: { input_tokens: 10, cache_read_input_tokens: 1000, output_tokens: 20 }, content: [{ type: "tool_use", id: "t1", name: "Read", input: { file_path: "docs/a.md" } }] } },
     { type: "user", timestamp: "2026-01-01T10:00:01.000Z", message: { content: [{ type: "tool_result", tool_use_id: "t1", content: "x".repeat(36) }] } },
     { type: "assistant", timestamp: "2026-01-01T10:00:30.000Z", message: { id: "m2", usage: { input_tokens: 10, cache_creation_input_tokens: 500, cache_creation: { ephemeral_5m_input_tokens: 500 }, output_tokens: 10 }, content: [{ type: "text", text: "Checking." }, { type: "tool_use", id: "t2", name: "Bash", input: { command: "npm run verify -- --changed" } }] } },
-    { type: "user", timestamp: "2026-01-01T10:01:00.000Z", message: { content: [{ type: "tool_result", tool_use_id: "t2", content: "verify: FAIL\nfailed: grammar rows" }] } },
+    { type: "user", timestamp: "2026-01-01T10:01:00.000Z", message: { content: [{ type: "tool_result", tool_use_id: "t2", content: "verify: FAIL\nfailed: example rows" }] } },
     { type: "assistant", timestamp: "2026-01-01T10:03:00.000Z", message: { id: "m3", usage: { input_tokens: 10, cache_read_input_tokens: 2000, output_tokens: 5 }, content: [{ type: "text", text: "done" }] } },
   ];
   return { session: "aaaa1111", sub: false, lines: lines.map((o) => JSON.stringify(o)), start: "2026-01-01T10:00:00.000Z", id: "", desc: "", type: "", parent: null, depth: 0 };

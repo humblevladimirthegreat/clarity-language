@@ -24,7 +24,7 @@ describe("nudge-read-before-edit", () => {
     for (const [command, file] of [
       ["cat runner/src/lib/run-queue-life.ts", "runner/src/lib/run-queue-life.ts"],
       ["cd /workspaces/x/.claude/worktrees/F3 && cat runner/src/lib/run-queue-life.ts", "runner/src/lib/run-queue-life.ts"],
-      ["sed -n '120,180p' /w/wt/src/interpret/read.ts", "/w/wt/src/interpret/read.ts"],
+      ["sed -n '120,180p' /w/wt/src/agent/read.ts", "/w/wt/src/agent/read.ts"],
       ["head -40 runner/docs/conducting.md | tail -5", "runner/docs/conducting.md"],
       ["sed -n '1,43p;248,312p' docs/a.md", "docs/a.md"],
       ["for l in 5 9; do sed -n ${l}p docs/a.md; done", "docs/a.md"],
@@ -65,12 +65,12 @@ describe("nudge-read-before-edit", () => {
     }
   });
 
-  // The P1 owner's call 27 in grammar-follow-ups-2026-12-17, before its handoff Write was refused as stale.
+  // The P1 owner's call 27 in page-follow-ups-2026-12-17, before its handoff Write was refused as stale.
   const handoffRewrite =
-    "cd /workspaces/clarity-language/.claude/worktrees/grammar-follow-ups-2026-12-17 && sed -i 's/^- C1 (D1 to D10 by id: D1, D2, D3, D4, D5, D6, D7, D8, D9, D10; D15, D16)/- C1 (D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D15, D16)/; s/^- D25 (Part 8, `check.test.ts`): C8 and C9, C10 (step 4), open./- D25 (Part 8, `check.test.ts`): C7, C8, C9 and C10, open./' docs/plans/active/grammar-follow-ups-2026-12-17.md && npm run -s handoff-check -- docs/plans/active/grammar-follow-ups-2026-12-17.md docs/backlog/stories/grammar-follow-ups-2026-12-17.md";
+    "cd /workspaces/project/.claude/worktrees/page-follow-ups-2026-12-17 && sed -i 's/^- C1 (D1 to D10 by id: D1, D2, D3, D4, D5, D6, D7, D8, D9, D10; D15, D16)/- C1 (D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D15, D16)/; s/^- D25 (Part 8, `check.test.ts`): C8 and C9, C10 (step 4), open./- D25 (Part 8, `check.test.ts`): C7, C8, C9 and C10, open./' docs/plans/active/page-follow-ups-2026-12-17.md && npm run -s handoff-check -- docs/plans/active/page-follow-ups-2026-12-17.md docs/backlog/stories/page-follow-ups-2026-12-17.md";
 
   it("finds the file a sed -i or perl -i rewrites under scripts/, src/ or docs/", () => {
-    assert.equal(bashRewriteFile(handoffRewrite), "docs/plans/active/grammar-follow-ups-2026-12-17.md");
+    assert.equal(bashRewriteFile(handoffRewrite), "docs/plans/active/page-follow-ups-2026-12-17.md");
     assert.equal(bashRewriteFile("perl -pi -e 's/a/b/' src/a.ts"), "src/a.ts");
     for (const command of ["sed -n 5p docs/a.md", "sed -i 's/a/b/' tmp/x.md", "perl -e 'print 1' scripts/a.ts", "cat > tmp/a.sh <<'EOF'\nsed -i s/a/b/ docs/a.md\nEOF", "sed -i s/a/b/ docs/a.md 'open"]) {
       assert.equal(bashRewriteFile(command), null, command);

@@ -53,7 +53,7 @@ function build({ git, commit }: SceneSetup): void {
   git("checkout", "-q", "main");
   for (const [id, name] of Object.entries(LOCAL)) git("branch", `run/${id}`, `tip/${name}`);
   for (const [id, name] of Object.entries(ORIGIN)) git("push", "-q", "origin", `refs/tags/tip/${name}:refs/heads/run/${id}`);
-  git("config", "merge.ageben-sidebar.driver", "npx --no-install tsx x.ts %O %A %B");
+  git("config", "merge.sample-order.driver", "npx --no-install tsx x.ts %O %A %B");
 }
 
 /** Each commit by its name, and `main`'s tip. */
@@ -206,7 +206,7 @@ function withTranscripts(c: Ctx, w: World, now: string, transcripts: Record<stri
 }
 
 /** The `.gitattributes` the merge-driver cases read: union is git's own, the rest name drivers. */
-const ATTRIBUTES = ["# drivers", "a.txt merge=union", "data/x.csv merge=ageben-lexicon", "data/y.csv merge=ageben-lexicon", "z.json merge=ageben-sidebar", "w.md merge=other", ""].join("\n");
+const ATTRIBUTES = ["# drivers", "a.txt merge=union", "data/x.csv merge=sample-table", "data/y.csv merge=sample-table", "z.json merge=sample-order", "w.md merge=other", ""].join("\n");
 
 /** The clean world, reading `ATTRIBUTES` as the clone's `.gitattributes`, and `manifest` as its `package.json`. */
 function withDrivers(c: Ctx, manifest = "{}"): DoctorLine[] {
@@ -282,12 +282,12 @@ const CASES = {
         throw new Error("no cat-file");
       },
     }),
-  /** The drivers `ATTRIBUTES` names, with git's config defining only `ageben-sidebar`; then all of them. */
+  /** The drivers `ATTRIBUTES` names, with git's config defining only `sample-order`; then all of them. */
   driversSome: (c) => withDrivers(c),
   /** The same drivers in a project whose install step sets them. */
   driversPrepared: (c) => withDrivers(c, JSON.stringify({ scripts: { prepare: "node install.mjs" } })),
   driversAll: (c) => {
-    must(c.git(c.root, "config", "merge.ageben-lexicon.driver", "npx --no-install tsx x.ts %O %A %B"));
+    must(c.git(c.root, "config", "merge.sample-table.driver", "npx --no-install tsx x.ts %O %A %B"));
     must(c.git(c.root, "config", "merge.other.driver", "other %O %A %B"));
     return withDrivers(c);
   },

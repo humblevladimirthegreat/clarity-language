@@ -515,9 +515,9 @@ describe("sessionGapLines", () => {
   it("lists a phase owner's subagents by type, with their count and dollars, the costliest first", () => {
     const owner = { id: "o0000000-1", file: null, role: "phase-owner", phase: "1", tag: null, start: null, end: null, costUsd: null, exit: null, effort: null, ownerModel: null };
     const sub = (type: string, usd: number | null) => ({ session: owner.id, sub: true, type, usd }) as unknown as StoryAnalysis;
-    const analyses = [sub("worker", 1), sub("Explore", 0.1), sub("worker", 0.2), sub("style-editor", 0.5), { ...sub("", 0), sub: false } as StoryAnalysis];
-    assert.equal(subagentTypes(owner, analyses), "worker ×2 $1.20 · style-editor $0.50 · Explore $0.10");
-    assert.equal(subagentTypes(owner, [...analyses, sub("Explore", null)]), "Explore ×2 $? · worker ×2 $1.20 · style-editor $0.50");
+    const analyses = [sub("worker", 1), sub("Explore", 0.1), sub("worker", 0.2), sub("copy-editor", 0.5), { ...sub("", 0), sub: false } as StoryAnalysis];
+    assert.equal(subagentTypes(owner, analyses), "worker ×2 $1.20 · copy-editor $0.50 · Explore $0.10");
+    assert.equal(subagentTypes(owner, [...analyses, sub("Explore", null)]), "Explore ×2 $? · worker ×2 $1.20 · copy-editor $0.50");
     assert.equal(subagentTypes(owner, []), "");
   });
 
@@ -587,7 +587,7 @@ describe("reading what must be read", () => {
     try {
       assert.deepEqual(readParentWaits(dir), [], "no log");
       mkdirSync(join(dir, "tmp", "state"), { recursive: true });
-      const wait = { kind: "parent", checkout: "/c", command: "scripts/engine-diff.ts --diff", asked: "2026-01-01T10:00:00.000Z", waitedMs: 90000, ranMs: 0 };
+      const wait = { kind: "parent", checkout: "/c", command: "scripts/compare.ts --diff", asked: "2026-01-01T10:00:00.000Z", waitedMs: 90000, ranMs: 0 };
       const file = join(dir, "tmp", "state", "parent-waits.jsonl");
       writeFileSync(file, `${JSON.stringify(wait)}\n`);
       assert.deepEqual(readParentWaits(dir), [wait]);

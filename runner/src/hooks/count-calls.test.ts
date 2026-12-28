@@ -189,7 +189,7 @@ describe("count-calls: idle nudge", () => {
     assert.ok(bash("printf x >> notes.md"));
     assert.ok(bash("cat > tmp/scratch/a.md <<'EOF'\nrow\nEOF"));
     assert.ok(bash("python3 - <<'EOF'\np='a.ts'\nopen(p, \"w\").write(s)\nEOF"));
-    assert.ok(!bash("sed -n '1,40p' src/grammar/types.ts"));
+    assert.ok(!bash("sed -n '1,40p' src/forms/types.ts"));
     assert.ok(!bash("grep -c foo src/a.ts 2>/dev/null"));
     assert.ok(!bash("npm test -- x.test.ts 2>&1 | tail -20"));
     assert.ok(!bash("node x.mjs > /dev/null"));
@@ -220,8 +220,8 @@ describe("count-calls: long-turn nudge", () => {
   });
 
   it("takes one npm check for a wait the agent cannot split, and no loop, second check or second call", () => {
-    for (const command of ["npm run verify -- --changed 2>&1 | tail -20", "cd /w && npm test -- a.test.ts", "X=1 npm run -s round-trip", "timeout 300 npm test -- a.test.ts", "npm --prefix /w run verify", "npm run backlog -- done x \"built; merged\""]) assert.ok(isSingleCheck([bash(command)]), command);
-    for (const command of ["bash tmp/scratch/bench.sh", "for i in 1 2 3; do npm run round-trip; done", "npm run a && npm run b", "npm run a & npm run b", "npm run a 'open"]) assert.ok(!isSingleCheck([bash(command)]), command);
+    for (const command of ["npm run verify -- --changed 2>&1 | tail -20", "cd /w && npm test -- a.test.ts", "X=1 npm run -s replay", "timeout 300 npm test -- a.test.ts", "npm --prefix /w run verify", "npm run backlog -- done x \"built; merged\""]) assert.ok(isSingleCheck([bash(command)]), command);
+    for (const command of ["bash tmp/scratch/bench.sh", "for i in 1 2 3; do npm run replay; done", "npm run a && npm run b", "npm run a & npm run b", "npm run a 'open"]) assert.ok(!isSingleCheck([bash(command)]), command);
     assert.ok(!isSingleCheck([bash("npm test"), bash("npm run build")]));
     assert.ok(!isSingleCheck([]));
     const timed = (timeout: number) => [{ type: "tool_use", name: "Bash", input: { command: "npm run verify -- --changed", timeout } }];

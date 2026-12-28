@@ -26,7 +26,7 @@
 // when the file is missing or no line matches.
 // The Flags section lists each waste candidate of the selected transcripts with its transcript, tool
 // call numbers and the weighted tokens (cost plus carry) of its costly call, named by one word:
-//   rerun          a verify, npm test, build, engine-diff or round-trip command run again with no Edit,
+//   rerun          one of the project's checks (`report.reruns`) run again with no Edit,
 //                  Write or editing Bash between, saying whether the run before failed or passed
 //   heavy-in-unit  a full npm run verify (not a scoped one), a bare npm test or an npm run build
 //                  in a worker's transcript
@@ -58,7 +58,7 @@
 //     are ~55-59% of exploration cost; duplicate reads ~20k tokens
 //   saved outputs read whole: 10 times, ~156k tokens
 //   proposal reads: 1.3% (orchestrators of subagent runs), 2.7% (single-session runs), 3.0% (subagents)
-//   checks: 333 runs, 91 failed (lint ageben 39, test 15, lint forward links 6, lint cheat sheets 6);
+//   checks: 333 runs, 91 failed (lints 51, test 15);
 //     47 re-runs with no edit, 15 log reads, 20 source greps after a failure; ~2% of spend
 //   skill listing ~19.5k characters per context, ~1.8% of spend for the synced part; 0 skills invoked
 //   subagents after the 2026-11-05 proposals.md rewrite: median peak ~64k, median cost ~137k

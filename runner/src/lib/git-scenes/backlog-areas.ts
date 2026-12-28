@@ -43,7 +43,7 @@ export function fixtureFiles(): Record<string, string> {
   return {
     [join(EPICS_DIR, "e.md")]: "# E\n\n**Status:** READY\n\n**Areas:** `tooling`\n",
     [join(EPICS_DIR, "n.md")]: "# N\n\n**Status:** READY\n",
-    "docs/grammar/clause.md": "# Clause\n\nText.\n",
+    "src/forms/clause.md": "# Clause\n\nText.\n",
     "scripts/tool.ts": "export const a = 1;\nconst b = 2;\n",
     ".claude/agents/worker.md": "# Worker\n",
     ...Object.fromEntries(stories().map((s) => [join(s.status === "done" ? DONE_STORIES_DIR : STORIES_DIR, `${s.id}.md`), storyFileText(fileOf(s))])),
@@ -73,7 +73,7 @@ const CASES: Record<string, { prep: Record<string, string>; steps: Step[] }> = {
     ],
   },
   rename: { prep: { [X_MD]: "# X\n\nText that moves whole.\n" }, steps: [{ subject: "a C1: move", rename: [X_MD, "scripts/y.ts"] }] },
-  delete: { prep: { "src/interpret/a.md": "text\n" }, steps: [{ subject: "a C1: drop", remove: ["src/interpret/a.md"] }] },
+  delete: { prep: { "src/agent/a.md": "text\n" }, steps: [{ subject: "a C1: drop", remove: ["src/agent/a.md"] }] },
   heading: { prep: { [X_MD]: "# X\n" }, steps: [{ subject: "a C1: x", files: { [X_MD]: "# X\n## New\n\nText.\n" } }] },
   anchor: { prep: { [X_MD]: '# X\n<a id="old"></a>\n' }, steps: [{ subject: "a C1: x", files: { [X_MD]: '# X\n<a id="new"></a>\n' } }] },
   noShape: { prep: { [X_TS]: BASE, [X_MD]: "# X\n" }, steps: [{ subject: "a C1: x", files: { [X_TS]: `${BASE}## not a heading\n`, [X_MD]: '# X\n<a id="new"></a>\n' } }] },
@@ -81,8 +81,8 @@ const CASES: Record<string, { prep: Record<string, string>; steps: Step[] }> = {
   exportRemoved: { prep: { "runner/src/hooks/h.mjs": "export const gone = 1;\nconst kept = 2;\n" }, steps: [{ subject: "a C1: x", files: { "runner/src/hooks/h.mjs": "const kept = 2;\n" } }] },
   exportAdded: { prep: { [X_TS]: BASE }, steps: [{ subject: "a C1: x", files: { [X_TS]: `${BASE}export const added = 1;\n` } }] },
   generated: {
-    prep: { "src/generated/word-parser.js": "export const a = 1;\n", "src/grammar/sets.generated.ts": BASE },
-    steps: [{ subject: "a C1: regenerate", files: { "src/generated/word-parser.js": code(90), "src/grammar/sets.generated.ts": BASE + code(90) } }],
+    prep: { "src/generated/word-parser.js": "export const a = 1;\n", "src/forms/sets.generated.ts": BASE },
+    steps: [{ subject: "a C1: regenerate", files: { "src/generated/word-parser.js": code(90), "src/forms/sets.generated.ts": BASE + code(90) } }],
   },
   testLines: { prep: { [X_TS]: BASE, "runner/src/lib/backlog-x.test.ts": BASE }, steps: [{ subject: "a C1: tests", files: { "runner/src/lib/backlog-x.test.ts": BASE + code(200), [X_TS]: BASE + code(3) } }] },
   patchHeader: { prep: { [X_MD]: "# X\n-- a/quoted\n" }, steps: [{ subject: "a C1: x", files: { [X_MD]: "# X\n++ b/quoted\n" } }] },
@@ -107,13 +107,13 @@ function buildCases({ root, git, commit }: SceneSetup): void {
 }
 
 /**
- * `main` holds the merge of `alpha`: its own commits add a heading to a grammar page, 50 lines to a workflow script
+ * `main` holds the merge of `alpha`: its own commits add a heading to a page, 50 lines to a workflow script
  * and change 2 lines of a tooling script; its optimize commit, left out, rewrites an agent file. The store's `tmp/`
  * is ignored.
  */
 function buildAlpha({ git, commit }: SceneSetup): void {
   git("checkout", "-q", "-b", "run/alpha");
-  commit({ "docs/grammar/clause.md": "# Clause\n\nText.\n\n## New\n\nMore.\n", [X_TS]: code(50) }, "alpha C1: the work");
+  commit({ "src/forms/clause.md": "# Clause\n\nText.\n\n## New\n\nMore.\n", [X_TS]: code(50) }, "alpha C1: the work");
   commit({ "scripts/tool.ts": "export const a = 1;\nconst b = 3;\n" }, "alpha C2: a fix");
   commit({ ".claude/agents/worker.md": "# Worker\n\n" + "line\n".repeat(60) }, "optimization OPT-1: a tip");
   git("checkout", "-q", "main");

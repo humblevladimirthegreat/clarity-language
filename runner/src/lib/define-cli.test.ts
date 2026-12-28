@@ -209,9 +209,9 @@ describe("defineCli commands", () => {
 
 describe("defineCli default reading beside commands", () => {
   const spec = {
-    summary: "Readings of Ageben text, or a command over a file.",
+    summary: "Readings of a text, or a command over a file.",
     flags: { json: { type: "boolean", help: "print JSON" } },
-    args: [{ name: "text", variadic: true, optional: true, help: "Ageben text" }],
+    args: [{ name: "text", variadic: true, optional: true, help: "the text" }],
     commands: { log: { summary: "Print a conversation's log.", args: [{ name: "file", help: "the conversation" }] } },
   } as const satisfies CliSpec;
 

@@ -83,7 +83,7 @@ describe("backlog doctor", () => {
 
   it("stops on each merge driver .gitattributes names that git's config lacks, and not on git's own", () => {
     assert.deepEqual(brief(lines.driversSome), [
-      ["merge-driver", "ageben-lexicon", "stop", "git config merge.ageben-lexicon.driver '<command> %O %A %B'"],
+      ["merge-driver", "sample-table", "stop", "git config merge.sample-table.driver '<command> %O %A %B'"],
       ["merge-driver", "other", "stop", "git config merge.other.driver '<command> %O %A %B'"],
     ]);
     assert.deepEqual(lines.driversPrepared!.map((l) => l.fix), ["npm run prepare", "npm run prepare"]);

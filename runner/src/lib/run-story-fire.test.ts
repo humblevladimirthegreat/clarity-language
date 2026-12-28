@@ -8,7 +8,7 @@ import { PAYLOAD_PATTERN, fireRoutine, ROUTINE_ID_ENV, ROUTINE_TOKEN_ENV, routin
 
 describe("run-story fire", () => {
   const routine = { id: "trig_01abc", token: "sk-ant-oat01-secret-token" };
-  const dir = mkdtempSync(join(tmpdir(), "ageben-fire-"));
+  const dir = mkdtempSync(join(tmpdir(), "runner-fire-"));
   after(() => rmSync(dir, { recursive: true, force: true }));
 
   type Call = { url: string; init: RequestInit };

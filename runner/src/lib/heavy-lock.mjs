@@ -1,5 +1,5 @@
 // Heavy runs, one per checkout and at most HEAVY_SLOTS on the machine: `build.mjs`, a full
-// `npm test` and an `engine-diff` that runs the engines call holdHeavyLock() before their first job,
+// `npm test` and a comparison of two builds call holdHeavyLock() before their first job,
 // and so does `scripts/npm-ci.mjs`, the runner's `npm ci`, since it rewrites the packages every check
 // of that checkout reads. A scoped check (`verify --changed` or
 // `--since`) takes the checkout's lock shared: any number of scoped checks run together, but a heavy
@@ -9,7 +9,7 @@
 // checkout, `.git/worktrees/<name>/` for a run checkout. A unit worktree shares the lock of the
 // checkout that made it: `unit-worktree add` writes UNIT_OWNER_FILE into the unit's git directory
 // (recordUnitOwner). A unit also reads its parent's start baseline (`verify-baseline.json`) and
-// `engine-diff` record when it has none of its own, after taking the parent's lock, so it waits for
+// comparison record when it has none of its own, after taking the parent's lock, so it waits for
 // a baseline or a save still running there. Across every checkout of the clone, a heavy run also holds one of HEAVY_SLOTS
 // slots (default 1), the files `0.lock` … in `heavy-slots/` of the common git directory, so the
 // machine runs at most that many heavy runs at once, whatever the number of run worktrees.
@@ -76,16 +76,16 @@
 // Without `flock` (macOS) or outside git, the script runs unlocked. HEAVY_LOCK_PATH names another
 // checkout lock and HEAVY_SLOTS_DIR another slots directory (tests use temp files, so they never
 // contend with a real build).
-// A second lock, `recall.lock` beside `heavy.lock` (holdRecallLock), keeps the English-helper recall
-// check apart from what changes its inputs: `english-helper-recall --check` and `--write-baseline`
-// take it exclusive, `unit-worktree merge` and `english-helper-recall --wait` take it shared. A heavy
-// run never waits on it. Its re-run gets RECALL_LOCK_HELD=1; RECALL_LOCK_PATH names another file.
+// A second lock, `read.lock` beside `heavy.lock` (holdReadLock), keeps a long check of the
+// project's, which reads the checkout for minutes, apart from what changes its inputs: the check takes it
+// exclusive, `unit-worktree merge` and the check's `--wait` take it shared. A heavy
+// run never waits on it. Its re-run gets READ_LOCK_HELD=1; READ_LOCK_PATH names another file.
 // A harness lock, `<name>.lock` in the checkout's own git directory (holdHarnessLock), never its
-// owner's, so a unit worktree's run and its phase owner's never block each other: `engine-diff` and
-// `sweep --diff` take theirs exclusive before the heavy lock (the order is fixed: the harness lock,
+// owner's, so a unit worktree's run and its phase owner's never block each other: the comparisons
+// (`compare --diff`) take theirs exclusive before the heavy lock (the order is fixed: the harness lock,
 // then a shared store's compute lock, then the checkout lock, then a slot; the compute lock, which
-// `engine-diff --diff` and `sweep --diff` hold while they compute a base, is let go before their own
-// heavy lock, and never taken under one), record the run in a run file (recordHarnessRun), and their
+// they hold while they compute a base, is let go before their
+// own heavy lock, and never taken under one), record the run in a run file (recordHarnessRun), and their
 // `--wait` takes it shared, taking no heavy lock, so it blocks until the run ends and prints the run
 // file's line (waitHarnessRun). Its re-run gets HARNESS_LOCK_HELD=1; HARNESS_LOCK_DIR names another
 // directory.
@@ -101,7 +101,7 @@ import { holderOf, holderState, realMachine, stillHeld } from "./live-process.mj
 const BUSY = 75;
 const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1 };
 const LOCK_FILE = "heavy.lock";
-const RECALL_LOCK_FILE = "recall.lock";
+const READ_LOCK_FILE = "read.lock";
 const HARNESS_LOCK_HELD = "HARNESS_LOCK_HELD";
 const SLOTS_DIR = "heavy-slots";
 const TEST_SLOTS_DIR = "test-slots";
@@ -201,11 +201,11 @@ export function heavyLockPath(root, env = process.env, run = cleanGit.git) {
   return gitDir && join(gitDir, LOCK_FILE);
 }
 
-/** The recall lock for the checkout at `root`: `recall.lock` beside its heavy lock, or null outside git. RECALL_LOCK_PATH overrides it. */
-export function recallLockPath(root, env = process.env, run = cleanGit.git) {
-  if (env.RECALL_LOCK_PATH) return env.RECALL_LOCK_PATH;
+/** The read lock for the checkout at `root`: `read.lock` beside its heavy lock, or null outside git. READ_LOCK_PATH overrides it. */
+export function readLockPath(root, env = process.env, run = cleanGit.git) {
+  if (env.READ_LOCK_PATH) return env.READ_LOCK_PATH;
   const heavy = heavyLockPath(root, {}, run);
-  return heavy && join(dirname(heavy), RECALL_LOCK_FILE);
+  return heavy && join(dirname(heavy), READ_LOCK_FILE);
 }
 
 /**
@@ -301,7 +301,7 @@ export function sharedHoldLogPath(root, env = process.env, run = cleanGit.git) {
 
 /**
  * The parent-wait log, one JSON line per wait of a unit worktree on its parent checkout's lock taken with a plain
- * `flock` (engine-diff's `waitForParentLock`), marked `kind: "parent"`: `parent-waits.jsonl` in the heavy-run log's
+ * `flock` (by a check of the project's), marked `kind: "parent"`: `parent-waits.jsonl` in the heavy-run log's
  * folder, so every checkout of the clone writes the one file. Null outside git.
  */
 export function parentWaitLogPath(root, env = process.env, run = cleanGit.git) {
@@ -542,19 +542,19 @@ export async function holdTestSlot(root, { env = process.env, sys = {}, run = cl
 }
 
 /**
- * Takes the recall lock for the calling script, the way holdHeavyLock takes the heavy one: returns
- * when RECALL_LOCK_HELD=1 or there is no lock to take, else re-runs the script under the lock and
- * exits with its code. `shared` waits only for an exclusive holder (a running recall check).
+ * Takes the read lock for the calling script, the way holdHeavyLock takes the heavy one: returns
+ * when READ_LOCK_HELD=1 or there is no lock to take, else re-runs the script under the lock and
+ * exits with its code. `shared` waits only for an exclusive holder (a running check).
  */
-export async function holdRecallLock(root, { shared = false, env = process.env, sys = {} } = {}) {
-  if (env.RECALL_LOCK_HELD) return;
-  const waitingFor = shared ? "a recall check" : "a recall check or a merge";
+export async function holdReadLock(root, { shared = false, env = process.env, sys = {} } = {}) {
+  if (env.READ_LOCK_HELD) return;
+  const waitingFor = shared ? "a reading check" : "a reading check or a merge";
   const s = { ...REAL_SYS, ...sys };
-  await underSignals(s, (guard) => holdLock(recallLockPath(root, env), "RECALL_LOCK_HELD", shared, waitingFor, env, s, guard));
+  await underSignals(s, (guard) => holdLock(readLockPath(root, env), "READ_LOCK_HELD", shared, waitingFor, env, s, guard));
 }
 
 /**
- * Takes the harness lock `name` for the calling script, the way holdRecallLock takes the recall
+ * Takes the harness lock `name` for the calling script, the way holdReadLock takes the read
  * lock: returns when HARNESS_LOCK_HELD=1 or there is no lock to take, else re-runs the script under
  * the lock and exits with its code. `shared` (a `--wait`) waits only for a run.
  */

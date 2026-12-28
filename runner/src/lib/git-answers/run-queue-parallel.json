@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "2aac527b86977915",
+  "sceneHash": "19f063d2ef344f9d",
   "scenes": {
     "overlap": {
       "tree": {
@@ -326,7 +326,7 @@
             "run/two"
           ],
           "ok": true,
-          "out": "704af06d9d54187bf64f0db4a31b3e40013b088f",
+          "out": "5474b5e0642d8482ec8c37ad41cf34c1853cadb9",
           "tree": "72b95210b8346216"
         },
         {
@@ -348,7 +348,7 @@
             "main..HEAD"
           ],
           "ok": true,
-          "out": "\u001etwo: phase 2\n\ndiff --git a/docs/plans/active/two.md b/docs/plans/active/two.md\ndeleted file mode 100644\nindex a9fb11b..0000000\n--- a/docs/plans/active/two.md\n+++ /dev/null\n@@ -1,34 +0,0 @@\n-# two: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- `scripts/shared.ts`\n-- `data/lexicon-compounds.csv`\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/two-2.md b/work/two-2.md\nnew file mode 100644\nindex 0000000..b3f5021\n--- /dev/null\n+++ b/work/two-2.md\n@@ -0,0 +1 @@\n+two phase 2\n\u001etwo: phase 1\n\ndiff --git a/docs/plans/active/two.md b/docs/plans/active/two.md\nnew file mode 100644\nindex 0000000..a9fb11b\n--- /dev/null\n+++ b/docs/plans/active/two.md\n@@ -0,0 +1,34 @@\n+# two: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- `scripts/shared.ts`\n+- `data/lexicon-compounds.csv`\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/two-1.md b/work/two-1.md\nnew file mode 100644\nindex 0000000..9f9fe88\n--- /dev/null\n+++ b/work/two-1.md\n@@ -0,0 +1 @@\n+two phase 1\n\u001etwo: begins phase 1\n\ndiff --git a/scripts/shared.ts b/scripts/shared.ts\nnew file mode 100644\nindex 0000000..cf20619\n--- /dev/null\n+++ b/scripts/shared.ts\n@@ -0,0 +1 @@\n+export const shared = 1;\n",
+          "out": "\u001etwo: phase 2\n\ndiff --git a/docs/plans/active/two.md b/docs/plans/active/two.md\ndeleted file mode 100644\nindex 04e5498..0000000\n--- a/docs/plans/active/two.md\n+++ /dev/null\n@@ -1,34 +0,0 @@\n-# two: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- `scripts/shared.ts`\n-- `src/second.generated.ts`\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/two-2.md b/work/two-2.md\nnew file mode 100644\nindex 0000000..b3f5021\n--- /dev/null\n+++ b/work/two-2.md\n@@ -0,0 +1 @@\n+two phase 2\n\u001etwo: phase 1\n\ndiff --git a/docs/plans/active/two.md b/docs/plans/active/two.md\nnew file mode 100644\nindex 0000000..04e5498\n--- /dev/null\n+++ b/docs/plans/active/two.md\n@@ -0,0 +1,34 @@\n+# two: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- `scripts/shared.ts`\n+- `src/second.generated.ts`\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/two-1.md b/work/two-1.md\nnew file mode 100644\nindex 0000000..9f9fe88\n--- /dev/null\n+++ b/work/two-1.md\n@@ -0,0 +1 @@\n+two phase 1\n\u001etwo: begins phase 1\n\ndiff --git a/scripts/shared.ts b/scripts/shared.ts\nnew file mode 100644\nindex 0000000..cf20619\n--- /dev/null\n+++ b/scripts/shared.ts\n@@ -0,0 +1 @@\n+export const shared = 1;\n",
           "tree": "72b95210b8346216"
         },
         {
@@ -374,7 +374,7 @@
             "run/two"
           ],
           "ok": true,
-          "out": "704af06d9d54187bf64f0db4a31b3e40013b088f",
+          "out": "5474b5e0642d8482ec8c37ad41cf34c1853cadb9",
           "tree": "72b95210b8346216"
         },
         {
@@ -435,7 +435,7 @@
             "docs/backlog/stories/two.md"
           ],
           "ok": true,
-          "out": "[run/two a65ebcc] two: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/two.md (100%)",
+          "out": "[run/two c495676] two: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/two.md (100%)",
           "tree": "72b95210b8346216"
         },
         {
@@ -474,7 +474,7 @@
             "run/two"
           ],
           "ok": true,
-          "out": "a65ebcc81787ed718ef3e5c383ac5b2a777fd438",
+          "out": "c4956768ae2ff2e998dae8f93a52ce665ed35146",
           "tree": "72b95210b8346216"
         },
         {
@@ -523,7 +523,7 @@
             "main^1..main^2"
           ],
           "ok": true,
-          "out": "\u001etwo: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/two.md b/docs/backlog/done/two.md\nsimilarity index 100%\nrename from docs/backlog/stories/two.md\nrename to docs/backlog/done/two.md\n\u001etwo: phase 2\n\ndiff --git a/docs/plans/active/two.md b/docs/plans/active/two.md\ndeleted file mode 100644\nindex a9fb11b..0000000\n--- a/docs/plans/active/two.md\n+++ /dev/null\n@@ -1,34 +0,0 @@\n-# two: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- `scripts/shared.ts`\n-- `data/lexicon-compounds.csv`\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/two-2.md b/work/two-2.md\nnew file mode 100644\nindex 0000000..b3f5021\n--- /dev/null\n+++ b/work/two-2.md\n@@ -0,0 +1 @@\n+two phase 2\n\u001etwo: phase 1\n\ndiff --git a/docs/plans/active/two.md b/docs/plans/active/two.md\nnew file mode 100644\nindex 0000000..a9fb11b\n--- /dev/null\n+++ b/docs/plans/active/two.md\n@@ -0,0 +1,34 @@\n+# two: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- `scripts/shared.ts`\n+- `data/lexicon-compounds.csv`\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/two-1.md b/work/two-1.md\nnew file mode 100644\nindex 0000000..9f9fe88\n--- /dev/null\n+++ b/work/two-1.md\n@@ -0,0 +1 @@\n+two phase 1\n\u001etwo: begins phase 1\n\ndiff --git a/scripts/shared.ts b/scripts/shared.ts\nnew file mode 100644\nindex 0000000..cf20619\n--- /dev/null\n+++ b/scripts/shared.ts\n@@ -0,0 +1 @@\n+export const shared = 1;\n",
+          "out": "\u001etwo: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/two.md b/docs/backlog/done/two.md\nsimilarity index 100%\nrename from docs/backlog/stories/two.md\nrename to docs/backlog/done/two.md\n\u001etwo: phase 2\n\ndiff --git a/docs/plans/active/two.md b/docs/plans/active/two.md\ndeleted file mode 100644\nindex 04e5498..0000000\n--- a/docs/plans/active/two.md\n+++ /dev/null\n@@ -1,34 +0,0 @@\n-# two: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- `scripts/shared.ts`\n-- `src/second.generated.ts`\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/two-2.md b/work/two-2.md\nnew file mode 100644\nindex 0000000..b3f5021\n--- /dev/null\n+++ b/work/two-2.md\n@@ -0,0 +1 @@\n+two phase 2\n\u001etwo: phase 1\n\ndiff --git a/docs/plans/active/two.md b/docs/plans/active/two.md\nnew file mode 100644\nindex 0000000..04e5498\n--- /dev/null\n+++ b/docs/plans/active/two.md\n@@ -0,0 +1,34 @@\n+# two: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- `scripts/shared.ts`\n+- `src/second.generated.ts`\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/two-1.md b/work/two-1.md\nnew file mode 100644\nindex 0000000..9f9fe88\n--- /dev/null\n+++ b/work/two-1.md\n@@ -0,0 +1 @@\n+two phase 1\n\u001etwo: begins phase 1\n\ndiff --git a/scripts/shared.ts b/scripts/shared.ts\nnew file mode 100644\nindex 0000000..cf20619\n--- /dev/null\n+++ b/scripts/shared.ts\n@@ -0,0 +1 @@\n+export const shared = 1;\n",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -534,7 +534,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "02fb364811cbd970e10a5543795c3f01af9e6cb3",
+          "out": "3095bf96674acc8fd3ac90b98cc2799b1923b11f",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -544,8 +544,8 @@
             "diff",
             "--name-only",
             "-z",
-            "02fb364811cbd970e10a5543795c3f01af9e6cb3^1",
-            "02fb364811cbd970e10a5543795c3f01af9e6cb3"
+            "3095bf96674acc8fd3ac90b98cc2799b1923b11f^1",
+            "3095bf96674acc8fd3ac90b98cc2799b1923b11f"
           ],
           "ok": true,
           "out": "docs/backlog/done/two.md\u0000scripts/shared.ts\u0000work/two-1.md\u0000work/two-2.md\u0000",
@@ -556,7 +556,7 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "02fb364811cbd970e10a5543795c3f01af9e6cb3:runner/src/lib/backlog-store-version.json"
+            "3095bf96674acc8fd3ac90b98cc2799b1923b11f:runner/src/lib/backlog-store-version.json"
           ],
           "ok": true,
           "out": "{ \"version\": 1 }",
@@ -572,7 +572,7 @@
             "main"
           ],
           "ok": true,
-          "out": "02fb364811cbd970e10a5543795c3f01af9e6cb3",
+          "out": "3095bf96674acc8fd3ac90b98cc2799b1923b11f",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -585,7 +585,7 @@
             "run/two"
           ],
           "ok": true,
-          "out": "a65ebcc81787ed718ef3e5c383ac5b2a777fd438",
+          "out": "c4956768ae2ff2e998dae8f93a52ce665ed35146",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -598,7 +598,7 @@
             "main"
           ],
           "ok": true,
-          "out": "02fb364811cbd970e10a5543795c3f01af9e6cb3",
+          "out": "3095bf96674acc8fd3ac90b98cc2799b1923b11f",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -611,7 +611,7 @@
             "run/two"
           ],
           "ok": true,
-          "out": "a65ebcc81787ed718ef3e5c383ac5b2a777fd438",
+          "out": "c4956768ae2ff2e998dae8f93a52ce665ed35146",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -624,7 +624,7 @@
             "refs/heads/run/two"
           ],
           "ok": true,
-          "out": "a65ebcc81787ed718ef3e5c383ac5b2a777fd438",
+          "out": "c4956768ae2ff2e998dae8f93a52ce665ed35146",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -648,7 +648,7 @@
             "run/two"
           ],
           "ok": true,
-          "out": "Deleted branch run/two (was a65ebcc).",
+          "out": "Deleted branch run/two (was c495676).",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -664,7 +664,7 @@
             "--format=%H %s"
           ],
           "ok": true,
-          "out": "02fb364811cbd970e10a5543795c3f01af9e6cb3 two: merge run/two",
+          "out": "3095bf96674acc8fd3ac90b98cc2799b1923b11f two: merge run/two",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -676,8 +676,8 @@
             "-M",
             "--no-color",
             "--no-ext-diff",
-            "02fb364811cbd970e10a5543795c3f01af9e6cb3^1",
-            "02fb364811cbd970e10a5543795c3f01af9e6cb3"
+            "3095bf96674acc8fd3ac90b98cc2799b1923b11f^1",
+            "3095bf96674acc8fd3ac90b98cc2799b1923b11f"
           ],
           "ok": true,
           "out": "diff --git a/docs/backlog/stories/two.md b/docs/backlog/done/two.md\nsimilarity index 100%\nrename from docs/backlog/stories/two.md\nrename to docs/backlog/done/two.md\ndiff --git a/scripts/shared.ts b/scripts/shared.ts\nnew file mode 100644\nindex 0000000..cf20619\n--- /dev/null\n+++ b/scripts/shared.ts\n@@ -0,0 +1 @@\n+export const shared = 1;\ndiff --git a/work/two-1.md b/work/two-1.md\nnew file mode 100644\nindex 0000000..9f9fe88\n--- /dev/null\n+++ b/work/two-1.md\n@@ -0,0 +1 @@\n+two phase 1\ndiff --git a/work/two-2.md b/work/two-2.md\nnew file mode 100644\nindex 0000000..b3f5021\n--- /dev/null\n+++ b/work/two-2.md\n@@ -0,0 +1 @@\n+two phase 2\n",
@@ -689,7 +689,7 @@
           "args": [
             "rev-list",
             "--count",
-            "02fb364811cbd970e10a5543795c3f01af9e6cb3^1..02fb364811cbd970e10a5543795c3f01af9e6cb3^2"
+            "3095bf96674acc8fd3ac90b98cc2799b1923b11f^1..3095bf96674acc8fd3ac90b98cc2799b1923b11f^2"
           ],
           "ok": true,
           "out": "4\n",
@@ -706,8 +706,8 @@
             "-M",
             "--no-ext-diff",
             "--no-color",
-            "02fb364811cbd970e10a5543795c3f01af9e6cb3^1",
-            "02fb364811cbd970e10a5543795c3f01af9e6cb3"
+            "3095bf96674acc8fd3ac90b98cc2799b1923b11f^1",
+            "3095bf96674acc8fd3ac90b98cc2799b1923b11f"
           ],
           "ok": true,
           "out": "diff --git a/docs/backlog/stories/two.md b/docs/backlog/done/two.md\nsimilarity index 100%\nrename from docs/backlog/stories/two.md\nrename to docs/backlog/done/two.md\ndiff --git a/scripts/shared.ts b/scripts/shared.ts\nnew file mode 100644\nindex 0000000..cf20619\n--- /dev/null\n+++ b/scripts/shared.ts\n@@ -0,0 +1 @@\n+export const shared = 1;\ndiff --git a/work/two-1.md b/work/two-1.md\nnew file mode 100644\nindex 0000000..9f9fe88\n--- /dev/null\n+++ b/work/two-1.md\n@@ -0,0 +1 @@\n+two phase 1\ndiff --git a/work/two-2.md b/work/two-2.md\nnew file mode 100644\nindex 0000000..b3f5021\n--- /dev/null\n+++ b/work/two-2.md\n@@ -0,0 +1 @@\n+two phase 2\n",
@@ -733,8 +733,8 @@
             "--no-ext-diff",
             "--color=always",
             "--color-moved=zebra",
-            "02fb364811cbd970e10a5543795c3f01af9e6cb3^1",
-            "02fb364811cbd970e10a5543795c3f01af9e6cb3"
+            "3095bf96674acc8fd3ac90b98cc2799b1923b11f^1",
+            "3095bf96674acc8fd3ac90b98cc2799b1923b11f"
           ],
           "ok": true,
           "out": "\u001b[1mdiff --git a/docs/backlog/stories/two.md b/docs/backlog/done/two.md\u001b[m\n\u001b[1msimilarity index 100%\u001b[m\n\u001b[1mrename from docs/backlog/stories/two.md\u001b[m\n\u001b[1mrename to docs/backlog/done/two.md\u001b[m\n\u001b[1mdiff --git a/scripts/shared.ts b/scripts/shared.ts\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..cf20619\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/scripts/shared.ts\u001b[m\n\u001b[36m@@ -0,0 +1 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32mexport const shared = 1;\u001b[m\n\u001b[1mdiff --git a/work/two-1.md b/work/two-1.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..9f9fe88\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/work/two-1.md\u001b[m\n\u001b[36m@@ -0,0 +1 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32mtwo phase 1\u001b[m\n\u001b[1mdiff --git a/work/two-2.md b/work/two-2.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..b3f5021\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/work/two-2.md\u001b[m\n\u001b[36m@@ -0,0 +1 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32mtwo phase 2\u001b[m\n",
@@ -968,7 +968,7 @@
             "main"
           ],
           "ok": true,
-          "out": "02fb364811cbd970e10a5543795c3f01af9e6cb3",
+          "out": "3095bf96674acc8fd3ac90b98cc2799b1923b11f",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -981,7 +981,7 @@
             "run/one"
           ],
           "ok": true,
-          "out": "e75f75ed6757852184346fc5b07512ae4202954b",
+          "out": "14daa8f463acde4fbd567ed9a641b9665be5fbf7",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -1003,7 +1003,7 @@
             "main..HEAD"
           ],
           "ok": true,
-          "out": "\u001eone: phase 2\n\ndiff --git a/docs/plans/active/one.md b/docs/plans/active/one.md\ndeleted file mode 100644\nindex e812fab..0000000\n--- a/docs/plans/active/one.md\n+++ /dev/null\n@@ -1,35 +0,0 @@\n-# one: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- `scripts/a.ts`\n-- `scripts/shared.ts`\n-- `data/lexicon-published.csv`\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/one-2.md b/work/one-2.md\nnew file mode 100644\nindex 0000000..51ac849\n--- /dev/null\n+++ b/work/one-2.md\n@@ -0,0 +1 @@\n+one phase 2\n\u001eone: phase 1\n\ndiff --git a/docs/plans/active/one.md b/docs/plans/active/one.md\nnew file mode 100644\nindex 0000000..e812fab\n--- /dev/null\n+++ b/docs/plans/active/one.md\n@@ -0,0 +1,35 @@\n+# one: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- `scripts/a.ts`\n+- `scripts/shared.ts`\n+- `data/lexicon-published.csv`\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\n",
+          "out": "\u001eone: phase 2\n\ndiff --git a/docs/plans/active/one.md b/docs/plans/active/one.md\ndeleted file mode 100644\nindex 9769b3e..0000000\n--- a/docs/plans/active/one.md\n+++ /dev/null\n@@ -1,35 +0,0 @@\n-# one: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- `scripts/a.ts`\n-- `scripts/shared.ts`\n-- `src/first.generated.ts`\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/one-2.md b/work/one-2.md\nnew file mode 100644\nindex 0000000..51ac849\n--- /dev/null\n+++ b/work/one-2.md\n@@ -0,0 +1 @@\n+one phase 2\n\u001eone: phase 1\n\ndiff --git a/docs/plans/active/one.md b/docs/plans/active/one.md\nnew file mode 100644\nindex 0000000..9769b3e\n--- /dev/null\n+++ b/docs/plans/active/one.md\n@@ -0,0 +1,35 @@\n+# one: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- `scripts/a.ts`\n+- `scripts/shared.ts`\n+- `src/first.generated.ts`\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\n",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -1016,7 +1016,7 @@
             "main"
           ],
           "ok": true,
-          "out": "02fb364811cbd970e10a5543795c3f01af9e6cb3",
+          "out": "3095bf96674acc8fd3ac90b98cc2799b1923b11f",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -1029,7 +1029,7 @@
             "run/one"
           ],
           "ok": true,
-          "out": "e75f75ed6757852184346fc5b07512ae4202954b",
+          "out": "14daa8f463acde4fbd567ed9a641b9665be5fbf7",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -1090,7 +1090,7 @@
             "docs/backlog/stories/one.md"
           ],
           "ok": true,
-          "out": "[run/one 2bcdae8] one: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/one.md (100%)",
+          "out": "[run/one 5d06a7b] one: done, its story file moved to docs/backlog/done/\n 1 file changed, 0 insertions(+), 0 deletions(-)\n rename docs/backlog/{stories => done}/one.md (100%)",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -1116,7 +1116,7 @@
             "main"
           ],
           "ok": true,
-          "out": "02fb364811cbd970e10a5543795c3f01af9e6cb3",
+          "out": "3095bf96674acc8fd3ac90b98cc2799b1923b11f",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -1129,7 +1129,7 @@
             "run/one"
           ],
           "ok": true,
-          "out": "2bcdae86b161b13e97620f8ba2e1084ce41d3e27",
+          "out": "5d06a7beec4cc1f83d891cd785db9163d8da48f0",
           "tree": "a0c14ba0115d3c04"
         },
         {
@@ -1178,7 +1178,7 @@
             "main^1..main^2"
           ],
           "ok": true,
-          "out": "\u001eone: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/one.md b/docs/backlog/done/one.md\nsimilarity index 100%\nrename from docs/backlog/stories/one.md\nrename to docs/backlog/done/one.md\n\u001eone: phase 2\n\ndiff --git a/docs/plans/active/one.md b/docs/plans/active/one.md\ndeleted file mode 100644\nindex e812fab..0000000\n--- a/docs/plans/active/one.md\n+++ /dev/null\n@@ -1,35 +0,0 @@\n-# one: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- `scripts/a.ts`\n-- `scripts/shared.ts`\n-- `data/lexicon-published.csv`\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/one-2.md b/work/one-2.md\nnew file mode 100644\nindex 0000000..51ac849\n--- /dev/null\n+++ b/work/one-2.md\n@@ -0,0 +1 @@\n+one phase 2\n\u001eone: phase 1\n\ndiff --git a/docs/plans/active/one.md b/docs/plans/active/one.md\nnew file mode 100644\nindex 0000000..e812fab\n--- /dev/null\n+++ b/docs/plans/active/one.md\n@@ -0,0 +1,35 @@\n+# one: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- `scripts/a.ts`\n+- `scripts/shared.ts`\n+- `data/lexicon-published.csv`\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\n",
+          "out": "\u001eone: done, its story file moved to docs/backlog/done/\n\ndiff --git a/docs/backlog/stories/one.md b/docs/backlog/done/one.md\nsimilarity index 100%\nrename from docs/backlog/stories/one.md\nrename to docs/backlog/done/one.md\n\u001eone: phase 2\n\ndiff --git a/docs/plans/active/one.md b/docs/plans/active/one.md\ndeleted file mode 100644\nindex 9769b3e..0000000\n--- a/docs/plans/active/one.md\n+++ /dev/null\n@@ -1,35 +0,0 @@\n-# one: handoff\n-\n-Phase 1 handed off.\n-\n-**Landable cut:** none (no cluster's commits are on the branch yet)\n-\n-## Work map\n-\n-- `scripts/a.ts`\n-- `scripts/shared.ts`\n-- `src/first.generated.ts`\n-\n-## Done items that hold\n-\n-- none\n-\n-## Closed files\n-\n-- none\n-\n-## Clusters left\n-\n-1. D1, the rest\n-\n-## Open files\n-\n-- none\n-\n-## Facts\n-\n-- none\n-\n-## Decisions settled\n-\n-- none\ndiff --git a/work/one-2.md b/work/one-2.md\nnew file mode 100644\nindex 0000000..51ac849\n--- /dev/null\n+++ b/work/one-2.md\n@@ -0,0 +1 @@\n+one phase 2\n\u001eone: phase 1\n\ndiff --git a/docs/plans/active/one.md b/docs/plans/active/one.md\nnew file mode 100644\nindex 0000000..9769b3e\n--- /dev/null\n+++ b/docs/plans/active/one.md\n@@ -0,0 +1,35 @@\n+# one: handoff\n+\n+Phase 1 handed off.\n+\n+**Landable cut:** none (no cluster's commits are on the branch yet)\n+\n+## Work map\n+\n+- `scripts/a.ts`\n+- `scripts/shared.ts`\n+- `src/first.generated.ts`\n+\n+## Done items that hold\n+\n+- none\n+\n+## Closed files\n+\n+- none\n+\n+## Clusters left\n+\n+1. D1, the rest\n+\n+## Open files\n+\n+- none\n+\n+## Facts\n+\n+- none\n+\n+## Decisions settled\n+\n+- none\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\n",
           "tree": "35b65261d334bddb"
         },
         {
@@ -1189,7 +1189,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7",
+          "out": "cfc5652efb9e8d1570a691b89ded2511a5c401b9",
           "tree": "35b65261d334bddb"
         },
         {
@@ -1199,8 +1199,8 @@
             "diff",
             "--name-only",
             "-z",
-            "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7^1",
-            "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7"
+            "cfc5652efb9e8d1570a691b89ded2511a5c401b9^1",
+            "cfc5652efb9e8d1570a691b89ded2511a5c401b9"
           ],
           "ok": true,
           "out": "docs/backlog/done/one.md\u0000work/one-1.md\u0000work/one-2.md\u0000",
@@ -1211,7 +1211,7 @@
           "cwd": "<root>",
           "args": [
             "show",
-            "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7:runner/src/lib/backlog-store-version.json"
+            "cfc5652efb9e8d1570a691b89ded2511a5c401b9:runner/src/lib/backlog-store-version.json"
           ],
           "ok": true,
           "out": "{ \"version\": 1 }",
@@ -1227,7 +1227,7 @@
             "main"
           ],
           "ok": true,
-          "out": "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7",
+          "out": "cfc5652efb9e8d1570a691b89ded2511a5c401b9",
           "tree": "35b65261d334bddb"
         },
         {
@@ -1240,7 +1240,7 @@
             "run/one"
           ],
           "ok": true,
-          "out": "2bcdae86b161b13e97620f8ba2e1084ce41d3e27",
+          "out": "5d06a7beec4cc1f83d891cd785db9163d8da48f0",
           "tree": "35b65261d334bddb"
         },
         {
@@ -1253,7 +1253,7 @@
             "main"
           ],
           "ok": true,
-          "out": "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7",
+          "out": "cfc5652efb9e8d1570a691b89ded2511a5c401b9",
           "tree": "35b65261d334bddb"
         },
         {
@@ -1266,7 +1266,7 @@
             "run/one"
           ],
           "ok": true,
-          "out": "2bcdae86b161b13e97620f8ba2e1084ce41d3e27",
+          "out": "5d06a7beec4cc1f83d891cd785db9163d8da48f0",
           "tree": "35b65261d334bddb"
         },
         {
@@ -1279,7 +1279,7 @@
             "refs/heads/run/one"
           ],
           "ok": true,
-          "out": "2bcdae86b161b13e97620f8ba2e1084ce41d3e27",
+          "out": "5d06a7beec4cc1f83d891cd785db9163d8da48f0",
           "tree": "35b65261d334bddb"
         },
         {
@@ -1303,7 +1303,7 @@
             "run/one"
           ],
           "ok": true,
-          "out": "Deleted branch run/one (was 2bcdae8).",
+          "out": "Deleted branch run/one (was 5d06a7b).",
           "tree": "35b65261d334bddb"
         },
         {
@@ -1319,7 +1319,7 @@
             "--format=%H %s"
           ],
           "ok": true,
-          "out": "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7 one: merge run/one",
+          "out": "cfc5652efb9e8d1570a691b89ded2511a5c401b9 one: merge run/one",
           "tree": "35b65261d334bddb"
         },
         {
@@ -1331,8 +1331,8 @@
             "-M",
             "--no-color",
             "--no-ext-diff",
-            "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7^1",
-            "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7"
+            "cfc5652efb9e8d1570a691b89ded2511a5c401b9^1",
+            "cfc5652efb9e8d1570a691b89ded2511a5c401b9"
           ],
           "ok": true,
           "out": "diff --git a/docs/backlog/stories/one.md b/docs/backlog/done/one.md\nsimilarity index 100%\nrename from docs/backlog/stories/one.md\nrename to docs/backlog/done/one.md\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\ndiff --git a/work/one-2.md b/work/one-2.md\nnew file mode 100644\nindex 0000000..51ac849\n--- /dev/null\n+++ b/work/one-2.md\n@@ -0,0 +1 @@\n+one phase 2\n",
@@ -1344,7 +1344,7 @@
           "args": [
             "rev-list",
             "--count",
-            "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7^1..6f82623df4ecc9cf9766a55323afd6e5e0c46ad7^2"
+            "cfc5652efb9e8d1570a691b89ded2511a5c401b9^1..cfc5652efb9e8d1570a691b89ded2511a5c401b9^2"
           ],
           "ok": true,
           "out": "3\n",
@@ -1361,8 +1361,8 @@
             "-M",
             "--no-ext-diff",
             "--no-color",
-            "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7^1",
-            "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7"
+            "cfc5652efb9e8d1570a691b89ded2511a5c401b9^1",
+            "cfc5652efb9e8d1570a691b89ded2511a5c401b9"
           ],
           "ok": true,
           "out": "diff --git a/docs/backlog/stories/one.md b/docs/backlog/done/one.md\nsimilarity index 100%\nrename from docs/backlog/stories/one.md\nrename to docs/backlog/done/one.md\ndiff --git a/work/one-1.md b/work/one-1.md\nnew file mode 100644\nindex 0000000..423817c\n--- /dev/null\n+++ b/work/one-1.md\n@@ -0,0 +1 @@\n+one phase 1\ndiff --git a/work/one-2.md b/work/one-2.md\nnew file mode 100644\nindex 0000000..51ac849\n--- /dev/null\n+++ b/work/one-2.md\n@@ -0,0 +1 @@\n+one phase 2\n",
@@ -1388,8 +1388,8 @@
             "--no-ext-diff",
             "--color=always",
             "--color-moved=zebra",
-            "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7^1",
-            "6f82623df4ecc9cf9766a55323afd6e5e0c46ad7"
+            "cfc5652efb9e8d1570a691b89ded2511a5c401b9^1",
+            "cfc5652efb9e8d1570a691b89ded2511a5c401b9"
           ],
           "ok": true,
           "out": "\u001b[1mdiff --git a/docs/backlog/stories/one.md b/docs/backlog/done/one.md\u001b[m\n\u001b[1msimilarity index 100%\u001b[m\n\u001b[1mrename from docs/backlog/stories/one.md\u001b[m\n\u001b[1mrename to docs/backlog/done/one.md\u001b[m\n\u001b[1mdiff --git a/work/one-1.md b/work/one-1.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..423817c\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/work/one-1.md\u001b[m\n\u001b[36m@@ -0,0 +1 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32mone phase 1\u001b[m\n\u001b[1mdiff --git a/work/one-2.md b/work/one-2.md\u001b[m\n\u001b[1mnew file mode 100644\u001b[m\n\u001b[1mindex 0000000..51ac849\u001b[m\n\u001b[1m--- /dev/null\u001b[m\n\u001b[1m+++ b/work/one-2.md\u001b[m\n\u001b[36m@@ -0,0 +1 @@\u001b[m\n\u001b[32m+\u001b[m\u001b[32mone phase 2\u001b[m\n",

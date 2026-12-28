@@ -17,7 +17,7 @@
  *
  * Raw test runs. `tsx --test` or `node --test` (also through `npx`) whose
  * output reaches the transcript: a failure prints every assertion's whole
- * input, such as a solver program under `assert.match`. `npm test -- FILE`
+ * input, such as a long text under `assert.match`. `npm test -- FILE`
  * prints a capped footer and saves the full output to tmp/logs/test-last.log.
  * Allowed: piped into another command (`| grep -E '^# (pass|fail)'`) or
  * redirected to a file.

@@ -177,7 +177,7 @@ describe("run-queue single story", () => {
   it("writes no other story's record when it orders the stories under way", async () => {
     const w = world(["alpha", "beta", "gamma"]);
     putStory(w.root, storyOf("gamma", { status: "running" }), { phases: ["1"], phase: "1" });
-    putStory(w.root, storyOf("beta", { status: "planned" }), { phases: ["1"], phase: "1", held: { by: "gamma", paths: ["docs/grammar/"], why: "overlaps", at: "2026-12-05" } });
+    putStory(w.root, storyOf("beta", { status: "planned" }), { phases: ["1"], phase: "1", held: { by: "gamma", paths: ["docs/guide/"], why: "overlaps", at: "2026-12-05" } });
     const exit = await new QueueRun(w.deps, { resume: false, single: "alpha" }).run();
     assert.equal(exit, 0);
     assert.equal(w.story("beta").takenUp, undefined, "a held story waiting elsewhere gets no takenUp here");

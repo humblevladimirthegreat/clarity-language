@@ -359,7 +359,7 @@ export const LANDING_PROJECT: ProjectSettings = parseProjectSettings(
 
 /** The settings file of a scene's checkout, whose new worktrees get what this repo's do. */
 export const WORKTREE_SETTINGS_FILE: Record<string, string> = {
-  [PROJECT_SETTINGS_FILE]: JSON.stringify({ version: 1, name: "scene", worktrees: { link: ["node_modules", ".venv"], copy: ["tmp/cache", "tmp/state"], make: ["tmp/scratch"], unitLeaves: ["tmp/state/verify-baseline.json", "tmp/state/engine-diff.json", "tmp/state/*/", "tmp/state/*.jsonl"] }, checks: { full: { command: ["make"] } } }),
+  [PROJECT_SETTINGS_FILE]: JSON.stringify({ version: 1, name: "scene", worktrees: { link: ["node_modules", ".venv"], copy: ["tmp/cache", "tmp/state"], make: ["tmp/scratch"], unitLeaves: ["tmp/state/verify-baseline.json", "tmp/state/compare.json", "tmp/state/*/", "tmp/state/*.jsonl"] }, checks: { full: { command: ["make"] } } }),
 };
 
 /** Writes `result` where a check of the scene was asked to leave its own (`{result}`), as a project's check does. */

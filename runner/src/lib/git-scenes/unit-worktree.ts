@@ -135,7 +135,7 @@ export const SCENES = defineScenes("unit-worktree", {
       s.write({
         ...Object.fromEntries(["run-a", "run-b"].flatMap((run) => Object.entries(WORKTREE_SETTINGS_FILE).map(([path, settings]) => [`${run}/${path}`, settings]))),
         "run-a/tmp/state/verify-baseline.json": '{"run":true}',
-        "run-a/tmp/state/engine-diff.json": '{"run":true}',
+        "run-a/tmp/state/compare.json": '{"run":true}',
         "run-a/tmp/state/other.json": '{"run":true}',
         "run-a/tmp/cache/eslint": "run cache",
         // What the runner's `npm ci` leaves: packages of run-b's own.
@@ -170,7 +170,7 @@ export const SCENES = defineScenes("unit-worktree", {
           link: lstatSync(join(p, "node_modules")).isSymbolicLink() ? readlinkSync(join(p, "node_modules")) : null,
           venv: existsSync(join(p, ".venv")),
           scratch: statSync(join(p, "tmp", "scratch")).isDirectory(),
-          ...Object.fromEntries(["tmp/cache/eslint", "tmp/state/other.json", "tmp/state/verify-baseline.json", "tmp/state/engine-diff.json", "tmp/state/full-runs.jsonl", "tmp/state/unit-fork.json"].map((rel) => [rel, file(rel)])),
+          ...Object.fromEntries(["tmp/cache/eslint", "tmp/state/other.json", "tmp/state/verify-baseline.json", "tmp/state/compare.json", "tmp/state/full-runs.jsonl", "tmp/state/unit-fork.json"].map((rel) => [rel, file(rel)])),
           fullRuns: existsSync(join(p, "tmp", "state", "full-runs")),
         };
       };
@@ -376,12 +376,12 @@ export const SCENES = defineScenes("unit-worktree", {
       };
     },
   },
-  /** `add U1` through the CLI, with a baseline and an `engine-diff` record of another tree in main's `tmp/state/`. */
+  /** `add U1` through the CLI, with a baseline and a `compare` record of another tree in main's `tmp/state/`. */
   cliAdd: {
     repo: CHECKOUT,
     setup: (s) => {
       untracked(s);
-      s.write({ "tmp/state/engine-diff.json": JSON.stringify({ head: "b".repeat(40) }) });
+      s.write({ "tmp/state/compare.json": JSON.stringify({ head: "b".repeat(40) }) });
     },
     ignore: [WORKTREES],
     run: ({ root, clean }) => cli(withGitDirs(root, clean.gitRaw), root, "add", "U1"),

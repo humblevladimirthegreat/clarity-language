@@ -9,7 +9,7 @@
  * from the checkout it forks from it gets what the project's settings say (`worktrees`, seed-worktree.ts), less the
  * `unitLeaves`: records that may still be written, which a unit reads from its parent checkout when its first check
  * needs them, and what is that checkout's alone. It also gets `tmp/state/unit-fork.json`,
- * `{"head": "<sha>"}`: the commit it forked from, which `verify` and `engine-diff` read (the executor
+ * `{"head": "<sha>"}`: the commit it forked from, which the project's checks read (the executor
  * commits in the worktree, so its HEAD is not the fork).
  *
  * Every command takes plain IDs and finds the key from the checkout it runs in. Works from the main
@@ -27,7 +27,7 @@ import { clip } from "./lib/clip.ts";
 import { readUntracked } from "./lib/git-files.ts";
 import { cleanGit, endTrimmed, type GitResult, type GitRun } from "./lib/git-run.ts";
 import { readStatus, type StatusEntry, statusLines } from "./lib/git-status.ts";
-import { holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
+import { holdReadLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
 import { processCwds } from "./lib/machine-load-checkouts.ts";
 import { matchesAny } from "./lib/path-patterns.ts";
 import { commandText, fillCommand } from "./lib/project-checks.ts";
@@ -458,8 +458,8 @@ export const cli = defineCli({
         "its worktree forked (unit-fork.json), so a commit of the current branch that a rebase changed is not picked again.\n" +
         "Refuses uncommitted changes to tracked files and, before picking any commit, a pending commit that touches a\n" +
         "`*.generated.ts` file (the merged branch regenerates those). Stops at the first conflict, names the files, and\n" +
-        "leaves the cherry-pick to resolve or abort. First it takes the recall lock (shared), so it waits for a running\n" +
-        "`english-helper-recall --check` and never changes the files that check reads.",
+        "leaves the cherry-pick to resolve or abort. First it takes the read lock (shared), so it waits for a running\n" +
+        "check of the project's that holds it and never changes the files that check reads.",
       flags: {
         generate: {
           type: "string",
@@ -595,7 +595,7 @@ export async function main(argv: readonly string[], cwd = process.cwd(), io: Cli
       const { generate, trailer } = parsed.flags;
       if (trailer !== undefined && generate === undefined) cli.refuse("--trailer goes with --generate", io);
       const checkout = checkoutRoot(cwd, gitRun);
-      await holdRecallLock(checkout, { shared: true });
+      await holdReadLock(checkout, { shared: true });
       const before = git(checkout, ["rev-parse", "HEAD"], gitRun);
       const result = mergeUnits(cwd, parsed.args.ID, gitRun);
       for (const { id, commits } of result.picked) console.log(`${id}: ${commits} commit(s) picked`);

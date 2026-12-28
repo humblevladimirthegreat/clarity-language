@@ -61,7 +61,7 @@ export const AGENT_DECISIONS_LEDGER = `${BACKLOG}/agent-decisions.tsv`;
 export const PLANS_ROOT = `${PLANS}/`;
 /** Folders whose files move between subfolders: named by backtick filename, never linked. */
 export const NO_LINK_ROOTS = [BACKLOG_ROOT, PLANS_ROOT] as const;
-/** Editor notes: no build job reads them, and grammar pages never name them. */
+/** Editor notes: no build job reads them, and no page the project publishes names them. */
 export const EDITOR_NOTE_ROOTS = ["docs/meta/", "runner/docs/", BACKLOG_ROOT, PLANS_ROOT] as const;
 
 const slash = (rel: string): string => rel.replace(/\\/g, "/").replace(/^\.\//, "");

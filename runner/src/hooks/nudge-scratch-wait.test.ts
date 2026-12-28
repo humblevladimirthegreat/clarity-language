@@ -93,7 +93,7 @@ describe("nudge-scratch-wait", () => {
     for (const command of [
       "for r in 1 2; do npx tsx tmp/scratch/sweep.ts seed$r > tmp/scratch/$r.log 2>&1 & done; wait; cat tmp/scratch/*.log",
       "npx tsx tmp/scratch/sweep.ts > tmp/scratch/out.txt 2>&1 && tail -5 tmp/scratch/out.txt",
-      "npm run round-trip > tmp/scratch/out.txt 2>&1 & node tmp/scratch/a.mjs",
+      "npm run replay > tmp/scratch/out.txt 2>&1 & node tmp/scratch/a.mjs",
       "echo 'node tmp/scratch/a.mjs &'",
     ]) {
       assert.equal(detachesScratchScript(command), false, command);

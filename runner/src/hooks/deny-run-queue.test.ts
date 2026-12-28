@@ -31,7 +31,7 @@ describe("deny-run-queue", () => {
       "npm run run-queue -- --stop",
       "npm run run-queue -- --reload",
       "nohup npm run run-queue -- --stories 3 > tmp/logs/q.log 2>&1 &",
-      "cd /workspaces/clarity-language && npm run run-queue",
+      "cd /workspaces/project && npm run run-queue",
       "pnpm run run-queue",
       "yarn run-queue",
       "npx tsx runner/src/run-queue.ts",
@@ -225,7 +225,7 @@ describe("deny-run-queue", () => {
     for (const command of [
       "node --import tsx runner/src/runner-ui.ts --read-only",
       "node --import tsx runner/src/runner-ui.ts --port 0 --read-only --idle-exit 60 --verbose",
-      "node --import tsx ./runner/src/runner-ui.ts --read-only --root /workspaces/clarity-language",
+      "node --import tsx ./runner/src/runner-ui.ts --read-only --root /workspaces/project",
       " node --import tsx runner/src/runner-ui.ts --read-only ",
       "npm run runner-ui -- --read-only",
       "npm run -s runner-ui -- --read-only --port 4790",
@@ -287,7 +287,7 @@ describe("deny-run-queue", () => {
       "a second command, a redirect, a substitution or an assignment": [
         "node --import tsx runner/src/runner-ui.ts --read-only && npm run runner-ui",
         "node --import tsx runner/src/runner-ui.ts --read-only; echo started",
-        "cd /workspaces/clarity-language && node --import tsx runner/src/runner-ui.ts --read-only",
+        "cd /workspaces/project && node --import tsx runner/src/runner-ui.ts --read-only",
         "npm run runner-ui -- --read-only | tee tmp/logs/ui.log",
         "npm run runner-ui -- --read-only &",
         "npm run runner-ui -- --read-only || true",

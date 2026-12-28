@@ -107,7 +107,7 @@ function flagsFolder(): Record<string, string> {
     "gggg7777.jsonl": gappedTranscript(),
     "ffff5555.jsonl": transcript([bash("ls")]),
     ...subagent("ffff5555", "w1w1w1", "Unit W1", "worker", [
-      bash("npm run verify -- --changed", "verify: FAIL\nfailed: grammar rows"),
+      bash("npm run verify -- --changed", "verify: FAIL\nfailed: example rows"),
       bash("cd /repo && npm run verify -- --changed 2>&1 | tail -5", "verify: PASS"),
       bash("npm run verify -- --changed", "verify: PASS"),
       { name: "Edit", input: { file_path: "src/a.ts", old_string: "a", new_string: "b" }, result: "ok" },

@@ -361,7 +361,7 @@ function parkBlocks(backlog: Backlog, story: Story): Block[] {
 
 /**
  * Whether `story` is ready (`runner/docs/backlog.md#ready-and-next`), or each block with its kind and, as its text,
- * a reason in the shape of the `next --explain` log, without its `blocked` lead (`after grammar-tables-numbers (todo)`,
+ * a reason in the shape of the `next --explain` log, without its `blocked` lead (`after rule-tables-numbers (todo)`,
  * `epic refining`); an `after` block names its story as `on`.
  */
 export function readiness(backlog: Backlog, story: Story): Readiness {

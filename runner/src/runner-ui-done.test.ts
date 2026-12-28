@@ -107,7 +107,7 @@ describe("the Done panel's rows", () => {
     assert.match(cells[4]!.title!, /^\$16\.00 \(1 step unpriced\)$/, "the dollars go in the cost's title");
     assert.equal(cells[5]!.title, "code +1,500 −300, 12 moved\ngenerated +328 −12, 0 moved", "the merge's lines by kind in the title");
     assert.equal(cells[7]!.title, "heavy lock: 1m00s\ntest slots: 5s\nmerge lock: 3s");
-    assert.equal(cells[8]!.title, "exclusive (builds, full test runs, engine-diff, npm ci): 2m00s\nshared (scoped checks, each counted): 3m00s");
+    assert.equal(cells[8]!.title, "exclusive (builds, full test runs, installs): 2m00s\nshared (scoped checks, each counted): 3m00s");
     assert.equal(cells[11]!.title, "1,800 lines added + removed (generated left out) / $16.00 (1 step unpriced)", "L/$ counts every kind but generated");
     assert.equal(row.label, null);
   });

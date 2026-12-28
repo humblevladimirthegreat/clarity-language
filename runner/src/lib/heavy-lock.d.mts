@@ -78,8 +78,8 @@ export function holdHeavyLock(root: string, options?: HoldOptions & { run?: GitR
  * slot to take, else re-runs the script under the first test slot that frees and exits with its code.
  */
 export function holdTestSlot(root: string, options?: Omit<HoldOptions, "shared"> & { run?: GitRun }): Promise<void>;
-export function recallLockPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
-export function holdRecallLock(root: string, options?: HoldOptions): Promise<void>;
+export function readLockPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
+export function holdReadLock(root: string, options?: HoldOptions): Promise<void>;
 export function harnessLockPath(root: string, name: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 export function holdHarnessLock(root: string, name: string, options?: { shared?: boolean }): Promise<void>;
 export function recordHarnessRun(file: string, args?: string[], proc?: HarnessRunProcess): void;

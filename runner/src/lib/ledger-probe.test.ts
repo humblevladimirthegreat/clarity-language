@@ -17,14 +17,14 @@ const parsed = (text: string): Probe => {
 
 describe("parseProbe", () => {
   it("parses each clause kind, an agent limit, and keeps the field's trimmed text", () => {
-    const text = "`agent style-editor` or `hook deny-prettier` or `bash /engine-diff/` or `worker: read docs/grammar/**/*.md` or `edit scripts/*.ts` or `report /continuation/i`";
+    const text = "`agent copy-editor` or `hook deny-prettier` or `bash /compare/` or `worker: read docs/guide/**/*.md` or `edit scripts/*.ts` or `report /continuation/i`";
     assert.deepEqual(parsed(` ${text} `), {
       text,
       clauses: [
-        { kind: "agent", text: "agent style-editor", agentType: null, type: "style-editor" },
+        { kind: "agent", text: "agent copy-editor", agentType: null, type: "copy-editor" },
         { kind: "hook", text: "hook deny-prettier", agentType: null, name: "deny-prettier" },
-        { kind: "bash", text: "bash /engine-diff/", agentType: null, regex: /engine-diff/ },
-        { kind: "read", text: "worker: read docs/grammar/**/*.md", agentType: "worker", glob: "docs/grammar/**/*.md" },
+        { kind: "bash", text: "bash /compare/", agentType: null, regex: /compare/ },
+        { kind: "read", text: "worker: read docs/guide/**/*.md", agentType: "worker", glob: "docs/guide/**/*.md" },
         { kind: "edit", text: "edit scripts/*.ts", agentType: null, glob: "scripts/*.ts" },
         { kind: "report", text: "report /continuation/i", agentType: null, regex: /continuation/i },
       ],
@@ -44,7 +44,7 @@ describe("parseProbe", () => {
       ["`worker: agent planner`", /an `agent` clause takes no agent limit/],
       ["`agent`", /`agent` needs one agent type/],
       ["`hook two words`", /`hook` needs one hook name/],
-      ["`bash engine-diff`", /`bash` needs `\/<regex>\/`/],
+      ["`bash compare`", /`bash` needs `\/<regex>\/`/],
       ["`report /x/g`", /`report` needs `\/<regex>\/`/],
       ["`bash /(unclosed/`", /the regex does not compile/],
       ["`read`", /`read` needs a glob/],
@@ -66,14 +66,14 @@ const EVIDENCE: ProbeEvidence = {
     { hook: "read-cap", agentType: null },
   ],
   bash: [
-    { command: "cd /wt && npm run engine-diff -- --diff", agentType: "worker" },
+    { command: "cd /wt && npm run compare -- --diff", agentType: "worker" },
     { command: "npm run verify -- --changed", agentType: "conductor" },
   ],
   reads: [
-    { path: "docs/grammar/verbs.md", agentType: "worker" },
+    { path: "docs/guide/verbs.md", agentType: "worker" },
     { path: "runner/src/token-report.mjs", agentType: "conductor" },
   ],
-  edits: [{ path: "src/parse/lexer.ts", agentType: "worker" }],
+  edits: [{ path: "src/text/lexer.ts", agentType: "worker" }],
   reportLines: ["- **Outcome:** done", "*Inefficient:* a continuation re-read the brief"],
 };
 
@@ -86,19 +86,19 @@ describe("matchProbe", () => {
       ["`agent planner`", []],
       ["`hook deny-prettier`", ["hook deny-prettier (worker) (×2)"]],
       ["`hook deny-edit`", []],
-      ["`bash /engine-diff/`", ["bash (worker): cd /wt && npm run engine-diff -- --diff"]],
-      ["`bash /round-trip/`", []],
+      ["`bash /compare/`", ["bash (worker): cd /wt && npm run compare -- --diff"]],
+      ["`bash /replay/`", []],
       ["`bash /VERIFY/i`", ["bash (conductor): npm run verify -- --changed"]],
-      ["`read docs/grammar/**/*.md`", ["read (worker): docs/grammar/verbs.md"]],
+      ["`read docs/guide/**/*.md`", ["read (worker): docs/guide/verbs.md"]],
       ["`read docs/meta/*.md`", []],
-      ["`edit src/**/*.ts`", ["edit (worker): src/parse/lexer.ts"]],
-      ["`edit docs/grammar/**`", []],
+      ["`edit src/**/*.ts`", ["edit (worker): src/text/lexer.ts"]],
+      ["`edit docs/guide/**`", []],
       ["`report /continuation/`", ["report: *Inefficient:* a continuation re-read the brief"]],
       ["`report /heavy lock/`", []],
-      ["`agent planner` or `edit src/**/*.ts` or `agent worker`", ["edit (worker): src/parse/lexer.ts", "agent worker"]],
+      ["`agent planner` or `edit src/**/*.ts` or `agent worker`", ["edit (worker): src/text/lexer.ts", "agent worker"]],
       ["`agent planner` or `hook deny-edit`", []],
-      ["`worker: bash /engine-diff/`", ["bash (worker): cd /wt && npm run engine-diff -- --diff"]],
-      ["`conductor: bash /engine-diff/`", []],
+      ["`worker: bash /compare/`", ["bash (worker): cd /wt && npm run compare -- --diff"]],
+      ["`conductor: bash /compare/`", []],
       ["`worker: bash /verify/`", []],
       ["`conductor: read **/*.mjs`", ["read (conductor): runner/src/token-report.mjs"]],
       ["`worker: read **/*.mjs`", []],

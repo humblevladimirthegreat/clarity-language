@@ -21,11 +21,11 @@ const call = (tokens: number): string => JSON.stringify({ type: "assistant", mes
  * results in characters: a large Read, then the four small lookups of a chain.
  */
 const replay: [string, object, number][] = [
-  ["Read", { file_path: "docs/grammar/beginner/compounds.md", offset: 14, limit: 132 }, 10736],
-  ["Bash", { command: String.raw`sed -n 1,35p docs/grammar/intermediate/viewpoint.md | sed -n '/read-by/,/-->/p'; sed -n 43,75p docs/grammar/intermediate/viewpoint.md; echo ----; sed -n 363,380p docs/grammar/intermediate/viewpoint.md` }, 5720],
-  ["Bash", { command: String.raw`sed -n 1,20p docs/grammar/advanced/tail-suffixes.md | sed -n '/read-by/,/-->/p'; sed -n 27,91p docs/grammar/advanced/tail-suffixes.md` }, 4329],
-  ["Bash", { command: String.raw`grep -n '| D-40 \|role-reach-at-the-front' docs/meta/design-decisions.md | head -3; grep -n '^### Role reach at the front' -A4 docs/meta/design-decisions.md | cut -c1-500` }, 1074],
-  ["Bash", { command: String.raw`grep -rn "role-parts.md#reach\b\|role-parts.md#reach\"" src/grammar | head; grep -rn "roles.md#one-time-or-a-practice" src/grammar | head; grep -rn "compound-families.md#which-family-is-this\|compound-families.md#decision-order" src/grammar | head` }, 2756],
+  ["Read", { file_path: "docs/guide/first/compounds.md", offset: 14, limit: 132 }, 10736],
+  ["Bash", { command: String.raw`sed -n 1,35p docs/guide/later/viewpoint.md | sed -n '/read-by/,/-->/p'; sed -n 43,75p docs/guide/later/viewpoint.md; echo ----; sed -n 363,380p docs/guide/later/viewpoint.md` }, 5720],
+  ["Bash", { command: String.raw`sed -n 1,20p docs/guide/later/tail-suffixes.md | sed -n '/read-by/,/-->/p'; sed -n 27,91p docs/guide/later/tail-suffixes.md` }, 4329],
+  ["Bash", { command: String.raw`grep -n '| D-40 \|role-reach-at-the-front' docs/meta/decisions.md | head -3; grep -n '^### Role reach at the front' -A4 docs/meta/decisions.md | cut -c1-500` }, 1074],
+  ["Bash", { command: String.raw`grep -rn "role-parts.md#reach\b\|role-parts.md#reach\"" src/forms | head; grep -rn "roles.md#one-time-or-a-practice" src/forms | head; grep -rn "compound-families.md#which-family-is-this\|compound-families.md#decision-order" src/forms | head` }, 2756],
 ];
 
 /**
@@ -34,18 +34,18 @@ const replay: [string, object, number][] = [
  * of calls 27 to 35 came after it.
  */
 const p4: [string, object, number][] = [
-  ["Bash", { command: `grep -n "poolClaim" src/interpret/*.ts | grep -v test | head -20` }, 6234],
-  ["Bash", { command: `grep -n "aside" docs/meta/interpreter.md | cut -c1-420` }, 3338],
-  ["Bash", { command: "sed -n 60,160p src/interpret/types.ts; sed -n 326,362p src/interpret/translate.ts" }, 7359],
-  ["Bash", { command: `grep -n -B3 -A40 "export type SolveEntry" src/grammar/types.ts` }, 4466],
+  ["Bash", { command: `grep -n "poolClaim" src/agent/*.ts | grep -v test | head -20` }, 6234],
+  ["Bash", { command: `grep -n "aside" docs/meta/reader.md | cut -c1-420` }, 3338],
+  ["Bash", { command: "sed -n 60,160p src/agent/types.ts; sed -n 326,362p src/agent/translate.ts" }, 7359],
+  ["Bash", { command: `grep -n -B3 -A40 "export type SolveEntry" src/forms/types.ts` }, 4466],
   ["Bash", { command: `grep -rn "noRule" src scripts --include='*.ts' -l | head` }, 2692],
-  ["Bash", { command: String.raw`grep -n "\bmatch(\|matchClaims" src/interpret/solve.ts` }, 2435],
-  ["Bash", { command: `sed -n 11,66p src/grammar/spans/core.ts; grep -n "excepted" src/grammar/spans/core.ts` }, 6935],
-  ["Bash", { command: "npm run -s procedure -- grammar-tables#verdicts 2>&1 | sed -n 1,14p" }, 5440],
-  ["Bash", { command: "node scripts/reading.mjs 'zodozel g(gerulol) vowurol.'" }, 2593],
-  ["Bash", { command: `grep -n "export function gTerm" -A28 src/interpret/read-terms.ts` }, 2727],
-  ["Bash", { command: "sed -n 84,135p src/interpret/solve-questions.ts | cut -c1-330" }, 4154],
-  ["Write", { file_path: "src/interpret/translate.ts" }, 199],
+  ["Bash", { command: String.raw`grep -n "\bmatch(\|matchClaims" src/agent/solve.ts` }, 2435],
+  ["Bash", { command: `sed -n 11,66p src/forms/spans/core.ts; grep -n "excepted" src/forms/spans/core.ts` }, 6935],
+  ["Bash", { command: "npm run -s procedure -- rule-tables#verdicts 2>&1 | sed -n 1,14p" }, 5440],
+  ["Bash", { command: "node scripts/query.mjs 'a line of text.'" }, 2593],
+  ["Bash", { command: `grep -n "export function gTerm" -A28 src/agent/read-terms.ts` }, 2727],
+  ["Bash", { command: "sed -n 84,135p src/agent/solve-questions.ts | cut -c1-330" }, 4154],
+  ["Write", { file_path: "src/agent/translate.ts" }, 199],
 ];
 
 /**
@@ -119,7 +119,7 @@ describe("context-threshold", () => {
     try {
       const context = () => 10_000;
       assert.equal(due(input({ agent_id: "a1", agent_type: "worker" }), owner, dir, context), null);
-      assert.equal(due(input({ agent_id: "a2", agent_type: "style-editor" }), owner, dir, context), null);
+      assert.equal(due(input({ agent_id: "a2", agent_type: "copy-editor" }), owner, dir, context), null);
       assert.equal(due(input(), {}, dir, context), null);
       // Nor when the context is unknown, or there is no transcript to read it from.
       assert.equal(due(input(), owner, dir, () => null), null);
@@ -269,7 +269,7 @@ describe("context-threshold", () => {
 
   it("leaves an owner's opening out of the chain, as in the three opening calls of a phase owner", () => {
     const opening: [string, object, number][] = [
-      ["Read", { file_path: "/workspaces/clarity-language/tmp/state/queues/launches/my-story-phase-owner-p1-ad56a725.prompt.md" }, 600],
+      ["Read", { file_path: "/workspaces/project/tmp/state/queues/launches/my-story-phase-owner-p1-ad56a725.prompt.md" }, 600],
       ["Bash", { command: "npm run -s procedure -- conducting own-phase" }, 4000],
       ["Bash", { command: "wc -l /home/u/.claude/projects/p/s1/tool-results/b44e7j0w8.txt" }, 80],
     ];
@@ -309,7 +309,7 @@ describe("context-threshold", () => {
         assert.equal(chainDue(leaf(type, id), dir, chain), CHAIN_TEXT, `${id}'s ${LEAF_OPENING}th call`);
         assert.equal(chainDue(leaf(type, id), dir, chain), null, `${id} not again at once`);
       }
-      for (let call = 1; call <= 2 * LEAF_OPENING; call++) assert.equal(chainDue(leaf("style-editor", "e1"), dir, chain), null);
+      for (let call = 1; call <= 2 * LEAF_OPENING; call++) assert.equal(chainDue(leaf("copy-editor", "e1"), dir, chain), null);
       assert.equal(existsSync(markerPath(dir, "e1")), false, "a specialist keeps no marker");
     } finally {
       rmSync(dir, { recursive: true, force: true });

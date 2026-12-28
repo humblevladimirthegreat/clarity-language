@@ -3,15 +3,13 @@
   "name": "sample",
   "areas": {
     "language": [
-      "docs/grammar/",
-      "src/grammar/",
-      "src/parse/"
+      "docs/guide/",
+      "src/forms/"
     ],
     "engine": [
-      "src/interpret/"
+      "src/agent/"
     ],
     "learner": [
-      "docs/grammar/.vitepress/",
       "src/tts/"
     ],
     "workflow": [

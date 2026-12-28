@@ -125,7 +125,7 @@ export const runLineSchema = z.looseObject({
   heavy_wait_ms: z.number().optional(),
   /** The test-slot wait of the session's checkout and its unit worktrees (`testWaitMs`), as `heavy_wait_ms` is the heavy lock's. */
   test_wait_ms: z.number().optional(),
-  /** The heavy lock held exclusive by the session's checkout and its unit worktrees (`heavyHeldMs`): builds, full test runs, `engine-diff`, `npm ci`. */
+  /** The heavy lock held exclusive by the session's checkout and its unit worktrees (`heavyHeldMs`): builds, full test runs, installs. */
   heavy_held_ms: z.number().optional(),
   /** Their checkout's lock held shared (`sharedHeldMs`): the scoped checks, each counted, even side by side. */
   shared_held_ms: z.number().optional(),

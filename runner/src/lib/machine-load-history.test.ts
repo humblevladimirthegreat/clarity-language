@@ -33,7 +33,7 @@ describe("isHeavyCommand", () => {
       "npm run verify -- --baseline --reuse",
       "npm test -- runner/src/lib/machine-load-history.test.ts",
       "npm test -- src/a.test.ts --test-name-pattern=x",
-      "npm run round-trip",
+      "npm run replay",
       "npm run verify-foo",
       "npm run build-cache",
       'echo "npm run build"',

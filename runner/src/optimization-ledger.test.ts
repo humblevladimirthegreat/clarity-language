@@ -71,12 +71,12 @@ const FIXTURE = page(
   ],
   [
     entry("OPT-001 Trim outlines", "trial", {
-      Runs: "\n  - lexicon-review 2026-12-02: held, 40 fewer outline calls\n  - grammar-map 2026-12-03: unclear, too few workers",
+      Runs: "\n  - word-review 2026-12-02: held, 40 fewer outline calls\n  - page-map 2026-12-03: unclear, too few workers",
     }),
-    entry("OPT-002 Cache the sweep", "kept", { Tier: "user-applied", Applied: "2026-11-20, `def5678`, by hand", Probe: "`worker: bash /engine-diff/` or `hook deny-prettier`" }),
+    entry("OPT-002 Cache the sweep", "kept", { Tier: "user-applied", Applied: "2026-11-20, `def5678`, by hand", Probe: "`worker: bash /compare/` or `hook deny-prettier`" }),
     entry("OPT-003 Batch probes", "deferred: until a plan runs more than 20 probes"),
     entry("OPT-004 Shorter digests", "reverted `1234abc` 2026-12-03: workers broke the reserved list"),
-    entry("OPT-005 Skip round-trip", "`regressed`"),
+    entry("OPT-005 Skip replay", "`regressed`"),
     entry("OPT-006 Old outline trim", "superseded by OPT-001"),
   ],
 );
@@ -127,8 +127,8 @@ describe("parseLedger", () => {
     assert.deepEqual(
       opt1!.runs.map(({ plan, date, verdict, evidence }) => ({ plan, date, verdict, evidence })),
       [
-        { plan: "lexicon-review", date: "2026-12-02", verdict: "held", evidence: "40 fewer outline calls" },
-        { plan: "grammar-map", date: "2026-12-03", verdict: "unclear", evidence: "too few workers" },
+        { plan: "word-review", date: "2026-12-02", verdict: "held", evidence: "40 fewer outline calls" },
+        { plan: "page-map", date: "2026-12-03", verdict: "unclear", evidence: "too few workers" },
       ],
     );
     assert.deepEqual(
@@ -157,7 +157,7 @@ describe("parseLedger", () => {
     assert.deepEqual(openLines(ledger), [
       "OPT-001 trial: Trim outlines; watch: outline calls per worker in the token report",
       "OPT-003 deferred: until a plan runs more than 20 probes: Batch probes; watch: outline calls per worker in the token report",
-      "OPT-005 regressed: Skip round-trip; watch: outline calls per worker in the token report",
+      "OPT-005 regressed: Skip replay; watch: outline calls per worker in the token report",
       "opportunity double-build: 600k per run, 2 retros, 1.2M in total; fix size: small, one script",
     ]);
     assert.deepEqual(opportunityLines(ledger), [
@@ -185,7 +185,7 @@ describe("parseLedger", () => {
             entry("OPT-001 One", "deferred"),
             entry("OPT-002 Two", "reverted yesterday"),
             entry("OPT-003 Three", "superseded by OPT-009"),
-            entry("OPT-004 Four", "kept", { Runs: "\n  - lexicon-review: held" }),
+            entry("OPT-004 Four", "kept", { Runs: "\n  - word-review: held" }),
             entry("Five", "kept"),
           ],
         ),
@@ -232,7 +232,7 @@ describe("**Probe:**", () => {
 /** Runs sub-items with these verdicts, one a day from 2026-11-01. */
 const runs = (...verdicts: string[]) => verdicts.map((v, i) => `\n  - plan-${i} 2026-11-${String(i + 1).padStart(2, "0")}: ${v}, evidence`).join("");
 const idle = (n: number) => Array<string>(n).fill("not exercised");
-const PROBE = "`worker: bash /engine-diff/`";
+const PROBE = "`worker: bash /compare/`";
 
 describe("dormant", () => {
   it("parses `dormant (was …)` with its earlier status, and --open leaves it out", () => {
@@ -408,7 +408,7 @@ describe("triageLines", () => {
   const EVIDENCE: ProbeEvidence = {
     agentTypes: ["conductor", "worker"],
     hooks: [],
-    bash: Array.from({ length: 7 }, (_, i) => ({ command: `npm run engine-diff -- --diff ${i}`, agentType: "worker" })),
+    bash: Array.from({ length: 7 }, (_, i) => ({ command: `npm run compare -- --diff ${i}`, agentType: "worker" })),
     reads: [],
     edits: [{ path: "scripts/outline.ts", agentType: "worker" }],
     reportLines: [],
@@ -419,9 +419,9 @@ describe("triageLines", () => {
       entry("OPT-001 Trim outlines", "trial", { Probe: "`worker: edit scripts/*.ts`" }),
       entry("OPT-002 Cache the sweep", "kept", { Probe: "`agent worker`" }),
       entry("OPT-003 Batch probes", "deferred: until a plan runs more than 20 probes", { Probe: "`bash /reading\\.mjs probe/`" }),
-      entry("OPT-005 Skip round-trip", "regressed"),
-      entry("OPT-007 Scope engine-diff", "dormant (was trial)", { Probe: "`bash /engine-diff/`", Watch: "engine-diff runs per unit", Harm: "a unit misses a diff" }),
-      entry("OPT-008 Fewer style passes", "dormant (was deferred: a later retro finds another)", { Probe: "`agent style-editor`" }),
+      entry("OPT-005 Skip replay", "regressed"),
+      entry("OPT-007 Scope compare", "dormant (was trial)", { Probe: "`bash /compare/`", Watch: "compare runs per unit", Harm: "a unit misses a diff" }),
+      entry("OPT-008 Fewer style passes", "dormant (was deferred: a later retro finds another)", { Probe: "`agent copy-editor`" }),
     ],
   );
   const lines = triageLines(parseLedger(TRIAGE), EVIDENCE, "alpha");
@@ -441,25 +441,25 @@ describe("triageLines", () => {
       "- **Matched:**",
       "  - edit (worker): scripts/outline.ts",
       "",
-      "### OPT-005 Skip round-trip",
+      "### OPT-005 Skip replay",
       "",
       "- **Status:** regressed",
       "- **Watch:** outline calls per worker in the token report",
       "- **Harm:** workers miss a section",
       "- **Probe:** no probe",
       "",
-      "### OPT-007 Scope engine-diff",
+      "### OPT-007 Scope compare",
       "",
       "- **Status:** dormant (was trial)",
-      "- **Watch:** engine-diff runs per unit",
+      "- **Watch:** compare runs per unit",
       "- **Harm:** a unit misses a diff",
-      "- **Probe:** `bash /engine-diff/`",
+      "- **Probe:** `bash /compare/`",
       "- **Matched:**",
-      "  - bash (worker): npm run engine-diff -- --diff 0",
-      "  - bash (worker): npm run engine-diff -- --diff 1",
-      "  - bash (worker): npm run engine-diff -- --diff 2",
-      "  - bash (worker): npm run engine-diff -- --diff 3",
-      "  - bash (worker): npm run engine-diff -- --diff 4",
+      "  - bash (worker): npm run compare -- --diff 0",
+      "  - bash (worker): npm run compare -- --diff 1",
+      "  - bash (worker): npm run compare -- --diff 2",
+      "  - bash (worker): npm run compare -- --diff 3",
+      "  - bash (worker): npm run compare -- --diff 4",
       "  - … 2 more left out",
       "",
       "Ruled out by their probes:",
@@ -470,7 +470,7 @@ describe("triageLines", () => {
   });
 
   it("prints a dormant entry's status as the page writes it", () => {
-    const deferred = triageLines(parseLedger(TRIAGE), { ...EVIDENCE, agentTypes: ["style-editor"] }, "alpha");
+    const deferred = triageLines(parseLedger(TRIAGE), { ...EVIDENCE, agentTypes: ["copy-editor"] }, "alpha");
     assert.ok(deferred.includes("- **Status:** dormant (was deferred: a later retro finds another)"), deferred.join("\n"));
   });
 

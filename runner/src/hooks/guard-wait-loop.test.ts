@@ -18,12 +18,12 @@ const hook = join(root, "runner", "src", "hooks", "guard-wait-loop.mjs");
 describe("guard-wait-loop", () => {
   it("denies pgrep -f inside a loop or a -c shell", () => {
     for (const command of [
-      `timeout 590 bash -c 'while pgrep -f "scripts/engine-diff|scripts/sweep" >/dev/null; do sleep 10; done'`,
-      `while pgrep -f 'engine-diff -- --diff' > /dev/null; do sleep 15; done`,
-      `timeout 280 bash -c "until ! pgrep -f engine-diff; do sleep 5; done"`,
-      `until ! pgrep -af engine-diff; do sleep 5; done; tail -5 tmp/logs/engine-diff.log`,
+      `timeout 590 bash -c 'while pgrep -f "scripts/compare|scripts/sweep" >/dev/null; do sleep 10; done'`,
+      `while pgrep -f 'compare -- --diff' > /dev/null; do sleep 15; done`,
+      `timeout 280 bash -c "until ! pgrep -f compare; do sleep 5; done"`,
+      `until ! pgrep -af compare; do sleep 5; done; tail -5 tmp/logs/compare.log`,
       `cd /x && while pgrep -fl sweep; do sleep 5; done`,
-      `sh -c 'pgrep -f engine-diff && echo running'`,
+      `sh -c 'pgrep -f compare && echo running'`,
       `zsh -lc 'pgrep -f sweep'`,
       `while [ -n "$(pgrep -f sweep)" ]; do sleep 5; done`,
       `while true; do pgrep -f sweep || break; done`,
@@ -34,11 +34,11 @@ describe("guard-wait-loop", () => {
 
   it("lets a lone pgrep, a pgrep without -f, and loops without pgrep through", () => {
     for (const command of [
-      "pgrep -f engine-diff",
+      "pgrep -f compare",
       "pgrep -af 'scripts/sweep'",
       "while pgrep node; do sleep 5; done",
       "for f in a b; do echo $f; done",
-      "bash -c 'npm run engine-diff -- --diff'",
+      "bash -c 'npm run compare -- --diff'",
       "grep -n 'pgrep -f' runner/src/hooks/guard-wait-loop.mjs",
       "npm test -- runner/src/hooks/guard-wait-loop.test.ts",
       "cat > a.test.ts <<'EOF'\nwhile pgrep -f sweep; do sleep 5; done\nEOF",
@@ -72,7 +72,7 @@ describe("guard-wait-loop", () => {
     const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
     const log = join(dir, "fires.jsonl");
     try {
-      const command = "while pgrep -f engine-diff; do sleep 5; done";
+      const command = "while pgrep -f compare; do sleep 5; done";
       const input = JSON.stringify({ tool_input: { command }, session_id: "s1" });
       const out = execFileSync("node", [hook], { input, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: log } });
       assert.equal(JSON.parse(out).hookSpecificOutput.permissionDecision, "deny");

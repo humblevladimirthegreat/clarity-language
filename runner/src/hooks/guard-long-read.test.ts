@@ -110,7 +110,7 @@ describe("guard-long-read", () => {
 
 describe("guard-long-read: a saved tool output", () => {
   // The exact file_path of the decision-records C4 leaf's call 3.
-  const c4 = "/home/node/.claude/projects/-workspaces-clarity-language--claude-worktrees-decision-records/0d4c49fc-6d6e-4d39-ab0c-6ca279ec4128/tool-results/baula8ky4.txt";
+  const c4 = "/home/node/.claude/projects/-workspaces-project--claude-worktrees-decision-records/0d4c49fc-6d6e-4d39-ab0c-6ca279ec4128/tool-results/baula8ky4.txt";
   /** A temporary home holding C4's saved output path, with `lines` lines, passed to `run`. */
   const withOutput = (lines: number, run: (file: string) => void): void => {
     const home = mkdtempSync(join(tmpdir(), "fake-home-"));

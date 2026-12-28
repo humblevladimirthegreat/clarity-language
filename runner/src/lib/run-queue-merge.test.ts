@@ -280,7 +280,7 @@ const withExtras: World["project"] = {
   checks: {
     ...WORLD_PROJECT.checks,
     extra: [
-      { name: "forms drill", command: ["npm", "run", "-s", "forms", "--", "--drill", "--compare"], paths: ["src/forms/", "src/grammar/forms/"] },
+      { name: "forms drill", command: ["npm", "run", "-s", "forms", "--", "--drill", "--compare"], paths: ["src/forms/", "src/tables/"] },
       { name: "long docs/a", command: ["npm", "run", "-s", "long"], paths: ["src/forms/", "docs/meta/a.md"] },
     ],
   },

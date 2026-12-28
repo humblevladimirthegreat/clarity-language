@@ -9,7 +9,7 @@
  * - `out/`: reports a script rebuilds. Overwritten when it reruns.
  * - `cache/`: downloads and derived caches, rebuilt on demand. Safe to delete at any time.
  * - `state/`: files a later step reads, or results that cost money or hand work to redo (the
- *   verify baseline, the retie map, eval results, hand ratings). Never cleaned automatically.
+ *   verify baseline, a map of a rename, eval results, hand ratings). Never cleaned automatically.
  * - `prototypes/`: standalone experiments that are not repo tooling. Never cleaned automatically.
  * - `worktrees/`: unit worktrees made by `npm run unit-worktree`; removed by its `remove`; never
  *   cleaned automatically.

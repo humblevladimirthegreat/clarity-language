@@ -292,7 +292,7 @@ describe("conduct run record", () => {
     const report = (outcome: string, checks: string) => `${outcome}\n\n**Checks:** ${checks}\n**Incidents:** none\n`;
     assert.deepEqual(reportFields(report("DONE", "npm test passed; `verify: PASS`")), { outcome: "done", verify: "pass" });
     assert.deepEqual(reportFields(report("**HANDOFF**", "verify: FAIL, then verify: PASS after the fix")), { outcome: "handoff", verify: "pass" });
-    assert.deepEqual(reportFields(report("PARKED", "Verify: fail (grammar rows)")), { outcome: "parked", verify: "fail" });
+    assert.deepEqual(reportFields(report("PARKED", "Verify: fail (example rows)")), { outcome: "parked", verify: "fail" });
     assert.deepEqual(reportFields("# Phase 1\n\n**Outcome:** BLOCKED\n**Checks:** npm test only\n"), { outcome: "stopped", verify: null });
     assert.deepEqual(reportFields("# Phase 1\n\n**Outcome:** PARTIAL\n"), { outcome: "partial", verify: null });
     assert.deepEqual(reportFields("no outcome here"), { outcome: "failed", verify: null });

@@ -21,7 +21,7 @@ const jsonl = (lines: object[]): string => lines.map((o) => JSON.stringify(o)).j
 describe("sessionAgents", () => {
   let projects = "";
   before(() => {
-    projects = mkdtempSync(join(tmpdir(), "ageben-session-agents-"));
+    projects = mkdtempSync(join(tmpdir(), "runner-session-agents-"));
     const dir = join(projects, MAIN_ROOT.replace(/[^A-Za-z0-9]/g, "-"));
     mkdirSync(dir, { recursive: true });
     const session = (id: string, agents: { id: string; type: string; lines: object[] }[], main: object[] = [call(`${id}-main`, "claude-opus-4", 500)]) => {

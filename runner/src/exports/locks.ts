@@ -22,7 +22,7 @@ export { recordHarnessRun } from "../lib/heavy-lock.mjs";
 /** Blocks until no run holds the named lock, then prints the line of the last run's file. */
 export { waitHarnessRun } from "../lib/heavy-lock.mjs";
 /** Runs the calling script under the checkout's lock for a long paid batch, alone or, with `shared`, beside others that only read. */
-export { holdRecallLock } from "../lib/heavy-lock.mjs";
+export { holdReadLock } from "../lib/heavy-lock.mjs";
 /** The folder of the clone's main checkout, from any of its checkouts; null outside git. */
 export { mainCheckoutRoot } from "../lib/heavy-lock.mjs";
 /** Which checkout a unit worktree belongs to, and that checkout's lock; null for a checkout that is no unit worktree. */

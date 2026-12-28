@@ -343,19 +343,19 @@ describe("backlog-standing: next passes a standing epic over", () => {
 describe("backlog-standing: clusters of follow-up items", () => {
   /** A **Source:** file's text whose `## Items` holds `items`, each `- <date> (<where>): <text>`. */
   const source = (...items: string[]): string => ["# Follow-ups", "", "## Items", "", ...items.map((t, i) => `- 2026-12-1${i} (story P${i + 1}): ${t}`), ""].join("\n");
-  const reply = (fn: string) => `extend \`${fn}\` in \`src/interpret/read-reply.ts:40\` for one more frame, beside \`spliceReply\``;
+  const reply = (fn: string) => `extend \`${fn}\` in \`src/agent/read-reply.ts:40\` for one more frame, beside \`spliceReply\``;
 
   it("makes one cluster of three items naming one source file, with their shared names, and none of two or of a docs path", () => {
     const three = itemClusters(clusterItems(source(reply("a"), reply("b"), reply("c")), []));
     assert.deepEqual(three, [
       {
-        file: "src/interpret/read-reply.ts",
+        file: "src/agent/read-reply.ts",
         shared: ["spliceReply"],
         items: ["item 1, 2026-12-10 (story P1)", "item 2, 2026-12-11 (story P2)", "item 3, 2026-12-12 (story P3)"],
       },
     ]);
     assert.deepEqual(itemClusters(clusterItems(source(reply("a"), reply("b")), [])), []);
-    const docs = (n: number) => `reword \`docs/grammar/clause.md#x\` again (${n})`;
+    const docs = (n: number) => `reword \`docs/guide/clause.md#x\` again (${n})`;
     assert.deepEqual(itemClusters(clusterItems(source(docs(1), docs(2), docs(3)), [])), []);
   });
 
@@ -390,8 +390,8 @@ describe("backlog-standing: clusters of follow-up items", () => {
     const text = readFileSync(new URL("./backlog-clusters-fixture.txt", import.meta.url), "utf8");
     const files = itemClusters(clusterItems(text, [])).map((c) => [c.file, c.items.length]);
     assert.deepEqual(files, [
-      ["src/interpret/read-reply.ts", 4],
-      ["src/interpret/translate.ts", 4],
+      ["src/agent/read-reply.ts", 4],
+      ["src/agent/translate.ts", 4],
     ]);
   });
 });

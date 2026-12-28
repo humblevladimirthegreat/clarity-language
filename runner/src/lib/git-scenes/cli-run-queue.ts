@@ -18,7 +18,7 @@ import { putStory, SEEDED_VERSION_FILE, storyOf, world, type World, writeCheckRe
  * Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), the store version file at this
  * code's version, which each merge reads, and a file main and the branch may both change.
  */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n", ...SEEDED_VERSION_FILE, "scripts/x.ts": "x\n", "docs/meta/doc-style.md": "style\n" } };
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n", ...SEEDED_VERSION_FILE, "scripts/x.ts": "x\n", "docs/meta/style.md": "style\n" } };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the runner's merge lock holds its pid" },
@@ -180,11 +180,11 @@ export const SCENES = defineScenes("cli-run-queue", {
   /** The rebase before phase 2 conflicts, and the run merger stops. */
   mergerStopped: mergerBetween("stopped"),
   /**
-   * Main moves as alpha's worktree is made, which holds an edit to `docs/meta/doc-style.md` until phase 1 commits it;
+   * Main moves as alpha's worktree is made, which holds an edit to `docs/meta/style.md` until phase 1 commits it;
    * phase 1's report has no outcome, so the story stops there and its rest runs on --resume.
    */
   restNoRebase: alphaScene(async (w): Promise<Ran & { stop: string | undefined; rebases: number[] }> => {
-    const style = { "docs/meta/doc-style.md": "style edited\n" };
+    const style = { "docs/meta/style.md": "style edited\n" };
     // Once the take-up has brought the new run worktree up to main, main moves and the worktree's file is edited.
     let once = true;
     wrapGit(w, (cwd, args, call) => {
@@ -194,7 +194,7 @@ export const SCENES = defineScenes("cli-run-queue", {
         mainMoves(w, "x on main\n");
         // Under replay the run worktree holds no checkout: the file's folder is made first.
         mkdirSync(join(cwd, "docs/meta"), { recursive: true });
-        writeFileSync(join(cwd, "docs/meta/doc-style.md"), style["docs/meta/doc-style.md"]);
+        writeFileSync(join(cwd, "docs/meta/style.md"), style["docs/meta/style.md"]);
       }
       return r;
     });
@@ -224,7 +224,7 @@ export const SCENES = defineScenes("cli-run-queue", {
     run: async (c: SceneContext): Promise<Ran & { pack: string }> => {
       const w = alphaWorld(c);
       putStory(w.root, storyOf("alpha", { areas: ["tooling"] }));
-      w.workHook = (_id, phase) => (phase === "1" ? { "src/interpret/solve.ts": linesOf(41), "src/tts/say.ts": linesOf(1) } : null);
+      w.workHook = (_id, phase) => (phase === "1" ? { "src/agent/solve.ts": linesOf(41), "src/tts/say.ts": linesOf(1) } : null);
       w.afterPhase = (n) => {
         if (n === 2) w.commitFiles(w.deps.worktree("alpha"), { ".claude/agents/worker.md": linesOf(90) }, "optimization OPT-1: a tip");
       };

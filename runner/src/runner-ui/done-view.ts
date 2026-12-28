@@ -124,7 +124,7 @@ function waitsCell(waits: DoneRow["waits"]): Cell {
 function heldCell(held: DoneRow["held"]): Cell {
   if (held.heavy === null && held.shared === null) return dash();
   const part = (ms: number | null): string => (ms === null ? "not recorded" : span(ms));
-  const title = `exclusive (builds, full test runs, engine-diff, npm ci): ${part(held.heavy)}\nshared (scoped checks, each counted): ${part(held.shared)}`;
+  const title = `exclusive (builds, full test runs, installs): ${part(held.heavy)}\nshared (scoped checks, each counted): ${part(held.shared)}`;
   return cell(span((held.heavy ?? 0) + (held.shared ?? 0)), title);
 }
 

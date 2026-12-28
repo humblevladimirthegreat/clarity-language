@@ -108,7 +108,7 @@
         "dotGit": "folder",
         "files": {
           ".gitignore": "node_modules\n",
-          ".runner/project.json": "{\"version\":1,\"name\":\"scene\",\"worktrees\":{\"link\":[\"node_modules\",\".venv\"],\"copy\":[\"tmp/cache\",\"tmp/state\"],\"make\":[\"tmp/scratch\"],\"unitLeaves\":[\"tmp/state/verify-baseline.json\",\"tmp/state/engine-diff.json\",\"tmp/state/*/\",\"tmp/state/*.jsonl\"]},\"checks\":{\"full\":{\"command\":[\"make\"]}}}",
+          ".runner/project.json": "{\"version\":1,\"name\":\"scene\",\"worktrees\":{\"link\":[\"node_modules\",\".venv\"],\"copy\":[\"tmp/cache\",\"tmp/state\"],\"make\":[\"tmp/scratch\"],\"unitLeaves\":[\"tmp/state/verify-baseline.json\",\"tmp/state/compare.json\",\"tmp/state/*/\",\"tmp/state/*.jsonl\"]},\"checks\":{\"full\":{\"command\":[\"make\"]}}}",
           "f.txt": "one\n",
           "node_modules/main-pkg.txt": "main\n"
         }
@@ -124,7 +124,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "c130e619ed1336ca"
+          "tree": "409811181a6feb84"
         },
         {
           "runner": "gitRaw",
@@ -137,7 +137,7 @@
           "ok": false,
           "out": "fatal: 'origin' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct access rights\nand the repository exists.",
           "reason": "other",
-          "tree": "c130e619ed1336ca"
+          "tree": "409811181a6feb84"
         },
         {
           "runner": "git",
@@ -152,8 +152,8 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at 3fe2064 base",
-          "tree": "c130e619ed1336ca"
+          "out": "HEAD is now at 6894c72 base",
+          "tree": "409811181a6feb84"
         },
         {
           "runner": "git",
@@ -165,7 +165,7 @@
           ],
           "ok": true,
           "out": "run/a",
-          "tree": "c130e619ed1336ca"
+          "tree": "409811181a6feb84"
         },
         {
           "runner": "git",
@@ -182,7 +182,7 @@
           "ok": false,
           "out": "fatal: invalid reference: origin/run/z",
           "reason": "no-such-ref",
-          "tree": "c130e619ed1336ca"
+          "tree": "409811181a6feb84"
         }
       ]
     },

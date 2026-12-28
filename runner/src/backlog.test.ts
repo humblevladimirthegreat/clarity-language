@@ -73,7 +73,7 @@ describe("backlog: parseArgs", () => {
     });
     assert.equal((parseArgs(["new", "s", "--effort", "high", "--no-cloud", "--reload"]) as { reload: boolean }).reload, true);
     assert.deepEqual((parseArgs(["new", "s", "--effort", "high", "--no-cloud", "--areas", "engine, language"]) as { areas: unknown }).areas, ["engine", "language"]);
-    assert.throws(() => parseArgs(["new", "s", "--effort", "high", "--no-cloud", "--areas", "engine,grammar"]), /--areas wants areas, comma-separated, of language, engine, learner, workflow, tooling \(no area grammar\)/);
+    assert.throws(() => parseArgs(["new", "s", "--effort", "high", "--no-cloud", "--areas", "engine,kitchen"]), /--areas wants areas, comma-separated, of language, engine, learner, workflow, tooling \(no area kitchen\)/);
     assert.deepEqual(parseArgs(["areas", "s"]), { command: "areas", id: "s", disagree: false, set: null });
     assert.deepEqual(parseArgs(["areas", "--done", "--disagree"]), { command: "areas", id: null, disagree: true, set: null });
     assert.deepEqual(parseArgs(["areas", "s", "--set", "engine, workflow"]), { command: "areas", id: "s", disagree: false, set: ["engine", "workflow"] });
@@ -81,7 +81,7 @@ describe("backlog: parseArgs", () => {
     assert.throws(() => parseArgs(["areas", "s", "--set", "none,engine"]), /--set wants areas, comma-separated, of language, engine, learner, workflow, tooling, or none alone/);
     assert.throws(() => parseArgs(["areas", "s", "--done"]), /give a story id or --done, one of them/);
     assert.throws(() => parseArgs(["areas"]), /give a story id or --done, one of them/);
-    assert.throws(() => parseArgs(["areas", "s", "--set", "engine,grammar"]), /--set wants areas, comma-separated, of language, engine, learner, workflow, tooling, or none alone \(no area grammar\)/);
+    assert.throws(() => parseArgs(["areas", "s", "--set", "engine,kitchen"]), /--set wants areas, comma-separated, of language, engine, learner, workflow, tooling, or none alone \(no area kitchen\)/);
     assert.throws(() => parseArgs(["areas", "--done", "--set", "engine"]), /--set takes a story id, not --done/);
     assert.throws(() => parseArgs(["areas", "s", "--disagree"]), /--disagree goes with --done/);
     assert.equal((parseArgs(["new", "s", "--effort", "high", "--no-cloud", "--global"]) as { global: boolean }).global, true);
@@ -785,12 +785,12 @@ describe("backlog: follow-ups-prune", () => {
 
   it("with --clusters, lists each source file three items name, with its shared names and items, and writes nothing", () => {
     pruneCheckout();
-    const item = (n: number) => `- 2026-12-0${n} (\`c.md\` P${n}): extend \`spliceReply\` in \`src/interpret/read-reply.ts:${n}\``;
+    const item = (n: number) => `- 2026-12-0${n} (\`c.md\` P${n}): extend \`spliceReply\` in \`src/agent/read-reply.ts:${n}\``;
     const lines = [...SOURCE_LINES.slice(0, -1), item(1), item(2), item(3), ""];
     writeFileSync(join(root, SOURCE), lines.join("\n"));
     assert.deepEqual(cli("follow-ups-prune", "--clusters"), {
       lines: [
-        "src/interpret/read-reply.ts: 3 items; shared: `spliceReply`",
+        "src/agent/read-reply.ts: 3 items; shared: `spliceReply`",
         "  item 5, 2026-12-01 (`c.md` P1)",
         "  item 6, 2026-12-02 (`c.md` P2)",
         "  item 7, 2026-12-03 (`c.md` P3)",

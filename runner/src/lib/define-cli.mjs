@@ -6,7 +6,7 @@
  */
 /**
  * Node's builtins, loaded on first use and not at import, so that a module a browser imports may include this file
- * (the agent bundle, `src/agent/ageben.ts`) as long as it calls nothing here outside Node, Deno or Bun.
+ * (a bundle for a browser, an edge worker) as long as it calls nothing here outside Node, Deno or Bun.
  */
 const node = (name) => globalThis.process.getBuiltinModule(name);
 const path = () => node("node:path");

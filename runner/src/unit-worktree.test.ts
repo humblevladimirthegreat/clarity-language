@@ -183,7 +183,7 @@ describe("unit-worktree add, path, list and remove, from main, a unit and run ch
   it("seeds from the checkout it runs in: its caches, its .json state but the parent's records, and links to the real package directories", () => {
     const { result, root } = replay(SCENES, "units");
     const fork = `{"head":"${result.fork}"}\n`;
-    const none = { "tmp/state/verify-baseline.json": null, "tmp/state/engine-diff.json": null, "tmp/state/full-runs.jsonl": null, fullRuns: false, venv: false, scratch: true };
+    const none = { "tmp/state/verify-baseline.json": null, "tmp/state/compare.json": null, "tmp/state/full-runs.jsonl": null, fullRuns: false, venv: false, scratch: true };
     assert.deepEqual(result.seeds.u1, { ...none, link: join(root, "node_modules"), "tmp/cache/eslint": "cache", "tmp/state/other.json": "{}", "tmp/state/unit-fork.json": fork });
     assert.deepEqual(result.seeds.ua, { ...none, link: join(root, "node_modules"), "tmp/cache/eslint": "run cache", "tmp/state/other.json": '{"run":true}', "tmp/state/unit-fork.json": fork });
     // run-b's own packages, not the main checkout's.
@@ -315,7 +315,7 @@ describe("unit-worktree CLI, in-process", () => {
   });
 
   // The lock is held by a real process, and add must not wait on it.
-  it("add makes the worktree at once while a heavy run holds the checkout lock, printing the absolute path and no warning, even with a baseline and an engine-diff record from another tree", async (t) => {
+  it("add makes the worktree at once while a heavy run holds the checkout lock, printing the absolute path and no warning, even with a baseline and a compare record from another tree", async (t) => {
     if (spawnSync("flock", ["--version"], { stdio: "ignore" }).error) return t.skip("no flock on this system");
     const locks = realpathSync(mkdtempSync(join(tmpdir(), "unit-worktree-lock-")));
     // The temp lock and slots, so the test never contends with a real build; the HELD variables are

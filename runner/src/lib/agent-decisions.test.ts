@@ -60,7 +60,7 @@ describe("agent decisions ledger", () => {
   });
 
   it("story is a well-formed story id, with or without a story file", () => {
-    assert.deepEqual(problemsOf(line("executable-grammar-tables", 1)), []);
+    assert.deepEqual(problemsOf(line("rule-tables", 1)), []);
     assert.match(problemsOf(row("A_b-1", "2026-12-15", "A_b", "-", "review-later", "t", "d.", "high", "-", "-", "-", "-", "-"))[0]!, /^1 story "A_b" is not a story id/);
   });
 

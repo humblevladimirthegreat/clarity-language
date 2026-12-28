@@ -36,7 +36,7 @@ const LINES: RunLine[] = [
   { proposal: "s1.md", session: "owner", role: "phase", phase: "P1", story: "s1", cost_usd: 50 },
 ];
 
-const AREAS: Record<string, string[] | null> = { s1: ["tooling"], s2: ["grammar"], s3: null, s4: ["tooling", "data"] };
+const AREAS: Record<string, string[] | null> = { s1: ["tooling"], s2: ["kitchen"], s3: null, s4: ["tooling", "data"] };
 
 describe("rankConflicts", () => {
   it("ranks paths, story pairs and area pairs by merger dollars, each line once per ranking row", () => {
@@ -52,7 +52,7 @@ describe("rankConflicts", () => {
         { key: "s1 + s4", dollars: 2, lines: 1 },
       ],
       areas: [
-        { key: "grammar + tooling", dollars: 4, lines: 1 },
+        { key: "kitchen + tooling", dollars: 4, lines: 1 },
         { key: "none + tooling", dollars: 4, lines: 1 },
         { key: "data + tooling", dollars: 2, lines: 1 },
         { key: "tooling + tooling", dollars: 2, lines: 1 },

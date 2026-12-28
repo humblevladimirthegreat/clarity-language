@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { defineScenes, logged, thrown } from "../git-scene.ts";
-import { harnessLockPath, heavyLockPath, heavyRunLogPath, heavySlotsDir, mainCheckoutRoot, recallLockPath, recordUnitOwner, unitOwner } from "../heavy-lock.mjs";
+import { harnessLockPath, heavyLockPath, heavyRunLogPath, heavySlotsDir, mainCheckoutRoot, readLockPath, recordUnitOwner, unitOwner } from "../heavy-lock.mjs";
 
 /** The linked worktrees under `wt/`: run checkouts `run-a`, `run-c`, units `run-c.U1` (of `run-c`), `run-c.U2` (of `run-c.U1`) and `U1` (of the main checkout), and units `run-d.U1` and `unit-bad`. */
 export const WORKTREES = ["run-a", "run-c", "run-c.U1", "run-c.U2", "U1", "run-d.U1", "unit-bad"] as const;
@@ -27,7 +27,7 @@ export const SCENES = defineScenes("heavy-lock", {
       const wiring = {
         mainLock: heavyLockPath(root, {}, real),
         runLock: heavyLockPath(at("run-a"), {}, real),
-        runRecall: recallLockPath(at("run-a"), {}, real),
+        runRead: readLockPath(at("run-a"), {}, real),
         runHarness: harnessLockPath(at("run-a"), "sweep", {}, real),
         runOwner: unitOwner(at("run-a"), real),
         shared: [root, at("run-a")].map((r) => ({ main: mainCheckoutRoot(r, real), slots: heavySlotsDir(r, {}, real), log: heavyRunLogPath(r, {}, real) })),
@@ -45,10 +45,10 @@ export const SCENES = defineScenes("heavy-lock", {
         u1Lock: heavyLockPath(at("run-c.U1"), {}, git),
         u2Lock: heavyLockPath(at("run-c.U2"), {}, git),
         mainUnitLock: heavyLockPath(at("U1"), {}, git),
-        u2Recall: recallLockPath(at("run-c.U2"), {}, git),
-        mainRecall: recallLockPath(root, {}, git),
-        u2Harness: harnessLockPath(at("run-c.U2"), "engine-diff", {}, git),
-        mainHarness: harnessLockPath(root, "engine-diff", {}, git),
+        u2Read: readLockPath(at("run-c.U2"), {}, git),
+        mainRead: readLockPath(root, {}, git),
+        u2Harness: harnessLockPath(at("run-c.U2"), "compare", {}, git),
+        mainHarness: harnessLockPath(root, "compare", {}, git),
         envHarness: harnessLockPath(at("run-c.U2"), "sweep", { HARNESS_LOCK_DIR: "/x" }, git),
         calls: calls.splice(0),
       };
@@ -82,7 +82,7 @@ export const SCENES = defineScenes("heavy-lock", {
       const run = clean.git;
       return {
         lock: heavyLockPath(root, {}, run),
-        recall: recallLockPath(root, {}, run),
+        read: readLockPath(root, {}, run),
         harness: harnessLockPath(root, "sweep", {}, run),
         main: mainCheckoutRoot(root, run),
         slots: heavySlotsDir(root, {}, run),

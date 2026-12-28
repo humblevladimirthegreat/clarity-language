@@ -113,7 +113,7 @@ describe("token-report", () => {
   });
 
   it("a listing over 200 rows prints each transcript's 10 costliest and saves the rest under tmp/logs", async () => {
-    const big = mkdtempSync(join(tmpdir(), "ageben-token-report-big-"));
+    const big = mkdtempSync(join(tmpdir(), "runner-token-report-big-"));
     try {
       writeFileSync(join(big, "cccc3333.jsonl"), transcript(Array.from({ length: 205 }, (_, i) => bash(`ls dir${i}`))));
       const out = ok(await report(["--dir", big, "--since", "2020-01-01", "--calls"], big, {}, NO_GIT));

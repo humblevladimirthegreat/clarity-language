@@ -57,7 +57,7 @@ const isWide = (entry: string): boolean => entry.includes("*") || entry.endsWith
 /**
  * Whether the footprint entry or changed file `entry` touches `hub`. A file touches a hub that matches it; a folder
  * or glob touches a hub when the two literal prefixes (cut at the first `*`) are prefixes one of the other, so
- * `src/realize/` touches the generated-file hub and `data/` touches `data/lexicon-*.csv`.
+ * `src/write/` touches the generated-file hub and `data/` touches `data/table-*.csv`.
  */
 export function touchesHub(entry: string, hub: string): boolean {
   if (!isWide(entry)) return hub.includes("*") ? globMatch(hub, entry) : covers(hub, entry);

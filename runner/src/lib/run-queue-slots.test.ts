@@ -69,10 +69,10 @@ describe("run-queue-slots", () => {
   });
 
   it("tells which hubs an entry touches", () => {
-    assert.ok(touchesHub("src/realize/", "src/**/*.generated.ts"));
-    assert.ok(touchesHub("data/", "data/lexicon-*.csv"));
-    assert.ok(!touchesHub("data/claritish-flows.json", "data/lexicon-*.csv"));
-    assert.ok(!PROJECT.shared.hubs.some((h) => touchesHub("docs/grammar/beginner/verbs.md", h)));
+    assert.ok(touchesHub("src/write/", "src/**/*.generated.ts"));
+    assert.ok(touchesHub("data/", "data/table-*.csv"));
+    assert.ok(!touchesHub("data/flows.json", "data/table-*.csv"));
+    assert.ok(!PROJECT.shared.hubs.some((h) => touchesHub("docs/guide/first/verbs.md", h)));
     assert.ok(touchesHub("package.json", "package.json"));
     assert.ok(!touchesHub("scripts/", "package.json"));
   });
@@ -83,12 +83,12 @@ describe("run-queue-slots", () => {
     assert.deepEqual(overlapPaths(["scripts/lib/x.ts"], ["scripts/lib/"]), ["scripts/lib/x.ts"]);
     assert.deepEqual(overlapPaths(["scripts/lib/run-queue-*.ts"], ["scripts/lib/run-queue-slots.ts"]), ["scripts/lib/run-queue-*.ts"]);
     assert.deepEqual(overlapPaths(["scripts/a.ts", "src/b.ts"], ["scripts/c.ts", "docs/meta/d.md"]), []);
-    assert.deepEqual(overlapPaths(["docs/grammar/verbs.md"], ["docs/grammar/nouns.md"]), []);
-    assert.deepEqual(overlapPaths(["docs/grammar/"], ["docs/grammar/nouns.md"]), ["docs/grammar/"]);
+    assert.deepEqual(overlapPaths(["docs/guide/verbs.md"], ["docs/guide/nouns.md"]), []);
+    assert.deepEqual(overlapPaths(["docs/guide/"], ["docs/guide/nouns.md"]), ["docs/guide/"]);
     assert.deepEqual(overlapPaths(["package.json", "scripts/a.ts"], ["package.json"]), ["package.json"]);
-    assert.deepEqual(overlapPaths(["docs/grammar/cheat-sheets/vowels.md"], ["docs/grammar/cheat-sheets/numbers.md"]), []);
-    assert.deepEqual(overlapPaths(["src/realize/"], ["src/grammar/ids.generated.ts"]), ["src/**/*.generated.ts"]);
-    assert.deepEqual(overlapPaths(["src/grammar/ids.generated.ts"], ["src/realize/"]), ["src/**/*.generated.ts"]);
+    assert.deepEqual(overlapPaths(["docs/guide/sheets/vowels.md"], ["docs/guide/sheets/numbers.md"]), []);
+    assert.deepEqual(overlapPaths(["src/write/"], ["src/forms/ids.generated.ts"]), ["src/**/*.generated.ts"]);
+    assert.deepEqual(overlapPaths(["src/forms/ids.generated.ts"], ["src/write/"]), ["src/**/*.generated.ts"]);
   });
 
   it("reads the merge-safe paths from .gitattributes, the repo's own merge drivers' included", () => {
@@ -98,11 +98,11 @@ describe("run-queue-slots", () => {
       "/src/x-*.tsv merge=union",
       "times.tsv merge=union",
       "*.png binary",
-      "data/lexicon-published.csv merge=sample-table",
+      "data/table-first.csv merge=sample-table",
       "data/other.csv merge=text",
       "",
     ].join("\n");
-    assert.deepEqual(mergeSafePatterns(attributes), [...PROJECT.shared.mergeSafe, "docs/backlog/follow-ups.md", "src/x-*.tsv", "**/times.tsv", "data/lexicon-published.csv"]);
+    assert.deepEqual(mergeSafePatterns(attributes), [...PROJECT.shared.mergeSafe, "docs/backlog/follow-ups.md", "src/x-*.tsv", "**/times.tsv", "data/table-first.csv"]);
   });
 
   it("leaves merge-safe files out of an overlap, but not a folder that holds them", () => {

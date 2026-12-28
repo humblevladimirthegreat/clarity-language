@@ -21,7 +21,7 @@ import {
   heavySlotCount,
   heldHeavySlots,
   holdHeavyLock,
-  holdRecallLock,
+  holdReadLock,
   holdTestSlot,
   type HeavyLockSys,
   logParentWait,
@@ -191,8 +191,8 @@ describe("heavy lock on a fake flock", () => {
   });
   after(() => rmSync(dir, { recursive: true, force: true }));
   const heavy = () => join(dir, "heavy.lock");
-  const recall = () => join(dir, "recall.lock");
-  const env = (more: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => ({ HEAVY_LOCK_PATH: heavy(), RECALL_LOCK_PATH: recall(), ...more });
+  const readLock = () => join(dir, "read.lock");
+  const env = (more: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => ({ HEAVY_LOCK_PATH: heavy(), READ_LOCK_PATH: readLock(), ...more });
 
   it("re-runs the script under flock -n on the checkout lock, with HEAVY_CHECKOUT_HELD=1, and exits with its code", async (t) => {
     const errors = setup(t);
@@ -211,21 +211,21 @@ describe("heavy lock on a fake flock", () => {
   });
 
   it("waits only when the lock is held in a mode its own excludes, naming what it waits for", async (t) => {
-    const cases: { held: "heavy" | "recall"; heldShared: boolean; take: "heavy" | "recall"; shared: boolean; waits: string | null }[] = [
+    const cases: { held: "heavy" | "read"; heldShared: boolean; take: "heavy" | "read"; shared: boolean; waits: string | null }[] = [
       { held: "heavy", heldShared: false, take: "heavy", shared: false, waits: "a build or checks" },
       { held: "heavy", heldShared: true, take: "heavy", shared: true, waits: null },
       { held: "heavy", heldShared: true, take: "heavy", shared: false, waits: "a build or checks" },
       { held: "heavy", heldShared: false, take: "heavy", shared: true, waits: "a build" },
-      { held: "recall", heldShared: false, take: "recall", shared: true, waits: "a recall check" },
-      { held: "recall", heldShared: true, take: "recall", shared: false, waits: "a recall check or a merge" },
-      { held: "heavy", heldShared: false, take: "recall", shared: false, waits: null },
+      { held: "read", heldShared: false, take: "read", shared: true, waits: "a reading check" },
+      { held: "read", heldShared: true, take: "read", shared: false, waits: "a reading check or a merge" },
+      { held: "heavy", heldShared: false, take: "read", shared: false, waits: null },
     ];
     for (const c of cases) {
       const errors = setup(t);
       const f = fakeFlock();
-      const lock = c.take === "heavy" ? heavy() : recall();
-      const holder = f.hold(c.held === "heavy" ? heavy() : recall(), c.heldShared);
-      const hold = c.take === "heavy" ? holdHeavyLock : holdRecallLock;
+      const lock = c.take === "heavy" ? heavy() : readLock();
+      const holder = f.hold(c.held === "heavy" ? heavy() : readLock(), c.heldShared);
+      const hold = c.take === "heavy" ? holdHeavyLock : holdReadLock;
       const done = hold(dir, { shared: c.shared, env: env(), sys: f.sys });
       await settle();
       const label = JSON.stringify(c);
@@ -253,7 +253,7 @@ describe("heavy lock on a fake flock", () => {
   it("a script that exits 75 under a free lock runs once, and its caller exits 75", async (t) => {
     const errors = setup(t);
     const f = fakeFlock();
-    const done = holdRecallLock(dir, { env: env(), sys: f.sys });
+    const done = holdReadLock(dir, { env: env(), sys: f.sys });
     await settle();
     f.spawned()[0]!.end(75);
     await done;
@@ -262,12 +262,12 @@ describe("heavy lock on a fake flock", () => {
     assert.deepEqual(errors, []);
   });
 
-  it("takes no lock when a parent holds it (HEAVY_LOCK_HELD=1, RECALL_LOCK_HELD=1) or flock is missing", async (t) => {
+  it("takes no lock when a parent holds it (HEAVY_LOCK_HELD=1, READ_LOCK_HELD=1) or flock is missing", async (t) => {
     setup(t);
     const f = fakeFlock();
     await holdHeavyLock(dir, { env: env({ HEAVY_LOCK_HELD: "1" }), sys: f.sys });
     await holdHeavyLock(dir, { shared: true, env: env({ HEAVY_LOCK_HELD: "1" }), sys: f.sys });
-    await holdRecallLock(dir, { env: env({ RECALL_LOCK_HELD: "1" }), sys: f.sys });
+    await holdReadLock(dir, { env: env({ READ_LOCK_HELD: "1" }), sys: f.sys });
     const noFlock = { ...f.sys, spawnSync: (() => ({ status: null, error: new Error("spawnSync flock ENOENT") })) as unknown as HeavyLockSys["spawnSync"] };
     await holdHeavyLock(dir, { env: env(), sys: noFlock });
     assert.deepEqual(f.runs, []);
@@ -989,7 +989,7 @@ describe("heavy lock path", () => {
     assert.deepEqual(result.wiring, {
       mainLock: join(root, ".git", "heavy.lock"),
       runLock: join(run, "heavy.lock"),
-      runRecall: join(run, "recall.lock"),
+      runRead: join(run, "read.lock"),
       runHarness: join(run, "sweep.lock"),
       runOwner: null,
       shared: [shared, shared],
@@ -1007,11 +1007,11 @@ describe("heavy lock path", () => {
       u1Lock: runLock,
       u2Lock: runLock,
       mainUnitLock: join(common, "heavy.lock"),
-      u2Recall: join(common, "worktrees", "run-c", "recall.lock"),
-      mainRecall: join(common, "recall.lock"),
+      u2Read: join(common, "worktrees", "run-c", "read.lock"),
+      mainRead: join(common, "read.lock"),
       // The harness lock is the checkout's own, never its owner's.
-      u2Harness: join(common, "worktrees", "run-c.U2", "engine-diff.lock"),
-      mainHarness: join(common, "engine-diff.lock"),
+      u2Harness: join(common, "worktrees", "run-c.U2", "compare.lock"),
+      mainHarness: join(common, "compare.lock"),
       envHarness: "/x/sweep.lock",
       calls: result.units.calls,
     });
@@ -1060,7 +1060,7 @@ describe("heavy lock path", () => {
 
   it("gives no lock, main checkout, slots folder or run log outside git, and records no unit there or from there", () => {
     const { result, root } = replay(SCENES, "noRepo");
-    assert.deepEqual(result, { lock: null, recall: null, harness: null, main: null, slots: null, log: null, unitHere: `${root} is not a git checkout` });
+    assert.deepEqual(result, { lock: null, read: null, harness: null, main: null, slots: null, log: null, unitHere: `${root} is not a git checkout` });
     const paths = replay(SCENES, "paths");
     assert.deepEqual(paths.result.missing, { lock: null, unitFrom: `${join(paths.root, "missing")} is not a git checkout` });
   });
@@ -1097,7 +1097,7 @@ describe("harness run file", () => {
     exits.emit("exit", 3);
     assert.deepEqual(written, [["first\n"], ["second\n\n", "utf8"]]);
     assert.deepEqual(record(), { args: ["--diff"], started, ended: "2026-12-12T10:01:00.000Z", code: 3, last: "second" });
-    assert.equal(harnessRunLine("engine-diff", file), "engine-diff exit 3 (--diff, ended 2026-12-12T10:01:00.000Z): second");
+    assert.equal(harnessRunLine("compare", file), "compare exit 3 (--diff, ended 2026-12-12T10:01:00.000Z): second");
     // A line with no end yet is the last line, and bytes are read as text.
     proc.stdout.write(Buffer.from("third"));
     exits.emit("exit", 1);

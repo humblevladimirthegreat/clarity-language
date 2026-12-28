@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "b7e3a16c32e98549",
+  "sceneHash": "95309310b7b95846",
   "scenes": {
     "cases": {
       "tree": {
@@ -2574,7 +2574,7 @@
           "args": [
             "config",
             "--get",
-            "merge.ageben-lexicon.driver"
+            "merge.sample-table.driver"
           ],
           "ok": false,
           "out": "",
@@ -2587,7 +2587,7 @@
           "args": [
             "config",
             "--get",
-            "merge.ageben-sidebar.driver"
+            "merge.sample-order.driver"
           ],
           "ok": true,
           "out": "npx --no-install tsx x.ts %O %A %B",
@@ -2770,7 +2770,7 @@
           "args": [
             "config",
             "--get",
-            "merge.ageben-lexicon.driver"
+            "merge.sample-table.driver"
           ],
           "ok": false,
           "out": "",
@@ -2783,7 +2783,7 @@
           "args": [
             "config",
             "--get",
-            "merge.ageben-sidebar.driver"
+            "merge.sample-order.driver"
           ],
           "ok": true,
           "out": "npx --no-install tsx x.ts %O %A %B",
@@ -2807,7 +2807,7 @@
           "cwd": "<root>",
           "args": [
             "config",
-            "merge.ageben-lexicon.driver",
+            "merge.sample-table.driver",
             "npx --no-install tsx x.ts %O %A %B"
           ],
           "ok": true,
@@ -2990,7 +2990,7 @@
           "args": [
             "config",
             "--get",
-            "merge.ageben-lexicon.driver"
+            "merge.sample-table.driver"
           ],
           "ok": true,
           "out": "npx --no-install tsx x.ts %O %A %B",
@@ -3002,7 +3002,7 @@
           "args": [
             "config",
             "--get",
-            "merge.ageben-sidebar.driver"
+            "merge.sample-order.driver"
           ],
           "ok": true,
           "out": "npx --no-install tsx x.ts %O %A %B",

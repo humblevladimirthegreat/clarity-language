@@ -4,7 +4,7 @@
 // started the test's children again, and the machine ran out of memory three times; nothing stopped it, since the
 // children were detached and no limit watched the job as a whole.
 //
-// guardJob() is called by `scripts/test.mjs`, `scripts/build.mjs`, `scripts/verify.ts` and `scripts/engine-diff.ts`
+// guardJob() is called by `scripts/test.mjs`, `scripts/build.mjs` and `scripts/verify.ts`
 // before their first job. The first of them in a job starts the guard, detached, and marks the job in its environment
 // (MEM_GUARD_JOB), which every process it starts inherits; a script that finds the mark is already guarded and starts
 // nothing. It also raises its own `oom_score_adj`, so the kernel and earlyoom pick a job's processes before an editor
@@ -139,7 +139,7 @@ export function jobMb(job, proc) {
 
 /**
  * Whether the job waits on a lock: some member is a `flock` (its command line's first word) that has not yet started
- * its command, so no member has it as its parent. Such a job frees nothing by its stop (realizer-follow-ups-2026-12-17:
+ * its command, so no member has it as its parent. Such a job frees nothing by its stop (seen on 2026-12-17:
  * the floor stopped two verifies whose `flock -s …/heavy.lock` waited for another run).
  */
 export function waitingOnLock(job, proc) {

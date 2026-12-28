@@ -54,28 +54,28 @@ describe("areaOf", () => {
 
 describe("the files the measure leaves out", () => {
   it("are the generated and the test files", () => {
-    const paths = ["src/generated/words.ts", "src/parse/word.generated.ts", "scripts/lib/a.test.ts", "scripts/lib/a.ts", "src/x.generated.d/a.ts"];
+    const paths = ["src/generated/words.ts", "src/text/word.generated.ts", "scripts/lib/a.test.ts", "scripts/lib/a.ts", "src/x.generated.d/a.ts"];
     assert.deepEqual(paths.map((path) => [isGeneratedPath(path), isTestPath(path)]), [[true, false], [true, false], [false, true], [false, false], [false, false]]);
   });
 });
 
 describe("bucketByArea", () => {
   it("sorts paths by area, in AREAS order, apart from the no-area and unowned paths", () => {
-    const b = bucketByArea(["runner/src/run-queue.ts", "docs/grammar/clause.md", "docs/backlog/x.md", "nowhere.txt"]);
-    assert.deepEqual({ ...b, areas: [...b.areas] }, { areas: [["language", ["docs/grammar/clause.md"]], ["workflow", ["runner/src/run-queue.ts"]]], none: ["docs/backlog/x.md"], unowned: ["nowhere.txt"] });
+    const b = bucketByArea(["runner/src/run-queue.ts", "src/forms/clause.md", "docs/backlog/x.md", "nowhere.txt"]);
+    assert.deepEqual({ ...b, areas: [...b.areas] }, { areas: [["language", ["src/forms/clause.md"]], ["workflow", ["runner/src/run-queue.ts"]]], none: ["docs/backlog/x.md"], unowned: ["nowhere.txt"] });
   });
 });
 
 describe("undeclaredAreas", () => {
   it("lists the areas touched that the story did not declare", () => {
-    const paths = ["src/interpret/a.ts", "docs/grammar/beginner/clause.md", "docs/backlog/x.md"];
-    assert.deepEqual(undeclaredAreas(["engine"], paths), [{ area: "language", paths: ["docs/grammar/beginner/clause.md"] }]);
+    const paths = ["src/agent/a.ts", "src/forms/first/clause.md", "docs/backlog/x.md"];
+    assert.deepEqual(undeclaredAreas(["engine"], paths), [{ area: "language", paths: ["src/forms/first/clause.md"] }]);
     assert.deepEqual(undeclaredAreas(["engine", "language"], paths), []);
   });
 });
 
 describe("isArea", () => {
   it("knows the five areas and no other name", () => {
-    assert.deepEqual([...AREAS, "grammar"].map(isArea), [true, true, true, true, true, false]);
+    assert.deepEqual([...AREAS, "kitchen"].map(isArea), [true, true, true, true, true, false]);
   });
 });

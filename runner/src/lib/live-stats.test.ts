@@ -64,7 +64,7 @@ describe("live stats: transcripts", () => {
   it("reads a check's verdict from its output, not its exit code, since a check piped into `tail` exits 0", () => {
     const piped = (out: unknown): boolean | null | undefined =>
       summarize(call(1, "a", "Bash", { command: "npm run -s verify 2>&1 | tail -15" }) + line({ type: "user", timestamp: at(2), message: { content: [{ type: "tool_result", tool_use_id: "a", content: out, is_error: false }] } })).lastCheck?.passed;
-    assert.equal(piped("verify: started: cheat-sheet blocks\nmem-guard: stopped npm run verify (pid 1) and all 41 of its processes"), false, "the memory guard's stop");
+    assert.equal(piped("verify: started: table blocks\nmem-guard: stopped npm run verify (pid 1) and all 41 of its processes"), false, "the memory guard's stop");
     assert.equal(piped("verify --changed: FAIL, 5 new, 0 resolved"), false);
     assert.equal(piped([{ type: "text", text: "build FAILED" }]), false, "a result of text blocks");
     assert.equal(piped("3 failing tests in a.test.ts; each is listed above"), false);

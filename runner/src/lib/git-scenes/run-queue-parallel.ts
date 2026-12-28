@@ -124,12 +124,12 @@ export const gitLines = (w: World): string[] => w.git.map(({ cwd, args }) => `${
 
 export const SCENES = defineScenes("run-queue-parallel", {
   /**
-   * One and two map overlapping paths (a shared file and the lexicon hub), and both run branches change `SHARED`;
+   * One and two map overlapping paths (a shared file and a hub), and both run branches change `SHARED`;
    * one's first phase is gated. Two goes on with its second phase while one's first runs, merges, and one rebases onto
    * it. Gives two's hold, if any, and whether one had merged when two's second phase started.
    */
   overlap: scene(TWO, async (w): Promise<Ran & { held: unknown; oneMerged: boolean }> => {
-    mapPaths(w, { one: ["scripts/a.ts", SHARED, "data/lexicon-published.csv"], two: [SHARED, "data/lexicon-compounds.csv"] });
+    mapPaths(w, { one: ["scripts/a.ts", SHARED, "src/first.generated.ts"], two: [SHARED, "src/second.generated.ts"] });
     bothShare(w);
     const releaseOne = w.gate("one", "1");
     const run = new QueueRun(w.deps, { resume: false }).run();

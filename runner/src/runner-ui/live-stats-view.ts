@@ -109,7 +109,7 @@ export function liveRows(live: SlotLiveView | undefined, now: Date): CardRow[] {
     const parts = [...(w.heavyMs ? [`heavy lock ${span(w.heavyMs, now)}`] : []), ...(w.testMs ? [`test slot ${span(w.testMs, now)}`] : [])];
     if (parts.length) rows.push(["lock waits", { text: parts.join(", "), title: "this phase's waits so far, from the heavy-run log" }]);
     if (w.heldMs || w.sharedMs) {
-      const title = `this phase's time holding the heavy lock so far, over the runs that ended, from the heavy-run log: exclusive ${span(w.heldMs, now)} (builds, full test runs, engine-diff, npm ci), shared ${span(w.sharedMs, now)} (scoped checks; side by side ones each count)`;
+      const title = `this phase's time holding the heavy lock so far, over the runs that ended, from the heavy-run log: exclusive ${span(w.heldMs, now)} (builds, full test runs, installs), shared ${span(w.sharedMs, now)} (scoped checks; side by side ones each count)`;
       rows.push(["lock held", { text: span(w.heldMs + w.sharedMs, now), title }]);
     }
   }

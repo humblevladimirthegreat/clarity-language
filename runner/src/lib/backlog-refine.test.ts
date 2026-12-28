@@ -196,11 +196,11 @@ describe("backlog-refine: shared causes", () => {
       writeFileSync(join(root, EPICS_DIR, "follow-ups.md"), `# Follow-ups\n\n**Status:** READY\n**Standing:** stories 5\n**Source:** \`${source}\`\n`);
       writeFileSync(join(root, EPICS_DIR, "reply-splices.md"), "# Reply splices\n\n**Status:** READY\n\nFrom the idea `splices.md`.\n");
       for (const name of ["labels.md", "splices.md"]) writeFileSync(join(root, ROOT_CAUSE_DIR, name), "# An idea\n\n**Status:** IDEA\n");
-      const item = (n: number) => `- 2026-12-1${n} (user): extend \`spliceReply\` in \`src/interpret/read-reply.ts\` for frame ${n}`;
+      const item = (n: number) => `- 2026-12-1${n} (user): extend \`spliceReply\` in \`src/agent/read-reply.ts\` for frame ${n}`;
       writeFileSync(join(root, source), `# Follow-ups\n\n## Items\n\n${[1, 2, 3].map(item).join("\n")}\n`);
       seedRoot(root, [], {}, { "follow-ups.md": 9 });
       const backlog = loadBacklog(root, new Date());
-      assert.deepEqual(sharedCauseLines(backlog), ["idea root-cause/labels.md", "cluster src/interpret/read-reply.ts: 3 items, sharing `spliceReply`"]);
+      assert.deepEqual(sharedCauseLines(backlog), ["idea root-cause/labels.md", "cluster src/agent/read-reply.ts: 3 items, sharing `spliceReply`"]);
     } finally {
       forgetStore(root);
       rmSync(root, { recursive: true, force: true });
