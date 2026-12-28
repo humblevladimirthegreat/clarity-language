@@ -972,7 +972,7 @@
     "tracked": true
   },
   "runner/src/lib/heavy-lock.test.ts": {
-    "hash": "d2c6784c6961",
+    "hash": "90458c2c2313",
     "reads": [
       "runner/src/lib/git-answers/heavy-lock.json",
       "runner/src/run-heavy.mjs",
@@ -1037,11 +1037,18 @@
     "tracked": true
   },
   "runner/src/lib/live-stats.test.ts": {
-    "hash": "a819718a175b",
+    "hash": "b35efdbfeaad",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",
       "runner/src/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "runner/src/lib/machine-folder.test.ts": {
+    "hash": "ef17265600d6",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true
@@ -1068,10 +1075,18 @@
     "tracked": true
   },
   "runner/src/lib/machine-load.test.ts": {
-    "hash": "227f12d5425f",
+    "hash": "724847ece789",
     "reads": [
-      "package.json",
+      ".runner/project-added.json",
+      ".runner/project.json",
       "runner/src/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "runner/src/lib/machine-runners.test.ts": {
+    "hash": "b4fad0b962c9",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true
@@ -1149,7 +1164,7 @@
     "tracked": true
   },
   "runner/src/lib/parallel-advice.test.ts": {
-    "hash": "f3b31327b303",
+    "hash": "21d934f95f45",
     "reads": [
       "tsconfig.json"
     ],
@@ -1924,7 +1939,7 @@
     "tracked": true
   },
   "runner/src/lib/runner-status.test.ts": {
-    "hash": "89a71b48f8c7",
+    "hash": "fbd39acc4d72",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",
@@ -2384,22 +2399,23 @@
     "tracked": true
   },
   "runner/src/runner-ui-live.test.ts": {
-    "hash": "5c6b18123f1d",
+    "hash": "27c09296b87f",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "runner/src/runner-ui-marks.test.ts": {
-    "hash": "e57613582157",
+    "hash": "43d6c8f9278b",
     "reads": [
       "runner/src/lib/agent-words.ts",
       "runner/src/lib/block-kinds.ts",
       "runner/src/lib/calculated-points.ts",
       "runner/src/lib/check-passes.ts",
+      "runner/src/lib/machine-runner-text.ts",
       "runner/src/lib/machine-stops.ts",
-      "scripts/lib/models/models.json",
-      "scripts/lib/models/names.ts",
+      "runner/src/lib/models/models.json",
+      "runner/src/lib/models/names.ts",
       "runner/src/lib/runner-stops.ts",
       "runner/src/lib/story-stage.ts",
       "runner/src/runner-ui/advice-view.ts",
@@ -2434,7 +2450,7 @@
     "tracked": true
   },
   "runner/src/runner-ui-page.test.ts": {
-    "hash": "db5b875d2078",
+    "hash": "2ce2639e71b8",
     "reads": [
       "tsconfig.json"
     ],
@@ -2518,15 +2534,16 @@
     "tracked": true
   },
   "runner/src/runner-ui-read-only-page.test.ts": {
-    "hash": "74a8b4d02e84",
+    "hash": "50785500e25b",
     "reads": [
       "runner/src/lib/agent-words.ts",
       "runner/src/lib/block-kinds.ts",
       "runner/src/lib/calculated-points.ts",
       "runner/src/lib/check-passes.ts",
+      "runner/src/lib/machine-runner-text.ts",
       "runner/src/lib/machine-stops.ts",
-      "scripts/lib/models/models.json",
-      "scripts/lib/models/names.ts",
+      "runner/src/lib/models/models.json",
+      "runner/src/lib/models/names.ts",
       "runner/src/lib/runner-stops.ts",
       "runner/src/lib/story-stage.ts",
       "runner/src/runner-ui/advice-view.ts",
