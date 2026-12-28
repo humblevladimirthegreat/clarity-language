@@ -20889,7 +20889,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** leaves that run `engine-diff -- --diff`: whether the call has 175000 ms and the wait stays in calls of at most 170 s; leaves with a `long-turn` fire: whether a message held several test runs, and how many calls wrote the whole context again
 - **Harm:** a leaf that loses a moved `engine-diff`'s result, starts it a second time, or polls it in many small turns that cost more than one rewrite
 - **Probe:** `worker: bash /engine-diff -- --diff/` or `hook long-turn`
-- **Status:** trial
+- **Status:** regressed
 - **Runs:**
   - forms-tree-trade-trial-2 2026-12-25: not exercised, probe matched nothing
   - event-roots-walking-walks 2026-12-25: not exercised, probe matched nothing
@@ -20953,7 +20953,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-project-settings 2026-12-28: not exercised, probe matched nothing
   - runner-own-rules 2026-12-28: not exercised, no leaf ran `engine-diff`, and 0 `long-turn` fires
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
-  - engine-follow-ups-2026-12-28 2026-12-28: no effect, C2's one `engine-diff` moved at 175 s and was waited for in calls of at most 170 s with no rewrite, but 4 `long-turn` fires and 5 rewrites (1.20M) followed messages of several waits (finding 1)
+  - engine-follow-ups-2026-12-28 2026-12-28: no effect, C2's one `engine-diff` moved at 175 s and was waited for in calls of at most 170 s with no rewrite, but 4 `long-turn` fires and 5 rewrites (1.20M) followed messages of several waits (finding 1); the third exercised run in a row with no effect, but `git revert 278751bda` conflicts (`runner/src/hooks/guard-wait-loop.mjs`, `scripts/lib/test-doc-reads.json`, and `scripts/hooks/procedure-at-edit.mjs` and its test, which moved to `runner/src/hooks/`), so the fix stays
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
