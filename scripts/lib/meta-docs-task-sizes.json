@@ -142,6 +142,95 @@
       "write-prose": 5650,
       "write-tables": 3300
     },
+    "docs/meta/procedures/cheat-sheets.md": {
+      "(core)": 100,
+      "add-sheet": 1250,
+      "change-sheet": 1150,
+      "set-print-breaks": 750
+    },
+    "docs/meta/procedures/design-search.md": {
+      "(core)": 200,
+      "run-audit": 800,
+      "run-dossier": 750,
+      "run-feature": 850,
+      "run-frequency": 650
+    },
+    "docs/meta/procedures/drill-generation.md": {
+      "(core)": 400,
+      "edit-allowlist": 1050,
+      "review-drills": 4050,
+      "write-checkpoint": 5950,
+      "write-level-review": 2000
+    },
+    "docs/meta/procedures/english-helper-eval.md": {
+      "(core)": 100,
+      "run-eval": 800
+    },
+    "docs/meta/procedures/english-helper.md": {
+      "(core)": 300,
+      "fix-helper": 2450,
+      "plan-round": 1850,
+      "revisit-decision": 1100,
+      "score-helper": 2100,
+      "suggest": 400
+    },
+    "docs/meta/procedures/fresh-reader.md": {
+      "(core)": 250,
+      "run-guess-test": 1700,
+      "run-test": 900
+    },
+    "docs/meta/procedures/lexicon.md": {
+      "(core)": 100,
+      "add-compound": 2900,
+      "add-root": 4100,
+      "edit-core": 450,
+      "edit-senses": 900,
+      "move-overlay": 1650,
+      "respell-root": 2450,
+      "retitle-root": 4250,
+      "set-number-pegs": 150,
+      "set-root-tail": 3250,
+      "write-placeholder": 200
+    },
+    "docs/meta/procedures/read-ageben.md": {
+      "(core)": 100,
+      "find-form": 200,
+      "grammar-check": 200,
+      "parse": 500,
+      "rewrite-examples": 700,
+      "search-examples": 450,
+      "translate": 300
+    },
+    "docs/meta/procedures/restructure-sittings.md": {
+      "(core)": 150,
+      "measure-sittings": 200,
+      "move-anchor": 600,
+      "move-h3": 500,
+      "peel-band": 550,
+      "peel-h3s": 550,
+      "split-h3": 600
+    },
+    "docs/meta/procedures/retie.md": {
+      "(core)": 100,
+      "retie": 2550,
+      "write-lexicon-test": 550
+    },
+    "docs/meta/test-caches.md": {
+      "(core)": 50,
+      "change-cache": 1950
+    },
+    "docs/meta/testing.md": {
+      "(core)": 100,
+      "write-test": 3100
+    },
+    "docs/meta/translation-exercises.md": {
+      "(core)": 500,
+      "build-bank": 2100,
+      "pick-setting": 1300,
+      "place-checkpoint": 1950,
+      "write-checkpoint": 3850,
+      "write-level-review": 4250
+    },
     "runner/docs/backlog-store.md": {
       "(core)": 100,
       "change-store": 1850,
@@ -157,12 +246,6 @@
       "set-priority": 1650,
       "turn-down": 800,
       "write-story": 6300
-    },
-    "docs/meta/procedures/cheat-sheets.md": {
-      "(core)": 100,
-      "add-sheet": 1250,
-      "change-sheet": 1150,
-      "set-print-breaks": 750
     },
     "runner/docs/cloud-runs.md": {
       "(core)": 400,
@@ -190,62 +273,18 @@
       "log-decision": 2100,
       "settle-decision": 4100
     },
-    "docs/meta/procedures/design-search.md": {
-      "(core)": 200,
-      "run-audit": 800,
-      "run-dossier": 750,
-      "run-feature": 850,
-      "run-frequency": 650
-    },
-    "docs/meta/procedures/drill-generation.md": {
-      "(core)": 400,
-      "edit-allowlist": 1050,
-      "review-drills": 4050,
-      "write-checkpoint": 5950,
-      "write-level-review": 2000
-    },
     "runner/docs/driver-session.md": {
       "(core)": 100,
       "drive-sessions": 2950
-    },
-    "docs/meta/procedures/english-helper-eval.md": {
-      "(core)": 100,
-      "run-eval": 800
-    },
-    "docs/meta/procedures/english-helper.md": {
-      "(core)": 300,
-      "fix-helper": 2450,
-      "plan-round": 1850,
-      "revisit-decision": 1100,
-      "score-helper": 2100,
-      "suggest": 400
     },
     "runner/docs/final-phase.md": {
       "(core)": 100,
       "cap-cut": 1450
     },
-    "docs/meta/procedures/fresh-reader.md": {
-      "(core)": 250,
-      "run-guess-test": 1700,
-      "run-test": 900
-    },
     "runner/docs/ideas.md": {
       "(core)": 100,
       "move-document": 950,
       "write-idea": 600
-    },
-    "docs/meta/procedures/lexicon.md": {
-      "(core)": 100,
-      "add-compound": 2900,
-      "add-root": 4100,
-      "edit-core": 450,
-      "edit-senses": 900,
-      "move-overlay": 1650,
-      "respell-root": 2450,
-      "retitle-root": 4250,
-      "set-number-pegs": 150,
-      "set-root-tail": 3250,
-      "write-placeholder": 200
     },
     "runner/docs/optimizations.md": {
       "(core)": 150,
@@ -278,34 +317,11 @@
       "use-runner-ui": 450,
       "work-beside-runner": 750
     },
-    "docs/meta/procedures/read-ageben.md": {
-      "(core)": 100,
-      "find-form": 200,
-      "grammar-check": 200,
-      "parse": 500,
-      "rewrite-examples": 700,
-      "search-examples": 450,
-      "translate": 300
-    },
     "runner/docs/refinement.md": {
       "(core)": 100,
       "close-epic": 950,
       "refine": 2050,
       "review": 700
-    },
-    "docs/meta/procedures/restructure-sittings.md": {
-      "(core)": 150,
-      "measure-sittings": 200,
-      "move-anchor": 600,
-      "move-h3": 500,
-      "peel-band": 550,
-      "peel-h3s": 550,
-      "split-h3": 600
-    },
-    "docs/meta/procedures/retie.md": {
-      "(core)": 100,
-      "retie": 2550,
-      "write-lexicon-test": 550
     },
     "runner/docs/runner-ui.md": {
       "(core)": 50,
@@ -347,22 +363,6 @@
       "handle-stop": 2850,
       "plan-story": 850,
       "settle-park": 1400
-    },
-    "docs/meta/test-caches.md": {
-      "(core)": 50,
-      "change-cache": 1950
-    },
-    "docs/meta/testing.md": {
-      "(core)": 100,
-      "write-test": 3100
-    },
-    "docs/meta/translation-exercises.md": {
-      "(core)": 500,
-      "build-bank": 2100,
-      "pick-setting": 1300,
-      "place-checkpoint": 1950,
-      "write-checkpoint": 3850,
-      "write-level-review": 4250
     }
   }
 }

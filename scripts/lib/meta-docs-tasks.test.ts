@@ -388,7 +388,7 @@ describe("procedure-calls", () => {
 
 describe("the lints on a project's rules page", () => {
   it("takes its tasks from the general page, and passes a sound pair", () => {
-    const general = page("# X\n\n| Task | When |\n|------|------|\n| `sort` | You sort. |\n\n## Sorting\n<a id=\"sorting\"></a>\n<!-- when: task=sort -->\n\nHow.\n");
+    const general = page("# X\n\n| Task | When |\n|------|------|\n| `sort` | You sort. |\n\n## Sorting\n<a id=\"sorting\"></a>\n<!-- when: task=sort -->\n\nHow.\n", "runner/docs/x.md");
     const rules = page("# X: this project\n\n## Our sorting\n<!-- when: adds=sorting -->\n\nHere.\n", ".runner/rules/x.md");
     assert.deepEqual(taskNames([general, rules]), []);
     assert.deepEqual(tagTargets([general, rules], [], []), []);
