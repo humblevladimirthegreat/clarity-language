@@ -23577,3 +23577,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /BUILD_JOBS_AT_ONCE/` or `report /memory guard|mem-guard/i`
 - **Status:** trial
 - **Runs:**
+
+### OPT-294 Warn when an exit line is added to a guarded log
+
+- **Tier:** unattended
+- **Applied:** 2026-12-28, `06eeec2b8`, `tips-from_forms-tree-trade-trial-9.md` #3 (sketch 4)
+- **Cause:** the memory guard kills a job first and writes its report after, over the line that the shell has added to the log meanwhile: in `forms-tree-trade-trial-9` call 43 ran `npm run build > LOG 2>&1; echo "exit $?" >> LOG; tail …`, the guard stopped the build, and call 49 waited 9 more minutes for an `exit` line that was gone (high confidence, reproduced with a small script). The guard's own order is sketch 3 of that tips file, for the user; once it lands, this warning is not needed
+- **Change:** `scripts/hooks/edit-advice.mjs` (an `exit-line` warning, once per context, on a full `npm run build`, `npm test` or `verify` sent to a file with `>` whose `$?` a later `echo` adds to that file), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 9 critical-path minutes per run whose guarded build is stopped while a call waits for its exit line
+- **Watch:** sessions that send a full build, test run or `verify` to a file: whether they still add an exit line and wait for it after the warning, and whether a wait outlasts a job that the guard stopped
+- **Harm:** a session that drops the exit code altogether, or that reads a completion notice whose exit code is of a later command
+- **Probe:** `bash /npm run (?:-s )?(?:build|verify)[^\n]*>[^\n]*echo "?exit[^\n]*>>/`
+- **Status:** trial
+- **Runs:**
