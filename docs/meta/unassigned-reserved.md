@@ -326,7 +326,7 @@ Source: [permission-consent.md](/permission-consent#say-words)
 
 <!-- generated:unassigned-rows knowing -->
 - **closed ([D-46](design-decisions.md)):** Permission, a ban and a requirement are say words on `/h/` (`hwuvam`, `hwuvul`, `hwuvom`). Spellings: `zazozon tholom vowurol.`, `zazozon thegul vowurol.`, `zazozon thonam vowurol.`; parser: `retiredDeonticRoot`. Row `retiredDeonticRoot`.
-- **closed ([D-46](design-decisions.md)):** The speaker's own say is their part (`hwuzom`); else name whose say it is: the rules (`hwuvol`), a person (`hwuvom` with a `bl-` word), or custom (`hwuvor`). Spellings: `zuwen vowurol hwuvam.`; parser: `saySpeaker`. Row `saySpeaker`.
+- **closed ([D-46](design-decisions.md)):** The speaker's own say is their part (`hwuzom`); else name whose say it is: the rules (`hwuvol`), a person (`hwuvom` with a `bl-` word), or custom (`hwuvor`). Spellings: `zuwen vowurol hwuvam.`, `zuwen vowurol hwuvam bluwen.`, `zazozon vezuyol buwen hwuvam.`; parser: `saySpeaker`. Row `saySpeaker`.
 - **closed ([D-78](design-decisions.md)):** The yes of someone who holds no role is `v` with a `bl-` word (`hwevam blalazun`). Spellings: `zazozon vowurol hwudam blalazun.`; parser: `sayHost`. Row `sayHost`.
 - **open:** A group's say comes from a group in the clause, and no other reading is guessable. Spellings: `zazozon vowurol hwuvamx.`, `zazozon vowurol hwudamx.`; parser: `pluralOnPos`. Row `reserved.sayPlural`.
 - **open:** `-n` on a say word has no reading yet, as on other closed families. Spellings: `zazozon vowurol hwuvan.`; parser: no word. Row `reserved.sayN`.
