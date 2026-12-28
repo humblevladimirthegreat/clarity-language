@@ -24,7 +24,7 @@
 <a id="main-checkout-edits-here"></a>
 <!-- when: adds=beside-the-runner -->
 
-- **The notes** that may be changed in the main checkout while the runner runs are the files under `docs/` alone, outside `docs/grammar/`: editor notes, story files and the rest of the backlog.
+- **The notes** that may be changed in the main checkout while the runner runs are the files under `docs/` outside `docs/grammar/`, and those under `runner/docs/`: editor notes, the runner's pages, story files and the rest of the backlog.
 
 ## WSL and the dev container
 <a id="wsl-and-dev-container"></a>

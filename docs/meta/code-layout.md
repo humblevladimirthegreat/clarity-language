@@ -63,7 +63,7 @@ Two pieces of code that each take one command's output apart come to disagree, a
 ## The runner's edge
 <a id="runner-edge"></a>
 
-The queue runner's code is in `runner/`, which is to be copied to a repository of its own, so nothing in it leans on this project's code, and this project uses it only by what it exports.
+The queue runner is in `runner/` (its code in `src/`, its pages in `docs/`, its agents in `agents/`), which is to be copied to a repository of its own, so nothing in it leans on this project's code, and this project uses it only by what it exports.
 
 - **From inside,** a file of `runner/` imports files of `runner/` and the packages that `runner/package.json` names. It finds the project it runs for with `checkoutRoot()` (`runner/src/lib/checkout-root.ts`), never by counting folders up, and what it must know about that project is a [setting](../../runner/docs/project-settings.md). A small helper that both sides need is in each as a copy of its own.
 - **From outside,** a script runs the runner's command (`npm run backlog`) or imports a module of `runner/src/exports/`, by a relative path, since a worktree's `node_modules` is the main checkout's. Each name exported there has a sentence on what it promises. A script that has nothing to do with the runner imports none.

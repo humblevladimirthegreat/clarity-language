@@ -20,8 +20,8 @@ for (const [path, text] of Object.entries({
   "package.json": JSON.stringify({ scripts: { outline: "echo '1-9  ~9t  # Page' for" } }),
   "docs/long.md": lines(200),
   "docs/guide/far.md": lines(505),
-  "docs/meta/procedures/short.md": lines(20),
-  "docs/meta/procedures/long.md": lines(200),
+  "runner/docs/short.md": lines(20),
+  "runner/docs/long.md": lines(200),
   "src/long.ts": lines(200),
   ".claude/agents/long.md": lines(200),
 })) {
@@ -44,7 +44,7 @@ describe("guard-long-read", () => {
   it("lets a Read with limit, a short page, or a file outside the guarded paths through", () => {
     assert.ok(!blocked({ file_path: long, limit: 2000 }, "worker"));
     assert.ok(!blocked({ file_path: long, offset: 1, limit: 40 }, "worker"));
-    assert.ok(!blocked({ file_path: join(root, "docs", "meta", "procedures", "short.md") }, "worker"));
+    assert.ok(!blocked({ file_path: join(root, "runner", "docs", "short.md") }, "worker"));
     assert.ok(!blocked({ file_path: join(root, "src", "long.ts") }, "worker"));
     assert.ok(!blocked({ file_path: join(root, ".claude", "agents", "long.md") }, "worker"));
   });
@@ -170,13 +170,13 @@ describe("guard-long-read: a page with a task table", () => {
   const message = (wt: string, path: string): string => refusal({ file_path: join(wt, path) }, "worker", wt, root, noListing);
 
   it("carries the resolver's task table for the page's bare name, and no outline", () => {
-    withCheckout({ "docs/meta/procedures/demo.md": table + body }, (wt) => {
+    withCheckout({ "runner/docs/demo.md": table + body }, (wt) => {
       const asked: string[][] = [];
       const run = (own: string, script: string, args: string[]): string => {
         asked.push([own, script, ...args]);
         return "| Task | Load it when you |\n| `write` | write one |";
       };
-      const text = refusal({ file_path: join(wt, "docs/meta/procedures/demo.md") }, "worker", wt, root, run);
+      const text = refusal({ file_path: join(wt, "runner/docs/demo.md") }, "worker", wt, root, run);
       assert.deepEqual(asked, [[wt, "procedure", "demo"]]);
       assert.match(text, /Its task table is below \(npm run -s procedure -- demo\)/);
       assert.match(text, /npm run -s procedure -- demo TASK…/);
@@ -186,9 +186,9 @@ describe("guard-long-read: a page with a task table", () => {
   });
 
   it("names the resolver by the page's bare name when no table prints", () => {
-    withCheckout({ "docs/meta/procedures/demo.md": table + body }, (wt) => {
-      const text = message(wt, "docs/meta/procedures/demo.md");
-      assert.match(text, /^Blocked: docs\/meta\/procedures\/demo\.md has \d+ lines/);
+    withCheckout({ "runner/docs/demo.md": table + body }, (wt) => {
+      const text = message(wt, "runner/docs/demo.md");
+      assert.match(text, /^Blocked: runner\/docs\/demo\.md has \d+ lines/);
       assert.match(text, /npm run -s procedure -- demo\n/);
       assert.match(text, /npm run -s procedure -- demo TASK…/);
       assert.match(text, /npm run -s procedure -- demo#ID/);
@@ -199,10 +199,10 @@ describe("guard-long-read: a page with a task table", () => {
 
   it("names a meta page by its bare name unless a procedure shadows it, and any other page by its path", () => {
     const page = table + body;
-    withCheckout({ "docs/meta/alone.md": page, "docs/meta/both.md": page, "docs/meta/procedures/both.md": page, "docs/reference/far.md": page }, (wt) => {
+    withCheckout({ "docs/meta/alone.md": page, "docs/meta/both.md": page, "runner/docs/both.md": page, "docs/reference/far.md": page }, (wt) => {
       assert.match(message(wt, "docs/meta/alone.md"), /npm run -s procedure -- alone\n/);
       assert.match(message(wt, "docs/meta/both.md"), /npm run -s procedure -- docs\/meta\/both\.md\n/);
-      assert.match(message(wt, "docs/meta/procedures/both.md"), /npm run -s procedure -- both\n/);
+      assert.match(message(wt, "runner/docs/both.md"), /npm run -s procedure -- both\n/);
       assert.match(message(wt, "docs/reference/far.md"), /npm run -s procedure -- docs\/reference\/far\.md\n/);
     });
   });
@@ -210,10 +210,10 @@ describe("guard-long-read: a page with a task table", () => {
   it("keeps the outline for a table after the first section, in a fence, or with another first cell", () => {
     const fenced = "# Page\n\n```\n| Task | Load it when you |\n| --- | --- |\n```\n\n";
     const other = "# Page\n\n| Job | Load it when you |\n| --- | --- |\n\n";
-    withCheckout({ "docs/meta/procedures/late.md": "# Page\n\n" + body + table, "docs/meta/procedures/fenced.md": fenced + body, "docs/meta/procedures/other.md": other + body }, (wt) => {
+    withCheckout({ "runner/docs/late.md": "# Page\n\n" + body + table, "runner/docs/fenced.md": fenced + body, "runner/docs/other.md": other + body }, (wt) => {
       for (const name of ["late", "fenced", "other"]) {
-        const text = message(wt, `docs/meta/procedures/${name}.md`);
-        assert.match(text, new RegExp(`npm run -s outline -- docs/meta/procedures/${name}\\.md\\n`));
+        const text = message(wt, `runner/docs/${name}.md`);
+        assert.match(text, new RegExp(`npm run -s outline -- runner/docs/${name}\\.md\\n`));
         assert.doesNotMatch(text, /procedure --/);
       }
     });
@@ -233,7 +233,7 @@ describe("guard-long-read: a phase owner's long read of a page under docs/", () 
 
   it("stays silent for a short range, a procedure page, another agent type, or a file outside docs/", () => {
     assert.equal(advice({ ...far, limit: 80 }, "phase-owner"), null);
-    assert.equal(advice({ file_path: join(root, "docs", "meta", "procedures", "long.md") }, "phase-owner"), null);
+    assert.equal(advice({ file_path: join(root, "runner", "docs", "long.md") }, "phase-owner"), null);
     assert.equal(advice(far, "worker"), null);
     assert.equal(advice(far, undefined), null);
     assert.equal(advice({ file_path: join(root, "src", "long.ts") }, "phase-owner"), null);

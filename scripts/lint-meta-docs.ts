@@ -254,7 +254,7 @@ const REPORT_NAME = "meta-docs-report.txt";
 
 export const cli = defineCli({
   summary: [
-    "Runs the rules over the meta pages: docs/meta/ without the record files, AGENTS.md and .claude/agents/.",
+    "Runs the rules over the meta pages: docs/meta/ without the record files, runner/docs/, AGENTS.md and .claude/agents/.",
     "Prints one line per finding, `file:line: rule: span`. The five groups of rules:",
     "  references  paths, commands, flags, identifiers, code-cites, cite-number, cite-backlog, retired-terms,",
     "              allow-unused: a finding fails (stderr, exit 1). allow-unused runs only when no FILE is named",

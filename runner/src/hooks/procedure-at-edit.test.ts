@@ -162,7 +162,7 @@ describe("procedure-at-edit", () => {
     const { result } = await replayAsync(SCENES, "decide");
     const [first, again, byScript, otherSession, subagent, untagged] = result.once;
     const text = first.hookSpecificOutput.additionalContext as string;
-    assert.match(text, /docs\/meta\/procedures\/things\.md: #editing-things, ~\d+t/);
+    assert.match(text, /runner\/docs\/things\.md: #editing-things, ~\d+t/);
     assert.match(text, /Run the things check\.[\s\S]*Mind the detail\./);
     assert.doesNotMatch(text, /Never matched|The core/);
     assert.equal(first.hookSpecificOutput.permissionDecision, undefined);
@@ -180,7 +180,7 @@ describe("procedure-at-edit", () => {
   it("keeps its sections under the context cap, and names the rest with their size, unkeyed, once", () => {
     const body = (id: string) => [`## ${id}`, "x".repeat(6000)];
     const lib = {
-      loadScopedPages: () => [{ file: "docs/meta/procedures/big.md", sections: [{ id: "one", parent: null }, { id: "two", parent: null }] }],
+      loadScopedPages: () => [{ file: "runner/docs/big.md", sections: [{ id: "one", parent: null }, { id: "two", parent: null }] }],
       matchSections: () => ({ printed: [0, 1] }),
       selectIds: (_page: unknown, ids: string[]) => ({ tokens: 1500, lines: body(ids[0]!) }),
     };
@@ -188,13 +188,13 @@ describe("procedure-at-edit", () => {
     const { lines, keys } = sectionsFor(lib, call, new Set(), CONTEXT_CAP);
     const text = lines.join("\n");
     assert.ok(text.length < CONTEXT_CAP);
-    assert.match(text, /^docs\/meta\/procedures\/big\.md: #one, ~1500t$/m);
-    assert.match(text, /^docs\/meta\/procedures\/big\.md: #two, ~1500t not shown \(the hook's context cap\): print it with npm run -s procedure -- docs\/meta\/procedures\/big\.md#two$/m);
-    assert.deepEqual(keys, ["named:docs/meta/procedures/big.md#two", "docs/meta/procedures/big.md#one"]);
+    assert.match(text, /^runner\/docs\/big\.md: #one, ~1500t$/m);
+    assert.match(text, /^runner\/docs\/big\.md: #two, ~1500t not shown \(the hook's context cap\): print it with npm run -s procedure -- runner\/docs\/big\.md#two$/m);
+    assert.deepEqual(keys, ["named:runner/docs/big.md#two", "runner/docs/big.md#one"]);
     // A later call delivers the one left out, and names nothing again.
     const later = sectionsFor(lib, call, new Set(keys), CONTEXT_CAP);
-    assert.match(later.lines.join("\n"), /^docs\/meta\/procedures\/big\.md: #two, ~1500t$/m);
-    assert.deepEqual(later.keys, ["docs/meta/procedures/big.md#two"]);
+    assert.match(later.lines.join("\n"), /^runner\/docs\/big\.md: #two, ~1500t$/m);
+    assert.deepEqual(later.keys, ["runner/docs/big.md#two"]);
   });
 
   it("warns once per session on a path rule and on a script rule, the rules a unit's brief once carried", async () => {
@@ -411,7 +411,7 @@ describe("procedure-at-edit", () => {
     };
     for (const command of ["npm run retie-docs -- --forms tmp/state/forms-map.json --write", "cd /x && npm run -s retie-docs -- --write --forms=map.json > log 2>&1"])
       assert.deepEqual(due(command), ["warning:retie-forms"], command);
-    for (const command of ["npm run retie-docs -- map.json --write", "npm run forms -- --map HEAD~1", "grep -n 'retie-docs -- --forms' docs/meta/procedures/retie.md"])
+    for (const command of ["npm run retie-docs -- map.json --write", "npm run forms -- --map HEAD~1", "grep -n 'retie-docs -- --forms' runner/docs/retie.md"])
       assert.deepEqual(due(command), [], command);
   });
 

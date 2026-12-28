@@ -111,7 +111,7 @@
     },
     {
       "id": "hook-long-md",
-      "text": "A hook refuses a Read of a Markdown file over 150 lines with no `limit`, and a `cat` of over 150 lines of Markdown under `docs/`.",
+      "text": "A hook refuses a Read of a Markdown file over 150 lines with no `limit`, and a `cat` of over 150 lines of Markdown under `docs/` or `runner/docs/`.",
       "agents": [
         "optimization-applier",
         "researcher"

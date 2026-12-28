@@ -20,7 +20,7 @@
 <!-- when: adds=merging-the-run-branch -->
 
 - **The `full` check** is the full `npm run verify`, run in the run worktree.
-- **What it doesn't read:** `docs/meta/`, `docs/backlog/`, `docs/plans/` and root Markdown. When `main`'s new commits change only these, the merge needs no verify.
+- **What it doesn't read:** `docs/meta/`, `runner/docs/`, `docs/backlog/`, `docs/plans/` and root Markdown. When `main`'s new commits change only these, the merge needs no verify.
 
 ## The report's checks line
 <a id="report-checks-line"></a>
@@ -32,5 +32,5 @@
 <a id="dirty-paths-and-gate"></a>
 <!-- when: adds=after-each-phase -->
 
-- **Dirty paths the run goes on with.** Of the paths that `checks.full.ignores` names, only Markdown under `docs/meta/`, `docs/backlog/` or `docs/plans/` is let through. The build doesn't read it (`npm run build` is skipped for it, per `AGENTS.md`). Any other dirty path stops the run, a grammar page and root Markdown included.
+- **Dirty paths the run goes on with.** Of the paths that `checks.full.ignores` names, only Markdown under `docs/meta/`, `runner/docs/`, `docs/backlog/` or `docs/plans/` is let through. The build doesn't read it (`npm run build` is skipped for it, per `AGENTS.md`). Any other dirty path stops the run, a grammar page and root Markdown included.
 - **The gate's commands** are `npm run verify -- --since main --reuse` and the full `npm test`.

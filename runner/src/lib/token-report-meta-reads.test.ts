@@ -32,8 +32,8 @@ const bash = (command: string, result?: string): Call => ({ name: "Bash", input:
 /** A subagent's transcript of the given type. */
 const sub = (type: string, calls: Call[]): Analysis => analyse(transcript(calls, { sub: true, id: `id-${type}`, type }));
 const close = (a: number, b: number): boolean => Math.abs(a - b) < 1e-9;
-/** The fixture's procedures folder and its one page, which the bare name `proc` resolves to. */
-const PROCEDURES = ["docs", "meta", "procedures"].join("/");
+/** The fixture's folder of the runner's pages and its one page, which the bare name `proc` resolves to. */
+const PROCEDURES = ["runner", "docs"].join("/");
 const PROC = `${PROCEDURES}/proc.md`;
 
 describe("token-report-meta-reads", () => {
@@ -43,7 +43,7 @@ describe("token-report-meta-reads", () => {
     root = mkdtempSync(join(tmpdir(), "meta-reads-"));
     mkdirSync(join(root, "docs", "meta"), { recursive: true });
     writeFileSync(join(root, "docs", "meta", "a.md"), "line\n".repeat(20));
-    mkdirSync(join(root, PROCEDURES));
+    mkdirSync(join(root, PROCEDURES), { recursive: true });
     writeFileSync(join(root, PROC), "line\n".repeat(20));
     opts = { typeOf: (a) => (a.sub ? a.type : "conductor"), mainRoot: root };
   });
@@ -70,9 +70,9 @@ describe("token-report-meta-reads", () => {
     });
 
     it("lists the three places and no page outside them", () => {
-      const a = analyse(transcript([read(join(root, "docs/grammar/verbs.md")), read(join(root, "docs/backlog/meta-docs-by-task.md")), bash("cat docs/grammar/verbs.md scripts/a.ts"), read("/home/node/docs/meta/a.md"), read(join(root, "AGENTS.md")), read(join(root, ".claude/agents/worker.md")), read(join(root, "docs/meta/procedures/b.md"))]));
+      const a = analyse(transcript([read(join(root, "docs/grammar/verbs.md")), read(join(root, "docs/backlog/meta-docs-by-task.md")), bash("cat docs/grammar/verbs.md scripts/a.ts"), read("/home/node/docs/meta/a.md"), read(join(root, "AGENTS.md")), read(join(root, ".claude/agents/worker.md")), read(join(root, "runner/docs/b.md"))]));
       const pages = metaReads([a], opts)[0]!.pages;
-      assert.deepEqual(pages.map((p) => p.page).sort(), [".claude/agents/worker.md", "AGENTS.md", "docs/meta/procedures/b.md"]);
+      assert.deepEqual(pages.map((p) => p.page).sort(), [".claude/agents/worker.md", "AGENTS.md", "runner/docs/b.md"]);
     });
 
     it("counts a Read from line 1 with a limit of the page's line count or more as whole", () => {

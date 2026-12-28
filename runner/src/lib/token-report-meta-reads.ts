@@ -30,8 +30,8 @@ export type MetaTypeReads = { type: string; transcripts: number; cost: number; m
 
 // ── Collecting ──
 
-/** Whether a repo-relative path is a meta page: `AGENTS.md`, or a path under `docs/meta/`, `.runner/rules/` or `.claude/agents/`. */
-export const isMetaPage = (rel: string): boolean => rel === "AGENTS.md" || rel.startsWith("docs/meta/") || rel.startsWith(".runner/rules/") || rel.startsWith(".claude/agents/");
+/** Whether a repo-relative path is a meta page: `AGENTS.md`, or a path under `docs/meta/`, `runner/docs/`, `.runner/rules/` or `.claude/agents/`. */
+export const isMetaPage = (rel: string): boolean => rel === "AGENTS.md" || rel.startsWith("docs/meta/") || rel.startsWith("runner/docs/") || rel.startsWith(".runner/rules/") || rel.startsWith(".claude/agents/");
 
 /**
  * One call of the resolver (runner/src/procedure.ts) as written: a page alone, which prints its task table; a page

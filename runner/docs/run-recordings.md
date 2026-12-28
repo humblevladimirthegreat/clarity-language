@@ -47,7 +47,7 @@ Set up the start, then go through the lines in order:
 - **Git and the files** are kept by the replay. A commit, a move, a removal and a merge change the files as git would. A question no `git-says` line answers gets a quiet repository's answer: the command succeeds and prints nothing, the branch holds all of `main`, `main` holds a branch only once it was merged, and each path asked about is tracked.
 - **After `died`,** nothing the dead process waited for ever comes, and a lock it held names a process that is gone.
 
-`runner/src/lib/run-replay.test.ts` and `runner/src/lib/run-recording-real.test.ts` replay every recording in `npm test`, and start no process.
+`runner/src/lib/run-replay.test.ts` and `runner/src/lib/run-recording-real.test.ts` replay every recording in the runner's tests, and start no process.
 
 ## A known fault
 <a id="faults"></a>

@@ -10,7 +10,7 @@ import { matchSections } from "./procedure-sections.ts";
 import { parseTogether, rulesProblems } from "./project-rules.ts";
 
 const GENERAL: MetaPage = {
-  file: "docs/meta/procedures/things.md",
+  file: "runner/docs/things.md",
   text: `# Things
 
 | Task | When |
@@ -105,7 +105,7 @@ describe("procedure with a project's rules", () => {
   it("names the rules file of a page with no tasks, which is read whole", () => {
     const plain = mkdtempSync(join(tmpdir(), "project-rules-plain-"));
     after(() => rmSync(plain, { recursive: true, force: true }));
-    for (const [file, text] of [["docs/meta/procedures/plain.md", "# Plain\n\n## Sorting\n\nHow.\n"], [".runner/rules/plain.md", "# Plain: this project\n\n## Ours\n<!-- when: adds=sorting -->\n\nHere.\n"]] as const) {
+    for (const [file, text] of [["runner/docs/plain.md", "# Plain\n\n## Sorting\n\nHow.\n"], [".runner/rules/plain.md", "# Plain: this project\n\n## Ours\n<!-- when: adds=sorting -->\n\nHere.\n"]] as const) {
       mkdirSync(dirname(join(plain, file)), { recursive: true });
       writeFileSync(join(plain, file), text);
     }
@@ -124,6 +124,6 @@ describe("the problems of a rules page", () => {
     assert.deepEqual(rulesProblems(parseTogether([GENERAL, wrong])).map((p) => p.span), ["sortign"]);
     const general = { ...GENERAL, text: GENERAL.text.replace("task=sort -->", "task=sort; adds=writing -->") };
     assert.deepEqual(rulesProblems(parseTogether([general])).map((p) => p.span), ["writing"]);
-    assert.deepEqual(rulesProblems(parseTogether([RULES])).map((p) => p.note), ["a rules file belongs to a general page, and there is no docs/meta/procedures/things.md"]);
+    assert.deepEqual(rulesProblems(parseTogether([RULES])).map((p) => p.note), ["a rules file belongs to a general page, and there is no runner/docs/things.md"]);
   });
 });

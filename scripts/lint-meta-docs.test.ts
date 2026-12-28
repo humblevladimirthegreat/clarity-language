@@ -71,7 +71,7 @@ describe("the scanned pages", () => {
     for (const file of RECORD_FILES) assert.ok(existsSync(join(REPO_ROOT, file)), file);
   });
   it("keeps of git's listing the pages the tree holds, untracked ones included, less the record files, sorted, each with its text", () => {
-    const files = [".claude/agents/worker.md", "AGENTS.md", "docs/meta/meta-docs.md", "runner/docs/backlog.md", "docs/meta/procedures/new.md"];
+    const files = [".claude/agents/worker.md", "AGENTS.md", "docs/meta/meta-docs.md", "docs/meta/procedures/lexicon.md", "docs/meta/procedures/new.md", "runner/docs/backlog.md"];
     const { result } = replay(PAGE_SCENES, "pages");
     assert.deepEqual(result.files, files);
     assert.deepEqual(
@@ -84,10 +84,11 @@ describe("the scanned pages", () => {
     const { result, root } = replay(PAGE_SCENES, "noRepo");
     assert.equal(result, `git ls-files failed in ${root} (other): fatal: not a git repository (or any of the parent directories): .git`);
   });
-  it("is the four places only", () => {
+  it("is the five places only", () => {
     assert.ok(isMetaPage("runner/docs/conducting.md"));
+    assert.ok(isMetaPage("docs/meta/procedures/lexicon.md"));
     assert.ok(isMetaPage(".claude/agents/worker.md"));
-    for (const file of ["README.md", "docs/meta/x/y.md", "docs/meta/procedures/x/y.md", "docs/meta/a.ts", "docs/grammar/index.md", RECORD_FILES[0]!]) {
+    for (const file of ["README.md", "docs/meta/x/y.md", "docs/meta/procedures/x/y.md", "runner/docs/x/y.md", "docs/meta/a.ts", "docs/grammar/index.md", RECORD_FILES[0]!]) {
       assert.ok(!isMetaPage(file), file);
     }
   });

@@ -25,7 +25,7 @@ What the queue runner may not take for granted about the repo it runs is in one 
 | `worktrees.handBack` | none | the files a story's merge copies from its worktree to the main checkout, where they are newer: what the checks keep for their next run, keyed by content, with no absolute path in it |
 | `worktrees.unitLeaves` | none | patterns of what a leaf's worktree doesn't copy: records it reads from its parent checkout, and what is that checkout's alone |
 | `worktrees.unitIgnores` | none | the files whose uncommitted change doesn't keep a leaf's worktree from being made |
-| `hooks.bash` | none | the project's own rules about a Bash call, each a file that exports `rule` ([the launcher](../../docs/meta/code-layout.md#hook-launcher)) |
+| `hooks.bash` | none | the project's own rules about a Bash call, each a file that exports `rule`, which the runner's Bash hook loads (`runner/src/hooks/project-rules.mjs`) |
 | `hooks.longScripts` | none | the npm scripts that take minutes, beside `test`: the runner's hook lets no subagent but the phase owner chain two of them in one call |
 | `hooks.wholePages` | none | the project's agents that may read a long page whole, beside the phase owner |
 | `checks` | `checks.full` is required | [the checks](#checks) |

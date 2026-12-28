@@ -47,7 +47,7 @@ describe("procedure PAGE", () => {
     assert.deepEqual(run(`./${THINGS_FILE}`), run("things"));
   });
 
-  it("finds a bare name under docs/meta when docs/meta/procedures has none, and says a page is not tagged", () => {
+  it("finds a bare name under docs/meta when runner/docs has none, and says a page is not tagged", () => {
     assert.deepEqual(run("plain"), { lines: [`docs/meta/plain.md: not tagged, ~${tokensOf(PLAIN)}t; read it whole, or a section with \`npm run -s procedure -- plain#ID\``], errors: [], code: 0 });
   });
 
@@ -104,7 +104,7 @@ describe("procedure PAGE#ID…", () => {
     assert.equal(code, 0);
     assert.equal(errors.length, 1);
     const other = lines.findIndex((line) => line.startsWith("docs/meta/other.md: #tools, "));
-    assert.match(lines[0]!, /^docs\/meta\/procedures\/things\.md: #steps, #sorting, ~\d+t of ~\d+t$/);
+    assert.match(lines[0]!, /^runner\/docs\/things\.md: #steps, #sorting, ~\d+t of ~\d+t$/);
     assert.deepEqual(lines.slice(other - 3, other), [`${THINGS_FILE}: 1 section left out, ~${WRITING}t; ${pull("things")}`, `  Writing  #write-it  ~${WRITING}t`, ""]);
     assert.deepEqual(lines.slice(other + 2, other + 5), ["## Tools", "", "Tool notes."]);
     assert.match(lines.at(-3)!, /^docs\/meta\/other\.md: 2 sections left out, ~\d+t; read one with `npm run -s procedure -- other#ID`$/);
@@ -118,7 +118,7 @@ describe("procedure --edits FILE… --runs SCRIPT…", () => {
   it("prints the matched sections of every tagged meta page, each under a line naming it and before its left-out list", () => {
     const { lines, code } = listed().both;
     assert.equal(code, 0);
-    const heads = lines.filter((line) => /^docs\/\S+\.md: \d+ sections? for these files and scripts, /.test(line));
+    const heads = lines.filter((line) => /^(?:runner\/)?docs\/\S+\.md: \d+ sections? for these files and scripts, /.test(line));
     assert.deepEqual(heads.map((line) => line.split(":")[0]), ["docs/meta/other.md", THINGS_FILE]);
     assert.equal(lines.includes("Stray notes."), false);
     assert.equal(lines.includes("Always do this."), false);
@@ -138,8 +138,8 @@ describe("procedure --edits FILE… --runs SCRIPT…", () => {
   it("reads an untracked meta page beside the tracked ones", () => {
     const { lines, errors } = replay(SCENES, "untracked").result;
     assert.deepEqual(errors, ["docs/meta/untracked.md:13: unknown tag key `reads`: the keys are task, edits, runs, replaces, adds"]);
-    const heads = lines.filter((line) => /^docs\/\S+\.md: \d+ sections? for these files and scripts, /.test(line));
-    assert.deepEqual(heads.map((line) => line.split(":")[0]), [THINGS_FILE, "docs/meta/untracked.md"]);
+    const heads = lines.filter((line) => /^(?:runner\/)?docs\/\S+\.md: \d+ sections? for these files and scripts, /.test(line));
+    assert.deepEqual(heads.map((line) => line.split(":")[0]), ["docs/meta/untracked.md", THINGS_FILE]);
   });
 
   it("prints one line when nothing matches", () => {

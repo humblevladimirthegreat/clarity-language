@@ -38,7 +38,7 @@
  * with exit 2 and the reason on stderr. A crash blocks the call (`rules.mjs`).
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { basename, dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { firstForAgent, inputFiles } from "./nudge-read-before-edit.mjs";
@@ -64,12 +64,12 @@ export function checkoutOf(file, root) {
   }
 }
 
-/** Whether `file` is Markdown the long-Markdown rule guards: under docs/, or AGENTS.md / TODO.md, of `root`. */
+/** Whether `file` is Markdown the long-Markdown rule guards: under docs/ or runner/docs/, or AGENTS.md / TODO.md, of `root`. */
 export function guarded(file, root) {
   const rel = relative(root, file);
   if (rel.startsWith("..") || isAbsolute(rel)) return false;
   if (!rel.endsWith(".md")) return false;
-  return rel.startsWith("docs/") || rel === "AGENTS.md" || rel === "TODO.md";
+  return rel.startsWith("docs/") || rel.startsWith("runner/docs/") || rel === "AGENTS.md" || rel === "TODO.md";
 }
 
 export function lineCount(file) {
@@ -105,10 +105,13 @@ export function hasTaskTable(text) {
   return false;
 }
 
+/** The folders a page named bare is looked for in, in order, as in runner/src/procedure.ts, which this hook does not load. */
+const PAGE_DIRS = ["runner/docs", "docs/meta/procedures", "docs/meta"];
+
 /**
  * The argument that names this page to `npm run -s procedure`, or null when the page has no task table. It follows
- * `pageArg` in runner/src/procedure.ts: the bare name for a page under docs/meta/procedures/, and for one under
- * docs/meta/ that no procedure shadows, else the path from the checkout `own`.
+ * `pageArg` in runner/src/procedure.ts: the bare name for a page of a folder of `PAGE_DIRS` that no earlier one
+ * shadows, else the path from the checkout `own`.
  */
 export function procedureArg(file, own) {
   let text;
@@ -120,10 +123,9 @@ export function procedureArg(file, own) {
   }
   if (!hasTaskTable(text)) return null;
   const rel = relative(own, file).split("\\").join("/");
-  const m = /^docs\/meta\/(procedures\/)?([^/]+)\.md$/.exec(rel);
-  if (!m) return rel;
-  if (m[1] === undefined && existsSync(join(own, "docs", "meta", "procedures", `${m[2]}.md`))) return rel;
-  return m[2];
+  const at = PAGE_DIRS.indexOf(posix.dirname(rel));
+  const shadowed = PAGE_DIRS.slice(0, at).some((dir) => existsSync(join(own, dir, posix.basename(rel))));
+  return at < 0 || shadowed ? rel : posix.basename(rel, ".md");
 }
 
 /** The resolver calls for a page that has a task table, in place of the outline advice. */

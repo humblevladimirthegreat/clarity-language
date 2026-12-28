@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "c55c17d87efcb48e",
+  "sceneHash": "fa4e9229e4adb82d",
   "scenes": {
     "listed": {
       "tree": {
@@ -9,7 +9,7 @@
           "docs/guide/stray.md": "# Stray\n\n## Tools\n<!-- when: runs=sorter -->\n\nStray notes.\n",
           "docs/meta/other.md": "# Other\n\n## Notes\n\nCore notes.\n\n## Tools\n<!-- when: runs=sorter -->\n\nTool notes.\n\n## Broken\n<!-- when: reads=x -->\n\nText.\n",
           "docs/meta/plain.md": "# Plain\n\n## One\n\nText.\n",
-          "docs/meta/procedures/things.md": "# Things\n\n| Task | When |\n|------|------|\n| `write` | You write a thing. |\n| `sort` | You sort things. |\n\n## Steps\n\nAlways do this.\n\n## Writing\n<a id=\"write-it\"></a>\n<!-- when: task=write; edits=docs/things/** -->\n\nHow to write.\n\n### Fields\n\nField rules.\n\n## Sorting\n<!-- when: task=sort; runs=sorter -->\n\nHow to sort.\n"
+          "runner/docs/things.md": "# Things\n\n| Task | When |\n|------|------|\n| `write` | You write a thing. |\n| `sort` | You sort things. |\n\n## Steps\n\nAlways do this.\n\n## Writing\n<a id=\"write-it\"></a>\n<!-- when: task=write; edits=docs/things/** -->\n\nHow to write.\n\n### Fields\n\nField rules.\n\n## Sorting\n<!-- when: task=sort; runs=sorter -->\n\nHow to sort.\n"
         }
       },
       "calls": [
@@ -27,11 +27,12 @@
             ":(glob).runner/rules/*.md",
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
-            ":(glob)docs/meta/procedures/*.md"
+            ":(glob)docs/meta/procedures/*.md",
+            ":(glob)runner/docs/*.md"
           ],
           "ok": true,
-          "out": "docs/meta/other.md\u0000docs/meta/plain.md\u0000docs/meta/procedures/things.md\u0000",
-          "tree": "e16f7d9f8e88faa9"
+          "out": "docs/meta/other.md\u0000docs/meta/plain.md\u0000runner/docs/things.md\u0000",
+          "tree": "a7365c82d8454041"
         },
         {
           "runner": "gitRaw",
@@ -47,11 +48,12 @@
             ":(glob).runner/rules/*.md",
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
-            ":(glob)docs/meta/procedures/*.md"
+            ":(glob)docs/meta/procedures/*.md",
+            ":(glob)runner/docs/*.md"
           ],
           "ok": true,
-          "out": "docs/meta/other.md\u0000docs/meta/plain.md\u0000docs/meta/procedures/things.md\u0000",
-          "tree": "e16f7d9f8e88faa9"
+          "out": "docs/meta/other.md\u0000docs/meta/plain.md\u0000runner/docs/things.md\u0000",
+          "tree": "a7365c82d8454041"
         },
         {
           "runner": "gitRaw",
@@ -67,11 +69,12 @@
             ":(glob).runner/rules/*.md",
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
-            ":(glob)docs/meta/procedures/*.md"
+            ":(glob)docs/meta/procedures/*.md",
+            ":(glob)runner/docs/*.md"
           ],
           "ok": true,
-          "out": "docs/meta/other.md\u0000docs/meta/plain.md\u0000docs/meta/procedures/things.md\u0000",
-          "tree": "e16f7d9f8e88faa9"
+          "out": "docs/meta/other.md\u0000docs/meta/plain.md\u0000runner/docs/things.md\u0000",
+          "tree": "a7365c82d8454041"
         }
       ]
     },
@@ -79,8 +82,8 @@
       "tree": {
         "dotGit": "folder",
         "files": {
-          "docs/meta/procedures/things.md": "# Things\n\n| Task | When |\n|------|------|\n| `write` | You write a thing. |\n| `sort` | You sort things. |\n\n## Steps\n\nAlways do this.\n\n## Writing\n<a id=\"write-it\"></a>\n<!-- when: task=write; edits=docs/things/** -->\n\nHow to write.\n\n### Fields\n\nField rules.\n\n## Sorting\n<!-- when: task=sort; runs=sorter -->\n\nHow to sort.\n",
-          "docs/meta/untracked.md": "# Other\n\n## Notes\n\nCore notes.\n\n## Tools\n<!-- when: runs=sorter -->\n\nTool notes.\n\n## Broken\n<!-- when: reads=x -->\n\nText.\n"
+          "docs/meta/untracked.md": "# Other\n\n## Notes\n\nCore notes.\n\n## Tools\n<!-- when: runs=sorter -->\n\nTool notes.\n\n## Broken\n<!-- when: reads=x -->\n\nText.\n",
+          "runner/docs/things.md": "# Things\n\n| Task | When |\n|------|------|\n| `write` | You write a thing. |\n| `sort` | You sort things. |\n\n## Steps\n\nAlways do this.\n\n## Writing\n<a id=\"write-it\"></a>\n<!-- when: task=write; edits=docs/things/** -->\n\nHow to write.\n\n### Fields\n\nField rules.\n\n## Sorting\n<!-- when: task=sort; runs=sorter -->\n\nHow to sort.\n"
         }
       },
       "calls": [
@@ -98,11 +101,12 @@
             ":(glob).runner/rules/*.md",
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
-            ":(glob)docs/meta/procedures/*.md"
+            ":(glob)docs/meta/procedures/*.md",
+            ":(glob)runner/docs/*.md"
           ],
           "ok": true,
-          "out": "docs/meta/untracked.md\u0000docs/meta/procedures/things.md\u0000",
-          "tree": "5e83d46583346605"
+          "out": "docs/meta/untracked.md\u0000runner/docs/things.md\u0000",
+          "tree": "2e2ecb3e2e10a48f"
         }
       ]
     }

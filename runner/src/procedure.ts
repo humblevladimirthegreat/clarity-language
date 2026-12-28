@@ -11,7 +11,7 @@
  * tmp/logs/procedure.txt, and stdout names the file.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { CliRefusal, defineCli } from "./lib/define-cli.mjs";
@@ -20,7 +20,7 @@ import { tmpPath } from "./lib/tmp-paths.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { exitOnClosedPipe } from "./lib/closed-pipe.ts";
 import { type ProcedurePage, type Selection, isSelectionError, leftOut, matchSections, pageLoads, parsePage, selectIds, selectTasks } from "./lib/procedure-sections.ts";
-import { joinRules, loadScopedPages, rulesFileOf, targetsOf } from "./lib/project-rules.ts";
+import { GENERAL_DIR, joinRules, loadScopedPages, rulesFileOf, targetsOf } from "./lib/project-rules.ts";
 import { tokensOf } from "./lib/cluster-size.ts";
 
 // PAGE and --edits are paths from the repo root (a bare page name is no path at all), so neither is marked `path`.
@@ -45,7 +45,7 @@ export const cli = defineCli({
     {
       name: "PAGE",
       optional: true,
-      help: "a bare name (docs/meta/procedures/<name>.md, else docs/meta/<name>.md), or with a slash or `.md` a path from the repo root; PAGE#ID names a section",
+      help: "a bare name (<name>.md of runner/docs/, else of docs/meta/procedures/, else of docs/meta/), or with a slash or `.md` a path from the repo root; PAGE#ID names a section",
     },
     { name: "TASK", optional: true, variadic: true, help: "a task of PAGE; after PAGE#ID, more PAGE#IDs" },
   ],
@@ -61,13 +61,14 @@ export type ProcedureResult = { lines: string[]; errors: string[]; code: number 
 /** Output longer than about this many tokens goes to a file under tmp/logs/ instead of stdout. */
 export const PRINT_TOKEN_LIMIT = 20_000;
 
-const PAGE_DIRS = ["docs/meta/procedures", "docs/meta"] as const;
+/** Where a page named bare is looked for, in order: the runner's pages, then the project's procedures and its other notes. */
+const PAGE_DIRS: readonly string[] = [GENERAL_DIR, "docs/meta/procedures", "docs/meta"];
 
 /** The repo-relative file a page argument names, whether or not it exists. */
 export function pageFile(root: string, name: string): string {
   if (name.includes("/") || name.endsWith(".md")) return name.replace(/^\.\//, "");
-  const [procedures, meta] = PAGE_DIRS.map((dir) => `${dir}/${name}.md`) as [string, string];
-  return existsSync(join(root, procedures)) ? procedures : meta;
+  const files = PAGE_DIRS.map((dir) => `${dir}/${name}.md`);
+  return files.find((file) => existsSync(join(root, file))) ?? files.at(-1)!;
 }
 
 /** The bare names a page argument may be, sorted. */
@@ -80,8 +81,8 @@ function pageNames(root: string): string[] {
 
 /** The shortest argument that names the page: its bare name when that resolves to it, else its path. */
 export function pageArg(root: string, file: string): string {
-  const bare = /^docs\/meta\/(?:procedures\/)?([^/]+)\.md$/.exec(file)?.[1];
-  return bare !== undefined && pageFile(root, bare) === file ? bare : file;
+  const bare = posix.basename(file, ".md");
+  return PAGE_DIRS.includes(posix.dirname(file)) && pageFile(root, bare) === file ? bare : file;
 }
 
 const count = (n: number, noun: string): string => `${n} ${noun}${n === 1 ? "" : "s"}`;

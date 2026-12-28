@@ -22,7 +22,7 @@
  * saved answer whole and carried it for 86 calls.
  *
  * A `phase-owner`, exempt from the refusal, gets one line of context instead, once per agent: on a
- * Read of a long page under docs/ but not docs/meta/procedures/, with no `limit` or one over LIMIT.
+ * Read of a long page under docs/ that is no procedure page, with no `limit` or one over LIMIT.
  * Owners read whole pages, or 500-line ranges, only to map work they then edited three
  * paragraphs of. Keyed by `agent_id` (or `session_id`) in one small file per agent under
  * tmp/cache/long-read-nudge/; never denies.

@@ -99,7 +99,7 @@ describe("token-report --retro machine stops", () => {
 });
 
 describe("token-report --retro procedure misses", () => {
-  const FILE = ["docs", "meta", "procedures", "things.md"].join("/");
+  const FILE = ["runner", "docs", "things.md"].join("/");
   const THINGS = [
     "# Things",
     "",

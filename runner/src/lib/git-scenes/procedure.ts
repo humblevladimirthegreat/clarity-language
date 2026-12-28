@@ -37,7 +37,7 @@ export const OTHER = ["# Other", "", "## Notes", "", "Core notes.", "", "## Tool
 
 export const PLAIN = ["# Plain", "", "## One", "", "Text.", ""].join("\n");
 
-export const THINGS_FILE = "docs/meta/procedures/things.md";
+export const THINGS_FILE = "runner/docs/things.md";
 
 export const PAGES: Readonly<Record<string, string>> = {
   [THINGS_FILE]: THINGS,

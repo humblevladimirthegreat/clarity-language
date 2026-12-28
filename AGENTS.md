@@ -122,13 +122,13 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `hygiene-checks.md` | Checks whose findings block nothing (every size limit, repeated code, code smells): `npm run hygiene`, which nothing runs on its own, what belongs there, adding a check. |
 | `full-check.md` | Checks too slow for a build (the whole truth check, the laws, a build with no cache): `npm run full-check`, which nothing runs on its own, what belongs there, the passes, finding the merge that broke one, adding or moving a check. |
 | `testing.md` | Writing tests: test hooks and shard balance, lean tests, the test cost budget and its warnings. |
-| `project-settings.md` | The project's settings (`.runner/project.json`), the queue runner's facts about this repo: each setting with its default, the checks and when each runs, placeholders, what a check may write as its result, adding, renaming or dropping a setting. |
+| `runner/docs/project-settings.md` | The project's settings (`.runner/project.json`), the queue runner's facts about this repo: each setting with its default, the checks and when each runs, placeholders, what a check may write as its result, adding, renaming or dropping a setting. |
 | `model-providers.md` | One-shot model calls (`scripts/lib/models/`): the provider interface, `models.json`, tiers and aliases, the runner's model words and `modelOverrides`, prices, adding a provider, `npm run models`. |
-| `run-recordings.md` | Recorded runs of the queue runner (`runner/src/lib/run-recordings/`): the file format and its schema, events and acts, how a replay goes, marking a known fault, the scenes and what none covers, real runs from the store, `npm run record-runs`. |
+| `runner/docs/run-recordings.md` | Recorded runs of the queue runner (`runner/src/lib/run-recordings/`): the file format and its schema, events and acts, how a replay goes, marking a known fault, the scenes and what none covers, real runs from the store, `npm run record-runs`. |
 | `optimization-ledger.md` | Every optimization applied from a retro, its watch and status, and the open opportunities. |
 | `TODO.md` (root) | The user's planned revisions. Agents read it and never edit it unasked. |
 
-### Procedures (`docs/meta/procedures/`, not published)
+### Procedures (`docs/meta/procedures/`, and the queue runner's in `runner/docs/`, not published)
 
 Before doing one of these tasks, print its page's task table with `npm run -s procedure -- NAME` (the file's name without `.md`), then your task's sections with `npm run -s procedure -- NAME TASK`, and follow what they print: on the queue runner's pages, which hold for any project, it adds this project's rules (`.runner/rules/`). Each call ends with the sections it left out; pull one with `NAME#ID` when a step sends you to it. Each page is the authority for its steps; nothing here restates them.
 
@@ -192,7 +192,7 @@ No plan is written ahead: once a story (a part of a ready epic in `docs/backlog/
 - **Backlog and plans:** never link to a file under `docs/backlog/` or `docs/plans/` from anywhere; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` `` ([folders and links](runner/docs/conducting.md#folder-and-links)).
 - **A workaround is a finding:** when you shape code around what a function of ours does to its caller, fix the function or log it before you commit, and mark the workaround `// works around: <file>#<name>: <what it does>`; the build fails on a second one for the same function, [workarounds](docs/meta/code-layout.md#workarounds).
 - **Moving files:** `git mv` a tracked file to move or rename it, and fix every link and path literal to it in the same change.
-- **Beside the runner:** before the first edit, read `npm run -s run-queue -- --status`; while it says `running`, make every change in a worktree and land it with `npm run land` when done, never edit the main checkout (changes only under `docs/` outside `docs/grammar/` excepted, committed as soon as their checks pass), [a session beside the runner](runner/docs/queues.md#beside-the-runner).
+- **Beside the runner:** before the first edit, read `npm run -s run-queue -- --status`; while it says `running`, make every change in a worktree and land it with `npm run land` when done, never edit the main checkout (changes only under `docs/` outside `docs/grammar/`, or under `runner/docs/`, excepted, committed as soon as their checks pass), [a session beside the runner](runner/docs/queues.md#beside-the-runner).
 - **Commits made by AI:** commit your own work unasked, staging only your paths (never `git add -A` or `-a`), and before and after any tool's large `--write` so its diff stands alone, [fence automated rewrites](runner/docs/conducting.md#fence-automated-rewrites).
 - **End of run:** close a task (or a subagent's report) with a line or two naming anything that looked inefficient (a large read, a rerun, a search that went wide). Note it, without analysis or fixes.
 

@@ -32,7 +32,7 @@ export const PAGE = [
 
 const REPO = {
   files: {
-    "docs/meta/procedures/things.md": PAGE,
+    "runner/docs/things.md": PAGE,
     "src/things/a.ts": "x\n",
     "src/other.ts": "x\n",
     "src/x.test.ts": "x\n",

@@ -19,7 +19,7 @@ import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 const SCENES = /^(?:scripts|runner\/src)\/lib\/git-scenes\//;
 
 export interface CodeCiteTargets {
-  /** Every page under `docs/meta/` and `docs/meta/procedures/`, the record files included. */
+  /** Every page under `docs/meta/`, `docs/meta/procedures/` and `runner/docs/`, the record files included. */
   pages: readonly MetaPage[];
   /** Pages elsewhere whose file name a meta page has too (`lexicon.md`): a bare cite's id may be theirs. */
   namesakes: readonly MetaPage[];
@@ -42,13 +42,13 @@ export const CODE_CITES_ALLOW: readonly { span: string; why: string; file?: stri
 ];
 
 const RULE = "code-cites";
-const META = /(?:^|\/)(docs\/meta\/(?:procedures\/)?)$/;
-const META_DIR = /^docs\/meta\/(?:procedures\/)?$/;
+const META = /(?:^|\/)(docs\/meta\/(?:procedures\/)?|runner\/docs\/)$/;
+const META_DIR = /^(?:docs\/meta\/(?:procedures\/)?|runner\/docs\/)$/;
 // A link a script writes into a page one or more folders under `docs/` (`../meta/procedures/`).
 const DOCS_RELATIVE = /^(?:\.\.\/)+(meta\/(?:procedures\/)?)$/;
 
 /**
- * The meta folder a cite's path prefix names, as a one-element match like `META`'s: a path ending in `docs/meta/`, a
+ * The meta folder a cite's path prefix names, as a one-element match like `META`'s: a path ending in `docs/meta/` or `runner/docs/`, a
  * relative prefix that resolves there from the citing file's folder, or a `../meta/` link written for a page under `docs/`.
  */
 function metaPrefix(prefix: string, sourceFile: string): [string, string] | null {
@@ -403,7 +403,7 @@ export function loadCodeCites(root: string, run: GitRun = gitRaw): { sources: Me
   const tracked = onDisk("src", "scripts", "runner", "docs");
   const allMd = onDisk("*.md");
   const page = (file: string): MetaPage => ({ file, text: readFileSync(join(root, file), "utf8") });
-  const pages = tracked.filter((f) => /^docs\/meta\/(?:procedures\/)?[^/]+\.md$/.test(f)).map(page);
+  const pages = tracked.filter((f) => /^(?:docs\/meta\/(?:procedures\/)?|runner\/docs\/)[^/]+\.md$/.test(f)).map(page);
   const names = new Set(pages.map((p) => baseName(p.file)));
   // The doc pages that are neither meta pages nor backlog or plan files are the site's pages.
   const sitePage = (f: string) => f.startsWith("docs/") && f.endsWith(".md") && !/^docs\/(?:meta|backlog|plans)\//.test(f);

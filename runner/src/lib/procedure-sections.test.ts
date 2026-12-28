@@ -50,7 +50,7 @@ const PAGE = [
   "",
 ].join("\n");
 
-const page = parsePage("docs/meta/procedures/things.md", PAGE);
+const page = parsePage("runner/docs/things.md", PAGE);
 const section = (heading: string, of: ProcedurePage = page) => of.sections.find((s) => s.heading === heading)!;
 const lineOf = (text: string): number => PAGE.split("\n").indexOf(text) + 1;
 const sound = (result: ReturnType<typeof selectTasks>): Selection => {

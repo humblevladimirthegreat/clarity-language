@@ -67,11 +67,12 @@ describe("plan-paths", () => {
   });
 
   it("classifies editor notes and no-link paths", () => {
-    const paths = ["docs/meta/x.md", "docs/backlog/ideas/x.md", "docs/plans", "docs/proposals/accepted/x.md"];
+    const paths = ["docs/meta/x.md", "runner/docs/x.md", "docs/backlog/ideas/x.md", "docs/plans", "docs/proposals/accepted/x.md"];
     assert.deepEqual(
       paths.map((p) => [p, isEditorNote(p), isNoLinkPath(p)]),
       [
         ["docs/meta/x.md", true, false],
+        ["runner/docs/x.md", true, false],
         ["docs/backlog/ideas/x.md", true, true],
         ["docs/plans", true, true],
         ["docs/proposals/accepted/x.md", false, false],

@@ -1,4 +1,4 @@
-/** The pages the meta-docs lint scans: the tracked guidance pages under `docs/meta/`, the project's rules (`.runner/rules/`), `AGENTS.md` and the agent definitions, without the record files. */
+/** The pages the meta-docs lint scans: the tracked guidance pages under `docs/meta/`, the runner's (`runner/docs/`), the project's rules (`.runner/rules/`), `AGENTS.md` and the agent definitions, without the record files. */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -19,8 +19,8 @@ export const RECORD_FILES: readonly string[] = [
 ];
 
 /** Git pathspecs for the scanned pages. `:(glob)` keeps `*` inside one folder. */
-const PAGE_SPECS = ["AGENTS.md", ":(glob).runner/rules/*.md", ":(glob).claude/agents/*.md", ":(glob)docs/meta/*.md", ":(glob)docs/meta/procedures/*.md"];
-const PAGE_SHAPES = [/^AGENTS\.md$/, /^\.runner\/rules\/[^/]+\.md$/, /^\.claude\/agents\/[^/]+\.md$/, /^docs\/meta\/[^/]+\.md$/, /^docs\/meta\/procedures\/[^/]+\.md$/];
+const PAGE_SPECS = ["AGENTS.md", ":(glob).runner/rules/*.md", ":(glob).claude/agents/*.md", ":(glob)docs/meta/*.md", ":(glob)docs/meta/procedures/*.md", ":(glob)runner/docs/*.md"];
+const PAGE_SHAPES = [/^AGENTS\.md$/, /^\.runner\/rules\/[^/]+\.md$/, /^\.claude\/agents\/[^/]+\.md$/, /^docs\/meta\/[^/]+\.md$/, /^docs\/meta\/procedures\/[^/]+\.md$/, /^runner\/docs\/[^/]+\.md$/];
 
 /** Whether a repo-relative path (forward slashes) is a page the lint scans. Says nothing on whether git tracks it. */
 export function isMetaPage(file: string): boolean {

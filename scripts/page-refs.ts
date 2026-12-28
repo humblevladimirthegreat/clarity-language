@@ -5,7 +5,7 @@
  * dropped), a Claritish lesson as `claritish/feelings.md`. The scan is link-rewrite.ts's, with links resolved by
  * folder: a bare `feelings.md` link inside `claritish/` is the lesson, elsewhere the stage page.
  *
- * A meta PAGE is its path from the repo root, `docs/meta/<page>.md` or `docs/meta/procedures/<page>.md`. Its
+ * A meta PAGE is its path from the repo root, in `docs/meta/`, `docs/meta/procedures/` or `runner/docs/`. Its
  * references are the links and cites in the meta pages, AGENTS.md, the agent definitions and the epics (a link
  * resolved from its file's folder, a bare `page.md#id` by its name), and the cites in code under src/ and scripts/,
  * as the `code-cites` rule of `npm run lint:meta-docs` resolves them. An epic, by its path from the repo root, is read
@@ -50,7 +50,7 @@ const cli = defineCli({
 });
 const MAX_PRINTED = 60;
 const NO_ID = "(page)";
-const META_PAGE = /^docs\/meta\/(?:procedures\/)?[^/]+\.md$/;
+const META_PAGE = /^(?:docs\/meta\/(?:procedures\/)?|runner\/docs\/)[^/]+\.md$/;
 /** Whether `page`, a path from the repo root, is an epic. */
 const isEpic = (page: string): boolean => page.endsWith(".md") && epicRel(epicFile(posix.basename(page))) === page;
 

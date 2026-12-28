@@ -42,7 +42,7 @@ You answer one research question for the session that launched you. Your prompt 
 - Grammar pages are the authority on the language; parser code is not design authority until it matches them.
 - **Agent summaries first:** for a grammar section's rules, read its summary (`npm run -s outline -- --summaries PAGE`) before its prose, and read the prose only where the summary leaves a question open.
 - List a long file's headings with `npm run -s outline -- <file>` (on a `.ts` file, its declarations) and read only the ranges you need.
-- A hook refuses a Read of a Markdown file over 150 lines with no `limit`, and a `cat` of over 150 lines of Markdown under `docs/`.
+- A hook refuses a Read of a Markdown file over 150 lines with no `limit`, and a `cat` of over 150 lines of Markdown under `docs/` or `runner/docs/`.
 - Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.
 - Run any `.ts` script or probe that imports `src/` with `npx --no-install tsx <file>`, never plain `node`.
 - Work out what an Ageben sentence means with `node scripts/parse.mjs --llm-prompt`, not by reading grammar pages, and count or list doc examples of a construction with `node scripts/find.mjs`, not grep.

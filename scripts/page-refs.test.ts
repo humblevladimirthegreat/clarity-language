@@ -18,7 +18,7 @@ const TARGETS: CodeCiteTargets = {
 const PAGES = [
   { file: TARGET, text: PAGE },
   { file: "runner/docs/queues.md", text: "# Queues\n\nIt holds the [merge lock](cloud-runs.md#the-merge-lock); see `cloud-runs.md`." },
-  { file: "docs/meta/meta-docs.md", text: "Read [cloud runs](procedures/cloud-runs.md), not [queues](procedures/queues.md)." },
+  { file: "docs/meta/meta-docs.md", text: "Read [cloud runs](../../runner/docs/cloud-runs.md), not [queues](../../runner/docs/queues.md)." },
   { file: "AGENTS.md", text: "| One story in the cloud | [`cloud-runs.md`](runner/docs/cloud-runs.md#the-launch) |" },
   { file: ".claude/agents/worker.md", text: "A run in the cloud (runner/docs/cloud-runs.md#the-launch)." },
   { file: "docs/backlog/epics/e.md", text: "The watcher (`cloud-runs.md#the-merge-lock`) lands it." },

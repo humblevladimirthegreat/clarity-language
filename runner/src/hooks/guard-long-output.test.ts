@@ -77,13 +77,13 @@ describe("guard-long-output: long Markdown", () => {
 
 describe("guard-long-output: the long-Markdown message", () => {
   /** The refusal for `cat` of a long procedure page named `demo` with this lead, in a temporary checkout. */
-  const page = ["docs", "meta", "procedures", "demo.md"].join("/");
+  const page = ["runner", "docs", "demo.md"].join("/");
   const refusalFor = (lead: string): string => {
     const wt = mkdtempSync(join(tmpdir(), "fake-wt-"));
     try {
       writeFileSync(join(wt, ".git"), "gitdir: /nowhere\n");
-      mkdirSync(join(wt, "docs", "meta", "procedures"), { recursive: true });
-      writeFileSync(join(wt, "docs", "meta", "procedures", "demo.md"), lead + "## Section\n\n" + "line\n".repeat(200));
+      mkdirSync(join(wt, "runner", "docs"), { recursive: true });
+      writeFileSync(join(wt, "runner", "docs", "demo.md"), lead + "## Section\n\n" + "line\n".repeat(200));
       const offenders = check(`cat ${page}`, wt, root).markdown;
       assert.equal(offenders.length, 1);
       return markdownRefusal(offenders, procedureArg(offenders[0][2], offenders[0][3]));
@@ -94,7 +94,7 @@ describe("guard-long-output: the long-Markdown message", () => {
 
   it("names the resolver for a first file that has a task table", () => {
     const text = refusalFor("# Page\n\n| Task | Load it when you |\n| --- | --- |\n| `write` | write one |\n\n");
-    assert.match(text, /^Blocked: this prints docs\/meta\/procedures\/demo\.md \(\d+ lines\) whole/);
+    assert.match(text, /^Blocked: this prints runner\/docs\/demo\.md \(\d+ lines\) whole/);
     assert.match(text, /npm run -s procedure -- demo\n/);
     assert.match(text, /npm run -s procedure -- demo TASK…/);
     assert.match(text, /npm run -s procedure -- demo#ID/);
@@ -103,8 +103,8 @@ describe("guard-long-output: the long-Markdown message", () => {
 
   it("names the outline for any other file, with no read-in-full sentence", () => {
     const text = refusalFor("# Page\n\n");
-    assert.match(text, /npm run -s outline -- docs\/meta\/procedures\/demo\.md\n/);
-    assert.match(text, /sed -n 'A,Bp' docs\/meta\/procedures\/demo\.md \(or the Read tool with offset and limit\)\.\n$/);
+    assert.match(text, /npm run -s outline -- runner\/docs\/demo\.md\n/);
+    assert.match(text, /sed -n 'A,Bp' runner\/docs\/demo\.md \(or the Read tool with offset and limit\)\.\n$/);
     assert.doesNotMatch(text, /procedure --|read in full/);
   });
 });

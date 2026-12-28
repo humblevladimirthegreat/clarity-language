@@ -72,10 +72,10 @@ const BIG = [
 ].join("\n");
 
 const META = ["docs", "meta"].join("/");
-const THINGS_FILE = `${META}/procedures/things.md`;
+const THINGS_FILE = ["runner", "docs", "things.md"].join("/");
 const OTHER_FILE = `${META}/other.md`;
 const PLAIN_FILE = `${META}/plain.md`;
-const BIG_FILE = `${META}/procedures/big.md`;
+const BIG_FILE = ["runner", "docs", "big.md"].join("/");
 
 type Call = { name: string; input: Record<string, unknown>; error?: boolean };
 const read = (file_path: string, input: Record<string, unknown> = {}): Call => ({ name: "Read", input: { file_path, ...input } });

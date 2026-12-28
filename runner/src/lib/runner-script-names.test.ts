@@ -41,7 +41,7 @@ const FACT_EXEMPT: Record<string, string> = {
 /** Each main branch, folder of the backlog or the plans, and attribution line that `source` writes out outside its comments: a git ref, or a string that is the branch's name alone. */
 function factsNamed(source: string): string[] {
   const code = uncommented(source).replace(/ (?:\/\/|\/\*\*?) .*$/gm, "").replace(/^import .*$/gm, "");
-  return [...code.matchAll(/(["'`])(?:origin\/|refs\/heads\/)?main(?:\1|[.^:])|(?:\.\.|origin\/|refs\/heads\/)main\b|docs\/(?:backlog|plans)\b|Co-Authored-By/g)].map((m) => m[0]);
+  return [...code.matchAll(/(["'`])(?:origin\/|refs\/heads\/)?main(?:\1|[.^:])|(?:\.\.|origin\/|refs\/heads\/)main\b|(?<!runner\/)docs\/(?:backlog|plans)\b|Co-Authored-By/g)].map((m) => m[0]);
 }
 
 describe("the runner's code", () => {
@@ -63,7 +63,7 @@ describe("the runner's code", () => {
     const start = (path: string): string | undefined => Object.keys(FACT_EXEMPT).find((s) => path.startsWith(s));
     assert.deepEqual(facts.filter(({ path }) => start(path) === undefined).map(({ path, name }) => `${path}: ${name}`), []);
     assert.deepEqual(Object.keys(FACT_EXEMPT).filter((s) => !facts.some(({ path }) => start(path) === s)), []);
-    assert.deepEqual(factsNamed('// on "main"\nconst a = ["main", `main..${b}`, "origin/main", "the main checkout"]; const d = "docs/plans/x"; const e = "docs/meta/x";'), ['"main"', "`main.", '"origin/main"', "docs/plans"]);
+    assert.deepEqual(factsNamed('// on "main"\nconst a = ["main", `main..${b}`, "origin/main", "the main checkout"]; const d = "docs/plans/x"; const e = "docs/meta/x runner/docs/backlog.md";'), ['"main"', "`main.", '"origin/main"', "docs/plans"]);
   });
 
   it("is read for both ways to name one", () => {

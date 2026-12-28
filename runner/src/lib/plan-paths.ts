@@ -62,7 +62,7 @@ export const PLANS_ROOT = `${PLANS}/`;
 /** Folders whose files move between subfolders: named by backtick filename, never linked. */
 export const NO_LINK_ROOTS = [BACKLOG_ROOT, PLANS_ROOT] as const;
 /** Editor notes: no build job reads them, and grammar pages never name them. */
-export const EDITOR_NOTE_ROOTS = ["docs/meta/", BACKLOG_ROOT, PLANS_ROOT] as const;
+export const EDITOR_NOTE_ROOTS = ["docs/meta/", "runner/docs/", BACKLOG_ROOT, PLANS_ROOT] as const;
 
 const slash = (rel: string): string => rel.replace(/\\/g, "/").replace(/^\.\//, "");
 
@@ -186,7 +186,7 @@ export function runLogFile(root: Checkout, id: string): string {
   return join(runStateDir(root, id), "cloud.log");
 }
 
-/** Whether repo-relative `rel` is an editor note: under `docs/meta/`, or in the backlog's or the plans' folder. */
+/** Whether repo-relative `rel` is an editor note: under `docs/meta/` or `runner/docs/`, or in the backlog's or the plans' folder. */
 export function isEditorNote(rel: string): boolean {
   const path = slash(rel);
   return EDITOR_NOTE_ROOTS.some((root) => path.startsWith(root) || path === root.slice(0, -1));

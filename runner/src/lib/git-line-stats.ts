@@ -67,7 +67,7 @@ export function pathKind(path: string): LineKind {
   if (/\.test\.(?:ts|mjs)$/.test(path) || /(?:^|\/)fixtures\//.test(path)) return "test";
   if (/^(?:src|scripts|runner\/src|docs\/grammar\/\.vitepress)\//.test(path) && /\.(?:ts|mts|mjs|js|vue|css)$/.test(path)) return "code";
   if (path.startsWith("docs/grammar/")) return "grammar";
-  if (path.startsWith("docs/meta/") || path.startsWith(".claude/") || /^[^/]+\.md$/.test(path)) return "meta";
+  if (path.startsWith("docs/meta/") || path.startsWith("runner/docs/") || path.startsWith(".claude/") || /^[^/]+\.md$/.test(path)) return "meta";
   if (path.startsWith(BACKLOG_ROOT) || path.startsWith(PLANS_ROOT)) return "backlog";
   if (path.startsWith("data/")) return "data";
   return "other";

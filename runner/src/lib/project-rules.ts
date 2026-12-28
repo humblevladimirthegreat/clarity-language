@@ -1,6 +1,6 @@
 /**
  * A project's own rules beside the runner's general procedure pages (docs/meta/meta-docs.md, *A project's rules*).
- * `.runner/rules/<page>.md` holds the project's rules for `docs/meta/procedures/<page>.md`. A section of it names the
+ * `.runner/rules/<page>.md` holds the project's rules for `runner/docs/<page>.md`. A section of it names the
  * general section it belongs to with a key of its `when:` tag: `adds=ID` for a rule beside it, `replaces=ID` for a rule
  * in its place. Such a section loads with the tasks, files and scripts of that general section, unless its own tag names
  * some. A replaced section, with its subsections, is printed by nothing.
@@ -11,7 +11,7 @@ import type { MetaPage } from "./meta-docs-types.ts";
 import { type PageSection, parsePage, type ProcedurePage, type Tag } from "./procedure-sections.ts";
 
 /** Where the general pages are, and where a project's rules for them are. */
-export const GENERAL_DIR = "docs/meta/procedures";
+export const GENERAL_DIR = "runner/docs";
 export const RULES_DIR = ".runner/rules";
 
 const nameIn = (dir: string, file: string): string | null => {

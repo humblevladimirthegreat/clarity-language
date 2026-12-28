@@ -7,7 +7,7 @@ import { checkResultSchema } from "./project-checks.ts";
 const handoff = [
   "# x: handoff",
   "## Closed files",
-  "- `scripts/a.ts`, `docs/meta/b.md`, `docs/grammar/beginner/clause.md`, `docs/meta/procedures`",
+  "- `scripts/a.ts`, `docs/meta/b.md`, `docs/grammar/beginner/clause.md`, `runner/docs`",
   "- `scripts/reopened.ts`",
   "## Clusters left",
   "1. **C2** (D2): `scripts/reopened.ts`, `scripts/c.ts`",
