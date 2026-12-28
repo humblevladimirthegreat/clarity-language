@@ -8,9 +8,15 @@ import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { checkoutRoot, PROJECT_SETTINGS_FILE } from "../lib/checkout-root.ts";
+import { FOLDER_DEFAULTS } from "../lib/settings-defaults.ts";
+
+const settingsAt = (root) => JSON.parse(readFileSync(join(root, PROJECT_SETTINGS_FILE), "utf8"));
 
 /** The `hooks` of the settings at `root`, as they are written: a setting left out is missing. */
-export const hookSettings = (root = checkoutRoot()) => JSON.parse(readFileSync(join(root, PROJECT_SETTINGS_FILE), "utf8")).hooks ?? {};
+export const hookSettings = (root = checkoutRoot()) => settingsAt(root).hooks ?? {};
+
+/** The project's folders (`folders`), each that the settings leave out at its default. */
+export const projectFolders = (root = checkoutRoot()) => ({ ...FOLDER_DEFAULTS, ...settingsAt(root).folders });
 
 /** Each rule of the project's with its file's name, in the settings' order. Throws on one that cannot be read, and the launcher then blocks the call. */
 export async function projectRules(root = checkoutRoot()) {

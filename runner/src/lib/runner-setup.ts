@@ -1,6 +1,6 @@
 /**
  * What `npm run setup` writes so that Claude Code finds the runner's agents and hooks, which it reads only from a
- * project's `.claude/` (docs/meta/agents-md.md, *Custom agents*). An agent definition is put together from the
+ * project's `.claude/`. An agent definition is put together from the
  * runner's text (`runner/agents/<name>.md`), the project's part (`.runner/agents/<name>.md`, when there is one) and the
  * short rules of both that name the agent. The runner's hooks (`runner/hooks.json`) go into `.claude/settings.json`.
  * Each file and entry it writes carries a mark, and it changes nothing without one: the project's own agents, hooks and

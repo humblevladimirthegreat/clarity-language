@@ -1,6 +1,6 @@
 /**
  * The registry's model words with no Node import, so the runner UI page's compile takes them too
- * (docs/meta/model-providers.md): the tiers, the aliases of `models.json`, and the two names the runner's
+ * (runner/docs/model-words.md): the tiers, the aliases of `models.json`, and the two names the runner's
  * older records and settings meant. `registry.ts` resolves them; the runner's code names no model but through here.
  */
 import models from "./models.json" with { type: "json" };

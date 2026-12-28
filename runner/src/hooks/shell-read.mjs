@@ -1,5 +1,5 @@
 /**
- * The hooks' one shell reader (docs/meta/code-layout.md#shell-reader): `readCommand(text)` gives the commands of a Bash
+ * The hooks' one shell reader: `readCommand(text)` gives the commands of a Bash
  * call's text, over the parser of the package `unbash`. A hook asks it for commands and applies its own rule to them;
  * none splits a command's text itself.
  *

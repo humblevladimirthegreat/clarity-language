@@ -16,7 +16,7 @@
  *
  * `npm run build` warns about anything outside these tiers ({@link strayTmpEntries}).
  *
- * Imports node built-ins only, so plain-node scripts (`scripts/build.mjs`, `scripts/test.mjs`)
+ * Imports node built-ins only, so plain-node scripts
  * can load it as well as `tsx`.
  */
 import { existsSync, lstatSync, readdirSync, rmSync } from "node:fs";

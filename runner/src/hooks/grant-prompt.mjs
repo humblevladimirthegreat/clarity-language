@@ -51,7 +51,7 @@ export function promptOutcome(input, env = process.env, root = ROOT, now = new D
   const blocked = untypedBlock(env);
   if (blocked) return blocked;
   if (liveBeat(root, now.getTime()) === null) {
-    return { block: "Not granted: the grant launcher is not running (no fresh heartbeat). It starts with the dev container (.devcontainer/post-start.sh). Nothing was run." };
+    return { block: "Not granted: the grant launcher is not running (no fresh heartbeat). Start it with `node --import tsx runner/src/run-queue-grants.ts`, or have the dev container do so as it starts. Nothing was run." };
   }
   const grant = { id: grantId(now), args: read.args, mode: read.mode, session: input?.session_id ?? null, host: hostname(), at: now.toISOString() };
   writeGrant(root, grant);

@@ -1,4 +1,4 @@
-// Generated *Repo rules* blocks in the agent definitions (docs/meta/agents-md.md, "Custom agents").
+// Generated *Repo rules* blocks in the agent definitions.
 //
 // Two files hold each rule once, an id, its one line of Markdown and the agents that get it: runner/agent-rules.json
 // the queue runner's, which hold in any project, and .runner/agent-rules.json this project's, whose `also` gives a rule

@@ -42,7 +42,7 @@ import { basename, dirname, isAbsolute, join, posix, relative, resolve } from "n
 import { fileURLToPath } from "node:url";
 
 import { firstForAgent, inputFiles } from "./nudge-read-before-edit.mjs";
-import { hookSettings } from "./project-rules.mjs";
+import { hookSettings, projectFolders } from "./project-rules.mjs";
 import { runRules } from "./rules.mjs";
 import { commandCall, commandsIn, commandStart, npmRun, readCommand, textsOf } from "./shell-read.mjs";
 
@@ -106,11 +106,14 @@ export function hasTaskTable(text) {
 }
 
 /** The folders a page named bare is looked for in, in order, as in runner/src/procedure.ts, which this hook does not load. */
-const PAGE_DIRS = ["runner/docs", "docs/meta/procedures", "docs/meta"];
+const pageDirs = () => {
+  const { procedures, notes } = projectFolders();
+  return ["runner/docs", procedures, notes];
+};
 
 /**
  * The argument that names this page to `npm run -s procedure`, or null when the page has no task table. It follows
- * `pageArg` in runner/src/procedure.ts: the bare name for a page of a folder of `PAGE_DIRS` that no earlier one
+ * `pageArg` in runner/src/procedure.ts: the bare name for a page of a folder of `pageDirs` that no earlier one
  * shadows, else the path from the checkout `own`.
  */
 export function procedureArg(file, own) {
@@ -123,8 +126,9 @@ export function procedureArg(file, own) {
   }
   if (!hasTaskTable(text)) return null;
   const rel = relative(own, file).split("\\").join("/");
-  const at = PAGE_DIRS.indexOf(posix.dirname(rel));
-  const shadowed = PAGE_DIRS.slice(0, at).some((dir) => existsSync(join(own, dir, posix.basename(rel))));
+  const dirs = pageDirs();
+  const at = dirs.indexOf(posix.dirname(rel));
+  const shadowed = dirs.slice(0, at).some((dir) => existsSync(join(own, dir, posix.basename(rel))));
   return at < 0 || shadowed ? rel : posix.basename(rel, ".md");
 }
 

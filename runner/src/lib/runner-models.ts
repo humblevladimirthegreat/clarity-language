@@ -1,5 +1,5 @@
 /**
- * The model each runner launch runs on (docs/meta/model-providers.md): a tier or an alias resolved through the
+ * The model each runner launch runs on (runner/docs/model-words.md): a tier or an alias resolved through the
  * registry, then the settings' `modelOverrides` (`run-queue-settings.ts`), which the settings' own module leaves to this
  * one so that it, and the page code beside it, import no registry.
  */

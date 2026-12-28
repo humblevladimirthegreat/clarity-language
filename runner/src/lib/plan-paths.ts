@@ -19,7 +19,7 @@ import { dirname, join } from "node:path";
 import type { Checkout } from "./checkouts.js";
 import { PROJECT } from "./this-project.ts";
 
-const { backlog: BACKLOG, plans: PLANS, runState } = PROJECT.folders;
+const { backlog: BACKLOG, plans: PLANS, runState, notes: NOTES } = PROJECT.folders;
 
 /** Ideas, including `ideas/optimization/` and `ideas/agent-created/`. */
 export const IDEAS_DIR = `${BACKLOG}/ideas`;
@@ -62,7 +62,7 @@ export const PLANS_ROOT = `${PLANS}/`;
 /** Folders whose files move between subfolders: named by backtick filename, never linked. */
 export const NO_LINK_ROOTS = [BACKLOG_ROOT, PLANS_ROOT] as const;
 /** Editor notes: no build job reads them, and no page the project publishes names them. */
-export const EDITOR_NOTE_ROOTS = ["docs/meta/", "runner/docs/", BACKLOG_ROOT, PLANS_ROOT] as const;
+export const EDITOR_NOTE_ROOTS = [`${NOTES}/`, "runner/docs/", BACKLOG_ROOT, PLANS_ROOT] as const;
 
 const slash = (rel: string): string => rel.replace(/\\/g, "/").replace(/^\.\//, "");
 
@@ -186,7 +186,7 @@ export function runLogFile(root: Checkout, id: string): string {
   return join(runStateDir(root, id), "cloud.log");
 }
 
-/** Whether repo-relative `rel` is an editor note: under `docs/meta/` or `runner/docs/`, or in the backlog's or the plans' folder. */
+/** Whether repo-relative `rel` is an editor note: in the notes' folder or `runner/docs/`, or in the backlog's or the plans' folder. */
 export function isEditorNote(rel: string): boolean {
   const path = slash(rel);
   return EDITOR_NOTE_ROOTS.some((root) => path.startsWith(root) || path === root.slice(0, -1));

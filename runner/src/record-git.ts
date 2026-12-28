@@ -1,5 +1,5 @@
-// Records each module's git scenes on real git, for the tests that replay them
-// (docs/meta/testing.md#lean-tests): runner/src/lib/git-scenes/<module>.ts → runner/src/lib/git-answers/<module>.json.
+// Records each module's git scenes on real git, for the tests that replay them:
+// runner/src/lib/git-scenes/<module>.ts → runner/src/lib/git-answers/<module>.json.
 import { defineCli } from "./lib/define-cli.mjs";
 import { recordModules, sceneModules } from "./lib/git-record.ts";
 

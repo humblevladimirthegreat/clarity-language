@@ -1,5 +1,5 @@
 /**
- * The one way to call a model once (docs/meta/model-providers.md): `ModelProvider`, its request and result, and the
+ * The one way to call a model once (runner/docs/model-words.md): `ModelProvider`, its request and result, and the
  * retry callers wrap a call in. A provider's call sees no tools, settings, MCP or project files.
  */
 

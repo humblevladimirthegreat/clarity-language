@@ -49,7 +49,7 @@ When the runner lands an epic's last story, it closes the epic on the story's ru
 - **awaiting review**: each standing epic's stories not `done` with no priority, with their kind and `audit` label, for the user to give a priority or [turn down](backlog.md#turning-down);
 - **agent-set priorities**: each story not `done` whose record's priority was set by `agent` ([who sets a priority](backlog.md#who-sets-a-priority));
 - **no retro (skipRetro)**: each story not `done` whose record sets `skipRetro`, with its epic's file name or `lone`, for the user to check that it should skip its retro;
-- the [optimization ledger](../../docs/meta/optimization-ledger.md)'s open opportunities.
+- the [optimization ledger](optimizations.md#ledger)'s open opportunities.
 
 A **refinement** is a sitting with the user that walks the report from top to bottom. Each decision goes where it belongs: a story's part, links or size into the story; a priority into the store, with `priority`; an answer to a story's or epic's decision into its file, and the store for a park, with [`decide`](backlog.md#decide); a story turned down into its epic's `## Turned down`, with `turn-down`; a runner settings change into a command for the user to run or a runner UI control to use (a launch flag, [the settings](queues.md#the-settings)); an epic's design or, for a standing epic, its kinds into the epic. Hold one before the first unattended run and whenever the runner exits with no ready story, since that is when the backlog's order and the user's word on it are what is missing.
 

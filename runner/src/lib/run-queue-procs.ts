@@ -54,7 +54,7 @@ export const RESULT_MTIME_SLACK_MS = 1000;
 /**
  * The environment every child of the runner gets: this process's, without `npm_config_allow_scripts`, which npm exports
  * to the children of any npm script from any config file, so an install an agent starts under `npm run run-queue`
- * would fail with `EALLOWSCRIPTS` (as `scripts/npm-ci.mjs` line 17 drops it for `npm ci`).
+ * would fail with `EALLOWSCRIPTS`.
  */
 export function childEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };

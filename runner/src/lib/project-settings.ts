@@ -10,6 +10,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 
+import { FOLDER_DEFAULTS, LEDGER_DEFAULT } from "./settings-defaults.ts";
+
 import { PROJECT_SETTINGS_FILE } from "./checkout-root.ts";
 
 /** Where the settings are, from a checkout's root. */
@@ -111,12 +113,20 @@ export const settingsSchema = z.strictObject({
   attribution: z.string().regex(/^[\w-]+: \S/, "a trailer: its key, a colon, a space and how its value starts").default("Co-Authored-By: Claude").describe("How the line starts that ends the message of an agent's commit."),
   folders: z
     .strictObject({
-      backlog: folder.default("docs/backlog"),
-      plans: folder.default("docs/plans"),
-      runState: folder.default("docs/plans/run-state"),
+      backlog: folder.default(FOLDER_DEFAULTS.backlog),
+      plans: folder.default(FOLDER_DEFAULTS.plans),
+      runState: folder.default(FOLDER_DEFAULTS.runState),
+      notes: folder.default(FOLDER_DEFAULTS.notes),
+      procedures: folder.default(FOLDER_DEFAULTS.procedures),
     })
     .prefault({})
-    .describe("The folders of the backlog, of the handoffs, and of the stories' run state."),
+    .describe("The folders of the backlog, of the handoffs, of the stories' run state, of the project's notes, and of its own procedure pages."),
+  notes: z
+    .strictObject({
+      ledger: z.string().regex(/^[\w./-]+\.md$/, "a Markdown file").default(LEDGER_DEFAULT).describe("The optimization ledger."),
+      records: paths.default([]).describe("The notes that are records and not guidance, beside the ledger: no list of the notes' pages has them."),
+    })
+    .prefault({}),
   areas: z
     .record(z.string().regex(/^[a-z][a-z0-9-]*$/, "lowercase letters, digits and hyphens"), paths)
     .default({ all: ["**"] })

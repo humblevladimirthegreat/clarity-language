@@ -1,5 +1,5 @@
 /**
- * One argument spec per script (docs/meta/code-layout.md#script-arguments): `defineCli(spec)` drives parsing,
+ * One argument spec per script: `defineCli(spec)` drives parsing,
  * refusal and help from the spec, so a script's flags are written down once. Plain JavaScript with
  * `define-cli.d.mts` beside it, so `.ts` scripts, `.mjs` scripts and the bundled `src/<name>/cli.ts` CLIs all
  * import it. It loads Node's builtins only when a function here runs, never at import.

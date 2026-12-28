@@ -1,6 +1,6 @@
 // Heavy runs, one per checkout and at most HEAVY_SLOTS on the machine: `build.mjs`, a full
 // `npm test` and a comparison of two builds call holdHeavyLock() before their first job,
-// and so does `scripts/npm-ci.mjs`, the runner's `npm ci`, since it rewrites the packages every check
+// and so does the project's install (`checks.setup`), since it rewrites the packages every check
 // of that checkout reads. A scoped check (`verify --changed` or
 // `--since`) takes the checkout's lock shared: any number of scoped checks run together, but a heavy
 // run waits for them to finish, and they wait for it, so a full run's four test shards never share
@@ -69,8 +69,8 @@
 // The test slots cannot deadlock either. A run waiting for a test slot holds nothing else machine-wide: at most its
 // checkout's lock, shared (a scoped check), which no test-slot holder waits for; a heavy run waiting for that lock holds
 // no test slot, and one under its heavy slot asks for none. A test-slot holder never takes a real checkout lock or
-// heavy slot: no test file starts `scripts/test.mjs` (`lint test children`), and a test that starts another script
-// that locks (`verify.ts`, `npm-ci.mjs`) names temp locks, as above. One cost: a scoped check now holds its checkout's
+// heavy slot: no test file starts the test runner, and a test that starts another script
+// that locks names temp locks, as above. One cost: a scoped check now holds its checkout's
 // shared lock while it waits for a test slot, so a full verify in that checkout waits longer, since `flock` lets new
 // shared holders in ahead of a waiting exclusive one.
 // Without `flock` (macOS) or outside git, the script runs unlocked. HEAVY_LOCK_PATH names another

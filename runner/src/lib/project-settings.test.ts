@@ -16,7 +16,7 @@ describe("the project's settings", () => {
   it("need a name and one check, and take a default for the rest", () => {
     const { mainBranch, folders, areas, worktrees, checks: found, generators } = parse(LEAST);
     assert.equal(mainBranch, "main");
-    assert.deepEqual(folders, { backlog: "docs/backlog", plans: "docs/plans", runState: "docs/plans/run-state" });
+    assert.deepEqual(folders, { backlog: "docs/backlog", plans: "docs/plans", runState: "docs/plans/run-state", notes: "docs/meta", procedures: "docs/meta/procedures" });
     assert.deepEqual(areas, { all: ["**"] });
     assert.deepEqual(worktrees, { link: [], copy: [], make: [], handBack: [], unitLeaves: [], unitIgnores: [] });
     assert.deepEqual(found, { full: { command: ["make", "check"], ignores: [], weight: "light", minutes: 120, env: {} }, extra: [] });

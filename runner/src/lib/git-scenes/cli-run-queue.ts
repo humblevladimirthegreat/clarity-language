@@ -180,7 +180,7 @@ export const SCENES = defineScenes("cli-run-queue", {
   /** The rebase before phase 2 conflicts, and the run merger stops. */
   mergerStopped: mergerBetween("stopped"),
   /**
-   * Main moves as alpha's worktree is made, which holds an edit to `docs/meta/style.md` until phase 1 commits it;
+   * Main moves as alpha's worktree is made, which holds an edit to the style page until phase 1 commits it;
    * phase 1's report has no outcome, so the story stops there and its rest runs on --resume.
    */
   restNoRebase: alphaScene(async (w): Promise<Ran & { stop: string | undefined; rebases: number[] }> => {

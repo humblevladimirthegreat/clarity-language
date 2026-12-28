@@ -1,5 +1,5 @@
 /**
- * The model registry (docs/meta/model-providers.md): resolves a tier or an alias of `models.json` to its provider,
+ * The model registry (runner/docs/model-words.md): resolves a tier or an alias of `models.json` to its provider,
  * concrete id and price, with `MODEL_TIER_<TIER>` overrides from the environment or the main checkout's `.env`, and
  * makes the provider that calls it. No caller names a concrete model id.
  */

@@ -4,7 +4,7 @@
  * or prints what each labeled phase cost from the saved readings.
  *
  * Each probe overwrites tmp/state/rate-limits.json and appends to tmp/state/rate-limits.jsonl, in
- * the same record shape the status line (scripts/statusline.mjs) writes. The windows are
+ * the same record shape a project's status line script writes. The windows are
  * account-wide: every session, subagent and claude.ai chat counts toward them.
  */
 import { appendFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";

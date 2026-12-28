@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * The one command .claude/settings.json wires, on every event: `node launch.mjs NAME` runs the hook `NAME.mjs` beside it,
- * or a hook of the project's own by its absolute path
- * (docs/meta/code-layout.md#hook-launcher). `failClosed` blocks the call when a hook's body throws, but it is part of what
+ * or a hook of the project's own by its absolute path.
+ * `failClosed` blocks the call when a hook's body throws, but it is part of what
  * the hook loads: with a merge marker, a syntax error or a missing import anywhere in that, node would exit 1, which lets
  * the call through. So this file imports nothing but node's own modules, and blocks with exit 2 when the hook cannot load,
  * naming the file and the error. A hook that exports nothing is empty or cut off, and counts as one that cannot load.

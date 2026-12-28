@@ -4,7 +4,7 @@
 // --changed`) runs its tests in one shard and leaves the doc-reading tests to the phase's full
 // verify. Another run's units do not count. Inside a unit worktree, a full build, full `npm test` or
 // full verify refuses to start: the orchestrator runs those in its own checkout, after the merge.
-// Any other git worktree does not count, nor a snapshot (`<checkout>.baseline`, scripts/lib/verify-snapshot.ts),
+// Any other git worktree does not count, nor a snapshot (`<checkout>.baseline`, snapshot-worktree.ts),
 // which builds a checkout's start baseline and so may run a heavy build.
 import { cleanGit, type GitRun } from "./git-run.ts";
 import { heavyLockPath } from "./heavy-lock.mjs";

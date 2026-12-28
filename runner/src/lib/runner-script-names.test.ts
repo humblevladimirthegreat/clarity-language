@@ -33,7 +33,8 @@ function scriptsNamed(source: string): string[] {
 
 /** What reaches the settings' own words, or this repo's tools, and so names a fact by its text, each with why it may. */
 const FACT_EXEMPT: Record<string, string> = {
-  "runner/src/lib/project-settings.ts": "the settings' defaults",
+  "runner/src/lib/project-settings.ts": "the main branch's and the attribution line's defaults",
+  "runner/src/lib/settings-defaults.ts": "the folders' defaults",
   "runner/src/lib/checkouts.ts": "the mark of the type of the main checkout",
   "runner/src/lib/machine-load-checkouts.ts": "the main checkout's name in the load report",
 };

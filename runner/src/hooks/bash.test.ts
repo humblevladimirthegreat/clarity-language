@@ -119,7 +119,7 @@ describe("the one Bash hook", () => {
     assert.deepEqual([run.status, run.stdout], [0, ""]);
     const loaded = run.stderr.split("\n").filter((url) => url.startsWith("file:")).map((url) => relative(REPO_ROOT, fileURLToPath(url)));
     assert.ok(loaded.includes(entry));
-    const allowed = /^(?:runner\/src\/exports\/hooks\.mjs|(?:scripts|runner\/src)\/hooks\/[\w-]+\.mjs|runner\/src\/lib\/(?:git-run|grant-phrases|tmp-paths|checkout-root)\.ts|.*node_modules\/unbash\/.*)$/;
+    const allowed = /^(?:runner\/src\/exports\/hooks\.mjs|(?:scripts|runner\/src)\/hooks\/[\w-]+\.mjs|runner\/src\/lib\/(?:git-run|grant-phrases|tmp-paths|checkout-root|settings-defaults)\.ts|.*node_modules\/unbash\/.*)$/;
     assert.deepEqual(loaded.filter((file) => !allowed.test(file) || file.endsWith("/grant-prompt.mjs")), []);
   });
 });

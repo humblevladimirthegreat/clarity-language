@@ -531,7 +531,7 @@ export function answer(text, mode) {
   return { hookSpecificOutput: { hookEventName: "PreToolUse", ...out } };
 }
 
-/** The TypeScript the hook needs, through tsx (scripts/lib imports `.js` paths that plain node does not map). */
+/** The TypeScript the hook needs, through tsx (`runner/src/lib/` holds `.ts` files that import each other). */
 async function loadLib() {
   const { register } = await import("tsx/esm/api");
   register();

@@ -1,6 +1,6 @@
 # Applying retro optimizations (editors)
 
-How the fixes a retro proposes get applied without the user, and how [the optimization ledger](../../docs/meta/optimization-ledger.md) records and watches them. A retro writes a tips file in `docs/backlog/ideas/optimization/` ([ideas.md](ideas.md)); `npm run optimize` runs the `optimization-applier` agent on it in a worktree of its own and lands what it applied on `main`. The applier loads `apply-fixes` first, and `apply-verdicts` and `record-opportunities` by id at the step that needs each.
+How the fixes a retro proposes get applied without the user, and how the optimization ledger (`docs/meta/optimization-ledger.md`, or the file `notes.ledger` of the [settings](project-settings.md) names) records and watches them. A retro writes a tips file in `docs/backlog/ideas/optimization/` ([ideas.md](ideas.md)); `npm run optimize` runs the `optimization-applier` agent on it in a worktree of its own and lands what it applied on `main`. The applier loads `apply-fixes` first, and `apply-verdicts` and `record-opportunities` by id at the step that needs each.
 
 | Task | Load it with `npm run -s procedure -- optimizations <task>` when you |
 |------|------|
@@ -117,7 +117,7 @@ A run is **exercised** for an entry when its verdict is `helped`, `no effect` or
 <a id="ledger"></a>
 <!-- when: task=edit-ledger, apply-fixes, apply-verdicts, record-opportunities; edits=docs/meta/optimization-ledger.md -->
 
-[`optimization-ledger.md`](../../docs/meta/optimization-ledger.md) has an intro, then `## Opportunities` and `## Entries`. Only the applier and the user edit it, except an opportunity's **Status:**, which the backlog also sets ([opportunities](#ledger-opportunities)). The HTML comments under each section show one item in full; keep every item in that shape. Each item is an H3, with one `- **Field:** value` line per field in the order of the table in [opportunities](#ledger-opportunities) or [entries](#ledger-entries).
+`optimization-ledger.md` has an intro, then `## Opportunities` and `## Entries`. Only the applier and the user edit it, except an opportunity's **Status:**, which the backlog also sets ([opportunities](#ledger-opportunities)). The HTML comments under each section show one item in full; keep every item in that shape. Each item is an H3, with one `- **Field:** value` line per field in the order of the table in [opportunities](#ledger-opportunities) or [entries](#ledger-entries).
 
 ### Ledger opportunities
 <a id="ledger-opportunities"></a>
@@ -243,7 +243,7 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
    - rebase onto `main`
    - the [settings](project-settings.md)' `generators.afterRebase`, what each wrote committed alone
    - when `main` moved, their check of what changed since the old base (`checks.full.since`)
-   - `git merge --ff-only opt/<name>` in the main checkout, retried while git reports another process writing there (`gitPatient`, `scripts/lib/git-run.ts`)
+   - `git merge --ff-only opt/<name>` in the main checkout, retried while git reports another process writing there (`gitPatient`, `runner/src/lib/git-run.ts`)
 6. **Cleanup.** Runs `npm run fold-run-state` on the worktree, then removes the worktree and the branch.
 7. **Output.** Its summary line, then one line per opportunity marked to notify.
 

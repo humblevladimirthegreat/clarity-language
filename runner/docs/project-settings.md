@@ -16,6 +16,9 @@ What the queue runner may not take for granted about the repo it runs is in one 
 | `mainBranch` | `main` | the branch that stories merge into |
 | `attribution` | `Co-Authored-By: Claude` | how the line starts that ends the message of an agent's commit: a trailer's key, a colon and the start of its value |
 | `folders.backlog`, `folders.plans`, `folders.runState` | `docs/backlog`, `docs/plans`, `docs/plans/run-state` | the folders of the backlog, the handoffs and the stories' run state |
+| `folders.notes`, `folders.procedures` | `docs/meta`, `docs/meta/procedures` | the folder of the project's notes, and of its own procedure pages |
+| `notes.ledger` | `docs/meta/optimization-ledger.md` | the [optimization ledger](optimizations.md#ledger) |
+| `notes.records` | none | the notes that are records and not guidance, beside the ledger |
 | `areas` | one area, `all` | each [area](backlog.md#areas) with its path patterns |
 | `shared.noArea` | none | the paths that belong to no area |
 | `shared.mergeSafe` | none | the files that two runs may [both change](slots.md#merge-safe-paths) |

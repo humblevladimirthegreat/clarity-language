@@ -34,12 +34,12 @@ import { type Holder, holderOf, type Machine, realMachine } from "./lib/live-pro
 import { launchSync, realSetup, setupLog, syncCheckout } from "./lib/setup-sync.ts";
 import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
 import { holderIn, holderLines, textIfThere, tryLockFile } from "./lib/runner-lock.ts";
-import { MAIN_BRANCH } from "./lib/this-project.ts";
+import { MAIN_BRANCH, PROJECT } from "./lib/this-project.ts";
 
 /** The folder retros write tips files to. */
 export const TIPS_DIR = `${IDEAS_DIR}/optimization`;
 /** The ledger the applier keeps. */
-export const LEDGER = "docs/meta/optimization-ledger.md";
+export const LEDGER = PROJECT.notes.ledger;
 /** How long a launcher waiting for the lock sleeps between looks. */
 export const LOCK_POLL_MS = 5000;
 

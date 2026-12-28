@@ -8,9 +8,9 @@
 - 2026-12-16 (user): see `rerunReaders`, `scripts/verify.ts`, `runJobs`, `runTestJob`
 - 2026-12-16 (user): see `src/forms/numbers/measures.ts`
 - 2026-12-16 (user): an item that names no file
-- 2026-12-16 (user): see `src/agent/translate.ts`, `docs/meta/solver.md`
-- 2026-12-16 (user): see `docs/meta/solver.md`, `claimMemberLists`, `src/agent/steps.ts`
-- 2026-12-16 (user): see `doc-style.md`, `standInHost`, `src/forms/dependents/stand-ins.ts`
+- 2026-12-16 (user): see `src/agent/translate.ts`, `docs/meta/rules.md`
+- 2026-12-16 (user): see `docs/meta/rules.md`, `claimMemberLists`, `src/agent/steps.ts`
+- 2026-12-16 (user): see `style.md`, `standInHost`, `src/forms/dependents/stand-ins.ts`
 - 2026-12-16 (user): an item that names no file
 - 2026-12-16 (user): see `talkOf`, `src/agent/translate-links.ts`
 - 2026-12-16 (user): see `src/agent/read-reply.ts`
@@ -57,7 +57,7 @@
 - 2026-12-17 (user): see `src/game/engine.ts`, `afterSentence`
 - 2026-12-17 (user): see `src/agent/solve-questions.ts`, `deniedList`
 - 2026-12-17 (user): see `src/agent/read.ts`
-- 2026-12-17 (user): see `retie.md`
+- 2026-12-17 (user): see `rename.md`
 - 2026-12-17 (user): see `startsContent`, `src/text/sentence-build.ts`, `allowsImpliedSubject`, `joinlessRun`, `splitUnits`
 - 2026-12-17 (user): see `standInSeries`, `src/forms/dependents/stand-in-vowels.ts`, `standInNamedSeries`
 - 2026-12-17 (user): see `src/agent/read-reply.ts`

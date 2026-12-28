@@ -2,8 +2,9 @@
 // its own (docs/meta/code-layout.md#runner-edge):
 // - a file of `runner/` that imports a file outside it, or a package that `runner/package.json` does not name;
 // - a file outside that imports a file of `runner/` past what `exports` in `runner/package.json` names;
-// - a name in an exported module with no sentence above it on what it promises.
-import { globSync, readFileSync } from "node:fs";
+// - a name in an exported module with no sentence above it on what it promises;
+// - a file of `runner/` that names this project, its grammar or its engines, or a path outside it (`runner-names.ts`).
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { join, posix } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -11,14 +12,18 @@ import ts from "typescript";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
+import { checkoutFiles } from "./lib/git-files.ts";
+import { gitRaw } from "./lib/git-run.ts";
+import { runnerNames } from "./lib/runner-names.ts";
 
 const ANCHOR = "docs/meta/code-layout.md#runner-edge";
 
 const cli = defineCli({
   summary:
     "Fails on an import that crosses the edge of the runner's folder: one out of `runner/`, one of a package that\n" +
-    "runner/package.json does not name, one into it past its `exports`; and on an exported name with no sentence on\n" +
-    `what it promises. Prints each finding as \`file:line: runner-edge: message\` (${ANCHOR}).`,
+    "runner/package.json does not name, one into it past its `exports`; on an exported name with no sentence on\n" +
+    "what it promises; and on a file of `runner/` that names this project or a path of its own.\n" +
+    `Prints each finding as \`file:line: runner-edge: message\` (${ANCHOR}).`,
   exits: { 0: "no finding", 1: "a finding; each is listed on stdout" },
 });
 
@@ -103,14 +108,17 @@ function main(): void {
   cli.parse(process.argv.slice(2));
   const skipped = ["node_modules", ".vitepress/cache", ".vitepress/dist"];
   const files = globSync(CODE, { cwd: REPO_ROOT, exclude: (path) => skipped.some((folder) => path.endsWith(folder)) });
-  const findings = edgeFindings(new Map(files.map((file) => [file, readFileSync(join(REPO_ROOT, file), "utf8")])), JSON.parse(readFileSync(join(REPO_ROOT, PACKAGE), "utf8")) as RunnerPackage);
+  const tracked = checkoutFiles(REPO_ROOT, gitRaw).filter((file) => existsSync(join(REPO_ROOT, file)));
+  const texts = new Map(tracked.filter((file) => file.startsWith(RUNNER) && file !== "runner/package-lock.json").map((file) => [file, readFileSync(join(REPO_ROOT, file), "utf8")]));
+  const edge = edgeFindings(new Map(files.map((file) => [file, readFileSync(join(REPO_ROOT, file), "utf8")])), JSON.parse(readFileSync(join(REPO_ROOT, PACKAGE), "utf8")) as RunnerPackage);
+  const findings = [...edge, ...runnerNames(texts, tracked)];
   for (const { file, line, message } of findings) console.log(`${file}:${line}: runner-edge: ${message}`);
   if (findings.length) {
     console.log(`runner edge: ${findings.length} finding(s) (${ANCHOR})`);
     process.exitCode = 1;
     return;
   }
-  console.log("OK: the runner's folder imports nothing outside it, and nothing outside imports past its exports.");
+  console.log("OK: the runner's folder imports and names nothing outside it, and nothing outside imports past its exports.");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main();

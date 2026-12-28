@@ -1,5 +1,5 @@
 /**
- * The page model of a meta page whose sections say when they apply (docs/meta/meta-docs.md, *Sections by task*):
+ * The page model of a meta page whose sections say when they apply:
  * the task table, the sections with their `when:` tags, what a list of tasks, a list of ids or a unit's files and
  * scripts select, what each task costs to load, and what a selection leaves out. Pure functions over a page's file
  * name and text; `runner/src/procedure.ts` prints them and the meta-docs lint checks them.

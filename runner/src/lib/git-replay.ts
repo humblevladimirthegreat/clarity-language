@@ -1,5 +1,5 @@
 /**
- * Replays a recorded git scene in a test, with no git ([lean tests](../../../docs/meta/testing.md#lean-tests)): writes
+ * Replays a recorded git scene in a test, with no git: writes
  * the scene's working tree to a new temp folder, and runs the scene's run on runners that answer each call with the
  * next recorded one. A call must match it exactly (runner, folder, arguments, input); one that differs, one past the
  * end, or a recorded call never made fails the test, naming the command that records the module again. Calls are

@@ -102,7 +102,7 @@
             "--porcelain=v1",
             "-z",
             "--",
-            "scripts/lib/test-doc-reads.json"
+            "scripts/lib/doc-reads.json"
           ],
           "ok": true,
           "out": "",
@@ -222,7 +222,7 @@
             "--porcelain=v1",
             "-z",
             "--",
-            "scripts/lib/test-doc-reads.json"
+            "scripts/lib/doc-reads.json"
           ],
           "ok": true,
           "out": "",
@@ -330,7 +330,7 @@
             "--porcelain=v1",
             "-z",
             "--",
-            "scripts/lib/test-doc-reads.json"
+            "scripts/lib/doc-reads.json"
           ],
           "ok": true,
           "out": "",
@@ -420,7 +420,7 @@
             "--porcelain=v1",
             "-z",
             "--",
-            "scripts/lib/test-doc-reads.json"
+            "scripts/lib/doc-reads.json"
           ],
           "ok": true,
           "out": "",
@@ -566,7 +566,7 @@
             "--porcelain=v1",
             "-z",
             "--",
-            "scripts/lib/test-doc-reads.json"
+            "scripts/lib/doc-reads.json"
           ],
           "ok": true,
           "out": "",
@@ -656,7 +656,7 @@
             "--porcelain=v1",
             "-z",
             "--",
-            "scripts/lib/test-doc-reads.json"
+            "scripts/lib/doc-reads.json"
           ],
           "ok": true,
           "out": "",

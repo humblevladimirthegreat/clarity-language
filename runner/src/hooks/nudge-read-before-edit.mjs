@@ -3,7 +3,7 @@
  * PreToolUse hook on Bash: on a subagent's first `sed -n`, `cat` or `head` of one file under
  * `scripts/`, `src/` or `docs/`, add one line of context: Edit and Write refuse a file read only
  * through Bash. Workers that read a file with `cat` and then edited it had their Edits refused with
- * *has not been read yet*, and made them again after a Read (OPT-028 in docs/meta/optimization-ledger.md).
+ * *has not been read yet*, and made them again after a Read.
  * Wired in .claude/settings.json; the worker rule is in .claude/agents/worker.md.
  *
  * On a subagent's first `sed -i` or `perl -i` of a file there, it adds another line: a phase owner

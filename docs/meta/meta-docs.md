@@ -71,7 +71,7 @@ An engine page describes one engine under `src/`: the parser, the interpreter, t
 
 ## Record files
 
-A record file is a log, not guidance: the [optimization ledger](optimization-ledger.md), [design-decisions.md](design-decisions.md), [unassigned-reserved.md](unassigned-reserved.md), [syntax-test-corpus.md](syntax-test-corpus.md), [syntax-test-results.md](syntax-test-results.md), [cool-features.md](cool-features.md), [cool-features-archive.md](cool-features-archive.md) and [lexicon-review.md](lexicon-review.md). Dates and history belong there, and the cut-or-move table does not apply to their entries. The procedure that writes a record file owns its format.
+A record file is a log, not guidance: the [optimization ledger](optimization-ledger.md), [design-decisions.md](design-decisions.md), [unassigned-reserved.md](unassigned-reserved.md), [syntax-test-corpus.md](syntax-test-corpus.md), [syntax-test-results.md](syntax-test-results.md), [cool-features.md](cool-features.md), [cool-features-archive.md](cool-features-archive.md) and [lexicon-review.md](lexicon-review.md). The settings name them (`notes.ledger` and `notes.records` in `.runner/project.json`). Dates and history belong there, and the cut-or-move table does not apply to their entries. The procedure that writes a record file owns its format.
 
 ## Always-loaded files
 

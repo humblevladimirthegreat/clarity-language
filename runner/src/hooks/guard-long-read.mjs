@@ -4,7 +4,7 @@
  * Wired in .claude/settings.json. The Read tool's counterpart of the long-Markdown rule in
  * guard-long-output.mjs, with the same pages (under docs/, or AGENTS.md / TODO.md, of the checkout
  * the file is in) and the same LIMIT. Workers have read whole procedure pages they used two
- * sections of, and carried them for the rest of their task (docs/meta/meta-docs.md#sections-by-task).
+ * sections of, and carried them for the rest of their task.
  *
  * A Read that passes `limit` goes through, so a whole read stays possible on purpose. The main
  * session (no `agent_type` in the hook input) goes through, and so do `phase-owner`, which reads the
@@ -39,6 +39,7 @@ import { logFire } from "./fire-log.mjs";
 import { checkoutOf, guarded, LIMIT, lineCount, procedureAdvice, procedureArg, readsWhole } from "./guard-long-output.mjs";
 import { failClosed } from "./fail-closed.mjs";
 import { firstForAgent } from "./nudge-read-before-edit.mjs";
+import { projectFolders } from "./project-rules.mjs";
 
 /** The most characters of listing a refusal carries (about 6k tokens). */
 export const MAX_LISTING = 24000;
@@ -143,7 +144,7 @@ export function ownerAdvice(toolInput, agentType, cwd, root) {
   const own = checkoutOf(file, root);
   if (!guarded(file, own)) return null;
   const rel = relative(own, file);
-  if (!rel.startsWith("docs/") || rel.startsWith("docs/meta/procedures/")) return null;
+  if (!rel.startsWith("docs/") || rel.startsWith(`${projectFolders().procedures}/`)) return null;
   const lines = lineCount(file);
   if (lines <= LIMIT) return null;
   return (

@@ -138,13 +138,13 @@ const BASE = {
     [`${TIPS_DIR}/tips-from_alpha.md`]: "tips\n",
     [`${TIPS_DIR}/tips-from_alpha-2.md`]: "tips\n",
     "page.md": "main's page\n",
-    "scripts/lib/test-doc-reads.json": "{ }\n",
+    "scripts/lib/doc-reads.json": "{ }\n",
   },
 };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the launcher's lock, which holds its pid while it runs" },
-  { path: "scripts/lib/test-doc-reads.json", why: "the record a landing's merge brings to main's checkout, which replay does not merge" },
+  { path: "scripts/lib/doc-reads.json", why: "the record a landing's merge brings to main's checkout, which replay does not merge" },
   { path: ".claude", why: "the launcher's worktree, which git checks out, rebases and removes when recording and replay neither makes nor removes" },
 ];
 
@@ -276,7 +276,7 @@ export const SCENES = defineScenes("optimize", {
       f.npmOk = (args) => {
         if (args[0] === "test-doc-reads") {
           mkdirSync(join(worktreeOf(c.root), "scripts", "lib"), { recursive: true });
-          writeFileSync(join(worktreeOf(c.root), "scripts", "lib", "test-doc-reads.json"), "{}\n");
+          writeFileSync(join(worktreeOf(c.root), "scripts", "lib", "doc-reads.json"), "{}\n");
         }
         return true;
       };

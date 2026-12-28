@@ -1,5 +1,5 @@
-// The grant launcher (runner/docs/queues.md#granted-commands): runs in the dev container, started by
-// .devcontainer/post-start.sh, and runs each runner command the user granted with `authorize run-queue [flags]`
+// The grant launcher (runner/docs/queues.md#granted-commands): runs in the dev container, started
+// as the container starts, and runs each runner command the user granted with `authorize run-queue [flags]`
 // (runner/src/hooks/grant-run-queue.mjs) as the user's own: `run-queue` with the grant's words, detached, in the main
 // checkout, with no Claude Code session's variables (`grantEnv`). It polls the grants folder every LAUNCHER_POLL_MS,
 // renews its heartbeat there each time, and writes each grant's result (runner/src/lib/run-queue-grant.ts). It exits at
@@ -14,7 +14,7 @@ import { runnerFile, tsxChild } from "./lib/tsx-child.ts";
 const cli = defineCli({
   summary:
     "Run the runner commands the user granted with `authorize run-queue [flags]`, each once, as the user's own, until stopped.\n" +
-    "Started with the dev container (.devcontainer/post-start.sh); exits at once when another launcher runs.",
+    "Started with the dev container (its start script); exits at once when another launcher runs.",
   flags: {},
   exits: { 3: "another launcher's heartbeat is fresh" },
 });

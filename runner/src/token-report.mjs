@@ -225,7 +225,7 @@ export const cli = defineCli({
     "meta-reads": {
       type: "boolean",
       help:
-        "only this view (not with --retro, --show or --calls): the meta pages (docs/meta/, runner/docs/, .claude/agents/,\n" +
+        "only this view (not with --retro, --show or --calls): the meta pages (the notes' folder, runner/docs/, .claude/agents/,\n" +
         "AGENTS.md) each agent type read, and what they cost it: per type the share of its weighted cost that\n" +
         "went to meta reads, and its largest pages, each with its calls, result tokens, carry cost and how it\n" +
         "was read (whole, as a range, as sections or as an outline). A main session's type is its role in the\n" +

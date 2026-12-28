@@ -1,6 +1,6 @@
 #!/usr/bin/env tsx
 /**
- * Reads docs/meta/optimization-ledger.md, the record of applied optimizations and of the
+ * Reads the optimization ledger (`notes.ledger` in the settings), the record of applied optimizations and of the
  * opportunities retros have found (`optimizations.md#ledger`): lists what is open, checks the format, marks idle
  * entries dormant, sets a Status line, and triages a story's run against the entries' probes.
  *
@@ -19,9 +19,10 @@ import { mainCheckout } from "./lib/checkouts.ts";
 import { git, type GitRun } from "./lib/git-run.ts";
 import { matchProbe, parseProbe, storyEvidence, type Probe, type ProbeEvidence } from "./lib/ledger-probe.ts";
 import { checkoutRoot, hookFireLogs, mainCheckoutRoot, resolveStory, storyAnalyses } from "./lib/token-report-story.ts";
+import { PROJECT } from "./lib/this-project.ts";
 
 /** The ledger page, absolute. */
-export const LEDGER_PATH = join(REPO_ROOT, "docs", "meta", "optimization-ledger.md");
+export const LEDGER_PATH = join(REPO_ROOT, PROJECT.notes.ledger);
 
 export const OPPORTUNITY_STATUSES = ["open", "queued", "dismissed", "done"] as const;
 export type OpportunityStatus = (typeof OPPORTUNITY_STATUSES)[number];
@@ -633,7 +634,7 @@ export function triageLines(ledger: Ledger, evidence: ProbeEvidence, story: stri
 /** The command line: the spec drives parsing, refusal and `--help`. */
 export const cli = defineCli({
   summary:
-    "Reads the optimization ledger (docs/meta/optimization-ledger.md): give --open, --opportunities, --check or\n" +
+    "Reads the optimization ledger (`notes.ledger` in the settings): give --open, --opportunities, --check or\n" +
     "--dormant (they combine, and --dormant runs first), or --set or --triage alone. Every line it prints,\n" +
     "a failure's too, goes to stdout; only a bad argument's goes to stderr.",
   flags: {

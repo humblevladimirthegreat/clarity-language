@@ -62,7 +62,7 @@ export const LINE_KINDS: readonly LineKind[] = ["code", "test", ...OWN_KINDS, "m
 
 /**
  * The kind of a repo-relative path, by the first rule that matches: generated output (`*.generated.ts`), tests and
- * fixtures, source, the project's own `kinds` in their order, notes (the runner's pages, `docs/meta/`, `.claude/` and
+ * fixtures, source, the project's own `kinds` in their order, notes (the runner's pages, the project's (`folders.notes`), `.claude/` and
  * the root Markdown), backlog and plans, and the rest. The one classifier: `run-stats` and any later tool that counts lines by kind classify through it.
  */
 export function pathKind(path: string, kinds: Readonly<Record<string, readonly string[]>> = PROJECT.report.lineKinds): LineKind {
@@ -71,7 +71,7 @@ export function pathKind(path: string, kinds: Readonly<Record<string, readonly s
   if (/\.(?:ts|mts|mjs|js|vue|css)$/.test(path)) return "code";
   const own = Object.keys(kinds).find((kind) => matchesAny(kinds[kind]!, path));
   if (own !== undefined) return own;
-  if (path.startsWith("docs/meta/") || path.startsWith("runner/docs/") || path.startsWith(".claude/") || /^[^/]+\.md$/.test(path)) return "meta";
+  if (path.startsWith(`${PROJECT.folders.notes}/`) || path.startsWith("runner/docs/") || path.startsWith(".claude/") || /^[^/]+\.md$/.test(path)) return "meta";
   if (path.startsWith(BACKLOG_ROOT) || path.startsWith(PLANS_ROOT)) return "backlog";
   return "other";
 }

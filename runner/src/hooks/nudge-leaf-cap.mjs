@@ -3,8 +3,7 @@
  * PreToolUse hook on Agent: when a session starts a `worker` in the background while the leaf cap of background
  * `worker` launches in its transcript (leafCap, what `npm run -s unit-cap` prints) have no completion notice yet, add
  * one line of context naming the cap (runner/docs/planning.md#the-unit-cap). A phase owner started eight
- * test-running leaves in one message and their scoped verifies ran the container out of memory (OPT-085 in
- * docs/meta/optimization-ledger.md); test runs now share the machine's test slots (runner/src/lib/heavy-lock.mjs), so the
+ * test-running leaves in one message and their scoped verifies ran the container out of memory; test runs now share the machine's test slots (runner/src/lib/heavy-lock.mjs), so the
  * cap counts leaves, whatever their work. Wired in .claude/settings.json.
  *
  * A subagent's launches are in its own transcript (`transcriptPath` of count-calls.mjs), not in the `transcript_path`
@@ -41,7 +40,7 @@ export const text = (cap) =>
 export const BROKEN_BASELINE =
   "The start baseline stopped early: its build never reached the tests. Before you start a leaf, read the end of " +
   "`tmp/logs/verify-last.log` and fix what stopped it. For a missing package, run `test -L node_modules && unlink node_modules`, " +
-  "then `node scripts/npm-ci.mjs`. Then build the baseline again with `npm run verify -- --baseline`, without `--reuse`.";
+  "then the project's setup check (`checks.setup` in `.runner/project.json`). Then build the baseline again with `npm run verify -- --baseline`, without `--reuse`.";
 
 /**
  * This machine's leaf cap, from runner/src/lib/unit-cap.ts run under tsx as `npm run -s unit-cap` runs it: plain node,

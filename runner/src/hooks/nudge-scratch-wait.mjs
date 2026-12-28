@@ -2,7 +2,7 @@
 /**
  * PreToolUse hook on Bash: on a session's first foreground run of a script under `tmp/scratch/` with a timeout of 300000 ms
  * or more, add one line of context: run the cases the next edit needs, then the full set in the background. Phase owners
- * waited over 5 minutes on such a script with other work to do (OPT-243 in docs/meta/optimization-ledger.md). On its first
+ * waited over 5 minutes on such a script with other work to do. On its first
  * foreground recording of every test file (`npm run test-doc-reads -- --write` with no FILE and no `--since`), whatever the
  * timeout, it says to start that in the background: it outlasts the longest foreground timeout (OPT-259). On its first
  * scratch script started behind `&` with no `wait` in the call, it says that no completion notice comes and that a log read

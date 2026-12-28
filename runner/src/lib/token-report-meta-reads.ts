@@ -1,4 +1,4 @@
-// The meta reads view of runner/src/token-report.mjs: which meta pages (AGENTS.md, docs/meta/, .runner/rules/, .claude/agents/) each
+// The meta reads view of runner/src/token-report.mjs: which meta pages (AGENTS.md, the notes' folder, .runner/rules/, .claude/agents/) each
 // agent type read with the Read tool or printed through Bash, what those reads carried, and their share of the
 // type's weighted cost. `metaReads` collects the rows and `metaReadLines` prints them.
 import fs from "node:fs";
@@ -8,6 +8,7 @@ import { pageFile } from "../procedure.ts";
 import { bashSimpleCommands, repoPath, sedPrintPaths } from "./ledger-probe.ts";
 import { k, pct } from "./token-report-sections.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
+import { PROJECT } from "./this-project.ts";
 
 /** What the collector and the lines read beside the transcripts. */
 export type MetaReadOptions = {
@@ -30,8 +31,8 @@ export type MetaTypeReads = { type: string; transcripts: number; cost: number; m
 
 // ── Collecting ──
 
-/** Whether a repo-relative path is a meta page: `AGENTS.md`, or a path under `docs/meta/`, `runner/docs/`, `.runner/rules/` or `.claude/agents/`. */
-export const isMetaPage = (rel: string): boolean => rel === "AGENTS.md" || rel.startsWith("docs/meta/") || rel.startsWith("runner/docs/") || rel.startsWith(".runner/rules/") || rel.startsWith(".claude/agents/");
+/** Whether a repo-relative path is a meta page: `AGENTS.md`, or a path under the notes' folder, `runner/docs/`, `.runner/rules/` or `.claude/agents/`. */
+export const isMetaPage = (rel: string): boolean => rel === "AGENTS.md" || rel.startsWith(`${PROJECT.folders.notes}/`) || rel.startsWith("runner/docs/") || rel.startsWith(".runner/rules/") || rel.startsWith(".claude/agents/");
 
 /**
  * One call of the resolver (runner/src/procedure.ts) as written: a page alone, which prints its task table; a page

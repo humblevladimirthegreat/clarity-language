@@ -76,7 +76,7 @@ describe("optimize", () => {
       "wt: merge-base main HEAD",
       "root: rev-parse main",
       "wt: rebase main",
-      "wt: status --porcelain=v1 -z -- scripts/lib/test-doc-reads.json",
+      "wt: status --porcelain=v1 -z -- scripts/lib/doc-reads.json",
       "root: merge --ff-only opt/alpha",
       `root: worktree remove ${wt}`,
       "root: branch -d opt/alpha",
@@ -177,7 +177,7 @@ describe("optimize", () => {
   it("records the changed tests' doc reads and commits the record alone before it merges", async () => {
     const { code, fake } = (await replayAsync(SCENES, "recordsReads")).result;
     assert.equal(code, 0);
-    const commit = fake.gitCalls.indexOf("wt: commit -q -m optimization: npm run -s test-doc-reads -- --write --since main -- scripts/lib/test-doc-reads.json");
+    const commit = fake.gitCalls.indexOf("wt: commit -q -m optimization: npm run -s test-doc-reads -- --write --since main -- scripts/lib/doc-reads.json");
     assert.ok(commit > 0 && commit < fake.gitCalls.indexOf("root: merge --ff-only opt/alpha"), fake.gitCalls.join("\n"));
   });
 

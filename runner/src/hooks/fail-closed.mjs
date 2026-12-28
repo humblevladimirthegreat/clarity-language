@@ -1,6 +1,6 @@
 /**
- * `failClosed(main)`: run a hook's body so that a crash blocks the call instead of letting it through
- * (docs/meta/code-layout.md#fail-loudly). Every hook under runner/src/hooks/ runs its body under it.
+ * `failClosed(main)`: run a hook's body so that a crash blocks the call instead of letting it through.
+ * Every hook under runner/src/hooks/ runs its body under it.
  *
  * `main` may be sync or async, and ends the process itself (`process.exit`) when it decides. When it throws or
  * its promise rejects, the error goes to stderr with a reason that names the hook, and the process exits 2: a

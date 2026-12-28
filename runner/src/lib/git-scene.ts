@@ -1,5 +1,5 @@
 /**
- * Git scenes and their recordings ([lean tests](../../../docs/meta/testing.md#lean-tests)). A module's scenes, in
+ * Git scenes and their recordings. A module's scenes, in
  * `runner/src/lib/git-scenes/<module>.ts`, each build a repo and call the module on it; `npm run record-git`
  * (`git-record.ts`) runs them on real git and writes what git answered to `runner/src/lib/git-answers/<module>.json`,
  * and a test replays a scene from that file with no git (`git-replay.ts`). This file holds the types both sides

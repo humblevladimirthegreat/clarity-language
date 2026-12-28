@@ -8,6 +8,17 @@
     "plans": "docs/plans",
     "runState": "docs/plans/run-state"
   },
+  "notes": {
+    "records": [
+      "docs/meta/design-decisions.md",
+      "docs/meta/unassigned-reserved.md",
+      "docs/meta/syntax-test-corpus.md",
+      "docs/meta/syntax-test-results.md",
+      "docs/meta/cool-features.md",
+      "docs/meta/cool-features-archive.md",
+      "docs/meta/lexicon-review.md"
+    ]
+  },
   "areas": {
     "language": [
       "docs/grammar/",

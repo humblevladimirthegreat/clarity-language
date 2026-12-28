@@ -5,18 +5,9 @@ import { join } from "node:path";
 import { checkoutFiles } from "./git-files.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
 import type { MetaPage } from "./meta-docs-types.ts";
+import { RECORD_FILES } from "../../runner/src/exports/project.ts";
 
-/** The record files (docs/meta/meta-docs.md, *Record files*): logs, not guidance, so no rule reads them. */
-export const RECORD_FILES: readonly string[] = [
-  "docs/meta/optimization-ledger.md",
-  "docs/meta/design-decisions.md",
-  "docs/meta/unassigned-reserved.md",
-  "docs/meta/syntax-test-corpus.md",
-  "docs/meta/syntax-test-results.md",
-  "docs/meta/cool-features.md",
-  "docs/meta/cool-features-archive.md",
-  "docs/meta/lexicon-review.md",
-];
+export { RECORD_FILES };
 
 /** Git pathspecs for the scanned pages. `:(glob)` keeps `*` inside one folder. */
 const PAGE_SPECS = ["AGENTS.md", ":(glob).runner/rules/*.md", ":(glob).claude/agents/*.md", ":(glob)docs/meta/*.md", ":(glob)docs/meta/procedures/*.md", ":(glob)runner/docs/*.md"];

@@ -137,7 +137,7 @@ describe("the memory guard's verdict", () => {
   });
 
   it("under the floor, leaves a job that waits on a lock alone, but still stops it over the memory limit", () => {
-    // The verify stopped in realizer-follow-ups-2026-12-17: five processes holding 1.1 GB, one a `flock` on the heavy lock.
+    // The verify stopped in a story of 2026-12-17: five processes holding 1.1 GB, one a `flock` on the heavy lock.
     assert.equal(verdict({ procs: 5, heldMb: 1126, availableMb: 2000, waiting: false }, limits)?.reason, "floor");
     assert.equal(verdict({ procs: 5, heldMb: 1126, availableMb: 2000, waiting: true }, limits), null);
     assert.equal(verdict({ procs: 5, heldMb: 19001, availableMb: 2000, waiting: true }, limits)?.reason, "memory");
@@ -284,7 +284,7 @@ describe("stopping a job", () => {
       "mem-guard: its most common commands:",
       "mem-guard:   240 × node probe.mjs",
     ]);
-    assert.match(text, /docs\/meta\/testing\.md#lean-tests.*MEM_GUARD=0 turns the guard off\.$/);
+    assert.match(text, /a test's child that imports a test file.*MEM_GUARD=0 turns the guard off\.$/);
   });
 });
 

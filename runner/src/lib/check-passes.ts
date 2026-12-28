@@ -1,5 +1,5 @@
 /**
- * The last passes of checks too slow for a build, as a file keeps them (docs/meta/full-check.md#passes; an epic's
+ * The last passes of checks too slow for a build, as a file keeps them (an epic's
  * **Passes:** line names the file, `standing-epics.md#the-epic-file`): how old the oldest one is, the words every view
  * shows for it, and the age a release warns past. No Node API, since the runner UI's page loads it.
  */

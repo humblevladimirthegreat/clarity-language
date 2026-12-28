@@ -1,5 +1,5 @@
 /**
- * Real git repositories for the tests that need one ([lean tests](../../../docs/meta/testing.md#lean-tests)), each a copy
+ * Real git repositories for the tests that need one, each a copy
  * of a template: the first `testRepo` in a process runs one `git init` and writes its identity and settings into the
  * config file, and the first with given files writes and commits them once; every later call with the same files is
  * a `cpSync`, with no process. `testClone` adds a bare `origin` the repo tracks, and `builtRepo` copies a longer

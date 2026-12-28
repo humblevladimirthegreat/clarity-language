@@ -14,9 +14,6 @@ import { REPO_ROOT } from "../../src/repo-paths.ts";
 /** The runner's pages, by name. */
 const GENERAL_PAGES: ReadonlySet<string> = new Set(readdirSync(join(REPO_ROOT, GENERAL_DIR)).map((name) => name.replace(/\.md$/, "")));
 
-/** The project's editor notes that a page of the runner may link to: the ledger that its tool keeps, and the model registry. */
-const GENERAL_NOTES: ReadonlySet<string> = new Set(["model-providers", "optimization-ledger"]);
-
 /** What a general page may not name of this project, each a word or a path. */
 const NAMES: readonly RegExp[] = [
   /\bAgeben\b|\bClaritish\b/gi,
@@ -41,7 +38,7 @@ export function projectNames(text: string): { line: number; span: string }[] {
     const line = i + 1;
     const words = NAMES.flatMap((name) => [...raw.matchAll(name)].map((m) => m[0]));
     const scripts = [...raw.matchAll(SCRIPT)].filter((m) => !PAGE_SCRIPTS.has(m[1] ?? m[2]!)).map((m) => m[0]);
-    const links = [...raw.matchAll(LINK)].filter((m) => !GENERAL_NOTES.has(m[1]!) && !GENERAL_PAGES.has(m[1]!)).map((m) => m[0]);
+    const links = [...raw.matchAll(LINK)].filter((m) => !GENERAL_PAGES.has(m[1]!)).map((m) => m[0]);
     return [...new Set([...words, ...scripts, ...links])].map((span) => ({ line, span: span.trim() }));
   });
 }

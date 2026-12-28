@@ -1,6 +1,5 @@
 /**
- * Print the sections of a meta page that a task needs, instead of the whole page (docs/meta/meta-docs.md,
- * *Sections by task*). A tagged page opens with a table of its tasks, and a section says when it applies in a
+ * Print the sections of a meta page that a task needs, instead of the whole page. A tagged page opens with a table of its tasks, and a section says when it applies in a
  * `<!-- when: … -->` line under its heading; a section with no tag is the page's core, which every task gets.
  * The page model is runner/src/lib/procedure-sections.ts. A page's sections are followed by those of the project's rules
  * for it, `.runner/rules/<page>.md`, and one a rule replaces is left out (runner/src/lib/project-rules.ts).
@@ -22,6 +21,7 @@ import { exitOnClosedPipe } from "./lib/closed-pipe.ts";
 import { type ProcedurePage, type Selection, isSelectionError, leftOut, matchSections, pageLoads, parsePage, selectIds, selectTasks } from "./lib/procedure-sections.ts";
 import { GENERAL_DIR, joinRules, loadScopedPages, rulesFileOf, targetsOf } from "./lib/project-rules.ts";
 import { tokensOf } from "./lib/cluster-size.ts";
+import { PROJECT } from "./lib/this-project.ts";
 
 // PAGE and --edits are paths from the repo root (a bare page name is no path at all), so neither is marked `path`.
 export const cli = defineCli({
@@ -45,7 +45,7 @@ export const cli = defineCli({
     {
       name: "PAGE",
       optional: true,
-      help: "a bare name (<name>.md of runner/docs/, else of docs/meta/procedures/, else of docs/meta/), or with a slash or `.md` a path from the repo root; PAGE#ID names a section",
+      help: "a bare name (<name>.md of runner/docs/, else of the project's procedures' folder, else of its notes'), or with a slash or `.md` a path from the repo root; PAGE#ID names a section",
     },
     { name: "TASK", optional: true, variadic: true, help: "a task of PAGE; after PAGE#ID, more PAGE#IDs" },
   ],
@@ -62,7 +62,7 @@ export type ProcedureResult = { lines: string[]; errors: string[]; code: number 
 export const PRINT_TOKEN_LIMIT = 20_000;
 
 /** Where a page named bare is looked for, in order: the runner's pages, then the project's procedures and its other notes. */
-const PAGE_DIRS: readonly string[] = [GENERAL_DIR, "docs/meta/procedures", "docs/meta"];
+const PAGE_DIRS: readonly string[] = [GENERAL_DIR, PROJECT.folders.procedures, PROJECT.folders.notes];
 
 /** The repo-relative file a page argument names, whether or not it exists. */
 export function pageFile(root: string, name: string): string {

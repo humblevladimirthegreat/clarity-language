@@ -4,7 +4,7 @@
 // started the test's children again, and the machine ran out of memory three times; nothing stopped it, since the
 // children were detached and no limit watched the job as a whole.
 //
-// guardJob() is called by `scripts/test.mjs`, `scripts/build.mjs` and `scripts/verify.ts`
+// guardJob() is called by the project's own checks (its test run, build and full check)
 // before their first job. The first of them in a job starts the guard, detached, and marks the job in its environment
 // (MEM_GUARD_JOB), which every process it starts inherits; a script that finds the mark is already guarded and starts
 // nothing. It also raises its own `oom_score_adj`, so the kernel and earlyoom pick a job's processes before an editor
@@ -257,7 +257,7 @@ export function report(name, root, reason, { count, commands }) {
     `mem-guard: stopped ${name} (pid ${root}) and all ${count} of its processes: ${reason}.`,
     ...(commands.length ? ["mem-guard: its most common commands:", ...commands.map((line) => `mem-guard:   ${line}`)] : []),
     "mem-guard: a full verify has about 75 processes and holds about 12 GB. Look for a process that starts itself again",
-    "mem-guard: (docs/meta/testing.md#lean-tests, a child process that cannot multiply). The variable named above raises a limit; MEM_GUARD=0 turns the guard off.",
+    "mem-guard: (a test's child that imports a test file does). The variable named above raises a limit; MEM_GUARD=0 turns the guard off.",
   ].join("\n");
 }
 

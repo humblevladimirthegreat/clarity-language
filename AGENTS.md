@@ -123,7 +123,8 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `full-check.md` | Checks too slow for a build (the whole truth check, the laws, a build with no cache): `npm run full-check`, which nothing runs on its own, what belongs there, the passes, finding the merge that broke one, adding or moving a check. |
 | `testing.md` | Writing tests: test hooks and shard balance, lean tests, the test cost budget and its warnings. |
 | `runner/docs/project-settings.md` | The project's settings (`.runner/project.json`), the queue runner's facts about this repo: each setting with its default, the checks and when each runs, placeholders, what a check may write as its result, adding, renaming or dropping a setting. |
-| `model-providers.md` | One-shot model calls (`scripts/lib/models/`): the provider interface, `models.json`, tiers and aliases, the runner's model words and `modelOverrides`, prices, adding a provider, `npm run models`. |
+| `model-providers.md` | One-shot model calls (`scripts/lib/models/`): the provider interface, `models.json`, tiers and aliases, prices, adding a provider, `npm run models`. |
+| `runner/docs/model-words.md` | The words that name the model of an agent session of the queue runner: tiers and aliases, `modelOverrides`. |
 | `runner/docs/run-recordings.md` | Recorded runs of the queue runner (`runner/src/lib/run-recordings/`): the file format and its schema, events and acts, how a replay goes, marking a known fault, the scenes and what none covers, real runs from the store, `npm run record-runs`. |
 | `optimization-ledger.md` | Every optimization applied from a retro, its watch and status, and the open opportunities. |
 | `TODO.md` (root) | The user's planned revisions. Agents read it and never edit it unasked. |

@@ -342,7 +342,7 @@ export const WORLD_PROJECT: World["project"] = {
         ["npm", "run", "-s", "test"],
       ],
       since: ["npm", "run", "-s", "verify", "--", "--since", "{since}"],
-      ignores: ["docs/meta/", "docs/backlog/", "docs/plans/", "*.md"],
+      ignores: ["docs/notes/", "docs/backlog/", "docs/plans/", "*.md"],
     },
     failures: { command: ["npm", "run", "-s", "failed-tests", "--", "{log}"] },
     rerun: { command: ["npm", "run", "-s", "test", "--", "{files}"] },
@@ -353,7 +353,7 @@ export const WORLD_PROJECT: World["project"] = {
 export const LANDING_PROJECT: ProjectSettings = parseProjectSettings(
   JSON.stringify({
     ...WORLD_PROJECT,
-    generators: { afterRebase: [{ command: ["npm", "run", "-s", "test-doc-reads", "--", "--write", "--since", "{main}"], writes: ["scripts/lib/test-doc-reads.json"] }] },
+    generators: { afterRebase: [{ command: ["npm", "run", "-s", "test-doc-reads", "--", "--write", "--since", "{main}"], writes: ["scripts/lib/doc-reads.json"] }] },
   }),
 );
 
