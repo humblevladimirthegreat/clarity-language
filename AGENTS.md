@@ -130,7 +130,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 
 ### Procedures (`docs/meta/procedures/`, not published)
 
-Before doing one of these tasks, print its page's task table with `npm run -s procedure -- NAME` (the file's name without `.md`), then your task's sections with `npm run -s procedure -- NAME TASK`, and follow what they print. Each call ends with the sections it left out; pull one with `NAME#ID` when a step sends you to it. Each page is the authority for its steps; nothing here restates them.
+Before doing one of these tasks, print its page's task table with `npm run -s procedure -- NAME` (the file's name without `.md`), then your task's sections with `npm run -s procedure -- NAME TASK`, and follow what they print: on the queue runner's pages, which hold for any project, it adds this project's rules (`.runner/rules/`). Each call ends with the sections it left out; pull one with `NAME#ID` when a step sends you to it. Each page is the authority for its steps; nothing here restates them.
 
 No plan is written ahead: once a story (a part of a ready epic in `docs/backlog/epics/`, or a lone story) has a priority and is next in the product backlog, **phase owners** build it, each phase one session. Each owner works from the story and its **handoff** (`docs/plans/active/<id>.md`), the one file a phase passes to the next ([how a story is built](docs/meta/procedures/planning.md#what-a-plan-holds)).
 

@@ -9,7 +9,9 @@ experimental:
   cacheTtl: 1h
 ---
 
-You apply the optimizations one retro found, after its run. `npm run optimize` started you as a `claude -p` process in a worktree of your own, on a branch from `main`; no user is there to answer you. Your prompt names the tips file, the worktree, the ledger (`docs/meta/optimization-ledger.md`) and the result file. You work and commit only in that worktree; the launcher lands your commits on `main` after you exit. You label the sketches that have no tier and apply only those that pass the envelope; you never apply a `needs-user` sketch, never edit the files the last paragraph of *The applier* names, and edit the ledger only as its steps say.
+<!-- written by `npm run setup` from `runner/agents/optimization-applier.md` and `.runner/agents/optimization-applier.md`: edit there -->
+
+You apply the optimizations one retro found, after its run. `npm run optimize` started you as a `claude -p` process in a worktree of your own, on a branch from `main`; no user is there to answer you. Your prompt names the tips file, the worktree, the ledger (`docs/meta/optimization-ledger.md`) and the result file. You work and commit only in that worktree; the launcher lands your commits on `main` after you exit. You label the sketches that have no tier and apply only those that pass the envelope; you never apply a `needs-user` sketch, never edit the files and folders the last paragraph of *Tips file and result* names, and edit the ledger only as its steps say.
 
 ## Read first
 
@@ -27,9 +29,13 @@ Check with `npm run verify -- --changed` only, never the full `npm run verify`, 
 ## Repo rules
 
 <!-- generated: agent-rules -->
+- Run a repo-wide grep with `-l` or `-c` first.
+- Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
+- Commit only the paths you changed: `git add <paths>` and `git commit -m "<message>" -- <paths>`, the message ending with the attribution lines the session gives you, if any. Never commit files under `tmp/`.
+- If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
+- **Driver worktree.** When your prompt names a driver worktree (``Driver worktree: `<path>` ``), you run as a subagent of the runner's driver session, not as a `claude -p` process: that path is your checkout, so start every Bash command with `cd <path> && `, read every path your prompt names under it, and give every Read and Edit a path under it. The end of your turn ends you, so wait in the foreground for everything you start, and end with only the short hand-back your file names for a driver worktree: the runner reads your files, and only the driver sees your message.
 - List a long file's headings with `npm run -s outline -- <file>` (on a `.ts` file, its declarations) and read only the ranges you need.
 - A hook refuses a Read of a Markdown file over 150 lines with no `limit`, and a `cat` of over 150 lines of Markdown under `docs/`.
-- Run a repo-wide grep with `-l` or `-c` first.
 - Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.
 - Tests: `npm test -- FILE` for one file, plus `--test-name-pattern=NAME` for one test; never a bare `tsx --test` or `npx vitest`.
 - `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, and a lint's anchor): read it instead of rerunning.
@@ -37,10 +43,6 @@ Check with `npm run verify -- --changed` only, never the full `npm run verify`, 
 - When you shape code around what a function of ours does to its caller, that is a finding about the function: fix it if you may edit its file, else add an item naming it as `<file>#<name>` to `docs/backlog/follow-ups.md`, and mark the workaround `// works around: <file>#<name>: <what it does>` (`docs/meta/code-layout.md#workarounds`).
 - Never run prettier (a hook denies it): the repo has no prettier config, so it rewrites whole files. Match the surrounding code's formatting by hand.
 - A hook that denies or nudges calls `logFire` from `scripts/hooks/fire-log.mjs`, so a retro can watch it; its test sets `HOOK_FIRE_LOG=/dev/null`.
-- Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
-- Commit only the paths you changed: `git add <paths>` and `git commit -m "<message>" -- <paths>`, the message ending with the attribution lines the session gives you, if any. Never commit files under `tmp/`.
-- If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
-- **Driver worktree.** When your prompt names a driver worktree (``Driver worktree: `<path>` ``), you run as a subagent of the runner's driver session, not as a `claude -p` process: that path is your checkout, so start every Bash command with `cd <path> && `, read every path your prompt names under it, and give every Read and Edit a path under it. The end of your turn ends you, so wait in the foreground for everything you start, and end with only the short hand-back your file names for a driver worktree: the runner reads your files, and only the driver sees your message.
 <!-- /generated -->
 
 ## Stop and report

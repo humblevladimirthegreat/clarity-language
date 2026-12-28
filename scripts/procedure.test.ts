@@ -24,7 +24,7 @@ const WRITING = tokensOf(["## Writing", '<a id="write-it"></a>', "", "How to wri
 const STEPS = tokensOf(["## Steps", "", "Always do this.", ""].join("\n"));
 const CORE = ["# Things", "", "## Steps", "", "Always do this."];
 const WRITE_LINES = [...CORE, "", "## Writing", '<a id="write-it"></a>', "", "How to write.", "", "### Fields", "", "Field rules."];
-const TAG_PROBLEM = "docs/meta/other.md:13: unknown tag key `reads`: the keys are task, edits, runs";
+const TAG_PROBLEM = "docs/meta/other.md:13: unknown tag key `reads`: the keys are task, edits, runs, replaces, adds";
 const pull = (page: string): string => `read one with \`npm run -s procedure -- ${page}#ID\``;
 
 describe("procedure PAGE", () => {
@@ -137,7 +137,7 @@ describe("procedure --edits FILE… --runs SCRIPT…", () => {
 
   it("reads an untracked meta page beside the tracked ones", () => {
     const { lines, errors } = replay(SCENES, "untracked").result;
-    assert.deepEqual(errors, ["docs/meta/untracked.md:13: unknown tag key `reads`: the keys are task, edits, runs"]);
+    assert.deepEqual(errors, ["docs/meta/untracked.md:13: unknown tag key `reads`: the keys are task, edits, runs, replaces, adds"]);
     const heads = lines.filter((line) => /^docs\/\S+\.md: \d+ sections? for these files and scripts, /.test(line));
     assert.deepEqual(heads.map((line) => line.split(":")[0]), [THINGS_FILE, "docs/meta/untracked.md"]);
   });

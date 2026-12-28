@@ -10,7 +10,7 @@ import { REPO_ROOT } from "../../src/repo-paths.ts";
 type Settings = { hooks: Record<string, { matcher?: string; hooks: { command: string }[] }[]> };
 
 const settings = JSON.parse(readFileSync(join(REPO_ROOT, ".claude/settings.json"), "utf8")) as Settings;
-const LAUNCHED = /^node "\$CLAUDE_PROJECT_DIR\/scripts\/hooks\/launch\.mjs" ([\w-]+)$/;
+const LAUNCHED = /^node "\$CLAUDE_PROJECT_DIR\/scripts\/hooks\/launch\.mjs" ([\w-]+)(?: # story-runner)?$/;
 
 describe("the hooks' wiring", () => {
   it("starts every hook, on every event, through the launcher", () => {

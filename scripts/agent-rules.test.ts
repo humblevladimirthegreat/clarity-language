@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, describe, it } from "node:test";
 
-import { agentRules, readRules, REPO_PATHS, type AgentRule, type AgentRulesPaths } from "./agent-rules.ts";
+import { agentRules, readAllRules, REPO_PATHS, type AgentRule, type AgentRulesPaths } from "./agent-rules.ts";
 
-// The agent files scripts/agent-rules.json names.
+// The agent files the rules files names.
 // reads: .claude/agents/
 
 const RULES: AgentRule[] = [
@@ -33,7 +33,7 @@ describe("agent-rules", () => {
     const rulesFile = join(root, "agent-rules.json");
     writeFileSync(rulesFile, JSON.stringify({ rules }, null, 2) + "\n");
     for (const [name, text] of Object.entries(agents)) writeFileSync(join(agentsDir, `${name}.md`), text);
-    return { rulesFile, agentsDir };
+    return { rulesFiles: [rulesFile], agentsDir };
   }
 
   const fresh = () => ({
@@ -91,8 +91,8 @@ describe("agent-rules", () => {
     assert.equal(readFileSync(join(paths.agentsDir, "gamma.md"), "utf8"), agents.gamma);
   });
 
-  it("every agent scripts/agent-rules.json names has a definition under .claude/agents/", () => {
-    const rules = readRules(REPO_PATHS.rulesFile);
+  it("every agent the rules files names has a definition under .claude/agents/", () => {
+    const rules = readAllRules(REPO_PATHS.rulesFiles);
     for (const rule of rules) {
       assert.ok(rule.agents.length > 0, `${rule.id} names no agent`);
       for (const agent of rule.agents) assert.ok(existsSync(join(REPO_PATHS.agentsDir, `${agent}.md`)), `${rule.id}: no .claude/agents/${agent}.md`);

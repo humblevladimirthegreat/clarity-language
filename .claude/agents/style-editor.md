@@ -35,14 +35,14 @@ A phase owner, or the session the user talks to, launches you for the style pass
 ## Repo rules
 
 <!-- generated: agent-rules -->
-- The language is **Ageben**. Pages show only the current language: current spellings and English names, never a former name or spelling.
-- Write `*a* / *b*`, not `*a*/*b*`; in bold text put forms in backticks only.
 - When a result says *Output too large … saved to*, grep or slice that file; never read it whole.
-- Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.
 - Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
 - If a Bash call fails because the auto-mode classifier gave no verdict, retry it up to 5 times with backoff (1, 5, 25, 125, 625 s).
 - If a Bash call still fails after the classifier retries, stop and report it.
 - A hook warns you once your context passes the context threshold (200k tokens, or less when the run sets less); then, if more than half of your work is still ahead, stop at the next green point and report **left:** and **read:**; otherwise finish the item you are on. Either way, start no new one.
+- The language is **Ageben**. Pages show only the current language: current spellings and English names, never a former name or spelling.
+- Write `*a* / *b*`, not `*a*/*b*`; in bold text put forms in backticks only.
+- Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.
 - A job under baseline only is not yours to check: it failed before the phase began and has no new error.
 <!-- /generated -->
 

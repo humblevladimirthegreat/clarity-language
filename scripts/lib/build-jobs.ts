@@ -192,6 +192,7 @@ const TABLE: readonly BuildJob[] = [
   { label: "cheat sheet blocks", ...tsx("scripts/cheat-sheet-blocks.ts"), cache: cached("scripts/cheat-sheet-blocks.ts") },
   { label: "page readers", ...tsx("scripts/page-readers.ts"), cache: cached("scripts/page-readers.ts") },
   { label: "agent rules", ...tsx("scripts/agent-rules.ts"), cache: cached("scripts/agent-rules.ts") },
+  { label: "runner setup", ...tsx("scripts/setup.ts", "--check"), cache: cached("scripts/setup.ts") },
   // The grammar rows' witnesses and cites, their generated blocks on the pages (check mode: fails when stale), and the
   // judged pages' absolutes (fails on a sentence with no verdict); first, the agent rulings ledger (fails on a
   // malformed line or an unknown target).

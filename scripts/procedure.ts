@@ -2,7 +2,8 @@
  * Print the sections of a meta page that a task needs, instead of the whole page (docs/meta/meta-docs.md,
  * *Sections by task*). A tagged page opens with a table of its tasks, and a section says when it applies in a
  * `<!-- when: … -->` line under its heading; a section with no tag is the page's core, which every task gets.
- * The page model is scripts/lib/procedure-sections.ts.
+ * The page model is scripts/lib/procedure-sections.ts. A page's sections are followed by those of the project's rules
+ * for it, `.runner/rules/<page>.md`, and one a rule replaces is left out (scripts/lib/project-rules.ts).
  *
  * Every call that prints sections ends, per page, with the sections it left out, each with its heading, its id and
  * its size, so a reader can pull any of them by id. Tag problems go to stderr as `file:line: message` and do not
@@ -18,8 +19,8 @@ import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { exitOnClosedPipe } from "./lib/closed-pipe.ts";
-import { loadMetaPages } from "./lib/meta-docs-pages.ts";
 import { type ProcedurePage, type Selection, isSelectionError, leftOut, matchSections, pageLoads, parsePage, selectIds, selectTasks } from "./lib/procedure-sections.ts";
+import { joinRules, loadScopedPages, rulesFileOf, targetsOf } from "./lib/project-rules.ts";
 import { tokensOf } from "./lib/cluster-size.ts";
 
 // PAGE and --edits are paths from the repo root (a bare page name is no path at all), so neither is marked `path`.
@@ -32,6 +33,8 @@ export const cli = defineCli({
     "  PAGE#ID…            those sections with their subsections; the ids may be on more than one page\n" +
     "  --edits FILE… and/or --runs SCRIPT…  across every tagged page, the sections whose `edits` glob matches a file or\n" +
     "                      whose `runs` names a script\n" +
+    "A procedure page's sections are followed by the project's rules for them (.runner/rules/<page>.md), and a section\n" +
+    "that a rule replaces is left out for it: a rule of the project wins over a general one.\n" +
     "Every call that prints sections ends, per page, with the sections it left out: heading, #id and size.",
   flags: {
     "no-core": { type: "boolean", help: "with PAGE TASK…, print the sections tagged for the tasks without the page's core, which then shows as left out" },
@@ -96,18 +99,53 @@ export function leftOutLines(root: string, page: ProcedurePage, selection: Selec
 
 /** One page's part of a call that prints sections: a line naming the page and what follows, the sections, then the left-out list. */
 export function printed(root: string, page: ProcedurePage, selection: Selection, what: string): string[] {
-  return [`${page.file}: ${what}, ~${selection.tokens}t of ~${page.tokens}t`, "", ...selection.lines, "", ...leftOutLines(root, page, selection)];
+  const body = selection.lines.length > 0 ? ["", ...selection.lines, ""] : [];
+  return [`${page.file}: ${what}, ~${selection.tokens}t of ~${page.tokens}t`, ...replacedLines(page, selection), ...body, ...leftOutLines(root, page, selection)];
+}
+
+/** For a page of the project's rules, a line per printed rule that replaces a general section, naming both. */
+function replacedLines(page: ProcedurePage, selection: Selection): string[] {
+  return selection.printed.flatMap((k) => {
+    const { id, tag } = page.sections[k]!;
+    return (tag?.replaces ?? []).map((of) => `  #${id} replaces the general rule #${of}`);
+  });
 }
 
 const problemLines = (page: ProcedurePage): string[] => page.problems.map((problem) => `${page.file}:${problem.line}: ${problem.message}`);
 
-/** `procedure PAGE`: the page's size and its core's, then one line per task with its load; one line for a page that is not tagged. */
-function taskTable(root: string, page: ProcedurePage): string[] {
-  if (!page.tagged) return [`${page.file}: not tagged, ~${page.tokens}t; read it whole, or a section with \`npm run -s procedure -- ${pageArg(root, page.file)}#ID\``];
+/**
+ * The project's rules for the sections of `general` that `ids` name, subsections included: a rule that adds to one of
+ * them or replaces one or a section it is in, and a section of `rules` that an id names itself. An id that neither page has is an error of `general`'s.
+ */
+function selectWithRules(general: ProcedurePage, rules: ProcedurePage, ids: readonly string[]): { general: Selection | null; rules: Selection | null } | { error: string } {
+  const inRules = ids.filter((id) => !isSelectionError(selectIds(rules, [id])));
+  const inGeneral = ids.filter((id) => !inRules.includes(id) || !isSelectionError(selectIds(general, [id])));
+  const selection = selectIds(general, inGeneral);
+  if (isSelectionError(selection)) return { error: selection.error };
+  const named = new Set<string>();
+  general.sections.forEach((section, k) => {
+    const above = section.parent !== null && named.has(general.sections[section.parent]!.id);
+    if (above || inGeneral.includes(section.id)) named.add(general.sections[k]!.id);
+  });
+  const standIns = new Set(general.sections.flatMap((section) => (named.has(section.id) && section.replacedBy !== null ? [section.replacedBy] : [])));
+  const isAbout = (section: ProcedurePage["sections"][number]): boolean => targetsOf(section.tag).some((id) => named.has(id)) || standIns.has(`${rules.file}#${section.id}`);
+  const about = rules.sections.filter(isAbout).map((section) => section.id);
+  const wanted = [...new Set([...inRules, ...about])];
+  const ruled = wanted.length > 0 ? (selectIds(rules, wanted) as Selection) : null;
+  return { general: inGeneral.length > 0 ? selection : null, rules: ruled };
+}
+
+/** `procedure PAGE`: the page's size and its core's, then one line per task with its load; for a page that is not tagged, one line, and one for its rules file. */
+function taskTable(root: string, page: ProcedurePage, rules: ProcedurePage | null): string[] {
+  if (!page.tagged) {
+    const line = `${page.file}: not tagged, ~${page.tokens}t; read it whole, or a section with \`npm run -s procedure -- ${pageArg(root, page.file)}#ID\``;
+    return [line, ...(rules ? [`${rules.file}: this project's rules for it, ~${rules.tokens}t; read them too`] : [])];
+  }
   const loads = pageLoads(page);
   const width = Math.max(0, ...loads.tasks.map((task) => task.name.length));
   return [
     `${page.file}: ~${loads.page}t, core ~${loads.core}t, ${count(loads.tasks.length, "task")}`,
+    ...(rules ? [`${rules.file}: this project's rules, ~${rules.tokens}t, printed after a task's sections and not counted below`] : []),
     ...loads.tasks.map((task) => `  ${task.name.padEnd(width)}  ~${task.tokens}t  ${task.words}`),
     `Read a task's sections with \`npm run -s procedure -- ${pageArg(root, page.file)} TASK…\``,
   ];
@@ -134,7 +172,7 @@ function readArgs(args: readonly string[]): Call {
 
 /**
  * One call of the command, with `root` as the repo: the lines for stdout and stderr and the exit code. It reads the
- * pages and, for `--edits` and `--runs`, asks git (`run`) for the meta pages, tracked or not; it writes nothing. A bad argument
+ * pages and, for `--edits` and `--runs`, asks git (`run`) for the pages, tracked or not; it writes nothing. A bad argument
  * (`cli`'s refusal) comes back as one stderr line and exit 2.
  */
 export function runProcedure(args: readonly string[], root: string, run: GitRun = gitRaw): ProcedureResult {
@@ -148,14 +186,21 @@ export function runProcedure(args: readonly string[], root: string, run: GitRun 
   }
 
   const errors: string[] = [];
-  const pages = new Map<string, ProcedurePage>();
+  /** Each page an argument names, with the project's rules for it when it has some. */
+  type Loaded = { page: ProcedurePage; rules: ProcedurePage | null };
+  const pages = new Map<string, Loaded>();
+  const parsed = (file: string): ProcedurePage | null => (existsSync(join(root, file)) ? parsePage(file, readFileSync(join(root, file), "utf8")) : null);
   /** The page an argument names, parsed once, its tag problems reported; null when no such file. */
-  const load = (name: string): ProcedurePage | null => {
+  const load = (name: string): Loaded | null => {
     const file = pageFile(root, name);
     if (!pages.has(file)) {
-      if (!existsSync(join(root, file))) return null;
-      pages.set(file, parsePage(file, readFileSync(join(root, file), "utf8")));
-      errors.push(...problemLines(pages.get(file)!));
+      const page = parsed(file);
+      if (page === null) return null;
+      const rulesFile = rulesFileOf(file);
+      const own = rulesFile === null ? null : parsed(rulesFile);
+      const [joined, rules = null] = joinRules(own ? [page, own] : [page]) as [ProcedurePage, ProcedurePage?];
+      pages.set(file, { page: joined, rules });
+      errors.push(...problemLines(joined), ...(rules ? problemLines(rules) : []));
     }
     return pages.get(file)!;
   };
@@ -164,9 +209,7 @@ export function runProcedure(args: readonly string[], root: string, run: GitRun 
 
   if (call.scan) {
     const lines: string[] = [];
-    for (const { file, text } of loadMetaPages(root, run)) {
-      const page = parsePage(file, text);
-      if (!page.tagged) continue;
+    for (const page of loadScopedPages(root, run)) {
       errors.push(...problemLines(page));
       const selection = matchSections(page, { edits: call.edits, runs: call.runs });
       if (selection.printed.length === 0) continue;
@@ -178,12 +221,16 @@ export function runProcedure(args: readonly string[], root: string, run: GitRun 
 
   const [first, ...rest] = call.words as [string, ...string[]];
   if (!first.includes("#")) {
-    const page = load(first);
-    if (!page) return noPage(first);
-    if (rest.length === 0) return { lines: taskTable(root, page), errors, code: 0 };
+    const loaded = load(first);
+    if (!loaded) return noPage(first);
+    const { page, rules } = loaded;
+    if (rest.length === 0) return { lines: taskTable(root, page, rules), errors, code: 0 };
     const selection = selectTasks(page, rest, { core: call.core });
     if (isSelectionError(selection)) return fail(selection.error);
-    return { lines: printed(root, page, selection, `${call.core ? "the core and " : ""}${rest.join(", ")}`), errors, code: 0 };
+    const what = `${call.core ? "the core and " : ""}${rest.join(", ")}`;
+    const lines = printed(root, page, selection, what);
+    if (rules) lines.push("", ...printed(root, rules, selectTasks(rules, rest, { core: call.core }) as Selection, `this project's rules, ${what}`));
+    return { lines, errors, code: 0 };
   }
 
   const idsOf = new Map<string, string[]>();
@@ -191,16 +238,25 @@ export function runProcedure(args: readonly string[], root: string, run: GitRun 
     const at = word.indexOf("#");
     const [name, id] = [word.slice(0, at), word.slice(at + 1)];
     if (at <= 0 || id === "") return usage(`${word}: write PAGE#ID for each section`);
-    const page = load(name);
-    if (!page) return noPage(name);
-    idsOf.set(page.file, [...(idsOf.get(page.file) ?? []), id]);
+    const loaded = load(name);
+    if (!loaded) return noPage(name);
+    idsOf.set(loaded.page.file, [...(idsOf.get(loaded.page.file) ?? []), id]);
   }
   const lines: string[] = [];
   for (const [file, ids] of idsOf) {
-    const page = pages.get(file)!;
-    const selection = selectIds(page, ids);
-    if (isSelectionError(selection)) return fail(selection.error);
-    lines.push(...(lines.length > 0 ? [""] : []), ...printed(root, page, selection, ids.map((id) => `#${id}`).join(", ")));
+    const { page, rules } = pages.get(file)!;
+    const what = ids.map((id) => `#${id}`).join(", ");
+    const add = (of: ProcedurePage, selection: Selection, said: string): void => void lines.push(...(lines.length > 0 ? [""] : []), ...printed(root, of, selection, said));
+    if (!rules) {
+      const selection = selectIds(page, ids);
+      if (isSelectionError(selection)) return fail(selection.error);
+      add(page, selection, what);
+      continue;
+    }
+    const both = selectWithRules(page, rules, ids);
+    if ("error" in both) return fail(both.error);
+    if (both.general) add(page, both.general, what);
+    if (both.rules) add(rules, both.rules, `this project's rules, ${what}`);
   }
   return { lines, errors, code: 0 };
 }

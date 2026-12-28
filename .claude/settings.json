@@ -10,7 +10,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" bash",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" bash # story-runner",
             "timeout": 10
           }
         ]
@@ -20,7 +20,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" guard-long-read",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" guard-long-read # story-runner",
             "timeout": 10
           }
         ]
@@ -30,12 +30,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" deny-run-queue",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" deny-run-queue # story-runner",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" procedure-at-edit",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" procedure-at-edit # story-runner",
             "timeout": 10
           }
         ]
@@ -45,17 +45,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" deny-generic-agent",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" deny-generic-agent # story-runner",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" model-override",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" model-override # story-runner",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" nudge-leaf-cap",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" nudge-leaf-cap # story-runner",
             "timeout": 10
           }
         ]
@@ -65,7 +65,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" grant-run-queue",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" grant-run-queue # story-runner",
             "timeout": 10
           }
         ]
@@ -76,12 +76,16 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" check-new-skills",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" grant-run-queue # story-runner",
             "timeout": 10
-          },
+          }
+        ]
+      },
+      {
+        "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" grant-run-queue",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" check-new-skills",
             "timeout": 10
           }
         ]
@@ -93,12 +97,12 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" count-calls",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" count-calls # story-runner",
             "timeout": 10
           },
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" context-threshold",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" context-threshold # story-runner",
             "timeout": 10
           }
         ]
@@ -108,7 +112,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" diagnose-background",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/hooks/launch.mjs\" diagnose-background # story-runner",
             "timeout": 10
           }
         ]

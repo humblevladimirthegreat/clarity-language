@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-26
 
-**Related:** [`conducting.md`](../../../meta/procedures/conducting.md#docs-only)
+**Related:** [`conducting.md`](../../../../.runner/rules/conducting.md#docs-only)
 
 The run took one phase with no subagents: $1.39, 418k weighted tokens, 13 minutes. `solver-every-order` had already fixed the story's case, so the phase changed no code. The effort was `high`; `medium` would have done for the proof runs left, but nobody could know that when the story was written. All savings below are estimates.
 

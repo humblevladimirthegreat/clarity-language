@@ -7,10 +7,8 @@ import { relative } from "node:path";
 import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
+import { RUNNER_SCRIPTS } from "./general-names.ts";
 import { runnerCode } from "./run-queue-reload.ts";
-
-/** The runner's own commands. */
-const OWN = new Set(["backlog", "conduct", "fold-run-state", "handoff-check", "launch-driver", "optimization-ledger", "optimize", "outline", "procedure", "run-queue", "run-story", "runner-ui", "token-report"]);
 
 /** What the runner's code reaches and yet names a script of this repo, by path, each with why it may. */
 const EXEMPT: Record<string, string> = {
@@ -55,7 +53,7 @@ function factsNamed(source: string): string[] {
 
 describe("the runner's code", () => {
   const files = runnerCode(REPO_ROOT).filter((file) => /\.(ts|mjs)$/.test(file));
-  const foreign = files.flatMap((file) => scriptsNamed(readFileSync(file, "utf8")).filter((name) => !OWN.has(name)).map((name) => ({ path: relative(REPO_ROOT, file), name })));
+  const foreign = files.flatMap((file) => scriptsNamed(readFileSync(file, "utf8")).filter((name) => !RUNNER_SCRIPTS.has(name)).map((name) => ({ path: relative(REPO_ROOT, file), name })));
   const exempt = (path: string): string | undefined => Object.keys(EXEMPT).find((start) => path.startsWith(start));
 
   it("names no npm script of this repo", () => {

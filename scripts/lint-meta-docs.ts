@@ -23,6 +23,7 @@ import { citeBacklog, citeNumber, CODE_CITES_ALLOW, codeCiteFindings, loadCodeCi
 import { COMMANDS_ALLOW, commandFindings, flagFindings, loadCommandInputs } from "./lib/meta-docs-commands.ts";
 import { repoSpecs, type SpecSource } from "./lib/script-specs.ts";
 import { CONTENT_ALLOW, history, loadScriptNames, restated, toolOutput } from "./lib/meta-docs-content.ts";
+import { generalNames } from "./lib/general-names.ts";
 import { IDENTIFIER_ALLOW, identifierFindings, loadDeclared } from "./lib/meta-docs-identifiers.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
 import { clonePaths, loadPaths, PATHS_ALLOW, pathFindings } from "./lib/meta-docs-paths.ts";
@@ -210,13 +211,16 @@ export const SHAPE_RULES: MetaRule[] = [
 ];
 /**
  * The rules of the tasks group: a finding fails the lint. The first three read the pages whose sections say when they
- * apply; `procedure-calls` reads every page, and resolves each call against the pages under the root.
+ * apply; `procedure-calls` reads every page, and resolves each call against the pages under the root; `general-names`
+ * reads the queue runner's own pages.
  */
 export const TASK_RULES: MetaRule[] = [
   { rule: "task-names", group: "tasks", run: (ctx) => taskNames(ctx.pages) },
   { rule: "tag-targets", group: "tasks", run: (ctx) => tagTargets(ctx.pages, Object.keys(commandInputs(ctx.root).scripts), trackedOf(ctx)) },
   { rule: "tag-shape", group: "tasks", run: (ctx) => tagShape(ctx.pages) },
   { rule: "procedure-calls", group: "tasks", run: (ctx) => procedureCalls(ctx.pages, (args) => runProcedure(args, ctx.root)) },
+  // Reads the runner's pages, and beside them its agents' sources and short rules, which are no scanned pages.
+  { rule: "general-names", group: "tasks", run: (ctx) => generalNames(ctx.pages, ctx.root) },
 ];
 /**
  * The rules of the size group, each held to a record file: a finding never fails the lint, on any page, and is a
@@ -242,7 +246,7 @@ export const FIX_LINE = `Fix: correct the reference, or delete its sentence (${C
 export const FIX_LINES: Record<RuleGroup, string> = {
   references: FIX_LINE,
   shape: `Fix: put the <a id> on its own line right under its heading (${CHECKS_ANCHOR})`,
-  tasks: `Fix: correct the tag, the task table or the call (${CHECKS_ANCHOR})`,
+  tasks: `Fix: correct the tag, the task table or the call; move what a general page says of this project to .runner/rules/ (${CHECKS_ANCHOR})`,
   size: `Fix: trim the page or section, or raise its record with --record FILE; an agent definition's cap is never raised (${CHECKS_ANCHOR})`,
   content: `Fix: delete or reword the sentence (${CHECKS_ANCHOR})`,
 };
@@ -255,10 +259,11 @@ export const cli = defineCli({
     "  references  paths, commands, flags, identifiers, code-cites, cite-number, cite-backlog, retired-terms,",
     "              allow-unused: a finding fails (stderr, exit 1). allow-unused runs only when no FILE is named",
     "  shape       anchor-on-heading: a finding fails",
-    "  tasks       task-names, tag-targets, tag-shape, procedure-calls: a finding fails. The first three read the pages",
+    "  tasks       task-names, tag-targets, tag-shape, procedure-calls, general-names: a finding fails. The first three read the pages",
     "              whose sections carry a `when:` tag: each tag's tasks, scripts and globs exist. procedure-calls reads",
     "              every page: each `npm run -s procedure -- …` call in a code span or a fenced block names a page, and",
-    "              tasks or ids, that exist; a call with a placeholder or a flag is skipped",
+    "              tasks or ids, that exist; a call with a placeholder or a flag is skipped. general-names reads the queue",
+    "              runner's pages and agents, which name no part of this project",
     `  size        section-size, file-size, task-size: a hygiene finding, never a failure, not printed here (--report`,
     `              lists it; npm run hygiene reports it). Sizes are held to ${SIZES_FILE} (files: page to tokens;`,
     `              sections: page to heading to tokens), for AGENTS.md and each agent definition to ${CAPS_FILE},`,

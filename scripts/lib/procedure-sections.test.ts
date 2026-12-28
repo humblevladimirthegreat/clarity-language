@@ -102,8 +102,8 @@ describe("parsePage", () => {
   });
 
   it("reads a tag under an `<a id>` line and one directly under a heading", () => {
-    assert.deepEqual(section("Writing").tag, { line: 21, task: ["write"], edits: ["docs/things/**"], runs: ["things"] });
-    assert.deepEqual(section("Tools").tag, { line: 40, task: [], edits: [], runs: ["sorter"] });
+    assert.deepEqual(section("Writing").tag, { line: 21, task: ["write"], edits: ["docs/things/**"], runs: ["things"], replaces: [], adds: [] });
+    assert.deepEqual(section("Tools").tag, { line: 40, task: [], edits: [], runs: ["sorter"], replaces: [], adds: [] });
     assert.deepEqual(page.problems, []);
   });
 
@@ -148,7 +148,7 @@ describe("tag problems", () => {
     );
     const unknown = tagged("<!-- when: task=a; reads=b -->");
     assert.match(unknown.problems[0]!.message, /`reads`.*task, edits, runs/);
-    assert.deepEqual(unknown.sections[0]!.tag, { line: 4, task: ["a"], edits: [], runs: [] });
+    assert.deepEqual(unknown.sections[0]!.tag, { line: 4, task: ["a"], edits: [], runs: [], replaces: [], adds: [] });
   });
 
   it("still counts a section whose tag has only problems as tagged, not core", () => {

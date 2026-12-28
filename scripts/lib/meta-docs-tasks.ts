@@ -14,7 +14,8 @@ import { gitRaw, type GitRun } from "./git-run.ts";
 import { commandRefs } from "./meta-docs-commands.ts";
 import { recordFor } from "./meta-docs-shape.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
-import { pageLoads, parsePage, type ProcedurePage } from "./procedure-sections.ts";
+import { pageLoads, type ProcedurePage, type Tag } from "./procedure-sections.ts";
+import { generalFileOf, parseTogether, rulesProblems } from "./project-rules.ts";
 
 /** The task size records, repo-relative: the ratchet that `--record` writes. */
 export const TASK_SIZES_FILE = "scripts/lib/meta-docs-task-sizes.json";
@@ -39,9 +40,9 @@ export function loadCheckoutFiles(root: string, run: GitRun = gitRaw): string[] 
   return checkoutFiles(root, run);
 }
 
-/** The tagged pages among `pages`, parsed: those with a task table or a `when:` comment. */
+/** The tagged pages among `pages`, parsed: those with a task table or a `when:` comment, a general page and its project's rules read together. */
 export function taggedPages(pages: readonly MetaPage[]): ProcedurePage[] {
-  return pages.map((page) => parsePage(page.file, page.text)).filter((page) => page.tagged);
+  return parseTogether(pages).filter((page) => page.tagged);
 }
 
 /** A task's name: lower case, with hyphens between its words. */
@@ -52,21 +53,24 @@ const lineText = (page: ProcedurePage, line: number): string => (page.lines[line
 /**
  * `task-names`: a tag's `task` value that the page's task table does not declare, a declared task that no section's
  * tag names, a row whose name is not lower case with hyphens in backticks, and a page with a `when:` comment and no
- * task table. A page with no task table gets that one finding, on its first `when:` line, and none per value.
+ * task table. A page with no task table gets that one finding, on its first `when:` line, and none per value. A
+ * project's rules page has its general page's tasks and no table of its own.
  */
 export function taskNames(pages: readonly MetaPage[]): MetaFinding[] {
   const out: MetaFinding[] = [];
+  const tagsOf = (page: ProcedurePage): Tag[] => page.sections.flatMap((section) => (section.tag ? [section.tag] : []));
   for (const page of taggedPages(pages)) {
     const finding = (line: number, span: string, note: string): void => void out.push({ file: page.file, line, rule: "task-names", span, note });
-    const tags = page.sections.flatMap((section) => (section.tag ? [section.tag] : []));
-    if (page.taskTable === null) {
+    const tags = tagsOf(page);
+    const isRules = generalFileOf(page.file) !== null;
+    if (page.taskTable === null && !isRules) {
       const first = Math.min(...tags.map((tag) => tag.line), ...page.problems.map((problem) => problem.line));
       finding(first, lineText(page, first), "the page has a `when:` tag and no task table: its lead needs a table whose first header cell is `Task`");
       continue;
     }
     const declared = new Set(page.tasks.map((row) => row.name));
     const carried = new Set(tags.flatMap((tag) => tag.task));
-    for (const row of page.tasks) {
+    for (const row of isRules ? [] : page.tasks) {
       if (!TASK_NAME.test(row.name) || !lineText(page, row.line).includes(`\`${row.name}\``)) {
         finding(row.line, row.name, "a task's name is lower case with hyphens, in backticks");
       }
@@ -83,7 +87,8 @@ export function taskNames(pages: readonly MetaPage[]): MetaFinding[] {
 
 /**
  * `tag-targets`: a tag's `runs` value that is no name of `scripts` (the keys of `scripts` in `package.json`), and an
- * `edits` glob that matches none of `tracked` (the tracked files, repo-relative), by `path.matchesGlob`.
+ * `edits` glob that matches none of `tracked` (the tracked files, repo-relative), by `path.matchesGlob`; and a rules
+ * page's `adds` or `replaces` value that is no section of its general page.
  */
 export function tagTargets(pages: readonly MetaPage[], scripts: Iterable<string>, tracked: readonly string[]): MetaFinding[] {
   const out: MetaFinding[] = [];
@@ -103,7 +108,7 @@ export function tagTargets(pages: readonly MetaPage[], scripts: Iterable<string>
       for (const glob of tag.edits) if (!matches(glob)) finding(`edits=${glob}`, "the glob matches no tracked file");
     }
   }
-  return out;
+  return [...out, ...rulesProblems(parseTogether(pages)).map((problem): MetaFinding => ({ rule: "tag-targets", ...problem }))];
 }
 
 /** `tag-shape`: each tag problem the parse returns, such as a `when:` comment that is not directly under a heading, with the parse's message as its note. */
@@ -116,7 +121,7 @@ export function tagShape(pages: readonly MetaPage[]): MetaFinding[] {
 /** The sizes a tagged page is held to: its core's, then each declared task's load, each with the line a finding names. */
 function sizesOf(page: ProcedurePage): { key: string; tokens: number; line: number }[] {
   const loads = pageLoads(page);
-  return [{ key: CORE_KEY, tokens: loads.core, line: 1 }, ...loads.tasks.map((task, i) => ({ key: task.name, tokens: task.tokens, line: page.tasks[i]!.line }))];
+  return [{ key: CORE_KEY, tokens: loads.core, line: 1 }, ...loads.tasks.map((task, i) => ({ key: task.name, tokens: task.tokens, line: page.taskTable ? page.tasks[i]!.line : 1 }))];
 }
 
 /**
