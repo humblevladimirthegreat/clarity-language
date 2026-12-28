@@ -3490,7 +3490,7 @@
     "tracked": true
   },
   "scripts/lib/project-checks.test.ts": {
-    "hash": "03685c5466b3",
+    "hash": "aa31fd5eb933",
     "reads": [
       "scripts/lib/git-run.ts",
       "scripts/lib/heavy-lock.mjs",
@@ -3500,10 +3500,10 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "93126f1b"
+    "unread": "2ba4287a"
   },
   "scripts/lib/project-settings.test.ts": {
-    "hash": "a389e3a979ee",
+    "hash": "3af366490786",
     "reads": [
       ".runner/project.json",
       "docs/meta/project-settings.md",

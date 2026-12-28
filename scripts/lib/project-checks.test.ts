@@ -32,6 +32,7 @@ describe("a check of the project", () => {
   it("ends with its exit code, with 127 when it does not start, and at its time limit", async () => {
     const run = { cwd: root, log: join(root, "out.txt") };
     assert.equal(await runCheck(["sh", "-c", "exit $CODE"], { ...SPEC, env: { CODE: "3" } }, run), 3);
+    assert.equal(await runCheck(["sh", "-c", 'test "$MAIN" = "a \'b\'"'], { ...SPEC, env: { MAIN: "{main}" } }, { ...run, values: { main: "a 'b'" } }), 0);
     assert.equal(await runCheck(["no-such-program"], SPEC, run), 127);
     assert.equal(await runCheck(["sleep", "30"], { ...SPEC, minutes: 0.001 }, run), CHECK_TIMED_OUT);
   });

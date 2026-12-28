@@ -45,7 +45,7 @@ A check is a command line, run in a worktree. It passed when it exits 0. An exit
 | `checks.extra` | a list: each runs at the merge after `full`, when the branch changes one of its `paths`; `name` is what the log calls it | none |
 
 - **`full` in parts.** `gate` lists the command lines that the gate runs in place of `command`, in turn. `since` is a narrower check from `{since}` on, for a merge whose earlier round passed the whole check, and for `land`. `ignores` names the paths that `full` doesn't read: a rebase that brings changes to these alone needs no new check.
-- **How a check runs.** Each has a `weight`, `light` by default; `heavy` takes one of the [machine's slots](procedures/slots.md#slots), so a command that takes one itself stays `light`. `minutes` is its time limit, 120 by default, and `env` adds variables to its environment.
+- **How a check runs.** Each has a `weight`, `light` by default; `heavy` takes one of the [machine's slots](procedures/slots.md#slots), so a command that takes one itself stays `light`. `minutes` is its time limit, 120 by default, and `env` adds variables to its environment, whose values may hold placeholders.
 - **Placeholders.** `{main}`, `{worktree}`, `{since}`, `{log}` and `{result}` each stand for one value, and `{files}`, alone in its argument, becomes one argument for each file. A command line is a list of arguments that no shell reads, so a path with a space, a quote or a `$` arrives as it is. The schema refuses a placeholder that a check doesn't fill in.
 - **What a check may say at `{result}`** is `checkResultSchema` in `scripts/lib/project-checks.ts`: the new errors with their files, whether it took over an earlier pass, and whether that pass stands for the whole of `full`.
 

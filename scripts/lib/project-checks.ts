@@ -9,7 +9,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from
 import { dirname, join } from "node:path";
 import { z } from "zod";
 
-import { placeholdersIn, type Placeholder, type RunSpec } from "./project-settings.ts";
+import type { Placeholder, RunSpec } from "./project-settings.ts";
 
 /** What fills a command line's placeholders. */
 export type CommandValues = Partial<Record<Exclude<Placeholder, "files">, string>> & { files?: readonly string[] };
@@ -29,9 +29,6 @@ export function fillCommand(command: readonly string[], values: CommandValues): 
     })];
   });
 }
-
-/** Whether `command` names placeholder `name`. */
-export const names = (command: readonly string[], name: Placeholder): boolean => command.some((arg) => placeholdersIn(arg).includes(name));
 
 /** What a check may write at `{result}`. */
 export const checkResultSchema = z.strictObject({
@@ -85,7 +82,9 @@ export type CheckRun = {
  * `heavy` one's time starts once it has its slot.
  */
 export async function runCheck(command: readonly string[], spec: RunSpec, run: CheckRun): Promise<number> {
-  const argv = fillCommand(command, { worktree: run.cwd, ...run.values });
+  const values = { worktree: run.cwd, ...run.values };
+  const argv = fillCommand(command, values);
+  const added = Object.fromEntries(Object.entries(spec.env).map(([name, value]) => [name, fillCommand([value], values)[0]]));
   if (run.values?.result !== undefined) {
     mkdirSync(dirname(run.values.result), { recursive: true });
     rmSync(run.values.result, { force: true });
@@ -93,7 +92,7 @@ export async function runCheck(command: readonly string[], spec: RunSpec, run: C
   const limit = spec.minutes * 60_000;
   const heavy = spec.weight === "heavy";
   const [program, ...args] = heavy ? [process.execPath, RUN_HEAVY, ...argv] : argv;
-  const env = { ...(run.env ?? process.env), ...spec.env, ...(heavy ? { HEAVY_RUN_TIMEOUT_MS: String(limit) } : {}) };
+  const env = { ...(run.env ?? process.env), ...added, ...(heavy ? { HEAVY_RUN_TIMEOUT_MS: String(limit) } : {}) };
   if (run.log !== undefined) mkdirSync(dirname(run.log), { recursive: true });
   const fd = run.log === undefined ? null : openSync(run.log, "w");
   try {

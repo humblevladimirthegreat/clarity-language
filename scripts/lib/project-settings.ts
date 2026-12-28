@@ -46,14 +46,21 @@ function command(allowed: readonly Placeholder[]) {
     });
 }
 
-const WHOLE = ["main", "worktree", "result"] as const;
+const SMALL = ["main", "worktree"] as const;
+const WHOLE = [...SMALL, "result"] as const;
 
-/** How any check runs, besides its command line. */
-const runs = {
+/** A variable's value, whose placeholders are among `allowed`; it is one value, so never `{files}`. */
+const variable = (allowed: readonly Placeholder[]) =>
+  z.string().superRefine((value, ctx) => {
+    for (const name of placeholdersIn(value)) if (!(allowed as readonly string[]).includes(name)) ctx.addIssue({ code: "custom", message: `\`{${name}}\` is not filled in here; ${allowed.map((a) => `\`{${a}}\``).join(", ")} may be used` });
+  });
+
+/** How any check runs, besides its command line: `allowed` are the placeholders its variables may hold. */
+const runs = (allowed: readonly Placeholder[] = SMALL) => ({
   weight: z.enum(["light", "heavy"]).default("light").describe("`heavy` takes one of the machine's slots for heavy runs. A command that takes a slot itself is `light`."),
   minutes: z.number().positive().default(120).describe("The time limit."),
-  env: z.record(z.string(), z.string()).default({}).describe("Variables added to the command's environment."),
-};
+  env: z.record(z.string(), variable(allowed)).default({}).describe("Variables added to the command's environment, their placeholders filled in."),
+});
 
 const paths = z.array(z.string().min(1));
 const folder = z.string().regex(/^[^/\s].*[^/]$/, "a folder from the root, with no slash at either end");
@@ -61,33 +68,33 @@ const folder = z.string().regex(/^[^/\s].*[^/]$/, "a folder from the root, with 
 const checksSchema = z.strictObject({
   setup: z
     .strictObject({
-      command: command(["main", "worktree"]),
+      command: command(SMALL),
       inputs: paths.default([]).describe("The files whose change means that the packages are out of step, so the setup runs again."),
       installs: z.string().optional().describe("The folder the setup fills. A worktree's link to the main checkout's is removed before a setup of its own."),
-      ...runs,
+      ...runs(),
     })
     .optional()
     .describe("Sets up a new worktree. Without it, nothing is set up."),
-  quick: z.strictObject({ command: command(["main", "worktree"]), ...runs }).optional().describe("What a phase owner checks a cluster with. Without it, the owner runs `full`."),
+  quick: z.strictObject({ command: command(SMALL), ...runs() }).optional().describe("What a phase owner checks a cluster with. Without it, the owner runs `full`."),
   full: z
     .strictObject({
       command: command(WHOLE).describe("The whole check, which the merge runs."),
       gate: z.array(command(WHOLE)).min(1).optional().describe("What the gate after a phase runs in place of `command`: each in turn, until a result says `complete`."),
       since: command([...WHOLE, "since"]).optional().describe("A narrower check of what changed since `{since}`, for a merge whose earlier round passed the whole check, and for `land`. Without it, `command` runs."),
       ignores: paths.default([]).describe("The paths that this check does not read: a rebase that brings changes to these alone needs no new check."),
-      ...runs,
+      ...runs(WHOLE),
     })
     .describe("What a branch must pass: the gate after a phase, and the merge."),
-  failures: z.strictObject({ command: command(["main", "worktree", "log"]), ...runs }).optional().describe("After a failed `full`, prints what failed, one a line: a file, or a file, a tab and the test's name. Without it, the whole failure is one item."),
-  rerun: z.strictObject({ command: command(["main", "worktree", "files"]), ...runs }).optional().describe("Runs the failed files again, on the branch and on the main branch's commit. Without it, `full` runs on the main branch's commit."),
+  failures: z.strictObject({ command: command([...SMALL, "log"]), ...runs() }).optional().describe("After a failed `full`, prints what failed, one a line: a file, or a file, a tab and the test's name. Without it, the whole failure is one item."),
+  rerun: z.strictObject({ command: command([...SMALL, "files"]), ...runs() }).optional().describe("Runs the failed files again, on the branch and on the main branch's commit. Without it, `full` runs on the main branch's commit."),
   extra: z
-    .array(z.strictObject({ name: z.string().min(1), command: command(WHOLE), paths: paths.min(1), ...runs }))
+    .array(z.strictObject({ name: z.string().min(1), command: command(WHOLE), paths: paths.min(1), ...runs(WHOLE) }))
     .default([])
     .describe("Checks the merge runs after `full`, each when the branch changes a path it names."),
 }).refine((checks) => checks.rerun === undefined || checks.failures !== undefined, { path: ["failures"], message: "`rerun` needs it, to know which files to run again" });
 
 const generatorSchema = z.strictObject({
-  command: command(["main", "worktree"]),
+  command: command(SMALL),
   paths: paths.optional().describe("Runs only when one of these changed. Without it, always."),
   writes: paths.optional().describe("The files it writes, which are committed alone. Without it, every tracked file it changed."),
 });

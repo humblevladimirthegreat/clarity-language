@@ -38,6 +38,8 @@ describe("the project's settings", () => {
 
   it("are refused when a command line names a placeholder that is not filled there, or joins {files} to other text", () => {
     assert.throws(() => parse(checks({ quick: { command: ["make", "{files}"] } })), /`checks\.quick\.command`: `\{files\}` is not filled in here; `\{main\}`, `\{worktree\}` may be used/);
+    assert.throws(() => parse(checks({ quick: { command: ["make"], env: { OUT: "{result}" } } })), /`checks\.quick\.env\.OUT`: `\{result\}` is not filled in here/);
+    assert.deepEqual(parse(checks({ full: { command: ["make"], env: { OUT: "{result}" } } })).checks.full.env, { OUT: "{result}" });
     const rerun = (...command: string[]) => checks({ failures: { command: ["cat", "{log}"] }, rerun: { command } });
     assert.throws(() => parse(rerun("make", "only={files}")), /`checks\.rerun\.command`: `\{files\}` stands alone in its argument/);
     assert.throws(() => parse(rerun("{main}", "{files}")), /its first argument is the program to run/);
