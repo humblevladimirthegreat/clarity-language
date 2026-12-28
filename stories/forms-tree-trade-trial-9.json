@@ -1,12 +1,20 @@
 {
   "cloud": {
-    "fired": null,
-    "session": null,
-    "url": null
+    "copied": "2026-12-28T20:37:18.351Z",
+    "fired": "2026-12-28T20:31:54.838Z",
+    "session": "cse_01Ly1cjtKE78twDFxHFKVb96",
+    "tip": "73337dbe15517708de5a256cfa43b4854854439e",
+    "url": "https://claude.ai/code/cse_01Ly1cjtKE78twDFxHFKVb96"
   },
   "created": "2026-12-28T14:28:24.070Z",
   "life": {
-    "status": "todo"
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": false,
+    "status": "planned",
+    "takenUp": "2026-12-28T20:32:51.904Z"
   },
   "priority": {
     "at": "2026-12-28T14:28:24.070Z",
