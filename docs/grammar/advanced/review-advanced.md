@@ -9,8 +9,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #advanced-review: 1 grammar row cite (src/grammar/)
-- #advanced-pick-one: 4 grammar row cites (src/grammar/)
-- #advanced-what-changes: 1 grammar row cite (src/grammar/)
+- #advanced-pick-one: 17 grammar row cites (src/grammar/)
+- #advanced-what-changes: 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- review-advanced.md
 -->
 

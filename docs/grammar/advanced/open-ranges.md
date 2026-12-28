@@ -16,7 +16,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #open-and-named-ranges: 1 grammar row cite (src/grammar/)
-- #rays: 17 grammar row cites (src/grammar/)
+- #rays: 28 grammar row cites (src/grammar/)
 - #named-ranges: 12 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- open-ranges.md
 -->

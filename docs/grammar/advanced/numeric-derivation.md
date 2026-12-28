@@ -34,17 +34,17 @@ Page shape read by code:
 - movedFrom entries (8): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - (page): 1 interpreter class
-- #numeric-derivation-page: 1 grammar row cite (src/grammar/)
-- #numeric-derivation: 1 construction home, 19 grammar row cites (src/grammar/)
-- #limit-polarity-stage: 27 grammar row cites (src/grammar/)
+- #numeric-derivation-page: 9 grammar row cites (src/grammar/)
+- #numeric-derivation: 1 construction home, 34 grammar row cites (src/grammar/)
+- #limit-polarity-stage: 34 grammar row cites (src/grammar/)
 - #quasi-the-shape-of-a-kind: 13 grammar row cites (src/grammar/)
 - #quasi-n: 1 grammar row cite (src/grammar/)
 - #quasi-with-a-number-of-parts: 3 grammar row cites (src/grammar/)
 - #scalar-digit-morphs-n-n: 10 grammar row cites (src/grammar/)
-- #null-anti-null-by-pos-0-0: 4 grammar row cites (src/grammar/)
-- #longer-part-count: 16 grammar row cites (src/grammar/)
+- #null-anti-null-by-pos-0-0: 13 grammar row cites (src/grammar/)
+- #longer-part-count: 42 grammar row cites (src/grammar/)
 - #part-count-with-exponent: 8 grammar row cites (src/grammar/)
-- #thousands-of-a-kind: 11 grammar row cites (src/grammar/)
+- #thousands-of-a-kind: 28 grammar row cites (src/grammar/)
 - #portion-of-a-kind: 11 grammar row cites (src/grammar/)
 - #a-kind-wiped-out-or-left-as-a-residue: 16 grammar row cites (src/grammar/)
 - #zero-exponent-derivation: 1 grammar row cite (src/grammar/)
@@ -52,9 +52,9 @@ Sections named by data:
 - #rank-annihilated-morph-0e: 1 grammar row cite (src/grammar/)
 - #ordinal-digit-morphs-n: 13 grammar row cites (src/grammar/)
 - #rank-from-the-end: 6 grammar row cites (src/grammar/)
-- #label-code-sense: 14 grammar row cites (src/grammar/)
+- #label-code-sense: 19 grammar row cites (src/grammar/)
 - #label-below-zero: 7 grammar row cites (src/grammar/)
-- #hyperbole-sense: 16 grammar row cites (src/grammar/)
+- #hyperbole-sense: 37 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- numeric-derivation.md
 -->
 

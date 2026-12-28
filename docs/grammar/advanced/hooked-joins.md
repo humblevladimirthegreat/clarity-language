@@ -25,12 +25,12 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #hook-plus-a-join: 1 grammar row cite (src/grammar/)
-- #hooked-joins: 2 construction homes, 2 rejections, 1 interpreter class, 18 grammar row cites (src/grammar/)
-- #hooked-joins-hooks: 16 grammar row cites (src/grammar/)
-- #hooked-joins-endings: 20 grammar row cites (src/grammar/)
-- #hooked-joins-point-back: 1 construction home, 2 rejections, 1 interpreter class, 1 discourse slot cell, 22 grammar row cites (src/grammar/)
-- #hooked-joins-time: 2 rejections, 22 grammar row cites (src/grammar/)
-- #hooked-joins-clause: 1 rejection, 7 grammar row cites (src/grammar/)
+- #hooked-joins: 2 construction homes, 2 rejections, 1 interpreter class, 23 grammar row cites (src/grammar/)
+- #hooked-joins-hooks: 26 grammar row cites (src/grammar/)
+- #hooked-joins-endings: 30 grammar row cites (src/grammar/)
+- #hooked-joins-point-back: 1 construction home, 2 rejections, 1 interpreter class, 1 discourse slot cell, 41 grammar row cites (src/grammar/)
+- #hooked-joins-time: 2 rejections, 43 grammar row cites (src/grammar/)
+- #hooked-joins-clause: 1 rejection, 21 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 4 grammar row cites (src/grammar/)
 - #advanced-ageben-to-english: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- hooked-joins.md

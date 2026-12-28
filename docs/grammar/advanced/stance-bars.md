@@ -23,9 +23,9 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #which-bar: 13 grammar row cites (src/grammar/)
-- #who-sets-the-bar: 18 grammar row cites (src/grammar/)
+- #who-sets-the-bar: 40 grammar row cites (src/grammar/)
 - #ranking-a-kind: 9 grammar row cites (src/grammar/)
-- #limits-and-hopes: 13 grammar row cites (src/grammar/)
+- #limits-and-hopes: 21 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stance-bars.md
 -->
 
