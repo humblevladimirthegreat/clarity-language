@@ -182,6 +182,7 @@ export const AREA_PATTERNS: Readonly<Record<Area, readonly string[]>> = {
   ],
   workflow: [
     ".claude/",
+    ".runner/",
     ".github/",
     "docs/meta/procedures/",
     "docs/meta/releases.md",

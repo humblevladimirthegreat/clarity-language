@@ -1,0 +1,58 @@
+# The project's settings (editors)
+
+What the queue runner may not take for granted about the repo it runs is in one tracked file, `.runner/project.json`. Its schema is `settingsSchema` in `scripts/lib/project-settings.ts`. The runner's own settings (`parallel`, `ceiling` and the rest) are in the [store](procedures/queues.md#the-settings), since they change while it runs.
+
+- **A missing setting.** One with a default may be left out. Without a required one (`version`, `name`, `checks.full.command`), or with a key the schema doesn't know, the runner refuses to start and names it.
+- **Whose file counts.** The runner reads the main checkout's file, never that of a branch it checks, so no branch changes its own gate.
+- **When a change takes effect.** The file counts as the runner's code, so a change on `main` takes effect at the next [reload](procedures/queues.md#reload).
+- **What reads it so far:** the launch's check and the tests. The gate, the merge and the rest still use constants in the code, and a test keeps the two the same.
+
+## The settings
+
+| Setting | Default | What it says |
+|---------|---------|--------------|
+| `version` | required | the version of the file's shape, `1` |
+| `name` | required | the project's name |
+| `mainBranch` | `main` | the branch that stories merge into |
+| `attribution` | `Co-Authored-By: Claude` | how the line starts that ends the message of an agent's commit |
+| `folders.backlog`, `folders.plans`, `folders.runState` | `docs/backlog`, `docs/plans`, `docs/plans/run-state` | the folders of the backlog, the handoffs and the stories' run state |
+| `areas` | one area, `all` | each [area](procedures/backlog.md#areas) with its path patterns |
+| `shared.noArea` | none | the paths that belong to no area |
+| `shared.mergeSafe` | none | the files that two runs may [both change](procedures/slots.md#merge-safe-paths) |
+| `shared.hubs` | none | the paths a tool rewrites across the repo, where two runs overlap |
+| `shared.generated`, `shared.tests` | none | the files whose changed lines don't count toward an area |
+| `worktrees.link`, `worktrees.copy`, `worktrees.make` | none | what a new worktree links from the main checkout, what it copies, and the empty folders it gets |
+| `worktrees.unitLeaves` | none | what a leaf's worktree doesn't copy, and reads from its parent checkout |
+| `worktrees.unitIgnores` | none | the files whose uncommitted change doesn't keep a leaf's worktree from being made |
+| `checks` | `checks.full` is required | [the checks](#checks) |
+| `generators.afterUnitMerge` | none | commands run in order once a leaf's commits are on the story's branch |
+| `generators.afterRebase` | none | commands run after `land`'s rebase, before its check |
+
+In a pattern, a `/` at the end makes a folder, `*` matches any characters but `/`, and `**` any at all. The output of each generator is committed alone. Its `command` is as a check's; with `paths` it runs only when one of them changed, and `writes` names the files to commit.
+
+## Checks
+<a id="checks"></a>
+
+A check is a command line, run in a worktree. It passed when it exits 0. An exit of 69 says that it checked nothing, for want of memory say, and may be tried again.
+
+| Check | When it runs | Without it |
+|-------|--------------|------------|
+| `checks.setup` | in a new worktree, and when a file of its `inputs` changed; `installs` names the folder it fills | nothing is set up |
+| `checks.quick` | a phase owner checks a cluster | the owner runs `full` |
+| `checks.full` | the gate after a phase, and the merge | the runner refuses to start |
+| `checks.failures` | after a failed `full`: prints what failed, one a line, as a file, or a file, a tab and the test's name | the whole failure is one item |
+| `checks.rerun` | runs the failed files again, on the branch and on the main branch's commit; needs `failures` | `full` runs on the main branch's commit |
+| `checks.extra` | a list: each runs at the merge after `full`, when the branch changes one of its `paths`; `name` is what the log calls it | none |
+
+- **`full` in parts.** `gate` lists the command lines that the gate runs in place of `command`, in turn. `since` is a narrower check from `{since}` on, for a merge whose earlier round passed the whole check, and for `land`. `ignores` names the paths that `full` doesn't read: a rebase that brings changes to these alone needs no new check.
+- **How a check runs.** Each has a `weight`, `light` by default; `heavy` takes one of the [machine's slots](procedures/slots.md#slots), so a command that takes one itself stays `light`. `minutes` is its time limit, 120 by default, and `env` adds variables to its environment.
+- **Placeholders.** `{main}`, `{worktree}`, `{since}`, `{log}` and `{result}` each stand for one value, and `{files}`, alone in its argument, becomes one argument for each file. A command line is a list of arguments that no shell reads, so a path with a space, a quote or a `$` arrives as it is. The schema refuses a placeholder that a check doesn't fill in.
+- **What a check may say at `{result}`** is `checkResultSchema` in `scripts/lib/project-checks.ts`: the new errors with their files, whether it took over an earlier pass, and whether that pass stands for the whole of `full`.
+
+## Changing the settings' shape
+<a id="changing-the-shape"></a>
+
+- **A new setting** has a default that keeps what the runner did before, so a file without it still works.
+- **A renamed or dropped one** raises `SETTINGS_VERSION` and adds a step to `UPGRADES`, both in `scripts/lib/project-settings.ts`. A file of an older version goes through each step as it is read, so a project that updates late still can.
+- **A file newer than the runner** is refused, with both versions named.
+- A test holds the tables above to the schema, so each setting has a row or a mention here.

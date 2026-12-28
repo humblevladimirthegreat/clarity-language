@@ -10,6 +10,7 @@ import type { QueueRun } from "../run-queue.ts";
 import { storyFlagReason } from "./runner-settings-commands.ts";
 import { sendSettings } from "./runner-settings-store.ts";
 import { importsOf } from "./deps.ts";
+import { PROJECT_SETTINGS_FILE } from "./project-settings.ts";
 import { changedFiles } from "./run-queue-procs.ts";
 import type { GitRun } from "./git-run.ts";
 import { readRequired } from "../../src/fs-required.ts";
@@ -18,7 +19,8 @@ import { readRequired } from "../../src/fs-required.ts";
  * The runner's code: `entry` and every file it reaches through relative imports (`./`, `../`), a `.js` specifier read
  * as the `.ts` file beside it when that exists. Paths are relative to `root`, with `/`, sorted. Packages and `node:`
  * modules are left out, and so are targets that do not exist. The launcher block at the end of `main()` reads the same
- * files, but a merge that changes it still reloads only the child (`queues.md#reload`).
+ * files, but a merge that changes it still reloads only the child (`queues.md#reload`). The project's settings, which
+ * the runner reads once at its start, count as its code.
  */
 export function runnerCode(root: string, entry = "scripts/run-queue.ts"): string[] {
   const seen = new Set<string>();
@@ -34,6 +36,7 @@ export function runnerCode(root: string, entry = "scripts/run-queue.ts"): string
       if (!seen.has(target)) todo.push(target);
     }
   }
+  if (existsSync(join(root, PROJECT_SETTINGS_FILE))) seen.add(join(root, PROJECT_SETTINGS_FILE));
   return [...seen].map((f) => relative(root, f).replace(/\\/g, "/")).sort();
 }
 

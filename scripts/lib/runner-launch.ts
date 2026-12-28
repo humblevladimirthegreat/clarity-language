@@ -9,6 +9,7 @@ import { blockers } from "./backlog-blockers.ts";
 import { storeFor } from "./backlog-store-for.ts";
 import { logStamp } from "./run-queue-args.ts";
 import { lockDrift } from "./lock-drift.ts";
+import { settingsRefusal } from "./project-settings.ts";
 import { storedSettings } from "./runner-settings-store.ts";
 import { launchRefusal, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, runnerLogPath } from "./runner-lock.ts";
 import { tsxChild } from "./tsx-child.ts";
@@ -56,6 +57,8 @@ function resumeRefusal(root: Checkout): string | null {
 export function launchRunner(root: Checkout, o: { resume: boolean; spawn?: typeof spawn; lockDrift?: typeof lockDrift }): { ok: boolean; message: string; pid?: number } {
   const refusal = launchRefusal(root, {}, false);
   if (refusal !== null) return { ok: false, message: refusal };
+  const unusable = settingsRefusal(root);
+  if (unusable !== null) return { ok: false, message: `run-queue: ${unusable}` };
   const noResume = o.resume ? resumeRefusal(root) : null;
   if (noResume !== null) return { ok: false, message: noResume };
   const env = { ...process.env };

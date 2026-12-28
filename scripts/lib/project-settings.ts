@@ -1,0 +1,204 @@
+/**
+ * The project's settings (docs/meta/project-settings.md): what the queue runner may not take for granted about the repo
+ * it runs, in one tracked file, `.runner/project.json`, held to `settingsSchema`. The runner's own settings (`parallel`,
+ * `ceiling` and the rest) are in the store (`run-queue-settings.ts`), since they change while it runs.
+ *
+ * The runner reads the main checkout's file, never that of a branch it checks, so no branch changes its own gate. A file
+ * of an older `version` goes through `UPGRADES` as it is read; one that is newer than this code is refused.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { z } from "zod";
+
+/** Where the settings are, from a checkout's root. */
+export const PROJECT_SETTINGS_FILE = ".runner/project.json";
+
+/** The version of the settings' shape that this code reads. Raise it with a step in `UPGRADES` when a setting is renamed or dropped. */
+export const SETTINGS_VERSION = 1;
+
+/** What a command line may hold for the runner to fill in, each as one argument (`fillCommand`, project-checks.ts). */
+export const PLACEHOLDERS = {
+  main: "the main branch's name",
+  worktree: "the folder of the checkout the command runs in",
+  since: "the commit to check from",
+  files: "each file, as an argument of its own; it stands alone in its argument",
+  log: "the file with the output of the run that failed",
+  result: "where the command may write what it found",
+} as const;
+export type Placeholder = keyof typeof PLACEHOLDERS;
+
+/** The placeholders in one argument of a command line. */
+export const placeholdersIn = (arg: string): string[] => [...arg.matchAll(/\{([A-Za-z]+)\}/g)].map((m) => m[1]!);
+
+/** A command line whose placeholders are among `allowed`: a list of arguments, which no shell reads. */
+function command(allowed: readonly Placeholder[]) {
+  return z
+    .array(z.string())
+    .min(1)
+    .superRefine((args, ctx) => {
+      if (args[0] === "" || (args[0] !== undefined && placeholdersIn(args[0]).length)) ctx.addIssue({ code: "custom", message: "its first argument is the program to run" });
+      for (const arg of args) {
+        for (const name of placeholdersIn(arg)) {
+          if (!(allowed as readonly string[]).includes(name)) ctx.addIssue({ code: "custom", message: `\`{${name}}\` is not filled in here; ${allowed.map((a) => `\`{${a}}\``).join(", ")} may be used` });
+          else if (name === "files" && arg !== "{files}") ctx.addIssue({ code: "custom", message: "`{files}` stands alone in its argument, since each file becomes one" });
+        }
+      }
+    });
+}
+
+const WHOLE = ["main", "worktree", "result"] as const;
+
+/** How any check runs, besides its command line. */
+const runs = {
+  weight: z.enum(["light", "heavy"]).default("light").describe("`heavy` takes one of the machine's slots for heavy runs. A command that takes a slot itself is `light`."),
+  minutes: z.number().positive().default(120).describe("The time limit."),
+  env: z.record(z.string(), z.string()).default({}).describe("Variables added to the command's environment."),
+};
+
+const paths = z.array(z.string().min(1));
+const folder = z.string().regex(/^[^/\s].*[^/]$/, "a folder from the root, with no slash at either end");
+
+const checksSchema = z.strictObject({
+  setup: z
+    .strictObject({
+      command: command(["main", "worktree"]),
+      inputs: paths.default([]).describe("The files whose change means that the packages are out of step, so the setup runs again."),
+      installs: z.string().optional().describe("The folder the setup fills. A worktree's link to the main checkout's is removed before a setup of its own."),
+      ...runs,
+    })
+    .optional()
+    .describe("Sets up a new worktree. Without it, nothing is set up."),
+  quick: z.strictObject({ command: command(["main", "worktree"]), ...runs }).optional().describe("What a phase owner checks a cluster with. Without it, the owner runs `full`."),
+  full: z
+    .strictObject({
+      command: command(WHOLE).describe("The whole check, which the merge runs."),
+      gate: z.array(command(WHOLE)).min(1).optional().describe("What the gate after a phase runs in place of `command`: each in turn, until a result says `complete`."),
+      since: command([...WHOLE, "since"]).optional().describe("A narrower check of what changed since `{since}`, for a merge whose earlier round passed the whole check, and for `land`. Without it, `command` runs."),
+      ignores: paths.default([]).describe("The paths that this check does not read: a rebase that brings changes to these alone needs no new check."),
+      ...runs,
+    })
+    .describe("What a branch must pass: the gate after a phase, and the merge."),
+  failures: z.strictObject({ command: command(["main", "worktree", "log"]), ...runs }).optional().describe("After a failed `full`, prints what failed, one a line: a file, or a file, a tab and the test's name. Without it, the whole failure is one item."),
+  rerun: z.strictObject({ command: command(["main", "worktree", "files"]), ...runs }).optional().describe("Runs the failed files again, on the branch and on the main branch's commit. Without it, `full` runs on the main branch's commit."),
+  extra: z
+    .array(z.strictObject({ name: z.string().min(1), command: command(WHOLE), paths: paths.min(1), ...runs }))
+    .default([])
+    .describe("Checks the merge runs after `full`, each when the branch changes a path it names."),
+}).refine((checks) => checks.rerun === undefined || checks.failures !== undefined, { path: ["failures"], message: "`rerun` needs it, to know which files to run again" });
+
+const generatorSchema = z.strictObject({
+  command: command(["main", "worktree"]),
+  paths: paths.optional().describe("Runs only when one of these changed. Without it, always."),
+  writes: paths.optional().describe("The files it writes, which are committed alone. Without it, every tracked file it changed."),
+});
+
+/** The settings, each with its default. A key with no default and no `optional` is required. */
+export const settingsSchema = z.strictObject({
+  version: z.literal(SETTINGS_VERSION),
+  name: z.string().min(1).describe("The project's name."),
+  mainBranch: z.string().min(1).default("main").describe("The branch that stories merge into."),
+  attribution: z.string().min(1).default("Co-Authored-By: Claude").describe("How the line starts that ends the message of an agent's commit."),
+  folders: z
+    .strictObject({
+      backlog: folder.default("docs/backlog"),
+      plans: folder.default("docs/plans"),
+      runState: folder.default("docs/plans/run-state"),
+    })
+    .prefault({})
+    .describe("The folders of the backlog, of the handoffs, and of the stories' run state."),
+  areas: z
+    .record(z.string().regex(/^[a-z][a-z0-9-]*$/, "lowercase letters, digits and hyphens"), paths)
+    .default({ all: ["**"] })
+    .refine((areas) => Object.keys(areas).length > 0, "at least one area")
+    .describe("Each area with its path patterns: `/` at the end makes a folder, `*` matches any characters but `/`, and `**` any at all. A path that two areas match belongs to the more specific pattern."),
+  shared: z
+    .strictObject({
+      noArea: paths.default([]).describe("The paths that belong to no area."),
+      mergeSafe: paths.default([]).describe("The files that two runs may both change, besides those `.gitattributes` merges by a driver."),
+      hubs: paths.default([]).describe("The paths that a tool rewrites across the repo, so that two runs that touch one overlap."),
+      generated: paths.default([]).describe("The files a tool writes, whose changed lines do not count toward an area."),
+      tests: paths.default([]).describe("The test files, whose changed lines do not count toward an area."),
+    })
+    .prefault({}),
+  worktrees: z
+    .strictObject({
+      link: paths.default([]).describe("What a new worktree links from the main checkout."),
+      copy: paths.default([]).describe("What it copies."),
+      make: paths.default([]).describe("The empty folders it gets."),
+      unitLeaves: paths.default([]).describe("What a leaf's worktree does not copy, and reads from its parent checkout."),
+      unitIgnores: paths.default([]).describe("The files whose uncommitted change does not keep a leaf's worktree from being made."),
+    })
+    .prefault({}),
+  checks: checksSchema,
+  generators: z
+    .strictObject({
+      afterUnitMerge: z.array(generatorSchema).default([]).describe("Run in this order once a leaf's commits are on the story's branch, the output of each committed alone."),
+      afterRebase: z.array(generatorSchema).default([]).describe("Run by `land` after its rebase and before its check, the output of each committed alone."),
+    })
+    .prefault({}),
+});
+
+export type ProjectSettings = z.infer<typeof settingsSchema>;
+export type ProjectChecks = ProjectSettings["checks"];
+export type Generator = z.infer<typeof generatorSchema>;
+/** How a check runs, besides its command line: its weight, its time limit and its environment. */
+export type RunSpec = Pick<ProjectChecks["full"], "weight" | "minutes" | "env">;
+
+type Raw = Record<string, unknown>;
+
+/** `UPGRADES[n]` turns the settings of version `n + 1` into those of the next version. A setting renamed or dropped has a step here. */
+export const UPGRADES: readonly ((old: Raw) => Raw)[] = [];
+
+/** Settings `raw` brought to the version that follows the last of `steps`; as they are when they name no older version. */
+export function upgraded(raw: Raw, steps: readonly ((old: Raw) => Raw)[] = UPGRADES): Raw {
+  const from = raw["version"];
+  if (typeof from !== "number" || !Number.isInteger(from) || from < 1) return raw;
+  return steps.slice(from - 1).reduce<Raw>((old, step, i) => ({ ...step(old), version: from + i + 1 }), raw);
+}
+
+/** Settings that cannot be used, the message naming the file and each setting that is missing or wrong. */
+export class ProjectSettingsError extends Error {}
+
+/** The value at `path` in `raw`; undefined when a step of it is missing. */
+const valueAt = (raw: unknown, path: readonly PropertyKey[]): unknown =>
+  path.reduce<unknown>((at, key) => (typeof at === "object" && at !== null ? (at as Record<PropertyKey, unknown>)[key] : undefined), raw);
+
+/** The settings in `text`, the text of a settings file; throws a `ProjectSettingsError` that names each fault. */
+export function parseProjectSettings(text: string): ProjectSettings {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch (error) {
+    throw new ProjectSettingsError(`${PROJECT_SETTINGS_FILE} is not JSON: ${(error as Error).message}`);
+  }
+  const isObject = typeof raw === "object" && raw !== null && !Array.isArray(raw);
+  if (isObject && typeof (raw as Raw)["version"] === "number" && ((raw as Raw)["version"] as number) > SETTINGS_VERSION) {
+    throw new ProjectSettingsError(`${PROJECT_SETTINGS_FILE} is of version ${(raw as Raw)["version"]}, and this runner reads up to ${SETTINGS_VERSION}: update the runner`);
+  }
+  const current = isObject ? upgraded(raw as Raw) : raw;
+  const parsed = settingsSchema.safeParse(current);
+  if (parsed.success) return parsed.data;
+  const faults = parsed.error.issues.map((issue) => {
+    const name = issue.path.map(String).join(".") || "the file";
+    return issue.path.length && valueAt(current, issue.path) === undefined ? `\`${name}\` is missing` : `\`${name}\`: ${issue.message}`;
+  });
+  throw new ProjectSettingsError(`${PROJECT_SETTINGS_FILE}: ${faults.join("; ")}`);
+}
+
+/** The settings of the project whose checkout is at `root`; throws a `ProjectSettingsError` when there are none, or they are wrong. */
+export function readProjectSettings(root: string): ProjectSettings {
+  const file = join(root, PROJECT_SETTINGS_FILE);
+  if (!existsSync(file)) throw new ProjectSettingsError(`${PROJECT_SETTINGS_FILE} is missing in ${root}: the runner needs the project's settings, \`checks.full\` at least`);
+  return parseProjectSettings(readFileSync(file, "utf8"));
+}
+
+/** Why the runner may not start on the settings at `root`, or null when it may. */
+export function settingsRefusal(root: string): string | null {
+  try {
+    readProjectSettings(root);
+    return null;
+  } catch (error) {
+    if (!(error instanceof ProjectSettingsError)) throw error;
+    return `the project's settings can't be used: ${error.message}`;
+  }
+}

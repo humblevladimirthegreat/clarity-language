@@ -115,6 +115,7 @@ import type { RunStep } from "./lib/story-stage.ts";
 import { heldHeavySlots, LOW_MEMORY, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { startSampler } from "./lib/machine-load.ts";
 import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
+import { settingsRefusal } from "./lib/project-settings.ts";
 import { gcAtLaunch } from "./lib/worktree-gc.ts";
 import { runReloadCommand } from "./lib/reload-command.ts";
 import { askAtReload, beforeReload } from "./lib/reload-commands.ts";
@@ -1285,6 +1286,12 @@ async function main(): Promise<void> {
   const refusal = launchRefusal(REPO_ROOT, flags, reloaded);
   if (refusal) {
     console.error(refusal);
+    process.exit(2);
+  }
+  // Read by the launcher and again by each child it starts, so a reload onto settings that lack something ends the run too.
+  const unusable = settingsRefusal(REPO_ROOT);
+  if (unusable !== null) {
+    console.error(`run-queue: ${unusable}`);
     process.exit(2);
   }
   // The launch's settings command, but for where each marked story stands, which the child reads once the store is ready.
