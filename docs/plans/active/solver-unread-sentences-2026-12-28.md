@@ -69,6 +69,7 @@ None in full yet.
 - **3.4:** *although* is the hinge `thezem`. `zahelan vehohel thezem blarl zazozon zalazun zam vowurol.` parses, and nobody has asked about it yet.
 - **1.6:** `zuol` with a SHARED adjective is *less … than* (`rank-joins.md#invert-u-stacks`); with none it is *last first*. A `/w/` sake word before an ordinary adjective is about that one property (`for-a-sake.md#attachment-sites`): `zedudal wodetham gohamul` is *the tea is pleasantly hot*.
 - **No baseline.** This cloud machine has 16 GB. An uncached full build holds 12.1 GB, so the memory guard stopped `verify --baseline` twice: at its 9.4 GB limit, then, with `MEM_GUARD_MAX_MB=12500`, at the 2 GB floor. With no baseline every error counts as new.
+- **The full check here.** Run it alone as `MEM_GUARD_MAX_MB=12500 npm run -s verify` with the default shards (the job cache then keeps it under the 2 GB floor; `TEST_SHARDS=2` runs a shard out of heap). At the end of phase 1 it failed on two tests alone, both of `runner/src/hooks/diagnose-background.test.ts`, which fail the same on a commit without the solver work; both faults are in `docs/backlog/follow-ups.md`. D10 holds on this machine only apart from those two.
 - **A changed claim** needs a reader that did not write it: `npm run grammar-rows -- --claims --brief DIR`, a fresh subagent on DIR's three files alone, then `--confirm-claims --brief DIR`. Do it before the scoped check, which took 11 minutes and fails without it.
 - A removed gap can make an `unanswered` note of a claim elsewhere stale; `npm run claims -- --solver` names each.
 
