@@ -225,3 +225,22 @@ The first five sentences of the leaf are in `found-a.md`; this file holds the la
 - No new group and no `noise` verdict
 - The golden `src/grammar/fixtures/expand-rows.jsonl` was refreshed for the changed quotes and the message
 - `nested-dependents.md`, `singability.md`, `tail-suffixes.md` and `quote-contents.md` are listed as claimed; they have no rule sentence
+
+### After the readers
+
+Pending, new:
+
+- `stand-in-roles.md#speech-act-verbs` | The sentence after the verb opens with any word a sentence opens with | A `/ɡ/` word before a stand-in subject opens a sentence (`gamahum zarl zazozon vowurol.`), and after a verb with a subject it is refused (`joinlessRun`, `zarl` taken as a second subject): `zodozel varn gamahum zarl zazozon vowurol.`, and with `wevum` before `gamahum`. With no subject it is taken (`varn gamahum zarl zazozon vowurol.`), and so is `zodozel varn zarl gamahum zazozon vowurol.`
+- `stand-in-roles.md#speech-act-verbs` | No plain `/b/` word stands right after the verb | The parser takes a `/b/` stand-in there: `zazozon varn barl zalazun vehohel.` (also on `-rn`, `barn`, which the pending claim does not try). Every other `/b/` word is refused. The other way out is wording: *a plain `/b/` word that is no stand-in*
+
+Follow-ups, new:
+
+- The solver links no two fused verbs: after `zazozon dezahol vowurolum.` (*recedes*), `zazozon dezahol vowurolul.` (*leaves*) and `zazozon dezahol vowuroloel.` (*heads for*) are *unknown*, though `review-advanced.md#advanced-what-changes` says he moves away *without leaving it behind*. The claim that leaving is left open is gone, since the page rules it out
+- After a closed and-or list under `/b/` the solver leaves a further person open: `zazozon dezahol balazun bael vezuyol.` then `zazozon dezahol bahelan vezuyol.` is *unknown*, where `zael`, `dael` and `bal` give *no*
+- After `zazozon thomam dahobal gerulol vayebel.` the solver doesn't say *yes* to the same sentence without the adjective, `zazozon thomam dahobal vayebel.`, though it does for every channel, NOTIONAL, RESIDUE and FORMER
+- After `zazozon wevum guzemel vezuvel.`, `zazozon thevum vezuvel.` is *unknown* only because `wevum` is not read (`noRow slot:adj`), so it is no claim
+
+Notes:
+
+- The two claims on marks inside `<…>` left `span-nesting.md` for the sentence that says it, in `spans.md#loans` (*That span is **opaque** …*), which has claims for the first time and needs a reader and a stamp. It is no rule sentence, so `put-claims.ts` does not find it: its claims were placed in `src/grammar/spans/core.ts` by script
+- NOTIONAL carries on within a turn, so a claim can't ask whether the plain sentence is left open after `theyum`; its reach is claimed as what follows under the same word
