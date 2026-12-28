@@ -14,6 +14,55 @@
   },
   "created": "2026-12-28T14:28:24.070Z",
   "life": {
+    "changes": {
+      "commits": 9,
+      "files_changed": 7,
+      "lines": {
+        "backlog": {
+          "added": 220,
+          "moved": 0,
+          "removed": 1
+        },
+        "code": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 220,
+      "lines_modified": 1,
+      "lines_removed": 1
+    },
     "costs": [
       {
         "model": "opus",
@@ -22,20 +71,13 @@
         "usd": 4.89
       }
     ],
-    "end": {
-      "at": "2026-12-28T21:41:41.019Z",
-      "main": "5b66e8d675b16c4327b50b932ceeaf2f4dd90acd",
-      "step": "verify",
-      "tip": "4ae5630cc8a2aa72626c4e5504ed19f74124f76a"
-    },
     "finished": [
       "1"
     ],
-    "phase": "1",
+    "mergeWaitMs": 0,
     "phases": [
       "1"
     ],
-    "rest": true,
     "sessions": [
       "8494df1b-30d8-43bb-ab5f-80e3efb4789a"
     ],
@@ -73,9 +115,22 @@
         "id": "runner-2",
         "step": "retro",
         "usd": 1.93
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 83
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 82
+        },
+        "id": "watcher-1",
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "finishing",
+    "status": "done",
     "takenUp": "2026-12-28T20:32:51.904Z"
   },
   "priority": {
