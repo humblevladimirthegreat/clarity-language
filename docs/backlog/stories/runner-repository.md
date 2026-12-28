@@ -16,7 +16,12 @@ Builds `separate-runner.md#package` and the switch of `separate-runner.md#move`:
 
 Build it in a session with the user and with the runner stopped, not in the queue: the runner can't replace itself under a story it is running. Its effort is `xhigh` because a failed switch stops every story.
 
-**What it needs from the user:** an empty private repository named `story-runner`, its address, and access to it from this machine and its dev container. Without the address the story parks in its first phase. Only the user makes the repository.
+**The repository** (made by the user, 2026-12-28): `https://github.com/humblevladimirthegreat/story-runner.git`, private and empty.
+
+**Access, checked 2026-12-28:** the dev container reads it, and a dry-run push to `main` was accepted. The user confirmed access from the host.
+
+- **A rebuild of the dev container probably loses the login.** It is in `/home/node/.git-credentials`, and `.devcontainer/devcontainer.json` mounts no volume there. Check access again before the switch, and say on the settings page how to get it back.
+- **`gh` is not installed in the container,** so use plain `git`.
 
 ## Definition of Done
 
