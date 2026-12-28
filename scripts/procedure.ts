@@ -135,9 +135,12 @@ function selectWithRules(general: ProcedurePage, rules: ProcedurePage, ids: read
   return { general: inGeneral.length > 0 ? selection : null, rules: ruled };
 }
 
-/** `procedure PAGE`: the page's size and its core's, then one line per task with its load; one line for a page that is not tagged. */
+/** `procedure PAGE`: the page's size and its core's, then one line per task with its load; for a page that is not tagged, one line, and one for its rules file. */
 function taskTable(root: string, page: ProcedurePage, rules: ProcedurePage | null): string[] {
-  if (!page.tagged) return [`${page.file}: not tagged, ~${page.tokens}t; read it whole, or a section with \`npm run -s procedure -- ${pageArg(root, page.file)}#ID\``];
+  if (!page.tagged) {
+    const line = `${page.file}: not tagged, ~${page.tokens}t; read it whole, or a section with \`npm run -s procedure -- ${pageArg(root, page.file)}#ID\``;
+    return [line, ...(rules ? [`${rules.file}: this project's rules for it, ~${rules.tokens}t; read them too`] : [])];
+  }
   const loads = pageLoads(page);
   const width = Math.max(0, ...loads.tasks.map((task) => task.name.length));
   return [

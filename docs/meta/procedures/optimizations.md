@@ -61,8 +61,8 @@ A sketch is `unattended` only when all of these hold:
   - a new flag or summary mode on an existing script, with no change to output that other code reads
   - a threshold moved by no more than 50% of its current value
   - procedure wording about how an agent reads, searches or waits
-  - registering a new nudge-only hook in `.claude/settings.json`
-- **Its carrier** is the first that can hold the fix, in the project's order of carriers: a sentence goes in an agent file or a procedure only when no hook, path warning or flag on this list can carry it, and it replaces or tightens a line already there when it can.
+  - registering a new nudge-only hook: the runner's in `runner/hooks.json`, then `npm run setup`, and one of the project's own in `.claude/settings.json`
+- **Its carrier** is the first that can hold the fix, in the project's order of carriers: a sentence goes in an agent file or a procedure only when no hook, path warning or flag on this list can carry it, and it replaces or tightens a line already there when it can. The runner's agent files are written by `npm run setup`, which the applier runs after an edit to one's source: `runner/agents/<name>.md` for a rule that holds in any project, and `.runner/agents/<name>.md` for one of this project.
 - **Its size:** about 3 files and 80 changed lines at most, not counting tests.
 - **Its confidence:** the retro gave its recommendation **medium** confidence or higher.
 - **No conflicts:** it contradicts no rule the user set: in the project's record of its design decisions, in an agent file, or in a *Not proposed* note of a tips file.
@@ -76,7 +76,7 @@ Everything else is `needs-user`, including:
 - a new deny hook
 - anything that weakens or skips a check
 - the runner's machinery: `scripts/run-queue.ts`, `scripts/lib/run-queue-*.ts`, `scripts/conduct.ts`, `scripts/fold-run-state.ts`, `scripts/lib/plan-paths.ts`, `scripts/optimize.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/`, `scripts/lib/runner-lock.ts`, `scripts/lib/runner-status.ts`, `scripts/lib/runner-launch.ts`
-- `.claude/agents/retro.md` and `.claude/agents/optimization-applier.md`
+- the agent files of `retro` and `optimization-applier`, their sources in `runner/agents/` and `.runner/agents/` included
 - spending: models, efforts, how many workers a phase runs at once, the ceiling and its check
 - decision classes, `AGENTS.md`, permissions
 - removing a rule or a step
@@ -290,10 +290,10 @@ The `optimization-applier` agent (`.claude/agents/optimization-applier.md`) work
 6. **Tips file.** It removes from the tips file each sketch it applied, with its finding under *Problem* and its open question, each `opportunity` sketch it recorded, and the `## Ledger watch` section, and removes a promoted sketch from the tips file that holds it. It writes the labels of [steps 1 and 2](#applier) onto the sketches that stay. When only the header is left, it deletes the file (`git rm`). It commits: `optimization: trim <tips file>`.
 7. **Result.** It writes the result file its prompt names, even when it applied nothing or stopped on a failure: `{ "applied": [OPT ids], "reverted": [OPT ids], "needsUser": <count>, "opportunities": [{ "key": "<cause key>", "line": "<estimate> <idea file>", "notify": <bool> }] }`. `applied` holds the ids that landed in step 2 or a promote, `reverted` those step 4 reverted, `needsUser` the count of `needs-user` sketches left in the tips file, and `opportunities` one item per opportunity step 5 touched; the idea file is the tips file that holds its sketch.
 
-It never applies a `needs-user` sketch, or one whose tier it is unsure of: it labels that one `needs-user`, with the doubt as the reason. It edits the ledger only as these steps say. It never edits the folders of the product itself, which the project's rules name, `AGENTS.md`, the permissions in `.claude/settings.json`, `.claude/agents/retro.md` or its own agent file.
+It never applies a `needs-user` sketch, or one whose tier it is unsure of: it labels that one `needs-user`, with the doubt as the reason. It edits the ledger only as these steps say. It never edits the folders of the product itself, which the project's rules name, `AGENTS.md`, the permissions in `.claude/settings.json`, or the sources of the `retro` agent file and its own.
 
 ## Keeping in step
 <a id="keeping-in-step"></a>
-<!-- when: edits=docs/meta/procedures/optimizations.md, .claude/agents/optimization-applier.md, .claude/agents/retro.md, scripts/optimize.ts, scripts/optimization-ledger.ts -->
+<!-- when: edits=docs/meta/procedures/optimizations.md, runner/agents/optimization-applier.md, runner/agents/retro.md, scripts/optimize.ts, scripts/optimization-ledger.ts -->
 
-`.claude/agents/optimization-applier.md` points to [the applier](#applier)'s steps, and `.claude/agents/retro.md` restates the retro's part of the [flow](#flow) and points to the [tiers](#tiers) and the [watch verdicts](#watch-verdicts). `scripts/optimize.ts` does [the launcher](#launcher)'s steps and prints its lines, and `scripts/optimization-ledger.ts` reads and checks [the ledger](#ledger)'s format. When one of those changes here, change the agent file or the script in the same commit.
+`runner/agents/optimization-applier.md` points to [the applier](#applier)'s steps, and `runner/agents/retro.md` restates the retro's part of the [flow](#flow) and points to the [tiers](#tiers) and the [watch verdicts](#watch-verdicts). `scripts/optimize.ts` does [the launcher](#launcher)'s steps and prints its lines, and `scripts/optimization-ledger.ts` reads and checks [the ledger](#ledger)'s format. When one of those changes here, change the agent file or the script in the same commit.

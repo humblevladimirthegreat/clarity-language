@@ -103,6 +103,15 @@ describe("procedure with a project's rules", () => {
     assert.doesNotMatch(call("things#our-sorting"), /The general way/);
     assert.equal(runProcedure(["things#nothing"], root).code, 2);
   });
+  it("names the rules file of a page with no tasks, which is read whole", () => {
+    const plain = mkdtempSync(join(tmpdir(), "project-rules-plain-"));
+    after(() => rmSync(plain, { recursive: true, force: true }));
+    for (const [file, text] of [["docs/meta/procedures/plain.md", "# Plain\n\n## Sorting\n\nHow.\n"], [".runner/rules/plain.md", "# Plain: this project\n\n## Ours\n<!-- when: adds=sorting -->\n\nHere.\n"]] as const) {
+      mkdirSync(dirname(join(plain, file)), { recursive: true });
+      writeFileSync(join(plain, file), text);
+    }
+    assert.match(runProcedure(["plain"], plain).lines.join("\n"), /read it whole[^]*\.runner\/rules\/plain\.md: this project's rules for it/);
+  });
   it("matches a rule by the files of the section it replaces", () => {
     const matched = parseTogether([GENERAL, RULES]).flatMap((page) => matchSections(page, { edits: ["docs/a.md"] }).printed.map((k) => page.sections[k]!.id));
     assert.deepEqual(matched, ["our-writing"]);

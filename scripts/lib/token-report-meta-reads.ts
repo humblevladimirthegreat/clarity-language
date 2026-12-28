@@ -1,4 +1,4 @@
-// The meta reads view of scripts/token-report.mjs: which meta pages (AGENTS.md, docs/meta/, .claude/agents/) each
+// The meta reads view of scripts/token-report.mjs: which meta pages (AGENTS.md, docs/meta/, .runner/rules/, .claude/agents/) each
 // agent type read with the Read tool or printed through Bash, what those reads carried, and their share of the
 // type's weighted cost. `metaReads` collects the rows and `metaReadLines` prints them.
 import fs from "node:fs";
@@ -30,8 +30,8 @@ export type MetaTypeReads = { type: string; transcripts: number; cost: number; m
 
 // ── Collecting ──
 
-/** Whether a repo-relative path is a meta page: `AGENTS.md`, or a path under `docs/meta/` or `.claude/agents/`. */
-export const isMetaPage = (rel: string): boolean => rel === "AGENTS.md" || rel.startsWith("docs/meta/") || rel.startsWith(".claude/agents/");
+/** Whether a repo-relative path is a meta page: `AGENTS.md`, or a path under `docs/meta/`, `.runner/rules/` or `.claude/agents/`. */
+export const isMetaPage = (rel: string): boolean => rel === "AGENTS.md" || rel.startsWith("docs/meta/") || rel.startsWith(".runner/rules/") || rel.startsWith(".claude/agents/");
 
 /**
  * One call of the resolver (scripts/procedure.ts) as written: a page alone, which prints its task table; a page

@@ -3548,7 +3548,7 @@
     "unread": "2ba4287a"
   },
   "scripts/lib/project-rules.test.ts": {
-    "hash": "f167eae9d875",
+    "hash": "aaee8143ef1a",
     "reads": [
       ".runner/project.json",
       "package.json",
@@ -5530,7 +5530,7 @@
     "unread": "59570062 863af087 6d647a7b fff1d12d 2bce53e7"
   },
   "scripts/lint-meta-docs.test.ts": {
-    "hash": "1a739ebb86d3",
+    "hash": "3ce4b79cd5aa",
     "reads": [
       "./"
     ],
