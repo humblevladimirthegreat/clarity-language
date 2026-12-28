@@ -61,20 +61,27 @@ async function record(tree: Tree, names: readonly string[]): Promise<string[]> {
 
 const failedRecording = (test: string): Failure => ({ case: `${test} failed while recorded`, text: `${test} failed while it was recorded, so what it reads is not known`, named: { by: "test", values: [test] } });
 
-export async function readRecords(tree: Tree, cases?: readonly Failure[], list = filesOf): Promise<Found> {
+/**
+ * Runs the check over every test, or over those that `cases` name, or for `only`, a test or a file: over that test, or
+ * over each test whose key leads to that file by the record in git. Throws {@link NotRun} when `only` leaves none.
+ */
+export async function readRecords(tree: Tree, cases?: readonly Failure[], list = filesOf, only?: string): Promise<Found> {
   const file = join(tree.root, TEST_READS);
   const text = readFileSync(file, "utf8");
   const was = JSON.parse(text) as DocReads;
-  const some = allNamed(cases) ? valuesBy(cases, "test") : undefined;
+  const one = only !== undefined && Object.hasOwn(was, only);
+  const some = one ? [only] : allNamed(cases) ? valuesBy(cases, "test") : undefined;
   // Only a current record and a scan that sees every import let the cache skip: a test without them always runs.
   const tests = Object.keys(was).filter((test) => (!some || some.includes(test)) && existsSync(join(tree.root, test)));
-  const held = followed(tree.root, list(tree.root), was, tests.filter((test) => recorded(was, test, sourceHash(readFileSync(join(tree.root, test), "utf8")))));
+  const all = followed(tree.root, list(tree.root), was, tests.filter((test) => recorded(was, test, sourceHash(readFileSync(join(tree.root, test), "utf8")))));
+  const held = only === undefined || one ? all : new Map([...all].filter(([test, own]) => own.has(only) || was[test]!.reads.includes(only)));
   const current = [...held.keys()];
+  if (only !== undefined && !current.length) throw new NotRun(one ? `${only} has no key, so it always runs and there is nothing to compare` : `no test with a key leads to ${only}`);
   const left = tests.length - current.length;
-  const note = left && !some ? `${left} test(s) with no key, which always run, not compared` : undefined;
+  const note = only !== undefined ? `${current.length} test(s) compared for ${only}; one with no key always runs, and is left out` : left && !some ? `${left} test(s) with no key, which always run, not compared` : undefined;
   if (!current.length) return { failures: [], note };
   try {
-    const failed = (await record(tree, some ? current : [])).filter((test) => current.includes(test));
+    const failed = (await record(tree, some || only !== undefined ? current : [])).filter((test) => current.includes(test));
     const now = JSON.parse(readFileSync(file, "utf8")) as DocReads;
     return { failures: [...failed.map(failedRecording), ...testGaps(was, now, held)], note };
   } finally {

@@ -69,6 +69,22 @@ describe("full-check read-records", () => {
     assert.deepEqual(asked, ["test-doc-reads -- --write --jobs 4", "test-doc-reads -- --write --jobs 4 a.test.ts"]);
   });
 
+  it("with --only, records that test, or each test whose key leads to the file, says how many, and does not run when none does", async () => {
+    write("lib.mjs", "");
+    write("uses.mjs", 'import "./lib.mjs";');
+    const was = { ...entry("a.test.ts", "uses.mjs"), ...entry("b.test.ts", "x.md"), "c.test.ts": { hash: "old", reads: ["lib.mjs"], tracked: true as const } };
+    const { tree, asked } = checkout(was, { ...was, ...entry("a.test.ts", "uses.mjs", "y.md") });
+    const only = (file: string) => readRecords(tree, undefined, () => [], file);
+    const note = (file: string) => `1 test(s) compared for ${file}; one with no key always runs, and is left out`;
+    const found = await only("lib.mjs");
+    assert.deepEqual([found.failures.map((one) => one.case), found.note], [["a.test.ts reads y.md"], note("lib.mjs")]);
+    assert.deepEqual(await only("b.test.ts"), { failures: [], note: note("b.test.ts") });
+    assert.deepEqual(asked, ["test-doc-reads -- --write --jobs 4 a.test.ts", "test-doc-reads -- --write --jobs 4 b.test.ts"]);
+    await assert.rejects(only("c.test.ts"), /c\.test\.ts has no key/);
+    await assert.rejects(only("other.mjs"), /no test with a key leads to other\.mjs/);
+    assert.equal(asked.length, 2);
+  });
+
   it("does not count a recorder that stopped short, and still puts the record back", async () => {
     const was = entry("a.test.ts");
     const { tree } = checkout(was, {}, "Error: out of memory\n");

@@ -3,7 +3,7 @@
  * next one whatever the last one found. `--save-passes` keeps which passed, and `--blame` finds the merge that broke one.
  */
 import { existsSync, readFileSync, rmSync } from "node:fs";
-import { join } from "node:path";
+import { join, normalize } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
@@ -12,7 +12,7 @@ import { blameCases, blameLines, casesFailing, commitLine, mergesSince, removeBl
 import { cheatSheetPrint, claimsEveryWord, everyCase, formsDrill, grammarCheck, noCacheBuild, roundTripVariants, runnerAlone, solverLaws, truthCheck } from "./lib/full-check-output.ts";
 import { differsFrom, passesAfter, PASSES_REL, readPasses, treeCode, writePasses } from "./lib/full-check-passes.ts";
 import { readRecords } from "./lib/full-check-records.ts";
-import { type CheckResult, Commands, failureLines, type FullCheck, LINES_REL, NotRun, outputRel, resultLine, RESULTS_REL, type RunDeps, runChecks, Stopped, withResult, writeResults } from "./lib/full-check-run.ts";
+import { type CheckResult, Commands, failureLines, type FullCheck, LINES_REL, NotRun, outputRel, resultLine, RESULTS_REL, type RunDeps, runChecks, Stopped, type Tree, withResult, writeResults } from "./lib/full-check-run.ts";
 import { waitForMemory } from "../runner/src/exports/locks.ts";
 
 /** Every check, in the order they run. */
@@ -47,13 +47,14 @@ const cli = defineCli({
   ].join("\n"),
   flags: {
     check: { type: "string", value: "NAME", check: isCheck, help: "run one check only, and keep the last results of the others" },
+    only: { type: "string", value: "FILE", check: (value) => existsSync(join(REPO_ROOT, value)) || "a file of the repo, by its path from the root", help: "with --check read-records: record and compare only FILE, when it is a test, or each test whose key leads to FILE; keeps no result, so it is no pass of the check" },
     blame: { type: "string", value: "NAME", check: isCheck, help: "run nothing else: find the merge since the check's last pass on which each failing case of the last run first fails, in a worktree of its own" },
     "save-passes": { type: "boolean", help: `run nothing: write the checks of the last run that passed to ${PASSES_REL}, each with the commit of main it ran on` },
   },
   exits: {
     0: ["every check that ran passed", "the passes saved, or the search done"],
     1: ["a check failed or did not run", "the passes refused: the code is not a commit of main's", "a commit the search needed could not be tried"],
-    2: "--blame, --check and --save-passes together",
+    2: ["--blame, --check and --save-passes together", "--only without --check read-records"],
   },
 });
 
@@ -87,6 +88,19 @@ export async function runAndKeep(checks: readonly FullCheck[], root: string, com
   console.log(`\nfull-check: ${passed} of ${results.length} passed; every failure in ${LINES_REL}`);
   for (const result of results) console.log(`  ${resultLine(result)}`);
   return passed === results.length ? 0 : 1;
+}
+
+/**
+ * Runs `read-records` over `tree` for `file` alone ({@link readRecords}), and prints every failure and how many tests it
+ * compared. It keeps no result, since a pass of a few tests is none of the check. Gives the exit code.
+ */
+export async function runOnly(file: string, tree: Tree, deps: RunDeps, read: typeof readRecords = readRecords): Promise<number> {
+  const check: FullCheck = { ...CHECKS.find(({ name }) => name === "read-records")!, run: (on) => read(on, undefined, undefined, file) };
+  const [result] = await runChecks([check], () => tree, deps, (one) => {
+    for (const line of failureLines(one)) console.log(`  ${line}`);
+    console.log(resultLine(one));
+  });
+  return result!.verdict === "passed" ? 0 : 1;
 }
 
 function savePasses(root: string): number {
@@ -132,11 +146,17 @@ async function blame(root: string, name: string, commands: Commands): Promise<nu
 async function main(): Promise<number> {
   const { flags } = cli.parse(process.argv.slice(2));
   if ([flags.check !== undefined, flags.blame !== undefined, flags["save-passes"]].filter(Boolean).length > 1) return cli.refuse("--check, --blame and --save-passes each go alone");
+  if (flags.only !== undefined && flags.check !== "read-records") return cli.refuse("--only goes with --check read-records");
   if (flags["save-passes"]) return savePasses(REPO_ROOT);
   const commands = new Commands();
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.once(signal, () => commands.stop(signal));
   try {
     if (flags.blame !== undefined) return await blame(REPO_ROOT, flags.blame, commands);
+    if (flags.only !== undefined) {
+      const log = join(REPO_ROOT, outputRel("read-records-only"));
+      rmSync(log, { force: true });
+      return await runOnly(normalize(flags.only), commands.tree(REPO_ROOT, log), { memory, now: Date.now, code: () => treeCode(REPO_ROOT) });
+    }
     return await runAndKeep(flags.check === undefined ? CHECKS : CHECKS.filter(({ name }) => name === flags.check), REPO_ROOT, commands);
   } catch (error) {
     if (!(error instanceof Stopped)) throw error;

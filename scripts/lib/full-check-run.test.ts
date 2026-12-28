@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { CHECKS } from "../full-check.ts";
+import { CHECKS, runOnly } from "../full-check.ts";
 import { blameCases, blameLines } from "./full-check-blame.ts";
 import type { Passes } from "../../runner/src/exports/passes.ts";
 import { passesAfter, readPasses } from "./full-check-passes.ts";
-import { type CheckResult, failuresOf, type FullCheck, type Ran, resultLine, runChecks, type Tree, withResult } from "./full-check-run.ts";
+import { type CheckResult, failuresOf, type FullCheck, type Ran, resultLine, RESULTS_REL, runChecks, type Tree, withResult, writeResults } from "./full-check-run.ts";
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/full-check.ts";
 
@@ -57,6 +60,25 @@ describe("full-check: a run", () => {
   it("puts a check run alone in place of its last result, in the table's order", () => {
     const kept = [result("a", "passed"), result("b", "not run"), result("c", "failed")];
     assert.deepEqual(withResult(kept, result("b", "passed"), ["a", "b", "c"]).map(({ name, verdict }) => `${name} ${verdict}`), ["a passed", "b passed", "c failed"]);
+  });
+});
+
+describe("full-check --only", () => {
+  it("asks for the file alone, exits by the verdict, and leaves the kept results as they were", async (t) => {
+    t.mock.method(console, "log", () => {});
+    const root = mkdtempSync(join(tmpdir(), "full-check-only-"));
+    try {
+      writeResults(root, [result("read-records", "failed")]);
+      const kept = readFileSync(join(root, RESULTS_REL), "utf8");
+      const asked: unknown[] = [];
+      const only = (failures: CheckResult["failures"]) =>
+        runOnly("a.ts", { root, npm: async () => ended(0, "") }, { memory: async () => true, now: () => 0, code: () => CODE }, async (_tree, cases, _list, file) => (asked.push([cases, file]), { failures }));
+      assert.deepEqual([await only([]), await only([{ case: "x", text: "x" }])], [0, 1]);
+      assert.deepEqual(asked, [[undefined, "a.ts"], [undefined, "a.ts"]]);
+      assert.equal(readFileSync(join(root, RESULTS_REL), "utf8"), kept);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 
