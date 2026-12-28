@@ -194,7 +194,7 @@ describe("the command", () => {
     assert.deepEqual(named(TASK_RULES, "tasks"), ["task-names", "tag-targets", "tag-shape", "procedure-calls", "general-names"]);
     assert.deepEqual(named(SIZE_RULES, "size"), ["section-size", "file-size", "task-size"]);
     assert.deepEqual(named(CONTENT_RULES, "content"), ["history", "tool-output", "restated"]);
-    assert.equal(RULES.length, 20);
+    assert.equal(RULES.length, 21);
   });
   it("stamps each registered rule's findings with the rule's own name", () => {
     const stamped = replay(LINT_SCENES, "stamps").result;
