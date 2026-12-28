@@ -780,7 +780,7 @@ describe("solve: a universal's hinge asked back (solver-jobs.md#how-a-question-i
     assert.equal(await ask(["zeyel vowurol.", each], each), "yes");
     assert.equal(await ask([each.replace("thohem", "thewum")], each), "yes", "iff says if");
     assert.equal(await ask([each], each.replace("thohem", "thewum")), "unknown", "if does not say iff");
-    for (const text of [define.replace("veduyol", "vowurol"), define.replace("geyel", "gahum")]) assert.equal(await ask([define], text), "unknown", text);
+    for (const text of [define.replace("veduyol", "vowurol"), define.replace("geyel", "godozel")]) assert.equal(await ask([define], text), "unknown", text);
     for (const text of [each.replace("vowurol", "veruvol"), each.replace("zeyer", "zazozon")]) assert.equal(await ask([each], text), "unknown", text);
   });
 
