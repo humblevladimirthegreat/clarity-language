@@ -33,6 +33,10 @@ test("a claim of each kind reads as plain English, with the words left out by ru
     read({ cite, given: "zazozon valom dorl ….", notFollows: "zazozon ….", answer: "unknown", yesFrom: "zazozon ….", fill: [{ group: "verb" }], unanswered: [{ root: "alo", why: "no row" }] }),
     "Whoever says `zazozon valom dorl ….` leaves open whether `zazozon ….`, which does follow from `zazozon ….`, with every verb. Left out: words the solver can't answer for (no row). N tried.",
   );
+  assert.equal(
+    read({ cite, given: "zazozon dolamax… vayebel.", follows: "zazozon d… vayebel.", widen: true, fill: [{ roles: [], root: "ezuyo", endings: ["concrete"], plural: false }] }),
+    "Whoever says `zazozon dolamax… vayebel.` says that `zazozon d… vayebel.`, with the one word root ezuyo -l !plural. The solver is asked with its `widen` switch on: a compound, or a root with a numeric prefix that keeps the kind, also counts as the kind its last root names. N tried.",
+  );
   // The gap may stand in what does not follow alone.
   assert.equal(
     read({ cite, given: "zeyen vowurol.", notFollows: "… vowurol.", answer: "no", yesFrom: "… vowurol.", fill: [{ group: "name", as: "subject" }] }),

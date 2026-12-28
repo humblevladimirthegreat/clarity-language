@@ -45,6 +45,9 @@ function refusedText({ by }: Extract<TriedClaim, { refused: string }>, fault: st
   return `since ${by === "noWord" ? `${word} is no word` : `the dictionary lacks ${word}`}${fault?.includes("…") ? ", whichever of these stands in the gap" : ""}`;
 }
 
+/** What a claim with `widen` counts on beside what is said. */
+const WIDENED = "The solver is asked with its `widen` switch on: a compound, or a root with a numeric prefix that keeps the kind, also counts as the kind its last root names.";
+
 /** What a claim says of the words it tries. */
 function saysText(claim: TriedClaim, run?: ClaimRun): string {
   const words = list(claim.fill.map(fillText));
@@ -88,6 +91,7 @@ export function claimReading(claim: Claim, run?: ClaimRun): string {
   ];
   return [
     spelledText(claim, run),
+    ...("given" in claim && claim.widen ? [WIDENED] : []),
     ...(left.length ? [`Left out: ${left.join("; ")}.`] : []),
     ...(run ? [`${run.tried} tried, such as ${run.words.slice(0, 3).map((words) => shownWord(claim, words)).join(", ")}.`] : []),
     ...(claim.pending === undefined ? [] : [`False today, and waits for the user: ${claim.pending}`]),

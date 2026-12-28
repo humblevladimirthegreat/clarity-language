@@ -348,6 +348,18 @@ test("the words tried are those the sentence speaks of", () => {
   const alone = pool.filter(({ word }) => matchesSlot({ root: "azozo" }, word, tables));
   assert.ok(alone.length > 0 && pool.some(({ text }) => text.includes("azozox")));
   assert.deepEqual(alone.filter(({ text }) => !/^zazozo[a-z]{1,3}$/.test(text)), []);
+  // A numeric prefix is tried on a common root when the pick names none, and on the root it names alone; no other pick finds one there.
+  const pick = (only?: WordSlot) => [...kindsFor({ group: "prefixedWord", as: "subject", ...(only && { only: [only] }) }, options).values()].flat().map((w) => w.text);
+  const [common] = tables.published.keys();
+  assert.ok(pick().includes(`zragex${common}l`) && pick().every((text) => text.includes(`x${common}`)));
+  assert.ok(pick({ body: { markers: ["ro"] } }).length > 0 && pick({ body: { markers: ["ro"] } }).every((text) => /^zro/.test(text)));
+  assert.ok(pick({ rightRoots: ["ezuyo"] }).includes("zragexezuyol") && !pick({ rightRoots: ["ezuyo"] }).some((text) => text.includes(`x${common}`)));
+  assert.ok(!wordPool(options, ["subject"]).some(({ text }) => text === `zragex${common}l`));
+  // Two joined names take `-ln` too, where a name may (proper-names.md#name-instance--ln), and are then no compound.
+  const calls = (as: "subject" | "bare", group: "nameInstance" | "compound") => [...kindsFor({ group, as }, options).values()].flat().map((w) => w.text).filter((text) => /x.*ln$/.test(text));
+  assert.ok(calls("subject", "nameInstance").includes("zazozoxazozoln") && calls("bare", "nameInstance").includes("azozoxazozoln"));
+  assert.deepEqual(calls("subject", "compound"), []);
+  assert.ok(![...texts({ roles: ["verb"], family: ["x"] })].some((text) => /ln$/.test(text)));
   // A field no site reads on a word is refused, not passed over.
   assert.throws(() => texts({ kind: "act" }), /reads only the hook, stand-in and linker kinds/);
 });

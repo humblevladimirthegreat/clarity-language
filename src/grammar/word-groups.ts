@@ -158,14 +158,11 @@ export const WORD_GROUPS = {
   // roots whose letters are a feeling tail too, such as *star*: after a sake root and `th`, `alel` makes a feeling word (`guwathalel`).
   // Those on `e`, the vowel of advice, which takes no feeling tail, are refused for the tail and not for the root (`guwathelol`).
   rootShaped: { phrases: ["root-shaped piece", "root-shaped pieces"], places: ["bare"], pick: { family: ["content"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"] }, except: [{ feelingTail: ["open", "front", "back", "close"] }] },
-  compound: { phrases: ["compound", "compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0 }, except: [{ seam: "th" }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
+  // Roots joined by `x`, with no number body, part consonant or `th`, and none on `-ln`, which calls for one bearer of a name.
+  compound: { phrases: ["compound", "compounds", "`x` compound", "`x` compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0, notEndings: ["nameInstance"] }, except: [{ seam: "th" }, { body: {} }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
   // What may follow a number body and its `x`, such as `ezuyol` in `zragexezuyol`: a content root and one ending. It leaves out a
   // pinned resume (`-rl`, `-rm`), an ending that no numeric prefix takes (`numeric.ending`).
   numericStem: { phrases: ["stem of a numeric prefix", "stems of a numeric prefix"], places: ["bare"], pick: { family: ["content"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"], pinned: false } },
-  // The same words as `compound`, where a page names the seam: roots joined by `x`, and no number body, part consonant or `th`.
-  xCompound: { phrases: ["`x` compound", "`x` compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0 }, except: [{ seam: "th" }, { body: {} }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
-  // A two-part name (`zazozoxalazuln`) is one too, but the word lists spell none on `-ln` yet (`rootSpellings`, claim-words.ts), so a
-  // claim writes one in its frame.
   nameInstance: { phrases: ["`-ln` word", "`-ln` words"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "act", "bare"], pick: { family: ["content", "x"], reading: ["ordinary"], endings: ["nameInstance"] } },
   // Any that is well formed on its own; most need someone an earlier sentence names, so a claim's frame names one first.
   rolePointer: { phrases: ["role pointer", "role pointers"], places: ["subject", "object", "extraNoun"], pick: { pointerVowel: ["open", "front", "back", "close"] } },

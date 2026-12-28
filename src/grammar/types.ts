@@ -1465,13 +1465,16 @@ type Tried = { fill: Fill[]; leftOut?: RejectionId[]; pending?: string };
  * With `notFollows` the claim says that a sentence does not follow from `given`: `answer` is `"unknown"` when `given`
  * leaves it open and `"no"` when `given` rules it out. `yesFrom` is a text that it does follow from, which shows that
  * the solver can read the question at all.
+ *
+ * With `widen` the solver is asked with its switch of that name on: a compound, or a numeric prefix that keeps the kind,
+ * is also the kind its last root names. A claim whose answers need no such step fails.
  */
 export type Claim = { cite: Cite } & (
   | ({ works: Frame } & Tried)
   | ({ refused: Frame; by: RejectionId | WordFault } & Tried)
   | ({ worksIn: Frame; soWorksIn: Frame; firstLeavesOut?: RejectionId[] } & Tried)
-  | ({ given: Frame; follows: string; unanswered?: Unanswered[] } & Tried)
-  | ({ given: string; notFollows: string; answer: "unknown" | "no"; yesFrom: string; unanswered?: Unanswered[] } & ({ given: Frame } | { notFollows: Frame }) & Tried)
+  | ({ given: Frame; follows: string; widen?: true; unanswered?: Unanswered[] } & Tried)
+  | ({ given: string; notFollows: string; answer: "unknown" | "no"; yesFrom: string; widen?: true; unanswered?: Unanswered[] } & ({ given: Frame } | { notFollows: Frame }) & Tried)
   | { untestable: string }
 );
 
