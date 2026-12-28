@@ -3,7 +3,7 @@
 ## Lexicon and forms
 <!-- when: adds=scope -->
 
-- Lexicon choices (a root's sense, alias or gloss) are yours to make without asking. Write no new form and change no reading.
+- Lexicon choices (a root's sense, alias or gloss) are yours to make without asking. Unless your prompt hands it to you, write no new form and change no reading: if an item needs one, skip it and report it.
 
 ## Working here
 <!-- when: adds=working -->

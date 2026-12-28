@@ -38,7 +38,7 @@
 **A cluster's check** is `npm run verify -- --changed` (the `quick` check, here also called the scoped check), plus `npm test -- FILE` for code the cluster changed.
 
 - A change that adds or edits a test records it with `npm run test-doc-reads -- --write FILE…`.
-- On a stale generated block the scoped check fails, as the full `verify` does, and ends with a `fix:` line naming each `--write` to run, or for a stale section stamp the `npm run grammar-rows -- --render <pages>` that names its sections. So before the first scoped check of a cluster it edits itself, the owner runs each `--write` its change touches (`grammar-rows -- --render --write` after a row or grammar-page edit, `page-readers --write` after an edit under `src/`), and settles each section whose stamp the rows no longer match (`npm run grammar-rows -- --render <pages>` names them, then `--confirm PAGE#ID` once the prose is right).
+- Outside a unit worktree, the scoped check fails on a stale generated block, as the full `verify` does, and ends with a `fix:` line naming each `--write` to run, or for a stale section stamp the `npm run grammar-rows -- --render <pages>` that names its sections. So before the first scoped check of a cluster it edits itself, the owner runs each `--write` its change touches (`grammar-rows -- --render --write` after a row or grammar-page edit, `page-readers --write` after an edit under `src/`), and settles each section whose stamp the rows no longer match (`npm run grammar-rows -- --render <pages>` names them, then `--confirm PAGE#ID` once the prose is right).
 - When the full `verify` is the next check, `round-trip` may stand between too, and the cluster takes no `verify --changed`.
 - The phase's one full `verify` has no `npm test` before it: its `test` job runs the same suite.
 
@@ -52,7 +52,7 @@
 
 A story is **docs-only** when every file it changes is Markdown outside `docs/grammar/`. Nothing it changes reaches the site build, and `npm run verify -- --since main` runs every check that reads it (`lint meta docs` and the tests that read a changed doc). So its owner starts no baseline and edits at once:
 
-- **No full verify.** Wherever a step calls for the full `verify` (a phase's end, a landing, after a rebase onto `main`), it runs `npm run verify -- --since main`.
+- **No full verify.** Wherever a step calls for the `full` check (the full `npm run verify`: a phase's end, a landing, after a rebase onto `main`), it runs `npm run verify -- --since main`.
 - **A FAIL.** With no baseline, every error counts as new. When one is outside the lines the story changed, the owner runs `npm run verify -- --baseline --reuse` then and checks again, so an error already on `main` drops out.
 - **Leaving it.** Before its first other edit (code, data, a grammar page), the owner commits the checked docs work and runs the baseline, and the rules above hold from then on.
 
@@ -131,7 +131,12 @@ When the phase's full `verify` fails, check the fixes with its `rerun: npm test 
 
 - **In step 1,** run `npm run test-doc-reads -- --write` on each test file the branch changed and commit the record alone: `npm run verify -- --since main` fails on a changed test with no current record.
 - **The gate** in step 6 is the full `npm test` and `npm run verify -- --since main`.
-- **Same fix again:** another entry in a list of allowed frames counts as one in a list of allowed keys does.
+
+## Same fix again here
+<a id="same-fix-here"></a>
+<!-- when: adds=same-fix-again -->
+
+- Another entry in a list of allowed frames counts as one in a list of allowed keys does.
 
 ## The style tail
 <a id="style-tail"></a>

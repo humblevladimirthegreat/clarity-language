@@ -67,7 +67,7 @@ The handoff holds the first two classes; the epic holds only blocking ones. The 
 - **Contradiction.** It goes against an entry of the project's record of design decisions.
 - **Maintainability.** It adds a library or other dependency, or chooses between one and custom code.
 - **Weaker checks.** It loosens a test, adds to an allowlist, turns off a lint rule, or leaves out a coverage row to get the tree green.
-- **Process.** It changes a procedure page or the project's rules for one (`.runner/rules/`), an agent file, or this policy in a way the story does not spell out.
+- **Process.** It changes a procedure page or the project's rules for one (`.runner/rules/`), an agent file or its source (`runner/agents/`, `.runner/agents/`, an `agent-rules.json`), or this policy in a way the story does not spell out.
 - **Public surface.** It changes a public URL or redirect, a sidebar group or a page name, or starts a deploy.
 - **Spending.** It runs a paid eval or would take the window past the run's [ceiling](queues.md#the-window).
 - **Scope.** It drops an epic item or a section that explains the product to its users, rather than deferring it. Choosing between a general fix and one case at a time before the work starts is not scope: it is autonomous. Stopping a story under way for the general change is ([the approach check](conducting.md#approach-check)). A story's scope changes without the user in one case only: [the cut at the phase cap](final-phase.md#cap-cut), which this policy authorises ahead and which is recorded as review later.
