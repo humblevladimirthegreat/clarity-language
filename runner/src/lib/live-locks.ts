@@ -11,6 +11,7 @@ import { gitDirOf } from "./checkouts.ts";
 import { sharedLogBeside } from "./heavy-lock.mjs";
 import { parseJsonl } from "./jsonl.ts";
 import { type Holder, type Machine, realMachine, stillHeld } from "./live-process.mjs";
+import { machineFolder } from "./machine-folder.ts";
 import { latestSample, machineLoadLog } from "./machine-load.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 import { mergeLockPath, type RunnerLock } from "./runner-lock.ts";
@@ -23,8 +24,8 @@ const HOLDER = /^\d+\.holder\.json$/;
 /** One of a story's checkouts: its load-log label (`run/<id>`, `unit/<key>`) and its path. */
 export type StoryCheckout = { label: string; path: string };
 
-/** A lock's holder as a marker's title names it: its checkout and command (null for the merge lock's), since when, its pid. */
-export type LockHolder = { checkout: string | null; command: string | null; since: string | null; pid: number };
+/** A lock's holder as a marker's title names it: its project (null for one that names none), its checkout and command (null for the merge lock's), since when, its pid. */
+export type LockHolder = { project: string | null; checkout: string | null; command: string | null; since: string | null; pid: number };
 
 /** A wait under way: the lock, since when, the waiting checkout (null for the runner's merge wait) and the holders. */
 export type LockWait = { lock: "heavy lock" | "test slot" | "merge lock"; since: string; checkout: string | null; holders: LockHolder[] };
@@ -62,11 +63,11 @@ export function checkoutsMemory(mainRoot: string, checkouts: readonly StoryCheck
   return { kb: parts.reduce((sum, p) => sum + p.kb, 0), at: sample.t, parts };
 }
 
-/** The clone's lock folders and heavy-run log, as heavy-lock.mjs finds them, from the environment and the main checkout's `.git`. */
+/** The machine's slots folders and the clone's heavy-run log, as heavy-lock.mjs finds them, from the environment and the main checkout. */
 export function lockFiles(mainRoot: string, env: NodeJS.ProcessEnv = process.env): { heavy: string; test: string; log: string; shared: string } {
-  const git = join(mainRoot, ".git");
-  const heavy = env["HEAVY_SLOTS_DIR"] || (env["HEAVY_LOCK_PATH"] ? join(env["HEAVY_LOCK_PATH"], "..", "heavy-slots") : join(git, "heavy-slots"));
-  const test = env["TEST_SLOTS_DIR"] || join(git, "test-slots");
+  const machine = machineFolder(mainRoot, env);
+  const heavy = env["HEAVY_SLOTS_DIR"] || (env["HEAVY_LOCK_PATH"] ? join(env["HEAVY_LOCK_PATH"], "..", "heavy-slots") : join(machine, "heavy-slots"));
+  const test = env["TEST_SLOTS_DIR"] || join(machine, "test-slots");
   const log = env["HEAVY_RUN_LOG"] || (env["HEAVY_SLOTS_DIR"] || env["HEAVY_LOCK_PATH"] ? join(heavy, "heavy-runs.jsonl") : join(mainRoot, "tmp", "state", "heavy-runs.jsonl"));
   return { heavy, test, log, shared: sharedLogBeside(log) };
 }
@@ -91,7 +92,7 @@ function holders(dir: string, machine: Machine): LockHolder[] {
       const r = readJson(join(dir, name));
       const holder = processIn(r ?? {});
       if (!r || !stillHeld(holder, machine)) return [];
-      return [{ checkout: String(r["checkout"] ?? ""), command: String(r["command"] ?? ""), since: typeof r["started"] === "string" ? r["started"] : null, pid: holder.pid }];
+      return [{ project: typeof r["project"] === "string" ? r["project"] : null, checkout: String(r["checkout"] ?? ""), command: String(r["command"] ?? ""), since: typeof r["started"] === "string" ? r["started"] : null, pid: holder.pid }];
     });
 }
 
@@ -128,7 +129,7 @@ export function mergeWaitOf(lock: RunnerLock | null, id: string, mainRoot: strin
   if (!since) return null;
   const file = mergeLockPath(mainRoot);
   const pid = existsSync(file) ? Number(readFileSync(file, "utf8").split("\n")[0]) : NaN;
-  const holder = Number.isInteger(pid) && pid > 0 ? [{ checkout: null, command: null, since: null, pid }] : [];
+  const holder = Number.isInteger(pid) && pid > 0 ? [{ project: null, checkout: null, command: null, since: null, pid }] : [];
   return { lock: "merge lock", since, checkout: null, holders: holder };
 }
 

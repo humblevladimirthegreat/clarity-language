@@ -11,6 +11,9 @@ import { harnessLockPath, heavyLockPath, heavyRunLogPath, heavySlotsDir, mainChe
 /** The linked worktrees under `wt/`: run checkouts `run-a`, `run-c`, units `run-c.U1` (of `run-c`), `run-c.U2` (of `run-c.U1`) and `U1` (of the main checkout), and units `run-d.U1` and `unit-bad`. */
 export const WORKTREES = ["run-a", "run-c", "run-c.U1", "run-c.U2", "U1", "run-d.U1", "unit-bad"] as const;
 
+/** The machine's folder in every scene, never made. */
+const MACHINE = { STORY_RUNNER_MACHINE: "/machine" };
+
 export const SCENES = defineScenes("heavy-lock", {
   paths: {
     repo: { files: { ".gitignore": "wt/\n" }, message: "init" },
@@ -30,7 +33,7 @@ export const SCENES = defineScenes("heavy-lock", {
         runRead: readLockPath(at("run-a"), {}, real),
         runHarness: harnessLockPath(at("run-a"), "sweep", {}, real),
         runOwner: unitOwner(at("run-a"), real),
-        shared: [root, at("run-a")].map((r) => ({ main: mainCheckoutRoot(r, real), slots: heavySlotsDir(r, {}, real), log: heavyRunLogPath(r, {}, real) })),
+        shared: [root, at("run-a")].map((r) => ({ main: mainCheckoutRoot(r, real), slots: heavySlotsDir(r, MACHINE, real), log: heavyRunLogPath(r, {}, real) })),
       };
 
       // A unit shares the lock of the checkout that made it, through a unit made from a unit.
@@ -63,7 +66,7 @@ export const SCENES = defineScenes("heavy-lock", {
 
       // A unit's main checkout, slots folder and run log, unless the env names them.
       const unit = at("run-d.U1");
-      const fromGit = { main: mainCheckoutRoot(unit, git), slots: heavySlotsDir(unit, {}, git), log: heavyRunLogPath(unit, {}, git), calls: calls.splice(0) };
+      const fromGit = { main: mainCheckoutRoot(unit, git), slots: heavySlotsDir(unit, MACHINE, git), log: heavyRunLogPath(unit, {}, git), calls: calls.splice(0) };
       const fromEnv = {
         slots: heavySlotsDir(unit, { HEAVY_LOCK_PATH: "/x/heavy.lock" }, git),
         lockLog: heavyRunLogPath(unit, { HEAVY_LOCK_PATH: "/x/heavy.lock" }, git),
@@ -85,7 +88,7 @@ export const SCENES = defineScenes("heavy-lock", {
         read: readLockPath(root, {}, run),
         harness: harnessLockPath(root, "sweep", {}, run),
         main: mainCheckoutRoot(root, run),
-        slots: heavySlotsDir(root, {}, run),
+        slots: heavySlotsDir(root, MACHINE, run),
         log: heavyRunLogPath(root, {}, run),
         unitHere: thrown(() => recordUnitOwner(root, root, run)),
       };

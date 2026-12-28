@@ -180,12 +180,12 @@ describe("live stats: checkouts and locks", () => {
       mkdirSync(heavy, { recursive: true });
       mkdirSync(test, { recursive: true });
       writeFileSync(join(heavy, `wait-${T0}-101.json`), JSON.stringify({ pid: 101, asked: T0, checkout: worktreePath("s1", f.root), command: "scripts/verify.ts" }));
-      writeFileSync(join(heavy, "0.holder.json"), JSON.stringify({ pid: 200, checkout: "/other", command: "scripts/build.mjs", started: at(-5) }));
+      writeFileSync(join(heavy, "0.holder.json"), JSON.stringify({ pid: 200, project: "other", checkout: "/other", command: "scripts/build.mjs", started: at(-5) }));
       writeFileSync(join(test, `wait-${T0 + 1}-102.json`), JSON.stringify({ pid: 102, asked: T0 + 1, checkout: wt, command: "scripts/test.ts x" }));
       writeFileSync(join(test, `wait-${T0}-103.json`), JSON.stringify({ pid: 103, asked: T0, checkout: "/other", command: "scripts/test.ts" }));
       const machine = fakeMachine({ 101: { start: 1 }, 103: { start: 1 }, 200: { start: 1 }, 300: { start: 1 } });
       const { waits, holds } = slotWaits(checkouts, { heavy, test }, machine);
-      assert.deepEqual(waits, [{ lock: "heavy lock", since: at(0), checkout: worktreePath("s1", f.root), holders: [{ checkout: "/other", command: "scripts/build.mjs", since: at(-5), pid: 200 }] }]);
+      assert.deepEqual(waits, [{ lock: "heavy lock", since: at(0), checkout: worktreePath("s1", f.root), holders: [{ project: "other", checkout: "/other", command: "scripts/build.mjs", since: at(-5), pid: 200 }] }]);
       assert.equal(holds, false);
       writeFileSync(join(test, "1.holder.json"), JSON.stringify({ pid: 300, checkout: wt, command: "scripts/test.ts", started: at(0) }));
       assert.equal(slotWaits(checkouts, { heavy, test }, machine).holds, true);
@@ -234,7 +234,7 @@ describe("live stats: checkouts and locks", () => {
       writeFileSync(join(f.root, "tmp", "state", "queues", "merge.lock"), "4242\nsince x\n");
       const live = slotLive("s1", merging, T0 + 20 * 60_000, env);
       assert.equal(live.quietSince, null, "a lock wait is not quiet");
-      assert.deepEqual(live.waits, [{ lock: "merge lock", since: at(10), checkout: null, holders: [{ checkout: null, command: null, since: null, pid: 4242 }] }]);
+      assert.deepEqual(live.waits, [{ lock: "merge lock", since: at(10), checkout: null, holders: [{ project: null, checkout: null, command: null, since: null, pid: 4242 }] }]);
     } finally {
       f.done();
     }

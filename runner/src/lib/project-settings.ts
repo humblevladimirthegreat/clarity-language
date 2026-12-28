@@ -156,6 +156,9 @@ export const settingsSchema = z.strictObject({
     })
     .prefault({}),
   checks: checksSchema,
+  machine: z
+    .strictObject({ folder: z.string().regex(/^(~\/|\/)/, "an absolute path, or one from ~/").optional().describe("The folder that every project on the machine shares its limits through, in place of the user's own.") })
+    .prefault({}),
   hooks: z
     .strictObject({ bash: paths.default([]).describe("The project's own rules about a Bash call: files that export `rule`, which the runner's one Bash hook asks beside its own."),
       advice: paths.default([]).describe("The project's own advice at an edit or a Bash call: files that export `WARNINGS`, `notes` or both, which the runner's edit-time hook gives beside its own."),

@@ -29,11 +29,11 @@ function span(ms: number, now: Date): string {
   return elapsed(new Date(now.getTime() - ms).toISOString(), now) ?? "<1m";
 }
 
-/** A lock wait's title: what it waits behind, each holder's checkout, command and time held, or the merge lock's holder pid. */
+/** A lock wait's title: what it waits behind, each holder's project, checkout, command and time held, or the merge lock's holder pid. */
 export function waitTitle(wait: Wait, now: Date): string {
   if (wait.holders.length === 0) return `${wait.lock}: no holder seen`;
   const held = wait.holders.map((h) =>
-    h.checkout === null ? `pid ${h.pid}` : `${h.checkout} (${h.command ?? "?"})${h.since ? `, held ${elapsed(h.since, now) ?? "?"}` : ""}`,
+    h.checkout === null ? `pid ${h.pid}` : `${h.project === null ? "" : `${h.project}: `}${h.checkout} (${h.command ?? "?"})${h.since ? `, held ${elapsed(h.since, now) ?? "?"}` : ""}`,
   );
   return `${wait.checkout ? `${wait.checkout} ` : ""}waits behind ${held.join("; ")}`;
 }

@@ -155,7 +155,7 @@ export type DoctorLine = z.infer<typeof doctorLineSchema>;
 
 const activitySchema = z.object({ word: z.string(), since: z.string().nullable(), title: z.string().nullable(), label: z.string().nullable() });
 const lastCallSchema = z.object({ word: z.string(), label: z.string().nullable(), at: z.string().nullable(), passed: z.boolean().nullable() }).nullable();
-const holderSchema = z.object({ checkout: z.string().nullable(), command: z.string().nullable(), since: z.string().nullable(), pid: z.number() });
+const holderSchema = z.object({ project: z.string().nullable(), checkout: z.string().nullable(), command: z.string().nullable(), since: z.string().nullable(), pid: z.number() });
 
 /**
  * A slot's live readouts (runner/src/lib/live-stats.ts's `SlotLive`): `activity` its owner's open call (`thinking` with

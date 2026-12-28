@@ -54,8 +54,8 @@ describe("runner UI: a slot's live readouts", () => {
 
   it("shows a lock wait in place of the activity, its holders in the title", () => {
     const waits: SlotLiveView["waits"] = [
-      { lock: "heavy lock", since: at(4), checkout: "/wt", holders: [{ checkout: "/other", command: "scripts/build.mjs", since: at(6), pid: 7 }] },
-      { lock: "merge lock", since: at(2), checkout: null, holders: [{ checkout: null, command: null, since: null, pid: 4242 }] },
+      { lock: "heavy lock", since: at(4), checkout: "/wt", holders: [{ project: null, checkout: "/other", command: "scripts/build.mjs", since: at(6), pid: 7 }] },
+      { lock: "merge lock", since: at(2), checkout: null, holders: [{ project: null, checkout: null, command: null, since: null, pid: 4242 }] },
     ];
     const now = row({ ...base, waits }, "now");
     assert.equal(now?.text, "waiting for the heavy lock 4m (+1 more)");
