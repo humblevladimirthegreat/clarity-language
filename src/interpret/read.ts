@@ -26,7 +26,7 @@ import { replyReader } from "./reply-clause.js";
 import { carriedOf } from "./reply-record.js";
 import { overTermDenials } from "./read-joins.js";
 import { alwaysNotAsNever } from "./read-never.js";
-import { recastEvents } from "./read-recast.js";
+import { pointPastReplaced, recastEvents } from "./read-recast.js";
 import { toldSubjects } from "./read-told.js";
 import { copyScope, detailOf, link, nestedKinds, firstResumed, recordResumed, restSentence, termValues, thing, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
@@ -500,6 +500,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   if (info?.tones) placeTones(withSaid, allReadings(withSaid), info.tones);
   recordResumed(ctx);
   shareEvents(ctx.shares, allReadings(out), options.logged);
+  pointPastReplaced(allReadings(out));
   recastEvents(allReadings(out));
   toldSubjects(allReadings(out));
   coAgents(allReadings(out));

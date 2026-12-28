@@ -1,5 +1,5 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
-import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, isExistenceVerb, roleEvent, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
+import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, exceptions, isExistenceVerb, memberList, roleEvent, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
 import { isPlaceHook } from "./translate-at-place.js";
 import { closedLists } from "./translate-closed.js";
 import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
@@ -228,6 +228,7 @@ function secondSet(tr: Translator, claim: Claim, frames: Frames, f: Frame, ctx: 
  */
 function writeSet(tr: Translator, list: Term, kind: LexWord | undefined, set: UniversalSet | undefined): void {
   tr.wrote.add(list);
+  for (const hook of exceptions(list)) tr.write(hook, ...(memberList(hook.hosted!) ? [hook.hosted!] : []));
   if (list.kind !== "list") return;
   // Row 89's one shared word is its role compound, whose event the premise claims.
   for (const d of list.sharedDetails ?? []) if (set?.row === 89 || (kind && d.words.includes(kind) && !d.hosted)) tr.wrote.add(d);
@@ -517,7 +518,8 @@ function restrictorMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, alw
   }
   const claim = { ...h.claim, details: [...h.claim.details.filter((d) => !listed.includes(d)), ...resumedDetails(tr, h.claim, reading)] };
   const T = tr.claim(claim, ctx);
-  const O = `w(${occasions.map((d) => tr.detail(d, ctx)).join(",")})`;
+  // The list names the times and no order of theirs, so the same times in another order are the same term.
+  const O = `w(${occasions.map((d) => tr.detail(d, ctx)).sort().join(",")})`;
   tr.write(...listed);
   tr.fromRow(ctx, 15, { when: always ? "alwaysListed" : "neverListed", values: { T, O }, wrap });
   if (ctx.wrap) return;

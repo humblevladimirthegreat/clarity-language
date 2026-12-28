@@ -26,7 +26,7 @@ import { contentKind } from "./steps.js";
 import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import { kinNumber } from "../parse/kin-number.js";
-import { itemHookJob } from "../parse/hook-jobs.js";
+import { isGenitiveHookWord, itemHookJob } from "../parse/hook-jobs.js";
 import { personTopicTerm, topicNoun } from "./read-topic-person.js";
 import type { ClosedDiscourseHookJob } from "../grammar/sets.generated.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
@@ -558,9 +558,10 @@ export function adjDetail(pkg: AdjectivePackage, here: Here, clause: Clause): De
   const word = pkg.word;
   // A hook the parser hands over as an adjective (a landmark list member's, `blul(blohahal al blezahol)`) has no unit
   // job; it is read by the job the parser gives an item's hook (`itemHookJob`), as a clause unit's is by `readHook`, and
-  // it describes the noun on its left, as an extra-noun hook right after a landmark does (`onLeft`).
+  // it describes the noun on its left, as an extra-noun hook right after a landmark does (`onLeft`). On a list's item `om`
+  // says whose the item is, as it does on a noun of its own (`zodozel zogozel om blahelan zal`).
   const itemHook = word.family.kind === "hook" && itemHookJob(word) === "extraNoun";
-  const key = itemHook ? "hookJob:extraNoun" : wordKey(word);
+  const key = itemHook ? (isGenitiveHookWord(word) ? "hookJob:genitive" : "hookJob:extraNoun") : wordKey(word);
   const aside = asideDetail(word, here);
   const row = aside ? undefined : classOf(key);
   if (!row && !aside) unread(here, "noRow", key, word);

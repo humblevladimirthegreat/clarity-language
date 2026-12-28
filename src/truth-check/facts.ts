@@ -79,6 +79,7 @@ export const FACTS = {
   toExtent: { of: ["from", "claim"], says: "the claim's act is done to how much the other was" },
   labelled: { of: ["claim"], says: "the kind of the claim is narrowed by the label the word carries, and the label fits" },
   ranksHighest: { of: ["who"], says: "the person ranks highest on the scale in the group the speaker has in mind, which the sentence does not name" },
+  holdsPlace: { of: ["who"], says: "the person holds the place the sentence names on the scale, one below the top, in the group the speaker has in mind, which the sentence does not name" },
   atValue: { of: ["claim"], says: "the kind of the claim has the number of the word in its own structure" },
   barely: { of: ["claim"], says: "it clears the mark by a hair" },
   almost: { of: ["claim"], says: "it falls short of the mark by a hair" },
