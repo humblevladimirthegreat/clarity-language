@@ -116,6 +116,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "spans|spans.md#pos": "Spans",
   "spans|spans.md#asides-th": "Spans",
   "spans|span-nesting.md": "Spans",
+  "spans|spans-as-words.md": "Spans",
   "spans|spans.md#y-spans": "Turn words (`/y/`)",
   "spans|scope-islands.md": "Role-letter structure",
   "causation|because-and-iff.md": "Stand-ins and dependents",
