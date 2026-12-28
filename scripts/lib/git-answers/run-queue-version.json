@@ -2702,17 +2702,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/two",
-          "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "c65777e18f56a892425fafea158cd0d94df123f6",
-          "tree": "3822b254d44c2c22"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",

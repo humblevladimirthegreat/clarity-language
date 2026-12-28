@@ -151,17 +151,6 @@
         },
         {
           "runner": "git",
-          "cwd": "<root>/wt/alpha",
-          "args": [
-            "rev-parse",
-            "HEAD"
-          ],
-          "ok": true,
-          "out": "b157d156f3f5892deb3033bf9bdd2efde34a8f90",
-          "tree": "3e453cfa879e7e34"
-        },
-        {
-          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge-base",
