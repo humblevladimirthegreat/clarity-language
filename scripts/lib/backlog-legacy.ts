@@ -12,6 +12,7 @@ import { firstCommit, parseStoryText, STORY_STATUSES, type StoryStatus } from ".
 import { loadFiles, type StoryFile } from "./backlog-files.ts";
 import { aiCommit } from "./backlog-refine.ts";
 import { PRIORITY_COMMIT_PREFIX, setsPriorityByRule } from "./backlog-standing.ts";
+import { ATTRIBUTION } from "./this-project.ts";
 import { DONE_STORIES_DIR, EPICS_DIR, OLD_EPIC_DIRS, STORIES_DIR, STORY_DIRS } from "./plan-paths.ts";
 import { parseRun, type RunResult, type StorySpec } from "./run-queue-life.ts";
 import { git as realGit, type GitRun } from "./git-run.ts";
@@ -110,7 +111,7 @@ type PriorityCommit = { by: LegacyBy; at: string };
 function priorityCommits(root: Checkout, pattern: string, rels: readonly string[], moves: boolean, git: GitRun): Map<string, PriorityCommit> {
   const out = new Map<string, PriorityCommit>();
   if (!rels.length) return out;
-  const format = "--format=%x00%ct%x01%(trailers:key=Co-Authored-By,valueonly,separator=%x20)%x01%s";
+  const format = `--format=%x00%ct%x01%(trailers:key=${ATTRIBUTION.key},valueonly,separator=%x20)%x01%s`;
   const log = git(root, "log", "--relative", ...(moves ? ["-M"] : []), `-G${pattern}`, format, "--name-only", "--", ...rels);
   if (!log.ok) throw new Error(`git log -G${pattern} failed in ${root} (${log.reason}): ${log.out}`);
   for (const chunk of log.out.split("\0").slice(1)) {

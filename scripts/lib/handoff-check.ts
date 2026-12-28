@@ -18,6 +18,7 @@ import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineCli } from "../../src/define-cli.mjs";
+import { PLANS_ACTIVE_DIR, STORIES_DIR } from "./plan-paths.ts";
 
 /** The handoff's sections, each a `##` heading, in the order the handoff writes them. */
 export const HANDOFF_SECTIONS = ["Work map", "Done items that hold", "Closed files", "Clusters left", "Open files", "Facts", "Decisions settled"] as const;
@@ -190,8 +191,8 @@ const cli = defineCli({
     "(`none` with its reason, or a landable cluster) after any `**Status:**` line, and a landable field under *Work map*\n" +
     "for every cluster named. Prints each issue, or `ok`.",
   args: [
-    { name: "handoff", path: true, help: "the handoff, such as docs/plans/active/<id>.md" },
-    { name: "story", path: true, help: "the story file, such as docs/backlog/stories/<id>.md; its id is the file name" },
+    { name: "handoff", path: true, help: `the handoff, such as ${PLANS_ACTIVE_DIR}/<id>.md` },
+    { name: "story", path: true, help: `the story file, such as ${STORIES_DIR}/<id>.md; its id is the file name` },
   ],
   exits: {
     0: "the handoff passes (`ok` printed)",

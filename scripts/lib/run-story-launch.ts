@@ -43,6 +43,7 @@ import { isRunning, readLock } from "./runner-lock.ts";
 import { pushMain } from "./push-main.ts";
 import { tsxChild } from "./tsx-child.ts";
 import type { Checkout } from "./checkouts.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** One `run-story` command line, by mode. */
 export type StoryArgs =
@@ -236,14 +237,14 @@ function seedBranch(root: Checkout, id: string, git: FireDeps["git"]): string | 
   const branch = readBranchFile(git, root, id, file);
   let base: string;
   if (branch.ok) base = branch.tip;
-  else if (branch.missing === "branch") base = "main";
+  else if (branch.missing === "branch") base = MAIN_BRANCH;
   // A branch whose tip holds no record file (a session's last consolidation removed it) is built on all the same.
   else if (branch.missing === "file" && branch.tip !== null) base = branch.tip;
   else return branch.why;
   // A local `run/<id>` that `origin` lacks, or that is ahead of it (a released claim's, with its handoff), goes out
   // with the record on top, so the session carries on from it.
   const local = localTip(root, id, git);
-  if (local !== null && (base === "main" || (local !== base && git(root, "merge-base", "--is-ancestor", base, local).ok))) base = local;
+  if (local !== null && (base === MAIN_BRANCH || (local !== base && git(root, "merge-base", "--is-ancestor", base, local).ok))) base = local;
   const pushed = pushBranchFiles(git, root, { id, base, files: [{ path: file, text: branchFileText(id, record, versionFor(root)) }], message: `${id}: the record at the launch` });
   return pushed.ok ? null : pushed.why;
 }

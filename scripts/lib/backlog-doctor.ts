@@ -28,6 +28,7 @@ import { isRunning, readLock } from "./runner-lock.ts";
 import type { RunStep } from "./story-stage.ts";
 import { type Checkout, checkoutAt } from "./checkouts.ts";
 import { gitAttributeDrivers, REPO_DRIVERS } from "../merge-drivers/attributes.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /**
  * What a doctor line compares: a record with its story file's folder or existence, a story under way with its
@@ -89,7 +90,7 @@ function branchTip(ctx: Ctx, id: string): string | null {
 }
 
 /** Whether `main` holds `commit`. */
-const inMain = (ctx: Ctx, commit: string): boolean => ctx.deps.git(ctx.root, "merge-base", "--is-ancestor", commit, "main").ok;
+const inMain = (ctx: Ctx, commit: string): boolean => ctx.deps.git(ctx.root, "merge-base", "--is-ancestor", commit, MAIN_BRANCH).ok;
 
 /** The command that brings a deleted file at `rel` back from the last commit that had it. */
 const restoreCommand = (rel: string): string => `git checkout "$(git rev-list -1 HEAD -- ${rel})^" -- ${rel}`;
@@ -182,7 +183,7 @@ function journal(ctx: Ctx, id: string, end: JournalEntry): DoctorLine[] {
   const began = `the journal has ${end.step} about to run (begun ${end.at})`;
   if (AFTER_MERGE.includes(end.step)) {
     if (merged) return [];
-    return [{ check: "journal", subject: id, problem: `${began}, past the merge, and main does not hold ${tip === null ? short(end.tip) : branch}`, fix: `git merge --no-ff ${tip === null ? end.tip : branch}`, severity: "stop" }];
+    return [{ check: "journal", subject: id, problem: `${began}, past the merge, and ${MAIN_BRANCH} does not hold ${tip === null ? short(end.tip) : branch}`, fix: `git merge --no-ff ${tip === null ? end.tip : branch}`, severity: "stop" }];
   }
   // A live runner in the step has done its work and not ended the step yet: a moved branch, or a merge commit before
   // its record, comes before the journal's end.
@@ -190,10 +191,10 @@ function journal(ctx: Ctx, id: string, end: JournalEntry): DoctorLine[] {
   if (merged) {
     if (live) return [];
     const what = end.step === "merge" ? "its record" : "the steps before it";
-    return [{ check: "journal", subject: id, problem: `${began}, and main already holds ${branch}: the merge landed before ${what}`, fix: "npm run run-queue", severity: "note" }];
+    return [{ check: "journal", subject: id, problem: `${began}, and ${MAIN_BRANCH} already holds ${branch}: the merge landed before ${what}`, fix: "npm run run-queue", severity: "note" }];
   }
   if (tip === null) {
-    return [{ check: "journal", subject: id, problem: `${began}, and there is no branch ${branch}, nor does main hold its tip ${short(end.tip)}`, fix: `git branch ${branch} ${end.tip}`, severity: "stop" }];
+    return [{ check: "journal", subject: id, problem: `${began}, and there is no branch ${branch}, nor does ${MAIN_BRANCH} hold its tip ${short(end.tip)}`, fix: `git branch ${branch} ${end.tip}`, severity: "stop" }];
   }
   if (tip !== end.tip && !live) {
     return [{ check: "journal", subject: id, problem: `${began} with ${branch} at ${short(end.tip)}, and it is at ${short(tip)}: the step moved the branch and did not end`, fix: "npm run run-queue", severity: "note" }];

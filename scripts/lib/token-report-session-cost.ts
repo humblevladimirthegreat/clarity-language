@@ -5,6 +5,7 @@ import path from "node:path";
 
 import { readRunLines, type RunLine } from "./full-runs-line.ts";
 import { gitInput, gitRaw, type GitInputRun, type GitResult, type GitRun } from "./git-run.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 import type { Transcript } from "./token-report-parse.ts";
 import { priceTranscript } from "./token-report-story.ts";
 
@@ -93,7 +94,7 @@ export function commitCalls(t: Pick<Transcript, "lines">): CommitCall[] {
 export function mainCommits(
   root: string,
   since: Date | null,
-  { ref = "main", until = null, sizes = true, run = gitRaw, runInput = gitInput }: { ref?: string; until?: Date | null; sizes?: boolean; run?: GitRun; runInput?: GitInputRun } = {},
+  { ref = MAIN_BRANCH, until = null, sizes = true, run = gitRaw, runInput = gitInput }: { ref?: string; until?: Date | null; sizes?: boolean; run?: GitRun; runInput?: GitInputRun } = {},
 ): Commit[] | null {
   const out = (r: GitResult, args: readonly string[]): string => {
     if (!r.ok) throw new Error(`git ${args.join(" ")} in ${root}: ${r.out}`);
@@ -224,8 +225,8 @@ const lineSum = (cs: readonly Commit[]) => cs.reduce((a, c) => a + c.lines, 0);
 
 /** The section's lines: each session's dollars and commits, then a total when there are several. `noMain`: no branch main to find commits on. */
 export function sessionCostLines(costs: readonly SessionCost[], noMain = false): string[] {
-  const out = ["", "## Dollars and commits: session, start, model, dollars, subagents, commits on main, lines changed"];
-  if (noMain) out.push("  (no branch main in the main checkout: commits not counted)");
+  const out = ["", `## Dollars and commits: session, start, model, dollars, subagents, commits on ${MAIN_BRANCH}, lines changed`];
+  if (noMain) out.push(`  (no branch ${MAIN_BRANCH} in the main checkout: commits not counted)`);
   for (const c of costs) {
     const usd = c.usd === null ? "unpriced (a model with no price)" : `$${c.usd.toFixed(2)} ${c.recorded ? "(recorded)" : "(priced)"}`;
     out.push(`  ${c.session.slice(0, 8)}  ${c.start.slice(0, 16)}  ${(c.model || "-").replace(/^claude-/, "")}  ${usd}  ${c.subagents} subagents  ${c.commits.length} commits  ${lineSum(c.commits)} lines`);
@@ -237,7 +238,7 @@ export function sessionCostLines(costs: readonly SessionCost[], noMain = false):
     out.push(`  total: $${total.toFixed(2)}, ${all.length} commits, ${lineSum(all)} lines${costs.some((c) => c.usd === null) ? " (unpriced sessions left out)" : ""}`);
   }
   out.push("  Dollars: recorded cost_usd for a run queue session, else each API call priced at its model's rates, with");
-  out.push("  cache reads and 1 h and 5 min cache writes at their own rates. Commits: reachable from main, author date");
+  out.push(`  cache reads and 1 h and 5 min cache writes at their own rates. Commits: reachable from ${MAIN_BRANCH}, author date`);
   out.push("  inside a git commit call of the session or its subagents, subject named in that call's command.");
   return out;
 }

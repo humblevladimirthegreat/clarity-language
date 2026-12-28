@@ -372,13 +372,14 @@
   "scripts/conduct.test.ts": {
     "hash": "3ab497fd8e9f",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/conduct.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 032c050d 30802b3c 570d4788 34bdf9d9 09f1716e 0cafe1bb d06acafd 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 032c050d 30802b3c 570d4788 34bdf9d9 09f1716e 0cafe1bb d06acafd 6ee7a999"
   },
   "scripts/design-search.test.ts": {
     "hash": "0d32e87716fc",
@@ -1123,13 +1124,14 @@
   "scripts/land.test.ts": {
     "hash": "3e61f9135f78",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/land.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 cd28893a 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 09d5952b 5a9c6317 a49a31eb 79ab8471 90736d0b 9d331e17 0f47cfe6 032c050d 30802b3c beac171e 64e3c798 570d4788 34bdf9d9 09f1716e 2a6dfece 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 cd28893a 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 09d5952b 5a9c6317 a49a31eb 79ab8471 90736d0b 9d331e17 0f47cfe6 032c050d 30802b3c beac171e 64e3c798 570d4788 34bdf9d9 09f1716e 2a6dfece 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/launch-driver.test.ts": {
     "hash": "84af53e941e0",
@@ -2440,11 +2442,12 @@
   "scripts/lib/gate-test-reruns.test.ts": {
     "hash": "3bec2b1ef025",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 10a69ea8 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 dbd4db3e 6a522cb3 032c050d 30802b3c 34bdf9d9 09f1716e 0cafe1bb d06acafd 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 10a69ea8 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 032c050d 30802b3c 34bdf9d9 09f1716e 0cafe1bb d06acafd 6ee7a999"
   },
   "scripts/lib/generated-tables.test.ts": {
     "hash": "179a88cb4bc5",
@@ -3455,13 +3458,14 @@
     "tracked": true
   },
   "scripts/lib/phase-gate.test.ts": {
-    "hash": "fea66acf3882",
+    "hash": "5249e38181c6",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 10a69ea8 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 dbd4db3e 6a522cb3 032c050d 2ba4287a 30802b3c 34bdf9d9 09f1716e 0cafe1bb d06acafd 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 10a69ea8 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 032c050d 30802b3c 34bdf9d9 09f1716e 0cafe1bb d06acafd 6ee7a999"
   },
   "scripts/lib/plan-cases.test.ts": {
     "hash": "476d8d5d702d",
@@ -3505,7 +3509,7 @@
     "unread": "2ba4287a"
   },
   "scripts/lib/project-settings.test.ts": {
-    "hash": "6d9e2b952bc3",
+    "hash": "8eb03516d605",
     "reads": [
       ".runner/project.json",
       "docs/meta/project-settings.md",
@@ -3513,8 +3517,7 @@
       "scripts/lib/this-project.ts",
       "tsconfig.json"
     ],
-    "tracked": true,
-    "unread": "470acb9f"
+    "tracked": true
   },
   "scripts/lib/push-main.test.ts": {
     "hash": "e22a9f0abbbc",
@@ -3546,6 +3549,7 @@
   "scripts/lib/reload-commands.test.ts": {
     "hash": "8ccab68ae50b",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/hooks/bash-denials.mjs",
       "scripts/hooks/deny-merge-main.mjs",
@@ -3565,7 +3569,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 b5b096f9 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 beac171e 570d4788 0bf786f4 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 b5b096f9 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 beac171e 570d4788 0bf786f4 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/lib/retarget-id.test.ts": {
     "hash": "5d6636273ecc",
@@ -3774,24 +3778,26 @@
   "scripts/lib/run-queue-merge.test.ts": {
     "hash": "96e5d4bf9a1e",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/run-queue-merge.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 beac171e 570d4788 0bf786f4 e14ab6f8 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 beac171e 570d4788 0bf786f4 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/lib/run-queue-npm-ci.test.ts": {
     "hash": "cf2d2afd0cce",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/run-queue-npm-ci.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 beac171e 570d4788 0bf786f4 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 beac171e 570d4788 0bf786f4 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/lib/run-queue-places.test.ts": {
     "hash": "8009c8e52f91",
@@ -3806,13 +3812,14 @@
   "scripts/lib/run-queue-procs.test.ts": {
     "hash": "d0578ad5a53c",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/run-queue-procs.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 cd28893a 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 09d5952b 5a9c6317 79ab8471 90736d0b 9d331e17 0f47cfe6 032c050d 30802b3c beac171e 64e3c798 570d4788 34bdf9d9 09f1716e 2a6dfece 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 cd28893a 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 09d5952b 5a9c6317 79ab8471 90736d0b 9d331e17 0f47cfe6 032c050d 30802b3c beac171e 64e3c798 570d4788 34bdf9d9 09f1716e 2a6dfece 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/lib/run-queue-prompts.test.ts": {
     "hash": "8073b40fc59a",
@@ -3942,13 +3949,14 @@
   "scripts/lib/run-queue-stops.test.ts": {
     "hash": "fa847ebaabb1",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/run-queue-stops.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 beac171e 570d4788 0bf786f4 e14ab6f8 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 beac171e 570d4788 0bf786f4 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/lib/run-queue-store.test.ts": {
     "hash": "b743731f2546",
@@ -4056,13 +4064,14 @@
   "scripts/lib/run-story-deps.test.ts": {
     "hash": "383f6ffe7650",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/run-story-deps.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 beac171e 570d4788 0bf786f4 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 beac171e 570d4788 0bf786f4 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/lib/run-story-fire.test.ts": {
     "hash": "7616c1a691f4",
@@ -4076,13 +4085,14 @@
   "scripts/lib/run-story-land.test.ts": {
     "hash": "19505f73c26a",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/run-story-land.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 570d4788 0bf786f4 e14ab6f8 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 570d4788 0bf786f4 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/lib/run-story-launch-flow.test.ts": {
     "hash": "ef6bd06c7ebe",
@@ -4160,12 +4170,13 @@
   "scripts/lib/runner-launch.test.ts": {
     "hash": "d31fd8f1f168",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 cd28893a 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 09d5952b 5a9c6317 a49a31eb 79ab8471 90736d0b 9d331e17 0f47cfe6 032c050d 30802b3c beac171e 64e3c798 34bdf9d9 09f1716e 2a6dfece 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 cd28893a 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 09d5952b 5a9c6317 a49a31eb 79ab8471 90736d0b 9d331e17 0f47cfe6 032c050d 30802b3c beac171e 64e3c798 34bdf9d9 09f1716e 2a6dfece 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/lib/runner-lock.test.ts": {
     "hash": "a43dfcdff9e1",
@@ -4178,7 +4189,7 @@
     "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 bab09b81 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 dbd4db3e 6a522cb3 032c050d 30802b3c 34bdf9d9 0cafe1bb d06acafd 6ee7a999"
   },
   "scripts/lib/runner-script-names.test.ts": {
-    "hash": "0e0c72ddd49c",
+    "hash": "13a2e0ceb92a",
     "reads": [
       ".runner/project.json",
       "docs/grammar/.vitepress/lib/holding-list.ts",
@@ -4357,12 +4368,13 @@
   "scripts/lib/setup-sync.test.ts": {
     "hash": "127d0d32870e",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 032c050d 30802b3c 34bdf9d9 09f1716e 0cafe1bb d06acafd 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 5a9c6317 a49a31eb 90736d0b 0f47cfe6 032c050d 30802b3c 34bdf9d9 09f1716e 0cafe1bb d06acafd 6ee7a999"
   },
   "scripts/lib/shares.test.ts": {
     "hash": "1f54814e04b8",
@@ -5321,13 +5333,14 @@
   "scripts/lib/verify-snapshot.test.ts": {
     "hash": "aa999083e428",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/verify-snapshot.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 cd28893a 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 09d5952b 5a9c6317 a49a31eb 79ab8471 90736d0b 9d331e17 0f47cfe6 6a522cb3 032c050d 30802b3c beac171e 64e3c798 570d4788 34bdf9d9 09f1716e 2a6dfece 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 cd28893a 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 09d5952b 5a9c6317 a49a31eb 79ab8471 90736d0b 9d331e17 0f47cfe6 6a522cb3 032c050d 30802b3c beac171e 64e3c798 570d4788 34bdf9d9 09f1716e 2a6dfece 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/lib/verify.test.ts": {
     "hash": "65d08978b125",
@@ -5478,7 +5491,7 @@
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 7030d0b2 cd28893a c0535d6b 10a69ea8 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 0bf786f4 e14ab6f8 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 7030d0b2 cd28893a c0535d6b 10a69ea8 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 0bf786f4 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/merge-drivers/install.test.ts": {
     "hash": "e2c4c0e97290",
@@ -5537,13 +5550,14 @@
   "scripts/optimize.test.ts": {
     "hash": "15b9d1e811fd",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/optimize.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 cd28893a 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 09d5952b 5a9c6317 a49a31eb 79ab8471 90736d0b 9d331e17 0f47cfe6 dbd4db3e 6a522cb3 032c050d 30802b3c beac171e 64e3c798 626417d3 570d4788 e14ab6f8 34bdf9d9 09f1716e 2a6dfece 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 bab09b81 cd28893a 84476f49 4cb55ada b10183a5 b5e037a5 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef 09d5952b 5a9c6317 a49a31eb 79ab8471 90736d0b 9d331e17 0f47cfe6 032c050d 30802b3c beac171e 64e3c798 626417d3 570d4788 34bdf9d9 09f1716e 2a6dfece 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/outline.test.ts": {
     "hash": "a10bcbe100ee",
@@ -5884,13 +5898,14 @@
   "scripts/run-queue.test.ts": {
     "hash": "d34ed70cb586",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/git-answers/cli-run-queue.json",
       "tsconfig.json"
     ],
     "tracked": true,
-    "unread": "32bd95e6 93126f1b 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 7b1b0307 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 beac171e 570d4788 0bf786f4 e14ab6f8 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 7b1b0307 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 beac171e 570d4788 0bf786f4 34bdf9d9 09f1716e 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/run-stats.test.ts": {
     "hash": "07b3dbdca380",
@@ -5924,8 +5939,9 @@
     "tracked": true
   },
   "scripts/runner-ui-done.test.ts": {
-    "hash": "4d3a027fb075",
+    "hash": "9155a1bfc7ba",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/runner-ui/advice-view.ts",
@@ -5953,8 +5969,8 @@
       "scripts/runner-ui/style.css",
       "tsconfig.json"
     ],
-    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd da5800ef f90c77cf 09d5952b a4340697 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 707bae21 dbd4db3e 6a522cb3 032c050d 2b61ce94 626417d3 570d4788 0bf786f4 e14ab6f8 34bdf9d9 7352c189 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999",
-    "tracked": true
+    "tracked": true,
+    "unread": "32bd95e6 89aa4470 470acb9f f9ecf083 a63c0d0c 486623ac 84621be4 c1a6e7c7 066b2668 7b1b75ce 71b07521 a2c1ed56 defd2d20 fa288d14 cd28893a c0535d6b 84476f49 4cb55ada b10183a5 d13f60ec 2aaa29fd 0b711eb1 4cb9408a 165a4098 e212c354 78e58e4d b5e037a5 0d661ca9 aebe539c 66c1793c 6010a018 c145c66d 32ec8ccd 7b1af464 da5800ef f90c77cf 09d5952b a4340697 60046f18 abf259f9 5a9c6317 82d69158 3eaccfb0 b0b4f4a9 a49a31eb 79ab8471 f8ab6427 90736d0b ad686438 eced86c7 9d331e17 92e35189 2786a801 0f47cfe6 f49d4c46 dbd4db3e 6a522cb3 032c050d 2b61ce94 570d4788 0bf786f4 34bdf9d9 09f1716e 7352c189 9a0531de 31c6c956 0cafe1bb d06acafd dc291ff3 b07f785e 82e27e27 13e9a257 6ee7a999"
   },
   "scripts/runner-ui-live.test.ts": {
     "hash": "5c6b18123f1d",
@@ -6009,12 +6025,12 @@
     "unread": "e678db04 d627b0ce 9a0531de"
   },
   "scripts/runner-ui-page.test.ts": {
-    "hash": "88556b2fded9",
+    "hash": "0dbf01895e33",
     "reads": [
       "tsconfig.json"
     ],
-    "unread": "d627b0ce 9a0531de",
-    "tracked": true
+    "tracked": true,
+    "unread": "d627b0ce 9a0531de"
   },
   "scripts/runner-ui-park.test.ts": {
     "hash": "a8fd4df46539",

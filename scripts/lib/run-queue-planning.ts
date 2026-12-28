@@ -15,6 +15,7 @@ import { syncWorktree } from "./run-queue-phases.ts";
 import { finishedOf, heldOf, parkOf, storyOf, type StoryRun } from "./run-queue-life.ts";
 import type { RunCheckout } from "./checkouts.ts";
 import { checkStop, giveUpSlot, skip, stop, writeTakenUp } from "./run-queue-taken-up.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** The story's handoff in a worktree (`docs/plans/active/<id>.md`, ready or active); null before preflight writes it, or once it was deleted. */
 export function planText(cwd: RunCheckout, id: string): string | null {
@@ -44,7 +45,7 @@ export async function plan(tr: QueueRun, id: string): Promise<void> {
   // A worktree kept from a park carries no commits, so it catches up with main, where `decide` committed the user's
   // answers. One whose branch has commits of its own refuses the fast-forward and stays as it was, so the result is
   // ignored on purpose.
-  void tr.deps.git(cwd, "merge", "--ff-only", "main");
+  void tr.deps.git(cwd, "merge", "--ff-only", MAIN_BRANCH);
   await syncWorktree(tr, id, cwd);
   if (spec.kind === REFILL_KIND) await pruneRefill(tr, id, cwd);
   await writeMissingPrices(tr, id, cwd);
@@ -170,10 +171,10 @@ export async function yieldOverParallel(tr: QueueRun, id: string, next: string):
 export async function startRun(tr: QueueRun, id: string, resumed: boolean): Promise<void> {
   const cwd = tr.deps.worktree(id);
   // A cloud run leaves it to the rebase before its first phase, a fresh one (`CloudMode.rebaseBeforePhase`).
-  if (resumed && tr.mode.rebasesAtStart && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", "main", runBranch(id)).ok && !tr.deps.git(cwd, "rebase", "main").ok) {
+  if (resumed && tr.mode.rebasesAtStart && !tr.deps.git(tr.deps.root, "merge-base", "--is-ancestor", MAIN_BRANCH, runBranch(id)).ok && !tr.deps.git(cwd, "rebase", MAIN_BRANCH).ok) {
     // The result is ignored on purpose: the stop below follows either way, and a rebase that never started has nothing to abort.
     void tr.deps.git(cwd, "rebase", "--abort");
-    return stop(tr, id, "main moved while the runner was stopped, and the run branch does not rebase onto it cleanly", "story");
+    return stop(tr, id, `${MAIN_BRANCH} moved while the runner was stopped, and the run branch does not rebase onto it cleanly`, "story");
   }
   liftHold(tr, id);
   await checkStop(tr, id, "the run", true);

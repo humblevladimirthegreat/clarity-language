@@ -21,6 +21,7 @@ import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "./run-queue-setti
 import { DEFAULT_CEILING_HEADROOM, DEFAULT_CEILING_MAX, defaultCeiling } from "./run-queue-state.ts";
 import { PAYLOAD_PATTERN } from "./run-story-fire.ts";
 import { setupLog, syncCheckout } from "./setup-sync.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 import { unitCap } from "./unit-cap.ts";
 
 /**
@@ -34,7 +35,7 @@ export function checkoutRun(root: Checkout, id: string, git: Deps["git"]): GitRe
   const fetched = git(root, "fetch", "origin");
   if (!fetched.ok) return fetched;
   const remote = `origin/${branch}`;
-  const from = git(root, "rev-parse", "--verify", "--quiet", remote).ok ? remote : "origin/main";
+  const from = git(root, "rev-parse", "--verify", "--quiet", remote).ok ? remote : `origin/${MAIN_BRANCH}`;
   return git(root, "checkout", "-B", branch, from);
 }
 

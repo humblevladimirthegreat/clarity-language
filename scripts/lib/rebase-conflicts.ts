@@ -3,6 +3,7 @@
 // paths it settled and to the stories on main that changed them. Read mid-rebase, before the runner's abort.
 import type { GitRun } from "./git-run.ts";
 import { changedFiles } from "./run-queue-procs.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** A path both the run branch and main changed since their merge base, with the stories of main's commits that changed it. */
 export type OverlapPath = {
@@ -37,8 +38,8 @@ export function readConflicts(cwd: string, base: string, branch: string, mainPat
 
 /** Each of `paths` with the stories and hand commits of `base..main` that changed it, from one `git log`. */
 function overlapSources(cwd: string, base: string, paths: readonly string[], run: GitRun): OverlapPath[] {
-  const log = run(cwd, "log", "--no-merges", "-z", "--name-only", "--format=%x01%s", `${base}..main`, "--", ...paths);
-  if (!log.ok) throw new Error(`git log ${base}..main failed: ${log.out}`);
+  const log = run(cwd, "log", "--no-merges", "-z", "--name-only", "--format=%x01%s", `${base}..${MAIN_BRANCH}`, "--", ...paths);
+  if (!log.ok) throw new Error(`git log ${base}..${MAIN_BRANCH} failed: ${log.out}`);
   const by = new Map(paths.map((p) => [p, { path: p, stories: [] as string[], other: 0 }]));
   // Each commit is `\x01<subject>\0` then a newline and its paths, each ending in NUL; the next commit's \x01 follows.
   for (const chunk of log.out.split("\x01").filter(Boolean)) {

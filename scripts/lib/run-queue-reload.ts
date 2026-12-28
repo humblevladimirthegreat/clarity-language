@@ -14,6 +14,7 @@ import { PROJECT_SETTINGS_FILE } from "./project-settings.ts";
 import { changedFiles } from "./run-queue-procs.ts";
 import type { GitRun } from "./git-run.ts";
 import { readRequired } from "../../src/fs-required.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /**
  * The runner's code: `entry` and every file it reaches through relative imports (`./`, `../`), a `.js` specifier read
@@ -83,7 +84,7 @@ export function storeRaised(root: string, git: GitRun, unread: (why: string) => 
   }
   const version = storeVersionOf(shown.out);
   if (version === null) {
-    unread(`${STORE_VERSION_FILE} on main holds no version`);
+    unread(`${STORE_VERSION_FILE} on ${MAIN_BRANCH} holds no version`);
     return false;
   }
   return version > OWN_STORE_VERSION;
@@ -120,7 +121,7 @@ export function reloadDecision(flag: boolean, changed: string[], code: ReadonlyS
 export function changedSinceLaunch(root: string, git: GitRun, gitRaw: GitRun, log: (line: string) => void): () => string[] {
   const logged = new Set<string>();
   const unread = (why: string): null => {
-    if (!logged.has(why)) log(`run-queue: the code changed on main since launch is unread (${why}); no automatic reload for it`);
+    if (!logged.has(why)) log(`run-queue: the code changed on ${MAIN_BRANCH} since launch is unread (${why}); no automatic reload for it`);
     logged.add(why);
     return null;
   };
@@ -149,7 +150,7 @@ export function changedSinceLaunch(root: string, git: GitRun, gitRaw: GitRun, lo
 
 /** Why the runner reloads by itself with `autoReload` on: the runner `files` changed on `main` since launch. */
 export function autoReloadLine(files: string[]): string {
-  return `autoReload is on and the runner's code changed on main since launch (${nameFiles(files)})`;
+  return `autoReload is on and the runner's code changed on ${MAIN_BRANCH} since launch (${nameFiles(files)})`;
 }
 
 /** When a reload that only `autoReload` asks for comes (`QueueRun.autoReloadDue`), as the skip line and the stale-code note say it. */

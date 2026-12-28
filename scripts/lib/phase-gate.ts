@@ -6,6 +6,7 @@
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { h2Sections, sectionPaths } from "./handoff-check.ts";
 import type { CheckResult } from "./project-checks.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** The errors or failures a gate issue quotes; the rest are counted. */
 const SHOWN = 10;
@@ -92,8 +93,8 @@ export function failedName({ file, name }: Failed): string {
 }
 
 /** The runner's log line for what `what` names, a failure of story `id` that the gate drops as not the branch's. */
-export function droppedLine(id: string, what: string, why: "rerun" | "main"): string {
-  return `run-queue: ${id}: ${what} ${why === "main" ? "also fails on main" : "passed on a rerun"}; not the branch's`;
+export function droppedLine(id: string, what: string, why: "rerun" | "there-too"): string {
+  return `run-queue: ${id}: ${what} ${why === "there-too" ? `also fails on ${MAIN_BRANCH}` : "passed on a rerun"}; not the branch's`;
 }
 
 /** The gate's issue for `command`, which failed with nothing listing what, quoting the end of its log's text `text` (null: it left none). */
@@ -106,7 +107,7 @@ export function failedIssue(command: string, log: string, text: string | null): 
 export function failuresIssue(command: string, log: string, { kept, passedOnRerun, alsoOnMain }: SortedFailures): string {
   const dropped = [
     ...(passedOnRerun.length ? [`${listed(passedOnRerun.map(failedName), ", ")} passed on a rerun`] : []),
-    ...(alsoOnMain.length ? [`${listed(alsoOnMain.map(failedName), ", ")} also fail${alsoOnMain.length === 1 ? "s" : ""} on main`] : []),
+    ...(alsoOnMain.length ? [`${listed(alsoOnMain.map(failedName), ", ")} also fail${alsoOnMain.length === 1 ? "s" : ""} on ${MAIN_BRANCH}`] : []),
   ];
   return `\`${command}\` fails: ${listed(kept.map(failedName), ", ")}; the output is in \`${log}\`${dropped.length ? `; left out as not the branch's: ${dropped.join("; ")}` : ""}`;
 }

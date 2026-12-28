@@ -55,6 +55,7 @@ import { claimOf } from "./lib/run-story-claim.ts";
 import { migrateToStore } from "./lib/backlog-migration-views.ts";
 import { md, p, queueLines, nextLines, urgentLines, readyLines, showJson, showLines, graphLines } from "./lib/backlog-views.ts";
 import { type BacklogArgs, backlogArgs, cli, type Key, parseArgs, type Subject } from "./lib/backlog-cli.ts";
+import { MAIN_BRANCH } from "./lib/this-project.ts";
 
 
 /**
@@ -119,7 +120,7 @@ const namedInAfter = (backlog: Backlog, id: string): string[] => backlog.stories
 function storyPriority(root: Checkout, id: string, value: number | null, git: GitRun): Command {
   const set: Command = { kind: "priority-set", subject: { kind: "story", id }, value };
   const path = relative(root, storyFile(root, id)).replace(/\\/g, "/");
-  if (git(root, "cat-file", "-e", `main:${path}`).ok) return set;
+  if (git(root, "cat-file", "-e", `${MAIN_BRANCH}:${path}`).ok) return set;
   const branch = git(root, "branch", "--show-current");
   const parent = branch.ok && branch.out.startsWith("run/") ? branch.out.slice("run/".length) : "";
   return parent && parent !== id ? { kind: "priority-staged", id: parent, story: id, value } : set;
@@ -431,7 +432,7 @@ function abortStory(root: Checkout, backlog: Backlog, args: AbortCommand, by: Wh
   refuseOwned(root, s.id, "abort");
   const held = heldByRunner(root, s.id);
   if (s.status === "finishing" && held) throw new Error(`story \`${s.id}\` is merging in the live runner: a merge once begun runs on`);
-  if (s.status === "finishing" && git(root, "merge-base", "--is-ancestor", `refs/heads/${runBranch(s.id)}`, "refs/heads/main").ok) throw new Error(`story \`${s.id}\`'s branch is in \`main\` already: settle it with \`npm run backlog -- doctor\``);
+  if (s.status === "finishing" && git(root, "merge-base", "--is-ancestor", `refs/heads/${runBranch(s.id)}`, `refs/heads/${MAIN_BRANCH}`).ok) throw new Error(`story \`${s.id}\`'s branch is in \`${MAIN_BRANCH}\` already: settle it with \`npm run backlog -- doctor\``);
   const blocked = namedInAfter(backlog, s.id);
   if (blocked.length && !args.force) throw new Error(`story \`${s.id}\` is named in \`after\` by ${blocked.join(", ")}: \`--force\` aborts it all the same`);
   if (args.then === "turn-down" && s.kind !== REFILL_KIND) turnDownEpic(root, s);
@@ -921,7 +922,7 @@ function resizeStory(root: Checkout, args: Extract<BacklogArgs, { command: "resi
   const by = args.by ?? writerOf(env);
   const r = resize(root, { id: args.id, size: args.size, reason: args.reason, after: args.after }, by, { git, now });
   if (!r.ok) throw new Error(r.reason);
-  return [`resized story ${args.id} from ${r.from ?? "none"} to ${args.size}, by ${by}; committed ${r.commit.slice(0, 12)} on ${r.own ? `its run branch` : "main"}`];
+  return [`resized story ${args.id} from ${r.from ?? "none"} to ${args.size}, by ${by}; committed ${r.commit.slice(0, 12)} on ${r.own ? `its run branch` : MAIN_BRANCH}`];
 }
 
 /**

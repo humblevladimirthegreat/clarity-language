@@ -133,6 +133,7 @@ import { advance, impossible, optimizesCutOff, resumable, seqOf, usageReport } f
 import { ImpossibleEvent, type Place, placeOf, rowOf, waitFrom, type WaitEvent } from "./lib/story-states.ts";
 import { CloudFill, type CloudFillDeps } from "./lib/run-queue-cloud-fill.ts";
 import { runnerLaunch } from "./lib/run-story-launch.ts";
+import { MAIN_BRANCH } from "./lib/this-project.ts";
 import { launchDeps } from "./run-story.ts";
 
 // ── Dependencies ──
@@ -291,7 +292,7 @@ export class QueueRun {
     return storeRaised(this.deps.root, this.deps.git, (why) => {
       if (this.unreadStoreVersions.has(why)) return;
       this.unreadStoreVersions.add(why);
-      this.deps.log(`run-queue: store version on main unread (${why}); no reload for a raised store version`);
+      this.deps.log(`run-queue: store version on ${MAIN_BRANCH} unread (${why}); no reload for a raised store version`);
     });
   }
   /** The reasons `storeRaised` has logged that `main`'s store version did not read, each logged once. */
@@ -838,7 +839,7 @@ export class QueueRun {
     const raised = this.storeRaised();
     if ((reload || raised) && (id === null || !stopOf(this.get(id).life))) {
       const before = id === null ? "" : ` before ${id}`;
-      if (raised) this.deps.log(`run-queue: main holds a store version above this runner's; starting again${before}`);
+      if (raised) this.deps.log(`run-queue: ${MAIN_BRANCH} holds a store version above this runner's; starting again${before}`);
       if (reload) this.deps.log(`run-queue: ${this.reloadWhy()}; starting again${before}`);
       return RELOAD_EXIT;
     }

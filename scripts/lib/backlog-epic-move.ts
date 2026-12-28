@@ -14,6 +14,7 @@ import { commitFiles } from "./main-commit.ts";
 import { EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR } from "./plan-paths.ts";
 import type { GitRun } from "./git-run.ts";
 import { changedPaths, statusEntries } from "./git-status.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** Each old epic folder and the keyword its epics had by being there. */
 const OLD_FOLDERS: readonly { dir: string; status: EpicStatus }[] = [
@@ -77,7 +78,7 @@ export function moveEpics(git: GitRun, root: MainCheckout): EpicMove {
     return { moved: [], commit: null };
   }
   const branch = git(root, "symbolic-ref", "--short", "-q", "HEAD");
-  if (!branch.ok || branch.out.trim() !== "main") throw new Error(`the epics move only on main, and ${root} is on ${branch.ok ? branch.out.trim() || "no branch" : "no branch"}`);
+  if (!branch.ok || branch.out.trim() !== MAIN_BRANCH) throw new Error(`the epics move only on ${MAIN_BRANCH}, and ${root} is on ${branch.ok ? branch.out.trim() || "no branch" : "no branch"}`);
 
   const twice = old.filter((e, i) => old.findIndex((o) => o.name === e.name) !== i).map((e) => e.name);
   if (twice.length) throw new Error(`epic ${twice.join(", ")} is in both ${EPICS_READY_DIR} and ${EPICS_REFINING_DIR}: delete one`);

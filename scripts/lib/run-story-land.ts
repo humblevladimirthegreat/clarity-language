@@ -33,6 +33,7 @@ import { cloudOf } from "./run-story-cloud.ts";
 import type { Routine, FireResult } from "./run-story-fire.ts";
 import { replacedBy, takeLandingLock } from "./run-story-record.ts";
 import { storeVersions } from "./run-story-restart.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** What the watcher and the landing do outside their own logic. */
 export type WatchDeps = {
@@ -200,7 +201,7 @@ async function land(root: Checkout, id: string, deps: WatchDeps, copy: boolean, 
       recordLanding(root, id, "merged", part);
       done = "merged";
     }
-    if (done !== null) deps.log(`${tag(part)}: ${id} main holds the merge already (landing step ${done}); going on after it`);
+    if (done !== null) deps.log(`${tag(part)}: ${id} ${MAIN_BRANCH} holds the merge already (landing step ${done}); going on after it`);
     else {
       // Only a landing that still merges copies: once main holds the merge, the branch's run is over, and its
       // `finishing` must not replace the record's `done`.
@@ -239,8 +240,8 @@ function commitOf(root: Checkout, deps: WatchDeps, ref: string): string | null {
 function beginStep(root: Checkout, id: string, deps: WatchDeps, step: LandingStep, part: Part): string | null {
   const held = partOf(root, id, part);
   if (held === null) return null;
-  const main = commitOf(root, deps, "main");
-  if (main === null) return `the landing's ${step} step was not begun: main names no commit`;
+  const main = commitOf(root, deps, MAIN_BRANCH);
+  if (main === null) return `the landing's ${step} step was not begun: ${MAIN_BRANCH} names no commit`;
   const ref = part === "cloud" ? `origin/${runBranch(id)}` : runBranch(id);
   const tip = (part === "cloud" ? cloudOf(root, id)?.tip : undefined) ?? commitOf(root, deps, ref) ?? held.landingBegun?.tip ?? null;
   if (tip === null) return `the landing's ${step} step was not begun: ${runBranch(id)} has no tip in the record or on ${ref}`;
@@ -256,12 +257,12 @@ function beginStep(root: Checkout, id: string, deps: WatchDeps, step: LandingSte
 function stepDone(root: Checkout, id: string, deps: WatchDeps, step: LandingStep, part: Part): boolean {
   const begun = partOf(root, id, part)?.landingBegun;
   if (begun?.step !== step) return false;
-  if (step === "merged") return deps.git(root, "merge-base", "--is-ancestor", begun.tip, "main").ok;
-  const remote = deps.git(root, "ls-remote", "origin", step === "pushed" ? "refs/heads/main" : `refs/heads/${runBranch(id)}`);
+  if (step === "merged") return deps.git(root, "merge-base", "--is-ancestor", begun.tip, MAIN_BRANCH).ok;
+  const remote = deps.git(root, "ls-remote", "origin", step === "pushed" ? `refs/heads/${MAIN_BRANCH}` : `refs/heads/${runBranch(id)}`);
   if (!remote.ok) return false;
   const head = remote.out.split("\n").find((l) => l.trim())?.split(/\s+/)[0] ?? null;
   if (step === "branch-deleted") return head === null;
-  const main = commitOf(root, deps, "main");
+  const main = commitOf(root, deps, MAIN_BRANCH);
   if (head === null || main === null) return false;
   return head === main || deps.git(root, "merge-base", "--is-ancestor", main, head).ok;
 }
@@ -278,14 +279,14 @@ function stepDone(root: Checkout, id: string, deps: WatchDeps, step: LandingStep
 function finishLanding(root: Checkout, id: string, deps: WatchDeps, done: LandingStep, part: Part): number {
   const say = (line: string) => deps.log(`${tag(part)}: ${id} ${line}`);
   const push = deps.push ?? true;
-  if (!push) say(`pushes nothing (--no-push): main not pushed, ${runBranch(id)} not deleted on origin, the store not backed up`);
+  if (!push) say(`pushes nothing (--no-push): ${MAIN_BRANCH} not pushed, ${runBranch(id)} not deleted on origin, the store not backed up`);
   else if (done === "merged") {
-    if (stepDone(root, id, deps, "pushed", part)) say("origin holds main already; not pushed again");
+    if (stepDone(root, id, deps, "pushed", part)) say(`origin holds ${MAIN_BRANCH} already; not pushed again`);
     else {
       const begun = beginStep(root, id, deps, "pushed", part);
       if (begun !== null) return failed(root, id, deps, begun, part);
-      const pushed = deps.git(root, "push", "origin", "main");
-      if (!pushed.ok) return failed(root, id, deps, `git push origin main refused; the merge stays on the local main: ${pushed.out}`, part);
+      const pushed = deps.git(root, "push", "origin", MAIN_BRANCH);
+      if (!pushed.ok) return failed(root, id, deps, `git push origin ${MAIN_BRANCH} refused; the merge stays on the local ${MAIN_BRANCH}: ${pushed.out}`, part);
     }
     recordLanding(root, id, "pushed", part);
   }
@@ -300,16 +301,16 @@ function finishLanding(root: Checkout, id: string, deps: WatchDeps, done: Landin
     }
     recordLanding(root, id, "branch-deleted", part);
   }
-  const pushed = push ? "main pushed" : "main not pushed";
+  const pushed = push ? `${MAIN_BRANCH} pushed` : `${MAIN_BRANCH} not pushed`;
   if (part === "cloud") {
     sendPart(root, id, part, { kind: "ended" });
-    say(`landed: merged into main, ${pushed}, the story taken out of the cloud`);
+    say(`landed: merged into ${MAIN_BRANCH}, ${pushed}, the story taken out of the cloud`);
     return 0;
   }
   sendPart(root, id, part, { kind: "ended" });
   const backup = push ? sessionDeps(deps).backup(root) : null;
   if (backup !== null) say(backup);
-  say(`landed: merged into main, ${pushed}, the claim dropped`);
+  say(`landed: merged into ${MAIN_BRANCH}, ${pushed}, the claim dropped`);
   const pack = join(root, retroPackRel(id));
   if (existsSync(pack)) say(`retro pack: ${pack}`);
   return 0;
@@ -507,9 +508,9 @@ async function mergeClaim(root: Checkout, id: string, deps: WatchDeps): Promise<
   const now = storeFor(root).story(storyId(id))!.life;
   if (now.status === "finishing" && now.end === undefined) {
     // The journal at the rebase: the audit, the retro and the optimize are the session's, never the runner merge's.
-    const main = commitOf(root, deps, "main");
+    const main = commitOf(root, deps, MAIN_BRANCH);
     const tip = commitOf(root, deps, runBranch(id));
-    if (main === null || tip === null) return failed(root, id, deps, `the merge was not begun: ${main === null ? "main" : runBranch(id)} names no commit`, "session");
+    if (main === null || tip === null) return failed(root, id, deps, `the merge was not begun: ${main === null ? MAIN_BRANCH : runBranch(id)} names no commit`, "session");
     const begun = storeFor(root).apply({ kind: "step-begun", id, step: "rebase", main, tip, at: deps.now().toISOString() }, "session");
     if (!begun.ok) return failed(root, id, deps, begun.refusal, "session");
   }

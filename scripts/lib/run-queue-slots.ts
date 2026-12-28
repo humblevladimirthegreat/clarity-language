@@ -21,6 +21,7 @@ import { startHold } from "./runner-stops.ts";
 import type { QueueRun } from "../run-queue.ts";
 import { mergeAttributes, REPO_DRIVERS } from "../merge-drivers/attributes.ts";
 import { globMatch } from "./path-patterns.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 import { PROJECT } from "./this-project.ts";
 
 // ── Merge-safe paths ──
@@ -296,7 +297,7 @@ export function blockedBy(status: StoryStatus, state: BlockedState): Blocked {
  * and `stories`.
  */
 export function heldReason(reload: string | null, raised: boolean, stories: number | null): string {
-  if (raised) return "main holds a store version above this runner's; the runner reloads once they merge";
+  if (raised) return `${MAIN_BRANCH} holds a store version above this runner's; the runner reloads once they merge`;
   if (reload !== null) return `${reload}; the runner reloads at their next phase`;
   return `the stories limit (${stories}) leaves no room for another`;
 }

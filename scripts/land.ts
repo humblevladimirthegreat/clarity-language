@@ -14,6 +14,7 @@ import { readProjectSettings, settingsRefusal } from "./lib/project-settings.ts"
 import { runCheck } from "./lib/project-checks.ts";
 import { childEnv, killActive, pause, track } from "./lib/run-queue-procs.ts";
 import { realSetup } from "./lib/setup-sync.ts";
+import { MAIN_BRANCH } from "./lib/this-project.ts";
 import { parseWorktrees } from "./lib/worktree-gc.ts";
 
 export type LandDeps = LandingDeps & {
@@ -80,26 +81,26 @@ export async function land(named: string | undefined, deps: LandDeps): Promise<n
 /** The command line: the spec drives parsing, refusal and `--help`. */
 export const cli = defineCli({
   summary:
-    "Lands a session's branch on main from its own worktree. It waits for the merge lock, which the runner's merges and\n" +
-    "the cloud landings hold too, and holding it rebases the branch onto main, runs the project's setup when main changed what it reads, runs and commits the generators that the\n" +
+    `Lands a session's branch on ${MAIN_BRANCH} from its own worktree. It waits for the merge lock, which the runner's merges and\n` +
+    `the cloud landings hold too, and holding it rebases the branch onto ${MAIN_BRANCH}, runs the project's setup when ${MAIN_BRANCH} changed what it reads, runs and commits the generators that the\n` +
     "project's settings name for after a rebase, runs their check of what the branch changed (`checks.full.since`, else\n" +
-    "`checks.full.command`) once and fast-forwards main, so nothing that lands makes the check stale. Commit everything first, and run no check or rebase of your own before it. A commit made straight on main\n" +
+    `\`checks.full.command\`) once and fast-forwards ${MAIN_BRANCH}, so nothing that lands makes the check stale. Commit everything first, and run no check or rebase of your own before it. A commit made straight on ${MAIN_BRANCH}\n` +
     `meanwhile starts another round, up to ${LANDING_TRIES}, checked only when it changed something the check reads. The wait and the\n` +
     "check can pass 10 minutes together: run it in the background. It pushes nothing and leaves the worktree.",
   args: [{ name: "branch", optional: true, help: "the branch to land, checked out in a worktree; the current checkout's when left out" }],
   exits: {
-    0: ["the branch landed", "the branch has no commit that main lacks"],
+    0: ["the branch landed", `the branch has no commit that ${MAIN_BRANCH} lacks`],
     1: [
       "each prints `land: FAIL …`, lands nothing and leaves the branch, its worktree and a free lock:",
-      "the branch is main, or one another command lands (run/, opt/, unit/)",
+      `the branch is ${MAIN_BRANCH}, or one another command lands (run/, opt/, unit/)`,
       "no worktree has the branch checked out, or its worktree has uncommitted changes",
-      "the main checkout is not on main",
-      "the rebase onto main conflicts (it is aborted: settle it by hand, then land again)",
+      `the main checkout is not on ${MAIN_BRANCH}`,
+      `the rebase onto ${MAIN_BRANCH} conflicts (it is aborted: settle it by hand, then land again)`,
       "the project's settings (.runner/project.json) can't be used",
       "a generator of the settings failed, or the commit of what it wrote was refused",
       "the check failed; its output is in tmp/logs/land-check.log in the worktree",
       "`git merge --ff-only` refused, as when the main checkout holds an uncommitted edit to a file the branch changes",
-      `main moved after each of the ${LANDING_TRIES} rebases`,
+      `${MAIN_BRANCH} moved after each of the ${LANDING_TRIES} rebases`,
     ],
     2: "a bad argument",
     130: "stopped by Ctrl-C or SIGTERM (the lock left names a dead pid, which the next landing takes over)",

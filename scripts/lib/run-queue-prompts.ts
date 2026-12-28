@@ -5,10 +5,11 @@
  */
 import { runBranch, STORIES_DIR } from "./plan-paths.ts";
 import { type ModelOverrides, modelOverridesText } from "./run-queue-settings.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 export function mergerPrompt(id: string, cwd: string, result: string): string {
   return [
-    `Rebase the branch \`${runBranch(id)}\` onto \`main\` in the run worktree \`${cwd}\`, which a plain \`git rebase main\` could not do without conflicts.`,
+    `Rebase the branch \`${runBranch(id)}\` onto \`${MAIN_BRANCH}\` in the run worktree \`${cwd}\`, which a plain \`git rebase ${MAIN_BRANCH}\` could not do without conflicts.`,
     `Write your result to \`${result}\` as your last act.`,
   ].join("\n\n");
 }
@@ -20,7 +21,7 @@ export type FailedCheck = { what: string; at: string; log: string; result: strin
 export function checkFixPrompt(id: string, cwd: string, result: string, check: FailedCheck): string {
   const narrower = [check.quick, check.rerun].filter((command) => command !== null).map((command) => `\`${command}\``);
   return [
-    `\`${runBranch(id)}\` is rebased onto \`main\` in the run worktree \`${cwd}\`, and \`${check.what}\` then failed ${check.at}: fix, once, what \`main\`'s changes met in this branch's work (a type check \`main\` turned on, a function it renamed, a section it moved), or what the branch's own work left. This replaces the rebase your definition describes.`,
+    `\`${runBranch(id)}\` is rebased onto \`${MAIN_BRANCH}\` in the run worktree \`${cwd}\`, and \`${check.what}\` then failed ${check.at}: fix, once, what \`${MAIN_BRANCH}\`'s changes met in this branch's work (a type check \`${MAIN_BRANCH}\` turned on, a function it renamed, a section it moved), or what the branch's own work left. This replaces the rebase your definition describes.`,
     `- Read what failed in \`${check.log}\`, and in \`${check.result}\` when the check wrote its errors there, and fix each on the run branch with the smallest change that keeps both sides' intent.`,
     narrower.length
       ? `- Check each with ${narrower.join(" or ")}; do not run \`${check.what}\`, which the queue runs after you.`

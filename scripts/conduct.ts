@@ -50,7 +50,7 @@ import { gateRel } from "./lib/phase-gate.js";
 import { parseStoryFile } from "./lib/backlog-files.ts";
 import { commandText, fillCommand } from "./lib/project-checks.ts";
 import { type ProjectSettings, readProjectSettings } from "./lib/project-settings.ts";
-import { planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.js";
+import { IDEAS_DIR, planFile, PLANS_ACTIVE_DIR, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.js";
 import { endFields, startFields } from "./lib/run-line.js";
 import { contextTokens, DEFAULT_CONTEXT_THRESHOLD, isModelWord, MODEL_OVERRIDES_ENV, type ModelOverrides, modelOverridesEnv, parseModelOverride } from "./lib/run-queue-settings.js";
 import { MODEL_NAMES, UNRECORDED_MODEL } from "./lib/models/names.ts";
@@ -125,12 +125,12 @@ export const cli = defineCli({
     {
       name: "story",
       check: (story) => /^[a-z0-9][a-z0-9._-]*$/i.test(storyName(story)) || "a story id",
-      help: "the story's id (its file name under docs/backlog/stories/, with or without `.md`)",
+      help: `the story's id (its file name under ${STORIES_DIR}/, with or without \`.md\`)`,
     },
     {
       name: "phase",
       check: (phase) => /^(?:[1-9]|[A-Za-z])[A-Za-z0-9.-]*$/.test(phase) || "a phase number, a positive number such as 3",
-      help: "the phase's number (`3`); the story's handoff is docs/plans/active/<story>.md",
+      help: `the phase's number (\`3\`); the story's handoff is ${PLANS_ACTIVE_DIR}/<story>.md`,
     },
   ],
   flags: {
@@ -283,7 +283,7 @@ export function parseArgs(argv: readonly string[]): ConductArgs {
  * cut back to an idea, or dropped; the last two make no new story, so the report names no split.
  */
 function cutRestText(rest: CutBackRest | undefined): string {
-  if (rest === "idea") return "the rest cut back to an idea in `docs/backlog/ideas/agent-created/` (`ideas.md#dropping-and-cutting-back`) in place of a new story, so the report names no `- Split:`, and this story's Definition of Done trimmed to the items that hold, as at the phase cap.";
+  if (rest === "idea") return `the rest cut back to an idea in \`${IDEAS_DIR}/agent-created/\` (\`ideas.md#dropping-and-cutting-back\`) in place of a new story, so the report names no \`- Split:\`, and this story's Definition of Done trimmed to the items that hold, as at the phase cap.`;
   if (rest === "drop") return "the rest dropped, with no new story and no idea, so the report names no `- Split:`; this story's Definition of Done is trimmed to the items that hold, as at the phase cap.";
   return "the rest moving into a new story, as at the phase cap.";
 }

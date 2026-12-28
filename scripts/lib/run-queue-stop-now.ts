@@ -27,6 +27,7 @@ import { type RunnerSettings, standingOf, type Transport } from "./run-queue-set
 import { type AbortMark, readAbort } from "./story-abort.ts";
 import { type CutMark, type CutRest, readCut, readPause, writeCut } from "./story-cut.ts";
 import { giveUpSlot, spend, stop } from "./run-queue-taken-up.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** How often the runner reads a story's marks while a watched step runs (`watched`), for a mark that ends it at once (`StopNow`). */
 export const STOP_POLL_MS = 15_000;
@@ -248,7 +249,7 @@ async function abortRetro(tr: QueueRun, id: string, cwd: RunCheckout): Promise<v
   }
   const writes = paths.map((path) => ({ path, text: readFileSync(join(cwd, path), "utf8") }));
   const r = await tr.onMain(() => commitFiles(tr.deps.git, mainCheckout(tr.deps.root), { writes, message: `${id}: the retro of its aborted run` }));
-  tr.deps.log(r.ok ? `run-queue: ${id}: the retro's ${paths.join(", ")} committed on main (${r.commit.slice(0, 12)})` : `run-queue: ${id}: the retro's ${paths.join(", ")} could not be committed on main: ${r.reason}`);
+  tr.deps.log(r.ok ? `run-queue: ${id}: the retro's ${paths.join(", ")} committed on ${MAIN_BRANCH} (${r.commit.slice(0, 12)})` : `run-queue: ${id}: the retro's ${paths.join(", ")} could not be committed on ${MAIN_BRANCH}: ${r.reason}`);
 }
 
 /** The top-level bullets of a story's `## Definition of Done`, each with its continuation lines, in order (`D1`, `D2`, …). */
@@ -339,7 +340,7 @@ export async function cutNow(tr: QueueRun, id: string, cwd: RunCheckout, phase: 
   const cluster = line === null ? null : (/^(C\d+)\b/.exec(line)?.[1] ?? null);
   const clear = `\`npm run backlog -- cut ${id} --clear\` and plain \`cut\` run its next phase as its final one, and \`abort\` lands nothing`;
   if (handoff === null || cluster === null) return stop(tr, id, `story ${id} was cut now (${mark.reason}), but its handoff ${handoff === null ? `\`${handoffRel}\` is missing` : line === null ? "has no **Landable cut:** line" : `names no landable cluster (\`${line}\`)`}, so nothing lands: ${clear}`, "story");
-  const log = git("log", "--format=%H%x09%s", "main..HEAD");
+  const log = git("log", "--format=%H%x09%s", `${MAIN_BRANCH}..HEAD`);
   if (!log.ok) return stop(tr, id, `the cut now of ${id} could not read ${runBranch(id)}'s commits: ${log.out}`, "story");
   const commit = clusterCommit(log.out, id, cluster);
   if (commit === null) {

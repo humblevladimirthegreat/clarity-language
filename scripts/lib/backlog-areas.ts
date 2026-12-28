@@ -15,6 +15,7 @@ import { parseStoryFile, writeStoryFile } from "./backlog-files.ts";
 import { epicFile, storyFile, storyId } from "./plan-paths.ts";
 import { git, gitRaw, type GitRun } from "./git-run.ts";
 import { type Area, AREAS, areaOf, bucketByArea, isArea, isGeneratedPath, isTestPath, MAJOR_LINES } from "./story-areas.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** Story `s`'s areas: its own `areas`, else its epic's **Areas:** line; null when it has neither. */
 export function declaredAreas(backlog: Backlog, s: Story): Area[] | null {
@@ -39,8 +40,8 @@ export function slotAreas(backlog: Backlog, s: Story): readonly Area[] {
 
 /** Each story's merge commit on `main`'s first-parent line, by id, from its `<id>: merge run/<id>` subject; the newest when there are two. */
 export function mergeCommits(root: string, run: GitRun = git): Map<string, string> {
-  const log = run(root, "log", "main", "--first-parent", "--merges", "--format=%H %s");
-  if (!log.ok) throw new Error(`git log main failed: ${log.out}`);
+  const log = run(root, "log", MAIN_BRANCH, "--first-parent", "--merges", "--format=%H %s");
+  if (!log.ok) throw new Error(`git log ${MAIN_BRANCH} failed: ${log.out}`);
   const out = new Map<string, string>();
   for (const line of log.out.split("\n")) {
     const m = line.match(/^([0-9a-f]+) (\S+): merge run\/(\S+)$/);
@@ -197,7 +198,7 @@ export function storyChanges(root: string, id: string, merges: ReadonlyMap<strin
   if (merge) return { from: `merge ${merge.slice(0, 12)}`, ...ownChanges(root, `${merge}^1..${merge}^2`, run) };
   const branch = `run/${id}`;
   if (!run(root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`).ok) return null;
-  return { from: `branch ${branch}`, ...ownChanges(root, `main..${branch}`, run) };
+  return { from: `branch ${branch}`, ...ownChanges(root, `${MAIN_BRANCH}..${branch}`, run) };
 }
 
 /**

@@ -8,6 +8,7 @@ import { readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
+import { FOLLOW_UPS_FILE } from "./plan-paths.ts";
 
 /**
  * What a cluster's work adds to the tokens of the files it reads. The rulings stories from 2026-12-15 to
@@ -51,9 +52,6 @@ export function clusterLines(entries: { label: string; tokens: number }[]): stri
   return out;
 }
 
-/** The open follow-ups, relative to the repo root. */
-const FOLLOW_UPS = "docs/backlog/follow-ups.md";
-
 /** The most follow-ups `followUpLines` prints before it counts the rest, and the characters of each. */
 const FOLLOW_UPS_SHOWN = 5;
 const FOLLOW_UP_CHARS = 200;
@@ -75,11 +73,11 @@ export function followUpLines(text: string, paths: readonly string[]): string[] 
     if (line.startsWith("## ")) inItems = line.trim() === "## Items";
     else if (inItems && line.startsWith("- ") && paths.some((p) => namesPath(line, p))) {
       const item = line.slice(2);
-      found.push(`open follow-up, ${FOLLOW_UPS}:${i + 1}: ${item.length > FOLLOW_UP_CHARS ? `${item.slice(0, FOLLOW_UP_CHARS)}…` : item}`);
+      found.push(`open follow-up, ${FOLLOW_UPS_FILE}:${i + 1}: ${item.length > FOLLOW_UP_CHARS ? `${item.slice(0, FOLLOW_UP_CHARS)}…` : item}`);
     }
   });
   const rest = found.length - FOLLOW_UPS_SHOWN;
-  return rest > 0 ? [...found.slice(0, FOLLOW_UPS_SHOWN), `and ${rest} more in ${FOLLOW_UPS}`] : found;
+  return rest > 0 ? [...found.slice(0, FOLLOW_UPS_SHOWN), `and ${rest} more in ${FOLLOW_UPS_FILE}`] : found;
 }
 
 /** `--cluster`: reads each argument's file and prints `clusterLines`, then `followUpLines`; exits 1 on a bad range, a missing file or a directory. */
@@ -97,5 +95,5 @@ export function clusterMain(args: string[], tokensOf: (s: string) => number): vo
     paths.push(relative(REPO_ROOT, p.path).split(sep).join("/"));
   }
   for (const line of clusterLines(entries)) console.log(line);
-  for (const line of followUpLines(readFileSync(join(REPO_ROOT, FOLLOW_UPS), "utf8"), paths)) console.log(line);
+  for (const line of followUpLines(readFileSync(join(REPO_ROOT, FOLLOW_UPS_FILE), "utf8"), paths)) console.log(line);
 }

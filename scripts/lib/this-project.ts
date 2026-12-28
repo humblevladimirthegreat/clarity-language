@@ -33,3 +33,9 @@ export function settingsOrEnd(root: string): ProjectSettings {
 }
 
 export const PROJECT: ProjectSettings = settingsOrEnd(checkoutRoot());
+
+/** The branch that stories merge into. Comments call it `main`. */
+export const MAIN_BRANCH: string = PROJECT.mainBranch;
+
+/** The trailer that marks an agent's commit (`attribution`): its key, and how its value starts. */
+export const ATTRIBUTION = { key: PROJECT.attribution.slice(0, PROJECT.attribution.indexOf(": ")), value: PROJECT.attribution.slice(PROJECT.attribution.indexOf(": ") + 2) };

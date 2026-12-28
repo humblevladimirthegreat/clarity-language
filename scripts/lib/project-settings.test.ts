@@ -6,8 +6,7 @@ import { z } from "zod";
 
 import { readRequired } from "../../src/fs-required.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { BACKLOG_ROOT, PLANS_ROOT, RUN_STATE_DIR } from "./plan-paths.ts";
-import { parseProjectSettings, PLACEHOLDERS, readProjectSettings, settingsRefusal, settingsSchema, upgraded } from "./project-settings.ts";
+import { parseProjectSettings, PLACEHOLDERS, settingsRefusal, settingsSchema, upgraded } from "./project-settings.ts";
 
 const LEAST = { version: 1, name: "sample", checks: { full: { command: ["make", "check"] } } };
 const parse = (settings: unknown) => parseProjectSettings(JSON.stringify(settings));
@@ -80,11 +79,5 @@ describe("the project's settings", () => {
     const settings = named(z.toJSONSchema(settingsSchema, { io: "input" }) as Node, "", 0);
     for (const name of ["mainBranch", "folders.plans", "checks.full", "gate", "minutes", "writes"]) assert.ok(settings.includes(name), `the schema's names lack ${name}`);
     assert.deepEqual([...settings, ...Object.keys(PLACEHOLDERS).map((p) => `{${p}}`)].filter((name) => !page.includes(`\`${name}\``)), []);
-  });
-
-  // Each constant goes, with its line here, in the cluster that has its readers take the setting instead.
-  it("of this repo say what the constants say that they are to replace", () => {
-    const own = readProjectSettings(REPO_ROOT);
-    assert.deepEqual([`${own.folders.backlog}/`, `${own.folders.plans}/`, own.folders.runState], [BACKLOG_ROOT, PLANS_ROOT, RUN_STATE_DIR]);
   });
 });

@@ -20,6 +20,7 @@ import { runnerIdleIds, storeReads } from "./runner-status.ts";
 import { elsewhere } from "./run-story-claim.ts";
 import { cloudCounted } from "./run-story-cloud.ts";
 import { cloudCountLine, cloudStopLine } from "../runner-ui/cloud-view.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** Phase `name` as a view shows it, `P2`. */
 const shownPhase = (name: string): string => formatPhase(phaseName(name));
@@ -309,7 +310,7 @@ export function showLines(backlog: Backlog, id: string): string[] {
     out.push(`  spent    ${units} unit${units === 1 ? "" : "s"} in ${phases} phase${phases === 1 ? "" : "s"}`);
   }
   const end = record.life.status === "finishing" ? record.life.end : undefined;
-  if (end) out.push(`  merge    ${end.step} begun ${end.at} (main ${end.main.slice(0, 12)}, tip ${end.tip.slice(0, 12)})`);
+  if (end) out.push(`  merge    ${end.step} begun ${end.at} (${MAIN_BRANCH} ${end.main.slice(0, 12)}, tip ${end.tip.slice(0, 12)})`);
   if (state.held) out.push(`  held     for ${state.held.by} (${state.held.why})${state.held.paths.length ? `: ${state.held.paths.join(", ")}` : ""}`);
   if (state.stop) out.push(`  stopped  ${state.stop.reason} (${state.stop.at})`);
   const park = parkOf(record.life);

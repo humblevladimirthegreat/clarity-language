@@ -89,7 +89,7 @@ async function failedCheck(deps: GateDeps, checks: ProjectChecks, id: string, co
     if (deps.ended()) return "ended";
     const main = await deps.onMain((checkout) => deps.run(checkout, command, checks.full, logOf(n, "-main")));
     if (main.exit === 0 || !ranToEnd(main.exit)) return whole;
-    deps.dropped(droppedLine(id, `\`${name}\``, "main"));
+    deps.dropped(droppedLine(id, `\`${name}\``, "there-too"));
     return [];
   }
 
@@ -110,6 +110,6 @@ async function failedCheck(deps: GateDeps, checks: ProjectChecks, id: string, co
   }
   const sorted = sortFailures(branch, onBranch, onMain);
   for (const failure of sorted.passedOnRerun) deps.dropped(droppedLine(id, failedName(failure), "rerun"));
-  for (const failure of sorted.alsoOnMain) deps.dropped(droppedLine(id, failedName(failure), "main"));
+  for (const failure of sorted.alsoOnMain) deps.dropped(droppedLine(id, failedName(failure), "there-too"));
   return sorted.kept.length ? [failuresIssue(name, onBranch ? logOf(n, "-rerun") : logOf(n), sorted)] : [];
 }

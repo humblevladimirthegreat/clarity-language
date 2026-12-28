@@ -10,7 +10,7 @@ import type { DecisionVerdict } from "./agent-decisions.ts";
 import { type Who, WHOS } from "./backlog-record.ts";
 import { priorityProblem } from "./backlog-schemas.ts";
 import type { Subject as StoreSubject } from "./backlog-store-for.ts";
-import { epicFile, storyId } from "./plan-paths.ts";
+import { AGENT_DECISIONS_LEDGER, DONE_STORIES_DIR, epicFile, IDEAS_DIR, storyId } from "./plan-paths.ts";
 import { type Area, AREAS, isArea } from "./story-areas.ts";
 import { MODEL_CHOICES } from "./agent-words.ts";
 import { EFFORTS, type Effort, OWNER_MODEL } from "./run-queue-state.ts";
@@ -18,6 +18,7 @@ import { isModelWord, isParallel, parallelWord, type Parallel } from "./run-queu
 import { md } from "./backlog-views.ts";
 import { CUT_RESTS, type CutRest } from "./story-cut.ts";
 import type { AbortThen } from "./story-abort.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** A story or an epic, as a command names it. */
 export type Subject = Extract<Command, { kind: "removed" }>["subject"];
@@ -391,7 +392,7 @@ export const cli = defineCli({
         requeue: { type: "boolean", help: "leave the story todo with its priority (the default)" },
         remove: { type: "boolean", help: "then remove the story, as `remove` does" },
         "turn-down": { type: "boolean", help: "then turn the story down, as `turn-down` does" },
-        "to-idea": { type: "boolean", help: "then cut the story back to an idea in `docs/backlog/ideas/` (`ideas.md#dropping-and-cutting-back`)" },
+        "to-idea": { type: "boolean", help: `then cut the story back to an idea in \`${IDEAS_DIR}/\` (\`ideas.md#dropping-and-cutting-back\`)` },
         force: { type: "boolean", help: "abort a story another story names in `after`" },
         retro: { type: "boolean", help: "have the runner run the story's retro first, so what it spent can be looked at" },
       },
@@ -400,7 +401,7 @@ export const cli = defineCli({
         2: [
           "a bad argument, or two of --requeue, --remove, --turn-down and --to-idea",
           "no such story, or one in the cloud or claimed by a session build (the line says what to do)",
-          "a story that has not started or is done, one merging in the live runner, or one whose branch `main` holds",
+          `a story that has not started or is done, one merging in the live runner, or one whose branch \`${MAIN_BRANCH}\` holds`,
           "a story another story names in `after`, without --force",
           "an outcome that would be refused: --turn-down of a lone story, --to-idea with its idea file there already",
           "a refused git step or commit, which the line names with what is done already",
@@ -412,7 +413,7 @@ export const cli = defineCli({
       summary:
         "Marks a story built outside the runner done.\n" +
         "See `backlog.md#marking-a-story-done`. It moves its file to\n" +
-        "`docs/backlog/done/`, deletes its handoff and run state, and sets its ledger opportunity, if any, to `done`,\n" +
+        `\`${DONE_STORIES_DIR}/\`, deletes its handoff and run state, and sets its ledger opportunity, if any, to \`done\`,\n` +
         "committing those paths alone, then records it done in the store with the reason. Then it folds its run\n" +
         "worktree's run state into this checkout's and removes the worktree and `run/<id>`, never forced, so git keeps\n" +
         "either while it holds work.",
@@ -496,7 +497,7 @@ export const cli = defineCli({
         write: {
           type: "boolean",
           help:
-            "makes the clone's store from the files, cuts the moved values from them in one commit on `main`, and undoes\n" +
+            `makes the clone's store from the files, cuts the moved values from them in one commit on \`${MAIN_BRANCH}\`, and undoes\n` +
             "both when `next`, `refine` or the runner's `--status` then read differently. It refuses while a story is in\n" +
             "the cloud, a run branch is on `origin` or a runner is alive. A store of an older version it upgrades instead,\n" +
             "and files that hold nothing to move get an empty store",
@@ -514,7 +515,7 @@ export const cli = defineCli({
         "See `backlog.md#who-sets-a-priority`. Only the user sets an epic's: the store refuses it from any writer but\n" +
         "`user` and `ui`, so from every Claude Code session. With no terminal, the user sends `authorize backlog priority\n" +
         "<epic file> <n|none>` as a message of its own.\n" +
-        "A story whose file `main` does not have yet, set from the run branch `run/<parent>` that wrote it, has it staged\n" +
+        `A story whose file \`${MAIN_BRANCH}\` does not have yet, set from the run branch \`run/<parent>\` that wrote it, has it staged\n` +
         "on `<parent>`'s record until `<parent>` is done.",
       args: [
         { name: "subject", help: "a story's id, or an epic's file name (ending `.md`)" },
@@ -528,8 +529,8 @@ export const cli = defineCli({
     },
     resize: {
       summary:
-        "Changes a story's `size` and records the change in the store: the one way once its file is on `main`.\n" +
-        "See `backlog.md#frontmatter-fields`. It changes the `size` line alone and commits the file alone on `main`; for\n" +
+        `Changes a story's \`size\` and records the change in the store: the one way once its file is on \`${MAIN_BRANCH}\`.\n` +
+        `See \`backlog.md#frontmatter-fields\`. It changes the \`size\` line alone and commits the file alone on \`${MAIN_BRANCH}\`; for\n` +
         "the story whose run worktree it runs in, on the run branch, recording the phase (phase 1's is the map forecast).",
       args: [
         { name: "id", help: "the story's id" },
@@ -545,7 +546,7 @@ export const cli = defineCli({
         2: [
           "a bad argument, or no --reason",
           "--by user or --by ui in a Claude Code session",
-          "no such story, or one done, under way (but from its own run), whose file main lacks, or of that size already",
+          `no such story, or one done, under way (but from its own run), whose file ${MAIN_BRANCH} lacks, or of that size already`,
           "the commit failed",
           STORE_REFUSED,
         ],
@@ -606,7 +607,7 @@ export const cli = defineCli({
       summary:
         "Answers a decision of a story or an epic, parked or not.\n" +
         "Writes answer <n> and a User decision line into the story file, or the epic with a clause on its Status line,\n" +
-        "and commits that file alone on `main`. For a park it then records the answer in the store, and the last answer\n" +
+        `and commits that file alone on \`${MAIN_BRANCH}\`. For a park it then records the answer in the store, and the last answer\n` +
         "lifts the park. With no park the decisions are the file's own Open decisions, the file is the record and the\n" +
         "store is not written, --accept-all skips a decision answered already, and an epic whose Status is REFINING turns\n" +
         "READY with the day's date in the same commit once none is left open.\n" +
@@ -643,10 +644,10 @@ export const cli = defineCli({
     review: {
       summary:
         "Lists the agent decisions ledger's unreviewed lines, or reviews one.\n" +
-        "With no id, lists the unreviewed lines of `docs/backlog/agent-decisions.tsv` by story, flagged first, then low,\n" +
+        `With no id, lists the unreviewed lines of \`${AGENT_DECISIONS_LEDGER}\` by story, flagged first, then low,\n` +
         "medium and high confidence, each commit subject with the hash it has here. With an id and --ok or --revert, fills\n" +
         "that line's reviewed, verdict and note cells; --revert also adds a follow-up to undo it to the `follow-ups.md`\n" +
-        "epic's **Source:** file, and runs no `git revert`. Commits those files alone on `main`\n" +
+        `epic's **Source:** file, and runs no \`git revert\`. Commits those files alone on \`${MAIN_BRANCH}\`\n` +
         "(`refinement.md#agent-decisions`).",
       args: [{ name: "id", optional: true, help: "a line's id, `<story>-<n>`, to review with --ok or --revert" }],
       flags: {

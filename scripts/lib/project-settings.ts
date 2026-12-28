@@ -104,7 +104,7 @@ export const settingsSchema = z.strictObject({
   version: z.literal(SETTINGS_VERSION),
   name: z.string().min(1).describe("The project's name."),
   mainBranch: z.string().min(1).default("main").describe("The branch that stories merge into."),
-  attribution: z.string().min(1).default("Co-Authored-By: Claude").describe("How the line starts that ends the message of an agent's commit."),
+  attribution: z.string().regex(/^[\w-]+: \S/, "a trailer: its key, a colon, a space and how its value starts").default("Co-Authored-By: Claude").describe("How the line starts that ends the message of an agent's commit."),
   folders: z
     .strictObject({
       backlog: folder.default("docs/backlog"),

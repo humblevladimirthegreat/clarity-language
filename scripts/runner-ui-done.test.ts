@@ -152,7 +152,7 @@ describe("the Done panel's rows", () => {
     assert.match(lines[0]!.parts[7]!.title!, /worker: 90k/, "each agent type's peak in the peak's title");
     assert.ok(lines[1]!.parts.some((p) => p.text === "shared"), "a shared entry is marked");
     assert.deepEqual(lines[2]!.parts.map((p) => p.text), ["skipped: one phase, no incident", "1m00s"], "a skipped step's reason in place of its cost");
-    assert.match(lines[3]!.parts.at(-1)!.title!, /commits it brought in from main/, "a rebase's stats say they hold main's commits");
+    assert.match(lines[3]!.parts.at(-1)!.title!, /commits it brought in from the main branch/, "a rebase's stats say they hold the main branch's commits");
     assert.deepEqual(lines[5]!.parts.map((p) => p.text), ["merge lock 3s"]);
   });
 

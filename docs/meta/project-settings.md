@@ -5,7 +5,7 @@ What the queue runner may not take for granted about the repo it runs is in one 
 - **A missing setting.** One with a default may be left out. Without a required one (`version`, `name`, `checks.full.command`), or with a key the schema doesn't know, the runner refuses to start and names it.
 - **Whose file counts.** The runner reads the main checkout's file, never that of a branch it checks, so no branch changes its own gate. What decides no check is read from the checkout at hand: what a worktree gets, from the one it is made from, and the generators after a unit merge, from the one the leaf's commits join, and the checks a phase owner's prompt names, from the one it works in.
 - **When a change takes effect.** The file counts as the runner's code, so a change on `main` takes effect at the next [reload](procedures/queues.md#reload).
-- **What reads it so far:** the launch's check, the gate, the merge, `land`, `optimize`, a new worktree and the generators after a unit merge, the setup, the phase owner's prompt and the areas. The main branch, the folders and the attribution line still use constants in the code, and a test keeps the folders the same.
+- **Read as a program loads.** `scripts/lib/this-project.ts` reads the file of the checkout its code is in, once, for what the code names everywhere: the areas and the shared paths, the main branch, the folders and the attribution line. A program whose settings can't be used ends there with one line. A test fails on code of the runner that writes one of these out, or that names a script of this repo.
 
 ## The settings
 
@@ -14,7 +14,7 @@ What the queue runner may not take for granted about the repo it runs is in one 
 | `version` | required | the version of the file's shape, `1` |
 | `name` | required | the project's name |
 | `mainBranch` | `main` | the branch that stories merge into |
-| `attribution` | `Co-Authored-By: Claude` | how the line starts that ends the message of an agent's commit |
+| `attribution` | `Co-Authored-By: Claude` | how the line starts that ends the message of an agent's commit: a trailer's key, a colon and the start of its value |
 | `folders.backlog`, `folders.plans`, `folders.runState` | `docs/backlog`, `docs/plans`, `docs/plans/run-state` | the folders of the backlog, the handoffs and the stories' run state |
 | `areas` | one area, `all` | each [area](procedures/backlog.md#areas) with its path patterns |
 | `shared.noArea` | none | the paths that belong to no area |

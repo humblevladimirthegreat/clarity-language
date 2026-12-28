@@ -12,6 +12,7 @@ import type { CheckResult } from "./full-check-run.ts";
 import type { GitRun } from "./git-run.ts";
 import { changedPaths, statusEntries } from "./git-status.ts";
 import { STORE_GIT } from "./shared-store.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 export const PASSES_REL = "scripts/lib/full-check-passes.json";
 
@@ -37,7 +38,7 @@ export function differsFrom(root: string, commit: string, git: GitRun = STORE_GI
 /** The code of the checkout at `root`: `main` is the commit HEAD forks from it at. */
 export function treeCode(root: string, git: GitRun = STORE_GIT): TreeCode {
   const head = ask(git, root, "rev-parse", "HEAD").trim();
-  const main = ask(git, root, "merge-base", "HEAD", "main").trim();
+  const main = ask(git, root, "merge-base", "HEAD", MAIN_BRANCH).trim();
   return { head, main, differs: differsFrom(root, main, git) };
 }
 
@@ -63,9 +64,9 @@ export function passesAfter(before: Passes, results: readonly CheckResult[], dif
   const next: Passes = { ...before };
   for (const { name, code, at } of passed) {
     const commit = code.main.slice(0, 12);
-    if (code.differs.length) return { refused: `${name} ran on code that is not ${commit}'s, the commit of main it would record: ${some(code.differs)}` };
+    if (code.differs.length) return { refused: `${name} ran on code that is not ${commit}'s, the commit of ${MAIN_BRANCH} it would record: ${some(code.differs)}` };
     const now = differs(code.main);
-    if (now.length) return { refused: `this checkout's code is not ${commit}'s, the commit of main ${name} would record: ${some(now)}` };
+    if (now.length) return { refused: `this checkout's code is not ${commit}'s, the commit of ${MAIN_BRANCH} ${name} would record: ${some(now)}` };
     next[name] = { commit: code.main, date: at.slice(0, 10) };
   }
   return { passes: Object.fromEntries(names.map((name) => [name, next[name] ?? null])), saved: passed.map(({ name }) => name) };

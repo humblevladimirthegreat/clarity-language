@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PreToolUse hook on Bash: deny a `git merge` of a branch into `main` by hand. It would land without the merge lock, so
+ * PreToolUse hook on Bash: deny a `git merge` of a branch into `main`, the settings' `mainBranch`, by hand. It would land without the merge lock, so
  * the branch and a runner merge under way would each find `main` moved and check again; `npm run land` takes the lock
  * (docs/meta/procedures/conducting.md#rebasing-onto-main). Wired in .claude/settings.json.
  *
@@ -14,6 +14,7 @@
  * A rule of `bash.mjs`, which every Bash call runs; a crash blocks the call (`rules.mjs`).
  */
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -53,6 +54,9 @@ function branchOf(dir) {
   return r.status === 0 ? r.stdout.trim() : "";
 }
 
+/** The branch that stories merge into. The settings are loaded only for a merge, since each Bash call runs this hook. */
+const mainBranch = () => createRequire(import.meta.url)("../lib/this-project.ts").MAIN_BRANCH;
+
 /** The first branch a shell command run in `cwd` merges into `main` by hand, or null; `branch` gives a folder's branch. */
 export function mergedIntoMain(command, cwd, branch = branchOf) {
   let dir = cwd;
@@ -68,7 +72,7 @@ export function mergedIntoMain(command, cwd, branch = branchOf) {
     const name = mergedNames(git.args).find((n) => !PASSED_NAME.test(n));
     if (name === undefined) continue;
     const at = git.dir === null ? dir : folder(dir, git.dir);
-    if (at !== null && branch(at) === "main") return name;
+    if (at !== null && branch(at) === mainBranch()) return name;
   }
   return null;
 }

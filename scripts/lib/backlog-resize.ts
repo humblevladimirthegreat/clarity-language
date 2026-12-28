@@ -17,6 +17,7 @@ import type { GitRun } from "./git-run.ts";
 import { type CommitResult, commitFiles } from "./main-commit.ts";
 import { commitChanges } from "./run-queue-branch-files.ts";
 import { phaseName, runBranch, storyFile, storyId } from "./plan-paths.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 /** What `resize` asks for: the story, its new size, why, and the finished story whose run the change follows. */
 export type ResizeRequest = { id: string; size: number; reason: string; after: string | null };
@@ -61,7 +62,7 @@ export function resize(root: Checkout, req: ResizeRequest, by: Who, deps: Resize
     if (record?.sessionBuild) return { ok: false, reason: `story ${id} is claimed by a session build: only that build resizes it` };
   }
   const rel = relative(root, storyFile(root, id)).replace(/\\/g, "/");
-  if (!deps.git(root, "cat-file", "-e", `main:${rel}`).ok) return { ok: false, reason: `story ${id}'s file is not on main yet: set its size in the file` };
+  if (!deps.git(root, "cat-file", "-e", `${MAIN_BRANCH}:${rel}`).ok) return { ok: false, reason: `story ${id}'s file is not on ${MAIN_BRANCH} yet: set its size in the file` };
   if (story.size === req.size) return { ok: false, reason: `story ${id} is size ${req.size} already` };
   let after = null;
   if (req.after !== null) {

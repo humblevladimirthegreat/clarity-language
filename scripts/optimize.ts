@@ -34,6 +34,7 @@ import { type Holder, holderOf, type Machine, realMachine } from "./lib/live-pro
 import { launchSync, realSetup, setupLog, syncCheckout } from "./lib/setup-sync.ts";
 import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
 import { holderIn, holderLines, textIfThere, tryLockFile } from "./lib/runner-lock.ts";
+import { MAIN_BRANCH } from "./lib/this-project.ts";
 
 /** The folder retros write tips files to. */
 export const TIPS_DIR = `${IDEAS_DIR}/optimization`;
@@ -206,7 +207,7 @@ async function apply(arg: string, deps: Deps): Promise<number> {
     log(`optimize: FAIL ${reason}; left ${where}`);
     return 1;
   };
-  if (!existsSync(join(cwd, tipsRel))) return fail(`${tipsRel} is not on main (commit it first)`);
+  if (!existsSync(join(cwd, tipsRel))) return fail(`${tipsRel} is not on ${MAIN_BRANCH} (commit it first)`);
   // The hooks and the tests of a worktree run on its packages, and a merge that adds one leaves the main checkout's, which
   // the worktree links to, without it until the runner's reload.
   const unsynced = deps.inPlace ? null : await deps.sync(id, cwd);
@@ -273,7 +274,7 @@ export async function optimize(arg: string, deps: Deps): Promise<number> {
 /** The command line: the spec drives parsing, refusal and `--help`. */
 export const cli = defineCli({
   summary:
-    "Applies a retro's optimization tips in a worktree of its own and lands them on main. Prints one line\n" +
+    `Applies a retro's optimization tips in a worktree of its own and lands them on ${MAIN_BRANCH}. Prints one line\n` +
     "`optimize: <tips file> applied N, reverted N, needs-user N, session <uuid>`, then\n" +
     "`optimize: opportunity <key> <estimate> <idea file>` for each opportunity the applier marked to notify.",
   flags: {
@@ -313,15 +314,15 @@ export const cli = defineCli({
       "the tips file is outside the main checkout",
       "under `--transport session`, `npm ci` failed in the main checkout, whose hooks lack the package they read a command with",
       "`git worktree add` for opt/<name> refused",
-      "the tips file is not on main (commit it first)",
+      `the tips file is not on ${MAIN_BRANCH} (commit it first)`,
       "`npm ci` failed in the worktree, whose lockfile asks for other packages than are installed",
       "the applier wrote no result",
-      "the main checkout is not on main",
-      "the rebase onto main conflicts",
-      "the check of what changed since the old base (`checks.full.since` of the project's settings) failed after the rebase onto main",
+      `the main checkout is not on ${MAIN_BRANCH}`,
+      `the rebase onto ${MAIN_BRANCH} conflicts`,
+      `the check of what changed since the old base (\`checks.full.since\` of the project's settings) failed after the rebase onto ${MAIN_BRANCH}`,
       "a generator of the settings (`generators.afterRebase`) failed, or the commit of what it wrote was refused",
       "`git merge --ff-only opt/<name>` refused, after 3 retries while git reports another process writing",
-      "main moved after each of the five rebases",
+      `${MAIN_BRANCH} moved after each of the five rebases`,
       "`npm run fold-run-state` failed",
       "`git worktree remove` or `git branch -d` refused",
     ],

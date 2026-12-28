@@ -38,6 +38,7 @@ import { cloudOf, isHeld } from "./run-story-cloud.ts";
 import { recordSessionBuildCost } from "./run-story-cost.ts";
 import { launchBlock, underWayBeside } from "./run-story-launch.ts";
 import { isRunning, readLock } from "./runner-lock.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 import { repoProjectDirs } from "./token-report-story.ts";
 
 /** What `run-story <id> --session` does: claim, `--again`, `--footprint`, `--stop` or `--release`. */
@@ -105,8 +106,8 @@ export function readRunWork(root: Checkout, id: string, git: GitRun): RunWork {
   const branch = runBranch(id);
   let commits: string[] = [];
   if (git(root, "rev-parse", "--verify", "--quiet", `refs/heads/${branch}`).ok) {
-    const log = git(root, "log", "--format=%s", `main..${branch}`);
-    if (!log.ok) throw new Error(`git log main..${branch} failed: ${log.out}`);
+    const log = git(root, "log", "--format=%s", `${MAIN_BRANCH}..${branch}`);
+    if (!log.ok) throw new Error(`git log ${MAIN_BRANCH}..${branch} failed: ${log.out}`);
     commits = log.out.split("\n").filter((s) => s && !s.startsWith(`${id}: refill source pruned of `));
   }
   const wt = worktreePath(id, root);

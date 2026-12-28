@@ -63,7 +63,7 @@ describe("phase gate", () => {
   });
 
   it("words the gate's lines, a failure nothing lists, and the fix's file", () => {
-    assert.equal(droppedLine("alpha", failedName({ file: "a", name: "both sides" }), "main"), `run-queue: alpha: "both sides" in a also fails on main; not the branch's`);
+    assert.equal(droppedLine("alpha", failedName({ file: "a", name: "both sides" }), "there-too"), `run-queue: alpha: "both sides" in a also fails on main; not the branch's`);
     assert.equal(droppedLine("alpha", failedName({ file: "a", name: null }), "rerun"), "run-queue: alpha: a passed on a rerun; not the branch's");
     assert.equal(failedIssue("a check", "tmp/x.log", null), "`a check` fails; its output is in `tmp/x.log`");
     assert.equal(failedIssue("a check", "tmp/x.log", `${Array.from({ length: 20 }, (_, i) => `l${i}`).join("\n")}\n\n`), `\`a check\` fails: ${Array.from({ length: 15 }, (_, i) => `l${i + 5}`).join(" / ")}; its output is in \`tmp/x.log\``);

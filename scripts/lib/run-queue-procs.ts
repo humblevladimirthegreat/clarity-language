@@ -28,6 +28,7 @@ import { runBranch } from "./plan-paths.ts";
 import { checkoutAt } from "./checkouts.ts";
 import { type GitRun, gitRaw, type GitResult, git } from "./git-run.ts";
 import { seedWorktree } from "./seed-worktree.ts";
+import { MAIN_BRANCH } from "./this-project.ts";
 
 export type AgentRole = "run-merger" | "retro" | "optimization-applier" | "auditor";
 
@@ -594,7 +595,7 @@ export function worktreePath(id: string, root = REPO_ROOT): string {
  * links against its own inputs of `checks.setup` (`syncWorktree` of run-queue-phases.ts), which replaces the link with the
  * worktree's own when they need it. `run` adds the worktree; default: the real git.
  */
-export function makeWorktree(id: string, root = REPO_ROOT, branch: string = runBranch(id), start = "main", run: GitRun = git): GitResult {
+export function makeWorktree(id: string, root = REPO_ROOT, branch: string = runBranch(id), start = MAIN_BRANCH, run: GitRun = git): GitResult {
   const path = worktreePath(id, root);
   if (existsSync(path)) return { ok: true, out: `exists: ${path}` };
   // No upstream: a landing starts from `origin/run/<id>`, which its rewrite and rebase leave behind, and `git branch -d`

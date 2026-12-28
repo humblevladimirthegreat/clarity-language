@@ -2,6 +2,7 @@
 // started at and the HEAD it ended at; and the same counts of a story's merge commit, for its done record.
 import type { MergeChanges } from "./backlog-schemas.ts";
 import { git, gitRaw, type GitRun } from "./git-run.ts";
+import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
 
 /** The HEAD commit of the checkout at `cwd`, or null when git cannot read it. */
 export function gitHead(cwd: string, run: GitRun = git): string | null {
@@ -67,7 +68,7 @@ export function pathKind(path: string): LineKind {
   if (/^(?:src|scripts|docs\/grammar\/\.vitepress)\//.test(path) && /\.(?:ts|mts|mjs|js|vue|css)$/.test(path)) return "code";
   if (path.startsWith("docs/grammar/")) return "grammar";
   if (path.startsWith("docs/meta/") || path.startsWith(".claude/") || /^[^/]+\.md$/.test(path)) return "meta";
-  if (path.startsWith("docs/backlog/") || path.startsWith("docs/plans/")) return "backlog";
+  if (path.startsWith(BACKLOG_ROOT) || path.startsWith(PLANS_ROOT)) return "backlog";
   if (path.startsWith("data/")) return "data";
   return "other";
 }
