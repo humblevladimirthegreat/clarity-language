@@ -1543,6 +1543,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, the leaves' failed scoped checks failed on stamps that a reader had to confirm, not on a `no verdict` sentence
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1816,6 +1817,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -2084,6 +2086,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2603,6 +2606,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2854,6 +2858,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -3104,6 +3109,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -3422,6 +3428,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -3668,6 +3675,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, the leaves' new keys were their own rows, and none set edits aside or reran to learn whose they were
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3980,6 +3988,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: helped, 1 `deny-stdin-read` fire (P2 call 57, an unquoted `$F` beside a heredoc), right by its rule; 28 `diagnose-background` fires, after which no agent killed anything
   - runner-any-project 2026-12-28: helped, 1 `diagnose-background` fire (P3 call 45, a full `verify` past its 600 s timeout); the owner waited on its output in call 46, killed nothing and started no second run; 0 `deny-stdin-read` fires, and no heredoc hung
   - forms-tree-trade-trial-9 2026-12-28: not exercised, 0 fires of either hook; the heredoc calls did not hang
+  - cache-folders-listed-by-git 2026-12-28: helped, 1 `diagnose-background` fire (P1, as `read-records` moved to the background after call 23); the owner waited on its output (calls 24 and 25), killed nothing and started no second run; 0 `deny-stdin-read` fires, and no heredoc hung
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -4440,6 +4449,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, no refill: P1 only read the list's head before adding items
   - runner-any-project 2026-12-28: not exercised, no follow-ups refill; the owners only read the list's end and added items
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no refill and no `follow-ups-prune`
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -4711,6 +4721,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -5018,6 +5029,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: helped, 2 owner fires (P1 near call 47, P3 near call 56), and neither owner made a chain of three single lookups after it
   - runner-any-project 2026-12-28: helped, 1 fire (P2, after call 45, at about 205k); the later lookups went out in batches or beside other work, with no chain of three single ones
   - forms-tree-trade-trial-9 2026-12-28: helped, 1 `lookup-chain` fire (after call 48); later independent lookups came in pairs (calls 50 and 51, 54 and 55, 62 and 63, 64 and 65), and no chain of three followed
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -5254,6 +5266,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, no gap or check of the run waited on the `token-report` shard; the matches are the file's name in greps and edits
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -5573,6 +5586,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -5832,6 +5846,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: helped, the same 2 fires, no later chain and so no second fire
   - runner-any-project 2026-12-28: helped, the same fire, and no later chain
   - forms-tree-trade-trial-9 2026-12-28: helped, the same fire; no later chain came up to fire it again
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -6064,6 +6079,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -6296,6 +6312,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -6527,6 +6544,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -6758,6 +6776,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -7085,6 +7104,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: no effect, C5 started its first recall run in the background and polled in calls of at most 170 s, but sent up to three polls in one message, and two whole-context rewrites followed (397k, finding 1)
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no `english-helper-recall` run
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -7313,6 +7333,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -7541,6 +7562,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -7769,6 +7791,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -7995,6 +8018,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -8221,6 +8245,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, the owners' leaves ran in the foreground, and never more than the cap of 8
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -8447,6 +8472,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -8672,6 +8698,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -8898,6 +8925,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -9334,6 +9362,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -9612,6 +9641,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -9830,6 +9860,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: no effect, 2 `guard-long-read` fires in C8: after the first (a page) it read the whole page with `limit: 335`; after the second (a saved output) it went on with greps
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no `guard-long-read` fire and no subagents
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -10046,6 +10077,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -10261,6 +10293,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -10272,7 +10305,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that start more test-running leaves than may run at once: whether the leaf with the most files starts in the first wave, and how long the last wave runs with one leaf alone
 - **Harm:** a large leaf started early that depends on a cluster a smaller leaf settles, so it stops on a blocker or redoes work
 - **Probe:** `phase-owner: bash /unit-worktree -- add C\d+ C\d+ C\d+/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - lean-tests-trim-language 2026-12-15: not exercised, probe matched nothing
   - hygiene-dedupe-engine 2026-12-15: not exercised, probe matched nothing
@@ -10473,6 +10506,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, 8 leaves under a cap of 8, all in one wave
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no leaves
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -10683,6 +10717,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, no leaf rewrote tests; C2 and C4 stopped on code and claims (finding 2)
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -10893,6 +10928,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -11114,6 +11150,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -11333,6 +11370,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -11535,6 +11573,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -11776,6 +11815,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -11975,6 +12015,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, no leaf and no engine reading changed; the match is about test fixtures without a folder
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -12196,6 +12237,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, the store version did not rise, its file only moved
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -12394,6 +12436,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -12592,6 +12635,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -13020,6 +13064,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -13267,6 +13312,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -13474,6 +13520,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, no owner past 150k made 10 one-search turns in a row (P1 made about 7, calls 43 to 49)
   - runner-any-project 2026-12-28: not exercised, trigger not met: P2 made about six lookup turns in a row past 180k (calls 39 to 45), about 170k weighted, under both limits
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -13663,6 +13710,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -13852,6 +13900,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, every recording named its test files
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -14293,6 +14342,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -14643,6 +14693,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, C2's `engine-diff` copied the parent checkout's record and computed no base
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -14821,6 +14872,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -15247,6 +15299,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -15575,6 +15628,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -15814,6 +15868,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -16071,6 +16126,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -16221,6 +16277,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -16371,6 +16428,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, the pack has no *Machine stops* section
   - runner-any-project 2026-12-28: not exercised, the pack has no *Machine stops* section, and the long waits have a cause in the heavy-run log
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no retro pack was made
+  - cache-folders-listed-by-git 2026-12-28: not exercised, no *Machine stops* section, and the heavy lock was waited on for only 0.2 min
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -16521,6 +16579,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, no owner wrote a foreign-word fence
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -16672,6 +16731,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: no effect, nobody ran `--lints`; P3 added code and went straight to the full `verify`, which failed on two lint jobs, one of which `--lints` would have shown
   - runner-any-project 2026-12-28: helped, `--lints` caught `lint test git` in P2 (51 s) and `lint runner edge` in P3 (114 s), and no scoped or full check then failed on a lint; P3's full `verify` failed on a test that `--lints` does not run (finding 4)
   - forms-tree-trade-trial-9 2026-12-28: not exercised, `verify -- --changed` ran once (call 68), without `--lints`, and passed
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -16946,6 +17006,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, no owner timed or excused a test file; the match is text in a handoff
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, the rows added to `test-cost-allow.tsv` are for new tests that run whole sample projects, not for a file found over budget in a full run
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -17141,6 +17202,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, no recording step named a test that a full `verify` then failed on
   - runner-any-project 2026-12-28: not exercised, trigger not met: neither test that failed a full `verify` had been recorded in its phase before it
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no `test-doc-reads -- --write`
+  - cache-folders-listed-by-git 2026-12-28: not exercised, trigger not met: the full `verify` passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -17291,6 +17353,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -17747,6 +17810,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -17989,6 +18053,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -18152,6 +18217,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -18269,6 +18335,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -18399,6 +18466,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -18513,6 +18581,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -18730,6 +18799,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, the match is script text; no agent copied a checkout to run a repo script without `tsx`
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -18833,6 +18903,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -19183,6 +19254,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, no list of examples to ask an engine about; the matches are any scratch script
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, no owner sorted a long list of examples by hand
   - runner-any-project 2026-12-28: not exercised, no list of examples was sorted
+  - cache-folders-listed-by-git 2026-12-28: not exercised, trigger not met: no list of examples was sorted
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -19194,7 +19266,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that commit and then run the full `verify`: whether they send it in the same message as the commit, and whether that commit failed or was refused
 - **Harm:** a turn added to phases whose commit would have passed, with no refused commit avoided
 - **Probe:** `phase-owner: bash /^npm run verify(?! -- )/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - solver-truth-check 2026-12-24: not exercised, its trigger was not met: P2's commit (call 33) had returned before its full `verify` (call 37)
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
@@ -19281,6 +19353,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no plain full `verify`; call 69 ran `verify -- --since main` after a commit that passed
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -19376,6 +19449,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -19471,6 +19545,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -19566,6 +19641,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -19661,6 +19737,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -19795,6 +19872,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -19974,6 +20052,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -20064,6 +20143,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: no effect, the warning reached all three owners, and P2 still put `| tail …;` between checks after it (calls 43 and 44)
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: no effect, the warning came with call 20, and call 64 still put `;` between `npm test`, its log's `tail` and `grammar-rows -- --check`, though redirected and with the exit codes printed; it cost nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -20215,6 +20295,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, trigger not met: P3 calls 42 and 48 joined a commit to a piped named test, and those tests had passed
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no commit joined to a piped test
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -20363,6 +20444,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-214 End the last building cluster with the landing and the closing text
 
@@ -20447,6 +20529,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-215 Send a warned owner's last cluster straight to the full verify
 
@@ -20574,6 +20657,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -20658,6 +20742,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, the owners piped `--summaries` of one or two pages into `grep` or `head`, and printed none whole
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-219 Tell the runner-git warning's reader to chain the full verify after the check
 
@@ -20899,6 +20984,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -20978,6 +21064,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-224 Give a leaf's engine-diff a timeout inside its prompt cache
 
@@ -21056,6 +21143,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: no effect, C2's one `engine-diff` moved at 175 s and was waited for in calls of at most 170 s with no rewrite, but 4 `long-turn` fires and 5 rewrites (1.20M) followed messages of several waits (finding 1); the third exercised run in a row with no effect, but `git revert 278751bda` conflicts (`runner/src/hooks/guard-wait-loop.mjs`, `scripts/lib/test-doc-reads.json`, and `scripts/hooks/procedure-at-edit.mjs` and its test, which moved to `runner/src/hooks/`), so the fix stays
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no leaves
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -21180,6 +21268,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -21374,6 +21463,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -21469,6 +21559,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -21608,7 +21699,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** runs of `npm run full-check` that reach `read-records`: whether the check takes about 40 minutes in place of 52, and the least free memory while it runs
 - **Harm:** a recorder that runs out of memory or is stopped, so that the check is `not run`; tests that fail while recorded only because four run at once; or another story's checks held up beside it
 - **Probe:** `bash /npm run (?:-s )?full-check(?! -- --(?:blame|save-passes|help))/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - full-check-age 2026-12-26: not exercised, no `npm run full-check` ran: the matched calls only write text that names it
   - shared-adjective-then-genitive 2026-12-26: not exercised, probe matched nothing
@@ -21663,6 +21754,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, nobody ran `full-check`
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, nobody ran `full-check`; the match is a search of its files
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: helped, `read-records` took 17 min at 4 jobs, beside another story's builds, in place of 52; the least memory available was 8.7 GB, and the check finished with no job stopped
 
 ### OPT-238 Name the solver's tests at a parser edit
 
@@ -21762,6 +21854,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -21824,6 +21917,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-241 Grep a message's old words before rewording it
 
@@ -21947,6 +22041,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, no owner was compacted
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-243 Nudge a long scratch script to the background
 
@@ -22035,6 +22130,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -22093,6 +22189,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, the owners recorded their tests before each scoped check
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, the owners recorded their changed tests themselves
   - runner-any-project 2026-12-28: not exercised, the owners recorded their changed tests before their checks, and the gate refused no phase
+  - cache-folders-listed-by-git 2026-12-28: not exercised, the owner recorded its tests itself (calls 22 and 28), and the full `verify` passed
 
 ### OPT-246 Copy the next cluster's declarations into the handoff
 
@@ -22185,6 +22282,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no probe scripts of that kind
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-248 Warn before npm writes through a linked node_modules
 
@@ -22240,6 +22338,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, `npm install` ran only in copies of `runner/` outside the checkout (P3, P4), with no linked `node_modules`
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, no package was added; the matches are the text of `init` and its sample
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-249 End a cut test footer with the count and one rerun of every failing file
 
@@ -22293,6 +22392,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-250 Warn an install in a scratch tree that the run worktree lacks the package too
 
@@ -22346,6 +22446,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-251 Say at a leaf's start that the baseline stopped early
 
@@ -22399,6 +22500,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, no leaf ran and no baseline stopped early
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, no leaf ran and no baseline stopped early
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -22449,6 +22551,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, no baseline stopped at `tsc`; the matches are edits that name `npm-ci.mjs`
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, no baseline stopped at `tsc`; the match is the text of an edit
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-253 Time both sides of a pair at the same moment
 
@@ -22498,6 +22601,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -22545,6 +22649,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, no `verify` failed on a cite
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -22592,6 +22697,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-256 Say at a full verify that the truth check has not run on this solver
 
@@ -22669,6 +22775,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, no baseline stopped at `tsc`; the matches are edits that name `npm-ci.mjs`
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, no baseline stopped at `tsc`; the match is the text of an edit
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -22715,6 +22822,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-259 Nudge a recording of every test to the background
 
@@ -22758,6 +22866,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, every recording named its files or used `--since`
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, no owner recorded every test
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -22797,6 +22906,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-261 Read engine-diff before the other long checks start
 
@@ -22836,6 +22946,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, no solver check ran
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, P3 ran `engine-diff` beside the solver's claims and the sweep, and took nothing back
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-262 Warn when a call writes a git commit into a script
 
@@ -22871,6 +22982,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: helped, the `git-commit` warning reached P2 as it wrote `runner/src/lib/sample-project.ts`, which commits in a temporary repo; the owner read `COMMITTERS`, added the file with that reason as its like rows have, and no `verify` failed on `main-commit-scan.test.ts`
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no script that writes a commit
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-263 Have a one-off script check its own setup first
 
@@ -22928,6 +23040,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-265 Bound a stress run by the last run's pace
 
@@ -22962,6 +23075,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, no stress run
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-266 Print one section of any page with outline --section
 
@@ -22996,6 +23110,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, one search for one section of a meta page (P1 call 66)
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
 
@@ -23061,6 +23176,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-269 Nudge a scratch script started behind &
 
@@ -23091,6 +23207,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-270 Have a claim's writer read it back against its sentence
 
@@ -23144,6 +23261,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-272 Take a fixed fault's workaround out of the stories that cite it
 
@@ -23172,6 +23290,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-273 Start a scratch search or solver at its smallest size
 
@@ -23199,6 +23318,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, P3's scratch probes ran for a set time, with no size that grows
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-274 Join unit-worktree add to what follows with && and start the leaf later
 
@@ -23225,6 +23345,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-275 List the old words a forms retie leaves behind
 
@@ -23249,6 +23370,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-276 Say how to stop a call moved to the background
 
@@ -23273,6 +23395,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, P3 let the backgrounded check finish, since it needed the result
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, no agent stopped a call that had moved to the background
   - runner-any-project 2026-12-28: not exercised, P3 let the backgrounded `verify` finish, since it needed the result
+  - cache-folders-listed-by-git 2026-12-28: not exercised, the owner let the backgrounded check finish, since it needed the result
 
 ### OPT-277 Warn an edit of the closed roots to write the grammar sets again
 
@@ -23297,6 +23420,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, nobody edited `src/closed-roots.ts`; the match is a search
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-278 Try several planner goals at once, each with a time limit
 
@@ -23321,6 +23445,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-folder 2026-12-28: not exercised, probe matched nothing
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-279 Measure first when a measurement can end the story
 
@@ -23345,6 +23470,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no Done item that a measurement ends
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-280 Time each side of a comparison in fresh processes
 
@@ -23369,6 +23495,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no timings compared
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-281 Count the claims not compared yet on one line of a check
 
@@ -23391,6 +23518,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no leaves
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-282 List the sentences with no claim without trying any
 
@@ -23413,6 +23541,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, nobody looked for sentences with no claim
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no search for sentences with no claim
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-283 Stamp the claims a reader's brief lists in one call
 
@@ -23435,6 +23564,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: helped, 3 stampings (P1 call 71, P2 calls 47 and 50), each by `--confirm-claims --brief DIR` with no ids gathered
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, claims were stamped (call 19, 327 ids in one call), but from the retie's list, with no reader's brief
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-284 Let a build time the claims with no pass kept
 
@@ -23457,6 +23587,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no build timed
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-285 Size a cluster with the tests its new refusals break
 
@@ -23478,6 +23609,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, no owner sized a cluster that makes a shared function refuse more
   - runner-any-project 2026-12-28: not exercised, no cluster was outgrown by tests that a new refusal broke
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no refusal added
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-286 Name --unclaimed where grammar-rows --claims is described
 
@@ -23498,6 +23630,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no `grammar-rows -- --claims`
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-287 Deliver the idea-folder rules to an owner writing a sorted idea
 
@@ -23517,6 +23650,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, call 67 only touched up an idea already in `root-cause/`, through a script, and the hook did not give the section
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-288 Have leaves print a shared brief with cat
 
@@ -23534,6 +23668,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: helped, the 10 leaves printed the shared brief with `cat`, and no leaf's transcript holds a worktree's `AGENTS.md`
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no leaves
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-289 Put the facts every leaf opens first in a shared brief
 
@@ -23551,6 +23686,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no leaves
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-290 Warn an owner to give a kept cluster to a leaf
 
@@ -23566,6 +23702,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no unit worktrees
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-291 Name the stored-hashes test in the pinned-lines warning
 
@@ -23581,6 +23718,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, none of those files edited
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-292 verify --changed --lints names the tests that import the change
 
@@ -23594,6 +23732,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- --changed --lints/`
 - **Status:** trial
 - **Runs:**
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-293 BUILD_JOBS_AT_ONCE keeps a build to a few jobs at once
 
@@ -23607,6 +23746,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /BUILD_JOBS_AT_ONCE/` or `report /memory guard|mem-guard/i`
 - **Status:** trial
 - **Runs:**
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-294 Warn when an exit line is added to a guarded log
 
@@ -23620,6 +23760,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /npm run (?:-s )?(?:build|verify)[^\n]*>[^\n]*echo "?exit[^\n]*>>/`
 - **Status:** trial
 - **Runs:**
+  - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-295 Record and compare some tests with full-check --only
 
