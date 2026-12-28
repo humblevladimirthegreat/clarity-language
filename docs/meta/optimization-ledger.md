@@ -22624,3 +22624,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- --claims\s*(?:\d?>|\||;|$)/`
 - **Status:** deferred: a later retro finds another owner that ran grammar-rows -- --claims over every page to learn which sentences have no claim
 - **Runs:**
+
+### OPT-287 Deliver the idea-folder rules to an owner writing a sorted idea
+
+- **Tier:** unattended
+- **Applied:** 2026-12-28, `1bc0b792f`, `tips-from_follow-ups-refill-2026-12-25.md` #2 (sketch 2)
+- **Cause:** in `follow-ups-refill-2026-12-25` the owner wrote a root-cause idea (call 16) without `ideas.md#folder-and-links`, which says which folder an idea goes in: only `task=move-document` tagged it (medium confidence; the owner found the folder unaided)
+- **Change:** `docs/meta/procedures/ideas.md` (*Folder and links*: `edits=` globs for `docs/backlog/ideas/root-cause/` and `docs/backlog/ideas/agent-created/`, so the edit-time hook delivers the section)
+- **Expected:** no measured saving; an idea goes in the right folder the first time, for about 600 tokens per owner that writes one
+- **Watch:** phase owners that write an idea in `root-cause/` or `agent-created/`: whether the edit-time hook gave them *Folder and links*, and whether the idea was in the right folder or had to be moved
+- **Harm:** the section given to owners that only touch up an idea already in its folder, with nothing in it they needed
+- **Probe:** `phase-owner: edit docs/backlog/ideas/root-cause/*.md` or `phase-owner: edit docs/backlog/ideas/agent-created/*.md`
+- **Status:** trial
+- **Runs:**
