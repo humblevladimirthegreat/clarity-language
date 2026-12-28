@@ -245,7 +245,12 @@
   "runner/src/hooks/deny-merge-main.test.ts": {
     "hash": "d07c9ab05381",
     "reads": [
-      "package.json",
+      ".runner/project-added.json",
+      ".runner/project.json",
+      "runner/src/lib/project-settings.ts",
+      "runner/src/lib/settings-defaults.ts",
+      "runner/src/lib/settings-questions.ts",
+      "runner/src/lib/this-project.ts",
       "tsconfig.json"
     ],
     "tracked": true
