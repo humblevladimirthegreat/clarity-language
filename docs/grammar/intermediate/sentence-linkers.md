@@ -28,7 +28,7 @@ Page shape read by code:
 Sections named by data:
 - #continue-x-overview: 1 rejection, 16 grammar row cites (src/grammar/)
 - #past-a-period: 1 rejection, 6 discourse slot cells, 35 grammar row cites (src/grammar/)
-- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 81 grammar row cites (src/grammar/)
+- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 84 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sentence-linkers.md
 -->

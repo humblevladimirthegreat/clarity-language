@@ -21,7 +21,7 @@ Sections named by data:
 - #can-and-cant: 3 grammar row cites (src/grammar/)
 - #ability: 2 construction homes, 1 rejection, 2 interpreter classes, 2 frame keys, 21 grammar row cites (src/grammar/)
 - #can-xa: 20 grammar row cites (src/grammar/)
-- #can-be-role-ability: 1 construction home, 23 grammar row cites (src/grammar/)
+- #can-be-role-ability: 1 construction home, 24 grammar row cites (src/grammar/)
 - #can-t-xe-xo-xu: 14 grammar row cites (src/grammar/)
 - #ability-fallback: 1 construction home, 2 rejections, 3 overlay rows, 2 interpreter classes, 2 frame keys, 46 grammar row cites (src/grammar/)
 - #intention-adverbs: 6 grammar row cites (src/grammar/)
