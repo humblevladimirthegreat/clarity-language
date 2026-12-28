@@ -75,6 +75,12 @@ Parts, in order: Part 1, Lists, sets and ranks; Part 2, What a word points back 
 
 **Files:** `src/grammar/feelings/core.ts`, `src/interpret/translate-condition-items.ts`, `src/interpret/translate.ts`, `src/interpret/translate-aside.ts`, `src/interpret/translate-phrase-hooks.ts`, `src/interpret/translate-sake.ts`
 
+## Dropped
+
+- 2026-12-24 (`prose-claims-trial`, phase 3): the solver doesn't match an adjective before its noun with the same one after it: already fixed. After `glelazem zazozon vowurol.`, `zazozon gelazem.` and `zazozon gelazem vowurol.` are both *yes* (`reading.mjs probe`, 2026-12-28).
+- 2026-12-25 (`solver-truth-rest`, phase 3): an aside on the kind word of *every* leaves the whole sentence out: already fixed. After `zual godozel g(zodozer vezuvel) vowurol. zazozon godozel.`, `zazozon vowurol.` is *yes*, and nothing is left out.
+- 2026-12-25 (`solver-truth-rest`, phase 5): after `zazozon vowurol hruwul el vozuyel.` ? `zazozon vozuyel.`: the parser rejects the sentence (`hookSameRole`), so the log was empty and the answer *unknown* came from that.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason
