@@ -327,14 +327,14 @@ export const WARNINGS = [
       }),
     text:
       "solver-long-checks: the solver's long checks run at once in the background, never one after another in the foreground. While the engine code or " +
-      "the claims still change, try only the claims a round changed, with `npm run claims -- --solver --only PAGE#ID…`. Once the engine code " +
-      "is final, start `npm run sweep -- --diff > tmp/scratch/sweep-diff.txt 2>&1` and `npm run claims -- --solver > tmp/scratch/claims.txt 2>&1`, " +
-      "each in its own call with `run_in_background`, and go on with the tests, records and commit: neither takes a heavy slot. A word test of its " +
-      "own (`npm run word-test > tmp/scratch/word-test.txt 2>&1`) goes after the claims in their call. When the story runs the full laws or the " +
-      "full truth check, start both once the tests pass, in one background call " +
+      "the claims still change, try only the claims a round changed, with `npm run claims -- --solver --only PAGE#ID…`. Before a cluster's " +
+      "commit, run `npm run word-test -- --jobs 4` (about 30 s and 4.5 GB, so in a call of its own) and those `--only` claims on the sections it touched. " +
+      "Only once both are clean and the engine code is final, start `npm run sweep -- --diff > tmp/scratch/sweep-diff.txt 2>&1` and `npm run claims -- --solver > tmp/scratch/claims.txt 2>&1`, " +
+      "each in its own call with `run_in_background`, and go on with the tests, records and commit: neither takes a heavy slot. When the story runs the full laws or the " +
+      "full truth check, start both once the tests pass too, in one background call " +
       "(`npm run solver-laws -- --jobs 9 > tmp/scratch/laws.txt 2>&1; npm run truth-check > tmp/scratch/truth.txt 2>&1`), and write the records " +
       "meanwhile. While a later cluster or phase will still change the solver, run neither whole: only `truth-check -- --rows ID…` and " +
-      "`solver-laws -- --sentences FILE` on what the change touches, with a line in the handoff (`docs/meta/truth-check.md#truth-run`). Read the claims, the word test, the laws and the truth check before the full `verify`, each by the summary line in its own log, since a " +
+      "`solver-laws -- --sentences FILE` on what the change touches, with a line in the handoff (`docs/meta/truth-check.md#truth-run`). Read the claims, the laws and the truth check before the full `verify`, each by the summary line in its own log, since a " +
       "completion notice gives the exit code of the call's last command alone, and an `echo` or `tail` after a failed check makes that 0. " +
       "Collect the sweep with `npm run sweep -- --wait` before " +
       "the phase ends. In a phase after the story's first, add `--base HEAD` to the sweep and start it before the cluster's commit: the diff " +
