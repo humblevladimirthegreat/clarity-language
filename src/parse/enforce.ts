@@ -40,6 +40,7 @@ import {
   Vocative,
   HostedB,
   isLexWordPayload,
+  IslandOpen,
   JoinB,
   JoinD,
   JoinG,
@@ -442,7 +443,10 @@ export function diagnoseParseError(input: IToken[], error: unknown, inventory: F
   if (opening >= 0) throw new ConstructionError("sameRoleSides", tokens.slice(opening, opening + 2).map((token) => token.image).join(" "));
   // Every other host takes the `/b/` or stand-in right after it, so a failure there is an amount or a factor; a
   // check-back (`yel yaol.`) is a turn of its own: nothing follows its polar word (polar-inventory.md#check-backs).
-  raiseFailure(["slotlessHost", "checkBackBody"], tokens, at);
+  // After a verb list with no join the parser goes on to look for an island ({@link openVerbList}), so there the list is
+  // the fault.
+  const openList = openVerbList(tokens, at);
+  if (openList < 0 || openList >= at) raiseFailure(["slotlessHost", "checkBackBody"], tokens, at);
   // *Respectively* (`wubam`) sits only right before a join word (list-structure.md#respectively), one that closes a
   // list: the parser stops at a `wubam` whose adjective join has no items (`wubam glal zalazun vowurol.`).
   const pairing = tokens.findIndex((token, i) => tokenMatcher(token, WPairing) && (i === at || !isAny(tokens[i + 1] ?? token, PAIRING_JOINS)));
@@ -486,16 +490,14 @@ export function diagnoseParseError(input: IToken[], error: unknown, inventory: F
   };
   const slot = PHRASE_SLOTS.find((s) => s.join !== JoinV && failAt > 0 && isAny(tokens[failAt]!, s.heads));
   if (slot) sideBySide(failAt, slot);
-  // A verb list must close with a join right after its last verb (joins.md#right-close). The parser may stop anywhere
-  // from the list's first verb on, so find the first list that does not close, from a verb that goes on a list.
-  for (let c = 0; c < tokens.length; c += 1) {
-    if (!tokenMatcher(tokens[c]!, V) || !isVerbListAt(tokens.slice(0, c)) || verbListCloses(tokens, c)) continue;
-    const apart = joinPartedFrom(tokens, c);
+  // A verb list must close with a join right after its last verb (joins.md#right-close).
+  if (openList >= 0) {
+    const apart = joinPartedFrom(tokens, openList);
     if (apart) throw new ConstructionError("verbJoinApart", apart.image);
-    let verb = c - 1;
+    let verb = openList - 1;
     while (verb > 0 && !isAny(tokens[verb]!, [V, JoinV])) verb -= 1;
-    if (verb === c - 1 && tokenMatcher(tokens[verb]!, JoinV)) sideBySide(c, PHRASE_SLOTS.find((s) => s.join === JoinV)!);
-    throw new ConstructionError("joinlessRun", `${tokens[verb]!.image}${verb === c - 1 ? "" : " …"} ${tokens[c]!.image}`);
+    if (verb === openList - 1 && tokenMatcher(tokens[verb]!, JoinV)) sideBySide(openList, PHRASE_SLOTS.find((s) => s.join === JoinV)!);
+    throw new ConstructionError("joinlessRun", `${tokens[verb]!.image}${verb === openList - 1 ? "" : " …"} ${tokens[openList]!.image}`);
   }
   // The unpicked marker before a join that is no tie of a phrase list (`wohevem thoem`, knowing.md#when-unsure).
   for (const i of [at, at - 1]) if (i >= 0) enforceUnpickedJoinAt(tokens, i);
@@ -560,6 +562,21 @@ function afterLastVerb(tokens: IToken[], from: number): number {
   while (tokens[at] && !tokenMatcher(tokens[at]!, VPlainEnd)) at += 1;
   at += 1;
   return tokens[at] && tokenMatcher(tokens[at]!, HostedB) ? at + 1 : at;
+}
+
+/**
+ * The first verb that goes on a list no join closes, or -1. The parser may stop anywhere from the list's first verb on.
+ * A list whose next item is an island the parser read past (`at`, where it stopped) is no fault of the parse: with no
+ * join after the island, `enforceOnePerRole` refuses it (scope-islands.md#scope-islands).
+ */
+function openVerbList(tokens: IToken[], at: number): number {
+  const stop = at < 0 ? tokens.length : at;
+  return tokens.findIndex((token, c) => {
+    if (!tokenMatcher(token, V) || !isVerbListAt(tokens.slice(0, c)) || verbListCloses(tokens, c)) return false;
+    let island = afterLastVerb(tokens, c);
+    while (tokens[island] && !isAny(tokens[island]!, [IslandOpen, V, JoinV, Period])) island += 1;
+    return !(island < stop && tokenMatcher(tokens[island]!, IslandOpen));
+  });
 }
 
 /** From a verb on a list, the list's last verb has a `/v/` join right after it. */

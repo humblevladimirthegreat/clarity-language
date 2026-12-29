@@ -12336,7 +12336,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "15461925c8b2",
+    "hash": "127fb3c8263d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -12469,7 +12469,7 @@
     "tracked": true
   },
   "src/parse/scope.test.ts": {
-    "hash": "55f0429bdb30",
+    "hash": "23c65b0f4451",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

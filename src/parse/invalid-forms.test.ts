@@ -601,6 +601,10 @@ describe("invalid forms", () => {
       ["zazozon vowurol { hogugem vehohel } thomam val.", "verbJoinApart", "thomam"],
       ["zazozon vowurol { hogugem dodozel } val.", "verbJoinApart", "{ … }"],
       ["zazozon vowurol veruvol { hogugem vehohel }.", "joinlessRun", "vowurol veruvol"],
+      ["zazozon vowurol veruvol thahum blarl zalazun vozumul.", "joinlessRun", "vowurol veruvol"],
+      ["zazozon veruvol vun thahum blarl zalazun vozumul.", "joinlessRun", "veruvol vun"],
+      ["zazozon vowurol veruvol { hogugem vehohel } vam wamezem.", "wNoHost", "wamezem"],
+      ["zazozon vowurol veruvol { hogugem vehohel } vam thevum blugorum grugel blahelan.", "slotlessHost", "grugel blahelan"],
     ];
     for (const [text, rejection, detail] of blamed) {
       assert.throws(() => parse(text, tables), (error: unknown) => {
