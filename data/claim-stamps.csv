@@ -178,8 +178,8 @@ fill-ask-jobs.md#when,4cabd3cef6bb,agent,2026-12-27,"To ask which day, night or 
 fill-ask-jobs.md#why,a05b6c96fbe0,agent,2026-12-25,The third row asks for a condition in the same way: `yel tho
 fill-ask-roles.md#blank-in-dependent,4dfea13f3514,agent,2026-12-27,"`derl` (*whether*) is itself question-like, so its blank bel"
 fill-ask-roles.md#blank-in-dependent,8bd51c9b07a4,agent,2026-12-27,"Under a statement, `derl` plus a blank is a [reported questi"
+firm-soft.md#act-for-now,48cef3334079,agent,2026-12-29,"With no body, `yer.` asks about what was just said, as `yel."
 firm-soft.md#act-for-now,7dff9bdacbd8,agent,2026-12-27,`-r` goes on all four act vowels:
-firm-soft.md#act-for-now,e15a1d9c565a,agent,2026-12-27,"With no body, `yer.` asks about what was just said, as `yel."
 firm-soft.md#firm-or-soft-act,9b7bb07b3af1,agent,2026-12-27,"Every turn with a body states, asks, commands, or forbids, a"
 firm-soft.md#firm-or-soft-act,ffee35f058ee,agent,2026-12-25,"In the same way, `yul vowurol.` (*Don't walk.*) forbids the "
 for-a-sake.md#attachment-sites,37355d851c90,agent,2026-12-27,"For several sakes, write several `/ɡ/` or `/th/` words (`guw"
@@ -367,6 +367,7 @@ joins.md#right-close,1ed83514a4c9,agent,2026-12-27,"Two nouns in the same role, 
 joins.md#unspecified-member-r-phrase,124e4fc40d63,agent,2026-12-27,"On a `/z/`, `/d/` or `/b/` join, `-x` goes after `-r` only."
 joins.md#unspecified-member-r-phrase,18169428a4d8,agent,2026-12-27,"When the sentence lists acts too, nobody else does any of th"
 joins.md#unspecified-member-r-phrase,52a16bb3c3ea,agent,2026-12-27,Here `-r` goes only on a join with one vowel (`a` / `o` / `e
+joins.md#unspecified-member-r-phrase,7bce07a4ff7d,agent,2026-12-29,"With `a` it's some member of the list, and with `u` it's a l"
 joins.md#unspecified-member-r-phrase,cb15b5adaeaf,agent,2026-12-25,The other two vowels work the same way on a menu and on a ra
 knowing.md#follow-up-endings-may,0aa55f7b0b90,agent,2026-12-27,"MAY goes on a yes/no question too, a sentence that starts wi"
 knowing.md#may,22e16530bc67,agent,2026-12-27,"A noun or a name, such as *five dogs* or *Alazun*, has no jo"
@@ -404,7 +405,7 @@ list-verbs.md#list-verbs,139de5a2df83,agent,2026-12-27,"The four single vowels a
 list-verbs.md#list-verbs,4c1a4d569b9b,agent,2026-12-27,"A list verb's stem is only its join vowel, so `-r` can't poi"
 list-verbs.md#list-verbs,629f96823fa9,agent,2026-12-27,"List verbs are ordinary content verbs, with one difference: "
 list-verbs.md#list-verbs,a717f3b67ff8,agent,2026-12-27,"Ageben makes each of these moves a verb: first letter `v`, t"
-list-verbs.md#list-verbs,a8af29f8ff94,agent,2026-12-27,After `ven` the peanuts are the only pick.
+list-verbs.md#list-verbs,d8adfa6dbe8a,agent,2026-12-29,After `ven` the peanuts are the only pick.
 locative-relations.md#locative-relations,508ffe444d9b,agent,2026-12-28,An adjective in the list goes right after the landmark it de
 locative-relations.md#locative-relations,89efec1166ac,agent,2026-12-28,Only an adjective such as `gelazem` goes on a later landmark
 locative-relations.md#locative-relations,91e96dff3f8e,agent,2026-12-29,"A hook and a relation root take their landmark the same way,"
@@ -443,8 +444,8 @@ more-occasions.md#ranked-with-listed-occasions,4807c4111932,agent,2026-12-27,"Ea
 more-occasions.md#ranked-with-listed-occasions,8fd2117f4884,agent,2026-12-27,One occasion before `huol` is the last resort: the claim cou
 more-occasions.md#ranked-with-listed-occasions,a6ca29ba8241,agent,2026-12-25,On `/w/` the same words limit the next adjective (`wuol` / `
 more-occasions.md#unspecified-member-r,04bab57c5a7c,agent,2026-12-27,"`-r` goes only on a restrictor with one vowel, so a two-vowe"
-more-turn-words.md#doubled-act,02bf23f8fc32,agent,2026-12-27,"With no body, a doubled question word presses about what was"
 more-turn-words.md#doubled-act,5eb1b1ccfab4,agent,2026-12-25,Both words take the same ending: **`yom yom`** is an insiste
+more-turn-words.md#doubled-act,76b9e1e8616e,agent,2026-12-29,"With no body, a doubled question word presses about what was"
 more-turn-words.md#every-pair,7004568acf42,agent,2026-12-27,"`yul yel` puts the prohibition first, so it forbids and only"
 more-turn-words.md#stacked-acts,1cee1f300f07,agent,2026-12-27,"A pair whose first word states, commands or forbids needs a "
 more-turn-words.md#stacked-acts,2ab941357fe0,agent,2026-12-27,"When its first word asks, a pair with no body asks about wha"
@@ -860,6 +861,7 @@ word-endings.md#abstract-m,705153b37e26,agent,2026-12-27,"`oveme`, the face root
 word-endings.md#abstract-m,73e13b9b0614,agent,2026-12-27,A root with no published abstract has no `-m` word at all.
 word-endings.md#greeting,f0e7443cd311,agent,2026-12-25,"Since the greeting doesn't name the other person, it works t"
 word-reach.md#boxes,ec8c84c1d631,agent,2026-12-28,What stops at the braces is the binder inside them: in `zazo
+word-reach.md#earlier-covers-later,10a6d26406fc,agent,2026-12-29,So swapping two such words changes what you say.
 word-reach.md#past-the-period,97fe6740585e,agent,2026-12-27,"In `yalazun. zawan vowurol.` *Alazun! You walk.*, the second"
 word-reach.md#reach-sizes,323219f3ed41,agent,2026-12-27,"Here `blarl` points to the next sentence, so the *every* phr"
 word-reach.md#reach-sizes,52bb45a60c06,agent,2026-12-28,"In the same way a `u` list join works on its list, `/w/` on "

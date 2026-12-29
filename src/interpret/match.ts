@@ -679,7 +679,8 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
  * act may be a kind of X's (`widen`'s heads), so without the lexicon *something other* fits no act.
  */
 function leftUnnamed(query: Extract<Term, { kind: "list" }>, target: Term, state: State): boolean {
-  if (!unnamedMember(query) || target.kind === "blank") return false;
+  // Nobody named is *some others* (`zurx`), which asks for more than one.
+  if (!unnamedMember(query) || query.values["plural"] || target.kind === "blank") return false;
   // *Something else* is something too; a list's own members are claims of their own.
   if (target.kind === "list") return !query.members.length && unnamedMember(target);
   const { lexicon } = state.options;

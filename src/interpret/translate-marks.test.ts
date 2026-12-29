@@ -204,3 +204,35 @@ it("what possibly covers is not claimed, and leaves a denial be (scope-islands.m
   await check("zazozon hogugem godozel. zual godozel vowurol.", { "zazozon godozel.": "unknown", "zazozon vowurol.": "unknown" });
   for (const said of ["zazozon hogugem vowurol.", "zual gogozel hogugem vowurol. zazozon gogozel."]) assert.equal(await clashed(`${said} zazozon vowurol vul.`), false, said);
 });
+
+describe("marks: which of a new noun and another word covers the other (word-reach.md#earlier-covers-later)", () => {
+  /** Whether each order answers the other: the tighter one says the looser. */
+  const oneWay = async (tighter: string, looser: string): Promise<void> => {
+    await check(tighter, { [tighter]: "yes", [looser]: "yes" });
+    await check(looser, { [looser]: "yes", [tighter]: "unknown" });
+  };
+
+  it("*always* and a say word before the noun may take another one each time", async () => {
+    await oneWay("zodozel hual vowurol.", "hual zodozel vowurol.");
+    await oneWay("zazozon dodozel hual vayebel.", "zazozon hual dodozel vayebel.");
+    await oneWay("zazozon vowurol ael blohahal hwuvam.", "zazozon vowurol hwuvam ael blohahal.");
+    await oneWay("zodozel hwuvol vowurol.", "hwuvol zodozel vowurol.");
+  });
+
+  it("*never* and a ban before the noun take in every one", async () => {
+    await oneWay("hal zodozel vowurol.", "zodozel hal vowurol.");
+    await oneWay("zazozon vowurol hwuvum ael blohahal.", "zazozon vowurol ael blohahal hwuvum.");
+  });
+
+  it("each of two say words is asked about by itself", async () => {
+    await check("zagebel vowurol hwovum hwuvam.", { "zagebel vowurol hwuvam.": "yes", "hwuvam zagebel vowurol.": "yes", "zagebel vowurol hwovum.": "yes", "hwovum zagebel vowurol.": "unknown" });
+  });
+
+  it("a name and a title take no part, and a question with no noun there asks for no order", async () => {
+    await check("hual zazozon vowurol.", { "zazozon hual vowurol.": "yes" });
+    // `aen` makes the walk and its lake the title of an act (proper-names.md#titled-phrases).
+    await check("zazozon vowurol hwuvam aen blohahal.", { "zazozon vowurol aen blohahal hwuvam.": "yes" });
+    await check("zazozon vowurol hwuvam ael blohahal.", { "zazozon vowurol hwuvam.": "yes" });
+    await check("hual zodozel vowurol.", { "zodozel vowurol.": "yes" });
+  });
+});

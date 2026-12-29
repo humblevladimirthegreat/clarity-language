@@ -842,6 +842,7 @@ export const grammar = {
     { cite: { anchor: "firm-soft.md#act-for-now", quote: "With no body, `yer.` asks about what was just said, as `yel.` does: *Just checking?* or *Wait, really?*" }, works: "zazozon vowurol. ….", fill: [{ roles: ["act"], set: "parser.JOIN_SERIES", root: "orExactlyOne", endings: ["resume"] }, { roles: ["act"], set: "parser.JOIN_SERIES", root: "orExactlyOne", endings: ["concrete"] }] },
     { cite: { anchor: "firm-soft.md#act-for-now", quote: "With no body, `yer.` asks about what was just said, as `yel.` does: *Just checking?* or *Wait, really?*" }, works: "….", fill: [{ roles: ["act"], set: "parser.JOIN_SERIES", root: "orExactlyOne", endings: ["resume"] }, { roles: ["act"], set: "parser.JOIN_SERIES", root: "orExactlyOne", endings: ["concrete"] }] },
     { cite: { anchor: "firm-soft.md#act-for-now", quote: "With no body, `yer.` asks about what was just said, as `yel.` does: *Just checking?* or *Wait, really?*" }, given: "yel zazozon vowurol. …. yuol.", follows: "zazozon vowurol vul.", fill: [{ roles: ["act"], set: "parser.JOIN_SERIES", root: "orExactlyOne", endings: ["resume"] }, { roles: ["act"], set: "parser.JOIN_SERIES", root: "orExactlyOne", endings: ["concrete"] }] },
+    { cite: { anchor: "firm-soft.md#act-for-now", quote: "With no body, `yer.` asks about what was just said, as `yel.` does: *Just checking?* or *Wait, really?*" }, untestable: "That `yer.` sounds like *Just checking?* or *Wait, really?*: how a question sounds is nothing the solver could answer from." },
   ],
   summaries: {
     texts: [

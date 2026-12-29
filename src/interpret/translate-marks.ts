@@ -23,6 +23,8 @@
  *   by the clause list.
  * - **Only the gist after a hinge** (`thahum blarm`, stand-in-vowels.md#stand-in): `gist`. A reading that carries it
  *   does not answer a question about the whole link, and one that does not carry it answers one about the gist.
+ * - **Which of two words covers the other** (word-reach.md#earlier-covers-later): `looser(R, W)` or `tighter(R, W)` for a new noun
+ *   and *always*, *never* or a say word ({@link orders}). A looser reading does not answer a question on the tighter one.
  * - **What an action taken again involves** (`zalazun vazozor`, *does the same with Azozon*,
  *   resume-sense.md#resuming-in-a-different-role): `involving(E)`, so that *does too* does not say it.
  * - **Whose now** (as-of.md#as-of): `asof(H)` for the snapshot a clause or its stances are measured from, and `would(H)`
@@ -37,7 +39,7 @@ import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { rowOf } from "./classes.js";
 import { throughAntecedent } from "./steps.js";
-import { ZONE_INTENTIONS, claimTerms, elsewhere, name, termDetails } from "./translate-helpers.js";
+import { ZONE_INTENTIONS, claimTerms, elsewhere, name, over, seamVowelOf, str, termDetails } from "./translate-helpers.js";
 import { leftOpen } from "./translate-closed.js";
 import { exceptionsTo, resumedDetails } from "./translate-links.js";
 import { stageOf } from "./translate-phase.js";
@@ -119,8 +121,14 @@ export const closedMark = (place: string): string => `closed(${place})`;
 const GIST = "gist";
 /** Whether a mark is a {@link closedMark}, which only a question on what follows asks for. */
 export const isClosing = (mark: string): boolean => mark.startsWith("closed(");
-/** Whether a mark is a hinge's gist, which no question asks for: whoever says the whole says the gist too. */
-export const isGist = (mark: string): boolean => mark === GIST;
+/** Whether no question asks for a mark itself: a hinge's gist and an order ({@link orders}), which are compared with what the question says instead ({@link fallsShort}). */
+export const isCompared = (mark: string): boolean => mark === GIST || /^(looser|tighter)\(/.test(mark);
+/**
+ * Whether a statement's mark says that its claim is less than the question's, `asked` the question's marks: a hinge's
+ * gist to a question on the whole, and the looser of two orders to one that has the tighter. Whoever says more says the
+ * less too.
+ */
+export const fallsShort = (mark: string, asked: ReadonlySet<string>): boolean => (mark === GIST ? !asked.has(GIST) : mark.startsWith("looser(") && asked.has(mark.replace("looser", "tighter")));
 
 /** Whether a stand-in says its sentence is the whole content: one on `-rl`, or one that stands for what was said. */
 const saysWhole = (l: Link): boolean => l.kind === "standInBack" || l.values?.["ending"] === ENDING.standInLocked;
@@ -199,10 +207,10 @@ export function unclaimedNow(tr: Translator, claim: Claim, ctx: Ctx): { holder: 
 /**
  * Whether a statement's mark keeps an atom of it from a question that lacks the mark: `would(H)` and `possible` any atom,
  * since nobody claims it, and `asof(H)` one that is no plain claim (`residue(T)`, `want(H, T)`), since its word is measured
- * from that snapshot and the question's from now. A `gist` keeps the same atoms, a hinge's link among them, from a
- * question on the whole; the two sentences it links are claimed all the same.
+ * from that snapshot and the question's from now. A mark that {@link fallsShort} keeps the same atoms, a hinge's link
+ * among them, from the question that asks more; the two sentences a hinge links are claimed all the same.
  */
-export const shifts = (mark: string, plain: boolean): boolean => mark.startsWith("would(") || mark === POSSIBLE || (!plain && (mark.startsWith("asof(") || isGist(mark)));
+export const shifts = (mark: string, plain: boolean): boolean => mark.startsWith("would(") || mark === POSSIBLE || (!plain && mark.startsWith("asof("));
 
 /** What a channel says of how you know: which one it is, and how strong the evidence is. */
 const channelMarks = (f: Frame): (string | undefined)[] => {
@@ -213,6 +221,33 @@ const channelMarks = (f: Frame): (string | undefined)[] => {
 /** PLAN's `-m`: the steps are worked out, which neither a direction nor a plan with its backups ready says of itself. */
 const stepsMark = (f: Frame): string | undefined =>
   ZONE_INTENTIONS[f.key] === "plan" && f.values["ending"] === ENDING.abstract && !(f.details ?? []).length ? "steps(plan)" : undefined;
+
+/**
+ * A new noun beside *always*, *never* or a say word, where the one said first covers the other
+ * (word-reach.md#earlier-covers-later). The two orders have one term, so a mark tells them apart, `looser(R, W)` or
+ * `tighter(R, W)`, R the noun's role and W the word: *always, a dog walks* may be another dog each time, so it does not say that one dog
+ * always walks, and *you may walk by a lake* does not say that there is a lake you may walk by. Under *never* and a ban
+ * it is the other way round: that one dog never walks leaves the others open.
+ */
+function orders(reading: Reading): string[] {
+  /** Whether a word denies what it covers; undefined for a word that is none of the three. */
+  const denies = (f: Frame): boolean | undefined => {
+    if (f.family === "say") return seamVowelOf(f, "answer") === VOWEL.close;
+    if (f.key !== "lexReading:restrictor" || f.values["ending"] !== ENDING.concrete) return undefined;
+    return f.values["series"] === SERIES.everythingBut ? false : f.values["series"] === SERIES.and && !f.occasions?.length ? true : undefined;
+  };
+  return reading.frames.flatMap((word) => {
+    const bars = denies(word);
+    if (bars === undefined) return [];
+    return reading.frames.flatMap((f) => {
+      if (f.key !== "slot:newMember" || !f.hosted) return [];
+      const before = over(reading, f, word);
+      if (!before && !over(reading, word, f)) return [];
+      const role = CLAIM_ROLES.find((r) => reading.claim.roles[r] && ofTerm(reading.claim.roles[r]).includes(f.hosted!));
+      return [`${before === bars ? "looser" : "tighter"}(${role ? memberText("form.roleLetter", role) : frontText(HOSTED)},${str(word.words[0]!.raw)})`];
+    });
+  });
+}
 
 /** The marks of a reading's words, `own` the channel on your own claim. */
 function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own: Frame | undefined): string[] {
@@ -252,6 +287,7 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
   return [
     ...(ctx.deny ? [] : [...leftOpen(tr, reading), ...wholeContents(tr, reading)]).map(closedMark),
     ctx.deny || !hingeGist(reading) ? undefined : GIST,
+    ...orders(reading),
     ...tr.visited.flatMap((v) => termsOf(tr, v).flatMap(joinMark)),
     // *Not at X* leaves open where they are, and *somewhere else* does not.
     elsewhere(reading.claim) && "elsewhere",

@@ -25,7 +25,7 @@ import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPerson
 import { plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
-import { asMember, claimMemberLists, collective, contentKind, eventPart, memberList, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
+import { asMember, claimMemberLists, collective, contentKind, eventPart, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { detailNumber, hedgeOf, isNameInstance, marginOf, wordValue, type NumberValue } from "./value.js";
@@ -1227,6 +1227,13 @@ export class Translator {
    * a list's own is `M`, and each member's claim is a template over the set.
    */
   members(reading: Reading, said: Claim, ctx: Ctx, lists = claimMemberLists(said, reading), set?: BesideSet): void {
+    // What is chosen as one has its things written, and no claim of each.
+    const pick = solePick(said);
+    if (pick) {
+      this.write(pick);
+      const ls = this.term(pick, placeIn(said, pick), ctx);
+      pick.members.forEach((_, j) => this.facts.add(`member(${ls},${this.member(said, pick, j, ctx)},${j + 1}).`));
+    }
     if (!lists.size) return;
     // A word that points back at a list stands for it, so each member is said in the word's own place.
     const claim = claimTerms(said, false).reduce((c, t) => (lists.has(throughAntecedent(t)) ? replaceTerm(c, t, throughAntecedent(t)) : c), said);
