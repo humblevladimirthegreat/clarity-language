@@ -13,7 +13,7 @@
     "engine"
   ],
   "kind": "root-cause",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Has the row that writes a marker over part of the times also say which marker holds it, so that the solver keeps no list of wrappers beside the rows.
@@ -75,3 +75,5 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run round-trip -- --check`
 - `npm test`
 - `npm run verify -- --changed`
+
+**Audit:** moved to review: its `areas` name only `engine` and leave out `language`, which owns `src/grammar/`: the story adds a field to the rows that write a marker, and a build check that fails a row without it, a major change by `backlog.md#areas`. Its kind rules and its effort hold.
