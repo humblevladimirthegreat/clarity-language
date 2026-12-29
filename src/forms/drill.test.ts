@@ -11,7 +11,7 @@ import { readData } from "../repo-paths.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { realizeViews } from "../round-trip/round-trip.js";
 import { codeTables, respellerInventory } from "./code-respell.js";
-import { cycleOf, heldBackMembers, measureSets, ownPartMembers, partIndex, tradedInventory, writtenMembers } from "./drill-sets.js";
+import { cycleOf, heldBackMembers, measureSets, ownPartMembers, partIndex, tradedInventory, withEndingMoves, writtenMembers } from "./drill-sets.js";
 import { brokenPrefixStem, compareLines, drillContext, drillSet, forward, movedTables, resultLine, resultLines, verdictOf, wordTrade } from "./drill.js";
 import { defaultFormInventory, jobOfFormIn } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellText, type Inventory } from "./respell.js";
@@ -32,6 +32,8 @@ function concreteNamedTraded(): Inventory {
   const [concrete, named] = [onEnding("", ENDING.concrete), onEnding("", ENDING.named)];
   return { name: "concrete and named traded", words: new Map(), senses: new Map(), slots: { ending: new Map([[concrete, named], [named, concrete]]) } };
 }
+
+const capital = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
 
 /** The same trade by its jobs, for a text as it reads after it. */
 const CONCRETE_NAMED: JobTrade = ["parser.WORD_ENDING_CONSTRUCTIONS", "concrete", "named"];
@@ -127,6 +129,15 @@ describe("forms drill", () => {
       return `accept d-NAME.CITE.about[${onuren} | ${alazun}] | z-←${azozon}.instance | b-Azozo-x-${alazun} | d-NAME.OPAQUE["Eden"]`;
     };
     assert.equal(forward(span(ENDING.named), text, trade, to), span(ENDING.concrete));
+  });
+
+  it("moves the join of a name's label with its dictionary compound's stem", () => {
+    const to = withEndingMoves(concreteNamedTraded(), defaultFormInventory());
+    const text = written("zalazun thoheleboran vudurul.");
+    const [name, compound] = [written("zalazun"), written("thoheleboran")];
+    const [nameMoved, compoundMoved] = [written("zalazul", CONCRETE_NAMED), written("thoheneboral", CONCRETE_NAMED)];
+    const gloss = (z: string, th: string): string => `accept z-${capital(z.slice(1))} | th-${capital(th.slice(2))} | v-departure`;
+    assert.equal(forward(gloss(name, compound), text, wordTrade(text, to), to), gloss(nameMoved, compoundMoved));
   });
 
   it("leaves a gloss's English labels alone, though one is spelled as a word of the text the trade respells", () => {

@@ -18,7 +18,7 @@ export const cli = defineCli({
       name: "input",
       variadic: true,
       optional: true,
-      help: "digits, e.g. 2381 or '555,1234': each chunk and the roots whose consonants spell it, ranked;\nor Ageben words, e.g. 'zudozol dabedol varuvel': the digits each word spells",
+      help: "digits, e.g. 2381 or '555,1234': each chunk and the roots whose consonants spell it, ranked;\nor Ageben words, e.g. 'zodozel dabedal vowurol': the digits each word spells",
     },
   ],
   exits: { 1: "with --check, a cell is empty" },

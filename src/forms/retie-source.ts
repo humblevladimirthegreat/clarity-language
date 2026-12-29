@@ -21,8 +21,8 @@
  *   stretch between two signs by itself, and a word left beside other Ageben is listed (lone-words.ts).
  * - **A truth rule's pattern** (`{A} {P} th(yel {B} {Q}).`), by its words, one inside an aside too, and the ending a gap
  *   gives its word (`{P:v:thul}`).
- * - **Endings in a row's message** (`takes -l / -m / -r`) or in a word group's phrase (``no `-n` ``), which carry no tag,
- *   by the word endings.
+ * - **Endings in a row's message** (`takes -l / -m / -r`), in a word group's phrase (``no `-n` ``) or in a test's title
+ *   (`a join -l as no blank`), which carry no tag, by the word endings.
  * - **A foreign payload in a row** (`d<onuren>`) that repeats an Ageben word of its own claim or pair (`d[onuren]`), as
  *   that word ({@link LiteralReader.repeatedBeside}); any other keeps its letters.
  *
@@ -45,7 +45,7 @@ import type { WordGroup, WordSlot } from "../grammar/types.js";
 import { WORD_GROUPS } from "../grammar/word-groups.js";
 import { quotesOf } from "./moved-text.js";
 import { respellWitness, WitnessRecord } from "./witness.js";
-import { followNamesInPage, listOldNameLabels, nameMoves, respellHints, respellMarkdownForms, respellWords, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
+import { followNamesInPage, listOldNameLabels, listSyllables, nameMoves, respellHints, respellMarkdownForms, respellWords, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
 import { endingMoves, endingSpellings, listStrayEndings, respellBareEndings } from "./bare-endings.js";
 import { type Reading, readingOf, GAP_RE, respellLoneWords, namesForm, CODE_WORDS, ENGLISH_HOOKS } from "./lone-words.js";
 
@@ -70,6 +70,8 @@ const SHORT_HOOK_RE = /^[aeou][ln]$/; // form: the shape of such a name in code,
 /** A payload with a role letter before it that a text leaves open at its end (`gwedovonal bl<`), up to the gap that fills it. */
 const OPEN_PAYLOAD_RE = /(?<![A-Za-z])((?:gl|bl|th|[a-z])[~@^]*([<[(]))[^<>[\]()`]*$/; // form: a word's front, as PAYLOAD_RES has it
 const CLOSERS: Readonly<Record<string, string>> = { "<": ">", "[": "]", "(": ")" };
+/** The functions whose first argument is a title. */
+const TITLED_RE = /^(?:describe|it|test)(?:\.\w+)?$/;
 /** A field that holds jobs. */
 const JOB_FIELD_RE = /^(?:job|jobs|notJobs|kind|id)$/;
 /** The fields of a grammar row whose text names endings bare. */
@@ -305,6 +307,13 @@ class LiteralReader {
     return parent.parent.properties.some((one) => ts.isPropertyAssignment(one) && one !== parent && ts.isStringLiteralLike(one.initializer) && this.readings.get(one.initializer)?.kind === "ageben" && whole(one.initializer.text).includes(whole(value)));
   }
 
+  /** Whether a literal is the title of a suite or a test (`it("marks a join -l as no blank", …)`) of a file that holds Ageben, where `-l` is an ending and no option of a command. */
+  isTitle(literal: SourceLiteral): boolean {
+    const node = this.nodes.get(literal.index);
+    const call = node?.parent;
+    return isTestFile(this.file) && this.holdsAgeben && call !== undefined && ts.isCallExpression(call) && call.arguments[0] === node && TITLED_RE.test(call.expression.getText(this.tree));
+  }
+
   /**
    * Whether a test's literal that is one ending alone (`"l"`) is that ending: a word beside it, in the same call, list or
    * object, ends in it (`tag("zwal", "l")`, `{ raw: "azozon", ending: "n" }`).
@@ -487,7 +496,10 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
     const quoted = quotedIn(literal, value, field);
     if (quoted !== undefined) {
       place.value = quoted;
-      if (quoted !== value) place.local.push({ from: value, to: quoted, index: 0 });
+      if (quoted !== value) {
+        place.local.push({ from: value, to: quoted, index: 0 });
+        listAt(place, listSyllables(value, ctx));
+      }
       place.settled = true;
       continue;
     }
@@ -522,17 +534,18 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       const isOwn = isTest || isGrammar || !SHORT_HOOK_RE.test(value.trim());
       const ageben = reading ? (reading.kind === "ageben" && isOwn) || (reading.kind === "spelledSo" && reader.byContext(literal, reading.words)) || reader.usedBeside(literal, value) : rewritableClass(text, isTest, ctx, ctx.source) !== undefined;
       const kept: FormsRetieLine[] = [];
+      if (isTest || isGrammar) {
+        const stray: FormsRetieLine[] = [];
+        listStrayEndings(text, ctx, 0, stray);
+        listed(stray);
+      }
       if (ageben) {
         respelled = respellQuotedWords(text, text.includes("…") ? { ...ctx, gap: reader.gapHolds(literal) } : ctx, moved, kept);
         listed(kept);
       } else {
-        if (isTest || isGrammar) {
-          const stray: FormsRetieLine[] = [];
-          listStrayEndings(text, ctx, 0, stray);
-          listed(stray);
-        }
         if (!reading || value.includes("«")) respelled = respellLoneWords(text, ctx, isTest ? 2 : isMessage ? 3 : 4, moved, kept, 0, text, isTest || isGrammar);
         listed(kept);
+        if (reader.isTitle(literal)) respelled = respellBareEndings(respelled, ctx, moved);
         const probe: FormsRetieChange[] = [];
         respellWords(respelled === text ? text : "", ctx, 0, probe);
         // In a text no grammar reads whole, an English word is English.

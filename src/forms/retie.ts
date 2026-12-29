@@ -36,8 +36,8 @@ import { ENDING } from "../grammar/jobs.generated.js";
 /** How a line of the dry run weighs: `blocking` stops `--write`, `warning` and `review` are read after it. */
 export type FormsRetieLevel = "blocking" | "warning" | "review";
 
-/** One line of the dry run about a place in a text. */
-export type FormsRetieLine = { level: FormsRetieLevel; index: number; text: string; detail: string };
+/** One line of the dry run about a place in a text; `isSyllable` for a syllable of a moved word, named alone. */
+export type FormsRetieLine = { level: FormsRetieLevel; index: number; text: string; detail: string; isSyllable?: true };
 
 /** One respelling: `from` at `index` in the text before, written `to`. */
 export type FormsRetieChange = { from: string; to: string; index: number };
@@ -513,8 +513,13 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
     return Math.min(oldStarts[row]! + index - newStarts[row]!, (oldStarts[row + 1] ?? input.length + 1) - 1); // fallback: the last line ends the text
   };
   changes.push(...derived.fixes.map((fix) => ({ ...fix, index: placed(fix.index) })));
-  lines.push(...derived.reviews.map(({ index, text, reason }): FormsRetieLine => ({ level: "review", index: placed(index), text, detail: reason })));
+  lines.push(...derived.reviews.map(({ index, text, reason }): FormsRetieLine => ({ level: "review", index: placed(index), text, detail: reason, isSyllable: true })));
   return { text: derived.text, changes, lines };
+}
+
+/** The syllables that a text names alone of a word `ctx` moves in it (*zon* beside `azozon`), listed for a text that is moved as what it quotes and so is not walked. */
+export function listSyllables(text: string, ctx: FormsRetieContext): FormsRetieLine[] {
+  return respellMarkdownForms(text, ctx).lines.filter((line) => line.isSyllable);
 }
 
 /** Where each line of a text starts. */
@@ -524,13 +529,13 @@ const capitalized = (word: string): string => word.charAt(0).toUpperCase() + wor
 
 /**
  * The English names the respelled words move, old to new (`zazozon` → `zazozol` gives `Azozon` → `Azozol`): a name's
- * English is the name as spelled, on every page, so it moves with the word. Empty unless the map moves the `named`
- * ending. The language's own name and an English word spelled like a name stay (`NOT_NAMES`, lint/stale-names.ts).
+ * English is the name as spelled, on every page, so it moves with the word: with the `named` ending, and with a
+ * dictionary compound's join. The language's own name and an English word spelled like a name stay (`NOT_NAMES`, lint/stale-names.ts).
  */
 export function nameMoves(changes: readonly FormsRetieChange[], ctx: FormsRetieContext): Map<string, string> {
   const names = new Map<string, string>();
-  const named = ctx.moved.get(`parser.WORD_ENDING_CONSTRUCTIONS.${ENDING.named}`);
-  if (!named) return names;
+  const kept = spellingUnder("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named, ctx.source.inventory);
+  const named = ctx.moved.get(`parser.WORD_ENDING_CONSTRUCTIONS.${ENDING.named}`) ?? { from: kept, to: kept };
   for (const [word, next] of new Map(changes.map((change) => [change.from, change.to]))) {
     const parsed = tryParseWord(word, ctx.source);
     if (!parsed || (parsed.ending !== ENDING.named && parsed.ending !== ENDING.nameInstance)) continue;
@@ -541,7 +546,8 @@ export function nameMoves(changes: readonly FormsRetieChange[], ctx: FormsRetieC
     else if (family.kind === "x" && family.xFamily === "compound") stem = stemOf(word, ctx.source);
     if (stem === undefined || NOT_NAMES.has(capitalized(stem + named.from))) continue;
     // A dictionary compound's stem moves with its join, so the new name is spelled on the new word's stem.
-    names.set(capitalized(stem + named.from), capitalized((stemOf(next, ctx.tree) ?? stem) + named.to));
+    const [name, moved] = [capitalized(stem + named.from), capitalized((stemOf(next, ctx.tree) ?? stem) + named.to)];
+    if (moved !== name) names.set(name, moved);
   }
   return names;
 }

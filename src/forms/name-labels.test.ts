@@ -32,6 +32,12 @@ describe("name labels", () => {
     );
   });
 
+  it("respells a label on a dictionary compound's stem with the stem, also where the named ending stays", () => {
+    const stems = new Map([["ohelebora", "ohenebora"]]);
+    assert.equal(respellNameLabels("th-Oheleboran | b-Azozo-x-Oheleboran | z-Azozon", "n", "l", stems), "th-Oheneboral | b-Azozo-x-Oheneboral | z-Azozol");
+    assert.equal(respellNameLabels("th-Oheleboran | z-Azozon", "n", "n", stems), "th-Oheneboran | z-Azozon");
+  });
+
   it("writes a gloss's names as the code tables label them and back, under an in-process trade", () => {
     const [code, spelled] = [written("z-Azozon | d-←Onuren.instance"), `z-Azozo${CONCRETE} | d-←Onure${CONCRETE}.instance`];
     assert.equal(codeNameLabels(spelled, traded), code);

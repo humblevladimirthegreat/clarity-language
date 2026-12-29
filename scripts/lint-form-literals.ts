@@ -10,6 +10,9 @@
 // list is a finding in every file of `src/` and `scripts/`, the engine folders or not, with the same marker: a class or a
 // group of two or more, in a literal or in the text given to `RegExp`. So is one ending alone that a pattern wants at the
 // end (`/ln$/`, `/x.*l(?=x?$)/`).
+// A regular expression of the engine folders or the truth check that spells a closed word (`/ (?:xul|vuorn) /`) is a
+// finding too, with the same marker: a word the word grammar reads as no root's, or as an overlay's sense form after its
+// role letter. A member is a part of such a word, so the literal check above does not see one, nor does it read a pattern.
 // A template literal that puts an ending's letters right after a root, a stem, a form or a name (`${root}n`) writes the
 // ending by its letter, and is a finding in the same files and the site's (`.vitepress`), with the same marker. What is
 // put in is known by its name in the code (`oldRoot`, `root.form`), so minutes (`${min}m`) are none.
@@ -27,10 +30,14 @@ import ts from "typescript";
 import { defineCli } from "../src/define-cli.mjs";
 import { defaultFormInventory, type FormInventory, membersByJob } from "../src/forms/inventory.ts";
 import { blockSpans, fillWordGrammar } from "../src/forms/word-blocks.ts";
+import { tryParseWord } from "../src/parse/try-parse.ts";
+import { posPrefix } from "../src/parse/written-forms.ts";
 import { isViteTemp } from "./lib/vite-temp.ts";
 
 /** The folders of engine code: the spelling boundary, the parser, the reader and solver, the realizer and the round trip. */
 export const ENGINE_DIRS = ["src/forms", "src/parse", "src/interpret", "src/realize", "src/round-trip"];
+/** The folders whose regular expressions may spell no closed word: the engine's, and the truth check, which reads the rows' patterns by their words. */
+export const PATTERN_DIRS = [...ENGINE_DIRS, "src/truth-check"];
 /**
  * The shortest member length checked, set from the false matches (a literal that equals a member but names no form: an
  * English word, a job name, an ordinal suffix). Measured 2026-12-17 over the engine folders: length 3, 49 matches, none
@@ -54,7 +61,8 @@ const cli = defineCli({
     "Fails on a string literal in engine code (src/parse, src/interpret, src/realize, src/round-trip) that equals a\n" +
     "member of a spelling set, outside the inventories, generated files and tests, and on a regular expression under\n" +
     "src, scripts or the site's .vitepress, tests included, that names word endings by their letters (`/[lr]$/`, `/ln$/`), or a template literal there that\n" +
-    "writes one after a root, a stem, a form or a name (`${root}n`), unless its line carries `// form: <reason>`; prints each finding as `file:line: form-literal: message`.",
+    "writes one after a root, a stem, a form or a name (`${root}n`), and on a regular expression of the engine or src/truth-check\n" +
+    "that spells a closed word (`/ xul /`), unless its line carries `// form: <reason>`; prints each finding as `file:line: form-literal: message`.",
   flags: {
     "min-length": {
       type: "string",
@@ -68,7 +76,7 @@ const cli = defineCli({
   exits: { 0: "no finding, or --counts", 1: "a finding; each is listed on stdout", 2: "a bad argument" },
 });
 
-export type Finding = { file: string; line: number; value: string; sets: string[]; marker?: "bare" | "letter" | "stale" | "endings" | "written" };
+export type Finding = { file: string; line: number; value: string; sets: string[]; marker?: "bare" | "letter" | "stale" | "endings" | "written" | "word" };
 
 /** Every member of every set of `inventory`, with the sets (as `set.job`) that spell it. */
 export function spellingMembers(inventory: FormInventory): Map<string, string[]> {
@@ -216,7 +224,37 @@ export function endingFindings(file: string, source: string, spellings: ReturnTy
   return out;
 }
 
-/** Every such finding under `root`'s `dirs`, tests included. */
+/** Whether the word grammar reads `letters` as a closed word: one built on no root, or an overlay's sense form after its role letter. */
+function isClosedWord(letters: string, members: ReadonlyMap<string, readonly string[]>): boolean {
+  const word = tryParseWord(letters);
+  if (word === undefined) return false;
+  return word.family.kind !== "content" || (members.get(letters.slice(posPrefix(word).length))?.some((id) => id.startsWith("overlay.")) ?? false); // fallback: a root's word, which spells no member
+}
+
+/** The closed words of three letters or more that one source file's regular expressions spell, in a literal or in the text given to `RegExp`. */
+export function patternWordFindings(file: string, text: string, members: ReadonlyMap<string, readonly string[]>): Finding[] {
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const lines = text.split("\n");
+  const out: Finding[] = [];
+  const visit = (node: ts.Node, inRegExp: boolean): void => {
+    if (ts.isRegularExpressionLiteral(node) || (inRegExp && (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)))) {
+      const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line;
+      const words = MARKER.exec(lines[line]!)?.[1]!.trim() ? [] : [...node.text.matchAll(/(?<![A-Za-z\\])[a-z]{3,}(?![A-Za-z])/g)].map((match) => match[0]);
+      for (const value of new Set(words)) if (isClosedWord(value, members)) out.push({ file, line: line + 1, value, sets: [], marker: "word" });
+    }
+    const isRegExp = (ts.isNewExpression(node) || ts.isCallExpression(node)) && ts.isIdentifier(node.expression) && node.expression.text === "RegExp";
+    ts.forEachChild(node, (child) => visit(child, inRegExp || isRegExp));
+  };
+  visit(sf, false);
+  return out;
+}
+
+/** Every such finding under `root`'s `dirs`, tests left out. */
+export function patternWords(root: string, members: ReadonlyMap<string, readonly string[]>, dirs: readonly string[] = PATTERN_DIRS): Finding[] {
+  return dirs.flatMap((dir) => [...sourceFiles(resolve(root, dir))].flatMap((path) => patternWordFindings(relative(root, path).split(sep).join("/"), readFileSync(path, "utf8"), members)));
+}
+
+/** Every finding of {@link endingFindings} under `root`'s `dirs`, tests included. */
 export function endingLists(root: string, inventory: FormInventory = defaultFormInventory(), dirs: readonly string[] = ENDING_DIRS): Finding[] {
   const spellings = endingSpellings(inventory);
   return dirs.flatMap((dir) =>
@@ -299,6 +337,8 @@ export function report(findings: readonly Finding[]): string[] {
       ? `${f.file}:${f.line}: form-literal: a letter written outside a generated block (\`${f.value}\`); name the generated rule of its form table (src/forms/word-blocks.ts), or mark the line \`// form: <reason>\``
       : f.marker === "endings"
       ? `${f.file}:${f.line}: form-literal: \`${f.value}\` names word endings by their letters; name them by job (\`endsOn\`, \`endingPattern\`, src/forms/word-endings.ts), or mark the line \`// form: <reason>\``
+      : f.marker === "word"
+      ? `${f.file}:${f.line}: form-literal: a pattern spells the closed word \`${f.value}\`; write it by its jobs (\`memberText\`, src/forms/set-jobs.ts; \`onEnding\`, src/forms/word-endings.ts), or mark the line \`// form: <reason>\``
       : f.marker === "written"
       ? `${f.file}:${f.line}: form-literal: \`${f.value}\` after a \`\${…}\` writes a word ending by its letters; write it by job (\`onEnding\`, src/forms/word-endings.ts), or mark the line \`// form: <reason>\``
       : f.marker === "stale"
@@ -336,7 +376,7 @@ function main(): void {
     return;
   }
   const minLength = flags["min-length"] === undefined ? MIN_LENGTH : Number(flags["min-length"]);
-  const { lines, code } = formLiteralsOutput([...formLiterals(root, members, minLength), ...endingLists(root)]);
+  const { lines, code } = formLiteralsOutput([...formLiterals(root, members, minLength), ...endingLists(root), ...patternWords(root, members)]);
   for (const line of lines) console.log(line);
   process.exitCode = code;
 }

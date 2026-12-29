@@ -106,6 +106,16 @@ describe("respellSourceForms by the kind of literal", () => {
     });
   });
 
+  it("lists a syllable that a row's quote names alone, which its page lists too", () => {
+    const [old, next] = [before("«azozon»"), after("«azozol»")];
+    const quoteOf = (word: string): string => `a listener hears \`${word}\` stop at the end of *zo${old.at(-1)}*`;
+    const quotes = { page: () => quoteOf(next), message: () => undefined };
+    const row = (quote: string): string => `const cite = { anchor: "phonology.md#word-edges", quote: "${quote}" };`;
+    const { text, lines } = respellSourceForms(row(quoteOf(old)), "src/grammar/x.ts", ctx, NAMES, quotes);
+    assert.equal(text, row(quoteOf(next)));
+    assert.deepEqual(lines.map((line) => line.text), [`*zo${old.at(-1)}*`]);
+  });
+
   it("moves a word that starts with a capital, kept, in a text that is Ageben, and leaves English around a name", () => {
     const capital = (text: string): string => text.replace(/\^./g, (mark) => mark[1]!.toUpperCase());
     const line = (sentence: string) => `const row = { same: [["${sentence}", "x"]] };`;
@@ -411,6 +421,23 @@ describe("respellSourceForms on text that repeats a form elsewhere", () => {
   it("lists the English-spelled hook that a row line a test quotes sets beside another hook, and none that English sets there", () => {
     const { lines } = respellSourceForms(`const held = ["${before("form «on» / «en» = as-said | job asSaid")}", "come on / off the page"];`, "src/x.test.ts", ctx);
     assert.deepEqual(lines.map((line) => line.text), [before("«on»")]);
+  });
+
+  it("moves a bare ending in a test's title, and leaves an option of a command", () => {
+    const title = (ending: string): string => `it("marks a join -r as a blank, and a join -${ending} as none", () => {`;
+    moves("src/x.test.ts", [
+      [title(CONCRETE), title(NAMED)],
+      ['  read("«zazozon vowurol.»", ["ls -l", "cb"]);', '  read("«zazozol vowuron.»", ["ls -l", "cb"]);'],
+      ["});", "});"],
+    ]);
+    const count = `it("matches wc -${CONCRETE} for a trailing newline", () => {});`;
+    moves("src/x.test.ts", [[count, count]]);
+  });
+
+  it("lists an ending after a payload in a test, though the literal is one word", () => {
+    const { text, lines } = respellSourceForms(`assert.equal(isWord("z<Sam>${NAMED}"), true);\nassert.equal(isWord("z<Sam>"), "${before("«zazozon»")}");`, "src/x.test.ts", ctx);
+    assert.ok(text.includes(`"z<Sam>${NAMED}"`));
+    assert.deepEqual(lines.map((line) => line.text), [`z<Sam>${NAMED}`]);
   });
 
   it("moves the bare endings of a word group's phrases", () => {

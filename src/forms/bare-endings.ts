@@ -39,6 +39,16 @@ export function respellBareEndings(text: string, ctx: FormsRetieContext, changes
   });
 }
 
+/** The bare endings of a page's link texts (`[-l](/pronouns#a-new-one)`, `[Resume with -r](/pronouns#resume-r)`), which carry no code span and so no tag. */
+export function respellLinkEndings(page: string, ctx: FormsRetieContext, changes: FormsRetieChange[]): string {
+  return page.replace(/(?<=\[)[^[\]`\n]+(?=\]\()/g, (label, index: number) => {
+    const own: FormsRetieChange[] = [];
+    const next = respellBareEndings(label, ctx, own);
+    changes.push(...own.map((change) => ({ ...change, index: index + change.index })));
+    return next;
+  });
+}
+
 /** The bare endings of a dictionary row's note, and the parts of a join written as its series and its ending (`set join a+n as verb`), as the map moves each. */
 export function respellNote(text: string, ctx: FormsRetieContext): string {
   const [endings, series] = [endingMoves(ctx), movesOf(SERIES, ctx)];

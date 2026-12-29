@@ -1,11 +1,12 @@
 // Pairs of truth rules (docs/meta/truth-check.md#truth-pairs): every two rules, one inside the other or one sentence after the
 // other, with the truth the two give together. No parser, reader or solver has a part in a truth.
 import { invariant } from "../assert.js";
-import { memberText } from "../forms/set-jobs.js";
-import { endingPattern } from "../forms/word-endings.js";
+import { memberText, type MemberJob } from "../forms/set-jobs.js";
+import { endingPattern, onEnding } from "../forms/word-endings.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { membersOf } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
+import type { Ending } from "../parse/types.js";
 import { FIRST_SEATS, fillPattern, gapsOf, isOneSentence, type FiledRule } from "./rules.js";
 import { GAPS, type Gap, type Truth } from "./truth.js";
 import { rangesOf, rightAnswer, type Phrase, type Said, type Seats } from "./world.js";
@@ -47,8 +48,15 @@ const SAME_ROLE_ROW = "token.sameRole";
 /** The row of a sentence after *except*, which "takes out only the people or things it names" (`hooks.md#discourse-hooks`), so whom a closed list shuts out it does not name. */
 const EXCEPT_ROW = "hook.except";
 
+/** A join on an ending, each by its job (`ul`), and with a role letter before it, a join word as the rules' patterns spell it (`xul`). */
+const joinOn = (join: MemberJob<"parser.JOIN_SERIES">, ending: Ending): string => onEnding(memberText("parser.JOIN_SERIES", join), ending);
+const joinWord = (letter: MemberJob<"form.roleLetter">, join: MemberJob<"parser.JOIN_SERIES">, ending: Ending): string => `${memberText("form.roleLetter", letter)}${joinOn(join, ending)}`;
+
 /** What opens a remark that something goes against a plan or a report. */
-const REMARK = " uom ";
+const REMARK = ` ${memberText("parser.HOOK_EXTRA_NOUN", "contraryTo")} `;
+
+/** The word that denies a list of acts, after it (`vul`). */
+const DENIES_LIST = joinWord("verb", "not", ENDING.concrete);
 
 /** The rows of the lists that add their items and of those that deny them. */
 const AND_ROW = "joinSeries.and";
@@ -199,9 +207,10 @@ function pointingBack({ rule: { says, truth } }: FiledRule, gap: Gap, sort: Phra
   return { truth: { all: [own!, ...rest.map((part) => (names(part, gap) ? renamed(part, gap, other) : part))] }, also };
 }
 
-/** A hinge with its clause in the next sentence, and the one whose clause is a reason. */
-const HINGE = / blarl /;
-const BECAUSE = / thahum blarl /;
+/** The word that takes the next sentence as its clause (`blarl`), a hinge with it, and the hinge whose clause is a reason (`thahum blarl`). */
+const NEXT_CLAUSE = `${memberText("form.roleLetter", "extraNoun")}${memberText("form.wordMark", "hosted")}${joinOn("and", ENDING.standInLocked)}`;
+const HINGE = new RegExp(` ${NEXT_CLAUSE} `);
+const BECAUSE = new RegExp(` ${memberText("form.roleLetter", "stance")}${memberText("overlay.clauseHinge", "because")} ${NEXT_CLAUSE} `);
 
 /** The sentence of an outer rule with an inner rule's phrase in one of its gaps, its members in the order they are said, and the truths it may have; undefined where the words would not keep together. */
 function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, phrase: RulePhrase, inTextOrder: ReadonlySet<string>): Built | undefined {
@@ -220,14 +229,14 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   const said = fillPattern(pattern, seats);
   // A list of two acts closed and then denied is that list denied, *both, or neither* and *not both*
   // (`set-joins.md#and-or-and-denying-a-whole-list`), and it shuts out no other act; one act so closed is *just that*.
-  const listDenied = sort === "act" && outer.rule.says.includes(`{${gap}} vul`) && itemsOf(phrase, gap) > 1;
+  const listDenied = sort === "act" && outer.rule.says.includes(`{${gap}} ${DENIES_LIST}`) && itemsOf(phrase, gap) > 1;
   // "With two `u` lists in one clause, you deny every pairing" (`joins.md#negation-u`): the two denials are one. In a later
   // sentence with no denial of its own the inner one stands alone.
   const twoDenials = !own && isDenial(inner) && (isDenial(outer) || (sort === "person" && deniesAct(outer.rule.truth, gap)));
   // "Whatever the sentence says of that shared part, it says of each of the two. So when it denies the part […] neither of
   // them does it" (`same-role-words.md#same-role-words`): in any clause or sentence of the outer rule, but for a denial after
   // a second act, a list of its own. What a denial of the whole clause or *instead* leaves out is the two as related.
-  const deniesTwo = phrase.sameRole && deniesAct(outer.rule.truth, gap) && !DENIES_CLAUSE[sort].test(outer.rule.says) && !replaces(outer) && !outer.rule.says.includes(`{${gap}} vul`);
+  const deniesTwo = phrase.sameRole && deniesAct(outer.rule.truth, gap) && !DENIES_CLAUSE[sort].test(outer.rule.says) && !replaces(outer) && !outer.rule.says.includes(`{${gap}} ${DENIES_LIST}`);
   const denies = twoDenials ? { not: inner.rule.truth } : listDenied ? bareOf(inner, sort) : deniesTwo ? BOTH[sort] : sort === "person" ? undescribed(inner.rule.truth) : undefined;
   const denied = denies ? { denied: denies } : {};
   const back = pointingBack(outer, gap, sort, inner, phrase);
@@ -361,7 +370,8 @@ const BOTH = {
  * (`stand-in-roles.md#speech-act-verbs`). `xun` is "and then not…" (`clause-sequence.md#clause-sequence`): it denies the act,
  * which two people share, and says nothing against who does two acts.
  */
-const DENIES_CLAUSE = { person: / (?:xul|vuorn) /, act: / (?:xul|xun|vuorn) / } as const satisfies Record<PhraseSort, RegExp>;
+const [NOT, THEN_NOT, IS_FALSE] = [joinWord("joiner", "not", ENDING.concrete), joinWord("joiner", "not", ENDING.named), joinWord("verb", "rankLess", ENDING.standInNamed)];
+const DENIES_CLAUSE = { person: new RegExp(` (?:${NOT}|${IS_FALSE}) `), act: new RegExp(` (?:${NOT}|${THEN_NOT}|${IS_FALSE}) `) } as const satisfies Record<PhraseSort, RegExp>;
 
 /** Two people with a word between them, and *not yet* after the act. */
 const NOT_YET_PAIR = /^\{A\} \S+ \{B\} \{P\} th\S+\.$/;

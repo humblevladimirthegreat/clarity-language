@@ -8,6 +8,8 @@ import { useClassifyTables } from '../composables/useClassifyTables'
 
 const DEBOUNCE_MS = 150
 const SHOWN = 6
+/** The words the box shows as an example, in the script, where a retie moves them. */
+const EXAMPLE_WORDS = 'zodozel dabedal'
 
 const { tables, status, errorMessage } = useClassifyTables()
 const bank = pegBank(parsePublishedCsv(publishedCsv))
@@ -63,7 +65,7 @@ function onInput(event: Event): void {
       <input
         id="digit-pegs-input"
         type="search"
-        placeholder="2371, 555-1234, zudozol dabedol…"
+        :placeholder="`2371, 555-1234, ${EXAMPLE_WORDS}…`"
         autocomplete="off"
         spellcheck="false"
         @input="onInput"

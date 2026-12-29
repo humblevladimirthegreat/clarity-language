@@ -21,7 +21,7 @@
  * backticks do **not** reliably protect this, and `<code v-pre>` still has
  * to be well-formed HTML. Allow listed HTML / Vue components; skip fenced
  * code (markdown-it HTML-escapes those). Write loan fences as
- * `<code>d&lt;sushi&gt;l</code>`.
+ * `<code>d&lt;sushi&gt;</code>`.
  *
  * Quinary (all scanned Markdown outside the editor notes: `docs/meta/`,
  * `.runner/node_modules/story-runner/docs/`, `docs/backlog/`, `docs/plans/`):
@@ -465,7 +465,7 @@ async function main() {
         for (const hit of findVueHtmlTags(text)) {
           failed += 1;
           console.error(
-            `${rel}:${hit.line}:${hit.col}: Vue/HTML tag ${JSON.stringify(hit.match)} — VitePress compiles Markdown as a Vue template; write the example as <code>d&lt;sushi&gt;l</code> (raw <${hit.tag}> and <code v-pre> with a real <${hit.tag}> both fail to parse)`,
+            `${rel}:${hit.line}:${hit.col}: Vue/HTML tag ${JSON.stringify(hit.match)} — VitePress compiles Markdown as a Vue template; write the example as <code>d&lt;sushi&gt;</code> (raw <${hit.tag}> and <code v-pre> with a real <${hit.tag}> both fail to parse)`,
           );
         }
       }

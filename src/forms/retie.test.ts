@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { lintWordBankMarkdown } from "../lint/word-bank-docs.js";
+import { respellLinkEndings } from "./bare-endings.js";
 import { drillContext, tradedTables } from "./drill.js";
 import type { FormsMap } from "./map.js";
 import { formsRetieContext, listOldNameLabels, mapProblems, nameMoves, followNamesInPage, respellMarkdownForms, respellWords } from "./retie.js";
@@ -215,6 +216,14 @@ describe("respellMarkdownForms on a trade of concrete and named", () => {
     const result = respellMarkdownForms(text, ctx);
     assert.equal(result.text, text);
     assert.deepEqual(result.lines.map((line) => line.text), stray);
+  });
+
+  it("moves a bare ending that is a link's text or a part of it, and leaves one of English", () => {
+    const [concrete, named] = (["concrete", "named"] as const).map((job) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job));
+    const page = (ending: string | undefined): string => `Another one ([-${ending}](/pronouns#a-new-one)), [Resume with -${ending}](/pronouns#resume-r), [pro-${concrete}](/x), -${concrete} alone.\n`;
+    const changes: { from: string; to: string; index: number }[] = [];
+    assert.equal(respellLinkEndings(page(concrete), ctx, changes), page(named));
+    assert.deepEqual(changes.map(({ from, index }) => page(concrete).slice(index, index + from.length)), [`-${concrete}`, `-${concrete}`]);
   });
 
   it("lists a syllable named alone, an Ageben word in emphasised English, and a wrong form once", () => {
