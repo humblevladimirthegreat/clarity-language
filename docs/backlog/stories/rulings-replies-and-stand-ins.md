@@ -5,7 +5,7 @@
     "solver-unread-sentences-2026-12-28"
   ],
   "related": [],
-  "effort": "high",
+  "effort": "xhigh",
   "size": 2,
   "defer_until": null,
   "cloud": true,
@@ -18,6 +18,8 @@
 }
 ---
 Settles what a short reply, a call, a linker and a stand-in may stand beside and what they carry over, where a page and an engine differ.
+
+**Why `xhigh`:** decisions 4 to 6 change what every short reply carries over and what the solver then concludes, and the refused forms change rows with their parser, pages and `unassigned-reserved.md`.
 
 *Its ideas are quoted as they were found: phase 1 [checks each one](../../../.runner/node_modules/story-runner/docs/conducting.md#check-items) before its work map.*
 
