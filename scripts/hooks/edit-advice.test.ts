@@ -53,6 +53,21 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     }
   });
 
+  it("warns once a file outside runner/ that imports a runner module past its exports, by a heredoc too", () => {
+    const key = "warning:runner-exports";
+    const due = (path: string, text: string, delivered = new Set<string>()): boolean =>
+      dueOf({ root: repoRoot, edits: [path], runs: [] }, delivered, undefined, false, text, WARNINGS).keys.includes(key);
+    const hook = "scripts/hooks/deny-baseline-wait.mjs";
+    const inner = 'import { commandsIn } from "../../runner/src/hooks/shell-read.mjs";';
+    assert.ok(due(hook, inner));
+    assert.ok(!due(hook, inner, new Set([key])), "once");
+    assert.ok(due(hook, `cat > ${hook} <<'EOF'\n${inner}\nEOF`), "a heredoc");
+    assert.ok(due("scripts/a.ts", 'const x = await import("../runner/src/lib/x.ts");'), "a dynamic import");
+    assert.ok(!due(hook, 'import { commandsIn } from "../../runner/src/exports/hooks.mjs";'), "an export");
+    assert.ok(!due("runner/src/a.ts", inner), "inside the runner");
+    assert.ok(!due("docs/meta/code-layout.md", inner), "no code");
+  });
+
   it("warns once an edit of an action description file in which order its rules work", () => {
     const key = "warning:action-rules";
     const due = (path: string, delivered = new Set<string>()): string[] => warningsFor({ root: repoRoot, edits: [path], runs: [] }, delivered).keys;

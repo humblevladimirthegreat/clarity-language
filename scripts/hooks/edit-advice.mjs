@@ -44,6 +44,9 @@ function runsOnPastCheck(command) {
   return commandsIn(command).length > 0 && found(readCommand(command), () => false);
 }
 
+/** An import, in code outside `runner/`, of a module of the runner's past its `exports`. */
+const RUNNER_INNER_IMPORT = /(?:\bfrom|\bimport)\s*\(?\s*(["'])(?:\.\.?\/)+runner\/src\/(?!exports\/)[^"'\n]+\1/;
+
 /** The flags with which `npm run verify` is no full run. */
 const NOT_FULL_VERIFY = /^--(?:changed|since|baseline|fast|last|wait|help)(?:=|$)|^-h$/;
 
@@ -108,6 +111,14 @@ export const WARNINGS = [
       "start-baseline: the baseline builds a snapshot, so work on while it builds: edit, commit, and run scripts, " +
       "`npm run typecheck`, `npm test -- FILE` and timings that compare user CPU in pairs (hold back a comparison of wall time). " +
       "Run `npm run verify -- --wait` only when the next call is a scoped check, `engine-diff -- --diff` or the full `verify`.",
+  },
+  {
+    id: "runner-exports",
+    writes: (text, edits) => RUNNER_INNER_IMPORT.test(text) && edits.some((path) => /\.(?:[cm]?[jt]s|vue)$/.test(path) && !path.startsWith("runner/")),
+    text:
+      "runner-exports: a file outside `runner/` imports the runner's modules only from `runner/src/exports/` (docs/meta/code-layout.md#runner-edge): " +
+      "when a name is missing there, add its `export { name } from …` line with a sentence above it on what it promises. " +
+      "Run `npx --no-install tsx scripts/lint-runner-edge.ts` before the commit: `lint runner edge` fails the full `verify` otherwise.",
   },
   {
     id: "realize",
