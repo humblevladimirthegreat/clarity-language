@@ -1,6 +1,6 @@
 # Runner machine limits: handoff
 
-**Status:** IN PROGRESS, 2026-12-28, phase 2 parked on D5's trial (C1 and C2 built).
+**Status:** IN PROGRESS, 2026-12-28, the rest of phase 2: the user answered the park on D5's trial, and C3 lands the story.
 **Landable cut:** C2: D1, D2, D3, D4, D6, D7 and D8 hold through it.
 
 ## Work map
@@ -9,7 +9,7 @@
 - D2: two clones of different projects never hold more heavy slots than the machine allows. C1. Holds.
 - D3: a waiting check names the project and command that hold the slot, and a dead holder's slot is free. C1. Holds.
 - D4: a checkout on the older version and a newer one don't both take a heavy slot. C1. Holds.
-- D5: two containers that mount the folder share the slots, tried in the dev container and beside it. The code and what the mount needs are there (C1); the trial is C3's and waits on the user. Open.
+- D5: two containers that mount the folder share the slots, tried in the dev container and beside it. The code and what the mount needs are there (C1); the trial is not made, by the user's answer (**Decisions settled**), and the page says so. C3.
 - D6: `--status` and the runner page list the machine's other runners by project, with what each is at. C2. Holds.
 - D7: the pages say what is shared and what isn't, the usage limit included. C1, C2. Holds.
 - D8: `npm run verify -- --changed` passes. C2. Holds, and C3 checks its own change.
@@ -18,7 +18,7 @@ Clusters:
 
 - C1 (D1, D2, D3, D4, D5, D7): landable. Done.
 - C2 (D1, D6, D7, D8): landable. Done: the load samples in the folder, a file for each runner, the status, the runner page, the other projects' stories in the advice on `parallel`.
-- C3 (D5): landable. The trial with a second container, or the user's word that the tests stand in for it, then the landing.
+- C3 (D5): landable. What the page says of the trial, then the landing.
 
 ## Done items that hold
 
@@ -84,12 +84,4 @@ Clusters:
 - Each project's load samples get a file of their own in the folder, rather than one file that several processes append to and trim. Autonomous (code shape).
 - The files of a clone in the machine's folder are named for its project and a hash of its path and its folder's inode (`cloneName`), not of its host. Autonomous (code shape): two containers may have two clones at one path, and a rebuilt container has a new host name but goes on with its log and its runner file.
 - `parallel` is judged at this project's own number of stories, with the other projects' average named beside it, and only the check of the heavy slot counts both. Autonomous (following the design): the setting is the project's, the machine's load and slots are everyone's. A row for the sum would leave `parallel` with no measured time wherever another project always runs.
-
-## Decisions for the user
-
-1. **The trial with a second container.** The Done item asks that two containers sharing the folder be tried, in this dev container and beside it. A session in here can't start or reach a second container, so the slots across two are tested only with a faked second host.
-   - (a) You run the trial, two rounds in which each side holds the slot for a minute: `.claude/worktrees/runner-machine-limits/tmp/scratch/trial/hold.sh` in a terminal of the dev container, and within a minute, in a WSL terminal in the folder that the dev container mounts, `docker run --rm --user 1000:1000 -v "$PWD":/workspaces/clarity-language node:24 sh /workspaces/clarity-language/.claude/worktrees/runner-machine-limits/tmp/scratch/trial/hold.sh`. The second must print `waiting for a heavy-build slot` and `has it` only after the first `is done`. Then once more with the other one first. Answer with what the second printed each time.
-   - (b) The tests with a faked second host stand in for the trial, and the story lands without it.
-
-   **Class:** blocking, Weaker checks.
-   **Recommendation (medium):** (a). It takes a few minutes, and it is the only proof that `flock` and the mount hold between two real containers; if they don't, two projects could each start a heavy build and run the machine out of memory.
+- The trial with a second container is not made, and the story lands without it. The user's, 2026-12-28, in their words: "actually two projects will not be run on the same computer simultaneously. This is intended for a different machine". It names neither option; read as (b), since the trial would prove nothing about the machine meant. `slots.md#one-machine` says that it was never tried with two real containers, and how to try it there.

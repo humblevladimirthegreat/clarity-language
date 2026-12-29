@@ -83,6 +83,8 @@ The runners and the checks of every project on a machine share one folder, the *
 
 Runs that wait in one container keep their order among themselves; between containers, whichever looks first takes a slot that frees.
 
+Sharing between containers is tested only with a second host that the test makes up (`runner/src/lib/heavy-lock.test.ts`), never yet with two real ones. So try it before two projects count on it: in a clone in each container, within a minute of each other, run `node runner/src/run-heavy.mjs sh -c 'date; sleep 60; date'`. The second must print `waiting for a heavy-build slot`, and its first date only after the first run's last. Then do it again with the other container first. If both run at once, they don't share the folder's locks: check the mount against the list above.
+
 **Switching over.** A version of the runner from before this folder keeps its slots in the clone's own `.git/heavy-slots/` and `.git/test-slots/`. Where a clone has such a folder, a newer checkout takes the slot of the same number there too, so old and new worktrees of one clone never both hold a slot, and nothing has to stop. A clone whose checkouts are all on an older version does not see the machine's folder: bring its main branch and its worktrees up to date before a second project's runner starts.
 
 ## Footprints
