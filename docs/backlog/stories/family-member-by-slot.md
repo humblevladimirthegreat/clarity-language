@@ -13,7 +13,7 @@
     "engine"
   ],
   "kind": "root-cause",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Has a family member that only its word shows state that word once, as a slot, and gives every reader the one tag the scope stage writes from it.
@@ -74,3 +74,5 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run round-trip -- --check`
 - `npm test`
 - `npm run verify -- --changed`
+
+**Audit:** moved to review: its `areas` name only `engine`, which owns none of the five files it lists; `src/grammar/types.ts` and the four under `src/parse/` are `language`'s, and the story changes the exported type `MemberRow` there, a major change by `backlog.md#areas`. Its kind rules and its effort hold.
