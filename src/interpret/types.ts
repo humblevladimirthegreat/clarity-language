@@ -307,9 +307,9 @@ export type Term =
   | { kind: "clause"; reading: Reading; named?: string; content?: Series; details?: Detail[] }
   /**
    * A cite span: its words are readings with their own act word and frames; words that are no sentence are its
-   * `fragment` instead, and its `readings` are empty.
+   * `fragment` instead, and its `readings` are empty. Its `details` are the words on the span, as on a noun's.
    */
-  | { kind: "quote"; word: LexWord; readings: Reading[]; fragment?: FragmentPart[]; frames?: Frame[] };
+  | { kind: "quote"; word: LexWord; readings: Reading[]; fragment?: FragmentPart[]; details?: Detail[]; frames?: Frame[] };
 
 /**
  * A word of a cite whose words are no sentence (spans.md#writing: "Ahelan sang the words “Onuren Alazun.”"), in

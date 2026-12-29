@@ -569,6 +569,18 @@ export function hostedListJoin(hosted: Hosted | undefined): LexWord | undefined 
   return hosted?.boundJoin?.join ?? hostedJoin(hosted);
 }
 
+/**
+ * The join word whose shared words a hosted list has after it: {@link hostedListJoin}, or a join on `-r` alone
+ * (`gewem blar gelazem`), one unnamed member of its list, whose `/ɡ/` words are SHARED as after `zar` in a role
+ * (joins.md#unspecified-member-r-phrase, list-structure.md#a-word-for-the-whole-list). It binds nothing, so it is no
+ * {@link hostedJoin}.
+ */
+export function hostedSharedJoin(hosted: Hosted | undefined): LexWord | undefined {
+  const bound = hosted?.bound;
+  const unnamed = bound && !hosted.boundJoin && bound.family.kind === "joinMarker" && !bound.family.hook && bound.ending === ENDING.resume && bound.reading === "join";
+  return unnamed ? bound : hostedListJoin(hosted);
+}
+
 /** What the hinges and relations of one clause's own units host: each `/h/` word's `/b/`, and each adjective's. */
 function unitHosts(unit: Unit): (Hosted | undefined)[] {
   if (unit.kind === ROLE.adverb) return [unit.unit.hosted];

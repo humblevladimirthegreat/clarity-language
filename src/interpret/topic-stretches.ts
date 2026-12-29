@@ -96,6 +96,7 @@ function topicPronouns(readings: Reading[]): Term[] {
         visitReading(term.reading);
         return;
       case "quote":
+        term.details?.forEach(visitDetail);
         term.frames?.forEach(visitFrame);
         return;
       case "list":

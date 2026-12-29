@@ -170,7 +170,7 @@ export type MeaningTerm =
   /** A content clause; its `details` are the words on its stand-in word (dependents.md#dependent-clauses: `darl gamahum`). */
   | { kind: "clause"; reading: MeaningReading; details?: MeaningDetail[] | undefined }
   /** A cite whose words are no sentence has a `fragment`: each word's spelling, an identity, or an aside's readings. */
-  | { kind: "quote"; readings: MeaningReading[]; fragment?: MeaningFragmentPart[]; frames?: MeaningFrame[] };
+  | { kind: "quote"; readings: MeaningReading[]; fragment?: MeaningFragmentPart[]; details?: MeaningDetail[]; frames?: MeaningFrame[] };
 
 /** A word of a cite whose words are no sentence (interpret/types.ts `FragmentPart`): its spelling, or an aside with its letter. */
 export type MeaningFragmentPart = { spelling: string } | { aside: Pos; readings: MeaningReading[] };
@@ -415,6 +415,7 @@ export class Projector {
             kind: "quote",
             readings: term.readings.map((reading) => this.reading(reading)),
             ...(term.fragment !== undefined && { fragment: term.fragment.map((part) => ("spelling" in part ? { spelling: part.spelling } : { aside: part.aside, readings: part.readings.map((reading) => this.reading(reading)) })) }),
+            ...(term.details !== undefined && { details: this.details(term.details) }),
             ...(term.frames !== undefined && { frames: this.frames(term.frames) }),
           };
       }

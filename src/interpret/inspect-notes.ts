@@ -257,7 +257,7 @@ function readingFrames(reading: Reading): Frame[] {
     visitTerm(detail.hosted);
   };
   const visitTerm = (term: Term | undefined): void => {
-    if (!term || term.kind === "clause" || term.kind === "quote") return;
+    if (!term || term.kind === "clause") return;
     if ("frames" in term) term.frames?.forEach(addFrame);
     if ("details" in term && term.details) term.details.forEach(visitDetail);
     if (term.kind === "list") {

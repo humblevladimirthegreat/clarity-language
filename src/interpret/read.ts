@@ -207,7 +207,7 @@ function detailLists(reading: Reading): Detail[][] {
     f.inner?.forEach(frame);
   };
   const term = (t: Term | undefined): void => {
-    if (!t || seen.has(t) || t.kind === "clause" || t.kind === "quote") return;
+    if (!t || seen.has(t) || t.kind === "clause") return;
     seen.add(t);
     if (t.kind === "list") {
       t.members.forEach(term);

@@ -179,6 +179,7 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
       case "quote":
         // The readings belong to the quote's own parse.
         hit(t.word, r, "term:quote", held, { term: t });
+        for (const d of t.details ?? []) detail(d, r, within(held, [t.word]));
         for (const f of t.frames ?? []) frame(f, r, within(held, [t.word]));
         return;
       default: {

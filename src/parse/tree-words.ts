@@ -44,6 +44,18 @@ export function wordsInTree(utterances: readonly Utterance[]): TreeWord[] {
   return [...seen.values()].sort((a, b) => (a.word.at ?? 0) - (b.word.at ?? 0));
 }
 
+/** Every `LexWord` a part of the tree holds, once each, in text order: `value` a word, a unit, or a list of either. */
+export function wordsUnder(value: unknown): LexWord[] {
+  const words = new Set<LexWord>();
+  const walk = (one: unknown): void => {
+    if (one === null || typeof one !== "object") return;
+    if (isWord(one)) words.add(one);
+    else for (const child of Object.values(one)) walk(child);
+  };
+  walk(value);
+  return [...words].sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
+}
+
 /** Adds the place (`at`) of each word under `value` to `held`: {@link wordsInTree} with no slot, for a check that runs on every parse. */
 function addPlaces(value: unknown, held: Set<number | undefined>): void {
   if (value === null || typeof value !== "object") return;

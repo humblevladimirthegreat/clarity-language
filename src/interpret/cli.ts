@@ -72,7 +72,7 @@ export function formatTerm(term: Term | undefined): string {
     case "clause":
       return `clause ${term.reading.id}${tail(term.details)}`;
     case "quote":
-      return `quote ${term.word.raw} [${term.readings.map((r) => r.id).join(" ")}]${tail()}`;
+      return `quote ${term.word.raw} [${term.readings.map((r) => r.id).join(" ")}]${tail(term.details)}`;
   }
 }
 
