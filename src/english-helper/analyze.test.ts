@@ -45,7 +45,7 @@ describe("analyzeEnglish on the real docs and lexicon", () => {
 
   it("spells a holder with the sentence's own owner", () => {
     assert.ok(holderPhrase("Alazun wants to walk.", "wants to").split(" / ").every((p) => p.split(" ")[0]!.endsWith(onEnding(CLOSED.lion, ENDING.named))));
-    assert.ok(holderPhrase("Azozon says that he wants to sing.", "wants to").split(" / ").every((p) => p.split(" ")[0]!.endsWith(`${CLOSED.swan}r`)));
+    assert.ok(holderPhrase("Azozon says that he wants to sing.", "wants to").split(" / ").every((p) => p.split(" ")[0]!.endsWith(onEnding(CLOSED.swan, ENDING.resume))));
   });
 
   it("leads a holder with the way of knowing the English names, else CLUES", () => {

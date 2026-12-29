@@ -879,7 +879,7 @@ function spellReaches(data: HelperData, slots: readonly Slot[]): void {
 /** A sake root as the [inventory](sakes.md#sake-inventory) row spells it (`uwa`). */
 const SAKE_ROOT = /^[aeou][a-z][aeou]$/;
 /** A stance row's form piece: the bare seam (`tha`) or the stance's default ending (`…tham`). */
-const SAKE_STANCE = /^(?:…)?th([aeou])m?$/;
+const SAKE_STANCE = new RegExp(`^(?:…)?th([aeou])${endingPattern([ENDING.abstract])}?$`);
 
 function sakeRoot(s: Suggestion): string | undefined {
   return (s.kind === "job" || s.kind === "entry") && s.link === "sakes.md#sake-inventory" && SAKE_ROOT.test(s.form) ? s.form : undefined;

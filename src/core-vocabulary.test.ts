@@ -21,6 +21,8 @@ import {
 } from "./core-vocabulary.js";
 import { parseCompoundCsv } from "./lexicon-compounds.js";
 import { parsePublishedCsv } from "./lexicon-search.js";
+import { onEnding } from "./forms/word-endings.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 import { pageSections } from "./lint/learning-order.js";
 import { PRACTICE_TITLE_RE } from "./lint/practice-sections.js";
 import { loadDefaultTables } from "./parse/default-tables.js";
@@ -62,8 +64,8 @@ ${intermediate}
 
 describe("stageCheckpoints", () => {
   const pages: Record<string, string> = {
-    "a.md": page(`| *Azozon* | \`${CLOSED.swan}n\` |\n| *dog* | \`${dog}l\` |`, `| *book* | \`${book}l\` |`),
-    "b.md": page(`| *dog* | \`${dog}l\` |\n| *walk* | \`v${CLOSED.walk}l\` |`, `| *dog* | \`${dog}l\` |`),
+    "a.md": page(`| *Azozon* | \`${onEnding(CLOSED.swan, ENDING.named)}\` |\n| *dog* | \`${onEnding(dog, ENDING.concrete)}\` |`, `| *book* | \`${onEnding(book, ENDING.concrete)}\` |`),
+    "b.md": page(`| *dog* | \`${onEnding(dog, ENDING.concrete)}\` |\n| *walk* | \`v${onEnding(CLOSED.walk, ENDING.concrete)}\` |`, `| *dog* | \`${onEnding(dog, ENDING.concrete)}\` |`),
   };
   const checkpoints = stageCheckpoints(["a.md", "b.md"], (p) => pages[p], tables);
 
@@ -111,14 +113,14 @@ describe("stageCheckpoints, converted", () => {
 
 | English | Ageben | Cue |
 |---------|--------|-----|
-| *Azozon* | \`${CLOSED.swan}n\` | 🦢 |
-| *dog* | \`${dog}l\` | 🐕 |
+| *Azozon* | \`${onEnding(CLOSED.swan, ENDING.named)}\` | 🦢 |
+| *dog* | \`${onEnding(dog, ENDING.concrete)}\` | 🐕 |
 
 **Review:**
 
 | English | Ageben |
 |---------|--------|
-| *book* | \`${book}l\` |
+| *book* | \`${onEnding(book, ENDING.concrete)}\` |
 
 #### English → Ageben
 `;

@@ -110,7 +110,7 @@ describe("inspectText", () => {
 
   it("glosses a hook with only an extra-noun reading on its word card and parses the sentence", () => {
     const plan = [...tables.overlays.values()].find((row) => row.gloss === "plan-itinerary")!;
-    const result = inspectText(`z${fives[0]}n v${fives[1]}l uom ${plan.pos}${plan.senseForm}.`, tables);
+    const result = inspectText(`z${onEnding(fives[0]!, ENDING.named)} v${onEnding(fives[1]!, ENDING.concrete)} uom ${plan.pos}${plan.senseForm}.`, tables);
     const hook = result.tokens.find((token) => token.raw === "uom");
     assert.equal(hook?.kind === "word" && hook.gloss, "contrary-to");
     assert.ok(result.parsed);

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 
-import { countsByLength, endingFindings, endingSpellings, fileFindings, formLiteralsOutput, grammarFindings, isRead, report, spellingMembers, WORD_GRAMMAR } from "./lint-form-literals.ts";
+import { countsByLength, endingFindings, endingLists, endingSpellings, fileFindings, formLiteralsOutput, grammarFindings, isRead, report, spellingMembers, WORD_GRAMMAR } from "./lint-form-literals.ts";
 import { defaultFormInventory } from "../src/forms/inventory.js";
 import { memberText } from "../src/forms/set-jobs.js";
 import { asSetForms } from "../src/forms/spelling.js";
@@ -63,14 +64,22 @@ describe("lint-form-literals on a list of word endings", () => {
     assert.deepEqual(lists('const help = "an ending, [lr]";'), []);
   });
 
-  it("passes a class with another letter, one ending alone, and a line marked with its reason", () => {
+  it("passes a class with another letter, and a line marked with its reason", () => {
     assert.deepEqual(lists("/[bdgvzmnhwylr]+[aeou]x[l]/.test(root);"), []);
     assert.deepEqual(lists("/[lm]r/.test(root); // form: a root's own letters"), []);
     assert.deepEqual(lists("/[lm]r/.test(root); // form:"), ["[lm]"]);
   });
 
+  it("finds one ending alone that a pattern wants at the end, and passes one after a letter, an escape or a class's range", () => {
+    const [instance, concrete] = [ENDING.nameInstance, ENDING.concrete].map((job) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job));
+    assert.deepEqual(lists(`/${instance}$/.test(text);`), [`${instance}$`]);
+    assert.deepEqual(lists(`/x.*${instance}$/.test(text);`), [`${instance}$`]);
+    assert.deepEqual(lists(`/^z.*${concrete}(?=x?$)/.test(text);`), [`${concrete}(?=x?$`]);
+    assert.deepEqual(lists("/\\.jsonl$/.test(file) || /done\\n$/.test(out) || /[^a-z]$/.test(text) || /(barStandIn)$/.test(name);"), []);
+  });
+
   it("says how to name the endings", () => {
-    assert.match(report(endingFindings("src/x.ts", "/[lr]$/.test(form);", spellings))[0]!, /^src\/x\.ts:1: form-literal: `\[lr\]` lists word endings by their letters; name them by job/);
+    assert.match(report(endingFindings("src/x.ts", "/[lr]$/.test(form);", spellings))[0]!, /^src\/x\.ts:1: form-literal: `\[lr\]` names word endings by their letters; name them by job/);
   });
 });
 
@@ -98,13 +107,25 @@ describe("lint-form-literals on an ending written after a root", () => {
     assert.deepEqual(at(`${template("root", named)} // form: the name keeps its letter`), []);
   });
 
+  it("counts a hole of any name in a test, and reads the tests but those that hold both spellings of a trade", () => {
+    assert.deepEqual(at(template("CLOSED.swan", named), "src/x.ts"), []);
+    assert.deepEqual(at(template("CLOSED.swan", named), "src/x.test.ts"), [`1 ${named}`]);
+    const root = mkdtempSync(join(tmpdir(), "form-literals-"));
+    for (const file of ["src/a.ts", "src/a.test.ts", "src/forms/b.test.ts", "scripts/lib/retie-forms.test.ts"]) {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), template("root", named));
+    }
+    assert.deepEqual(endingLists(root, defaultFormInventory(), ["src", "scripts"]).map((f) => f.file).sort(), ["src/a.test.ts", "src/a.ts"]);
+    rmSync(root, { recursive: true });
+  });
+
   it("reads the script of a Vue component, by the file's own lines, and not its template", () => {
     const vue = `<template>\n  <i :title="\`\${root}${named}\`" />\n</template>\n<script setup lang="ts">\n${template("root", named)}\n</script>\n`;
     assert.deepEqual(at(vue, "docs/x.vue"), [`5 ${named}`]);
   });
 
   it("leaves out the temp bundle that a site build running beside it writes in `.vitepress`", () => {
-    assert.deepEqual(["config.ts", "config.ts.timestamp-1798486053800-e05e89408fddc.mjs", "NameChip.vue"].filter(isRead), ["config.ts", "NameChip.vue"]);
+    assert.deepEqual(["config.ts", "config.ts.timestamp-1798486053800-e05e89408fddc.mjs", "NameChip.vue"].filter((file) => isRead(file)), ["config.ts", "NameChip.vue"]);
   });
 
   it("says how to write the ending", () => {

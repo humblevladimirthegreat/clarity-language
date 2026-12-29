@@ -8,6 +8,7 @@ import { cellEnglish, plain, readFormula, readSheet, readSwap } from "./claritis
 import { loadClaritishKeywords, parseClaritishKeywords } from "./claritish-keywords.js";
 import { buildClaritishPack, claritishGuid, claritishReleaseTag, endingVariants, claritishLessonList, claritishTsv, loadClaritishPack, type ClaritishLessonPage } from "./flashcards-claritish.js";
 import { spans } from "./lint/cheat-sheet-tables.js";
+import { endingPattern, SENSE_FORM_ENDINGS } from "./forms/word-endings.js";
 import { REPO_ROOT } from "./repo-paths.js";
 
 const dir = join(REPO_ROOT, "docs", "grammar", "claritish");
@@ -45,7 +46,7 @@ describe("Claritish notes", () => {
     const formula = readFormula(sakeLines.find((l) => l.includes("+"))!);
     const swap = readSwap(sakeLines.find((l) => / for `/.test(l))!);
     for (const piece of [...formula.flatMap((p) => ("literal" in p ? [p.literal] : [])), swap.from, swap.to]) assert.ok(!fronts.has(piece), piece);
-    for (const front of fronts) assert.doesNotMatch(front, /^-?[lmr]$/);
+    for (const front of fronts) assert.doesNotMatch(front, new RegExp(`^-?${endingPattern(SENSE_FORM_ENDINGS)}$`));
     const [formulaTable, ...rest] = sheet.tables.get("feelings")!;
     const elsewhere = new Set([...rest, ...[...sheet.tables].filter(([id]) => id !== "feelings").flatMap(([, t]) => t)].flatMap((t) => [...t.header, ...t.rows.flat()].flatMap(spans)));
     for (const form of [...formulaTable!.header, ...formulaTable!.rows.flat()].flatMap(spans)) {
@@ -60,7 +61,7 @@ describe("Claritish notes", () => {
     const byFront = new Map(pack.notes.map((n) => [n.fields.front, n]));
     for (const section of ["settled", "how-you-know", "allowed"]) {
       for (const t of sheet.tables.get(section)!) {
-        const endingCols = t.header.flatMap((h, j) => (/^`-[lmr]`/.test(h.trim()) ? [j] : []));
+        const endingCols = t.header.flatMap((h, j) => (new RegExp(`^\`-${endingPattern(SENSE_FORM_ENDINGS)}\``).test(h.trim()) ? [j] : []));
         t.rows.forEach((row, r) => {
           const forms = endingCols.map((j) => spans(row[j] ?? "")[0]!);
           const main = forms.find((f) => f.endsWith("m"))!;

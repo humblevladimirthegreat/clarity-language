@@ -8,6 +8,8 @@ import { claimReading } from "./claim-reading.js";
 import { filled, parserOutcome, runProblem, textsOf, tryClaim, trySolved, type Answered, type ClaimRun, type SolvedClaim, type TriedClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
 import type { Claim, WordSlot } from "./types.js";
+import { endingPattern, endsOn, onEnding, SENSE_FORM_ENDINGS } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { WORD_GROUPS } from "./word-groups.js";
 
 const tables = loadDefaultTables();
@@ -189,7 +191,7 @@ test("a gap that names an ending puts the fill's word on it, so a claim can say 
   assert.throws(() => filled("…-resume vehohel.", "om blazozon"), /puts an ending on one word, and the gap holds "om blazozon"/);
   // Every closed root in both places: the solver is asked of each word and its resume.
   const claim = (given: `${string}…${string}`): SolvedClaim => ({ cite: cite("Every closed root resumes on `-r`, as `zowar` does."), given, follows: "… vehohel.", fill: [{ group: "closedRoot", as: "subject" }], unanswered: [{ endings: ["resume"], why: "no earlier word" }] });
-  const resumes = (text: string, sentence: string): Answered => ({ verdict: text.split(" ")[2] === sentence.split(" ")[0]!.replace(/(?:ln|[lmn])(?=x?$)/, "r") ? "yes" : "unknown", left: [] });
+  const resumes = (text: string, sentence: string): Answered => ({ verdict: text.split(" ")[2] === sentence.split(" ")[0]!.replace(new RegExp(`${endingPattern([ENDING.concrete, ENDING.abstract, ENDING.named, ENDING.nameInstance])}(?=x?$)`), onEnding("", ENDING.resume)) ? "yes" : "unknown", left: [] });
   const held = claim("… vowurol. …-resume vehohel.");
   const ran = tryClaim(held, options, { ...engine, solve: resumes });
   assert.equal(runProblem(held, ran), undefined);
@@ -334,7 +336,7 @@ test("the words tried are those the sentence speaks of", () => {
   assert.equal(run(named).tried, 2);
   // A role pointer stands for someone an earlier sentence names, so only a slot that names its vowel picks one.
   assert.ok(texts({ roles: ["subject"], family: ["x"], pointerVowel: ["front"] }).has("zwuzer"));
-  assert.ok(![...texts({ roles: ["subject"], family: ["x"], reading: ["ordinary"] })].some((text) => /^zwu[zdb][aeou][rlm]x?$/.test(text)));
+  assert.ok(![...texts({ roles: ["subject"], family: ["x"], reading: ["ordinary"] })].some((text) => new RegExp(`^zwu[zdb][aeou]${endingPattern(SENSE_FORM_ENDINGS)}x?$`).test(text)));
   // A word with no role letter, by an empty list of roles.
   const citations = texts({ roles: [], family: ["content"] });
   assert.ok(citations.has("ageben") && ![...citations].some((text) => text.startsWith("z")));
@@ -350,16 +352,16 @@ test("the words tried are those the sentence speaks of", () => {
   assert.deepEqual(alone.filter(({ text }) => !/^zazozo[a-z]{1,3}$/.test(text)), []);
   // A numeric prefix is tried on a common root when the pick names none, and on the root it names alone; no other pick finds one there.
   const pick = (only?: WordSlot) => [...kindsFor({ group: "prefixedWord", as: "subject", ...(only && { only: [only] }) }, options).values()].flat().map((w) => w.text);
-  const [common] = tables.published.keys();
-  assert.ok(pick().includes(`zragex${common}l`) && pick().every((text) => text.includes(`x${common}`)));
+  const common = [...tables.published.keys()][0]!;
+  assert.ok(pick().includes(`zragex${onEnding(common, ENDING.concrete)}`) && pick().every((text) => text.includes(`x${common}`)));
   assert.ok(pick({ body: { markers: ["ro"] } }).length > 0 && pick({ body: { markers: ["ro"] } }).every((text) => /^zro/.test(text)));
   assert.ok(pick({ rightRoots: ["ezuyo"] }).includes("zragexezuyol") && !pick({ rightRoots: ["ezuyo"] }).some((text) => text.includes(`x${common}`)));
-  assert.ok(!wordPool(options, ["subject"]).some(({ text }) => text === `zragex${common}l`));
+  assert.ok(!wordPool(options, ["subject"]).some(({ text }) => text === `zragex${onEnding(common, ENDING.concrete)}`));
   // Two joined names take `-ln` too, where a name may (proper-names.md#name-instance--ln), and are then no compound.
-  const calls = (as: "subject" | "bare", group: "nameInstance" | "compound") => [...kindsFor({ group, as }, options).values()].flat().map((w) => w.text).filter((text) => /x.*ln$/.test(text));
+  const calls = (as: "subject" | "bare", group: "nameInstance" | "compound") => [...kindsFor({ group, as }, options).values()].flat().map((w) => w.text).filter((text) => text.includes("x") && endsOn(text, [ENDING.nameInstance]));
   assert.ok(calls("subject", "nameInstance").includes("zazozoxazozoln") && calls("bare", "nameInstance").includes("azozoxazozoln"));
   assert.deepEqual(calls("subject", "compound"), []);
-  assert.ok(![...texts({ roles: ["verb"], family: ["x"] })].some((text) => /ln$/.test(text)));
+  assert.ok(![...texts({ roles: ["verb"], family: ["x"] })].some((text) => endsOn(text, [ENDING.nameInstance])));
   // A field no site reads on a word is refused, not passed over.
   assert.throws(() => texts({ kind: "act" }), /reads only the hook, stand-in and linker kinds/);
 });
