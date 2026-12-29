@@ -166,7 +166,8 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (setupDue(cwd, tr.deps.project().checks.setup) !== null) await syncWorktree(tr, id, cwd);
     tr.moved(id, "phase-launched");
     const { value: run, ended: endedBy } = await watched(tr, id, { transport: transport.transport ?? "process", what: "its phase under way" }, () => tr.deps.phase(cwd, id, phase, launch));
-    // A phase is two writes, both once its owner has returned: that it started, with its session, and how it ended.
+    // Once its owner has returned, a phase is two writes: that it started, with its session, and how it ended. A handoff
+    // has a third between them, the owner's spend, as its gate starts (`checkPhase`).
     tr.apply({ kind: "phase-started", id, ...(run.session ? { session: run.session } : {}) });
     const { entry } = spend(tr, id, false);
     // `begin` opened the step above, so `spend` has its entry to hand back.
@@ -231,7 +232,7 @@ function ownerLaunch(tr: QueueRun, story: StoryRun<Running>, phase: PhaseName, c
 }
 
 /** A phase's `phase-ended` but for how it ended (`PhaseEndAt`): the owner's spend, and its cost when it has one. */
-type PhaseEnded = Omit<Extract<Command, { kind: "phase-ended" }>, "finished" | "next" | "gateOwed">;
+type PhaseEnded = Omit<Extract<Command, { kind: "phase-ended" }>, "finished" | "next" | "gateOwed" | "spent"> & { spent: NewStepCost };
 
 /** How a phase ended, besides its spend: the phase finished or not, the phase to run next, and whether its gate is owed. */
 type PhaseEndAt = { finished?: PhaseName; next: PhaseName | null; gateOwed?: true };
@@ -256,14 +257,15 @@ type PhaseEnd = {
  * the same phase, as a step of its own, and the check and the gate run again after it; then how the phase ended is
  * recorded (`recordEnd`) with the phase to run next. A gate a mark ended at once (`watched`) that had not passed is
  * recorded owed (`gateOwed`) and the top of the loop carries the mark out or holds the story; the pass that goes on
- * runs this again with no owner (`ctx.ended` null).
+ * runs this again with no owner (`ctx.ended` null). The spend of the owner is written as the gate starts, and the fix's
+ * as it returns, so a runner that dies in the gate or the fix loses neither.
  */
 async function checkPhase(tr: QueueRun, ctx: PhaseEnd): Promise<void> {
   const { id, cwd, phase, launch, outcome } = ctx;
   const ending = ctx.transport.transport ?? "process";
-  // A handoff fix's step, recorded after the phase's own.
-  const fixes: NewStepCost[] = [];
-  const record = (end: PhaseEndAt): void => recordEnd(tr, ctx, fixes, end);
+  // What the phase's end still has to write of its spend: the owner's until the gate starts, and a fix's that ended partway.
+  const unwritten: SpendLeft = { owner: ctx.ended, ran: ctx.ended !== null, partway: null };
+  const record = (end: PhaseEndAt): void => recordEnd(tr, id, unwritten, end);
   const stopEnded = (reason: string): Promise<never> => {
     record({ next: null });
     return stop(tr, id, reason, "story");
@@ -283,6 +285,12 @@ async function checkPhase(tr: QueueRun, ctx: PhaseEnd): Promise<void> {
   // The gate's step, and the fix's below, show on the slot's stage (`P2 gate`, `P2 fix`) until the checks are through.
   if (handsOff(outcome)) {
     tr.moved(id, "gate-started");
+    // After the move: at `phase-over` the store reads an owner's spend as a phase that left no report.
+    if (ctx.ended) {
+      const { spent, ...owner } = ctx.ended;
+      tr.apply({ kind: "spend-recorded", id, spent });
+      unwritten.owner = owner;
+    }
     tr.deps.step(id, "gate");
   }
   const first = handsOff(outcome) ? await check() : null;
@@ -301,7 +309,13 @@ async function checkPhase(tr: QueueRun, ctx: PhaseEnd): Promise<void> {
     queueRunSession(tr, id, fix.session);
     const fixed = spend(tr, id, false).entry;
     // A fix that ended partway (its driver lost, a pause now, an owed slot) is marked so: its phase's rest goes out under `--ended`.
-    if (fixed) fixes.push({ ...fixed, model: launch.model, ...(fix.driver || holdsWork(fixEnded) ? { interrupted: true as const } : {}) });
+    // The mark puts the phase at `cut-off`, where its end can't come any more, so that spend is written after the end.
+    if (fixed) {
+      unwritten.ran = true;
+      const spent = { ...fixed, model: launch.model };
+      if (fix.driver || holdsWork(fixEnded)) unwritten.partway = { ...spent, interrupted: true };
+      else tr.apply({ kind: "spend-recorded", id, spent });
+    }
     // A fix a mark ended: the phase stays as it is, and the top of the loop carries the mark out or holds the story.
     if (!fix.ok && (fixEnded !== null || stopNowNamed(tr, id))) {
       record({ next: null });
@@ -337,17 +351,25 @@ async function checkPhase(tr: QueueRun, ctx: PhaseEnd): Promise<void> {
   await tr.mode.phaseEnded(tr, id);
 }
 
+/** What a phase's end still has to write of the sessions that ran for it (`recordEnd`). */
+type SpendLeft = {
+  /** The owner's `phase-ended`, without its spend once that is written; null on a pass that runs an owed gate. */
+  owner: PhaseEnded | Omit<PhaseEnded, "spent"> | null;
+  /** Whether an owner or a fix ran on this pass. */
+  ran: boolean;
+  /** The spend of a fix that ended partway, marked `interrupted`. */
+  partway: NewStepCost | null;
+};
+
 /**
- * Records how story `ctx.id`'s phase ended (`end`): its owner's `phase-ended`, then each fix's spend (`fixes`). On a
- * pass that runs an owed gate, with no owner, the first fix's spend takes the owner's place; with no fix either, only a
- * finished phase is recorded (`phase-skipped`, which takes `gateOwed` off), and the phase else stays as it is.
+ * Records how story `id`'s phase ended (`end`): its `phase-ended`, with what is `left` of its spend, then the spend of a
+ * fix that ended partway. On a pass that runs an owed gate, with no owner and no fix, only a finished phase is recorded
+ * (`phase-skipped`, which takes `gateOwed` off), and the phase else stays as it is.
  */
-function recordEnd(tr: QueueRun, ctx: PhaseEnd, fixes: readonly NewStepCost[], end: PhaseEndAt): void {
-  const { id } = ctx;
-  const head: PhaseEnded | null = ctx.ended ?? (fixes[0] ? { kind: "phase-ended", id, spent: fixes[0] } : null);
-  if (head !== null) tr.apply({ ...head, ...end });
+function recordEnd(tr: QueueRun, id: string, left: SpendLeft, end: PhaseEndAt): void {
+  if (left.ran) tr.apply({ ...(left.owner ?? { kind: "phase-ended", id }), ...end });
   else if (end.finished !== undefined) tr.apply({ kind: "phase-skipped", id, finished: end.finished, next: end.next });
-  for (const fix of ctx.ended === null ? fixes.slice(1) : fixes) tr.apply({ kind: "spend-recorded", id, spent: fix });
+  if (left.partway) tr.apply({ kind: "spend-recorded", id, spent: left.partway });
 }
 
 /**

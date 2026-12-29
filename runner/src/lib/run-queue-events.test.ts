@@ -12,7 +12,7 @@ import { quietRun, world } from "./run-queue-world.ts";
 import { storyId } from "./plan-paths.ts";
 
 describe("the events of a story's run", () => {
-  it("every state the event log passed through parses, and one phase added exactly two events but for its steps", async () => {
+  it("every state the event log passed through parses, and a phase adds its start, its end and a handoff's spend but for its steps", async () => {
     const w = world(["alpha"]);
     w.usage = [10];
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
@@ -40,11 +40,13 @@ describe("the events of a story's run", () => {
     assert.deepEqual(statuses, ["todo", "planned", "running", "finishing", "done"]);
     assert.deepEqual(records.stories[storyId("alpha")]?.life, w.store.story(storyId("alpha"))?.life, "the replay ends where the store is");
 
-    // A phase is its start and its end and nothing between: from the first phase's start to the last one's end the
-    // log holds two events a phase, its steps apart.
+    // A phase is its start and its end, its steps apart, and a handoff's has the owner's spend between them, written as
+    // the gate starts.
     const first = kinds.indexOf("phase-started");
     const last = kinds.lastIndexOf("phase-ended");
-    assert.deepEqual(kinds.slice(first, last + 1), ["phase-started", "phase-ended", "phase-started", "phase-ended"]);
+    assert.deepEqual(kinds.slice(first, last + 1), ["phase-started", "spend-recorded", "phase-ended", "phase-started", "phase-ended"]);
+    const spends = events.flatMap(({ command: c }) => (c.kind === "phase-ended" || c.kind === "spend-recorded" ? [`${c.kind} ${c.spent?.step ?? "-"}`] : []));
+    assert.deepEqual(spends.slice(0, 3), ["spend-recorded phase 1", "phase-ended -", "phase-ended phase 2"]);
     const ended = events.flatMap((event) => (event.command.kind === "phase-ended" ? [event.command.finished] : []));
     assert.deepEqual(ended, ["1", "2"]);
   });

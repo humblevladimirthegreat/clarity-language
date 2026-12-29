@@ -112,11 +112,12 @@ export const commandSchema = z.discriminatedUnion("kind", [
   /** A running story's phase started, so a later pass resumes it; `session` is the claude session it started. */
   z.strictObject({ kind: z.literal("phase-started"), id, session: z.string().optional() }),
   /**
-   * A running story's phase ended: the step's whole usage entry, the phase's cost when the window measured it, the
-   * phase's name when it ended finished, the phase to run next, and `gateOwed` when its owner handed off but a pause
-   * now ended its gate (the life's `gateOwed`, which any other `phase-ended` and a `phase-skipped` take off).
+   * A running story's phase ended: the step's whole usage entry (none after a handoff, whose gate a `spend-recorded`
+   * came before), the phase's cost when the window measured it, the phase's name when it ended finished, the phase to
+   * run next, and `gateOwed` when its owner handed off but a pause now ended its gate (the life's `gateOwed`, which any
+   * other `phase-ended` and a `phase-skipped` take off).
    */
-  z.strictObject({ kind: z.literal("phase-ended"), id, spent: stepCostSchema, cost: phaseCostSchema.optional(), finished: phaseNameSchema.optional(), next, gateOwed: z.literal(true).optional() }),
+  z.strictObject({ kind: z.literal("phase-ended"), id, spent: stepCostSchema.optional(), cost: phaseCostSchema.optional(), finished: phaseNameSchema.optional(), next, gateOwed: z.literal(true).optional() }),
   /** A phase the plan no longer lists counted as finished, and the phase to run next. */
   z.strictObject({ kind: z.literal("phase-skipped"), id, finished: phaseNameSchema, next }),
   /** A running story's phases done, its merge to start. */
@@ -355,7 +356,7 @@ function phaseEndEvent(life: Life, c: Extract<Command, { kind: "phase-ended" | "
     return [...life.finished, c.finished].includes(c.next ?? life.phase) ? "last-phase-finished" : "phase-finished";
   }
   if (c.kind === "phase-ended" && c.gateOwed) return "gate-put-off";
-  return c.kind === "phase-ended" && cutShort(life, c.spent) ? "phase-cut-off" : "phase-left";
+  return c.kind === "phase-ended" && c.spent && cutShort(life, c.spent) ? "phase-cut-off" : "phase-left";
 }
 
 /** Whether `spent` is the entry of the phase `life` is at, or of its fix, marked `interrupted`: the phase ended partway. */
@@ -640,7 +641,8 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       });
     case "phase-ended":
       return life(c.id, (r) => {
-        let run = withGateOwed(addSpent(narrow(r, "running"), c.spent, ctx.by), c.gateOwed === true);
+        const at = narrow(r, "running");
+        let run = withGateOwed(c.spent ? addSpent(at, c.spent, ctx.by) : at, c.gateOwed === true);
         if (c.cost) run = addCost(run, c.cost);
         if (c.finished !== undefined) run = addFinished(run, c.finished);
         return c.next === null ? run : toPhase(run, c.next);

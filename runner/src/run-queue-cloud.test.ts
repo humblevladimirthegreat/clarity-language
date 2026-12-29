@@ -34,7 +34,7 @@ describe("run-queue single story", () => {
     assert.equal(w.story("alpha").status, "finishing");
     assert.deepEqual(w.phases, ["alpha:1", "alpha:2"]);
     assert.deepEqual(trail(w), ["push run/alpha", "push run/alpha", "push run/alpha", "push run/alpha"], "no commit of its state, and a push at each");
-    const steps = ["taken-up", "planned", "run-started", "phase-started", "phase-ended", "phase-started", "phase-ended"];
+    const steps = ["taken-up", "planned", "run-started", "phase-started", "spend-recorded", "phase-ended", "phase-started", "phase-ended"];
     assert.deepEqual(kinds(w), [...steps, "finishing", "step-begun", "spend-recorded", "step-begun"], "the retro and the rebase each begun ahead, and no optimize");
     assert.ok(w.agents.some((a) => a.role === "retro"));
     // The watcher runs the plain launcher once the landing has pushed main (`optimizeLanded`).
