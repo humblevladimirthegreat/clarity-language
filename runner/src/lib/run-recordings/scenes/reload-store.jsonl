@@ -1,8 +1,0 @@
-{"recording":1,"name":"reload-store","shows":"Main holds a newer version of the store than the runner knows, so the idling runner ends with the code that has it started again.","from":"scene"}
-{"start":{"time":"2026-12-05T00:00:00.000Z","settings":{"autoReload":false,"ceiling":98,"cloudCap":0,"contextThreshold":300,"focusEpic":null,"forceNext":null,"haltOnPark":false,"modelOverrides":{},"parallel":1,"parallelNow":false,"phaseCap":6,"prioritize":null,"reload":false,"skipRetro":false,"stopAfter":null,"stopAt":null,"stories":null,"transport":"process"},"project":{"version":1,"name":"world","checks":{"setup":{"command":["npm","ci"],"inputs":["package-lock.json"],"installs":"node_modules"},"full":{"command":["npm","run","-s","verify"],"gate":[["npm","run","-s","verify","--","--since","{main}","--reuse"],["npm","run","-s","test"]],"since":["npm","run","-s","verify","--","--since","{since}"],"ignores":["docs/notes/","docs/backlog/","docs/plans/","*.md"]},"failures":{"command":["npm","run","-s","failed-tests","--","{log}"]},"rerun":{"command":["npm","run","-s","test","--","{files}"]}}},"stories":{},"epics":{},"files":[]}}
-{"event":"launch","resume":false}
-{"act":"waiting","for":"idle","on":true}
-{"event":"poll-due","of":"slots"}
-{"event":"git-says","in":"main","asked":["show","HEAD:{store version file}"],"ok":true,"out":"{ \"version\": 9999 }"}
-{"act":"waiting","for":"idle","on":false}
-{"act":"exit","code":75}
