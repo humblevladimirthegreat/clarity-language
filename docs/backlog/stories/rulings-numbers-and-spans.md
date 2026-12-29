@@ -3,7 +3,7 @@
   "epic": "agent-ideas.md",
   "after": [],
   "related": [],
-  "effort": "high",
+  "effort": "xhigh",
   "size": 2,
   "defer_until": null,
   "cloud": true,
@@ -16,6 +16,8 @@
 }
 ---
 Settles which numbers and which closing marks in a span are words, where a page and the parser differ or no page speaks.
+
+**Why `xhigh`:** decisions 1 and 4 refuse number forms the parser takes today, each a row change with its parser, page and `unassigned-reserved.md` edits.
 
 *Its ideas are quoted as they were found: phase 1 [checks each one](../../../.runner/node_modules/story-runner/docs/conducting.md#check-items) before its work map.*
 
