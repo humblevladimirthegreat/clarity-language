@@ -17,8 +17,8 @@
       "1",
       "2"
     ],
-    "place": "phase",
-    "rest": false,
+    "place": "gate",
+    "rest": true,
     "spent": [
       {
         "after": {

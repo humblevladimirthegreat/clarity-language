@@ -1,9 +1,100 @@
 {
   "created": "2026-12-28T18:41:53.373Z",
   "life": {
-    "status": "todo"
+    "changes": {
+      "commits": 9,
+      "files_changed": 1190,
+      "lines": {
+        "backlog": {
+          "added": 131,
+          "moved": 0,
+          "removed": 123
+        },
+        "code": {
+          "added": 302,
+          "moved": 12,
+          "removed": 80925
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 135,
+          "moved": 0,
+          "removed": 3062
+        },
+        "other": {
+          "added": 1284,
+          "moved": 95,
+          "removed": 125085
+        },
+        "test": {
+          "added": 132,
+          "moved": 1,
+          "removed": 44091
+        }
+      },
+      "lines_added": 1984,
+      "lines_modified": 742,
+      "lines_removed": 253286
+    },
+    "finished": [],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "41310c69-4f95-43ce-a7bd-c8ad972c91da"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 1
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 18.22725249999999
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-29T13:17:14.812Z"
   },
   "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-29T13:17:14.812Z",
+    "landingBegun": {
+      "at": "2026-12-29T15:20:12.302Z",
+      "main": "c4f65cc01c07733daf9b2f52145d8b1a9b8343f9",
+      "step": "merged",
+      "tip": "5cf00684f8e975dc933030e2908842a20e7f60a7"
+    },
+    "reading": {
+      "resets_at": "2027-01-05T03:00:00.000Z",
+      "used": 2
+    },
+    "sessions": [
+      "41310c69-4f95-43ce-a7bd-c8ad972c91da"
+    ],
+    "worktree": ".claude/worktrees/runner-repository"
+  },
   "skipRetro": false,
   "staged": {}
 }
