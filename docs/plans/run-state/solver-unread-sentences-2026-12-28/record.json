@@ -41,6 +41,7 @@
         ],
         "takenUp": "2026-12-28T21:45:17.935Z",
         "stops": 1,
+        "place": "rebasing",
         "phases": [
           "1",
           "2"
@@ -96,6 +97,20 @@
         "kind": "moved",
         "id": "solver-unread-sentences-2026-12-28",
         "event": "restart"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-29T01:40:25.405Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "solver-unread-sentences-2026-12-28"
+      },
+      "command": {
+        "kind": "moved",
+        "id": "solver-unread-sentences-2026-12-28",
+        "event": "rebase-started"
       }
     }
   ]
