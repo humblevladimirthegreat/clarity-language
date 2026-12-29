@@ -13,7 +13,7 @@
  */
 import ts from "typescript";
 
-import { type ReadSource, scriptEntries, specImports } from "./script-specs.ts";
+import { type ReadSource, RUNNER_LOCK, scriptEntries, specImports } from "./script-specs.ts";
 
 /** The `package.json` scripts that are not repo CLIs: third-party tools and a test runner. */
 export const NOT_REPO_CLIS: ReadonlySet<string> = new Set(["generate:word", "dev", "typecheck", "docs:preview", "metaphor-assign-test"]);
@@ -154,12 +154,13 @@ export function workBeforeParse(
   return { reached, work };
 }
 
-/** The scripts of `scripts` that break the rule, each with the file and line to fix. */
+/** The scripts of `scripts` that break the rule, each with the file and line to fix. A command of the queue runner's package is its repository's to check. */
 export function lintCliEntries(scripts: Readonly<Record<string, string>>, read: ReadSource): EntryFinding[] {
   const findings: EntryFinding[] = [];
   for (const [script, value] of Object.entries(scripts)) {
     if (NOT_REPO_CLIS.has(script)) continue;
     const entries = scriptEntries(value, read);
+    if (entries.includes(RUNNER_LOCK)) continue;
     const bundled = entries.filter((file) => file.endsWith("/cli-args.ts"));
     const files = bundled.length ? bundled : entries.filter((file) => read(file)?.includes("defineCli("));
     const specs = files.length ? [] : entries.map((file) => ({ file, imports: specImports(file, read) })).filter((e) => e.imports.length);

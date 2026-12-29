@@ -39,7 +39,7 @@ export function withBundled(files: readonly string[], read: ReadSource): string[
 
 /** A command of the queue runner's package, whose code the package's lockfile pins. */
 const RUNNER_COMMAND = /\.runner\/node_modules\/\.bin\//;
-const RUNNER_LOCK = ".runner/package-lock.json";
+export const RUNNER_LOCK = ".runner/package-lock.json";
 
 /** The entry files a `package.json` script value runs: each `scripts/…` and `src/…` file it names, the `src/X/cli.ts` and `src/X/cli-args.ts` of a `runBundled("X")` wrapper among them, and for a command of the runner's package its lockfile. */
 export function scriptEntries(value: string, read: ReadSource): string[] {

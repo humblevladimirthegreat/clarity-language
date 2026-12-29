@@ -1,6 +1,6 @@
 {
   "private": true,
   "dependencies": {
-    "story-runner": "git+https://github.com/humblevladimirthegreat/story-runner.git#3378485314760af540877887466af8647e45cdda"
+    "story-runner": "git+https://github.com/humblevladimirthegreat/story-runner.git#62b54b7ec1df3d03b19c5d1477ef4d8c20785554"
   }
 }
