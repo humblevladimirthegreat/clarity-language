@@ -1,6 +1,55 @@
 {
   "created": "2026-12-28T14:29:13.491Z",
   "life": {
+    "changes": {
+      "commits": 38,
+      "files_changed": 76,
+      "lines": {
+        "backlog": {
+          "added": 48,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 704,
+          "moved": 6,
+          "removed": 229
+        },
+        "data": {
+          "added": 17,
+          "moved": 0,
+          "removed": 15
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 39,
+          "moved": 0,
+          "removed": 37
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 16,
+          "moved": 0,
+          "removed": 5
+        },
+        "test": {
+          "added": 300,
+          "moved": 0,
+          "removed": 42
+        }
+      },
+      "lines_added": 1124,
+      "lines_modified": 310,
+      "lines_removed": 328
+    },
     "costs": [
       {
         "model": "opus",
@@ -19,14 +68,12 @@
       "1",
       "2"
     ],
-    "phase": "3",
+    "mergeWaitMs": 0,
     "phases": [
       "1",
       "2",
       "3"
     ],
-    "place": "in-session",
-    "rest": true,
     "sessions": [
       "3c47ed23-3cd8-45e7-bd9c-f7365465081f",
       "2970ba9d-e0f8-4b1a-a8e4-58b0383e4003",
@@ -110,13 +157,23 @@
         "shared": true,
         "step": "rebase before phase 3",
         "usd": 2.26
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 6
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 5
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 20.24660229999999
       }
     ],
-    "status": "running",
-    "stop": {
-      "at": "2026-12-29T21:45:47.446Z",
-      "reason": "node scripts/npm-ci.mjs failed in /workspaces/clarity-language/.claude/worktrees/solver-unread-sentences-2026-12-28; see /workspaces/clarity-language/tmp/logs/queue/solver-unread-sentences-2026-12-28-setup.log"
-    },
+    "status": "done",
     "stops": 2,
     "takenUp": "2026-12-28T21:45:17.935Z"
   },
@@ -127,9 +184,15 @@
   },
   "sessionBuild": {
     "claimed": "2026-12-29T21:54:45.221Z",
+    "landingBegun": {
+      "at": "2026-12-29T23:45:51.192Z",
+      "main": "3a3a29eb0547deed1e5e299f6e52fd548f3b19b8",
+      "step": "merged",
+      "tip": "bc15d50d376d0de489316df043cc577f7df4a64a"
+    },
     "reading": {
       "resets_at": "2027-01-05T03:00:00.000Z",
-      "used": 5
+      "used": 6
     },
     "sessions": [
       "3f6250d8-619c-4c2a-9259-63204c3b9012"
