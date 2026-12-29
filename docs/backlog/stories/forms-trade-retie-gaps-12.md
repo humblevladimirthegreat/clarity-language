@@ -33,6 +33,8 @@ What is left fails nothing: 70 lines keep an old spelling with no `review` line,
 - `src/english-helper/cases.tsv` (88): the note `*in the long term*: -l`, on a line whose form names the ending by its job.
 - `src/grammar/render.test.ts` (201, with the `ending:l` it expects): `{ name: "ending", spell: ["l"] }`, a made-up position list. It holds on both trees.
 
+**5. An English name that the retie moves** (1 line, not counted above). `src/plan/look-ahead.test.ts` (31): `["ana", "ben", "bell", "hall"]` are made-up labels of things, and *ben* reads as the hook *en* on `/b/`, so it becomes `"bel"`, with no `review` line. The test passes on both trees.
+
 The leftovers list shows gaps 2 to 4, under *an ending alone*, in a list of 169 lines. The rest of that list is no gap: letters that are no ending (`form.wordMark.hosted`, a part of speech of WordNet, an option of a command, a speaker called `n`), examples in the text of a lint, and past records.
 
 Not gaps either: what `forms-trade-retie-gaps-11` lists as such, and a row's note shown on a page when the row's own line is listed.
@@ -41,5 +43,6 @@ Not gaps either: what `forms-trade-retie-gaps-11` lists as such, and a row's not
 
 - On a tree where `concrete` and `named` are traded and the retie has run, shown once in a scratch worktree, each line of gap 1 holds the moved name, and the English helper reads it on its root there.
 - `retie-docs -- --forms MAP --leftovers` lists a name on the old named ending that no `review` line names, *Ageben* aside, with a test.
+- The label of gap 5 stays as it is, or has another name that no grammar reads.
 - Each line of gaps 2 to 4 names its ending by its job, or moves, or is on a `review` line, and `lint form literals` fails on `endsWith` with an ending's letter, in a test too, with a test.
 - The existing tests of `src/forms/`, `src/retie/`, `src/english-helper/` and `scripts/lib/design-search/` pass with no assertion dropped, `npm run engine-diff -- --forms FILE` with the trade changes no case, and `docs/meta/procedures/retie.md#closed-forms` states what moves now.
