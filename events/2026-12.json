@@ -230601,5 +230601,446 @@
       "id": "runner-and-procedure-follow-ups-2026-12-28",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-29T03:00:24.336Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 0
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 85
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 11464,
+    "subject": {
+      "id": "parser-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:00:28.064Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T03:00:28.047Z",
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "taken-up"
+    },
+    "seq": 11465,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:00:29.723Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11466,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:00:29.767Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "run-started"
+    },
+    "seq": 11467,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:00:31.066Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "moved"
+    },
+    "seq": 11468,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:01:38.778Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 0
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 85
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 11469,
+    "subject": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:01:40.252Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T03:01:40.235Z",
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "taken-up"
+    },
+    "seq": 11470,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:01:41.498Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11471,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:01:41.531Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "run-started"
+    },
+    "seq": 11472,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:01:42.897Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11473,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:31:24.344Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "phase-started"
+    },
+    "seq": 11474,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:31:26.168Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.44
+      },
+      "finished": "1",
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 0
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 0
+        },
+        "cells": {
+          "opus/session": 4.44
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.44
+      }
+    },
+    "seq": 11475,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:31:26.624Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "finishing"
+    },
+    "seq": 11476,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:31:26.689Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T03:31:26.660Z",
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "step-begun",
+      "main": "213de319bd7383abb1ecd37667498a8554648af4",
+      "step": "retro",
+      "tip": "4b7a5bb9221ed30a4c3094850320c8da10fe0464"
+    },
+    "seq": 11477,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:31:26.769Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 11478,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:31:26.823Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T03:31:26.796Z",
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "step-begun",
+      "main": "213de319bd7383abb1ecd37667498a8554648af4",
+      "step": "rebase",
+      "tip": "4b7a5bb9221ed30a4c3094850320c8da10fe0464"
+    },
+    "seq": 11479,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:31:26.994Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T03:31:26.974Z",
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "step-begun",
+      "main": "213de319bd7383abb1ecd37667498a8554648af4",
+      "step": "rebase",
+      "tip": "c6d403a75f41e5eb1db5aa33539b6b01e9065ebb"
+    },
+    "seq": 11480,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:31:30.218Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 0
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 0
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 11481,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:31:30.300Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T03:31:30.275Z",
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "step-begun",
+      "main": "213de319bd7383abb1ecd37667498a8554648af4",
+      "step": "merge",
+      "tip": "81cbf321070bb5eb9ff98b9344eab5fda0e2b57a"
+    },
+    "seq": 11482,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:31:30.568Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T03:31:30.549Z",
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "step-begun",
+      "main": "86847db037bb0efe393c61fcdc86b4021c593f1b",
+      "step": "fold",
+      "tip": "81cbf321070bb5eb9ff98b9344eab5fda0e2b57a"
+    },
+    "seq": 11483,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:31:31.261Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T03:31:31.239Z",
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "step-begun",
+      "main": "86847db037bb0efe393c61fcdc86b4021c593f1b",
+      "step": "cleanup",
+      "tip": "81cbf321070bb5eb9ff98b9344eab5fda0e2b57a"
+    },
+    "seq": 11484,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T03:31:31.843Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 38,
+        "lines": {
+          "backlog": {
+            "added": 1,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 165,
+            "moved": 13,
+            "removed": 60
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 9,
+            "moved": 0,
+            "removed": 9
+          },
+          "other": {
+            "added": 22,
+            "moved": 0,
+            "removed": 22
+          },
+          "test": {
+            "added": 144,
+            "moved": 0,
+            "removed": 56
+          }
+        },
+        "lines_added": 341,
+        "lines_modified": 129,
+        "lines_removed": 147
+      },
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "done"
+    },
+    "seq": 11485,
+    "subject": {
+      "id": "forms-trade-retie-gaps-9",
+      "kind": "story"
+    }
   }
 ]
