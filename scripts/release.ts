@@ -212,7 +212,7 @@ async function main(argv: string[]): Promise<number> {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   // Never a top-level await: recordingsCurrent imports every scene file, and git-scenes/release.ts imports this module,
-  // which would then wait for itself (exit 13).
+  // which would then wait for itself (exit 13). release.test.ts holds it.
   void main(process.argv.slice(2)).then((code) => {
     process.exitCode = code;
   });

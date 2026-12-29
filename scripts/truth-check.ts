@@ -20,7 +20,7 @@ import { pairsOf, rowsInTextOrder, textsOf } from "../src/truth-check/pairs.js";
 import { FIRST_SEATS, fillPattern, truthRules } from "../src/truth-check/rules.js";
 import { readRequired } from "../src/fs-required.js";
 import { readJson, writeJson } from "./lib/test-cache.ts";
-import { addKept, casesOfAll, drawOf, keptOf, ofRows, pairsSaying, runPairs, runTruthCheck, solverKey, type Kept } from "./lib/truth-check-run.ts";
+import { addKept, caseThrowText, casesOfAll, drawOf, keptOf, ofRows, pairsSaying, pairThrowText, runPairs, runTruthCheck, solverKey, tellingThrows, type Kept } from "./lib/truth-check-run.ts";
 import { chooseInShares, forkChoose, forkRead, forkShare, inShares, readInShares } from "./lib/truth-check-shard.ts";
 
 /** Where the solver's answers are kept. */
@@ -40,7 +40,9 @@ const cli = defineCli({
     "and prints each mark that has come right or whose number of cases changed: never pass it in a story that is not about\n" +
     "running it.\n" +
     `${tmpRel("logs", ...LOG)} has the known differences and the gaps too. Asks the solver only what\n` +
-    `${ANSWERS_FILE} does not hold. Exits 1 on a new difference or a mark to change.`,
+    `${ANSWERS_FILE} does not hold. A question the solver throws on is listed with its error and the run\n` +
+    "goes on; --full then checks no mark, since the numbers of cases are short. Exits 1 on a new difference, a mark to change\n" +
+    "or a throw.",
   flags: {
     full: { type: "boolean", help: "every question and every pair, and the marks of known.ts: only for work whose job is to run it (docs/meta/truth-check.md#truth-run)" },
     "no-cache": { type: "boolean", help: "ask every question again, whatever is kept (the answers are still saved)" },
@@ -87,21 +89,25 @@ async function main(): Promise<number> {
   if (reading) pairs.sentences.forEach(pairQuestions);
   const parse = (await reading) ?? readHere;
   const run = async (by: Ask) => ({ truth: await runTruthCheck(cases, by, solver, before), paired: await runPairs(pairs, parse, by, solver, before, everyday ? (pair) => everydayQuestions(pair, draw) : undefined) });
-  const { truth, paired } = await (jobs > 1 ? inShares(run, jobs, forkShare) : run(ask));
+  const { truth, paired } = await (jobs > 1 ? inShares(run, jobs, forkShare) : run(tellingThrows(ask)));
   const { asked, kept, differences, gaps, answers } = truth;
+  const throws = [...truth.throws.map(caseThrowText), ...paired.throws.map(pairThrowText)];
   const all = { ...answers, ...paired.answers };
   // A run of a few rows or sentences adds to what is kept, and a full one replaces it. The everyday run drops only what another solver answered.
   const everySaid = () => [...rules.map(({ rule }) => fillPattern(rule.says, FIRST_SEATS)), ...allPairs.sentences.map(({ said }) => said)];
   writeJson(file, some ? addKept(before, all) : everyday ? addKept(keptOf(before, solver, everySaid()), all) : all);
   const { fresh, stale: marks } = againstKnown(differences, KNOWN);
-  const stale = flags.full ? marks : [];
+  // A case that throws is missing from its mark's number.
+  const stale = flags.full && !truth.throws.length ? marks : [];
   const known = differences.filter((found) => !fresh.includes(found));
   const log = tmpPath("logs", ...LOG);
   mkdirSync(dirname(log), { recursive: true });
-  const part = (title: string, found: readonly Found[]) => `== ${title}: ${found.length}\n${found.map(foundText).join("\n")}\n`;
-  const pairPart = (title: string, found: readonly PairFound[]) => `== ${title}: ${found.length}\n${found.map(pairText).join("\n")}\n`;
+  const textPart = (title: string, texts: readonly string[]) => `== ${title}: ${texts.length}\n${texts.join("\n")}\n`;
+  const part = (title: string, found: readonly Found[]) => textPart(title, found.map(foundText));
+  const pairPart = (title: string, found: readonly PairFound[]) => textPart(title, found.map(pairText));
+  const throwParts = [textPart("throws", truth.throws.map(caseThrowText)), textPart("pairs: throws", paired.throws.map(pairThrowText))];
   const pairParts = [pairPart("pairs: differences", paired.differences), pairPart("pairs: questions of reach", paired.questions), pairPart("pairs: gaps", paired.gaps)];
-  writeFileSync(log, [part("new differences", fresh), part("known differences", known), part("gaps (no answer, a part reported left out)", gaps), ...pairParts].join("\n"));
+  writeFileSync(log, [part("new differences", fresh), part("known differences", known), part("gaps (no answer, a part reported left out)", gaps), ...pairParts, ...throwParts].join("\n"));
   for (const found of fresh.slice(0, MAX_PRINTED)) console.error(foundText(found));
   if (fresh.length > MAX_PRINTED) console.error(`… and ${fresh.length - MAX_PRINTED} more`);
   for (const line of stale) console.error(line);
@@ -119,7 +125,10 @@ async function main(): Promise<number> {
       `${paired.said} said, refused: ${refused || "none"}; ${paired.asked} asked and ${paired.kept} kept; ` +
       `${sentences(paired.differences)} differ, ${sentences(paired.gaps)} gaps, ${sentences(paired.questions)} questions of reach (${((performance.now() - started) / 1000).toFixed(1)}s in all)`,
   );
-  return fresh.length || stale.length || paired.differences.length ? 1 : 0;
+  for (const text of throws.slice(0, MAX_PRINTED)) console.error(text);
+  if (throws.length > MAX_PRINTED) console.error(`… and ${throws.length - MAX_PRINTED} more`);
+  if (throws.length) console.error(`truth-check: the solver throws on ${truth.throws.length} question(s) after a rule and in ${paired.throws.length} pair(s)${flags.full && truth.throws.length ? ", so no mark was checked" : ""}; all in ${tmpRel("logs", ...LOG)}`);
+  return fresh.length || stale.length || paired.differences.length || throws.length ? 1 : 0;
 }
 
 if (process.argv[1] === import.meta.filename) process.exitCode = await main();

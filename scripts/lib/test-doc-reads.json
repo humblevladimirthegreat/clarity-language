@@ -3560,7 +3560,7 @@
     "tracked": true
   },
   "scripts/lib/closed-pipe.test.ts": {
-    "hash": "34913030af87",
+    "hash": "24543a89bc08",
     "reads": [
       "scripts/lib/closed-pipe.ts",
       "tsconfig.json"
@@ -3943,7 +3943,7 @@
     "tracked": true
   },
   "scripts/lib/full-check-output.test.ts": {
-    "hash": "542807fab851",
+    "hash": "fe6f8c9e6fdd",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -5594,7 +5594,7 @@
     "tracked": true
   },
   "scripts/lib/truth-check-run.test.ts": {
-    "hash": "76ed7df3ccd6",
+    "hash": "8c4adf3d2032",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -6023,8 +6023,10 @@
     "tracked": true
   },
   "scripts/release.test.ts": {
-    "hash": "322b9408a3cc",
+    "hash": "886c88e3340f",
     "reads": [
+      ".runner/project-added.json",
+      ".runner/project.json",
       "package.json",
       "scripts/lib/git-answers/release.json",
       "tsconfig.json"

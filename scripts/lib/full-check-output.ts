@@ -85,8 +85,8 @@ const TRUTH_LOG = tmpRel("logs", "truth-check.txt");
 export function truthFailures(log: string, out: string): Failure[] {
   const said = (block: string) => firstLine(block).split(" ? ")[0]!;
   return [
-    ...logBlocks(log, "new differences").map((block) => ({ case: firstLine(block), text: block, named: { by: "row", values: [/^ {2}rules: `.*?` \(([^)]*)\)/m.exec(block)?.[1] ?? missing("a rule's row", block)] } })),
-    ...logBlocks(log, "pairs: differences").map((block) => ({ case: firstLine(block), text: block, named: { by: "sentence", values: [said(block)] } })),
+    ...["new differences", "throws"].flatMap((title) => logBlocks(log, title)).map((block) => ({ case: firstLine(block), text: block, named: { by: "row", values: [/^ {2}rules: `.*?` \(([^)]*)\)/m.exec(block)?.[1] ?? missing("a rule's row", block)] } })),
+    ...["pairs: differences", "pairs: throws"].flatMap((title) => logBlocks(log, title)).map((block) => ({ case: firstLine(block), text: block, named: { by: "sentence", values: [said(block)] } })),
     ...listLines(out, "src/truth-check/known.ts"),
   ];
 }

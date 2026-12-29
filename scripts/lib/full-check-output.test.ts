@@ -17,19 +17,23 @@ const TRUTH_LOG = [
   "== known differences: 1", "k. ? k?", "  rules: `k` (role.k), `k` (role.k)", "",
   "== pairs: differences: 2", "c. d. ? e?", "  the solver: no; the count: yes", "c. d. ? f?", "",
   "== pairs: questions of reach: 1", "q. ? q?", "",
+  "== throws: 1", "g. ? h?", "  the solver throws", "  rules: `{A} {P}.` (role.v), `{B}?` (role.y)", "",
+  "== pairs: throws: 1", "i. j.", "  the solver throws", "",
 ].join("\n");
 const cases = (failures: readonly Failure[]) => failures.map((one) => [one.case, one.named?.by, one.named?.values]);
 
 describe("full-check: a check's output as failures", () => {
-  it("takes the truth check's new differences by row and its pairs by sentence, and a mark to change by neither", () => {
+  it("takes the truth check's new differences by row and its pairs by sentence, a throw as either, and a mark to change by neither", () => {
     const failures = truthFailures(TRUTH_LOG, "`k`, said: 3 question(s) are answered yes for no, not 4: write `cases: 3` on its mark (src/truth-check/known.ts)\n");
     assert.deepEqual(cases(failures), [
       ["a. ? b?", "row", ["role.w"]],
+      ["g. ? h?", "row", ["role.v"]],
       ["c. d. ? e?", "sentence", ["c. d."]],
       ["c. d. ? f?", "sentence", ["c. d."]],
+      ["i. j.", "sentence", ["i. j."]],
       ["`k`, said: N question(s) are answered yes for no, not N: write `cases: N` on its mark (src/truth-check/known.ts)", undefined, undefined],
     ]);
-    assert.equal(failures[1]!.text, "c. d. ? e?\n  the solver: no; the count: yes");
+    assert.equal(failures[2]!.text, "c. d. ? e?\n  the solver: no; the count: yes");
   });
 
   it("takes a law's break by its two statements, whatever page they stand on", () => {
