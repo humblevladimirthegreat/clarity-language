@@ -5,7 +5,7 @@
     "forms-trade-retie-gaps-11"
   ],
   "related": [],
-  "effort": "high",
+  "effort": "xhigh",
   "size": 2,
   "defer_until": null,
   "cloud": true,
@@ -18,6 +18,8 @@
 }
 ---
 Settles what a noun, its describing words and a new one of its kind say where a page and an engine differ, and makes both agree.
+
+**Why `xhigh`:** the refused forms change rows with their parser, pages and `unassigned-reserved.md`, and four lines of decision 1 change what the solver concludes.
 
 *Its ideas are quoted as they were found: phase 1 [checks each one](../../../.runner/node_modules/story-runner/docs/conducting.md#check-items) before its work map.*
 
