@@ -229379,5 +229379,319 @@
       "id": "truth-check-count-lists-and-same-role",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-29T01:58:13.983Z",
+    "by": "runner",
+    "command": {
+      "id": "truth-check-count-lists-and-same-role",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 85
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 85
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 11411,
+    "subject": {
+      "id": "truth-check-count-lists-and-same-role",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T01:58:15.982Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T01:58:15.945Z",
+      "id": "variant-ratchet-every-day",
+      "kind": "taken-up"
+    },
+    "seq": 11412,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T01:58:18.705Z",
+    "by": "runner",
+    "command": {
+      "id": "variant-ratchet-every-day",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11413,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T01:58:18.763Z",
+    "by": "runner",
+    "command": {
+      "id": "variant-ratchet-every-day",
+      "kind": "run-started"
+    },
+    "seq": 11414,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T01:58:20.659Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "variant-ratchet-every-day",
+      "kind": "moved"
+    },
+    "seq": 11415,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:10:03.107Z",
+    "by": "runner",
+    "command": {
+      "id": "variant-ratchet-every-day",
+      "kind": "phase-started"
+    },
+    "seq": 11416,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:10:04.897Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.73
+      },
+      "finished": "1",
+      "id": "variant-ratchet-every-day",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 85
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 85
+        },
+        "cells": {
+          "opus/session": 0.73
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.73
+      }
+    },
+    "seq": 11417,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:10:05.267Z",
+    "by": "runner",
+    "command": {
+      "id": "variant-ratchet-every-day",
+      "kind": "finishing"
+    },
+    "seq": 11418,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:10:05.334Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T02:10:05.308Z",
+      "id": "variant-ratchet-every-day",
+      "kind": "step-begun",
+      "main": "d47e77673c1b1f3a1a2c6e9d3323e46f85e15c92",
+      "step": "retro",
+      "tip": "3a84dca113b6ca1e135942d1f8433563ac34d519"
+    },
+    "seq": 11419,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:10:05.425Z",
+    "by": "runner",
+    "command": {
+      "id": "variant-ratchet-every-day",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 11420,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:10:05.482Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T02:10:05.449Z",
+      "id": "variant-ratchet-every-day",
+      "kind": "step-begun",
+      "main": "d47e77673c1b1f3a1a2c6e9d3323e46f85e15c92",
+      "step": "rebase",
+      "tip": "3a84dca113b6ca1e135942d1f8433563ac34d519"
+    },
+    "seq": 11421,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:10:05.704Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T02:10:05.667Z",
+      "id": "variant-ratchet-every-day",
+      "kind": "step-begun",
+      "main": "d47e77673c1b1f3a1a2c6e9d3323e46f85e15c92",
+      "step": "merge",
+      "tip": "3a1b8a7ed3725291bbbc3edb83990b77027060db"
+    },
+    "seq": 11422,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:10:06.056Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T02:10:06.012Z",
+      "id": "variant-ratchet-every-day",
+      "kind": "step-begun",
+      "main": "d3caf5a61cd4b47eb9fbb11b46467ca0cede1d70",
+      "step": "fold",
+      "tip": "3a1b8a7ed3725291bbbc3edb83990b77027060db"
+    },
+    "seq": 11423,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:10:07.424Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T02:10:07.388Z",
+      "id": "variant-ratchet-every-day",
+      "kind": "step-begun",
+      "main": "d3caf5a61cd4b47eb9fbb11b46467ca0cede1d70",
+      "step": "cleanup",
+      "tip": "3a1b8a7ed3725291bbbc3edb83990b77027060db"
+    },
+    "seq": 11424,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:10:08.112Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 4,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 149,
+            "moved": 0,
+            "removed": 36
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 149,
+        "lines_modified": 22,
+        "lines_removed": 36
+      },
+      "id": "variant-ratchet-every-day",
+      "kind": "done"
+    },
+    "seq": 11425,
+    "subject": {
+      "id": "variant-ratchet-every-day",
+      "kind": "story"
+    }
   }
 ]
