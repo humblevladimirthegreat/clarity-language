@@ -151,6 +151,7 @@ export const settingsSchema = z.strictObject({
       copy: paths.default([]).describe("What it copies."),
       make: paths.default([]).describe("The empty folders it gets."),
       handBack: paths.default([]).describe("The files that a story's merge copies from its worktree to the main checkout, where newer: what a check keeps for its next run, which only saves time and names no file by its absolute path."),
+      results: paths.default([]).describe("The folders of results that cost money to make again, such as a paid model's replies: at a run's end, merged or cut, each `.jsonl` file's new lines are added to the main checkout's, and any other file is copied where newer."),
       unitLeaves: paths.default([]).describe("What a leaf's worktree does not copy, and reads from its parent checkout."),
       unitIgnores: paths.default([]).describe("The files whose uncommitted change does not keep a leaf's worktree from being made."),
     })

@@ -14,7 +14,7 @@ export type WorktreeSettings = ProjectSettings["worktrees"];
 /** What the settings of the checkout at `root` say of its worktrees, and the link to an installed runner, which every worktree shares; nothing when it has no settings file. */
 export function worktreeSettings(root: string): WorktreeSettings {
   // fallback: a checkout with no settings is of no project the runner runs, since it refuses to start without them
-  if (!existsSync(join(root, PROJECT_SETTINGS_FILE))) return { link: [], copy: [], make: [], handBack: [], unitLeaves: [], unitIgnores: [] };
+  if (!existsSync(join(root, PROJECT_SETTINGS_FILE))) return { link: [], copy: [], make: [], handBack: [], results: [], unitLeaves: [], unitIgnores: [] };
   const settings = readProjectSettings(root).worktrees;
   return INSTALLED ? { ...settings, link: [...new Set([".runner/node_modules", ...settings.link])] } : settings;
 }

@@ -93,6 +93,7 @@ In the root of a Git repository, which may be empty, on the branch that stories 
 | `shared.generated`, `shared.tests` | none | the files whose changed lines don't count toward an area |
 | `worktrees.link`, `worktrees.copy`, `worktrees.make` | none | what a new worktree links from the main checkout, what it copies, and the empty folders it gets |
 | `worktrees.handBack` | none | the files a story's merge copies from its worktree to the main checkout, where they are newer: what the checks keep for their next run, keyed by content, with no absolute path in it |
+| `worktrees.results` | none | the folders of results that cost money to make again, such as a paid model's replies. At a run's end, whether it merged or was cut, `fold-run-state` adds each `.jsonl` file's new lines to the main checkout's file, and copies any other file where it is newer |
 | `worktrees.unitLeaves` | none | patterns of what a leaf's worktree doesn't copy: records it reads from its parent checkout, and what is that checkout's alone |
 | `worktrees.unitIgnores` | none | the files whose uncommitted change doesn't keep a leaf's worktree from being made |
 | `hooks.bash` | none | the project's own rules about a Bash call, each a file that exports `rule`, which the runner's Bash hook loads (`runner/src/hooks/project-rules.mjs`) |
