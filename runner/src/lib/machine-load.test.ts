@@ -200,8 +200,11 @@ describe("startSampler", () => {
   });
 
   it("takes over the log an older version left in the clone, counts the other runners' stories, and drops another clone's log that nobody writes any more", () => {
+    // Its settings name a folder of the test's own, for a run with no STORY_RUNNER_MACHINE to keep it out of the machine's.
+    mkdirSync(join(dir, ".runner"));
+    writeFileSync(join(dir, ".runner", "project.json"), JSON.stringify({ machine: { folder: join(dir, "machine") } }));
     const file = machineLoadLog(dir);
-    const old = join(dir, "tmp", "state", "machine-load.jsonl");
+    const old =join(dir, "tmp", "state", "machine-load.jsonl");
     mkdirSync(dirname(old), { recursive: true });
     writeFileSync(old, `${JSON.stringify({ ...calm, t: new Date(Date.now() - 60_000).toISOString() })}\n`);
     mkdirSync(dirname(file), { recursive: true });

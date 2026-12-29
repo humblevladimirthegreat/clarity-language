@@ -161,12 +161,13 @@ describe("live stats: checkouts and locks", () => {
       unit(f.root, "s9.C1", worktreePath("s9", f.root));
       const checkouts = storyCheckouts(f.root, "s1");
       assert.deepEqual(checkouts.map((c) => c.label), ["run/s1", "unit/s1.C1"]);
-      const log = machineLoadLog(f.root);
+      const env = { STORY_RUNNER_MACHINE: join(f.root, "machine") };
+      const log = machineLoadLog(f.root, env);
       mkdirSync(dirname(log), { recursive: true });
       const sample = { t: at(10), checkoutKb: { main: 9, "run/s1": 1000, "unit/s1.C1": 500, "unit/s9.C1": 7 }, overload: [] };
       writeFileSync(log, line(sample));
-      assert.deepEqual(checkoutsMemory(f.root, checkouts, T0 + 11 * 60_000), { kb: 1500, at: at(10), parts: [{ checkout: "run/s1", kb: 1000 }, { checkout: "unit/s1.C1", kb: 500 }] });
-      assert.equal(checkoutsMemory(f.root, checkouts, T0 + 13 * 60_000), null, "older than two minutes");
+      assert.deepEqual(checkoutsMemory(f.root, checkouts, T0 + 11 * 60_000, env), { kb: 1500, at: at(10), parts: [{ checkout: "run/s1", kb: 1000 }, { checkout: "unit/s1.C1", kb: 500 }] });
+      assert.equal(checkoutsMemory(f.root, checkouts, T0 + 13 * 60_000, env), null, "older than two minutes");
     } finally {
       f.done();
     }
