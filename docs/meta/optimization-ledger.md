@@ -24367,3 +24367,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
+
+### OPT-298 Time a step's parts before designing its speed-up
+
+- **Tier:** unattended
+- **Applied:** 2026-12-29, `18a4448ed`, `tips-from_tooling-follow-ups-2026-12-28.md` #1 (sketch 1)
+- **Cause:** P2's brief for leaf C5 fixed the design of a speed-up, a fork for the claims' sentence checks, before anyone timed the step: the check takes 1.8 s in the parent, whose word lists are warm, and 8.2 s in a fork; the owner learned it only after a full `verify`, replaced the fork and ran a second one (high confidence on the cause, low on the tokens)
+- **Change:** `runner/agents/phase-owner.md` (*Choosing your work*: time the step's parts in their own process before the design or the brief, and settle a leaf's timing with no gain by such a script before the full check), `.claude/agents/phase-owner.md`
+- **Expected:** about 150k weighted tokens and 7 critical-path minutes per run whose item asks for a faster step
+- **Watch:** phase owners whose item asks for a faster step: whether they time its parts before the design or a leaf's brief, and whether a full `verify` still serves as the timing
+- **Harm:** an owner that times steps at length for an item whose gain was already measured
+- **Probe:** `phase-owner: bash /performance\.now\(\)/` or `phase-owner: bash /CLAIMS_NO_CACHE/`
+- **Status:** trial
+- **Runs:**
