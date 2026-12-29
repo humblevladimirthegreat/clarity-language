@@ -200,6 +200,63 @@ describe("move-decl", () => {
     assert.match(kept["src/f.ts"]!, /^import \{ z \} from "ns";\n/);
   });
 
+  // `real` is a function and a namespace, as `realpathSync` of node:fs is, so the import is one the tool carries by hand.
+  const FSX = {
+    "node_modules/fsx/package.json": JSON.stringify({ name: "fsx", type: "module", types: "index.d.ts" }),
+    "node_modules/fsx/index.d.ts": lines(
+      "export declare function exists(p: string): boolean;",
+      "export declare function lstat(p: string): number;",
+      "export declare function read(p: string): string;",
+      "export declare function real(p: string): string;",
+      "export declare namespace real {",
+      "  function native(p: string): string;",
+      "}",
+      "export type Stats = { size: number };",
+      "export default function open(p: string): number;",
+    ),
+    "package.json": JSON.stringify({ type: "module" }),
+  };
+  const fn = (name: string, ...body: string[]): string[] => [`export function ${name}(p: string): unknown {`, ...body.map((l) => `  ${l}`), "}"];
+  const split = (imports: string[], moved: string[], stays: string[], g?: string): Record<string, string> => {
+    const out = move(project({ ...FSX, "src/f.ts": lines(...imports, "", ...fn("moved", ...moved), "", ...fn("stays", ...stays)), ...(g ? { "src/g.ts": g } : {}) }), "src/f.ts", "moved", "src/g.ts");
+    assert.ok(!Array.isArray(out), String(out));
+    return out;
+  };
+
+  it("splits an import it carries by hand, so each side keeps only the names it reads", () => {
+    const moved = ["// not read here", "return exists(p) && lstat(p) + real(p).length;"];
+    const stays = ['return exists(p) ? read(p) : "lstat";'];
+    const out = split(['import { exists, lstat, read, real } from "fsx";'], moved, stays);
+    assert.equal(out["src/g.ts"], lines('import { exists, lstat, real } from "fsx";', "", ...fn("moved", ...moved)));
+    assert.equal(out["src/f.ts"], lines('import { exists, read } from "fsx";', "", ...fn("stays", ...stays)));
+    const wrapped = split(["import {", "  exists,", "  lstat,", "  read,", "  real,", '} from "fsx";'], moved, stays);
+    assert.equal(wrapped["src/g.ts"], lines("import {", "  exists,", "  lstat,", "  real,", '} from "fsx";', "", ...fn("moved", ...moved)));
+    assert.equal(wrapped["src/f.ts"], lines("import {", "  exists,", "  read,", '} from "fsx";', "", ...fn("stays", ...stays)));
+  });
+
+  it("splits aliased, `type` and default names of an import it carries by hand", () => {
+    const moved = ["const s: Stats = { size: open(p) };", "return resolve(p) + s.size;"];
+    const stays = ["const f: typeof exists = (q) => look(q) > 0;", "return f(p);"];
+    const out = split(['import open, { exists, lstat as look, real as resolve, type Stats } from "fsx";'], moved, stays);
+    assert.equal(out["src/g.ts"], lines('import open, { real as resolve, type Stats } from "fsx";', "", ...fn("moved", ...moved)));
+    assert.equal(out["src/f.ts"], lines('import { exists, lstat as look } from "fsx";', "", ...fn("stays", ...stays)));
+  });
+
+  it("drops an import it carries by hand from a FROM that reads none of it, a name nothing read too", () => {
+    const out = split(['import { exists, lstat, real } from "fsx";'], ["return exists(real(p));"], ["return p;"]);
+    assert.equal(out["src/g.ts"], lines('import { exists, real } from "fsx";', "", ...fn("moved", "return exists(real(p));")));
+    assert.equal(out["src/f.ts"], lines(...fn("stays", "return p;")));
+  });
+
+  it("joins the names of an import it carries by hand to TO's import of the module, none twice", () => {
+    const code = ["", "export const k = [exists, read];"];
+    const run = (g: string[], imp = 'import open, { exists, lstat, read, real } from "fsx";'): string =>
+      split([imp], ["return exists(p) && lstat(p) + open(real(p));"], ["return read(p);"], lines(...g, ...code))["src/g.ts"]!;
+    const tail = lines(...code, "", ...fn("moved", "return exists(p) && lstat(p) + open(real(p));"));
+    assert.equal(run(['import { exists, read } from "fsx";']), `import open from "fsx";\nimport { exists, read, lstat, real } from "fsx";\n${tail}`);
+    assert.equal(run(["import {", "  exists,", "  read,", '} from "fsx";']), `import open from "fsx";\nimport {\n  exists,\n  read,\n  lstat,\n  real,\n} from "fsx";\n${tail}`);
+  });
+
   it("moves a declaration with a multi-line doc comment first into a new file, the comment with it", () => {
     const M = lines("export const k = 1;", "", "/**", " * Doc of f,", " * on two lines.", " */", "export function f(): number {", "  return 2;", "}");
     const out = move(project({ "src/m.ts": M }), "src/m.ts", "f", "src/n.ts");

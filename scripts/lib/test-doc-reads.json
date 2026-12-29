@@ -5809,7 +5809,7 @@
     "tracked": true
   },
   "scripts/move-decl.test.ts": {
-    "hash": "07fbf69985e5",
+    "hash": "7f23fa324ec6",
     "reads": [
       "tsconfig.json"
     ],
