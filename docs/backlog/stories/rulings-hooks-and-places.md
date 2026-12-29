@@ -5,7 +5,7 @@
     "solver-unread-sentences-2026-12-28"
   ],
   "related": [],
-  "effort": "high",
+  "effort": "xhigh",
   "size": 2,
   "defer_until": null,
   "cloud": true,
@@ -18,6 +18,8 @@
 }
 ---
 Settles what a hook, a joined group and a place say of the things beside them, where a page and an engine differ, and whether an exact form says its looser twin.
+
+**Why `xhigh`:** decisions 2 to 4 are reach rules and solver encodings across hooks, numbers and joins, and the refused forms change rows with their parser, pages and `unassigned-reserved.md`.
 
 *Its ideas are quoted as they were found: phase 1 [checks each one](../../../.runner/node_modules/story-runner/docs/conducting.md#check-items) before its work map.*
 
