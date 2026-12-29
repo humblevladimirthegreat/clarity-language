@@ -393,7 +393,9 @@ describe("respellSourceForms on a form with only English or a term around it", (
 
   it("moves the syllable hint of a word in a row's example", () => {
     const hint = (last: string): string => `const a = { examples: ["\`azozo${last}\` = *a-zo-zo${last}*"] };`;
-    moves("src/grammar/x.ts", [[hint(NAMED), hint(CONCRETE)]]);
+    // The second row's text spells no word, in a code span or out of one.
+    const alone = (last: string): string => `const b = { says: "Speech: the left ending starts the hook's syllable (*o-wu-ro-${last}u${last}*), *pro-policy*." };`;
+    moves("src/grammar/x.ts", [[hint(NAMED), hint(CONCRETE)], [alone(CONCRETE), alone(NAMED)]]);
   });
 });
 

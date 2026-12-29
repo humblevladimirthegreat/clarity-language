@@ -45,7 +45,7 @@ import type { WordGroup, WordSlot } from "../grammar/types.js";
 import { WORD_GROUPS } from "../grammar/word-groups.js";
 import { quotesOf } from "./moved-text.js";
 import { respellWitness, WitnessRecord } from "./witness.js";
-import { followNamesInPage, listOldNameLabels, nameMoves, respellMarkdownForms, respellWords, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
+import { followNamesInPage, listOldNameLabels, nameMoves, respellHints, respellMarkdownForms, respellWords, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
 import { endingMoves, endingSpellings, listStrayEndings, respellBareEndings } from "./bare-endings.js";
 import { type Reading, readingOf, GAP_RE, respellLoneWords, namesForm, CODE_WORDS, ENGLISH_HOOKS } from "./lone-words.js";
 
@@ -542,6 +542,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
         }
       }
     }
+    if ((isTest || isGrammar) && !isMarkdown(text)) respelled = respellHints(respelled, ctx, moved);
     // A row's summary starts with the form it is of (`al including`, `yal yel rhetorical question`, `-rl stand-in`).
     if (field?.name === "summary") {
       const forms = value.split(" ").findIndex((word) => !namesForm(word, ctx) && !(word.length === 3 && readingOf(word, ctx)?.kind === "ageben"));

@@ -396,6 +396,17 @@ function isLoneNumber(text: string, ctx: FormsRetieContext): boolean {
   return tryParseWord(word, ctx.source)?.family.kind === "number";
 }
 
+/** The respeller of a syllable hint in a text that spells no word of its own (*o-wu-ro-lul*), which is read by its letters. */
+const hintedWord = (ctx: FormsRetieContext) => (letters: string): string | undefined =>
+  letters.length > 3 && !ctx.english.has(letters) && readsBefore(letters, ctx) ? respellWords(letters, ctx) : undefined;
+
+/** The syllable hints of a text with no code span, respelled. */
+export function respellHints(text: string, ctx: FormsRetieContext, changes: FormsRetieChange[]): string {
+  const derived = respellDerived(text, new Map(), undefined, hintedWord(ctx));
+  changes.push(...derived.fixes);
+  return derived.text;
+}
+
 /**
  * A Markdown page (or a fixture written as one) respelled: each code span and fence line that reads as Ageben by its
  * words, each fragment by its tag, agent summaries with the page; a span that does not read as Ageben and would change
@@ -495,9 +506,7 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
   };
   const respelled = transformMarkdown(input, 0, code, prose, { summaries: true, htmlCode: true });
   // A syllable hint and an IPA copy a word's letters, so they follow it. A respelling moves no line, so each is placed by its line.
-  // A hint may stand in a text that spells no word of its own (*o-wu-ro-lul*), and is then read by its letters.
-  const hinted = (letters: string): string | undefined => (letters.length > 3 && !ctx.english.has(letters) && readsBefore(letters, ctx) ? respellWords(letters, ctx) : undefined);
-  const derived = respellDerived(respelled, wordPairsOf(changes), undefined, hinted);
+  const derived = respellDerived(respelled, wordPairsOf(changes), undefined, hintedWord(ctx));
   const [oldStarts, newStarts] = [lineStarts(input), lineStarts(respelled)];
   const placed = (index: number): number => {
     const row = newStarts.findLastIndex((start) => start <= index);
