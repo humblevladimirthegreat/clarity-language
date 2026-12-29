@@ -2,7 +2,7 @@
 // the conditional pairs, the universal templates and hinge members they read, and the `head` and number order lines.
 import { ELSE, elseTerm, isNamed } from "./translate-closed.js";
 import { match } from "./match.js";
-import { compoundHeads } from "./steps.js";
+import { collective, compoundHeads } from "./steps.js";
 import { itemSlot } from "./translate-condition-items.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { replaceTerm, name } from "./translate-helpers.js";
@@ -57,7 +57,7 @@ export function fitLines(tr: Translator): string[] {
   for (const [slot, s] of tr.slots) {
     if (pairs.has(slot)) continue;
     for (const [text, p] of pool) {
-      if (match(s.claim, p.claim, { ...at(s.reading, p.reading), groups: true })) fits.push(`fits(${slot},${text}).`);
+      if (!(s.apiece && collective(p.claim)) && match(s.claim, p.claim, { ...at(s.reading, p.reading), groups: true })) fits.push(`fits(${slot},${text}).`);
       if (match(p.claim, s.claim, at(p.reading, s.reading))) fits.push(`fits(${text},${slot}).`);
     }
   }

@@ -4,6 +4,7 @@ import { before, describe, it } from "node:test";
 import { buildLog, readQuestion } from "./log.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
+import { wholeQuestion } from "./translate-next-sentence.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { warmSolver } from "./solve-warm.js";
 
@@ -18,8 +19,9 @@ const check = async (texts: string[], answers: Record<string, string>) => {
   assert.deepEqual(left(...texts), []);
   const log = logOf(texts);
   for (const [question, verdict] of Object.entries(answers)) {
-    const [reading] = readQuestion(log, question, tables, { speaker: "a" });
-    assert.equal((await follows(log, reading!, { lexicon: tables })).verdict, verdict, `${texts.join(" ")} ${question}`);
+    const reading = wholeQuestion(readQuestion(log, question, tables, { speaker: "a" }));
+    assert.ok(reading !== undefined && reading !== "several", question);
+    assert.equal((await follows(log, reading, { lexicon: tables })).verdict, verdict, `${texts.join(" ")} ${question}`);
   }
 };
 
@@ -86,5 +88,48 @@ describe("translate: a pair of tags in the condition of a hinge over two sets (r
     await check([...people, sees("thebem blarl"), "zazozon dalazun vayebel."], { "yel zazozon vowurol.": "yes", "yel zalazun vowurol.": "yes" });
     await check([...people, sees("thebem blarl"), "zalazun vowurol vul."], { "yel zazozon dalazun vayebel.": "no" });
     await check([...people, sees("thohem blurl"), "zalazun vowurol vul."], { "yel zazozon dalazun vayebel.": "yes" });
+  });
+
+  it("two joined clauses in the condition are its items, in any order", async () => {
+    const hinge = "zahelan vehohel thohem blarl. zazozon vowurol xam zalazun vozuyel.";
+    await check([hinge, A_WALKS], { "yel zahelan vehohel.": "unknown" });
+    await check([hinge, A_WALKS, "zalazun vozuyel."], { "yel zahelan vehohel.": "yes" });
+    await check([hinge, A_WALKS, "zahelan vehohel vul."], { "yel zalazun vozuyel.": "no" });
+    await check([hinge], { "yel zahelan vehohel thohem blarl. zalazun vozuyel xam zazozon vowurol.": "yes", "yel zahelan vehohel thohem blarl. zazozon vowurol.": "unknown" });
+    // The same act of each is the list's own condition.
+    await check(["zahelan vehohel thohem blarl zazozon vowurol xam zalazun vowurol."], { "yel zahelan vehohel thohem blarl zazozon zalazun zam vowurol.": "yes" });
+    await check(["zahelan vehohel thebem blarl. zazozon vowurol xam zalazun vozuyel.", C_SITS], { "yel zazozon vowurol.": "yes", "yel zalazun vozuyel.": "yes" });
+    await check(["zahelan vehohel thohem blurl. zazozon vowurol xam zalazun vozuyel.", "zazozon vowurol vul."], { "yel zahelan vehohel.": "yes" });
+    for (const claimed of ["thahum", "thezem"]) await check([`zahelan vehohel ${claimed} blarl. zazozon vowurol xam zalazun vozuyel.`], { "yel zahelan vehohel.": "yes", "yel zazozon vowurol.": "yes", "yel zalazun vozuyel.": "yes" });
+    // The closed join, *and nothing else happened*, is part of what is asked.
+    const closed = "zahelan vehohel thahum blarl. zazozon vowurol xal zalazun vozuyel.";
+    await check([closed], { [`yel ${closed}`]: "yes", "yel zazozon vowurol.": "yes" });
+    await check([closed.replace("xal", "xam")], { [`yel ${closed}`]: "unknown" });
+    assert.deepEqual(left("zahelan vehohel thohem blarl. zazozon vowurol xem zalazun vozuyel."), ["noRow overlay:clause_hinge:stance", "noRow slot:grounds"]);
+  });
+
+  it("a list in the outcome is what the hinge says of each member, or of each verb", async () => {
+    const both = "zazozon zalazun zam vehohel thohem blarl zahelan vowurol.";
+    await check([both], { "yel zazozon vehohel.": "unknown", "yel zazozon vehohel thohem blarl zahelan vowurol.": "yes", [`yel ${both}`]: "yes" });
+    await check([both, "zahelan vowurol."], { "yel zazozon vehohel.": "yes", "yel zazozon zalazun zam vehohel.": "yes" });
+    await check([both, "zazozon vehohel vul."], { "yel zahelan vowurol.": "no" });
+    await check(["zazozon vehohel thohem blarl zahelan vowurol.", "zalazun vehohel thohem blarl zahelan vowurol."], { [`yel ${both}`]: "yes" });
+    await check(["zazozon vehohel thohem blarl zahelan vowurol."], { [`yel ${both}`]: "unknown" });
+    await check(["zazozon vehohel vowurol vam thohem blarl zahelan vozuyel.", "zahelan vozuyel."], { "yel zazozon vowurol.": "yes", "yel zazozon vehohel vowurol vam.": "yes" });
+    for (const claimed of ["thahum", "thezem"]) await check([`zazozon zalazun zam vehohel ${claimed} blarl zahelan vowurol.`], { "yel zazozon vehohel.": "yes", "yel zahelan vowurol.": "yes" });
+    // A closed list says of everyone else that they don't, which no hinge on one member does.
+    assert.deepEqual(left("zazozon zalazun zal vehohel thohem blarl zahelan vowurol.")[0], "unused joinSeries:and");
+    assert.deepEqual(left("zazozon vowurol val thahum blarl zalazun vozuyel."), ["unused joinSeries:and"]);
+  });
+
+  it("a denied condition is what must not hold, as after *unless*", async () => {
+    const hinge = "zazozon veruvol thohem blarl zalazun vowurol vul.";
+    await check([hinge], { [`yel ${hinge}`]: "yes", "yel zazozon veruvol thohem blurl zalazun vowurol.": "yes", "yel zazozon veruvol thohem blarl zalazun vowurol.": "unknown" });
+    await check(["zazozon veruvol thohem blarl zalazun vowurol."], { [`yel ${hinge}`]: "unknown" });
+    await check([hinge, "zalazun vowurol vul."], { "yel zazozon veruvol.": "yes" });
+    await check([hinge, B_WALKS], { "yel zazozon veruvol.": "unknown" });
+    await check([hinge, "zazozon veruvol vul."], { "yel zalazun vowurol.": "yes" });
+    await check(["zazozon veruvol thebem blarl zalazun vowurol vul.", "zazozon veruvol."], { "yel zalazun vowurol.": "no" });
+    await check(["zazozon veruvol thohem blurl zalazun vowurol vul.", B_WALKS], { "yel zazozon veruvol.": "yes" });
   });
 });

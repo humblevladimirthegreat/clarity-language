@@ -27,6 +27,9 @@
  *   and *always*, *never* or a say word ({@link orders}). A looser reading does not answer a question on the tighter one.
  * - **What an action taken again involves** (`zalazun vazozor`, *does the same with Azozon*,
  *   resume-sense.md#resuming-in-a-different-role): `involving(E)`, so that *does too* does not say it.
+ * - **A sake word on `/w/` before an adjective** (`zedudal wodetham gohamul`, *the tea is pleasantly hot*,
+ *   for-a-sake.md#attachment-sites): `property(N, W, S, V, E)`, how the property W of the noun N stands toward the sake S.
+ *   The sake is the speaker's, which the mark leaves unsaid, as row 48's question does.
  * - **Whose now** (as-of.md#as-of): `asof(H)` for the snapshot a clause or its stances are measured from, and `would(H)`
  *   for one on `/h/` that nobody claims. These two ask the other way round ({@link shifts}): a reading that carries one
  *   answers only a question that does. A plain claim under `would(H)` is in that snapshot's view too ({@link unclaimedNow}).
@@ -39,11 +42,13 @@ import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { rowOf } from "./classes.js";
 import { throughAntecedent } from "./steps.js";
+import { plainWords } from "./match.js";
 import { ZONE_INTENTIONS, claimTerms, elsewhere, name, over, seamVowelOf, str, termDetails } from "./translate-helpers.js";
 import { leftOpen } from "./translate-closed.js";
 import { exceptionsTo, resumedDetails } from "./translate-links.js";
 import { stageOf } from "./translate-phase.js";
-import { recastActionOf } from "./translate-recast.js";
+import { recastActionsOf } from "./translate-recast.js";
+import { detailSake } from "./translate-sake.js";
 import { thingKind } from "./translate-numeric.js";
 import type { Ctx, Frames } from "./translate-types.js";
 import type { Translator } from "./translate.js";
@@ -139,6 +144,12 @@ const hingeLink = (reading: Reading, l: Link): boolean => reading.frames.some((f
 /** Whether a hinge of the reading takes only the gist of its sentence (`thahum blarm`). */
 const hingeGist = (reading: Reading): boolean => reading.links.some((l) => l.kind === "standIn" && hingeLink(reading, l) && !saysWhole(l));
 
+/** The stand-ins of the time hinges a reading says again (`habar` after `habam blarl …`): each is in the reading that said its hinge. */
+function resumedStandIns(tr: Translator, reading: Reading): Link[] {
+  const said = reading.claim.details.flatMap((d) => (d.resumes && d.hosted?.kind === "clause" ? [d.hosted.reading.id] : []));
+  return said.length ? [...tr.byId.values()].flatMap((r) => (r === reading ? [] : r.links.filter((l) => l.kind === "standIn" && l.to !== undefined && said.includes(l.to)))) : [];
+}
+
 /**
  * The places of the stand-ins that say their sentence is the whole content (`darl`, and `darth`, which stands for all of
  * what was said), as one on `-rm` does not (stand-in-vowels.md#stand-in): each closes its content. A stand-in inside
@@ -147,7 +158,7 @@ const hingeGist = (reading: Reading): boolean => reading.links.some((l) => l.kin
  */
 function wholeContents(tr: Translator, reading: Reading, outer = "", seen: readonly Reading[] = []): string[] {
   if (seen.includes(reading)) return [];
-  return reading.links.flatMap((l) => {
+  return [...reading.links, ...resumedStandIns(tr, reading)].flatMap((l) => {
     const content = l.to && (l.kind === "standIn" || l.kind === "standInBack") ? (tr.visited.find((v) => v.id === l.to) ?? tr.byId.get(l.to)) : undefined;
     if (!content) return [];
     const word = l.words[0]!;
@@ -249,6 +260,9 @@ function orders(reading: Reading): string[] {
   });
 }
 
+/** Whether a claim is clauses under a closed *and* join, as a *because*'s condition may be (`… thahum blarl A xal B`): nothing else happened. */
+const closedClauses = ({ clauses }: Claim): boolean => clauses?.kind === "list" && clauses.values["series"] === SERIES.and && clauses.values["ending"] === ENDING.concrete;
+
 /** The marks of a reading's words, `own` the channel on your own claim. */
 function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own: Frame | undefined): string[] {
   // Your own channel, a holder's or another inside the holder's view (row 53); with none stated, the one carried here.
@@ -265,7 +279,11 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
   const text = (t: Term): string => tr.term(t, frontText(HOSTED), { ...ctx, asserted: false });
   const mention = reading.links.find((l) => l.key === "body:topicMarker")?.words[0];
   // A question reads the noun it resumes afresh, with no constant of the log's, so a thing with no name goes by its kind.
-  const again = recastActionOf(reading.claim);
+  const byKind = (t: Term): string => {
+    const of = throughAntecedent(t);
+    return of.kind === "thing" && (!of.named || isNameInstance(of)) ? thingKind(tr, of) : text(of);
+  };
+  const again = recastActionsOf(reading.claim);
   const degrees = (frames.restrictor?.details ?? []).filter((d) => d.values["degree"] !== undefined);
   tr.write(...degrees);
   const people = tr.visited.flatMap((v) => termsOf(tr, v).flatMap((t) => {
@@ -284,9 +302,18 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     if (!said || said === "noRow" || (said.offset && timeOf(f) === "present")) return [];
     return [said.fact.when === "source" ? `source(${said.fact.S})` : `at(${said.fact.When})`];
   });
+  const properties = claimTerms(reading.claim).flatMap((t) => termDetails(t).flatMap((d) => {
+    const f = detailSake(d);
+    const noun = reading.claim.predicate.includes(t) ? reading.claim.roles.subject : t;
+    if (!f || !noun) return [];
+    tr.write(f);
+    const { root, ending } = f.values;
+    return [`property(${byKind(noun)},${str(plainWords(d))},${name(root!)},${seamVowelOf(f, "stanceVowel")!},${name(ending!)})`];
+  }));
   return [
     ...(ctx.deny ? [] : [...leftOpen(tr, reading), ...wholeContents(tr, reading)]).map(closedMark),
     ctx.deny || !hingeGist(reading) ? undefined : GIST,
+    (hinged || frames.although) && tr.visited.some((v) => v !== reading && closedClauses(v.claim)) ? closedMark(memberText("form.roleLetter", ROLE.joiner)) : undefined,
     ...orders(reading),
     ...tr.visited.flatMap((v) => termsOf(tr, v).flatMap(joinMark)),
     // *Not at X* leaves open where they are, and *somewhere else* does not.
@@ -304,7 +331,8 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     mention?.ending && `mention(${mention.ending.toLowerCase()})`,
     wholeDetails(reading.claim).some(possibly) ? POSSIBLE : undefined,
     ...asOfMarks(reading.claim, text),
-    again && `involving(${again.of.kind === "thing" && (!again.of.named || isNameInstance(again.of)) ? thingKind(tr, again.of) : text(again.of)})`,
+    ...again.map((r) => `involving(${byKind(r.of)})`),
+    ...properties,
     ...people,
   ].filter((m) => m !== undefined);
 }

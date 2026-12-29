@@ -161,12 +161,13 @@ fill-ask-jobs.md#short-replies,1bf750e5ae4e,agent,2026-12-27,"If the sentence be
 fill-ask-jobs.md#short-replies,207805c73ca8,agent,2026-12-27,A `/w/` reply with no sentence before it is not well formed 
 fill-ask-jobs.md#short-replies,21e29dd3772b,agent,2026-12-27,"If that sentence has none, or two or more, it isn't clear wh"
 fill-ask-jobs.md#short-replies,235df75fcede,agent,2026-12-27,"With no blank and no claim, the reply describes the one `/ɡ/"
+fill-ask-jobs.md#short-replies,2895d6d1d5d4,agent,2026-12-29,"After your own *no*, a reply of `/th/` words alone is about "
 fill-ask-jobs.md#short-replies,2f4271d475c0,agent,2026-12-28,A reply with any other word after your *no* corrects the sen
 fill-ask-jobs.md#short-replies,2f5da3ca5797,agent,2026-12-29,"Only [`thelom`](already-still-yet.md) *not yet*, whatever it"
+fill-ask-jobs.md#short-replies,3c48054c447e,agent,2026-12-29,A noun before `vul` takes the place of the noun in the same 
 fill-ask-jobs.md#short-replies,72545bf1b87f,agent,2026-12-29,"It answers a yes/no question with a plain `vul` *no*, or wit"
 fill-ask-jobs.md#short-replies,9966f10e89dc,agent,2026-12-28,"Like any reply, it can come right after a polar word or a ca"
 fill-ask-jobs.md#short-replies,a1713ece3274,agent,2026-12-27,A reply of `om` and a `bl-` word alone is never added.
-fill-ask-jobs.md#short-replies,adab0138af16,agent,2026-12-27,"After your own *no*, a reply of `/th/` words alone is about "
 fill-ask-jobs.md#short-replies,b4f82944667d,agent,2026-12-25,"In the same way, it corrects the user that the sentence befo"
 fill-ask-jobs.md#short-replies,bbeebdceffda,agent,2026-12-27,"If the sentence before is itself a denial, your *no* takes t"
 fill-ask-jobs.md#short-replies,d1ec5148b919,agent,2026-12-27,"For a verb that denial is `vul`, so the reply answers a yes/"
@@ -184,14 +185,15 @@ firm-soft.md#act-for-now,7dff9bdacbd8,agent,2026-12-27,`-r` goes on all four act
 firm-soft.md#firm-or-soft-act,9b7bb07b3af1,agent,2026-12-27,"Every turn with a body states, asks, commands, or forbids, a"
 firm-soft.md#firm-or-soft-act,ffee35f058ee,agent,2026-12-25,"In the same way, `yul vowurol.` (*Don't walk.*) forbids the "
 for-a-sake.md#attachment-sites,37355d851c90,agent,2026-12-27,"For several sakes, write several `/ɡ/` or `/th/` words (`guw"
-for-a-sake.md#attachment-sites,92562e1789d6,agent,2026-12-25,"Before any other adjective, the `/w/` sake word is about tha"
 for-a-sake.md#attachment-sites,c2f644bc89ed,agent,2026-12-25,"Before `goyom` *as stimulus*, it takes the same stances on a"
+for-a-sake.md#attachment-sites,d6752dfe5e29,agent,2026-12-29,"Before any other adjective, the `/w/` sake word is about tha"
 for-a-sake.md#attachment-sites,e0d559cb5039,agent,2026-12-27,"Prescription `the` goes on `/th/` only: it is about an act, "
-for-a-sake.md#motive-tho-time-horizon,4c3b497f716e,agent,2026-12-27,"To say this is the usual reason, add `hual` *always* after t"
+for-a-sake.md#motive-tho-time-horizon,1fde6ebb86d7,agent,2026-12-29,"To say this is the usual reason, add `hual` *always* after t"
+for-a-sake.md#motive-tho-time-horizon,f047fb787fd4,agent,2026-12-29,"Before the motive word, `hual` is about the act as well as t"
 for-a-sake.md#whose-stake,01be1ab4c0f4,agent,2026-12-27,"In a command, even a *should* is only your remark: `yol vowu"
 for-a-sake.md#whose-stake,71ac3649899d,agent,2026-12-29,"A met or unmet sake word on the clause, or a motive, with or"
+for-a-sake.md#whose-stake,790ce8adb335,agent,2026-12-29,A sake word with no `/b/` is about your sake.
 for-a-sake.md#whose-stake,c9877581ed7a,agent,2026-12-29,"In the same way, the motive `zazozon vezuyol thawethom` is a"
-for-a-sake.md#whose-stake,f0b8795104c2,agent,2026-12-27,A sake word with no `/b/` is about your sake.
 generations.md#generation-counting,359a71696750,agent,2026-12-27,"With no mantissa there's no `ya` either, as in `xrowadol`."
 generations.md#generation-counting,4a26ea962309,agent,2026-12-25,"On `/h/`, `/v/`, and `/y/`, generations work the same way wh"
 generations.md#kin-generations,6cd355782841,agent,2026-12-27,"A kin number has no count from the end, because there is no "
@@ -324,7 +326,7 @@ hooks.md#since,62ce2cbdaab1,agent,2026-12-27,"Without `blarl`, a hook takes a `b
 hooks.md#since,89988bb89899,agent,2026-12-27,"`ol` has no time reading, so it takes no `blarl`."
 how-you-feel.md#feeling-label,ac4184631ce3,agent,2026-12-25,Some of those nouns name the feeling itself: `evemul` *fear*
 how-you-feel.md#feeling-no-object,8a5b726f56d8,agent,2026-12-27,"A feeling word alone on `/th/`, with no noun and no event be"
-how-you-feel.md#feeling-word,02bbc9679431,agent,2026-12-25,"Alone on `/th/` it's a whole sentence about you, the same wa"
+how-you-feel.md#feeling-word,cbb2ffdbcbec,agent,2026-12-29,"Alone on `/th/` it's a whole sentence about you, the same wa"
 how-you-feel.md#urge-landmark,58c34a0a716a,agent,2026-12-27,"`a` has no landmark, because staying in a feeling points at "
 how-you-feel.md#urge-landmark,d2751b12638d,agent,2026-12-29,"After `a`, which has no landmark, a `bl-` word keeps that pl"
 how-you-feel.md#urges,431aacefce6d,agent,2026-12-25,"An unmet sake works the same way, here with `o` and then wit"
@@ -393,13 +395,13 @@ label-seams.md#reach-vowels,b6b662284d1f,agent,2026-12-27,- A [special pronoun](
 left-bound-adjectives.md#left-bound-adjectives,87a60441c1f3,agent,2026-12-27,"A plain `/ɡ/` word describes the noun before it, so in a sen"
 left-bound-adjectives.md#left-bound-adjectives,bc387fed47b0,agent,2026-12-27,"The extra `l` only moves the adjective, so the phrase below "
 left-bound-adjectives.md#left-bound-adjectives,d4037bcfbde1,agent,2026-12-27,"With no noun after it, write a plain `/ɡ/` adjective after t"
+list-structure.md#a-word-for-the-whole-list,00076d66f461,agent,2026-12-29,A hook and its `/b/` noun can belong to the last item alone 
+list-structure.md#a-word-for-the-whole-list,0af58cae2b28,agent,2026-12-29,"With `om` after it, *heavy* is still the scale, and `om` sti"
 list-structure.md#a-word-for-the-whole-list,4debdfd50fa5,agent,2026-12-27,"So the word after `blual` names its range, and the *every* p"
-list-structure.md#a-word-for-the-whole-list,6c051bd463c0,agent,2026-12-25,A hook and its `/b/` noun can belong to the last item alone 
+list-structure.md#a-word-for-the-whole-list,839f630f061a,agent,2026-12-29,When an adjective without `-x` comes right after `zal` and `
 list-structure.md#a-word-for-the-whole-list,9b4d915415e6,agent,2026-12-25,"A `/ɡ/` word that hosts a `/b/` is SHARED the same way, so `"
+list-structure.md#a-word-for-the-whole-list,9efa18259deb,agent,2026-12-29,"After an `a` join it's a property, of each item or (with `-x"
 list-structure.md#a-word-for-the-whole-list,a8680eab5822,agent,2026-12-28,"After nouns, any other `/h/` is an ordinary adverb on the ve"
-list-structure.md#a-word-for-the-whole-list,b7e48a09457d,agent,2026-12-27,When an adjective without `-x` comes right after `zal` and `
-list-structure.md#a-word-for-the-whole-list,d2cfc418f84f,agent,2026-12-27,"After an `a` join it's a property, of each item or (with `-x"
-list-structure.md#a-word-for-the-whole-list,e64e43d2e3ca,agent,2026-12-27,"With `om` after it, *heavy* is still the scale, and `om` sti"
 list-structure.md#a-word-for-the-whole-list,ee30334db191,agent,2026-12-27,"An `om` after that SHARED pair belongs to every item, as it "
 list-structure.md#respectively,63def4b389b9,agent,2026-12-25,A list of adjectives or verbs pairs with the subject list th
 list-structure.md#respectively,98a6ec8becc1,agent,2026-12-28,"`wubam` goes nowhere else, and no other `/w/` word goes befo"
@@ -441,10 +443,10 @@ more-occasions.md#more-occasions,a906602206ee,agent,2026-12-27,The *anytime* is 
 more-occasions.md#more-occasions,bfa5c4b2b4e1,agent,2026-12-27,`/w/` uses that same map on the next adjective or prefix-les
 more-occasions.md#occasions-vs-a-dependent-when,9ee7e7be8d1c,agent,2026-12-27,"A restrictor comes after a list of occasions, and each occas"
 more-occasions.md#occasions-vs-a-dependent-when,b36e969c6571,agent,2026-12-25,A time hinge on `/h/` takes its sentence the same way.
-more-occasions.md#ranked-with-listed-occasions,1d9c3bf082b6,agent,2026-12-27,"Plain `hal` means *only when* these times, with no ranking a"
 more-occasions.md#ranked-with-listed-occasions,4807c4111932,agent,2026-12-27,"Each of the eight ranks the occasions before it, so it needs"
 more-occasions.md#ranked-with-listed-occasions,8fd2117f4884,agent,2026-12-27,One occasion before `huol` is the last resort: the claim cou
 more-occasions.md#ranked-with-listed-occasions,a6ca29ba8241,agent,2026-12-25,On `/w/` the same words limit the next adjective (`wuol` / `
+more-occasions.md#ranked-with-listed-occasions,db561fd81bf3,agent,2026-12-29,"Plain `hal` means *only when* these times, with no ranking a"
 more-occasions.md#unspecified-member-r,04bab57c5a7c,agent,2026-12-27,"`-r` goes only on a restrictor with one vowel, so a two-vowe"
 more-turn-words.md#doubled-act,5eb1b1ccfab4,agent,2026-12-25,Both words take the same ending: **`yom yom`** is an insiste
 more-turn-words.md#doubled-act,76b9e1e8616e,agent,2026-12-29,"With no body, a doubled question word presses about what was"
@@ -504,9 +506,9 @@ numeric-derivation.md#zero-exp-prefix-by-pos,3aafc5e6b3f1,agent,2026-12-28,"`-0e
 of-relations.md#of-relations,0f481361e873,agent,2026-12-27,"With any other act, `hehugom` is the *as for* you already kn"
 open-ranges.md#named-ranges,0c3797583352,agent,2026-12-25,The other [range hooks](/ranges#ranges) take `-r` the same w
 open-ranges.md#rays,4c9ee441253a,agent,2026-12-27,"As on any range, the 5 stays in and only its place is rough:"
-ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake,612ec4c5ac8e,agent,2026-12-27,"A sake word with no `/b/` is about *your* sake, so advice fo"
 ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake,9ab6295e158e,agent,2026-12-27,With `e` you have only the advice (a **prescription**) and n
 ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake,a633ec07f677,agent,2026-12-29,"This asks whether the walking *ought* to happen, not whether"
+ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake,c3d14071aa0a,agent,2026-12-29,"A sake word with no `/b/` is about *your* sake, so advice fo"
 permission-consent.md#consent,2b89bb823b34,agent,2026-12-27,"The book is the one it's done to, and you appear only inside"
 permission-consent.md#consent,3ab65969e7c6,agent,2026-12-27,A say word takes no group ending `-x`: a group's say comes f
 permission-consent.md#consent,59e31ef56745,agent,2026-12-27,*No answer yet* needs no vowel: ask it (`yem zazozon vayebel
@@ -595,9 +597,9 @@ ranges.md#ranges,5ec9c433aed3,agent,2026-12-27,Only `uel` and `aol` depend on wh
 ranges.md#ranges,8ce396118bf7,agent,2026-12-27,A hook and its `bl-` word right after a landmark describe th
 ranges.md#ranges,e9fad57c9a7a,agent,2026-12-27,A range hook on `-r` always has a word on each side.
 rank-joins.md#intermediate-pick-one,b1338b87518d,agent,2026-12-25,*Anything but beer.* (any other drink is fine) `zobudal zuel
+rank-joins.md#invert-u-stacks,21b1360a0650,agent,2026-12-29,It inverts the rank vowel `o` and the choice vowel `e` the s
 rank-joins.md#invert-u-stacks,377c83ab02fd,agent,2026-12-27,"**Compare with:** plain `u` is *not* / *none of* the listed,"
 rank-joins.md#invert-u-stacks,9d1e6a465520,agent,2026-12-27,"`ua` then takes all the rest, and `ue` offers the rest as a "
-rank-joins.md#invert-u-stacks,fc3bc66ef73c,agent,2026-12-25,It inverts the rank vowel `o` and the choice vowel `e` the s
 rank-joins.md#rank-joins,75ea7bc6a1ad,agent,2026-12-27,When English would say two people are *as ADJ as* each other
 relations.md#exactly-like,bab9f803f0a4,agent,2026-12-25,When English says the match is exact (*walks exactly like a 
 relations.md#like-nothing-else,b65bb9ebacd2,agent,2026-12-27,End the same relation word in `-l` and the `bl-` word is the
@@ -664,13 +666,13 @@ role-parts.md#reach,000ff27a7ff5,agent,2026-12-27,"So far you've used `u` and `o
 role-parts.md#reach,332eb1cc66ec,agent,2026-12-27,"A pointer with `-l` is [a new one](/pronouns#a-new-one), whi"
 role-parts.md#reach,60285612f380,agent,2026-12-28,"Each one reads as it does in the `th` seam, and each pair as"
 roles.md#beginner-english-to-ageben,b95f534a0921,agent,2026-12-27,"With no earlier building in the conversation, **`-r`** point"
-roles.md#one-time-or-a-practice,5fde9fac2318,agent,2026-12-27,"With `u`, the word never claims a practice, so one fight is "
+roles.md#one-time-or-a-practice,21affc3c172a,agent,2026-12-29,"With `u`, the word never claims a practice, so one fight is "
 roles.md#one-time-or-a-practice,b0627aa725f2,agent,2026-12-27,"A role compound always has a reach vowel at the front, right"
 roles.md#saying-someone-does-it,2d3cd46ff2c1,agent,2026-12-27,"With `u`, the word says only that they do it, with no claim "
 roles.md#saying-someone-does-it,d6686f7e416b,agent,2026-12-27,"To say someone *is one who teaches*, put the same role compo"
 roles.md#the-extra-b-party-b,2dff665151ca,agent,2026-12-27,"In the event's own sentence, that person is the recipient: a"
 roles.md#the-extra-b-party-b,973320484f33,agent,2026-12-27,You can name that party with no prior telling: `zwubezuyol` 
-roles.md#the-extra-b-party-b,d29804d6d72f,agent,2026-12-27,"With `-l`, `-m`, or `-n`, the word is *any* such participant"
+roles.md#the-extra-b-party-b,a458cb521995,agent,2026-12-29,"With `-l`, `-m`, or `-n`, the word is *any* such participant"
 roles.md#this-instance-r,8bdb7eac0fe2,agent,2026-12-27,"When no earlier sentence has that stem, `-r` still points at"
 sakes.md#personal-possession,97fb84745bf4,agent,2026-12-25,Every sake root works the same way before `goyom`:
 sakes.md#personal-possession,c331aba2c105,agent,2026-12-27,"A sake word on `/ɡ/` also says the noun is yours, with no se"
@@ -823,7 +825,7 @@ topic.md#topic-pronoun,f211dac5c0c5,agent,2026-12-27,"The topic pronoun means th
 topic.md#topic-question,30f04e522e8e,agent,2026-12-28,Only `/x/` sets the topic:
 topic.md#topic-return,02ea34d3df5a,agent,2026-12-27,"On a linker's stem, `-r` is an ordinary resume of the latest"
 topic.md#topic-return,0deb8cfcf209,agent,2026-12-27,"In the next run no topic is set before the return, so withou"
-topic.md#topic-return,a4ae2c6cd99e,agent,2026-12-29,They differ as any displaced `-r` differs from a first menti
+topic.md#topic-return,7cb6da0a8bd0,agent,2026-12-29,They differ as any displaced `-r` differs from a first menti
 topic.md#topic-return,fe7b466e52e3,agent,2026-12-29,"A return makes no claim by itself, but it does set the topic"
 try.md#fallback,7aff0d2c8664,agent,2026-12-27,"To name them, chain the clauses with `xen`, first choice fir"
 try.md#trying,6ec5e385b080,agent,2026-12-27,"Take `howam` out, and the same words report the writing itse"

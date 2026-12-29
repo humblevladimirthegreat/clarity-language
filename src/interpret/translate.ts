@@ -25,7 +25,7 @@ import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPerson
 import { plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
-import { asMember, claimMemberLists, collective, contentKind, eventPart, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
+import { asMember, claimMemberLists, collective, contentKind, eventPart, listedAction, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { detailNumber, hedgeOf, isNameInstance, marginOf, wordValue, type NumberValue } from "./value.js";
@@ -40,7 +40,7 @@ import { type Range } from "./value.js";
 import { answerAgain, clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { reportedQuestion, zoneOf } from "./translate-say.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
-import { loneSakeOf, loneSakeRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow } from "./translate-sake.js";
+import { detailSake, loneSakeOf, loneSakeRow, prescriptionOf, prescriptionRow, propertySakes, sakeOf, sakeRow } from "./translate-sake.js";
 import { bidOf, bidRow } from "./translate-bid.js";
 import { although } from "./translate-although.js";
 import { soResult } from "./translate-result.js";
@@ -67,19 +67,21 @@ import {
   nounHinge as sayNounHinge,
   pool as poolClaim,
   type Outcome,
+  listedOutcomes,
+  outcomeOf,
 } from "./translate-conditions.js";
 import { droppedParts } from "./translate-dropped.js";
 import { nestedLists } from "./translate-nested.js";
 import { noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { rateRows } from "./translate-period.js";
-import { deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst, takenAsThere } from "./translate-body.js";
+import { askedLabel, deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst, takenAsThere } from "./translate-body.js";
 import { PLACED_TITLE, placedSection } from "./translate-at-place.js";
 import { frontNoun } from "./translate-cover.js";
 import { templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
 import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
 import { talkReading, framedReading } from "./translate-reading.js";
-import { substitutedAll, placeHeads, rankHeads, tieHeads } from "./translate-rank.js";
+import { substitutedAll, placeHeads, rankHeads, rankTurned, tieHeads } from "./translate-rank.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -173,6 +175,12 @@ export type Checked = { reading: Reading; frames: Frames; ctx: Ctx; out: string[
 /** Where a member list sits in its claim: its role or predicate place, or the kind of the place detail that hosts it. */
 const placeIn = (claim: Claim, l: Term): string => claim.details.find((d) => d.hosted === l)?.kind ?? placeOf(claim, l);
 
+/** A SHARED detail as one member's own: without the `distribute` role that puts it on the list. */
+function ofOne(d: Detail): Detail {
+  const { role: _role, ...values } = d.values;
+  return { ...d, values };
+}
+
 export class Translator {
   readonly lines: string[] = [];
   readonly readings: ReadingId[] = [];
@@ -259,6 +267,8 @@ export class Translator {
   readonly pairs = new Map<string, HingePair>();
   /** R4d decision O-1: each plain claim's term (row 1, no frame, no list), by reading, for *therefore*'s `cause`. */
   readonly plainTerms = new Map<ReadingId, string>();
+  /** What a lone sake word right after a reading is about (row 58): its plain term, a denied claim's `neg(T)`, or no act (""). */
+  readonly sakeActs = new Map<ReadingId, string>();
 
   constructor(
     readonly options: TranslateOptions,
@@ -388,9 +398,14 @@ export class Translator {
     const t = throughAntecedent(term);
     const sub = ctx.subst.get(t);
     if (sub) return sub.text;
-    const known = this.consts.get(t);
-    if (known) return known;
-    place += this.beside.get(t) ?? "";
+    const text = this.consts.get(t) ?? this.newTerm(t, place + (this.beside.get(t) ?? ""), ctx);
+    // What a resume is said to be (`zahelar godozel om blazozon.`) is its own detail, a property of the thing it means.
+    if (term !== t && t.kind === "thing" && termDetails(term).length) this.namedAdjectives({ ...t, details: termDetails(term) }, text, ctx, t);
+    return text;
+  }
+
+  /** {@link term} for a term `t` with no antecedent and no constant of its own yet. */
+  private newTerm(t: Term, place: string, ctx: Ctx): string {
     switch (t.kind) {
       case "thing": {
         // One of a name (proper-names.md#name-instance--ln): a new mention like `-l`, a fresh referent the name applies to,
@@ -562,15 +577,18 @@ export class Translator {
    * clause it is the holder's, `view(H, isa(Name, Adj))` (holder.md#what-the-holder-covers), also under a say word in
    * the view. Under a say word alone it describes the person and is no part of what is said, so it writes nothing. Whose
    * it is (`zahelan godozel om blazozon.`, *Ahelan is Azozon's dog*) is its `detail(Name, D)`, which a set of
-   * Azozon's dogs takes as its premise.
+   * Azozon's dogs takes as its premise. `of` is the thing itself where `t` is it with a resume's own details.
    */
-  namedAdjectives(t: Extract<Term, { kind: "thing" }>, text: string, ctx: Ctx): void {
+  namedAdjectives(t: Extract<Term, { kind: "thing" }>, text: string, ctx: Ctx, of: Term = t): void {
     const view = ctx.asserted === "held" && ctx.wrap?.kind === "view" ? ctx.wrap.holder : undefined;
     if (ctx.asserted !== true && !view) return;
     // With no verb and no predicate the adjective is what the sentence says (social-ties.md#genitive: `zodozel gelazem om
     // bluwen.`, *my dog is big*), so a question asks it and never brings it.
     const { verb, predicate, roles } = ctx.reading.claim;
-    const says = !verb && !predicate.length && !!roles.subject && throughAntecedent(roles.subject) === t;
+    const says = !verb && !predicate.length && !!roles.subject && throughAntecedent(roles.subject) === of;
+    // A question fits its claim to the log's by the noun a resume means, so a new word on the resume would go unasked: it
+    // is left out by name.
+    if (of !== t && !says && this.options.asked === ctx.reading.id) return;
     for (const d of t.details) {
       // Whose it is (social-ties.md#genitive), as a first mention's own detail is written: a fact of the thing, which no
       // view holds.
@@ -610,10 +628,11 @@ export class Translator {
     const able = detailAbility(detail);
     // Row 72: a phase word on `/w/` grades it the same way, `still(Adj)`.
     const stage = detailPhase(detail);
-    // A frame of the detail's own word (a sake word on `/ɡ/`) is written with the word. Any other (`blugorum womam grugel`,
+    // A frame of the detail's own word (a sake word on `/ɡ/`) is written with the word, and a sake word on `/w/` before
+    // it as a mark beside the claim (translate-marks.ts). Any other (`blugorum womam grugel`,
     // *maybe three hours*) takes something back, and has no row.
     for (const f of detail.frames ?? []) {
-      if (!able && !stage && !f.words.every((w) => detail.words.includes(w))) throw new NoRow({ construction: f.construction, key: f.key, reason: "noRow" });
+      if (!able && !stage && !detailSake(detail) && !f.words.every((w) => detail.words.includes(w))) throw new NoRow({ construction: f.construction, key: f.key, reason: "noRow" });
       this.wrote.add(f);
     }
     const staged = stage && wrapText({ kind: "phase", name: stage }, plain);
@@ -778,8 +797,9 @@ export class Translator {
       // Row 61: the ability vowel in the verb, and on an adjective (also a verbless claim's one predicate word), where
       // the normal reading puts `oda` on `/w/` too. Row 69: FORMER as the bar.
       // Row 72: a phase word on `/w/` before an adjective of a role's noun; on a predicate's it would cover the claim.
+      // Row 100: a sake word there, on either.
       for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:not" || (f.key === "joinSeries:anythingBut" && reading.claim.verb))) && !abilityTermFrame(reading, t, f, own) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
-      for (const d of termDetails(t)) if ((d.frames?.length && !abilityDetail(reading.claim, t, d, own) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d))) || (d.content?.length && d !== verbContent(reading.claim))) {
+      for (const d of termDetails(t)) if ((d.frames?.length && !abilityDetail(reading.claim, t, d, own) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d)) && !(own && detailSake(d) && propertySakes(reading))) || (d.content?.length && d !== verbContent(reading.claim))) {
         const { construction, key } = detailAbility(d) ?? d;
         return { construction, key, reason: "noRow" };
       }
@@ -907,6 +927,7 @@ export class Translator {
   /** The reading's rules into `ctx.out`; true, or why it is left out. */
   body(reading: Reading, frames: Frames, ctx: Ctx, givenMayOver?: MayOver): true | Why {
     const claim = existenceClaim(reading) ?? this.sharedPredicate(reading.claim) ?? recastListed(reading.claim) ?? reading.claim;
+    this.use(...reading.frames.filter((f) => rankTurned(reading, f)));
     const nested = nestedLists(this, reading, claim, frames, ctx);
     if (nested) return nested;
     const denied = deniedLists(this, claim, ctx, frames);
@@ -943,6 +964,7 @@ export class Translator {
     if (denial) takenAsThere(this, reading, claim, ctx);
     if (soft) softWeRows(this, reading, soft, heads, ctx);
     else askedWe(this, reading, claim, heads, ctx);
+    if (!ranked && !frames.universal) askedLabel(this, reading, heads, ctx);
     if (!denial && !ranked && !frames.universal) labelAct(this, reading, claim, heads[0]!.text, ctx);
     // Row 76: a same-role word's B, and each pair of members under a relation with no model, hold where the claim's term does.
     const more = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : memberClaimsOf(claim);
@@ -970,6 +992,8 @@ export class Translator {
       if (list) for (const b of bareClaimsOf(this, reading, h.claim)) this.templates.push({ ctx, list, kind, too, claim: b.claim, sign: b.margin.name === "almost" ? -1 : 1, leftovers });
     }
 
+    const outcomes = listedOutcomes(this, reading, claim, frames, heads, ranked, ctx);
+    if (outcomes) return outcomes;
     if (frames.because) return because(this, reading, frames, heads, body, ctx, mayOver, open);
     if (frames.although) return although(this, reading, frames, heads, body, ctx);
     if (frames.result) return soResult(this, reading, frames, heads, body, ctx);
@@ -1024,9 +1048,10 @@ export class Translator {
    * the claim a question is matched against, and the list whose members each act; undefined for any other shape.
    * - R1-8: two names before `zol`, `more(S, A, B)`, the scale with its degree (comparative-arity.md#amount-scale).
    * - R4c decision 3: three or more before `zol`, `more(S, Xi, Xj)` for each i < j in text order; `zaol` sorts low to
-   *   high, so each later name ranks higher (list-structure.md#a-word-for-the-whole-list).
-   * - R4c-1: one name before `zol`, the superlative `most(S, A)` (comparatives.md#superlatives); a `/w/` degree goes to
-   *   the notes.
+   *   high, so each later name ranks higher (list-structure.md#a-word-for-the-whole-list), and so does `zuol`
+   *   (rank-joins.md#invert-u-stacks), matched as the `zol` of the same names turned round.
+   * - R4c-1: one name before `zol`, the superlative `most(S, A)` (comparatives.md#superlatives), and before `zuol`
+   *   `least(S, A)` (comparative-arity.md#full-comparative-arity); a `/w/` degree goes to the notes.
    * - D22: an ordinal on `/w/` there is a place on the scale, `place(S, A, N)` (comparative-arity.md#place-on-a-scale);
    *   no `more(..)`, since the set it ranks in is unstated. The generic rules clash two places and deny the top.
    * - R4c-2 (D17): a tie, `tie(S, A, B, E)` per ordered pair, E the ending's job, `concrete` or `abstract` (comparatives.md#equatives); the unpicked
@@ -1036,13 +1061,17 @@ export class Translator {
    * - R4c decision 2, D17: with a verb the scale is `/h/` and each member's act holds (comparative-arity.md#manner-scale).
    * Beyond R1-8 the clause has no frame: a denied rank and `zom` wait.
    */
-  ranked(reading: Reading, claim: Claim, frames: Frames, ctx: Ctx): { heads: RankHead[]; acts?: ListTerm } | undefined {
-    const z = claim.roles.subject;
-    if (claim.predicate.length || claim.roles.object || claim.roles.extraNoun || claim.details.length) return undefined;
-    if (z?.kind !== "list" || z.parts.length !== 1 || z.frames?.length || z.bound) return undefined;
-    const shared = z.sharedDetails ?? [];
-    const scale = shared[0];
-    if (shared.length !== 1 || !scale) return undefined;
+  ranked(reading: Reading, said: Claim, frames: Frames, ctx: Ctx): { heads: RankHead[]; acts?: ListTerm } | undefined {
+    const whole = said.roles.subject;
+    if (said.predicate.length || said.roles.object || said.roles.extraNoun || said.details.length) return undefined;
+    if (whole?.kind !== "list" || whole.parts.length !== 1 || whole.frames?.length || whole.bound) return undefined;
+    const [scale, ...owners] = whole.sharedDetails ?? [];
+    if (!scale) return undefined;
+    // An `om` after the scale is SHARED too, "still the scale" before it (list-structure.md#a-word-for-the-whole-list):
+    // each member is that owner's, as a member with an `om` of its own is.
+    if (owners.length && (said.verb || !owners.every((d) => d.key === "hookJob:genitive" && d.values["role"] === "distribute" && d.hosted))) return undefined;
+    const z: ListTerm = owners.length ? { ...whole, members: whole.members.map((m) => asMember(m, { ...whole, sharedDetails: owners })), sharedDetails: [scale] } : whole;
+    const claim = owners.length ? replaceTerm(said, whole, z) : said;
     // The unpicked marker before the tie (knowing.md#when-unsure) leaves its ending in `values.unpicked`: the tie is
     // read as the bare `zoem` tie, as MAY with the marker is read as bare MAY.
     const { series } = z.values;
@@ -1051,25 +1080,27 @@ export class Translator {
     const named: string[] = [];
     const names = (i: number): string => (named[i] ??= this.kind(z.members[i]!, `${memberText("form.roleLetter", ROLE.subject)}${i + 1}`, ctx));
     if (!claim.verb && series === SERIES.rankMore && n === 2 && scale.values["role"] === "scale") {
-      this.write(z, scale);
+      this.write(whole, z, scale, ...owners);
       // Row 69: FORMER as the bar ranks the one name against how it used to be.
       if (formerBarOf(claim)) return { heads: [{ text: rowHead(69, 0, { S: this.detail(scale, ctx), A: names(0) }), claim }] };
       return { heads: [{ text: rowHead(17, 0, { S: this.detail(scale, ctx), A: names(0), B: names(1) }), claim }] };
     }
     if (!bareFrames(frames, ctx) || (claim.verb && (scale.kind !== "adverb" || collective(claim)))) return undefined;
+    const lowFirst = series === SERIES.inOrder || series === SERIES.rankLess;
     // The claim over two of the members, in that order, as `zol` or `zoel`: what a question about the pair is matched against.
     const pair = (i: number, j: number): Claim => {
       const members = [z.members[i]!, z.members[j]!];
-      const values = series === SERIES.inOrder ? { ...z.values, series: SERIES.rankMore } : z.values;
+      const values = lowFirst ? { ...z.values, series: SERIES.rankMore } : z.values;
       return replaceTerm(claim, z, { ...z, members, values, parts: [{ ...z.parts[0]!, members }] });
     };
     const role = scale.values["role"];
     let heads: RankHead[] | undefined;
-    if (series === SERIES.rankMore && role === "scale" && n === 1) heads = placeHeads(this, reading, claim, scale, ctx, names);
-    else if ((series === SERIES.rankMore || (series === SERIES.inOrder && !claim.verb)) && role === "scale" && n >= 2) heads = rankHeads(this, scale, ctx, series, n, names, pair);
+    const rank = series === SERIES.rankMore || series === SERIES.rankLess;
+    if (rank && role === "scale" && n === 1) heads = placeHeads(this, reading, claim, scale, ctx, series, names);
+    else if ((rank || (series === SERIES.inOrder && !claim.verb)) && role === "scale" && n >= 2) heads = rankHeads(this, scale, ctx, series, n, names, pair);
     else if (series === SERIES.equalRank && role === "equative" && n >= 2 && (ending === ENDING.concrete || ending === ENDING.abstract)) heads = tieHeads(this, claim, scale, ctx, ending, n, names, pair);
     if (!heads) return undefined;
-    this.write(z, scale);
+    this.write(whole, z, scale, ...owners);
     if (!claim.verb) return { heads };
     return { heads: [{ text: this.claim(claim, ctx), claim }, ...heads], acts: z };
   }
@@ -1094,7 +1125,7 @@ export class Translator {
     const v = claim.verb;
     // What *possibly* covers may be so of each verb, so each verb's claim is held in the word's view.
     const { wrap, ...unwrapped } = ctx;
-    if (v?.kind !== "list" || !memberList(v) || !bareFrames(frames, wrap?.kind === "view" && wrap.holder === POSSIBLE ? unwrapped : ctx)) return undefined;
+    if (v?.kind !== "list" || !memberList(v) || !(bareFrames(frames, wrap?.kind === "view" && wrap.holder === POSSIBLE ? unwrapped : ctx) || (outcomeOf(frames, ctx) && v.values["ending"] === ENDING.abstract))) return undefined;
     const shared = v.sharedDetails ?? [];
     const links = reading.links.filter((l) => l.kind === "verbShared");
     if (!shared.every((d) => d.key === "unit:adverb" && d.values["role"] === "distribute")) return undefined;
@@ -1104,7 +1135,7 @@ export class Translator {
     // Each verb's claim. A verb with its own object is a clause item: its roles join the clause's, its object its own.
     const own = (m: Term): Claim | undefined => {
       // One shared act on the join (`valx`) is one on each verb.
-      if (m.kind === "thing") return { ...each, verb: v.values["plural"] === "x" ? { ...m, head: { ...m.head, plural: true } } : m };
+      if (m.kind === "thing") return listedAction(m) && { ...each, verb: v.values["plural"] === "x" ? { ...m, head: { ...m.head, plural: true } } : m };
       if (m.kind !== "clause") return undefined;
       const inner = m.reading.claim;
       if (inner.verb?.kind !== "thing" || inner.predicate.length || m.reading.links.length) return undefined;
@@ -1112,7 +1143,8 @@ export class Translator {
       if (claimTerms(inner, false).some((t) => t.kind === "list") || CLAIM_ROLES.some((r) => inner.roles[r] && each.roles[r])) return undefined;
       return { ...each, verb: inner.verb, roles: { ...each.roles, ...inner.roles }, details: [...each.details, ...inner.details] };
     };
-    const items = v.members.map(own);
+    // *Exists* beside another verb is what it is alone, the new noun itself (predication.md#existence).
+    const items = v.members.map(own).map((c) => (c ? (existenceClaim({ ...reading, claim: c }) ?? c) : c));
     if (!items.every((c): c is Claim => c !== undefined)) return undefined;
     // A first mention as verb k's own object is `nm(Id, Rk)`, its role and the verb's place, so two verbs' never share one.
     const mention = (): void => {
@@ -1210,19 +1242,27 @@ export class Translator {
 
   /**
    * Row 14 over row 11: a SHARED `/ɡ/` adjective on a list of first-mention nouns is a detail of each, `detail(nm(..),
-   * dt(..))`, as the word on one noun is. The details, when every member is a first-mention noun of an asserted claim.
+   * dt(..))`, as the word on one noun is; on a list of names it is a property of each (row 1), as the word on one name is
+   * ({@link namedAdjectives}); and a noun beside a name, which a list writes as its kind, keeps it in its term
+   * ({@link member}). The details, when the claim is asserted and each member is one of the three.
    */
   sharedDetails(list: ListTerm, ctx: Ctx): Detail[] | undefined {
     // R4c-5 (list-structure.md#a-word-for-the-whole-list): a hosting `/ɡ/` word, a SHARED hook, or a likeness with its model, too.
     const all = list.sharedDetails ?? [];
     const each = (d: Detail): boolean => d.values["role"] === "distribute" && (d.key === "slot:adj" || d.key === "hookJob:genitive" || (d.key === "overlay:likeness:adjective" && !!d.hosted));
     const shared = all.length && all.every(each) ? all : undefined;
-    return shared && ctx.asserted === true && list.members.every((m) => this.newMembers.has(m)) ? shared : undefined;
+    if (!shared || ctx.asserted !== true) return undefined;
+    // What row 1 reads of a name: a plain word of its own, or an owner.
+    const ofName = shared.every((d) => d.key === "hookJob:genitive" || (d.key === "slot:adj" && !d.hosted && !d.details?.length && !d.frames?.length && d.words.length === 1));
+    // With no verb the word is what the sentence says, which no row reads of such a list.
+    const acts = !!ctx.reading.claim.verb;
+    return list.members.every((m) => this.newMembers.has(m) || (acts && m.kind === "thing" && (!m.named || ofName))) ? shared : undefined;
   }
 
   /** Member `j` of a member list, as the claim writes it in the list's place: a landmark as its place detail writes one (row 75). */
   member(claim: Claim, l: ListTerm, j: number, ctx: Ctx): string {
-    const m = l.members[j]!;
+    const own = l.members[j]!;
+    const m = own.kind === "thing" && !own.named && !this.newMembers.has(own) && this.sharedDetails(l, ctx) ? asMember(own, l) : own;
     const place = placeIn(claim, l);
     if (claim.details.some((d) => d.hosted === l)) return this.term(m, place, { ...ctx, asserted: false });
     return claim.predicate.includes(l) ? this.kind(m, `${place}${j + 1}`, ctx) : this.term(m, `${place}${j + 1}`, ctx);
@@ -1264,13 +1304,16 @@ export class Translator {
         subst.set(l, { text: v });
         body.push({ atom: `member(${ls},${v},G)` });
         for (const m of excepted(this, reading.id, l)) body.push({ atom: `${v}!=${m}` });
-        const shared = claim.predicate.includes(l) ? undefined : this.sharedDetails(l, ctx);
+        // With no verb the shared word is the claim's predicate ({@link sharedPredicate}), which each member's claim says.
+        const said = claim.predicate.some((p) => p === l || ("details" in p && p.details?.some((d) => l.sharedDetails?.includes(d))));
+        const shared = said ? undefined : this.sharedDetails(l, ctx);
         l.members.forEach((m, j) => {
           const enc = this.member(claim, l, j, ctx);
           this.facts.add(`member(${ls},${enc},${j + 1}).`);
-          for (const d of shared ?? []) this.witness(ctx, `detail(${enc},${this.detail(d, ctx)})`, "detail");
+          if (shared && m.kind === "thing" && m.named) this.namedAdjectives({ ...m, details: shared.map(ofOne) }, enc, ctx);
+          else if (this.newMembers.has(m)) for (const d of shared ?? []) this.witness(ctx, `detail(${enc},${this.detail(d, ctx)})`, "detail");
         });
-        if (shared) this.use(...shared);
+        if (shared) this.write(...shared);
       });
       // R4a-11: a list in the say word's own part is its `Who` too.
       const own = say && CLAIM_ROLES.find((r) => r === claimRoleOfCodeIn(say.part) && group.includes(claim.roles[r] as ListTerm));

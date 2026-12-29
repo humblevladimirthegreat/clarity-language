@@ -75,9 +75,9 @@ export type Talk = { used: Link[]; answer?: { to: Reading; sign: 1 | -1; /** The
  * A term in the program and the claim it stands for: the matcher's input for a question asked of the answer set. A slot
  * whose claim no line of the program writes (an item of a whole-list denial, row 4) has the claim's term as `text`.
  * `also`: the claims of later readings that give the same term, since a term leaves out what its details add
- * (`sourcesOf`, solve-marks.ts, gives those that hold).
+ * (`sourcesOf`, solve-marks.ts, gives those that hold). `apiece`: a slot that no act done together holds (`askedLabel`).
  */
-export type TermSource = { reading: ReadingId; claim: Claim; text?: string; also?: TermSource[] };
+export type TermSource = { reading: ReadingId; claim: Claim; text?: string; also?: TermSource[]; apiece?: true };
 
 /**
  * What a group (b) reading's claim is wrapped in (docs/meta/solver.md): a holder's view, `view(H, T)`, or a say word,
@@ -232,7 +232,7 @@ export type Subst = Map<Term, { text: string; term?: Term }>;
  * and an adjective on a named thing goes into the view (`Translator.namedAdjectives`). A nested term resets it to false.
  */
 /** `says`: the clause's say words after the first, each wrapping the same claim with its own `say` term (permission-consent.md#say-reach). */
-export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; /** The new nouns that cover the reading's universal (`frontNouns`). */ front?: ReadonlyMap<Term, boolean>; /** The new nouns the sentence claims though its wrap claims nothing (`claimedBefore`). */ claimed?: ReadonlySet<Term>; /** What the say goes against, as marks (`contraryToSay`). */ contrary?: string[]; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: readonly HingeSet[]; /** What a hook between phrases says beside the claim (row 99). */ marks?: readonly string[] | undefined; /** The key of a list of the claim's own among a clause list's other lists ({@link listKey}). */ keyOf?: (list: ListTerm) => string };
+export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; /** The new nouns that cover the reading's universal (`frontNouns`). */ front?: ReadonlyMap<Term, boolean>; /** The new nouns the sentence claims though its wrap claims nothing (`claimedBefore`). */ claimed?: ReadonlySet<Term>; /** What the say goes against, as marks (`contraryToSay`). */ contrary?: string[]; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: readonly HingeSet[]; /** What a hook between phrases says beside the claim (row 99). */ marks?: readonly string[] | undefined; /** Which member of a listed outcome a hinge is written for, from 1 (`listedOutcomes`). */ part?: number; /** The key of a list of the claim's own among a clause list's other lists ({@link listKey}). */ keyOf?: (list: ListTerm) => string };
 /** The key of a claim's *or* list or whole-list denial in its item slots and markers: the reading's id, or its own beside a clause list's other lists. */
 export const listKey = (ctx: Ctx, list: ListTerm): string => ctx.keyOf?.(list) ?? ctx.id;
 /**

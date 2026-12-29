@@ -24,10 +24,10 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #doing-it-for-a-sake: 1 grammar row cite (src/grammar/)
-- #motive-tho-time-horizon: 4 construction homes, 25 grammar row cites (src/grammar/)
+- #motive-tho-time-horizon: 4 construction homes, 30 grammar row cites (src/grammar/)
 - #which-ending-table: 11 grammar row cites (src/grammar/)
-- #attachment-sites: 40 grammar row cites (src/grammar/)
-- #whose-stake: 1 interpreter class, 1 frame key, 7 pair-table rules, 50 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
+- #attachment-sites: 41 grammar row cites (src/grammar/)
+- #whose-stake: 1 interpreter class, 1 frame key, 7 pair-table rules, 51 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 Inbound links: npm run page-refs -- for-a-sake.md
 -->
 
@@ -37,9 +37,9 @@ English *for the sake of …* says what an act is for. Ageben says it with one s
 
 ### Motive (`tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}): time horizon
 <a id="sake-preference"></a>
-<!-- Agent summary: Motive (*doing it for a sake*: why the act is happening, a description and not a *should*) = a `/th/` word on the clause: sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + `o`{data-form=form.vowelSeries.back} + ending: `zuwen vezuyol thawethom.` (I talk to feel connected). Ending = time horizon, the one *how long the effect lasts* scale of met and unmet, a gloss of the ending traits (knowing#ending-traits): `…thol` pinned, lasting (serves the sake over time), `…thom` open, *for a while* (a stretch: this week, this project; the one to say when unsure, knowing#when-unsure), `…thor` displaced, immediate (right away): `zuwen vezuyol thawethol.` vs `zuwen vezuyol thawethor.` Neither end is better. Usual reason → add `hual` after the motive word. The reason is yours: on someone else's act the word names what the act serves for you, `zazozon vezuyol thawethom.` ≈ Azozon talks, and to me it is about feeling connected; no form says a reason belongs to whoever is acting. vs prescription `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}: `zazozon vezuyol thawethem.` = the act ought to serve the sake, not that it is happening. On `/ɡ/` after a noun, `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} = your noun's purpose: `zewal gawethom.` (my gift is for relatedness). *For* an event you aim at → so that (`thovam`), not a sake; *for* the other side of a swap → exchange (`heham`); acting *for* someone → proxy (`hanem`); a reason held to keep a cost off → a *so that … not* dependent. The situation prompts the reason → a because hinge, the situation as `/b/`. -->
+<!-- Agent summary: Motive (*doing it for a sake*: why the act is happening, a description and not a *should*) = a `/th/` word on the clause: sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + `o`{data-form=form.vowelSeries.back} + ending: `zuwen vezuyol thawethom.` (I talk to feel connected). Ending = time horizon, the one *how long the effect lasts* scale of met and unmet, a gloss of the ending traits (knowing#ending-traits): `…thol` pinned, lasting (serves the sake over time), `…thom` open, *for a while* (a stretch: this week, this project; the one to say when unsure, knowing#when-unsure), `…thor` displaced, immediate (right away): `zuwen vezuyol thawethol.` vs `zuwen vezuyol thawethor.` Neither end is better. Usual reason → add `hual` after the motive word (about the reason alone); `hual` before it covers the act too: `zuwen vezuyol hual thawethom.` = I always talk, to feel connected. The reason is yours: on someone else's act the word names what the act serves for you, `zazozon vezuyol thawethom.` ≈ Azozon talks, and to me it is about feeling connected; no form says a reason belongs to whoever is acting. vs prescription `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}: `zazozon vezuyol thawethem.` = the act ought to serve the sake, not that it is happening. On `/ɡ/` after a noun, `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} = your noun's purpose: `zewal gawethom.` (my gift is for relatedness). *For* an event you aim at → so that (`thovam`), not a sake; *for* the other side of a swap → exchange (`heham`); acting *for* someone → proxy (`hanem`); a reason held to keep a cost off → a *so that … not* dependent. The situation prompts the reason → a because hinge, the situation as `/b/`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #motive-tho-time-horizon | rows d82871070462 | prose b3b1d396f49e | confirmed by agent 2026-12-23, prose unchanged
+stamp: #motive-tho-time-horizon | rows e4a2dc547166 | prose 0c666833a071 | confirmed by agent 2026-12-29, prose changed
 rows: 4 (src/grammar/sakes/stances.ts)
 form stance.back / ending.back.concrete / ending.back.abstract / ending.back.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.back | word | allowed
@@ -93,7 +93,7 @@ The ending is the time horizon: whether the act serves the sake over time or rig
 
 `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the middle, *for a while*: the payoff covers a stretch, such as this week or this project. When you're unsure of the horizon, say `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the open ending ([when unsure](/knowing#when-unsure)). Neither end is better. A good day needs both, and doing something for a payoff right now is often exactly what is needed.
 
-To say this is the usual reason, add `hual` *always* after the motive word (`…thom` plus `hual`).
+To say this is the usual reason, add `hual` *always* after the motive word (`…thom` plus `hual`). Before the motive word, `hual` is about the act as well as the reason: `zuwen vezuyol hual thawethom.` is *I always talk, to feel connected*. After it, `hual` says nothing of how often you talk.
 
 The reason is yours. On someone else's act, a motive word still names what the act serves for you:
 

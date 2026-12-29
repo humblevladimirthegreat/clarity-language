@@ -1,5 +1,5 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
-import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, isExistenceVerb, roleEvent, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
+import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, exceptions, isExistenceVerb, memberList, roleEvent, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
 import { isPlaceHook } from "./translate-at-place.js";
 import { closedLists } from "./translate-closed.js";
 import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
@@ -7,7 +7,7 @@ import { notOnly } from "./translate-unnamed.js";
 import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, over, placeOf } from "./translate-helpers.js";
 import { leftOutOf, openlyExcepted, resumedDetails } from "./translate-links.js";
 import { noteKind, thingKind } from "./translate-numeric.js";
-import { cancelled, type RuleFill } from "./translate-rows.js";
+import { cancelled, filledRules, type RuleFill } from "./translate-rows.js";
 import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { boundedAlways, periodRows, periodsOf } from "./translate-period.js";
@@ -148,8 +148,8 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   const own = [...body];
   const other = second ? setLiterals(tr, reading, ctx, second) : [];
   body.push(...other);
-  // A hinge runs per member of a kind, or of any kind, with no leftovers only (rangeRow keeps it off the others).
-  if (frames.hinge) ctx.every = [{ list, kind: instance ? k : undefined, word: instance?.head, variable: "X" }, ...(second ? [{ list: second.list, kind: second.kind, word: second.word, variable: "Y" as const }] : [])];
+  // A hinge and a *because* run per member of a kind, or of any kind, with no leftovers only (rangeRow keeps them off the others).
+  if (frames.hinge || frames.because) ctx.every = [{ list, kind: instance ? k : undefined, word: instance?.head, variable: "X" }, ...(second ? [{ list: second.list, kind: second.kind, word: second.word, variable: "Y" as const }] : [])];
   const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
   // The hinge's rules run per member of the sets only, so a list beside them would stay whole and give no member its say.
   if (say && frames.hinge && claimMemberLists(claim, reading, new Set([list, ...(second ? [second.list] : [])])).size) return { construction: "frameCombination", reason: "noRow" };
@@ -228,6 +228,7 @@ function secondSet(tr: Translator, claim: Claim, frames: Frames, f: Frame, ctx: 
  */
 function writeSet(tr: Translator, list: Term, kind: LexWord | undefined, set: UniversalSet | undefined): void {
   tr.wrote.add(list);
+  for (const hook of exceptions(list)) tr.write(hook, ...(memberList(hook.hosted!) ? [hook.hosted!] : []));
   if (list.kind !== "list") return;
   // Row 89's one shared word is its role compound, whose event the premise claims.
   for (const d of list.sharedDetails ?? []) if (set?.row === 89 || (kind && d.words.includes(kind) && !d.hosted)) tr.wrote.add(d);
@@ -332,15 +333,39 @@ function eventClaim(event: NonNullable<ReturnType<typeof roleEvent>>, who: Term 
  * text and `one` the claim the act is matched as, its subject a member's own term where `ctx` puts the member in the list's place.
  */
 export function labelAct(tr: Translator, reading: Reading, claim: Claim, said: string, ctx: Ctx, one: Claim = claim): void {
-  const [label] = claim.predicate;
+  const event = labelEvent(claim);
   const who = claim.roles.subject;
-  if (claim.verb || claim.predicate.length !== 1 || label?.kind !== "thing" || !who || !one.roles.subject || ctx.wrap || reading.id === tr.options.asked) return;
-  const event = label.details.length === 1 && !label.frames?.length ? roleEvent(label.details[0]!) : undefined;
-  // With a party the word says who knows them, sees them (`gwedanam blazozon`), which the set's own rule reads.
-  if (!event || event.party) return;
+  if (!event || !who || !one.roles.subject || ctx.wrap || reading.id === tr.options.asked) return;
   const act = tr.claim(eventClaim(event, who, claim.details), { ...ctx, asserted: false });
   tr.fromRow({ ...ctx, choice: false, gate: undefined }, 89, { when: "label", values: { "C[X]": act, "L[X]": said } });
   poolClaim(tr, reading, act, eventClaim(event, one.roles.subject, one.details), 1);
+}
+
+/** The event of a verbless claim whose one label is a role compound of reach `u` (`zalazun gwuzowurol.`); undefined for any other claim. */
+function labelEvent(claim: Claim): ReturnType<typeof roleEvent> {
+  const [label] = claim.predicate;
+  if (claim.verb || claim.predicate.length !== 1 || label?.kind !== "thing") return undefined;
+  const event = label.details.length === 1 && !label.frames?.length ? roleEvent(label.details[0]!) : undefined;
+  // With a party the word says who knows them, sees them (`gwedanam blazozon`), which the set's own rule reads.
+  return event?.party ? undefined : event;
+}
+
+/**
+ * Row 89's rule for a label that is asked about (`yel zalazun gwuzowurol.`): "one act is enough for it"
+ * (role-parts.md#reach), so any claim of the act gives the label. A denied act leaves it open, since another may do.
+ */
+export function askedLabel(tr: Translator, reading: Reading, heads: readonly Head[], ctx: Ctx): void {
+  if (reading.id !== tr.options.asked || ctx.wrap) return;
+  for (const [k, h] of heads.entries()) {
+    const event = labelEvent(h.claim);
+    const who = h.claim.roles.subject;
+    if (!event || !who) continue;
+    const slot = `act(${ctx.id},${k + 1})`;
+    const act = eventClaim(event, who, h.claim.details);
+    // What a pile does together (`vagebelx`) makes no single box one that does it (collectives.md#adjectives-g).
+    tr.slots.set(slot, { reading: reading.id, claim: act, ...(collective(act) ? {} : { apiece: true as const }) });
+    for (const r of filledRules(89, { when: "asked", values: { "L[X]": h.text, "act(Id)": slot } })) tr.witness({ ...ctx, choice: false, gate: undefined }, r.head, "holds", r.body);
+  }
 }
 
 /**
@@ -517,7 +542,8 @@ function restrictorMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, alw
   }
   const claim = { ...h.claim, details: [...h.claim.details.filter((d) => !listed.includes(d)), ...resumedDetails(tr, h.claim, reading)] };
   const T = tr.claim(claim, ctx);
-  const O = `w(${occasions.map((d) => tr.detail(d, ctx)).join(",")})`;
+  // The list names the times and no order of theirs, so the same times in another order are the same term.
+  const O = `w(${occasions.map((d) => tr.detail(d, ctx)).sort().join(",")})`;
   tr.write(...listed);
   tr.fromRow(ctx, 15, { when: always ? "alwaysListed" : "neverListed", values: { T, O }, wrap });
   if (ctx.wrap) return;

@@ -54,10 +54,10 @@ test("a pair's truth is the outer rule's with the inner rule's in the gap", () =
 });
 
 test("a phrase of people fills a rank, and an act done to one person", () => {
-  // Of each of the two, that just one person is above them.
+  // Of each of the two, that they hold the place; whom it ranks them among is not said.
   const ranked = sentence("zazozon zalazun zam zol wrodol gamahum.", "{A} zol wrodol gamahum.", "{A} {B} zam {P}.");
   assert.deepEqual(right(ranked, "zazozon vowurol."), ["unknown"]);
-  assert.ok(ranked.readings.every((reading) => rightAnswer(reading, { truth: { count: "X", of: "people", is: { exactly: 1 }, holds: { more: "X", than: "A" } }, seats: { A: 1 } }).verdict === "yes"));
+  assert.ok(ranked.readings.every((reading) => rightAnswer(reading, { truth: { fact: "holdsPlace", who: "A" }, seats: { A: 1 } }).verdict === "yes"));
   // One person whom both do it to.
   const done = sentence("zazozon zalazun zam vowurol. zwudur vozuyel.", "{A} {P}. zwudur {Q}.", "{A} {B} zam {P}.");
   assert.deepEqual(["zalazun vowurol.", "zazozon vozuyel."].map((asked) => right(done, asked)), [["yes"], ["unknown"]]);

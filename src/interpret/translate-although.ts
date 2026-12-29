@@ -17,6 +17,7 @@
 import type { Claim, Frame, Reading } from "./types.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
 import { claimTerms, heldBack, isOrList, linkHedge, termFrames } from "./translate-helpers.js";
+import { conditionText, joinedClauses } from "./translate-condition-items.js";
 import { condition, heldOff, holdLink, namedObstacle, nounCondition, pool, secondClause } from "./translate-conditions.js";
 import { readingPair } from "./translate-pairs.js";
 import type { Translator } from "./translate.js";
@@ -74,8 +75,8 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   const noun = nounCondition(tr, frame);
   const named = noun ? undefined : namedObstacle(frame);
   const cond = noun || named ? undefined : condition(tr, reading, frame);
-  if (!noun && !named && (!cond || tr.unrowed(cond) || cond.stanceLists?.length || cond.frames.some((f) => f.key !== "slot:newMember") || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t)))) return bad;
-  const condText = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false }));
+  if (!noun && !named && (!cond || !(cond.claim.clauses ? joinedClauses(tr, cond, true) : !tr.unrowed(cond)) || cond.stanceLists?.length || cond.frames.some((f) => f.key !== "slot:newMember") || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t)))) return bad;
+  const condText = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : conditionText(tr, cond!, { ...ctx, reading: cond!, asserted: false }));
   if (/\bX\b/.test(condText)) return bad;
   const h = heads[0]!;
   const w = (t: string): string => tr.w(ctx, t);

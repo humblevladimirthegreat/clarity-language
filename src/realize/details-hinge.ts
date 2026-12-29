@@ -3,7 +3,7 @@
  * `halam` *after*, `henam` *as of*) with its time as the `bl-` word right after it. The reader keeps the word's letter
  * as `values.pos`, which says what it applies to: on the claim, `/h/` the clause and `/th/` the stances
  * (as-of.md#stance-as-of), written after the outcome with the other hinges; on a noun, `/ɡ/` that noun, written with
- * its adjectives. A resumed *as-of* word (`henar`) hosts the snapshot it takes, which is its meaning and no word of
+ * its adjectives. A resumed one (`henar`, `habar`) hosts the time it takes again, which is its meaning and no word of
  * its own, so it is written bare.
  */
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
@@ -24,23 +24,21 @@ export const isTimeHinge = (detail: MeaningDetail): boolean => detail.key.starts
 export const hingePair = (word: string, landmark: string | undefined): string => (landmark === undefined ? word : `[${word} | ${landmark}]`);
 
 /**
- * A resumed *as-of* word (as-of.md#as-of: `henar`, "the same word with `-r` and no `/b/`"). The time it hosts is the
- * earlier pair's snapshot, said there, so the word is written with no `bl-` word after it.
+ * A resumed time hinge (as-of.md#as-of: `henar`, "the same word with `-r` and no `/b/`"; `habar` after `habam`,
+ * resume-sense.md#how-english-approximates-r). The time it hosts is the earlier pair's, said there, so the word is
+ * written with no `bl-` word after it.
  */
-export function isAsOfResume(detail: MeaningDetail): boolean {
-  const { gloss = "", ending } = detail.values;
-  return ending === ENDING.resume && gloss.startsWith("as-of.");
-}
+export const isHingeResume = (detail: MeaningDetail): boolean => detail.values["ending"] === ENDING.resume;
 
-/** A hinge word's label on `pos`; a resumed *as-of* word with the arrow (as-of.md#as-of: `henar` → `h-←as-of.ledger`). */
+/** A hinge word's label on `pos`; a resumed one with the arrow (as-of.md#as-of: `henar` → `h-←as-of.ledger`). */
 export function hingeLabel(detail: MeaningDetail, pos: LeafFront): string {
   const { gloss = "" } = detail.values;
-  return frontLeaf(pos, `${isAsOfResume(detail) ? "←" : ""}${gloss}`);
+  return frontLeaf(pos, `${isHingeResume(detail) ? "←" : ""}${gloss}`);
 }
 
 /**
  * A time hinge on the letter the reader keeps (`h-after`, `th-as-of.ledger`, `g-while`), with its time as a `bl-` word
- * written by `landmark`; a resumed *as-of* word (as-of.md#as-of: `henar`, `-r` and no `/b/`) alone. Its `/w/`
+ * written by `landmark`; a resumed one (as-of.md#as-of: `henar`, `-r` and no `/b/`) alone. Its `/w/`
  * degree words, written by `degree`, go right before it, with it one unit (dependents.md#time-hinges: `wadurom halam
  * blarl`, *as soon as*, `[[w-haste | h-after] | bl-that-clause]`).
  */
@@ -60,7 +58,7 @@ export function timeHingeGloss(
   if (!detail.hosted && ending !== ENDING.resume) throw noRule(`${detail.key} with no time`);
   const label = hingeLabel(detail, pos);
   const word = degrees.length ? `[${[...degrees.map((d) => degree!(d)), label].join(" | ")}]` : label;
-  return hingePair(word, isAsOfResume(detail) ? undefined : detail.hosted && landmark(detail.hosted));
+  return hingePair(word, isHingeResume(detail) ? undefined : detail.hosted && landmark(detail.hosted));
 }
 
 /**

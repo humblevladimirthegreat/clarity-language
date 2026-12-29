@@ -115,6 +115,17 @@ export function throughAntecedent(term: Term): Term {
 }
 
 /**
+ * The action a verb of a list says: its own, or the one a recast (`vazozor` in `vazozor vul`) takes again, out of its
+ * denial. Undefined for a recast with no event in the log or with an action of several verbs, which no row reads in a list.
+ */
+export function listedAction(verb: Term): Term | undefined {
+  if (verb.kind !== "thing" || verb.recast?.kind !== "action") return verb;
+  const said = throughAntecedent(verb);
+  const action = said.kind === "list" && said.values["series"] === SERIES.not && said.members.length === 1 ? throughAntecedent(said.members[0]!) : said;
+  return action !== verb && action.kind === "thing" ? action : undefined;
+}
+
+/**
  * The positions of the words that the pronouns in a reading are bound to, its nested readings and the terms its pronouns
  * resume included, so a chain of pronouns gives each word on it (reader rule 6: the resolver's binding).
  */
@@ -288,13 +299,23 @@ export function asMember(member: Term, list: ListTerm): Term {
  */
 export function universalInstance(target: Term, series: Series = SERIES.everythingBut): Term | undefined {
   if (target.kind !== "list" || target.values["series"] !== series || target.values["ending"] !== ENDING.concrete) return undefined;
-  if (target.members.length || target.frames?.length || target.bound) return undefined;
+  if (target.members.length || target.frames?.length || target.bound || exceptions(target).length) return undefined;
   const shared = target.sharedDetails ?? [];
   const kind = shared.find((d) => d.values["role"] === "kind");
   if (kind?.words.length !== 1) return undefined;
   const word = kind.words[0]!;
   if (word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
   return { kind: "thing", head: word, root: word.family.roots[0]!, named: false, details: shared.filter((d) => d !== kind) };
+}
+
+/**
+ * The hooks that say whom a closed set leaves out, after its join (`zual ul zazozon`, *everyone except Azozon*;
+ * hooks.md#except-ul): what each hosts is a leftover, as an item before the join is. An open one (`um`) leaves room for
+ * others too, so it is none of these.
+ */
+export function exceptions(target: Term): Detail[] {
+  if (target.kind !== "list") return [];
+  return (target.sharedDetails ?? []).filter((d) => phraseHookOf(d) === "except" && d.values["ending"] === ENDING.concrete && !!d.hosted && !d.details?.length && !d.frames?.length);
 }
 
 /**
@@ -317,16 +338,20 @@ export function universalSet(target: Term): UniversalSet | undefined {
 }
 
 /**
- * Closed `zual` with items before it or with no kind (joins.md#everything-ua, universals-domains.md#universals-domains-generics):
+ * Closed `zual` with items before it, with an exception after it ({@link exceptions}) or with no kind
+ * (joins.md#everything-ua, universals-domains.md#universals-domains-generics):
  * the instance its one-word kind stands for (row 8; row 88 has no kind, *everything*) and the leftovers (*every K but
  * X*, *everything but X*); undefined for a plain kind or any other list.
  */
 function universalRange(target: Term): UniversalSetOf<8 | 88> | undefined {
   if (target.kind !== "list" || target.values["series"] !== SERIES.everythingBut || target.values["ending"] !== ENDING.concrete) return undefined;
   if (target.frames?.length || target.bound || target.parts.length > 1) return undefined;
-  if (!target.sharedDetails?.length) return { row: 88, leftovers: target.members };
-  const kind = target.members.length ? universalInstance({ ...target, members: [] }) : undefined;
-  return kind?.kind === "thing" ? { row: 8, kind, leftovers: target.members } : undefined;
+  const hooks = exceptions(target);
+  const shared = (target.sharedDetails ?? []).filter((d) => !hooks.includes(d));
+  const leftovers = [...target.members, ...hooks.flatMap(({ hosted }) => (memberList(hosted!) ? hosted.members : [hosted!]))];
+  if (!shared.length) return { row: 88, leftovers };
+  const kind = leftovers.length ? universalInstance({ ...target, members: [], sharedDetails: shared }) : undefined;
+  return kind?.kind === "thing" ? { row: 8, kind, leftovers } : undefined;
 }
 
 /**

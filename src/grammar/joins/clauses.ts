@@ -194,9 +194,9 @@ export const grammar = {
         table: {
           row: 17,
           title: "*More cats than dogs* with no counts; a rank of two or more (R4c decisions 1 to 3)",
-          keys: "`joinSeries:rankMore` with a shared scale word",
+          keys: "`joinSeries:rankMore` or `joinSeries:rankLess` with a shared scale word",
           anchors: "`comparative-arity.md#amount-scale`, `comparatives.md#comparatives`, `comparative-arity.md#manner-scale`",
-          program: "`holds(more(amount, cats, dogs))`: data, answered only when asked as said, with no link to stated counts. The scale S keeps its `/w/` degree (`dt(Key, Word, none, w(..))`). Three or more give `more(S, Xi, Xj)` for each i < j in text order; `zaol` sorts low to high, so each later name ranks higher. A rank one way and the other clash: `clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).` With a verb (`zazozon zahelan zol hahunom velunel.`) the scale is the `/h/` word and each member's act holds as row 11's. Beyond two names with no verb, only with no frame: `zom` and a denied rank stay left",
+          program: "`holds(more(amount, cats, dogs))`: data, answered only when asked as said, with no link to stated counts. The scale S keeps its `/w/` degree (`dt(Key, Word, none, w(..))`). Three or more give `more(S, Xi, Xj)` for each i < j in text order; `zaol` sorts low to high, so each later name ranks higher, and so does `zuol`, which `match()` takes for the `zol` of the same names turned round, with a scale or none (`zazozon zalazun zuol gamahum.`: `more(S, alazu, azozo)`). A rank one way and the other clash: `clash(more(S, B, A)) :- holds(more(S, A, B)), holds(more(S, B, A)).` With a verb (`zazozon zahelan zol hahunom velunel.`) the scale is the `/h/` word and each member's act holds as row 11's. Beyond two names with no verb, only with no frame: `zom` and a denied rank stay left",
         },
       },
       truth: [

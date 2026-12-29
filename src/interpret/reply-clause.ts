@@ -17,7 +17,8 @@
  * - A hook's blank (`el blar`, fill-ask-jobs.md#where) goes with its hook when a reply fills it: the reply's own hook
  *   and `bl-` word stand in its place, the hook with the job the earlier hook had.
  * - A reply of `vul` alone closes the rebuilt clause's verb list, as `vul` after the verb does; a denial the list
- *   already has is the one it replaces, so the reply agrees and never denies twice.
+ *   already has is the one it replaces, so the reply agrees and never denies twice. Nouns beside it (`zalazun vul.`,
+ *   *Alazun doesn't*) go in as any reply's nouns do.
  * - A reply of `/w/` words alone (D6) puts them on its host, the one `wReplyHost` finds, as `/w/` words said before
  *   that word. A degree word replaces the host's degree word, and a restrictor its restrictor.
  * - A citation tied to a `zar`, `dar` or `bar` blank (questions.md#fill-ask) stands in the blank's place at the
@@ -291,6 +292,18 @@ function denied(build: Build, coord: VpCoord, vul: LexWord): VpCoord {
 type Host = NonNullable<ReturnType<typeof hostOf>>;
 
 /**
+ * The nouns of a sentence that is nouns in roles and a lone `vul` (`zalazun vul.`), with that `vul`: a reply that denies
+ * the sentence before of them. Undefined for any other clause.
+ */
+function deniedNouns(clause: Clause): { vul: LexWord; nouns: Unit[] } | undefined {
+  const nouns = clause.units.filter((unit) => unit.kind === "np");
+  const [verb, ...others] = clause.units.filter((unit) => unit.kind !== "np");
+  if (!nouns.length || clause.dependent || others.length || verb?.kind !== "vp" || verb.coord.parts.length !== 1) return undefined;
+  const { items, join, shared } = verb.coord.parts[0]!;
+  return !items.length && !shared.length && join?.ending === ENDING.concrete && isDenial(join) ? { vul: join, nouns } : undefined;
+}
+
+/**
  * A reply of `vul` alone, put on the verb list of the last main clause of `src`: the chain to that clause, or undefined
  * for a claim with no verb, where the reply denies its predicate, with a join word the reply never said (the splice).
  */
@@ -451,8 +464,10 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const citation = bi === 0 && !answer && base ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "citation") : undefined;
     const cited = citation && base && citedRole(base, citation.blanks) ? citation : undefined;
     const vul = kind === undefined && !answer ? loneDenial(reply) : undefined;
-    if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited)) return undefined;
-    isReply = true;
+    // A noun beside the `vul` makes a sentence that is read as said where the one before has no verb to deny.
+    const denied = kind === undefined && !answer && !vul ? deniedNouns(body.clause) : undefined;
+    if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited || denied)) return undefined;
+    isReply = !denied;
     if (!before || !base || noTree.has(base.id)) return undefined;
     const src = rebuilt.get(base.id) ?? result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex ?? 0]!.clause;
     const build: Build = { puts: new Map(), keys: new Map(), units: [] };
@@ -461,10 +476,11 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const hostWord = host?.kind === "word" ? host.word : undefined;
     let lead: readonly Unit[] = [];
     let chain: Clause[] = [src];
-    if (vul) {
-      const verbChain = denyVerb(build, src, vul.join);
+    if (vul || denied) {
+      const verbChain = denyVerb(build, src, denied ? denied.vul : vul?.join);
       if (!verbChain) return undefined;
       chain = verbChain;
+      lead = denied?.nouns ?? [];
     } else if (kind === "shortReply" && userReply(reply)) {
       if (!replaceWhose(build, src, units)) return undefined;
     } else {
@@ -509,8 +525,8 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     // Only the reply's own tone marks frame it; a carried word's mark colored the sentence that said it.
     const tones = (info?.tones ?? []).filter((tone) => tone.words[0] !== undefined && own.has(tone.words[0]));
     const anew = new Set(words);
-    const [terms, lists, hookHosts] = [new Reread(ctx.terms, anew), new Reread(ctx.lists, anew), new Reread(ctx.hookHosts, anew)];
-    const inner: Ctx = { ...ctx, dependents: new Map(), terms, lists, hookHosts };
+    const [terms, lists, hookHosts, timeHinges] = [new Reread(ctx.terms, anew), new Reread(ctx.lists, anew), new Reread(ctx.hookHosts, anew), new Reread(ctx.timeHinges, anew)];
+    const inner: Ctx = { ...ctx, dependents: new Map(), terms, lists, hookHosts, timeHinges };
     ctx.pairings.length = marks.pairings;
     ctx.shares.length = marks.shares;
     let reading: Reading;
@@ -536,6 +552,8 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       if (list) ctx.lists.set(word, list);
       const hooked = hookHosts.read(word);
       if (hooked) ctx.hookHosts.set(word, hooked);
+      const hinge = timeHinges.read(word);
+      if (hinge) ctx.timeHinges.set(word, hinge);
     }
     // D3: a person term keeps the people of the sentence its word was said in.
     saidIn ??= homes(result, ctx.text);

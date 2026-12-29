@@ -453,7 +453,7 @@ export const grammar = {
       anaphor: { kind: "asOf", side: "bound" },
       slots: [{ roles: ["adverb", "adjective", "nextDescriber", "stance"], set: "overlay.clauseHinge", roots: ["asOfLedgerResume", "asOfBookmarkResume"] }],
       // The reader hosts that snapshot on the resume's detail, as its pronoun term (`resumedSnapshot`, read-terms.ts),
-      // and the realizer writes the resume bare (`isAsOfResume`, details-hinge.ts): the snapshot is said at the pair.
+      // and the realizer writes the resume bare (`isHingeResume`, details-hinge.ts): the snapshot is said at the pair.
       reads: { class: "link", classNote: "An as-of resume taking the latest pair's snapshot, which its detail hosts" },
       status: "allowed",
       cite: [

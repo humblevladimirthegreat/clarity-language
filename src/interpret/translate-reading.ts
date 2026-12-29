@@ -16,7 +16,7 @@ import { bareCtx } from "./translate-members.js";
 import { readingPair } from "./translate-pairs.js";
 import { phaseOf, lapsed, impliedStage } from "./translate-phase.js";
 import { hookedClaims } from "./translate-phrase-hooks.js";
-import { askersSakes, motiveOf, usualOf, withoutUsual, motiveRow, askersSakeParts } from "./translate-sake.js";
+import { askersSakes, everyTimeOf, motiveOf, sakeAbout, usualOf, withoutUsual, motiveRow, askersSakeParts } from "./translate-sake.js";
 import { sayNoLonger, sayData, wrapOf, alsoSays, groundsOf, channelFacts } from "./translate-say.js";
 import { ownActOf, ownActRow, standaloneJoin } from "./translate-speech-acts.js";
 import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCombinationClash, mayOverOf } from "./translate-steps.js";
@@ -110,8 +110,8 @@ function heldWrap(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx): W
   // Row 72: *already* and *still* claim the event the same way, with the stage beside it; *not yet* and *no longer*
   // deny it (row 2's `neg(T)`), with `notyet(T)` or `nolonger(T)` beside the denial.
   if (wrapped.kind === "phase") {
-    if (lapsed(wrapped.name)) ctx.deny = true;
-    if (wrapped.name === "nolonger") ctx.asserted = false;
+    // So a new noun in it is a mere kind, as in any denial: *hasn't yet seen a dog* brings in no dog.
+    if (lapsed(wrapped.name)) [ctx.deny, ctx.asserted] = [true, false];
     return wrapped;
   }
   const combination = { construction: "frameCombination", reason: "noRow" };
@@ -152,6 +152,8 @@ function claimReading(tr: Translator, r: Checked): void {
   if (motive && "reason" in motive) return tr.leave(reading, motive);
   // Row 86: `hual` after the motive word marks the motive, not the act.
   const usual = motive ? usualOf(reading, frames, motive, ctx) : undefined;
+  // Before the sake word it covers both.
+  const everyTime = motive && !usual ? everyTimeOf(reading, frames, motive, ctx) : undefined;
   // The `while` row (dependents.md#time-hinges): the claim without the hinge, the content's, and `while(E1, E2)`.
   const during = duringOf(tr, reading, !grounds && !own && !r.wrapped && bareFrames(frames, ctx) && !ctx.choice);
   if (during && "reason" in during) return tr.leave(reading, during);
@@ -188,7 +190,7 @@ function claimReading(tr: Translator, r: Checked): void {
   const dated = own ? own.channel : [frames.may, frames.notional].find((f) => f?.hosted?.kind === "number");
   const facts = dated && !grounds ? channelFacts(tr, dated, ctx) : undefined;
   if (facts && facts !== true) return tr.leave(reading, facts);
-  if (motive) motiveRow(tr, reading, motive, ctx, usual);
+  if (motive) motiveRow(tr, reading, motive, ctx, usual ?? everyTime);
   if (ownAct) ownActRow(tr, ownAct, ctx);
   if (grounds) {
     tr.rule(ctx, grounds.text, []);
@@ -240,8 +242,12 @@ function closeReading(tr: Translator, r: Checked, bare: boolean): void {
   else if (carriedNotional && tr.used.has(carriedNotional)) tr.notes.push({ reading: reading.id, frame: { ...carriedNotional, construction: carriedNotional.key } });
   talk.used.forEach((l) => tr.notes.push({ reading: reading.id, frame: { ...l, construction: l.key } }));
   // R4d decision O-1: a plain claim keeps its term for a later *therefore*.
-  const plain = bareFrames(frames, ctx) && !ctx.choice && bare && !r.hooked.length && !claimTerms(reading.claim).some((t) => t.kind === "list" || t.kind === "clause" || t.kind === "quote" || t.kind === "blank");
+  const alone = bareFrames(frames, ctx) && !ctx.choice && bare && !r.hooked.length;
+  const plain = alone && !claimTerms(reading.claim).some((t) => t.kind === "list" || t.kind === "clause" || t.kind === "quote" || t.kind === "blank");
   if (plain) tr.plainTerms.set(reading.id, tr.claim(existenceClaim(reading) ?? reading.claim, ctx));
+  // A lone sake word after it is about that term, or about what a denial says did not happen (row 58).
+  const act = plain ? tr.plainTerms.get(reading.id) : alone ? sakeAbout(tr, reading.claim, ctx) : undefined;
+  if (act) tr.sakeActs.set(reading.id, act);
   talkRules(tr, reading, talk, r.out);
   // What holds instead after a *no* is a case of T, which the *no* does not deny.
   const said = [...tr.corrected].filter(([, c]) => c.by === reading.id).map(([atom]) => atom.slice("corrected(".length, -1));

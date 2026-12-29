@@ -51,6 +51,12 @@ export function recastActionOf(claim: Claim): Recast | undefined {
   return verb?.kind === "thing" && verb.recast?.kind === "action" ? verb.recast : undefined;
 }
 
+/** Row 82: each noun recast on `/v/` among a claim's verbs, those of a list included. */
+export function recastActionsOf(claim: Claim): Recast[] {
+  const verbs = (verb: Term | undefined): Recast[] => (verb?.kind === "list" ? verb.members.flatMap(verbs) : verb?.kind === "thing" && verb.recast?.kind === "action" ? [verb.recast] : []);
+  return verbs(claim.verb);
+}
+
 /** Row 83: the verb recast on `/ɡ/` that is a claim's predicate, or undefined. */
 export function recastUnderwayOf(claim: Claim): Recast | undefined {
   const found = claim.predicate.flatMap((p) => (p.kind === "thing" && p.recast?.kind === "underway" ? [p.recast] : []));
@@ -74,7 +80,12 @@ function underwayAct(claim: Claim, underway: Recast): Claim | undefined {
 }
 
 /** Rows 82 and 83's rules ({@link recastRows}) from the reading's `heads`: from the claim's own, or from each verb of an action that is a list ({@link recastListed}). */
-export function recastHeads(tr: Translator, reading: Reading, claim: Claim, heads: readonly { text: string }[], ranked: { verbs?: true; paired?: true } | undefined, ctx: Ctx, plain: boolean): true | Why {
+export function recastHeads(tr: Translator, reading: Reading, claim: Claim, heads: readonly { text: string; claim: Claim }[], ranked: { verbs?: true; paired?: true } | undefined, ctx: Ctx, plain: boolean): true | Why {
+  // A verb of a list that takes an action again (`vazozor vezuvel vam`) involves someone in its own claim.
+  if (ranked?.verbs && !ranked.paired && plain) for (const h of heads) {
+    const why = h.claim === claim ? true : recastRows(tr, reading, h.claim, h.text, ctx, true);
+    if (why !== true) return why;
+  }
   if (!recastListed(reading.claim)) return recastRows(tr, reading, claim, heads[0]?.text, ctx, plain && !ranked);
   for (const { text } of heads) {
     const why = recastRows(tr, reading, reading.claim, text, ctx, plain && !!ranked?.verbs && !ranked.paired);

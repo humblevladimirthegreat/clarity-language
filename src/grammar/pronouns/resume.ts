@@ -65,7 +65,7 @@ export const grammar = {
             keys: "`anaphor:content`, a `/v/` resume whose antecedent is a noun",
             anchors: "`resume-sense.md#resuming-in-a-different-role`",
             program:
-              "The claim's functor is the verb of the reading whose claim holds the noun, so T is that action with this clause's own roles (`zazozon vehohel. zalazun vazozor.`: `ehohe(z(alazu))`), and `holds(involving(T, E)) :- holds(T), on(Id).`, E the noun's referent (`azozo`), in no role, since the page names none (*do the same to / with it*). An action that is an *and* list of plain verbs is taken again verb by verb, on an open join, and after *instead* the verb is the one after the hook. Left: an antecedent sentence with no verb, and the recast under a denial, a universal, a holder's view or a say word, or in a rank list or a verb join",
+              "The claim's functor is the verb of the reading whose claim holds the noun, so T is that action with this clause's own roles (`zazozon vehohel. zalazun vazozor.`: `ehohe(z(alazu))`), and `holds(involving(T, E)) :- holds(T), on(Id).`, E the noun's referent (`azozo`), in no role, since the page names none (*do the same to / with it*). An action that is an *and* list of plain verbs is taken again verb by verb, on an open join, and after *instead* the verb is the one after the hook. In a list of verbs, a denial's included, each recast is its own action. Left: an antecedent sentence with no verb, and the recast under a universal, a holder's view or a say word, in a rank list, or in a list of verbs when the action is a list itself",
           },
         },
         {

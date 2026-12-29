@@ -27,6 +27,15 @@ describe("translate: a recast resume (rows 82 and 83, resume-sense.md#resuming-i
     assert.equal(await ask(["zazozon vehohel. zalazun vazozor."], "zalazun vehohel."), "yes");
   });
 
+  it("row 82: a recast in a list of verbs is its own action, and involves its noun there", async () => {
+    const said = "zazozon vehohel. zalazun vazozor vezuvel vam.";
+    assert.deepEqual(tr(said).left, []);
+    assert.deepEqual(heads(tr(said).program, "involving"), ["involving(ehohe(z(alazu)),azozo)"]);
+    assert.equal(await ask([said], "zalazun vehohel."), "yes");
+    // An action of several verbs has no row in a list.
+    assert.deepEqual(tr("zazozon vehohel vowurol vam. zalazun vazozor vezuvel vam.").left.map((l) => l.reading), ["t:0.1"]);
+  });
+
   it("row 82: a first mention is involved as its own constant", () => {
     const t = tr("zodozel vehohel. zalazun vodozer.");
     assert.deepEqual(heads(t.program, "involving"), ['involving(ehohe(z(alazu)),nm("t:0.0",z))']);
