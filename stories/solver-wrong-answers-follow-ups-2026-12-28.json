@@ -8,6 +8,21 @@
     "by": "ui",
     "value": 5
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "parser-follow-ups-2026-12-28",
+        "phases": 5,
+        "size": 2
+      },
+      "at": "2026-12-29T02:40:52.537Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "same kind of work as parser-follow-ups-2026-12-28 (first estimate 2, map forecast 4, ran 5): 23 engine follow-ups at xhigh, four of them lists of several faults each; solver-wrong-answers, the same solver work, ran 8 against an estimate of 2",
+      "to": 5
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
