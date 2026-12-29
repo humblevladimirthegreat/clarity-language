@@ -87,17 +87,19 @@ export function prescriptionOf(reading: Reading): Frame | undefined {
 /**
  * Row 77's rules: `holds(sake(T, Who, Sake, front, Ending)) :- on(Id).` and no `holds(T)`, since with `e` the act ought to
  * happen and is not said to; row 58's term, `Who` the `bl-` party after the sake word, else the turn's speaker. The act
- * is not asserted, so a first mention in it is written as its kind, as under a say word.
+ * is not asserted, so a first mention in it is written as its kind, as under a say word. For a *yes* or *no* to a
+ * question that asks it (translate-answers.ts `sayAgain`), `asked` is the question, whose speaker's stake it is ("a sake
+ * word with no `/b/` is about *your* sake"), and `sign` below 0 denies the *should*.
  */
-export function prescriptionRow(tr: Translator, reading: Reading, f: Frame): void {
+export function prescriptionRow(tr: Translator, reading: Reading, f: Frame, asked: Reading = reading, sign: 1 | -1 = 1): void {
   const id = str(reading.id);
   const out: string[] = [];
   const ctx: Ctx = { reading, id, subst: new Map(), asserted: false, out };
   const { root, ending } = f.values;
-  const who = f.party ? tr.term(f.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(reading);
+  const who = f.party ? tr.term(f.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(asked);
   const text = `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${seamVowelOf(f, "stanceVowel")!},${name(ending as Ending)})`;
   // No pool: the claim the term holds is the act's, which this reading does not claim (row 58 pools none either).
-  tr.rule(ctx, text, []);
+  tr.rule(ctx, sign < 0 ? `neg(${text})` : text, []);
   tr.use(...reading.frames);
   if (!accountReading(tr, reading, readingParts(reading))) return;
   tr.readings.push(reading.id);

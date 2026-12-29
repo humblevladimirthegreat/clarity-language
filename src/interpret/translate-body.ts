@@ -5,7 +5,7 @@ import { closedLists } from "./translate-closed.js";
 import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { notOnly } from "./translate-unnamed.js";
 import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, over, placeOf } from "./translate-helpers.js";
-import { excepted, openlyExcepted, resumedDetails } from "./translate-links.js";
+import { leftOutOf, openlyExcepted, resumedDetails } from "./translate-links.js";
 import { noteKind, thingKind } from "./translate-numeric.js";
 import type { RuleFill } from "./translate-rows.js";
 import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
@@ -225,7 +225,7 @@ function writeSet(tr: Translator, list: Term, kind: LexWord | undefined, set: Un
  * *everyone but Azozon walks* it may be Azozon.
  */
 function leftOut(tr: Translator, reading: Reading, list: Term, leftovers: readonly string[]): string[] {
-  const named = [...leftovers, ...excepted(tr, reading.id, list)];
+  const named = leftOutOf(tr, reading.id, list, leftovers);
   const asked = tr.options.asked === undefined ? undefined : tr.byId.get(tr.options.asked);
   if (!named.length || !asked) return named;
   return [...named, ...asked.frames.flatMap((f) => (f.key === "slot:newMember" && f.hosted ? [`nm(${JSON.stringify(asked.id)},${placeOf(asked.claim, f.hosted)})`] : []))];

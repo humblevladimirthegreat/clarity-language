@@ -41,6 +41,7 @@ causation.md#only-if,1a1415526ad4,agent,2026-12-27,"After a noun with no verb, t
 causation.md#only-if,f654401a8648,agent,2026-12-27,"The shape is the same as for *if*, with the *only if* hinge "
 cause.md#cause-sitting,e019f7d901e8,agent,2026-12-27,"With no hinge and a `bl-` word after it, it names the one wh"
 cause.md#make,7e1833e9863a,agent,2026-12-27,"Put the one who makes it happen, the causer, in a `bl-` word"
+clause-sequence.md#clause-sequence,0d4f1dcfbcb3,agent,2026-12-29,It just tells you both things.
 clause-sequence.md#clause-sequence,22108853d066,agent,2026-12-27,"An act word, the `/y/` word that names the act (a command, a"
 clause-sequence.md#clause-sequence,85bc32e1e9dd,agent,2026-12-27,"Only these three one-vowel joins take the sequence `-n`, and"
 clause-sequence.md#clause-sequence,f3d6e6b402db,agent,2026-12-27,Other clause joins have no sequence `-n`: `xon` and `xuan` c
@@ -161,14 +162,14 @@ fill-ask-jobs.md#short-replies,207805c73ca8,agent,2026-12-27,A `/w/` reply with 
 fill-ask-jobs.md#short-replies,21e29dd3772b,agent,2026-12-27,"If that sentence has none, or two or more, it isn't clear wh"
 fill-ask-jobs.md#short-replies,235df75fcede,agent,2026-12-27,"With no blank and no claim, the reply describes the one `/ɡ/"
 fill-ask-jobs.md#short-replies,2f4271d475c0,agent,2026-12-28,A reply with any other word after your *no* corrects the sen
-fill-ask-jobs.md#short-replies,825b3056f1fd,agent,2026-12-27,"Only [`thelom`](already-still-yet.md) *not yet*, whatever it"
+fill-ask-jobs.md#short-replies,2f5da3ca5797,agent,2026-12-29,"Only [`thelom`](already-still-yet.md) *not yet*, whatever it"
+fill-ask-jobs.md#short-replies,72545bf1b87f,agent,2026-12-29,"It answers a yes/no question with a plain `vul` *no*, or wit"
 fill-ask-jobs.md#short-replies,9966f10e89dc,agent,2026-12-28,"Like any reply, it can come right after a polar word or a ca"
 fill-ask-jobs.md#short-replies,a1713ece3274,agent,2026-12-27,A reply of `om` and a `bl-` word alone is never added.
 fill-ask-jobs.md#short-replies,adab0138af16,agent,2026-12-27,"After your own *no*, a reply of `/th/` words alone is about "
 fill-ask-jobs.md#short-replies,b4f82944667d,agent,2026-12-25,"In the same way, it corrects the user that the sentence befo"
 fill-ask-jobs.md#short-replies,bbeebdceffda,agent,2026-12-27,"If the sentence before is itself a denial, your *no* takes t"
 fill-ask-jobs.md#short-replies,d1ec5148b919,agent,2026-12-27,"For a verb that denial is `vul`, so the reply answers a yes/"
-fill-ask-jobs.md#short-replies,d897e0e58b43,agent,2026-12-27,"It answers a yes/no question with a plain `vul` *no*, or wit"
 fill-ask-jobs.md#short-replies,dba9833d4570,agent,2026-12-27,"A sentence with no clause in it, such as a polar word (a wor"
 fill-ask-jobs.md#short-replies,dce8824f4713,agent,2026-12-25,"In the same way, `yel zodozel gelazem. wamezem.` means *Is t"
 fill-ask-jobs.md#short-replies,ea4271582193,agent,2026-12-27,In Ageben a sentence with no verb that is not one of the [cl
@@ -188,7 +189,7 @@ for-a-sake.md#attachment-sites,c2f644bc89ed,agent,2026-12-25,"Before `goyom` *as
 for-a-sake.md#attachment-sites,e0d559cb5039,agent,2026-12-27,"Prescription `the` goes on `/th/` only: it is about an act, "
 for-a-sake.md#motive-tho-time-horizon,4c3b497f716e,agent,2026-12-27,"To say this is the usual reason, add `hual` *always* after t"
 for-a-sake.md#whose-stake,01be1ab4c0f4,agent,2026-12-27,"In a command, even a *should* is only your remark: `yol vowu"
-for-a-sake.md#whose-stake,8b0a771b264c,agent,2026-12-27,"A met or unmet sake word on the clause, or a motive, with or"
+for-a-sake.md#whose-stake,71ac3649899d,agent,2026-12-29,"A met or unmet sake word on the clause, or a motive, with or"
 for-a-sake.md#whose-stake,c9877581ed7a,agent,2026-12-29,"In the same way, the motive `zazozon vezuyol thawethom` is a"
 for-a-sake.md#whose-stake,f0b8795104c2,agent,2026-12-27,A sake word with no `/b/` is about your sake.
 generations.md#generation-counting,359a71696750,agent,2026-12-27,"With no mantissa there's no `ya` either, as in `xrowadol`."
@@ -310,6 +311,7 @@ hooked-joins.md#hooked-joins-time,379d1da3b310,agent,2026-12-25,"In the same way
 hooked-joins.md#hooked-joins-time,4534000d6e30,agent,2026-12-27,"Here `huxam` is the open *never*, `ham`, with the hook `u` a"
 hooked-joins.md#hooked-joins-time,8606407fdde7,agent,2026-12-27,"Its spelling is what follows the `h` of `hal` *never*, `ham`"
 hooked-joins.md#hooked-joins-time,96c649cb6760,agent,2026-12-27,The `blarl` of a free hook with a time reading is a time lan
+hooks.md#discourse-hooks,57ec94535638,agent,2026-12-29,`ul …` makes an exception to the claim before it.
 hooks.md#discourse-hooks,9c4b5ab2bcad,agent,2026-12-27,A hook at the front is glue only when the next word is not a
 hooks.md#extra-noun,4bf1428fab9a,agent,2026-12-27,"With two landmarks before `blul`, you deny both, as with any"
 hooks.md#extra-noun,573adbefd934,agent,2026-12-27,"To say where something is (*a dog is in a house*), write the"
@@ -504,6 +506,7 @@ open-ranges.md#named-ranges,0c3797583352,agent,2026-12-25,The other [range hooks
 open-ranges.md#rays,4c9ee441253a,agent,2026-12-27,"As on any range, the 5 stays in and only its place is rough:"
 ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake,612ec4c5ac8e,agent,2026-12-27,"A sake word with no `/b/` is about *your* sake, so advice fo"
 ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake,9ab6295e158e,agent,2026-12-27,With `e` you have only the advice (a **prescription**) and n
+ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake,a633ec07f677,agent,2026-12-29,"This asks whether the walking *ought* to happen, not whether"
 permission-consent.md#consent,2b89bb823b34,agent,2026-12-27,"The book is the one it's done to, and you appear only inside"
 permission-consent.md#consent,3ab65969e7c6,agent,2026-12-27,A say word takes no group ending `-x`: a group's say comes f
 permission-consent.md#consent,59e31ef56745,agent,2026-12-27,*No answer yet* needs no vowel: ask it (`yem zazozon vayebel
@@ -687,10 +690,12 @@ scope-islands.md#scope-islands,9c23acd22fdb,agent,2026-12-27,"Here `hogugem` rea
 scope-islands.md#scope-islands,9eafe30d9d29,agent,2026-12-27,"`zal` is inside, so it joins only what the island holds, and"
 scope-islands.md#scope-islands,dbc67cf4faf3,agent,2026-12-29,"A binder is one of two kinds, a scope-taking word (a word, l"
 sentence-linkers.md#continue-x-overview,07e7983df9ae,agent,2026-12-25,"Join the clauses in one sentence with `xel`, `xem` or `xen` "
+sentence-linkers.md#continue-x-overview,8e001afff579,agent,2026-12-29,`xan` and `xun` can also start a sentence.
 sentence-linkers.md#continue-x-overview,e0a7e6e81054,agent,2026-12-25,Any other content word under `/x/` is a topic word: it names
 sentence-linkers.md#continue-x-overview,e4c14249f44a,agent,2026-12-25,The `e`{data-form=parser.JOIN_SERIES.orExactlyOne} joins `xe
 sentence-linkers.md#past-a-period,06bc09d9ec4e,agent,2026-12-25,A *yes* or *no* and an interjection stop at the period in th
 sentence-linkers.md#past-a-period,25dd16a76270,agent,2026-12-25,A stand-in with no hinge works the same way: in `zazozon vez
+sentence-linkers.md#sentence-linkers,07dc7f2b349b,agent,2026-12-29,"After a statement, it blocks what the statement says."
 sentence-linkers.md#sentence-linkers,3dc718d4cd0b,agent,2026-12-27,"Ageben has six **sentence linkers** for this job, all of the"
 sentence-linkers.md#sentence-linkers,9e57d5762441,agent,2026-12-25,"Any other `/x/` content word is a topic word, as the overvie"
 sentence-linkers.md#sentence-linkers,b625ca0fb6b1,agent,2026-12-27,"Inside one sentence, `xul` denies [every clause it joins](/j"

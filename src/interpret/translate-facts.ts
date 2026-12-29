@@ -7,7 +7,7 @@ import { itemSlot } from "./translate-condition-items.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { replaceTerm, name } from "./translate-helpers.js";
 import { pairFits, pairSlots, setMembers, siteTable, type Sites } from "./translate-hinge-members.js";
-import { excepted } from "./translate-links.js";
+import { leftOutOf } from "./translate-links.js";
 import { prefixHeads, rootName } from "./translate-numeric.js";
 import type { Conditional, Subst, TermSource } from "./translate-types.js";
 import type { Translator } from "./translate.js";
@@ -30,7 +30,7 @@ export function templateClaims(tr: Translator): void {
       }
       continue;
     }
-    const except = [...excepted(tr, t.ctx.reading.id, t.list), ...(t.leftovers ?? [])];
+    const except = leftOutOf(tr, t.ctx.reading.id, t.list, t.leftovers);
     // A set of a kind, a role or a place is the log's; *everyone* and *nobody else* reach whoever it does not name.
     const all = t.named || !t.kind ? [...tr.individuals, ...elseTerm(tr)] : tr.individuals;
     for (const [text, term] of all) {

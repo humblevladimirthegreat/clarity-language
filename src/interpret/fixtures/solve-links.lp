@@ -411,9 +411,9 @@ holds(isa(alazu,ebeze)) :- on("t:24.1").
 fired("t:24.1",isa(alazu,ebeze)) :- on("t:24.1").
 % t:24.2
 on("t:24.2").
-holds(ewobo(z(X))) :- holds(isa(X,ebeze)), X!=alazu, on("t:24.2").
-fired("t:24.2",ewobo(z(X))) :- holds(isa(X,ebeze)), X!=alazu, on("t:24.2").
-used("t:24.2",ewobo(z(X)),isa(X,ebeze)) :- holds(isa(X,ebeze)), X!=alazu, on("t:24.2").
+holds(ewobo(z(X))) :- holds(isa(X,ebeze)), X!=alazu, X!=we(24), on("t:24.2").
+fired("t:24.2",ewobo(z(X))) :- holds(isa(X,ebeze)), X!=alazu, X!=we(24), on("t:24.2").
+used("t:24.2",ewobo(z(X)),isa(X,ebeze)) :- holds(isa(X,ebeze)), X!=alazu, X!=we(24), on("t:24.2").
 % t:25.0
 on("t:25.0").
 holds(neg(ewobo(z(alazu)))) :- on("t:25.0").

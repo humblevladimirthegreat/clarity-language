@@ -728,7 +728,7 @@ export const grammar = {
           title: "`/x/` continue words: sentence linkers, topic words, agenda numbers (R4d-1, R4d decision O-1)",
           keys: "`unit:linker`, `body:topicMarker` (link)",
           anchors: "`sentence-linkers.md#sentence-linkers`, `topic.md#topic`, `evidentiality.md#deduction`",
-          program: "The body takes its own rows; the link goes to `Translation.notes` (a linker's note is `linker(Word, To)`, its words and `to`). A topic word alone (`xazozon.`) writes only `on(Id)` and is not left. `xahom` (*therefore*, its link's `gloss`) between two plain claims (row 1, no frame, no list) adds row 10's `holds(cause(Prior, Next)) :- on(Id).` (`zazozon vowurol. xahom zalazun veruvol.`: `cause(owuro(z(azozo)), eruvo(z(alazu)))`), which row 11 can deny; every other linker is a note only. A topic pronoun's binding stays `anaphor:topic`, a carried frame the carry rows'",
+          program: "The body takes its own rows; the link goes to `Translation.notes` (a linker's note is `linker(Word, To)`, its words and `to`). A topic word alone (`xazozon.`) writes only `on(Id)` and is not left. `xahom` (*therefore*, its link's `gloss`) between two plain claims (row 1, no frame, no list) adds row 10's `holds(cause(Prior, Next)) :- on(Id).` (`zazozon vowurol. xahom zalazun veruvol.`: `cause(owuro(z(azozo)), eruvo(z(alazu)))`), which row 11 can deny. `xugohul` (*on the contrary*) after a statement drops that statement's `on(Id)` and denies its claim by row 34; after a denial it is a note. `xevewom`, `xan` and `xun` give a denied step its time (row 50). Every other linker is a note only. A topic pronoun's binding stays `anaphor:topic`, a carried frame the carry rows'",
         },
       },
       truth: [

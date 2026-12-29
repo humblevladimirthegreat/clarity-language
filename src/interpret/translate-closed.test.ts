@@ -96,6 +96,13 @@ describe("*everyone* reaches each person (joins.md#everything-ua)", () => {
     await check(["zazozon vowurol vul."], { "zual vowurol.": "no" });
   });
 
+  it("no *we* once someone is left out, since a *we* may take them in (hooks.md#discourse-hooks, pronouns.md#special-pronouns)", async () => {
+    await check(["zual vowurol. ul zuwen vowurol vul."], { "zayan vowurol.": "unknown", "zuwen vowurol.": "no", "zalazun vowurol.": "yes" }, "a");
+    await check(["zual vowurol. ul zawan vowurol vul."], { "zayan vowurol.": "unknown", "zuwen vowurol.": "yes" }, "a");
+    await check(["zual vowurol. ul zalazun vowurol vul."], { "zayan vowurol.": "unknown", "zalazun vowurol.": "no", "zazozon vowurol.": "yes" }, "a");
+    await check(["zazozon zual vowurol."], { "zayan vowurol.": "unknown", "zayam vowurol.": "yes" }, "a");
+  });
+
   it("the one who speaks too, when the question names who asks", async () => {
     await check(["zual vowurol."], { "zuwen vowurol.": "yes", "zuwen vozuyel.": "unknown", "zayan vowurol.": "yes" }, "a");
     await check(["zal vowurol."], { "zuwen vowurol.": "no", "zayan vowurol.": "no" }, "a");

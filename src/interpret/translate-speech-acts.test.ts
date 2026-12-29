@@ -119,8 +119,18 @@ describe("translate: a sentence after a speech-act verb is its own term (row 64,
   });
 
   it("a joined sentence that is no group has no row, and is never `cl(be)`", () => {
-    // A resume in a clause of the sentence.
-    assert.deepEqual(tr("zazozon varn zalazun vehohel xal zalazur veruvol.").left.map((l) => `${l.reason} ${l.construction}`), ["noRow clauseJoin"]);
+    // A restrictor on a clause of the sentence.
+    assert.deepEqual(tr("zazozon varn zalazun vehohel xal zalazur hual veruvol.").left.map((l) => `${l.reason} ${l.construction}`), ["noRow clauseJoin"]);
+  });
+
+  it("a clause of the sentence, or an item of an *or* list or a denial, can resume an earlier word (pronouns.md#resume-r)", async () => {
+    const said = "zazozon varn zalazun vehohel xal zalazur veruvol.";
+    assert.deepEqual(tr(said).left, []);
+    assert.equal(await ask([said], "yel zazozon varn zalazun vehohel xal zalazun veruvol."), "yes");
+    assert.equal(await ask([said], "yel zalazun vehohel."), "unknown");
+    assert.equal(await ask(["zalazun vowurol xel zalazur vehohel. zalazun vowurol vul."], "yel zalazun vehohel."), "yes");
+    assert.equal(await ask(["zalazun vowurol xul zalazur vehohel."], "yel zalazun vehohel."), "no");
+    assert.equal(await ask(["zodozel vowurol xel zodozer vehohel."], "yel zodozel vuzuvem."), "unknown");
   });
 
   it("a first mention in a clause of the sentence is said as its kind, and brings no such thing in", async () => {
