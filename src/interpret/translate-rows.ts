@@ -235,7 +235,7 @@ const HEAD_SHAPES: Partial<Record<RuleKind, RegExp>> = {
 const WRAPPED_HEADS: ReadonlySet<RuleKind> = new Set(["holds", "choice", "clash", "always", "never"]);
 
 /** `neg(neg(X))` as `X`, at the top of a term. */
-function cancelled(term: string): string {
+export function cancelled(term: string): string {
   const m = /^neg\(neg\((.*)\)\)$/.exec(term);
   return m && balanced(m[1]!) ? m[1]! : term;
 }

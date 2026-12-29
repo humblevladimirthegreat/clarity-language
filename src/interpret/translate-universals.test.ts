@@ -139,6 +139,26 @@ describe("translate: a closed `zual` with leftovers or no kind (rows 8 and 88, j
   });
 });
 
+describe("translate: an open *every* only could be (row 10, usually-vs-must.md#general-claims)", () => {
+  const police = "zalazun gebayol.";
+
+  it("so with a reason too, whose link holds only of whoever the outcome does", async () => {
+    const because = "gebayol vowurol thahum blarl zazozon vozuyel.";
+    for (const [every, right] of [["zuam", "unknown"], ["zual", "yes"]] as const) {
+      const said = [`${every} ${because}`, police];
+      assert.deepEqual([await ask(said, "zalazun vowurol."), await ask(said, "zalazun vowurol thahum blarl zazozon vozuyel."), await ask(said, "zazozon vozuyel.")], [right, right, "yes"], every);
+    }
+    assert.equal(await ask([`zuam ${because}`, police, "zalazun vowurol vul."], "zalazun vowurol."), "no");
+    assert.deepEqual(left("zuam gebayol vowurol thebem thahum blarl zazozon vozuyel."), ["noRow overlay:clause_hinge:stance"]);
+  });
+
+  it("denied, it holds by default until its claim does", async () => {
+    const said = ["zuam gebayol vowurol vul.", police];
+    const byDefault = async (texts: string[]) => (await follows(logOf(...texts), readText("zalazun vowurol.", tables)[0]!, { lexicon: tables, defaults: true })).verdict;
+    assert.deepEqual([await ask(said, "zalazun vowurol."), await byDefault(said), await byDefault([...said, "zalazun vowurol."])], ["unknown", "no", "yes"]);
+  });
+});
+
 describe("translate: *except* and *instead* before a sentence (hooks.md#discourse-hooks)", () => {
   it("*except* takes out whom it names, in a list too", async () => {
     const all = ["zual vowurol. ul zazozon zalazun zal."];

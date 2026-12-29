@@ -20,12 +20,12 @@ because-and-iff.md#choosing-a-hinge,2db1fcdbc2b8,agent,2026-12-27,"This sentence
 because-and-iff.md#choosing-a-hinge,3ac113c9a3d8,agent,2026-12-27,A name right after the hinge is a named event or place (a st
 because-and-iff.md#choosing-a-hinge,b60aac2d0a37,agent,2026-12-27,"Without `thahum`, `zazozon vowurol thebem blerulal.` is *Azo"
 because-and-iff.md#closed-hinges,03862f457724,agent,2026-12-27,You met it under [fault](/fault#fault) as *because* where th
+because-and-iff.md#closed-hinges,6c38065b35f2,agent,2026-12-29,"Each closed hinge also has its `/ɡ/` form, which attaches th"
 because-and-iff.md#closed-hinges,732dd99374f4,agent,2026-12-27,"`thohel` and `thebel` make the same claim as `thewum`, so yo"
 because-and-iff.md#closed-hinges,90b7055459c8,agent,2026-12-27,`thohel` says B is enough and no other route leads there:
 because-and-iff.md#closed-hinges,ac651725fb80,agent,2026-12-27,"Closing *if* gives *if and only if*, because `thohel` still "
 because-and-iff.md#closed-hinges,d94239f0f135,agent,2026-12-27,A closed hinge keeps its own reading and adds *and B is the 
 because-and-iff.md#closed-hinges,ee2e42964e60,agent,2026-12-27,"With `herol`, the walk happens during the storm and at no ot"
-because-and-iff.md#closed-hinges,f37c05a66df9,agent,2026-12-27,"Each closed hinge also has its `/ɡ/` form, which attaches th"
 because-and-iff.md#closed-hinges,f93d80fd5e68,agent,2026-12-27,"`thebel` says B is the only requirement, which English puts "
 can-and-cant.md#ability-fallback,1ac2c8752a17,agent,2026-12-27,Like a [mood word on `/w/`](/already-still-yet#stage-of-chan
 can-and-cant.md#ability-fallback,84480a530281,agent,2026-12-27,"With no single root to put `x` into, write the special word "
@@ -177,7 +177,7 @@ fill-ask-jobs.md#short-replies,f19cc825786a,agent,2026-12-27,"`om` needs a noun 
 fill-ask-jobs.md#what-kind,a2e4ab1abeb0,agent,2026-12-27,It keeps its `g`: a [citation](questions.md#fill-ask) with n
 fill-ask-jobs.md#when,4cabd3cef6bb,agent,2026-12-27,"To ask which day, night or other time it is, put that time r"
 fill-ask-jobs.md#why,a05b6c96fbe0,agent,2026-12-25,The third row asks for a condition in the same way: `yel tho
-fill-ask-roles.md#blank-in-dependent,4dfea13f3514,agent,2026-12-27,"`derl` (*whether*) is itself question-like, so its blank bel"
+fill-ask-roles.md#blank-in-dependent,4d0413f2c34c,agent,2026-12-29,"`derl` (*whether*) is itself question-like, so its blank bel"
 fill-ask-roles.md#blank-in-dependent,8bd51c9b07a4,agent,2026-12-27,"Under a statement, `derl` plus a blank is a [reported questi"
 firm-soft.md#act-for-now,48cef3334079,agent,2026-12-29,"With no body, `yer.` asks about what was just said, as `yel."
 firm-soft.md#act-for-now,7dff9bdacbd8,agent,2026-12-27,`-r` goes on all four act vowels:
@@ -610,6 +610,7 @@ relations.md#likeness,dd78e7cd4684,agent,2026-12-27,"After `wewem`, the adjectiv
 relations.md#likeness,dfb4fbb3b2c8,agent,2026-12-28,When the subject is a joined list or a plural and no `bl-` w
 restrictors.md#again,e3face9162bf,agent,2026-12-25,It's an ordinary adverb on `/h/`: it describes the action it
 restrictors.md#always-hual,1594c84f84d8,agent,2026-12-25,"With exceptions listed, as in `yol vowurol herulal hual.` (*"
+restrictors.md#always-hual,2176061a6264,agent,2026-12-29,It can be true together with *Azozon is not walking* (`zazoz
 restrictors.md#always-hual,2407e8e3fe7e,agent,2026-12-27,Closed `-l` leaves no room for exceptions you haven't listed
 restrictors.md#always-hual,2e59df0e63c1,agent,2026-12-27,"When there may be some, use open **`huam`**, since `-m` leav"
 restrictors.md#always-hual,60880d224a6c,agent,2026-12-28,It works like the join `zual` *everything* ([everything](joi
@@ -625,7 +626,7 @@ restrictors.md#on-the-following-adjective-w,39277b5798a3,agent,2026-12-27,An occ
 restrictors.md#on-the-following-adjective-w,93e490b08d27,agent,2026-12-27,"To limit one adjective instead, as in *never sleepy* or *som"
 restrictors.md#on-the-following-adjective-w,fb6f0ae31ae5,agent,2026-12-27,"On `w`, *never* is about *sleepy*."
 restrictors.md#only-when-never-hal,41275f5e7d33,agent,2026-12-27,"The list of times is empty and still closed, so there's no t"
-restrictors.md#only-when-never-hal,97053d3dea0d,agent,2026-12-28,"It comes last, the way a [join](joins.md) word comes after i"
+restrictors.md#only-when-never-hal,4b70da5b6258,agent,2026-12-29,"It comes last, the way a [join](joins.md) word comes after i"
 restrictors.md#only-when-never-hal,da4042fa8523,agent,2026-12-27,In Ageben you name each of those times with an **occasion** 
 restrictors.md#sometimes-anytime-some-other-time,6f8e0dfab8d2,agent,2026-12-27,"`her` says any one particular time will do, whichever you pi"
 restrictors.md#time-after-restrictor,10a6b3f236b6,agent,2026-12-27,"With bare `hual` in the first sentence, the two couldn't bot"
@@ -682,6 +683,7 @@ sakes.md#word-shape,fcacd05f2b87,agent,2026-12-25,Every sake root works the same
 same-role-words.md#same-role-like,33ad57fef324,agent,2026-12-28,"`ewel` has no role letter, and the phrase after it keeps A's"
 same-role-words.md#same-role-like,344bca42124b,agent,2026-12-27,[`hewel`](/relations#like-nothing-else) has the same `-l` an
 same-role-words.md#same-role-words,003c8c9e1481,agent,2026-12-27,"In a chain `A WORD₁ B WORD₂ C`, each later word still relate"
+same-role-words.md#same-role-words,9abe2a7c43c4,agent,2026-12-29,"Whatever the sentence says of that shared part, it says of e"
 scope-islands.md#clause-groups,fa67b3687538,agent,2026-12-27,"Here `xel` joins only the two clauses inside the braces, and"
 scope-islands.md#scope-islands,006feec5efaf,agent,2026-12-28,"An `/h/` word is a binder, never the phrase."
 scope-islands.md#scope-islands,392be69d0d6b,agent,2026-12-27,"Here only *not small* is grouped, so `gul` denies *small* al"
@@ -834,7 +836,7 @@ universals-domains.md#universals-domains-generics,96ff8c0b4aea,agent,2026-12-27,
 universals-domains.md#universals-domains-generics,a4184ed7c3dc,agent,2026-12-27,"The kind word after the `ua` join takes no `-x`, because *ev"
 universals-domains.md#universals-domains-generics,a8efc6a6b04c,agent,2026-12-27,"For English *every cat*, write the *everything* join `zual` "
 universals-domains.md#universals-domains-generics,ababb5fea544,agent,2026-12-27,"*No cat* has the same shape, with the denying join `zul` in "
-usually-vs-must.md#general-claims,b71da82e815b,agent,2026-12-28,The ending says how many exceptions the claim allows: closed
+usually-vs-must.md#general-claims,6b4412110bda,agent,2026-12-29,The ending says how many exceptions the claim allows: closed
 verb-and-stance-joins.md#stance-join-before-barl,26ed522b8b85,agent,2026-12-27,"Only one join fits there, and only when the last stance word"
 verb-and-stance-joins.md#stance-join-reach,98617022dec5,agent,2026-12-27,A `/th/` join attaches only to the stance words right before
 verb-and-stance-joins.md#stance-joins,895346863c47,agent,2026-12-25,A `u` join on a list of nouns is about that list in the same

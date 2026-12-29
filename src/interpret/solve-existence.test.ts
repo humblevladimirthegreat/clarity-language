@@ -37,6 +37,14 @@ describe("solve: existence with vuzuvem (predication.md#existence)", () => {
     }
   });
 
+  it("nor does it through a condition on such a thing: rain if and only if there is cloud", async () => {
+    const iff = "zerulal gohel blugalal.";
+    for (const [texts, right] of [[[iff], "unknown"], [[iff, "zugalal vuzuvem."], "yes"], [[iff, "zul gugalal vuzuvem."], "no"], [[iff, "zugalal vuzuvem vul."], "unknown"]] as const) {
+      assert.equal((await follows(said([...texts]), q("yel zerulal vuzuvem."), base)).verdict, right, texts.join(" "));
+    }
+    assert.equal((await couldBe(said([iff]), q("yel zerulal vuzuvem."), base)).verdict, "unknown");
+  });
+
   it("any other question takes its new noun to be there, unless the talk leaves none (universals-domains.md#universals-domains-generics)", async () => {
     const police = "yel zebayol vowurol.";
     const verdict = async (texts: string[], question = police) => (await follows(said(texts), q(question), base)).verdict;

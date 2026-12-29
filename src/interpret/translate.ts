@@ -51,7 +51,7 @@ import { type ClosedVerb, closedVerbs, everyone, turnPerson } from "./translate-
 import { type Filler, fillers, nobody, noteFiller, onlyFiller, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
 import { answeredTurns, withDoer } from "./translate-answers.js";
 import { personTerms } from "./read-reply.js";
-import { deniedMemberRows, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, relatesMembers } from "./translate-members.js";
+import { deniedMemberRows, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, ofOneAlone, relatesMembers } from "./translate-members.js";
 import { gradeOf, POSSIBLE, timeRules } from "./translate-marks.js";
 import { bringsClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastHeads, recastListed } from "./translate-recast.js";
@@ -66,6 +66,7 @@ import {
   hinge,
   nounHinge as sayNounHinge,
   pool as poolClaim,
+  type Outcome,
 } from "./translate-conditions.js";
 import { droppedParts } from "./translate-dropped.js";
 import { nestedLists } from "./translate-nested.js";
@@ -137,7 +138,7 @@ export function ownProgram(program: string): string {
 }
 
 /** One head of a reading's body: its term, the claim a question is matched against, its sign, and its own premises. */
-export type Head = { text: string; claim: Claim; sign: 1 | -1; unasked?: true; body?: Literal[] };
+export type Head = Outcome & { unasked?: true; body?: Literal[] };
 /** A head of a rank or tie list ({@link Translator.ranked}). */
 export type RankHead = { text: string; claim: Claim; unasked?: true };
 /** The heads a rank or tie list, a verb join or members as one give the body, and what row 11 still writes for them. */
@@ -954,7 +955,9 @@ export class Translator {
     for (const h of heads) {
       if (h.sign < 0) {
         // Row 76 where the part a same-role word's two share is denied: each of the two is, and *not yet* and *no longer* are said of each (row 72).
-        if (deniedParts) for (const m of deniedMemberRows(this, reading, h, deniedParts, denial ? { ...ctx, asserted: false } : ctx, list ? { list, kind, too, leftovers } : undefined)) stageRows(this, reading, frames, ctx, m, []);
+        const each = deniedParts ? deniedMemberRows(this, reading, h, deniedParts, denial ? { ...ctx, asserted: false } : ctx, list ? { list, kind, too, leftovers } : undefined) : [];
+        for (const m of each) stageRows(this, reading, frames, ctx, m, []);
+        if (each.length) h.each = each.filter((m) => ofOneAlone(m.claim));
         continue;
       }
       rateRows(this, reading, ctx, h);
@@ -964,7 +967,7 @@ export class Translator {
       if (list) for (const b of bareClaimsOf(this, reading, h.claim)) this.templates.push({ ctx, list, kind, too, claim: b.claim, sign: b.margin.name === "almost" ? -1 : 1, leftovers });
     }
 
-    if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);
+    if (frames.because) return because(this, reading, frames, heads, body, ctx, mayOver, open);
     if (frames.although) return although(this, reading, frames, heads, body, ctx);
     if (frames.result) return soResult(this, reading, frames, heads, body, ctx);
     const zone = bodyZone(this, reading, frames, ctx, open);
@@ -993,7 +996,7 @@ export class Translator {
     const ban = sayOf(ctx.wrap)?.answer === VOWEL.close;
     const wrap = (t: string): string => this.w(ctx, t);
     for (const h of heads) {
-      if (open) translatorOpen(this, ctx, h.text, body);
+      if (open) translatorOpen(this, ctx, lit(h), body);
       else {
         const read = headRule(h, frames, body, shape, wrap);
         this.fromRow(ctx, read.row, read.how);

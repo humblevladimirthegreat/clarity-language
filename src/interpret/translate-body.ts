@@ -7,7 +7,7 @@ import { notOnly } from "./translate-unnamed.js";
 import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, over, placeOf } from "./translate-helpers.js";
 import { leftOutOf, openlyExcepted, resumedDetails } from "./translate-links.js";
 import { noteKind, thingKind } from "./translate-numeric.js";
-import type { RuleFill } from "./translate-rows.js";
+import { cancelled, type RuleFill } from "./translate-rows.js";
 import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { boundedAlways, periodRows, periodsOf } from "./translate-period.js";
@@ -447,7 +447,7 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   const h = heads[0]!;
   // What the reading resumes ("there") is on its own claim only, so a copy with other details takes it along.
   const details = [...h.claim.details, ...resumedDetails(tr, h.claim, reading)];
-  if (bound && !usually) return boundMark(tr, reading, ctx, h, always, { bound, claim: { ...h.claim, details: [...details, bound] } });
+  if (bound && !usually) return boundMark(tr, reading, ctx, h, always, { bound: [bound], claim: { ...h.claim, details: [...details, bound] } });
   if (bound) {
     const claim = { ...h.claim, details: [...details, bound] };
     const text = tr.claim(claim, ctx);
@@ -460,12 +460,13 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
     open(tr, ctx, h.text, [], "alwaysOpen");
   } else {
     const occasions = [...(restrictor.occasions ?? []), ...after.slice(1)];
-    restrictorMark(tr, reading, ctx, h, always, occasions, [...occasions, ...after]);
-    const timed = h.claim.details.filter(clockTime);
-    if (always && !occasions.length && !after.length && timed.length) {
+    // A clock time or a date bounds *always* and *never* as a stretch does: *always at 23:00* says nothing of noon.
+    const timed = zone || listed ? [] : h.claim.details.filter(clockTime);
+    if (timed.length) {
       const claim = { ...h.claim, details: h.claim.details.filter((d) => !timed.includes(d)) };
-      boundedAlways(tr, reading, ctx, h.text, { text: tr.claim(claim, ctx), claim });
+      return boundMark(tr, reading, ctx, { ...h, text: tr.claim(claim, ctx), claim }, always, { bound: timed, claim: { ...h.claim, details } });
     }
+    restrictorMark(tr, reading, ctx, h, always, occasions, [...occasions, ...after]);
   }
   // R4b-14 (restrictors.md#always-hual): `hual` marks its act against the zone, the marker too; `hal` has no event to mark.
   if (zone && always) {
@@ -489,8 +490,9 @@ function exceptedOccasion(claim: Claim, restrictor: Frame): Detail[] {
 /**
  * `hual` / `hal`'s row 15 rule and its marker, inside a holder's view wrapped too. With occasions listed the marker
  * holds the claim without them, `except(T, O)`: *always* but at O, *never* but at O. There is always another time, so
- * *only when it rains* clashes with *always* and with *never*, and *always except when it rains* with *never*. The
- * clashes are written outside a view only, since `fits` relates bare terms.
+ * *only when it rains* clashes with *always* and with *never*, and *always except when it rains* with *never*. An *always*
+ * said of the listed occasion itself (*always when it rains*) is no *always*, and does not clash. The clashes are written
+ * outside a view only, since `fits` relates bare terms.
  */
 function restrictorMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, always: boolean, occasions: readonly Detail[], listed: readonly Detail[]): void {
   const wrap = (t: string): string => tr.w(ctx, t);
@@ -505,6 +507,15 @@ function restrictorMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, alw
   tr.fromRow(ctx, 15, { when: always ? "alwaysListed" : "neverListed", values: { T, O }, wrap });
   if (ctx.wrap) return;
   tr.fromRow(ctx, 15, { when: always ? "alwaysListedClash" : "neverListedClash", values: { T, O } });
+  if (!always) {
+    const then = occasions.map((d) => {
+      const at = { ...claim, details: [...claim.details, d] };
+      const text = tr.claim(at, ctx);
+      poolClaim(tr, reading, text, at, -1);
+      return text;
+    });
+    tr.fromRow(ctx, 15, { when: "neverListedAlways", values: { T, O, B: then[0]! }, lead: then.slice(1).flatMap((b) => [{ atom: `P!=${b}` }, { atom: `not fits(${b},P)` }]) });
+  }
   poolClaim(tr, reading, T, claim, -1);
 }
 
@@ -533,14 +544,14 @@ function clockTime(d: Detail): boolean {
 }
 
 /**
- * Row 38: *always* or *never* within a stretch of time. The marker holds the claim and the stretch, `within(T, O)`, and
+ * Row 38: *always* or *never* within a stretch of time, or at a clock time or a date. The marker holds the claim and the stretch, `within(T, O)`, and
  * brings the claim in that stretch, `B`: *always during the storm* says it happened then, *never since the storm* that it
  * did not. It says nothing of any other time, and clashes with a plain *always* that says otherwise.
  */
-function boundMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, always: boolean, within: { bound: Detail; claim: Claim }): true {
+function boundMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, always: boolean, within: { bound: readonly Detail[]; claim: Claim }): true {
   const wrap = (t: string): string => tr.w(ctx, t);
   const { bound, claim } = within;
-  const values = { T: wrap(h.text), B: tr.claim(claim, ctx), O: `w(${tr.detail(bound, ctx)})` };
+  const values = { T: wrap(h.text), B: tr.claim(claim, ctx), O: `w(${bound.map((d) => tr.detail(d, ctx)).join(",")})` };
   tr.fromRow(ctx, 38, { when: always ? "alwaysBound" : "neverBound", values });
   tr.fromRow(ctx, 38, { when: always ? "alwaysBoundClaim" : "neverBoundClaim", values, wrap });
   if (!always && !ctx.wrap) {
@@ -596,10 +607,11 @@ export function memberRules(tr: Translator, reading: Reading, claim: Claim, fram
 }
 
 /**
- * Row 10: an open generalization gives only *could be*; with everyday defaults switched on it holds until denied.
+ * Row 10: an open generalization gives only *could be*; with everyday defaults switched on it holds until denied. A
+ * denied head (`zuam gebayol vowurol vul.`, *police generally don't walk*) holds until its claim does.
  * `body` stands for the row's `isa` premise (empty for open `huam`, row 15's key `huam`).
  */
 export function open(tr: Translator, ctx: Ctx, head: string, body: Literal[], when?: "alwaysOpen"): void {
-  const how: RuleFill = { values: { "T[X]": head }, lead: body, leadFor: ["holds(isa(X, K))"], wrap: (t) => tr.w(ctx, t) };
+  const how: RuleFill = { values: { "T[X]": head }, lead: body, leadFor: ["holds(isa(X, K))"], wrap: (t) => tr.w(ctx, cancelled(t)) };
   tr.fromRow(ctx, when ? 15 : 10, { ...how, when });
 }

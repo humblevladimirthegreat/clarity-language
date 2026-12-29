@@ -27,6 +27,9 @@ describe("translate: a reported question (fill-ask-roles.md#blank-in-dependent)"
     assert.deepEqual(t.left, []);
     assert.match(t.program, /^holds\(ana_m\(z\(azozo\),d\(cl\(e,owuro\(z\(blank\)\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.equal(await ask(["zazozon vanam derl zar vowurol."], "zazozon vanam derl zar vowurol."), "yes");
+    // The blank is the inner question's, so it asks for no one: knowing whether Alazun walks is not knowing who does.
+    for (const asked of ["zazozon vanam derl zar vowurol.", "zazozon vanam derl zalazun var."]) assert.equal(await ask(["zazozon vanam derl zalazun vowurol."], asked), "unknown", asked);
+    assert.equal(await ask(["zalazun vanam derl dogozelx gradol zazozon vayebel."], "zalazun vanam derl dogozelx grar zazozon vayebel."), "unknown");
   });
 });
 
