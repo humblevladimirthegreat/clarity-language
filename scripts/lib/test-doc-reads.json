@@ -398,7 +398,7 @@
     "tracked": true
   },
   "runner/src/hooks/nudge-scratch-wait.test.ts": {
-    "hash": "8a170f3e61ea",
+    "hash": "ab8a51499878",
     "reads": [
       ".runner/project.json",
       "tsconfig.json"
@@ -1558,7 +1558,7 @@
     "tracked": true
   },
   "runner/src/lib/run-queue-standing.test.ts": {
-    "hash": "ba8ad792ac71",
+    "hash": "4ee9c0eca926",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",
@@ -3941,7 +3941,7 @@
     "tracked": true
   },
   "scripts/lib/full-check-records.test.ts": {
-    "hash": "85e7b3a939f5",
+    "hash": "b97e4566ba6c",
     "reads": [
       "package.json",
       "tsconfig.json"

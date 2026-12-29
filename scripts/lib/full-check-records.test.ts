@@ -66,7 +66,7 @@ describe("full-check read-records", () => {
     const failure = { case: "a.test.ts failed while recorded", text: "a.test.ts failed while it was recorded, so what it reads is not known", named };
     assert.deepEqual(await read(tree), { failures: [failure], note: "1 test(s) with no key, which always run, not compared" });
     assert.deepEqual(await read(tree, [failure, { case: "c", text: "", named: { by: "test", values: ["c.test.ts"] } }]), { failures: [failure], note: undefined });
-    assert.deepEqual(asked, ["test-doc-reads -- --write --jobs 4", "test-doc-reads -- --write --jobs 4 a.test.ts"]);
+    assert.deepEqual(asked, ["test-doc-reads -- --write --jobs 4 --all", "test-doc-reads -- --write --jobs 4 a.test.ts"]);
   });
 
   it("with --only, records that test, or each test whose key leads to the file, says how many, and does not run when none does", async () => {
