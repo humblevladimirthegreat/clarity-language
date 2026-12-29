@@ -18,7 +18,7 @@
 // TEST_SHARDS sets the shard count (a positive integer; otherwise 4).
 // TEST_HEAP_MB caps a shared shard's V8 heap (a positive integer; otherwise HEAP_MB).
 // A full run takes this checkout's heavy lock (runner/src/lib/heavy-lock.mjs). A run of named files never waits for that
-// lock: it holds one of the machine's TEST_SLOTS test slots (default 2) from before its first shard to its exit, and
+// lock: it holds one of the machine's test slots (default 2) from before its first shard to its exit, and
 // waits for one, saying so on stderr, while that many named runs are under way on the machine. Its shards get
 // TEST_SLOT_HELD=1, so nothing a test starts asks for a second slot.
 // A full run skips each test file whose inputs are unchanged since it last passed, and carries its times over
@@ -44,6 +44,7 @@ import { testCostReport, timeAlone } from "./lib/test-cost.ts";
 import { PRELOAD, summarizeLog } from "./lib/test-processes.ts";
 import { fullRunRefusal } from "../runner/src/exports/worktrees.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
+import { tmpdir } from "node:os";
 import { holdRunTmp } from "./lib/test-tmpdir.ts";
 
 
@@ -53,8 +54,8 @@ const cli = defineCli({
     "parser packed apart from the rest), and one more for the files\n" +
     "marked `// test-process: own`, each in a process of its own. With no FILE, every test\n" +
     "file: that takes this checkout's heavy lock, and refuses in a unit worktree (FULL_RUN_IN_WORKTREE=1 overrides).\n" +
-    "With FILEs, the run holds one of the machine's test slots (TEST_SLOTS, default 2; shared by every checkout of the\n" +
-    "clone): while that many named runs are under way it waits, printing `waiting for a test slot` on stderr. A run that\n" +
+    "With FILEs, the run holds one of the machine's test slots (default 2; shared by every checkout of every\n" +
+    "project, runner/docs/slots.md#one-machine): while that many named runs are under way it waits, printing `waiting for a test slot` on stderr. A run that\n" +
     "holds its slot past TEST_RUN_TIMEOUT_MS (default 15 minutes; 0: no cap) is stopped and exits 124.\n" +
     "A run of named files fails a test past 60 s unless given --test-timeout (--test-timeout=0: no limit).\n" +
     "Env vars (UPDATE_GOLDEN=1) pass through to the tests.\n\n" +
@@ -294,8 +295,9 @@ function runShard(index) {
     const child = spawn(tsx, shardArgs, {
       cwd: root,
       stdio: ["ignore", "pipe", "pipe"],
+      // STORY_RUNNER_MACHINE: no test takes a slot of the machine's or writes in its folder.
       // TEST_SLOT_HELD: a test's own `npm test -- FILE` or scoped check runs under this run's slot, a test or a heavy one.
-      env: { ...process.env, ...DROPPED_ENV, TEST_SLOT_HELD: "1", FORCE_COLOR: process.stdout.isTTY ? "1" : "0", ...processEnv(index), ...(reading.length ? { TEST_MEMORY_LOG: memoryLog(index) } : {}) },
+      env: { ...process.env, ...DROPPED_ENV, TEST_SLOT_HELD: "1", STORY_RUNNER_MACHINE: join(tmpdir(), "machine"), FORCE_COLOR: process.stdout.isTTY ? "1" : "0", ...processEnv(index), ...(reading.length ? { TEST_MEMORY_LOG: memoryLog(index) } : {}) },
     });
     let out = "";
     child.stdout.on("data", (d) => (out += d));

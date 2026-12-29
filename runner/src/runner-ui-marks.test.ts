@@ -14,13 +14,15 @@ import { when } from "./runner-ui/times.ts";
 let settings: Record<string, unknown> = {};
 /** The load it holds. */
 let load: StatusBody["load"] = null;
+/** The machine's other runners it holds. */
+let otherRunners: StatusBody["otherRunners"] = [];
 /** The paths the stub `fetch` saw. */
 const requests: string[] = [];
 
 function status(): StatusBody {
   return {
     running: false, pid: null, started: null, stories: [], idle: [], settings, reload: null, lockError: null, merged: [], parallel: 1, stops: [], canResume: false,
-    cloud: [], cloudCount: 0, cloudCap: 0, cloudStop: null, sessionBuilds: [], load, usage: null, staleCode: null,
+    cloud: [], cloudCount: 0, cloudCap: 0, cloudStop: null, sessionBuilds: [], load, otherRunners, usage: null, staleCode: null,
     stopAfterFired: null, slotHold: null, idleReason: null, backupBehind: null, reloadCommand: null, waitingCommands: [], doctor: [], live: {}, readOnly: false,
   };
 }
@@ -86,5 +88,18 @@ describe("runner-ui marks", () => {
     load = null;
     const warnings = [...window.document.querySelectorAll("#status .warn")].map((node) => node.textContent);
     assert.deepEqual(warnings, [`the machine or the runner stopped for 1h 59m from ${when(from)}, with a, b under way`]);
+  });
+
+  it("shows each other runner on the machine in a row of its own", async () => {
+    const started = "2026-12-23T10:25:45.035Z";
+    otherRunners = [
+      { project: "acme", root: "/home/u/acme", host: null, started, stories: [{ id: "login-form", stage: "P2" }], idle: null },
+      { project: "tools", root: "/work", host: "box", started, stories: [], idle: "no ready story" },
+    ];
+    await pollStatus();
+    otherRunners = [];
+    const text = window.document.querySelector("#status")?.textContent ?? "";
+    assert.ok(text.includes(`other runneracme (/home/u/acme), running since ${when(started)}: at login-form (P2)`), text);
+    assert.ok(text.includes(`other runnertools (/work) on host box, running since ${when(started)}: no ready story`), text);
   });
 });

@@ -38,26 +38,28 @@ export const UNIT_OWNER_FILE: string;
 export const TIMED_OUT: number;
 /** The exit code of a heavy run that gave up waiting for memory: it never started. */
 export const LOW_MEMORY: number;
-/** The available memory and the floor a heavy run needs, in MB, or null when there is no check (HEAVY_MIN_FREE_MB=0, no /proc). */
-export function memoryCheck(env?: NodeJS.ProcessEnv, sys?: Pick<HeavyLockSys, "meminfo">): { availableMb: number; floorMb: number } | null;
+/** The available memory and the floor a heavy run needs, in MB, by the limits in the machine's folder `machine` if any, or null when there is no check (HEAVY_MIN_FREE_MB=0, no /proc). */
+export function memoryCheck(env?: NodeJS.ProcessEnv, sys?: Pick<HeavyLockSys, "meminfo">, machine?: string | null): { availableMb: number; floorMb: number } | null;
 /**
  * Waits for the free-memory floor of memoryCheck, with no slot, reporting the wait as a heavy run reports its wait for a
- * slot: true once the memory is there, false after HEAVY_MEMORY_WAIT_MS, having said it gave up.
+ * slot: true once the memory is there, false after HEAVY_MEMORY_WAIT_MS, having said it gave up. `root` is the checkout,
+ * whose machine's limits hold.
  */
-export function waitForMemory(step: string, options?: { env?: NodeJS.ProcessEnv; sys?: Partial<Pick<HeavyLockSys, "machine" | "sleep" | "meminfo">> }): Promise<boolean>;
+export function waitForMemory(step: string, options?: { root?: string; env?: NodeJS.ProcessEnv; sys?: Partial<Pick<HeavyLockSys, "machine" | "sleep" | "meminfo">>; run?: GitRun }): Promise<boolean>;
 export function unitOwner(root: string, run?: GitRun): UnitOwnerRecord | null;
 export function recordUnitOwner(unit: string, from: string, run?: GitRun): void;
 export function heavyLockPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 export function mainCheckoutRoot(root: string, run?: GitRun): string | null;
 /** Whether the system has `flock`; runs one `flock --version`. */
 export function hasFlock(sys?: Pick<HeavyLockSys, "spawnSync">): boolean;
-export function heavySlotCount(env?: NodeJS.ProcessEnv): number;
+/** How many heavy runs may be under way at once: the limit in the machine's folder `machine`, which HEAVY_SLOTS only lowers; with no such folder HEAVY_SLOTS, else 1. */
+export function heavySlotCount(env?: NodeJS.ProcessEnv, machine?: string | null): number;
 export function heavySlotsDir(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
-/** How many runs of named test files the machine holds at once: TEST_SLOTS, else 2. */
-export function testSlotCount(env?: NodeJS.ProcessEnv): number;
-/** The folder of test-slot files: TEST_SLOTS_DIR, else `test-slots/` in the common git directory; null outside git. */
+/** How many runs of named test files may be under way at once, as heavySlotCount: by TEST_SLOTS, else 2. */
+export function testSlotCount(env?: NodeJS.ProcessEnv, machine?: string | null): number;
+/** The folder of test-slot files: TEST_SLOTS_DIR, else `test-slots/` in the machine's folder; null outside git. */
 export function testSlotsDir(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
-export function heldHeavySlots(root: string, env?: NodeJS.ProcessEnv): number | null;
+export function heldHeavySlots(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): number | null;
 export function heavyRunLogPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;
 /** The shared-hold log, one line per ended shared hold (a scoped check): `shared-holds.jsonl` beside the heavy-run log; null outside git. */
 export function sharedHoldLogPath(root: string, env?: NodeJS.ProcessEnv, run?: GitRun): string | null;

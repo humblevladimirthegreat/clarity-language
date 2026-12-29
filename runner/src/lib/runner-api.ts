@@ -155,7 +155,7 @@ export type DoctorLine = z.infer<typeof doctorLineSchema>;
 
 const activitySchema = z.object({ word: z.string(), since: z.string().nullable(), title: z.string().nullable(), label: z.string().nullable() });
 const lastCallSchema = z.object({ word: z.string(), label: z.string().nullable(), at: z.string().nullable(), passed: z.boolean().nullable() }).nullable();
-const holderSchema = z.object({ checkout: z.string().nullable(), command: z.string().nullable(), since: z.string().nullable(), pid: z.number() });
+const holderSchema = z.object({ project: z.string().nullable(), checkout: z.string().nullable(), command: z.string().nullable(), since: z.string().nullable(), pid: z.number() });
 
 /**
  * A slot's live readouts (runner/src/lib/live-stats.ts's `SlotLive`): `activity` its owner's open call (`thinking` with
@@ -185,7 +185,7 @@ export type SlotLiveView = z.infer<typeof slotLiveSchema>;
  * `/api/status`: the runner's status (runner/src/lib/runner-status.ts) and the doctor's lines. `idle` holds each story set down between steps with no stop recorded;
  * `lockError` is why the runner lock is not usable, null when it is or there is none; `load` the last load sample
  * (`units` the unit worktrees with a process running and their memory in kB, null on an older sample; `advice` whether
- * to raise, hold or lower `parallel`, from the last day of the load log and the heavy-run log or from the mark, `since`; `guard` the memory guard's stops of the last 24 hours, or from the mark, null with none); `usage` the
+ * to raise, hold or lower `parallel`, from the last day of the load log and the heavy-run log or from the mark, `since`; `guard` the memory guard's stops of the last 24 hours, or from the mark, null with none); `otherRunners` the machine's other runners (runner/src/lib/machine-runners.ts); `usage` the
  * newest usage reading on disk (`today` the 7-day points used since 06:00 local time), null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
  * the `stopAfter` story the runner saw under way; `backupBehind` the events of the backlog's store's snapshot that
  * `origin` lacks and the time of the oldest, null unless past the backup's limits; `reloadCommand` the shell command the launcher runs at the runner's next reload;
@@ -226,7 +226,7 @@ export const statusBodySchema = z.object({
         verdict: z.enum(["raise", "hold", "lower"]),
         line: z.string(),
         rows: z.array(
-          z.object({ stories: z.number(), seconds: z.number(), overShare: z.number(), memorySamples: z.number(), guardStops: z.number(), slotBusy: z.number(), waitP90Ms: z.number(), waitRuns: z.number() }),
+          z.object({ stories: z.number(), others: z.number(), seconds: z.number(), overShare: z.number(), memorySamples: z.number(), guardStops: z.number(), slotBusy: z.number(), waitP90Ms: z.number(), waitRuns: z.number() }),
         ),
         /** The samples taken with no story under way, on their own line (`no story under way: …`). */
         idleLine: z.string(),
@@ -238,6 +238,7 @@ export const statusBodySchema = z.object({
       machineStops: z.array(z.object({ from: z.string(), to: z.string().nullable(), stories: z.array(z.string()) })),
     })
     .nullable(),
+  otherRunners: z.array(z.object({ project: z.string(), root: z.string(), host: z.string().nullable(), started: z.string().nullable(), stories: z.array(z.object({ id: z.string(), stage: z.string() })), idle: z.string().nullable() })),
   usage: z.object({ at: z.string(), fiveHour: z.number().nullable(), sevenDay: z.number().nullable(), today: z.number().nullable() }).nullable(),
   staleCode: z.object({ by: z.string(), files: z.array(z.string()), line: z.string() }).nullable(),
   stopAfterFired: z.string().nullable(),

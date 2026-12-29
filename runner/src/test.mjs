@@ -41,7 +41,8 @@ step("git", ["add", "."]);
 step("git", ["-c", "user.name=sample", "-c", "user.email=sample@example.invalid", "commit", "--quiet", "--message=the sample project"]);
 
 const files = args.FILE?.length ? args.FILE.map((file) => join("runner", file)) : ["runner/src/**/*.test.ts"];
-const { status } = spawnSync(process.execPath, ["--import", "tsx", "--test", "--test-concurrency=4", "--test-timeout=60000", ...files], { cwd: project, stdio: "inherit" });
+// STORY_RUNNER_MACHINE: no test takes a slot of the machine's or writes in its folder.
+const { status } = spawnSync(process.execPath, ["--import", "tsx", "--test", "--test-concurrency=4", "--test-timeout=60000", ...files], { cwd: project, stdio: "inherit", env: { ...process.env, STORY_RUNNER_MACHINE: join(project, "tmp", "machine") } });
 if (flags.keep) console.log(`the project: ${project}`);
 else rmSync(project, { recursive: true, force: true });
 process.exitCode = status ?? 1;

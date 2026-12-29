@@ -10,9 +10,17 @@
 // checkout that made it: `unit-worktree add` writes UNIT_OWNER_FILE into the unit's git directory
 // (recordUnitOwner). A unit also reads its parent's start baseline (`verify-baseline.json`) and
 // comparison record when it has none of its own, after taking the parent's lock, so it waits for
-// a baseline or a save still running there. Across every checkout of the clone, a heavy run also holds one of HEAVY_SLOTS
-// slots (default 1), the files `0.lock` … in `heavy-slots/` of the common git directory, so the
-// machine runs at most that many heavy runs at once, whatever the number of run worktrees.
+// a baseline or a save still running there. A heavy run also holds one of the machine's heavy slots (default 1), the
+// files `0.lock` … in `heavy-slots/` of the machine's folder (machine-folder.ts), so the machine runs at most that many
+// heavy runs at once, whatever the number of worktrees, clones and projects. The count is `heavySlots` in the folder's
+// `limits.json`; HEAVY_SLOTS lowers it for the runs that see it, and never raises it, since each project has an
+// environment of its own and the highest would win.
+// A checkout on a version from before the machine's folder takes the slots in `heavy-slots/` and `test-slots/` of its
+// clone's common git directory. Where such a folder is there, a run takes the slot of the same number in it too
+// (oldSlotsDir), in one chain of two `flock -n`, so it never holds one while it waits for the other: old and new exclude
+// each other within a clone. It leaves its ticket and its holder file there as well, for the older ones to read.
+// Containers that mount one folder share its slots, as `flock` is the kernel's. A pid says nothing in another container,
+// so a ticket of another host orders nobody, and a holder of another host is named as it stands.
 // The order is fixed: the checkout lock (exclusive), then a slot. A scoped check takes no heavy slot; before its test
 // step it waits for the free-memory floor below (waitForMemory), so scoped checks and a build cannot pile up past
 // the machine's memory, while scoped checks still run side by side when there is room; the test step itself then
@@ -28,7 +36,8 @@
 // the slots folder when it asks, and takes a free slot only while fewer live tickets sort before its
 // own (by asked, then pid) than there are free slots, so a run that asked later never overtakes an
 // earlier one. A ticket names its waiter as live-process.mjs does (holderOf): one whose waiter is dead is dropped and
-// removed by the next waiter that sees it, and one of another host orders nobody (ticketsAhead);
+// removed by the next waiter that sees it, and one of another host orders nobody, and goes once the machine has
+// restarted since (ticketsAhead);
 // a waiter removes its own once its run starts, and on every other way out (a give-up, a signal, a throw).
 // A waiter at the head that is short of memory holds back those behind it, as a busy slot would.
 // A heavy run holds its slot for at most HEAVY_RUN_TIMEOUT_MS (default 15 minutes, about twice the longest
@@ -36,10 +45,10 @@
 // SIGKILL after HEAVY_RUN_KILL_GRACE_MS (10 s), with any other process still holding the slot file, and the run
 // exits TIMED_OUT (124, as timeout(1) does), logged with `timedOut`: a test that never ends cannot keep every
 // other checkout's build waiting. The run under a slot writes `<n>.holder.json` beside the slot file (its
-// checkout, command and start), so a run waiting for a slot names who holds each one and for how long, at
+// project, checkout, command and start), so a run waiting for a slot names who holds each one and for how long, at
 // once and again every WAIT_REPORT_MS.
-// A free slot is taken only while the machine has HEAVY_MIN_FREE_MB of memory available (default 50% of its total;
-// `0` turns the check off); under it the run waits as for a busy slot, saying so, and after HEAVY_MEMORY_WAIT_MS
+// A free slot is taken only while the machine has the memory available that HEAVY_MIN_FREE_MB says, else `minFreeMb` in
+// the machine's `limits.json` (default 50% of its total; `0` turns the check off); under it the run waits as for a busy slot, saying so, and after HEAVY_MEMORY_WAIT_MS
 // (10 minutes) gives up with LOW_MEMORY (69), logged, without running. The memory available at the start goes in the
 // holder file, which outlives a machine that froze, and in the run's log line.
 // Each lock is held by re-running the calling script under `flock`. For the checkout lock the first
@@ -56,9 +65,10 @@
 // (sharedHoldLogPath), in the heavy-run line's shape marked `kind: "shared"`, with no slot fields: `waitedMs` its wait
 // for an exclusive holder, `ranMs` its time holding the lock, a test-slot wait inside it included. A log of its own, so
 // no reader of the heavy-run log meets a kind it does not know.
-// A run of named test files (`npm test -- FILE`, and so a scoped check's test step) holds one of TEST_SLOTS test slots
-// (default 2), the files `0.lock` … in `test-slots/` of the common git directory (holdTestSlot), so the machine runs at
-// most that many named test runs at once, however many leaves are at work. The slot code is the heavy slots' (holdSlot):
+// A run of named test files (`npm test -- FILE`, and so a scoped check's test step) holds one of the machine's test
+// slots (default 2; `testSlots` in `limits.json`, which TEST_SLOTS lowers), the files `0.lock` … in `test-slots/` of the
+// machine's folder (holdTestSlot), so the machine runs at most that many named test runs at once, however many leaves
+// are at work. The slot code is the heavy slots' (holdSlot):
 // the same ticket wait, holder files, wait lines (`waiting for a test slot`) and cap, TEST_RUN_TIMEOUT_MS (default 15
 // minutes; `0` turns it off), past which the run is stopped and exits TIMED_OUT, so a test that hangs cannot hold a
 // slot forever. A test slot differs in two things: its wait reads no memory, so no named run gives up with LOW_MEMORY
@@ -75,7 +85,7 @@
 // shared holders in ahead of a waiting exclusive one.
 // Without `flock` (macOS) or outside git, the script runs unlocked. HEAVY_LOCK_PATH names another
 // checkout lock and HEAVY_SLOTS_DIR another slots directory (tests use temp files, so they never
-// contend with a real build).
+// contend with a real build), whose count is HEAVY_SLOTS alone, with no `limits.json` and no older slots beside it.
 // A second lock, `read.lock` beside `heavy.lock` (holdReadLock), keeps a long check of the
 // project's, which reads the checkout for minutes, apart from what changes its inputs: the check takes it
 // exclusive, `unit-worktree merge` and the check's `--wait` take it shared. A heavy
@@ -95,7 +105,8 @@ import { dirname, join, relative, resolve } from "node:path";
 
 import { hasErrnoCode } from "./fs-required.ts";
 import { cleanGit } from "./git-run.ts";
-import { holderOf, holderState, realMachine, stillHeld } from "./live-process.mjs";
+import { bootId, holderOf, holderState, realMachine, stillHeld } from "./live-process.mjs";
+import { LIMITS_FILE, machineFolder, machineLimits, projectName } from "./machine-folder.ts";
 
 /** flock's exit code when `-n` finds the lock taken; explicit, since plain `flock -n` exits 1, like a failed build. */
 const BUSY = 75;
@@ -110,9 +121,9 @@ const SHARED_LOG_FILE = "shared-holds.jsonl";
 const PARENT_LOG_FILE = "parent-waits.jsonl";
 /** The memory guard's log, beside the heavy-run log (memGuardLogPath). */
 const GUARD_LOG_FILE = "mem-guard.jsonl";
-/** Slots when HEAVY_SLOTS is unset or not a whole number ≥ 1: two full verifies beside four phases overran 31 GB. */
+/** Heavy slots when nothing sets their count: two full verifies beside four phases overran 31 GB. */
 const DEFAULT_SLOTS = 1;
-/** Test slots when TEST_SLOTS is unset or not a whole number ≥ 1: the two test-running leaves a phase ran at once before the slots. */
+/** Test slots when nothing sets their count: the two test-running leaves a phase ran at once before the slots. */
 const DEFAULT_TEST_SLOTS = 2;
 /** Set in the run under a test slot, and in the run under a heavy slot: neither asks for a test slot. */
 const TEST_SLOT_HELD = "TEST_SLOT_HELD";
@@ -129,8 +140,8 @@ const TICKET = /^wait-(\d+)-(\d+)\.json$/;
 /** How often a run still waiting for a slot prints who holds them again. */
 const WAIT_REPORT_MS = 5 * 60_000;
 /**
- * The share of the machine's memory that must be available before a heavy run takes a free slot, when HEAVY_MIN_FREE_MB
- * is unset: 50%, 15.6 GB of 31 GB, a full verify's measured peak with the memory guard's floor above it, so a run that
+ * The share of the machine's memory that must be available before a heavy run takes a free slot, when neither
+ * HEAVY_MIN_FREE_MB nor the machine's `minFreeMb` says: 50%, 15.6 GB of 31 GB, a full verify's measured peak with the memory guard's floor above it, so a run that
  * starts at the rule cannot take the machine under the floor alone. The peak is from the guard's end records
  * (`mem-guard.jsonl`, memGuardLogPath): the 23 full verifies logged on 2026-12-19 once the build ran its tests after its
  * other jobs held at most 12.8 GB (13142 MB, one run; the next 11.6 GB), median 8.5 GB; the floor is 2.5 GB on 31 GB
@@ -223,57 +234,85 @@ export function mainCheckoutRoot(root, run = cleanGit.git) {
   return common && dirname(common);
 }
 
-/** How many heavy runs the machine holds at once: HEAVY_SLOTS when it is a whole number ≥ 1, else 1. */
-export function heavySlotCount(env = process.env) {
-  return slotCount(env.HEAVY_SLOTS, DEFAULT_SLOTS);
+/**
+ * How many heavy runs may be under way at once. With the machine's folder `machine`: the `heavySlots` of its limits, else
+ * 1, which HEAVY_SLOTS only lowers. With none, for a slots folder of a test's own: HEAVY_SLOTS, else 1.
+ */
+export function heavySlotCount(env = process.env, machine = null) {
+  return slotCount(env.HEAVY_SLOTS, machine === null ? null : (machineLimits(machine).heavySlots ?? DEFAULT_SLOTS), DEFAULT_SLOTS);
 }
 
-/** How many runs of named test files the machine holds at once: TEST_SLOTS when it is a whole number ≥ 1, else 2. */
-export function testSlotCount(env = process.env) {
-  return slotCount(env.TEST_SLOTS, DEFAULT_TEST_SLOTS);
+/** How many runs of named test files may be under way at once, as heavySlotCount: `testSlots` and TEST_SLOTS, else 2. */
+export function testSlotCount(env = process.env, machine = null) {
+  return slotCount(env.TEST_SLOTS, machine === null ? null : (machineLimits(machine).testSlots ?? DEFAULT_TEST_SLOTS), DEFAULT_TEST_SLOTS);
 }
 
-/** `setting` when it is a whole number ≥ 1, else `fallback`. */
-function slotCount(setting, fallback) {
+/** `setting` when it is a whole number ≥ 1, but at most `limit` (null for none); else `limit`, or `fallback` with none. */
+function slotCount(setting, limit, fallback) {
   const value = String(setting ?? "").trim();
-  return /^\d+$/.test(value) && Number(value) >= 1 ? Number(value) : fallback;
+  const asked = /^\d+$/.test(value) && Number(value) >= 1 ? Number(value) : (limit ?? fallback);
+  return limit === null ? asked : Math.min(asked, limit);
 }
 
 /**
- * The folder of slot files for the clone `root` belongs to: HEAVY_SLOTS_DIR; else, when
- * HEAVY_LOCK_PATH is set, `heavy-slots/` beside it; else `heavy-slots/` in the common git
- * directory, shared by every checkout of the clone. Null outside git.
+ * The machine's folder for the clone `root` belongs to when its heavy slots are there, or null: outside git, or when
+ * HEAVY_SLOTS_DIR or HEAVY_LOCK_PATH names a slots folder of its own.
+ */
+function heavyMachine(root, env, run) {
+  if (env.HEAVY_SLOTS_DIR || env.HEAVY_LOCK_PATH) return null;
+  const main = mainCheckoutRoot(root, run);
+  return main && machineFolder(main, env);
+}
+
+/** As heavyMachine, for the test slots, whose own folder TEST_SLOTS_DIR names. */
+function testMachine(root, env, run) {
+  if (env.TEST_SLOTS_DIR) return null;
+  const main = mainCheckoutRoot(root, run);
+  return main && machineFolder(main, env);
+}
+
+/**
+ * The folder of heavy-slot files for a run in `root`: HEAVY_SLOTS_DIR; else, when HEAVY_LOCK_PATH is set,
+ * `heavy-slots/` beside it; else `heavy-slots/` in the machine's folder, which every project on the machine shares.
+ * Null outside git.
  */
 export function heavySlotsDir(root, env = process.env, run = cleanGit.git) {
   if (env.HEAVY_SLOTS_DIR) return env.HEAVY_SLOTS_DIR;
   if (env.HEAVY_LOCK_PATH) return join(dirname(env.HEAVY_LOCK_PATH), SLOTS_DIR);
-  const common = gitPath(root, ["--path-format=absolute", "--git-common-dir"], run);
-  return common && join(common, SLOTS_DIR);
+  const machine = heavyMachine(root, env, run);
+  return machine && join(machine, SLOTS_DIR);
 }
 
-/**
- * The folder of test-slot files for the clone `root` belongs to: TEST_SLOTS_DIR, else `test-slots/` in the common git
- * directory, shared by every checkout of the clone. Null outside git.
- */
+/** The folder of test-slot files for a run in `root`: TEST_SLOTS_DIR, else `test-slots/` in the machine's folder. Null outside git. */
 export function testSlotsDir(root, env = process.env, run = cleanGit.git) {
   if (env.TEST_SLOTS_DIR) return env.TEST_SLOTS_DIR;
-  const common = gitPath(root, ["--path-format=absolute", "--git-common-dir"], run);
-  return common && join(common, TEST_SLOTS_DIR);
+  const machine = testMachine(root, env, run);
+  return machine && join(machine, TEST_SLOTS_DIR);
 }
 
 /**
- * Counts the slot files a `flock -n` finds taken: the heavy runs under way on the machine. Probes every `<n>.lock` in
- * the slots folder, not only the first HEAVY_SLOTS of the caller's own environment, since each run takes its slots by
- * its own HEAVY_SLOTS and the caller's may be lower (a runner launched before a session raised it). Null with no flock
- * or outside git.
+ * The slots folder `name` in the common git directory of the clone `root` belongs to, which checkouts on a version from
+ * before the machine's folder take their slots in; null when none of them ever made it.
  */
-export function heldHeavySlots(root, env = process.env) {
-  const dir = heavySlotsDir(root, env);
+function oldSlotsDir(root, name, run) {
+  const common = gitPath(root, ["--path-format=absolute", "--git-common-dir"], run);
+  const dir = common && join(common, name);
+  return dir && existsSync(dir) ? dir : null;
+}
+
+/**
+ * Counts the heavy runs under way on the machine: the slots a `flock -n` finds taken, in the machine's folder or in the
+ * clone's older one. Probes every `<n>.lock` there, not only those of the caller's own count, since another run may have
+ * a higher one. Null with no flock or outside git.
+ */
+export function heldHeavySlots(root, env = process.env, run = cleanGit.git) {
+  const dir = heavySlotsDir(root, env, run);
   if (!dir || !hasFlock()) return null;
-  if (!existsSync(dir)) return 0;
-  return readdirSync(dir)
-    .filter((name) => /^\d+\.lock$/.test(name))
-    .filter((name) => slotTaken(join(dir, name))).length;
+  const old = heavyMachine(root, env, run) === null ? null : oldSlotsDir(root, SLOTS_DIR, run);
+  const held = [dir, old]
+    .filter((folder) => folder !== null && existsSync(folder))
+    .flatMap((folder) => readdirSync(folder).filter((name) => /^\d+\.lock$/.test(name) && slotTaken(join(folder, name))));
+  return new Set(held).size;
 }
 
 /**
@@ -382,12 +421,12 @@ const STARTED_WRAPPER = ["sh", "-c", 'printf x >&3; exec "$@" 3>&-', "sh"];
  * Runs `flock <flags> <lock> <command…>` in its own process group, and names that group in `guard` while it
  * runs, so a SIGINT or SIGTERM sent to this process reaches the script under the lock and its jobs, not only
  * flock (holdSignals). Resolves to the exit
- * code and whether the command started: every code is one a script may return, so a `-n` busy code
+ * code and whether the command started (`under` is a second flock that it runs under, if any): every code is one a script may return, so a `-n` busy code
  * counts as busy only when the command never started.
  */
-function runFlock(flags, lock, command, env, { timeoutMs = 0, graceMs = DEFAULT_KILL_GRACE_MS, onStart, onTimeout } = {}, sys, guard) {
+function runFlock(flags, lock, command, env, { under = [], timeoutMs = 0, graceMs = DEFAULT_KILL_GRACE_MS, onStart, onTimeout } = {}, sys, guard) {
   return new Promise((resolve) => {
-    const child = sys.spawn("flock", [...flags, lock, ...STARTED_WRAPPER, ...command], {
+    const child = sys.spawn("flock", [...flags, lock, ...under, ...STARTED_WRAPPER, ...command], {
       stdio: ["inherit", "inherit", "inherit", "pipe"],
       env,
       detached: true,
@@ -537,7 +576,9 @@ export async function holdTestSlot(root, { env = process.env, sys = {}, run = cl
   if (env[TEST_SLOT_HELD]) return;
   const dir = testSlotsDir(root, env, run);
   if (!dir || !hasFlock(s)) return;
-  const kind = { dir, count: testSlotCount(env), env: { ...env, [TEST_SLOT_HELD]: "1" }, slot: "a test slot", run: "test run", cap: "TEST_RUN_TIMEOUT_MS", memory: false, log: "test" };
+  const machine = testMachine(root, env, run);
+  const old = machine === null ? null : oldSlotsDir(root, TEST_SLOTS_DIR, run);
+  const kind = { dir, old, machine, count: testSlotCount(env, machine), setting: "TEST_SLOTS", env: { ...env, [TEST_SLOT_HELD]: "1" }, slot: "a test slot", run: "test run", cap: "TEST_RUN_TIMEOUT_MS", memory: false, log: "test" };
   await underSignals(s, (guard) => holdSlot(kind, root, env, s, run, guard));
 }
 
@@ -659,7 +700,9 @@ async function holdHeavySlot(root, baseEnv, sys, git, guard) {
     delete baseEnv[CHECKOUT_HELD];
     return;
   }
-  const kind = { dir, count: heavySlotCount(baseEnv), env, slot: "a heavy-build slot", run: "heavy run", cap: "HEAVY_RUN_TIMEOUT_MS", memory: true, log: true };
+  const machine = heavyMachine(root, baseEnv, git);
+  const old = machine === null ? null : oldSlotsDir(root, SLOTS_DIR, git);
+  const kind = { dir, old, machine, count: heavySlotCount(baseEnv, machine), setting: "HEAVY_SLOTS", env, slot: "a heavy-build slot", run: "heavy run", cap: "HEAVY_RUN_TIMEOUT_MS", memory: true, log: true };
   return holdSlot(kind, root, baseEnv, sys, git, guard);
 }
 
@@ -668,29 +711,39 @@ async function holdHeavySlot(root, baseEnv, sys, git, guard) {
  * waits its turn by ticket (ticketsAhead): each round it tries every free slot with `flock -n` while fewer live tickets
  * are ahead of its own than slots are free, so it never waits on one slot while another frees and never overtakes an
  * earlier waiter; between rounds it sleeps. `kind` is the heavy slots or the test slots: `dir` and `count`, the slot
- * files; `env`, the run's environment; `slot` and `run`, their names in a wait line (`a test slot`) and a stop line
+ * files; `old`, the clone's older slots folder, taken with it (oldSlotsDir), or null; `machine`, the machine's folder,
+ * whose limits hold, or null; `setting`, the variable that lowers the count; `env`, the run's environment; `slot` and `run`, their names in a wait line (`a test slot`) and a stop line
  * (`test run`); `cap`, the variable of the run's time cap; `memory`, whether a free slot also waits for the memory
  * floor (memoryCheck) and gives up with LOW_MEMORY; `log`, which runs go in the heavy-run log: `true`, every run;
  * `"test"`, only a run that waited (one not taken on its first round of tries), marked `kind: "test"`. `git` runs git;
  * `guard` is the hold's signal listener (holdSignals), whose `cleanup` removes the ticket.
  */
 async function holdSlot(kind, root, baseEnv, sys, git, guard) {
-  const { dir, count, env } = kind;
+  const { dir, old, machine, count, env } = kind;
   mkdirSync(dir, { recursive: true });
   const slots = slotFiles(dir, count);
-  for (const slot of slots) closeSync(openSync(slot, "a"));
+  const oldSlots = old === null ? [] : slotFiles(old, count);
+  for (const slot of [...slots, ...oldSlots]) closeSync(openSync(slot, "a"));
+  if (machine !== null && Number(baseEnv[kind.setting]) > count) {
+    console.error(`${kind.setting} ${baseEnv[kind.setting]} is above the ${count} this machine allows (${join(machine, LIMITS_FILE)}): it can only lower the count`);
+  }
   const command = [process.execPath, ...process.execArgv, ...process.argv.slice(1)];
   const poll = slotPollMs(baseEnv);
   const timeoutMs = envMs(baseEnv, kind.cap, DEFAULT_RUN_TIMEOUT_MS, { zero: true });
   const graceMs = envMs(baseEnv, "HEAVY_RUN_KILL_GRACE_MS", DEFAULT_KILL_GRACE_MS);
-  const me = runIdentity(root);
+  const project = projectName(root);
+  const me = { ...(project === undefined ? {} : { project }), ...runIdentity(root) };
+  const self = holderOf(process.pid, sys.machine);
   const asked = sys.now();
   const { steady } = sys.machine;
   const from = steady();
   const memoryWaitMs = envMs(baseEnv, "HEAVY_MEMORY_WAIT_MS", DEFAULT_MEMORY_WAIT_MS);
-  const ticket = join(dir, `wait-${asked}-${process.pid}.json`);
-  writeFileSync(ticket, `${JSON.stringify({ ...holderOf(process.pid, sys.machine), asked, ...me })}\n`);
-  const dropTicket = () => rmSync(ticket, { force: true });
+  const ticketDirs = old === null ? [dir] : [dir, old];
+  const ticket = `wait-${asked}-${process.pid}.json`;
+  for (const folder of ticketDirs) writeFileSync(join(folder, ticket), `${JSON.stringify({ ...self, asked, ...me })}\n`);
+  const dropTicket = () => {
+    for (const folder of ticketDirs) rmSync(join(folder, ticket), { force: true });
+  };
   guard.cleanup = dropTicket;
   let reported = 0;
   let waitedFor = "";
@@ -700,22 +753,26 @@ async function holdSlot(kind, root, baseEnv, sys, git, guard) {
   try {
     for (;;) {
       if (guard.signal) return; // a signal came before a run or between rounds, and the hold has exited
-      const taken = slots.map((slot) => slotTaken(slot, sys));
-      const ahead = ticketsAhead(dir, ticket, sys);
+      const inNew = slots.map((slot) => slotTaken(slot, sys));
+      const taken = inNew.map((held, i) => held || (old !== null && slotTaken(oldSlots[i], sys)));
+      const ahead = ticketsAhead(ticketDirs, ticket, sys);
       const turn = ahead.length < taken.filter((t) => !t).length;
-      const memory = turn && kind.memory ? memoryCheck(baseEnv, sys) : null;
+      const memory = turn && kind.memory ? memoryCheck(baseEnv, sys, machine) : null;
       const short = memory && memory.availableMb < memory.floorMb ? memory : null;
       for (const [i, slot] of slots.entries()) {
         if (taken[i] || short || !turn) continue;
         const slotsHeld = taken.filter(Boolean).length + 1;
         const started = steady();
-        const holderFile = slotHolderFile(slot);
+        const locks = old === null ? [slot] : [slot, oldSlots[i]];
+        const holderFiles = locks.map(slotHolderFile);
+        // The second flock, when there is one, is the first one's command, so the run starts under both or neither.
         const { code, started: ran, timedOut } = await runFlock(["-n", "-E", String(BUSY)], slot, command, env, {
+          under: locks.slice(1).flatMap((lock) => ["flock", "-n", "-E", String(BUSY), lock]),
           timeoutMs,
           graceMs,
           onStart: () => {
             dropTicket();
-            writeHolder(holderFile, { ...holderOf(process.pid, sys.machine), ...me, started: new Date(sys.now()).toISOString(), ...(memory ? { availableMb: memory.availableMb } : {}) });
+            for (const file of holderFiles) writeHolder(file, { ...self, ...me, started: new Date(sys.now()).toISOString(), ...(memory ? { availableMb: memory.availableMb } : {}) });
           },
           onTimeout: () =>
             console.error(
@@ -726,7 +783,7 @@ async function holdSlot(kind, root, baseEnv, sys, git, guard) {
           taken[i] = true;
           continue;
         }
-        clearHolder(holderFile);
+        for (const file of holderFiles) clearHolder(file, self);
         dropTicket();
         if (logged()) logHeavyRun(root, baseEnv, { ...mark, asked, waitedMs: started - from, ranMs: steady() - started, exit: code, slotsHeld, slots: count, timedOut, availableMb: memory?.availableMb }, git);
         return sys.exit(code);
@@ -745,7 +802,7 @@ async function holdSlot(kind, root, baseEnv, sys, git, guard) {
         if (short) console.error(`${again} memory before a heavy run: ${memoryText(short)}`);
         else {
           const who = [
-            ...slots.flatMap((slot, i) => (taken[i] ? [describeHolder(slot, i, sys.now(), sys)] : [])),
+            ...slots.flatMap((slot, i) => (taken[i] ? [describeHolder(inNew[i] ? slot : oldSlots[i], i, sys.now(), sys)] : [])),
             ...ahead.map((t) => describeTicket(t, sys.now())),
           ];
           console.error(`${again} ${kind.slot} (${taken.filter(Boolean).length} of ${count} in use, ${dir}): ${who.join("; ")}`);
@@ -767,18 +824,19 @@ async function holdSlot(kind, root, baseEnv, sys, git, guard) {
  * a slot, but with no slot: a scoped check's test step runs beside other checks and builds while the machine has room.
  * The wait is reported as a heavy run reports its wait for a slot, at once and again every WAIT_REPORT_MS. Returns true
  * when the memory is there, at once when there is no check; after HEAVY_MEMORY_WAIT_MS it says it gave up and returns
- * false, and the caller runs nothing. `step` names what waits (`a scoped check's tests`); `sys` swaps the machine whose
+ * false, and the caller runs nothing. `root` is the checkout, whose machine's limits hold. `step` names what waits (`a scoped check's tests`); `sys` swaps the machine whose
  * steady clock measures the wait, the sleep and the memory reading.
  */
-export async function waitForMemory(step, { env = process.env, sys = {} } = {}) {
+export async function waitForMemory(step, { root, env = process.env, sys = {}, run = cleanGit.git } = {}) {
   const s = { ...REAL_SYS, ...sys };
+  const machine = root === undefined ? null : heavyMachine(root, env, run);
   const { steady } = s.machine;
   const from = steady();
   const poll = slotPollMs(env);
   const memoryWaitMs = envMs(env, "HEAVY_MEMORY_WAIT_MS", DEFAULT_MEMORY_WAIT_MS);
   let reported = null;
   for (;;) {
-    const memory = memoryCheck(env, s);
+    const memory = memoryCheck(env, s, machine);
     if (!memory || memory.availableMb >= memory.floorMb) {
       if (reported !== null) console.error(`memory freed after ${duration(steady() - from)}: starting ${step}`);
       return true;
@@ -799,26 +857,28 @@ export async function waitForMemory(step, { env = process.env, sys = {} } = {}) 
 }
 
 /**
- * The live tickets in the slots folder `dir` that sort before `own` (by asked, then pid), oldest first. A ticket whose
+ * The live tickets in the slots folders `dirs` that sort before the ticket `own` (by asked, then pid), oldest first, one
+ * that is in both folders once. A ticket whose
  * waiter is dead (holderState) is dropped and its file removed. One of another host is left alone and orders nobody:
  * whether its waiter lives cannot be told from here, and a ticket left by a container since replaced would hold back
- * every waiter for good, while the slot itself is safe with flock whatever the order.
+ * every waiter for good, while the slot itself is safe with flock whatever the order. Containers share the machine's
+ * boot, so one of another boot is left over from before a restart, and is removed.
  */
-function ticketsAhead(dir, own, sys) {
+function ticketsAhead(dirs, own, sys) {
   const [ownAsked, ownPid] = ticketKey(own);
-  const ahead = [];
-  for (const name of readdirSync(dir)) {
-    const key = ticketKey(name);
-    const file = join(dir, name);
-    if (!key || file === own) continue;
+  const ahead = new Map();
+  for (const file of dirs.flatMap((dir) => readdirSync(dir).map((name) => join(dir, name)))) {
+    const key = ticketKey(file);
+    if (!key || file.endsWith(`/${own}`)) continue;
     const [asked, pid] = key;
     const record = readRecord(file);
     const state = holderState({ ...record, pid }, sys.machine);
-    if (state === "dead") rmSync(file, { force: true }); // `force`, as another waiter may remove it first
+    const leftOver = state === "elsewhere" && record.boot !== undefined && record.boot !== bootId(sys.machine);
+    if (state === "dead" || leftOver) rmSync(file, { force: true }); // `force`, as another waiter may remove it first
     if (state !== "alive") continue;
-    if (asked < ownAsked || (asked === ownAsked && pid < ownPid)) ahead.push({ asked, pid, record });
+    if (asked < ownAsked || (asked === ownAsked && pid < ownPid)) ahead.set(`${asked}-${pid}`, { asked, pid, record });
   }
-  return ahead.sort((a, b) => a.asked - b.asked || a.pid - b.pid);
+  return [...ahead.values()].sort((a, b) => a.asked - b.asked || a.pid - b.pid);
 }
 
 /** The record in the ticket or holder file `file`, or null when it is gone, was never written, or is caught mid-write. */
@@ -837,10 +897,15 @@ function ticketKey(file) {
   return match ? [Number(match[1]), Number(match[2])] : null;
 }
 
-/** `behind <checkout> (<command>), waiting <time>`, from a ticket ahead of this waiter, or `behind the waiter of pid <pid>`. */
+/** `<project>: <checkout> (<command>)`, from a ticket or a holder file; no project in one that an older version wrote. */
+function whoIn({ project, checkout, command }) {
+  return `${project === undefined ? "" : `${project}: `}${checkout} (${command})`;
+}
+
+/** `behind <who> (whoIn), waiting <time>`, from a ticket ahead of this waiter, or `behind the waiter of pid <pid>`. */
 function describeTicket({ record, asked, pid }, now) {
   if (!record) return `behind the waiter of pid ${pid}`;
-  return `behind ${record.checkout} (${record.command}), waiting ${duration(now - asked)}`;
+  return `behind ${whoIn(record)}, waiting ${duration(now - asked)}`;
 }
 
 /** The checkout and command of the calling script, as the heavy-run log and a slot's holder file give them. */
@@ -863,20 +928,21 @@ function writeHolder(file, record) {
   }
 }
 
-/** Removes a slot's holder file when this process wrote it. */
-function clearHolder(file) {
+/** Removes a slot's holder file when this process, `self` (holderOf), wrote it: another container may have a process of its pid. */
+function clearHolder(file, self) {
   try {
-    if (JSON.parse(readFileSync(file, "utf8")).pid === process.pid) rmSync(file, { force: true });
+    const { pid, start, host } = JSON.parse(readFileSync(file, "utf8"));
+    if (pid === self.pid && start === self.start && host === self.host) rmSync(file, { force: true });
   } catch (error) {
     if (!(error instanceof SyntaxError) && !hasErrnoCode(error, "ENOENT")) throw error; // gone, or another run's caught mid-write
   }
 }
 
-/** `slot <i> held by <checkout> (<command>), running <time>`, from the slot's holder file, or `slot <i> held by an unknown run`. */
+/** `slot <i> held by <who> (whoIn), running <time>`, from the slot's holder file, or `slot <i> held by an unknown run`. */
 function describeHolder(slot, i, now, sys) {
   const record = readRecord(slotHolderFile(slot));
   if (!record || !stillHeld(record, sys.machine)) return `slot ${i} held by an unknown run`; // no file, or one a dead run left
-  return `slot ${i} held by ${record.checkout} (${record.command}), running ${duration(now - Date.parse(record.started))}`;
+  return `slot ${i} held by ${whoIn(record)}, running ${duration(now - Date.parse(record.started))}`;
 }
 
 /** `42s` under a minute, else `7 min`. */
@@ -886,10 +952,12 @@ function duration(ms) {
 
 /**
  * The machine's available memory and the floor a heavy run needs, in MB, or null when there is no check: HEAVY_MIN_FREE_MB
- * is 0, or there is no `/proc/meminfo` to read. The floor is HEAVY_MIN_FREE_MB, else DEFAULT_MIN_FREE_SHARE of the total.
+ * is 0, or there is no `/proc/meminfo` to read. The floor is HEAVY_MIN_FREE_MB, else `minFreeMb` of the limits in the
+ * machine's folder `machine` (null for none), else DEFAULT_MIN_FREE_SHARE of the total.
  */
-export function memoryCheck(env = process.env, sys = REAL_SYS) {
-  const setting = String(env.HEAVY_MIN_FREE_MB ?? "").trim();
+export function memoryCheck(env = process.env, sys = REAL_SYS, machine = null) {
+  const own = String(env.HEAVY_MIN_FREE_MB ?? "").trim();
+  const setting = own || String((machine === null ? undefined : machineLimits(machine).minFreeMb) ?? "");
   if (setting === "0") return null;
   const text = sys.meminfo();
   if (text === null) return null;

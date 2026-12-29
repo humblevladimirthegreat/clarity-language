@@ -5,7 +5,7 @@
  */
 
 /**
- * One line of the load-sample log (`tmp/state/machine-load.jsonl`), as the sampler writes it. A
+ * One line of the load-sample log (`machineLoadLog`, runner/src/lib/machine-load.ts), as the sampler writes it. A
  * field whose `/proc` file is missing is left out; the rises are absent on the first sample.
  */
 export interface LoadSample {
@@ -29,6 +29,8 @@ export interface LoadSample {
   cores?: number;
   /** Ids of the stories under way. */
   stories: string[];
+  /** How many stories the machine's other runners had under way; absent with none. */
+  others?: number;
   /** Heavy slots held, or null when they cannot be read. */
   slotsHeld: number | null;
   /** Unit worktrees with a process running in them; absent on samples taken before the field. */
@@ -130,7 +132,7 @@ function sampleLines(samples: readonly LoadSample[], all: number, window: string
     const signals = signalCounts(group);
     const detail = signals.length ? ` (${signals.map(([name, c]) => `${name} ${c}`).join(", ")})` : "";
     const overShare = time === 0 ? "no time measured" : `overloaded ${percent(over / time)}`;
-    lines.push(`  ${count(n, "story", "stories")} under way: ${percent(time / total)} of time, ${overShare}${detail}`);
+    lines.push(`  ${count(n, "story", "stories")} under way${othersText(meanOthers(group))}: ${percent(time / total)} of time, ${overShare}${detail}`);
   }
   return lines;
 }
@@ -222,6 +224,18 @@ function signalCounts(samples: readonly LoadSample[]): [string, number][] {
 /** The seconds a sample stands for: its `intervalS`, or 0 when it has none. */
 export function weight(s: LoadSample): number {
   return typeof s.intervalS === "number" && s.intervalS > 0 ? s.intervalS : 0;
+}
+
+/** The stories of the machine's other runners under way over the samples, on average by the time each stands for. */
+export function meanOthers(samples: readonly LoadSample[]): number {
+  const seconds = samples.reduce((sum, s) => sum + weight(s), 0);
+  return seconds === 0 ? 0 : samples.reduce((sum, s) => sum + weight(s) * (s.others ?? 0), 0) / seconds;
+}
+
+/** ` (and on average 1.5 of other projects)` for that many stories of the machine's other runners (`meanOthers`); empty when they round to none. */
+export function othersText(others: number): string {
+  const shown = Math.round(others * 10) / 10;
+  return shown === 0 ? "" : ` (and on average ${shown} of other projects)`;
 }
 
 /** The number of stories under way at a sample. */

@@ -13,6 +13,7 @@ import { after, before, describe, it, type TestContext } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { replay } from "./git-replay.ts";
+import type { GitRun } from "./git-run.ts";
 import { SCENES } from "./git-scenes/heavy-lock.ts";
 import {
   type HarnessRunProcess,
@@ -597,6 +598,120 @@ describe("heavy lock on a fake flock", () => {
         [{ availableMb: 5120, floorMb: 16384 }, { availableMb: 5120, floorMb: 1000 }, null, null],
       );
       assert.throws(() => check({}, "MemTotal: 1 kB\n"), /no MemAvailable line/);
+      const machine = mkdtempSync(join(dir, "machine-"));
+      const floorOf = (env: NodeJS.ProcessEnv) => memoryCheck(env, { meminfo: () => meminfo(5) }, machine)?.floorMb;
+      assert.equal(floorOf({}), 16384, "a machine with no limits.json");
+      writeFileSync(join(machine, "limits.json"), JSON.stringify({ minFreeMb: 9000 }));
+      assert.deepEqual([floorOf({}), floorOf({ HEAVY_MIN_FREE_MB: "1000" })], [9000, 1000]);
+      writeFileSync(join(machine, "limits.json"), JSON.stringify({ minFreeMb: 0 }));
+      assert.equal(floorOf({}), undefined, "0 turns the check off");
+    });
+
+    // A clone whose checkouts on a version from before the machine's folder take their slots in its own git directory.
+    describe("beside an older version", () => {
+      let machine = "";
+      let common = "";
+      const git = ((_root: string, ...args: string[]) => ({ ok: true, out: args.includes("--git-common-dir") ? common : join(common, "worktrees", "run-a") })) as unknown as GitRun;
+      const inMachine = (name: string) => join(machine, "heavy-slots", name);
+      const inOld = (name: string) => join(common, "heavy-slots", name);
+      const machineEnv = (more: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv => ({ HEAVY_CHECKOUT_HELD: "1", STORY_RUNNER_MACHINE: machine, HEAVY_RUN_LOG: join(machine, "runs.jsonl"), ...more });
+      const make = (old: boolean) => {
+        const home = mkdtempSync(join(dir, "beside-"));
+        machine = join(home, "machine");
+        common = join(home, "clone", ".git");
+        mkdirSync(old ? join(common, "heavy-slots") : common, { recursive: true });
+        mkdirSync(join(home, "clone", ".runner"));
+        writeFileSync(join(home, "clone", ".runner", "project.json"), JSON.stringify({ name: "acme" }));
+        return join(home, "clone");
+      };
+
+      it("takes the machine's slot and the clone's older one together, names itself in both folders, and clears both", async (t) => {
+        const clone = make(true);
+        setup(t);
+        const f = fakeFlock();
+        const done = holdHeavyLock(clone, { env: machineEnv(), sys: f.sys, run: git });
+        await settle();
+        const [run] = f.spawned();
+        assert.deepEqual(run!.args.slice(0, 9), ["-n", "-E", "75", inMachine("0.lock"), "flock", "-n", "-E", "75", inOld("0.lock")]);
+        for (const file of [inMachine("0.holder.json"), inOld("0.holder.json")]) assert.equal(JSON.parse(readFileSync(file, "utf8")).project, "acme");
+        run!.end(0);
+        await done;
+        for (const folder of [inMachine(""), inOld("")]) assert.deepEqual(readdirSync(folder), ["0.lock"]);
+      });
+
+      it("waits for a run of the older version, naming it, behind a waiter of that version that asked first", async (t) => {
+        const clone = make(true);
+        const errors = setup(t);
+        const f = fakeFlock();
+        const held = f.hold(inOld("0.lock"));
+        writeFileSync(inOld("0.holder.json"), JSON.stringify({ pid: 4242, checkout: "/co/old", command: "build.mjs", started: new Date(NOW - 10_000).toISOString() }));
+        const theirs = inOld(`wait-${NOW - 5000}-4243.json`);
+        writeFileSync(theirs, JSON.stringify({ pid: 4243, asked: NOW - 5000, checkout: "/co/older", command: "verify.ts" }));
+        const done = holdHeavyLock(clone, { env: machineEnv(), sys: f.sys, run: git });
+        await settle();
+        assert.deepEqual(errors, [
+          `waiting for a heavy-build slot (1 of 1 in use, ${inMachine("")}): slot 0 held by /co/old (build.mjs), running 10s; behind /co/older (verify.ts), waiting 5s`,
+        ]);
+        assert.ok(existsSync(inOld(`wait-${NOW}-${process.pid}.json`)), "a ticket that the older version reads");
+        held.end(0);
+        await advance(t, POLL_MS);
+        assert.deepEqual(f.spawned(), [], "the older waiter goes first");
+        rmSync(theirs);
+        await advance(t, POLL_MS);
+        f.spawned()[0]!.end(0);
+        await done;
+        assert.deepEqual(f.exits, [0]);
+      });
+
+      it("makes no older folder in a clone that has none", async (t) => {
+        const clone = make(false);
+        setup(t);
+        const f = fakeFlock();
+        const done = holdHeavyLock(clone, { env: machineEnv(), sys: f.sys, run: git });
+        await settle();
+        assert.equal(f.spawned()[0]!.args[4], "sh");
+        f.spawned()[0]!.end(0);
+        await done;
+        assert.ok(!existsSync(inOld("")));
+      });
+
+      it("takes no more slots than the machine allows, whatever HEAVY_SLOTS says, and says so", async (t) => {
+        const clone = make(false);
+        const errors = setup(t);
+        const f = fakeFlock();
+        const held = f.hold(inMachine("0.lock"));
+        const done = holdHeavyLock(clone, { env: machineEnv({ HEAVY_SLOTS: "3" }), sys: f.sys, run: git });
+        await settle();
+        assert.equal(errors[0], `HEAVY_SLOTS 3 is above the 1 this machine allows (${join(machine, "limits.json")}): it can only lower the count`);
+        assert.match(errors[1]!, /^waiting for a heavy-build slot \(1 of 1 in use/);
+        held.end(0);
+        await advance(t, POLL_MS);
+        f.spawned()[0]!.end(0);
+        await done;
+      });
+
+      it("a waiter of another container orders nobody, and its ticket goes once the machine has restarted", async (t) => {
+        const clone = make(false);
+        setup(t);
+        const f = fakeFlock();
+        const { boot } = holderOf(process.pid, f.sys.machine!);
+        mkdirSync(inMachine(""), { recursive: true });
+        const ticket = (pid: number, was: string | undefined) => {
+          const file = inMachine(`wait-${NOW - 5000}-${pid}.json`);
+          writeFileSync(file, JSON.stringify({ pid, host: "beside", boot: was, asked: NOW - 5000, checkout: "/co/b", command: "build.mjs" }));
+          return file;
+        };
+        const [now, before] = [ticket(7, boot), ticket(8, "an earlier boot")];
+        const done = holdHeavyLock(clone, { env: machineEnv(), sys: f.sys, run: git });
+        await settle();
+        assert.equal(f.spawned().length, 1, "it runs at once");
+        assert.deepEqual([existsSync(now), existsSync(before)], [true, false]);
+        // A run in another container that took the slot since, with a process of the same pid.
+        writeFileSync(inMachine("0.holder.json"), JSON.stringify({ ...holderOf(process.pid, f.sys.machine!), host: "beside" }));
+        f.spawned()[0]!.end(0);
+        await done;
+        assert.ok(existsSync(inMachine("0.holder.json")), "another container's holder file stays");
+      });
     });
 
     it("skips a slot taken between its check and its try, and takes the next", async (t) => {
@@ -897,13 +1012,19 @@ console.log("second ran");
     return { child, done, seen, out: () => out };
   }
 
+  /** Process `pid` and all below it, from /proc, the parent before its children. */
+  function processTree(pid: number): number[] {
+    const children = readFileSync(`/proc/${pid}/task/${pid}/children`, "utf8").trim();
+    return [pid, ...(children === "" ? [] : children.split(/\s+/).flatMap((child) => processTree(Number(child))))];
+  }
+
   it("a heavy command holds the checkout's lock and a slot, its exit code is the run's, and the run is logged, while a second run waits", async (t) => {
     if (!hasFlock()) return t.skip("no flock on this system");
     dir = mkdtempSync(join(tmpdir(), "heavy-lock-real-"));
     const repo = join(dir, "ci-checkout");
     mkdirSync(join(repo, "tools", "lib"), { recursive: true });
     copyFileSync(join(SCRIPTS, "run-heavy.mjs"), join(repo, "tools", "run-heavy.mjs"));
-    for (const lib of ["heavy-lock.mjs", "live-process.mjs", "git-run.ts", "fs-required.ts"]) copyFileSync(join(SCRIPTS, "lib", lib), join(repo, "tools", "lib", lib));
+    for (const lib of ["heavy-lock.mjs", "live-process.mjs", "git-run.ts", "fs-required.ts", "machine-folder.ts", "checkout-root.ts"]) copyFileSync(join(SCRIPTS, "lib", lib), join(repo, "tools", "lib", lib));
     const bin = join(dir, "fake-bin");
     mkdirSync(bin);
     writeFileSync(join(bin, "npm"), FAKE_NPM);
@@ -942,6 +1063,40 @@ console.log(process.env.NAME + " ran");
 process.stdin.resume();
 await new Promise((resolve) => process.stdin.on("end", resolve));
 `;
+
+  it("two clones of different projects share the machine's one slot: the waiter names the holder's project and command, and gets the slot when the holder is killed", async (t) => {
+    if (!hasFlock()) return t.skip("no flock on this system");
+    const home = mkdtempSync(join(tmpdir(), "heavy-lock-machine-"));
+    t.after(() => rmSync(home, { recursive: true, force: true }));
+    const started: ReturnType<typeof run>[] = [];
+    t.after(() => {
+      for (const w of started) w.child.stdin.end(); // a failed test leaves no waiter holding its slot
+    });
+    const start = (project: string) => {
+      const clone = join(home, project);
+      // A repository is no more than this to `git rev-parse`.
+      for (const folder of [".runner", ".git/objects", ".git/refs"]) mkdirSync(join(clone, folder), { recursive: true });
+      writeFileSync(join(clone, ".git", "HEAD"), "ref: refs/heads/main\n");
+      writeFileSync(join(clone, ".runner", "project.json"), JSON.stringify({ name: project }));
+      writeFileSync(join(clone, "waiter.mjs"), WAITER);
+      // Each asks for two slots, and the machine allows one.
+      const waiter = run([join(clone, "waiter.mjs")], clone, { NAME: project, STORY_RUNNER_MACHINE: join(home, "machine"), HEAVY_SLOTS: "2", HEAVY_MIN_FREE_MB: "0", HEAVY_SLOT_POLL_MS: "100" });
+      started.push(waiter);
+      return waiter;
+    };
+    const first = start("acme");
+    await first.seen(/acme ran/);
+    const second = start("search");
+    await second.seen(/waiting for a heavy-build slot \(1 of 1 in use, .*machine\/heavy-slots\): slot 0 held by acme: .*\/acme \(waiter\.mjs\), running/);
+    assert.doesNotMatch(second.out(), /search ran/);
+    // The whole of the first run dies at once, with no chance to clean up after itself.
+    const holder = JSON.parse(readFileSync(join(home, "machine", "heavy-slots", "0.holder.json"), "utf8")) as { pid: number };
+    for (const pid of processTree(holder.pid)) process.kill(pid, "SIGKILL");
+    await second.seen(/search ran/);
+    second.child.stdin.end();
+    assert.equal((await second.done).code, 0);
+    await first.done;
+  });
 
   it("with one slot held, waiter A, which asked first and polls slowly, starts before waiter B, which polls fast", async (t) => {
     if (!hasFlock()) return t.skip("no flock on this system");
@@ -982,10 +1137,10 @@ await new Promise((resolve) => process.stdin.on("end", resolve));
 // On recorded git (git-scenes/heavy-lock.ts): a main checkout and its linked worktrees under `wt/`, and a folder that
 // is no repo. A unit's owner record is written and read in the replay's `.git`.
 describe("heavy lock path", () => {
-  it("gives the main checkout and a run checkout each a lock of its own, and both the main checkout's slots and run log", () => {
+  it("gives the main checkout and a run checkout each a lock of its own, and both the machine's slots and the main checkout's run log", () => {
     const { result, root } = replay(SCENES, "paths");
     const run = join(root, ".git", "worktrees", "run-a");
-    const shared = { main: root, slots: join(root, ".git", "heavy-slots"), log: join(root, "tmp", "state", "heavy-runs.jsonl") };
+    const shared = { main: root, slots: "/machine/heavy-slots", log: join(root, "tmp", "state", "heavy-runs.jsonl") };
     assert.deepEqual(result.wiring, {
       mainLock: join(root, ".git", "heavy.lock"),
       runLock: join(run, "heavy.lock"),
@@ -1024,10 +1179,10 @@ describe("heavy lock path", () => {
     assert.match(result.noLock, /has no string owner and lock/);
   });
 
-  it("gives a unit the main checkout, its slots folder and run log, unless the env names them", () => {
+  it("gives a unit the main checkout, the machine's slots and the run log, unless the env names them", () => {
     const { result, root } = replay(SCENES, "paths");
     const common = Array(3).fill("rev-parse --path-format=absolute --git-common-dir");
-    assert.deepEqual(result.fromGit, { main: root, slots: join(root, ".git", "heavy-slots"), log: join(root, "tmp", "state", "heavy-runs.jsonl"), calls: common });
+    assert.deepEqual(result.fromGit, { main: root, slots: "/machine/heavy-slots", log: join(root, "tmp", "state", "heavy-runs.jsonl"), calls: common });
     assert.deepEqual(result.fromEnv, { slots: "/x/heavy-slots", lockLog: "/x/heavy-slots/heavy-runs.jsonl", slotsLog: "/y/heavy-runs.jsonl", log: "/z.jsonl", calls: [] });
   });
 
@@ -1069,6 +1224,15 @@ describe("heavy lock path", () => {
     assert.equal(heavySlotCount({}), 1);
     assert.equal(heavySlotCount({ HEAVY_SLOTS: "3" }), 3);
     for (const bad of ["0", "-1", "1.5", "two", ""]) assert.equal(heavySlotCount({ HEAVY_SLOTS: bad }), 1, bad);
+  });
+
+  it("on a machine's folder, the count is its limits.json's, which HEAVY_SLOTS and TEST_SLOTS only lower", (t) => {
+    const machine = mkdtempSync(join(tmpdir(), "machine-limits-"));
+    t.after(() => rmSync(machine, { recursive: true, force: true }));
+    assert.deepEqual([heavySlotCount({}, machine), testSlotCount({}, machine), heavySlotCount({ HEAVY_SLOTS: "4" }, machine)], [1, 2, 1]);
+    writeFileSync(join(machine, "limits.json"), JSON.stringify({ heavySlots: 3, testSlots: 5 }));
+    assert.deepEqual([heavySlotCount({}, machine), testSlotCount({}, machine)], [3, 5]);
+    assert.deepEqual([heavySlotCount({ HEAVY_SLOTS: "2" }, machine), testSlotCount({ TEST_SLOTS: "9" }, machine)], [2, 5]);
   });
 });
 

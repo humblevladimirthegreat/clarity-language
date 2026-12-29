@@ -22,7 +22,8 @@ import { worktreePath } from "../run-queue-procs.ts";
 import { NO_RUN_KEYS, NO_STANDING, type RunnerSettings } from "../run-queue-settings.ts";
 import { holderOf } from "../live-process.mjs";
 import { DRIVER_WAIT, lockPath, optimizeLogPath, runnerLogPath, writeLock } from "../runner-lock.ts";
-import { runnerStatus, type RunnerStatus } from "../runner-status.ts";
+import { announceRunner } from "../machine-runners.ts";
+import { runnerFacts, runnerStatus, type RunnerStatus } from "../runner-status.ts";
 import { writeWatcherPid } from "../run-story-record.ts";
 
 /** A plan of one phase with that phase to run, which a `planned` or `running` story's state must hold. */
@@ -34,10 +35,10 @@ export const SETTINGS: RunnerSettings = { ...NO_STANDING, ...NO_RUN_KEYS, ceilin
 const RUN = { phases: ["1", "2", "3"], phase: "2", rest: true };
 
 /**
- * An environment that sets the unit cap, so the workers line does not ask git, in this process's own checkout, for
- * the main checkout's `.env`.
+ * The environment of a status of the checkout at `root`: a machine's folder of its own in there, and the unit cap, so the
+ * workers line does not ask git, in this process's own checkout, for the main checkout's `.env`.
  */
-const ENV: NodeJS.ProcessEnv = { MAX_WORKERS: "4" };
+export const worldEnv = (root: string): NodeJS.ProcessEnv => ({ MAX_WORKERS: "4", STORY_RUNNER_MACHINE: join(root, "tmp", "machine") });
 
 export const GB = 1024 * 1024;
 
@@ -142,11 +143,11 @@ export class StatusWorld {
   }
 
   writeSamples(...samples: LoadSample[]): void {
-    write(machineLoadLog(this.root), samples.map((x) => `${JSON.stringify(x)}\n`).join(""));
+    write(machineLoadLog(this.root, worldEnv(this.root)), samples.map((x) => `${JSON.stringify(x)}\n`).join(""));
   }
 
   /** The status with `env` and `opts` (pid 0) and no backup snapshot. */
-  status(opts: Parameters<typeof runnerStatus>[3] = {}, env: NodeJS.ProcessEnv = ENV): RunnerStatus {
+  status(opts: Parameters<typeof runnerStatus>[3] = {}, env: NodeJS.ProcessEnv = worldEnv(this.root)): RunnerStatus {
     return runnerStatus(this.root, env, 0, { git: this.git, backupBehind: () => null, ...opts });
   }
 }
@@ -315,6 +316,27 @@ const CASES = {
     writeLock(w.root, { pid: 0, started: null, merged: [], stories: [], idle: "parallel 0 starts no story" });
     return { waiting, idle, stopped: w.status().idleReason };
   },
+  /** The machine's other runners: one at two stories, one that idles; and what this clone's own runner tells them. */
+  otherRunners: (w: StatusWorld) => {
+    const started = "2026-12-06T09:00:00.000Z";
+    const env = worldEnv(w.root);
+    const announced = (project: string, facts: ReturnType<typeof runnerFacts>) => {
+      const mainRoot = join(w.root, "tmp", "clones", project);
+      write(join(mainRoot, ".runner", "project.json"), JSON.stringify({ name: project }));
+      return announceRunner({ mainRoot, started, facts: () => facts, env });
+    };
+    const leave = [
+      announced("acme", { stories: [{ id: "login-form", stage: "P2" }, { id: "search", stage: "retro" }], idle: null }),
+      announced("tools", { stories: [], idle: "parallel 0 starts no story" }),
+      announceRunner({ mainRoot: w.root, started, facts: () => runnerFacts(w.root), env }),
+    ];
+    const s = w.status();
+    const own = runnerFacts(w.root);
+    writeLockOf(w, { stories: [], idle: "no ready story" });
+    const idle = runnerFacts(w.root);
+    for (const take of leave) take();
+    return { s, own, idle, left: w.status().otherRunners };
+  },
   reload: (w: StatusWorld) => {
     w.put({ ...story("s-run", "running", "e.md"), reload: true, skipRetro: true }, RUN);
     return w.status();
@@ -395,7 +417,7 @@ export const SCENES = defineScenes("runner-status", {
       seedCloud(w.root, "s-cloud", { session: "sess", url: "https://example.invalid/s", fired: "2026-12-06T09:00:00Z" });
       const projects = join(c.root, "tmp", "projects");
       mkdirSync(projects, { recursive: true });
-      const s = runnerStatus(w.root, ENV, 0, { claims: { projects }, git: w.git });
+      const s = runnerStatus(w.root, worldEnv(w.root), 0, { claims: { projects }, git: w.git });
       forgetStore(c.root);
       return { s, calls: w.calls };
     },
@@ -414,7 +436,7 @@ export const SCENES = defineScenes("runner-status", {
     },
     run: (c) => {
       const w = setUp(mainCheckout(c.root), c.git);
-      const s = runnerStatus(w.root, ENV, 0, { git: w.git, gitInput: c.gitInput });
+      const s = runnerStatus(w.root, worldEnv(w.root), 0, { git: w.git, gitInput: c.gitInput });
       forgetStore(c.root);
       return { behind: s.backupBehind, calls: w.calls };
     },

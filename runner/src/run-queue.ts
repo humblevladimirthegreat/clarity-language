@@ -115,13 +115,14 @@ import { askReload, askStop, DRIVER_WAIT, isRunning, launchRefusal, lockPath, QU
 import type { RunStep } from "./lib/story-stage.ts";
 import { heldHeavySlots, LOW_MEMORY, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { startSampler } from "./lib/machine-load.ts";
+import { announceRunner, otherStories } from "./lib/machine-runners.ts";
 import { launchSync, realSetup, type SyncIo } from "./lib/setup-sync.ts";
 import { CHECK_TIMED_OUT, type CheckRun, commandText, fillCommand } from "./lib/project-checks.ts";
 import { type ProjectSettings, readProjectSettings, type RunSpec, settingsRefusal } from "./lib/project-settings.ts";
 import { gcAtLaunch } from "./lib/worktree-gc.ts";
 import { runReloadCommand } from "./lib/reload-command.ts";
 import { askAtReload, beforeReload } from "./lib/reload-commands.ts";
-import { runnerLine, runnerStatus, stopLine } from "./lib/runner-status.ts";
+import { runnerFacts, runnerLine, runnerStatus, stopLine } from "./lib/runner-status.ts";
 import { countMerge, type PhaseLaunch } from "./lib/run-queue-phases.ts";
 import { abortFailed, endOwedNow } from "./lib/run-queue-stop-now.ts";
 import { readAbort } from "./lib/story-abort.ts";
@@ -1414,12 +1415,12 @@ async function main(): Promise<void> {
   // Under the session transport the start needs no driver session: a story waits in its slot for one before each
   // agent launch (`QueueRun.driverFor`, driver-session.md#the-driver-session).
   let asked = false;
-  // Set once the sampler starts, just before the run.
-  let stopSampler: ReturnType<typeof startSampler> = () => {};
+  // Set just before the run, once the machine's other runners hear of this one and the sampler starts.
+  let leaveMachine: ReturnType<typeof startSampler> = () => {};
   const onSignal = (signal: NodeJS.Signals) => {
     if (asked) {
       console.log(`run-queue: second ${signal}, ending every running process now`);
-      stopSampler();
+      leaveMachine();
       killActive();
       rmSync(lock, { force: true });
       process.exit(130);
@@ -1435,13 +1436,21 @@ async function main(): Promise<void> {
   let code = 1;
   // True until the run returns: a throw leaves the samples with no asked end, so the next runner names the gap.
   let failed = true;
-  // The machine's load every 30 s while this child runs, in the main checkout's log (runner/src/lib/machine-load.ts).
-  stopSampler = startSampler({
-    mainRoot: mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT,
+  // While this child runs, every 30 s: what it is at, for the machine's other runners (runner/src/lib/machine-runners.ts),
+  // and the machine's load, in the clone's log there (runner/src/lib/machine-load.ts).
+  const mainRoot = mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT;
+  const withdraw = announceRunner({ mainRoot, started: held.lock.started, facts: () => runnerFacts(REPO_ROOT) });
+  const stopSampler = startSampler({
+    mainRoot,
     stories: () => readLock(REPO_ROOT)?.stories ?? [],
+    others: () => otherStories(mainRoot),
     slotsHeld: () => heldHeavySlots(REPO_ROOT),
     onStop: (stop) => deps.log(`run-queue: ${stopLine(stop, new Date())}`),
   });
+  leaveMachine = (failed) => {
+    withdraw();
+    stopSampler(failed);
+  };
   try {
     launchTracking(deps, { env: process.env, resume: args.resume });
     const run = new QueueRun(deps, { resume: args.resume, merged: mergedBefore, defaultCeiling: runCeiling, fired: held.lock.stopAfter ?? null });
@@ -1462,7 +1471,7 @@ async function main(): Promise<void> {
     }
     failed = false;
   } finally {
-    stopSampler(failed);
+    leaveMachine(failed);
     if (code === RELOAD_EXIT) {
       // The launcher holds the lock until the next child takes it, keeping the run's start and the stories merged so far.
       held.handOver(process.ppid);

@@ -552,12 +552,12 @@ async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRa
   // every lint has ended, so the two never overlap: measured with the guard's end record (MEM_GUARD_PEAKS=1), a scoped
   // check of 24 lint jobs and 6 test files held at most 7.0 GB, and the 26 logged on 2026-12-19 (up to 115 test
   // files) at most 7.0 GB, under the free memory a heavy run starts with (heavy-lock.mjs), so they need no further wait.
-  if (lints.length && !(await waitForMemory("a scoped check's lints"))) {
+  if (lints.length && !(await waitForMemory("a scoped check's lints", { root: REPO_ROOT }))) {
     writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; gave up waiting for memory before the lints (HEAVY_MEMORY_WAIT_MS)\n`);
     process.exit(LOW_MEMORY);
   }
   let text = lints.length || !tests.length ? await runJobs(lints, REPO_ROOT, lintJobsAtOnce(wave)) : "";
-  if (tests.length && !(await waitForMemory("a scoped check's tests"))) {
+  if (tests.length && !(await waitForMemory("a scoped check's tests", { root: REPO_ROOT }))) {
     writeFileSync(LAST_LOG, `$ verify --changed: ${pages}; gave up waiting for memory before the tests (HEAVY_MEMORY_WAIT_MS)\n${text}`);
     process.exit(LOW_MEMORY);
   }

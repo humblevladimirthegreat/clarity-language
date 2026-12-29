@@ -1,15 +1,16 @@
 /**
  * Machine load samples: reads memory, swap traffic, OOM kills, load average and the memory of the
  * clone's processes by checkout from `/proc`, records
- * one JSON line per sample in `<main checkout>/tmp/state/machine-load.jsonl`, and names the overload
+ * one JSON line per sample in the clone's own file in the machine's folder (`machineLoadLog`), and names the overload
  * signals a sample trips. The run queue starts the sampler; the machine-load report and the heavy-run
  * history read the log back.
  */
 
-import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, copyFileSync, existsSync, fstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, join } from "node:path";
 import { parseJsonl, readJsonl } from "./jsonl.ts";
+import { cloneName, machineFolder } from "./machine-folder.ts";
 import { checkoutMemory } from "./machine-load-checkouts.ts";
 import type { HeavyRunRecord } from "./machine-load-report.ts";
 import { stopBefore, stopView, type StopView } from "./machine-stops.ts";
@@ -75,6 +76,8 @@ export type LoadSample = {
   load1?: number;
   cores: number;
   stories: string[];
+  /** How many stories the machine's other runners have under way (`otherStories`, runner/src/lib/machine-runners.ts); absent with none. */
+  others?: number;
   slotsHeld: number | null;
   /** Unit worktrees with a process running in them; absent when the sample had no main checkout to scan for. */
   units?: number;
@@ -149,7 +152,8 @@ function readProc(procDir: string, name: string): string | null {
  * rise since `prev` (left out on the first sample, or when `/proc/vmstat` is missing). Never reads
  * `/proc/pressure`. With `mainRoot`, also scans the processes for `units` and `checkoutKb`
  * (machine-load-checkouts.ts). With `minAvailableKb`, the lowest available memory the poll read since the last
- * line, sets `memAvailableMinKb` to the lower of it and this reading. Returns the sample and the state to pass as
+ * line, sets `memAvailableMinKb` to the lower of it and this reading. `others` counts the stories of the machine's
+ * other runners. Returns the sample and the state to pass as
  * `prev` next time.
  */
 export function takeSample(opts: {
@@ -157,6 +161,7 @@ export function takeSample(opts: {
   mainRoot?: string | undefined;
   prev?: SampleState | undefined;
   stories?: string[];
+  others?: number | undefined;
   slotsHeld?: number | null;
   minAvailableKb?: number | undefined;
   now?: Date;
@@ -198,6 +203,7 @@ export function takeSample(opts: {
     ...pick(sample, ["memTotalKb", "memAvailableKb", "memAvailableMinKb", "swapTotalKb", "swapFreeKb", "pswpin", "pswpout", "oomKill", "load1"]),
     cores: sample.cores,
     stories: sample.stories,
+    ...(opts.others ? { others: opts.others } : {}),
     slotsHeld: sample.slotsHeld,
     ...(checkouts && { units: checkouts.units, checkoutKb: checkouts.checkoutKb }),
     overload: sample.overload,
@@ -228,9 +234,35 @@ export function overloadSignals(sample: Partial<LoadSample>): OverloadSignal[] {
 
 // ── The log ──
 
-/** The load log's path under the main checkout: `<mainRoot>/tmp/state/machine-load.jsonl`. */
-export function machineLoadLog(mainRoot: string): string {
-  return join(mainRoot, "tmp", "state", "machine-load.jsonl");
+/**
+ * The load log of the clone whose main checkout is `mainRoot`: a file of its own in the machine's folder, as `env` names
+ * it (`machineFolder`), so that no two runners append to one file or trim it.
+ */
+export function machineLoadLog(mainRoot: string, env: NodeJS.ProcessEnv = process.env): string {
+  return join(machineFolder(mainRoot, env), "machine-load", `${cloneName(mainRoot)}.jsonl`);
+}
+
+/**
+ * Moves the log that a version from before the machine's folder left in the clone to `file`, when nothing is there yet,
+ * so the advice on `parallel` keeps the day it reads.
+ */
+function takeOldLog(mainRoot: string, file: string): void {
+  const old = join(mainRoot, "tmp", "state", "machine-load.jsonl");
+  if (existsSync(file) || !existsSync(old)) return;
+  // A copy, then a rename: the two may be on different filesystems, and a reader never sees half a log.
+  const tmp = `${file}.${process.pid}.tmp`;
+  copyFileSync(old, tmp);
+  renameSync(tmp, file);
+  rmSync(old);
+}
+
+/** Removes the logs of other clones beside `file` that nobody wrote for `SAMPLE_KEEP_DAYS` days before `now`, so each of their samples is one a trim drops. */
+export function dropOldLogs(file: string, now: Date = new Date()): void {
+  const cutoff = now.getTime() - SAMPLE_KEEP_DAYS * 24 * 60 * 60 * 1000;
+  for (const name of readdirSync(dirname(file))) {
+    const other = join(dirname(file), name);
+    if (other !== file && (statSync(other, { throwIfNoEntry: false })?.mtimeMs ?? cutoff) < cutoff) rmSync(other, { force: true });
+  }
 }
 
 /** `record`, a line of the log `file`, as a sample; throws when it has no time `t`. */
@@ -303,11 +335,13 @@ export function loadStatusLine(sample: LoadSample): string {
 // ── The sampler ──
 
 /**
- * Starts sampling into `file` (by default the main checkout's log, `machineLoadLog(mainRoot)`): trims the log to its last `SAMPLE_KEEP_DAYS` days, takes a sample at
+ * Starts sampling into `file` (by default the clone's own log in the machine's folder, `machineLoadLog(mainRoot)`, which takes over
+ * the log an older version left in the clone): trims the log to its last `SAMPLE_KEEP_DAYS` days, takes a sample at
  * once and then every `intervalMs` (on an `unref`'d timer, so it never keeps the process alive),
  * appends each as a line, and trims again once an hour. Between lines it reads `/proc/meminfo` every `pollMs`
  * (`MEMORY_POLL_MS`), and each line holds the lowest available memory read since the last (`memAvailableMinKb`). A failed sample or trim is skipped, never
- * thrown. With `mainRoot`, each sample also holds the clone's memory by checkout. `onStop` hears of each stop with a
+ * thrown. With `mainRoot`, each sample also holds the clone's memory by checkout. `others` counts the stories of the machine's other
+ * runners as each sample is taken. `onStop` hears of each stop with a
  * story under way as the sample after it is taken (`stopBefore`), one before this sampler started included. Returns a
  * function that takes one last sample, `ended` unless its caller failed, and stops the sampler.
  */
@@ -316,6 +350,7 @@ export function startSampler(opts: {
   pollMs?: number;
   procDir?: string | undefined;
   stories: () => string[];
+  others?: () => number;
   slotsHeld: () => number | null;
   onStop?: (stop: StopView) => void;
 } & ({ file: string; mainRoot?: string | undefined } | { file?: undefined; mainRoot: string })): (failed?: boolean) => void {
@@ -330,6 +365,11 @@ export function startSampler(opts: {
   /** The line before the next one: at first the log's last, read before the first trim can drop it. */
   let before: LoadSample | null = null;
   try {
+    mkdirSync(dirname(file), { recursive: true });
+    if (opts.file === undefined) takeOldLog(opts.mainRoot!, file);
+  } catch { // fallback: optional data, the sampler never stops its caller; the appends then fail quietly too, or an older log stays where it is
+  }
+  try {
     before = latestSample(file);
   } catch { // fallback: optional data, the sampler never stops its caller; a stop before this start then goes unsaid
   }
@@ -337,6 +377,7 @@ export function startSampler(opts: {
   const trim = () => {
     try {
       trimSamples(file);
+      if (opts.file === undefined) dropOldLogs(file);
     } catch { // fallback: optional data, the sampler never stops its caller; a failed trim leaves the log longer, and the next hour tries again
     }
     lastTrim = Date.now();
@@ -345,7 +386,7 @@ export function startSampler(opts: {
   const tick = (ended = false) => {
     try {
       if (Date.now() - lastTrim >= TRIM_EVERY_MS) trim();
-      const taken = takeSample({ procDir, mainRoot, prev, stories: opts.stories(), slotsHeld: opts.slotsHeld(), minAvailableKb: lowest });
+      const taken = takeSample({ procDir, mainRoot, prev, stories: opts.stories(), others: opts.others?.(), slotsHeld: opts.slotsHeld(), minAvailableKb: lowest });
       prev = taken.state;
       lowest = undefined;
       const sample: LoadSample = ended ? { ...taken.sample, ended } : taken.sample;
@@ -357,10 +398,6 @@ export function startSampler(opts: {
     }
   };
 
-  try {
-    mkdirSync(dirname(file), { recursive: true });
-  } catch { // fallback: optional data, the sampler never stops its caller; the appends then fail quietly too
-  }
   const poll = () => {
     try {
       const text = readProc(procDir ?? "/proc", "meminfo");

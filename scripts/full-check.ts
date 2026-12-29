@@ -64,7 +64,7 @@ function lastResults(root: string): CheckResult[] {
   return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as { checks: CheckResult[] }).checks : [];
 }
 
-const memory: RunDeps["memory"] = (step) => waitForMemory(step);
+const memory: RunDeps["memory"] = (step) => waitForMemory(step, { root: REPO_ROOT });
 
 /**
  * Runs `checks` over the checkout at `root`, printing each one's line as it ends, and keeps the results and the

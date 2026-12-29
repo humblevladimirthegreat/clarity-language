@@ -18,7 +18,7 @@ import { runnerStatus, runnerLine } from "./runner-status.ts";
 /**
  * What `migrate --write` compares before and after: the lines of `next --explain`, `next --count 10`, `refine` and the
  * runner's `--status` for the checkout at `root`, read through its store with `at` as the clock. The status is the
- * backlog's lines and the runner's line without the machine load, which another process samples meanwhile. Throws
+ * backlog's lines and the runner's line without the machine load and the machine's other runners, which other processes write meanwhile. Throws
  * the store's error when a record does not parse. A `git` that is not the real one also runs the status's own git,
  * which with the real one keeps each reader's default.
  */
@@ -31,7 +31,7 @@ export function migrationViews(path: string, at: Date, env: NodeJS.ProcessEnv = 
     "next --explain": nextLines(backlog, true),
     "next --count 10": queueLines(backlog, { explain: false, count: 10, slots: false, parallel: null }),
     refine: refineReport(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH)), git),
-    "the runner's --status": [...statusLines(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH))), ...runnerLine({ ...status, load: null }, at).split("\n")],
+    "the runner's --status": [...statusLines(backlog, join(root, relative(REPO_ROOT, LEDGER_PATH))), ...runnerLine({ ...status, load: null, otherRunners: [] }, at).split("\n")],
   };
 }
 

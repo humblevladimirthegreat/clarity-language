@@ -102,6 +102,7 @@ In the root of a Git repository, which may be empty, on the branch that stories 
 | `hooks.longScripts` | none | the npm scripts that take minutes, beside `test`: the runner's hook lets no subagent but the phase owner chain two of them in one call |
 | `hooks.wholePages` | none | the project's agents that may read a long page whole, beside the phase owner |
 | `checks` | `checks.full` is required | [the checks](#checks) |
+| `machine.folder` | `story-runner` in `$XDG_STATE_HOME`, else in `~/.local/state` | the folder through which the projects on a machine [share its limits](slots.md#one-machine): an absolute path, or one from `~/`. It is read from the main checkout |
 | `report.queries` | none | the commands that only look something up, for the token report and the runner's page: each an npm script by its name or a script file by its path, with the words that must follow it, if any |
 | `report.probes` | none | the commands that try one case, written the same way |
 | `report.checks` | none | the commands that run a check, beside `build`, `verify`, `test` and each `lint` |

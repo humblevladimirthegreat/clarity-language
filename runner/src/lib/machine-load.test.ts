@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 
 import {
@@ -116,8 +116,20 @@ describe("the log", () => {
   beforeEach(makeDir);
   afterEach(removeDir);
 
-  it("lives in the main checkout's tmp/state", () => {
-    assert.equal(machineLoadLog("/repo"), "/repo/tmp/state/machine-load.jsonl");
+  it("lives in the machine's folder, a file for each clone, named for its project", () => {
+    const [acme, other] = [join(dir, "acme"), join(dir, "other")];
+    mkdirSync(join(acme, ".runner"), { recursive: true });
+    mkdirSync(other);
+    writeFileSync(join(acme, ".runner", "project.json"), JSON.stringify({ name: "acme app" }));
+    const [log, second] = [acme, other].map((root) => machineLoadLog(root, { STORY_RUNNER_MACHINE: "/machine" })) as [string, string];
+    assert.match(log, /^\/machine\/machine-load\/acme-app-[0-9a-f]{8}\.jsonl$/);
+    assert.match(second, /^\/machine\/machine-load\/other-[0-9a-f]{8}\.jsonl$/);
+    // Another clone at the same path, as a second container has it, is another folder.
+    const before = machineLoadLog(other, { STORY_RUNNER_MACHINE: "/machine" });
+    mkdirSync(join(dir, "new"));
+    rmSync(other, { recursive: true });
+    renameSync(join(dir, "new"), other);
+    assert.notEqual(machineLoadLog(other, { STORY_RUNNER_MACHINE: "/machine" }), before);
   });
 
   it("trimming keeps only the last 7 days", () => {
@@ -185,6 +197,34 @@ describe("startSampler", () => {
     assert.deepEqual(samples.map((s) => s.ended), [...Array<undefined>(count - 1).fill(undefined), true]);
     await new Promise((resolve) => setTimeout(resolve, 80));
     assert.equal(readFileSync(file, "utf8").trim().split("\n").length, count);
+  });
+
+  it("takes over the log an older version left in the clone, counts the other runners' stories, and drops another clone's log that nobody writes any more", () => {
+    // Its settings name a folder of the test's own, for a run with no STORY_RUNNER_MACHINE to keep it out of the machine's.
+    mkdirSync(join(dir, ".runner"));
+    writeFileSync(join(dir, ".runner", "project.json"), JSON.stringify({ machine: { folder: join(dir, "machine") } }));
+    const file = machineLoadLog(dir);
+    const old =join(dir, "tmp", "state", "machine-load.jsonl");
+    mkdirSync(dirname(old), { recursive: true });
+    writeFileSync(old, `${JSON.stringify({ ...calm, t: new Date(Date.now() - 60_000).toISOString() })}\n`);
+    mkdirSync(dirname(file), { recursive: true });
+    const [gone, kept] = [`${file}.gone.jsonl`, `${file}.kept.jsonl`];
+    for (const [name, days] of [[gone, 8], [kept, 6]] as const) {
+      writeFileSync(name, "");
+      const at = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+      utimesSync(name, at, at);
+    }
+    try {
+      let others = 3;
+      const stop = startSampler({ mainRoot: dir, procDir: procFixture({ meminfo: MEMINFO }), stories: () => [], others: () => others, slotsHeld: () => null });
+      others = 0;
+      stop();
+      assert.deepEqual(readSamples(file).map((s) => [s.memAvailableKb, s.others]), [[20_000_000, undefined], [20_000_000, 3], [20_000_000, undefined]]);
+      assert.equal(existsSync(old), false);
+      assert.deepEqual(readdirSync(dirname(file)).filter((name) => name.startsWith(basename(file))).sort(), [basename(file), basename(kept)]);
+    } finally {
+      for (const name of [file, gone, kept]) rmSync(name, { force: true });
+    }
   });
 
   it("polls memory between lines and writes the lowest reading since the last line, which trips memory", () => {

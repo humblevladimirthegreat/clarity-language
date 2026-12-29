@@ -3,7 +3,7 @@
  * guard's stops, or from the mark the runner card's "measure from now" sets: the card's `parallel`, `by stories` and
  * `heavy` rows (runner/docs/slots.md#overload). Pure: the caller reads the logs and the mark.
  */
-import { duration, gb, percent, percentile, weight, type HeavyRunRecord, type LoadSample } from "./machine-load-report.ts";
+import { duration, gb, meanOthers, othersText, percent, percentile, weight, type HeavyRunRecord, type LoadSample } from "./machine-load-report.ts";
 import type { GuardRecord } from "./mem-guard.mjs";
 
 /** How far back the advice reads. */
@@ -25,7 +25,8 @@ export const ADVICE_MIN_AVAILABLE_KB = 8 * 1024 * 1024;
 export const ADVICE_MIN_HELD_SECONDS = 30 * 60;
 
 /**
- * Share of the heavy slots' time, scaled to one more story (`busy × (parallel + 1) / parallel`), at or above which the
+ * Share of the heavy slots' time, scaled to one more story (`busy × (all + 1) / all`, `all` the stories under way on
+ * the machine, those of its other runners among them), at or above which the
  * advice holds rather than raises: past it the slot queue's waits grow faster than the stories it adds.
  */
 export const ADVICE_MAX_SLOT_BUSY = 0.75;
@@ -55,6 +56,8 @@ const TIMED_OUT_EXIT = 124;
 /** The time at one number of stories under way, and how the machine fared in it. */
 export type StoriesRow = {
   stories: number;
+  /** The stories of the machine's other runners in that time, on average (`meanOthers`). */
+  others: number;
   /** Seconds the samples stand for. */
   seconds: number;
   /** Share of those seconds whose sample tripped any signal. */
@@ -169,7 +172,7 @@ export function parallelAdvice(samples: readonly LoadSample[], runs: readonly He
  */
 function verdictOf(current: StoriesRow | null, heavy: HeavyStats, parallel: number, window: string): { verdict: Verdict; reason: string } {
   if (parallel === 0) return { verdict: "hold", reason: "parallel 0 starts no story, so there is nothing to lower" };
-  const at = `at ${parallel} ${parallel === 1 ? "story" : "stories"}`;
+  const at = `at ${parallel} ${parallel === 1 ? "story" : "stories"}${othersText(current?.others ?? 0)}`;
   if (current && (current.memorySamples > 0 || current.oomKills > 0 || current.guardStops > 0)) {
     return { verdict: "lower", reason: `${signalParts(current).join(", ")} ${at} ${window}` };
   }
@@ -187,7 +190,9 @@ function verdictOf(current: StoriesRow | null, heavy: HeavyStats, parallel: numb
     return { verdict: "hold", reason: `${summary}, but ${memory} ${floorKb === null ? "not measured" : gb(floorKb)}, under ${gb(ADVICE_MIN_AVAILABLE_KB)}` };
   }
   if (parallel >= PARALLEL_MAX) return { verdict: "hold", reason: `${summary}; ${PARALLEL_MAX} is the most parallel takes` };
-  const busyNext = (current.slotBusy * (parallel + 1)) / parallel;
+  // The machine's slots are every project's, so what holds them is every project's stories.
+  const all = parallel + current.others;
+  const busyNext = (current.slotBusy * (all + 1)) / all;
   const queue = [
     busyNext >= ADVICE_MAX_SLOT_BUSY ? `heavy slots busy ${percent(current.slotBusy)}, about ${percent(busyNext)} at ${parallel + 1} (limit ${percent(ADVICE_MAX_SLOT_BUSY)})` : "",
     current.waitRuns >= ADVICE_MIN_WAIT_RUNS && current.waitP90Ms >= ADVICE_MAX_WAIT_P90_MS ? `heavy wait p90 ${duration(current.waitP90Ms)} (limit ${duration(ADVICE_MAX_WAIT_P90_MS)})` : "",
@@ -202,9 +207,10 @@ function verdictOf(current: StoriesRow | null, heavy: HeavyStats, parallel: numb
  */
 function idleText(idle: StoriesRow | null, window: string): string {
   if (idle === null || idle.seconds === 0) return `no story under way: no time measured ${window}`;
+  const others = othersText(idle.others);
   const memory = `available memory p10 ${idle.availableP10Kb === null ? "not measured" : gb(idle.availableP10Kb)}`;
   const parts = [`${duration(idle.seconds * 1000)} ${window}`, `${percent(idle.overShare)} overloaded${overloadDetail(idle)}`, ...signalParts(idle), memory];
-  return `no story under way: ${parts.join(", ")}`;
+  return `no story under way${others}: ${parts.join(", ")}`;
 }
 
 /** A row's memory signals, OOM kills and memory guard stops, those it has: `2 memory signals`, `1 OOM kill`, `1 guard stop`. */
@@ -234,7 +240,7 @@ function moreSlotsText(row: StoriesRow, slots: number): string {
   if (row.heldAvailableP10Kb === null || row.heldAvailableP50Kb === null || row.freeAvailableP50Kb === null) return "";
   const left = row.heldAvailableP10Kb - Math.max(0, row.freeAvailableP50Kb - row.heldAvailableP50Kb);
   const fits = left >= ADVICE_MIN_AVAILABLE_KB;
-  return `; ${slots + 1} heavy slots would leave about ${gb(Math.max(0, left))}, ${fits ? "so raise HEAVY_SLOTS instead" : `under ${gb(ADVICE_MIN_AVAILABLE_KB)}`}`;
+  return `; ${slots + 1} heavy slots would leave about ${gb(Math.max(0, left))}, ${fits ? "so raise the machine's heavySlots instead" : `under ${gb(ADVICE_MIN_AVAILABLE_KB)}`}`;
 }
 
 /** The runs at the latest run's `HEAVY_SLOTS`, as `heavyStats` counts them. */
@@ -273,6 +279,7 @@ function storiesRows(samples: readonly LoadSample[], runs: readonly HeavyRunReco
     const runWaits = (waits.get(stories) ?? []).sort((a, b) => a - b);
     return {
       stories,
+      others: meanOthers(group),
       seconds,
       overShare: seconds === 0 ? 0 : secondsOf(group.filter((s) => s.overload?.length)) / seconds,
       memorySamples: group.filter(memoryShort).length,

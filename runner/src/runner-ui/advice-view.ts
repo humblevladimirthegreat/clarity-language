@@ -8,7 +8,7 @@ import { DASH, span } from "./done-view.ts";
 
 /** The table's column heads and the title each shows on hover. */
 export const ADVICE_HEADS: readonly (readonly [string, string])[] = [
-  ["stories", "Stories under way at once"],
+  ["stories", "Stories under way at once; after a +, the stories of the machine's other runners beside them, on average"],
   ["time", "How long the runner ran with that many stories under way, in the window"],
   ["overloaded", "Share of that time whose load sample tripped a signal (memory, swap-in, load, OOM), with the samples that tripped a memory signal and the jobs the memory guard stopped"],
   ["heavy busy", "Share of that time the heavy-build slots were held"],
@@ -20,6 +20,12 @@ export type AdviceRowView = NonNullable<StatusBody["load"]>["advice"]["rows"][nu
 
 /** One line of the table: its cells in `ADVICE_HEADS`' order, and whether it is the current `parallel`. */
 export type AdviceLine = { cells: string[]; current: boolean };
+
+/** ` +1.5` for that many stories of the machine's other runners, on average; empty when they round to none. */
+function othersCell(others: number): string {
+  const shown = Math.round(others * 10) / 10;
+  return shown === 0 ? "" : ` +${shown}`;
+}
 
 /** A share as a whole percent: `41%`. */
 function percent(share: number): string {
@@ -38,7 +44,7 @@ export function adviceLines(rows: readonly AdviceRowView[], parallel: number): A
       stories: row.stories,
       current: row.stories === parallel,
       cells: [
-        String(row.stories),
+        `${row.stories}${othersCell(row.others)}`,
         measured ? span(row.seconds * 1000) : DASH,
         measured ? `${percent(row.overShare)}${memory}` : DASH,
         measured ? percent(row.slotBusy) : DASH,
