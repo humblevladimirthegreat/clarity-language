@@ -61,6 +61,8 @@ Not gaps either: comments (the `#` lines of `src/interpret/fixtures/*.txt` and o
    **Class:** review later.
    **Recommendation (medium):** (a). A bold `-l` on a grammar page is always the word ending, as one in a link's text is, and a learner then reads the right letter.
 
+   **User decision (2026-12-29):** (a). A bold `-l` on a grammar page is always the word ending, as one in a link's text is, and a learner then reads the right letter.
+
 ## Definition of Done
 
 - The three lines of gap 1 build the word from its job (`onEnding`, `src/forms/word-endings.ts`), and `lint form literals` fails on an ending written after a root in a `.vue` template, and on one that a template's gap chooses (`${named ? 'n' : 'l'}`), each with a test.
