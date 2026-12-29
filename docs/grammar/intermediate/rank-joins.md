@@ -27,8 +27,8 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #rank-joins: 1 interpreter class, 18 grammar row cites (src/grammar/)
-- #invert-u-stacks: 2 construction homes, 2 interpreter classes, 2 frame keys, 42 grammar row cites (src/grammar/)
-- #route-ao: 1 construction home, 1 interpreter class, 12 grammar row cites (src/grammar/)
+- #invert-u-stacks: 2 construction homes, 2 interpreter classes, 2 frame keys, 42 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #route-ao: 1 construction home, 1 interpreter class, 12 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #rank-single-standalone: 20 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- rank-joins.md
