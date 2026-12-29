@@ -14,7 +14,7 @@
     "engine"
   ],
   "kind": "ruling",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Settles what a hook, a joined group and a place say of the things beside them, where a page and an engine differ, and whether an exact form says its looser twin.
@@ -132,3 +132,5 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run build`
 - `npm test`
 - `npm run verify -- --changed`
+
+**Audit:** moved to review: decision 1 has `zalazun hegalom blral vowurol.` parse, which goes against `D-10` of `design-decisions.md` (`blral` in the `/b/` of any `/th/` or `/h/` word outside its list "is not a sentence", since a bare *later* dates an event without saying how you know it), so that line is of the blocking class (`decisions.md#decision-classes`, *Contradiction*), the user's at any confidence in this epic. Its probes reproduce.
