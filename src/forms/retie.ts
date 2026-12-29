@@ -502,7 +502,8 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
 
   const prose = (text: string, index: number): string => {
     listBareWords(text, ctx, index, lines);
-    return respellQuoted(text, ctx, index, changes, lines);
+    const elided = text.replace(/(?<=\*)…[a-z]+(?=\*)/g, (word, at: number) => respellWords(word, ctx, index + at, changes, lines));
+    return respellQuoted(elided, ctx, index, changes, lines);
   };
   const respelled = transformMarkdown(input, 0, code, prose, { summaries: true, htmlCode: true });
   // A syllable hint and an IPA copy a word's letters, so they follow it. A respelling moves no line, so each is placed by its line.

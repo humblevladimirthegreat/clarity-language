@@ -16,10 +16,10 @@ import { oldNameLabels, respellNameLabels } from "../../src/forms/name-labels.js
 import { extractMorphPairs } from "../../src/lint/morph-gloss-docs.js";
 import { memberJob } from "../../src/forms/set-jobs.js";
 import { ENDING } from "../../src/grammar/jobs.generated.js";
-import { respellLinkEndings } from "../../src/forms/bare-endings.js";
+import { endingMoves, endingsAlone, respellPageEndings } from "../../src/forms/bare-endings.js";
 import { onEnding } from "../../src/forms/word-endings.js";
 import { RETIE_DATA_FILES, respellDataCsv } from "../../src/forms/retie-data.js";
-import { followNamesInPage, formsRetieContext, listOldNameLabels, mapProblems, nameMoves, respellMarkdownForms, type FormsRetieChange, type FormsRetieContext, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
+import { followNamesInPage, formsRetieContext, listOldNameLabels, mapProblems, nameMoves, respellMarkdownForms, type FormsRetieChange, type FormsRetieContext, type FormsRetieLevel, type FormsRetieLine, type FormsRetieResult } from "../../src/forms/retie.js";
 import { quotesOf } from "../../src/forms/moved-text.js";
 import { isTestFile, respellSourceForms, respellTextForms } from "../../src/forms/retie-source.js";
 import { WitnessRecord } from "../../src/forms/witness.js";
@@ -181,8 +181,8 @@ export type FormsRetieOut = { log: (line: string) => void; warn: (line: string) 
 /** A text the walk read, before and after, with its respellings and the lines the dry run names for someone to weigh. */
 export type FormsWalkText = { file: string; before: string; after: string; changes: readonly { from: string; to: string }[]; named: ReadonlySet<number> };
 
-/** Lines (`file:line  words  text`) where an old word still stands: beside a respelling, on a line left whole, and those whose old words are all spelled as English. */
-export type FormsLeftovers = { changed: string[]; whole: string[]; english: string[] };
+/** Lines (`file:line  words  text`) where an old word still stands: beside a respelling, on a line left whole, those whose old words are all spelled as English, and those where an old ending stands alone. */
+export type FormsLeftovers = { changed: string[]; whole: string[]; english: string[]; endings: string[] };
 
 /** A source file with all but its string literals blanked, and their escapes; any other text without its HTML comments. Lines keep their numbers. */
 function readableText(file: string, text: string): string {
@@ -198,17 +198,24 @@ function readableText(file: string, text: string): string {
 /**
  * The old words a respelling leaves standing that no line of the dry run names. The run's own word respellings are the
  * dictionary, with a name's gloss label by `named`, the move of its ending (`z-←Azozon`), whether or not any word spells
- * the name. Words are compared by their place in the line, so one that another word moved onto is not a leftover.
+ * the name. Words are compared by their place in the line, so one that another word moved onto is not a leftover. An
+ * ending of `endings`, old to new, that stands with no word (`-l`, `"l"`, after a template's gap) is compared so too.
  */
-export function formsLeftovers(texts: readonly FormsWalkText[], english: ReadonlySet<string>, named?: { from: string; to: string }): FormsLeftovers {
+export function formsLeftovers(texts: readonly FormsWalkText[], english: ReadonlySet<string>, named?: { from: string; to: string }, endings: ReadonlyMap<string, string> = new Map()): FormsLeftovers {
   const moves = new Map(texts.flatMap(({ changes }) => changes.map(({ from, to }) => [from.toLowerCase(), to.toLowerCase()] as const)).filter(([from, to]) => from !== to && /^[a-z]{2,}$/.test(from)));
   const wordsOf = (line: string): string[] => line.toLowerCase().match(/[a-z]+/g) ?? [];
-  const found: FormsLeftovers = { changed: [], whole: [], english: [] };
+  const found: FormsLeftovers = { changed: [], whole: [], english: [], endings: [] };
   for (const { file, before, after, named: listed } of texts) {
     const old = readableText(file, before).split("\n");
     const written = after.split("\n");
+    const spelled = new Set([...endings].flat());
+    const isCode = /\.(?:[mc]?ts|vue)$/.test(file);
+    const [stoodAlone, alone] = [before, after].map((text) => endingsAlone(text, readableText(file, text), spelled, isCode)) as [string[][], string[][]];
     for (const [at, line] of readableText(file, after).split("\n").entries()) {
       if (listed.has(at + 1)) continue;
+      const [had, has] = [stoodAlone[at] ?? [], alone[at] ?? []]; // fallback: a respelling that added a line
+      const kept = has.filter((ending, k) => endings.has(ending) && (had.length === has.length ? had[k] === ending : had.includes(ending)));
+      if (kept.length > 0) found.endings.push(`${relative(REPO_ROOT, file)}:${at + 1}  ${[...new Set(kept)].join(" ")}  ${written[at]!.trim().slice(0, 200)}`);
       const [was, now] = [wordsOf(old[at] ?? ""), wordsOf(line)];
       const stood = now.filter((word, k) => moves.has(word) && (was.length === now.length ? was[k] === word : !was.some((from) => moves.get(from) === word)));
       const labels = named ? oldNameLabels(line, named.from, named.to, NOT_NAMES).map(({ label }) => label.toLowerCase()) : [];
@@ -223,9 +230,9 @@ export function formsLeftovers(texts: readonly FormsWalkText[], english: Readonl
 }
 
 /** Prints each group's count and the files with the most lines, and saves the lines. */
-function reportLeftovers({ changed, whole, english }: FormsLeftovers): void {
+function reportLeftovers({ changed, whole, english, endings }: FormsLeftovers): void {
   const log = join(REPO_ROOT, "tmp", "logs", "retie-leftovers.txt");
-  const groups = [["on lines the retie changed", changed], ["on lines it left whole", whole], ["spelled as English (only in the saved list)", english]] as const;
+  const groups = [["on lines the retie changed", changed], ["on lines it left whole", whole], ["spelled as English (only in the saved list)", english], ["that is an ending alone", endings]] as const;
   for (const [title, lines] of groups) {
     console.log(`${lines.length} lines with an old word ${title}`);
     if (lines === english) continue;
@@ -239,7 +246,7 @@ function reportLeftovers({ changed, whole, english }: FormsLeftovers): void {
 }
 
 /** What a map respells over some inputs, nothing written: each file's new text, the respellings in them, the heading ids they move, the lines by weight, and each page, source and text file as read (not the inventories in `data/`, which the edit itself respelled). */
-export type FormsWalk = { texts: FormsWalkText[]; english: ReadonlySet<string>; written: { file: string; text: string }[]; respellings: number; idMoves: Map<string, string>; reviews: number; warnings: number; blocking: number };
+export type FormsWalk = { texts: FormsWalkText[]; english: ReadonlySet<string>; endings: ReadonlyMap<string, string>; written: { file: string; text: string }[]; respellings: number; idMoves: Map<string, string>; reviews: number; warnings: number; blocking: number };
 
 /**
  * Reads every input under `map` and respells it, writing nothing: the pages and fixtures, the Claritish keyword forms,
@@ -287,9 +294,9 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
   const pages = inputs.markdownFiles.map((file) => {
     const raw = readFileSync(file, "utf8");
     const page = fixtures.has(file) ? fixtureToMarkdown(raw) : raw;
-    const links: FormsRetieChange[] = [];
-    const result = respellMarkdownForms(respellLinkEndings(page, ctx, links), ctx, wordsSeen);
-    return { file, raw, page, result: { ...result, changes: [...links, ...result.changes] } };
+    const own: { changes: FormsRetieChange[]; lines: FormsRetieLine[] } = { changes: [], lines: [] };
+    const result = respellMarkdownForms(fixtures.has(file) ? page : respellPageEndings(page, ctx, own.changes, own.lines), ctx, wordsSeen);
+    return { file, raw, page, result: { ...result, changes: [...own.changes, ...result.changes], lines: [...own.lines, ...result.lines] } };
   });
   // A name's English moves with the name's word, whichever page spells it.
   const names = nameMoves(pages.flatMap(({ result }) => result.changes), ctx);
@@ -341,21 +348,23 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
     if (result.changes.length > 0) written.push({ file, text: result.text });
   }
 
-  // Source literals: row witnesses under src/grammar/, sample fillers, tests, JSON. The rows come first, since a test may
-  // quote a row's message or repeat a wrong form its witness shows, and a row's quote moves with the page.
+  // Source literals: row witnesses under src/grammar/, sample fillers, tests, JSON. The rows come first and the tests last,
+  // since a test may quote a message, a row's or the code's, or repeat a wrong form a row's witness shows, and a row's
+  // quote moves with the page.
   const page = pageQuotes(respelledPages, idMoves);
   const messages: { before: string; after: string }[] = [];
   const witnesses = new WitnessRecord();
   const isRow = (file: string): boolean => rel(file).startsWith("src/grammar/") && !isTestFile(file);
-  for (const rows of [true, false]) {
+  const passOf = (file: string): number => (isRow(file) ? 0 : isTestFile(file) ? 2 : 1);
+  for (const pass of [0, 1, 2]) {
     const message = quotesOf(messages);
     for (const file of inputs.sourceFiles) {
-      if (isRow(file) !== rows || GENERATED_RE.test(file) || FORMS_SOURCE_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`))) continue;
+      if (passOf(file) !== pass || GENERATED_RE.test(file) || FORMS_SOURCE_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`))) continue;
       const original = readFileSync(file, "utf8");
       if (FORMS_RETIE_SKIP_RE.test(original)) continue;
       const result = respellSourceForms(original, file, ctx, names, { page, message, witnesses: witnesses.moves });
       messages.push(...result.messages);
-      if (rows) witnesses.addAll(result.witnesses);
+      if (pass === 0) witnesses.addAll(result.witnesses);
       report(file, original, result);
       keep(file, original, result.text, original, result);
       if (result.text !== original) written.push({ file, text: result.text });
@@ -368,7 +377,7 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
     keep(file, original, result.text, original, result);
     if (result.text !== original) written.push({ file, text: result.text });
   }
-  return { texts, english: ctx.english, written, respellings: total, idMoves, reviews, warnings, blocking };
+  return { texts, english: ctx.english, endings: endingMoves(ctx), written, respellings: total, idMoves, reviews, warnings, blocking };
 }
 
 /** Runs the closed-form retie; throws (exit 1) on `--write` with a blocking line and no `--force`, or a map already applied. */
@@ -399,8 +408,8 @@ export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieI
 
   if (options.leftovers) {
     const quiet = (): void => {};
-    const { texts, english } = await walkForms(map, inputs, { log: quiet, warn: quiet, error: console.error });
-    reportLeftovers(formsLeftovers(texts, english, namedMove(map)));
+    const { texts, english, endings } = await walkForms(map, inputs, { log: quiet, warn: quiet, error: console.error });
+    reportLeftovers(formsLeftovers(texts, english, namedMove(map), endings));
     return;
   }
   const walk = await walkForms(map, inputs, console);

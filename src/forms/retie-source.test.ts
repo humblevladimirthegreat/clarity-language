@@ -434,6 +434,27 @@ describe("respellSourceForms on text that repeats a form elsewhere", () => {
     moves("src/x.test.ts", [[count, count]]);
   });
 
+  it("moves a bare ending in the product's messages, a title of a file with no Ageben and a row's own English, and lists one in a tool's text", () => {
+    const refuse = (ending: string): string => `throw noRule("a hook on -${ending} that names a clause, or close the list (-${ending})");`;
+    moves("src/x.ts", [[refuse(CONCRETE), refuse(NAMED)], [`f(["wc", "-${CONCRETE}"], "count with wc -${CONCRETE} first");`, `f(["wc", "-${CONCRETE}"], "count with wc -${CONCRETE} first");`]]);
+    const title = (ending: string): string => `it("makes a name of a hook on -${ending}", () => {});`;
+    moves("src/x.test.ts", [[title(CONCRETE), title(NAMED)]]);
+    const feature = (ending: string): string => `const a = { feature: "a root + -${ending} + a hook" };`;
+    moves("src/grammar/x.ts", [[feature(CONCRETE), feature(NAMED)]]);
+    const tool = `const key = "\`-${CONCRETE}|m|n\`: one of these endings";`;
+    const { text, lines } = respellSourceForms(tool, "scripts/x.ts", ctx);
+    assert.equal(text, tool);
+    assert.ok(lines.some((line) => line.text === `-${CONCRETE}`));
+  });
+
+  it("moves a test's quote of a message of the code with the message", () => {
+    const message = (ending: string): string => `: an open list, or close it (-${ending})`;
+    const { messages } = respellSourceForms(`const say = (id: string) => \`\${id}${message(CONCRETE)}\`;`, "src/x.ts", ctx);
+    assert.deepEqual(messages, [{ before: message(CONCRETE), after: message(NAMED) }]);
+    const quote = (ending: string): string => `assert.equal(said, "an open list, or close it (-${ending})");`;
+    moves("src/x.test.ts", [[quote(CONCRETE), quote(NAMED)]], NAMES, { page: () => undefined, message: quotesOf(messages) });
+  });
+
   it("lists an ending after a payload in a test, though the literal is one word", () => {
     const { text, lines } = respellSourceForms(`assert.equal(isWord("z<Sam>${NAMED}"), true);\nassert.equal(isWord("z<Sam>"), "${before("«zazozon»")}");`, "src/x.test.ts", ctx);
     assert.ok(text.includes(`"z<Sam>${NAMED}"`));

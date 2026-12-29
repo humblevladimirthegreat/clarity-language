@@ -159,7 +159,7 @@ describe("classify", () => {
       [`v${onEnding(CLOSED.map, ENDING.concrete)}ul`, "unknown"],
       [onEnding(`z${CLOSED.hibiscus}`, ENDING.concrete), 'ordinary "hibiscus"'],
       // No hook compound on a left piece that is not a dictionary root; an unlisted left root still fuses a productive one.
-      [`z${onEnding(vcv, ENDING.concrete)}ol`, 'ordinary "bronze"'],
+      [onEnding(`z${vcv}lo`, ENDING.concrete), 'ordinary "bronze"'],
       ["veruvolul", 'ordinary "run-leave" hook eruvolul+ul unlisted'],
       // An ordinary compound glosses both roots.
       [onEnding(`z${rootOf("sushi")}x${rootOf("coffee")}`, ENDING.named), 'ordinary "sushi · coffee"'],

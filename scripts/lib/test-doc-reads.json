@@ -2142,7 +2142,7 @@
     "tracked": true
   },
   "scripts/lib/retie-forms.test.ts": {
-    "hash": "7426284f6480",
+    "hash": "bc615bef413e",
     "reads": [
       ".runner/project.json",
       "package.json",
@@ -4507,7 +4507,7 @@
     "tracked": true
   },
   "src/forms/retie-source.test.ts": {
-    "hash": "8909fab94c1c",
+    "hash": "5870fcb3e0e8",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -4521,7 +4521,7 @@
     "tracked": true
   },
   "src/forms/retie.test.ts": {
-    "hash": "ba8f85629f61",
+    "hash": "488ea8882762",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -9398,7 +9398,7 @@
     "tracked": true
   },
   "src/parse/classify.test.ts": {
-    "hash": "710dc9272612",
+    "hash": "fb45c4670a1f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
