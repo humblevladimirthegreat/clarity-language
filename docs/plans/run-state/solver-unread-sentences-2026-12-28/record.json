@@ -41,7 +41,6 @@
         ],
         "takenUp": "2026-12-28T21:45:17.935Z",
         "stops": 1,
-        "place": "rebasing",
         "phases": [
           "1",
           "2"
@@ -58,11 +57,7 @@
             "usd": 7.34,
             "model": "opus"
           }
-        ],
-        "stop": {
-          "reason": "git rebase main failed (dirty): error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them.",
-          "at": "2026-12-28T22:58:50.689Z"
-        }
+        ]
       },
       "priority": {
         "value": 4,
@@ -75,5 +70,33 @@
     }
   },
   "epics": {},
-  "events": []
+  "events": [
+    {
+      "seq": 1,
+      "at": "2026-12-29T01:40:24.761Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "solver-unread-sentences-2026-12-28"
+      },
+      "command": {
+        "kind": "stop-cleared",
+        "id": "solver-unread-sentences-2026-12-28"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-29T01:40:24.766Z",
+      "by": "runner",
+      "subject": {
+        "kind": "story",
+        "id": "solver-unread-sentences-2026-12-28"
+      },
+      "command": {
+        "kind": "moved",
+        "id": "solver-unread-sentences-2026-12-28",
+        "event": "restart"
+      }
+    }
+  ]
 }
