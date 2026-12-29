@@ -1,16 +1,16 @@
 # Handoff: runner-changes-anywhere
 
-**Status:** IN PROGRESS, 2026-12-29, phase 5 done: C6 and C7a. Parked on the push of the runner's part.
-**Landable cut:** C7a: D1, D2a, D2b, D3, D4, D5, D6, D7, D8, D9, D10 and D11 hold through it; its commits are in the runner's clone and not pushed.
+**Status:** IN PROGRESS, 2026-12-29, phase 5 done: C6 and C7. Parked on the push of the runner's part.
+**Landable cut:** C7: D1, D2a, D2b, D3, D4, D5, D6, D7, D8, D9, D10 and D11 hold through it; its commits are in the runner's clone and not pushed.
 
 Two repositories. **The runner's part** is on the branch `ageben/runner-changes-anywhere` of the runner's clone, in the worktree `/home/node/.local/state/story-runner/worktrees/ageben-runner-changes-anywhere` (called **W** below; paths that start with `src/`, `docs/`, `agents/` or `samples/` are W's where this page says *in W*). **The project's part** is on this branch. Never edit the installed copy in `.runner/node_modules/`.
 
-Work in W with `( cd W && … )`. Its checks: `npm run -s typecheck` (9 s), `npm test -- src/FILE.test.ts` (1 s for a small one, 35 s for the sample of a runner's story), `npm run -s lint` (19 s), and all tests with `npm test` (about 2 min, 2,725 pass at C6). `npm run check` is the three in one (2 min 20 s). `npm run record-git -- --all --check` (about 1 min) names each recording of Git that no longer holds. At each phase's end, write `git -C W bundle create <this checkout>/tmp/state/story-runner.bundle origin/main..ageben/runner-changes-anywhere`: W is in the container's own layer, so a rebuild of the container would lose its commits. That holds until the push: the volume of C7a, once mounted, hides the folder as it is now.
+Work in W with `( cd W && … )`. Its checks: `npm run -s typecheck` (9 s), `npm test -- src/FILE.test.ts` (1 s for a small one, 35 s for the sample of a runner's story), `npm run -s lint` (19 s), and all tests with `npm test` (about 2 min, 2,725 pass at C6). `npm run check` is the three in one (2 min 20 s). `npm run record-git -- --all --check` (about 1 min) names each recording of Git that no longer holds. At each phase's end, write `git -C W bundle create <this checkout>/tmp/state/story-runner.bundle origin/main..ageben/runner-changes-anywhere`: W is in the container's own layer, so a rebuild of the container would lose its commits. That holds until the push: the volume of C7, once mounted, hides the folder as it is now.
 
 ## Work map
 
 - D1 (a story with the target gets two worktrees; a machine with no clone is refused): C3, done.
-- D2a (the setting that names the clone, and the settings page): C1, done. D2b (the dev container's lasting clone and login): C7a, done.
+- D2a (the setting that names the clone, and the settings page): C1, done. D2b (the dev container's lasting clone and login): C7, done.
 - D3 (a rehearsal from an install of the run worktree's own, on a copy of the store; a test with two versions): C3, done.
 - D4 (the hook that refuses an edit of the installed runner): C2, done.
 - D5 (the landing's order, stopped after each step and gone on with): C4, done.
@@ -20,8 +20,8 @@ Work in W with `( cd W && … )`. Its checks: `npm run -s typecheck` (9 s), `npm
 - D9 (a refused push stops the story and keeps its work): C4, done.
 - D10 (a new setting has a default; an older settings file is kept in a test): C5, done.
 - D11 (optimizations and the ledger, between the two repositories): C6, done.
-- D12 (a real change landed this way: the follow-up on a landing that failed after its merge): C7b, waits for the user's decision on the push.
-- D13 (`npm run verify -- --changed` passes): C7b.
+- D12 (a real change landed this way: the follow-up on a landing that failed after its merge): C8, waits for the user's decision on the push.
+- D13 (`npm run verify -- --changed` passes): C8.
 
 Clusters, each with its size by `outline --cluster`:
 
@@ -31,10 +31,10 @@ Clusters, each with its size by `outline --cluster`:
 - C4 (D5, D7, D9), done: not landable (the update after the merge is C5's, so a landed change would never be asked for).
 - C5 (D6, D8, D10), done: landable.
 - C6 (D11), done: landable.
-- C7a (D2b), done: landable.
-- C7b (D12, D13), about 40k: landable.
+- C7 (D2b), done: landable.
+- C8 (D12, D13), about 40k: landable.
 
-Forecast: 5 phases (C1 with the map; C2 and C3; C4; C5; C6 and C7). C7b makes a sixth. Project files the story changes: `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`, `docs/meta/code-layout.md`, `docs/meta/optimization-ledger.md`, `docs/meta/procedures/`, `docs/backlog/follow-ups.md`, `AGENTS.md`, `package.json`.
+Forecast: 5 phases (C1 with the map; C2 and C3; C4; C5; C6, C7 and what is now C8). C8 makes it 6. Project files the story changes: `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`, `docs/meta/code-layout.md`, `docs/meta/optimization-ledger.md`, `docs/meta/procedures/`, `docs/backlog/follow-ups.md`, `AGENTS.md`, `package.json`.
 
 ## Done items that hold
 
@@ -61,7 +61,7 @@ In this checkout: `docs/meta/optimization-ledger.md`, `.devcontainer/devcontaine
 
 ## Clusters left
 
-1. C7b (D12, D13). The follow-up's fix in W, in `run-story-land.ts` under src/lib, with its tests, then the landings and the story's close.
+1. C8 (D12, D13). The follow-up's fix in W, in `run-story-land.ts` under src/lib, with its tests, then the landings and the story's close.
    - **The fault.** `land` (191 to 216) takes a landing step already recorded, or a branch whose tip `main` holds, for the whole of `merged`, and goes on to `finishLanding` (279 to 317). When the merge itself stopped after Git's merge, at the fold of the run state, the story is still `finishing` with its stop, and its worktree and branch are there. The second landing has to fold, remove the worktree and the branch, and record the story `done` before it goes on. `mergeClaim` and `mergeBranch` further down the file run the runner's `merge`, whose steps after the fast-forward are resumable through its journal (`past` in `run-queue-phases.ts`), so look first at going through them again while the store does not say `done` (`mainSaysDone`, 219). A test covers it, in a worktree with no `tmp/state`.
    - `docs/backlog/follow-ups.md` line 244 is that follow-up: take it out with the fix.
    - `package.json` here gets `"rehearse": ".runner/node_modules/.bin/story-runner rehearse"` beside `procedure`, which works from the update on. See that no lint refuses a command the pinned version lacks; if one does, leave the script to the user with the update.
@@ -71,13 +71,13 @@ In this checkout: `docs/meta/optimization-ledger.md`, `.devcontainer/devcontaine
 
 None of this checkout's. In W, without backticks as above, each with what is left:
 
-- run-story-land.ts under src/lib: C7b's fix
+- run-story-land.ts under src/lib: C8's fix
 
 ## Facts
 
 - The pinned runner's `storyFileSchema` is a strict object, so a story file with `target` on `main` breaks the backlog of a project still on the version before. This story's own file therefore gets no `target`, and no story here may have one before the update. So the runner's part lands by hand, in the order of the landing: fetch, rebase W onto `origin/main`, `npm ci`, `npm run check`, push. Who does it is the decision below.
 - C4 raised the store's version from 18 to 19, for the journal's new step. The update upgrades the store, which it does only with no story under way, so it comes after this story's merge: `npm run update -- <the landed commit>`.
-- The project's part changes no `src/` and no `data/`. C7b is the last cluster, so it needs no start baseline.
+- The project's part changes no `src/` and no `data/`. C8 is the last cluster, so it needs no start baseline.
 - `machineLimits` (`src/lib/machine-folder.ts`) throws on a name it does not know in `limits.json`, so a new key there would break each project on an older version that shares the folder.
 - An update asked for while a story is under way waits for every one of them (`askUpdate`, made by `updateAtReload`), this story included.
 - The project's ledger fails its own `--check` on 45 old entries whose commits Git no longer has, as it did before this story. The highest id on the page is lower than the last one taken, so its intro names the next: OPT-301.
