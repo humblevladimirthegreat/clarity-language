@@ -19,6 +19,7 @@ import { contraryToStance } from "./standing.js";
 import { detailNumber } from "./value.js";
 import type { Ending, Series } from "../parse/types.js";
 import type { Pending } from "./run.js";
+import { firstPlace } from "./steps.js";
 
 /** What a term refers to in the host's world: one entity, several (ask *which one?*), or none. */
 export type Referent<E> = { kind: "one"; entity: E } | { kind: "several"; entities: E[] } | { kind: "none" };
@@ -410,12 +411,6 @@ export function isAndList(term: Term | undefined): term is ListTerm {
   return term.members.every((m) => (m.kind === "thing" && !m.details.some(isNumber)) || m.kind === "pronoun");
 }
 
-/**
- * A claim's first place detail with a landmark (`el bual ganal`, *at every book*): the one a command's step takes as
- * its place.
- */
-export const firstPlace = (claim: Claim): Detail | undefined => claim.details.find((d) => d.kind === "place" && !!d.hosted && !!d.words[0]);
-
 /** Whether a term fills one of the claim's roles, or is its first place detail's landmark (the same object). */
 const fillsRole = (reading: Reading | undefined, term: Term | undefined): boolean =>
   !!reading && !!term && (Object.values(reading.claim.roles).includes(term) || firstPlace(reading.claim)?.hosted === term);
@@ -449,9 +444,13 @@ export type ComposeRow = PassThroughRow & {
 
 const RESTRICTOR = "lexReading:restrictor";
 
-/** A restrictor's series and ending: `hual` (`ua`, `l`) is *always*, `hal` / `ham` (`a`, `l` / `m`) *only when* / *when*. */
+/**
+ * A restrictor's series and ending: `hual` (`ua`, `l`) is *always*, `hal` / `ham` (`a`, `l` / `m`) *only when* / *when*.
+ * One with a bound (`haxual blozulul`, *always, during the thunderstorm*) is not the bare word: no trigger ends an order at its bound,
+ * so a command with it is beyond, never an order that stands for good.
+ */
 const restrictorIs = (frame: Frame, series: Series, endings: readonly Ending[]): boolean =>
-  frame.key === RESTRICTOR && frame.values["series"] === series && endings.some((e) => e === frame.values["ending"]);
+  frame.key === RESTRICTOR && !frame.hosted && frame.values["series"] === series && endings.some((e) => e === frame.values["ending"]);
 
 /** A hinge the reading orders under a restrictor (`yol vowurol hual thohem blarl …`); with no reading, a restrictor among `all`. */
 function underRestrictor(frame: Frame, all: readonly Frame[], reading?: Reading): Frame | undefined {

@@ -84,10 +84,10 @@ const CASES: Record<string, Case> = {
     reached: reaches("door open"),
     store: store("zuwen al bluzahal thomam.", "zuwen al bluzahal."),
     tools: ["open"],
-    plan: "yol dohel vohel thohem blarl zawan vuzuvem el bluzahal.",
+    plan: "yol dohel vohel thohem blarl zawan el bluzahal.",
     worlds: {
       "in the hall": { in: () => gameOf(), acts: ["open"] },
-      "in the other room": { in: () => gameOf(undefined, "study"), acts: [], why: ["  sentence 1 «dohel vohel thohem blarl»: nobody can tell whether to do it («zawan vuzuvem el bluzahal»)"] },
+      "in the other room": { in: () => gameOf(undefined, "study"), acts: [], why: ["  sentence 1 «dohel vohel thohem blarl»: nobody can tell whether to do it («zawan el bluzahal»)"] },
     },
   },
   "tries, with a backup": {

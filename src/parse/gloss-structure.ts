@@ -408,8 +408,9 @@ function utteranceNodes(cur: Cursor, utt: Utterance): GlossNode[] {
   for (const body of utt.bodies) {
     const marker = cur.take(body.topicMarker);
     const linker = cur.take(body.linker);
-    if (marker && linker) out.push({ t: "group", kids: [marker, linker] });
-    else if (linker) out.push(linker);
+    const { adjs = [], adjCoord } = body.topicAdjs ?? {};
+    const topic = group([marker, linker, ...(adjCoord ? adjectiveCoordNodes(cur, adjCoord) : adjs.map((adj) => adjectivePackage(cur, adj)))]);
+    if (topic) out.push(topic);
     out.push(...clauseNodes(cur, body.clause));
   }
   return out;

@@ -7,7 +7,7 @@ import { splitAtom } from "./solve-clingo.js";
 import { conditionWith, itemSlot } from "./translate-condition-items.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { claimTerms, replaceTerm } from "./translate-helpers.js";
-import { excepted } from "./translate-links.js";
+import { excepted, leftOutOf } from "./translate-links.js";
 import type { EveryHinge, EveryTemplate, HingeSet, Subst, TermSource } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Reading, ReadingId, Term } from "./types.js";
@@ -69,7 +69,7 @@ export function siteTable(tr: Translator): Sites {
 
 /** The individuals the log puts in a set: in its kind, or all of them when it has none, but the ones left out of it. */
 export function setMembers(tr: Translator, reading: ReadingId, set: { list: Term; kind?: string | undefined; leftovers?: readonly string[] | undefined }): Member[] {
-  const except = new Set([...excepted(tr, reading, set.list), ...(set.leftovers ?? [])]);
+  const except = new Set(leftOutOf(tr, reading, set.list, set.leftovers));
   return [...tr.individuals].filter(([text]) => !except.has(text) && (!set.kind || tr.terms.has(`isa(${text},${set.kind})`)));
 }
 

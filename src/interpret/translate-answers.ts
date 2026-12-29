@@ -11,15 +11,21 @@
  * - With only `/th/` words (`yuol tholezem.`, *no, luckily*; `yuol thahum blerulal.`, *no, because of the rain*) it is
  *   about the *no*, and the reader gives its claim denied (`underNo`, read-reply.ts).
  */
+import { invariant } from "../assert.js";
 import type { StepLexicon } from "./steps.js";
 import { ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { speakerId, turnPersons } from "./log.js";
 import { match, type TermSite } from "./match.js";
+import { personTerms } from "./read-reply.js";
 import { carriedOf } from "./reply-record.js";
-import { termDetails, claimTerms, isEmptyClaim, negativeBody } from "./translate-helpers.js";
+import { answerable, termDetails, claimTerms, isEmptyClaim, negativeBody, statementAct } from "./translate-helpers.js";
+import { droppedParts } from "./translate-dropped.js";
+import { askersSakes, prescriptionOf, prescriptionRow } from "./translate-sake.js";
+import { readingParts } from "./translate-steps.js";
+import { NoRow } from "./translate-speech-acts.js";
 import { openAttitude } from "./standing.js";
 import type { Translator } from "./translate.js";
-import type { Claim, Reading, Term } from "./types.js";
+import type { Claim, Frame, Link, Reading, Term } from "./types.js";
 
 /** Where a claim is said: the claim, and its reading's turn persons. */
 export type Said = { claim: Claim; site: TermSite };
@@ -77,10 +83,102 @@ export function correctionOf(tr: Translator, no: Reading, to: Reading): Reading 
  */
 export function openAnswer(tr: Translator, reading: Reading, to: Reading): string | undefined {
   const root = reading.frames.map(openAttitude).find((r) => r !== undefined);
+  return root !== undefined && addsNothing(tr, reading, to) ? root : undefined;
+}
+
+/** Whether a short reply says the sentence `to` again and nothing more of the event: only how its speaker takes the answer. */
+function addsNothing(tr: Translator, reading: Reading, to: Reading): boolean {
   const said = (r: Reading): Said => ({ claim: r.claim, site: tr.site(r.id) });
   // After a *no* the reply says the sentence turned over, so it adds nothing to it (`underNo`, read-reply.ts).
-  const adds = !carriedOf(reading)?.no && !sameSaid(said(reading), said(to), tr.options.lexicon);
-  return root !== undefined && saysAgain(reading, to) && !adds ? root : undefined;
+  return saysAgain(reading, to) && (!!carriedOf(reading)?.no || sameSaid(said(reading), said(to), tr.options.lexicon));
+}
+
+/** The words that say how likely a claim is: MAY, and a likelihood (`th+87`). */
+const HEDGES: ReadonlySet<string> = new Set(["overlay:may:stance", "lexReading:number:stance"]);
+
+/**
+ * Whether a short reply hedges its own *yes* or *no* (`yaol thomam.`, *yes, maybe*; `yuol thomam.`, *no, maybe*). The
+ * reply's claim, the sentence again with the hedge on it, is then the whole answer: "MAY says it could be so"
+ * (knowing.md#may), so its *yes* or *no* claims nothing outright.
+ */
+export const hedgedAnswer = (tr: Translator, reading: Reading, to: Reading): boolean => reading.frames.some((f) => HEDGES.has(f.key)) && addsNothing(tr, reading, to);
+
+/** The remarks in a question that stay its asker's: an attitude, MIRATIVE and *contrary to*; its sake words are {@link askersSakes}. */
+const REMARKS: ReadonlySet<string> = new Set(["slot:stance", "overlay:mirative:stance", "hookJob:zone"]);
+
+/**
+ * What a *yes* or *no* to the question `to` answers. "In a question, your remarks stay outside what is asked, so the
+ * listener answers only the claim" (word-reach.md#boxes), so the asker's attitude, surprise, plan and sake are no part of
+ * it. Any other sentence is answered as it stands.
+ */
+export function askedOf(to: Reading): Reading {
+  if (!to.frames.some((f) => f.key === "edge:force" && f.values["ask"] === "yesNo")) return to;
+  return withoutRemarks(to, REMARKS, askersSakes(to));
+}
+
+/** `reading` without the remarks whose keys are `keys`, and without `more`. */
+function withoutRemarks(reading: Reading, keys: ReadonlySet<string>, more: readonly Frame[] = []): Reading {
+  const own = new Set<Frame>([...reading.frames.filter((f) => keys.has(f.key)), ...more]);
+  return own.size ? { ...reading, frames: reading.frames.filter((f) => !own.has(f)) } : reading;
+}
+
+/** The remarks in a statement that leave its claim as it is: an attitude, MIRATIVE and a bare *not that* (`thul`). */
+const ASIDES: ReadonlySet<string> = new Set(["slot:stance", "overlay:mirative:stance", "joinSeries:not:standalone"]);
+
+/** What a statement claims of the event, without its speaker's remarks. One about something still open keeps them, since it claims nothing. */
+export function claimedOf(said: Reading): Reading {
+  return said.frames.some(openAttitude) ? said : withoutRemarks(said, ASIDES, askersSakes(said));
+}
+
+/** The words a *no* to a question leaves out of what it denies: MAY, since what can't be so is not so, and the listener's channel, which says what the answer rests on (evidentiality.md#forecast). */
+const LEFT_BY_NO: ReadonlySet<string> = new Set(["overlay:may:stance", "overlay:evidential:stance"]);
+
+/** Whether a *no* to `asked` ({@link askedOf}) denies its claim: with no word on it but one of {@link LEFT_BY_NO}. */
+export const deniable = (asked: Reading): boolean =>
+  answerable({ ...asked, frames: asked.frames.filter((f) => !LEFT_BY_NO.has(f.key) || !!f.holderHost || !!f.inner?.length || !!f.values["reach"]) });
+
+/**
+ * The sentence a *yes* to a question says, with the word on it that the question asks about (`yel zazozon vowurol
+ * thobathel. yaol.`, *should he walk? yes*): written as the answer's own reading. A *no* to a prescription denies the
+ * *should*, since "whether the walking *ought* to happen" is what it asks (ought-for-a-sake.md
+ * #prescription-the-ought-this-act-for-this-sake). Returns whether it wrote it: the answer is a polar word alone, and
+ * the sentence is no list, no command and no fill question, and has its row.
+ */
+export function sayAgain(tr: Translator, reading: Reading, polar: Link, to: Reading): boolean {
+  const force = to.frames.find((f) => f.key === "edge:force");
+  if (force?.values["ask"] !== "yesNo" || to.unread.length || to.claim.clauses || isEmptyClaim(to.claim)) return false;
+  if (claimTerms(to.claim).some((t) => (t.kind === "list" && t !== negativeBody(to.claim)) || t.kind === "blank" || t.kind === "clause" || t.kind === "quote")) return false;
+  if (!isEmptyClaim(reading.claim) || !reading.frames.every((f) => f.key === "edge:vocative" || statementAct(f))) return false;
+  const again: Reading = {
+    ...askedOf(to),
+    id: reading.id,
+    links: to.links.filter((l) => l.kind !== "linker" && l.kind !== "discourse" && l.key !== "edge:polar"),
+  };
+  again.frames = again.frames.filter((f) => f !== force && f.key !== "edge:vocative");
+  const ought = prescriptionOf(again);
+  if (polar.values?.["series"] === SERIES.rankLess && !ought) return false;
+  // An *I* or a *you* in it is the asker's.
+  for (const term of personTerms([to.frames, to.claim])) if (!tr.people.has(term)) tr.people.set(term, to.id);
+  const [left, visited] = [tr.left.length, tr.visited];
+  tr.visited = [again];
+  try {
+    if (ought) prescriptionRow(tr, again, ought, to, polar.values?.["series"] === SERIES.rankLess ? -1 : 1);
+    else tr.rowed(again);
+  } catch (e) {
+    if (!(e instanceof NoRow)) throw e;
+  }
+  if (tr.readings.at(-1) !== reading.id) {
+    tr.left.length = left;
+    tr.visited = visited;
+    return false;
+  }
+  const accounting = tr.accounting.get(reading.id);
+  invariant(accounting, `a reading that is written has its accounting (${reading.id})`);
+  tr.use(polar, ...reading.frames);
+  accounting.parts.push(...readingParts(reading));
+  tr.left.push(...droppedParts(tr, again));
+  tr.notes.push({ reading: reading.id, frame: { ...polar, construction: polar.key } });
+  return true;
 }
 
 /**

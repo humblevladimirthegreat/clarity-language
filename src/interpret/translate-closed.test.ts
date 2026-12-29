@@ -35,6 +35,12 @@ describe("a closed list shuts out everyone it does not name", () => {
     await check(["zazozon vowurol."], { "zazozon zal vowurol.": "unknown", "zalazun zahelan zal vowurol.": "no" });
   });
 
+  it("what is chosen as the one choice is chosen together (list-verbs.md#list-verbs)", async () => {
+    await check(["zazozon duwedal dogudal dal ven."], { "zazozon duwedal ven.": "unknown", "zazozon dogudal ven.": "unknown", "zazozon duwedal dogudal dal ven.": "yes" });
+    await check(["zazozon zalazun zal duwedal ven."], { "zazozon duwedal ven.": "yes" });
+    await check(["zazozon duwedal dogudal dal vaen."], { "zazozon duwedal vaen.": "yes" });
+  });
+
   it("on verbs, every other act of the log (joins.md#and-lists-a)", async () => {
     await check(["zazozon vowurol val."], { "zazozon vozuyel.": "no", "zalazun vozuyel.": "unknown", "zazozon vowurol vozuyel vel.": "yes" });
     await check(["zazozon vowurol vozuyel vam."], { "zazozon vezuvel.": "unknown", "zazozon vowurol vozuyel vel vul.": "yes" });
@@ -88,6 +94,13 @@ describe("*everyone* reaches each person (joins.md#everything-ua)", () => {
     await check(["zazozon zual vowurol."], { "zalazun vowurol.": "yes", "zazozon vowurol.": "unknown", "zual vowurol.": "unknown" });
     await check(["zazozon zual vowurol.", "zazozon vowurol."], { "zual vowurol.": "yes" });
     await check(["zazozon vowurol vul."], { "zual vowurol.": "no" });
+  });
+
+  it("no *we* once someone is left out, since a *we* may take them in (hooks.md#discourse-hooks, pronouns.md#special-pronouns)", async () => {
+    await check(["zual vowurol. ul zuwen vowurol vul."], { "zayan vowurol.": "unknown", "zuwen vowurol.": "no", "zalazun vowurol.": "yes" }, "a");
+    await check(["zual vowurol. ul zawan vowurol vul."], { "zayan vowurol.": "unknown", "zuwen vowurol.": "yes" }, "a");
+    await check(["zual vowurol. ul zalazun vowurol vul."], { "zayan vowurol.": "unknown", "zalazun vowurol.": "no", "zazozon vowurol.": "yes" }, "a");
+    await check(["zazozon zual vowurol."], { "zayan vowurol.": "unknown", "zayam vowurol.": "yes" }, "a");
   });
 
   it("the one who speaks too, when the question names who asks", async () => {

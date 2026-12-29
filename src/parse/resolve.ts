@@ -22,6 +22,7 @@ import { carriedFrames } from "./carry.js";
 import { crosses } from "./boundaries.js";
 import { type EndEvent, endsAt, type SlotId, SLOT_IDS, slotEnd, slotRow } from "./discourse-slots.js";
 import { linkerEnglish, topicEffect } from "./linkers.js";
+import { returnTopicAdjs } from "./topic-adjs.js";
 import { bindLatest, bindContent } from "./resolve-anaphor.js";
 import { kinNumber } from "./kin-number.js";
 import { kinBody } from "../forms/number-body.js";
@@ -124,6 +125,8 @@ export type Ctx = {
   tags: Map<TagVowel, TagBinding>;
   /** Head of the noun package the walk is in: a tag **-l** riding on the package names it. */
   packageHead?: LexWord;
+  /** The sentence body being read. */
+  body?: BodyClause;
   /** A tag on an item of a list that fills a hosted `/b/` slot, and that item. */
   itemTags: Map<LexWord, LexWord>;
   /** A tag after a closed fence, and the group it names. */
@@ -913,6 +916,8 @@ export function resolveVisitor(ctx: Ctx): Visitor {
           ctx.consequenceHere = true;
         }
         considerLinker(ctx, word);
+        // A linker again is no noun, so the adjectives after it are its clause's.
+        if (ctx.body && ctx.linkerReturns.has(word)) returnTopicAdjs(ctx.body);
         return;
       }
       if (ctx.currentTurn && !ctx.currentTurn.head) ctx.currentTurn.head = word;
@@ -935,6 +940,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
         }
       }
       if (node.kind === "body") {
+        ctx.body = node.body;
         enterMove(ctx, [greetingName(node.body, ctx.turnLeft, ctx.cite) ?? []].flat(), ctx.goodbyeLeft);
         ctx.goodbyeLeft = false;
         if (ctx.goodbye) ctx.goodbyes.add(node.body);

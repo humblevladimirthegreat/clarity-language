@@ -15,6 +15,7 @@ const tables = loadDefaultTables();
 const logOf = (...texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
 const tr = (...texts: string[]) => translate(logOf(...texts), { lexicon: tables });
 const ask = async (texts: string[], question: string) => (await follows(logOf(...texts), readText(question, tables)[0]!, { lexicon: tables })).verdict;
+const each = async (texts: string[], ...asked: string[]) => { const got: string[] = []; for (const q of asked) got.push(await ask(texts, q)); return got; };
 const rules = (program: string) => [...program.matchAll(/^holds\((.*)\) :- holds\((.*)\), on\("t:0\.0"\)\.$/gm)].map((m) => [m[1]!, m[2]!]);
 /** Whether a derived term is the claim turned round, with a same-role word on it as the claim has. */
 const isTurned = ([head]: string[]) => head!.includes("lexReading:sameRole");
@@ -53,7 +54,6 @@ describe("translate: member claims (row 76, same-role-words.md#same-role-words, 
   });
 
   it("says of each of the two what the sentence says of the shared part, a denial and *not yet* too (same-role-words.md#same-role-words)", async () => {
-    const each = async (texts: string[], ...asked: string[]) => { const got: string[] = []; for (const q of asked) got.push(await ask(texts, q)); return got; };
     const walk = ["zazozon vowurol.", "zalazun vowurol."];
     // *Almost* fell short for both, and so did what has not come yet, has stopped or is denied, wherever the word is said.
     for (const word of ["hruwul", "thelom", "huvum", "vul"]) assert.deepEqual(await each([`zazozon abam zalazun vowurol ${word}.`], ...walk), ["no", "no"], word);
@@ -68,6 +68,20 @@ describe("translate: member claims (row 76, same-role-words.md#same-role-words, 
     // *Never* is about the times (restrictors.md#only-when-never-hal), and *not both* denies neither act.
     assert.deepEqual(await each(["zazozon abam zalazun vowurol hal."], ...walk), ["unknown", "unknown"]);
     assert.deepEqual(await each(["zazozon abam zalazun vowurol vozuyel val vul."], ...walk), ["unknown", "unknown"]);
+  });
+
+  it("*neither of the two* asked about, or met as the outcome of a hinge, needs both denied", async () => {
+    const neither = "zazozon abam zalazun vowurol vul";
+    const [a, b] = ["zazozon vowurol vul.", "zalazun vowurol vul."];
+    for (const [said, right] of [[[a], "unknown"], [[b], "unknown"], [[a, b], "yes"], [["zalazun vowurol."], "no"]] as const) assert.equal(await ask([...said], `${neither}.`), right, said.join(" "));
+    const iff = `${neither} thohel blarl zahelan vozuyel.`;
+    assert.deepEqual(await each([iff, a], "zahelan vozuyel.", "zalazun vowurol."), ["unknown", "unknown"]);
+    assert.deepEqual(await each([iff, a, b], "zahelan vozuyel."), ["yes"]);
+    assert.deepEqual(await each([iff, "zazozon vowurol."], "zahelan vozuyel.", "zalazun vowurol."), ["no", "unknown"]);
+    // *Not neither* says that one of them walks, and not which.
+    assert.deepEqual(await each([iff, "zahelan vozuyel vul."], "zazozon vowurol.", "zalazun vowurol."), ["unknown", "unknown"]);
+    assert.deepEqual(await each([iff, "zahelan vozuyel vul.", a], "zalazun vowurol."), ["yes"]);
+    assert.deepEqual(await each([`${neither} thohem blarl zahelan vozuyel.`, "zalazun vowurol."], "zahelan vozuyel."), ["no"]);
   });
 
   it("denies each of the two wherever the denied claim holds: in a view, as an outcome, and in a clause of its own", async () => {

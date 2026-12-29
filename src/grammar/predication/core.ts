@@ -51,6 +51,7 @@ export const grammar = {
       },
       truth: [
         { says: "{A} {K}.", truth: { isA: "K", who: "A" }, cite: { anchor: "predication.md#classification", quote: "To say someone is a kind of thing or has a role (*Azozon is a dog*), put the kind word on `/ɡ/` right after the noun." } },
+        { says: "{A} {K}. {A} {P}.", truth: { all: [{ isA: "K", who: "A" }, { does: "P", who: "A" }] }, cite: { anchor: "predication.md#classification", quote: "To say someone is a kind of thing or has a role (*Azozon is a dog*), put the kind word on `/ɡ/` right after the noun." } },
         { says: "{A} {P:g}.", truth: { event: [{ does: "P", who: "A" }, { fact: "underWay", claim: { does: "P", who: "A" } }] }, cite: { anchor: "predication.md#in-progress", quote: "*Is walking* tells you that Azozon walks, so it clashes with *Azozon doesn't walk*." } },
       ],
       status: "allowed",

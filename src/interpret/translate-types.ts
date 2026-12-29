@@ -211,6 +211,8 @@ export type Translation = {
   accounting: Map<ReadingId, { parts: Part[]; used: ReadonlySet<object> }>;
   /** Row 100: what each reading's words say beside its claim, which a question with them asks for (translate-marks.ts). */
   marks: ReadonlyMap<ReadingId, ReadonlySet<string>>;
+  /** Each thing and person the program has a term for, by the term's text (`Translator.individuals`). */
+  individuals: ReadonlyMap<string, Term>;
   /** Each new noun written as one thing for every member of a set (`frontNoun`), and its kind's text. */
   oneOf: ReadonlyMap<string, string>;
   /** A reading's turn persons as the program writes them (`sp("a")`, `listener(0)`), for {@link match}'s sites. */

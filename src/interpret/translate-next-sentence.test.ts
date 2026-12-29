@@ -6,6 +6,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
+import type { Reading } from "./types.js";
 import { warmSolver } from "./solve-warm.js";
 import { wholeQuestion } from "./translate-next-sentence.js";
 
@@ -16,7 +17,9 @@ describe("a question whose stand-in's clause is the next sentence", () => {
 
   const answer = async (said: string, asked: string) => {
     const log = buildLog([{ speaker: "a", at: 0, text: said }], tables);
-    const { verdict, left } = await follows(log, wholeQuestion(readQuestion(log, asked, tables))!, { lexicon: tables });
+    const question = wholeQuestion(readQuestion(log, asked, tables))!;
+    assert.notEqual(question, "several", asked);
+    const { verdict, left } = await follows(log, question as Reading, { lexicon: tables });
     return [said, asked, verdict, left.length];
   };
 
@@ -39,6 +42,14 @@ describe("a question whose stand-in's clause is the next sentence", () => {
 
   it("asks nothing with a sentence that fills no stand-in of it", async () => {
     assert.deepEqual((await answer("zazozon veruvol.", "yel zazozon veruvol. zalazun vowurol."))[2], "yes");
+  });
+
+  it("is one question: a text of several sentences with no asking word asks each of them, which no answer covers", () => {
+    const log = buildLog([{ speaker: "a", at: 0, text: "zazozon vowurol." }], tables);
+    const whole = (asked: string) => wholeQuestion(readQuestion(log, asked, tables));
+    assert.equal(whole("zazozon vowurol. zalazun vowurol."), "several");
+    assert.notEqual(whole("zazozon veruvol thohem blarl. zalazun vowurol."), "several");
+    assert.equal(whole(""), undefined);
   });
 });
 

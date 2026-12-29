@@ -16,9 +16,9 @@ before(warmSolver);
 const tables = loadDefaultTables();
 /** A log of turns, `a: …` or `b: …`, the speakers Azozon and Alazun. */
 const read = (...turns: string[]) => buildLog(turns.map((turn, at) => ({ speaker: turn.startsWith("a:") ? "azozon" : turn.startsWith("b:") ? "alazun" : "ahelan", at, text: turn.slice(3) })), tables);
-const check = async (turns: string[], answers: Record<string, string>): Promise<void> => {
+const check = async (turns: string[], answers: Record<string, string>, asker?: string): Promise<void> => {
   const log = read(...turns);
-  for (const [asked, right] of Object.entries(answers)) assert.equal((await follows(log, readText(asked, tables)[0]!, { lexicon: tables })).verdict, right, `${turns.join(" / ")} ? ${asked}`);
+  for (const [asked, right] of Object.entries(answers)) assert.equal((await follows(log, readText(asked, tables)[0]!, { lexicon: tables, ...(asker ? { asker } : {}) })).verdict, right, `${turns.join(" / ")} ? ${asked}`);
 };
 const clashed = async (...turns: string[]): Promise<boolean> => (await clashes(read(...turns), { lexicon: tables })).clashes.length > 0;
 
@@ -40,6 +40,15 @@ describe("translate: what holds instead after a *no* (row 34, polar-inventory.md
     await check(["a: yel zazozon vowurol.", "b: yuol. hanurul."], { "zazozon vowurol.": "no", "zazozon hanurul vowurol.": "yes" });
     assert.equal(await clashed("a: yel zazozon vowurol.", "b: yuol. hanurul."), false);
     assert.equal(await clashed("a: yel zazozon vowurol.", "b: yuol.", "a: hanurul."), true);
+  });
+
+  it("a *yes* or *no* after a question word with no body answers what was said before it (questions.md#question)", async () => {
+    await check(["a: yel zazozon vowurol.", "b: yel.", "a: yuol."], { "zazozon vowurol.": "no" });
+    await check(["a: yel zazozon vowurol. yel yel. yem. yaol."], { "zazozon vowurol.": "yes" });
+    await check(["a: zazozon vowurol. yel. yel yaol.", "b: yuol."], { "zazozon vowurol.": "both" });
+    assert.equal(await clashed("a: zazozon vowurol. yel. yuol."), true);
+    await check(["a: yel. yuol."], { "zazozon vowurol.": "unknown" });
+    await check(["a: yel zar vowurol. yel. yuol."], { "zazozon vowurol.": "unknown" });
   });
 
   it("a *no* to a statement still clashes with it", async () => {
@@ -120,5 +129,61 @@ describe("translate: whose turn a person is", () => {
 
   it("a pronoun that reaches another turn's *I* is that turn's speaker (here-there.md#deixis)", async () => {
     for (const word of ["zwuzer", "zuwer"]) await check(["a: zuwen vowurol.", `b: ${word} vezuvel.`], { "zazozon vezuvel.": "yes", "zalazun vezuvel.": "unknown" });
+  });
+});
+
+describe("translate: a *yes* or *no* with a word of its own, or to a question with one", () => {
+  it("*maybe* on the answer leaves it open (knowing.md#may), and a word more of the event does not", async () => {
+    await check(["a: yel zazozon vowurol.", "b: yaol thomam."], { "zazozon vowurol.": "unknown", "yel zazozon vowurol thomam.": "yes" });
+    await check(["a: yel zazozon vowurol.", "b: yuol thomam."], { "zazozon vowurol.": "unknown", "zazozon vowurol vul.": "unknown" });
+    await check(["a: yel zazozon vowurol.", "b: yaol th+87."], { "zazozon vowurol.": "unknown" });
+    await check(["a: yel zazozon vowurol.", "b: yaol thomam hanurul."], { "zazozon vowurol.": "yes" });
+  });
+
+  it("the asker's own remarks are no part of what is answered (word-reach.md#boxes, for-a-sake.md#whose-stake)", async () => {
+    for (const asked of ["yel zazozon vowurol thobatham.", "yel theguyom vowurol zazozon.", "yel themem vowurol zazozon.", "yel zazozon vowurol uom thagom."]) {
+      await check([`a: ${asked}`, "b: yaol."], { "zazozon vowurol.": "yes" });
+      await check([`a: ${asked}`, "b: yuol."], { "zazozon vowurol.": "no" });
+    }
+    await check(["a: yel zazozon vowurol thobatham.", "b: yaol hanurul."], { "zazozon hanurul vowurol.": "yes" });
+  });
+
+  it("a *should* is what the question asks (ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake)", async () => {
+    await check(["a: yel zazozon vowurol thobathel.", "b: yaol."], { "zazozon vowurol thobathel.": "yes", "zazozon vowurol thobathem.": "yes", "zazozon vowurol.": "unknown" }, "azozon");
+    // The sake is the asker's own, not the one's who answers.
+    await check(["a: yel zazozon vowurol thobathel.", "b: yaol."], { "zazozon vowurol thobathel.": "unknown" }, "alazun");
+    await check(["a: yel zazozon vowurol thobathel.", "b: yuol."], { "zazozon vowurol thobathel.": "no", "zazozon vowurol.": "unknown" }, "azozon");
+  });
+
+  it("so are MAY, a channel and a holder; a *no* to MAY or a channel denies the claim (knowing.md#may, evidentiality.md#forecast)", async () => {
+    await check(["a: yel zazozon vowurol thomam.", "b: yaol."], { "yel zazozon vowurol thomam.": "yes", "zazozon vowurol.": "unknown" });
+    await check(["a: yel zazozon vowurol thomam.", "b: yuol."], { "zazozon vowurol.": "no" });
+    await check(["a: yel zazozon theyom vowurol.", "b: yaol."], { "zazozon theyom vowurol.": "yes", "zazozon vowurol.": "yes" });
+    await check(["a: yel zazozon theyom vowurol.", "b: yuol."], { "zazozon vowurol.": "no" });
+    await check(["a: yel zalazun vowurol theyomazozon.", "b: yaol."], { "zalazun vowurol theyomazozon.": "yes", "zalazun vowurol.": "unknown" });
+  });
+
+  it("an *I* in the sentence a *yes* says again stays the asker's", async () => {
+    await check(["a: yel zuwen theyom vowurol.", "b: yaol."], { "zazozon vowurol.": "yes", "zalazun vowurol.": "unknown" });
+  });
+});
+
+describe("translate: *on the contrary* (`xugohul`, sentence-linkers.md#sentence-linkers)", () => {
+  it("takes back the statement before it and answers it with *no*, whoever said it", async () => {
+    await check(["c: zalazun vezuvel. xugohul zalazun veruvol."], { "zalazun vezuvel.": "no", "zalazun veruvol.": "yes" });
+    await check(["a: zahelan vezuvel.", "b: xugohul zahelan veruvol."], { "zahelan vezuvel.": "no", "zahelan veruvol.": "yes" });
+    assert.equal(await clashed("c: zalazun vezuvel. xugohul zalazun veruvol."), false);
+  });
+
+  it("leaves a denial as it is, takes back a hedged or a joined claim whole, and *but* takes back nothing", async () => {
+    await check(["c: zalazun vezuvel vul. xugohul zalazun veruvol."], { "zalazun vezuvel.": "no" });
+    await check(["a: yel zalazun vezuvel.", "b: yuol. xugohul zalazun veruvol."], { "zalazun vezuvel.": "no" });
+    await check(["c: zalazun vezuvel thomam. xugohul zalazun veruvol."], { "zalazun vezuvel.": "unknown" });
+    await check(["c: zalazun vezuvel xal zazozon vowurol. xugohul zalazun veruvol."], { "zalazun vezuvel.": "unknown", "zazozon vowurol.": "unknown" });
+    await check(["c: zual vezuvel vul. xugohul zual veruvol."], { "zalazun vezuvel.": "no", "zalazun veruvol.": "yes" });
+    await check(["c: zual vezuvel. xugohul zual veruvol."], { "zalazun vezuvel.": "unknown", "zalazun veruvol.": "yes" });
+    for (const remark of ["thul", "tholezem", "thawethom", "thobatham"]) await check([`c: zalazun vezuvel ${remark}. xugohul zalazun veruvol.`], { "zalazun vezuvel.": "no" });
+    await check(["c: zalazun vezuvel theguyom. xugohul zalazun veruvol."], { "zalazun vezuvel.": "unknown" });
+    await check(["c: zalazun vezuvel. xugohum zalazun veruvol."], { "zalazun vezuvel.": "yes" });
   });
 });

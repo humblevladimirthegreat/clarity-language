@@ -308,11 +308,13 @@ export function boundRange(detail: Detail): [NumberValue, NumberValue] | undefin
 /**
  * What a detail takes back of the word it grades, so the graded word is not said on its own: *almost* (`hruwul`,
  * `wruwul`), `waburom` (*sort of*: "the adjective after it fits in part", very-and-slightly.md#grading-a-quality), an
- * error bound (`wruabal`), and the mention marker (`glegol`), which speaks of the spelling and not of what it names
- * (spans-as-words.md#mention). Undefined for a detail that takes nothing back.
+ * error bound (`wruabal`), a range that takes in zero (*at most five cats* may be none), and the mention marker
+ * (`glegol`), which speaks of the spelling and not of what it names (spans-as-words.md#mention). Undefined for a detail that takes nothing back.
  */
-export function hedgeOf(detail: Detail): "almost" | "partly" | "bound" | "mention" | undefined {
+export function hedgeOf(detail: Detail): "almost" | "partly" | "bound" | "mention" | "none" | undefined {
   if (marginOf(detail)?.name === "almost") return "almost";
+  const range = numberRange(detail);
+  if (range && inRange({ kind: "scalar", value: 0 }, range.range)) return "none";
   if (detail.values["degree"] === "sortOf") return "partly";
   if (detail.key === "lexReading:mention") return "mention";
   return errorBound(detail) ? "bound" : undefined;

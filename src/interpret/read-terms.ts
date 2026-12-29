@@ -27,7 +27,7 @@ import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { itemHookJob } from "../parse/hook-jobs.js";
-import { personTopicTerm } from "./read-topic-person.js";
+import { personTopicTerm, topicNoun } from "./read-topic-person.js";
 import type { ClosedDiscourseHookJob } from "../grammar/sets.generated.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { vowelOfParts } from "../forms/vowel-parts.js";
@@ -44,12 +44,15 @@ import type { Pos } from "../parse/types.js";
 export function pronoun(word: LexWord, here: Here): Term {
   const bind = here.ctx.anaphors.get(word);
   if (bind) here.reading.links.push(link("anaphor", `anaphor:${bind.kind}`, [word], { bind }));
-  const at = bind?.antecedent;
+  if (bind?.kind === "topic" && bind.antecedent) topicDetails(bind.antecedent, here);
+  const at = bind?.kind === "topic" ? topicNoun(bind.antecedent, here.ctx) : bind?.antecedent;
   const outer = here.ctx.options.outerTerm;
   // A person topic word's topic is the person it named when it was set (`personTopicTerm`, topic.md#topic).
   const person = at && bind?.kind === "topic" ? personTopicTerm(at, here.ctx) : undefined;
   const read = (to: LexWord): Term => here.ctx.terms.get(to) ?? here.ctx.lists.get(to) ?? person ?? (outer ? outerAntecedent(outer(to), to) : thing(to));
   const bound = at ? read(at) : undefined;
+  // The topic is one thing for every `zalen` about it, so its term is kept.
+  if (at && bound?.kind === "thing" && at.pos === ROLE.joiner) here.ctx.terms.set(at, bound);
   // A share names the participant's part in the event, "not the participant" (pronouns.md#share): the term the bind
   // names is whose part it is, never the share's antecedent. Its event is found once every reading is read (`shareEvents`).
   const share = bind?.kind === "pointer" && word.ending === ENDING.abstract && bound ? { of: bound } : undefined;
@@ -596,26 +599,52 @@ export function adjDetail(pkg: AdjectivePackage, here: Here, clause: Clause): De
   return detail;
 }
 
+/** What a noun package's adjectives say of its head, a joined list of them as one detail; `predicate`: those the clause says of it instead. */
+function packageDetails(pkg: NpPackage, here: Here, clause: Clause, predicate: readonly AdjectivePackage[] = []): Detail[] {
+  // A joined adjective list (joins.md#right-close) is read as its list, joins and fences included; `adjs` repeats its
+  // adjectives flat, so only the ones outside it are read one by one.
+  const inList = pkg.adjCoord ? adjectivePackagesOf(pkg.adjCoord) : new Set<AdjectivePackage>();
+  const own = pkg.adjs.filter((adj) => !inList.has(adj) && !predicate.includes(adj));
+  const details = unpickStandIn(unitAmounts([...pkg.glAdjs, ...own].map((adj) => adjDetail(adj, here, clause))), pkg.head, here);
+  if (pkg.adjCoord) {
+    const anchor = rowOf("unit:adjectiveCoord").anchor;
+    details.push({ kind: "adjective", construction: "unit:adjectiveCoord", key: "unit:adjectiveCoord", anchor, words: [], values: {}, hosted: gTerm(pkg.adjCoord, here, clause) });
+  }
+  return details;
+}
+
+/**
+ * What the adjectives right after a topic word say of it (`BodyClause.topicAdjs`, topic.md#topic), read once in the word's
+ * own sentence, by the topic pronoun or the word's link, whichever comes first. They describe the topic's term: the noun
+ * the word introduces, or for a return that noun resumed, as `zodozer gadamul` is.
+ */
+export function topicDetails(word: LexWord, here: Here): Detail[] {
+  const { ctx } = here;
+  const known = ctx.topicDetails.get(word);
+  const body = ctx.result.utterances[here.utterance]?.bodies[here.body];
+  if (known || !body?.topicAdjs || body.linker !== word) return known ?? [];
+  const details = packageDetails({ glAdjs: [], head: word, ...body.topicAdjs }, here, body.clause);
+  ctx.topicDetails.set(word, details);
+  const noun = topicNoun(word, ctx)!;
+  const named = personTopicTerm(noun, ctx) ?? thing(noun);
+  const term: Term = noun === word ? named : { kind: "pronoun", word, antecedent: named, values: termValues(word) };
+  addDetails(term, details);
+  ctx.terms.set(word, term);
+  return details;
+}
+
 function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
   // A mention marker before a span: the span is a literal term (spans-as-words.md#mention).
   const mention = pkg.glAdjs.some((adj) => adj.word.reading === "mention") && pkg.head.family.kind === "writingSpan";
   const term = mention ? mentionTerm(pkg.head, here) : headTerm(pkg.head, here, clause);
-  // A joined adjective list (joins.md#right-close) is read as its list, joins and fences included; `adjs` repeats its
-  // adjectives flat, so only the ones outside it are read one by one.
-  const inList = pkg.adjCoord ? adjectivePackagesOf(pkg.adjCoord) : new Set<AdjectivePackage>();
   // The parser's `predicateAdj`, a stacked hinge pair's lead with it: what a verbless clause's noun is (predication.md#property-is-adj).
   const predicate = predicateAdjs(clause, pkg.adjs);
-  const own = pkg.adjs.filter((adj) => !inList.has(adj) && !predicate.includes(adj));
-  const details = unpickStandIn(unitAmounts([...pkg.glAdjs, ...own].map((adj) => adjDetail(adj, here, clause))), pkg.head, here);
+  const details = packageDetails(pkg, here, clause, predicate);
   if (predicate.length) {
     const claim = thing(predicate.at(-1)!.word);
     if (claim.kind === "thing") resumedRelation(predicate.at(-1)!.word, here, claim.values);
     addDetails(claim, predicate.map((adj) => adjDetail(adj, here, clause)));
     here.reading.claim.predicate.push(claim);
-  }
-  if (pkg.adjCoord) {
-    const anchor = rowOf("unit:adjectiveCoord").anchor;
-    details.push({ kind: "adjective", construction: "unit:adjectiveCoord", key: "unit:adjectiveCoord", anchor, words: [], values: {}, hosted: gTerm(pkg.adjCoord, here, clause) });
   }
   if (pkg.tag) tagLink(pkg.tag, here).tagged = term;
   addDetails(term, details);

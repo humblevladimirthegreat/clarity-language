@@ -508,6 +508,7 @@ export type ParserClosedEntriesMember =
   | "northwest"
   | "person"
   | "present"
+  | "questionMark"
   | "record"
   | "scroll"
   | "seedling"
@@ -1674,8 +1675,8 @@ export const GRAMMAR_SETS = {
       "ballot", "camcorder", "check", "clock", "compass", "construction", "crossedFingers", "east", "egg", "film",
       "fries", "gemini", "glasses", "goal", "green", "handshake", "headphones", "hibiscus", "knot", "lightbulb", "lion",
       "lockAndKey", "lungs", "map", "memo", "microphone", "neutral", "noEntry", "north", "northeast", "northwest",
-      "person", "present", "record", "scroll", "seedling", "south", "southeast", "southwest", "star", "strawberry",
-      "swan", "tool", "walk", "wave", "west", "write", "zebra",
+      "person", "present", "questionMark", "record", "scroll", "seedling", "south", "southeast", "southwest", "star",
+      "strawberry", "swan", "tool", "walk", "wave", "west", "write", "zebra",
     ],
   },
   "parser.DEGREE_WORDS": {

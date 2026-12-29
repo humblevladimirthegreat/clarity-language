@@ -76,6 +76,16 @@ describe("solve: a question with the id of a sentence of the log", () => {
     assert.notEqual(lines(second!), lines(both("zual vowurol. ul zazozon vowurol vul.", 1)[0]!));
   });
 
+  it("takes the *I* of a sentence of the log for its speaker, whoever asks with a short reply to it", async () => {
+    const log = saidBy("a", "zuwen vowurol.");
+    for (const [reply, right] of [["vul.", "no"], ["hanurul.", "unknown"]] as const)
+      for (const asker of ["a", "b"]) {
+        const question = readQuestion(log, reply, tables, { speaker: asker })[0]!;
+        assert.deepEqual([...(question.people?.values() ?? [])], ["t:0.0"], reply);
+        assert.equal((await ask(log, question, asker)).verdict, right, `${asker}: ${reply}`);
+      }
+  });
+
   it("refuses to read a question under the log's own text id", () => {
     assert.throws(() => readQuestion(saidBy("a", "zazozon vowurol."), "zazozon vowurol.", tables, { text: "t" }), /text id is not the log's/);
   });

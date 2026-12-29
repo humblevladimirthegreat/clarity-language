@@ -26,7 +26,7 @@ import { statementKind } from "./kinds.js";
 import { readText } from "./read.js";
 import { ANY_HOST, commandBeyond } from "./run.js";
 import { throughAntecedent } from "./steps.js";
-import { isExistenceVerb } from "./translate-helpers.js";
+import { isExistenceVerb } from "./steps.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { hedgedFrames } from "./value.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";

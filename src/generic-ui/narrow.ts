@@ -5,7 +5,8 @@
  */
 import { KIND_SENSES, senseLeaf } from "../agent/permissions/act.js";
 import { ask } from "../interpret/ask.js";
-import { firstPlace, passThrough } from "../interpret/host.js";
+import { passThrough } from "../interpret/host.js";
+import { firstPlace } from "../interpret/steps.js";
 import { statementKind } from "../interpret/kinds.js";
 import type { Log } from "../interpret/log.js";
 import { positive } from "../interpret/solve-questions.js";

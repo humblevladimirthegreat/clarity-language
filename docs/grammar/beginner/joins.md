@@ -24,19 +24,19 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #joins: 23 grammar row cites (src/grammar/)
-- #and-lists-a: 13 construction homes, 1 interpreter class, 31 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
-- #right-close: 8 construction homes, 2 rejections, 3 interpreter classes, 56 grammar row cites (src/grammar/)
+- #joins: 29 grammar row cites (src/grammar/)
+- #and-lists-a: 13 construction homes, 1 interpreter class, 34 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
+- #right-close: 8 construction homes, 2 rejections, 3 interpreter classes, 57 grammar row cites (src/grammar/)
 - #choice-e: 1 construction home, 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #standalone-phrase: 4 construction homes, 17 grammar row cites (src/grammar/)
-- #negation-u: 5 construction homes, 1 interpreter class, 1 frame key, 33 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
+- #negation-u: 5 construction homes, 1 interpreter class, 1 frame key, 42 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 - #everything-ua: 1 construction home, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 28 grammar row cites (src/grammar/)
 - #new-member-in-a-statement: 1 grammar row cite (src/grammar/)
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
 - #rank-o: 1 construction home, 1 interpreter class, 8 grammar row cites (src/grammar/)
-- #unspecified-member-r-phrase: 1 construction home, 3 rejections, 44 grammar row cites (src/grammar/)
+- #unspecified-member-r-phrase: 1 construction home, 3 rejections, 51 grammar row cites (src/grammar/)
 - #join-endings: 3 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
-- #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 58 grammar row cites (src/grammar/)
+- #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 62 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -943,7 +943,7 @@ With two or more items, each join reads as taught above. This table collects the
 <a id="clause-join-position"></a>
 <!-- Agent summary: joining whole clauses = a join that starts with `x`{data-form=form.roleLetter.joiner}, placed between the clauses: first clause, join, second clause (`zazozon vowurol xam zalazun veruvol.`); every other join closes its list on the right. Groups by the right-close grouping rule: repeating the same join word keeps the list flat (`xel` twice = exactly one of the three); a different join word closes everything before it as one group: `zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.` = (Azozon walks or Alazun runs) and Ahelan sleeps; so a group always sits on the left. To put a group last, end the sentence and start the next one with the join, which then takes the whole next sentence (`zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.`). An `e`{data-form=parser.JOIN_SERIES.orExactlyOne} join (`xel`) can't start a sentence (a finished, asserted sentence can't become one of the options), so with an `e`{data-form=parser.JOIN_SERIES.orExactlyOne} join the group moves to the front, which set joins `a`{data-form=parser.JOIN_SERIES.and} / `e`{data-form=parser.JOIN_SERIES.orExactlyOne} / `u`{data-form=parser.JOIN_SERIES.not} allow since they ignore order (`zalazun veruvol xal zahelan vezuvel xel zazozon vowurol.`). After a stand-in (`derl`, `blarl`), every clause joined in the same sentence belongs to the dependent clause; a clause meant for the main sentence starts a new sentence, or, with an `e`{data-form=parser.JOIN_SERIES.orExactlyOne} join, goes first. Each joined clause is a claim of its own: the act word at the start of the turn is about every clause in it; a stance word is about its own clause alone (`thevemem zazozon vowurol xam zalazun veruvol.` doubts only that Azozon walks). Command = asks for each clause in it, and the join says how: `xam` = the steps in the order said (`yol vehohel xam vowurol.` = sit, then walk); `xel` = one step, the first that can be done, so the most wanted goes first (`yol vehohel xel vowurol.`). A clause join never sits on one clause alone inside a sentence: to deny or single out, put the join on the part you mean (`vowurol vul`, `zazozon zal`). A join word with no clause before it stands for a clause of its own: `xal.` = nothing happened, `xar` = something happened, `xur` = something else happened, `xual` = everything happened; it can also be one item of a clause list (table). A join word on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`xar`, `xur`) and `xual` only stand for a clause and never join two: between two clauses, or first in a sentence with a clause right after, = not a sentence. Near miss: a sentence linker (*therefore*, *however*) also starts the next sentence but is a content word with its own meaning. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #clause-joins | rows 52292a64df24 | prose 0f0864dd5cb4 | confirmed by agent 2026-12-25, prose unchanged
+stamp: #clause-joins | rows ba3ae9484245 | prose 0f0864dd5cb4 | confirmed by agent 2026-12-29, prose unchanged
 rows: 5 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row sentence.clause.midJoin | placement | allowed

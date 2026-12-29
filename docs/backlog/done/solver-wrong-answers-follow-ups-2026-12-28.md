@@ -73,6 +73,10 @@ Parts, in order: Part 1, Wrong answers; Part 2, Questions and replies; Part 3, T
 
 **Files:** `src/grammar/topic.ts`
 
+## Dropped
+
+- 2026-12-27 (`claims-intermediate-rest`, phase 1), its answer *yes* to `gragel oel grazal` after `gragel al grazal` alone: the answer is right. A count of 3 lies in the range 3 to 5, so the question is *yes* after a plain `gragel` too (`meetsRange`, `src/interpret/match.ts`), and `grazal oel grazal` is *unknown* after it. The solver takes nothing from `al` as a range, and reports it dropped. The item's other answers are fixed.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason

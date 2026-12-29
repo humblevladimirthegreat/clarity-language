@@ -34,6 +34,9 @@ describe("someone a join leaves unnamed (joins.md#unspecified-member-r-phrase)",
 
   it("*something else* denies nothing of the ones it is none of", async () => {
     await check(["zazozon vowurol vur."], { "zazozon vowurol vul.": "unknown", "zazozon vowurol.": "unknown", "zazozon var.": "yes", "zazozon vowurol val.": "no" });
+    for (const other of ["zur", "zurx"]) await check([`zazozon zalazun ${other} vowurol.`], { "zazozon vowurol.": "unknown", "zalazun vowurol.": "unknown", "zar vowurol.": "yes", [`zazozon zalazun ${other} vowurol.`]: "yes" });
+    // One other is not *some others*.
+    await check(["zahelan vowurol."], { "zazozon zalazun zur vowurol.": "yes", "zazozon zalazun zurx vowurol.": "unknown" });
     await check(["zazozon dalazun dur vayebel."], { "zazozon dalazun vayebel.": "unknown", "zazozon dar vayebel.": "yes", "zazozon dalazun dal vayebel.": "no" });
   });
 

@@ -9,6 +9,7 @@ import { claimInputs, claimOptions, fillTries, framesOf, isSolved, parserOutcome
 import { buildLog, readQuestion, type Log, type LogParse } from "../../src/interpret/log.js";
 import { follows } from "../../src/interpret/solve-questions.js";
 import { standingRow } from "../../src/interpret/standing.js";
+import { SEVERAL, wholeQuestion } from "../../src/interpret/translate-next-sentence.js";
 import type { LeftOut } from "../../src/interpret/translate-types.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { parseWithTables } from "../../src/parse/parse-core.js";
@@ -102,7 +103,10 @@ export function bySolver(options: PoolOptions, key: string): Answerer {
     const refused = [...(logs.has(given) ? [] : [given]), `${given} ${sentence}`].map(parse).find((outcome) => !outcome.ok);
     if (refused && !refused.ok) return refused;
     const log = logOf(given);
-    const { verdict, left, switches } = await follows(log, readQuestion(log, sentence, tables, { speaker: "speaker" })[0]!, { lexicon: tables, asker: { turn: 0 }, widen });
+    const question = wholeQuestion(readQuestion(log, sentence, tables, { speaker: "speaker" }));
+    invariant(question, () => `the parser takes ${sentence}, and it holds no sentence`);
+    if (question === "several") return { ok: false, why: `the question ${SEVERAL}` };
+    const { verdict, left, switches } = await follows(log, question, { lexicon: tables, asker: { turn: 0 }, widen });
     return { verdict, left: [...new Set(left.filter((part) => !isAct(log, part)).map(({ construction }) => construction))], widened: switches.includes("widen") };
   };
   return {

@@ -168,7 +168,7 @@ export function oneOf(term: Term): boolean {
 
 /**
  * Someone or something a join on `-r` leaves unnamed (joins.md#unspecified-member-r-phrase): `zar` with no items,
- * *someone*, or `zur` after its items, someone who is none of them (*something other than X*,
+ * *someone*, or `zur` or `zurx` after its items, someone or some who are none of them (*something other than X*,
  * set-joins.md#set-joins-with-one-item-or-none).
  */
 export function unnamedMember(term: Term): term is ListTerm {
@@ -181,8 +181,9 @@ export function boundMember(term: Term): term is ListTerm {
 }
 
 function unnamed(term: Term): term is ListTerm {
-  if (term.kind !== "list" || term.values["ending"] !== ENDING.resume || term.parts.length !== 1 || term.sharedDetails?.length || term.values["plural"]) return false;
-  return term.values["series"] === SERIES.and ? !term.members.length : term.values["series"] === SERIES.not && term.members.length > 0;
+  if (term.kind !== "list" || term.values["ending"] !== ENDING.resume || term.parts.length !== 1 || term.sharedDetails?.length) return false;
+  // *Some of them* (`zarx`) is a group no rule reads yet, and *some others* (`zurx` after its items) has one other at least.
+  return term.values["series"] === SERIES.and ? !term.members.length && !term.values["plural"] : term.values["series"] === SERIES.not && term.members.length > 0 && !(term.values["plural"] && term.bound);
 }
 
 /**
@@ -227,9 +228,19 @@ export function verbPlaceList(claim: Claim): ListTerm | undefined {
 const NO_SETS: ReadonlySet<Term> = new Set();
 
 /**
+ * The list a claim chooses as the one choice (`duwedal dogudal dal ven`, "lock the object as the sole pick",
+ * list-verbs.md#list-verbs): its things are one pick together, so none of them is the only one.
+ */
+export function solePick({ verb, roles }: Claim): ListTerm | undefined {
+  if (verb?.kind !== "thing" || verb.head.reading !== "listVerb" || verb.head.family.kind !== "joinMarker" || verb.head.family.series !== SERIES.orExactlyOne) return undefined;
+  const object = roles.object && throughAntecedent(roles.object);
+  return object && memberList(object) ? object : undefined;
+}
+
+/**
  * The target lists whose members a query term may match in this claim (see the matcher's `infer` switch): the one list
- * of the claim, or the lists a *respectively* link pairs, each with its pairing group. None under a collective verb, and
- * none for a counted object left open ({@link openCount}). A place claim's landmark is one of its terms here, as it is to
+ * of the claim, or the lists a *respectively* link pairs, each with its pairing group. None under a collective verb,
+ * none for a counted object left open ({@link openCount}), and none for what is chosen as one ({@link solePick}). A place claim's landmark is one of its terms here, as it is to
  * a denial (row 75, hooks.md#extra-noun): *at the house and the station* is at each, with a verb or without. Beside a
  * verb and a list in a role that no *respectively* pairs it with, the landmark list stays whole, and the role's list
  * keeps its members; a landmark list a `u` join denies counts beside the role's list, as a denied object does.
@@ -244,7 +255,8 @@ export function claimMemberLists(target: Claim, reading: Reading | undefined, se
   // A pronoun that resumes a list stands for that list (reader rule 6: the reader points it at the list term).
   const landmark = target.verb ? hookLandmark(target) : target.details.find((d) => d.kind === "place" && !!d.hosted && !!d.words[0])?.hosted;
   const listsOf = (terms: (Term | undefined)[]): ListTerm[] => terms.filter((t): t is Term => t !== undefined).map(throughAntecedent).filter((t): t is ListTerm => t.kind === "list" && !sets.has(t));
-  const inRoles = listsOf([...Object.values(target.roles), ...target.predicate]);
+  const pick = solePick(target);
+  const inRoles = listsOf([...Object.values(target.roles), ...target.predicate]).filter((l) => l !== pick);
   const landmarks = listsOf([landmark]);
   const lists = [...inRoles, ...landmarks];
   for (const link of reading?.links ?? []) {
@@ -369,3 +381,16 @@ function universalBound(target: Term): UniversalSetOf<92> | undefined {
   const relation = bound.hosted.kind === "pronoun" ? columnHookText(hookParts(membersOfText(HOOK_MEMBER_SETS, hook)).column) : hook;
   return { row: 92, join, relation, landmark: bound.hosted, anchor: bound.anchor, leftovers: [] };
 }
+
+/** The existence verb `vuzuvem` (predication.md#existence): `uzuve` on `v` with `-m`. */
+export function isExistenceVerb(term: Term | undefined): boolean {
+  if (term?.kind !== "thing") return false;
+  const w = term.head;
+  return w.pos === ROLE.verb && w.ending === ENDING.abstract && w.family.kind === "content" && w.family.roots.join("") === "uzuve";
+}
+
+/**
+ * A claim's first place detail with a landmark (`el bual ganal`, *at every book*): the one a command's step takes as
+ * its place.
+ */
+export const firstPlace = (claim: Claim): Detail | undefined => claim.details.find((d) => d.kind === "place" && !!d.hosted && !!d.words[0]);

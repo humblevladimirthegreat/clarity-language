@@ -54,6 +54,26 @@ describe("translate: a restrictor bounded by a time (row 38, hooked-joins.md#hoo
   });
 });
 
+describe("translate: *always* beside a time (restrictors.md#always-hual, restrictors.md#only-when-never-hal)", () => {
+  it("*only at night* leaves open an *always* said of the night or of an hour, and rules out a plain one", async () => {
+    await check("zahelan vazuvol hanurul hal.", { "zahelan vazuvol hual h_23.": "unknown", "zahelan vazuvol hual hanurul.": "unknown", "zahelan vazuvol hual.": "no", "zahelan vazuvol hual gelazem.": "no" });
+    await check("zahelan vazuvol hanurul herulal hal.", { "zahelan vazuvol hual hanurul.": "unknown", "zahelan vazuvol hual herulal.": "unknown", "zahelan vazuvol hual.": "no" });
+  });
+
+  it("a clock time bounds *always* and *never* as a stretch does (row 38)", async () => {
+    await check("zahelan vazuvol hual.", { "zahelan vazuvol hual h_23.": "yes", "zahelan vazuvol hal h_23.": "no" });
+    await check("zahelan vazuvol hual h_23.", { "zahelan vazuvol h_23.": "yes", "zahelan vazuvol hual.": "unknown", "zahelan vazuvol hal.": "no", "zahelan vazuvol hual h_23.": "yes" });
+    await check("zahelan vazuvol hal h_23.", { "zahelan vazuvol h_23.": "no", "zahelan vazuvol hual.": "no", "zahelan vazuvol hal.": "unknown", "zahelan vazuvol.": "unknown" });
+  });
+
+  it("what may be so at any time need not be so now, and can't never be so", async () => {
+    const mayAnyTime = "hual zazozon vowurol thomam.";
+    for (const asked of [mayAnyTime, `yel ${mayAnyTime}`]) {
+      for (const [said, right] of [["zazozon vowurol vul.", "unknown"], ["zazozon vowurol hal.", "no"], ["zazozon vowurol hual.", "yes"], [mayAnyTime, "yes"], ["zazozon vowurol.", "unknown"]] as const) await check(said, { [asked]: right });
+    }
+  });
+});
+
 describe("translate: a sentence at another time than now", () => {
   it("*before that* bounds what its sentence says (verb-and-stance-joins.md#combining-verb-clause-and-stance-joins)", async () => {
     await check("zazozon vozuyel. xuon hal zazozor vozuyel.", { "zazozon vozuyel.": "yes", "zazozon vozuyel hal.": "no" });

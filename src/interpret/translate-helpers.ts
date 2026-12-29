@@ -1,7 +1,7 @@
 /** Translator atoms, ranges and claim helpers (docs/meta/solver.md): the pure functions the Translator calls. */
 import type { LexWord, NumberStem } from "../parse/types.js";
-import { firstPlace } from "./host.js";
-import { type ListTerm, oneOf, throughAntecedent, unnamedMember } from "./steps.js";
+import { firstPlace } from "./steps.js";
+import { isExistenceVerb, type ListTerm, oneOf, throughAntecedent, unnamedMember } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { boundRange, hedgedFrames, hedgeOf, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
 import { type Conditional, type Ctx, type Frames, type LeftOut, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
@@ -18,14 +18,14 @@ import { CLAIM_ROLES } from "./claim-roles.js";
 export const RESERVED = new Set([
   "holds", "neg", "isa", "be", "on", "fired", "used", "fits", "clash", "member", "head", "switch", "candidate", "nm", "ls",
   "z", "d", "b", "g", "w", "dt", "v", "pct", "pts", "rk", "rke", "cd", "inf", "ninf", "rng", "count", "detail", "within",
-  "less", "same", "always", "never", "each", "notall", "none", "more", "c", "o", "i", "act", "lit", "pro", "cl", "quote", "speaker",
+  "less", "same", "always", "never", "each", "possible", "notall", "none", "more", "c", "o", "i", "act", "lit", "pro", "cl", "quote", "speaker",
   "listener", "blank", "not", "view", "say", "via", "source", "at", "rel", "to", "grp", "sp", "rules", "unsaid", "interlocutors", "generic", "against",
   "requires", "asact", "may", "maybe", "some", "noneof", "notone", "likely", "bans", "cause", "fault", "share", "plan", "channel",
   "if", "onlyif", "iff", "we", "every", "because", "want", "decision", "hope", "feels", "grounds", "place", "notional", "while",
   "sake", "then", "px", "ap", "although", "evenif", "kind", "k", "stops", "nolonger", "withdrawn", "lifted", "live", "stated", "cand",
   "beats", "beaten", "ban", "ask", "later", "able", "abl", "unable", "aim", "bid", "narrowed", "limit", "involving", "sameevent", "unnamed", "part", "filled", "residue", "former", "already", "still", "notyet", "sa",
   "all", "but", "set", "almost", "barely", "sometimes",
-  "mark", "asof", "would", "replaced", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "mention", "apart", "dated", "stopped", "ended", "restated", "outdated", "lapsed", "denied", "turn", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere", "corrected", "placed", "underway", "joint", "hedged",
+  "mark", "asof", "would", "looser", "tighter", "replaced", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "mention", "apart", "dated", "stopped", "ended", "restated", "outdated", "lapsed", "denied", "turn", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere", "corrected", "placed", "underway", "joint", "hedged", "by", "source", "at", "steps",
 ]);
 
 /** Rows 67 and 68: the RESIDUE and FORMER words on `/h/`, by key, each with the name of its term. */
@@ -455,13 +455,6 @@ function pointedAt(term: Term, from: Term, to: Term): Term {
 export const HINGE_KEYS = new Set(["overlay:clause_hinge:stance", "overlay:clause_hinge:adjective"]);
 /** R4e-1: a condition hinge's gloss and its conditional term's name; the closed `thohel` and `thebel` are `iff` (because-and-iff.md#closed-hinges). */
 export const CONDITIONAL: Record<string, Conditional["name"]> = { if: "if", "only-if": "onlyif", iff: "iff", "iff.enough": "iff", "iff.needed": "iff" };
-
-/** The existence verb `vuzuvem` (predication.md#existence): `uzuve` on `v` with `-m`. */
-export function isExistenceVerb(term: Term | undefined): boolean {
-  if (term?.kind !== "thing") return false;
-  const w = term.head;
-  return w.pos === ROLE.verb && w.ending === ENDING.abstract && w.family.kind === "content" && w.family.roots.join("") === "uzuve";
-}
 
 /**
  * Existence (predication.md#existence): a `vuzuvem` clause whose one role is a new noun (`zodozel vuzuvem.`) or a

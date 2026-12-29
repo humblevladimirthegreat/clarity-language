@@ -27,7 +27,7 @@ Sections named by data:
 - #role-pointers: 7 construction homes, 2 rejections, 2 interpreter classes, 8 discourse slot cells, 64 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 - #themself: 1 construction home, 1 rejection, 9 grammar row cites (src/grammar/)
 - #the-other-one: 1 construction home, 6 grammar row cites (src/grammar/)
-- #whoever-it-was: 1 construction home, 16 grammar row cites (src/grammar/)
+- #whoever-it-was: 1 construction home, 15 grammar row cites (src/grammar/)
 - #a-new-one: 1 construction home, 2 rejections, 47 grammar row cites (src/grammar/)
 - #share: 1 construction home, 2 rejections, 23 grammar row cites (src/grammar/)
 - #special-pronouns: 3 closed words, 1 interpreter class, 9 grammar row cites (src/grammar/)

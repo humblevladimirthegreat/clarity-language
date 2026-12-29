@@ -556,6 +556,11 @@ export type BodyClause = {
   topicMarker?: LexWord;
   /** The `/x/` linker word that opens the body. */
   linker?: LexWord | undefined;
+  /**
+   * The adjectives right after a topic word, which describe it as they describe any noun (`gadamul` in
+   * `xodozel gadamul zalen vezuvel.`, topic.md#topic): one by one, or a joined list. The clause does not hold them.
+   */
+  topicAdjs?: Pick<NpPackage, "adjs" | "adjCoord">;
   /** The clause join right after a linker or a topic word (`xan` in `xahom xan zazozor vowurol.`), which opens the sentence as the linker does. */
   joinAfterLinker?: LexWord;
   clause: Clause;

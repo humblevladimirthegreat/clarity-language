@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
-import { buildLog } from "./log.js";
+import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
 import { clashes, type SolveOptions } from "./solve.js";
 import { couldBe, follows } from "./solve-questions.js";
@@ -37,6 +37,14 @@ describe("solve: existence with vuzuvem (predication.md#existence)", () => {
     }
   });
 
+  it("nor does it through a condition on such a thing: rain if and only if there is cloud", async () => {
+    const iff = "zerulal gohel blugalal.";
+    for (const [texts, right] of [[[iff], "unknown"], [[iff, "zugalal vuzuvem."], "yes"], [[iff, "zul gugalal vuzuvem."], "no"], [[iff, "zugalal vuzuvem vul."], "unknown"]] as const) {
+      assert.equal((await follows(said([...texts]), q("yel zerulal vuzuvem."), base)).verdict, right, texts.join(" "));
+    }
+    assert.equal((await couldBe(said([iff]), q("yel zerulal vuzuvem."), base)).verdict, "unknown");
+  });
+
   it("any other question takes its new noun to be there, unless the talk leaves none (universals-domains.md#universals-domains-generics)", async () => {
     const police = "yel zebayol vowurol.";
     const verdict = async (texts: string[], question = police) => (await follows(said(texts), q(question), base)).verdict;
@@ -69,6 +77,80 @@ describe("solve: existence with vuzuvem (predication.md#existence)", () => {
     assert.equal(await verdict("zodozelx gradol vowurol.", asked), "yes");
     assert.equal(await verdict("zodozelx gradol vuzuvem.", "zodozelx gradol vuzuvem."), "yes");
     assert.equal(await verdict("zodozelx gragel vuzuvem.", "zodozelx gradol vuzuvem."), "unknown");
+  });
+
+  it("someone who is one by another sentence answers for the kind", async () => {
+    const verdict = async (text: string, question: string, options = base) => {
+      const a = await follows(said([text]), q(question), options);
+      return [a.verdict, ...a.because];
+    };
+    const police = "zalazun gebayol. zalazun vowurol.";
+    assert.deepEqual(await verdict(police, "zebayol vowurol."), ["yes", "t:0.0", "t:0.1"]);
+    assert.deepEqual(await verdict(police, "zebayol vuzuvem."), ["yes", "t:0.0"]);
+    assert.deepEqual(await verdict("zalazun vowurol al blohahal. zalazun gebayol.", "zebayol vowurol."), ["yes", "t:0.0", "t:0.1"]);
+    assert.deepEqual(await verdict("zazozon dalazun vayebel. zalazun gebayol.", "zazozon debayol vayebel."), ["yes", "t:0.0", "t:0.1"]);
+    // Another officer may walk, and one is not some of them, nor two.
+    for (const [text, question] of [["zalazun gebayol. zalazun vowurol vul.", "zebayol vowurol."], [police, "zebayolx vowurol."], [police, "zebayolx gradol vuzuvem."], ["zalazun gebayol. zazozon vowurol.", "zebayol vowurol."], ["zuan godozel gelazem.", "zodozel vuzuvem."]] as const) {
+      assert.deepEqual(await verdict(text, question), ["unknown"], `${text} ${question}`);
+    }
+  });
+
+  it("a question that denies something of a new noun takes it to be there too", async () => {
+    const verdict = async (text: string, question: string) => (await follows(said([text]), q(question), base)).verdict;
+    assert.equal(await verdict("zul gebayol vuzuvem.", "zebayol vowurol vul."), "no");
+    assert.equal(await verdict("zul godozel vuzuvem.", "zazozon dodozel vayebel vul."), "no");
+    assert.equal(await verdict("zul gebayol vowurol.", "zebayol vowurol vul."), "yes");
+    // Whether there is none asks just that.
+    assert.equal(await verdict("zodozel vowurol.", "zebayol vuzuvem vul."), "unknown");
+  });
+
+  it("a new noun is one thing in every part of the question (topic.md#topic-return)", async () => {
+    const both = "zodozel vowurol vehohel vam.";
+    const verdict = async (text: string, question = both) => (await follows(said([text]), q(question), base)).verdict;
+    for (const text of ["zodozel vowurol. zodozel vehohel.", "zodozel vowurol. xodozel zalen vehohel.", "zalazun gebayol. zalazun vowurol. zazozon gebayol. zazozon vehohel."]) assert.equal(await verdict(text), "unknown", text);
+    for (const text of ["zodozel vowurol. zodozer vehohel.", "zodozel vowurol. xodozer zalen vehohel.", "xodozel zalen vowurol. zalen vehohel.", "xodozel zalen vowurol. xahom zalazun veruvol. xodozer zalen vehohel.", "zual godozel vowurol. zodozel vehohel.", both]) {
+      assert.equal(await verdict(text), "yes", text);
+    }
+    assert.equal(await verdict("zalazun gebayol. zalazun vowurol. zalazun vehohel.", "zebayol vowurol vehohel vam."), "yes");
+    const pair = "zodozel zogozel zal vowurol vehohel vam.";
+    assert.equal(await verdict("zodozel zogozel zal vowurol. zodozel zogozel zal vehohel.", pair), "unknown");
+    assert.equal(await verdict("zodozel zogozel zal vowurol. zodozer zogozer zal vehohel.", pair), "yes");
+    // In one world too: two dogs that each may do one thing are no dog that may do both.
+    const could = async (text: string) => (await couldBe(said([text]), q(both), base)).verdict;
+    assert.deepEqual([await could("zodozel thomam vowurol. zodozel thomam vehohel."), await could("zodozel thomam vowurol. zodozer thomam vehohel.")], ["unknown", "yes"]);
+  });
+
+  it("a return to a name makes that person the topic", async () => {
+    assert.equal((await follows(said(["zazozon vowurol. xazozor zalen vehohel."]), q("zazozon vehohel."), base)).verdict, "yes");
+  });
+
+  it("a topic word's adjectives say what they say of any noun (topic.md#topic)", async () => {
+    const answer = async (text: string, question: string) => {
+      const log = said([text]);
+      const { verdict, left } = await follows(log, readQuestion(log, question, tables, { speaker: "a" })[0]!, base);
+      return [verdict, ...left.map((l) => `${l.reason} ${l.key}`)];
+    };
+    for (const text of ["xodozel gadamul zalen vezuvel.", "xodozel gadamul zalen vezuvel. zalen veruvol.", "zodozel gadamul vezuvel."]) {
+      assert.deepEqual(await answer(text, "zodozel gadamul vezuvel."), ["yes"], text);
+      assert.deepEqual(await answer(text, "zodozel gonumul vezuvel."), ["unknown"], text);
+    }
+    assert.deepEqual(await answer("xodozel gadamul zalazun vowurol. zalen veruvol.", "zodozel gadamul veruvol."), ["yes"]);
+    assert.deepEqual(await answer("zodozel vezuvel.", "xodozel gadamul zalen vezuvel."), ["unknown"]);
+    // On a return the solver has no row for them, as on a resumed noun, and says so.
+    const [topic, noun] = [await answer("zodozel vowurol. zodozer vezuvel.", "xodozer gadamul zalen vezuvel."), await answer("zodozel vowurol. zodozer vezuvel.", "zodozer gadamul vezuvel.")];
+    assert.deepEqual([topic, noun], [["yes", "dropped slot:adj"], ["yes", "dropped slot:adj"]]);
+  });
+
+  it("at a place, exists says what is there says, both ways and denied (predication.md#existence)", async () => {
+    const verdict = async (text: string, question: string) => (await follows(said([text]), q(question), base)).verdict;
+    const [is, exists] = ["zazozon al blohahal.", "zazozon vuzuvem al blohahal."];
+    const [isNot, existsNot] = ["zazozon al blohahal blul.", "zazozon vuzuvem vul al blohahal."];
+    for (const text of [is, exists]) for (const [question, right] of [[is, "yes"], [exists, "yes"], [isNot, "no"], [existsNot, "no"]] as const) assert.equal(await verdict(text, question), right, `${text} ${question}`);
+    for (const text of [isNot, existsNot]) for (const [question, right] of [[is, "no"], [exists, "no"], [isNot, "yes"], [existsNot, "yes"]] as const) assert.equal(await verdict(text, question), right, `${text} ${question}`);
+    assert.equal((await clashes(said([is, existsNot]), base)).clashes.length, 1);
+    // Being there says nothing of anywhere else, nor does *is here* follow from it.
+    assert.equal(await verdict(is, "zazozon vuzuvem al bledohel."), "unknown");
+    assert.equal(await verdict(is, "zazozon vuzuvem."), "unknown");
   });
 
   it("the no K fence denies it, as row 9's none(Id)", async () => {

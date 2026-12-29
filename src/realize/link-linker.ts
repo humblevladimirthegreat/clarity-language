@@ -14,7 +14,7 @@ import { builtLeaf } from "./built.js";
 import { linkEntry } from "./entries.js";
 import type { MeaningLink } from "./meaning.js";
 import { preferOf } from "./rows.js";
-import { leafOf, noRule, resumeLeaf, stemLabel, withPlural } from "./terms.js";
+import { adjectives, leafOf, noRule, resumeLeaf, stemLabel, unit, withPlural } from "./terms.js";
 import { isPlainEnding, leaf } from "./words.js";
 import { linkerNumberLeaf } from "./numbers.js";
 import { payloadGloss } from "./terms-literal.js";
@@ -66,9 +66,10 @@ export function linkWordsAt(id: string): LinkWordList {
   return list;
 }
 
-/** A linker link with its gloss, written as its `/x/` word at the start of the body; a topic word, in the same place. */
+/** A linker link with its gloss, written as its `/x/` word at the start of the body; a topic word, in the same place, with its adjectives after it. */
 export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
   const values = link.values;
+  const topic = (word: string): string => unit([word, ...adjectives(link.details, tables)]);
   // A linker resumed on -r (`xezer`, sentence-linkers.md#sentence-linkers) links back to the sentence it resumes and
   // carries the gloss of the one it resumes: `x-←however`.
   if (values?.["gloss"]) {
@@ -77,7 +78,7 @@ export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
   }
   // A topic span (spans.md#pos: `x[odoze]`, `x@[onuren alazun]`), by its payload, in the place its row names.
   if (values?.["payload"] !== undefined && values["bracket"]) {
-    words[linkWordsAt("token.linker")].push(payloadGloss(ROLE.joiner, values, tables));
+    words[linkWordsAt("token.linker")].push(topic(payloadGloss(ROLE.joiner, values, tables)));
     return true;
   }
   // A number word as a linker (special-values.md#special-number-as-discourse: `xrowal`, *finally*), by its number. In
@@ -90,6 +91,6 @@ export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
   }
   // A topic word in a later sentence links to the one before it (`to`) as a linker does; it is written the same.
   if (!values?.["root"]) return false;
-  words[linkWordsAt("token.linker")].push(topicLeaf(link, tables));
+  words[linkWordsAt("token.linker")].push(topic(topicLeaf(link, tables)));
   return true;
 });

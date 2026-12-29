@@ -8,7 +8,7 @@ import { SERIES } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
 import { allReadings } from "../interpret/read.js";
 import { compoundHeads, throughAntecedent, universalInstance, type StepLexicon } from "../interpret/steps.js";
-import { isExistenceVerb } from "../interpret/translate-helpers.js";
+import { isExistenceVerb } from "../interpret/steps.js";
 import type { Claim, Reading, Term } from "../interpret/types.js";
 import { rootIndex, type RootIndex } from "./index-roots.js";
 import type { Entry } from "./pack.js";

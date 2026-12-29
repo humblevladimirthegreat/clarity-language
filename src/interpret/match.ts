@@ -24,7 +24,7 @@ import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
 import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
-import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
+import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, firstPlace, isExistenceVerb, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
 import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
@@ -162,6 +162,11 @@ type State = {
   standIns: Set<Term>;
   /** A blank here may leave details to the caller ({@link MatchOptions.joins}). */
   joinable: boolean;
+  /**
+   * Inside a sentence the query brings as a question (`derl`), whose blanks are that question's and not the query's
+   * (fill-ask-roles.md#blank-in-dependent): each fits only a blank, since whoever knows whether Lee walks may not know who walks.
+   */
+  reported: boolean;
   /** The details left to the caller ({@link Binding.unsaid}). */
   unsaid: { blank: Term; term: Term; detail: Detail }[];
   /** The details whose ability the claim's wrap states ({@link wrapsAbility}): the match leaves their vowel to the wrap. */
@@ -293,6 +298,7 @@ function numberBlank(query: Detail, target: Detail, state: State, at: string): b
   const q = detailNumber(query)!;
   const t = detailNumber(target);
   if (query.key !== target.key || !t || !sameNumberKind(q, t) || t.family.kind !== "number") return false;
+  if (state.reported && target.hosted?.kind !== "blank") return false;
   if (!detailsSubset(query.details ?? [], target.details ?? [], state, at)) return false;
   state.blanks.push({ at: `${at}/number`, blank: query.hosted!, term: { kind: "number", word: t, stem: t.family.stem } });
   return true;
@@ -493,6 +499,7 @@ export function shapesQuestion(d: Detail): boolean {
 function blankMatch(blank: Extract<Term, { kind: "blank" }>, targetTerm: Term, state: State, at: string): boolean {
   // A blank asks its own vowel's question (fill-ask-roles.md#fill-ask-arity): *who walks* is not *who else walks*.
   if (targetTerm.kind === "blank" && targetTerm.values?.["series"] !== blank.values?.["series"]) return false;
+  if (state.reported && targetTerm.kind !== "blank") return false;
   const own = blank.details ?? [];
   const standIn = state.standIns.has(blank);
   const skip = (d: Detail): boolean => d.kind === "aside" || (!standIn && state.moved.has(d)) || (shapesQuestion(d) && !state.asked.has(d));
@@ -636,6 +643,8 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       return t !== undefined && sameNumberWord(query.word, t);
     }
     case "list":
+      // A set that a hook bounds and no item names (`zexal blohahal`, *nobody at the house*) is closed only where it is
+      // said so: *nobody, as far as I know* (`zexam`) lets in someone (hooked-joins.md#hooked-joins-endings).
       return (
         tryIn(
           state,
@@ -644,6 +653,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
             target.values["series"] === query.values["series"] &&
             target.members.length === query.members.length &&
             (target.values["ending"] === ENDING.resume) === (query.values["ending"] === ENDING.resume) &&
+            (query.members.length > 0 || query.values["ending"] !== ENDING.concrete || target.values["ending"] === ENDING.concrete) &&
             sameRank(query, target) &&
             sameBound(query, target, state, at) &&
             query.members.every((m, i) => termMatch(m, target.members[i]!, state, `${at}/${i}`)) &&
@@ -661,7 +671,11 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       // Nor does it fit one with another ability: *said that Lee can sing* is not *said that Lee sings*.
       if (claimAbility(query.reading.claim) !== claimAbility(target.reading.claim)) return false;
       const denials = state.listFrames.length;
-      return tryIn(state, () => claimMatch(query.reading.claim, target.reading.claim, state, at, target.reading) && state.listFrames.length === denials);
+      const { reported } = state;
+      if (query.content === SERIES.orExactlyOne) state.reported = true;
+      const fits = tryIn(state, () => claimMatch(query.reading.claim, target.reading.claim, state, at, target.reading) && state.listFrames.length === denials);
+      state.reported = reported;
+      return fits;
     }
     case "quote":
       return target.kind === "quote" && target.word.raw === query.word.raw;
@@ -676,7 +690,8 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
  * act may be a kind of X's (`widen`'s heads), so without the lexicon *something other* fits no act.
  */
 function leftUnnamed(query: Extract<Term, { kind: "list" }>, target: Term, state: State): boolean {
-  if (!unnamedMember(query) || target.kind === "blank") return false;
+  // Nobody named is *some others* (`zurx`), which asks for more than one.
+  if (!unnamedMember(query) || query.values["plural"] || target.kind === "blank") return false;
   // *Something else* is something too; a list's own members are claims of their own.
   if (target.kind === "list") return !query.members.length && unnamedMember(target);
   const { lexicon } = state.options;
@@ -898,8 +913,15 @@ function ratedOnce(claim: Claim): Claim {
 /** Whether a claim gives or asks a count, on a noun or on `/h/`. */
 const counted = (claim: Claim): boolean => [...claim.details, ...Object.values(claim.roles).flatMap((t) => termDetails(throughAntecedent(t)))].some((d) => !isRate(d) && !!detailNumber(d));
 
+/** At a place, *exists* says what *is there* says with no verb (`zazozon vuzuvem al blohahal.`, `zazozon al blohahal.`), so a query asks no verb there. */
+function withoutPresence(claim: Claim): Claim {
+  if (!isExistenceVerb(claim.verb) || termDetails(claim.verb!).length || claimAbility(claim) !== undefined || !firstPlace(claim)) return claim;
+  const { verb: _verb, ...rest } = claim;
+  return rest;
+}
+
 function claimFits(queryClaim: Claim, targetClaim: Claim, state: State, at: string, targetReading?: Reading): boolean {
-  const query = ratedOnce(contentOnD(genitiveOnZ(queryClaim)));
+  const query = withoutPresence(ratedOnce(contentOnD(genitiveOnZ(queryClaim))));
   const target = ratedOnce(contentOnD(genitiveOnZ(targetClaim)));
   wrapsAbility(query, state);
   wrapsAbility(target, state);
@@ -976,7 +998,7 @@ function islandRole(letter: keyof Claim["roles"], query: Term, target: Claim, st
 
 /** Does the query claim fit the target claim? The blanks it binds and the switches it went through, or undefined. */
 export function match(query: Claim, target: Claim, options: MatchOptions = {}): Binding | undefined {
-  const state: State = { options, blanks: [], switches: [], memberLists: new Map(), pairChoice: new Map(), undo: [], islands: [], listFrames: [], events: [], inUniversal: false, asked: new Set(), moved: new Set(), standIns: new Set(), joinable: false, unsaid: [], wrapped: new Set() };
+  const state: State = { options, blanks: [], switches: [], memberLists: new Map(), pairChoice: new Map(), undo: [], islands: [], listFrames: [], events: [], inUniversal: false, asked: new Set(), moved: new Set(), standIns: new Set(), joinable: false, reported: false, unsaid: [], wrapped: new Set() };
   if (!claimMatch(query, target, state, "", options.targetSite?.reading)) return undefined;
   const used = new Set(state.switches);
   return { blanks: state.blanks, switches: SWITCH_ORDER.filter((s) => used.has(s)), ...(state.islands.length ? { islands: [...new Set(state.islands)] } : {}),

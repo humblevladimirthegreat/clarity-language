@@ -22,7 +22,6 @@
 import {
   composes,
   conditionOf,
-  firstPlace,
   hingeGloss,
   isAndList,
   isEvery,
@@ -38,6 +37,7 @@ import {
   type Session,
   type Verdict,
 } from "./host.js";
+import { firstPlace } from "./steps.js";
 import { invariant } from "../assert.js";
 import { askedDrafts, askReply, cannotSayDraft, firstReply, stepRefusedDraft, whichQuestion, type Reply } from "./reply.js";
 import { askVerdict, commandFrames, forceOf } from "./run.js";

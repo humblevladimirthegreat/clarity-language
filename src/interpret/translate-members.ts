@@ -133,6 +133,9 @@ function sameRoleClaims(claim: Claim, parts = sameRoleParts(claim)): MemberClaim
 /** Each B that the claim's same-role words put beside the phrase in `role`. */
 export const membersBeside = (claim: Claim, role: ClaimRole): Term[] => (sameRoleParts(claim).get(role) ?? []).flatMap((d) => (d.hosted ? [d.hosted] : []));
 
+/** Whether no same-role word relates two phrases of the claim: of what {@link deniedMemberRows} denies, each one's own claim and not their order. */
+export const ofOneAlone = (claim: Claim): boolean => sameRoleParts(claim).size === 0;
+
 /** The claim without the same-role words of `part`: each relates its own B to A and says no more of A. */
 export function withoutMembers(claim: Claim, part: string | undefined): Claim {
   const words = sameRoleParts(claim).get(part) ?? [];

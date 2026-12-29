@@ -68,7 +68,8 @@ describe("standing orders: given (bounded-evaluator.md#standing-orders)", () => 
   });
 
   it("no section gives it a command reading, so it stays beyond and names the restrictor", async () => {
-    const texts = ["yol vowurol huam.", "yol vowurol herulal huam.", "yol vowurol herulal hozulal hael."];
+    // The last two are an *always* with a bound: no trigger ends an order at its bound.
+    const texts = ["yol vowurol huam.", "yol vowurol herulal huam.", "yol vowurol herulal hozulal hael.", "yol vowurol haxual blozulul.", "yol vowurol huxual blarl zalazun vozuyel."];
     const got = [];
     for (const text of texts) {
       const t = toy();

@@ -25,7 +25,7 @@ import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPerson
 import { plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
-import { asMember, claimMemberLists, collective, contentKind, eventPart, memberList, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
+import { asMember, claimMemberLists, collective, contentKind, eventPart, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { detailNumber, hedgeOf, isNameInstance, marginOf, wordValue, type NumberValue } from "./value.js";
@@ -34,9 +34,10 @@ import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Fram
 import { dropAsides } from "./translate-aside.js";
 import { fillStandIns } from "./translate-next-sentence.js";
 import { askedWe, isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
+import { unsolved } from "./solver-form.js";
 import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
-import { clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
+import { answerAgain, clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { reportedQuestion, zoneOf } from "./translate-say.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
 import { loneSakeOf, loneSakeRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow } from "./translate-sake.js";
@@ -50,8 +51,8 @@ import { type ClosedVerb, closedVerbs, everyone, turnPerson } from "./translate-
 import { type Filler, fillers, nobody, noteFiller, onlyFiller, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
 import { answeredTurns, withDoer } from "./translate-answers.js";
 import { personTerms } from "./read-reply.js";
-import { deniedMemberRows, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, relatesMembers } from "./translate-members.js";
-import { gradeOf, timeRules } from "./translate-marks.js";
+import { deniedMemberRows, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, ofOneAlone, relatesMembers } from "./translate-members.js";
+import { gradeOf, POSSIBLE, timeRules } from "./translate-marks.js";
 import { bringsClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastHeads, recastListed } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
@@ -65,12 +66,13 @@ import {
   hinge,
   nounHinge as sayNounHinge,
   pool as poolClaim,
+  type Outcome,
 } from "./translate-conditions.js";
 import { droppedParts } from "./translate-dropped.js";
 import { nestedLists } from "./translate-nested.js";
 import { noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { rateRows } from "./translate-period.js";
-import { deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
+import { deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst, takenAsThere } from "./translate-body.js";
 import { PLACED_TITLE, placedSection } from "./translate-at-place.js";
 import { frontNoun } from "./translate-cover.js";
 import { templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
@@ -136,7 +138,7 @@ export function ownProgram(program: string): string {
 }
 
 /** One head of a reading's body: its term, the claim a question is matched against, its sign, and its own premises. */
-export type Head = { text: string; claim: Claim; sign: 1 | -1; unasked?: true; body?: Literal[] };
+export type Head = Outcome & { unasked?: true; body?: Literal[] };
 /** A head of a rank or tie list ({@link Translator.ranked}). */
 export type RankHead = { text: string; claim: Claim; unasked?: true };
 /** The heads a rank or tie list, a verb join or members as one give the body, and what row 11 still writes for them. */
@@ -408,6 +410,8 @@ export class Translator {
         }
         if (ctx.front?.has(t)) return frontNoun(this, t, place, ctx);
         if ((ctx.asserted === true || ctx.claimed?.has(t)) && this.newMembers.has(t)) return this.firstMention(t, place, ctx);
+        // A topic word brings in something new (topic.md#topic-return), which the first claim about it says is there.
+        if (ctx.asserted === true && t.head.pos === ROLE.joiner && t.head.ending !== ENDING.resume) return this.firstMention(t, place, ctx);
         noteKind(this, t);
         return this.described(t, ctx);
       }
@@ -783,6 +787,8 @@ export class Translator {
     for (const d of reading.claim.details) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
     // Row 75: a denied landmark the claim's denial does not take (`hedam` *between*, `habam` *before*); as a plain list
     // it would say the opposite.
+    const unread = unsolved(reading.claim);
+    if (unread) return { construction: unread.construction, key: unread.key, reason: "noRow" };
     const landmark = undeniedLandmark(reading.claim);
     if (landmark) return noJoinRow(`joinSeries:${landmark.values["series"]}`);
     return undefined;
@@ -881,7 +887,7 @@ export class Translator {
     const lone = loneSakeOf(reading);
     if (lone) return loneSakeRow(this, reading, lone);
     // R4d-1: a topic word alone writes nothing; R4d-2, R4d-3: a bare polar word claims only its verdict, if any.
-    if (reading.frames.every((f) => f.key === "edge:vocative" || statementAct(f)) && isEmptyClaim(reading.claim)) return talkReading(this, reading, acts, talk);
+    if (reading.frames.every((f) => f.key === "edge:vocative" || statementAct(f)) && isEmptyClaim(reading.claim)) return answerAgain(this, reading) ? undefined : talkReading(this, reading, acts, talk);
     if (namesException(this, reading)) {
       // The claim it points to takes out whoever an *I* or a *you* here is (`excepted`).
       this.use(...reading.frames.filter((f) => f.key === "slot:newMember"), ...reading.links.filter((l) => l.kind === "speaker" || l.kind === "listener" || l.kind === "addressees"));
@@ -934,6 +940,7 @@ export class Translator {
       ? denial.members.map((m) => ({ ...this.substituted(claim, denial, m, { ...ctx, asserted: false }), sign: -1 as const }))
       : (ranked?.heads ?? [{ text: this.claim(claim, ctx), claim }]).map((h) => ({ ...h, sign: ctx.deny ? -1 : (h.sign ?? sign) }));
     if (frames.universal && denial) heads.forEach((h) => (h.sign = -1));
+    if (denial) takenAsThere(this, reading, claim, ctx);
     if (soft) softWeRows(this, reading, soft, heads, ctx);
     else askedWe(this, reading, claim, heads, ctx);
     if (!denial && !ranked && !frames.universal) labelAct(this, reading, claim, heads[0]!.text, ctx);
@@ -951,7 +958,9 @@ export class Translator {
     for (const h of heads) {
       if (h.sign < 0) {
         // Row 76 where the part a same-role word's two share is denied: each of the two is, and *not yet* and *no longer* are said of each (row 72).
-        if (deniedParts) for (const m of deniedMemberRows(this, reading, h, deniedParts, denial ? { ...ctx, asserted: false } : ctx, list ? { list, kind, too, leftovers } : undefined)) stageRows(this, reading, frames, ctx, m, []);
+        const each = deniedParts ? deniedMemberRows(this, reading, h, deniedParts, denial ? { ...ctx, asserted: false } : ctx, list ? { list, kind, too, leftovers } : undefined) : [];
+        for (const m of each) stageRows(this, reading, frames, ctx, m, []);
+        if (each.length) h.each = each.filter((m) => ofOneAlone(m.claim));
         continue;
       }
       rateRows(this, reading, ctx, h);
@@ -961,7 +970,7 @@ export class Translator {
       if (list) for (const b of bareClaimsOf(this, reading, h.claim)) this.templates.push({ ctx, list, kind, too, claim: b.claim, sign: b.margin.name === "almost" ? -1 : 1, leftovers });
     }
 
-    if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);
+    if (frames.because) return because(this, reading, frames, heads, body, ctx, mayOver, open);
     if (frames.although) return although(this, reading, frames, heads, body, ctx);
     if (frames.result) return soResult(this, reading, frames, heads, body, ctx);
     const zone = bodyZone(this, reading, frames, ctx, open);
@@ -990,7 +999,7 @@ export class Translator {
     const ban = sayOf(ctx.wrap)?.answer === VOWEL.close;
     const wrap = (t: string): string => this.w(ctx, t);
     for (const h of heads) {
-      if (open) translatorOpen(this, ctx, h.text, body);
+      if (open) translatorOpen(this, ctx, lit(h), body);
       else {
         const read = headRule(h, frames, body, shape, wrap);
         this.fromRow(ctx, read.row, read.how);
@@ -1083,7 +1092,9 @@ export class Translator {
    */
   verbJoin(reading: Reading, claim: Claim, frames: Frames, ctx: Ctx): { heads: { text: string; claim: Claim; unasked?: true; body?: Literal[] }[]; verbs: true; paired?: true } | undefined {
     const v = claim.verb;
-    if (v?.kind !== "list" || !memberList(v) || !bareFrames(frames, ctx)) return undefined;
+    // What *possibly* covers may be so of each verb, so each verb's claim is held in the word's view.
+    const { wrap, ...unwrapped } = ctx;
+    if (v?.kind !== "list" || !memberList(v) || !bareFrames(frames, wrap?.kind === "view" && wrap.holder === POSSIBLE ? unwrapped : ctx)) return undefined;
     const shared = v.sharedDetails ?? [];
     const links = reading.links.filter((l) => l.kind === "verbShared");
     if (!shared.every((d) => d.key === "unit:adverb" && d.values["role"] === "distribute")) return undefined;
@@ -1222,6 +1233,13 @@ export class Translator {
    * a list's own is `M`, and each member's claim is a template over the set.
    */
   members(reading: Reading, said: Claim, ctx: Ctx, lists = claimMemberLists(said, reading), set?: BesideSet): void {
+    // What is chosen as one has its things written, and no claim of each.
+    const pick = solePick(said);
+    if (pick) {
+      this.write(pick);
+      const ls = this.term(pick, placeIn(said, pick), ctx);
+      pick.members.forEach((_, j) => this.facts.add(`member(${ls},${this.member(said, pick, j, ctx)},${j + 1}).`));
+    }
     if (!lists.size) return;
     // A word that points back at a list stands for it, so each member is said in the word's own place.
     const claim = claimTerms(said, false).reduce((c, t) => (lists.has(throughAntecedent(t)) ? replaceTerm(c, t, throughAntecedent(t)) : c), said);
@@ -1390,5 +1408,5 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
     dropped.restore();
     restore();
   }
-  return { program, readings: t.readings, terms: t.terms, asked: t.asked, corrected: t.corrected, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, marks: t.marks, oneOf: t.oneOf, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
+  return { program, readings: t.readings, terms: t.terms, asked: t.asked, corrected: t.corrected, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, marks: t.marks, oneOf: t.oneOf, individuals: t.individuals, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
 }

@@ -31,8 +31,13 @@ const COPIES = new WeakMap<object, object>();
 /** Fields that point into the parse or hold a record the pass never rewrites: shared, not copied. */
 const SHARED = new Set(["source", "words", "values", "bind", "answer", "stem", "anchors", "speakers"]);
 
-/** The normal form of each reading: a copy with every rewrite below, the reading itself when it is already normal. */
-export function normalize(readings: readonly Reading[]): Reading[] {
+/**
+ * The normal form of each reading: a copy with every rewrite below, the reading itself when it is already normal.
+ * `then` is one more rewrite in place, for a caller that takes more words as another construction than two equal sentences
+ * may differ by (`solverForm`, solver-form.ts). It is passed in so that equal, and the truth check with it, import nothing
+ * of the solver.
+ */
+export function normalize(readings: readonly Reading[], then?: (reading: Reading) => void): Reading[] {
   const made: Made[] = [];
   const out = readings.map((reading) => copy(reading, made) as Reading);
   // Frames and details first, then the terms that hold them, then the claims, so each rewrite sees its parts in normal form.
@@ -54,6 +59,7 @@ export function normalize(readings: readonly Reading[]): Reading[] {
     evenEnds(to.claim);
     pairLinks(to);
     sequenceLinker(to);
+    then?.(to);
     carryOver(from as Reading, to);
   }
   return out;

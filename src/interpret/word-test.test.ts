@@ -41,10 +41,10 @@ describe("word test: what goes unnoticed (docs/meta/solver.md#word-test)", () =>
   });
 
   it("notices a word the translation reports dropped, and still tries the sentence's other words", () => {
-    // `gaham blazahol` on a name is in no line of the program; another live channel for `thevum` goes unnoticed as it does without it.
-    const found = run("zalazun gaham blazahol thevum vowurol.");
+    // `gaham blazahol` on a name is in no line of the program; another ending on MAY goes unnoticed as it does without it.
+    const found = run("zalazun gaham blazahol thomam vowurol.");
     assert.deepEqual(found.filter((u) => u.word.raw === "blazahol" || u.word.raw === "gaham"), []);
-    assert.ok(found.some((u) => u.word.raw === "thevum"));
+    assert.ok(found.some((u) => u.word.raw === "thomam"));
   });
 
   it("notices a word of an item that a whole-list denial holds by its slot alone", () => {

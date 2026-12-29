@@ -9,10 +9,10 @@ import { valueKey, type Value } from "../generic-ui/values.js";
 import { termAt, type Site } from "../generic-ui/sites.js";
 import { ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
-import { firstPlace } from "../interpret/host.js";
+import { firstPlace } from "../interpret/steps.js";
 import { readText } from "../interpret/read.js";
 import { positive } from "../interpret/solve-questions.js";
-import { isExistenceVerb } from "../interpret/translate-helpers.js";
+import { isExistenceVerb } from "../interpret/steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "../interpret/types.js";
 import { spellGloss } from "../knowledge/spell.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -91,7 +91,7 @@ export function saidIn(whole: Claim, frames: readonly Frame[]): Said<Term>[] | u
 export type Wording = {
   /** *X exists.* */
   exists: Saying;
-  /** The saying about these things, or its denial, as a claim; a place as *exists in*. */
+  /** The saying about these things, or its denial, as a claim; a denied place as *doesn't exist in*. */
   claim: (says: Saying, of: readonly Value[], so: boolean) => Claim;
   /** *X is a door*, for the noun *door*; undefined for a term that names no kind ({@link kindOf}). */
   kind: (noun: Term) => Saying | undefined;
@@ -166,9 +166,8 @@ export function wordingOf(tables: ClassifyTables): Wording {
     claim: (says, of, so) => {
       const things = new Map(says.sites.map((site, i) => [termAt(says.claim, site)!, of[i]!]));
       const said = about(says.claim, (term) => things.get(term));
-      // works around: src/interpret/solve-questions.ts#follows: after *the bell is in the hall* it can't tell whether the bell does not exist in the hall
-      const plain = firstPlace(said) ? { ...said, verb: absent.members[0]! } : said;
-      return so ? plain : denied(plain);
+      // *Exists in the hall* has a verb to deny, and says what *is in the hall* says.
+      return so ? said : denied(firstPlace(said) ? { ...said, verb: absent.members[0]! } : said);
     },
   };
   made.set(tables, wording);

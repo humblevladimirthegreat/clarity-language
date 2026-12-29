@@ -94,12 +94,20 @@ sayHolds(I) :- cand(I, W, A), not beaten(I).
 on("t:0.0").
 holds(uduru(z(alazu))) :- on("t:0.0").
 fired("t:0.0",uduru(z(alazu))) :- on("t:0.0").
+mark("t:0.0",by(reported)) :- on("t:0.0").
+fired("t:0.0",mark("t:0.0",by(reported))) :- on("t:0.0").
 % t:0.1
 on("t:0.1").
 holds(uduru(z(alazu))) :- on("t:0.1").
 fired("t:0.1",uduru(z(alazu))) :- on("t:0.1").
 source("t:0.1",unona) :- on("t:0.1").
 fired("t:0.1",source("t:0.1",unona)) :- on("t:0.1").
+mark("t:0.1",by(reported)) :- on("t:0.1").
+fired("t:0.1",mark("t:0.1",by(reported))) :- on("t:0.1").
+mark("t:0.1",settled(reported)) :- on("t:0.1").
+fired("t:0.1",mark("t:0.1",settled(reported))) :- on("t:0.1").
+mark("t:0.1",source(unona)) :- on("t:0.1").
+fired("t:0.1",mark("t:0.1",source(unona))) :- on("t:0.1").
 % t:0.2
 on("t:0.2").
 holds(isa(azozo,uzeme)) :- on("t:0.2").
@@ -108,13 +116,19 @@ holds(ezuve(z(azozo))) :- on("t:0.2").
 fired("t:0.2",ezuve(z(azozo))) :- on("t:0.2").
 mark("t:0.2",past) :- on("t:0.2").
 fired("t:0.2",mark("t:0.2",past)) :- on("t:0.2").
+mark("t:0.2",by(memory)) :- on("t:0.2").
+fired("t:0.2",mark("t:0.2",by(memory))) :- on("t:0.2").
 % t:0.3
 on("t:0.3").
 holds(neg(uduru(z(alazu)))) :- on("t:0.3").
 fired("t:0.3",neg(uduru(z(alazu)))) :- on("t:0.3").
 mark("t:0.3",past) :- on("t:0.3").
 fired("t:0.3",mark("t:0.3",past)) :- on("t:0.3").
+mark("t:0.3",by(memory)) :- on("t:0.3").
+fired("t:0.3",mark("t:0.3",by(memory))) :- on("t:0.3").
 % t:0.4
 on("t:0.4").
 holds(uduru(z(alazu))) :- on("t:0.4").
 fired("t:0.4",uduru(z(alazu))) :- on("t:0.4").
+mark("t:0.4",by(reported)) :- on("t:0.4").
+fired("t:0.4",mark("t:0.4",by(reported))) :- on("t:0.4").

@@ -20,9 +20,11 @@ import { denies, readingParts } from "./translate-steps.js";
 import { orBounds, pool as poolClaim, secondClause } from "./translate-conditions.js";
 import { clauseAbility, noteAbility } from "./translate-ability.js";
 import { termWords } from "./translate-dropped.js";
-import { correctionOf, openAnswer } from "./translate-answers.js";
+import { askedOf, claimedOf, correctionOf, deniable, hedgedAnswer, openAnswer, sayAgain } from "./translate-answers.js";
 import { readingFrames } from "./translate-frames.js";
 import { closedMark, writeMarks } from "./translate-marks.js";
+import { beforeThat, deniedStepTime, timeOf } from "./translate-sequence.js";
+import { isSoft } from "./translate-soft-we.js";
 import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
 import type { Ctx, Literal, Talk, Why, Wrap } from "./translate-types.js";
@@ -96,6 +98,18 @@ export function excepted(tr: Translator, prior: ReadingId, list: Term | ListTerm
   return out;
 }
 
+/**
+ * Whoever a universal leaves out: its `leftovers` and those a later exception names. With one of either, so is each *we*
+ * of the log and of the question: a *we* is the speaker and whoever else it takes in, so it may take in the one left out
+ * (pronouns.md#special-pronouns), and nothing says that it doesn't. A soft *we* asks each person it takes in by itself.
+ */
+export function leftOutOf(tr: Translator, prior: ReadingId, list: Term | ListTerm, leftovers: readonly string[] = []): string[] {
+  const out = [...leftovers, ...excepted(tr, prior, list)];
+  if (!out.length || list.kind !== "list" || list.values["series"] !== SERIES.everythingBut) return out;
+  const wes = [...tr.byId.values()].flatMap((reading) => claimTerms(reading.claim).flatMap((t) => (t.kind === "we" && !isSoft(t) ? [tr.turnPerson(t, "we", tr.people.get(t) ?? reading.id)] : [])));
+  return [...new Set([...out, ...wes])];
+}
+
 /** Who a person term of `reading` is, as the program writes them: *we* is the speaker and whoever it takes in, the listener among them. */
 function personsOf(tr: Translator, t: PersonTerm, reading: Reading): string[] {
   const from = tr.people.get(t) ?? reading.id;
@@ -157,7 +171,7 @@ export function unreadException(tr: Translator, prior: Reading): Why | undefined
 /** O-2: takes back the claim a reading's hook withdraws, though the reading itself has no row: the claim is no longer said. */
 export function withdrawUnread(tr: Translator, reading: Reading): void {
   const talk: Talk = { used: [] };
-  for (const l of reading.links) pointBack(l, talk);
+  for (const l of reading.links) if (!pointBack(l, talk) && onTheContrary(l)) blocked(tr, l.to!, talk);
   if (talk.withdraws) tr.withdrawn.add(talk.withdraws);
 }
 
@@ -207,13 +221,16 @@ export function linkedListener(tr: Translator, t: Term, ctx: Ctx): string | unde
  * hook's vowels and that hook's ending (`-l` where no extra-noun hook named the landmark: a hooked join's, a hosted
  * `bl-` word), on the resumed landmark's own term, so *there* is the same place. The details
  * go in the claim's term and in the claim the pool keeps for it, so a question is matched against them too. So does the
- * time a *before that* linker gives ({@link beforeThat}).
+ * time a *before that* linker gives (verb-and-stance-joins.md#combining-verb-clause-and-stance-joins: "`xuon` tells what
+ * happened earlier"), so *before that, he never sang* denies nothing of now, and the time of a denied step of a sequence
+ * ({@link deniedStepTime}).
  */
 export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): Detail[] {
   // The reading's own claim, or a copy of it with one term put in (a denied verb, a list member).
   if (claim.details !== reading.claim.details) return [];
-  return reading.links.flatMap((l) => {
-    if (l.key === "unit:linker" && l.to && l.values?.["series"] === SERIES.rankLess) return [beforeThat(l)];
+  const before = beforeThat(reading);
+  const time = before ? timeOf(before.words[0]!, before.anchor) : deniedStepTime(tr, reading);
+  const resumedHooks = reading.links.flatMap((l): Detail[] => {
     const own = l.kind === "hookResume" ? l.words[0] : undefined;
     const resumed = l.resumed?.words[0];
     if (!own || !resumed || !l.resumed?.hosted || own.family.kind !== "hook" || resumed.family.kind !== "hook") return [];
@@ -225,15 +242,7 @@ export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): 
     invariant(job !== undefined, `no extra-noun hook in the column of ${own.raw} on ${ending}`);
     return [{ ...l.resumed, words: [{ ...writtenAs(resumed, memberText("parser.HOOK_EXTRA_NOUN", job)), family: { kind: "hook", members: extraNounMembers(job) } }], details: undefined, frames: undefined }];
   });
-}
-
-/**
- * When `xuon` puts its sentence (verb-and-stance-joins.md#combining-verb-clause-and-stance-joins: "`xuon` tells what
- * happened earlier"): before what the sentence it links to says. So *before that, he never sang* denies nothing of now.
- * {@link Translator.term} writes the pointer as that sentence's own claim.
- */
-function beforeThat(l: Link): Detail {
-  return { kind: "time", construction: l.key, key: l.key, anchor: l.anchor, words: l.words, values: {}, hosted: { kind: "pronoun", word: l.words[0]! } };
+  return time ? [time, ...resumedHooks] : resumedHooks;
 }
 
 /**
@@ -261,8 +270,8 @@ export function pooled(tr: Translator, claim: Claim, reading: Reading): Claim {
  * a discourse hook that adds, rewords or returns (`edge:hook`, {@link KEPT_HOOKS}), and a polar word with no verdict
  * (`ua`, `oe`, `ae`, `ue`, or any polar word on a command or with no reading before it). R4d-2: `ao` / `uo` on any
  * ending (`-r` too, O-4) on a yes / no question or a statement is a verdict on that reading's claim; on a fill question,
- * or a reading with a frame or a list, it stays unused. A verdict on a check-back is one on the claim the check-back
- * asks about ({@link checkedBack}). Of two polar words only the first can be a verdict; the second goes to the notes. O-1: *therefore* (`xahom`, gloss `therefore`) names the reading its `cause` starts from.
+ * or a reading with a frame or a list, it stays unused. A verdict on a check-back or a bare question is one on
+ * the claim that one asks about ({@link askedAbout}). Of two polar words only the first can be a verdict; the second goes to the notes. O-1: *therefore* (`xahom`, gloss `therefore`) names the reading its `cause` starts from.
  */
 export function talkOf(tr: Translator, reading: Reading): Talk {
   const out: Talk = { used: [] };
@@ -271,6 +280,8 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
     if (l.key === "unit:linker" || l.key === "body:topicMarker" || l.key === "slot:tag") {
       out.used.push(l);
       if (l.key === "unit:linker" && l.values?.["gloss"] === "therefore" && l.to) out.therefore = l.to;
+      // A question states nothing, so it takes nothing back.
+      if (onTheContrary(l) && !tr.isAsked(reading.id)) blocked(tr, l.to!, out);
     } else if (discourseHook(l) && (KEPT_HOOKS.has(l.values?.["job"] ?? "") || pointBack(l, out))) out.used.push(l);
     else if (l.key === "edge:polar") {
       const series = l.values?.["series"];
@@ -282,12 +293,16 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
       }
       answered = true;
       const at = l.to ? tr.byId.get(l.to) : undefined;
-      const to = at && (checkedBack(tr, at) ?? at);
+      const to = at && askedAbout(tr, at);
       const force = to?.frames.find((f) => f.key === "edge:force");
       const command = force?.values["series"] === SERIES.rankMore || force?.values["series"] === SERIES.not;
       if (([SERIES.everythingBut, SERIES.equalRank, SERIES.andOr, SERIES.anythingBut] as readonly string[]).includes(series) || ((series === SERIES.inOrder || series === SERIES.rankLess) && (!to || command))) out.used.push(l);
-      else if ((series === SERIES.inOrder || series === SERIES.rankLess) && to && answerable(to)) {
+      else if ((series === SERIES.inOrder || series === SERIES.rankLess) && to && (answerable(askedOf(to)) || (series === SERIES.rankLess && deniable(askedOf(to))))) {
         const sign = series === SERIES.inOrder ? 1 : -1;
+        if (hedgedAnswer(tr, reading, to)) {
+          out.used.push(l);
+          continue;
+        }
         const view = viewOver(tr, to);
         // A *no* that says what holds instead has no row inside a view, nor has an answer to a claim whose view has none.
         if (view === "noRow" || (view && sign < 0 && correctionOf(tr, reading, to))) continue;
@@ -300,6 +315,34 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
     }
   }
   return out;
+}
+
+/** Writes a *yes* or *no* alone as the sentence it answers, where the question asks about a word on its claim ({@link sayAgain}). */
+export function answerAgain(tr: Translator, reading: Reading): boolean {
+  const polar = reading.links.find((l) => l.key === "edge:polar" && l.values?.["series"]);
+  const series = polar?.values?.["series"];
+  const at = polar?.to ? tr.byId.get(polar.to) : undefined;
+  if (!polar || !at || tr.used.has(polar) || (series !== SERIES.inOrder && series !== SERIES.rankLess)) return false;
+  const to = askedAbout(tr, at);
+  return !viewOver(tr, to) && sayAgain(tr, reading, polar, to);
+}
+
+/** Whether `l` is *on the contrary* (`xugohul`), with a sentence before it. */
+const onTheContrary = (l: Link): boolean => l.key === "unit:linker" && l.values?.["gloss"] === "on-the-contrary" && !!l.to;
+
+/**
+ * What *on the contrary* (`xugohul`) does to the sentence `prior` before it (sentence-linkers.md#sentence-linkers): "After a
+ * statement, it blocks what the statement says", so that claim is taken back and answered with *no*. "After a denial, it
+ * blocks the claim that was denied", which the denial has done. Its speaker's remarks are no part of the claim. A claim
+ * about several, or about everyone, is only taken back: it is blocked as a whole, so any one of them may still do it.
+ */
+function blocked(tr: Translator, prior: ReadingId, out: Talk): void {
+  const to = tr.byId.get(prior);
+  const no = to?.links.some((l) => l.key === "edge:polar" && l.values?.["series"] === SERIES.rankLess);
+  const denial = to && claimTerms(to.claim).some((t) => t.kind === "list" && t.frames?.some((f) => f.key === "joinSeries:not"));
+  if (!to || no || denial || to.frames.some((f) => f.key === "edge:force" && !statementAct(f))) return;
+  out.withdraws = prior;
+  if (answerable(claimedOf(to)) && !viewOver(tr, to)) out.answer = { to, sign: -1, view: undefined };
 }
 
 /**
@@ -316,14 +359,21 @@ function viewOver(tr: Translator, to: Reading): Wrap | "noRow" | undefined {
 }
 
 /**
- * The claim a check-back asks about (`zalazun vowurol. yel yaol.`): a reading with an empty claim whose own polar word
- * points back at a reading. The check-back asks the listener for that answer (polar-inventory.md#check-backs), so a
- * verdict on the check-back is a verdict on that claim.
+ * The sentence a verdict on `to` answers: `to` itself, or for a sentence with an empty claim the one it asks about. A
+ * check-back (`zalazun vowurol. yel yaol.`) points back with its own polar word and asks the listener for that answer
+ * (polar-inventory.md#check-backs); a question word with no body (`yel.`, *huh?*) asks about what was just said, the
+ * sentence before it (questions.md#question).
  */
-function checkedBack(tr: Translator, to: Reading): Reading | undefined {
-  if (!isEmptyClaim(to.claim)) return undefined;
-  const back = to.links.find((l) => l.key === "edge:polar" && l.values?.["series"] && l.to)?.to;
-  return back ? tr.byId.get(back) : undefined;
+function askedAbout(tr: Translator, to: Reading): Reading {
+  let at = to;
+  while (isEmptyClaim(at.claim)) {
+    const bare = at.frames.some((f) => f.key === "reading:bareQuestion");
+    const back = at.links.find((l) => l.key === "edge:polar" && l.values?.["series"] && l.to)?.to;
+    const before = bare ? tr.sentences[tr.sentences.indexOf(at) - 1] : back === undefined ? undefined : tr.byId.get(back);
+    if (!before) break;
+    at = before;
+  }
+  return at;
 }
 
 /**
@@ -464,7 +514,7 @@ function plainSteps(node: ClauseNode): boolean {
 /**
  * The list `t` as a {@link ClauseNode}, or undefined when a part has no row. Each member has a row, nested clauses
  * aside, and no frame but first mentions and a statement act word (row 52). An item of an *or* list or a denial, and
- * each clause of a list that is such an item (`grouped`), is a plain clause, with no link and no list but a denial on
+ * each clause of a list that is such an item (`grouped`), is a plain clause, with no link but a resumed word's and no list but a denial on
  * its verb ({@link verbDenial}); a first mention in it is written as its kind, since the list claims no such thing by
  * itself (*a dog sleeps or Azozon sings* does not say that there is a dog). A clause with an ability has a row in an *and* list alone. A list that is an item is a group of any job, which
  * {@link groupItem} gives a term (row 62); a sequence in a group steps between clauses only ({@link plainSteps}).
@@ -478,7 +528,8 @@ function clauseNode(tr: Translator, t: Term, under?: ClauseJob, grouped = false)
     if (m.claim.clauses || tr.unrowed(m, !!able) || m.frames.some((f) => f.key !== "slot:newMember" && !statementAct(f))) return undefined;
     if (!strict) return { kind: "clause", reading: m };
     const denial = verbDenial(m.claim);
-    if (m.links.length || (!denial && claimTerms(m.claim).some((x) => x.kind === "list"))) return undefined;
+    // A pointer to an earlier word is written with its term (`Translator.resume`).
+    if (m.links.some((l) => l.kind !== "anaphor") || (!denial && claimTerms(m.claim).some((x) => x.kind === "list"))) return undefined;
     return { kind: "clause", reading: m, ...(denial ? { denial } : {}) };
   }
   if (t.kind !== "list") return undefined;
