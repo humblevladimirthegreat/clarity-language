@@ -254,4 +254,4 @@ A story is **done** when it meets the [Definition of Done](planning.md#definitio
 <a id="marking-a-story-done"></a>
 <!-- when: task=mark-done -->
 
-A story built outside the runner, by hand or in a trial, is marked done with `npm run backlog -- done <id> "<reason>"`, once its work is on `main`; its `--help` lists what it moves, deletes and records, and it sets the [ledger opportunity](optimizations.md#ledger-opportunities) the story names to `done`. It refuses a story done already, one in the cloud, and one a live runner holds. It closes nothing else: when it says the story's epic is finished, close the epic with `close-epic`.
+A story built outside the runner, by hand or in a trial, is marked done with `npm run backlog -- done <id> "<reason>"`, once its work is on `main`; its `--help` lists what it moves, deletes and records, and it sets the [ledger opportunity](optimizations.md#ledger-opportunities) the story names to `done`, when it is queued for the story. It refuses a story done already, one in the cloud, and one a live runner holds. It closes nothing else: when it says the story's epic is finished, close the epic with `close-epic`.

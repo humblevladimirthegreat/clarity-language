@@ -61,10 +61,10 @@ export const items = (...lines: string[]): string => ["# Follow-ups", "", "## It
 const SOURCED_EPIC = STANDING_EPIC.replace("**Standing:** stories 5\n", `**Standing:** stories 5\n**Source:** \`${SOURCE}\`\n`);
 const QUOTING = storyOf("old", { status: "done", epic: null, body: `The part.\n\n**Items** (\`${SOURCE}\`):\n\n- 2026-12-01 (\`a.md\` P1): "fix the dead link"\n` });
 
-/** A ledger opportunity `key`, open. */
-const opportunity = (key: string) =>
-  [`### ${key}`, "", `- **Cause:** ${key} cause`, "- **Estimate:** 2% per run", "- **Fix size:** small", "- **Source:** tips-from_alpha.md", "- **Notified:** none", "- **Status:** open", ""].join("\n");
-const LEDGER = ["# Optimization ledger", "", "## Opportunities", "", opportunity("slow-reads"), opportunity("other"), "## Entries", ""].join("\n");
+/** A ledger opportunity `key`, of status `status`. */
+const opportunity = (key: string, status: string) =>
+  [`### ${key}`, "", `- **Cause:** ${key} cause`, "- **Estimate:** 2% per run", "- **Fix size:** small", "- **Source:** tips-from_alpha.md", "- **Notified:** none", `- **Status:** ${status}`, ""].join("\n");
+const LEDGER = ["# Optimization ledger", "", "## Opportunities", "", opportunity("slow-reads", "queued: alpha"), opportunity("other", "open"), "## Entries", ""].join("\n");
 /** Story alpha, whose done commit sets ledger opportunity `slow-reads` done. */
 const ALPHA = storyOf("alpha", { opportunity: "slow-reads" });
 
@@ -206,7 +206,7 @@ export const SCENES = defineScenes("run-queue-standing", {
   handoffDone: handoffScene(`${STANDING_EPIC_BASE}\n### Definition of Done\n\n- The scout's file for \`{story}\` is written.\n- The stories are written.\n`),
   /** The run branch's epic has no Done list. */
   handoffWithout: handoffScene(STANDING_EPIC_BASE),
-  /** Epic story alpha names ledger opportunity `slow-reads`, which main's ledger holds open beside `other`. */
+  /** Epic story alpha names ledger opportunity `slow-reads`, which main's ledger holds queued for it, beside `other`. */
   ledger: {
     repo: BASE,
     origin: true,

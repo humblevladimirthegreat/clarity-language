@@ -542,7 +542,7 @@ export const SCENES = defineScenes("cli-backlog", {
     },
   },
   /** `done` on lone story `a`, whose opportunity the ledger has, committing the ledger too; then on `b`, whose opportunity it lacks. */
-  doneLedger: doneScene([lone("a", { opportunity: "slow-scan" }), lone("b", { opportunity: "no-such-key" })], { [LEDGER_REL]: LEDGER }, ({ root, at, calls, cli }) => {
+  doneLedger: doneScene([lone("a", { opportunity: "slow-scan" }), lone("b", { opportunity: "no-such-key" })], { [LEDGER_REL]: LEDGER.replace("queued: t", "queued: a") }, ({ root, at, calls, cli }) => {
     const a = cli("done", "a", "built by hand").lines;
     const aCalls = calls.splice(0);
     const ledger = readFileSync(join(root, LEDGER_REL), "utf8");

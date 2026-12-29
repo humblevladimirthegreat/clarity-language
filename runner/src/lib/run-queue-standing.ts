@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { basename, dirname, join, relative } from "node:path";
 
 import { REPO_ROOT } from "./repo-paths.js";
-import { LEDGER_PATH, setOpportunityStatus } from "../optimization-ledger.ts";
+import { LEDGER_PATH, withOpportunityClosed } from "../optimization-ledger.ts";
 import { parseStoryText, type Story, type StoryState } from "./backlog.ts";
 import { STORIES_DIR, storyFile } from "./plan-paths.ts";
 import type { BranchChange } from "./run-queue-branch-files.ts";
@@ -94,17 +94,19 @@ export function changesBy(root: string, paths: readonly string[], act: () => voi
 
 /**
  * The ledger opportunity of story `story`, if it names one, set to `done` in the checkout at `root`, as the change the
- * story's last commit on its run branch carries (the ledger written whole; none when it reads `done` already), with a
- * line for the runner's log. The ledger itself is left as it was. A ledger that refuses the change gives no change and
- * says why.
+ * story's last commit on its run branch carries (the ledger written whole; none when its status is not `queued` for
+ * this story, `withOpportunityClosed`), with a line for the runner's log. The ledger itself is left as it was. A ledger
+ * that refuses the change gives no change and says why.
  */
 export function closeOpportunity(root: string, story: Story): { changes: BranchChange[]; line: string | null } {
   const key = story.opportunity;
   if (!key) return { changes: [], line: null };
   const file = ledgerFile(root);
+  const path = relative(root, file);
   try {
-    const changes = changesBy(root, [relative(root, file)], () => setOpportunityStatus(key, "done", file));
-    return { changes, line: changes.length ? `${story.id}: ledger opportunity ${key} set to done` : null };
+    const { text, kept } = withOpportunityClosed(readFileSync(file, "utf8"), key, story.id, path);
+    if (text === null) return { changes: [], line: kept && `${story.id}: ${kept}` };
+    return { changes: [{ kind: "write", path, content: text }], line: `${story.id}: ledger opportunity ${key} set to done` };
     // fallback: the failure is handed back as the line the merge logs
   } catch (e) {
     return { changes: [], line: `${story.id}: could not set ledger opportunity ${key} to done: ${(e as Error).message}` };
