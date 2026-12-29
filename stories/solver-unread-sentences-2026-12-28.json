@@ -182,23 +182,6 @@
     "by": "ui",
     "value": 4
   },
-  "sessionBuild": {
-    "claimed": "2026-12-29T21:54:45.221Z",
-    "landingBegun": {
-      "at": "2026-12-29T23:45:51.192Z",
-      "main": "3a3a29eb0547deed1e5e299f6e52fd548f3b19b8",
-      "step": "merged",
-      "tip": "bc15d50d376d0de489316df043cc577f7df4a64a"
-    },
-    "reading": {
-      "resets_at": "2027-01-05T03:00:00.000Z",
-      "used": 6
-    },
-    "sessions": [
-      "3f6250d8-619c-4c2a-9259-63204c3b9012"
-    ],
-    "worktree": ".claude/worktrees/solver-unread-sentences-2026-12-28"
-  },
   "skipRetro": false,
   "staged": {}
 }

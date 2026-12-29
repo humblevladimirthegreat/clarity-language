@@ -236650,5 +236650,122 @@
       "id": "solver-unread-sentences-2026-12-28",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-29T23:45:56.632Z",
+    "by": "session",
+    "command": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "session-landing",
+      "step": "merged"
+    },
+    "seq": 11758,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T23:45:56.668Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T23:45:56.641Z",
+      "id": "follow-ups-refill-2026-12-29",
+      "kind": "taken-up"
+    },
+    "seq": 11759,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T23:45:56.693Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T23:45:56.641Z",
+      "id": "follow-ups-refill-2026-12-29",
+      "kind": "taken-up"
+    },
+    "seq": 11760,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T23:45:56.754Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-29T23:45:56.658Z",
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "session-landing-begun",
+      "main": "72eab0aa74d01e2512790ee0abe6b2a8f08772fe",
+      "step": "pushed",
+      "tip": "bc15d50d376d0de489316df043cc577f7df4a64a"
+    },
+    "seq": 11761,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T23:45:57.010Z",
+    "by": "session",
+    "command": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "session-landing",
+      "step": "pushed"
+    },
+    "seq": 11762,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T23:45:57.158Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-29T23:45:57.139Z",
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "session-landing-begun",
+      "main": "72eab0aa74d01e2512790ee0abe6b2a8f08772fe",
+      "step": "branch-deleted",
+      "tip": "bc15d50d376d0de489316df043cc577f7df4a64a"
+    },
+    "seq": 11763,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T23:45:58.155Z",
+    "by": "session",
+    "command": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "session-landing",
+      "step": "branch-deleted"
+    },
+    "seq": 11764,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T23:45:58.189Z",
+    "by": "session",
+    "command": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "session-ended"
+    },
+    "seq": 11765,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
   }
 ]
