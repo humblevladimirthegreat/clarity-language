@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
 import { formOfJob } from "../../../src/forms/inventory.js";
-import { onEnding } from "../../../src/forms/word-endings.js";
+import { endingPattern, onEnding, PLAIN_ENDINGS } from "../../../src/forms/word-endings.js";
 import { ENDING } from "../../../src/grammar/jobs.generated.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { call } from "../../../src/interpret/solve-clingo.js";
@@ -53,7 +53,7 @@ describe("the hard constraints", () => {
   it("lets a hosted member take another ending of its own root, and refuses it another row's root, a bare root and a kept spelling", async () => {
     const hosted = fixtureDesign([file], { "closed.fixture": { in: "avel", amid: "uwen", at: "aver" }, "closed.beside": { held: "oel" } });
     const stems = new Map([["ave", "root ave (hatch)"], ["uwe", "root uwe (microphone)"], ["awem", "compound awem (fixture)"], ["awe", "root awe (fixture)"]]);
-    const parses = (t: string) => /^(ave|uwe|awe)[lmnr]? |^oel /.test(t);
+    const parses = (t: string) => new RegExp(`^(ave|uwe|awe)${endingPattern(PLAIN_ENDINGS)}? |^oel `).test(t);
     const accepting = { ...options, stems, parses };
     const witnessed = { ...hosted, files: [{ ...file, constructions: [row({ id: "fixture.hook", slots: [{ set: "closed.fixture" as "closed.turn" }], accept: ["avel zalazun."] }), row({ id: "fixture.beside", slots: [{ set: "closed.beside" as "closed.turn" }], accept: ["oel zalazun."] })] }] };
     const refused = async (byJob: Record<string, string>) => (await checkCandidate(witnessed, trade(byJob), { ...pins, jobs: [] }, accepting)).map(refusalLine);

@@ -6,6 +6,8 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { loadPromptContext } from "../parse/llm-examples.js";
 import { analyzeEnglish, type HelperData, type JobSuggestion, type RootSuggestion, type Slot } from "./analyze.js";
 import { loadHelperData } from "./load.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { readsOrNoParse, verifyDraft } from "./verify.js";
 
 // test-shard-group: english-helper-data
@@ -36,7 +38,7 @@ describe("verifyDraft: someone else's stance", () => {
   });
 
   it("passes a bare WANT when the speaker owns it", () => {
-    assert.equal(verifyDraft("I want to walk.", `z${CLOSED.microphone}n ${want} ${walk}.`, tables, data).missingHolder, undefined);
+    assert.equal(verifyDraft("I want to walk.", `z${onEnding(CLOSED.microphone, ENDING.named)} ${want} ${walk}.`, tables, data).missingHolder, undefined);
   });
 
   it("flags a bare feeling when someone else has it", () => {

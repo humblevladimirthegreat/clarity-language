@@ -9,6 +9,8 @@ import { parseWord } from "../forms/word.js";
 import { analyzeEnglish } from "./analyze.js";
 import { coverWord, parseAnswers, promptShows, treeWords, type TreeWord } from "./coverage.js";
 import { buildHelperPrompt } from "./llm-prompt.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { loadHelperData } from "./load.js";
 
 // test-shard-group: english-helper-data
@@ -43,7 +45,7 @@ describe("prompt coverage", () => {
     assert.ok(!shows.words.has(abstract));
     assert.equal(coverWord(ordinary(abstract), shows), "pattern");
     // The listener row, not the speaker's: the section rules show `zuwen` (how-you-feel.md#feeling-label), so the speaker row is shown.
-    const listener = `b${CLOSED.headphones}n`;
+    const listener = `b${onEnding(CLOSED.headphones, ENDING.named)}`;
     assert.ok(!shows.words.has(listener) && !shows.roots.has(CLOSED.headphones));
     assert.equal(coverWord(ordinary(listener), shows), "missing");
   });

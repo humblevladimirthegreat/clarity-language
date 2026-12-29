@@ -393,11 +393,26 @@ describe("respellSourceForms on a form with only English or a term around it", (
 
   it("moves the syllable hint of a word in a row's example", () => {
     const hint = (last: string): string => `const a = { examples: ["\`azozo${last}\` = *a-zo-zo${last}*"] };`;
-    moves("src/grammar/x.ts", [[hint(NAMED), hint(CONCRETE)]]);
+    // The second row's text spells no word, in a code span or out of one.
+    const alone = (last: string): string => `const b = { says: "Speech: the left ending starts the hook's syllable (*o-wu-ro-${last}u${last}*), *pro-policy*." };`;
+    moves("src/grammar/x.ts", [[hint(NAMED), hint(CONCRETE)], [alone(CONCRETE), alone(NAMED)]]);
   });
 });
 
 describe("respellSourceForms on text that repeats a form elsewhere", () => {
+  it("moves a bare ending with the plural in a row's message, and lists one in its other texts", () => {
+    moves("src/grammar/x.ts", [[`const a = { message: "a verb takes no -${NAMED}x here" };`, `const a = { message: "a verb takes no -${CONCRETE}x here" };`]]);
+    const why = `const a = { why: "the solver takes no verb on \`-${NAMED}x\` for the same deed" };`;
+    const { text, lines } = respellSourceForms(why, "src/grammar/x.ts", ctx);
+    assert.equal(text, why);
+    assert.deepEqual(lines.map((line) => line.text), [`-${NAMED}x`]);
+  });
+
+  it("lists the English-spelled hook that a row line a test quotes sets beside another hook, and none that English sets there", () => {
+    const { lines } = respellSourceForms(`const held = ["${before("form «on» / «en» = as-said | job asSaid")}", "come on / off the page"];`, "src/x.test.ts", ctx);
+    assert.deepEqual(lines.map((line) => line.text), [before("«on»")]);
+  });
+
   it("moves the bare endings of a word group's phrases", () => {
     moves("src/grammar/word-groups.ts", [
       [`const NO = ["no \`-${NAMED}\`", "no \`-r${CONCRETE}\`", "no \`-x\`", "all"];`, `const NO = ["no \`-${CONCRETE}\`", "no \`-r${NAMED}\`", "no \`-x\`", "all"];`],

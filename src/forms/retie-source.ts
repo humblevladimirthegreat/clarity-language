@@ -45,8 +45,8 @@ import type { WordGroup, WordSlot } from "../grammar/types.js";
 import { WORD_GROUPS } from "../grammar/word-groups.js";
 import { quotesOf } from "./moved-text.js";
 import { respellWitness, WitnessRecord } from "./witness.js";
-import { followNamesInPage, listOldNameLabels, nameMoves, respellMarkdownForms, respellWords, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
-import { setForms } from "./word-shape.js";
+import { followNamesInPage, listOldNameLabels, nameMoves, respellHints, respellMarkdownForms, respellWords, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
+import { endingMoves, endingSpellings, listStrayEndings, respellBareEndings } from "./bare-endings.js";
 import { type Reading, readingOf, GAP_RE, respellLoneWords, namesForm, CODE_WORDS, ENGLISH_HOOKS } from "./lone-words.js";
 
 /** What a source file may quote, as the walk moved it: a page by its name (`restrictors.md`), the rows' messages, and the wrong forms of the rows' witnesses. */
@@ -74,7 +74,6 @@ const CLOSERS: Readonly<Record<string, string>> = { "<": ">", "[": "]", "(": ")"
 const JOB_FIELD_RE = /^(?:job|jobs|notJobs|kind|id)$/;
 /** The fields of a grammar row whose text names endings bare. */
 const MESSAGE_FIELDS: ReadonlySet<string> = new Set(["message", "advice"]);
-const ENDING_SET = "parser.WORD_ENDING_CONSTRUCTIONS.";
 
 export const isTestFile = (file: string): boolean => /\.test\.[mc]?ts$/.test(file);
 const isGrammarFile = (file: string): boolean => /(?:^|\/)src\/grammar\//.test(file);
@@ -378,28 +377,11 @@ function placeOf(node: ts.Node): string | undefined {
   return undefined;
 }
 
-/** The moved word endings, old spelling to new. */
-const endingMoves = (ctx: FormsRetieContext): ReadonlyMap<string, string> => new Map([...ctx.moved].flatMap(([ref, { from, to }]) => (ref.startsWith(ENDING_SET) ? [[from, to]] : [])));
-
-/** The word endings, as the old grammar spells them. */
-const endingSpellings = (ctx: FormsRetieContext): ReadonlySet<string> => new Set(Object.values(setForms("parser.WORD_ENDING_CONSTRUCTIONS", ctx.source.inventory)));
-
 /** Why a list of bare endings that holds one the map moves is left for a person, or undefined when it holds none. */
 function endingListLine(items: readonly string[], ctx: FormsRetieContext): string | undefined {
   const moves = endingMoves(ctx);
   const moved = [...new Set(items.filter((item) => moves.has(item)))];
   return moved.length === 0 ? undefined : `a list of word endings with no mark; not respelled (${moved.map((item) => `${item} → ${moves.get(item)!}`).join(", ")})`;
-}
-
-/** A row message's bare endings (`-l / -m / -r`, `` `-n` ``) as the map moves the word endings; the text holds no tag to read them by. */
-function respellBareEndings(text: string, ctx: FormsRetieContext, changes: FormsRetieChange[]): string {
-  const moves = endingMoves(ctx);
-  return text.replace(/(?<![A-Za-z0-9-])-([a-z]+)(?![A-Za-z{-])/g, (whole, letters: string, index: number) => {
-    const next = moves.get(letters);
-    if (next === undefined) return whole;
-    changes.push({ from: whole, to: `-${next}`, index });
-    return `-${next}`;
-  });
 }
 
 /** Short words with a comma between, as a help text lists the word endings (*l, n, rl*). */
@@ -544,6 +526,11 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
         respelled = respellQuotedWords(text, text.includes("…") ? { ...ctx, gap: reader.gapHolds(literal) } : ctx, moved, kept);
         listed(kept);
       } else {
+        if (isTest || isGrammar) {
+          const stray: FormsRetieLine[] = [];
+          listStrayEndings(text, ctx, 0, stray);
+          listed(stray);
+        }
         if (!reading || value.includes("«")) respelled = respellLoneWords(text, ctx, isTest ? 2 : isMessage ? 3 : 4, moved, kept, 0, text, isTest || isGrammar);
         listed(kept);
         const probe: FormsRetieChange[] = [];
@@ -555,6 +542,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
         }
       }
     }
+    if ((isTest || isGrammar) && !isMarkdown(text)) respelled = respellHints(respelled, ctx, moved);
     // A row's summary starts with the form it is of (`al including`, `yal yel rhetorical question`, `-rl stand-in`).
     if (field?.name === "summary") {
       const forms = value.split(" ").findIndex((word) => !namesForm(word, ctx) && !(word.length === 3 && readingOf(word, ctx)?.kind === "ageben"));

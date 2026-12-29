@@ -10,6 +10,8 @@ import { pageSections } from "../../lint/learning-order.js";
 import { REPO_ROOT } from "../../repo-paths.js";
 import { citeProblem } from "../cites.js";
 import type { ArityCell } from "../types.js";
+import { onEnding } from "../../forms/word-endings.js";
+import { ENDING } from "../../grammar/jobs.generated.js";
 import { JOIN_ARITY } from "./arity.js";
 
 const sectionsOf = (page: string) => {
@@ -39,6 +41,6 @@ describe("JOIN_ARITY", () => {
   });
 
   it("puts the -r ending on one-vowel joins only", () => {
-    for (const c of JOIN_ARITY) if (c.ending === "resume") assert.equal(memberText("parser.JOIN_SERIES", c.series).length, 1, `z${memberText("parser.JOIN_SERIES", c.series)}r`);
+    for (const c of JOIN_ARITY) if (c.ending === "resume") assert.equal(memberText("parser.JOIN_SERIES", c.series).length, 1, onEnding(`z${memberText("parser.JOIN_SERIES", c.series)}`, ENDING.resume));
   });
 });

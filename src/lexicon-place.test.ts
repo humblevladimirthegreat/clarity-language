@@ -219,7 +219,7 @@ describe("placement", () => {
       kind: "sign",
       shape: "holds",
     }));
-    const overlays = rows.map((row) => ({ ...overlay, emoji: row.emoji, senseForm: asSpelling(`${row.emoji}m`) }));
+    const overlays = rows.map((row) => ({ ...overlay, emoji: row.emoji, senseForm: asSpelling(onEnding(row.emoji, ENDING.abstract)) }));
     await assert.rejects(place(rows, overlays, { annealRestarts: 1, annealSteps: 20 }), /sign \/ holds has 5 rows and 4 free forms/);
   });
 });

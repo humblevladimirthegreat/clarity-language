@@ -7,7 +7,8 @@
  * PoS letter (`havel`; overlaySpelling, classify.ts), the letter then taken off again. A compound row is respelled by its
  * parts: `stem` as the pages' words are (a hook compound's is a word, `owurolul`; a dictionary compound's moves with its
  * join, `Inventory.stems`), and an extra-noun hook in `right` through its set's moves. Its `join` names an ending by its
- * job, which no map moves. Each CSV is edited line by line: a changed row's
+ * job, which no map moves. The notes of a row (`definition`, `mnemonic`, a closed word's `cue`) name an ending bare
+ * (*-l makes it the only door*, *set join a+n as verb*), which moves as the endings do, on a row the edit moved too. Each CSV is edited line by line: a changed row's
  * line is written again from its fields, every other byte is kept.
  *
  * A closed word or an overlay row that is itself a member the map moves is left alone: the inventory edit the map was
@@ -18,7 +19,9 @@ import { escapeCsvField, parseCsvLine } from "../csv.js";
 import { isCompoundJoin, joinText } from "../lexicon-compounds.js";
 import { overlayPrefix } from "../parse/classify.js";
 import { isTreeRoot } from "../parse/default-tables.js";
+import { respellLoneWords } from "./lone-words.js";
 import { HOOK_SET, otherSplits } from "./moved-stems.js";
+import { respellNote } from "./bare-endings.js";
 import { respellWords, type FormsRetieContext, type FormsRetieLevel, type FormsRetieLine } from "./retie.js";
 
 /** The data files this module respells, by their name under `data/`. */
@@ -77,19 +80,25 @@ function respellCell(text: string, ctx: FormsRetieContext, lines: Omit<DataRetie
   return next;
 }
 
+/** `row` with the endings and the Ageben words that its notes in `columns` name respelled. A note is English, so a word of it that is short or spelled like English is no form, and is not listed. */
+function respellNotes(row: Record<string, string>, columns: readonly string[], ctx: FormsRetieContext): Record<string, string> {
+  return { ...row, ...Object.fromEntries(columns.map((column) => [column, respellLoneWords(respellNote(row[column]!, ctx), ctx, 4, [], [])])) };
+}
+
 /** Whether a row is a member the map moves: the edit the map was made from wrote its spelling. */
 function editedRow(source: "closed" | "overlay", row: Record<string, string>, ctx: FormsRetieContext): boolean {
   return ctx.moved.has(`${source}.${camelKind(row["kind"]!)}.${row["job"]!}`);
 }
 
-/** `data/closed-words.csv`: each `form` respelled as a whole word, a row the edit moved left alone. */
+/** `data/closed-words.csv`: each `form` respelled as a whole word, a row the edit moved left alone, and the bare endings its `cue` names. */
 export function respellClosedWordsCsv(text: string, ctx: FormsRetieContext): DataRetieResult {
-  return respellCsv(text, "closed-words.csv", ["form", "kind", "job"], (row, lines) => (editedRow("closed", row, ctx) ? row : { ...row, form: respellCell(row["form"]!, ctx, lines) }));
+  return respellCsv(text, "closed-words.csv", ["form", "kind", "job", "cue"], (row, lines) => ({ ...row, cue: respellNote(row["cue"]!, ctx), form: editedRow("closed", row, ctx) ? row["form"]! : respellCell(row["form"]!, ctx, lines) }));
 }
 
-/** `data/lexicon-overlays.csv`: each `sense_form` respelled as the word its PoS letter writes (`havel` → `haven`), less the letter; a row the edit moved is left alone. */
+/** `data/lexicon-overlays.csv`: each `sense_form` respelled as the word its PoS letter writes (`havel` → `haven`), less the letter; a row the edit moved is left alone, but for its notes. */
 export function respellOverlaysCsv(text: string, ctx: FormsRetieContext): DataRetieResult {
-  return respellCsv(text, "lexicon-overlays.csv", ["sense_form", "pos", "kind", "job"], (row, lines) => {
+  return respellCsv(text, "lexicon-overlays.csv", ["sense_form", "pos", "kind", "job", "definition", "mnemonic"], (written, lines) => {
+    const row = respellNotes(written, ["definition", "mnemonic"], ctx);
     if (editedRow("overlay", row, ctx)) return row;
     const prefix = overlayPrefix(row["pos"]!);
     const word = `${prefix}${row["sense_form"]!}`;
@@ -125,7 +134,7 @@ export function respellCompoundsCsv(text: string, ctx: FormsRetieContext): DataR
     return ref === undefined ? right : ctx.moved.get(ref)!.to;
   };
   const found: { line: number; before: CompoundCells; after: CompoundCells }[] = [];
-  const result = respellCsv(text, "lexicon-compounds.csv", ["stem", "left", "join", "right"], (row, lines, line) => {
+  const result = respellCsv(text, "lexicon-compounds.csv", ["stem", "left", "join", "right", "mnemonic"], (row, lines, line) => {
     const before = row as CompoundCells;
     const join = rowJoin(before);
     const stem = respellCell(before.stem, ctx, lines);
@@ -135,7 +144,7 @@ export function respellCompoundsCsv(text: string, ctx: FormsRetieContext): DataR
     if (parts !== stem) lines.push({ level: "warning", text: before.stem, detail: `the respeller spells the stem ${stem}, its parts under the map ${parts}` });
     const after = { ...before, stem, right };
     found.push({ line, before, after });
-    return { ...row, stem, right };
+    return { ...respellNotes(row, ["mnemonic"], ctx), stem, right };
   });
   const lineOf = new Map<string, number>();
   for (const { line, before, after } of found) {

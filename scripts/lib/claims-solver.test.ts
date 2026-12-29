@@ -8,6 +8,8 @@ import { warmSolver } from "../../src/interpret/solve-warm.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { parseWithTables } from "../../src/parse/parse-core.js";
+import { onEnding } from "../../src/forms/word-endings.js";
+import { ENDING } from "../../src/grammar/jobs.generated.js";
 import { bySolver, lastParses, solvedInputs } from "./claims-solver.ts";
 
 before(warmSolver);
@@ -74,7 +76,7 @@ test("the last parses are kept, a refusal too, and any other parse is made fresh
   assert.equal(refusal(), refusal());
   assert.deepEqual(parse(text, tables, { speakers: ["A"] }), parseWithTables(text, tables, { speakers: ["A"] }));
   assert.notEqual(parse(text, { ...tables }), first);
-  for (const root of [...tables.published.keys()].slice(0, 40)) try { parse(`z${root}l vowurol.`, tables); } catch { /* fallback: a root may take no such word; only the count matters */ }
+  for (const root of [...tables.published.keys()].slice(0, 40)) try { parse(`z${onEnding(root, ENDING.concrete)} vowurol.`, tables); } catch { /* fallback: a root may take no such word; only the count matters */ }
   assert.notEqual(parse(text, tables), first);
 });
 

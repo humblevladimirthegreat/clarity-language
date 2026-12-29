@@ -206,6 +206,17 @@ describe("respellMarkdownForms on a trade of concrete and named", () => {
     assert.deepEqual(lines, []);
   });
 
+  it("moves a hint whose word the page does not spell, and lists a bare ending with the plural and one after a payload or a gloss label", () => {
+    const [concrete, named] = (["concrete", "named"] as const).map((job) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job));
+    const page = (ending: string | undefined): string => `Speech: the left ending starts the hook's syllable (*o-wu-ro-${ending}u${ending}*).\n`;
+    assert.equal(respellMarkdownForms(page(concrete), ctx).text, page(named));
+    const stray = [`-${named}x`, `z<Sam>${named} vowurom.`, `PoS<…>${named}`, `z-ugobo(speaker)-${named}`, `z-speaker-${named}`];
+    const text = [...stray, `-${named}y`, "z<Sam>", "z-Sam", "z-speaker"].map((span) => `A \`${span}\`.\n`).join("\n");
+    const result = respellMarkdownForms(text, ctx);
+    assert.equal(result.text, text);
+    assert.deepEqual(result.lines.map((line) => line.text), stray);
+  });
+
   it("lists a syllable named alone, an Ageben word in emphasised English, and a wrong form once", () => {
     const old = before("azozon");
     const syllable = `*zo${old.at(-1)}*`;

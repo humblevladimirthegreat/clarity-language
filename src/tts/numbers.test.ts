@@ -13,6 +13,8 @@ import {
   numberWordToSpeech,
   numberWordToSpeechStressed,
 } from "./numbers.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 describe("numberWordToSpeech", () => {
   it("maps markers per numbers.md", () => {
@@ -131,7 +133,7 @@ describe("digit table (design-decisions.md § digit syllables)", () => {
 
   it("is the table the parser reads", () => {
     const read = (syllable: string) => {
-      const { family } = parseWord(`gra${syllable}l`);
+      const { family } = parseWord(onEnding(`gra${syllable}`, ENDING.concrete));
       return family.kind === "number" ? family.stem.groups[0]?.mantissa : family.kind;
     };
     assert.deepEqual(Object.values(NUMBER_SYLLABLES.digits).map(read), Object.keys(NUMBER_SYLLABLES.digits));

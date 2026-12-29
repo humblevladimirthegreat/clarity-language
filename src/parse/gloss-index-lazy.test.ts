@@ -16,6 +16,8 @@ import { createClassifyTablesFromRows, type ClassifyTables } from "./classify.js
 import { loadDefaultTables } from "./default-tables.js";
 import { bareGlossIndex, buildGlossIndex, type GlossIndex } from "./gloss-inverse.js";
 import { wordParserFor } from "../forms/word-grammar.js";
+import { endsOn } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { spellingMoves } from "../forms/spelling.js";
 
 const published = parsePublishedCsv(readData("lexicon-published.csv"));
@@ -35,8 +37,8 @@ const pronouns = Object.values(membersByJob(defaults.inventory, "closed.pronoun"
 const KINDS: Record<string, string[]> = {
   "five-letter": sample(roots.filter((root) => root.length === 5)),
   "three-letter": sample(roots.filter((root) => root.length === 3)),
-  compound: sample(compounds.filter((row) => !/[lmn]$/.test(row.stem)).map((row) => row.stem)),
-  "listed compound": sample(compounds.filter((row) => /[lmn]$/.test(row.stem)).map((row) => row.stem)),
+  compound: sample(compounds.filter((row) => !endsOn(row.stem, [ENDING.concrete, ENDING.abstract, ENDING.named])).map((row) => row.stem)),
+  "listed compound": sample(compounds.filter((row) => endsOn(row.stem, [ENDING.concrete, ENDING.abstract, ENDING.named])).map((row) => row.stem)),
   "hostless ability": [defaults.hostlessAbilityRoot!],
   sake: sample([...defaults.sakeGloss.keys()]),
   "overlay host": sample(roots.filter((root) => senseForms.some((form) => form.startsWith(root)))),

@@ -17,6 +17,7 @@ import {
   validateRootTails,
   type Shape,
 } from "./root-tails.ts";
+import { endingPattern, SENSE_FORM_ENDINGS } from "./forms/word-endings.js";
 
 const published = (emoji: string, concrete: string, root: string, kind = "", shape = "", size = ""): PublishedRow =>
   ({ emoji, concrete, root, kind, shape, size, abstract: "", mnemonic: "", englishByPos: "", posEnglish: emptyPosEnglish() });
@@ -82,7 +83,7 @@ describe("tails", () => {
   it("flags a root that starts with a /th/ holder host form", () => {
     const hosts = holderHostForms(parseOverlayCsv(readData("lexicon-overlays.csv")));
     const host = [...hosts][0]!;
-    assert.match(host, /^[aeou][bdghylmnrvwz][aeou][lmr]$/);
+    assert.match(host, new RegExp(`^[aeou][bdghylmnrvwz][aeou]${endingPattern(SENSE_FORM_ENDINGS)}$`));
     assert.ok(holderClash(`${host}u`, hosts));
     assert.ok(!holderClash(`${host.slice(0, 3)}vu`, hosts));
   });
