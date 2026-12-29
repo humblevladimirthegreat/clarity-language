@@ -2,7 +2,7 @@
 import { listHolds } from "../forms/job-lists.js";
 import { writtenBeside } from "../forms/word-reads.js";
 import { pronounRoot } from "./pronoun-parts.js";
-import { joinParts, isKindReference, isSharedAdjectivePackage, isSharedHUnit, isScaleShared, verbsOf, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
+import { joinParts, isKindReference, isSharedAdjectivePackage, isSharedHUnit, isScaleShared, taggedItems, verbsOf, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceHosted, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
@@ -852,14 +852,19 @@ export function enforceTagHost(node: AstNode): void {
     for (const part of node.coord.parts) if (part.tag && part.join) enforceTagCount(part.tag, `${part.join.raw} ${part.tag.raw}`);
     return;
   }
-  if (node.kind !== "npPackage" || !node.pkg.tag) return;
-  const head = node.pkg.head;
+  if (node.kind === "hUnit") for (const { word, tag } of taggedItems(node.unit.hosted)) enforceTagged(word, tag);
+  if (node.kind === "adjectivePackage") for (const { word, tag } of taggedItems(node.pkg.hosted)) enforceTagged(word, tag);
+  if (node.kind === "npPackage" && node.pkg.tag) enforceTagged(node.pkg.head, node.pkg.tag);
+}
+
+/** One phrase, by its head, and the tag that names it ({@link enforceTagHost}). */
+function enforceTagged(head: LexWord, tag: LexWord): void {
   const root = head.family.kind === "content" && head.family.roots.length === 1 ? head.family.roots[0]! : undefined;
   const special = head.ending === ENDING.named && root !== undefined && rolePronounRoots().has(root);
   if (special || isTopicPronoun(head) || isGenericPronoun(head) || head.family.kind === "tag") {
-    throw new ConstructionError("tagPronoun", `${head.raw} ${node.pkg.tag.raw}`);
+    throw new ConstructionError("tagPronoun", `${head.raw} ${tag.raw}`);
   }
-  enforceTagCount(node.pkg.tag, `${head.raw} ${node.pkg.tag.raw}`);
+  enforceTagCount(tag, `${head.raw} ${tag.raw}`);
 }
 
 /**

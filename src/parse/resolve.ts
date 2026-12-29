@@ -11,7 +11,7 @@ import { defaultFormInventory, type FormInventory } from "../forms/inventory.js"
 import { wholeStem, roleLetterWord } from "../forms/word-reads.js";
 import { frontSpelling, HOSTED } from "../forms/leaf-front.js";
 import { actWord, isDigitless, joinHook } from "./series.js";
-import { isGreeting, isSharedAdjectivePackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
+import { isGreeting, isSharedAdjectivePackage, joinParts, taggedItems, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
 import { isGenitiveHookWord } from "./hook-jobs.js";
 import { closedDerived } from "../closed-roots.js";
@@ -124,6 +124,8 @@ export type Ctx = {
   tags: Map<TagVowel, TagBinding>;
   /** Head of the noun package the walk is in: a tag **-l** riding on the package names it. */
   packageHead?: LexWord;
+  /** A tag on an item of a list that fills a hosted `/b/` slot, and that item. */
+  itemTags: Map<LexWord, LexWord>;
   /** A tag after a closed fence, and the group it names. */
   groupTags: Map<LexWord, GroupTag>;
   /** The live bound-tag reach, if any (universals-domains.md#bound-tags). */
@@ -523,7 +525,7 @@ type GroupTag = { join: LexWord; words: LexWord[] };
 function assignTag(ctx: Ctx, word: TagWord, slot: WordSlot | undefined): void {
   const vowel = word.family.vowels[0]!;
   const group = slot === "groupTag" ? ctx.groupTags.get(word) : undefined;
-  const named = slot === "tag" ? ctx.packageHead : group?.join;
+  const named = slot === "tag" ? (ctx.itemTags.get(word) ?? ctx.packageHead) : group?.join;
   // A tag that a fence bound and that is still live is not assigned again (enforce rejects it).
   if (ctx.reach?.bound.has(vowel)) {
     ctx.anaphors.push({ pronoun: word, kind: "tag", boundRebind: true, ...(named ? { antecedent: named } : {}) });
@@ -927,6 +929,8 @@ export function resolveVisitor(ctx: Ctx): Visitor {
     },
     enter(node) {
       if (node.kind === "npPackage") ctx.packageHead = node.pkg.head;
+      if (node.kind === "hUnit") for (const { word, tag } of taggedItems(node.unit.hosted)) ctx.itemTags.set(tag, word);
+      if (node.kind === "adjectivePackage") for (const { word, tag } of taggedItems(node.pkg.hosted)) ctx.itemTags.set(tag, word);
       if (node.kind === "np") {
         const heads: LexWord[] = [];
         for (const part of node.coord.parts) {
@@ -1028,6 +1032,7 @@ function buildResolve(
     rangeBlanks: new Map(),
     named: new Set(),
     tags: new Map(seed?.tags),
+    itemTags: new Map(),
     groupTags: new Map(),
     ...(seed?.reach ? { reach: copyReach(seed.reach) } : {}),
     expired: new Set(seed?.expired),

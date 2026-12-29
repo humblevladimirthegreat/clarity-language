@@ -2,19 +2,19 @@ of,hash,by,date,says
 already-still-yet.md#ever-never,c5fb60a2f54b,agent,2026-12-27,"`havem` with `hal` also works, and adds *so far*: by now it "
 already-still-yet.md#stage-of-change,055f7e5bdcd9,agent,2026-12-25,*Still* and *no longer* take `-l` and `-r` the same way:
 already-still-yet.md#stage-of-change,06bf31004f1e,agent,2026-12-27,"`-l` is not expected to change back, `-m` could change back,"
-already-still-yet.md#stage-of-change,2a24a2c7e88d,agent,2026-12-27,"Nothing goes in `/b/` right after any of these four words, s"
 already-still-yet.md#stage-of-change,60c5a22f340e,agent,2026-12-27,"When only one `/ɡ/` adjective is still or no longer so, writ"
 already-still-yet.md#stage-of-change,7d428bf5586f,agent,2026-12-27,"Three are `/h/` words, because a change that has come, a sta"
 already-still-yet.md#stage-of-change,8a3bc7efa192,agent,2026-12-27,On its own role letter a mood word covers the whole clause; 
 already-still-yet.md#stage-of-change,a51059358360,agent,2026-12-27,"On *not yet*, the scale reads as how firmly you expect the c"
-as-of.md#as-of,20772997faae,agent,2026-12-27,A resume with no earlier pair of its letter is not a sentenc
-as-of.md#as-of,2e65316992f4,agent,2026-12-27,"To keep the same whose-now in a later clause, repeat the sam"
+already-still-yet.md#stage-of-change,d269d6e10249,agent,2026-12-29,"Nothing goes in `/b/` right after any of these four words, s"
+as-of.md#as-of,3679ddeabe3b,agent,2026-12-29,(cue: same root as `enal` *ledger*: a ledger holds the dated
+as-of.md#as-of,527576f2c6ea,agent,2026-12-29,A resume with no earlier pair of its letter is not a sentenc
 as-of.md#as-of,95cca3710bc1,agent,2026-12-27,"In a later clause, `genar` / `gunor` on a noun and `wenar` /"
-as-of.md#as-of,cebea41b6bb8,agent,2026-12-27,(cue: same root as `enal` *ledger*: a ledger holds the dated
+as-of.md#as-of,a62656732ed9,agent,2026-12-29,"To keep the same whose-now in a later clause, repeat the sam"
 as-of.md#as-of,e84bb0010850,agent,2026-12-27,"A resume takes the latest pair of its letter, `henam` or `hu"
-as-of.md#stance-as-of,4dc8387f7707,agent,2026-12-27,Resume works as on `/h/`: **`thenar`** / **`thunor`** with n
+as-of.md#stance-as-of,46d4956b3db5,agent,2026-12-29,"Unlike the event pair, stance *as-of* also takes a signed of"
+as-of.md#stance-as-of,8e646d6a10e6,agent,2026-12-29,Resume works as on `/h/`: **`thenar`** / **`thunor`** with n
 as-of.md#stance-as-of,9e27d34c5f71,agent,2026-12-28,"`/th/` *as-of* dates only the stances, and `/h/` *as-of* set"
-as-of.md#stance-as-of,dad3371eb461,agent,2026-12-27,"Unlike the event pair, stance *as-of* also takes a signed of"
 bars.md#sake-bars,93fbbca92a4e,agent,2026-12-27,"An unmet word (`thu`), a word of advice (`the`) and a motive"
 because-and-iff.md#choosing-a-hinge,2db1fcdbc2b8,agent,2026-12-27,"This sentence has no verb, so `gahum` and its condition are "
 because-and-iff.md#choosing-a-hinge,3ac113c9a3d8,agent,2026-12-27,A name right after the hinge is a named event or place (a st
@@ -47,7 +47,7 @@ clause-sequence.md#clause-sequence,f3d6e6b402db,agent,2026-12-27,Other clause jo
 clause.md#adjective-detail-w,71b1dd45e87b,agent,2026-12-27,"A noun takes none either: to describe the dog itself, use a "
 clause.md#adjective-detail-w,e54cd3ce96be,agent,2026-12-27,"After `gonumul`, `welazem` would stand right before the verb"
 clause.md#beginner-fix-it,8aa7a219da6a,agent,2026-12-27,"After the verb there is no host, so the one paid takes plain"
-clause.md#extra-nouns,a7e7c10c4523,agent,2026-12-28,"A plain `/b/` word is never a host's partner, so the receive"
+clause.md#extra-nouns,7de4230904a2,agent,2026-12-29,"A plain `/b/` word is never a host's partner, so the receive"
 clause.md#role-letters,24f22ac12ffc,agent,2026-12-27,"A plain verb relates its own nouns, so it names no relation "
 clause.md#role-letters,3a3b45a42f3e,agent,2026-12-27,"`/z/`, `/d/`, `/v/`, `/h/`, `/th/` and `/w/` never take that"
 clause.md#role-letters,637948dfe431,agent,2026-12-27,That one rule is behind each placement that fails on this pa
@@ -72,7 +72,7 @@ collectives.md#vocatives-y,32760e417d6b,agent,2026-12-27,"When you have no name 
 collectives.md#vocatives-y,757c34a7bb22,agent,2026-12-27,"An interjection (`-l` / `-m`) calls no one, so it takes no `"
 collectives.md#where-x-sits,18fae1460e91,agent,2026-12-25,A call addresses a group the same way (`yogozenx`).
 comparative-arity.md#amount-scale,aa91f59cf970,agent,2026-12-27,**Compare with:** `gral` names the scale only after a rank j
-comparative-arity.md#factor,c2c0c736f5f9,agent,2026-12-27,"The factor hosts nothing, so no `bl-` word comes after it."
+comparative-arity.md#factor,7b9851ec289c,agent,2026-12-29,"The factor hosts nothing, so no `bl-` word comes after it."
 comparative-arity.md#frequency-scale,46832106bc74,agent,2026-12-27,"Only digitless `hral` sets this scale, whatever its ending; "
 comparative-arity.md#place-on-a-scale,a785a1d1bf5f,agent,2026-12-27,Write it only with one name before `zol` or `zuol`.
 comparative-arity.md#place-on-a-scale,f2758946e5eb,agent,2026-12-27,"With two names, the ordinal has no group to rank within, and"
@@ -149,7 +149,7 @@ extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m,523967817f8d,agent,202
 extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m,71de03675d68,agent,2026-12-25,"In the same way, `oem blohahal` is *in the direction of a ho"
 extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m,9feb59cc27a6,agent,2026-12-27,"With `-m`, the landmark of a path hook is only the setting o"
 fault.md#fault,8c5788b2cddc,agent,2026-12-27,That is also why `thahul` with a thing noun contradicts itse
-feelings.md#emotion-compose,53937d9ceeba,agent,2026-12-27,"`ae` and `ue` have no landmark, like `a`: holding still and "
+feelings.md#emotion-compose,8415db9b0832,agent,2026-12-29,"`ae` and `ue` have no landmark, like `a`: holding still and "
 feelings.md#emotion-compose,ceb12e26534e,agent,2026-12-27,"Prescription `the` is advice, not a feeling, so it takes no "
 feelings.md#feeling-strength,1eefeeccdf64,agent,2026-12-25,A feeling word on `/th/` takes the degree word the same way:
 feelings.md#speaker-attitude,a948d704b786,agent,2026-12-27,"Any feeling root works the same way, including the roots of "
@@ -284,10 +284,10 @@ group:want,0b7cd3340e21,agent,2026-12-25,"want, wants"
 group:word,c62365ef784e,agent,2026-12-27,"word, words"
 group:yWord,ee5cee1f92f7,agent,2026-12-27,"`/y/` word, `/y/` words, turn word, turn words, opening `/y/"
 here-there.md#place-indefinites,29d2b68660f2,agent,2026-12-25,"Outside a question, **`el blar`** is some unnamed place (*so"
-holder.md#holder-plans-and-motives,71edc2f69266,agent,2026-12-25,The seam word keeps its `/b/` source like any channel.
+holder.md#holder-plans-and-motives,b5f096ba6e90,agent,2026-12-29,The seam word keeps its `/b/` source like any channel.
 holder.md#naming-a-holder,132c19761641,agent,2026-12-27,"The name keeps its own `-n` at the end, and `-n` is never a "
-holder.md#naming-a-holder,5fafb2001ea9,agent,2026-12-27,"MAY itself takes no [source](evidentiality.md#source), so a "
 holder.md#naming-a-holder,c6aa22719390,agent,2026-12-27,The generic pronoun takes no `-x`.
+holder.md#naming-a-holder,d611956b227c,agent,2026-12-29,"MAY itself takes no [source](evidentiality.md#source), so a "
 holder.md#naming-a-holder,e5326000deb0,agent,2026-12-27,"A [tag](tag-pronouns.md#naming-with-a-tag), a label word tha"
 holder.md#what-the-holder-covers,05f9e9224ebe,agent,2026-12-27,"Any other `/th/` stance, such as PLAN `thagom`, takes no nam"
 holder.md#what-the-holder-covers,5cd1f420c5fb,agent,2026-12-27,A clause joined on with an `/x/` [clause join](/joins#clause
@@ -304,8 +304,8 @@ hooked-joins.md#hooked-joins-endings,a925ed1357df,agent,2026-12-27,"The join ins
 hooked-joins.md#hooked-joins-hooks,b7abce76d500,agent,2026-12-27,"A free hook on `-m`, except `om` *used by*, is a [looser ver"
 hooked-joins.md#hooked-joins-hooks,cabfba661673,agent,2026-12-25,An [abstract landmark](/extra-noun-hooks#abstract-landmarks)
 hooked-joins.md#hooked-joins-point-back,202e58195d88,agent,2026-12-27,"Every extra-noun hook points back on its own, so every one t"
+hooked-joins.md#hooked-joins-point-back,5b5797d013a0,agent,2026-12-29,"The landmark may be a free hook's landmark, any other hosted"
 hooked-joins.md#hooked-joins-point-back,a140b4dcfbaa,agent,2026-12-27,A hooked join with `r` needs a landmark that has already bee
-hooked-joins.md#hooked-joins-point-back,dda6bf3fab05,agent,2026-12-25,"The landmark may be a free hook's landmark, any other hosted"
 hooked-joins.md#hooked-joins-time,379d1da3b310,agent,2026-12-25,"In the same way, [`habam`](/dependents#time-hinges) *before*"
 hooked-joins.md#hooked-joins-time,4534000d6e30,agent,2026-12-27,"Here `huxam` is the open *never*, `ham`, with the hook `u` a"
 hooked-joins.md#hooked-joins-time,8606407fdde7,agent,2026-12-27,"Its spelling is what follows the `h` of `hal` *never*, `ham`"
@@ -314,7 +314,7 @@ hooks.md#discourse-hooks,9c4b5ab2bcad,agent,2026-12-27,A hook at the front is gl
 hooks.md#extra-noun,4bf1428fab9a,agent,2026-12-27,"With two landmarks before `blul`, you deny both, as with any"
 hooks.md#extra-noun,573adbefd934,agent,2026-12-27,"To say where something is (*a dog is in a house*), write the"
 hooks.md#extra-noun,60312ac728c7,agent,2026-12-27,A recipient is different: it receives what the verb passes o
-hooks.md#extra-noun,869243a4e60e,agent,2026-12-28,"The hook hosts it by position, the way a relation word such "
+hooks.md#extra-noun,ef751a4dadc9,agent,2026-12-29,"The hook hosts it by position, the way a relation word such "
 hooks.md#extra-noun,f5a0e8eb8e3c,agent,2026-12-27,So an extra-noun hook's landmark is always a `bl-` word.
 hooks.md#hooks,fdb6def7c2ef,agent,2026-12-27,Ageben does this with **hooks**: short words with no role le
 hooks.md#instead-el,0e194fd5454a,agent,2026-12-27,"When A is an *and* list, B takes the place of every item in "
@@ -324,15 +324,15 @@ how-you-feel.md#feeling-label,ac4184631ce3,agent,2026-12-25,Some of those nouns 
 how-you-feel.md#feeling-no-object,8a5b726f56d8,agent,2026-12-27,"A feeling word alone on `/th/`, with no noun and no event be"
 how-you-feel.md#feeling-word,02bbc9679431,agent,2026-12-25,"Alone on `/th/` it's a whole sentence about you, the same wa"
 how-you-feel.md#urge-landmark,58c34a0a716a,agent,2026-12-27,"`a` has no landmark, because staying in a feeling points at "
-how-you-feel.md#urge-landmark,9ce745594758,agent,2026-12-27,"After `a`, which has no landmark, a `bl-` word keeps that pl"
+how-you-feel.md#urge-landmark,d2751b12638d,agent,2026-12-29,"After `a`, which has no landmark, a `bl-` word keeps that pl"
 how-you-feel.md#urges,431aacefce6d,agent,2026-12-25,"An unmet sake works the same way, here with `o` and then wit"
 in-clause-hooks.md#hook-resume,1c948b6c2129,agent,2026-12-25,`ar` and `or` point back the same way:
 in-clause-hooks.md#hook-resume,440e814e448f,agent,2026-12-27,Each vowel keeps the meaning it has before a `bl-` word: `al
 in-clause-hooks.md#hook-resume,5f270555426b,agent,2026-12-25,"A stacked extra-noun hook, one with two vowels, points back "
 in-clause-hooks.md#hook-resume,6bfe4bd5a2c5,agent,2026-12-27,"A sentence with no verb that has a subject, a predicate and "
 in-clause-hooks.md#hook-resume,82ec16fc7282,agent,2026-12-27,"With no landmark in play, a hook with `-r` means the place y"
+in-clause-hooks.md#hook-resume,84d67fbb12b5,agent,2026-12-29,"A landmark is the `bl-` word after an extra-noun hook, or an"
 in-clause-hooks.md#hook-resume,a5129f95acba,agent,2026-12-27,"A hook that points back with `-r` has no noun on its right, "
-in-clause-hooks.md#hook-resume,e079b1ee051c,agent,2026-12-25,"A landmark is the `bl-` word after an extra-noun hook, or an"
 in-clause-hooks.md#hook-resume,f0d8f6b5fb8f,agent,2026-12-27,"In short, a one-vowel hook with `-r` looks for a landmark, w"
 in-clause-hooks.md#hook-w,56cd766f1e40,agent,2026-12-25,A discourse hook (a hook at the front of a sentence that tie
 in-clause-hooks.md#hook-w,95e0748fe46e,agent,2026-12-25,"A `/w/` word always describes the word *right after* it, and"
@@ -406,10 +406,12 @@ list-verbs.md#list-verbs,a717f3b67ff8,agent,2026-12-27,"Ageben makes each of the
 list-verbs.md#list-verbs,a8af29f8ff94,agent,2026-12-27,After `ven` the peanuts are the only pick.
 locative-relations.md#locative-relations,508ffe444d9b,agent,2026-12-28,An adjective in the list goes right after the landmark it de
 locative-relations.md#locative-relations,89efec1166ac,agent,2026-12-28,Only an adjective such as `gelazem` goes on a later landmark
+locative-relations.md#locative-relations,91e96dff3f8e,agent,2026-12-29,"A hook and a relation root take their landmark the same way,"
 locative-relations.md#locative-relations,934ee890eb7e,agent,2026-12-27,Each of the three roots has an `/h/` form for the verb and a
+locative-relations.md#locative-relations,98296aa81cc7,agent,2026-12-29,"A tag in `bl-` is a landmark of its own, so it can stand any"
 locative-relations.md#locative-relations,ac63656fc408,agent,2026-12-27,A join (`bal`) or a [plural](/plurality) fills that landmark
-locative-relations.md#locative-relations,ae0486376087,agent,2026-12-26,"A hook and a relation root take their landmark the same way,"
 locative-relations.md#locative-relations,d44e636b43b9,agent,2026-12-25,"Like any [adverb](/clause#adverbs-h), it may go anywhere in "
+locative-relations.md#locative-relations,e9dbfe95b489,agent,2026-12-29,A [tag](/tag-pronouns#naming-with-a-tag) without `bl-` names
 locative-relations.md#locative-relations,fc48e2d2a158,agent,2026-12-28,"A join with no items before it is the whole landmark, so it "
 locative-relations.md#path-and-far-side,67dfe5aa7dda,agent,2026-12-25,"Each is a relation root too, and takes one landmark in a `bl"
 longer-chains.md#complex-chaining,15da1b935b86,agent,2026-12-27,"Right before `thahum` (*because*) or `thezem` (*although*), "
@@ -447,7 +449,7 @@ more-turn-words.md#stacked-acts,1cee1f300f07,agent,2026-12-27,"A pair whose firs
 more-turn-words.md#stacked-acts,2ab941357fe0,agent,2026-12-27,"When its first word asks, a pair with no body asks about wha"
 no-subject.md#no-subject,52f5f3b9eb2b,agent,2026-12-25,"A plain `/b/` word, the one who receives what the verb passe"
 notional.md#follow-up-endings-notional,b50efb308b45,agent,2026-12-27,"With `-l` you rehearse a scene to prepare for doing it, with"
-notional.md#notional-as-if-framing,d30293b570fd,agent,2026-12-27,Only a [date](dated-channel.md#counting-from-now) goes in `/
+notional.md#notional-as-if-framing,d40a8a6f2fd1,agent,2026-12-29,Only a [date](dated-channel.md#counting-from-now) goes in `/
 number-markers.md#body,07004622f34e,agent,2026-12-27,It takes no ending letter after the symbol: the mark alone s
 number-markers.md#body,97130826bb92,agent,2026-12-27,A long amount may be written as one run of digits (`g+5860`)
 number-markers.md#ending-marks-second-slot-after-pos,1278fadf2fbc,agent,2026-12-27,`=` is never combined with another mark.
@@ -846,7 +848,7 @@ viewpoint.md#landmark-facing,b2ebd9a78681,agent,2026-12-27,"A word built this wa
 viewpoint.md#the-eight-arrow-roots,e8b4fc4e14ee,agent,2026-12-25,"The other seven arrow roots work the same way: alone, each i"
 viewpoint.md#the-eight-arrow-roots,f8e39dd2889b,agent,2026-12-25,A diagonal takes `th` and a facing person in the same way.
 viewpoint.md#viewpoint-vs-landmark,9e4568221ae1,agent,2026-12-25,Gravity works the same way: bare `oduho` with a `/b/` word i
-want-and-decide.md#decision-revisability,f1cd87169c2d,agent,2026-12-27,"Because it carries no time, DECISION takes no `/b/`, not eve"
+want-and-decide.md#decision-revisability,58093eced1b0,agent,2026-12-29,"Because it carries no time, DECISION takes no `/b/`, not eve"
 want-and-decide.md#endings-changeability,cd42a180e879,agent,2026-12-25,"PLAN and DECISION endings run the same way, from `-l` the mo"
 want-and-decide.md#want,a17fc063d234,agent,2026-12-28,"Like any `/th/` word with nothing else marked, the want is y"
 word-endings.md#abstract-m,705153b37e26,agent,2026-12-27,"`oveme`, the face root, gives `ovemel` *face* and nothing on"

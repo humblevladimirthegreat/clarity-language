@@ -494,13 +494,14 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
     const shared = sharedDetails(hostedShared(hosted), here, clause, undefined, noKind);
     return listTerm([{ members: [], join, ...(shared.length ? { shared } : {}) }], here, undefined, shared, new Set(noKind ? [join] : []));
   }
-  const item = (word: LexWord, adjs: AdjectivePackage[] = []): Term => {
+  const item = (word: LexWord, adjs: AdjectivePackage[] = [], tag?: LexWord): Term => {
     const member = headTerm(word, here, clause);
+    if (tag) tagLink(tag, here).tagged = member;
     addDetails(member, unitAmounts(adjs.map((adj) => adjDetail(adj, here, clause))));
     return member;
   };
-  const itemList = ({ firstAdjs, members: later, join: closes }: BoundJoin): Term => {
-    const members = [item(bound, firstAdjs), ...later.map((member) => item(member.word, member.adjs))];
+  const itemList = ({ firstAdjs, firstTag, members: later, join: closes }: BoundJoin): Term => {
+    const members = [item(bound, firstAdjs, firstTag), ...later.map((member) => item(member.word, member.adjs, member.tag))];
     const values = wordValues(closes);
     return { kind: "list", join: closes, members, shared: [], values, parts: [{ members, join: closes, values }] };
   };

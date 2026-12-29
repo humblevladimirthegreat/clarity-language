@@ -590,7 +590,10 @@ function roleUnit(term: MeaningTerm, pos: ClaimRole, ending: Ending | undefined,
   const tag = style.tags?.get(term);
   if (tag) {
     style.tags!.delete(term);
-    return `[${roleTerm(term, pos, ending, tables, style)} | ${frontText(pos)}-${tag}]`;
+    const phrase = roleTerm(term, pos, ending, tables, style);
+    // The tag is the last word of a noun's own unit (`[z-dog | g-big | z-tag.A]`); a list or an island is a unit it goes after.
+    const own = term.kind === "thing" && phrase.startsWith("[") && phrase.endsWith("]") ? phrase.slice(1, -1) : phrase;
+    return `[${own} | ${frontText(pos)}-${tag}]`;
   }
   const gloss = roleWord(term, pos, ending, tables, style);
   // A list's frames are its join's; a blank writes its own mark.

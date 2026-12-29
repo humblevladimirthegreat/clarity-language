@@ -281,6 +281,12 @@ export const TagZ = wordToken("TagZ");
 export const TagD = wordToken("TagD");
 /** A `/b/` tag that names the phrase before it or a new referent (see {@link TagZ}). */
 export const TagB = wordToken("TagB");
+/**
+ * A plain `/b/` tag right after an item of a list that fills a hosted `/b/` slot, past the item's adjectives: it names
+ * that item (`gedam blurahal bwol blurahal bwel bal`, tag-pronouns.md#naming-with-a-tag). Set by `markContext`. A `bl-`
+ * tag there is an item of its own, so `markContext` makes it a {@link B}.
+ */
+export const HostedTag = wordToken("HostedTag");
 /** A word with no role letter (a citation form): it names, filling no slot, so it stands only as a sentence of its own (word-endings.md#citation-forms). */
 export const Citation = wordToken("Citation");
 /**
@@ -426,6 +432,7 @@ export const allTokens = [
   TagZ,
   TagD,
   TagB,
+  HostedTag,
   Odo,
   OdoZ,
   OdoD,

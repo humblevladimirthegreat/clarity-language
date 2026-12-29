@@ -300,14 +300,23 @@ export function visitUnit(unit: Unit, v: Visitor): void {
   }
 }
 
+/** The items of a list that fills a hosted `/b/` slot, each with the tag that names it. */
+export function taggedItems(hosted: Hosted | undefined): { word: LexWord; tag: LexWord }[] {
+  const join = hosted?.boundJoin;
+  if (!join) return [];
+  return [{ word: hosted.bound, tag: join.firstTag }, ...join.members].flatMap(({ word, tag }) => (tag ? [{ word, tag }] : []));
+}
+
 /** A host's hosted `/b/` slot: the `/b/`, a join filling it, a measure amount, then the landmark's adjectives. */
 function visitHosted(hosted: Hosted | undefined, v: Visitor): void {
   if (!hosted) return;
   v.word?.(hosted.bound, "bound");
   for (const adj of hosted.boundJoin?.firstAdjs ?? []) visitAdjectivePackage(adj, v);
+  if (hosted.boundJoin?.firstTag) v.word?.(hosted.boundJoin.firstTag, "tag");
   for (const member of hosted.boundJoin?.members ?? []) {
     v.word?.(member.word, "boundMember");
     for (const adj of member.adjs ?? []) visitAdjectivePackage(adj, v);
+    if (member.tag) v.word?.(member.tag, "tag");
   }
   if (hosted.boundJoin) v.word?.(hosted.boundJoin.join, "boundJoinClose");
   if (hosted.amount) v.word?.(hosted.amount, "boundAmount");

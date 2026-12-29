@@ -319,6 +319,20 @@ describe("resolve — tag pronouns (tag-pronouns.md#naming-with-a-tag)", () => {
     assert.deepEqual(tags("zwal zodozel zam vowurol. zwar veruvol."), ["zwar→zwal"]);
   });
 
+  it("names the item before it in a hosted list, where a `bl-` tag is a new item wherever it stands (locative-relations.md#locative-relations)", () => {
+    // The tag after the list is the outer phrase's (`zodozel`), not an item's.
+    assert.deepEqual(tags("zodozel gedam blurahal gelazem bwol blogozel bwel bal zwal vowurol. zwor gonumul. zwer gamahum."), [
+      "bwol→blurahal",
+      "bwel→blogozel",
+      "zwal→zodozel",
+      "zwor→blurahal",
+      "zwer→blogozel",
+    ]);
+    assert.deepEqual(tags("zazozon hedam blurahal bwol blwel bal vowurol. zwor gelazem. zwer gamahum."), ["bwol→blurahal", "zwor→blurahal", "zwer→blwel"]);
+    assert.deepEqual(tags("zohel gedam blwol blwel bal. zwor gelazem."), ["zwor→blwol"]);
+    assert.deepEqual(tags("zazozon vowurol al blurahal bwol blogozel bwel bal. zwer gelazem."), ["bwol→blurahal", "bwel→blogozel", "zwer→blogozel"]);
+  });
+
   it("binds each member after a `zual` / `zuam` / `zul` fence, to the end of the sentence and through its stand-ins (universals-domains.md#bound-tags)", () => {
     const bound = resolveOf("zual gogozel zwal vezuvel thohem blarl zwar guzemel.").anaphors.filter((a) => a.kind === "tag");
     assert.deepEqual(bound.map((a) => `${a.pronoun.raw}→${a.antecedent?.raw}${a.each ? " each" : ""}`), ["zwal→zual each", "zwar→zual"]);

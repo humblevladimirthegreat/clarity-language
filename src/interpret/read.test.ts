@@ -360,6 +360,13 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     assert.deepEqual(hosted("zazozon vowurol hewem blual gragel gazurom."), [0, [["gragel", "lexReading:number", "kind"], ["gazurom", "slot:adj", "kind"]]]);
   });
 
+  it("a tag in a hosted list names its item's term (locative-relations.md#locative-relations)", () => {
+    const reading = readText("zazozon vowurol hedam blurahal gelazem bwol blogozel bwel bal.", tables)[0]!;
+    const list = reading.claim.details[0]?.hosted;
+    assert.ok(list?.kind === "list");
+    assert.deepEqual(reading.links.filter((l) => l.key === "slot:tag").map((l) => list.members.indexOf(l.tagged!)), [0, 1]);
+  });
+
   it("a measure phrase brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
     const [measure] = placedAll("z-cost | [b-percentage-point | g-two] | v-rise");
     assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.words[0]?.pos}`), [`slot:newMember ${ROLE.subject}`]);

@@ -14,7 +14,7 @@ import { joinHook } from "./series.js";
 import { isUnitWord } from "./stock-units.js";
 import { hostedListCloses, hostedListSlip } from "./mark-context.js";
 import { unlessRejected } from "./try-parse.js";
-import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, GOnItem } from "./tokens.js";
+import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, HostedTag, TagB, W, GPlain, GOnItem } from "./tokens.js";
 import type { LexWord, RolePart, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 
@@ -227,7 +227,8 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
         list = false;
         continue;
       }
-      if (!word.bl) throw new ConstructionError("blListItem", word.raw);
+      // A plain tag names the item before it; a `bl-` one is an item (tag-pronouns.md#naming-with-a-tag).
+      if (!word.bl && !isAny(token, [TagB, HostedTag])) throw new ConstructionError("blListItem", word.raw);
       continue;
     }
     if (list && !isAny(token, [W, GPlain, GOnItem])) list = false;
