@@ -81,6 +81,15 @@ Parts, in order: Part 1, The runner; Part 2, Procedures and the hooks that repea
 
 **Files:** `scripts/page-readers.ts`, `docs/meta/optimization-ledger.md`, `runner/docs/cloud-runs.md`, `docs/backlog/epics/hygiene.md`, `scripts/lib/command-readers.ts`, `docs/backlog/epics/optimization.md`, `docs/meta/solver.md`, `docs/meta/truth-check.md`
 
+## Dropped
+
+- *an abort that the runner can't carry out (git refuses its tag) stops the whole runner*: fixed by `afaff81ea` (`runner-state-table` C2, C3), after which a failed abort stays stopped until the user resumes it. `stop-abort.jsonl` holds the runner to that, and no scene marks a fault any more; this story corrects the scene's description, which still told the old behavior.
+- *a story resumed after its `npm ci` failed, or after the runner died during one*: fixed by `afaff81ea` too. The runner checks the packages before each phase, and `stop-install.jsonl` and `restart-install.jsonl` hold it to that.
+- *`.claude/agents/phase-owner.md` (`Check a cluster scoped`, line 15) cites `conducting.md#checks`*: the citation went with `de91b1794`, and the file now cites `conducting.md#quiet-verification`.
+- *a change to a build job's entry leaves its record in `scripts/lib/build-job-reads.json` out of date*: `788bf1ef1` (`cache-records-fresh` C1) deleted that file, and each build job records what it reads as it runs.
+- *the `Cost` table of `docs/backlog/stories/form-guess-runs.md` is out of date*: that story is done (`6c3e54373`), so nobody plans a run by its table any more.
+- *the scratch branches `probe/cloud-push-probe` and `probe/cloud-push-probe-p1` are still on `origin`*: for the user to do, since no phase owner pushes: `git push origin --delete probe/cloud-push-probe probe/cloud-push-probe-p1`. The clone's last fetch still lists both.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason

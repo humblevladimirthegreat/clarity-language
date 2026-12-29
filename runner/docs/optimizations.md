@@ -61,7 +61,7 @@ A sketch is `unattended` only when all of these hold:
   - a new flag or summary mode on an existing script, with no change to output that other code reads
   - a threshold moved by no more than 50% of its current value
   - procedure wording about how an agent reads, searches or waits
-  - registering a new nudge-only hook: the runner's in `runner/hooks.json`, then `npm run setup`, and one of the project's own in `.claude/settings.json`
+  - registering a new nudge-only hook. For a Bash call it is a rule, never a second hook on `Bash`, which a test fails on: the runner's goes in `RULES` of `runner/src/hooks/bash.mjs`, and one of the project's own in `hooks.bash` of `.runner/project.json`. For any other call or event, the runner's goes in `runner/hooks.json`, then `npm run setup`, and one of the project's own in `.claude/settings.json`
 - **Its carrier** is the first that can hold the fix, in the project's order of carriers: a sentence goes in an agent file or a procedure only when no hook, path warning or flag on this list can carry it, and it replaces or tightens a line already there when it can. The runner's agent files are written by `npm run setup`, which the applier runs after an edit to one's source: `runner/agents/<name>.md` for a rule that holds in any project, and `.runner/agents/<name>.md` for one of this project.
 - **Its size:** about 3 files and 80 changed lines at most, not counting tests.
 - **Its confidence:** the retro gave its recommendation **medium** confidence or higher.
@@ -117,7 +117,7 @@ A run is **exercised** for an entry when its verdict is `helped`, `no effect` or
 <a id="ledger"></a>
 <!-- when: task=edit-ledger, apply-fixes, apply-verdicts, record-opportunities; edits=docs/meta/optimization-ledger.md -->
 
-`optimization-ledger.md` has an intro, then `## Opportunities` and `## Entries`. Only the applier and the user edit it, except an opportunity's **Status:**, which the backlog also sets ([opportunities](#ledger-opportunities)). The HTML comments under each section show one item in full; keep every item in that shape. Each item is an H3, with one `- **Field:** value` line per field in the order of the table in [opportunities](#ledger-opportunities) or [entries](#ledger-entries).
+`optimization-ledger.md` has an intro, then `## Opportunities` and `## Entries`. Only the applier and the user edit it, except an opportunity's **Status:**, which the backlog and the story that names it also set ([opportunities](#ledger-opportunities)). The HTML comments under each section show one item in full; keep every item in that shape. Each item is an H3, with one `- **Field:** value` line per field in the order of the table in [opportunities](#ledger-opportunities) or [entries](#ledger-entries).
 
 ### Ledger opportunities
 <a id="ledger-opportunities"></a>
@@ -134,7 +134,7 @@ A run is **exercised** for an entry when its verdict is `helped`, `no effect` or
 | **Notified:** | `none`, or `<YYYY-MM-DD>, <total at that notice>` |
 | **Status:** | `open`, `queued`, `queued: <story id>`, `dismissed` or `done` |
 
-Only the user, or the backlog for a story it wrote, sets `queued` or `dismissed`. Code sets the line with `--set` of [the ledger script](#ledger-script), or `setOpportunityStatus` in `runner/src/optimization-ledger.ts`, which rewrites only that line.
+Only the user, or the backlog for a story it wrote, sets `queued` or `dismissed`; a story that built nothing for its opportunity sets `open`. Code sets the line with `--set` of [the ledger script](#ledger-script), or `setOpportunityStatus` in `runner/src/optimization-ledger.ts`, which rewrites only that line.
 
 **Queued** means a fix is under way, so nothing should start a second one. Only an `open` opportunity is listed by `--opportunities` and `--open`, and by the runner's `--status` and its exit summary, so a queued one drops out of all of them. The optimization epic's ledger scout passes it over, so no refill writes a second story for it. The applier never notifies it ([opportunities](#opportunities)), so the launcher never prints it either. The applier still adds a retro's sightings to its **Estimate:** and **Source:**, since the cost goes on until the fix lands.
 
@@ -145,10 +145,13 @@ A `queued: <story id>` opportunity leaves `queued` with its story:
 
 | The story | The opportunity | Set by |
 |-----------|-----------------|--------|
+| ended with nothing built for it | `open` | the story's owner, in its last commit, with `--set KEY open` ([a story that lands](conducting.md#a-plan-that-lands)) |
 | merged by the runner | `done` | the runner, on the run branch in the commit of the story's done step (`closeOpportunity`, `runner/src/lib/run-queue-standing.ts`), so it reaches `main` with the merge |
 | marked done with `backlog done` | `done` | `backlog done`, in its commit ([marking a story done](backlog.md#marking-a-story-done)) |
 | turned down, or turned down `--reverted` | `dismissed` | `backlog turn-down` ([turning down](backlog.md#turning-down)) |
 | deleted any other way | stays `queued` | the user, by hand with `--set KEY open` |
+
+The merge and `backlog done` set `done` only while the status is `queued` for that story. Any other stays, with a line that says so.
 
 `--check` checks only the story id's shape, never that the story exists, so an opportunity whose story is gone stays `queued` until someone sets it.
 

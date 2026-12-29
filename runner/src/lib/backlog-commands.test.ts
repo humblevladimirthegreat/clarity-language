@@ -106,6 +106,15 @@ describe("each command", () => {
     assert.deepEqual(lifeOf(apply(started, { kind: "phase-ended", id: "s", spent, next: null }), "s"), { ...running, rest: true, spent: [{ ...spent, id: "runner-1" }] });
   });
 
+  it("takes a handoff's spend as its gate starts, and its phase-ended then without one", () => {
+    const spent = { step: phaseStep(phaseName("1")), points: 0.5, model: "sonnet" };
+    const gate = apply(of({ s: rec({ ...running, place: "gate", rest: true }) }), { kind: "spend-recorded", id: "s", spent });
+    const entry = { ...spent, id: "runner-1" };
+    assert.deepEqual(lifeOf(gate, "s"), { ...running, place: "gate", rest: true, spent: [entry] });
+    assert.deepEqual(lifeOf(apply(gate, { kind: "phase-ended", id: "s", finished: phaseName("1"), next: phaseName("2") }), "s"), { ...running, finished: ["1"], phase: "2", rest: false, spent: [entry] });
+    assert.deepEqual(lifeOf(apply(gate, { kind: "phase-ended", id: "s", next: null }), "s"), { ...running, rest: true, spent: [entry] });
+  });
+
   it("owes a phase's gate on a phase-ended that says so, and takes it off at the next phase-ended or phase-skipped", () => {
     const spent = { step: phaseStep(phaseName("1")), points: 0.5, model: "sonnet" };
     const owed = apply(of({ s: rec({ ...running, place: "gate", rest: true }) }), { kind: "phase-ended", id: "s", spent, next: null, gateOwed: true });

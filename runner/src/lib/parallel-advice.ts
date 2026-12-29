@@ -250,7 +250,7 @@ function latestSlotRuns(all: readonly HeavyRunRecord[]): HeavyRunRecord[] {
 }
 
 /**
- * One row per number of stories under way, fewest first; each sample weighs its `intervalS`. A heavy run counts at the
+ * One row per number of stories under way, fewest first; each sample counts by its `weight`. A heavy run counts at the
  * number of stories of the first sample at or after it asked; a memory guard stop (`stops`) at that of the first sample
  * at or after it, else the last before it; `slots` is the `HEAVY_SLOTS` the slot share is out of.
  */

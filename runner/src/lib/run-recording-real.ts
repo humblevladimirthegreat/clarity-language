@@ -40,10 +40,23 @@ const keyOf = (command: Command): string => {
   return [kind, step ?? spent?.step].filter((word) => word !== undefined).join(" ");
 };
 
+/**
+ * A logged change as today's runner makes it. An older runner wrote the owner's spend of a handoff on its `phase-ended`,
+ * where today's writes it by itself, before the gate. A `moved` is left out, as from every recording: an older runner
+ * wrote none.
+ */
+const asToday = (e: Logged): Logged[] => {
+  const c = e.command;
+  if (c.kind === "moved") return [];
+  if (c.kind !== "phase-ended" || c.spent === undefined || c.finished === undefined || c.next === null) return [e];
+  const { spent, ...ended } = c;
+  return [{ ...e, command: { kind: "spend-recorded", id: c.id, spent } }, { ...e, command: ended }];
+};
+
 /** Plays the run `name` again from its story's `events`, and records it. Throws when today's runner changes the record otherwise. */
 export async function recordReal(name: string, events: readonly Logged[]): Promise<RunRecording> {
   const { shows } = REAL_RUNS[name]!;
-  const log = events.slice(events.findIndex((e) => e.command.kind === "taken-up"));
+  const log = events.slice(events.findIndex((e) => e.command.kind === "taken-up")).flatMap(asToday);
   const refill = log.some((e) => e.command.kind === "refill-recorded");
   const id: StoryId = refill ? REFILL_STORY.id : storyId("alpha");
   const w = world(refill ? [] : [id]);
@@ -112,7 +125,7 @@ export async function recordReal(name: string, events: readonly Logged[]): Promi
     w.store.apply = (command, by) => {
       const result = apply(command, by);
       const about = "subject" in command ? command.subject.id : (command as { id?: string }).id;
-      if (mine || !result.ok || about !== id || differs !== null) return result;
+      if (mine || !result.ok || about !== id || differs !== null || command.kind === "moved") return result;
       const e = log[next];
       if (!e || keyOf(e.command) !== keyOf(command)) differs = `change ${next + 1}: the store has ${e ? keyOf(e.command) : "nothing"}, and the runner made ${keyOf(command)}`;
       else next++;

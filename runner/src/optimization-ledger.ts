@@ -474,6 +474,19 @@ export function withOpportunityStatus(text: string, key: string, status: string,
   return lines.join("\n");
 }
 
+/**
+ * The ledger page `text` as story `story`, which names opportunity `key`, closes it on landing: set to `done` while its
+ * status is `queued: <story>` (`text`). With any other status it stays as it is, since a story that built nothing for
+ * its opportunity has set one that says so (`kept`, for the caller to print; null when it reads `done`). Throws as
+ * `withOpportunityStatus` does.
+ */
+export function withOpportunityClosed(text: string, key: string, story: string, label: string): { text: string | null; kept: string | null } {
+  const at = parseLedger(text).opportunities.find((o) => o.key === key);
+  if (at?.status === "done") return { text: null, kept: null };
+  if (at?.status && !(at.status === "queued" && at.story === story)) return { text: null, kept: `ledger opportunity ${key} stays \`${at.statusText}\`, since only \`queued: ${story}\` is set to done` };
+  return { text: withOpportunityStatus(text, key, "done", label), kept: null };
+}
+
 /** The entry statuses `--set` takes: every one but `dormant`, which only `--dormant` sets. */
 const SETTABLE_ENTRY_STATUSES = ENTRY_STATUSES.filter((s) => s !== "dormant");
 

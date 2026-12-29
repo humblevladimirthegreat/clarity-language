@@ -53,7 +53,7 @@ const gap = (test: string, path: string): Failure => ({
 
 /** Runs the recorder, and gives the tests that failed while they were recorded, whose reads may stop short. */
 async function record(tree: Tree, names: readonly string[]): Promise<string[]> {
-  const ran = await tree.npm(["test-doc-reads", "--", "--write", "--jobs", "4", ...names]);
+  const ran = await tree.npm(["test-doc-reads", "--", "--write", "--jobs", "4", ...(names.length ? names : ["--all"])]);
   const out = stripAnsi(ran.out);
   if (ran.code !== 0 || !out.includes("test-doc-reads: recorded ")) throw new NotRun(endedText(ran));
   return [...out.matchAll(/^ {2}failed while recording \(entry kept\): (.+)$/gm)].map((found) => found[1]!);

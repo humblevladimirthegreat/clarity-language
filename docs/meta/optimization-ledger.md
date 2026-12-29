@@ -364,11 +364,11 @@ Notified is none until the first notice.
 ### solver-change-asks-every-question
 
 - **Cause:** any change to the solver makes `truth-check` and `solver-laws` ask every question again, since each kept answer's key holds a hash of the solver's code (`solverKey`); in `event-roots-walking-walks` the new row touched only sentences with an event root on `/ɡ/`, yet `solver-laws` took 5.8 minutes (call 70) and `truth-check` about 20 (calls 71 to 73), both at 9 jobs, with the owner waiting (high confidence on the cause); in `solver-group-words` `truth-check` took 24.6 minutes at 5 jobs (calls 58 to 61, about 4 of them beside other work) and `solver-laws` 6.1 at 9 jobs (call 62), neither with a kept answer (high confidence on the cause, low on the saving); in `solver-verb-senses` (calls 48 and 49) `truth-check` kept 0 answers of its 20,789 questions (126 s) and `solver-laws` then took about 6 to 7 minutes at 9 jobs, though the change renames only the acts of words on `-m` and of words that resume one, so most questions build the same program as before (high confidence on the cause, low on the saving); in `solver-noun-endings` (calls 32 and 42) `solver-laws` took 5.9 minutes at 9 jobs and `truth-check` 2.6, keeping 0 answers of its 20,709 questions, though the change renames only words on `-m` and words that resume one; the same minutes as the cause of OPT-234, so the two savings do not add up (high confidence on the cause, low on the saving)
-- **Estimate:** about 6 to 15 critical-path minutes per run that changes the solver, 5 retros, about 56 critical-path minutes in total (solver-laws 14, which running the full checks once a story would save too, event-roots-walking-walks 15, solver-group-words 15, solver-verb-senses 6, solver-noun-endings 6)
-- **Fix size:** medium, `solverKey` in `scripts/lib/truth-check-run.ts`, `scripts/truth-check.ts` and `scripts/solver-laws.ts`: key each kept answer by the program the solver builds for the question, the code that reads the solver's models, and the `clingo-wasm` version; over 1,500 page examples in one process building took 2.8 ms each, against about 19 ms of process time a question in the full truth check, so allow 30% for the build; a key that misses an input would keep a wrong answer, so one full run with `--no-cache` has to match a kept run after a solver change before anyone relies on it (low confidence on the saving)
+- **Estimate:** about 4 critical-path minutes per run that changes the solver (2.5 for `solver-laws`, 1.4 for `truth-check`, measured 2026-12-27 once `cc1dcd927` had cut a question to about a third), 5 retros, about 56 critical-path minutes in total, all before that commit (solver-laws 14, which running the full checks once a story would save too, event-roots-walking-walks 15, solver-group-words 15, solver-verb-senses 6, solver-noun-endings 6)
+- **Fix size:** medium, `solverKey` in `scripts/lib/truth-check-run.ts`, `scripts/truth-check.ts` and `scripts/solver-laws.ts`: key each kept answer by the program the solver builds for the question, the code that reads the solver's models, and the `clingo-wasm` version; over 1,500 page examples in one process building took 2.8 ms each, against about 19 ms of process time a question in the full truth check, so allow 30% for the build; a key that misses an input would keep a wrong answer, so one full run with `--no-cache` has to match a kept run after a solver change before anyone relies on it (low confidence on the saving); `solver-keeps-clingo-runs` measured the narrower fix, Clingo's results kept by program, and built nothing, since it would save under a minute of a laws run of 148 s
 - **Source:** `tips-from_solver-laws.md`, `tips-from_event-roots-walking-walks.md`, `tips-from_solver-group-words.md`, `tips-from_solver-verb-senses.md`, `tips-from_solver-noun-endings.md`
 - **Notified:** 2026-12-25, about 29 critical-path minutes
-- **Status:** done
+- **Status:** open
 
 ### long-run-stopped-at-phase-end
 
@@ -7639,7 +7639,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 45 critical-path minutes and 0.7M weighted tokens per runaway, which ends as a failed run in seconds, not a machine crash
 - **Watch:** runs with a `mem-guard: stopped` report: whether the job it stopped was a runaway, and whether the session read the report's common commands and fixed the cause before running the job again
 - **Harm:** a guard that stops a healthy full build or verify (about 90 processes, 12.5 GB), or a session that answers a stop by raising a limit or setting `MEM_GUARD=0`
-- **Probe:** `report /mem-guard|crash|out of memory/i` or `bash /MEM_GUARD/`
+- **Probe:** `report /mem-guard|memory guard|crash|out of memory/i` or `bash /MEM_GUARD/`
 - **Status:** dormant (was trial)
 - **Runs:**
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
@@ -14857,7 +14857,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Expected:** about 400k weighted tokens per run with a source conversion over the split size
 - **Watch:** phase owners that map a cluster over the 100k split size: whether they give it to a leaf whole, split it, or keep it for an owner with a fresh context, and whether any leaf stopped at its context threshold with no edit
 - **Harm:** a cluster a leaf could have finished kept for a later phase, adding more critical-path minutes than the failed leaf would have cost
-- **Probe:** `report /leaf .*context threshold/i`
+- **Probe:** `report /lea(?:f|ves) .*context threshold/i`
 - **Status:** dormant (was trial)
 - **Runs:**
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
@@ -20022,7 +20022,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions whose `build-job-reads -- --write` names a failed job: whether they fix it from the printed lines or run the job again to see its error
 - **Harm:** printed lines that leave the error out, so the session reads the file or runs the job again anyway
 - **Probe:** `bash /build-job-reads -- --write/`
-- **Status:** dormant (was trial)
+- **Status:** superseded by OPT-297
 - **Runs:**
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: not exercised, probe matched nothing
   - no-silent-word-drops 2026-12-24: not exercised, probe matched nothing
@@ -21662,7 +21662,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Tier:** unattended
 - **Applied:** 2026-12-25, `9c085ca41`, `tips-from_event-roots-walking-walks.md` #2
 - **Cause:** in `event-roots-walking-walks` the truth check reported two differences on a list closed on `-l` (call 73), and the owner changed the solver to match the count (call 75), though a test of row 83 in `translate-recast.test.ts` already stated the answer; that test failed, and the owner reverted the change (call 77) and corrected the row's `truth` (call 79) (high confidence on the cause, medium on the fix)
-- **Change:** none yet; `docs/meta/solver.md` (*Gaps and known wrong answers*): before a change to the solver for a new difference, grep `src/interpret/*.test.ts` for the sentence's form; a test that states the answer means the rule's `truth` is wrong, not the solver
+- **Change:** none yet; `docs/meta/truth-check.md#truth-gaps` (*Gaps and known wrong answers*): before a change to the solver for a new difference, grep `src/interpret/*.test.ts` for the sentence's form; a test that states the answer means the rule's `truth` is wrong, not the solver
 - **Expected:** about 85k weighted tokens per run that would change the solver against a test
 - **Watch:** phase owners that settle a new difference of `truth-check`: whether they search the interpreter tests for the sentence's form before they change the solver, and whether a solver change is reverted because a test had settled the answer
 - **Harm:** a `truth` changed to match a test that was itself wrong
@@ -24213,3 +24213,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+
+### OPT-297 Record what each build job reads as it runs
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-26, `788bf1ef1`, `cache-records-fresh.md` C1
+- **Cause:** each build job's list of the files it reads was kept in a file that a command of its own wrote, so a changed job ran with an old list or none until someone recorded it again, and a job that failed while it was recorded hid its error (OPT-203)
+- **Change:** `scripts/build.mjs` and its job cache record what a job reads as it runs, and key its pass on that record; the recording command and its file are gone, and OPT-203's fix with them
+- **Expected:** no run spends calls on recording a build job
+- **Watch:** builds whose `build cache:` line names a job that ran with no record: whether the next build has one for it
+- **Harm:** a job whose pass is taken from the cache though a file it reads has changed
+- **Probe:** `bash /build-last\.log/`
+- **Status:** trial
+- **Runs:**

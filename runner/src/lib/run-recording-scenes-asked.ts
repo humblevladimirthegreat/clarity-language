@@ -169,7 +169,7 @@ export const ASKED_SCENES: Record<string, RunScene> = {
     play: (r) => during(r, "1", () => (r.command(priority("alpha", null)), r.command(abort(true)))),
   },
   "stop-abort": {
-    shows: "Git refuses the tag of an abort, which stops the story; the runner tries again at once, and the second stop stops the runner. The user settles it and starts the runner again to resume.",
+    shows: "Git refuses the tag of an abort, which stops the story; it waits, stopped, until the user has settled it and resumes it.",
     play: async (r) => {
       let refuse = true;
       abortable(r.w, (args) => (refuse && isGit(args, "tag") ? failed("fatal: refused") : null));

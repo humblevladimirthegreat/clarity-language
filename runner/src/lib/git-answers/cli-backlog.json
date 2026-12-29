@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "f681d9cac36b16c2",
+  "sceneHash": "c143e4da0192c4d3",
   "scenes": {
     "doctor": {
       "tree": {
@@ -2109,7 +2109,7 @@
           "docs/backlog/epics/r.md": "# r.md\n\n**Status:** REFINING\n\n**Areas:** `tooling`\n\n## Problem\n",
           "docs/backlog/stories/a.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ],\n  \"opportunity\": \"slow-scan\"\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n",
           "docs/backlog/stories/b.md": "---\n{\n  \"epic\": null,\n  \"after\": [],\n  \"related\": [],\n  \"size\": 1,\n  \"defer_until\": null,\n  \"areas\": [\n    \"tooling\"\n  ],\n  \"opportunity\": \"no-such-key\"\n}\n---\nThe spec.\n\n**Design authority:** *none*.\n\n## Definition of Done\n\n- The spec holds.\n",
-          "docs/meta/optimization-ledger.md": "# Optimization ledger\n\n## Opportunities\n\n### slow-scan\n\n- **Cause:** a scan\n- **Status:** queued: t\n\n## Entries\n",
+          "docs/meta/optimization-ledger.md": "# Optimization ledger\n\n## Opportunities\n\n### slow-scan\n\n- **Cause:** a scan\n- **Status:** queued: a\n\n## Entries\n",
           "docs/plans/active/a.md": "# a\n"
         }
       },
@@ -2125,7 +2125,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2efa16a9ed645b3c"
+          "tree": "ff624813b32f7b8a"
         },
         {
           "runner": "git",
@@ -2139,7 +2139,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "2efa16a9ed645b3c"
+          "tree": "ff624813b32f7b8a"
         },
         {
           "runner": "git",
@@ -2152,8 +2152,8 @@
             "docs/meta/optimization-ledger.md"
           ],
           "ok": true,
-          "out": "100644 14081fc3bbbe8ba075a83f7764503ddfcc12e27e 0\tdocs/meta/optimization-ledger.md\u0000",
-          "tree": "2efa16a9ed645b3c"
+          "out": "100644 9bbc992a557fcd37d17a5327a7215d29c8eb81ba 0\tdocs/meta/optimization-ledger.md\u0000",
+          "tree": "ff624813b32f7b8a"
         },
         {
           "runner": "git",
@@ -2167,7 +2167,7 @@
           ],
           "ok": true,
           "out": "100644 e157322a45040f34b7f31c5fccaf2064f00d9dd1 0\tdocs/backlog/stories/a.md\u0000",
-          "tree": "2efa16a9ed645b3c"
+          "tree": "ff624813b32f7b8a"
         },
         {
           "runner": "git",
@@ -2181,7 +2181,7 @@
           ],
           "ok": true,
           "out": "100644 822de9647058a14507022bbc29d912989b33c7f2 0\tdocs/plans/active/a.md\u0000",
-          "tree": "2efa16a9ed645b3c"
+          "tree": "ff624813b32f7b8a"
         },
         {
           "runner": "git",
@@ -2226,7 +2226,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "a10b9f689eb9acd71479792e798092ed42f14c90",
+          "out": "92ca51950fb022fba3e4fd5d50be59cb6b099ae5",
           "tree": "abfafec8cacbedda"
         },
         {
@@ -2323,7 +2323,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "b041b206da03cff61b0a1259010befffd36038c3",
+          "out": "38051f8e8a807919bde991c96cb2969295c682ea",
           "tree": "4c424a35e74e6a8b"
         },
         {

@@ -40,7 +40,7 @@ A new kind touches these places, in pipeline order. The `unpicked` kind is the w
 4. **Interpreter.** The key's class row: `reads.classKey` (`overlay:<kind>:<role>`, the role by job, with its `classNote`) on the overlay's construction row in its grammar file (`overlay:unpicked:nextDescriber` in `knowing/core.ts`), or for a frame key the form on its family row (the `FRAME_KEYS` key of step 2); the rows fill `CLASSES` ([`classes.ts`](../../src/interpret/classes.ts), [classification table](interpreter.md#classification-table)); the reader rule (`unpick` in [`read-context.ts`](../../src/interpret/read-context.ts), and [`read-joins.ts`](../../src/interpret/read-joins.ts) for a join), where `coverage` ([`coverage.ts`](../../src/interpret/coverage.ts)) places the word, and the test (`classes.test.ts`).
 5. **Realizer.** The writer under [`src/realize/`](../../src/realize/) (`unpicked.ts`), checked with `npm run realize -- view`.
 6. **Teaching.** The `introduces` of the page's checkpoint [allowlist](procedures/drill-generation.md#allowlist) entry, and the [terminology.md](../grammar/terminology.md) row (**UNPICKED**).
-7. **Doc reads.** `npm run test-doc-reads -- --write` for each test you edited.
+7. **Doc reads.** `npm run test-doc-reads -- --write FILE…` for each test you edited.
 
 ## Word slots
 <a id="word-slots"></a>

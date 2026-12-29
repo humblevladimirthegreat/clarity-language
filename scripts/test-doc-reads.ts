@@ -57,8 +57,9 @@ const cli = defineCli({
     "scripts/lib/test-doc-reads.json: each test file alone, in a process of its own. Alone it lists the test files with no\n" +
     "current entry (none, one made before the file last changed, or one that records the docs alone).",
   flags: {
-    write: { type: "boolean", help: "record the test files named, or every test file when none is named (for 882 files about 8 minutes at 8 jobs and 11 at 4, longer beside other work); every write drops the entries of test files that no longer exist, so naming the changed tests is enough after a test is deleted" },
+    write: { type: "boolean", help: "record the test files named, those of --since, or with --all every one; every write drops the entries of test files that no longer exist, so naming the changed tests is enough after a test is deleted" },
     since: { type: "string", value: "REF", help: "with --write: record only the test files changed since the fork from REF (`git merge-base REF HEAD`) that have no current entry; with none, nothing is written" },
+    all: { type: "boolean", help: "with --write: record every test file (for 882 files about 8 minutes at 8 jobs and 11 at 4, longer beside other work)" },
     jobs: { type: "string", value: "N", default: "3", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many test files to record at once; 1 on a machine short of memory" },
   },
   args: [
@@ -72,7 +73,7 @@ const cli = defineCli({
   ],
   exits: {
     0: "the list printed, or the files recorded (a test that fails is still recorded, and named)",
-    2: "--since without --write, or beside a FILE",
+    2: "--write with no FILE, --since or --all, or with two of them; --since, --all or a FILE without --write",
   },
 });
 
@@ -80,7 +81,9 @@ async function main(): Promise<void> {
   const { flags, args } = cli.parse(process.argv.slice(2));
   const write = flags.write;
   const named = args.FILE;
-  if (flags.since !== undefined && (!write || named.length)) cli.refuse("--since goes with --write and no FILE");
+  const chosen = [named.length > 0, flags.since !== undefined, flags.all].filter(Boolean).length;
+  if (write && chosen !== 1) cli.refuse("--write records the test files named (FILE…), those changed since a commit (--since REF), or every one (--all, 8 minutes or more): give one of the three");
+  if (!write && chosen) cli.refuse("a FILE, --since and --all go with --write");
   const all = globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort();
   const map: DocReads = existsSync(DOC_READS_FILE) ? (JSON.parse(readFileSync(DOC_READS_FILE, "utf8")) as DocReads) : {};
   const hashOf = (test: string) => sourceHash(readFileSync(join(REPO_ROOT, test), "utf8"));

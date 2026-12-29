@@ -56,14 +56,14 @@ export function detachesScratchScript(command) {
   return commands.some((c) => c.background && isScratchRun(c)) && !commands.some((c) => textsOf(c)[0] === "wait");
 }
 
-/** Whether a Bash command records every test file: `npm run test-doc-reads -- --write` with no FILE and no `--since`. */
+/** Whether a Bash command records every test file: `npm run test-doc-reads -- --write --all`. */
 export function recordsEveryTest(command) {
   return commandsIn(command).some((c) => {
     const run = npmRun(c);
     if (run?.script !== "test-doc-reads" || !run.args.includes("--write")) return false;
-    // What is left may be only flags: a FILE, or a `--since`, narrows the recording.
+    // The command refuses `--all` beside a FILE or a `--since`, and `--help` records nothing.
     const rest = run.args.filter((arg, i) => run.args[i - 1] !== "--jobs");
-    return rest.every((arg) => arg === "--" || arg === "--write" || /^--jobs(?:=|$)/.test(arg));
+    return rest.includes("--all") && rest.every((arg) => ["--", "--write", "--all"].includes(arg) || /^--jobs(?:=|$)/.test(arg));
   });
 }
 

@@ -50,14 +50,19 @@ describe("run-queue standing", () => {
     assert.match(refused.line!, /^s: could not set ledger opportunity slow-reads to done: /);
     const ledger = ledgerFile(root);
     mkdirSync(dirname(ledger), { recursive: true });
-    const open = ["# Optimization ledger", "", "## Opportunities", "", "### slow-reads", "", "- **Cause:** c", "- **Status:** open", "", "## Entries", ""].join("\n");
-    writeFileSync(ledger, open);
+    const queued = ["# Optimization ledger", "", "## Opportunities", "", "### slow-reads", "", "- **Cause:** c", "- **Status:** queued: s", "", "## Entries", ""].join("\n");
+    writeFileSync(ledger, queued);
     // The change is the ledger written whole with the opportunity done; the file itself waits for the commit.
-    const done = open.replace("- **Status:** open", "- **Status:** done");
+    const done = queued.replace("- **Status:** queued: s", "- **Status:** done");
     assert.deepEqual(closeOpportunity(root, story), { changes: [{ kind: "write", path: relative(root, ledger), content: done }], line: "s: ledger opportunity slow-reads set to done" });
-    assert.equal(readFileSync(ledger, "utf8"), open);
+    assert.equal(readFileSync(ledger, "utf8"), queued);
     writeFileSync(ledger, done);
     assert.deepEqual(closeOpportunity(root, story), { changes: [], line: null }, "an opportunity done already gives no change");
+    // A story that built nothing for it set another status in its last commit, which the merge leaves.
+    for (const status of ["open", "dismissed", "queued: other"]) {
+      writeFileSync(ledger, queued.replace("queued: s", status));
+      assert.deepEqual(closeOpportunity(root, story), { changes: [], line: `s: ledger opportunity slow-reads stays \`${status}\`, since only \`queued: s\` is set to done` });
+    }
   });
 
   it("changesBy returns what an act wrote and removed among its paths, and puts the files back, also when the act throws", () => {

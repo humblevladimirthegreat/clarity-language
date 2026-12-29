@@ -37,7 +37,7 @@ import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { type Checkout, checkoutAt, mainCheckout } from "./lib/checkouts.ts";
 import { commitFiles } from "./lib/main-commit.ts";
 import { AGENT_DECISIONS_LEDGER, DONE_STORIES_DIR, epicFile, findEpic, PLANS_ACTIVE_DIR, RUN_STATE_DIR, runBranch, STORIES_DIR, storyFile, storyId } from "./lib/plan-paths.ts";
-import { LEDGER_PATH, parseLedger, setOpportunityStatus, withOpportunityStatus } from "./optimization-ledger.ts";
+import { LEDGER_PATH, setOpportunityStatus, withOpportunityClosed } from "./optimization-ledger.ts";
 import { worktreePath } from "./lib/run-queue-procs.ts";
 import { trackedFiles } from "./lib/git-files.ts";
 import { git as realGit, gitInput, type GitInputRun, gitRaw, type GitRun } from "./lib/git-run.ts";
@@ -541,8 +541,8 @@ function markStoryDone(root: Checkout, backlog: Backlog, args: Extract<BacklogAr
 
 /**
  * The ledger page, in the checkout at `root`, with story `s`'s opportunity set to `done`, as one write of `done`'s
- * commit (`optimizations.md#ledger-opportunities`), as the runner's merge closes it: none when `s` names no
- * opportunity or it reads `done` already. A ledger that is missing or refuses the change gives no write and a note.
+ * commit (`optimizations.md#ledger-opportunities`), as the runner's merge closes it (`withOpportunityClosed`):
+ * none when `s` names no opportunity, and none with a note when its status is not `queued` for `s`. A ledger that is missing or refuses the change gives no write and a note.
  */
 function closingLedger(root: Checkout, s: Story): { write: { path: string; text: string } | null; note: string | null } {
   const key = s.opportunity;
@@ -552,9 +552,9 @@ function closingLedger(root: Checkout, s: Story): { write: { path: string; text:
   const byHand = `set it by hand with \`npm run -s optimization-ledger -- --set ${key} done\``;
   if (!existsSync(file)) return { write: null, note: `no ${path}, so its ledger opportunity ${key} is unchanged: ${byHand}` };
   const text = readFileSync(file, "utf8");
-  if (parseLedger(text).opportunities.some((o) => o.key === key && o.status === "done")) return { write: null, note: null };
   try {
-    return { write: { path, text: withOpportunityStatus(text, key, "done", path) }, note: null };
+    const closed = withOpportunityClosed(text, key, s.id, path);
+    return closed.text === null ? { write: null, note: closed.kept } : { write: { path, text: closed.text }, note: null };
     // fallback: user input that is reported: a hand-edited ledger with no such opportunity (or no Status field) is a note naming the by-hand command
   } catch (e) {
     return { write: null, note: `could not set its ledger opportunity ${key} to done (${(e as Error).message}): ${byHand}` };
