@@ -53,7 +53,7 @@ Marks Ageben where a test writes it, so that the retie respells what is marked a
 
 **Cases so far:** the stories the idea lists, from `forms-trade-source-text` C4 to `forms-trade-retie-gaps-11` C3.
 
-**Cases still open:** those the next trial finds. The open stories of the series are `forms-trade-retie-gaps-11`, which this one waits on, and `forms-tree-trade-trial-12`, whose steps are the ones decision 3 makes a pass of. This story cancels neither.
+**Cases still open:** those the next trial finds. The fourteenth run (`forms-tree-trade-trial-12`, 2026-12-29) had no failing gap, as the thirteenth: it found 70 older lines that no test fails on, 62 of them names in the English of the helper's tests. The open stories of the series are `forms-trade-retie-gaps-12` and `forms-tree-trade-trial-13`, whose steps are the ones decision 3 makes a pass of. This story cancels neither.
 
 ## Decisions settled
 
@@ -61,7 +61,7 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 
 1. **The general change, or one gap at a time.**
    - (a) The general change: a test says which of its text is Ageben, and a lint finds a literal with no mark. About three phases, once.
-   - (b) Case by case: each trial finds a few more, and each few take a story of about one phase and another trial. Thirteen trials have run so.
+   - (b) Case by case: each trial finds a few more, and each few take a story of about one phase and another trial. Fourteen trials have run so.
 
    **Class:** autonomous, General fix or case by case. **Confidence:** high.
    **Pick:** (a). Other stories write tests between two trials, so the count does not stay at zero.
