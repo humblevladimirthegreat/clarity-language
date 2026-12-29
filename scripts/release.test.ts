@@ -1,11 +1,39 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, it } from "node:test";
+
+import ts from "typescript";
 
 import { replay } from "./lib/git-replay.ts";
 import { SCENES } from "./lib/git-scenes/release.ts";
 import { blockingMarker, fullCheckLine, nextTagName, tagMessage } from "./release.ts";
 
+/** The line of each `await` of `text` outside any function, `for await` and `await using` among them. */
+function topLevelAwaits(text: string): number[] {
+  const source = ts.createSourceFile("source.ts", text, ts.ScriptTarget.Latest);
+  const lines: number[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isFunctionLike(node)) return;
+    const awaits =
+      ts.isAwaitExpression(node) ||
+      (ts.isForOfStatement(node) && node.awaitModifier !== undefined) ||
+      (ts.isVariableDeclarationList(node) && (node.flags & ts.NodeFlags.BlockScoped) === ts.NodeFlags.AwaitUsing);
+    if (awaits) lines.push(source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return lines;
+}
+
 describe("release", () => {
+  it("awaits nothing outside a function, since a scene file it imports imports it back", () => {
+    const made = ["export {};", "const f = async () => await one();", "if (f) {", "  process.exitCode = await f();", "}", "for await (const x of two()) f(x);", "async function g() {", "  for await (const x of two()) await x;", "}", "await using y = three();"];
+    assert.deepEqual(topLevelAwaits(made.join("\n")), [4, 6, 10]);
+    const found = topLevelAwaits(readFileSync(join(import.meta.dirname, "release.ts"), "utf8"));
+    assert.deepEqual(found, [], `scripts/release.ts:${found.join(", ")}: a top-level await waits for itself, and npm run release exits 13. Fix: await inside main`);
+  });
+
   it("names the day's first release vYYYY.MM.DD, then numbers the rest", () => {
     const day = new Date(2026, 11, 7, 15, 0);
     assert.equal(nextTagName(day, new Set()), "v2026.12.07");

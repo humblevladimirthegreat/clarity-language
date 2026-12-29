@@ -11,6 +11,8 @@ export { holdTestSlot } from "../lib/heavy-lock.mjs";
 export { waitForMemory } from "../lib/heavy-lock.mjs";
 /** The exit code of a heavy run that gave up waiting for memory, so never started. */
 export { LOW_MEMORY } from "../lib/heavy-lock.mjs";
+/** The variable that tells a script under a lock since when it waited for it (epoch ms); unset when the lock was free. */
+export { LOCK_WAITED_FROM } from "../lib/heavy-lock.mjs";
 /** The path of the lock of the checkout at a folder, or null outside git; a unit worktree has its parent's. */
 export { heavyLockPath } from "../lib/heavy-lock.mjs";
 /** Adds to the machine's wait log a wait for the parent checkout's lock that the caller made itself. */

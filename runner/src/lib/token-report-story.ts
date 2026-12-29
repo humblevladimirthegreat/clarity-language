@@ -655,16 +655,17 @@ function unionMinutes(spans: [number, number][]): number {
 /** Whether `checkout` is story `id`'s run worktree (`.claude/worktrees/<id>`) or one of its unit worktrees (`tmp/worktrees/<id>.<unit>`). */
 const runCheckout = (checkout: string, id: string): boolean => {
   const parts = checkout.split(/[\\/]/);
-  const name = parts.at(-1) ?? "";
-  const parent = parts.slice(-3, -1).join("/");
-  return (parent === ".claude/worktrees" && name === id) || (parent === "tmp/worktrees" && name.startsWith(`${id}.`));
+  return parts.some((name, i) => {
+    const parent = parts.slice(Math.max(0, i - 2), i).join("/");
+    return (parent === ".claude/worktrees" && name === id) || (parent === "tmp/worktrees" && name.startsWith(`${id}.`));
+  });
 };
 
 /**
  * **Phases:** each phase's minutes (over all its phase owner's launches), its critical path (the owner's own minutes,
  * when none of its direct subagents ran, plus its slowest subagent's), and the minutes its checkouts waited on the
  * heavy lock (`heavyRuns`), on the parent checkout's lock (`parentWaits`, a unit's plain-flock waits) and for their
- * shared holds (`sharedRuns`, the scoped checks): each the rows of the run worktree or its unit worktrees asked
+ * shared holds (`sharedRuns`, the scoped checks): each the rows of the run worktree, its unit worktrees or a checkout inside one asked
  * within the phase's launches. A shared row of a `--wait` command is left out: its wait is the length of the run it
  * waited for, whose own minutes the heavy lock's part has.
  */

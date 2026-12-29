@@ -9,7 +9,7 @@ import type { FiledRule } from "../../src/truth-check/rules.js";
 import { pairsOf } from "../../src/truth-check/pairs.js";
 import type { Truth } from "../../src/truth-check/truth.js";
 import { rowsKey } from "./claims-run.ts";
-import { addKept, casesOfAll, keptOf, pairsSaying, runPairs, runTruthCheck, solverKey, type Kept } from "./truth-check-run.ts";
+import { addKept, caseThrowText, casesOfAll, keptOf, pairsSaying, pairThrowText, runPairs, runTruthCheck, solverKey, tellingThrows, type Kept } from "./truth-check-run.ts";
 import { answerShare, chooseInShares, chooseShare, inShares, readInShares, readShare, type Said } from "./truth-check-shard.ts";
 
 const rule = (says: string, truth: Truth): FiledRule => ({ file: "x.ts", row: "x", rule: { cite: { anchor: "clause.md#x", quote: "A." }, says, truth } });
@@ -87,6 +87,45 @@ test("two shares give the result of one process, and ask only what is not kept",
   assert.deepEqual(split, await check(ask));
   assert.ok(split.truth.kept > 0 && split.truth.differences.length > 0);
   assert.ok(shares.length === 2 && shares.every((share) => share.length > 0));
+});
+
+test("a throw of the solver is listed with what it is of, keeps no answer and stops nothing else, in one process and through shares", async () => {
+  const rules = [PLAIN, NOT];
+  const pairs = pairsOf(rules, new Set());
+  const [broken] = pairs.sentences;
+  const threw: [said: string, asked: string][] = [];
+  const isBroken = (said: string, asked: string) => said === broken!.said || / vul\.$/.test(asked);
+  const ask: Ask = async (said, asked) => {
+    if (!isBroken(said, asked)) return { verdict: "unknown", left: [] };
+    threw.push([said, asked]);
+    throw new Error(`throws on ${said}`, { cause: new TypeError("no such part") });
+  };
+  const check = async (by: Ask) => ({ truth: await runTruthCheck(casesOfAll(rules), by, "s", {}), paired: await runPairs(pairs, () => undefined, by, "s", {}) });
+  const { truth, paired } = await check(tellingThrows(ask));
+
+  const all = casesOfAll(rules);
+  const wrong = all.filter(({ said, asked }) => isBroken(said, asked));
+  assert.ok(wrong.length > 0 && wrong.length < all.length);
+  assert.deepEqual(truth.throws.map(({ said, asked }) => [said, asked]), wrong.map(({ said, asked }) => [said, asked]));
+  assert.equal(truth.asked, all.length - wrong.length);
+  assert.match(caseThrowText(truth.throws[0]!), /^.* \? .*\n {2}throws on .*: no such part \(at .*truth-check-run\.test\.ts.*\)\n {2}rules: `.*` \(x\), `.*` \(x\)$/);
+
+  assert.deepEqual(paired.throws.map(({ said }) => said), [broken!.said]);
+  assert.match(pairThrowText(paired.throws[0]!), /^.*\n {2}throws on .*: no such part \(at .*\)$/);
+  // The pairs after it are asked, and no question that threw has an answer kept.
+  assert.equal(paired.said, pairs.sentences.length);
+  assert.equal(Object.keys(paired.answers).length, pairs.sentences.length - 1);
+  assert.ok(threw.length > 0);
+
+  // What the shares send back goes through a message, so an error must be plain data.
+  const split = await inShares(check, 2, async (share) => structuredClone(await answerShare(share, ask)));
+  assert.deepEqual(split, { truth, paired });
+});
+
+test("an error that is no throw of the solver ends the run", async () => {
+  const lost: Ask = async () => { throw new Error("no share answered"); };
+  await assert.rejects(runPairs(pairsOf([PLAIN, NOT], new Set()), () => undefined, lost, "s", {}), /no share answered/);
+  await assert.rejects(inShares(async (ask) => runTruthCheck(casesOfAll([PLAIN]), ask, "s", {}), 2, async () => { throw new Error("a share's process ended"); }), /a share's process ended/);
 });
 
 test("texts read in shares give each text's own refusal, each text read once", async () => {

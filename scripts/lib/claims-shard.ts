@@ -102,15 +102,19 @@ export type TryPart = (part: SentClaim[], sent: () => void) => Promise<PartRun>;
 const forkPart = (who: Answerer["who"]): TryPart => (part, sent) =>
   forkJob<PartRun>(import.meta.filename, { who, part } satisfies Sent, who === "solver" ? "claims --solver" : "claims", sent);
 
-/** How a run is split when not by {@link partsFor} and {@link forkPart}, and who is told how long each part took, in order. */
-export type SplitOptions = { jobs?: number | undefined; tryPart?: TryPart; took?: (seconds: number[]) => void };
+/**
+ * How a run is split when not by {@link partsFor} and {@link forkPart}, and who is told how long each part took, in order.
+ * `ownDone` is called once this process has tried its own part, while the others may still run, for work that needs none
+ * of their answers.
+ */
+export type SplitOptions = { jobs?: number | undefined; tryPart?: TryPart; took?: (seconds: number[]) => void; ownDone?: () => void };
 
 /**
  * Tries the claims a run has left in parts: the first here by `by`, and each other one by `tryPart`. The first starts once
  * the others have gone out. The parser never rests, so a fork whose claims were still going out got them only bit by bit
  * between this process's own, a minute late (115 and 205 s, 2026-12-27).
  */
-export function claimsInParts(claims: readonly FiledClaim[], by: Answerer, { jobs, tryPart = forkPart(by.who), took }: SplitOptions = {}): TryClaims {
+export function claimsInParts(claims: readonly FiledClaim[], by: Answerer, { jobs, tryPart = forkPart(by.who), took, ownDone }: SplitOptions = {}): TryClaims {
   const places = new Map(claims.map((filed, place) => [filed, place]));
   const sent = (filed: LeftClaim): SentClaim => {
     const place = places.get(filed);
@@ -136,7 +140,13 @@ export function claimsInParts(claims: readonly FiledClaim[], by: Answerer, { job
       gone.push(promise);
       return tryPart(part.map((at) => found[at]!), resolve);
     });
-    const done = await Promise.all([Promise.all(gone).then(() => tryHere(own!)), ...forked]);
+    const here = async (): Promise<PartRun> => {
+      await Promise.all(gone);
+      const run = await tryHere(own!);
+      ownDone?.();
+      return run;
+    };
+    const done = await Promise.all([here(), ...forked]);
     took?.(done.map(({ seconds }) => seconds));
     const runs: ClaimRun[] = [];
     for (const [nth, part] of dealt.entries()) for (const [i, at] of part.entries()) runs[at] = done[nth]!.runs[i]!;

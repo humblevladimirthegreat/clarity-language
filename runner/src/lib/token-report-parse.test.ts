@@ -69,6 +69,27 @@ describe("token-report-parse", () => {
     );
   });
 
+  /** The flags of a main session of these Bash calls, each with its result: kind, calls, note. */
+  const flagsOf = (steps: [string, string][]) => analyse({ ...threeCalls(), lines: oneCallTurns(steps) }).flags.map((f) => [f.kind, f.calls, f.note]);
+  const scoped = "npm run verify -- --changed";
+
+  it("calls a check rerun after a scoped check's FAIL line a rerun after a failure", () => {
+    const failed = ["verify --changed: FAIL, 1 new (full log: x)", "verify --since main: FAIL, 2 new", "verify: FAIL"];
+    for (const line of failed) assert.deepEqual(flagsOf([[scoped, line], [scoped, "verify --changed: PASS"]]), [["rerun", [1, 2], `${scoped}, after a failure`]], line);
+    assert.deepEqual(flagsOf([[scoped, "verify --changed: PASS, 0 new"], [scoped, ""]]), [["rerun", [1, 2], `${scoped}, after a pass`]]);
+  });
+
+  it("lists no rerun once a script in a heredoc has edited a file in the call of another check, and one when a check only kept its output", () => {
+    const fix = "python3 - <<'EOF'\nopen('a.ts', 'w').write('')\nEOF\nnpm test -- a.test.ts";
+    assert.deepEqual(flagsOf([[scoped, "verify --changed: FAIL, 1 new"], [fix, "ok"], [scoped, ""]]), []);
+    assert.deepEqual(flagsOf([[scoped, ""], ["npm test | tee tmp/out.txt", "ok"], [scoped, ""]]).map(([kind, calls]) => [kind, calls]), [["rerun", [1, 3]]]);
+  });
+
+  it("flags a call that outlived its timeout and went on in the background, and no other background call", () => {
+    const moved = "Command did not complete within its 120s timeout and was moved to the background (ID: b1). Output is being written to: /tmp/b1.output.";
+    assert.deepEqual(flagsOf([["sleep 999", moved], ["sleep 1", "Command running in background with ID: b2."]]), [["timeout", [1], "sleep 999"]]);
+  });
+
   it("analyses a three-call transcript: its call rows and longest gap", () => {
     const a = analyse(threeCalls());
     assert.equal(a.n, 3);

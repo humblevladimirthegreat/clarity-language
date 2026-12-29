@@ -290,6 +290,14 @@ describe("baselineLine", () => {
     const text = JSON.stringify({ saved: "2026-12-10T00:01:00.000Z", fast: false, keys: [], head: "0123456789abcdef", reusedFrom: "fedcba9876543210" });
     assert.equal(baselineLine(text), "verify --wait: BASELINE saved 2026-12-10T00:01:00.000Z, 0 error key(s), head 0123456789ab, reused from fedcba987654");
   });
+
+  it("says that the run waited for saved none when the baseline is from before the wait", () => {
+    const text = JSON.stringify({ saved: "2026-12-07T00:00:00.000Z", fast: false, keys: [], head: "0123456789abcdef" });
+    const plain = baselineLine(text);
+    assert.match(baselineLine(text, Date.parse("2026-12-25T10:00:00.000Z")), /^verify --wait: BASELINE saved 2026-12-07T00:00:00\.000Z, 0 error key\(s\), head 0123456789ab; it is from before this wait: the run waited for saved none/);
+    assert.equal(baselineLine(text, Date.parse("2026-12-06T23:58:00.000Z")), plain, "saved during the wait");
+    assert.equal(baselineLine(text, Date.parse("2026-12-07T00:00:20.000Z")), plain, "saved as the wait began, by a run still removing its snapshot");
+  });
 });
 
 describe("waitLines", () => {
@@ -307,6 +315,7 @@ describe("waitLines", () => {
 
   it("gives the baseline's line alone for any other baseline", () => {
     for (const text of [null, "{", saved(key("xstate"), ["tsc", "test"]), saved(key("xstate")), saved(key("./gone.ts"), ["tsc"]), saved([], ["tsc"])]) assert.deepEqual(waitLines(text, listed), [baselineLine(text)]);
+    assert.deepEqual(waitLines(saved([], ["tsc", "test"]), listed, Date.now()), [baselineLine(saved([], ["tsc", "test"]), Date.now())]);
   });
 });
 

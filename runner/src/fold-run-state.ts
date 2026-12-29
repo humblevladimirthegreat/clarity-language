@@ -5,11 +5,12 @@
  * Merges the run checkout's tmp/state/full-runs.jsonl (one line per executor session; the line
  * with the exit fields wins, the later end when both have them, as a resumed session's does),tmp/state/rate-limits.jsonl and tmp/state/hook-fires.jsonl (each a
  * union, exact duplicates dropped) into this checkout's, each in time order, and copies its phase
- * reports (tmp/state/full-runs/*.md) when this checkout has none of that name or an older one. Prints one summary line.
+ * reports (tmp/state/full-runs/*.md) when this checkout has none of that name or an older one. The project's results that
+ * cost money come too ({@link foldResults}), whether the run merged or was cut. Prints one summary line.
  * With `--caches`, as a merge runs it, what the project's checks keep for their next run comes too ({@link foldCaches}).
  */
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { defineCli } from "./lib/define-cli.mjs";
 import { REPO_ROOT } from "./lib/repo-paths.ts";
@@ -69,11 +70,66 @@ function foldFile(target: string, source: string, timeKey: string, keyOf: (line:
   return `${before.length} → ${merged.length}`;
 }
 
+/** The lines of `theirs` that `ours` lacks, in their order; a line that `theirs` holds more often than `ours` does counts as often as that. */
+function linesLacked(ours: readonly string[], theirs: readonly string[]): string[] {
+  const held = new Map<string, number>();
+  for (const line of ours) held.set(line, (held.get(line) ?? 0) + 1);
+  return theirs.filter((line) => {
+    const left = held.get(line) ?? 0;
+    if (left > 0) held.set(line, left - 1);
+    return left === 0;
+  });
+}
+
+/** Copies `from` to `to` with its times, by a rename, so a reader meets a whole file. */
+function copyWhole(from: string, to: string): void {
+  mkdirSync(dirname(to), { recursive: true });
+  const { atime, mtime } = statSync(from);
+  const temp = `${to}.${process.pid}.tmp`;
+  try {
+    copyFileSync(from, temp);
+    utimesSync(temp, atime, mtime);
+    renameSync(temp, to);
+  } finally {
+    rmSync(temp, { force: true });
+  }
+}
+
 /**
- * Folds the run state of run checkout `checkout` (its `tmp/state`) into the state folder `into`, and gives the summary
- * line. Throws when the checkout has no run state, or when it is the folder folded into.
+ * Brings the files of `folders`, results that cost money to make again (`worktrees.results` of the settings), from run
+ * checkout `checkout` into the checkout `into`, and counts the files it changed there. Both checkouts may have added
+ * lines to one `.jsonl` file since the run began, so the run's new lines are added to the end of the one there and none
+ * of its own is lost; any other file, a report written from those lines, is copied where newer.
  */
-export function foldRunState(checkout: string, into: string): string {
+export function foldResults(checkout: string, into: string, folders: readonly string[]): number {
+  let changed = 0;
+  for (const folder of folders) {
+    const source = resolve(checkout, folder);
+    if (!existsSync(source)) continue;
+    for (const entry of readdirSync(source, { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile()) continue;
+      const from = join(entry.parentPath, entry.name);
+      const to = join(into, folder, relative(source, from));
+      const theirs = statSync(to, { throwIfNoEntry: false });
+      if (theirs && entry.name.endsWith(".jsonl")) {
+        const lacked = linesLacked(readLines(to), readLines(from));
+        if (!lacked.length) continue;
+        const text = readFileSync(to, "utf8");
+        appendFileSync(to, `${text === "" || text.endsWith("\n") ? "" : "\n"}${lacked.join("\n")}\n`);
+      } else if (theirs && theirs.mtimeMs >= statSync(from).mtimeMs) continue;
+      else copyWhole(from, to);
+      changed++;
+    }
+  }
+  return changed;
+}
+
+/**
+ * Folds the run state of run checkout `checkout` (its `tmp/state`) into the state folder `into`, with the files of
+ * `results` into the checkout that holds it, and gives the summary line. Throws when the checkout has no run state, or
+ * when it is the folder folded into.
+ */
+export function foldRunState(checkout: string, into: string, results: readonly string[] = PROJECT.worktrees.results): string {
   const run = resolve(checkout, "tmp", "state");
   if (!existsSync(run)) throw new Error(`no run state at ${run}`);
   if (resolve(run) === resolve(into)) throw new Error("the run checkout is this checkout");
@@ -93,7 +149,8 @@ export function foldRunState(checkout: string, into: string): string {
       copied++;
     }
   }
-  return `fold-run-state: full-runs.jsonl ${runs}, rate-limits.jsonl ${limits}, hook-fires.jsonl ${fires}, ${copied} phase reports copied`;
+  const paid = foldResults(checkout, resolve(into, "..", ".."), results);
+  return `fold-run-state: full-runs.jsonl ${runs}, rate-limits.jsonl ${limits}, hook-fires.jsonl ${fires}, ${copied} phase reports copied${paid ? `, ${paid} files of paid results brought in` : ""}`;
 }
 
 /**
@@ -109,15 +166,7 @@ export function foldCaches(checkout: string, into: string, files: readonly strin
     const to = join(into, name);
     const [ours, theirs] = [from, to].map((file) => statSync(file, { throwIfNoEntry: false }));
     if (!ours || (theirs && theirs.mtimeMs >= ours.mtimeMs)) continue;
-    mkdirSync(dirname(to), { recursive: true });
-    const temp = `${to}.${process.pid}.tmp`;
-    try {
-      copyFileSync(from, temp);
-      utimesSync(temp, ours.atime, ours.mtime);
-      renameSync(temp, to);
-    } finally {
-      rmSync(temp, { force: true });
-    }
+    copyWhole(from, to);
     copied++;
   }
   return `fold-run-state: ${copied} kept files handed back`;
@@ -127,7 +176,8 @@ const cli = defineCli({
   summary:
     "Folds a run checkout's run state (tmp/state: the launch log, the usage readings, the hook fires and the phase\n" +
     "reports) into this checkout's, so the token report and run-stats keep a run's history after its worktree is\n" +
-    "removed. Prints one summary line, and one more with --caches.",
+    "removed, and with it the results that cost money to make again (`worktrees.results` of the project's settings).\n" +
+    "Prints one summary line, and one more with --caches.",
   flags: { caches: { type: "boolean", help: "also copy what the project's checks keep for their next run (`worktrees.handBack` of its settings), when newer: for a run that merged" } },
   args: [{ name: "checkout", path: true, help: "the run checkout, such as .claude/worktrees/<name>" }],
   exits: {

@@ -9,6 +9,7 @@ import { loadBacklog } from "./backlog.ts";
 import type { GitRun } from "./git-run.ts";
 import { mainCheckoutRoot, memGuardLogPath } from "./heavy-lock.mjs";
 import { readGuardRecords, stopLines } from "./mem-guard-log.ts";
+import { LAST_HEADING } from "./retro-view-end.ts";
 import { storyOf } from "./run-queue-life.ts";
 import { ownCommand } from "./runner-commands.ts";
 import { MAIN_BRANCH } from "./this-project.ts";
@@ -49,10 +50,10 @@ export function guardPackSection(cwd: string, since: string | null, now: Date, g
   return `\n## Memory guard\n\n${lines.map((l) => `- ${l}`).join("\n")}\n`;
 }
 
-/** The commands whose output, one after the other, makes the retro pack. */
-const PACK_COMMANDS = (id: string): string[][] => [
-  ownCommand("token-report", ["--story", id, "--retro"]),
-  ownCommand("optimization-ledger", ["--triage", id]),
+/** The commands whose output, one after the other, makes the retro pack, the report's with the heading of its last section. */
+const PACK_COMMANDS = (id: string): { command: string[]; last?: string }[] => [
+  { command: ownCommand("token-report", ["--story", id, "--retro"]), last: LAST_HEADING },
+  { command: ownCommand("optimization-ledger", ["--triage", id]) },
 ];
 
 /**
@@ -60,14 +61,16 @@ const PACK_COMMANDS = (id: string): string[][] => [
  * --triage <id>` in the run worktree `cwd` and writes their stdout, one after the other, then the memory guard's stops
  * from `since` on (the run's take-up or a session build's claim, ISO) and the areas, to
  * `tmp/state/full-runs/<id>-retro-pack.md` there. Returns that path, relative to `cwd`, for the retro's prompt; on a
- * command that fails, logs it and returns null, and the retro measures on its own from the session list.
+ * command that fails, logs it and returns null, and the retro measures on its own from the session list. A report that
+ * lacks its last section is kept, and logged as cut short.
  */
 export async function retroPack(tr: QueueRun, id: string, cwd: string, since: string | null): Promise<string | null> {
   const outputs: string[] = [];
-  for (const [command, ...args] of PACK_COMMANDS(id)) {
+  for (const { command: [command, ...args], last } of PACK_COMMANDS(id)) {
     const r = await tr.deps.capture(cwd, command!, args);
     if (r.code === 0) {
       outputs.push(r.stdout);
+      if (last && !r.stdout.includes(`\n${last}`)) tr.deps.log(`run-queue: retro pack for ${id} is cut short: ${[command, ...args].join(" ")} printed no "${last}", its last section`);
       continue;
     }
     const why = r.stderr.split("\n").find((l) => l.trim() !== "")?.trim() ?? (r.code === null ? "it did not start" : `exit ${r.code}`);

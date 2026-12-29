@@ -984,7 +984,7 @@ describe("run-queue and the optimize launcher", () => {
     assert.deepEqual(w.captured, [`${cwd} npm run -s token-report -- --story alpha --retro`, `${cwd} npm run -s optimization-ledger -- --triage alpha`]);
     assert.equal(
       readFileSync(join(cwd, "tmp", "state", "full-runs", "alpha-retro-pack.md"), "utf8"),
-      "output of npm run -s token-report -- --story alpha --retro\noutput of npm run -s optimization-ledger -- --triage alpha\n\n## Memory guard\n\n- the memory guard stopped no job from 2026-12-05T00:00:00.000Z on\n\n## Areas\n\n- alpha declared each area it changed in substance, and each area it declared measured major\n",
+      "output of npm run -s token-report -- --story alpha --retro\n\n## Phase reports\noutput of npm run -s optimization-ledger -- --triage alpha\n\n## Memory guard\n\n- the memory guard stopped no job from 2026-12-05T00:00:00.000Z on\n\n## Areas\n\n- alpha declared each area it changed in substance, and each area it declared measured major\n",
     );
     const prompt = w.agents.find((a) => a.role === "retro")!.prompt;
     assert.ok(prompt.includes("Measurement and ledger triage: tmp/state/full-runs/alpha-retro-pack.md; read it first"), prompt);
@@ -1009,6 +1009,18 @@ describe("run-queue and the optimize launcher", () => {
     assert.equal(r.exit, 0);
     const fatal = "fatal: ambiguous argument 'main..HEAD': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'";
     assert.ok(r.pack.endsWith(`\n## Areas\n\n- alpha's areas were not checked: git log main..HEAD failed: ${fatal}\n`), r.pack);
+  });
+
+  it("keeps a token report that lacks its last section in the pack, and logs that it is cut short", async () => {
+    const cut = "run-queue: retro pack for alpha is cut short: npm run -s token-report -- --story alpha --retro printed no \"## Phase reports\", its last section";
+    for (const [stdout, lines] of [["## Steps\n", [cut]], ["## Steps\n\n## Phase reports: outcome\n", []]] as const) {
+      const w = world(["alpha"]);
+      w.usage = [10];
+      w.captureHook = (_cwd, _command, args) => (args.includes("token-report") ? { code: 0, stdout, stderr: "" } : null);
+      assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
+      assert.deepEqual(w.lines.filter((l) => l.includes("retro pack")), lines);
+      assert.ok(readFileSync(join(w.root, "wt", "alpha", "tmp", "state", "full-runs", "alpha-retro-pack.md"), "utf8").startsWith(stdout));
+    }
   });
 
   it("logs a failing retro pack command and lists the sessions in the retro's prompt", async () => {

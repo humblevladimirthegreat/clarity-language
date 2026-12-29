@@ -26,6 +26,7 @@ import {
   holdTestSlot,
   type HeavyLockSys,
   logParentWait,
+  LOCK_WAITED_FROM,
   LOW_MEMORY,
   memGuardLogPath,
   memoryCheck,
@@ -784,12 +785,13 @@ describe("heavy lock on a fake flock", () => {
       const errors = setup(t);
       const f = fakeFlock();
       f.hold(slot(0));
-      const done = holdHeavyLock(dir, { shared: true, env: env({ HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "1" }), sys: f.sys });
+      const done = holdHeavyLock(dir, { shared: true, env: env({ HEAVY_SLOTS_DIR: slotsDir, HEAVY_SLOTS: "1", [LOCK_WAITED_FROM]: "1" }), sys: f.sys });
       await settle();
       const [run, ...more] = f.spawned();
       assert.ok(run && more.length === 0);
       assert.deepEqual(run.args.slice(0, 5), ["-s", "-n", "-E", "75", heavy()]);
       assert.equal(run.env?.["HEAVY_LOCK_HELD"], "1");
+      assert.equal(run.env?.[LOCK_WAITED_FROM], undefined, "a lock that was free was not waited for, whatever an outer lock's wait");
       run.end(0);
       await done;
       assert.deepEqual(errors, []);
@@ -801,11 +803,13 @@ describe("heavy lock on a fake flock", () => {
     const slotsDir = mkdtempSync(join(dir, "slots-"));
     const f = fakeFlock();
     const holder = f.hold(heavy(), false);
+    const asked = Date.now();
     const done = holdHeavyLock(dir, { shared: true, env: env({ HEAVY_SLOTS_DIR: slotsDir }), sys: f.sys });
     await settle();
     await advance(t, 3000);
     holder.end(0);
     await settle();
+    assert.equal(f.spawned().at(-1)!.env?.[LOCK_WAITED_FROM], String(asked), "the script under the lock is told since when it waited");
     await advance(t, 5000);
     f.spawned().at(-1)!.end(0);
     await done;

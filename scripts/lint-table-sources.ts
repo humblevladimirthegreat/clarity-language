@@ -24,7 +24,8 @@ export const RECORD = "src/lint/table-sources-record.json";
 const cli = defineCli({
   summary:
     "Table sources: checks each table-source marker on the stage pages against its source, and each page's count of\n" +
-    `unmarked tables against ${RECORD}, which may shrink but never grow.`,
+    `unmarked tables against ${RECORD}. A new table gets a marker;\n` +
+    "only when it teaches and lists no inventory may --record raise the page's count.",
   args: [{ name: "NAME", optional: true, variadic: true, help: "with --list: the bands (beginner, intermediate, advanced) or pages to list; every stage page when none" }],
   flags: {
     record: { type: "boolean", help: `write ${RECORD} from the pages' counts of unmarked tables; no marker is checked` },

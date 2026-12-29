@@ -52,6 +52,7 @@ describe("resize-candidates", () => {
     near: { sizes: [], ran: 4, busy: false },
     mapped: { sizes: [change(3, 7, "1")], ran: 7, busy: false },
     unsized: { sizes: [change(null, 5, "1")], ran: 6, busy: false },
+    raised: { sizes: [change(1, 3, null), change(3, 4, null), change(4, 2, "1")], ran: 2, busy: false },
     busy: { sizes: [], ran: null, busy: true },
   };
   const read = (id: string): SizeFacts => facts[id] ?? { sizes: [], ran: null, busy: false };
@@ -61,6 +62,7 @@ describe("resize-candidates", () => {
     story("near", "done", 3),
     story("mapped", "done", 7),
     story("unsized", "done", 5),
+    story("raised", "done", 2),
     story("busy", "running", 2),
     story("sibling", "todo", 2),
     story("lone", "todo", 1, { epic: null }),
@@ -81,6 +83,10 @@ describe("resize-candidates", () => {
   it("measures a story resized at phase 1 from its first estimate, and one whose null size phase 1 set from that size", () => {
     assert.deepEqual(candidatesLines(backlog, "mapped", false, read).slice(0, 1), ["mapped: first estimate 3, map forecast 7, ran 7: it ran far from its size (over)"]);
     assert.deepEqual(candidatesLines(backlog, "unsized", false, read), ["unsized: first estimate 5, map forecast 5, ran 6: it did not run far from its size"]);
+  });
+
+  it("prints the size a story started with when a change before its run had moved its first estimate", () => {
+    assert.equal(candidatesLines(backlog, "raised", false, read)[0], "raised: first estimate 1, size 4 at the start, map forecast 2, ran 2: it ran far from its size (over)");
   });
 
   it("prints the done stories of the epic and those with the same areas and effort for size-hint", () => {

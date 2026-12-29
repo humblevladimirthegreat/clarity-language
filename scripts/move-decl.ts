@@ -360,8 +360,8 @@ function diagnosticKeys(service: ts.LanguageService, file: string): Map<string, 
 
 // ── Imports the refactor cannot carry ──
 
-/** An import the refactor cannot carry: its text, its local names, and its span in FROM. */
-type HiddenImport = { text: string; names: string[]; start: number; end: number };
+/** An import the refactor cannot carry: its text, those of its local names the moved code reads, and its span in FROM. */
+type HiddenImport = { text: string; moved: string[]; start: number; end: number };
 
 /** The local names an import declaration binds. */
 function importNames(s: ts.ImportDeclaration): ts.Identifier[] {
@@ -372,7 +372,7 @@ function importNames(s: ts.ImportDeclaration): ts.Identifier[] {
 
 /**
  * FROM's imports that the moved block (`pos`..`end`) uses and that TypeScript's Move to file mishandles, so they
- * are hidden from it and copied to TO verbatim:
+ * are hidden from it, and each side is given the names it reads:
  * - an import whose target, alias resolved, has no parent and is not a module: a default import of a class a
  *   package declares unexported and exports as `default`. The refactor asserts on it (it takes a parentless
  *   symbol for a module).
@@ -397,6 +397,7 @@ function hiddenImports(service: ts.LanguageService, file: string, pos: number, e
     const sym = checker.getSymbolAtLocation(id);
     return sym && used.has(sym) && sym.flags & ts.SymbolFlags.Alias ? sym : undefined;
   };
+  const read = new Set(sf.statements.filter((s) => s.getStart(sf) >= pos && s.end <= end).flatMap((s) => [...referencedIn(s)]));
   const out: HiddenImport[] = [];
   for (const s of sf.statements) {
     if (!ts.isImportDeclaration(s)) continue;
@@ -421,7 +422,7 @@ function hiddenImports(service: ts.LanguageService, file: string, pos: number, e
       });
     const name = s.importClause?.name;
     const exportEquals = !!name && !s.importClause.isTypeOnly && !!isUsedAlias(name) && !!checker.getSymbolAtLocation(s.moduleSpecifier)?.exports?.has(ts.InternalSymbolName.ExportEquals);
-    if (unparented || exportEquals || wholeModule) out.push({ text: s.getText(sf), names: ids.map((id) => id.text), start: s.getStart(sf), end: s.end });
+    if (unparented || exportEquals || wholeModule) out.push({ text: s.getText(sf), moved: ids.map((id) => id.text).filter((n) => read.has(n)), start: s.getStart(sf), end: s.end });
   }
   return out;
 }
@@ -431,12 +432,77 @@ function blankSpans(text: string, spans: { start: number; end: number }[]): stri
   return [...spans].sort((a, b) => b.start - a.start).reduce((t, s) => t.slice(0, s.start) + t.slice(s.start, s.end).replace(/[^\n]/g, " ") + t.slice(s.end), text);
 }
 
-/** Add the hidden imports TO does not already bind, verbatim, before TO's first import (or its first statement, after a blank line). */
-function addHiddenImports(file: string, text: string, hidden: HiddenImport[]): string {
+/** The one import declaration that `text` is. */
+function parseImport(text: string): { sf: ts.SourceFile; decl: ts.ImportDeclaration } {
+  const sf = parse("import.ts", text);
+  const decl = sf.statements[0];
+  if (sf.statements.length !== 1 || !decl || !ts.isImportDeclaration(decl)) throw new Error(`not one import declaration: ${text}`);
+  return { sf, decl };
+}
+
+/** An import declaration's text with only the local names in `keep`, laid out as it was; undefined when none is left. */
+function narrowImport(text: string, keep: ReadonlySet<string>): string | undefined {
+  const { sf, decl } = parseImport(text);
+  const names = importNames(decl);
+  if (!names.some((id) => keep.has(id.text))) return undefined;
+  if (names.every((id) => keep.has(id.text))) return text;
+  const clause = decl.importClause!;
+  const parts: string[] = [];
+  if (clause.name && keep.has(clause.name.text)) parts.push(clause.name.text);
+  const b = clause.namedBindings;
+  if (b && ts.isNamespaceImport(b)) {
+    if (keep.has(b.name.text)) parts.push(b.getText(sf));
+  } else if (b) {
+    // Each kept name but the first brings what stands between it and the name before it: a comma and a space or a line break.
+    const list = b.elements.map((e, i) => ({ e, gap: i ? text.slice(b.elements[i - 1]!.end, e.getStart(sf)) : ", " })).filter(({ e }) => keep.has(e.name.text));
+    const inner = list.map(({ e, gap }, i) => `${i ? gap : ""}${e.getText(sf)}`).join("");
+    if (list.length) parts.push(`${text.slice(b.getStart(sf), b.elements[0]!.getStart(sf))}${inner}${text.slice(b.elements.at(-1)!.end, b.end)}`);
+  }
+  return `${text.slice(0, (clause.name ?? b!).getStart(sf))}${parts.join(", ")}${text.slice(clause.end)}`;
+}
+
+/** Add the named imports of the import `add` to the braces of `text`'s import of the same module; undefined when it has none to join. */
+function joinImport(file: string, text: string, add: string): string | undefined {
+  const { sf: addSf, decl } = parseImport(add);
+  const named = decl.importClause?.namedBindings;
+  if (!named || !ts.isNamedImports(named)) return undefined;
   const sf = parse(file, text);
-  const have = topNames(sf);
-  const add = hidden.filter((h) => !h.names.some((n) => have.has(n))).map((h) => h.text);
+  for (const s of sf.statements) {
+    if (!ts.isImportDeclaration(s) || (s.moduleSpecifier as ts.StringLiteral).text !== (decl.moduleSpecifier as ts.StringLiteral).text) continue;
+    const b = s.importClause?.namedBindings;
+    if (!b || !ts.isNamedImports(b) || !b.elements.length || s.importClause.isTypeOnly !== decl.importClause.isTypeOnly) continue;
+    // One name a line where the first name has its own line.
+    const gap = `,${/\n[ \t]*$/.exec(text.slice(b.getStart(sf), b.elements[0]!.getStart(sf)))?.[0] ?? " "}`;
+    const at = b.elements.at(-1)!.end;
+    return `${text.slice(0, at)}${named.elements.map((e) => gap + e.getText(addSf)).join("")}${text.slice(at)}`;
+  }
+  return undefined;
+}
+
+/**
+ * Give TO the names of the hidden imports that the moved code reads and TO does not already bind: in TO's import of
+ * the same module when it has one with braces, else as an import of their own before TO's first import (or its first
+ * statement, after a blank line).
+ */
+function addHiddenImports(file: string, text: string, hidden: HiddenImport[]): string {
+  const have = topNames(parse(file, text));
+  const add: string[] = [];
+  for (const h of hidden) {
+    const names = new Set(h.moved.filter((n) => !have.has(n)));
+    const own = narrowImport(h.text, names);
+    if (own === undefined) continue;
+    const joined = joinImport(file, text, own);
+    if (joined === undefined) {
+      add.push(own);
+      continue;
+    }
+    text = joined;
+    // A default import beside the joined names has no braces to join.
+    const name = parseImport(own).decl.importClause?.name;
+    if (name) add.push(narrowImport(own, new Set([name.text]))!);
+  }
   if (!add.length) return text;
+  const sf = parse(file, text);
   const firstImport = sf.statements.find(ts.isImportDeclaration);
   const first = firstImport ?? sf.statements[0];
   if (!first) return `${text.trimEnd()}${text.trim() ? "\n" : ""}${add.join("\n")}\n`;
@@ -445,17 +511,22 @@ function addHiddenImports(file: string, text: string, hidden: HiddenImport[]): s
   return `${text.slice(0, at)}${add.join("\n")}\n${firstImport ? "" : "\n"}${text.slice(at)}`;
 }
 
-/** Drop from FROM each hidden import none of whose names its remaining code uses. */
+/** Drop from FROM's hidden imports the names that only the moved code read, and each import none of whose names its remaining code uses. */
 function dropUnusedHidden(file: string, text: string, hidden: HiddenImport[]): string {
   const sf = parse(file, text);
   const used = new Set(sf.statements.filter((s) => !ts.isImportDeclaration(s)).flatMap((s) => [...referencedIn(s)]));
-  const spans: { start: number; end: number }[] = [];
+  const edits: { start: number; end: number; text: string }[] = [];
   for (const s of sf.statements) {
-    if (!ts.isImportDeclaration(s) || !hidden.some((h) => h.text === s.getText(sf))) continue;
-    if (importNames(s).some((id) => used.has(id.text))) continue;
-    spans.push({ start: lineStart(text, s.getStart(sf)), end: text[s.end] === "\n" ? s.end + 1 : s.end });
+    if (!ts.isImportDeclaration(s)) continue;
+    const h = hidden.find((x) => x.text === s.getText(sf));
+    if (!h) continue;
+    const names = importNames(s).map((id) => id.text);
+    const keep = names.some((n) => used.has(n)) ? names.filter((n) => used.has(n) || !h.moved.includes(n)) : [];
+    const own = narrowImport(h.text, new Set(keep));
+    if (own === undefined) edits.push({ start: lineStart(text, s.getStart(sf)), end: text[s.end] === "\n" ? s.end + 1 : s.end, text: "" });
+    else edits.push({ start: s.getStart(sf), end: s.end, text: own });
   }
-  return spans.sort((a, b) => b.start - a.start).reduce((t, s) => t.slice(0, s.start) + t.slice(s.end), text);
+  return edits.sort((a, b) => b.start - a.start).reduce((t, e) => t.slice(0, e.start) + e.text + t.slice(e.end), text);
 }
 
 // ── Methods to functions ──

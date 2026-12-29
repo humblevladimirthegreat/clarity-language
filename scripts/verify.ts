@@ -5,7 +5,7 @@
  * baseline; the spec below says which flag does what (scripts/lib/verify.ts, verify-reuse.ts, verify-snapshot.ts,
  * changed-scope.ts).
  */
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, globSync, mkdirSync, openSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -30,7 +30,8 @@ import { shownWarnings } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { readImportGraph } from "./lib/test-imports.ts";
 import { holdRunTmp } from "./lib/test-tmpdir.ts";
-import { guardJob, holdHeavyLock, LOW_MEMORY, noteGuardedJob, waitForMemory } from "../runner/src/exports/locks.ts";
+import { guardJob, holdHeavyLock, LOCK_WAITED_FROM, LOW_MEMORY, noteGuardedJob, waitForMemory } from "../runner/src/exports/locks.ts";
+import { watchChild } from "./lib/stop-children.ts";
 import { RESULT_ENV, verifyErrors, writeVerifyResult } from "./lib/verify-result.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, inUnitWorktree, makeSnapshot, removeSnapshot, waveActive } from "../runner/src/exports/worktrees.ts";
@@ -211,7 +212,8 @@ export const cli = defineCli({
       help:
         "alone: take the same shared heavy lock as --changed, so it returns at once when no baseline or full build of\n" +
         "this checkout (or, in a unit worktree, of its orchestrator) holds the lock, and otherwise blocks until it ends;\n" +
-        "then print one line: the saved baseline's time, key count and head, or that there is none. It builds nothing",
+        "then print one line: the saved baseline's time, key count and head, or that there is none. When it blocked and the\n" +
+        "baseline is from before the wait, the line says that the run it waited for saved none. It builds nothing",
     },
   },
   exits: {
@@ -227,9 +229,9 @@ export const cli = defineCli({
     ],
     2: ["a bad argument", "flags that do not combine", "a flag npm took for itself (give it after `--`)"],
     69: "gave up waiting for memory (HEAVY_MEMORY_WAIT_MS), so nothing, or not everything, was checked: run it again",
-    129: "--snapshot stopped by SIGHUP (it removes its worktree first)",
-    130: "--snapshot stopped by SIGINT (it removes its worktree first)",
-    143: "--snapshot stopped by SIGTERM (it removes its worktree first)",
+    129: "stopped by SIGHUP, once the jobs it ran had stopped too (--snapshot removes its worktree first)",
+    130: "stopped by SIGINT, in the same way",
+    143: "stopped by SIGTERM, in the same way",
   },
 });
 
@@ -259,31 +261,22 @@ export function readOptions(argv: string[], env: NodeJS.ProcessEnv = process.env
   return { last: flags.last, wait: flags.wait, baseline: flags.baseline, reuse: flags.reuse, snapshot: flags.snapshot, harness: flags.harness, allowGenerate: flags["allow-generate"], fast: flags.fast, changed, lints: flags.lints, since };
 }
 
-function sh(command: string, env: NodeJS.ProcessEnv = {}, args: readonly string[] = [], cwd = REPO_ROOT): { code: number; out: string } {
-  const result = spawnSync("sh", ["-c", `${command} 2>&1`, ...args], {
-    cwd,
-    env: { ...process.env, FORCE_COLOR: "0", [VERIFY_JOB_ENV]: "1", ...env },
-    encoding: "utf8",
-    maxBuffer: 256 * 1024 * 1024,
-  });
-  return { code: result.status ?? 1, out: stripAnsi(result.stdout ?? "") };
-}
-
-/** Like `sh`, but the output is appended to `file` as it is written, so a long step shows progress there. */
-function shToFile(command: string, env: NodeJS.ProcessEnv, file: string): { code: number; out: string } {
+/** Runs `command` with its output appended to `file` as it is written, so a long step shows progress there. */
+export function shToFile(command: string, env: NodeJS.ProcessEnv, file: string): Promise<{ code: number; out: string }> {
   const start = statSync(file).size;
   const fd = openSync(file, "a");
   try {
-    const result = spawnSync("sh", ["-c", command], { cwd: REPO_ROOT, env: { ...process.env, FORCE_COLOR: "0", [VERIFY_JOB_ENV]: "1", ...env }, stdio: ["ignore", fd, fd] });
-    return { code: result.status ?? 1, out: stripAnsi(readFileSync(file).subarray(start).toString("utf8")) };
+    // `exec`, so the child is the command itself and a signal sent to it stops the command, not only its shell.
+    const child = spawn("sh", ["-c", `exec ${command}`], { cwd: REPO_ROOT, env: { ...process.env, FORCE_COLOR: "0", [VERIFY_JOB_ENV]: "1", ...env }, stdio: ["ignore", fd, fd] });
+    return new Promise((resolve, reject) => watchChild(child, (code) => resolve({ code: code ?? 1, out: stripAnsi(readFileSync(file).subarray(start).toString("utf8")) }), reject));
   } finally {
-    closeSync(fd);
+    closeSync(fd); // the child holds its own copy
   }
 }
 
 /**
- * Run `cmd args` in `cwd` with stderr merged into stdout in order, as build.mjs logs a job, through the same shell and
- * environment as `sh`; it does not block, so jobs can run side by side.
+ * Run `cmd args` in `cwd` with stderr merged into stdout in order, as build.mjs logs a job; it does not block, so jobs
+ * can run side by side.
  */
 function exec(cmd: string, args: readonly string[], env: Record<string, string> = {}, cwd = REPO_ROOT): Promise<{ code: number; out: string }> {
   return new Promise((resolve, reject) => {
@@ -294,8 +287,7 @@ function exec(cmd: string, args: readonly string[], env: Record<string, string> 
     });
     const chunks: Buffer[] = [];
     child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
-    child.on("error", reject);
-    child.on("close", (code) => resolve({ code: code ?? 1, out: stripAnsi(Buffer.concat(chunks).toString("utf8")) }));
+    watchChild(child, (code) => resolve({ code: code ?? 1, out: stripAnsi(Buffer.concat(chunks).toString("utf8")) }), reject);
   });
 }
 
@@ -350,16 +342,16 @@ export function buildCrash(code: number): { reason: string; exit: number } {
   return { reason: `the build exited ${code} with no failed job line: it never reached its jobs`, exit: 1 };
 }
 
-function run(fast: boolean, baseline: boolean): Run {
+async function run(fast: boolean, baseline: boolean): Promise<Run> {
   // A full run takes minutes and is often started in the background: say so at once, and keep the log current.
   const what = fast ? "cheat-sheet blocks, then the build without tests" : "cheat-sheet blocks, then the full build with tests";
   console.log(`verify${baseline ? " --baseline" : ""}: started: ${what} (${FULL_RUN_TIME}); progress in ${LAST_LOG_REL}`);
   mkdirSync(tmpPath("logs"), { recursive: true });
   writeFileSync(LAST_LOG, `$ verify${baseline ? " --baseline" : ""} started ${new Date().toISOString()}; this log is replaced by the full output at the end\n`);
-  const blocks = sh("node_modules/.bin/tsx scripts/cheat-sheet-blocks.ts --write");
+  const blocks = await exec("node_modules/.bin/tsx", ["scripts/cheat-sheet-blocks.ts", "--write"]);
   appendFileSync(LAST_LOG, `$ cheat-sheet-blocks --write (exit ${blocks.code})\n${blocks.out}\n$ build (one status line per job as it finishes)\n`);
   rmSync(BUILD_LOG, { force: true });
-  const build = shToFile("node scripts/build.mjs", buildEnv(fast, baseline), LAST_LOG);
+  const build = await shToFile("node scripts/build.mjs", buildEnv(fast, baseline), LAST_LOG);
   // build.mjs saves every job's full output; its stdout is only a footer. Fall back to stdout if it died before writing the log.
   const buildOut = existsSync(BUILD_LOG) ? stripAnsi(readFileSync(BUILD_LOG, "utf8")) : build.out;
   writeFileSync(LAST_LOG, `$ cheat-sheet-blocks --write (exit ${blocks.code})\n${blocks.out}\n$ build (exit ${build.code})\n${buildOut}`);
@@ -662,8 +654,7 @@ export function runTestJob(job: ScopedJob, cwd: string = REPO_ROOT): Promise<str
       out += chunk;
       process.stderr.write(chunk);
     });
-    child.on("error", reject);
-    child.on("close", (code) => resolve(`${stripAnsi(out)}\n${code === 0 ? "✓" : "✗"} ${job.label} (${((performance.now() - start) / 1000).toFixed(1)}s)\n`));
+    watchChild(child, (code) => resolve(`${stripAnsi(out)}\n${code === 0 ? "✓" : "✗"} ${job.label} (${((performance.now() - start) / 1000).toFixed(1)}s)\n`), reject);
   });
 }
 
@@ -928,8 +919,8 @@ function printLast(): void {
 
 async function main(options: VerifyOptions): Promise<void> {
   if (options.last) return printLast();
-  // --wait: the shared heavy lock taken before main() let a running baseline end.
-  if (options.wait) return void console.log([...waitLines(readUnitBaseline(REPO_ROOT).text, listedPackages()), WAIT_SCOPE].join("\n"));
+  // --wait: the shared heavy lock taken before main() let a running baseline end, and says when it had to wait for it.
+  if (options.wait) return void console.log([...waitLines(readUnitBaseline(REPO_ROOT).text, listedPackages(), Number(process.env[LOCK_WAITED_FROM]) || undefined), WAIT_SCOPE].join("\n"));
   if (options.snapshot) process.exit(await snapshotBaseline(REPO_ROOT, (head) => decideSnapshot(head, options), undefined, undefined, options.reuse ? reuseFiledMeanwhile : undefined));
   // Taken out of the environment, so that no verify a job or a test starts writes this one's result.
   const resultFile = process.env[RESULT_ENV];
@@ -945,7 +936,7 @@ async function main(options: VerifyOptions): Promise<void> {
   const full = !options.changed && !options.fast;
   const startState = full || options.baseline ? gitState() : undefined;
   const changed = options.changed ? await runChanged(options.since, options.lints) : undefined;
-  const whole = changed ?? run(options.fast, options.baseline);
+  const whole = changed ?? (await run(options.fast, options.baseline));
   const { ran, failedJobs, warnings, assertions, testFiles, locations } = whole;
   // A whole run that stopped before some of its jobs checked less than it says, whatever its keys match.
   const missed = changed ? [] : jobsNotRun(ran, jobLabels(), options.fast);

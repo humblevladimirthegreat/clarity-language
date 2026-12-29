@@ -24,6 +24,12 @@
       "tmp/cache/script-specs.json",
       "tmp/cache/tsc-runner-ui.tsbuildinfo",
       "tmp/cache/tsc-vitepress.tsbuildinfo"
+    ],
+    "results": [
+      "tmp/state/english-helper-eval",
+      "tmp/state/fresh-reader",
+      "tmp/state/guess-test",
+      "tmp/state/llm-eval"
     ]
   },
   "hooks": {

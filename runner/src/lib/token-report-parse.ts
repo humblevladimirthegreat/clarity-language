@@ -297,6 +297,8 @@ export const resultText = (r: { content?: string | { text?: string }[] }): strin
 export const CHECK = new RegExp(String.raw`npm run( -s| --silent)? (build|verify|lint\S*)\b|npm (run )?test\b|scripts\/(build|test)\.mjs|tsx --test|${CHECKS}`);
 /** A Bash command that edits a file. */
 export const EDIT_BASH = /sed -i|python3 - <<|--write\b|cat > |tee /;
+/** A Bash command that may edit a file beside a check it runs: an edit (a `tee` only keeps the check's output), or a script in a heredoc. */
+const EDITS_TOO = /sed -i|--write\b|cat > |\b(?:python3?|node|tsx)(?: -)? <</;
 // Scratch files are `tmp/scratch/` or a session's scratchpad.
 /** A scratch folder in a path, as RegExp source. */
 export const SCRATCH = String.raw`(?:tmp/scratch|/scratchpad)/`;
@@ -353,8 +355,8 @@ const NOTE_READS: [RegExp, string][] = [
   [new RegExp(escapeRe(BACKLOG_ROOT)), "backlog read"],
 ];
 const noteRead = (text: string, tail = "") => NOTE_READS.find(([re]) => new RegExp(re.source + tail).test(text))?.[1];
-/** A check result that failed. */
-export const FAIL = /build FAILED|^✗ |✖ failing|^Failing tests|ℹ fail [1-9]|^Exit code [1-9]|verify: FAIL/m;
+/** A check result that failed; a scoped check names its scope (`verify --changed: FAIL, 1 new`). */
+export const FAIL = /build FAILED|^✗ |✖ failing|^Failing tests|ℹ fail [1-9]|^Exit code [1-9]|\bverify(?: --[^\n:]+)?: FAIL/m;
 
 /** The kind of a tool call (exploration, edit, check, scripted edit, …), from its tool name and input. */
 export function kindOf(name: string, input: ToolInput = {}): string {
@@ -413,8 +415,8 @@ export const isHeavy = (command: string): boolean =>
 export const BIG_READ_TOKENS = 20_000;
 /** A result that saved its output to a file: the path it names. */
 const SAVED_TO = /Output too large[^\n]*?saved to:?\s*(\S+)/;
-/** A Bash result that says the command timed out (Claude Code's limit, or `timeout`'s exit code 124). */
-export const TIMED_OUT = /\bCommand timed out\b|^Exit code 124\b/m;
+/** A Bash result that says the command timed out (Claude Code's limit, whose call may go on in the background, or `timeout`'s exit code 124). */
+export const TIMED_OUT = /\bCommand timed out\b|\bCommand did not complete within its \S+ timeout\b|^Exit code 124\b/m;
 /** The width a gap's call label is clipped to. */
 const GAP_LABEL_WIDTH = 120;
 /** The tools whose refused call is an `edit-fail`. */
@@ -584,7 +586,7 @@ function flagBashCall(pass: Pass, rec: CallRecord): void {
 /** The flags a tool call shows when it is issued: a rerun, a heavy run in a worker, a saved output read whole, a continuation. */
 function flagCall(pass: Pass, rec: CallRecord): void {
   const { pending } = pass;
-  if (coarse(rec.kind) === "edit") pass.lastRun.clear();
+  if (coarse(rec.kind) === "edit" || (rec.name === "Bash" && EDITS_TOO.test(rec.input.command ?? ""))) pass.lastRun.clear();
   if (rec.name === "Bash") flagBashCall(pass, rec);
   if (rec.name === "Read" && rec.input["offset"] === undefined && rec.input["limit"] === undefined) {
     const savedBy = pass.savedPaths.get(rec.input.file_path ?? "");

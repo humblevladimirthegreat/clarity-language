@@ -16,7 +16,7 @@ import { everydayQuestions } from "../../src/truth-check/everyday.js";
 import { pairsOf, rowsInTextOrder, type PairSentence } from "../../src/truth-check/pairs.js";
 import { truthRules } from "../../src/truth-check/rules.js";
 import { dealShares, forkJob, mergeShares } from "./shares.js";
-import { drawOf } from "./truth-check-run.js";
+import { drawOf, SolverThrew, throwText } from "./truth-check-run.js";
 
 /** A statement with the questions to ask after it, which one process asks together since the solver keeps the last statement's log. */
 export type Said = { said: string; asked: string[] };
@@ -32,19 +32,26 @@ export const readShare = (share: readonly string[], outcome: (text: string) => {
     return read.ok ? null : read.why;
   });
 
-/** The replies to a share's questions, in its order. */
-export async function answerShare(share: readonly Said[], ask: Ask): Promise<Reply[][]> {
-  const out: Reply[][] = [];
+/** What a share sends back for a question: the solver's reply, or what its throw says. */
+export type Answer = Reply | { threw: string };
+
+/** The answers to a share's questions, in its order. */
+export async function answerShare(share: readonly Said[], ask: Ask): Promise<Answer[][]> {
+  const out: Answer[][] = [];
   for (const { said, asked } of share) {
-    const replies: Reply[] = [];
-    for (const question of asked) replies.push(await ask(said, question));
-    out.push(replies);
+    const answers: Answer[] = [];
+    // fallback: reported: the parent throws it again for the question that asked, and lists it
+    for (const question of asked) answers.push(await ask(said, question).catch((error: unknown) => ({ threw: throwText(error) })));
+    out.push(answers);
   }
   return out;
 }
 
-/** Runs the check `run` with its questions answered in `jobs` shares by `answer`; `run` must ask the same whatever the replies are. */
-export async function inShares<T>(run: (ask: Ask) => Promise<T>, jobs: number, answer: (share: Said[]) => Promise<Reply[][]>): Promise<T> {
+/**
+ * Runs the check `run` with its questions answered in `jobs` shares by `answer`; `run` must ask the same whatever the replies
+ * are, or less after a throw. A question the solver threw on in its share throws again, as a `SolverThrew`, where `run` asks it.
+ */
+export async function inShares<T>(run: (ask: Ask) => Promise<T>, jobs: number, answer: (share: Said[]) => Promise<Answer[][]>): Promise<T> {
   const wanted = new Map<string, Set<string>>();
   await run(async (said, asked) => {
     wanted.set(said, (wanted.get(said) ?? new Set()).add(asked));
@@ -56,6 +63,7 @@ export async function inShares<T>(run: (ask: Ask) => Promise<T>, jobs: number, a
   return run(async (said, asked) => {
     const reply = found.get(said)?.get(asked);
     invariant(reply, `truth-check: no share answered ${said} ? ${asked}`);
+    if ("threw" in reply) throw new SolverThrew(reply.threw);
     return reply;
   });
 }
@@ -83,7 +91,7 @@ export async function chooseInShares(sentences: readonly PairSentence[], solver:
 }
 
 /** Asks a share in a fork of this file. */
-export const forkShare = (share: Said[]): Promise<Reply[][]> => forkJobHere<Reply[][]>({ ask: share });
+export const forkShare = (share: Said[]): Promise<Answer[][]> => forkJobHere<Answer[][]>({ ask: share });
 
 /** Parses a share in a fork of this file. */
 export const forkRead = (share: string[]): Promise<(string | null)[]> => forkJobHere<(string | null)[]>({ read: share });

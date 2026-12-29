@@ -9,6 +9,7 @@ import path from "node:path";
 import { PHASE_OWNER, phaseLabel } from "./full-runs-line.ts";
 import type { LoadSample } from "./machine-load.ts";
 import { machineStops } from "./machine-stops.ts";
+import { LAST_HEADING } from "./retro-view-end.ts";
 import { reportInefficient, reportOutcome, reportSameFix } from "./run-queue-state.ts";
 import type { ProcedurePage } from "./procedure-sections.ts";
 import { closureLines, runClosurePhases, sharedReadLines } from "./token-report-closure.ts";
@@ -113,7 +114,7 @@ export function retroMissLines(all: Analysis[], mainRoot: string, cap: number = 
 
 /** Each phase report's **Outcome**, *Inefficient* and *Same fix again* line. */
 export function reportLines(reports: string[]): string[] {
-  const out = ["\n## Phase reports: outcome, inefficient, same fix again"];
+  const out = [`\n${LAST_HEADING}: outcome, inefficient, same fix again`];
   for (const file of reports) {
     const text = fs.readFileSync(file, "utf8");
     out.push(`  ${path.basename(file, ".md")}: ${reportOutcome(text) ?? "no outcome"} · Inefficient: ${reportInefficient(text)} · Same fix again: ${reportSameFix(text)}`);
@@ -219,7 +220,7 @@ function retroGrowthLines(run: StoryRun, analyses: StoryAnalysis[], mainRoot: st
 /** What `retroLines` prints from. */
 export type RetroInput = { run: StoryRun; analyses: StoryAnalysis[]; readings: Reading[]; heavyRuns: HeavyRun[]; /** Unit worktrees' waits on their parent's lock (`readParentWaits`). */ parentWaits: HeavyRun[]; /** Scoped checks' shared holds (`readSharedRuns`). */ sharedRuns: HeavyRun[]; /** The machine-load samples (`readSamples`), none when left out. */ samples?: LoadSample[]; fires: HookFire[]; skipped: SkippedStory[]; root: string; mainRoot: string; /** Untrimmed git (`gitRaw`), the real one when left out. */ git?: GitRun };
 
-/** The whole `--retro` view, in its order. */
+/** The whole `--retro` view, in its order; `LAST_HEADING` opens the last section that every view has. */
 export function retroLines(input: RetroInput): string[] {
   const { run, analyses: all } = input;
   return [

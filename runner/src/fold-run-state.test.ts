@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { foldCaches, foldRunState, mergeJsonl, sessionKey } from "./fold-run-state.js";
+import { foldCaches, foldResults, foldRunState, mergeJsonl, sessionKey } from "./fold-run-state.js";
 
 describe("fold-run-state", () => {
   it("keeps one launch-log line per session, the finished one, in start order", () => {
@@ -52,6 +52,37 @@ describe("fold-run-state", () => {
       for (const line of lines) JSON.parse(line);
       assert.deepEqual(readdirSync(into).filter((n) => n.endsWith(".tmp")), []);
       assert.ok(existsSync(join(into, "hook-fires.jsonl")));
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("adds a run's paid replies to those of the main checkout, losing none that either has, and copies a newer report", () => {
+    const root = mkdtempSync(join(tmpdir(), "fold-results-"));
+    try {
+      const [run, main] = [join(root, "run"), join(root, "main")];
+      const put = (checkout: string, name: string, text: string, at: number): void => {
+        mkdirSync(join(checkout, "tmp", "state", name, ".."), { recursive: true });
+        writeFileSync(join(checkout, "tmp", "state", name), text);
+        utimesSync(join(checkout, "tmp", "state", name), at, at);
+      };
+      const read = (name: string) => readFileSync(join(main, "tmp", "state", name), "utf8");
+      // The run began with the replies `a` and `b`; since then each checkout paid for one of its own, and the main one's file is newer.
+      put(run, "guess/replies.jsonl", '{"r":"a"}\n{"r":"b"}\n{"r":"run"}\n{"r":"b"}\n', 100);
+      put(main, "guess/replies.jsonl", '{"r":"a"}\n{"r":"b"}\n{"r":"main"}', 200);
+      put(run, "guess/report.md", "run", 200);
+      put(main, "guess/report.md", "old", 100);
+      put(run, "guess/strong.md", "seeded", 100);
+      put(main, "guess/strong.md", "a later run's", 200);
+      put(run, "eval/first/results.jsonl", '{"r":"new"}\n', 100);
+      put(run, "other/notes.jsonl", "{}\n", 100);
+      const folders = ["tmp/state/guess", "tmp/state/eval", "tmp/state/never-made"];
+      assert.match(foldRunState(run, join(main, "tmp", "state"), folders), /, 3 files of paid results brought in$/);
+      assert.equal(read("guess/replies.jsonl"), '{"r":"a"}\n{"r":"b"}\n{"r":"main"}\n{"r":"run"}\n{"r":"b"}\n');
+      assert.deepEqual([read("guess/report.md"), read("guess/strong.md"), read("eval/first/results.jsonl")], ["run", "a later run's", '{"r":"new"}\n']);
+      assert.ok(!existsSync(join(main, "tmp", "state", "other")), "only the folders the settings name");
+      assert.equal(foldResults(run, main, folders), 0, "a second fold, as after a stop, adds nothing");
+      assert.ok(!foldRunState(run, join(main, "tmp", "state"), folders).includes("paid"));
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

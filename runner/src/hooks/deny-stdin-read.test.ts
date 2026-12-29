@@ -58,6 +58,9 @@ describe("deny-stdin-read", () => {
       [`sed 's/a/b/' > out${heredoc}`, "sed"],
       [`read -r line${heredoc}`, "read"],
       [`x=$(cat)${heredoc}`, "cat"],
+      // zsh expands a stage's words before it joins the stage to its pipe.
+      [`ls | echo "$(cat)"${heredoc}`, "cat"],
+      [`{ echo "$(cat)"; }${heredoc}`, "cat"],
       [`wc -l 2>&1 | tail -1${heredoc}`, "wc"],
       [`python3${heredoc}`, "python3"],
       [EMPTY_TSX, "tsx"],
@@ -176,6 +179,9 @@ describe("deny-stdin-read", () => {
       `{ ls; cat; } < in.txt${heredoc}`,
       "bash -c 'cat > out' <<'EOF'\nbody\nEOF",
       `ls | tee >(grep x > out)${heredoc}`,
+      `ls | { echo "$(cat)"; }${heredoc}`,
+      `( echo "$(cat)" ) < in${heredoc}`,
+      `ls | bash -c 'echo "$(cat)"'${heredoc}`,
       // A command the shell reader cannot read.
       `cat; echo 'open${heredoc}`,
       `cat; if true; then ls${heredoc}`,

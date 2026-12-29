@@ -84,10 +84,15 @@ async function main(): Promise<number> {
   const store = claimsStoreDir(REPO_ROOT);
   const before = triesAll(flags, process.env) ? NO_PASSES : joinPasses(sharedPasses(store, by.key), readJson<Passes>(file, NO_PASSES, arePasses));
   let parts: number[] = [];
-  const split = claimsInParts(claims, by, { jobs: flags.jobs === undefined ? undefined : Number(flags.jobs), took: (each) => void (parts = each) });
+  let sentences: ReturnType<typeof checkSentences> = { failures: [], passes: [] };
+  // The sentences are the parser's run's to check: their claims together, whoever answers each. They are checked here,
+  // beside the other part: this process has found the claims' words by then, and a fork would find them all again
+  // (1.8 s here and 8.2 s in a process of its own, 2026-12-29).
+  const ownDone = () => {
+    if (!flags.solver) sentences = checkSentences(claims, options, checksKey(REPO_ROOT, GRAMMAR_FILES), words, before.sentences);
+  };
+  const split = claimsInParts(claims, by, { jobs: flags.jobs === undefined ? undefined : Number(flags.jobs), took: (each) => void (parts = each), ownDone });
   const run = await runClaims(claims, by, words, before.claims, split);
-  // The sentences are the parser's run's to check: their claims together, whoever answers each.
-  const sentences = flags.solver ? { failures: [], passes: [] } : checkSentences(claims, options, checksKey(REPO_ROOT, GRAMMAR_FILES), words, before.sentences);
   const passes: Passes = { claims: run.passes, sentences: sentences.passes };
   writeJson(file, passes);
   sharePasses(store, by.key, passes);

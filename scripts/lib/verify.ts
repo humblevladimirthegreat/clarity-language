@@ -325,8 +325,17 @@ export function jobsNotRun(ran: ReadonlySet<string>, labels: readonly string[], 
 export const WAIT_SCOPE =
   "  --wait waits for a baseline alone: a scoped check's or a full verify's result comes with its completion notice, and npm run verify -- --last prints a finished one's new errors";
 
-/** The line `verify --wait` prints for a baseline file's content (null when there is no file). */
-export function baselineLine(text: string | null): string {
+/**
+ * A baseline saved this long before a wait began is not the waited run's own: a snapshot's run saves its baseline, then
+ * removes its worktree, and lets the lock go some seconds later, so a wait may begin between the two.
+ */
+const SAVED_BEFORE_MS = 60_000;
+
+/**
+ * The line `verify --wait` prints for a baseline file's content (null when there is no file). `waitedFrom`: when the
+ * wait began (epoch ms), for one that a running build held up; a baseline from before it is no result of that build.
+ */
+export function baselineLine(text: string | null, waitedFrom?: number): string {
   if (text === null) return "verify --wait: no baseline saved; run npm run verify -- --baseline --reuse";
   let saved: { saved?: unknown; keys?: unknown; head?: unknown; reusedFrom?: unknown };
   try {
@@ -339,7 +348,9 @@ export function baselineLine(text: string | null): string {
   const keys = Array.isArray(saved.keys) ? saved.keys.length : 0;
   const head = typeof saved.head === "string" && saved.head ? `, head ${saved.head.slice(0, 12)}` : "";
   const reused = typeof saved.reusedFrom === "string" ? `, reused from ${saved.reusedFrom.slice(0, 12)}` : "";
-  return `verify --wait: BASELINE saved ${String(saved.saved)}, ${keys} error key(s)${head}${reused}`;
+  const older = waitedFrom !== undefined && Date.parse(String(saved.saved)) < waitedFrom - SAVED_BEFORE_MS;
+  const note = older ? "; it is from before this wait: the run waited for saved none, so it was stopped, it failed, or it was no baseline run" : "";
+  return `verify --wait: BASELINE saved ${String(saved.saved)}, ${keys} error key(s)${head}${reused}${note}`;
 }
 
 /** How a checkout that lacks a package gets it, and then its baseline. */
@@ -353,9 +364,9 @@ export function missingPackageLines(lines: readonly string[], listed: ReadonlySe
   return [`warning: missing from node_modules, though package.json lists it: ${names.join(", ")}. ${PACKAGE_REPAIR}`];
 }
 
-/** What `verify --wait` prints: the baseline's line, then the missing packages of a baseline whose build never ran `test`, read from its `tsc` keys. */
-export function waitLines(text: string | null, listed: ReadonlySet<string>): string[] {
-  const line = baselineLine(text);
+/** What `verify --wait` prints: the baseline's line (`waitedFrom` is baselineLine's), then the missing packages of a baseline whose build never ran `test`, read from its `tsc` keys. */
+export function waitLines(text: string | null, listed: ReadonlySet<string>, waitedFrom?: number): string[] {
+  const line = baselineLine(text, waitedFrom);
   if (text === null || !line.startsWith("verify --wait: BASELINE saved")) return [line];
   const { keys, ran } = JSON.parse(text) as { keys?: ErrorKey[]; ran?: string[] };
   if (!keys || !ran || ran.includes("test")) return [line];

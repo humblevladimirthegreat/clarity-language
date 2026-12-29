@@ -18,7 +18,7 @@ describe("the project's settings", () => {
     assert.equal(mainBranch, "main");
     assert.deepEqual(folders, { backlog: "docs/backlog", plans: "docs/plans", runState: "docs/plans/run-state", notes: "docs/meta", procedures: "docs/meta/procedures" });
     assert.deepEqual(areas, { all: ["**"] });
-    assert.deepEqual(worktrees, { link: [], copy: [], make: [], handBack: [], unitLeaves: [], unitIgnores: [] });
+    assert.deepEqual(worktrees, { link: [], copy: [], make: [], handBack: [], results: [], unitLeaves: [], unitIgnores: [] });
     assert.deepEqual(found, { full: { command: ["make", "check"], ignores: [], weight: "light", minutes: 120, env: {} }, extra: [] });
     assert.deepEqual(generators, { afterUnitMerge: [], afterRebase: [] });
   });

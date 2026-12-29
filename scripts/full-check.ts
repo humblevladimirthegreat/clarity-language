@@ -8,6 +8,7 @@ import { join, normalize } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpRel } from "../src/tmp-paths.ts";
+import { outliveClosedPipe } from "./lib/closed-pipe.ts";
 import { blameCases, blameLines, casesFailing, commitLine, mergesSince, removeBlameTree } from "./lib/full-check-blame.ts";
 import { cheatSheetPrint, claimsEveryWord, everyCase, formsDrill, grammarCheck, noCacheBuild, roundTripVariants, runnerAlone, solverLaws, truthCheck } from "./lib/full-check-output.ts";
 import { differsFrom, passesAfter, PASSES_REL, readPasses, treeCode, writePasses } from "./lib/full-check-passes.ts";
@@ -145,6 +146,8 @@ async function blame(root: string, name: string, commands: Commands): Promise<nu
 
 async function main(): Promise<number> {
   const { flags } = cli.parse(process.argv.slice(2));
+  // A run takes hours and keeps its results in files, so it goes on when its reader is gone.
+  outliveClosedPipe();
   if ([flags.check !== undefined, flags.blame !== undefined, flags["save-passes"]].filter(Boolean).length > 1) return cli.refuse("--check, --blame and --save-passes each go alone");
   if (flags.only !== undefined && flags.check !== "read-records") return cli.refuse("--only goes with --check read-records");
   if (flags["save-passes"]) return savePasses(REPO_ROOT);

@@ -41,6 +41,12 @@ export function mapForecast(sizes: readonly SizeChange[]): number | null {
   return sizes.find((c) => c.phase === ONE)?.to ?? null;
 }
 
+/** The size a story had when its own run started: what the last change made before the run set, else its first estimate. */
+export function sizeAtStart(size: number | null, sizes: readonly SizeChange[]): number | null {
+  const inRun = sizes.findIndex((c) => c.phase !== null);
+  return (inRun < 0 ? sizes : sizes.slice(0, inRun)).at(-1)?.to ?? firstEstimate(size, sizes);
+}
+
 /**
  * Whether a story that ran `ran` phases ran far from its first estimate `first`: they differ by two or more, or `ran`
  * is at least twice `first`. A story with no first estimate, or that ran no phase, never does.
@@ -66,10 +72,14 @@ export function sizeChangeText(c: SizeChange): string {
   return `${c.from ?? "none"} to ${c.to}, by ${c.by}, ${c.at}${phase}${after}: ${c.reason}`;
 }
 
-/** A story's first estimate, its map forecast and the phases it ran, as `size-hint` and `resize-candidates` print them. */
+/**
+ * A story's first estimate, the size it started with when a change before its run had moved that, its map forecast and
+ * the phases it ran, as `size-hint` and `resize-candidates` print them.
+ */
 function measureText(s: Story, facts: SizeFacts): string {
   const forecast = mapForecast(facts.sizes);
-  return `first estimate ${firstEstimate(s.size, facts.sizes) ?? "none"}${forecast === null ? "" : `, map forecast ${forecast}`}, ran ${facts.ran ?? "?"}`;
+  const [first, start] = [firstEstimate(s.size, facts.sizes), sizeAtStart(s.size, facts.sizes)];
+  return `first estimate ${first ?? "none"}${start === first ? "" : `, size ${start} at the start`}${forecast === null ? "" : `, map forecast ${forecast}`}, ran ${facts.ran ?? "?"}`;
 }
 
 /** The story's epic as a line names it: its file name, or `lone`. */

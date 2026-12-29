@@ -489,6 +489,12 @@ describe("phaseLines", () => {
     ]);
   });
 
+  it("counts a checkout inside the run worktree or a unit's as the run's, and none inside another story's", () => {
+    const row = (...under: string[]) => heavy(join(root, ...under, "tmp", "scratch", "trial"), "10:30", 60000);
+    const rows = [row(".claude", "worktrees", ID), row("tmp", "worktrees", `${ID}.U1`), row(".claude", "worktrees", `${ID}x`), row()];
+    assert.match(phaseLines(run, storyAnalyses(run), rows, [], [])[2]!, /heavy lock: waited 2\.0 min over 2 runs/);
+  });
+
   it("says no waits and no holds when none of the phase's checkouts waited on the parent's lock or held theirs shared", () => {
     const late = (kind: HeavyRun["kind"]) => rowsOf(kind, [1, 1]).slice(2);
     const lines = phaseLines(run, storyAnalyses(run), [], late("parent"), late("shared"));

@@ -67,6 +67,9 @@ const holdsPhrase = (text) => PHRASES.some((phrase) => text.toLowerCase().includ
 /** One command's text that runs this hook: `node` or `tsx` and its file or its prompt part's, inside quotes too (`node -e "import('…')"`), or the hooks' launcher with its name. */
 const RUNS_HOOK = /\b(?:node|tsx)\b[^;&|\n]*\b(?:grant-(?:run-queue|prompt)\.mjs\b|launch\.mjs\b[^;&|\n]*\bgrant-run-queue\b)/;
 
+/** A `claude` command in a command's text, by any path to it (`~/.claude/local/claude`), and not the folder `.claude` that a path passes through. */
+const RUNS_CLAUDE = /(?:^|[^\w.-])claude\b/i;
+
 /** The deny reason for a PreToolUse call, or null to let it run. */
 export function toolDenial(input) {
   const tool = input?.tool_name;
@@ -80,7 +83,7 @@ export function toolDenial(input) {
   if (texts.some((text) => /\bCLAUDE_CODE_ENTRYPOINT=/.test(text))) return CHILD_REASON;
   if (texts.some((text) => RUNS_HOOK.test(text))) return BY_HAND_REASON;
   const said = [...texts, ...commands.flatMap((c) => c.redirects.map((r) => r.body ?? ""))].join("\n");
-  if (holdsPhrase(said) && texts.some((text) => /(?:^|[^\w-])claude\b/i.test(text))) return CHILD_REASON;
+  if (holdsPhrase(said) && texts.some((text) => RUNS_CLAUDE.test(text))) return CHILD_REASON;
   return null;
 }
 

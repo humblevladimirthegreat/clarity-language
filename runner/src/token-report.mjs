@@ -121,7 +121,8 @@ export const cli = defineCli({
       value: "ID_OR_TEXT",
       help:
         "only the subagent transcripts whose id starts with it, whose description holds it (case-insensitive;\n" +
-        "the Subagents table lists each description), or whose agent type is it, with the subagents they\n" +
+        "the Subagents table lists each description), or whose agent type is it (with --story, the story's own\n" +
+        "sessions by their id or role too, such as `phase-owner`), with the subagents they\n" +
         "started; the table nests those under their parent with a subtotal, so a phase owner's line plus its\n" +
         "leaves and specialists is that phase's cost. An older agent type reads as its new name (AGENT_RENAMES),\n" +
         "so `--agent worker` takes in the proposal-worker runs too.\n" +
@@ -399,23 +400,28 @@ function readWindow(opts, io, lib) {
   return { mainRoot, readDirs, sessionTranscripts, inWindow: listed.map(analyse).filter((x) => x.n > 0) };
 }
 
-/** Whether --session and --agent pick a transcript: --session alone keeps mains and subagents, --agent only subagents, and `mainOnly` (--agent main) only mains. */
-function isSelected(opts, mainOnly, x) {
+/**
+ * Whether --session and --agent pick a transcript: --session alone keeps mains and subagents, --agent only subagents, and
+ * `mainOnly` (--agent main) only mains. A story's own session (one of `run`) is a main, whether a process or the driver
+ * session started it, and --agent picks it by its id or its role.
+ */
+function isSelected(opts, mainOnly, run, x) {
   if (opts.session && !opts.session.split(",").some((p) => p && x.session.startsWith(p.trim()))) return false;
   if (!opts.agent) return !x.sub || !!opts.session;
   if (mainOnly) return !x.sub;
   const want = opts.agent.toLowerCase();
+  if (!x.sub) return !!run && (x.session.startsWith(opts.agent) || run.sessions.find((s) => s.id === x.session)?.role === agentType(want));
   return x.sub && (x.id.startsWith(opts.agent) || x.desc.toLowerCase().includes(want) || x.type === agentType(want));
 }
 
-/** The picked transcripts with the subagents each picked subagent started (a phase owner's leaves), in the window's order. */
-function withDescendants(inWindow, picked) {
+/** The picked transcripts with the subagents each picked subagent started (a phase owner's leaves), and all of the sessions `whole`, in the window's order. */
+function withDescendants(inWindow, picked, whole = new Set()) {
   const ids = new Set(picked.filter((x) => x.sub).map((x) => x.id));
   for (let grew = true; grew; ) {
     grew = false;
     for (const x of inWindow) if (x.sub && x.parent && ids.has(x.parent) && !ids.has(x.id)) ids.add(x.id), (grew = true);
   }
-  return inWindow.filter((x) => picked.includes(x) || (x.sub && ids.has(x.id)));
+  return inWindow.filter((x) => picked.includes(x) || (x.sub && (ids.has(x.id) || whole.has(x.session))));
 }
 
 /** What the report says when no transcript it picked made an API call. */
@@ -554,7 +560,10 @@ export async function tokenReport(argv, given = {}) {
   const hookFireLogList = env.HOOK_FIRE_LOG ? [env.HOOK_FIRE_LOG] : mainRoot ? lib.hookFireLogs(mainRoot, checkout) : [tmpPath("state", "hook-fires.jsonl")];
   // --agent main picks the main transcripts, and no subagent. --retro reports the whole story.
   const mainOnly = opts.agent?.toLowerCase() === "main";
-  const all = (opts.agent || opts.session) && !opts.retro ? withDescendants(inWindow, inWindow.filter((x) => isSelected(opts, mainOnly, x))) : inWindow;
+  const picked = inWindow.filter((x) => isSelected(opts, mainOnly, run, x));
+  // A story's own session picked by --agent brings its subagents, as a picked subagent does.
+  const whole = new Set(opts.agent && !mainOnly ? picked.filter((x) => !x.sub).map((x) => x.session) : []);
+  const all = (opts.agent || opts.session) && !opts.retro ? withDescendants(inWindow, picked, whole) : inWindow;
   const total = totalCost(all);
   if (!total) {
     print(io, noMatchLines(opts, read));
