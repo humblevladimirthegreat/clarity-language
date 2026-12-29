@@ -14,7 +14,7 @@
     "engine"
   ],
   "kind": "ruling",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Settles what words of evidence, plans, sakes, hinges and viewpoint allow and claim, where a page and an engine differ or no page speaks.
@@ -128,3 +128,5 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run build`
 - `npm test`
 - `npm run verify -- --changed`
+
+**Audit:** moved to review: decision 2, on a sake word of two sakes, turns on a psychological theme (`purpose.md#sakes-gratitude-and-oughts`; its own reason is that telling sakes apart "is what sakes are for"), so by the stricter of two classes it is blocking (`decisions.md#decision-classes`), the user's at any confidence in this epic. Decision 1 also says that whose sake `gawethal` names "stays unsaid", while `for-a-sake.md#whose-stake` says that a sake word with no `/b/` "is about your sake". Its probes reproduce.
