@@ -1,6 +1,55 @@
 {
   "created": "2026-12-28T14:29:14.125Z",
   "life": {
+    "changes": {
+      "commits": 27,
+      "files_changed": 165,
+      "lines": {
+        "backlog": {
+          "added": 243,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 1384,
+          "moved": 25,
+          "removed": 376
+        },
+        "data": {
+          "added": 46,
+          "moved": 0,
+          "removed": 32
+        },
+        "generated": {
+          "added": 3,
+          "moved": 0,
+          "removed": 2
+        },
+        "grammar": {
+          "added": 70,
+          "moved": 0,
+          "removed": 54
+        },
+        "meta": {
+          "added": 29,
+          "moved": 0,
+          "removed": 14
+        },
+        "other": {
+          "added": 54,
+          "moved": 0,
+          "removed": 20
+        },
+        "test": {
+          "added": 609,
+          "moved": 2,
+          "removed": 58
+        }
+      },
+      "lines_added": 2438,
+      "lines_modified": 465,
+      "lines_removed": 556
+    },
     "costs": [
       {
         "model": "opus",
@@ -19,22 +68,28 @@
         "phase": "3",
         "units": 0,
         "usd": 8.17
+      },
+      {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 15.12
       }
     ],
     "finished": [
       "1",
       "2",
-      "3"
+      "3",
+      "4"
     ],
-    "phase": "4",
+    "mergeWaitMs": 0,
     "phases": [
       "1",
       "2",
       "3",
       "4"
     ],
-    "place": "phase",
-    "rest": false,
+    "place": "optimizing",
     "spent": [
       {
         "after": {
@@ -119,9 +174,58 @@
         "shared": true,
         "step": "phase 3",
         "usd": 8.17
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 4
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "cells": {
+          "opus/session": 14.87,
+          "sonnet/session": 0.25
+        },
+        "id": "runner-6",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 15.12
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 4
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 4
+        },
+        "cells": {
+          "opus/session": 3
+        },
+        "exit": 0,
+        "id": "runner-7",
+        "step": "retro",
+        "usd": 3
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 4
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 4
+        },
+        "id": "runner-8",
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-29T03:01:40.235Z"
   },
   "priority": {
