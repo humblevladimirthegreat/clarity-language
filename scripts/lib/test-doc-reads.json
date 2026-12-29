@@ -1447,9 +1447,8 @@
     "tracked": true
   },
   "scripts/lib/guess-test/ask.test.ts": {
-    "hash": "7d58c0d66268",
+    "hash": "9d0ee07960ee",
     "reads": [
-      ".runner/project-added.json",
       ".runner/project.json",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -2956,9 +2955,14 @@
     "tracked": true
   },
   "scripts/lint-form-literals.test.ts": {
-    "hash": "adbb34ed215f",
+    "hash": "dacb122f08b2",
     "reads": [
-      "src/forms/word.peggy",
+      "src/forms/",
+      "src/interpret/",
+      "src/parse/",
+      "src/realize/",
+      "src/round-trip/",
+      "src/truth-check/",
       "tsconfig.json"
     ],
     "tracked": true

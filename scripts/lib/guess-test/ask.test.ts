@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { memberText } from "../../../src/forms/set-jobs.ts";
 import { loadDefaultTables } from "../../../src/parse/default-tables.ts";
 import { recordedCaller, type CallRecord } from "../fresh-reader.ts";
 import { batches, buildPrompt, contextOf, GAP, holdsForm, LeakError, planCalls, readAnswers, rootLines, staleMarks, type ReaderCall } from "./ask.ts";
@@ -41,10 +42,12 @@ describe("a reader's prompt", () => {
   });
 
   it("is refused for Ageben alone, not for English spelled like the form or for a part of a word", () => {
-    const held = ["Say `on` for *as the saying goes*.", "`zalazun valom. on zohaham.`", "a pair ``on``", "    form on / en = as-said | job asSaid | set overlay.saying"];
-    const not = ["on grammar words, `a` on *b*", "the ending `…on`", "the front `on…`", "`a-on`", "    form hewem = on | job on | set overlay.on", "    form on the page, `a` = *b*", "it won't `x"];
-    assert.deepEqual([...held, ...not].map((t) => holdsForm(t, "on")), [...held.map(() => true), ...not.map(() => false)]);
-    assert.equal(holdsForm("a stray ` mark\nthen `on`, later", "on"), true, "marks are paired line by line");
+    // The form by its job, and so the English word spelled like it, whichever hook the tree spells so.
+    const on = memberText("parser.HOOK_EXTRA_NOUN", "forNamed");
+    const held = [`Say \`${on}\` for *as the saying goes*.`, `\`zalazun valom. ${on} zohaham.\``, `a pair \`\`${on}\`\``, `    form ${on} / en = as-said | job asSaid | set overlay.saying`];
+    const not = [`${on} grammar words, \`a\` ${on} *b*`, `the ending \`…${on}\``, `the front \`${on}…\``, `\`a-${on}\``, `    form hewem = ${on} | job ${on} | set overlay.${on}`, `    form ${on} the page, \`a\` = *b*`, "it won't `x"];
+    assert.deepEqual([...held, ...not].map((t) => holdsForm(t, on)), [...held.map(() => true), ...not.map(() => false)]);
+    assert.equal(holdsForm(`a stray \` mark\nthen \`${on}\`, later`, on), true, "marks are paired line by line");
   });
 
   it("asks about a form whose letters the site's summaries hold only as English, and withholds one that a row line alone names", () => {

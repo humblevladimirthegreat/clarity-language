@@ -4,10 +4,11 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 
-import { countsByLength, endingFindings, endingLists, endingSpellings, fileFindings, formLiteralsOutput, grammarFindings, isRead, report, spellingMembers, WORD_GRAMMAR } from "./lint-form-literals.ts";
+import { countsByLength, endingFindings, endingLists, endingSpellings, fileFindings, formLiteralsOutput, grammarFindings, isRead, patternWordFindings, patternWords, report, spellingMembers, WORD_GRAMMAR } from "./lint-form-literals.ts";
 import { defaultFormInventory } from "../src/forms/inventory.js";
 import { memberText } from "../src/forms/set-jobs.js";
 import { asSetForms } from "../src/forms/spelling.js";
+import { onEnding } from "../src/forms/word-endings.js";
 import { ENDING } from "../src/grammar/jobs.generated.js";
 
 const MEMBERS = spellingMembers({ name: "test", sets: { "closed.turn": asSetForms({ question: "yel", statement: "yal" }), "parser.SERIES": asSetForms({ either: "ae", one: "a" }) } });
@@ -80,6 +81,29 @@ describe("lint-form-literals on a list of word endings", () => {
 
   it("says how to name the endings", () => {
     assert.match(report(endingFindings("src/x.ts", "/[lr]$/.test(form);", spellings))[0]!, /^src\/x\.ts:1: form-literal: `\[lr\]` names word endings by their letters; name them by job/);
+  });
+});
+
+describe("lint-form-literals on a closed word in a pattern", () => {
+  const members = spellingMembers(defaultFormInventory());
+  const words = (code: string): string[] => patternWordFindings("src/truth-check/x.ts", code, members).map((f) => `${f.line} ${f.value}`);
+  // A denial, a stand-in and a hinge, each by its jobs, so the patterns spell closed words whatever the tree spells them.
+  const letter = (job: "joiner" | "verb" | "stance"): string => memberText("form.roleLetter", job);
+  const not = onEnding(`${letter("joiner")}${memberText("parser.JOIN_SERIES", "not")}`, ENDING.concrete);
+  const isFalse = onEnding(`${letter("verb")}${memberText("parser.JOIN_SERIES", "rankLess")}`, ENDING.standInNamed);
+  const because = `${letter("stance")}${memberText("overlay.clauseHinge", "because")}`;
+
+  it("finds each closed word of a regular expression, a literal's or the text given to RegExp, an overlay's sense form too", () => {
+    assert.deepEqual(words(`const DENIES = / (?:${not}|${isFalse}) /;\nconst BECAUSE = new RegExp(" ${because} ");`), [`1 ${not}`, `1 ${isFalse}`, `2 ${because}`]);
+  });
+
+  it("passes a root's word, English, an escape, any other string, and a line marked with its reason", () => {
+    assert.deepEqual(words(`/ ${onEnding("azozo", ENDING.named)} /; / the /; /\\b${not.slice(0, 2)}/; const a = "${not}"; \nconst b = / ${not} /; // form: a message's own text`), []);
+  });
+
+  it("finds none in the tree, and says how to write the word", () => {
+    assert.deepEqual(patternWords(process.cwd(), members), []);
+    assert.match(report(patternWordFindings("src/truth-check/x.ts", `const NOT = / ${not} /;`, members))[0]!, /a pattern spells the closed word .*; write it by its jobs/);
   });
 });
 
