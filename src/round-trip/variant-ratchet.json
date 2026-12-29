@@ -5,7 +5,7 @@
 
   "anaphor:number": 0,
 
-  "anaphor:pointer": 1,
+  "anaphor:pointer": 0,
 
   "anaphor:tag": 0,
 
@@ -15,9 +15,9 @@
 
   "carry:channel": 0,
 
-  "claim": 5,
+  "claim": 4,
 
-  "edge:force": 28,
+  "edge:force": 26,
 
   "edge:polar": 0,
 
@@ -25,11 +25,11 @@
 
   "hookJob:clause": 0,
 
-  "hookJob:extraNoun": 6,
+  "hookJob:extraNoun": 5,
 
   "hookJob:genitive": 0,
 
-  "hookJob:resume": 6,
+  "hookJob:resume": 0,
 
   "hookJob:span": 0,
 
@@ -63,7 +63,7 @@
 
   "joinSeries:not:standalone": 2,
 
-  "joinSeries:everythingBut": 1,
+  "joinSeries:everythingBut": 0,
 
   "joinSeries:rankLess": 1,
 
@@ -71,9 +71,9 @@
 
   "lexReading:number:stance": 0,
 
-  "lexReading:restrictor": 20,
+  "lexReading:restrictor": 24,
 
-  "lexReading:sake": 7,
+  "lexReading:sake": 5,
 
   "lexReading:standIn": 4,
 
@@ -91,15 +91,15 @@
 
   "overlay:clause_hinge:*:before": 0,
 
-  "overlay:clause_hinge:*:while": 1,
+  "overlay:clause_hinge:*:while": 0,
 
   "overlay:clause_hinge:stance": 6,
 
-  "overlay:evidential:stance": 10,
+  "overlay:evidential:stance": 9,
 
   "overlay:exchange:adverb": 1,
 
-  "overlay:former_climate:adverb": 7,
+  "overlay:former_climate:adverb": 8,
 
   "overlay:likeness:adverb": 0,
 
@@ -129,9 +129,9 @@
 
   "shared:equative": 0,
 
-  "shared:kind": 1,
+  "shared:kind": 0,
 
-  "shared:ordinary": 52,
+  "shared:ordinary": 55,
 
   "shared:scale": 0,
 
@@ -141,7 +141,7 @@
 
   "slot:listener": 3,
 
-  "slot:newMember": 25,
+  "slot:newMember": 18,
 
   "slot:speaker": 2,
 
@@ -149,13 +149,13 @@
 
   "slot:stance": 4,
 
-  "unit:adverb": 4,
+  "unit:adverb": 3,
 
-  "unit:linker": 1,
+  "unit:linker": 0,
 
   "unit:writingSpan": 0,
 
   "wordFamily:say": 0,
 
-  "xFamily:holder": 3
+  "xFamily:holder": 2
 }
