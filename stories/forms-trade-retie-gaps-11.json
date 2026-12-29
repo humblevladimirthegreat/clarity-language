@@ -1,0 +1,21 @@
+{
+  "created": "2026-12-29T21:33:51.973Z",
+  "life": {
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "place": "phase",
+    "rest": false,
+    "status": "running",
+    "takenUp": "2026-12-29T21:45:48.843Z"
+  },
+  "priority": {
+    "at": "2026-12-29T21:33:51.973Z",
+    "by": "ui",
+    "value": 1
+  },
+  "skipRetro": false,
+  "staged": {}
+}

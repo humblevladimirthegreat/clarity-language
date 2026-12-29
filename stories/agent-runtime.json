@@ -1,0 +1,24 @@
+{
+  "created": "2026-12-29T21:47:50.772Z",
+  "life": {
+    "status": "todo"
+  },
+  "priority": null,
+  "sizes": [
+    {
+      "after": {
+        "id": "runner-changes-anywhere",
+        "phases": 5,
+        "size": 5
+      },
+      "at": "2026-12-29T21:47:50.772Z",
+      "by": "agent",
+      "from": 3,
+      "phase": null,
+      "reason": "runner-changes-anywhere ran 5 phases over a size of 3: the same launch code (conduct, run-queue-procs, optimize), worked in two worktrees",
+      "to": 5
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}

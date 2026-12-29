@@ -1,11 +1,4 @@
 {
-  "cloud": {
-    "copied": "2026-12-29T16:05:31.824Z",
-    "fired": "2026-12-29T16:01:14.400Z",
-    "session": "cse_01Ly1cjp62kjqkoZykMiidBy",
-    "tip": "161d6ff4864d78844c9be564f13e7552ac5b34c5",
-    "url": "https://claude.ai/code/cse_01Ly1cjp62kjqkoZykMiidBy"
-  },
   "created": "2026-12-28T14:29:13.491Z",
   "life": {
     "costs": [
@@ -32,10 +25,12 @@
       "2",
       "3"
     ],
+    "place": "rebasing",
     "rest": false,
     "sessions": [
       "3c47ed23-3cd8-45e7-bd9c-f7365465081f",
-      "2970ba9d-e0f8-4b1a-a8e4-58b0383e4003"
+      "2970ba9d-e0f8-4b1a-a8e4-58b0383e4003",
+      "a9840cf9d16c0b4b0"
     ],
     "spent": [
       {
@@ -97,10 +92,31 @@
         "model": "opus",
         "step": "phase 2",
         "usd": 9.82
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 5
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 4
+        },
+        "cells": {
+          "opus/session": 2.26
+        },
+        "id": "runner-5",
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 2.26
       }
     ],
     "status": "running",
-    "stops": 1,
+    "stop": {
+      "at": "2026-12-29T21:45:47.446Z",
+      "reason": "node scripts/npm-ci.mjs failed in /workspaces/clarity-language/.claude/worktrees/solver-unread-sentences-2026-12-28; see /workspaces/clarity-language/tmp/logs/queue/solver-unread-sentences-2026-12-28-setup.log"
+    },
+    "stops": 2,
     "takenUp": "2026-12-28T21:45:17.935Z"
   },
   "priority": {

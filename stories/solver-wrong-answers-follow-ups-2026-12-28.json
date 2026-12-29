@@ -89,7 +89,6 @@
       "3",
       "4"
     ],
-    "place": "optimizing",
     "spent": [
       {
         "after": {
@@ -222,6 +221,19 @@
         },
         "id": "runner-8",
         "step": "rebase",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 4
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 4
+        },
+        "id": "runner-9",
+        "step": "optimize",
         "usd": 0
       }
     ],
