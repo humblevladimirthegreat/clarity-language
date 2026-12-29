@@ -14,8 +14,8 @@ import type { ClassifyTables } from "../src/parse/classify.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.js";
-import { arePasses, builtFrom, byParser, checkSentences, checksKey, everyWord, hash, NO_PASSES, parserKey, runClaims, sentencesLeft, wordsKey, type Passes } from "./lib/claims-run.ts";
-import { claimsInParts, forkSentences } from "./lib/claims-shard.ts";
+import { arePasses, builtFrom, byParser, checkSentences, checksKey, everyWord, hash, NO_PASSES, parserKey, runClaims, wordsKey, type Passes } from "./lib/claims-run.ts";
+import { claimsInParts } from "./lib/claims-shard.ts";
 import { claimsStoreDir, joinPasses, sharedPasses, sharePasses } from "./lib/claims-store.ts";
 import { bySolver } from "./lib/claims-solver.ts";
 import { readJson, writeJson } from "./lib/test-cache.ts";
@@ -83,16 +83,16 @@ async function main(): Promise<number> {
   const by = flags.solver ? bySolver(options, solverBuiltFrom(REPO_ROOT, GRAMMAR_FILES, tables)) : byParser(options, engine, parserKey(REPO_ROOT, GRAMMAR_FILES));
   const store = claimsStoreDir(REPO_ROOT);
   const before = triesAll(flags, process.env) ? NO_PASSES : joinPasses(sharedPasses(store, by.key), readJson<Passes>(file, NO_PASSES, arePasses));
-  // The sentences are the parser's run's to check: their claims together, whoever answers each. They take several seconds
-  // of one processor, so a run in parts checks them beside the parts, in a process of their own.
-  const checks = checksKey(REPO_ROOT, GRAMMAR_FILES);
-  const left = flags.solver ? [] : sentencesLeft(claims, checks, words, before.sentences);
-  let found: string[][] | undefined;
-  const beside = left.length ? async (sent: () => void) => void (found = await forkSentences(left, sent)) : undefined;
   let parts: number[] = [];
-  const split = claimsInParts(claims, by, { jobs: flags.jobs === undefined ? undefined : Number(flags.jobs), took: (each) => void (parts = each), beside });
+  let sentences: ReturnType<typeof checkSentences> = { failures: [], passes: [] };
+  // The sentences are the parser's run's to check: their claims together, whoever answers each. They are checked here,
+  // beside the other part: this process has found the claims' words by then, and a fork would find them all again
+  // (1.8 s here and 8.2 s in a process of its own, 2026-12-29).
+  const ownDone = () => {
+    if (!flags.solver) sentences = checkSentences(claims, options, checksKey(REPO_ROOT, GRAMMAR_FILES), words, before.sentences);
+  };
+  const split = claimsInParts(claims, by, { jobs: flags.jobs === undefined ? undefined : Number(flags.jobs), took: (each) => void (parts = each), ownDone });
   const run = await runClaims(claims, by, words, before.claims, split);
-  const sentences = flags.solver ? { failures: [], passes: [] } : checkSentences(claims, options, checks, words, before.sentences, found);
   const passes: Passes = { claims: run.passes, sentences: sentences.passes };
   writeJson(file, passes);
   sharePasses(store, by.key, passes);

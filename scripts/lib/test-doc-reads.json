@@ -3503,7 +3503,7 @@
     "tracked": true
   },
   "scripts/lib/claims-run.test.ts": {
-    "hash": "1f0df6f94c85",
+    "hash": "82376e312c34",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -3516,7 +3516,7 @@
     "tracked": true
   },
   "scripts/lib/claims-shard.test.ts": {
-    "hash": "c24ba04b2e98",
+    "hash": "b33de0aa6158",
     "reads": [
       "package.json",
       "tsconfig.json"

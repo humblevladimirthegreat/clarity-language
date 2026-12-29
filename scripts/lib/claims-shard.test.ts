@@ -71,6 +71,26 @@ test("the first part starts once every other part's claims have gone out, and wa
   assert.ok(asked.length > 0);
 });
 
+test("other work starts once this process's own part is done, beside the parts that still run, also when no claim is left", async () => {
+  const log: string[] = [];
+  const by: Answerer = { ...answerer(), run: (claim) => (log.at(-1) === "tried" || log.push("tried"), runOf(claim)) };
+  const began = Promise.withResolvers<void>();
+  const ownDone = () => {
+    log.push("other work");
+    began.resolve();
+  };
+  await runClaims(CLAIMS, by, "w", {}, claimsInParts(CLAIMS, by, { jobs: 2, ownDone, tryPart: async (part, sent) => {
+    sent();
+    await began.promise; // it would wait for ever if the other work waited for this part
+    log.push("the other part ends");
+    return answers(CLAIMS, part);
+  } }));
+  assert.deepEqual(log, ["tried", "other work", "the other part ends"]);
+  let calls = 0;
+  await runClaims([], by, "w", {}, claimsInParts([], by, { ownDone: () => calls++ }));
+  assert.equal(calls, 1);
+});
+
 test("the parts weigh about the same, each with its items in order", () => {
   assert.deepEqual(dealByWeight([1, 1, 1, 1, 1], 2), [[0, 2, 4], [1, 3]]);
   // They weigh 10, 9 and 12; dealt in turn, they would weigh 14, 8 and 9.
@@ -108,31 +128,6 @@ test("more claims make more parts, with no list of them, up to what the memory a
     assert.equal(forks, partsFor("solver", count) - 1);
     assert.equal(run.ran.length, count);
   }
-});
-
-test("work beside the parts goes out before the first part starts, and the run waits for its end", async () => {
-  const log: string[] = [];
-  const first = Promise.withResolvers<void>();
-  const by: Answerer = { ...answerer(), run: (claim) => (log.push("tried"), first.resolve(), runOf(claim)) };
-  let took: number[] = [];
-  const run = await runClaims(CLAIMS, by, "w", {}, claimsInParts(CLAIMS, by, { jobs: 2, tryPart: elsewhere(CLAIMS), took: (seconds) => void (took = seconds), beside: async (sent) => {
-    await setImmediate();
-    log.push("gone out");
-    sent();
-    await first.promise;
-    // More turns of the event loop than the first part takes.
-    for (const _ of CLAIMS) await setImmediate();
-    log.push("ended");
-  } }));
-  assert.deepEqual([log[0], log.at(-1)], ["gone out", "ended"]);
-  assert.equal(took.length, 2, "it is no part");
-  assert.deepEqual(run, await runClaims(CLAIMS, answerer(), "w", {}));
-});
-
-test("a run in one part starts no work beside it, and work beside the parts that fails fails the run", async () => {
-  const by = answerer();
-  await runClaims(CLAIMS, by, "w", {}, claimsInParts(CLAIMS, by, { jobs: 1, beside: () => assert.fail("no other process") }));
-  await assert.rejects(runClaims(CLAIMS, by, "w", {}, claimsInParts(CLAIMS, by, { jobs: 2, tryPart: elsewhere(CLAIMS), beside: async () => { throw new Error("broken"); } })), /broken/);
 });
 
 test("a part that fails fails the run", async () => {
