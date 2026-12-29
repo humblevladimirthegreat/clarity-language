@@ -24546,3 +24546,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /procedure -- conducting run-leaf/` or `phase-owner: bash /unit-worktree -- add /`
 - **Status:** trial
 - **Runs:**
+
+### OPT-301 Warn to pass the claims before a brief's reader starts
+
+- **Tier:** unattended
+- **Applied:** 2026-12-29, `de282f849`, `tips-from_solver-wrong-answers-follow-ups-2026-12-28.md` #2 (sketch 2)
+- **Cause:** P2a sent C2's claims to five readers, where `grammar-tables.md#claims-stamps` allows two rounds: one started before `npm run claims` had passed on the claims it read, and the check then changed one of them; three first launches of a reader were also refused for a missing `model` or `effort` (high confidence on the count, medium on the amount). Finding 5 of `tips-from_parser-follow-ups-2026-12-28.md` has the same cause
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `claims-brief` warning, once per context, on `grammar-rows -- --claims … --brief`), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 200k weighted tokens and 11 critical-path minutes per run that would start a reader on claims not yet passed, and about 20k per refused launch
+- **Watch:** phase owners that write a claims brief: whether `npm run claims` and `npm run claims -- --solver` passed before the reader started, how many readers a cluster's claims took, and whether a reader's first launch was still refused
+- **Harm:** an owner that reruns the claims with nothing changed, or waits minutes on the solver's claims for a brief that holds none of them
+- **Probe:** `phase-owner: bash /grammar-rows -- --claims [^;&|]*--brief/`
+- **Status:** trial
+- **Runs:**
