@@ -8388,7 +8388,7 @@
     "tracked": true
   },
   "src/interpret/translate-condition-items.test.ts": {
-    "hash": "1ed6c42e503f",
+    "hash": "61a86a2c7959",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

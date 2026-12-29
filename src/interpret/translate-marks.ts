@@ -260,6 +260,9 @@ function orders(reading: Reading): string[] {
   });
 }
 
+/** Whether a claim is clauses under a closed *and* join, as a *because*'s condition may be (`… thahum blarl A xal B`): nothing else happened. */
+const closedClauses = ({ clauses }: Claim): boolean => clauses?.kind === "list" && clauses.values["series"] === SERIES.and && clauses.values["ending"] === ENDING.concrete;
+
 /** The marks of a reading's words, `own` the channel on your own claim. */
 function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own: Frame | undefined): string[] {
   // Your own channel, a holder's or another inside the holder's view (row 53); with none stated, the one carried here.
@@ -310,6 +313,7 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
   return [
     ...(ctx.deny ? [] : [...leftOpen(tr, reading), ...wholeContents(tr, reading)]).map(closedMark),
     ctx.deny || !hingeGist(reading) ? undefined : GIST,
+    (hinged || frames.although) && tr.visited.some((v) => v !== reading && closedClauses(v.claim)) ? closedMark(memberText("form.roleLetter", ROLE.joiner)) : undefined,
     ...orders(reading),
     ...tr.visited.flatMap((v) => termsOf(tr, v).flatMap(joinMark)),
     // *Not at X* leaves open where they are, and *somewhere else* does not.

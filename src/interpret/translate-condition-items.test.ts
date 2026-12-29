@@ -101,6 +101,10 @@ describe("translate: a pair of tags in the condition of a hinge over two sets (r
     await check(["zahelan vehohel thebem blarl. zazozon vowurol xam zalazun vozuyel.", C_SITS], { "yel zazozon vowurol.": "yes", "yel zalazun vozuyel.": "yes" });
     await check(["zahelan vehohel thohem blurl. zazozon vowurol xam zalazun vozuyel.", "zazozon vowurol vul."], { "yel zahelan vehohel.": "yes" });
     for (const claimed of ["thahum", "thezem"]) await check([`zahelan vehohel ${claimed} blarl. zazozon vowurol xam zalazun vozuyel.`], { "yel zahelan vehohel.": "yes", "yel zazozon vowurol.": "yes", "yel zalazun vozuyel.": "yes" });
+    // The closed join, *and nothing else happened*, is part of what is asked.
+    const closed = "zahelan vehohel thahum blarl. zazozon vowurol xal zalazun vozuyel.";
+    await check([closed], { [`yel ${closed}`]: "yes", "yel zazozon vowurol.": "yes" });
+    await check([closed.replace("xal", "xam")], { [`yel ${closed}`]: "unknown" });
     assert.deepEqual(left("zahelan vehohel thohem blarl. zazozon vowurol xem zalazun vozuyel."), ["noRow overlay:clause_hinge:stance", "noRow slot:grounds"]);
   });
 

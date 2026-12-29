@@ -187,6 +187,8 @@ export function loneSakeRow(tr: Translator, reading: Reading, s: LoneSake): void
   tr.rule(ctx, `met(${stake})`, []);
   if (act !== NO_ACT) tr.rule(ctx, `sake(${act},${stake})`, []);
   tr.sakeActs.set(reading.id, act);
+  // *You* with your people (`blawanx`) is a mark, as on a clause.
+  markRows(tr, reading, readingFrames(reading), ctx);
   tr.use(s.link, ...reading.frames);
   if (!accountReading(tr, reading, readingParts(reading))) return;
   tr.readings.push(reading.id);
