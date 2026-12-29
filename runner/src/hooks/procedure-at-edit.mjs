@@ -185,10 +185,12 @@ export const WARNINGS = [
     command: (command) =>
       commandsIn(command).some((c) => {
         const run = npmCall(c);
-        return run?.script === "unit-worktree" && run.args[0] === "--" && run.args[1] === "add";
+        if (run?.args[0] !== "--") return false;
+        // The leaf rules are printed before the owner's own work starts, the worktrees often made after it.
+        return (run.script === "unit-worktree" && run.args[1] === "add") || (run.script === "procedure" && run.args[1] === "conducting" && run.args.includes("run-leaf"));
       }),
     text:
-      "kept-cluster: when your prompt names a driver worktree, your Agent calls return only when the slowest leaf has reported, and you do nothing " +
+      "kept-cluster: start the leaves that are ready before your own first edit. When your prompt names a driver worktree, your Agent calls return only when the slowest leaf has reported, and you do nothing " +
       "meanwhile: give each cluster you meant to keep to a leaf of its own, or, at the leaf cap, to the leaf with the least work, unless it waits on a leaf's result.",
   },
   {
