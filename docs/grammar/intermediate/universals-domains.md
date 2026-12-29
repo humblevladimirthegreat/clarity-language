@@ -28,7 +28,7 @@ Page shape read by code:
 Sections named by data:
 - #talking-about-a-whole-kind: 2 grammar row cites (src/grammar/)
 - #universals-domains-generics: 1 rejection, 2 interpreter classes, 1 frame key, 49 grammar row cites (src/grammar/)
-- #not-every: 37 grammar row cites (src/grammar/)
+- #not-every: 38 grammar row cites (src/grammar/)
 - #kind-reference: 1 construction home, 1 rejection, 1 interpreter class, 28 grammar row cites (src/grammar/)
 - #generic-neighbors: 9 grammar row cites (src/grammar/)
 - #kind-domains: 13 grammar row cites (src/grammar/)
