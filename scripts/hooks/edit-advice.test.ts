@@ -198,6 +198,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.ok(!warningsFor({ root: repoRoot, edits: ["src/interpret/translate.ts"], runs: [] }, new Set()).keys.includes(key));
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "solver-long-checks");
     assert.match(warning.text, /`npm run sweep -- --diff > tmp\/scratch\/sweep-diff\.txt 2>&1` and `npm run claims -- --solver > tmp\/scratch\/claims\.txt 2>&1`, each in its own call with `run_in_background`/);
+    assert.match(warning.text, /try only the claims a round changed, with `npm run claims -- --solver --only PAGE#ID…`\. Once the engine code is final, start/);
     assert.match(warning.text, /start both once the tests pass, in one background call \(`npm run solver-laws -- --jobs 9 > tmp\/scratch\/laws\.txt 2>&1; npm run truth-check > tmp\/scratch\/truth\.txt 2>&1`\)/);
     assert.match(warning.text, /`npm run word-test > tmp\/scratch\/word-test\.txt 2>&1`\) goes after the claims in their call/);
     assert.match(warning.text, /Read the claims, the word test, the laws and the truth check before the full `verify`, each by the summary line in its own log, since a completion notice gives the exit code of the call's last command alone, and an `echo` or `tail` after a failed check makes that 0\. Collect the sweep with `npm run sweep -- --wait`/);

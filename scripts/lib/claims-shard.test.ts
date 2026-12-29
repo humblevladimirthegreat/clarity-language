@@ -5,7 +5,7 @@ import { setImmediate } from "node:timers/promises";
 
 import { isSolved, type ClaimRun, type FiledClaim } from "../../src/grammar/claims.js";
 import type { Claim } from "../../src/grammar/types.js";
-import { flagClash, triesAll } from "../claims.ts";
+import { claimsNamed, flagClash, triesAll } from "../claims.ts";
 import { runClaims, type Answerer } from "./claims-run.ts";
 import { claimsInParts, dealByWeight, FEWEST_TO_FORK, partsFor, SPLIT, type PartRun, type SentClaim, type TryPart } from "./claims-shard.ts";
 
@@ -139,6 +139,17 @@ test("`--every-word` goes with neither `--jobs` nor `--solver`", () => {
   assert.match(flagClash({ jobs: "1", "every-word": true }) ?? "", /--every-word .* not go with --jobs/);
   assert.match(flagClash({ solver: true, "every-word": true }) ?? "", /--every-word .* not go with --solver/);
   for (const flags of [{}, { jobs: "2" }, { solver: true }, { solver: true, jobs: "4" }, { "every-word": true }]) assert.equal(flagClash(flags), undefined);
+});
+
+test("`--only` takes the claims of the sections named, in order, and gives back a name no claim cites", () => {
+  const at = (anchor: string): FiledClaim => filed("src/grammar/topic.ts", { cite: { anchor, quote: "A." }, works: "…." });
+  const claims = [at("topic.md#topic"), at("clause.md#subject"), at("topic.md#topic"), at("topic.md#other")];
+  assert.deepEqual(claimsNamed(claims, ["topic.md#topic"]), { named: [claims[0], claims[2]], unknown: [] });
+  assert.deepEqual(claimsNamed(claims, ["clause.md#subject", "topic.md#none"]), { named: [claims[1]], unknown: ["topic.md#none"] });
+  assert.deepEqual(claimsNamed(claims, undefined), { named: claims, unknown: [] });
+  assert.match(flagClash({ only: [] }) ?? "", /--only wants a section/);
+  assert.match(flagClash({ only: ["topic.md#topic"], "every-word": true }) ?? "", /--every-word .* not go with --only/);
+  assert.equal(flagClash({ only: ["topic.md#topic"], solver: true }), undefined);
 });
 
 test("CLAIMS_NO_CACHE tries every claim as `--no-cache` does", () => {

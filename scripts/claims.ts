@@ -38,6 +38,12 @@ const cli = defineCli({
     solver: { type: "boolean", help: "try the claims the solver answers, in place of those the parser answers and the checks of each sentence (1 to 3 minutes with no pass kept)" },
     jobs: { type: "string", value: "N", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many parts try the claims, each in a process of its own (default: by how many claims are left); the output is the same" },
     "no-cache": { type: "boolean", help: "try every claim, whatever passed before (the passes are still saved). CLAIMS_NO_CACHE=1 does the same through the build, so `BUILD_NO_CACHE=1 CLAIMS_NO_CACHE=1 npm run build` times the claims with no pass kept" },
+    only: {
+      type: "string",
+      value: "PAGE#ID",
+      gathers: true,
+      help: "try only the claims of the sections named (topic.md#topic), as in a round that changes a few; the other passes stay as they are, and the last line counts the claims it did not try. A run without it still has to pass",
+    },
     "every-word": {
       type: "boolean",
       help: `the slow check of the kinds, which nothing runs on its own: tries every word of ${SAMPLE} claims, spread over the files,\nand fails when two words of one kind get different answers`,
@@ -50,7 +56,9 @@ export const solverBuiltFrom = (root: string, files: readonly GrammarFile[], tab
   hash(solverKey(root, files, tables, () => false) + builtFrom(["scripts/lib/claims-solver.ts"], root, files));
 
 /** Why the flags given do not go together, if they don't. */
-export function flagClash(flags: { solver?: boolean; jobs?: string | undefined; "every-word"?: boolean }): string | undefined {
+export function flagClash(flags: { solver?: boolean; jobs?: string | undefined; "every-word"?: boolean; only?: readonly string[] | undefined }): string | undefined {
+  if (flags.only?.length === 0) return "--only wants a section (PAGE#ID)";
+  if (flags.only && flags["every-word"]) return "--every-word picks its own sample, so it does not go with --only";
   if (flags.jobs !== undefined && flags["every-word"]) return "--every-word tries its sample in one process, so it does not go with --jobs";
   if (flags.solver && flags["every-word"]) return "--every-word tries the parser's claims, so it does not go with --solver";
   return undefined;
@@ -59,16 +67,25 @@ export function flagClash(flags: { solver?: boolean; jobs?: string | undefined; 
 /** Whether to try every claim, whatever passed before: `--no-cache`, or CLAIMS_NO_CACHE, which a build hands on to its claims jobs. */
 export const triesAll = (flags: { "no-cache"?: boolean }, env: NodeJS.ProcessEnv): boolean => Boolean(flags["no-cache"] || env["CLAIMS_NO_CACHE"]);
 
+/** The claims of the sections named (PAGE#ID), all of them when `only` is not given, and the names that no claim cites. */
+export function claimsNamed(claims: readonly FiledClaim[], only: readonly string[] | undefined): { named: readonly FiledClaim[]; unknown: string[] } {
+  if (!only) return { named: claims, unknown: [] };
+  const named = claims.filter(({ claim }) => only.includes(claim.cite.anchor));
+  return { named, unknown: only.filter((name) => !named.some(({ claim }) => claim.cite.anchor === name)) };
+}
+
 async function main(): Promise<number> {
   const { flags } = cli.parse(process.argv.slice(2));
   const clash = flagClash(flags);
   if (clash) return cli.refuse(clash);
+  const claims = claimsOf(GRAMMAR_SOURCES);
+  const { named, unknown } = claimsNamed(claims, flags.only);
+  if (unknown.length) return cli.refuse(`--only: no claim is of ${unknown.join(", ")}; name PAGE#ID`);
   const started = performance.now();
   const seconds = () => ((performance.now() - started) / 1000).toFixed(1);
   const tables = loadDefaultTables();
   const options = { tables, roots: namedRoots(GRAMMAR_FILES) };
   const engine = { parse: parserOutcome(tables) };
-  const claims = claimsOf(GRAMMAR_SOURCES);
   if (flags["every-word"]) {
     const parsed = claims.filter(({ claim }) => isTried(claim) && !isSolved(claim));
     const step = Math.max(1, Math.floor(parsed.length / SAMPLE));
@@ -89,20 +106,21 @@ async function main(): Promise<number> {
   // beside the other part: this process has found the claims' words by then, and a fork would find them all again
   // (1.8 s here and 8.2 s in a process of its own, 2026-12-29).
   const ownDone = () => {
-    if (!flags.solver) sentences = checkSentences(claims, options, checksKey(REPO_ROOT, GRAMMAR_FILES), words, before.sentences);
+    if (!flags.solver) sentences = checkSentences(named, options, checksKey(REPO_ROOT, GRAMMAR_FILES), words, before.sentences);
   };
   const split = claimsInParts(claims, by, { jobs: flags.jobs === undefined ? undefined : Number(flags.jobs), took: (each) => void (parts = each), ownDone });
-  const run = await runClaims(claims, by, words, before.claims, split);
+  const run = await runClaims(named, by, words, before.claims, split);
   const passes: Passes = { claims: run.passes, sentences: sentences.passes };
-  writeJson(file, passes);
+  writeJson(file, flags.only ? joinPasses(readJson<Passes>(file, NO_PASSES, arePasses), passes) : passes);
   sharePasses(store, by.key, passes);
   const failures = [...run.failures, ...sentences.failures];
   for (const f of failures) console.error(`${f.file} ${f.anchor}: "${f.quote}"\n  ${f.problem}`);
-  const count = (test: (c: FiledClaim["claim"]) => boolean) => claims.filter(({ claim }) => test(claim)).length;
+  const count = (test: (c: FiledClaim["claim"]) => boolean) => named.filter(({ claim }) => test(claim)).length;
   const others = flags.solver
     ? `${count((c) => isTried(c) && isSolved(c))} for the solver`
     : `${count((c) => !isTried(c))} untestable, ${count((c) => isTried(c) && c.pending !== undefined)} pending, ${count((c) => isTried(c) && isSolved(c))} for the solver`;
-  console.log(`claims${flags.solver ? " --solver" : ""}: ${claims.length} claim(s), ${others}; ${run.ran.length} tried on ${run.tried} word(s)${parts.length > 1 ? ` in ${parts.length} parts (${parts.map((each) => `${each.toFixed(1)}s`).join(", ")})` : ""}, ${run.kept} unchanged; ${failures.length} failure(s) (${seconds()}s)`);
+  const rest = flags.only ? `; --only: the other ${claims.length - named.length} claim(s) not tried` : "";
+  console.log(`claims${flags.solver ? " --solver" : ""}: ${named.length} claim(s), ${others}; ${run.ran.length} tried on ${run.tried} word(s)${parts.length > 1 ? ` in ${parts.length} parts (${parts.map((each) => `${each.toFixed(1)}s`).join(", ")})` : ""}, ${run.kept} unchanged; ${failures.length} failure(s)${rest} (${seconds()}s)`);
   return failures.length ? 1 : 0;
 }
 

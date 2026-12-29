@@ -324,7 +324,8 @@ export const WARNINGS = [
         return run?.short && run.args.some((a) => /^src\/(?:interpret|solver-laws|truth-check)\//.test(a));
       }),
     text:
-      "solver-long-checks: the solver's long checks run at once in the background, never one after another in the foreground. Once the engine code " +
+      "solver-long-checks: the solver's long checks run at once in the background, never one after another in the foreground. While the engine code or " +
+      "the claims still change, try only the claims a round changed, with `npm run claims -- --solver --only PAGE#ID…`. Once the engine code " +
       "is final, start `npm run sweep -- --diff > tmp/scratch/sweep-diff.txt 2>&1` and `npm run claims -- --solver > tmp/scratch/claims.txt 2>&1`, " +
       "each in its own call with `run_in_background`, and go on with the tests, records and commit: neither takes a heavy slot. A word test of its " +
       "own (`npm run word-test > tmp/scratch/word-test.txt 2>&1`) goes after the claims in their call. When the story runs the full laws or the " +
