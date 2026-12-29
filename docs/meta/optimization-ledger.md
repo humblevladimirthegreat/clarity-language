@@ -1547,6 +1547,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1824,6 +1825,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -2096,6 +2098,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2619,6 +2622,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2874,6 +2878,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -3128,6 +3133,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -3450,6 +3456,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -3700,6 +3707,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -4016,6 +4024,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: no effect, 1 `diagnose-background` fire (call 30, `read-records` past its 600 s timeout), then one loop that polled the output file (call 31, 22k); 0 `deny-stdin-read` fires, and no heredoc call hung
   - runner-machine-limits 2026-12-28: helped, `diagnose-background` fired twice (P1's `typecheck` past 120 s, P2b's `verify -- --wait` past 600 s); each owner read the output once and went on, with no rerun or kill; 0 `deny-stdin-read` fires, and no heredoc call hung
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; about 10 heredoc calls, none hung
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, no `deny-stdin-read` or `diagnose-background` fire; the heredoc calls of both owners ran without a timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -4480,6 +4489,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, no refill; two owners read `follow-ups.md` to edit one item
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, P2 read `follow-ups.md` to remove one item; no refill ran
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -4755,6 +4765,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -5066,6 +5077,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -5306,6 +5318,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -5629,6 +5642,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -5892,6 +5906,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -6128,6 +6143,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -6364,6 +6380,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -6599,6 +6616,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -6834,6 +6852,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -7165,6 +7184,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -7397,6 +7417,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -7629,6 +7650,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -7861,6 +7883,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -8091,6 +8114,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -8321,6 +8345,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -8551,6 +8576,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -8780,6 +8806,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -9010,6 +9037,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -9450,6 +9478,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -9732,6 +9761,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, no run line was corrected; the match is a `cat` of the run state
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -9954,6 +9984,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -10174,6 +10205,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -10393,6 +10425,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -10609,6 +10642,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -10823,6 +10857,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -11037,6 +11072,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -11262,6 +11298,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -11485,6 +11522,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -11691,6 +11729,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -11936,6 +11975,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -12139,6 +12179,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -12364,6 +12405,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, the store version was not raised
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -12566,6 +12608,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -12768,6 +12811,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -13200,6 +13244,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -13451,6 +13496,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -13662,6 +13708,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -13855,6 +13902,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -14048,6 +14096,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, no test file was deleted; the matched `--write` got its files through `xargs`
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, no test file was deleted
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -14493,6 +14542,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -14847,6 +14897,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -15029,6 +15080,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -15459,6 +15511,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -15791,6 +15844,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -16034,6 +16088,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -16295,6 +16350,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -16449,6 +16505,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -16603,6 +16660,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, no *Machine stops* section, and the 10.8 and 9.2 minute gaps are the `read-records` run
   - runner-machine-limits 2026-12-28: not exercised, the pack has no *Machine stops* section, and the long waits were other checkouts' builds (`heavy-runs.jsonl`)
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, the pack has no *Machine stops* section, and the 9.0-minute wait was another story's baseline (`heavy-runs.jsonl`)
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, the pack has no *Machine stops* section, and the heavy lock was waited on for 0.0 min
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -16757,6 +16815,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -16912,6 +16971,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: harm, by its **Harm:** line: in P2a's C2 the `--lints` round passed (call 41, 128 s) and the scoped check then passed at once (call 42, 196 s), so it caught nothing; P1's two rounds (73 s and 56 s) passed too, before its full `verify`; still `regressed`
   - truth-check-count-lists-and-same-role 2026-12-28: no effect, the last commit added an idea file, and the owner ran the scoped check with no `--lints` first: call 40 failed only on `lint anchors` (45 s), and call 41 ran it again (60 s); C1 added no file, and its scoped check passed
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: helped, P2 ran `--changed --lints` once (call 57, 39 s, passed) on C5 and C6, which edit docs, and went on to the full `verify` (153 s, passed); no scoped check failed on a lint job alone
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -17190,6 +17250,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -17389,6 +17450,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, no test failed while recorded (call 28), and the full `verify` passed
   - runner-machine-limits 2026-12-28: not exercised, no full `verify` failed
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, the recording step (call 32) named no failing test, and the full `verify` passed
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, trigger not met: the recording step named a failing test (P2 call 45), the owner fixed it, and the full `verify` passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -17543,6 +17605,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -18003,6 +18066,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -18249,6 +18313,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -18416,6 +18481,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -18537,6 +18603,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -18671,6 +18738,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -18789,6 +18857,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -19010,6 +19079,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, the match is a grep for `createRequire`; no copied checkout was built
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -19117,6 +19187,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -19471,6 +19542,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, the scratch scripts counted tests and merges, and no long list of examples was sorted by hand
   - runner-machine-limits 2026-12-28: not exercised, no list of examples was sorted
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, a script chose the 5,574 sentences and the solver was asked about them at once; no list was sorted by hand
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, trigger not met: no list of examples was sorted; the matches are edit scripts
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -19573,6 +19645,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -19672,6 +19745,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -19771,6 +19845,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -19870,6 +19945,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -19969,6 +20045,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -20290,6 +20367,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -20384,6 +20462,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-208 Warn at a changed git scene file to record it before the commit
 
@@ -20539,6 +20618,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -20691,6 +20771,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-214 End the last building cluster with the landing and the closing text
 
@@ -20779,6 +20860,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-215 Send a warned owner's last cluster straight to the full verify
 
@@ -20910,6 +20992,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -20998,6 +21081,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-219 Tell the runner-git warning's reader to chain the full verify after the check
 
@@ -21243,6 +21327,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -21408,6 +21493,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -21536,6 +21622,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -21734,6 +21821,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, the solver was not changed; the count was, from the quoted pages
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, trigger not met: the solver was not changed; the match is a warning's text in an edit script
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -21833,6 +21921,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -22132,6 +22221,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -22198,6 +22288,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-241 Grep a message's old words before rewording it
 
@@ -22325,6 +22416,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, no owner was compacted
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, trigger not met: no owner was compacted
 
 ### OPT-243 Nudge a long scratch script to the background
 
@@ -22417,6 +22509,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -22428,7 +22521,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that edit a test file: whether they record it after a scoped check's warning, and whether the runner's gate still refuses a phase for a changed test with no current record
 - **Harm:** an owner that records its tests again after every scoped check, or runs a scoped check again only to clear the warning
 - **Probe:** `phase-owner: bash /test-doc-reads -- --write/` or `phase-owner: report /doc-reads record/`
-- **Status:** dormant (was trial)
+- **Status:** kept
 - **Runs:**
   - plan-run 2026-12-26: not exercised, the owners recorded their changed tests before the scoped checks, so the line had none of the change's own to name; the gate after P2 passed
   - hygiene-dead-exports-2 2026-12-26: not exercised, probe matched nothing
@@ -22479,6 +22572,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, the owner recorded its two edited tests (call 28) with no scoped check before, and no gate refused the phase
   - runner-machine-limits 2026-12-28: not exercised, the owners recorded their changed tests before the scoped checks, which gave no warning
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, the owner recorded the changed test (call 32) before the scoped check, which gave no warning
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: helped, the `--lints` run (P2 call 57) warned that `edit-advice.test.ts` had no current record, the next call recorded it with `--since main`, and the gate refused nothing
 
 ### OPT-246 Copy the next cluster's declarations into the handoff
 
@@ -22575,6 +22669,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-248 Warn before npm writes through a linked node_modules
 
@@ -22634,6 +22729,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-249 End a cut test footer with the count and one rerun of every failing file
 
@@ -22691,6 +22787,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-250 Warn an install in a scratch tree that the run worktree lacks the package too
 
@@ -22748,6 +22845,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-251 Say at a leaf's start that the baseline stopped early
 
@@ -22805,6 +22903,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, no leaves, and `npm-ci.mjs` was only named in a listing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -22859,6 +22958,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, no baseline stopped at `tsc`
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-253 Time both sides of a pair at the same moment
 
@@ -22912,6 +23012,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -22963,6 +23064,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -23014,6 +23116,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-256 Say at a full verify that the truth check has not run on this solver
 
@@ -23095,6 +23198,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, no baseline stopped at `tsc`
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -23145,6 +23249,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-259 Nudge a recording of every test to the background
 
@@ -23192,6 +23297,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, the match is a commit message; the one direct recording named its two files
   - runner-machine-limits 2026-12-28: not exercised, no recording of every test; P2b's 123 files were named through `xargs`
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, no recording of every test ran; P2's one `--write` with no file tested the new refusal and exited 2
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -23235,6 +23341,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-261 Read engine-diff before the other long checks start
 
@@ -23278,6 +23385,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, `engine-diff` (call 34) showed 0 differences, and nothing was taken back
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, trigger not met: no `engine-diff` ran; the match is text in an edit script
 
 ### OPT-262 Warn when a call writes a git commit into a script
 
@@ -23317,6 +23425,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-263 Have a one-off script check its own setup first
 
@@ -23378,6 +23487,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-265 Bound a stress run by the last run's pace
 
@@ -23416,6 +23526,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-266 Print one section of any page with outline --section
 
@@ -23454,6 +23565,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
 
@@ -23523,6 +23635,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, the second run of `marks-cost.ts` (call 27) measured changed code
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-269 Nudge a scratch script started behind &
 
@@ -23557,6 +23670,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-270 Have a claim's writer read it back against its sentence
 
@@ -23614,6 +23728,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-272 Take a fixed fault's workaround out of the stories that cite it
 
@@ -23646,6 +23761,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-273 Start a scratch search or solver at its smallest size
 
@@ -23677,6 +23793,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-274 Join unit-worktree add to what follows with && and start the leaf later
 
@@ -23707,6 +23824,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-275 List the old words a forms retie leaves behind
 
@@ -23735,6 +23853,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-276 Say how to stop a call moved to the background
 
@@ -23763,6 +23882,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, the owner let the moved call finish, since it wanted the result
   - runner-machine-limits 2026-12-28: not exercised, 2 `diagnose-background` fires, and neither owner stopped the call
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-277 Warn an edit of the closed roots to write the grammar sets again
 
@@ -23791,6 +23911,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-278 Try several planner goals at once, each with a time limit
 
@@ -23819,6 +23940,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-279 Measure first when a measurement can end the story
 
@@ -23847,6 +23969,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-280 Time each side of a comparison in fresh processes
 
@@ -23875,6 +23998,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-281 Count the claims not compared yet on one line of a check
 
@@ -23901,6 +24025,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-282 List the sentences with no claim without trying any
 
@@ -23927,6 +24052,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-283 Stamp the claims a reader's brief lists in one call
 
@@ -23953,6 +24079,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-284 Let a build time the claims with no pass kept
 
@@ -23979,6 +24106,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-285 Size a cluster with the tests its new refusals break
 
@@ -23990,7 +24118,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners whose cluster makes a shared function or a store command refuse more: whether the tests and scenes that skip a step are in the `--cluster` call, and whether the cluster still outgrows its size on tests it did not list
 - **Harm:** a cluster split or put off for tests that the new refusal does not break
 - **Probe:** `phase-owner: bash /outline -- --cluster[^;|]*\.test\.ts/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - claims-advanced 2026-12-27: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-25 2026-12-28: not exercised, probe matched nothing
@@ -24004,6 +24132,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, no shared function was made to refuse more
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, no shared function was made to refuse more
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: helped, C4 makes `test-doc-reads -- --write` refuse a call with no file, and P1's `outline --cluster` call (36) listed the two tests that broke or changed (`nudge-scratch-wait.test.ts`, `full-check-records.test.ts`); C4 grew the context by about 16k
 
 ### OPT-286 Name --unclaimed where grammar-rows --claims is described
 
@@ -24028,6 +24157,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-287 Deliver the idea-folder rules to an owner writing a sorted idea
 
@@ -24051,6 +24181,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-288 Have leaves print a shared brief with cat
 
@@ -24072,6 +24203,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-289 Put the facts every leaf opens first in a shared brief
 
@@ -24093,6 +24225,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-290 Warn an owner to give a kept cluster to a leaf
 
@@ -24112,6 +24245,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-291 Name the stored-hashes test in the pinned-lines warning
 
@@ -24131,6 +24265,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-292 verify --changed --lints names the tests that import the change
 
@@ -24148,6 +24283,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: no effect, the line named 9 tests in P1, of which the owner had already run 3, and no later call was seen to run it as given; in P2a the owner ran the whole scoped check instead. The full `verify` passed in both, so nothing was missed
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: no effect, the line named `edit-advice.test.ts` (P2 call 57); the owner did not run the command as given, and the test ran only through the recording that the next line asked for; the full `verify` passed
 
 ### OPT-293 BUILD_JOBS_AT_ONCE keeps a build to a few jobs at once
 
@@ -24165,6 +24301,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-294 Warn when an exit line is added to a guarded log
 
@@ -24182,6 +24319,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-295 Record and compare some tests with full-check --only
 
@@ -24198,6 +24336,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - cache-unread-marks 2026-12-28: no effect, the whole check ran for 20 min for an item about one test (call 30), with `--only` in the help just read (call 29); a later `--only` run (call 36) took 1 s
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-296 Warn to ask read-records about one test with --only
 
@@ -24213,6 +24352,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - runner-machine-limits 2026-12-28: not exercised, probe matched nothing
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
 
 ### OPT-297 Record what each build job reads as it runs
 
@@ -24226,3 +24366,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /build-last\.log/`
 - **Status:** trial
 - **Runs:**
+  - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
