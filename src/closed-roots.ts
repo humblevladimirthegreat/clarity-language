@@ -59,6 +59,8 @@ const CLOSED_ROWS = {
   // no intention on `/h/` (intention.md#plan): PLAN and DECISION are `/th/` stances
   map: { emoji: "🗺️", root: "ago" },
   check: { emoji: "✅", root: "oge" },
+  // *possibly* on `/h/` (scope-islands.md#scope-islands), which says of the whole sentence what MAY says
+  questionMark: { emoji: "❓", root: "oguge" },
   // no purpose on `/h/` (dependents.md#so-that): an aim is in a mind, so the purpose hinge is `/th/`
   goal: { emoji: "🥅", root: "ova" },
   // no NOT YET on `/h/` (already-still-yet.md#stage-of-change): it waits on an expectation, so it is `/th/`

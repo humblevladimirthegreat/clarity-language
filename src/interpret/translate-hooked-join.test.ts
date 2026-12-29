@@ -70,6 +70,12 @@ describe("translate: a closed `zual` bounded by a hook's landmark (row 92, hooke
     assert.equal(await ask([said, "zalazun vozuyel val er."], "zalazun vozuyel el blohahal."), "yes");
   });
 
+  it("nobody as far as I know is not nobody, and nobody is (hooked-joins.md#hooked-joins-endings)", async () => {
+    assert.equal(await ask(["zexam blohahal vowurol."], "zexal blohahal vowurol."), "unknown");
+    assert.equal(await ask(["zexam blohahal vowurol."], "zexam blohahal vowurol."), "yes");
+    assert.equal(await ask(["zexal blohahal vowurol."], "zexam blohahal vowurol."), "yes");
+  });
+
   it("an open hooked join, a SHARED kind after the landmark and items before the join have no row yet", () => {
     for (const text of ["zexuam blohahal vezuvel.", "zexual blohahal gogozel vezuvel."]) assert.deepEqual(left(text), ["noRow joinSeries:everythingBut"], text);
   });

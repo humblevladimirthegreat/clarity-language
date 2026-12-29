@@ -44,7 +44,9 @@ describe("solve: what a named thing's words claim", () => {
   it("a pointer adjective answers as the adjective it points back to (pronouns.md#resume-r)", async () => {
     const log = ["zazozon gugowul.", "zalazun gugowur."];
     assert.equal(await verdict(log, "zalazun gugowul."), "yes");
-    assert.equal(await verdict(log, "zalazun gugowur."), "yes");
+    // A question's own `-r` resumes the log's word, and read alone it says neither sense of its root.
+    assert.equal((await follows(said(...log), readQuestion(said(...log), "zalazun gugowur.", tables)[0]!, base)).verdict, "yes");
+    assert.equal(await verdict(log, "zalazun gugowur."), "unknown");
   });
 
   it("a /ɡ/ word on a named subject is its property: tired Azozon sleeps like a dog (longer-chains.md)", async () => {

@@ -238,9 +238,9 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
   }
   const by = holderOver(tr, reading, frames, ctx);
   if (!by) {
-    const now = inner || !only(frames, []) ? undefined : unclaimedNow(tr, reading.claim, ctx);
-    if (now) tr.holders.set(now, "a snapshot nobody claims");
-    return now ? { kind: "view", holder: now } : inner;
+    const now = inner || !only(frames, ["universal", "universalToo"]) ? undefined : unclaimedNow(tr, reading.claim, ctx);
+    if (now) tr.holders.set(now.holder, now.says);
+    return now ? { kind: "view", holder: now.holder } : inner;
   }
   if ("reason" in by) return by;
   const left = heldChannel(tr, frames, by.channel, ctx);

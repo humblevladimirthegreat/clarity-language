@@ -108,6 +108,26 @@ describe("the ending picks the sense of a noun and of an adjective (word-endings
     ]);
   });
 
+  it("a word on -r with nothing before it says one of the two senses, and not which", async () => {
+    await answers([
+      ["zazozon vuvuvur.", "zazozon vuvuvul.", "unknown"],
+      ["zazozon vuvuvur.", "zazozon vuvuvum.", "unknown"],
+      ["zazozon vuvuvur.", "zazozon vuvuvur.", "yes"],
+      ["zazozon gebayor.", "zazozon gebayol.", "unknown"],
+      ["zazozon gebayor.", "zazozon gebayom.", "unknown"],
+      ["zazozon vuvuvur vul.", "zazozon vuvuvul.", "unknown"],
+      ["zalazun gebayol. zazozon gebayor.", "zazozon gebayol.", "yes"],
+    ]);
+  });
+
+  it("a verb fused with a hook keeps its left word's sense, whatever the hook's ending (hook-compounds.md#hook-compounds)", async () => {
+    await answers([
+      ["zazozon vezuyolul dohahal.", "zazozon vezuyomul dohahal.", "unknown"],
+      ["zazozon vezuyolul dohahal.", "zazozon vezuyolum dohahal.", "unknown"],
+      ["zazozon vezuyomul dohahal.", "zazozon vezuyomul dohahal.", "yes"],
+    ]);
+  });
+
   it("a set and a condition take in the sense they name alone", async () => {
     await answers([
       ["zual godozel vezuvel. zazozon godozem.", "zazozon vezuvel.", "unknown"],

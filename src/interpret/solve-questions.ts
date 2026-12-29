@@ -28,9 +28,9 @@ import { type MemberRule, anyOneOf, bodyOf, itemCount, itemRules, itemShapes, ke
  * itself; a claim is read as one reading's.
  */
 export function normalQuestion<Q extends Reading | Claim>(question: Q): Q {
-  if ("claim" in question) return normalize([question])[0] as Q;
+  if ("claim" in question) return normalize([question], { solver: true })[0] as Q;
   const holder: Reading = { id: "?", source: undefined as never, frames: [], order: [], unordered: [], claim: question, links: [], unread: [] };
-  return normalize([holder])[0]!.claim as Q;
+  return normalize([holder], { solver: true })[0]!.claim as Q;
 }
 
 /** What starts every id of a question and of what is nested in it: no text of a log has such a name. */

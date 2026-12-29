@@ -636,6 +636,8 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       return t !== undefined && sameNumberWord(query.word, t);
     }
     case "list":
+      // A set that a hook bounds and no item names (`zexal blohahal`, *nobody at the house*) is closed only where it is
+      // said so: *nobody, as far as I know* (`zexam`) lets in someone (hooked-joins.md#hooked-joins-endings).
       return (
         tryIn(
           state,
@@ -644,6 +646,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
             target.values["series"] === query.values["series"] &&
             target.members.length === query.members.length &&
             (target.values["ending"] === ENDING.resume) === (query.values["ending"] === ENDING.resume) &&
+            (query.members.length > 0 || query.values["ending"] !== ENDING.concrete || target.values["ending"] === ENDING.concrete) &&
             sameRank(query, target) &&
             sameBound(query, target, state, at) &&
             query.members.every((m, i) => termMatch(m, target.members[i]!, state, `${at}/${i}`)) &&

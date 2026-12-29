@@ -274,7 +274,7 @@ function reread(log: Log, entries: LogEntry[], lastCount: number, parsed: ParseR
   const speakers = inWindow.flatMap((e, i) => Array<string>(counts[i]!).fill(e.speaker));
   const parse = saidBy(transcript(inWindow), parsed, speakers, tables, log.options.parse);
   const read = readParse(parse, { tables, text: log.options.text ?? "t" });
-  const readings = log.options.asWritten ? read : normalize(read);
+  const readings = log.options.asWritten ? read : normalize(read, { solver: true });
   const index = sentenceIndex(parse);
   const at = (r: Reading): number => index.get(`${r.source.utterance}.${r.source.body}`) ?? -1;
   nameSpeakers(readings, readings, (r) => speakers[at(r)]);
@@ -389,7 +389,7 @@ export function readQuestion(log: Log, text: string, tables: ClassifyTables, opt
     ownEdge(parse, index, before, reading);
     suppositionLink(log, reading);
   }
-  const out = log.options.asWritten ? question : normalize(question);
+  const out = log.options.asWritten ? question : normalize(question, { solver: true });
   nameSpeakers(out, readings, (r) => speakers[index.get(`${r.source.utterance}.${r.source.body}`) ?? -1]);
   return out;
 }

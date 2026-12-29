@@ -92,7 +92,7 @@ export function writeSnapshot(name: string, data: unknown): string {
 export function walkAccounting(tables: ClassifyTables, view?: PageView): Walk {
   const walk: Walk = { kept: 0, silent: [], threw: [], unnamed: [], left: [], whole: [] };
   forEachExample(tables, (file, example) => {
-    const readings = normalize(example.readings);
+    const readings = normalize(example.readings, { solver: true });
     let t: ReturnType<typeof translate>;
     try {
       t = translate({ readings }, { lexicon: tables });

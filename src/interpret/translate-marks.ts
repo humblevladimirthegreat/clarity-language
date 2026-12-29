@@ -32,6 +32,7 @@
 import { frontText, HOSTED } from "../forms/leaf-front.js";
 import { hookVowelsText } from "../forms/hook-members.js";
 import { memberText } from "../forms/set-jobs.js";
+import { CLOSED } from "../closed-roots.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { rowOf } from "./classes.js";
@@ -165,9 +166,18 @@ const BOOKMARK = ":as-of.bookmark";
 /** Whether a detail is an as-of pair whose snapshot, over the whole clause, nobody claims (`hunom`). */
 const unclaimed = (d: Detail): boolean => d.key.endsWith(BOOKMARK) && d.words[0]!.pos === ROLE.adverb;
 
+/** The view and the mark of a claim that *possibly* covers. */
+export const POSSIBLE = "possible";
+
+/** Whether an adverb is *possibly* (`hogugem`, scope-islands.md#scope-islands), which says that the claim may be so and not that it is. */
+const possibly = (d: Detail): boolean => d.key === "unit:adverb" && d.values["root"] === CLOSED.questionMark && d.values["ending"] === ENDING.abstract;
+
+/** A claim's details, and those that each verb of its list takes (`vowurol veruvol val hogugem`, list-structure.md#a-word-for-the-whole-list). */
+const wholeDetails = (claim: Claim): Detail[] => [...claim.details, ...(claim.verb?.kind === "list" ? (claim.verb.sharedDetails ?? []) : [])];
+
 /** The marks of a claim's as-of pairs, resumed ones through the snapshot they take. */
 function asOfMarks(claim: Claim, text: (t: Term) => string): string[] {
-  return claim.details.flatMap((d) => {
+  return wholeDetails(claim).flatMap((d) => {
     if (!d.hosted || !(d.key.endsWith(LEDGER) || d.key.endsWith(BOOKMARK))) return [];
     const snapshot = text(throughAntecedent(d.hosted));
     return [`asof(${snapshot})`, ...(unclaimed(d) ? [`would(${snapshot})`] : [])];
@@ -177,20 +187,22 @@ function asOfMarks(claim: Claim, text: (t: Term) => string): string[] {
 /**
  * The view a claim measured from a snapshot nobody claims is held in, `would(H)` (as-of.md#as-of: "a placeholder you are
  * not claiming"), as an imagined scene is held in its own: *would be sitting* says nothing of now, so a plain denial
- * leaves it be and no rule about sitting takes it. Undefined for any other claim.
+ * leaves it be and no rule about sitting takes it. What *possibly* covers is held in a view of its own (`possible`) for the
+ * same reasons. Undefined for any other claim.
  */
-export function unclaimedNow(tr: Translator, claim: Claim, ctx: Ctx): string | undefined {
-  const hosted = claim.details.find(unclaimed)?.hosted;
-  return hosted && `would(${tr.term(throughAntecedent(hosted), frontText(HOSTED), { ...ctx, asserted: false })})`;
+export function unclaimedNow(tr: Translator, claim: Claim, ctx: Ctx): { holder: string; says: string } | undefined {
+  if (wholeDetails(claim).some(possibly)) return { holder: POSSIBLE, says: "what may be so" };
+  const hosted = wholeDetails(claim).find(unclaimed)?.hosted;
+  return hosted && { holder: `would(${tr.term(throughAntecedent(hosted), frontText(HOSTED), { ...ctx, asserted: false })})`, says: "a snapshot nobody claims" };
 }
 
 /**
- * Whether a statement's mark keeps an atom of it from a question that lacks the mark: `would(H)` any atom, since nobody
- * claims it of now, and `asof(H)` one that is no plain claim (`residue(T)`, `want(H, T)`), since its word is measured
+ * Whether a statement's mark keeps an atom of it from a question that lacks the mark: `would(H)` and `possible` any atom,
+ * since nobody claims it, and `asof(H)` one that is no plain claim (`residue(T)`, `want(H, T)`), since its word is measured
  * from that snapshot and the question's from now. A `gist` keeps the same atoms, a hinge's link among them, from a
  * question on the whole; the two sentences it links are claimed all the same.
  */
-export const shifts = (mark: string, plain: boolean): boolean => mark.startsWith("would(") || (!plain && (mark.startsWith("asof(") || isGist(mark)));
+export const shifts = (mark: string, plain: boolean): boolean => mark.startsWith("would(") || mark === POSSIBLE || (!plain && (mark.startsWith("asof(") || isGist(mark)));
 
 /** What a channel says of how you know: which one it is, and how strong the evidence is. */
 const channelMarks = (f: Frame): (string | undefined)[] => {
@@ -254,6 +266,7 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     cause && (hinged ? "mechanism" : cause.hosted && `make(${text(cause.hosted)})`),
     ...degrees.map((d) => `degree(${d.values["degree"]!.toLowerCase()})`),
     mention?.ending && `mention(${mention.ending.toLowerCase()})`,
+    wholeDetails(reading.claim).some(possibly) ? POSSIBLE : undefined,
     ...asOfMarks(reading.claim, text),
     again && `involving(${again.of.kind === "thing" && (!again.of.named || isNameInstance(again.of)) ? thingKind(tr, again.of) : text(again.of)})`,
     ...people,

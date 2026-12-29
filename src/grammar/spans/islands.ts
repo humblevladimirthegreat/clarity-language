@@ -396,6 +396,10 @@ export const grammar = {
   },
   claimedPages: ["scope-islands.md"],
   claims: [
+    { cite: { anchor: "scope-islands.md#scope-islands", quote: "A binder is one of two kinds, a scope-taking word (a word, like *possibly*, that applies to what it reaches) or a join:" }, given: "zazozon hogugem ….", notFollows: "zazozon ….", answer: "unknown", yesFrom: "zazozon ….", fill: [{ roles: ["verb"], root: "owuro", endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "scope-islands.md#scope-islands", quote: "A binder is one of two kinds, a scope-taking word (a word, like *possibly*, that applies to what it reaches) or a join:" }, works: "zazozon { … dodozel } vayebel.", fill: [{ group: "hWord" }], leftOut: ["numberResumeUnbound", "bareRestrictor", "asOfIntroduceBound", "asOfResumeUnbound", "resumeSenseName", "missingLandmark"] },
+    { cite: { anchor: "scope-islands.md#scope-islands", quote: "A binder is one of two kinds, a scope-taking word (a word, like *possibly*, that applies to what it reaches) or a join:" }, works: "zazozon { zalazun … } zam vowurol.", fill: [{ group: "joinWord", as: "subject" }] },
+    { cite: { anchor: "scope-islands.md#scope-islands", quote: "A binder is one of two kinds, a scope-taking word (a word, like *possibly*, that applies to what it reaches) or a join:" }, refused: "zazozon { dodozel … } vayebel.", by: "islandBinder", fill: [{ group: "adjective", as: "adjective" }] },
     { cite: { anchor: "scope-islands.md#scope-islands", quote: "Here `hogugem` reaches only *a red dog*, not the seeing." }, refused: "zazozon { hogugem dodozel gerulol … }.", by: "islandOneSlot", fill: [{ group: "verb" }] },
     { cite: { anchor: "scope-islands.md#scope-islands", quote: "Here `hogugem` reaches only *a red dog*, not the seeing." }, refused: "zazozon hogugem { dodozel gerulol } ….", by: "islandBinder", fill: [{ group: "verb" }] },
     { cite: { anchor: "scope-islands.md#scope-islands", quote: "Here `hogugem` reaches only *a red dog*, not the seeing." }, works: "zazozon { hogugem dodozel gerulol } ….", fill: [{ group: "verb" }] },

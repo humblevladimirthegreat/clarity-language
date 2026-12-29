@@ -195,3 +195,12 @@ describe("marks: what a say goes against (permission-consent.md#say-words)", () 
     assert.deepEqual(left(say), []);
   });
 });
+
+it("what possibly covers is not claimed, and leaves a denial be (scope-islands.md#scope-islands)", async () => {
+  await check("zazozon hogugem vowurol.", { "zazozon vowurol.": "unknown", "zazozon hogugem vowurol.": "yes", "zazozon vowurol hogugem.": "yes", "zazozon vowurol vul.": "unknown" });
+  await check("zazozon hogugem vowurol vul.", { "zazozon vowurol.": "unknown", "zazozon vowurol vul.": "unknown" });
+  await check("zual gogozel hogugem vowurol. zazozon gogozel.", { "zazozon vowurol.": "unknown", "zual gogozel hogugem vowurol.": "yes" });
+  await check("zazozon vowurol veruvol val hogugem.", { "zazozon vowurol hogugem.": "yes", "zazozon vowurol.": "unknown" });
+  await check("zazozon hogugem godozel. zual godozel vowurol.", { "zazozon godozel.": "unknown", "zazozon vowurol.": "unknown" });
+  for (const said of ["zazozon hogugem vowurol.", "zual gogozel hogugem vowurol. zazozon gogozel."]) assert.equal(await clashed(`${said} zazozon vowurol vul.`), false, said);
+});

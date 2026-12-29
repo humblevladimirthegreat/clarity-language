@@ -34,6 +34,7 @@ import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Fram
 import { dropAsides } from "./translate-aside.js";
 import { fillStandIns } from "./translate-next-sentence.js";
 import { askedWe, isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
+import { unsolved } from "./solver-form.js";
 import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
@@ -51,7 +52,7 @@ import { type Filler, fillers, nobody, noteFiller, onlyFiller, shutOut, unnamed,
 import { answeredTurns, withDoer } from "./translate-answers.js";
 import { personTerms } from "./read-reply.js";
 import { deniedMemberRows, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, relatesMembers } from "./translate-members.js";
-import { gradeOf, timeRules } from "./translate-marks.js";
+import { gradeOf, POSSIBLE, timeRules } from "./translate-marks.js";
 import { bringsClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastHeads, recastListed } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
@@ -783,6 +784,8 @@ export class Translator {
     for (const d of reading.claim.details) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
     // Row 75: a denied landmark the claim's denial does not take (`hedam` *between*, `habam` *before*); as a plain list
     // it would say the opposite.
+    const unread = unsolved(reading.claim);
+    if (unread) return { construction: unread.construction, key: unread.key, reason: "noRow" };
     const landmark = undeniedLandmark(reading.claim);
     if (landmark) return noJoinRow(`joinSeries:${landmark.values["series"]}`);
     return undefined;
@@ -1083,7 +1086,9 @@ export class Translator {
    */
   verbJoin(reading: Reading, claim: Claim, frames: Frames, ctx: Ctx): { heads: { text: string; claim: Claim; unasked?: true; body?: Literal[] }[]; verbs: true; paired?: true } | undefined {
     const v = claim.verb;
-    if (v?.kind !== "list" || !memberList(v) || !bareFrames(frames, ctx)) return undefined;
+    // What *possibly* covers may be so of each verb, so each verb's claim is held in the word's view.
+    const { wrap, ...unwrapped } = ctx;
+    if (v?.kind !== "list" || !memberList(v) || !bareFrames(frames, wrap?.kind === "view" && wrap.holder === POSSIBLE ? unwrapped : ctx)) return undefined;
     const shared = v.sharedDetails ?? [];
     const links = reading.links.filter((l) => l.kind === "verbShared");
     if (!shared.every((d) => d.key === "unit:adverb" && d.values["role"] === "distribute")) return undefined;

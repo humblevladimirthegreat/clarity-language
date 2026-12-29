@@ -291,8 +291,8 @@ holder.md#naming-a-holder,d611956b227c,agent,2026-12-29,"MAY itself takes no [so
 holder.md#naming-a-holder,e5326000deb0,agent,2026-12-27,"A [tag](tag-pronouns.md#naming-with-a-tag), a label word tha"
 holder.md#what-the-holder-covers,05f9e9224ebe,agent,2026-12-27,"Any other `/th/` stance, such as PLAN `thagom`, takes no nam"
 holder.md#what-the-holder-covers,5cd1f420c5fb,agent,2026-12-27,A clause joined on with an `/x/` [clause join](/joins#clause
-hook-compounds.md#hook-compounds,6948cbec5f9f,agent,2026-12-27,"The left word keeps its own ending inside the fused verb, so"
 hook-compounds.md#hook-compounds,8ccaa84b51bd,agent,2026-12-27,"`anal` *book* has a three-letter root, so *from a book* is a"
+hook-compounds.md#hook-compounds,96c5924df095,agent,2026-12-29,"The left word keeps its own ending inside the fused verb, so"
 hook-compounds.md#hook-compounds,c003914ecd6c,agent,2026-12-27,"The left word is the citation, with no role letter, because "
 hook-compounds.md#hook-compounds,ddc835aaf41f,agent,2026-12-27,There's no `x` in the middle of the word.
 hook-compounds.md#hook-compounds,e49440f15535,agent,2026-12-25,The dictionary lists the fused word the same way (`owurolul`
@@ -684,6 +684,7 @@ scope-islands.md#scope-islands,392be69d0d6b,agent,2026-12-27,"Here only *not sma
 scope-islands.md#scope-islands,7cb158a6870d,agent,2026-12-27,- Empty `{ }` has no reading.
 scope-islands.md#scope-islands,9c23acd22fdb,agent,2026-12-27,"Here `hogugem` reaches only *a red dog*, not the seeing."
 scope-islands.md#scope-islands,9eafe30d9d29,agent,2026-12-27,"`zal` is inside, so it joins only what the island holds, and"
+scope-islands.md#scope-islands,dbc67cf4faf3,agent,2026-12-29,"A binder is one of two kinds, a scope-taking word (a word, l"
 sentence-linkers.md#continue-x-overview,07e7983df9ae,agent,2026-12-25,"Join the clauses in one sentence with `xel`, `xem` or `xen` "
 sentence-linkers.md#continue-x-overview,e0a7e6e81054,agent,2026-12-25,Any other content word under `/x/` is a topic word: it names
 sentence-linkers.md#continue-x-overview,e4c14249f44a,agent,2026-12-25,The `e`{data-form=parser.JOIN_SERIES.orExactlyOne} joins `xe
@@ -738,6 +739,7 @@ special-values.md#special-referential,33dbde70edd2,agent,2026-12-27,`gruwul` is 
 special-values.md#special-values,9c703e2ffd8a,agent,2026-12-27,"A date, `roe`, takes no digitless exponent, so `groewal` is "
 special-values.md#the-umpteenth-place-toward-the-end-or-the-start,b4c69dc9bc74,agent,2026-12-27,A digitless exponent ends its number: no `ye` comes after it
 special-values.md#the-umpteenth-place-toward-the-end-or-the-start,beb0b5f09ff3,agent,2026-12-25,"On `/v/`, `/h/`, `/y/`, and `/x/`, hyperbole works the same "
+special-values.md#zero-exponent,754520674629,agent,2026-12-29,"The second is the stronger statement: an absolute zero, a to"
 special-values.md#zero-exponent,7bb146b6c794,agent,2026-12-27,"On a noun or `/ɡ/` that digit does another job, and `0` has "
 speech-moves.md#act-word-order,44865fc1fa2f,agent,2026-12-25,"An act word with another ending, which you'll meet later, ta"
 speech-moves.md#continue-x,f8661dea6341,agent,2026-12-27,An `/x/` word **continues** the speech move you already star
