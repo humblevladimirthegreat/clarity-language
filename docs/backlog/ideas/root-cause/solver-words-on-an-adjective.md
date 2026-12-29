@@ -21,3 +21,5 @@ One table says, for each kind of word that can stand on an adjective, whether th
 ## Open questions
 
 1. **Does it take in the words on a restrictor and a hinge too?** *Sort of*, *almost* and the degree words have their own path (`hedgeOf`, `marginOf`). Options: (a) adjectives alone; (b) every word a `/w/` can grade. **Recommendation:** (a), since the others already share one reader of their own (medium).
+
+2. **Which open stories would it trim?** On 2026-12-29 no open story or epic but `solver-unread-sentences-2026-12-28` names `noRow slot:adj` or one of the functions above, and that story has no such item left. **Recommendation:** build it apart from any story, before the next kind of word is read (medium).
