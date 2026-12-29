@@ -1,53 +1,58 @@
 # Handoff: runner-changes-anywhere
 
-**Status:** IN PROGRESS, 2026-12-29, phase 1 (map).
-**Landable cut:** none (no cluster is built yet).
+**Status:** IN PROGRESS, 2026-12-29, phase 1 done: the map and C1.
+**Landable cut:** C1: D2a holds through it; its commit is in the runner's clone and not pushed.
 
-Two repositories. **The runner's part** is built in a clone of `https://github.com/humblevladimirthegreat/story-runner.git`, on the branch `ageben/runner-changes-anywhere`; paths that start with `src/`, `docs/`, `agents/` or `samples/` below are that clone's. **The project's part** is on this branch. Until the clone holds a change, the installed copy in this checkout is the same commit (`eeeef652d1`), so it can be read there and never edited.
+Two repositories. **The runner's part** is on the branch `ageben/runner-changes-anywhere` of the runner's clone, in the worktree `/home/node/.local/state/story-runner/worktrees/ageben-runner-changes-anywhere` (called **W** below; paths that start with `src/`, `docs/`, `agents/` or `samples/` are W's where this page says *in W*). **The project's part** is on this branch. Never edit the installed copy in `.runner/node_modules/`.
+
+Work in W with `( cd W && … )`. Its checks: `npm run -s typecheck` (9 s), `npm test -- src/FILE.test.ts` (1 s for a small one), `npm run -s lint` (19 s), and all tests with `npm test` (2 min 17 s, 2,675 pass at C1). At each phase's end, write `git -C W bundle create <this checkout>/tmp/state/story-runner.bundle origin/main..ageben/runner-changes-anywhere`: W is in the container's own layer, so a rebuild of the container would lose its commits.
 
 ## Work map
 
-- D1 (a story with the target gets two worktrees; a machine with no clone is refused): C2.
-- D2a (the setting that names the clone, and the settings page): C1. D2b (the dev container's lasting clone and login): C6.
-- D3 (a rehearsal from an install of the run worktree's own, on a copy of the store; a test with two versions): C2.
-- D4 (the hook that refuses an edit of the installed runner): C1.
-- D5 (the landing's order, stopped after each step and gone on with): C3.
-- D6 (the merge leaves the pin alone, and the update is asked for after it): C4.
-- D7 (two projects land one after the other): C3.
-- D8 (the runner's own checks hold a landing): C4.
-- D9 (a refused push stops the story and keeps its work): C3.
-- D10 (a new setting has a default; an older settings file is kept in a test): C4.
-- D11 (optimizations and the ledger, between the two repositories): C5.
-- D12 (a real change landed this way: the follow-up on a landing that failed after its merge): C6.
-- D13 (`npm run verify -- --changed` passes): C6.
+- D1 (a story with the target gets two worktrees; a machine with no clone is refused): C3.
+- D2a (the setting that names the clone, and the settings page): C1, done. D2b (the dev container's lasting clone and login): C7.
+- D3 (a rehearsal from an install of the run worktree's own, on a copy of the store; a test with two versions): C3.
+- D4 (the hook that refuses an edit of the installed runner): C2.
+- D5 (the landing's order, stopped after each step and gone on with): C4.
+- D6 (the merge leaves the pin alone, and the update is asked for after it): C5.
+- D7 (two projects land one after the other): C4.
+- D8 (the runner's own checks hold a landing): C5.
+- D9 (a refused push stops the story and keeps its work): C4.
+- D10 (a new setting has a default; an older settings file is kept in a test): C5.
+- D11 (optimizations and the ledger, between the two repositories): C6.
+- D12 (a real change landed this way: the follow-up on a landing that failed after its merge): C7.
+- D13 (`npm run verify -- --changed` passes): C7.
 
 Clusters, each with its size by `outline --cluster`:
 
-- C1 (D2a, D4), about 76k: landable.
-- C2 (D1, D3), about 177k: not landable (a story with the target would have no landing for its runner branch until C3).
-- C3 (D5, D7, D9), about 170k: not landable (the update after the merge is C4's, so a landed change would never be asked for).
-- C4 (D6, D8, D10), about 100k: landable.
-- C5 (D11), about 101k: landable.
-- C6 (D2b, D12, D13), about 45k: landable.
+- C1 (D2a), done: landable.
+- C2 (D4), about 50k: landable.
+- C3 (D1, D3), about 177k: not landable (a story with the target would have no landing for its runner branch until C4).
+- C4 (D5, D7, D9), about 170k: not landable (the update after the merge is C5's, so a landed change would never be asked for).
+- C5 (D6, D8, D10), about 100k: landable.
+- C6 (D11), about 101k: landable.
+- C7 (D2b, D12, D13), about 45k: landable.
 
-Forecast: 5 phases (C1 with the map; C2; C3; C4 and C5; C6). Project files the story changes: `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`, `docs/meta/code-layout.md`, `docs/meta/optimization-ledger.md`, `docs/meta/procedures/`, `docs/backlog/follow-ups.md`, `AGENTS.md`, `.runner/rules/optimizations.md`.
+Forecast: 5 phases (C1 with the map; C2 and C3; C4; C5 and C6; C7). Project files the story changes: `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`, `docs/meta/code-layout.md`, `docs/meta/optimization-ledger.md`, `docs/meta/procedures/`, `docs/backlog/follow-ups.md`, `AGENTS.md`, `.runner/rules/optimizations.md`.
 
 ## Done items that hold
 
-None yet.
+- D2a: `src/lib/runner-clone.test.ts` in W, phase 1. The clone is `/home/node/.local/state/story-runner/clone`, and `runner-clone.json` beside it names it. The settings page says so under *The clone to change it in*; C7 adds what the dev container does.
 
 ## Closed files
 
-None yet.
+None of this checkout's. In W, without backticks since the handoff check looks each path up in this checkout: runner-clone.ts, runner-clone.test.ts and machine-folder.ts, all under src/lib.
 
 ## Clusters left
 
-1. C1 (D2a, D4), in the clone: the machine's setting for the clone (`src/lib/machine-folder.ts`), a hook `deny-installed-edit` with its rule in `src/hooks/bash.mjs`, `src/hooks/bash-denials.mjs` and `hooks.json`, `docs/project-settings.md` and `docs/slots.md`.
-2. C2 (D1, D3), in the clone: `target` in `storyFileSchema` (`src/lib/backlog-files.ts`, lines 31 to 105) and `docs/backlog.md`; the second worktree beside `makeWorktree` (`src/lib/run-queue-procs.ts`, 596 to 612); an install of the run worktree's own in place of the link that `seedWorktree` makes (`src/lib/seed-worktree.ts`); the prompt's sentence (`buildPrompt`, `src/conduct.ts`, 347 to 391); clean-up in `src/lib/worktree-gc.ts` and the doctor (`src/lib/backlog-doctor.ts`); the rehearsal command.
-3. C3 (D5, D7, D9), in the clone: one new module that lands a runner branch, called by the runner's merge (`merge` and `mergeCommit`, `src/lib/run-queue-phases.ts`, 696 to 980) and by a session build's landing (`mergeClaim`, `src/lib/run-story-land.ts`, 465 to 528); its step in `JOURNAL_STEPS` (`src/lib/backlog-schemas.ts`, 193 to 202) and its place in `src/lib/story-states.json`; `docs/queues.md`.
-4. C4 (D6, D8, D10), in the clone: `askUpdate` after the merge (`src/lib/runner-update.ts`), the check that no file names a project (`src/lints/`), the older settings file, the samples.
-5. C5 (D11): in the clone `src/optimize.ts`, `src/optimization-ledger.ts`, `docs/optimizations.md`, `agents/retro.md`, `agents/optimization-applier.md` and a ledger of the runner's own; here `docs/meta/optimization-ledger.md` and `.runner/rules/optimizations.md`.
-6. C6 (D2b, D12, D13): `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`, `docs/meta/code-layout.md`, `AGENTS.md`, `docs/backlog/follow-ups.md`; in the clone the follow-up's fix (`land` and `finishLanding`, `src/lib/run-story-land.ts`, 187 to 317), then both landings and the update; the story's close.
+All paths of C2 to C6 are W's unless said otherwise.
+
+1. C2 (D4): a hook that refuses an edit of the installed runner, by Edit, Write, MultiEdit or a Bash command, through a worktree's link too, and names the clone (`runnerClone`), or the setting when the machine names none. A file of its own under the hooks, its rule in `RULES` of the Bash hook and in `BASH_DENIALS`, and an entry under `Edit|Write|MultiEdit` in `hooks.json`. `writeTargets` of the hook `procedure-at-edit` (lines 279 to 289) finds redirects, `tee`, `sed -i` and `perl -i`, and `writesInline` (231) an inline script; `cp`, `mv`, `rm`, `ln`, `git -C <install>` and a relative path after a `cd` are not covered by it. `update`, `setup` and `npm ci --prefix .runner` still pass: test each. A run worktree with an install of its own (C3) is refused too, since the edit belongs in the runner's worktree.
+2. C3 (D1, D3): `target` in `storyFileSchema` (`backlog-files.ts`, 31 to 105) and the frontmatter table of the backlog page; the runner's worktree beside the one `makeWorktree` makes (`run-queue-procs.ts`, 596 to 612), its branch named `<project>/<id>`; an install of the run worktree's own in place of the link that `seedWorktree` makes (`seed-worktree.ts`, 14 to 38), refreshed when the runner's worktree changes; the prompt's sentence on which worktree is which (`buildPrompt`, `conduct.ts`, 347 to 391); clean-up (`worktree-gc.ts`, `backlog-doctor.ts`); the rehearsal command; the phase owner's agent file, whose rule on never pushing has to name the clone.
+3. C4 (D5, D7, D9): one new module that rebases, checks and pushes a runner branch under the clone's merge lock (`withMergeLock`, `runner-lock.ts`, 223 to 267, takes the root), called by the runner's merge (`merge` and `mergeCommit`, `run-queue-phases.ts`, 696 to 980) and by a session build's landing (`mergeClaim`, `run-story-land.ts`, 465 to 528); its step in `JOURNAL_STEPS` (`backlog-schemas.ts`, 193 to 202) and its place, event, rows and impossible pairs in `story-states.json`; the store's version raised with an upgrade step; the merge's section of the queue page.
+4. C5 (D6, D8, D10): `askUpdate` after the merge (`runner-update.ts`, 60 to 62) with a second story under way in its test; the check that no file names a project; the older settings file; the three samples and every recording as a landing's gate.
+5. C6 (D11): in W `optimize.ts`, `optimization-ledger.ts`, the optimizations page, the agents `retro` and `optimization-applier`, and a ledger of the runner's own; in this checkout `docs/meta/optimization-ledger.md` and `.runner/rules/optimizations.md`. Sort the entries by a script over their **Change:** paths, the old paths mapped to the runner's by Git's renames.
+6. C7 (D2b, D12, D13): in this checkout `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`, `docs/meta/code-layout.md`, `AGENTS.md` and `docs/backlog/follow-ups.md`; in W the follow-up's fix (`land` and `finishLanding`, `run-story-land.ts`, 187 to 317). Then the landings, the update (`npm run update -- <commit>`) and the story's close.
 
 ## Open files
 
@@ -59,7 +64,11 @@ None.
 - `machineLimits` (`src/lib/machine-folder.ts`) throws on a name it does not know in `limits.json`, so a new key there would break each project on an older version that shares the folder.
 - An update asked for while a story is under way waits for every one of them (`askUpdate`, made by `updateAtReload`), this story included.
 - `docs/meta/optimization-ledger.md` is 2.3 MB with about 300 entries, and its check looks each **Applied** commit up in Git (`gitHasCommit`), which the runner's repository does not have for an entry that moves.
-- Nothing yet checks that the runner's files name no project; `epics/separate-runner.md#changes` asks for it.
+- `runner-script-names.test.ts` in W fails on runner code that writes out one of this repo's settings or names a script of it. Nothing checks for the project's name itself, nor in the pages; `separate-runner.md#changes` asks for it.
+- From C1, in W: `export type RunnerClone = { clone: string } | { refusal: string }` and `export function runnerClone(machine: string, env: NodeJS.ProcessEnv = process.env): RunnerClone` (`runner-clone.ts`; `machine` is what `machineFolder(mainRoot)` gives; a malformed file throws); `export const CLONE_FILE = "runner-clone.json"`; `export function folderPath(set: string, what: string, env?: NodeJS.ProcessEnv): string` (`machine-folder.ts`). A hook may import both under plain `node`.
+- A hook's rule is `export function rule(input): { deny: string } | null`, and its file ends with `if (process.argv[1] === fileURLToPath(import.meta.url)) runRules([["<name>", rule]], { exit2: true })` (`guard-worktree-cd.mjs` is a small example).
+- The pages in W write its own paths as `runner/src/…`, and a section takes an `<a id>` line.
+- In W, `npm ci` leaves the install script of `esbuild` unrun, and all tests pass without it.
 
 ## Decisions settled
 
