@@ -114,6 +114,7 @@
     "lint:cheat-sheet-print": "tsx scripts/lint-cheat-sheet-print.ts",
     "outline": "tsx scripts/outline.ts",
     "procedure": ".runner/node_modules/.bin/story-runner procedure",
+    "rehearse": ".runner/node_modules/.bin/story-runner rehearse",
     "land": ".runner/node_modules/.bin/story-runner land",
     "optimize": ".runner/node_modules/.bin/story-runner optimize",
     "optimization-ledger": ".runner/node_modules/.bin/story-runner optimization-ledger",
