@@ -5,7 +5,8 @@
     "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
   },
   "mounts": [
-    "source=clarity-language-claude-home,target=/home/node/.claude,type=volume"
+    "source=clarity-language-claude-home,target=/home/node/.claude,type=volume",
+    "source=clarity-language-story-runner,target=/home/node/.local/state/story-runner,type=volume"
   ],
   "runArgs": ["--add-host=host.docker.internal:host-gateway"],
   "containerEnv": {

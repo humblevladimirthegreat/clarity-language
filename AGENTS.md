@@ -126,7 +126,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `model-providers.md` | One-shot model calls (`scripts/lib/models/`): the provider interface, `models.json`, tiers and aliases, prices, adding a provider, `npm run models`. |
 | `.runner/node_modules/story-runner/docs/model-words.md` | The words that name the model of an agent session of the queue runner: tiers and aliases, `modelOverrides`. |
 | `.runner/node_modules/story-runner/docs/run-recordings.md` | Recorded runs of the queue runner (`.runner/node_modules/story-runner/src/lib/run-recordings/`): the file format and its schema, events and acts, how a replay goes, marking a known fault, the scenes and what none covers, real runs from the store, `npm run record-runs`. |
-| `optimization-ledger.md` | Every optimization applied from a retro, its watch and status, and the open opportunities. |
+| `optimization-ledger.md` | Every optimization applied from a retro to this repo's own files, its watch and status, and the open opportunities. One that changed the queue runner is in the runner's repository. |
 | `TODO.md` (root) | The user's planned revisions. Agents read it and never edit it unasked. |
 
 ### Procedures (`docs/meta/procedures/`, and the queue runner's in `.runner/node_modules/story-runner/docs/`, not published)
