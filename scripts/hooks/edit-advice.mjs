@@ -207,10 +207,12 @@ export const WARNINGS = [
         return run?.script === "grammar-rows" && has("--claims") && has("--brief");
       }),
     text:
-      "claims-brief: before you start the reader of this brief, run `npm run claims` and `npm run claims -- --solver` until both pass, and write the " +
-      "brief again when a claim changed: a claim you change after the reader compared it goes to a reader again. Launch the reader as an `Explore` " +
-      "call with a `model` and `effort: low`, since a launch without them is refused. Two rounds at most, then settle what is left by " +
-      "`docs/meta/grammar-tables.md#claims-stamps`.",
+      "claims-brief: before you start the reader of this brief, try its sections alone until both pass: `npm run claims -- --only PAGE#ID…`, then " +
+      "the same with `--solver` (seconds, where a whole run takes minutes). Write the brief again when a claim changed: a claim you change after the " +
+      "reader compared it goes to a reader again. Launch the reader as an `Explore` call with a `model` and `effort: low`, since a launch without " +
+      "them is refused. Two rounds at most, then settle what is left by `docs/meta/grammar-tables.md#claims-stamps`. Once the claims and the engine " +
+      "code are final, run `npm run claims` and `npm run claims -- --solver` whole once, each to a log and in the background beside the next work, " +
+      "and read both logs before the full `verify`.",
   },
   {
     id: "grammar-sets",

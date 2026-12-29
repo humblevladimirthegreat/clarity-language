@@ -456,7 +456,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.deepEqual(warningsFor(call, new Set(["warning:backlog-data"]), command).keys, []);
   });
 
-  it("warns once a call that writes a claims brief to pass the claims before the reader starts", () => {
+  it("warns once a call that writes a claims brief to pass its sections' claims before the reader starts", () => {
     const key = "warning:claims-brief";
     const warned = (command: string, delivered = new Set<string>()): boolean =>
       warningsFor({ root: repoRoot, edits: [], runs: runNames(command) }, delivered, command).keys.includes(key);
@@ -466,7 +466,8 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     }
     for (const command of ["npm run grammar-rows -- --confirm-claims --brief tmp/scratch/brief", "npm run grammar-rows -- --claims clause.md", "npm run claims", "ls"]) assert.ok(!warned(command), command);
     const { text } = WARNINGS.find((rule: { id: string }) => rule.id === "claims-brief");
-    assert.match(text, /`npm run claims` and `npm run claims -- --solver` until both pass/);
+    assert.match(text, /`npm run claims -- --only PAGE#ID…`, then the same with `--solver`/);
+    assert.match(text, /`npm run claims` and `npm run claims -- --solver` whole once, each to a log and in the background/);
     assert.match(text, /an `Explore` call with a `model` and `effort: low`/);
   });
 
