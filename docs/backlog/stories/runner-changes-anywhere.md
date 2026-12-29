@@ -30,3 +30,14 @@ Its effort is `xhigh` because it lands in two repositories, and a mistake betwee
 - An optimization from a retro lands in the runner's repository when it changes the runner, with its entry in the runner's ledger, and in the project otherwise. The ledger's present entries are sorted between the two.
 - A real change to the runner, one of this repo's open follow-ups, has landed this way. The follow-up of 2026-12-29 on a landing that failed after its merge fits, since this story builds on that code.
 - `npm run verify -- --changed` passes.
+
+## Open decisions
+
+1. **Who pushes this story's change of the runner.** The Done item on a real change needs this story's change to be on the `main` of the runner's repository. The runner that lands such changes is what this story builds, and the pinned one can't, so this first time it is done by hand. The phase owner's file forbids an owner to fetch, rebase or push, while `docs/meta/code-layout.md#runner-edge` says that a story which changes the runner pushes it before the update, and names nobody. Until the push, do not rebuild the dev container: the runner's commits are in its own layer, with a copy in the run worktree's `tmp/state/story-runner.bundle`. After the story's merge, `npm run update -- <the landed commit>` moves the pin.
+   - (a) The owner of the next phase does it, for this story only: it fetches and rebases in the runner's worktree, runs `npm run check`, and pushes the branch to the runner's `main` once, never forced.
+   - (b) The user pushes. The next phase ends with the branch checked and the commands written out, and the story waits for the push before it closes.
+
+   **Class:** blocking, Process.
+   **Recommendation (medium):** (a). It is what `code-layout.md` describes, the landing's own order guards it, and a refused push stops the story with its work kept. (b) costs one more park, and is right if no agent should write to that repository's `main` by hand.
+
+   **User decision (2026-12-29):** (a). It is what `code-layout.md` describes, the landing's own order guards it, and a refused push stops the story with its work kept. (b) costs one more park, and is right if no agent should write to that repository's `main` by hand.
