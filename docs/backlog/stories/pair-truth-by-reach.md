@@ -11,7 +11,7 @@
     "engine"
   ],
   "kind": "root-cause",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Has the truth check work out what a sentence built from two rules should answer from what each rule's word reaches, stated once per word.
@@ -89,3 +89,5 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run round-trip -- --check`
 - `npm test`
 - `npm run verify -- --changed`
+
+**Audit:** moved to review: its `areas` name only `engine`, which owns none of the files it lists; `src/truth-check/` and `docs/meta/truth-check.md` are `tooling`'s by `.runner/project.json`, and the story rewrites how the count works there and adds a table to it, a major change by `backlog.md#areas`. Its kind rules and its effort hold.
