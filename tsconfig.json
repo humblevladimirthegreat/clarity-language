@@ -20,6 +20,6 @@
     "isolatedModules": true,
     "incremental": true
   },
-  "include": ["src/**/*.ts", "scripts/**/*.ts", ".runner/node_modules/story-runner/src/**/*.ts"],
-  "exclude": ["node_modules", "dist", ".runner/node_modules/story-runner/src/runner-ui"]
+  "include": ["src/**/*.ts", "scripts/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
 }

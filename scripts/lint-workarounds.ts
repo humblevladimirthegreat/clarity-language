@@ -19,7 +19,7 @@ defineCli({
 }).parse(process.argv.slice(2));
 
 /** The folders that hold our code, and the folders in them that hold none. */
-const CODE = ["src", "scripts", "runner/src", "docs/grammar/.vitepress"].map((dir) => `${dir}/**/*.{ts,mts,cts,js,mjs,cjs}`);
+const CODE = ["src", "scripts", "docs/grammar/.vitepress"].map((dir) => `${dir}/**/*.{ts,mts,cts,js,mjs,cjs}`);
 const NOT_OURS = /(^|\/)(node_modules|dist|cache|\.temp|generated)(\/|$)/;
 
 const read = (file: string): string => readFileSync(join(REPO_ROOT, file), "utf8");

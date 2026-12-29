@@ -20,11 +20,10 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.equal(new Set(WARNINGS.map((w: { id: string }) => w.id)).size, WARNINGS.length, "one id each");
   });
 
-  it("warns an edit of a test file or the runner's fake world to bound each test with --test-timeout", () => {
+  it("warns an edit of a test file to bound each test with --test-timeout", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "npm-test-file");
-    assert.ok(warning.applies(".runner/node_modules/story-runner/src/lib/run-queue-world.ts"));
-    assert.ok(warning.applies(".runner/node_modules/story-runner/src/run-queue.test.ts"));
-    assert.ok(!warning.applies(".runner/node_modules/story-runner/src/lib/run-queue-settings.ts"));
+    assert.ok(warning.applies("scripts/hooks/edit-advice.test.ts"));
+    assert.ok(!warning.applies("scripts/hooks/edit-advice.mjs"));
     assert.match(warning.text, /`timeout 300 npm test -- --test-timeout=20000 FILE…`/);
     assert.match(warning.text, /top-level `await` can outlast `--test-timeout`/);
     assert.match(warning.text, /stops a test at 60 s by default/);
@@ -33,9 +32,9 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
 
   it("warns an edit of a test file under src/ or scripts/ to record its doc reads before the commit", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "test-doc-reads");
-    assert.ok(warning.applies(".runner/node_modules/story-runner/src/hooks/procedure-at-edit.test.ts"));
+    assert.ok(warning.applies("scripts/hooks/edit-advice.test.ts"));
     assert.ok(warning.applies("src/grammar/expand-rows.test.ts"));
-    assert.ok(!warning.applies(".runner/node_modules/story-runner/src/hooks/procedure-at-edit.mjs"));
+    assert.ok(!warning.applies("scripts/hooks/edit-advice.mjs"));
     assert.ok(!warning.applies("docs/grammar/.vitepress/lib/a.test.ts"));
     assert.match(warning.text, /`npm run test-doc-reads -- --write FILE…`/);
   });
@@ -53,7 +52,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     }
   });
 
-  it("warns once a file outside runner/ that imports a runner module past its exports, by a heredoc too", () => {
+  it("warns once a file that imports a runner module past its exports, by a heredoc too", () => {
     const key = "warning:runner-exports";
     const due = (path: string, text: string, delivered = new Set<string>()): boolean =>
       dueOf({ root: repoRoot, edits: [path], runs: [] }, delivered, undefined, false, text, WARNINGS).keys.includes(key);
@@ -64,7 +63,6 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.ok(due(hook, `cat > ${hook} <<'EOF'\n${inner}\nEOF`), "a heredoc");
     assert.ok(due("scripts/a.ts", 'const x = await import("../.runner/node_modules/story-runner/src/lib/x.ts");'), "a dynamic import");
     assert.ok(!due(hook, 'import { commandsIn } from "../../.runner/node_modules/story-runner/src/exports/hooks.mjs";'), "an export");
-    assert.ok(!due(".runner/node_modules/story-runner/src/a.ts", inner), "inside the runner");
     assert.ok(!due("docs/meta/code-layout.md", inner), "no code");
   });
 

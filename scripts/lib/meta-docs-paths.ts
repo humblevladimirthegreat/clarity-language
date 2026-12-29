@@ -25,9 +25,7 @@ export interface PathsAllow {
 }
 
 /** False positives no skip rule fits. A real dead reference never gets an entry. A trailing `/` does not count in the match. */
-export const PATHS_ALLOW: PathsAllow[] = [
-  { span: ".claude/worktrees", why: "the folder of the run worktrees, made at run time by `git worktree add` and ignored by git" },
-];
+export const PATHS_ALLOW: PathsAllow[] = [];
 
 /** What one run looked at: the findings, and the counts the triage reports. */
 export interface PathsScan {
@@ -50,7 +48,7 @@ export interface PathsScan {
 export type PathsSkip = "placeholder" | "backlog or plan" | "name and arity";
 
 const RULE = "paths";
-const ROOTS = ["src", "scripts", "runner", "docs", "data", ".claude", "tmp"];
+const ROOTS = ["src", "scripts", "docs", "data", ".claude", ".runner", "tmp"];
 const ROOTED = new RegExp(`^(?:${ROOTS.map((r) => r.replace(".", "\\.")).join("|")})/`);
 /** Folders whose files a page names by bare filename: plans move between folders, and the backlog is never linked. */
 const UNCHECKED_DIRS = ["docs/backlog/", "docs/plans/"];
@@ -89,7 +87,7 @@ type IdCheck = { file: string; line: number; span: string; href: string; id: str
 
 /**
  * The `paths` rule over `pages`, with its counts. A candidate is a code-span token that starts with
- * a repo root (`src/`, `scripts/`, `docs/`, `data/`, `.claude/`, `tmp/`) or a link target outside
+ * a repo root (`src/`, `scripts/`, `docs/`, `data/`, `.claude/`, `.runner/`, `tmp/`) or a link target outside
  * code that is not a URL. Its path must exist, as a file or a folder; under `tmp/` only the tier
  * folder is checked; a `#id` on a page must be one of the page's ids, by the rule of `lint:anchors`.
  */

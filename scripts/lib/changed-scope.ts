@@ -121,7 +121,7 @@ export function testJob(tests: readonly string[]): ScopedJob {
   return { label: "test", cmd: "npm", args: ["test", "--silent", "--", ...tests], env: { TEST_REPORT: "raw", TEST_SHARDS: "1" } };
 }
 
-const TEST_ROOTS = ["src/", "scripts/", ".runner/node_modules/story-runner/src/", "docs/grammar/.vitepress/"];
+const TEST_ROOTS = ["src/", "scripts/", "docs/grammar/.vitepress/"];
 const SOURCE = /\.(?:ts|mjs)$/;
 const TEST_FILE = /\.test\.(?:ts|mjs)$/;
 /** Bundles each browser entry the site uses (about a second); runs on any `src/` code change, since any file may be reached from one. */

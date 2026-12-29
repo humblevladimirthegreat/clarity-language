@@ -50,7 +50,7 @@ const cli = defineCli({
 });
 const MAX_PRINTED = 60;
 const NO_ID = "(page)";
-const META_PAGE = /^(?:docs\/meta\/(?:procedures\/)?|runner\/docs\/)[^/]+\.md$/;
+const META_PAGE = /^(?:docs\/meta\/(?:procedures\/)?|\.runner\/node_modules\/story-runner\/docs\/)[^/]+\.md$/;
 /** Whether `page`, a path from the repo root, is an epic. */
 const isEpic = (page: string): boolean => page.endsWith(".md") && epicRel(epicFile(posix.basename(page))) === page;
 

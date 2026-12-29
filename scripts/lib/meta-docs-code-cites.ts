@@ -12,6 +12,7 @@ import { githubSlug, pageIds } from "../lint-anchors.ts";
 import { grammarHeadings } from "../../src/lint/grammar-anchors.ts";
 import { checkoutFiles } from "./git-files.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
+import { loadRunnerPages } from "./meta-docs-pages.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** What a cite resolves against. */
@@ -42,8 +43,8 @@ export const CODE_CITES_ALLOW: readonly { span: string; why: string; file?: stri
 ];
 
 const RULE = "code-cites";
-const META = /(?:^|\/)(docs\/meta\/(?:procedures\/)?|runner\/docs\/)$/;
-const META_DIR = /^(?:docs\/meta\/(?:procedures\/)?|runner\/docs\/)$/;
+const META = /(?:^|\/)(docs\/meta\/(?:procedures\/)?|\.runner\/node_modules\/story-runner\/docs\/)$/;
+const META_DIR = /^(?:docs\/meta\/(?:procedures\/)?|\.runner\/node_modules\/story-runner\/docs\/)$/;
 // A link a script writes into a page one or more folders under `docs/` (`../meta/procedures/`).
 const DOCS_RELATIVE = /^(?:\.\.\/)+(meta\/(?:procedures\/)?)$/;
 
@@ -400,14 +401,14 @@ export function loadCodeCites(root: string, run: GitRun = gitRaw): { sources: Me
   // Untracked files are listed too, so a scoped verify checks a new file before its first commit; a tracked file the
   // working tree has deleted is dropped.
   const onDisk = (...paths: string[]): string[] => checkoutFiles(root, run, ...paths).filter((file) => existsSync(join(root, file)));
-  const tracked = onDisk("src", "scripts", "runner", "docs");
+  const tracked = onDisk("src", "scripts", "docs");
   const allMd = onDisk("*.md");
   const page = (file: string): MetaPage => ({ file, text: readFileSync(join(root, file), "utf8") });
-  const pages = tracked.filter((f) => /^(?:docs\/meta\/(?:procedures\/)?|runner\/docs\/)[^/]+\.md$/.test(f)).map(page);
+  const pages = tracked.filter((f) => /^docs\/meta\/(?:procedures\/)?[^/]+\.md$/.test(f)).map(page).concat(loadRunnerPages(root));
   const names = new Set(pages.map((p) => baseName(p.file)));
   // The doc pages that are neither meta pages nor backlog or plan files are the site's pages.
   const sitePage = (f: string) => f.startsWith("docs/") && f.endsWith(".md") && !/^docs\/(?:meta|backlog|plans)\//.test(f);
   const namesakes = tracked.filter((f) => sitePage(f) && names.has(baseName(f))).map(page);
-  const sources = tracked.filter((f) => /^(?:src|scripts|runner)\/.*\.(?:ts|mts|mjs|js|vue)$/.test(f)).map(page);
+  const sources = tracked.filter((f) => /^(?:src|scripts)\/.*\.(?:ts|mts|mjs|js|vue)$/.test(f)).map(page);
   return { sources, targets: { pages, namesakes, backlogNames: backlogNamesOf(allMd) } };
 }

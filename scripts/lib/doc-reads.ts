@@ -52,10 +52,10 @@ export function readsCover(reads: readonly string[], path: string): boolean {
   return reads.some((r) => r === path || r === "./" || (r.endsWith("/") && path.startsWith(r)));
 }
 
-/** Whether a changed path is one the map tracks: Markdown under docs/ outside the site's code folder or under .runner/node_modules/story-runner/docs/, AGENTS.md or TODO.md. */
+/** Whether a changed path is one the map tracks: Markdown under docs/ outside the site's code folder, AGENTS.md or TODO.md. */
 export function isTrackedDoc(path: string): boolean {
   if (path === "AGENTS.md" || path === "TODO.md") return true;
-  return (path.startsWith("docs/") || path.startsWith(".runner/node_modules/story-runner/docs/")) && !path.startsWith("docs/grammar/.vitepress/") && path.endsWith(".md");
+  return path.startsWith("docs/") && !path.startsWith("docs/grammar/.vitepress/") && path.endsWith(".md");
 }
 
 /**

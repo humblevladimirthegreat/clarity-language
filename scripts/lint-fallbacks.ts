@@ -34,9 +34,9 @@ export const RULES = ["catch-all", "hook-exit-zero", "switch-default", "literal-
 export type Rule = (typeof RULES)[number];
 export type Finding = { file: string; line: number; rule: Rule; message: string };
 /** The TypeScript projects read, each linting only its own files. */
-export const PROJECTS = ["tsconfig.json", ".runner/node_modules/story-runner/src/runner-ui/tsconfig.json", "docs/grammar/.vitepress/tsconfig.json"];
+export const PROJECTS = ["tsconfig.json", "docs/grammar/.vitepress/tsconfig.json"];
 /** The folders whose `.mjs`, `.js` and `.cjs` files are read too. */
-export const JS_DIRS = ["src", "scripts", "runner/src", "docs/grammar/.vitepress"];
+export const JS_DIRS = ["src", "scripts", "docs/grammar/.vitepress"];
 const SKIP_DIRS = new Set(["node_modules", "dist", "cache", ".temp", "generated"]);
 
 const MESSAGES: Record<Rule, string> = {
@@ -172,7 +172,7 @@ function isClosedLookup(left: ts.Expression, checker: ts.TypeChecker): boolean {
 export function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, file: string): Finding[] {
   const hits: { line: number; rule: Rule }[] = [];
   const lineOf = (node: ts.Node): number => sf.getLineAndCharacterOfPosition(node.getStart(sf)).line;
-  const hook = /^(?:scripts|runner\/src)\/hooks\//.test(file);
+  const hook = /^scripts\/hooks\//.test(file);
   const visit = (node: ts.Node): void => {
     if (ts.isCatchClause(node) && !anyRunning(node.block, (n) => isLoud(n, checker))) hits.push({ line: lineOf(node), rule: "catch-all" });
     if (hook && ts.isCatchClause(node)) {

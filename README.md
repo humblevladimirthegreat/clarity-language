@@ -30,9 +30,12 @@ Node 24 or later (see [`.nvmrc`](.nvmrc)), then:
 
 ```bash
 npm install
+npm ci --prefix .runner   # the queue runner, a package of a private repository; Claude Code sessions need it too
 ```
 
-Or open the repo in the [Dev Container](.devcontainer/devcontainer.json), which installs Node 24, a Python venv and the npm packages.
+The second command needs read access to the runner's repository ([installing it, and access](.runner/node_modules/story-runner/docs/project-settings.md#access)); after a rebuild of the container the login has to be given again.
+
+Or open the repo in the [Dev Container](.devcontainer/devcontainer.json), which installs Node 24, a Python venv and the npm packages, but not the queue runner.
 
 ## Scripts
 

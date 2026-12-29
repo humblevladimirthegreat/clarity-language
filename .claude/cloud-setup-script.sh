@@ -1,6 +1,6 @@
 #!/bin/bash
 # Setup script for Claude Code cloud sessions: paste into the cloud environment's setup script.
-# Installs Node (.nvmrc), npm packages, and a .venv with genanki and Anki's backend (`anki`), so
+# Installs Node (.nvmrc), npm packages, the pinned queue runner (.runner/package.json), and a .venv with genanki and Anki's backend (`anki`), so
 # `npm run flashcards` runs the import check (docs/meta/flashcards.md#import-check). It downloads
 # no data files: tests use fixtures, and BUILD_OFFLINE=1 lets the site build skip the CMU dictionary.
 set -euo pipefail
@@ -50,6 +50,9 @@ echo "export BUILD_OFFLINE=1" > /etc/profile.d/ageben-build.sh
 if [ -f "$REPO/package-lock.json" ]; then
   cd "$REPO"
   npm ci
+  # The queue runner, whose hooks guard the session: a package of a private repository, so the routine has that
+  # repository beside this one (.runner/rules/cloud-runs.md). Without it the hooks block every call of the session.
+  npm ci --prefix .runner
 
   # Python for flashcard packaging (genanki) and the import check (anki); Amplify installs only genanki
   if ! python3 -c 'import ensurepip' 2>/dev/null; then

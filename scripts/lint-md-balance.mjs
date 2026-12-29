@@ -42,7 +42,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
-import { isEditorNote, isNoLinkPath, NO_LINK_ROOTS } from "../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
+import { isEditorNote, isNoLinkPath, NO_LINK_ROOTS } from "../.runner/node_modules/story-runner/src/exports/plain.mjs";
 import { blankEditorData } from "../src/lint/page-front-matter.ts";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -405,7 +405,7 @@ async function main() {
   });
   const args = cli.parse(process.argv.slice(2)).args.PATH;
   const entries =
-    args.length > 0 ? args : ["docs", "runner/docs", "AGENTS.md", "TODO.md", "README.md"];
+    args.length > 0 ? args : ["docs", "AGENTS.md", "TODO.md", "README.md"];
 
   const files = [];
   for (const e of entries) {

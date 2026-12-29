@@ -16,7 +16,7 @@
 <a id="the-hubs"></a>
 <!-- when: adds=footprints -->
 
-- **What is on the list.** `shared.hubs` in `.runner/project.json` holds the generated tables (`src/**/*.generated.ts`), the lexicon CSVs, the optimization ledger, `package.json` and `package-lock.json`.
+- **What is on the list.** `shared.hubs` in `.runner/project.json` holds the generated tables (`src/**/*.generated.ts`), the lexicon CSVs, the optimization ledger, `package.json`, `package-lock.json`, and the runner's pin (`.runner/package.json` and `.runner/package-lock.json`).
 - **Grammar pages are not on it.** No part of `docs/grammar/` is a hub, its `cheat-sheets/` folder included. Two stories overlap on grammar pages and cheat sheets only where their maps name one page, or where one names the folder. A story that runs a tool rewriting pages across the folder names it: a respelling's `retie-docs`, a mover, `retarget-id`.
 
 ## The merge-safe files

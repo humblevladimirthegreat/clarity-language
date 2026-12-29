@@ -15,7 +15,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-import { AREAS, areaOf } from "../../.runner/node_modules/story-runner/src/exports/project.ts";
+import { AREAS, areaOf } from "../../.runner/node_modules/story-runner/src/exports/plain.mjs";
 import { PROCESS_FILE, parseProcessRecord, processFindings, processMessage, readRunProcesses, type ProcessFinding } from "./test-processes.ts";
 import { parseSuiteRecord, parseTimes, readRunTimes } from "./test-shards.ts";
 

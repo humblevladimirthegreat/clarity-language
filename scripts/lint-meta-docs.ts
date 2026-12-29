@@ -23,9 +23,8 @@ import { citeBacklog, citeNumber, CODE_CITES_ALLOW, codeCiteFindings, loadCodeCi
 import { COMMANDS_ALLOW, commandFindings, flagFindings, loadCommandInputs } from "./lib/meta-docs-commands.ts";
 import { repoSpecs, type SpecSource } from "./lib/script-specs.ts";
 import { CONTENT_ALLOW, history, loadScriptNames, restated, toolOutput } from "./lib/meta-docs-content.ts";
-import { generalNames } from "./lib/general-names.ts";
 import { IDENTIFIER_ALLOW, identifierFindings, loadDeclared } from "./lib/meta-docs-identifiers.ts";
-import { loadMetaPages } from "./lib/meta-docs-pages.ts";
+import { loadMetaPages, loadRunnerPages } from "./lib/meta-docs-pages.ts";
 import { clonePaths, loadPaths, PATHS_ALLOW, pathFindings } from "./lib/meta-docs-paths.ts";
 import { loadEpics, RETIRED_TERMS, scanRetired } from "./lib/meta-docs-retired.ts";
 import {
@@ -106,11 +105,14 @@ const agentCaps = once(loadAgentCaps);
 const taskSizeRecords = once(loadTaskSizeRecords);
 const trackedFiles = once(loadCheckoutFiles);
 const epics = once(loadEpics);
+const runnerPages = once(loadRunnerPages);
 const citeScan = once((root, git) => scanCodeCites(citeInputs(root, git).sources, citeInputs(root, git).targets));
 const sizesOf = (ctx: LintContext): SizeRecords => ctx.sizes ?? sizeRecords(ctx.root);
 const capsOf = (ctx: LintContext): AgentCaps => ctx.caps ?? agentCaps(ctx.root);
 const taskSizesOf = (ctx: LintContext): TaskSizeRecords => ctx.taskSizes ?? taskSizeRecords(ctx.root);
 const trackedOf = (ctx: LintContext): readonly string[] => ctx.tracked ?? trackedFiles(ctx.root, ctx.git);
+/** The pages with the queue runner's own, which its rules pages are read together with. */
+const withGeneral = (ctx: LintContext): MetaPage[] => [...ctx.pages, ...runnerPages(ctx.root)];
 const specsOf = (ctx: LintContext): SpecSource => ctx.specs ?? commandSpecs(ctx.root);
 
 /** What `retired-terms` reads: the lint's pages, the code `code-cites` reads, and the epics. */
@@ -211,16 +213,13 @@ export const SHAPE_RULES: MetaRule[] = [
 ];
 /**
  * The rules of the tasks group: a finding fails the lint. The first three read the pages whose sections say when they
- * apply; `procedure-calls` reads every page, and resolves each call against the pages under the root; `general-names`
- * reads the queue runner's own pages.
+ * apply; `procedure-calls` reads every page, and resolves each call against the pages under the root.
  */
 export const TASK_RULES: MetaRule[] = [
-  { rule: "task-names", group: "tasks", run: (ctx) => taskNames(ctx.pages) },
-  { rule: "tag-targets", group: "tasks", run: (ctx) => tagTargets(ctx.pages, Object.keys(commandInputs(ctx.root).scripts), trackedOf(ctx)) },
-  { rule: "tag-shape", group: "tasks", run: (ctx) => tagShape(ctx.pages) },
+  { rule: "task-names", group: "tasks", run: (ctx) => taskNames(withGeneral(ctx)) },
+  { rule: "tag-targets", group: "tasks", run: (ctx) => tagTargets(withGeneral(ctx), Object.keys(commandInputs(ctx.root).scripts), trackedOf(ctx)) },
+  { rule: "tag-shape", group: "tasks", run: (ctx) => tagShape(withGeneral(ctx)) },
   { rule: "procedure-calls", group: "tasks", run: (ctx) => procedureCalls(ctx.pages, (args) => runProcedure(args, ctx.root)) },
-  // Reads the runner's pages, and beside them its agents' sources and short rules, which are no scanned pages.
-  { rule: "general-names", group: "tasks", run: (ctx) => generalNames(ctx.pages, ctx.root) },
 ];
 /**
  * The rules of the size group, each held to a record file: a finding never fails the lint, on any page, and is a
@@ -229,7 +228,7 @@ export const TASK_RULES: MetaRule[] = [
 export const SIZE_RULES: MetaRule[] = [
   { rule: "section-size", group: "size", run: (ctx) => sectionSize(ctx.pages, sizesOf(ctx).sections) },
   { rule: "file-size", group: "size", run: (ctx) => fileSize(ctx.pages, sizesOf(ctx).files, capsOf(ctx)) },
-  { rule: "task-size", group: "size", run: (ctx) => taskSize(ctx.pages, taskSizesOf(ctx).pages) },
+  { rule: "task-size", group: "size", run: (ctx) => taskSize(withGeneral(ctx), taskSizesOf(ctx).pages) },
 ];
 /** The rules of the content group: a finding fails the lint on `AGENTS.md` and an agent definition, and is a hygiene finding on any other page. */
 export const CONTENT_RULES: MetaRule[] = [
@@ -246,7 +245,7 @@ export const FIX_LINE = `Fix: correct the reference, or delete its sentence (${C
 export const FIX_LINES: Record<RuleGroup, string> = {
   references: FIX_LINE,
   shape: `Fix: put the <a id> on its own line right under its heading (${CHECKS_ANCHOR})`,
-  tasks: `Fix: correct the tag, the task table or the call; move what a general page says of this project to .runner/rules/ (${CHECKS_ANCHOR})`,
+  tasks: `Fix: correct the tag, the task table or the call (${CHECKS_ANCHOR})`,
   size: `Fix: trim the page or section, or raise its record with --record FILE; an agent definition's cap is never raised (${CHECKS_ANCHOR})`,
   content: `Fix: delete or reword the sentence (${CHECKS_ANCHOR})`,
 };
@@ -254,16 +253,15 @@ const REPORT_NAME = "meta-docs-report.txt";
 
 export const cli = defineCli({
   summary: [
-    "Runs the rules over the meta pages: docs/meta/ without the record files, .runner/node_modules/story-runner/docs/, AGENTS.md and .claude/agents/.",
+    "Runs the rules over the meta pages: docs/meta/ without the record files, .runner/rules/, AGENTS.md and .claude/agents/.",
     "Prints one line per finding, `file:line: rule: span`. The five groups of rules:",
     "  references  paths, commands, flags, identifiers, code-cites, cite-number, cite-backlog, retired-terms,",
     "              allow-unused: a finding fails (stderr, exit 1). allow-unused runs only when no FILE is named",
     "  shape       anchor-on-heading: a finding fails",
-    "  tasks       task-names, tag-targets, tag-shape, procedure-calls, general-names: a finding fails. The first three read the pages",
+    "  tasks       task-names, tag-targets, tag-shape, procedure-calls: a finding fails. The first three read the pages",
     "              whose sections carry a `when:` tag: each tag's tasks, scripts and globs exist. procedure-calls reads",
     "              every page: each `npm run -s procedure -- …` call in a code span or a fenced block names a page, and",
-    "              tasks or ids, that exist; a call with a placeholder or a flag is skipped. general-names reads the queue",
-    "              runner's pages and agents, which name no part of this project",
+    "              tasks or ids, that exist; a call with a placeholder or a flag is skipped",
     `  size        section-size, file-size, task-size: a hygiene finding, never a failure, not printed here (--report`,
     `              lists it; npm run hygiene reports it). Sizes are held to ${SIZES_FILE} (files: page to tokens;`,
     `              sections: page to heading to tokens), for AGENTS.md and each agent definition to ${CAPS_FILE},`,
@@ -404,11 +402,11 @@ export interface LintResult {
 export function lint(options: LintOptions, ctx: LintContext, rules: readonly MetaRule[] = RULES): LintResult {
   if (options.record) {
     const { records, changes } = recordSizes(ctx.pages, sizesOf(ctx), options.files);
-    const tasks = recordTaskSizes(ctx.pages, taskSizesOf(ctx), options.files);
+    const tasks = recordTaskSizes(withGeneral(ctx), taskSizesOf(ctx), options.files);
     const out = [...changes, `${changes.length} change(s) to ${SIZES_FILE}`, ...tasks.changes, `${tasks.changes.length} change(s) to ${TASK_SIZES_FILE}`];
     return { exitCode: 0, out, err: [], records, taskRecords: tasks.records };
   }
-  if (options.tasks) return { exitCode: 0, out: taskCostLines(ctx.pages, options.files), err: [] };
+  if (options.tasks) return { exitCode: 0, out: taskCostLines(withGeneral(ctx), options.files), err: [] };
   if (options.rule !== undefined && !rules.some((rule) => rule.rule === options.rule)) {
     const names = rules.map((rule) => rule.rule).join(", ") || "none";
     return { exitCode: 2, out: [], err: [`Unknown rule: ${options.rule}. Rules: ${names}.`] };

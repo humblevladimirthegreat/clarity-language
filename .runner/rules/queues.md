@@ -24,19 +24,13 @@
 <a id="main-checkout-edits-here"></a>
 <!-- when: adds=beside-the-runner -->
 
-- **The notes** that may be changed in the main checkout while the runner runs are the files under `docs/` outside `docs/grammar/`, and those under `.runner/node_modules/story-runner/docs/`: editor notes, the runner's pages, story files and the rest of the backlog.
+- **The notes** that may be changed in the main checkout while the runner runs are the files under `docs/` outside `docs/grammar/`: editor notes, story files and the rest of the backlog.
 
 ## WSL and the dev container
 <a id="wsl-and-dev-container"></a>
 <!-- when: adds=two-machines -->
 
 - **The two machines** that share the clone are WSL and the dev container. From WSL, a command in the container runs as its user `node`: `docker exec -u node -w <worktree> <container> …`.
-
-## The lint of a story's life
-<a id="life-writes-here"></a>
-<!-- when: adds=places -->
-
-- **The lint** that fails on code that changes a story's life any other way than by the table is `npm run lint:life-writes`.
 
 ## The checks at the merge
 <a id="merge-checks-here"></a>

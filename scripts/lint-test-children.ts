@@ -12,7 +12,7 @@ import { TEST_PATTERNS } from "./lib/test-files.ts";
 const ANCHOR = "docs/meta/testing.md#lean-tests";
 
 /** Every source file a process could load, the test files among them. */
-const SOURCE_PATTERNS = ["scripts/**/*.ts", "scripts/**/*.mjs", ".runner/node_modules/story-runner/src/**/*.ts", ".runner/node_modules/story-runner/src/**/*.mjs", "src/**/*.ts", "src/**/*.mjs", "docs/grammar/.vitepress/{lib,components,theme}/**/*.ts"];
+const SOURCE_PATTERNS = ["scripts/**/*.ts", "scripts/**/*.mjs", "src/**/*.ts", "src/**/*.mjs", "docs/grammar/.vitepress/{lib,components,theme}/**/*.ts"];
 
 const FIX = {
   import: "move what it shares to a file that is not a test file",

@@ -4,6 +4,8 @@
 
 **Related:** [openai-compatible.ts](../../../scripts/lib/models/adapters/openai-compatible.ts), [claude-cli.ts](../../../.runner/node_modules/story-runner/src/lib/models/adapters/claude-cli.ts), [provider.ts](../../../scripts/lib/models/provider.ts), [registry.ts](../../../scripts/lib/models/registry.ts), [fresh-reader.ts](../../../scripts/fresh-reader.ts), [llm-eval.ts](../../../scripts/llm-eval.ts), [english-helper-eval.ts](../../../scripts/english-helper-eval.ts), [usage-window.ts](../../../.runner/node_modules/story-runner/src/usage-window.ts), [lexicon-review-runner.ts](../../../scripts/lib/lexicon-review-runner.ts), [phase5-metaphor-assign.ts](../../../scripts/phase5-metaphor-assign.ts), [agents-md.md](../../meta/agents-md.md), [meta-docs.md](../../meta/meta-docs.md), [code-layout.md](../../meta/code-layout.md), [hygiene-checks.md](../../meta/hygiene-checks.md)
 
+**The runner's code is in its own repository.** The queue runner is the package `story-runner`, installed in `.runner/node_modules/story-runner/`, and this epic's paths into that folder name its files there. A story that changes one changes it in a clone of the runner's repository, pushes, and then moves this repo's pin with `npm run update` ([the runner's edge](../../meta/code-layout.md#runner-edge)).
+
 **Areas:** `tooling`, `workflow`
 
 **Design authority:** *none*. Tooling only: no form or reading changes.

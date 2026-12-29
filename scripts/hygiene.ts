@@ -63,7 +63,7 @@ export function hasBanner(text: string): boolean {
 
 /** A `source-size` finding per file over {@link CEILING} lines. */
 export function sourceSize(root: string): HygieneFinding[] {
-  return filesOver(CEILING, ["src", "scripts", "runner/src"], root).map(({ file, lines }) => ({
+  return filesOver(CEILING, ["src", "scripts"], root).map(({ file, lines }) => ({
     check: "source-size",
     file,
     line: CEILING + 1,
@@ -73,7 +73,7 @@ export function sourceSize(root: string): HygieneFinding[] {
 
 /** A `soft-target` finding per file over {@link SOFT_TARGET} lines (and within the ceiling) with no section banner. */
 export function softTarget(root: string): HygieneFinding[] {
-  return filesOver(SOFT_TARGET, ["src", "scripts", "runner/src"], root)
+  return filesOver(SOFT_TARGET, ["src", "scripts"], root)
     .filter(({ lines }) => lines <= CEILING)
     .filter(({ file }) => !hasBanner(readFileSync(join(root, file), "utf8")))
     .map(({ file, lines }) => ({
@@ -88,7 +88,7 @@ export function softTarget(root: string): HygieneFinding[] {
  * A hand-written source file whose exports `dead-exports` reports: `.ts` / `.mjs` under src/ or scripts/, not
  * generated (`src/generated/`, `*.generated.ts`), not a test, not a test's fixture (read as text).
  */
-const EXPORTING_FILE = /^(?:src|scripts|runner\/src)\/(?!generated\/)(?!.*\/fixtures\/).*(?<!\.test|\.d|\.generated)\.(?:ts|mjs)$/;
+const EXPORTING_FILE = /^(?:src|scripts)\/(?!generated\/)(?!.*\/fixtures\/).*(?<!\.test|\.d|\.generated)\.(?:ts|mjs)$/;
 
 /**
  * A `dead-exports` finding per export of a hand-written `.ts` / `.mjs` file under src/ or scripts/ that no file the

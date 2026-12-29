@@ -654,7 +654,7 @@ const SKIP_DIR = /(?:^|\/)(?:node_modules|dist|cache|\.git|\.temp)(?:\/|$)/;
  */
 export function projectSourceFiles(root = process.cwd()): string[] {
   const out: string[] = [];
-  for (const dir of ["src", "scripts", "runner/src", "docs/grammar/.vitepress"]) {
+  for (const dir of ["src", "scripts", "docs/grammar/.vitepress"]) {
     let entries: import("node:fs").Dirent[];
     try {
       entries = readdirSync(join(root, dir), { recursive: true, withFileTypes: true });
@@ -898,7 +898,7 @@ const SIZED_FILE = /\.(?:ts|mjs)$/;
  * Hand-written `.ts` / `.mjs` files over `n` lines under `paths` (default src/ and scripts/), largest first.
  * Skips `.d.ts`, generated files (`src/generated/`, `*.generated.ts`) and node_modules. Paths in the result are relative to `root`.
  */
-export function filesOver(n: number, paths: string[] = ["src", "scripts", "runner/src"], root = process.cwd()): { file: string; lines: number }[] {
+export function filesOver(n: number, paths: string[] = ["src", "scripts"], root = process.cwd()): { file: string; lines: number }[] {
   const out: { file: string; lines: number }[] = [];
   const consider = (abs: string): void => {
     const rel = relative(root, abs);

@@ -14,7 +14,7 @@ import { gitRaw, type GitRun } from "./git-run.ts";
 import { commandRefs } from "./meta-docs-commands.ts";
 import { recordFor } from "./meta-docs-shape.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
-import { generalFileOf, pageLoads, parseTogether, type ProcedurePage, rulesProblems, type Tag } from "../../.runner/node_modules/story-runner/src/exports/procedures.ts";
+import { GENERAL_DIR, generalFileOf, pageLoads, parseTogether, type ProcedurePage, rulesProblems, type Tag } from "../../.runner/node_modules/story-runner/src/exports/procedures.ts";
 
 /** The task size records, repo-relative: the ratchet that `--record` writes. */
 export const TASK_SIZES_FILE = "scripts/lib/meta-docs-task-sizes.json";
@@ -39,9 +39,15 @@ export function loadCheckoutFiles(root: string, run: GitRun = gitRaw): string[] 
   return checkoutFiles(root, run);
 }
 
-/** The tagged pages among `pages`, parsed: those with a task table or a `when:` comment, a general page and its project's rules read together. */
+/** Whether a page is one of the queue runner's own, which is read for the rules page that adds to it and has no finding. */
+const isGeneral = ({ file }: { file: string }): boolean => file.startsWith(`${GENERAL_DIR}/`);
+
+/**
+ * The tagged pages among `pages`, parsed: those with a task table or a `when:` comment. A rules page is read together
+ * with its general page, which `pages` holds too and which is not among the result.
+ */
 export function taggedPages(pages: readonly MetaPage[]): ProcedurePage[] {
-  return parseTogether(pages).filter((page) => page.tagged);
+  return parseTogether(pages).filter((page) => page.tagged && !isGeneral(page));
 }
 
 /** A task's name: lower case, with hyphens between its words. */
@@ -107,7 +113,7 @@ export function tagTargets(pages: readonly MetaPage[], scripts: Iterable<string>
       for (const glob of tag.edits) if (!matches(glob)) finding(`edits=${glob}`, "the glob matches no tracked file");
     }
   }
-  return [...out, ...rulesProblems(parseTogether(pages)).map((problem): MetaFinding => ({ rule: "tag-targets", ...problem }))];
+  return [...out, ...rulesProblems(parseTogether(pages)).filter((problem) => !isGeneral(problem)).map((problem): MetaFinding => ({ rule: "tag-targets", ...problem }))];
 }
 
 /** `tag-shape`: each tag problem the parse returns, such as a `when:` comment that is not directly under a heading, with the parse's message as its note. */

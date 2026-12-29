@@ -13,7 +13,7 @@ export type ReadSource = (path: string) => string | undefined;
 // ── The sources a command runs ──
 
 /** A source file a command names, less a module it preloads (`--import=./scripts/x.ts`), which is no entry. */
-const SOURCE_PATH = /(?<!--import=\.\/)(?<![\w/-])(?:runner\/src|scripts|src)\/[\w./-]*?\.(?:mjs|cjs|ts|js)(?![\w/-])/g;
+const SOURCE_PATH = /(?<!--import=\.\/)(?<![\w/-])(?:scripts|src)\/[\w./-]*?\.(?:mjs|cjs|ts|js)(?![\w/-])/g;
 
 const RUN_BUNDLED = /runBundled\(\s*["']([\w-]+)["']\s*(?:,\s*\[([^\]]*)\])?/g;
 
@@ -37,9 +37,13 @@ export function withBundled(files: readonly string[], read: ReadSource): string[
   return [...out];
 }
 
-/** The entry files a `package.json` script value runs: each `scripts/…`, `src/…` and `.runner/node_modules/story-runner/src/…` file it names, and the `src/X/cli.ts` and `src/X/cli-args.ts` of a `runBundled("X")` wrapper among them. */
+/** A command of the queue runner's package, whose code the package's lockfile pins. */
+const RUNNER_COMMAND = /\.runner\/node_modules\/\.bin\//;
+const RUNNER_LOCK = ".runner/package-lock.json";
+
+/** The entry files a `package.json` script value runs: each `scripts/…` and `src/…` file it names, the `src/X/cli.ts` and `src/X/cli-args.ts` of a `runBundled("X")` wrapper among them, and for a command of the runner's package its lockfile. */
 export function scriptEntries(value: string, read: ReadSource): string[] {
-  return withBundled([...value.matchAll(SOURCE_PATH)].map((m) => m[0]), read);
+  return [...withBundled([...value.matchAll(SOURCE_PATH)].map((m) => m[0]), read), ...(RUNNER_COMMAND.test(value) ? [RUNNER_LOCK] : [])];
 }
 
 /** The files a source imports by a relative path, each resolved to a file `read` knows. */
@@ -249,7 +253,7 @@ export function repoSpecs(
         }
         const entries = entriesOf(target, scripts, read);
         // Never run a script that parses its arguments by hand: `--help=json` could start its work.
-        if (!entries.some((file) => usesDefineCli(file, read))) {
+        if (!entries.includes(RUNNER_LOCK) && !entries.some((file) => usesDefineCli(file, read))) {
           known.set(name, { error: NO_DEFINE_CLI });
           continue;
         }

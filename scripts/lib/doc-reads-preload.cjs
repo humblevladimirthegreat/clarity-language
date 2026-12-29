@@ -37,7 +37,7 @@ if (out && root && !globalThis.__docReadsPatched) {
     if (typeof target !== "string") return null;
     const r = path.relative(root, path.resolve(target)).split(path.sep).join("/");
     if (r === ".." || r.startsWith("../") || path.isAbsolute(r)) return null;
-    if (/^(node_modules|\.git|tmp)(\/|$)/.test(r)) return null;
+    if (/^((?:\.runner\/)?node_modules|\.git|tmp)(\/|$)/.test(r)) return null;
     return r;
   };
   const note = (target, dir) => {

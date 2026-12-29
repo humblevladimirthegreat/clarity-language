@@ -2,7 +2,7 @@
  * Fails on a Markdown link `](page#id)` whose target page publishes no such id, and on a relative
  * `.md` link whose target page does not exist.
  *
- * Scans docs/ (docs/plans/ and the done stories in docs/backlog/done/ left out), .runner/node_modules/story-runner/docs/, AGENTS.md,
+ * Scans docs/ (docs/plans/ and the done stories in docs/backlog/done/ left out), AGENTS.md,
  * TODO.md and README.md, outside fenced code and inline code spans. Grammar links resolve the way the site
  * does (`resolveLinkPage`); other `.md` targets resolve by path. A page's ids are its headings plus
  * `<a id>` tags (grammar-anchors.ts); a retired grammar id with a hash row (a `movedFrom` entry on its landing page) passes.
@@ -28,7 +28,7 @@ import { DONE_STORIES_DIR, PLANS_ROOT } from "../.runner/node_modules/story-runn
 const cli = defineCli({
   summary:
     "Fails on a Markdown link whose target page does not exist or publishes no such id, and on a relative link\n" +
-    "from a grammar page into a band folder; it reads docs/ (plans and done stories left out), .runner/node_modules/story-runner/docs/, AGENTS.md, TODO.md and README.md.",
+    "from a grammar page into a band folder; it reads docs/ (plans and done stories left out), AGENTS.md, TODO.md and README.md.",
   exits: { 0: "every link resolves", 1: "a dead page link, a band-folder path or a dead anchor; each is listed on stderr" },
 });
 
@@ -228,7 +228,7 @@ function markdownFiles(dir: string, out: string[] = []): string[] {
 function main(): void {
   const files = [
     ...ROOT_FILES.map((name) => join(REPO_ROOT, name)).filter((file) => existsSync(file)),
-    ...["docs", "runner/docs"].flatMap((dir) => markdownFiles(join(REPO_ROOT, dir))),
+    ...markdownFiles(join(REPO_ROOT, "docs")),
   ];
   const cache = new Map<string, string | undefined>();
   const read = (file: string) => {
