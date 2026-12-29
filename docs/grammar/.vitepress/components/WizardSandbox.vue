@@ -21,6 +21,8 @@ import {
 import { morphGlossWords, parseWords } from '@parse-browser'
 import { useClassifyTables } from '../composables/useClassifyTables'
 import { useLearnerName } from '../composables/useLearnerName'
+import { onEnding } from '../../../../src/forms/word-endings.ts'
+import { ENDING } from '../../../../src/grammar/jobs.generated.ts'
 import { data as gameData } from '../lib/wizard.data'
 
 const LOG_KEY = 'ageben.wizardSandbox.log'
@@ -186,7 +188,7 @@ const scene = computed(() => {
   const chip = (id: EntityId) => {
     const e = entity(world, id)
     const row = current.lex.row(e.root)
-    return { id, emoji: row?.emoji ?? '', citation: `${e.name ?? e.root}${e.name ? 'n' : 'l'}`, english: name(id) }
+    return { id, emoji: row?.emoji ?? '', citation: e.name ? onEnding(e.name, ENDING.named) : onEnding(e.root, ENDING.concrete), english: name(id) }
   }
   const held = heldBy(world, PLAYER).map((e) => e.id)
   return {

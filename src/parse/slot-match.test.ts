@@ -47,20 +47,20 @@ describe("slot-match: slotMatches", () => {
   const join = (raw: string, pos: string, hook: string | undefined, series: string, ending: string, bl = false) =>
     ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", ending), bl, family: { kind: "joinMarker", hook: hook === undefined ? undefined : membersOfText(HOOK_MEMBER_SETS, hook), series } }) as never;
 
-  it("reads a hooked join's seam: rx, mx and lx from its hook's ending", () => {
-    assert.equal(slotMatches({ seam: "mx" }, join("zerxual", "z", "er", "everythingBut", "l")), false);
-    assert.equal(slotMatches({ seam: "lx" }, join("zexual", "z", "el", "everythingBut", "l")), true);
+  it("reads a hooked join's seam from its hook's ending: resume, abstract and concrete", () => {
+    assert.equal(slotMatches({ seam: "abstract" }, join("zerxual", "z", "er", "everythingBut", "l")), false);
+    assert.equal(slotMatches({ seam: "concrete" }, join("zexual", "z", "el", "everythingBut", "l")), true);
     // A join with no hook carries no seam.
-    assert.equal(slotMatches({ seam: "lx" }, join("xual", "x", undefined, "everythingBut", "l")), false);
+    assert.equal(slotMatches({ seam: "concrete" }, join("xual", "x", undefined, "everythingBut", "l")), false);
   });
 
-  it("reads a numeric prefix's approximate seam as mx, and its exact seam as none", () => {
+  it("reads a numeric prefix's approximate seam as abstract, and its exact seam as none", () => {
     const numeric = (approx: boolean) => ({ raw: "zragemxezuyel", pos: ROLE.subject, ending: "concrete", family: { kind: "x", xFamily: "numeric", approx } }) as never;
-    assert.equal(slotMatches({ seam: "mx" }, numeric(true)), true);
-    assert.equal(slotMatches({ seam: "mx" }, numeric(false)), false);
+    assert.equal(slotMatches({ seam: "abstract" }, numeric(true)), true);
+    assert.equal(slotMatches({ seam: "abstract" }, numeric(false)), false);
   });
 
-  it("keeps x the holder seam: a hooked join on an -l hook is no holder, and a holder no lx", () => {
+  it("keeps x the holder seam: a hooked join on an -l hook is no holder, and a holder no hooked join's seam", () => {
     const holder = { raw: "theyomazozon", pos: ROLE.stance, ending: "named", family: { kind: "x", xFamily: "holder" } } as never;
     assert.equal(slotMatches({ seam: "x" }, holder), true);
     assert.equal(slotMatches({ seam: "x" }, join("zexual", "z", "el", "everythingBut", "l")), false);

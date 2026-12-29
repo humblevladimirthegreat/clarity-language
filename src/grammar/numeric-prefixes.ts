@@ -120,7 +120,8 @@ export const grammar = {
         parts: [
           { name: "PoS", set: "form.roleLetter" },
           { name: "NUM", body: {} },
-          { name: "seam", glyph: ["lx"] },
+          { name: "numberEnding", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete"] },
+          { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] },
           { repeat: { seq: [{ name: "ROOT", root: true }, { name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }] }, min: 0 },
           { name: "ROOT", root: true },
           { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] },
@@ -141,7 +142,8 @@ export const grammar = {
         parts: [
           { name: "PoS", set: "form.roleLetter" },
           { name: "NUM", body: {} },
-          { name: "seam", glyph: ["nx", "rx"] },
+          { name: "numberEnding", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named", "resume"] },
+          { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] },
           { repeat: { seq: [{ name: "ROOT", root: true }, { name: "x", set: "form.wordMark", jobs: ["compoundSeam"] }] }, min: 0 },
           { name: "ROOT", root: true },
           { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] },
@@ -270,7 +272,7 @@ export const grammar = {
     {
       id: "numeric.approx",
       shape: "word",
-      slots: [{ seam: "mx" }],
+      slots: [{ seam: "abstract" }],
       reads: { class: "label", classKey: "xFamily:numeric", values: { approx: "mx" }, classAnchor: "numeric-derivation.md" },
       status: "allowed",
       cite: [

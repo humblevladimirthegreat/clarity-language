@@ -143,9 +143,24 @@ describe("lint-form-literals on an ending written after a root", () => {
     rmSync(root, { recursive: true });
   });
 
-  it("reads the script of a Vue component, by the file's own lines, and not its template", () => {
+  it("reads the script and the template of a Vue component, by the file's own lines", () => {
     const vue = `<template>\n  <i :title="\`\${root}${named}\`" />\n</template>\n<script setup lang="ts">\n${template("root", named)}\n</script>\n`;
-    assert.deepEqual(at(vue, "docs/x.vue"), [`5 ${named}`]);
+    assert.deepEqual(at(vue, "docs/x.vue"), [`2 ${named}`, `5 ${named}`]);
+  });
+
+  it("finds one in a Vue template's bound attribute over several lines, after a `{{ root }}` and in a gap, and none in its text, a comment or a style", () => {
+    const vue = (body: string): string => `<script setup lang="ts">\nconst a = 1\n</script>\n\n<template>\n${body}\n</template>\n\n<style>\n.name { color: red; }\n</style>\n`;
+    assert.deepEqual(at(vue(`  <i\n    v-if="a"\n    :title="ban(row) ?? \`Use \${row.root}${named} as my name\`"\n    @click="use(row)"\n  >{{ row.root }}</i>`), "docs/x.vue"), [`8 ${named}`]);
+    assert.deepEqual(at(vue(`  <b>{{ row.root }}${named}</b>`), "docs/x.vue"), [`6 ${named}`]);
+    assert.deepEqual(at(vue(`  <b>{{ row.root }}{{ row.named ? '${named}' : '${concrete}' }}</b>`), "docs/x.vue"), [`6 ${named} / ${concrete}`]);
+    assert.deepEqual(at(vue(`  <!-- {{ root }}${named} -->\n  <b title="root${named}">{{ min }}m {{ root }} ${named}</b>`), "docs/x.vue"), []);
+  });
+
+  it("finds an ending that a gap chooses, and passes a gap that chooses anything else", () => {
+    assert.deepEqual(at(template(`e.name ?? e.root}\${e.name ? '${named}' : '${concrete}'`, "")), [`1 ${named} / ${concrete}`]);
+    assert.deepEqual(at(template(`word}\${isPlural ? "${concrete}${plural}" : ""`, "")), [`1 ${concrete}${plural}`]);
+    assert.deepEqual(at(template('n === 1 ? "" : "s"', "")), []);
+    assert.deepEqual(at(template(`isNamed ? "${named}" : other`, "")), []);
   });
 
   it("leaves out the temp bundle that a site build running beside it writes in `.vitepress`", () => {
@@ -153,7 +168,7 @@ describe("lint-form-literals on an ending written after a root", () => {
   });
 
   it("says how to write the ending", () => {
-    assert.match(report(endingFindings("src/x.ts", template("root", named), spellings))[0]!, /after a `\$\{…\}` writes a word ending by its letters; write it by job \(`onEnding`/);
+    assert.match(report(endingFindings("src/x.ts", template("root", named), spellings))[0]!, /after or in a `\$\{…\}` writes a word ending by its letters; write it by job \(`onEnding`/);
   });
 });
 

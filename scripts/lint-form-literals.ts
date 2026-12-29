@@ -15,7 +15,9 @@
 // role letter. A member is a part of such a word, so the literal check above does not see one, nor does it read a pattern.
 // A template literal that puts an ending's letters right after a root, a stem, a form or a name (`${root}n`) writes the
 // ending by its letter, and is a finding in the same files and the site's (`.vitepress`), with the same marker. What is
-// put in is known by its name in the code (`oldRoot`, `root.form`), so minutes (`${min}m`) are none.
+// put in is known by its name in the code (`oldRoot`, `root.form`), so minutes (`${min}m`) are none. An ending that a gap
+// chooses (`${named ? "n" : "l"}`) is one after whatever stands before it. A Vue component's template is read for these
+// too: the values of its bound attributes, its `{{ … }}`, and the letters right after a `{{ root }}`.
 // Tests are read for these two alone, since a trade leaves such a test green while it tries another ending than it means;
 // there a hole of any name counts (`${dog}l`). The tests that hold both spellings of a trade (HOLDS_BOTH) are not read.
 // The word grammar (`src/forms/word.peggy`, docs/meta/form-tables.md#word-grammar) is read as a grammar: a literal or
@@ -61,7 +63,7 @@ const cli = defineCli({
     "Fails on a string literal in engine code (src/parse, src/interpret, src/realize, src/round-trip) that equals a\n" +
     "member of a spelling set, outside the inventories, generated files and tests, and on a regular expression under\n" +
     "src, scripts or the site's .vitepress, tests included, that names word endings by their letters (`/[lr]$/`, `/ln$/`), or a template literal there that\n" +
-    "writes one after a root, a stem, a form or a name (`${root}n`), and on a regular expression of the engine or src/truth-check\n" +
+    "writes one after a root, a stem, a form or a name (`${root}n`) or picks one in a gap (`${named ? 'n' : 'l'}`), a Vue template's included, and on a regular expression of the engine or src/truth-check\n" +
     "that spells a closed word (`/ xul /`), unless its line carries `// form: <reason>`; prints each finding as `file:line: form-literal: message`.",
   flags: {
     "min-length": {
@@ -163,18 +165,34 @@ export function endingAtEnd(source: string, { endings, plural }: ReturnType<type
   return undefined;
 }
 
-/** The script of a Vue component on its own lines, every other line left empty; any other file's text as it is. */
-function scriptText(file: string, text: string): string {
+/** A bound attribute's value (`:title="…"`, `v-if="…"`, `@click="…"`) or a `{{ … }}` with the letters right after it. */
+const VUE_CODE_RE = /(?<=\s(?:[:@#]|v-)[^\s"'=<>]*)="([^"]*)"|\{\{([\s\S]*?)\}\}([a-z]*)/g;
+
+/**
+ * A Vue component as one text of code on the file's own lines: its script as it stands, and each expression of its
+ * template in parentheses, a `{{ … }}` as a template literal's gap with the letters right after it. Any other file's text as it is.
+ */
+function codeText(file: string, text: string): string {
   if (!file.endsWith(".vue")) return text;
   let inScript = false;
-  return text
-    .split("\n")
-    .map((line) => {
-      const opens = /^<script\b/.test(line);
-      if (opens || /^<\/script>/.test(line)) inScript = opens;
-      return inScript && !opens ? line : "";
-    })
-    .join("\n");
+  let inStyle = false;
+  const template: string[] = [];
+  const script = text.split("\n").map((line) => {
+    const opens = /^<script\b/.test(line);
+    if (opens || /^<\/script>/.test(line)) inScript = opens;
+    if (/^<\/?style\b/.test(line)) inStyle = !line.startsWith("</");
+    template.push(inScript || inStyle || /^<\/script>/.test(line) ? "" : line);
+    return inScript && !opens ? line : "";
+  });
+  let at = 0;
+  let expressions = "";
+  const page = template.join("\n").replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, " "));
+  for (const { 0: whole, 1: value, 2: shown, 3: after, index } of page.matchAll(VUE_CODE_RE)) {
+    expressions += page.slice(at, index).replace(/[^\n]/g, "") + (value === undefined ? `;(\`\${${shown!}}${after!}\`);` : `;(${value});`);
+    at = index + whole.length;
+  }
+  const lines = (expressions + page.slice(at).replace(/[^\n]/g, "")).split("\n");
+  return script.map((line, i) => `${line}${lines[i]!}`).join("\n");
 }
 
 /** A name for what a word ending goes on: its last word is a root, a stem, a form or a name (`oldRoot`, `DEFAULT_SELF_ROOT`, `rootOf`). */
@@ -195,14 +213,24 @@ function holdsStem(node: ts.Expression): boolean {
   return false;
 }
 
+/** The endings that a gap chooses between and holds nothing else (`named ? "n" : "l"`), as written; undefined when it holds anything else. */
+function chosenEnding(node: ts.Expression, spellings: ReturnType<typeof endingSpellings>): string | undefined {
+  const leaves = (one: ts.Expression): ts.Expression[] =>
+    ts.isParenthesizedExpression(one) ? leaves(one.expression) : ts.isConditionalExpression(one) ? [...leaves(one.whenTrue), ...leaves(one.whenFalse)] : [one];
+  const found = leaves(node);
+  const texts = found.map((one) => (ts.isStringLiteralLike(one) ? one.text : undefined));
+  const isEnding = (text: string | undefined): boolean => text === "" || (text !== undefined && openingEnding(text, spellings) === text);
+  return found.length > 1 && texts.every(isEnding) && texts.some((text) => text !== "") ? texts.filter((text) => text !== "").join(" / ") : undefined;
+}
+
 /**
  * The letters of word endings one source file writes: the regular expressions, in a literal or in the text given to
  * `RegExp`, that list them or end in one, and the template literals that put one right after a root, a stem, a form or a
- * name, or in a test after a hole of any name.
+ * name, or in a test after a hole of any name, or that hold a gap which chooses one.
  */
 export function endingFindings(file: string, source: string, spellings: ReturnType<typeof endingSpellings>): Finding[] {
-  const text = scriptText(file, source);
-  if (endingList(text, spellings) === undefined && endingAtEnd(text, spellings) === undefined && !/\$\{[^`]*\}[a-z]/.test(text)) return [];
+  const text = codeText(file, source);
+  if (endingList(text, spellings) === undefined && endingAtEnd(text, spellings) === undefined && !/\$\{[^`]*\}[a-z]|\$\{[^`]*\?/.test(text)) return [];
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const lines = text.split("\n");
   const out: Finding[] = [];
@@ -217,6 +245,7 @@ export function endingFindings(file: string, source: string, spellings: ReturnTy
     if (ts.isRegularExpressionLiteral(node)) check(node, node.text);
     else if (inRegExp && (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node))) check(node, node.text);
     if (ts.isTemplateSpan(node) && (isTest(file) || holdsStem(node.expression))) add(node.literal, openingEnding(node.literal.text, spellings), "written");
+    if (ts.isTemplateSpan(node)) add(node.expression, chosenEnding(node.expression, spellings), "written");
     const isRegExp = (ts.isNewExpression(node) || ts.isCallExpression(node)) && ts.isIdentifier(node.expression) && node.expression.text === "RegExp";
     ts.forEachChild(node, (child) => visit(child, inRegExp || isRegExp));
   };
@@ -340,7 +369,7 @@ export function report(findings: readonly Finding[]): string[] {
       : f.marker === "word"
       ? `${f.file}:${f.line}: form-literal: a pattern spells the closed word \`${f.value}\`; write it by its jobs (\`memberText\`, src/forms/set-jobs.ts; \`onEnding\`, src/forms/word-endings.ts), or mark the line \`// form: <reason>\``
       : f.marker === "written"
-      ? `${f.file}:${f.line}: form-literal: \`${f.value}\` after a \`\${…}\` writes a word ending by its letters; write it by job (\`onEnding\`, src/forms/word-endings.ts), or mark the line \`// form: <reason>\``
+      ? `${f.file}:${f.line}: form-literal: \`${f.value}\` after or in a \`\${…}\` writes a word ending by its letters; write it by job (\`onEnding\`, src/forms/word-endings.ts), or mark the line \`// form: <reason>\``
       : f.marker === "stale"
       ? `${f.file}:${f.line}: form-literal: the generated block ${f.value} is stale; Fix: npm run grammar-sets -- --write`
       : `${f.file}:${f.line}: form-literal: "${f.value}" spells ${f.sets.slice(0, 3).join(", ")}${f.sets.length > 3 ? ` and ${f.sets.length - 3} more` : ""}; name it by its set and job (src/forms/inventory.ts)`,

@@ -18,6 +18,8 @@ import {
 } from '@lexicon-search'
 import { nameBanReason } from '@learner-name'
 import { useLearnerName } from '../composables/useLearnerName'
+import { onEnding } from '../../../../src/forms/word-endings.ts'
+import { ENDING } from '../../../../src/grammar/jobs.generated.ts'
 
 const DEBOUNCE_MS = 100
 /** Every root's tail links to the section that explains it. */
@@ -156,8 +158,8 @@ onUnmounted(() => {
                 type="button"
                 class="use-name"
                 :aria-disabled="banReason(row) ? 'true' : undefined"
-                :title="banReason(row) ?? `Use ${row.root}n as my name`"
-                :aria-label="banReason(row) ? `Can't use ${row.root}n as a name: ${banReason(row)}` : `Use ${row.root}n as my name`"
+                :title="banReason(row) ?? `Use ${onEnding(row.root, ENDING.named)} as my name`"
+                :aria-label="banReason(row) ? `Can't use ${onEnding(row.root, ENDING.named)} as a name: ${banReason(row)}` : `Use ${onEnding(row.root, ENDING.named)} as my name`"
                 @click="useAsName(row)"
               >
                 Use as my name
