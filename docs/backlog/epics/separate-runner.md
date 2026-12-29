@@ -141,10 +141,13 @@ Two projects' runners may be up at once. Today's slots for heavy checks sit in t
 
 A story whose `target` is `runner` changes the runner. It stays in the backlog of the project that found the need.
 
-1. **Two worktrees.** Beside its run worktree, it gets one of the runner's clone on this machine, whose path is a setting of the machine and not of the project. The branch has the project's name in it, so two projects never take the same one.
-2. **Tried where it was needed.** The story can run its own project's checks and a rehearsal with the changed runner before anything lands. The runner that is running the story stays on its pin.
-3. **The runner lands first.** Its branch is rebased, passes the runner's own checks and is pushed to the runner's main branch, under that clone's merge lock. The story then moves its project's pin and merges as any other does. If that merge stops, the runner's change stands, and only the pin waits.
-4. **Other projects** get the change when they update.
+1. **Two worktrees.** Beside its run worktree, it gets one of the runner's clone on this machine, whose path is a setting of the machine and not of the project. The branch has the project's name in it, so two projects never take the same one. The clone is a lasting one, outside any temporary folder, and its login to push outlives a rebuild of the container.
+2. **Tried where it was needed.** The story can run its own project's checks and a rehearsal with the changed runner before anything lands. For that its run worktree gets an install of its own, made from the runner's worktree, in place of the link to the main checkout's. The main checkout's install, which the runner and every other worktree use, is not touched, so the runner that is running the story stays on its pin. The backlog's store stays with the pinned version too: the changed runner is tried on a copy.
+3. **The runner lands first.** Its branch is rebased, passes the runner's own checks and is pushed to the runner's main branch, under that clone's merge lock. The story then merges into its project as any other does, with the pin as it was. If that merge stops, the runner's change stands.
+4. **The pin moves last,** by `update` to the commit that landed, which the runner asks for once the story has merged. No story's branch moves the pin: only `update` also installs the version, runs `setup` and upgrades the store, and a pin moved by a merge alone would keep the runner from its next start. The update waits for the stories under way, as any does. So the project's part of the story has to work with the version before as well. A part that can't, such as a value for a setting that the change adds, is a story of its own after the update.
+5. **Other projects** get the change when they update.
+
+**Nobody edits an installed runner.** Every worktree reaches the main checkout's install through a link, so an edit there changes the runner that is running, and Git doesn't show it. A hook refuses it and names the runner's clone.
 
 **What keeps it general.** The runner's own checks run a story from start to merge in each [sample project](#samples), replay every recording, and fail on a file that names a project. A behavior that one project wants and another might not is a setting, with today's behavior as its default.
 
