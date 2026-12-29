@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs once when the dev container is created (postCreateCommand).
-# `bash .devcontainer/post-create.sh --npmrc-only` runs only the npmrc move.
+# `bash .devcontainer/post-create.sh --npmrc-only` runs only the npmrc move, and
+# `--runner-clone-only [FOLDER ADDRESS]` only the clone of the queue runner.
 set -euo pipefail
 
 # Move the `allow-scripts=` line from the user npmrc to the global one.
@@ -27,17 +28,49 @@ move_allow_scripts() {
   rm -f "$tmp"
 }
 
-if [[ "${1:-}" == "--npmrc-only" ]]; then
-  move_allow_scripts
-  exit 0
-fi
+# The queue runner's clone, for a story that changes the runner
+# (docs/meta/code-layout.md#runner-edge). It is on the volume that is mounted at
+# the machine's folder, with the file that names it and the login that pushes
+# it, so a rebuild of the container keeps all three. What is there stays.
+runner_clone() {
+  local folder="$1" address="$2"
+  local clone="$folder/clone"
+  if [[ ! -e "$clone" ]]; then
+    # With no terminal to ask on, a clone that needs a login fails and says so.
+    if ! GIT_TERMINAL_PROMPT=0 git clone --quiet "$address" "$clone"; then
+      echo "post-create: no clone of the queue runner in $clone; run this again with --runner-clone-only once git can read $address" >&2
+      return 0
+    fi
+    # Only this clone and its worktrees use this login, and no other helper answers for it.
+    git -C "$clone" config --add credential.helper ""
+    git -C "$clone" config --add credential.helper "store --file=$folder/login"
+  fi
+  [[ -e "$folder/runner-clone.json" ]] || printf '{ "clone": "%s" }\n' "$clone" >"$folder/runner-clone.json"
+}
+
+RUNNER_FOLDER=/home/node/.local/state/story-runner
+RUNNER_ADDRESS="$(sed -n 's/.*"story-runner": "git+\(https[^#"]*\).*/\1/p' .runner/package.json)"
+
+case "${1:-}" in
+  --npmrc-only)
+    move_allow_scripts
+    exit 0
+    ;;
+  --runner-clone-only)
+    runner_clone "${2:-$RUNNER_FOLDER}" "${3:-$RUNNER_ADDRESS}"
+    exit 0
+    ;;
+esac
 
 sudo chown -R node:node /home/node/.claude
 # The claude-code feature installs as root; let `node` own the npm global
 # folder so Claude Code's auto-updater can replace itself.
 sudo chown -R node /usr/local/share/npm-global
+# Docker makes a new volume, and the folders above where it is mounted, root's.
+sudo chown node:node /home/node/.local /home/node/.local/state "$RUNNER_FOLDER"
 
 move_allow_scripts
+runner_clone "$RUNNER_FOLDER" "$RUNNER_ADDRESS"
 
 sudo apt-get update
 # earlyoom: started by post-start.sh, it ends a runaway process before the machine freezes.
