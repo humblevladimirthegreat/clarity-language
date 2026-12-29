@@ -12,7 +12,7 @@
     "language"
   ],
   "kind": "root-cause",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Has the check of the claims read a form in a sentence as what it is, a part, a pattern or a word, and not as letters.
@@ -83,3 +83,5 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run build`
 - `npm test`
 - `npm run verify -- --changed`
+
+**Audit:** moved to review: decision 2 lets the owner keep a list of sections that the new check passes over when more sentences open than two phases hold, while the Definition of Done removes the check by letters that those sections pass under today, so a listed section would have no check of its forms. That may weaken a check, which is on the always-review list and of the blocking class (`decisions.md#decision-classes`, *Weaker checks*). The user may allow the list, or have the listed sections keep today's check. Its areas and its effort hold.
