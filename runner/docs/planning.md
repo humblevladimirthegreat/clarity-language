@@ -21,7 +21,7 @@ In this order:
 
 | Line | Holds |
 |------|-------|
-| **Status:** | `REFINING` or `READY`, the date, and a clause for each user decision with its date, which `decide` writes ([answering a decision](backlog.md#decide)). Each story that lands adds *story `x.md` landed <date>* ([a story that lands](conducting.md#a-plan-that-lands)). The decisions its phase owners settled for later review go on no Status line: the [agent decisions ledger](refinement.md#agent-decisions) holds them. |
+| **Status:** | `REFINING` or `READY`, the date, and a clause for each user decision with its date, which `decide` writes ([answering a decision](backlog.md#decide)). Each story that lands adds *story `x.md` landed <date>* ([a story that lands](conducting.md#a-plan-that-lands)), but one of a [standing epic](standing-epics.md) adds nothing, since `docs/backlog/done/` lists it. The decisions its phase owners settled for later review go on no Status line: the [agent decisions ledger](refinement.md#agent-decisions) holds them. |
 | **Related:** | Links out to the pages, data, and code it touches. |
 | **Depends on:** / **Order:** | Other epics that must land first, as backtick filenames. |
 | **Areas:** | The areas of the repo its stories change in substance, each in backticks, such as `` `docs`, `api` `` ([`areas`](backlog.md#areas)); a story's own `areas` replaces it. An epic whose stories differ, such as a standing epic, leaves it out and gives each story its own. |
@@ -37,7 +37,7 @@ The **body sections** are Problem, Goals, Non-goals, then the design or the find
 
 An epic's **Status:** keyword is `REFINING` while any item of its **Open decisions** has no **User decision** line, and `READY` when none is. The user answers each with `decide`, never by hand, and the answer that leaves none open sets the keyword to `READY` with the day's date in the same commit ([answering a decision](backlog.md#decide)); the file stays where it is. An epic whose Status has neither keyword blocks its stories. A decision the user must settle that a run's phase meets later parks the story, and the epic stays `READY` ([parks](backlog-store.md#story-state-files)). A story's cites still resolve, because they name the file and not the folder.
 
-When a story lands, its last phase adds its clause to the epic's Status line. An epic whose rest nobody will build is cut back to an idea per [ideas.md](ideas.md#dropping-and-cutting-back); an epic with no part left outside a story is deleted once it is [done](#definition-of-done).
+When a story lands, its last phase adds its clause to the epic's Status line, unless the epic is a standing one. An epic whose rest nobody will build is cut back to an idea per [ideas.md](ideas.md#dropping-and-cutting-back); an epic with no part left outside a story is deleted once it is [done](#definition-of-done).
 
 ### A check for one epic's work
 <a id="epic-only-checks"></a>

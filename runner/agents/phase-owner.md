@@ -1,7 +1,7 @@
 ---
 name: phase-owner
 description: Owns one phase of a story in a run, started by the queue runner or a runner session through npm run conduct; maps the story's open Definition of Done items, does the work itself (subagents only for leaves and specialists), commits, settles the decisions its class allows, writes the handoff, and returns a phase report. Only for runs (runner/docs/queues.md#the-phase-owner); not for other work.
-tools: Agent, Bash, Read, Edit, Write
+tools: Agent, Bash, Read, Edit, Write, TaskStop
 experimental:
   cacheTtl: 1h
 ---

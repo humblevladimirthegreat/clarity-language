@@ -3034,7 +3034,7 @@
     "tracked": true
   },
   "scripts/hooks/edit-advice.test.ts": {
-    "hash": "49a9d1df935c",
+    "hash": "584ec32f4b2e",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",

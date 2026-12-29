@@ -61,7 +61,7 @@ A sketch is `unattended` only when all of these hold:
   - a new flag or summary mode on an existing script, with no change to output that other code reads
   - a threshold moved by no more than 50% of its current value
   - procedure wording about how an agent reads, searches or waits
-  - registering a new nudge-only hook: the runner's in `runner/hooks.json`, then `npm run setup`, and one of the project's own in `.claude/settings.json`
+  - registering a new nudge-only hook. For a Bash call it is a rule, never a second hook on `Bash`, which a test fails on: the runner's goes in `RULES` of `runner/src/hooks/bash.mjs`, and one of the project's own in `hooks.bash` of `.runner/project.json`. For any other call or event, the runner's goes in `runner/hooks.json`, then `npm run setup`, and one of the project's own in `.claude/settings.json`
 - **Its carrier** is the first that can hold the fix, in the project's order of carriers: a sentence goes in an agent file or a procedure only when no hook, path warning or flag on this list can carry it, and it replaces or tightens a line already there when it can. The runner's agent files are written by `npm run setup`, which the applier runs after an edit to one's source: `runner/agents/<name>.md` for a rule that holds in any project, and `.runner/agents/<name>.md` for one of this project.
 - **Its size:** about 3 files and 80 changed lines at most, not counting tests.
 - **Its confidence:** the retro gave its recommendation **medium** confidence or higher.

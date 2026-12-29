@@ -228,7 +228,10 @@ export const WARNINGS = [
     text:
       "parser-with-grammar: a parser change lands with the grammar-doc edit that teaches it, plus `docs/meta/unassigned-reserved.md` for a newly " +
       "rejected spelling and `docs/meta/design-decisions.md` when it has a reason beyond *no reading yet*. A new construction's grammar row states " +
-      "its classification key (`docs/meta/interpreter.md`, classification table).",
+      "its classification key (`docs/meta/interpreter.md`, classification table). Before the cluster's first scoped check, run " +
+      "`npm run -s unassigned-rows -- --write` (a phase owner only: a leaf runs no `--write`), then " +
+      "`npm test -- src/parse/construction-registry.test.ts src/interpret/predicate-fns.test.ts src/grammar/word-shapes.test.ts`: they show in " +
+      "seconds what the scoped check would fail on after minutes.",
   },
   {
     id: "browser-entries",
@@ -303,7 +306,8 @@ export const WARNINGS = [
       "own (`npm run word-test > tmp/scratch/word-test.txt 2>&1`) goes after the claims in their call. When the story runs the full laws or the " +
       "full truth check, start both once the tests pass, in one background call " +
       "(`npm run solver-laws -- --jobs 9 > tmp/scratch/laws.txt 2>&1; npm run truth-check > tmp/scratch/truth.txt 2>&1`), and write the records " +
-      "meanwhile. Read the claims, the word test, the laws and the truth check before the full `verify`, each by the summary line in its own log, since a " +
+      "meanwhile. While a later cluster or phase will still change the solver, run neither whole: only `truth-check -- --rows ID…` and " +
+      "`solver-laws -- --sentences FILE` on what the change touches, with a line in the handoff (`docs/meta/truth-check.md#truth-run`). Read the claims, the word test, the laws and the truth check before the full `verify`, each by the summary line in its own log, since a " +
       "completion notice gives the exit code of the call's last command alone, and an `echo` or `tail` after a failed check makes that 0. " +
       "Collect the sweep with `npm run sweep -- --wait` before " +
       "the phase ends. In a phase after the story's first, add `--base HEAD` to the sweep and start it before the cluster's commit: the diff " +

@@ -33,6 +33,8 @@
 
 **The baseline.** At the start of each phase the owner starts `npm run verify -- --baseline --reuse --snapshot` with `run_in_background` and a Bash timeout of 3600000 ms, adding `--harness` when the story's Definition of Done names `npm run engine-diff -- --diff` ([the harness diff](#harness-diff)) and no measurement can end the story first ([**Preflight**](../../runner/docs/conducting.md#phases)). The snapshot builds the commit the command started on, not the tree the owner edits, so the owner may edit and commit at once. When the story wants a heavy run on the tree before its first edit (`npm run forms -- --drill --save`), the owner starts that run first, in the background, and the baseline after it: edits wait for a run that reads the working tree, and behind the baseline it waits for the whole build. The owner does not check the baseline's log or task output, since the completion notice says when it ends.
 
+**A phase with one cluster left,** whose next check is the full `verify`, starts no baseline, since nothing would read it. When that `verify` fails on an error outside the lines the story changed, the owner runs `npm run verify -- --baseline --reuse` then and checks again, as in [a docs-only story](#docs-only). A story whose Definition of Done names `npm run engine-diff -- --diff` keeps its start save ([the harness diff](#harness-diff)).
+
 **What waits for it.** The first scoped check waits for the baseline, as does `engine-diff -- --diff` for its save. Nothing else needs it, so the owner runs scripts, generators, `npm run typecheck` and `npm test -- FILE` while it builds. When a scoped check is the next step and another cluster is left, the owner does the next work first, leaving the tracked files as the check needs them: when that cluster's size plus its context stays under the context threshold, it reads for the cluster and drafts it under `tmp/scratch/`; when not, it reads nothing for it and drafts the handoff there from what it already knows. Only with nothing left to read or draft does it run `npm run verify -- --wait` in the foreground, which blocks until the baseline ends and prints its line. `npm run unit-worktree -- add <ID>…` for a leaf waits for nothing, and a leaf's first scoped check reads the baseline from the parent checkout.
 
 **A cluster's check** is `npm run verify -- --changed` (the `quick` check, here also called the scoped check), plus `npm test -- FILE` for code the cluster changed.
@@ -76,6 +78,12 @@ When the story's Definition of Done names `npm run engine-diff -- --diff`, the o
 - **The type check** is `npm run -s typecheck`.
 - **Moves, peels and `movedFrom` entries** go through `npm run move-heading` and `npm run peel-headings`, which cut the clusters, rewrite every `page.md#id` link, and write the `movedFrom` entries.
 
+## The check at a park
+<a id="park-here"></a>
+<!-- when: adds=stop-and-alert -->
+
+- **In a run** a phase that parks shows its tree green with `npm run verify -- --since main`, or with the full `verify` when it changed `src/` or `data/`, and never runs both. The phase that lands the story runs the full one.
+
 ## Probing sentences
 <a id="probes-here"></a>
 <!-- when: adds=probe-in-batches -->
@@ -94,6 +102,7 @@ When the story's Definition of Done names `npm run engine-diff -- --diff`, the o
 - **The user's `TODO.md`** is the file `unit-worktree -- add` lets through uncommitted. No leaf reads or changes it.
 - **A prompt that writes grammar prose** names the [checklist](../../docs/meta/doc-style.md#checklist).
 - **A leaf that makes only a change one tool writes and checks,** such as fragment tags by `npm run forms -- --tag-fragments --apply`: its prompt says *no `verify -- --changed`*, and the check in its place for tags is that the diff is empty once they are stripped. The owner's next check after the merge covers such leaves: the full `verify` when it comes next, else one `npm run verify -- --since <the commit before the merge>`.
+- **Several leaves at once that edit only test files:** each prompt says *no `verify -- --changed`* too, and the leaf ends with `npm run -s typecheck` and `npm test -- FILE`. The owner's next check covers them the same way.
 - **The strongest model** takes grammar judgment, teaching prose, Practice, placement and audits.
 
 ## After the last merge
@@ -105,7 +114,7 @@ Two steps come between the registry edits the leaves reported and the rebase, in
 1. `npm run round-trip -- --lower` (or `--check` first, when the only question is whether anything rose). When it names a key that rose, sort the rise now, from its log or `npm run round-trip -- --texts KEY`. A failing text on a page this story changed and new in its diff is coverage: record it with `npm run round-trip -- --lower --accept KEY … --reason "coverage: PAGE"`, which refuses a key that is new or at 0. A text that was there before and now fails is a regression: fix it, or send it back to the leaf that caused it. `npm run round-trip` names its saved log on its last line: grep that log, and never rerun round-trip with no edit to see another part of its output.
 2. A [style tail](#style-tail), if the phase has one.
 
-When the phase's full `verify` fails, check the fixes with its `rerun: npm test -- …` line and `npm run verify -- --changed`.
+When the phase's full `verify` fails, check the fixes with its `rerun: npm test -- …` line and `npm run verify -- --changed`. When it failed only on stale generated blocks and a Done item names `verify -- --since`, run the generators, commit, and run the full `verify` again, then the item with `--reuse`: with no passing run to take, the item would run whole, which takes longer than the full `verify`.
 
 ## Rebasing
 <a id="rebasing-here"></a>
@@ -148,4 +157,4 @@ A grammar edit made mid-story, such as the sentence that settles an open decisio
 <a id="resuming-here"></a>
 <!-- when: adds=resuming -->
 
-- The owner saves a fresh baseline ([the checks and the baseline](#checks-here)) before its first edit.
+- The owner saves a fresh baseline before its first edit, unless the phase has one cluster left ([the checks and the baseline](#checks-here)).
