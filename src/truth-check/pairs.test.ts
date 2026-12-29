@@ -191,6 +191,51 @@ test("what a word says of the part a same-role word's two share, it says of each
   assert.deepEqual(only(sentence("zazozon vowurol abam vozuyel vul.", acts, "{A} {P} vul."), "zazozon vowurol.", "zazozon vozuyel."), ["yes", "no"]);
 });
 
+test("a denial of who acts, or in a later sentence or clause, is said of each of a same-role word's two, and one of the whole clause is not", () => {
+  const before = "{A} abam {B} {P}.";
+  const acts = "{A} {P} abam {Q}.";
+  assert.deepEqual(only(sentence("zazozon zul vowurol abam vozuyel.", "{A} zul {P}.", acts), "zazozon vowurol.", "zazozon vozuyel."), ["no", "no"]);
+  assert.deepEqual(only(sentence("zazozon zalazun zul vowurol abam vozuyel.", "{A} {B} zul {P}.", acts), "zazozon vozuyel.", "zalazun vowurol."), ["no", "no"]);
+  const later = [
+    ["zual vowurol. ul zazozon abam zalazun vowurol vul.", "zual {P}. ul {A} {P} vul."],
+    ["zazozon abam zalazun vowurol vul. yaol.", "{A} {P} vul. yaol."],
+    ["zazozon abam zalazun vowurol vul. xugohul zazozon abam zalazun vozuyel.", "{A} {P} vul. xugohul {A} {Q}."],
+  ] as const;
+  for (const [said, outer] of later) assert.deepEqual(only(sentence(said, outer, before), "zazozon vowurol.", "zalazun vowurol."), ["no", "no"], said);
+  assert.deepEqual(only(sentence("zazozon vowurol xun zalazun abam zahelan vozuyel.", "{A} {P} xun {B} {Q}.", before), "zalazun vozuyel.", "zahelan vozuyel."), ["no", "no"]);
+  // *Neither* and *I deny that* are about the whole clause: one of the two may walk.
+  assert.deepEqual(only(sentence("zazozon vowurol xul zalazun abam zahelan vozuyel.", "{A} {P} xul {B} {Q}.", before), "zalazun vozuyel."), ["unknown"]);
+  assert.deepEqual(only(sentence("yal zuwen vuorn zazozon abam zalazun vowurol.", "yal zuwen vuorn {A} {P}.", before), "zazozon vowurol."), ["unknown"]);
+});
+
+test("*not yet* keeps its reach beside a channel, a third person or a second act", () => {
+  const [before, instead] = ["{A} abam {B} {P} thelom.", "{A} el {B} {P} thelom."];
+  const people = ["zazozon vowurol.", "zalazun vowurol.", "zahelan vowurol."] as const;
+  assert.deepEqual(only(sentence("zazozon abam zalazun vowurol thebam thelom.", before, "{A} {P} thebam."), ...people), ["no", "no", "unknown"]);
+  assert.deepEqual(only(sentence("zazozon el zalazun vowurol thebam thelom.", instead, "{A} {P} thebam."), ...people), ["unknown", "no", "unknown"]);
+  assert.deepEqual(only(sentence("zazozon abam zalazun abam zahelan vowurol thelom.", before, "{A} abam {B} {P}."), ...people), ["no", "no", "no"]);
+  // *Instead* on either word of a chain leaves the first of the three open.
+  for (const [said, outer, inner] of [
+    ["zazozon el zalazun el zahelan vowurol thelom.", instead, "{A} el {B} {P}."],
+    ["zazozon el zalazun alam zahelan vowurol thelom.", instead, "{A} alam {B} {P}."],
+    ["zazozon abam zalazun el zahelan vowurol thelom.", instead, "{A} abam {B} {P}."],
+    ["zazozon el zalazun abam zahelan vowurol thelom.", before, "{A} el {B} {P}."],
+  ] as const) assert.deepEqual(only(sentence(said, outer, inner), ...people), ["unknown", "no", "no"], said);
+  const acts = ["zazozon vowurol.", "zazozon vozuyel.", "zalazun vowurol.", "zalazun vozuyel."] as const;
+  assert.deepEqual(only(sentence("zazozon abam zalazun vowurol abam vozuyel thelom.", before, "{A} {P} abam {Q}."), ...acts), ["no", "no", "no", "no"]);
+  assert.deepEqual(only(sentence("zazozon el zalazun vowurol abam vozuyel thelom.", instead, "{A} {P} abam {Q}."), ...acts), ["unknown", "unknown", "no", "no"]);
+  assert.deepEqual(only(sentence("zazozon el zalazun vowurol el vozuyel thelom.", instead, "{A} {P} el {Q}."), ...acts), ["unknown", "unknown", "unknown", "no"]);
+});
+
+test("a closed list shuts out the rest beside a channel and on the right of *instead*, and yourself in another's place claims what you state", () => {
+  assert.deepEqual(only(sentence("zazozon zal vowurol thebam vozuyel vam.", "{A} zal {P} {Q} vam.", "{A} {P} thebam."), "zazozon vowurol.", "zalazun vowurol.", "zalazun vozuyel."), ["yes", "no", "no"]);
+  assert.deepEqual(only(sentence("zazozon el zalazun zal vowurol.", "{A} el {B} {P}.", "{A} zal {P}."), "zazozon vowurol.", "zalazun vowurol.", "zahelan vowurol."), ["no", "yes", "no"]);
+  assert.deepEqual(only(sentence("zazozon vowurol el vozuyel val.", "{A} {P} el {Q}.", "{A} {P} val."), "zazozon vozuyel.", "zazozon vezuvel."), ["yes", "no"]);
+  const states = "{A} varn {B} {P}.";
+  assert.deepEqual(only(sentence("zazozon zalazun zal el zuwen varn zahelan vowurol.", states, "{A} {B} zal el zuwen {P}."), "zahelan vowurol."), ["yes"]);
+  assert.deepEqual(only(sentence("zazozon el zalazun varn zahelan vowurol.", states, "{A} el {B} {P}."), "zahelan vowurol."), ["unknown"]);
+});
+
 /** A stand-in solver that answers every question alike, but for those it is given. */
 const says = (rest: Reply, but: Record<string, Reply> = {}): Ask => (_, asked) => Promise.resolve(but[asked] ?? rest);
 const UNKNOWN: Reply = { verdict: "unknown", left: [] };

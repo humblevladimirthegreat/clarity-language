@@ -15004,7 +15004,7 @@
     "tracked": true
   },
   "src/truth-check/pairs.test.ts": {
-    "hash": "9e8212bdd596",
+    "hash": "033d12c2a554",
     "reads": [
       "tsconfig.json"
     ],
