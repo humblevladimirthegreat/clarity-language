@@ -66,10 +66,10 @@ test("the claim types refuse what no claim can mean", () => {
 const nouns = (as: "subject" | "object" | "hosted" | "bare"): TriedClaim["fill"] => [{ group: "noun", as }];
 
 test("a claim holds, or names the words that break it, by what refuses them", () => {
-  const topic: TriedClaim = { cite: cite("A topic word takes the same adjectives as any noun."), worksIn: "zodozel … vezuvel.", soWorksIn: "xodozel … zalen vezuvel.", fill: [{ group: "adjective", as: "adjective" }] };
+  const topic: TriedClaim = { cite: cite("A linker takes the same adjectives as any noun."), worksIn: "zodozel … vezuvel.", soWorksIn: "zazozon vowurol. xahom … zalazun vezuvel.", fill: [{ group: "adjective", as: "adjective" }] };
   const adjectives = run(topic);
   assert.ok(adjectives.broken.length > 0);
-  assert.match(runProblem(topic, adjectives)!, /break it: \d+ by predicateBeforeNoun, as `xodozel g\S+ zalen vezuvel\.` \(g/);
+  assert.match(runProblem(topic, adjectives)!, /break it: \d+ by predicateBeforeNoun, as `zazozon vowurol\. xahom g\S+ zalazun vezuvel\.` \(g/);
   const joins: TriedClaim = { cite: cite("The joins `xel`, `xem`, `xer` and `xen` can't start a sentence."), refused: "zazozon vowurol. … zalazun vezuyol.", by: "choiceJoinOpens", fill: [{ group: "joinWord", as: "joiner", only: [{ root: "orExactlyOne", endings: ["concrete", "abstract", "named", "resume"], plural: false }] }] };
   const refused = run(joins);
   assert.equal(refused.tried, 4);

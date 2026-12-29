@@ -485,7 +485,7 @@ export const grammar = {
         },
       },
       status: "open",
-      note: "A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first.",
+      note: "A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first. Right after a topic word it describes that word's noun, and is no part of the clause.",
       advice: "To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`).",
       message: "a plain /ɡ/ word describes the noun before it, so with no noun before it has no reading; to put the adjective first, use gl- (`glonumul zodozel`)",
       cite: [
@@ -499,8 +499,8 @@ export const grammar = {
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", says: "Near miss: in a sentence with a verb, a plain `/ɡ/` word before every noun has no reading; put the adjective first with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} (`glonumul zodozel vowurol.`).", name: "near-miss-in" },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", says: "Attachment (clause.md#role-letters): plain `/ɡ/` binds left, `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} binds right, to the next noun; its `l`{data-form=form.wordMark.hosted} = bound by position, like `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}'s but toward the next word.", name: "attachment-clause-md" },
       ],
-      accept: [{ text: "glonumul zodozel vowurol.", teach: true }, "gonumul zodozel."],
-      reject: ["gonumul zodozel vowurol.", "yel gonumul zodozel vowurol.", "thomam gonumul zodozel vowurol."],
+      accept: [{ text: "glonumul zodozel vowurol.", teach: true }, "gonumul zodozel.", "xodozel gonumul zalazun vowurol.", "xodozer gonumul gelazem gal zalazun vowurol."],
+      reject: ["gonumul zodozel vowurol.", "zahelan vezuvel. xahom gonumul zodozel vowurol.", "zahelan vezuvel. xahom zahelan veruvol. xahor gonumul zodozel vowurol.", "yel gonumul zodozel vowurol.", "thomam gonumul zodozel vowurol."],
     },
     // A `gl-` word with no noun after it. Raised after the parse fails (`diagnoseParseError`, enforce.ts): from where it
     // stopped, forward past hosted `bl-`, amounts, joins, `/w/` and plain `/ɡ/` to a head in `LEAN_HEADS`. The parsed

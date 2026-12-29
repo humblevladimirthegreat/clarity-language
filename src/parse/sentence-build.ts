@@ -412,6 +412,11 @@ function markPredicateAdj(clause: Clause, tables: ClassifyTables): Clause {
   return clause;
 }
 
+/** A verbless clause whose first words were taken off, with its predicate split from its noun as when it is built. */
+export function leadingClaim(clause: Clause, tables: ClassifyTables): Clause {
+  return markPredicateAdj(splitPredicateList({ ...clause, units: disambiguateClause(clause.units) }), tables);
+}
+
 function splitUnits(resolved: Unit[], tables: ClassifyTables): Clause {
   // The first stand-in splits: a speech-act verb after an earlier stand-in is in that stand-in's sentence.
   const orodoIdx = resolved.findIndex((unit, i) => standInIn(unit) || namedStandInIn(unit, resolved[i + 1]));
@@ -886,7 +891,7 @@ function isGMaterial(unit: Unit | undefined): boolean {
  * A lone `/ɡ/` join word, which closes the adjectives before it. A join-relation (`gan bluwedal`, join-relations.md) is
  * spelled on a join series too, but it is an adjective: it closes nothing and keeps its `/b/`.
  */
-function isLoneGJoin(adj: AdjectivePackage): boolean {
+export function isLoneGJoin(adj: AdjectivePackage): boolean {
   return adj.word.family.kind === "joinMarker" && adj.word.reading !== "joinRelation";
 }
 
@@ -930,7 +935,7 @@ function adjectiveCoordFromTokens(tokens: GToken[]): AdjectiveCoord {
   return { parts };
 }
 
-function adjectiveCoordAdjs(coord: AdjectiveCoord): AdjectivePackage[] {
+export function adjectiveCoordAdjs(coord: AdjectiveCoord): AdjectivePackage[] {
   return coord.parts.flatMap((part) =>
     part.items.flatMap((item) =>
       item.kind === "adj"

@@ -810,8 +810,11 @@ tone-marks.md#showing-your-tone,22ab92a21040,agent,2026-12-27,"Each mark can app
 tone-marks.md#showing-your-tone,81a275c76fec,agent,2026-12-27,Marks written together with no space between them are a stac
 topic.md#topic,1212ca59172c,agent,2026-12-25,Any [compound](/compounds) works the same way: a hyphenated 
 topic.md#topic,1931a3ca9b9a,agent,2026-12-25,"`/x/` takes the speaker, listener, interlocutors, or people "
-topic.md#topic,bd3a674dd23c,agent,2026-12-25,A topic word takes the same adjectives and hooks as any noun
+topic.md#topic,a6fcd1eae73a,agent,2026-12-29,A topic word takes the same adjectives as any noun (`xodozel
+topic.md#topic,d7e8f4bd7109,agent,2026-12-29,"A hook that starts a clause, such as [`ul blarl` *since*](/h"
+topic.md#topic,eb94dcf8882f,agent,2026-12-29,It takes a hook with its `bl-`{data-form=form.roleLetter.ext
 topic.md#topic-pronoun,197f5739adc9,agent,2026-12-25,"A thing works as a topic the same way, here with `dalen`:"
+topic.md#topic-pronoun,4406152e292e,agent,2026-12-29,"Adjectives on the topic word describe that same thing, so he"
 topic.md#topic-pronoun,78cc492616c1,agent,2026-12-27,"Quoted words follow from that, and a later page covers them:"
 topic.md#topic-pronoun,81cc211173aa,agent,2026-12-27,"With Azozon as the topic, *Azozon sees themself* is `xazozon"
 topic.md#topic-pronoun,8e229bf72659,agent,2026-12-27,Only the role letter changes: `zalen` is the topic as subjec

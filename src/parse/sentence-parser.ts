@@ -10,6 +10,7 @@ import { markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { accountTokens } from "./tree-words.js";
 import { buildUtterances } from "./sentence-build.js";
+import { takeTopicAdjs } from "./topic-adjs.js";
 
 // Built on first use: construction takes seconds, and many importers never parse a sentence.
 let parserInstance: AgebenSentenceParser | undefined;
@@ -66,6 +67,7 @@ export function parseSentenceTokens(
   accountTokens(tokens, utterances);
   const result = { utterances };
   assignHookJobs(result, tables);
+  if (takeTopicAdjs(utterances, tables)) assignHookJobs(result, tables);
   return result;
 }
 

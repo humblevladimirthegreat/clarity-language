@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
-import { buildLog } from "./log.js";
+import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
 import { clashes, type SolveOptions } from "./solve.js";
 import { couldBe, follows } from "./solve-questions.js";
@@ -122,6 +122,23 @@ describe("solve: existence with vuzuvem (predication.md#existence)", () => {
 
   it("a return to a name makes that person the topic", async () => {
     assert.equal((await follows(said(["zazozon vowurol. xazozor zalen vehohel."]), q("zazozon vehohel."), base)).verdict, "yes");
+  });
+
+  it("a topic word's adjectives say what they say of any noun (topic.md#topic)", async () => {
+    const answer = async (text: string, question: string) => {
+      const log = said([text]);
+      const { verdict, left } = await follows(log, readQuestion(log, question, tables, { speaker: "a" })[0]!, base);
+      return [verdict, ...left.map((l) => `${l.reason} ${l.key}`)];
+    };
+    for (const text of ["xodozel gadamul zalen vezuvel.", "xodozel gadamul zalen vezuvel. zalen veruvol.", "zodozel gadamul vezuvel."]) {
+      assert.deepEqual(await answer(text, "zodozel gadamul vezuvel."), ["yes"], text);
+      assert.deepEqual(await answer(text, "zodozel gonumul vezuvel."), ["unknown"], text);
+    }
+    assert.deepEqual(await answer("xodozel gadamul zalazun vowurol. zalen veruvol.", "zodozel gadamul veruvol."), ["yes"]);
+    assert.deepEqual(await answer("zodozel vezuvel.", "xodozel gadamul zalen vezuvel."), ["unknown"]);
+    // On a return the solver has no row for them, as on a resumed noun, and says so.
+    const [topic, noun] = [await answer("zodozel vowurol. zodozer vezuvel.", "xodozer gadamul zalen vezuvel."), await answer("zodozel vowurol. zodozer vezuvel.", "zodozer gadamul vezuvel.")];
+    assert.deepEqual([topic, noun], [["yes", "dropped slot:adj"], ["yes", "dropped slot:adj"]]);
   });
 
   it("at a place, exists says what is there says, both ways and denied (predication.md#existence)", async () => {

@@ -238,6 +238,8 @@ function visitBody(body: BodyClause, v: Visitor): void {
   if (v.enter?.(node) === SKIP) return;
   if (body.topicMarker) v.word?.(body.topicMarker, "unit");
   if (body.linker) v.word?.(body.linker, "linker");
+  // Read after the linker's visit: the resolver gives them back to the clause when that word is no topic (`returnTopicAdjs`).
+  if (body.linker && body.topicAdjs) visitDescribed({ glAdjs: [], head: body.linker, ...body.topicAdjs }, v, () => {});
   if (body.joinAfterLinker) v.word?.(body.joinAfterLinker, "joinAfterLinker");
   for (const word of body.wReply ?? []) v.word?.(word, "wReply");
   visitClause(body.clause, v);
@@ -353,10 +355,15 @@ export function visitHUnit(unit: HUnit, v: Visitor): void {
 }
 
 function visitNpPackage(pkg: NpPackage, v: Visitor): void {
+  visitDescribed(pkg, v, () => v.word?.(pkg.head, "head"));
+}
+
+/** A noun package, its head visited by `head`: a described topic word is one too, and its head is the body's linker, visited before. */
+function visitDescribed(pkg: NpPackage, v: Visitor, head: () => void): void {
   const node: AstNode = { kind: "npPackage", pkg };
   if (v.enter?.(node) === SKIP) return;
   for (const adj of pkg.glAdjs) visitAdjectivePackage(adj, v);
-  v.word?.(pkg.head, "head");
+  head();
   if (pkg.adjCoord) visitAdjectiveCoord(pkg.adjCoord, v);
   else for (const adj of pkg.adjs) visitAdjectivePackage(adj, v);
   if (pkg.tag) v.word?.(pkg.tag, "tag");

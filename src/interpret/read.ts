@@ -34,7 +34,7 @@ import { personTopic } from "./read-topic-person.js";
 import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { denyThenNot, isDenyingLinker } from "./read-clauses.js";
-import { modifier, discourseTo, adjDetail, prevTo, shareEvents } from "./read-terms.js";
+import { modifier, discourseTo, adjDetail, prevTo, shareEvents, topicDetails } from "./read-terms.js";
 import { readUnits, isActFrame } from "./read-units.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
@@ -116,6 +116,9 @@ function topicLink(word: LexWord): Link {
 export function linkerLink(word: LexWord, here: Here): Link {
   personTopic(word, here);
   const out = valuedLink("linker", "unit:linker", [word], here.ctx.options.tables, prevTo(here));
+  // A topic word's adjectives stay on its link too, so a sentence that never names the topic still says them.
+  const details = topicDetails(word, here);
+  if (details.length) out.details = details;
   const first = word.ending === ENDING.resume ? firstResumed(word, here.ctx) : undefined;
   // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
   const gloss = first && linkerEnglish(first, here.ctx.options.tables?.inventory ?? defaultFormInventory()); // default inventory: no tables given, so the words are the tree's
@@ -390,6 +393,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     scopes: new Map((info?.scope ?? []).filter((s) => !s.bodiless).map((s) => [s.clause, s])),
     bodiless: new Map((info?.scope ?? []).filter((s) => s.bodiless).map((s) => [s.utteranceIndex, s])),
     anaphors: new Map((info?.anaphors ?? []).map((a) => [a.pronoun, a])),
+    topicDetails: new Map(),
     terms: new Map(),
     blanks: new Set((info?.asks ?? []).flatMap((a) => [...a.gaps, ...(a.inner ?? [])])),
     titled: new Set(),

@@ -10,7 +10,7 @@ import type { Unit, SharedRecord, Utterance, Clause, NpCoord, BodyClause, LexWor
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /** A clause or island with a verb anywhere in its own units, its islands, or its clause list's members. */
-function hasVerb(units: Unit[]): boolean {
+export function hasVerb(units: Unit[]): boolean {
   return units.some(
     (unit) =>
       unit.kind === "vp" ||
@@ -105,8 +105,9 @@ function isEmptyClauseJoin(clause: Clause): boolean {
  * after it), an IDENTITY pair, or a place hook with its `/b/`. A genitive `om` pair is not a predicate, but a `/ɡ/` the subject's package
  * keeps right before it is (`zodozel gelazem om bluwen.`). `g` for a claim that says a `/ɡ/` word of its subject, which a
  * lone `vul` reply denies (fill-ask-jobs.md#short-replies); `place` for a place hook with its `/b/` and no `/ɡ/` word.
+ * Before the resolver has read the shared words, `kinds` takes each as a fence's kind, which says nothing.
  */
-export function verblessClaim(clause: Clause, shared: readonly SharedRecord[]): "g" | "place" | undefined {
+export function verblessClaim(clause: Clause, shared: readonly SharedRecord[] | "kinds"): "g" | "place" | undefined {
   if (saysG(clause, shared)) return "g";
   const subjectAt = clause.units.findIndex((unit) => unit.kind === "np" && unit.coord.level === ROLE.subject);
   return subjectAt >= 0 && hasPlace(clause.units.slice(subjectAt + 1)) ? "place" : undefined;
@@ -123,7 +124,7 @@ function hasPlace(rest: readonly Unit[]): boolean {
 }
 
 /** A verbless claim's `/ɡ/` word: each way a subject has one said of it (`verblessClaim`). */
-function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
+function saysG(clause: Clause, shared: readonly SharedRecord[] | "kinds"): boolean {
   const subjectAt = clause.units.findIndex((unit) => unit.kind === "np" && unit.coord.level === ROLE.subject);
   if (subjectAt < 0) return false;
   if (clause.predicateAdj) return true;
@@ -164,6 +165,7 @@ function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
       part.join &&
       part.shared.some((item) => item.word.pos === ROLE.adjective) &&
       !isNoKindFence(part) &&
+      shared !== "kinds" &&
       shared.find((r) => r.join === part.join)?.role !== "kind",
   );
 }

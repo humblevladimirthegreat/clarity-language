@@ -7334,7 +7334,7 @@
     "tracked": true
   },
   "src/grammar/claims.test.ts": {
-    "hash": "3c49929b872d",
+    "hash": "6107b3c49f7b",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -8047,7 +8047,7 @@
     "tracked": true
   },
   "src/interpret/solve-existence.test.ts": {
-    "hash": "9046284982cc",
+    "hash": "82dc01ff836e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9780,6 +9780,17 @@
   },
   "src/parse/tokens.test.ts": {
     "hash": "d37d24d9e28b",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/parse/topic-adjs.test.ts": {
+    "hash": "1c0b9ab1457b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

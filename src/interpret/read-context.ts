@@ -250,6 +250,8 @@ export type Ctx = {
   bodiless: Map<number, ClauseScope>;
   /** The resolve stage's bind for each pronoun word: the antecedent it names. */
   anaphors: Map<LexWord, AnaphorBind>;
+  /** The details each described topic word's adjectives say of it (`topicDetails`, read-terms.ts). */
+  topicDetails: Map<LexWord, Detail[]>;
   /**
    * Each term read so far, by the word it was built from (a thing, number, pronoun, ...): a later pronoun that resumes
    * that word points at it (reader rule 6). A list is found by its join word in `lists`.

@@ -114,6 +114,8 @@ export function droppedParts(tr: Translator, reading: Reading): LeftOut[] {
       detail(d);
     }
     v.frames.forEach(frame);
+    // The adjectives on a return (`xodozer gadamul`, topic.md#topic) are on the word's link: no term of the claim is the word itself.
+    for (const l of v.links) if (l.key === "unit:linker" && l.values?.["ending"] === ENDING.resume) l.details?.forEach(detail);
   }
   return out;
 }

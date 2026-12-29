@@ -33,10 +33,11 @@ export function personTopicTerm(word: LexWord, ctx: Ctx): Term | undefined {
 
 /**
  * The word whose thing the topic is: the topic word, or for a return (`xodozer`, `xazozor`) the word it goes back to
- * (topic.md#topic-return: "the return picks up something already in play"). Undefined with no topic.
+ * (topic.md#topic-return: "the return picks up something already in play"). A return with adjectives has a term of its
+ * own, that noun resumed and described (`topicDetails`). Undefined with no topic.
  */
 export function topicNoun(word: LexWord | undefined, ctx: Ctx): LexWord | undefined {
-  const back = word?.pos === ROLE.joiner && word.ending === ENDING.resume ? ctx.anaphors.get(word)?.antecedent : undefined;
+  const back = word?.pos === ROLE.joiner && word.ending === ENDING.resume && !ctx.terms.has(word) ? ctx.anaphors.get(word)?.antecedent : undefined;
   return back ? topicNoun(back, ctx) : word;
 }
 
