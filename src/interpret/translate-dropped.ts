@@ -16,7 +16,7 @@ import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 const KEEPS_CLAIM: ReadonlySet<string | undefined> = new Set(["quite", "very", "extremely"]);
 
 /** The joins a rank's rows read by their ending alone, and those whose denial as a whole list has rows (3 and 4). */
-const RANKS: ReadonlySet<string | undefined> = new Set([SERIES.rankMore, SERIES.inOrder]);
+const RANKS: ReadonlySet<string | undefined> = new Set([SERIES.rankMore, SERIES.rankLess, SERIES.inOrder]);
 const DENIED_WHOLE: ReadonlySet<string | undefined> = new Set([SERIES.and, SERIES.orExactlyOne, SERIES.andOr, SERIES.not]);
 
 /** The words a term is said with: its own, its members', and its details'. */

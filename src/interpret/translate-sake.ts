@@ -31,6 +31,27 @@ export type SakeClaim = { thing: Term; detail: Detail; frame: Frame };
 /** The values a plain sake word carries: no feeling tail (`horizon`, `locus`). */
 const SAKE_VALUES: ReadonlySet<string> = new Set(["root", "pos", "stanceVowel", "ending"]);
 
+/** The values of a plain sake word: its sake, its stance vowel and its ending, with no feeling tail. */
+const plainSake = (f: Frame): boolean => Object.keys(f.values).every((k) => SAKE_VALUES.has(k)) && !!f.values["root"] && !!f.values["stanceVowel"] && !!f.values["ending"];
+
+/** The `/w/` sake word right before an adjective (`wodetham gohamul`), the detail's one frame; undefined for any other detail. */
+export function detailSake(d: Detail): Frame | undefined {
+  const f = d.frames?.length === 1 ? d.frames[0]! : undefined;
+  if (f?.key !== "lexReading:sake" || f.values["pos"] !== ROLE.nextDescriber || d.key !== "slot:adj") return undefined;
+  return plainSake(f) && !f.content?.length && !f.hosted && !f.inner?.length && !f.details?.length ? f : undefined;
+}
+
+/**
+ * Whether a reading's `/w/` sake words have row 100's mark: "about that one property" (for-a-sake.md#attachment-sites),
+ * so the claim is the one without them, and a mark beside it says how the property stands toward the sake. A denial or a
+ * condition would take the sake word with the property (*isn't pleasantly hot* is not *isn't hot*), so only a plain
+ * statement or question has it, one with no frame but its act word, a call and first mentions.
+ */
+export function propertySakes(reading: Reading): boolean {
+  const plain = reading.frames.every((f) => f.key === "slot:newMember" || f.key === "edge:vocative" || f.key === "edge:force");
+  return plain && !reading.stanceLists?.length && !claimTerms(reading.claim, false).some((t) => t.kind === "list");
+}
+
 /** The verbless claim the sake row takes: one thing in `/z/` and one sake word on `/ɡ/`, or undefined. */
 export function sakeOf(reading: Reading): SakeClaim | undefined {
   const { claim } = reading;
@@ -44,7 +65,7 @@ export function sakeOf(reading: Reading): SakeClaim | undefined {
   const frame = detail?.frames?.length === 1 ? detail.frames[0] : undefined;
   if (!detail || rest.length || detail.key !== "lexReading:sake:adjective" || detail.content?.length || detail.details?.length || detail.hosted) return undefined;
   if (!frame || frame.key !== detail.key || frame.content?.length || frame.hosted || frame.inner?.length) return undefined;
-  if (!Object.keys(frame.values).every((k) => SAKE_VALUES.has(k)) || !frame.values["root"] || !frame.values["stanceVowel"] || !frame.values["ending"]) return undefined;
+  if (!plainSake(frame)) return undefined;
   return { thing, detail, frame };
 }
 

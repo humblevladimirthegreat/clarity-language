@@ -40,7 +40,7 @@ import { type Range } from "./value.js";
 import { answerAgain, clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { reportedQuestion, zoneOf } from "./translate-say.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
-import { loneSakeOf, loneSakeRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow } from "./translate-sake.js";
+import { detailSake, loneSakeOf, loneSakeRow, prescriptionOf, prescriptionRow, propertySakes, sakeOf, sakeRow } from "./translate-sake.js";
 import { bidOf, bidRow } from "./translate-bid.js";
 import { although } from "./translate-although.js";
 import { soResult } from "./translate-result.js";
@@ -79,7 +79,7 @@ import { templateClaims, fitLines, headLines, numberLines } from "./translate-fa
 import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
 import { talkReading, framedReading } from "./translate-reading.js";
-import { substitutedAll, placeHeads, rankHeads, tieHeads } from "./translate-rank.js";
+import { substitutedAll, placeHeads, rankHeads, rankTurned, tieHeads } from "./translate-rank.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -616,10 +616,11 @@ export class Translator {
     const able = detailAbility(detail);
     // Row 72: a phase word on `/w/` grades it the same way, `still(Adj)`.
     const stage = detailPhase(detail);
-    // A frame of the detail's own word (a sake word on `/ɡ/`) is written with the word. Any other (`blugorum womam grugel`,
+    // A frame of the detail's own word (a sake word on `/ɡ/`) is written with the word, and a sake word on `/w/` before
+    // it as a mark beside the claim (translate-marks.ts). Any other (`blugorum womam grugel`,
     // *maybe three hours*) takes something back, and has no row.
     for (const f of detail.frames ?? []) {
-      if (!able && !stage && !f.words.every((w) => detail.words.includes(w))) throw new NoRow({ construction: f.construction, key: f.key, reason: "noRow" });
+      if (!able && !stage && !detailSake(detail) && !f.words.every((w) => detail.words.includes(w))) throw new NoRow({ construction: f.construction, key: f.key, reason: "noRow" });
       this.wrote.add(f);
     }
     const staged = stage && wrapText({ kind: "phase", name: stage }, plain);
@@ -784,8 +785,9 @@ export class Translator {
       // Row 61: the ability vowel in the verb, and on an adjective (also a verbless claim's one predicate word), where
       // the normal reading puts `oda` on `/w/` too. Row 69: FORMER as the bar.
       // Row 72: a phase word on `/w/` before an adjective of a role's noun; on a predicate's it would cover the claim.
+      // Row 100: a sake word there, on either.
       for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:not" || (f.key === "joinSeries:anythingBut" && reading.claim.verb))) && !abilityTermFrame(reading, t, f, own) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
-      for (const d of termDetails(t)) if ((d.frames?.length && !abilityDetail(reading.claim, t, d, own) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d))) || (d.content?.length && d !== verbContent(reading.claim))) {
+      for (const d of termDetails(t)) if ((d.frames?.length && !abilityDetail(reading.claim, t, d, own) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d)) && !(own && detailSake(d) && propertySakes(reading))) || (d.content?.length && d !== verbContent(reading.claim))) {
         const { construction, key } = detailAbility(d) ?? d;
         return { construction, key, reason: "noRow" };
       }
@@ -913,6 +915,7 @@ export class Translator {
   /** The reading's rules into `ctx.out`; true, or why it is left out. */
   body(reading: Reading, frames: Frames, ctx: Ctx, givenMayOver?: MayOver): true | Why {
     const claim = existenceClaim(reading) ?? this.sharedPredicate(reading.claim) ?? recastListed(reading.claim) ?? reading.claim;
+    this.use(...reading.frames.filter((f) => rankTurned(reading, f)));
     const nested = nestedLists(this, reading, claim, frames, ctx);
     if (nested) return nested;
     const denied = deniedLists(this, claim, ctx, frames);
@@ -1030,9 +1033,10 @@ export class Translator {
    * the claim a question is matched against, and the list whose members each act; undefined for any other shape.
    * - R1-8: two names before `zol`, `more(S, A, B)`, the scale with its degree (comparative-arity.md#amount-scale).
    * - R4c decision 3: three or more before `zol`, `more(S, Xi, Xj)` for each i < j in text order; `zaol` sorts low to
-   *   high, so each later name ranks higher (list-structure.md#a-word-for-the-whole-list).
-   * - R4c-1: one name before `zol`, the superlative `most(S, A)` (comparatives.md#superlatives); a `/w/` degree goes to
-   *   the notes.
+   *   high, so each later name ranks higher (list-structure.md#a-word-for-the-whole-list), and so does `zuol`
+   *   (rank-joins.md#invert-u-stacks), matched as the `zol` of the same names turned round.
+   * - R4c-1: one name before `zol`, the superlative `most(S, A)` (comparatives.md#superlatives), and before `zuol`
+   *   `least(S, A)` (comparative-arity.md#full-comparative-arity); a `/w/` degree goes to the notes.
    * - D22: an ordinal on `/w/` there is a place on the scale, `place(S, A, N)` (comparative-arity.md#place-on-a-scale);
    *   no `more(..)`, since the set it ranks in is unstated. The generic rules clash two places and deny the top.
    * - R4c-2 (D17): a tie, `tie(S, A, B, E)` per ordered pair, E the ending's job, `concrete` or `abstract` (comparatives.md#equatives); the unpicked
@@ -1067,16 +1071,18 @@ export class Translator {
       return { heads: [{ text: rowHead(17, 0, { S: this.detail(scale, ctx), A: names(0), B: names(1) }), claim }] };
     }
     if (!bareFrames(frames, ctx) || (claim.verb && (scale.kind !== "adverb" || collective(claim)))) return undefined;
+    const lowFirst = series === SERIES.inOrder || series === SERIES.rankLess;
     // The claim over two of the members, in that order, as `zol` or `zoel`: what a question about the pair is matched against.
     const pair = (i: number, j: number): Claim => {
       const members = [z.members[i]!, z.members[j]!];
-      const values = series === SERIES.inOrder ? { ...z.values, series: SERIES.rankMore } : z.values;
+      const values = lowFirst ? { ...z.values, series: SERIES.rankMore } : z.values;
       return replaceTerm(claim, z, { ...z, members, values, parts: [{ ...z.parts[0]!, members }] });
     };
     const role = scale.values["role"];
     let heads: RankHead[] | undefined;
-    if (series === SERIES.rankMore && role === "scale" && n === 1) heads = placeHeads(this, reading, claim, scale, ctx, names);
-    else if ((series === SERIES.rankMore || (series === SERIES.inOrder && !claim.verb)) && role === "scale" && n >= 2) heads = rankHeads(this, scale, ctx, series, n, names, pair);
+    const rank = series === SERIES.rankMore || series === SERIES.rankLess;
+    if (rank && role === "scale" && n === 1) heads = placeHeads(this, reading, claim, scale, ctx, series, names);
+    else if ((rank || (series === SERIES.inOrder && !claim.verb)) && role === "scale" && n >= 2) heads = rankHeads(this, scale, ctx, series, n, names, pair);
     else if (series === SERIES.equalRank && role === "equative" && n >= 2 && (ending === ENDING.concrete || ending === ENDING.abstract)) heads = tieHeads(this, claim, scale, ctx, ending, n, names, pair);
     if (!heads) return undefined;
     this.write(whole, z, scale, ...owners);

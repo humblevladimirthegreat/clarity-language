@@ -717,7 +717,7 @@ In a command, `zual` with a kind after it covers each one of that kind there is 
 <a id="set-joins-and-rank-joins"></a>
 <!-- Agent summary: rank (a priority, a favorite, *A before B*) = the items in rank order, then a join with vowel `o`{data-form=parser.JOIN_SERIES.rankMore}; the earlier item outranks the later (`zedudal zogudal zol` = tea before coffee; `zogudal zedudal zol` = coffee before tea). The *and*, *or* and *not* joins are set joins: the items share a role as a group and their order ranks nothing. *Before* = matters more, not a numbered place in a count. One item: closed `zol` = *only X matters* (`zazozon zol`); open `zom` = *X first* / *mainly X* (`zazozon zom`). Same `o`{data-form=parser.JOIN_SERIES.rankMore} as the root tail of a thing that follows an order or a path. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #rank-o | rows ffae96faf30b | prose cf58770cf085 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #rank-o | rows 32ab3984104f | prose cf58770cf085 | confirmed by agent 2026-12-29, prose unchanged
 rows: 1 (src/grammar/joins/clauses.ts)
 form o | set parser.JOIN_SERIES
 row joinSeries.rankMore | word | allowed

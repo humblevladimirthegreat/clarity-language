@@ -24,7 +24,7 @@ import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
 import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
-import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, firstPlace, isExistenceVerb, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
+import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, firstPlace, isExistenceVerb, throughAntecedent, universalInstance, unnamedMember, type ListTerm, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
 import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
@@ -245,6 +245,11 @@ const stage = (d: Detail): string | undefined => stageFrame(d)?.values["gloss"]?
  */
 const ability = (d: Detail): string | undefined => d.frames?.find((f) => f.key === "xFamily:ability")?.values["stanceVowel"];
 
+/** The person whose sake a sake word on `/ɡ/` names (`gawethal blalazun`). */
+const sakeParty = (d: Detail): Term | undefined => d.frames?.find((f) => f.key === "lexReading:sake:adjective")?.party;
+/** Whether a sake is the speaker's: "A sake word with no `/b/` is about your sake" (for-a-sake.md#whose-stake). */
+const speakers = (party: Term | undefined): boolean => party === undefined || throughAntecedent(party).kind === "speaker";
+
 /** The ability vowel on a claim's verb, its denial aside, or on a verbless claim's one predicate word (can-and-cant.md#ability). */
 const claimAbility = (claim: Claim): string | undefined => {
   const own = claim.verb ?? (claim.predicate.length === 1 ? claim.predicate[0] : undefined);
@@ -282,6 +287,10 @@ function detailMatch(query: Detail, target: Detail, state: State, at: string): b
   // An end of the settled-to-passing scale is asked for by its ending; the middle `-m` is the best guess of whoever is not sure (knowing.md#when-unsure).
   const grade = stageFrame(query)?.values["ending"];
   if (grade !== undefined && grade !== ENDING.abstract && grade !== stageFrame(target)?.values["ending"]) return false;
+  // Whose stake a sake word on `/ɡ/` serves (for-a-sake.md#whose-stake): the `bl-` party's, else the speaker's, who may be
+  // named too (`gawethal bluwen`).
+  const [stake, theirs] = [sakeParty(query), sakeParty(target)];
+  if (!(speakers(stake) && speakers(theirs)) && !(stake && theirs && termMatch(stake, theirs, state, `${at}/party`))) return false;
   // Row 61: what can or can't be so (`wodaxam guzemel`, `guzemexam`) does not say the adjective, nor the plain adjective
   // what can be; an ability asked for is the ability stated. A verbless claim's wrap states its predicate's.
   if (ability(query) !== ability(target) && !state.wrapped.has(query) && !state.wrapped.has(target)) return false;
@@ -393,6 +402,12 @@ function inverseRatio(query: Extract<Term, { kind: "list" }>, target: Term, stat
 function sameRank(query: Extract<Term, { kind: "list" }>, target: Extract<Term, { kind: "list" }>): boolean {
   const ranks = (l: Extract<Term, { kind: "list" }>): boolean => (l.sharedDetails ?? []).some((d) => d.values["role"] === "scale" || d.values["role"] === "equative");
   return !(ranks(query) || ranks(target)) || query.values["ending"] === target.values["ending"];
+}
+
+/** Whether one of two lists ranks its names highest first and the other lowest first (`zol`, `zuol`; rank-joins.md#invert-u-stacks), so that each is the other read from its end. One name's highest is not its lowest. */
+function rankTurnedRound(query: ListTerm, target: ListTerm): boolean {
+  const [q, t] = [query.values["series"], target.values["series"]];
+  return query.members.length > 1 && ((q === SERIES.rankMore && t === SERIES.rankLess) || (q === SERIES.rankLess && t === SERIES.rankMore));
 }
 
 /** Run a test; on failure, drop the blanks it bound, the switches it went through, and the choices it made. */
@@ -650,13 +665,13 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
           state,
           () =>
             target.kind === "list" &&
-            target.values["series"] === query.values["series"] &&
+            (target.values["series"] === query.values["series"] || rankTurnedRound(query, target)) &&
             target.members.length === query.members.length &&
             (target.values["ending"] === ENDING.resume) === (query.values["ending"] === ENDING.resume) &&
             (query.members.length > 0 || query.values["ending"] !== ENDING.concrete || target.values["ending"] === ENDING.concrete) &&
             sameRank(query, target) &&
             sameBound(query, target, state, at) &&
-            query.members.every((m, i) => termMatch(m, target.members[i]!, state, `${at}/${i}`)) &&
+            query.members.every((m, i) => termMatch(m, target.members[rankTurnedRound(query, target) ? target.members.length - 1 - i : i]!, state, `${at}/${i}`)) &&
             sharedMatch(query.sharedDetails ?? [], target.sharedDetails ?? [], state, `${at}/shared`),
         ) || tryIn(state, () => inverseRatio(query, target, state, at)) || leftUnnamed(query, target, state)
       );

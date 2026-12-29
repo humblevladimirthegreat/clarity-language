@@ -80,7 +80,7 @@ row shared.scale | partner | allowed
   at: afterListJoin
   reads: link | key shared:scale
   predicate: classifySharedRole (kept as code)
-  solve: fn Translator.ranked | heads most(S, A) over one
+  solve: fn Translator.ranked | heads most(S, A) over one; least(S, A) over one
   solve: fn Translator.ranked | heads place(S, A, N) over one
   also cites: comparatives.md#superlatives-zol-one-name, rank-joins.md#rank-single-standalone, rank-joins.md#rank-joins, comparative-arity.md#full-comparative-arity, comparative-arity.md#amount-scale
   accept: zol gamahum.

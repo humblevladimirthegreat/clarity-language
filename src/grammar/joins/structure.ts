@@ -331,13 +331,13 @@ export const grammar = {
       solve: [
         {
           fn: "Translator.ranked",
-          heads: [{ term: "most(S, A)", over: "one" }],
+          heads: [{ term: "most(S, A)", over: "one" }, { term: "least(S, A)", over: "one" }],
           table: {
             row: 23,
-            title: "Superlative: one name before `zol` (R4c-1)",
+            title: "Superlative: one name before `zol` (R4c-1) or `zuol`",
             keys: "`shared:scale` (link)",
-            anchors: "`comparatives.md#superlatives`",
-            program: "`holds(most(S, A)) :- on(Id).`, data as row 17. A `/w/` degree goes to `Translation.notes`; a place on the scale is row 32. With a verb (`zalazun zol hahunom vowurol.`) the act holds too",
+            anchors: "`comparatives.md#superlatives`, `comparative-arity.md#full-comparative-arity`",
+            program: "`holds(most(S, A)) :- on(Id).`, and `least(S, A)` before `zuol` (`zazozon zuol gamahum.`, *the least challenging*), data as row 17. A `/w/` degree goes to `Translation.notes`; a place on the scale is row 32. With a verb (`zalazun zol hahunom vowurol.`) the act holds too",
           },
         },
         {
@@ -354,6 +354,7 @@ export const grammar = {
       ],
       truth: [
         { says: "{A} zol gamahum.", line: 23, truth: { fact: "ranksHighest", who: "A" }, cite: { anchor: "comparatives.md#superlatives-zol-one-name", quote: "That person ranks highest on the quality, in whatever group you have in mind." } },
+        { says: "{A} zuol gamahum.", line: 23, truth: { fact: "ranksLowest", who: "A" }, cite: { anchor: "comparative-arity.md#full-comparative-arity", quote: "With one name, that name is at the end of the scale: the top under `zol`, and the bottom under `zuol`." } },
         { says: "{A} zol wrodol gamahum.", line: 32, truth: { all: [{ not: { fact: "ranksHighest", who: "A" } }, { fact: "holdsPlace", who: "A" }] }, cite: { anchor: "comparative-arity.md#place-on-a-scale", quote: "A name holds only one place on a scale: if Azozon is the second biggest, Azozon is neither the biggest nor the third biggest." } },
       ],
       status: "allowed",
@@ -439,6 +440,9 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "rankLess" }],
       reads: { class: "frame:binder", family: "binder", classKey: "joinSeries:rankLess", reach: "clause" },
+      truth: [
+        { says: "{A} {B} zuol gamahum.", truth: { more: "B", than: "A" }, cite: { anchor: "rank-joins.md#invert-u-stacks", quote: "With plain `o` the first name ranks highest, and with `uo` it ranks last:" } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "rank-joins.md#invert-u-stacks", quote: "It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list." },
@@ -799,7 +803,8 @@ export const grammar = {
     { cite: { anchor: "rank-joins.md#invert-u-stacks", quote: "It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list." }, works: "zazozon zalazun … vowurol.", fill: [{ group: "joinWord", as: "subject", only: [{ said: "**`uo`** reverses a ranking, and **`ue`** offers", set: "parser.JOIN_SERIES", roots: ["rankLess", "anythingBut"] }] }] },
     { cite: { anchor: "rank-joins.md#invert-u-stacks", quote: "It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list." }, works: "zazozon vayebel dodozel dogozel ….", fill: [{ group: "joinWord", as: "object", only: [{ said: "**`uo`** reverses a ranking, and **`ue`** offers", set: "parser.JOIN_SERIES", roots: ["rankLess", "anythingBut"] }] }] },
     { cite: { anchor: "rank-joins.md#invert-u-stacks", quote: "It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list." }, given: "zazozon vayebel … dogozel duel.", follows: "zazozon … vayebel vul.", fill: [{ group: "noun", as: "object" }] },
-    { cite: { anchor: "rank-joins.md#invert-u-stacks", quote: "It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list." }, untestable: "What `ue` then offers of the rest, and what `uo` does to the order of a ranking: the solver answers only what is not offered, and has no reading of `uo` yet." },
+    { cite: { anchor: "rank-joins.md#invert-u-stacks", quote: "It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list." }, given: "… zahelan zuol gamahum.", follows: "zahelan … zol gamahum.", fill: [{ group: "name", as: "subject" }] },
+    { cite: { anchor: "rank-joins.md#invert-u-stacks", quote: "It inverts the rank vowel `o` and the choice vowel `e` the same way: **`uo`** reverses a ranking, and **`ue`** offers everything outside the list." }, untestable: "What `ue` then offers of the rest: the solver answers only what is not offered." },
     { cite: { anchor: "rank-joins.md#invert-u-stacks", quote: "`ua` then takes all the rest, and `ue` offers the rest as a free choice:" }, given: "zazozon zalazun zual vowurol. … veruvol.", follows: "… vowurol.", fill: [{ group: "noun", as: "subject", only: [{ said: "all the rest", endings: ["concrete", "abstract"] }] }], unanswered: [{ family: ["x"], why: "the solver does not count what a word of two parts names, such as *the viewpoint side of a thing*, among the rest yet" }] },
     { cite: { anchor: "rank-joins.md#invert-u-stacks", quote: "`ua` then takes all the rest, and `ue` offers the rest as a free choice:" }, given: "zazozon zalazun … vowurol. zahelan veruvol.", follows: "zahelan vowurol.", fill: [{ set: "parser.JOIN_SERIES", root: "everythingBut", roles: ["subject"], endings: ["concrete"], plural: false }] },
     { cite: { anchor: "rank-joins.md#invert-u-stacks", quote: "`ua` then takes all the rest, and `ue` offers the rest as a free choice:" }, given: "zedudal zogudal zuel vowurol. … veruvol.", notFollows: "… vowurol.", answer: "unknown", yesFrom: "… vowurol.", fill: [{ group: "name", as: "subject" }] },

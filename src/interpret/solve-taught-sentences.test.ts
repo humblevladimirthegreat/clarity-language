@@ -77,3 +77,39 @@ describe("solve: words that name no order, and whom a pointer means", () => {
     await answers(["zazozon al zalazun vowurol.", "zwezer vozuyel."], { "zazozon vozuyel.": "yes", "zalazun vozuyel.": "unknown" });
   });
 });
+
+describe("solve: rows for a member in a *because*, for `uo` and for a sake word on an adjective", () => {
+  it("the kind resumed in the condition of *because* is each member in turn (universals-domains.md#not-every)", async () => {
+    await answers(["zual gogozel vezuvel thahum blarl zogozer guzemel.", "zahelan gogozel."], {
+      "zual gogozel vezuvel thahum blarl zogozer guzemel.": "yes",
+      "zual gogozel guzemel.": "yes",
+      "zahelan guzemel.": "yes",
+      "zahelan vezuvel thahum blarl zahelar guzemel.": "yes",
+      "zazozon guzemel.": "unknown",
+    });
+    await answers(["zual gogozel vezuvel thahum thul blarl zogozer guzemel.", "zahelan gogozel."], { "zahelan vezuvel.": "yes", "zahelan guzemel.": "unknown" });
+    assert.deepEqual(translate(logOf(["zual gogozel vezuvel thahum blarl zogozer zazozon zam vowurol."]), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:stance"]);
+  });
+
+  it("`uo` is the rank of the same names turned round (rank-joins.md#invert-u-stacks)", async () => {
+    await answers(["zazozon zalazun zuol garolem."], { "zazozon zalazun zuol garolem.": "yes", "zalazun zazozon zol garolem.": "yes", "zazozon zalazun zol garolem.": "no", "zalazun zazozon zuol garolem.": "no" });
+    await answers(["zazozon zalazun zahelan zuol gamahum."], { "zahelan zazozon zol gamahum.": "yes", "zalazun zahelan zuol gamahum.": "yes" });
+    await answers(["zazozon zuol gamahum."], { "zazozon zuol gamahum.": "yes", "zazozon zol gamahum.": "unknown" });
+    // With no scale the list is ranked by what matters, and nothing says that any one of them walks.
+    const log = logOf(["zazozon zalazun zuol vowurol."]);
+    const got = await Promise.all(["zazozon zalazun zuol vowurol.", "zalazun zazozon zol vowurol.", "zazozon zalazun zol vowurol.", "zalazun vowurol."].map(async (q) => (await follows(log, readText(q, tables)[0]!, { lexicon: tables })).verdict));
+    assert.deepEqual(got, ["yes", "yes", "unknown", "unknown"]);
+  });
+
+  it("a sake word before an adjective is about that property (for-a-sake.md#attachment-sites)", async () => {
+    await answers(["zedudal wodetham gohamul."], { "zedudal wodetham gohamul.": "yes", "yel zedudal wodetham gohamul.": "yes", "zedudal gohamul.": "yes", "zedudal wodethum gohamul.": "unknown" });
+    await answers(["zedudal gohamul."], { "zedudal wodetham gohamul.": "unknown" });
+    await answers(["zazozon dedudal wodetham gohamul vayebel."], { "zazozon dedudal wodetham gohamul vayebel.": "yes", "zazozon dedudal gohamul vayebel.": "yes" });
+    assert.deepEqual(translate(logOf(["zedudal wodetham gohamul gul."]), { lexicon: tables }).left.map((l) => l.key), ["slot:adj"]);
+  });
+
+  it("whose sake an adjective serves is part of what is asked (for-a-sake.md#whose-stake)", async () => {
+    await answers(["zewal gawethal blalazun."], { "zewal gawethal blalazun.": "yes", "zewal gawethal.": "unknown", "zewal gawethal blazozon.": "unknown" });
+    await answers(["zewal gawethal."], { "zewal gawethal.": "yes", "zewal gawethal bluwen.": "yes", "zewal gawethal blalazun.": "unknown" });
+  });
+});

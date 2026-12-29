@@ -1,20 +1,31 @@
-/** The terms a rank or tie list claims (`Translator.ranked`, translate.ts), and a claim with its list terms replaced by their items. */
+/** The terms a rank or tie list claims (`Translator.ranked`, translate.ts), the frame of a rank turned round, and a claim with its list terms replaced by their items. */
 import { memberText } from "../forms/set-jobs.js";
 import { SERIES, ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { Series } from "../parse/types.js";
-import { placeOf, replaceTerm } from "./translate-helpers.js";
+import { claimTerms, placeOf, replaceTerm } from "./translate-helpers.js";
 import { thingKind } from "./translate-numeric.js";
 import { rowHead } from "./translate-steps.js";
 import type { Ctx, Subst } from "./translate-types.js";
 import type { Translator, RankHead } from "./translate.js";
-import type { Reading, Claim, Detail, Term } from "./types.js";
+import type { Reading, Claim, Detail, Frame, Term } from "./types.js";
 import { detailNumber, wordStem } from "./value.js";
 
 /**
- * One name before `zol` (R4c-1): the superlative `most(S, A)`, its `/w/` degree to the notes; or (D22) its place on
- * the scale, `place(S, A, N)`, when an ordinal is on the `/w/`.
+ * Whether `f` is the frame of a `uo` list in a role of the claim, which the rows read as plain `o` with the ranking
+ * turned round ("with `uo` it ranks last", rank-joins.md#invert-u-stacks). A place counted from the bottom
+ * (`zuol wrodol`) has no row.
  */
-export function placeHeads(tr: Translator, reading: Reading, claim: Claim, scale: Detail, ctx: Ctx, names: (i: number) => string): RankHead[] | undefined {
+export function rankTurned(reading: Reading, f: Frame): boolean {
+  const list = f.hosted;
+  if (f.key !== "joinSeries:rankLess" || list?.kind !== "list" || !claimTerms(reading.claim, false).includes(list)) return false;
+  return !(list.sharedDetails ?? []).some((d) => (d.details ?? []).some((n) => detailNumber(n)));
+}
+
+/**
+ * One name before `zol` (R4c-1): the superlative `most(S, A)`, or before `zuol` the lowest, `least(S, A)`, its `/w/`
+ * degree to the notes; or (D22) its place on the scale, `place(S, A, N)`, when an ordinal is on the `/w/`.
+ */
+export function placeHeads(tr: Translator, reading: Reading, claim: Claim, scale: Detail, ctx: Ctx, series: Series, names: (i: number) => string): RankHead[] | undefined {
   const inner = scale.details ?? [];
   const place = inner.length === 1 ? detailNumber(inner[0]!) : undefined;
   if (place) {
@@ -23,12 +34,12 @@ export function placeHeads(tr: Translator, reading: Reading, claim: Claim, scale
     return [{ text: rowHead(32, 0, { S: tr.detail({ ...scale, details: undefined }, ctx), A: names(0), N: tr.value(place) }), claim }];
   }
   if (inner.some((d) => detailNumber(d))) return undefined;
-  const text = rowHead(23, 0, { S: tr.detail({ ...scale, details: undefined }, ctx), A: names(0) });
+  const text = rowHead(23, series === SERIES.rankLess ? 1 : 0, { S: tr.detail({ ...scale, details: undefined }, ctx), A: names(0) });
   inner.forEach((d) => tr.notes.push({ reading: reading.id, frame: d }));
   return [{ text, claim }];
 }
 
-/** Two or more names before `zol` (R1-8, R4c decision 3), or `zaol` low to high: `more(S, A, B)` for each pair. */
+/** Two or more names before `zol` (R1-8, R4c decision 3), or `zuol` or `zaol` low to high: `more(S, A, B)` for each pair. */
 export function rankHeads(tr: Translator, scale: Detail, ctx: Ctx, series: Series | undefined, n: number, names: (i: number) => string, pair: (i: number, j: number) => Claim): RankHead[] {
   const heads: RankHead[] = [];
   const s = tr.detail(scale, ctx);

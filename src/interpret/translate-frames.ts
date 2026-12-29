@@ -3,6 +3,7 @@
 import { ROLE } from "../grammar/jobs.generated.js";
 import { CLIMATES, CONDITIONAL, HINGE_KEYS, mayDenied, ownChannel, PHASE_KEYS, statementAct } from "./translate-helpers.js";
 import { only, settleNoteSlots, takeNoteSlot } from "./translate-holder.js";
+import { rankTurned } from "./translate-rank.js";
 import { resultHinge } from "./translate-result.js";
 import { standaloneJoin } from "./translate-speech-acts.js";
 import { sayDataOver } from "./translate-steps.js";
@@ -21,6 +22,8 @@ export function readingFrames(reading: Reading, skip?: ReadonlySet<Frame>, withN
   for (const f of reading.frames) {
     // Row 52: a written statement act word (`yal`, `yam`, `yar`) is skipped as a call is.
     if (f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f) || skip?.has(f)) continue;
+    // Rows 17 and 23: `uo`, which the body reads with the claim.
+    if (rankTurned(reading, f)) continue;
     // R3-1 row 3: MAY denied (`thomam thul`) is a plain claim; the frame goes to the notes.
     if (f === denied) continue;
     // Rows 53 to 55 and 71: a frame the row writes to the notes (translate-holder.ts).

@@ -148,8 +148,8 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   const own = [...body];
   const other = second ? setLiterals(tr, reading, ctx, second) : [];
   body.push(...other);
-  // A hinge runs per member of a kind, or of any kind, with no leftovers only (rangeRow keeps it off the others).
-  if (frames.hinge) ctx.every = [{ list, kind: instance ? k : undefined, word: instance?.head, variable: "X" }, ...(second ? [{ list: second.list, kind: second.kind, word: second.word, variable: "Y" as const }] : [])];
+  // A hinge and a *because* run per member of a kind, or of any kind, with no leftovers only (rangeRow keeps them off the others).
+  if (frames.hinge || frames.because) ctx.every = [{ list, kind: instance ? k : undefined, word: instance?.head, variable: "X" }, ...(second ? [{ list: second.list, kind: second.kind, word: second.word, variable: "Y" as const }] : [])];
   const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
   // The hinge's rules run per member of the sets only, so a list beside them would stay whole and give no member its say.
   if (say && frames.hinge && claimMemberLists(claim, reading, new Set([list, ...(second ? [second.list] : [])])).size) return { construction: "frameCombination", reason: "noRow" };

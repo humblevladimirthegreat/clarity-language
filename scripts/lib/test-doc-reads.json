@@ -8151,7 +8151,7 @@
     "tracked": true
   },
   "src/interpret/solve-taught-sentences.test.ts": {
-    "hash": "ac41bfbfa3dc",
+    "hash": "9a77e815cc6e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8159,8 +8159,7 @@
       "package.json",
       "tsconfig.json"
     ],
-    "tracked": true,
-    "unread": "bced124c 832b7319 142c4ed6 3d71c78e d57e9246 8fc0e2b5 11b4ae41 a28cfcb7 e1b935da f5f1c5e1 33d9277b 9793cfb4 545bec45 aade01ff d3b48cfc ddc8cdcd 41f16d91"
+    "tracked": true
   },
   "src/interpret/solve.test.ts": {
     "hash": "3841be1664fe",
