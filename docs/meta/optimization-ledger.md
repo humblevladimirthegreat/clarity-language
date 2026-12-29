@@ -24559,3 +24559,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- --claims [^;&|]*--brief/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-302 Try only the named sections' claims with --only
+
+- **Tier:** unattended
+- **Applied:** 2026-12-29, `9af94b7b3`, `tips-from_solver-wrong-answers-follow-ups-2026-12-28.md` #4 (sketch 4)
+- **Cause:** the claims ran whole in the foreground while the claims or the engine still changed, since `claims -- --solver` tries every claim again after an engine edit and took no names: 18 minutes of waits with nothing beside them over P1, P2b and P4, of which about 10 were avoidable (medium confidence)
+- **Change:** `scripts/claims.ts` (`--only PAGE#ID…`, with or without `--solver`: tries the claims of the sections named, keeps the other passes, and says how many it did not try), `scripts/lib/claims-shard.test.ts`, `scripts/hooks/edit-advice.mjs` (the `solver-long-checks` warning names it for the rounds before the engine code is final), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 10 critical-path minutes per run whose phases change claims or the solver over several rounds
+- **Watch:** phase owners that run `claims -- --solver`: whether the rounds before the engine code is final name their sections with `--only`, whether one whole run follows them, and how long the owner waits on the claims with nothing beside them
+- **Harm:** a phase that ran only `--only` rounds and whose full `verify` then failed on a claim it had not tried
+- **Probe:** `phase-owner: bash /claims -- --solver/`
+- **Status:** trial
+- **Runs:**
