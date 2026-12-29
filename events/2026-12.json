@@ -232278,5 +232278,683 @@
       "id": "runner-repository",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-29T16:00:03.910Z",
+    "by": "watcher",
+    "command": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "cloud-copied",
+      "life": {
+        "costs": [
+          {
+            "model": "opus",
+            "phase": "1",
+            "units": 0,
+            "usd": 7.34
+          },
+          {
+            "model": "opus",
+            "phase": "2",
+            "units": 0,
+            "usd": 9.82
+          }
+        ],
+        "finished": [
+          "1",
+          "2"
+        ],
+        "phase": "3",
+        "phases": [
+          "1",
+          "2",
+          "3"
+        ],
+        "rest": false,
+        "sessions": [
+          "3c47ed23-3cd8-45e7-bd9c-f7365465081f",
+          "2970ba9d-e0f8-4b1a-a8e4-58b0383e4003"
+        ],
+        "spent": [
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "cells": {
+              "opus/process": 7.34
+            },
+            "id": "runner-1",
+            "model": "opus",
+            "step": "phase 1",
+            "usd": 7.34
+          },
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "id": "runner-2",
+            "step": "rebase before phase 2",
+            "usd": 0
+          },
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 84
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 84
+            },
+            "id": "runner-3",
+            "step": "rebase before phase 2",
+            "usd": 0
+          },
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 85
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 84
+            },
+            "cells": {
+              "opus/process": 9.82
+            },
+            "id": "runner-4",
+            "model": "opus",
+            "step": "phase 2",
+            "usd": 9.82
+          }
+        ],
+        "status": "running",
+        "stops": 1,
+        "takenUp": "2026-12-28T21:45:17.935Z"
+      },
+      "tip": "9c7f133cbb9ebc0de44b060d06dd9ba5ae6b7507"
+    },
+    "seq": 11548,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:01:12.317Z",
+    "by": "user",
+    "command": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "cloud-launched"
+    },
+    "seq": 11549,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:01:14.422Z",
+    "by": "user",
+    "command": {
+      "fired": "2026-12-29T16:01:14.400Z",
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "cloud-fired",
+      "session": "cse_01Ly1cjp62kjqkoZykMiidBy",
+      "url": "https://claude.ai/code/cse_01Ly1cjp62kjqkoZykMiidBy"
+    },
+    "seq": 11550,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:01:15.473Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-29T16:01:15.445Z",
+      "reloaded": false,
+      "resumed": false,
+      "runCeiling": 22,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 11551,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-29T16:01:17.109Z",
+    "by": "runner",
+    "command": {
+      "event": "restart",
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11552,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:01:38.082Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11553,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:02:23.112Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-trade-retie-gaps-10",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 11554,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:02:23.619Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-tree-trade-trial-11",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 11555,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:02:24.170Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T16:02:24.153Z",
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "taken-up"
+    },
+    "seq": 11556,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:02:33.602Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11557,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:02:33.668Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "run-started"
+    },
+    "seq": 11558,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:02:35.249Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "moved"
+    },
+    "seq": 11559,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:05:31.824Z",
+    "by": "watcher",
+    "command": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "cloud-copied",
+      "life": {
+        "costs": [
+          {
+            "model": "opus",
+            "phase": "1",
+            "units": 0,
+            "usd": 7.34
+          },
+          {
+            "model": "opus",
+            "phase": "2",
+            "units": 0,
+            "usd": 9.82
+          }
+        ],
+        "finished": [
+          "1",
+          "2"
+        ],
+        "phase": "3",
+        "phases": [
+          "1",
+          "2",
+          "3"
+        ],
+        "rest": false,
+        "sessions": [
+          "3c47ed23-3cd8-45e7-bd9c-f7365465081f",
+          "2970ba9d-e0f8-4b1a-a8e4-58b0383e4003"
+        ],
+        "spent": [
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "cells": {
+              "opus/process": 7.34
+            },
+            "id": "runner-1",
+            "model": "opus",
+            "step": "phase 1",
+            "usd": 7.34
+          },
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "id": "runner-2",
+            "step": "rebase before phase 2",
+            "usd": 0
+          },
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 84
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 84
+            },
+            "id": "runner-3",
+            "step": "rebase before phase 2",
+            "usd": 0
+          },
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 85
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 84
+            },
+            "cells": {
+              "opus/process": 9.82
+            },
+            "id": "runner-4",
+            "model": "opus",
+            "step": "phase 2",
+            "usd": 9.82
+          }
+        ],
+        "status": "running",
+        "stops": 1,
+        "takenUp": "2026-12-28T21:45:17.935Z"
+      },
+      "tip": "161d6ff4864d78844c9be564f13e7552ac5b34c5"
+    },
+    "seq": 11560,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:08:01.182Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-changes-anywhere",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 11561,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:12.405Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "phase-started"
+    },
+    "seq": 11562,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:14.101Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.66
+      },
+      "finished": "1",
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 4.66
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.66
+      }
+    },
+    "seq": 11563,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:14.425Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "finishing"
+    },
+    "seq": 11564,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:12.802Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T16:36:12.780Z",
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "step-begun",
+      "main": "21e3d1342206beb65d141512c54a6e83486b3dea",
+      "step": "retro",
+      "tip": "0cc2d62370d7b25712d093788f42809b8dd79a17"
+    },
+    "seq": 11565,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:17.301Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 11566,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:17.359Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T16:36:17.321Z",
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "step-begun",
+      "main": "21e3d1342206beb65d141512c54a6e83486b3dea",
+      "step": "rebase",
+      "tip": "0cc2d62370d7b25712d093788f42809b8dd79a17"
+    },
+    "seq": 11567,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:17.515Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T16:36:17.487Z",
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "step-begun",
+      "main": "21e3d1342206beb65d141512c54a6e83486b3dea",
+      "step": "rebase",
+      "tip": "b7a2b4112b70a6d6eea5a7c2ff71872872bac778"
+    },
+    "seq": 11568,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:20.654Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 11569,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:20.767Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T16:36:20.746Z",
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "step-begun",
+      "main": "21e3d1342206beb65d141512c54a6e83486b3dea",
+      "step": "merge",
+      "tip": "17b1116553caaaff149d3333376c0242c326a90c"
+    },
+    "seq": 11570,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:21.007Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T16:36:20.984Z",
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "step-begun",
+      "main": "c92de31faca00997e6fa3b6a6e2e795620e23c3d",
+      "step": "fold",
+      "tip": "17b1116553caaaff149d3333376c0242c326a90c"
+    },
+    "seq": 11571,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:21.875Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T16:36:21.841Z",
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "step-begun",
+      "main": "c92de31faca00997e6fa3b6a6e2e795620e23c3d",
+      "step": "cleanup",
+      "tip": "17b1116553caaaff149d3333376c0242c326a90c"
+    },
+    "seq": 11572,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:22.782Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 23,
+        "lines": {
+          "backlog": {
+            "added": 1,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 145,
+            "moved": 0,
+            "removed": 52
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 5,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 14,
+            "moved": 0,
+            "removed": 9
+          },
+          "test": {
+            "added": 91,
+            "moved": 0,
+            "removed": 6
+          }
+        },
+        "lines_added": 256,
+        "lines_modified": 64,
+        "lines_removed": 72
+      },
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "done"
+    },
+    "seq": 11573,
+    "subject": {
+      "id": "forms-trade-retie-gaps-10",
+      "kind": "story"
+    }
   }
 ]
