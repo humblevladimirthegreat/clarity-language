@@ -208,6 +208,7 @@ export type RejectionId =
   | "unpickedHost"
   | "unpickedJoin"
   | "unpickedStandIn"
+  | "verbJoinApart"
   | "verbSharedOwn"
   | "wJoinRelation"
   | "wNoHost"
@@ -251,5 +252,6 @@ export const REJECTION_IDS = [
   "tagPairAssign", "tagPlural", "tagPronoun", "tagSlot", "tagUnbound", "thousandsGroup", "tieDegree", "toneStack",
   "toneTarget", "topicOfTopic", "topicOnlyQuestion", "topicUnbound", "turnMidSentence", "turnSeriesCall",
   "turnWordBare", "turnWordModifier", "unpickedContent", "unpickedEnding", "unpickedHost", "unpickedJoin",
-  "unpickedStandIn", "verbSharedOwn", "wJoinRelation", "wNoHost", "wReplyHostless", "ySpanType", "zoneKind",
+  "unpickedStandIn", "verbJoinApart", "verbSharedOwn", "wJoinRelation", "wNoHost", "wReplyHostless", "ySpanType",
+  "zoneKind",
 ] as const satisfies readonly RejectionId[];

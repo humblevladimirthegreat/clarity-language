@@ -456,8 +456,14 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
     assert.deepEqual([quote.kind, tone("frames" in quote ? quote.frames : undefined).values["scope"]], ["quote", "span"]);
   });
 
+  it("an island in a verb list is a reading of its own among the list's verbs (scope-islands.md#scope-islands)", () => {
+    const { verb } = read("z-Azozon | [v-walk | SCOPE[v-sit | v-and] | v-and.open]")[0]!.claim;
+    assert.ok(verb?.kind === "list" && verb.members[1]?.kind === "clause");
+    assert.deepEqual([verb.members.map((m) => m.kind), verb.members[1].reading.claim.verb?.kind], [["thing", "clause"], "list"]);
+  });
+
   it("an island's two whole-clause frames come from its scope record, not the reader (interpreter.md#reader-rules, rule 3)", () => {
-    const all = allReadings(read("z-Azozon | SCOPE[h-possibility | h-already | [z-dog | g-red]] | v-see"));
+    const all = allReadings(read("z-Azozon | SCOPE[h-possibility | h-already | [d-dog | g-red]] | v-see"));
     const island = all.find((r) => /\/i\d+$/.test(r.id))!;
     assert.deepEqual([families(island), orders(island), all.flatMap((r) => r.unread)], [["phase", "binder"], ["phase>binder rule"], []]);
   });

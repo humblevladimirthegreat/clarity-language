@@ -238,6 +238,7 @@ function unitKinds(p: GrammarParser): {
     ...np(ROLE.extraNoun),
     { rule: p.vpCoord, label: "vpCoord", state: ROLE.verb, end: "closed", kind: ROLE.verb },
     { rule: p.vpVerb, label: "vpCoord", state: ROLE.verb, end: "closed", kind: ROLE.verb },
+    { rule: p.vpRun, label: "vpCoord", state: "start", end: "closed", kind: ROLE.verb },
     // A speech-act verb whose sentence follows ends the main clause, so the chain goes on as at the start.
     { rule: p.vpStandIn, label: "vpCoord", state: "start", end: "closed", kind: ROLE.verb },
     { rule: p.adjectiveCoord, label: "adjectiveCoord", state: ROLE.adjective, end: "closed", kind: ROLE.adjective, after: ["closed"] },

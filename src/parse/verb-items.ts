@@ -15,7 +15,7 @@ import { isClauseAdverb, type ClassifyTables } from "./classify.js";
 import { isGenitiveHookWord } from "./hook-jobs.js";
 import { markStanceJoins } from "./stance-joins.js";
 import { classifyToTokenType, HPlain } from "./tokens.js";
-import type { Clause, IslandUnit, LexWord, NpLevel, Unit, VpCoord } from "./types.js";
+import type { Clause, IslandUnit, NpLevel, Unit, VpCoord } from "./types.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 
 function isNp(unit: Unit | undefined, level: NpLevel): boolean {
@@ -68,7 +68,7 @@ function firstItem(units: Unit[], at: number, tables: ClassifyTables): Unit[] {
   if (start === at) return units;
   const vp = units[at] as Extract<Unit, { kind: "vp" }>;
   const first = vp.coord.parts[0]!;
-  const verb = first.items[0] as LexWord;
+  const verb = first.items[0]!;
   // A claim word inside the run stays on the clause, before the list, like one at its edge.
   const run = units.slice(start, at);
   const moved = run.filter((unit) => !onClaim(unit));

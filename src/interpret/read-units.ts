@@ -7,7 +7,7 @@ import { CLOSED } from "../closed-roots.js";
 import { hostKey } from "../forms/word-codes.js";
 import { senseKey } from "../forms/word-reads.js";
 import { ROLE, ENDING, SERIES } from "../grammar/jobs.generated.js";
-import { visitUnit, SKIP, clauseIslandGroup } from "../parse/ast-walk.js";
+import { visitUnit, SKIP, clauseIslandGroup, verbsOf } from "../parse/ast-walk.js";
 import { covaryingScales } from "../parse/construction-trace.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
 import { isGenericPronoun, landmarkWords } from "../parse/resolve.js";
@@ -625,7 +625,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       if (ability) {
         placeFrame(wordKey(ability), ability, here);
         resumedAbility(ability, here);
-      } else if (here.reading.claim.verb) unread(here, "unplaced", "unit:vp", unit.coord.parts[0]?.items[0]);
+      } else if (here.reading.claim.verb) unread(here, "unplaced", "unit:vp", verbsOf(unit.coord)[0]);
       else recastOf((here.reading.claim.verb = sharedOccasions(vpTerm(unit.coord, here, clause), here, clause)), here);
       return;
     }

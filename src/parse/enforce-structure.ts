@@ -2,7 +2,7 @@
 import { listHolds } from "../forms/job-lists.js";
 import { writtenBeside } from "../forms/word-reads.js";
 import { pronounRoot } from "./pronoun-parts.js";
-import { joinParts, isKindReference, isSharedAdjectivePackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
+import { joinParts, isKindReference, isSharedAdjectivePackage, isSharedHUnit, isScaleShared, verbsOf, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceHosted, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
@@ -138,7 +138,7 @@ export function enforceKindSingular(clause: Clause): void {
   if (subject?.kind !== "np" || subject.coord.parts.length !== 1 || !isKindReference(subject.coord.parts[0]!)) return;
   const kind = `${subject.coord.parts[0]!.join!.raw} ${subject.coord.parts[0]!.shared[0]!.word.raw}`;
   for (const unit of clause.units) {
-    const words = unit.kind === "predicate" ? [unit.adj.word] : unit.kind === "vp" ? unit.coord.parts.flatMap((part) => [...part.items, ...(part.join ? [part.join] : [])]) : [];
+    const words = unit.kind === "predicate" ? [unit.adj.word] : unit.kind === "vp" ? [...verbsOf(unit.coord), ...unit.coord.parts.flatMap((part) => (part.join ? [part.join] : []))] : [];
     const plural = words.find((word) => word.plural);
     if (plural) throw new ConstructionError("pluralKindReference", `${kind} ${plural.raw}`);
   }

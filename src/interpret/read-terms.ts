@@ -5,7 +5,7 @@ import type { IToken } from "chevrotain";
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
 import { isSoftWe, type ClassifyTables } from "../parse/classify.js";
-import { predicateAdjs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
+import { predicateAdjs, isIslandItem, itemVerbs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import { scanChunks, spanInside } from "../forms/span-scan.js";
 import { isLexWordPayload, type TokenPayload } from "../parse/tokens.js";
@@ -940,9 +940,11 @@ export function vpTerm(coord: VpCoord, here: Here, clause: Clause): Term {
     const itemUnits = new Map((part.itemUnits ?? []).map((item) => [item.verb, item]));
     const members = part.items.map((w): Term => {
       const own = itemUnits.get(w);
-      if (!own) return verbOf(w, here);
-      const item = readIsland(own, here, `v${w.at ?? 0}`);
-      item.claim.verb = verbOf(w, { ...here, reading: item });
+      // An island's verb is a reading of its own, as an island in a noun list is (scope-islands.md#scope-islands).
+      const termOf = (at: Here): Term => (isIslandItem(w) ? { kind: "clause", reading: readIsland(w.island, at) } : verbOf(w, at));
+      if (!own) return termOf(here);
+      const item = readIsland(own, here, `v${itemVerbs(w)[0]?.at ?? 0}`);
+      item.claim.verb = termOf({ ...here, reading: item });
       return { kind: "clause", reading: item };
     });
     return { members, ...(part.join ? { join: part.join } : {}), ...(own.length ? { shared: own } : {}), ...(marks.length ? { details: marks } : {}) };

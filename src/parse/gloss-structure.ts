@@ -8,7 +8,7 @@
  * (vocatives, force, linkers, …) stay flat at clause level.
  */
 
-import { isKindReference, predicateAdjs, visitUnit } from "./ast-walk.js";
+import { isIslandItem, isKindReference, predicateAdjs, visitUnit } from "./ast-walk.js";
 import { assertNever } from "../assert.js";
 import { isClauseAdverb } from "./classify.js";
 import { sharedHookJoin } from "./scope.js";
@@ -164,8 +164,8 @@ function unitNodes(cur: Cursor, unit: Unit): GlossNode[] {
         // Words before a verb of the list are that verb's item: `[v-walk | [h-haste | v-run] | v-and]`.
         const pre = unit.coord.parts.flatMap((p) => p.itemUnits ?? []).find((e) => e.verb === w);
         const preNodes = pre ? unitListNodes(cur, pre.units) : [];
-        const hosted = unit.coord.parts.flatMap((p) => p.hostedVerbs ?? []).find((h) => h.verb.raw === w.raw);
-        const verb = hosted ? group([cur.take(w), cur.take(hosted.hosted.bound)]) : cur.take(w);
+        const hosted = isIslandItem(w) ? undefined : unit.coord.parts.flatMap((p) => p.hostedVerbs ?? []).find((h) => h.verb.raw === w.raw);
+        const verb = isIslandItem(w) ? island(cur, w.island) : hosted ? group([cur.take(w), cur.take(hosted.hosted.bound)]) : cur.take(w);
         return preNodes.length > 0 ? group([...preNodes, verb]) : verb;
       }, undefined, (part) => unitListNodes(cur, (part as VpCoord["parts"][number]).sharedUnits ?? []));
     case "adjectiveCoord":

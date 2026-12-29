@@ -49,7 +49,7 @@ const ROWS: Row[] = [
   {
     invalid: "zazozon { hogugem zodozel gerulol !} vayebel.",
     rejection: "toneTarget",
-    valid: "zazozon !{ hogugem zodozel gerulol } vayebel.",
+    valid: "zazozon !{ hogugem dodozel gerulol } vayebel.",
   },
   { invalid: "zahelan veruvol. zazozon xezem vowurol.", rejection: "linkerMidSentence", valid: "zahelan veruvol. xezem zazozon vowurol." },
   // Topic words (topic.md#topic) sit where linkers do: at the start of a sentence, never after a join or a stand-in.
@@ -370,7 +370,7 @@ const ROWS: Row[] = [
   { invalid: "zam zezedel zogozel.", rejection: "leftFence", valid: "zezedel zogozel zam" },
   { invalid: "{ } zazozon vowurol.", rejection: "emptyIsland", valid: "{ zazozon zalazun zam } vowurol." },
   { invalid: "{ zazozon } vowurol.", rejection: "islandBinder", valid: "{ zazozon zalazun zam } vowurol." },
-  { invalid: "zazozon { hogugem zodozel gerulol vayebel.", rejection: "islandUnclosed", valid: "zazozon { hogugem zodozel gerulol } vayebel." },
+  { invalid: "zazozon { hogugem zodozel gerulol vayebel.", rejection: "islandUnclosed", valid: "zazozon { hogugem dodozel gerulol } vayebel." },
   { invalid: "zazozon { zalazun zal zam", rejection: "islandUnclosed", valid: "{ zazozon zalazun zam } vowurol." },
   { invalid: "zazozon zowulal zal } zam", rejection: "islandStrayClose", valid: "{ zazozon zowulal zam } vowurol." },
   { invalid: "zazozon wewom vowurol.", rejection: "wNoHost", valid: "zazozon wewom gelazem vowurol." },
@@ -400,7 +400,7 @@ const ROWS: Row[] = [
   { invalid: "{ hogugem { hogugem zazozon } dodozel } vayebel.", rejection: "islandPerClause", valid: "{ hogugem zazozon } dodozel vayebel." },
   { invalid: "z{ hogugem zazozon } vayebel.", rejection: "islandEdgeLetter", valid: "{ hogugem zazozon } vayebel." },
   { invalid: "{ hogugem zazozon }z vayebel.", rejection: "islandEdgeLetter", valid: "{ hogugem zazozon } vayebel." },
-  { invalid: "zazozon { hogugem hahunom } vowurol.", rejection: "islandSlotRole", valid: "zazozon { hogugem zodozel } vayebel." },
+  { invalid: "zazozon { hogugem hahunom } vowurol.", rejection: "islandSlotRole", valid: "zazozon { hogugem dodozel } vayebel." },
   // An edge between a host and its `bl-` word leaves the `bl-` word with no host; a plain `/b/` is the recipient either side.
   { invalid: "zalazun { hogugem gorel } blazozon.", rejection: "blNoHost", valid: "zalazun { hogugem gorel } bazozon" },
   { invalid: "zalazun gorel { blazozon }.", rejection: "blNoHost", valid: "zalazun gorel { bazozon balazun bal }" },
@@ -596,6 +596,11 @@ describe("invalid forms", () => {
       ["zohel gedam bluzahal blurahal gwezeduyol bal.", "hostedItemRelation", "gwezeduyol"],
       ["zohel gedam bluzahal blurahal gwezeduyol blalazun bal.", "hostedItemRelation", "gwezeduyol"],
       ["zazozon gwezeduyol balazun.", "missingLandmark", "gwezeduyol balazun"],
+      ["zazozon vowurol veruvol thomam val.", "verbJoinApart", "thomam"],
+      ["zazozon vowurol hadurom val.", "verbJoinApart", "hadurom"],
+      ["zazozon vowurol { hogugem vehohel } thomam val.", "verbJoinApart", "thomam"],
+      ["zazozon vowurol { hogugem dodozel } val.", "verbJoinApart", "{ … }"],
+      ["zazozon vowurol veruvol { hogugem vehohel }.", "joinlessRun", "vowurol veruvol"],
     ];
     for (const [text, rejection, detail] of blamed) {
       assert.throws(() => parse(text, tables), (error: unknown) => {

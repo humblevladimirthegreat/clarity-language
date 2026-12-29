@@ -11,6 +11,7 @@ import { allowsImpliedSubject, isNamedNounStandIn, isNamedStandIn, isStandIn, ty
 import { scopeClause, scopeIsland } from "./verb-items.js";
 import { actWord, isScaleStem } from "./series.js";
 import { isGenitiveHookWord, isLandmark } from "./hook-jobs.js";
+import { isIslandItem, islandSlot } from "./ast-walk.js";
 import type {
   BodyClause,
   Clause,
@@ -32,6 +33,7 @@ import type {
   Unit,
   Utterance,
   VpCoord,
+  VpItem,
   BoundJoin,
 } from "./types.js";
 import type { LexWord } from "./types.js";
@@ -91,7 +93,7 @@ function verbalDependentIn(unit: Unit): { word: LexWord; coord: VpCoord } | unde
   if (unit.kind !== "vp" || unit.coord.parts.length === 0) return undefined;
   const lastPart = unit.coord.parts.at(-1)!;
   const lastItem = lastPart.items.at(-1);
-  if (!lastPart.join && lastItem?.pos === ROLE.verb && isNamedStandIn(lastItem)) return { word: lastItem, coord: unit.coord };
+  if (!lastPart.join && lastItem && !isIslandItem(lastItem) && lastItem.pos === ROLE.verb && isNamedStandIn(lastItem)) return { word: lastItem, coord: unit.coord };
   return undefined;
 }
 
@@ -192,38 +194,88 @@ function disambiguateClause(units: Unit[]): Unit[] {
   ];
 }
 
+/**
+ * An island that holds a noun is one item of the noun list around it (`zazozon { zalazun zal } zam`, scope-islands.md#scope-islands:
+ * a join outside looks back "in the ordinary way"): the list's join comes after it, right after it or after more nouns
+ * of its role. The closing part stays whole, so the join keeps all that goes with it (its `/w/` words, a landmark, a
+ * number, a tag).
+ */
 function mergeIslandJoins(units: Unit[]): Unit[] {
   const out: Unit[] = [];
   for (let i = 0; i < units.length; i++) {
-    const current = units[i]!;
-    const island = units[i + 1];
-    const closer = units[i + 2];
-    const currentIsOpenNp =
-      current.kind === "np" && current.coord.parts.every((part) => !part.join);
-    const closerIsJoinNp =
-      closer?.kind === "np" && closer.coord.parts.some((part) => part.join);
-    // Only same-role material merges around an island (`zazawan ^ zunudel zal ^ zam`).
-    const sameRole = current.kind === "np" && closer?.kind === "np" && current.coord.level === closer.coord.level;
-    if (currentIsOpenNp && island?.kind === "island" && closerIsJoinNp && closer.kind === "np" && sameRole) {
-      const leading = current.coord.parts.flatMap((part) => part.items);
-      const firstClose = closer.coord.parts[0]!;
-      out.push({
-        kind: "np",
-        coord: {
-          level: closer.coord.level,
-          parts: [
-            // The whole closing part, so the join keeps all that goes with it (its `/w/` words, a landmark, a number, a tag).
-            { ...firstClose, items: [...leading, { kind: "island", island: island.island }, ...firstClose.items] },
-            ...closer.coord.parts.slice(1),
-          ],
-        },
-      });
-      i += 2;
+    const unit = units[i]!;
+    const closer = units[i + 1];
+    if (unit.kind !== "island" || closer?.kind !== "np" || closer.coord.level !== islandSlot(unit.island) || !closer.coord.parts.some((part) => part.join)) {
+      out.push(unit);
       continue;
     }
-    out.push(current);
+    const [first, ...rest] = closer.coord.parts;
+    const list: NpCoord = { level: closer.coord.level, parts: [{ ...first!, items: [{ kind: "island", island: unit.island }, ...first!.items] }, ...rest] };
+    const earlier = out.at(-1);
+    const oneList = earlier?.kind === "np" && earlier.coord.level === list.level;
+    if (oneList) out.pop();
+    out.push({ kind: "np", coord: oneList ? joinCoords(earlier.coord, list) : list });
+    i += 1;
   }
   return out;
+}
+
+/**
+ * An island that holds a verb is one item of the verb list around it (`vowurol { vehohel val } vam`,
+ * scope-islands.md#scope-islands: a join outside looks back "in the ordinary way"). The list's `/v/` join comes after it:
+ * right after it, or after more verbs. The words between two of the items go with the later one, as they do between two
+ * verbs (verb-and-stance-joins.md#vp-clause-forms).
+ */
+function mergeIslandVerbs(units: Unit[]): Unit[] {
+  const at = units.findIndex((unit) => unit.kind === "island" && islandSlot(unit.island) === ROLE.verb);
+  if (at < 0) return units;
+  let to = at + 1;
+  while (isItemUnit(units, to)) to += 1;
+  const closer = units[to];
+  if (closer?.kind !== "vp" || !closer.coord.parts.some((part) => part.join)) return units;
+  const [first, ...rest] = closer.coord.parts;
+  const next = first!.items[0];
+  const between = units.slice(at + 1, to);
+  // Words right before the list's join are no item's, and `enforceOnePerRole` (enforce.ts) refuses them.
+  if (!next && between.length > 0) return units;
+  let from = at;
+  while (isItemUnit(units, from - 1)) from -= 1;
+  const earlier = units[from - 1];
+  // With no verb before the island, the words before it are the first item's, which `scopeVerbItems` places.
+  const own = earlier?.kind === "vp" ? units.slice(from, at) : [];
+  const item: VpItem = { kind: "island", island: (units[at] as Extract<Unit, { kind: "island" }>).island };
+  const itemUnits = [
+    ...(own.length > 0 ? [{ verb: item, units: own }] : []),
+    ...(next && between.length > 0 ? [{ verb: next, units: between }] : []),
+    ...(first!.itemUnits ?? []),
+  ];
+  const list: VpCoord = { parts: [{ ...first!, items: [item, ...first!.items], ...(itemUnits.length > 0 ? { itemUnits } : {}) }, ...rest] };
+  if (earlier?.kind !== "vp") return [...units.slice(0, at), { kind: "vp", coord: list }, ...units.slice(to + 1)];
+  return [...units.slice(0, from - 1), { kind: "vp", coord: joinVerbCoords(earlier.coord, list) }, ...units.slice(to + 1)];
+}
+
+/** Whether the unit at `i` may be a word of a verb's item: a `/d/` or `/b/` phrase, an `/h/` or `/th/` word, or a hook with its `/b/`. */
+function isItemUnit(units: Unit[], i: number): boolean {
+  const unit = units[i];
+  if (unit?.kind === "np") return unit.coord.level !== ROLE.subject && !standInIn(unit);
+  if (unit?.kind === "hook") return isLandmark(units[i + 1]);
+  return unit?.kind === ROLE.adverb && !standInIn(unit);
+}
+
+/** Two verb lists as one, as {@link joinCoords} joins two noun lists. */
+function joinVerbCoords(earlier: VpCoord, later: VpCoord): VpCoord {
+  const last = earlier.parts.at(-1)!;
+  if (last.join) return { parts: [...earlier.parts, ...later.parts] };
+  const [first, ...rest] = later.parts;
+  const itemUnits = [...(last.itemUnits ?? []), ...(first!.itemUnits ?? [])];
+  const hostedVerbs = [...(last.hostedVerbs ?? []), ...(first!.hostedVerbs ?? [])];
+  const joined = {
+    ...first!,
+    items: [...last.items, ...first!.items],
+    ...(itemUnits.length > 0 ? { itemUnits } : {}),
+    ...(hostedVerbs.length > 0 ? { hostedVerbs } : {}),
+  };
+  return { parts: [...earlier.parts.slice(0, -1), joined, ...rest] };
 }
 
 /**
@@ -264,7 +316,7 @@ function finalizeClause(units: Unit[], tables: ClassifyTables): Clause {
 }
 
 function splitClause(units: Unit[], tables: ClassifyTables): Clause {
-  return splitResolved(disambiguateClause(mergeAdjLists(refuseOpenRun(mergeIslandJoins(mergeFloatingJoins(units))))), tables);
+  return splitResolved(disambiguateClause(mergeAdjLists(refuseOpenRun(mergeIslandVerbs(mergeIslandJoins(mergeFloatingJoins(units)))))), tables);
 }
 
 /**
@@ -723,6 +775,20 @@ function buildVpCoord(cst: CstNode, tables: ClassifyTables): VpCoord {
   };
 }
 
+/** A verb run's units: its verbs, an open list that a later join closes ({@link mergeIslandVerbs}), the island's own words, and the island. */
+function buildVpRun(cst: CstNode, tables: ClassifyTables): Unit[] {
+  const last = childTokens(cst, "V").at(-1)!.startOffset;
+  const all = vpItemNodes(cst);
+  const nodes = all.filter((node) => node.name !== "islandUnit");
+  const before = nodes.filter((node) => firstOffset(node) < last);
+  const run: CstNode = { ...cst, name: "vpCoordPart", children: { ...cst.children, vpItemUnit: before } };
+  return [
+    { kind: "vp", coord: buildVpCoord(run, tables) },
+    ...nodes.filter((node) => firstOffset(node) > last).flatMap((node) => expandUnits(node, tables)),
+    { kind: "island", island: buildIsland(all.find((node) => node.name === "islandUnit")!, tables) },
+  ];
+}
+
 function firstOffset(cst: CstNode): number {
   let min = Infinity;
   for (const kids of Object.values(cst.children)) {
@@ -968,6 +1034,7 @@ function expandUnits(cst: CstNode, tables: ClassifyTables): Unit[] {
   if (np && NP_RUN_RULE.test(np.name)) return buildNpRun(np, tables);
   if (np) return [{ kind: "np", coord: buildNpCoord(np, tables) }];
   const vp = childNodes(cst, "vpCoord")[0];
+  if (vp?.name === "vpRun") return buildVpRun(vp, tables);
   if (vp) return [{ kind: "vp", coord: buildVpCoord(vp, tables) }];
   const g = childNodes(cst, "adjectiveCoord")[0];
   if (g) {

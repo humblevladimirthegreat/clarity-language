@@ -218,6 +218,7 @@ const LINES: [string, string][] = [
   ["zazozon vowurol. zalazun vehohel hewuhothazozor.", "z-Azozon | v-walk . z-Alazun | v-sit | h-west-th-←Azozon"],
   // emits scope island edges in morph gloss
   ["zazozon { hogugem dodozel gerulol } vayebel", "z-Azozon | SCOPE[h-possibility | [d-dog | g-red]] | v-see"],
+  ["zazozon vowurol { vehohel val } vam", "z-Azozon | [v-walk | SCOPE[v-sit | v-and] | v-and.open]"],
   // a mention is a marker word plus the span: a one-word cite or an opaque interior stays as written
   ["glegol z[odoze] gamezem", '[gl-MENTION | z-CITE["odoze"]] | g-small'],
   ["zazozon d@[onuren alazun] vegugum", "z-Azozon | d-NAME.CITE[Onuren | Alazun] | v-rejection"],

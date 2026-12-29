@@ -1,7 +1,7 @@
 /** Role pointers: what a role or content pointer binds among the fillers and anchors of the clauses in play (pronouns.md#role-pointers). */
 
 import type { FormInventory } from "../forms/inventory.js";
-import { isSharedHUnit, isSharedAdjectivePackage, isScaleShared } from "./ast-walk.js";
+import { isSharedHUnit, isSharedAdjectivePackage, isScaleShared, verbsOf } from "./ast-walk.js";
 import { isClauseAdverb } from "./classify.js";
 import { linkerEnglish } from "./linkers.js";
 import { type Filler, type Anchor, type Ctx, type OpenClause, isNounSlot, nameKey } from "./resolve.js";
@@ -106,7 +106,7 @@ export function anchorOf(clause: Clause, asked: boolean): Anchor | undefined {
   clause.units.forEach((unit, index) => {
     switch (unit.kind) {
       case "vp":
-        verb ??= unit.coord.parts[0]?.items[0];
+        verb ??= verbsOf(unit.coord)[0];
         return;
       case "predicate":
         gPredicate ??= { word: unit.adj.word, hosted: unit.adj.hosted };

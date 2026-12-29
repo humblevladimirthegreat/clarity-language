@@ -19,7 +19,7 @@ function wordOf(text: string, raw: string): FoundWord {
 describe("frames from readings", () => {
   it("finds a frame in a scope island's reading, with clause reach there", () => {
     // The island is its own reading; its new member is a binder over that chunk only.
-    const member = wordOf("zazozon { hogugem zodozel gerulol } vayebel.", "zodozel");
+    const member = wordOf("zazozon { hogugem dodozel gerulol } vayebel.", "dodozel");
     assert.deepEqual(member.frameEntries, [{ values: ["binder"], reach: "clause" }]);
     assert.ok(matchesTerm(member, parseTerm("frame=binder,reach=clause")));
   });
@@ -44,7 +44,7 @@ describe("frames from readings", () => {
   });
 
   it("keeps nested readings for --over / --under / --unordered", () => {
-    const [example] = collectExamples("`zazozon { hogugem zodozel gerulol } vayebel.`", tables);
+    const [example] = collectExamples("`zazozon { hogugem dodozel gerulol } vayebel.`", tables);
     assert.ok(example!.allReadings.some((reading) => /\/i\d+$/.test(reading.id)));
     assert.equal(matchQuery(example!, { kind: "unordered" }), null);
   });

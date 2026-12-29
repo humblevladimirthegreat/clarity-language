@@ -52,6 +52,12 @@ export const grammar = {
         { text: "zazozon { hogugem dodozel } vayebel.", teach: true },
         { text: "zazozon { zalazun zal } zam vowurol.", teach: true },
         "{ hogugem zazozon zalazun zam } vowurol.",
+        // an item of the list around it, first or later, of verbs as of nouns (`mergeIslandJoins`, `mergeIslandVerbs`, sentence-build.ts)
+        "{ hogugem zazozon } zalazun zal vowurol.",
+        "zazozon vowurol { vehohel val } vam.",
+        "zazozon { hogugem vehohel } vowurol val.",
+        "zazozon vowurol veruvol { hogugem vehohel } val.",
+        "zazozon vowurol dahelan { hogugem vayebel } val.",
         { text: "zazozon { hogugem balazun } vezuyol.", teach: true },
         "zazozon { balazun hogugem } vezuyol.",
         { text: "zazozon { hogugem dedal } vayebel.", teach: true },

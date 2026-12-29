@@ -414,7 +414,7 @@ export const grammar = {
         { anchor: "scope-islands.md#scope-islands", says: "A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word are both inside or both outside; a plain `/b/` recipient may sit on either side of an edge, and can share an island with an adverb (`zazozon { hogugem balazun } vezuyol.` = Azozon talks, possibly to Alazun); the binder may also follow the recipient (`{ balazun hogugem }`, same meaning)." },
       ],
       // the host and its `bl-` word both inside a scope island (scope-islands.md#scope-islands)
-      accept: ["zazozon { hogugem zodozel gelazem blazozon } vowurol."],
+      accept: ["{ hogugem zodozel gelazem blazozon } vowurol."],
       reject: [
         "blazozon zodozel vowurol.",
         "zazozon daral varal balazun blodozel.",

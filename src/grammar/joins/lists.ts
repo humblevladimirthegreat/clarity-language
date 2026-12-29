@@ -1014,6 +1014,10 @@ export const grammar = {
         { text: "zuwen vagol vowurol.", rejection: "joinlessRun" },
         // the join inside the island closes only what the island holds
         { text: "zazozon zalazun { zahelan zal } vowurol.", rejection: "joinlessRun" },
+        // An island fills the role of the phrase it holds (`slotOf`, enforce.ts).
+        { text: "zazozon vowurol { hogugem vehohel }.", rejection: "joinlessRun" },
+        { text: "zazozon vowurol veruvol { hogugem vehohel }.", rejection: "joinlessRun" },
+        { text: "{ hogugem zazozon } zalazun vowurol.", rejection: "joinlessRun" },
         "zazozon zalazun zal vayebel zahelan zawan zal.",
       ],
     },

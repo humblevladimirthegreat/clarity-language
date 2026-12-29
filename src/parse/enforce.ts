@@ -44,6 +44,7 @@ import {
   JoinD,
   JoinG,
   JoinV,
+  JoinX,
   JoinZ,
   Linker,
   OdoB,
@@ -70,11 +71,11 @@ import {
   WritingSpanZ,
   Z,
 } from "./tokens.js";
-import { visitResult, visitUnit } from "./ast-walk.js";
+import { islandSlot, visitResult, visitUnit, verbsOf } from "./ast-walk.js";
 import { actWord } from "./series.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { turnEnded } from "./scope.js";
-import type { AnaphorBind, LexWord, ParseResult, Unit } from "./types.js";
+import type { AnaphorBind, LexWord, NpLevel, ParseResult, Unit } from "./types.js";
 import type { AsideContext } from "./resolve.js";
 import { enforceAt, enforceMainClause, enforceWordRow } from "./enforce-rows.js";
 import { failureRow } from "./enforce-failure.js";
@@ -343,6 +344,8 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
  * phrase right after a hook belongs to its hook, so it is not counted (`zazozon ol balazun vezuyol ol bahelan.`), unless
  * the hook takes none: after a point-back `-r`, a discourse hook, or `uom` with its stance, it is the clause's own
  * (`zazozon vowurol er veruvol.`, `zazozon vowurol uom thagom zel thomam.`).
+ * An island fills the slot of the phrase it holds (scope-islands.md#scope-islands), so it is one of the two as a word is.
+ * A `/v/` join with words between it and its verb closes no list, and the first of those words is named (`verbJoinApart`).
  * `standIn` is the word the clause's dependent hangs on: the sentence after a speech-act verb is that verb's `/d/`, so
  * a `/d/` phrase beside the verb is a second one (stand-in-roles.md#speech-act-verbs).
  */
@@ -350,18 +353,41 @@ export function enforceOnePerRole(units: Unit[], standIn?: LexWord): void {
   const filled = new Map<string, Unit>();
   const holder = standIn?.pos === ROLE.verb ? standIn : undefined;
   units.forEach((unit, i) => {
-    const slot = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? "v" : undefined;
+    const slot = slotOf(unit);
     const before = units[i - 1];
     if (!slot || (before?.kind === "hook" && before.job !== "resume" && before.job !== "discourse" && !before.zone)) return;
     const first = filled.get(slot);
-    if (first) throw new ConstructionError("joinlessRun", `${firstWord(first)} … ${firstWord(unit)}`);
+    const run = unit.kind === "vp" && !unit.coord.parts.at(-1)!.join && unit.coord.parts.at(-1)!.items.length > 1;
+    if (slot === ROLE.verb && (first || run)) refusePartedJoin(units, i);
+    if (first) throw new ConstructionError("joinlessRun", `${unitText(first)} … ${unitText(unit)}`);
     // Two nouns and an island after them, with no join of their role after it (`subjectRun`, np-rules.ts).
+    // Two verbs and an island after them, with no `/v/` join after it (`vpRun`, vp-rules.ts).
+    if (run) throw new ConstructionError("joinlessRun", verbsOf(unit.coord).slice(0, 2).map((verb) => verb.raw).join(" "));
     const last = unit.kind === "np" && units[i + 1]?.kind === "island" ? unit.coord.parts.at(-1) : undefined;
     if (last && !last.join && last.items.length > 1) throw new ConstructionError("joinlessRun", `${firstWord(unit)} … { … }`);
     if (slot === ROLE.object && holder) throw new ConstructionError("joinlessRun", `${firstWord(unit)} … ${holder.raw}`);
     filled.set(slot, unit);
   });
 }
+
+/** The role a unit fills: its own, or that of the phrase an island holds. */
+function slotOf(unit: Unit): NpLevel | typeof ROLE.verb | undefined {
+  if (unit.kind === "np") return unit.coord.level;
+  if (unit.kind === "vp") return ROLE.verb;
+  return unit.kind === "island" ? islandSlot(unit.island) : undefined;
+}
+
+/** From the verb phrase at `from` on, a `/v/` join of no items that other words part from the verb before it: the first of those words is named. */
+function refusePartedJoin(units: Unit[], from: number): void {
+  const join = units.findIndex((unit, i) => i >= from && unit.kind === "vp" && unit.coord.parts[0]!.items.length === 0);
+  if (join < 0) return;
+  let verb = join - 1;
+  while (verb >= 0 && slotOf(units[verb]!) !== ROLE.verb) verb -= 1;
+  if (verb >= 0 && verb < join - 1) throw new ConstructionError("verbJoinApart", unitText(units[verb + 1]!));
+}
+
+/** A unit as a message names it: its first word, or the braces of an island. */
+const unitText = (unit: Unit): string => (unit.kind === "island" ? "{ … }" : firstWord(unit));
 
 /** The first word of a unit, as written. */
 export function firstWord(unit: Unit): string {
@@ -464,6 +490,8 @@ export function diagnoseParseError(input: IToken[], error: unknown, inventory: F
   // from the list's first verb on, so find the first list that does not close, from a verb that goes on a list.
   for (let c = 0; c < tokens.length; c += 1) {
     if (!tokenMatcher(tokens[c]!, V) || !isVerbListAt(tokens.slice(0, c)) || verbListCloses(tokens, c)) continue;
+    const apart = joinPartedFrom(tokens, c);
+    if (apart) throw new ConstructionError("verbJoinApart", apart.image);
     let verb = c - 1;
     while (verb > 0 && !isAny(tokens[verb]!, [V, JoinV])) verb -= 1;
     if (verb === c - 1 && tokenMatcher(tokens[verb]!, JoinV)) sideBySide(c, PHRASE_SLOTS.find((s) => s.join === JoinV)!);
@@ -526,12 +554,26 @@ export function enforceCitationSentences(tokens: IToken[]): void {
   }
 }
 
-/** From a verb on a list, the list's last verb (the first one marked `End`) has a `/v/` join right after it. */
-function verbListCloses(tokens: IToken[], from: number): boolean {
+/** From a verb on a list, the place right after the list's last verb (the first one marked `End`) and the `/b/` it hosts. */
+function afterLastVerb(tokens: IToken[], from: number): number {
   let at = from;
   while (tokens[at] && !tokenMatcher(tokens[at]!, VPlainEnd)) at += 1;
   at += 1;
-  if (tokens[at] && tokenMatcher(tokens[at]!, HostedB)) at += 1;
+  return tokens[at] && tokenMatcher(tokens[at]!, HostedB) ? at + 1 : at;
+}
+
+/** From a verb on a list, the list's last verb has a `/v/` join right after it. */
+function verbListCloses(tokens: IToken[], from: number): boolean {
+  let at = afterLastVerb(tokens, from);
   while (tokens[at] && tokenMatcher(tokens[at]!, W)) at += 1;
   return !!tokens[at] && tokenMatcher(tokens[at]!, JoinV);
+}
+
+/** The first word between a list's last verb and the `/v/` join that comes later in the clause, or none with no such join. */
+function joinPartedFrom(tokens: IToken[], from: number): IToken | undefined {
+  const after = afterLastVerb(tokens, from);
+  for (let at = after; tokens[at] && !isAny(tokens[at]!, [V, Period, QMark, Bang, Force, JoinX]); at += 1) {
+    if (tokenMatcher(tokens[at]!, JoinV)) return at > after ? tokens[after] : undefined;
+  }
+  return undefined;
 }

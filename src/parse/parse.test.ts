@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { isGreeting } from "./ast-walk.js";
+import { isGreeting, itemVerbs } from "./ast-walk.js";
 import { parse, SentenceParseError } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { ROLE } from "../grammar/jobs.generated.js";
@@ -929,8 +929,24 @@ describe("parse — one tree per sentence (syntactic-unambiguity batch 5a)", () 
 
   it("puts words between joined verbs on the later verb, and words before the first verb on the clause", () => {
     const list = units("zazozon vowurol dahelan vayebel val.");
-    assert.deepEqual(list.map((u) => (u.kind === "vp" ? u.coord.parts.map((p) => p.itemUnits?.map((x) => x.verb.raw)) : u.kind)), ["np", [["vayebel"]]]);
+    assert.deepEqual(list.map((u) => (u.kind === "vp" ? u.coord.parts.map((p) => p.itemUnits?.flatMap((x) => itemVerbs(x.verb).map((verb) => verb.raw))) : u.kind)), ["np", [["vayebel"]]]);
     assert.deepEqual(units("zazozon dalazun vanumol vul.").map((u) => u.kind), ["np", "np", "vp"]);
+  });
+
+  it("puts an island that holds a verb in the verb list around it, with the words before it", () => {
+    const items = (text: string) =>
+      units(text).map((u) => (u.kind === "vp" ? u.coord.parts.map((p) => [p.items.map((item) => ("island" in item ? itemVerbs(item).map((verb) => verb.raw) : item.raw)), p.join?.raw]) : u.kind));
+    assert.deepEqual(
+      ["zazozon vowurol { vehohel val } vam.", "zazozon { hogugem vehohel } vowurol val.", "zazozon vowurol veruvol { hogugem vehohel } vezuvel val.", "zazozon vowurol veruvol val { hogugem vehohel } vel."].map(items),
+      [
+        ["np", [[["vowurol", ["vehohel"]], "vam"]]],
+        ["np", [[[["vehohel"], "vowurol"], "val"]]],
+        ["np", [[["vowurol", "veruvol", ["vehohel"], "vezuvel"], "val"]]],
+        ["np", [[["vowurol", "veruvol"], "val"], [[["vehohel"]], "vel"]]],
+      ],
+    );
+    const list = units("zazozon vowurol dahelan { hogugem vayebel } bazozon vezuyol val.");
+    assert.deepEqual(list.map((u) => (u.kind === "vp" ? u.coord.parts[0]!.itemUnits?.map((x) => [itemVerbs(x.verb)[0]!.raw, x.units.map((unit) => unit.kind)]) : u.kind)), ["np", [["vayebel", ["np"]], ["vezuyol", ["np"]]]]);
   });
 
   it("shares an /h/ after a verb join, but not a /th/ stance", () => {

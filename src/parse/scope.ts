@@ -20,10 +20,10 @@ import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-ro
 import { actWord, isCommandAct } from "./series.js";
 import { kinNumber } from "./kin-number.js";
 import { stackKind } from "./enforce-act.js";
-import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit, visitUnit } from "./ast-walk.js";
+import { isGreeting, isIslandItem, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit, visitUnit } from "./ast-walk.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberIn } from "../forms/set-jobs.js";
-import type { BodyClause, Clause, Ending, AdjectivePackage, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, Series, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
+import type { BodyClause, Clause, Ending, AdjectivePackage, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, Series, ToneRecord, Unit, Utterance, VpCoord, VpItem } from "./types.js";
 import { actJobOf, hostKey } from "../forms/word-codes.js";
 
 /**
@@ -324,7 +324,8 @@ function holderFrames(word: LexWord, tables: ClassifyTables | undefined): ScopeF
 export function hostlessAbilityVerb(coord: VpCoord): LexWord | undefined {
   const [part, ...rest] = coord.parts;
   const word = part && rest.length === 0 && !part.join && part.items.length === 1 ? part.items[0] : undefined;
-  return word?.pos === ROLE.verb && word.reading === "ability" && word.hostOverlay?.kind === "ability" ? word : undefined;
+  if (!word || isIslandItem(word)) return undefined;
+  return word.pos === ROLE.verb && word.reading === "ability" && word.hostOverlay?.kind === "ability" ? word : undefined;
 }
 
 /** Whole-clause frames carried by one `/h/` or `/th/` word. */
@@ -861,7 +862,7 @@ function islandsIn(clause: Clause): Clause[] {
   const walk = (value: unknown): void => {
     if (value === null || typeof value !== "object" || seen.has(value) || isWord(value)) return;
     seen.add(value);
-    const node = value as { kind?: unknown; island?: IslandUnit; itemUnits?: { verb: LexWord; units: Unit[] }[] };
+    const node = value as { kind?: unknown; island?: IslandUnit; itemUnits?: { verb: VpItem; units: Unit[] }[] };
     if (node.kind === "island" && node.island) {
       seen.add(node.island);
       out.push(node.island);

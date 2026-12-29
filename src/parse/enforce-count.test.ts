@@ -56,7 +56,7 @@ const counted = (id: NonNullable<ConstructionRow["rejection"]>, count: Count): C
 
 // `{ hogugem zodozel gerulol }`: /h/ + a /z/ phrase; `{ hogugem balazun }`: /h/ + a /b/ phrase;
 // `{ gamezem gul }`: a /ɡ/ join.
-const zIsland = () => islandOf("zazozon { hogugem zodozel gerulol } vayebel.").units;
+const zIsland = () => islandOf("{ hogugem zodozel gerulol } dazozon vayebel.").units;
 const bIsland = () => islandOf("zazozon { hogugem balazun } vezuyol.").units;
 const gIsland = () => islandOf("zodozel gerulol { gamezem gul } gal vowurol.").units;
 
