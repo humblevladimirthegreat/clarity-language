@@ -184,14 +184,14 @@ firm-soft.md#act-for-now,7dff9bdacbd8,agent,2026-12-27,`-r` goes on all four act
 firm-soft.md#firm-or-soft-act,9b7bb07b3af1,agent,2026-12-27,"Every turn with a body states, asks, commands, or forbids, a"
 firm-soft.md#firm-or-soft-act,ffee35f058ee,agent,2026-12-25,"In the same way, `yul vowurol.` (*Don't walk.*) forbids the "
 for-a-sake.md#attachment-sites,37355d851c90,agent,2026-12-27,"For several sakes, write several `/ɡ/` or `/th/` words (`guw"
-for-a-sake.md#attachment-sites,92562e1789d6,agent,2026-12-25,"Before any other adjective, the `/w/` sake word is about tha"
 for-a-sake.md#attachment-sites,c2f644bc89ed,agent,2026-12-25,"Before `goyom` *as stimulus*, it takes the same stances on a"
+for-a-sake.md#attachment-sites,d6752dfe5e29,agent,2026-12-29,"Before any other adjective, the `/w/` sake word is about tha"
 for-a-sake.md#attachment-sites,e0d559cb5039,agent,2026-12-27,"Prescription `the` goes on `/th/` only: it is about an act, "
 for-a-sake.md#motive-tho-time-horizon,4c3b497f716e,agent,2026-12-27,"To say this is the usual reason, add `hual` *always* after t"
 for-a-sake.md#whose-stake,01be1ab4c0f4,agent,2026-12-27,"In a command, even a *should* is only your remark: `yol vowu"
 for-a-sake.md#whose-stake,71ac3649899d,agent,2026-12-29,"A met or unmet sake word on the clause, or a motive, with or"
+for-a-sake.md#whose-stake,b0cbb684aede,agent,2026-12-29,A sake word with no `/b/` is about your sake.
 for-a-sake.md#whose-stake,c9877581ed7a,agent,2026-12-29,"In the same way, the motive `zazozon vezuyol thawethom` is a"
-for-a-sake.md#whose-stake,f0b8795104c2,agent,2026-12-27,A sake word with no `/b/` is about your sake.
 generations.md#generation-counting,359a71696750,agent,2026-12-27,"With no mantissa there's no `ya` either, as in `xrowadol`."
 generations.md#generation-counting,4a26ea962309,agent,2026-12-25,"On `/h/`, `/v/`, and `/y/`, generations work the same way wh"
 generations.md#kin-generations,6cd355782841,agent,2026-12-27,"A kin number has no count from the end, because there is no "
@@ -393,13 +393,13 @@ label-seams.md#reach-vowels,b6b662284d1f,agent,2026-12-27,- A [special pronoun](
 left-bound-adjectives.md#left-bound-adjectives,87a60441c1f3,agent,2026-12-27,"A plain `/ɡ/` word describes the noun before it, so in a sen"
 left-bound-adjectives.md#left-bound-adjectives,bc387fed47b0,agent,2026-12-27,"The extra `l` only moves the adjective, so the phrase below "
 left-bound-adjectives.md#left-bound-adjectives,d4037bcfbde1,agent,2026-12-27,"With no noun after it, write a plain `/ɡ/` adjective after t"
+list-structure.md#a-word-for-the-whole-list,00076d66f461,agent,2026-12-29,A hook and its `/b/` noun can belong to the last item alone 
+list-structure.md#a-word-for-the-whole-list,0af58cae2b28,agent,2026-12-29,"With `om` after it, *heavy* is still the scale, and `om` sti"
 list-structure.md#a-word-for-the-whole-list,4debdfd50fa5,agent,2026-12-27,"So the word after `blual` names its range, and the *every* p"
-list-structure.md#a-word-for-the-whole-list,6c051bd463c0,agent,2026-12-25,A hook and its `/b/` noun can belong to the last item alone 
+list-structure.md#a-word-for-the-whole-list,839f630f061a,agent,2026-12-29,When an adjective without `-x` comes right after `zal` and `
 list-structure.md#a-word-for-the-whole-list,9b4d915415e6,agent,2026-12-25,"A `/ɡ/` word that hosts a `/b/` is SHARED the same way, so `"
+list-structure.md#a-word-for-the-whole-list,9efa18259deb,agent,2026-12-29,"After an `a` join it's a property, of each item or (with `-x"
 list-structure.md#a-word-for-the-whole-list,a8680eab5822,agent,2026-12-28,"After nouns, any other `/h/` is an ordinary adverb on the ve"
-list-structure.md#a-word-for-the-whole-list,b7e48a09457d,agent,2026-12-27,When an adjective without `-x` comes right after `zal` and `
-list-structure.md#a-word-for-the-whole-list,d2cfc418f84f,agent,2026-12-27,"After an `a` join it's a property, of each item or (with `-x"
-list-structure.md#a-word-for-the-whole-list,e64e43d2e3ca,agent,2026-12-27,"With `om` after it, *heavy* is still the scale, and `om` sti"
 list-structure.md#a-word-for-the-whole-list,ee30334db191,agent,2026-12-27,"An `om` after that SHARED pair belongs to every item, as it "
 list-structure.md#respectively,63def4b389b9,agent,2026-12-25,A list of adjectives or verbs pairs with the subject list th
 list-structure.md#respectively,98a6ec8becc1,agent,2026-12-28,"`wubam` goes nowhere else, and no other `/w/` word goes befo"
@@ -595,9 +595,9 @@ ranges.md#ranges,5ec9c433aed3,agent,2026-12-27,Only `uel` and `aol` depend on wh
 ranges.md#ranges,8ce396118bf7,agent,2026-12-27,A hook and its `bl-` word right after a landmark describe th
 ranges.md#ranges,e9fad57c9a7a,agent,2026-12-27,A range hook on `-r` always has a word on each side.
 rank-joins.md#intermediate-pick-one,b1338b87518d,agent,2026-12-25,*Anything but beer.* (any other drink is fine) `zobudal zuel
+rank-joins.md#invert-u-stacks,21b1360a0650,agent,2026-12-29,It inverts the rank vowel `o` and the choice vowel `e` the s
 rank-joins.md#invert-u-stacks,377c83ab02fd,agent,2026-12-27,"**Compare with:** plain `u` is *not* / *none of* the listed,"
 rank-joins.md#invert-u-stacks,9d1e6a465520,agent,2026-12-27,"`ua` then takes all the rest, and `ue` offers the rest as a "
-rank-joins.md#invert-u-stacks,fc3bc66ef73c,agent,2026-12-25,It inverts the rank vowel `o` and the choice vowel `e` the s
 rank-joins.md#rank-joins,75ea7bc6a1ad,agent,2026-12-27,When English would say two people are *as ADJ as* each other
 relations.md#exactly-like,bab9f803f0a4,agent,2026-12-25,When English says the match is exact (*walks exactly like a 
 relations.md#like-nothing-else,b65bb9ebacd2,agent,2026-12-27,End the same relation word in `-l` and the `bl-` word is the
