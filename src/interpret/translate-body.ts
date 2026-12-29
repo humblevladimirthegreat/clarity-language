@@ -1,5 +1,5 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
-import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, roleEvent, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
+import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, isExistenceVerb, roleEvent, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
 import { isPlaceHook } from "./translate-at-place.js";
 import { closedLists } from "./translate-closed.js";
 import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
@@ -52,6 +52,21 @@ export function deniedLists(tr: Translator, claim: Claim, ctx: Ctx, frames: Fram
   // R4b-24: `vaem vul` as `vael vul` ("On `ae`, even `-m` still needs at least one of the listed items").
   const whole = !!inner && !(inner.series === SERIES.andOr && (inner.ending === ENDING.concrete || inner.ending === ENDING.abstract));
   return { denial, second, inner, whole };
+}
+
+/**
+ * What a question's new nouns bring in where it denies its claim. A question takes such a noun to be there
+ * (universals-domains.md#universals-domains-generics), so *does some police officer not walk?* is *no* once the talk leaves
+ * none, and the noun keeps its facts as a witness, where a statement's denied claim has a mere kind. A question that
+ * denies existence (`vuzuvem vul`) asks just whether there is one.
+ */
+export function takenAsThere(tr: Translator, reading: Reading, claim: Claim, ctx: Ctx): void {
+  const verbs = claim.verb?.kind === "list" ? claim.verb.members : [claim.verb];
+  if (tr.options.asked !== reading.id || ctx.asserted !== true || ctx.choice || verbs.some(isExistenceVerb)) return;
+  for (const role of CLAIM_ROLES) {
+    const term = claim.roles[role];
+    if (term?.kind === "thing" && !term.named && tr.newMembers.has(term)) tr.firstMention(term, memberText("form.roleLetter", role), ctx);
+  }
 }
 
 /**

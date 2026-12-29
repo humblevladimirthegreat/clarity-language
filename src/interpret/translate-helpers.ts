@@ -1,7 +1,7 @@
 /** Translator atoms, ranges and claim helpers (docs/meta/solver.md): the pure functions the Translator calls. */
 import type { LexWord, NumberStem } from "../parse/types.js";
-import { firstPlace } from "./host.js";
-import { type ListTerm, oneOf, throughAntecedent, unnamedMember } from "./steps.js";
+import { firstPlace } from "./steps.js";
+import { isExistenceVerb, type ListTerm, oneOf, throughAntecedent, unnamedMember } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { boundRange, hedgedFrames, hedgeOf, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
 import { type Conditional, type Ctx, type Frames, type LeftOut, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
@@ -455,13 +455,6 @@ function pointedAt(term: Term, from: Term, to: Term): Term {
 export const HINGE_KEYS = new Set(["overlay:clause_hinge:stance", "overlay:clause_hinge:adjective"]);
 /** R4e-1: a condition hinge's gloss and its conditional term's name; the closed `thohel` and `thebel` are `iff` (because-and-iff.md#closed-hinges). */
 export const CONDITIONAL: Record<string, Conditional["name"]> = { if: "if", "only-if": "onlyif", iff: "iff", "iff.enough": "iff", "iff.needed": "iff" };
-
-/** The existence verb `vuzuvem` (predication.md#existence): `uzuve` on `v` with `-m`. */
-export function isExistenceVerb(term: Term | undefined): boolean {
-  if (term?.kind !== "thing") return false;
-  const w = term.head;
-  return w.pos === ROLE.verb && w.ending === ENDING.abstract && w.family.kind === "content" && w.family.roots.join("") === "uzuve";
-}
 
 /**
  * Existence (predication.md#existence): a `vuzuvem` clause whose one role is a new noun (`zodozel vuzuvem.`) or a

@@ -72,7 +72,7 @@ import { droppedParts } from "./translate-dropped.js";
 import { nestedLists } from "./translate-nested.js";
 import { noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { rateRows } from "./translate-period.js";
-import { deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
+import { deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst, takenAsThere } from "./translate-body.js";
 import { PLACED_TITLE, placedSection } from "./translate-at-place.js";
 import { frontNoun } from "./translate-cover.js";
 import { templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
@@ -410,6 +410,8 @@ export class Translator {
         }
         if (ctx.front?.has(t)) return frontNoun(this, t, place, ctx);
         if ((ctx.asserted === true || ctx.claimed?.has(t)) && this.newMembers.has(t)) return this.firstMention(t, place, ctx);
+        // A topic word brings in something new (topic.md#topic-return), which the first claim about it says is there.
+        if (ctx.asserted === true && t.head.pos === ROLE.joiner && t.head.ending !== ENDING.resume) return this.firstMention(t, place, ctx);
         noteKind(this, t);
         return this.described(t, ctx);
       }
@@ -938,6 +940,7 @@ export class Translator {
       ? denial.members.map((m) => ({ ...this.substituted(claim, denial, m, { ...ctx, asserted: false }), sign: -1 as const }))
       : (ranked?.heads ?? [{ text: this.claim(claim, ctx), claim }]).map((h) => ({ ...h, sign: ctx.deny ? -1 : (h.sign ?? sign) }));
     if (frames.universal && denial) heads.forEach((h) => (h.sign = -1));
+    if (denial) takenAsThere(this, reading, claim, ctx);
     if (soft) softWeRows(this, reading, soft, heads, ctx);
     else askedWe(this, reading, claim, heads, ctx);
     if (!denial && !ranked && !frames.universal) labelAct(this, reading, claim, heads[0]!.text, ctx);
@@ -1405,5 +1408,5 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
     dropped.restore();
     restore();
   }
-  return { program, readings: t.readings, terms: t.terms, asked: t.asked, corrected: t.corrected, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, marks: t.marks, oneOf: t.oneOf, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
+  return { program, readings: t.readings, terms: t.terms, asked: t.asked, corrected: t.corrected, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, marks: t.marks, oneOf: t.oneOf, individuals: t.individuals, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
 }

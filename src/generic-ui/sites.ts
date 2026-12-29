@@ -4,8 +4,8 @@
  */
 import type { ActionYield } from "../interpret/actions.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
-import { firstPlace } from "../interpret/host.js";
-import { isExistenceVerb } from "../interpret/translate-helpers.js";
+import { firstPlace } from "../interpret/steps.js";
+import { isExistenceVerb } from "../interpret/steps.js";
 import type { Claim, Term } from "../interpret/types.js";
 
 /** A role of a claim, or the landmark of its place detail. */

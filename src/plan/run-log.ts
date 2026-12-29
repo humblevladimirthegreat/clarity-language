@@ -10,7 +10,7 @@ import type { Manifest, UiFunction } from "../generic-ui/manifest.js";
 import { nameTerm, show, type Value } from "../generic-ui/values.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
-import { firstPlace } from "../interpret/host.js";
+import { firstPlace } from "../interpret/steps.js";
 import { readText } from "../interpret/read.js";
 import { throughAntecedent } from "../interpret/steps.js";
 import type { Reading, Term } from "../interpret/types.js";

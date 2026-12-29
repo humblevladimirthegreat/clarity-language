@@ -24,7 +24,7 @@ import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
 import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
-import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
+import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, firstPlace, isExistenceVerb, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
 import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
@@ -913,8 +913,15 @@ function ratedOnce(claim: Claim): Claim {
 /** Whether a claim gives or asks a count, on a noun or on `/h/`. */
 const counted = (claim: Claim): boolean => [...claim.details, ...Object.values(claim.roles).flatMap((t) => termDetails(throughAntecedent(t)))].some((d) => !isRate(d) && !!detailNumber(d));
 
+/** At a place, *exists* says what *is there* says with no verb (`zazozon vuzuvem al blohahal.`, `zazozon al blohahal.`), so a query asks no verb there. */
+function withoutPresence(claim: Claim): Claim {
+  if (!isExistenceVerb(claim.verb) || termDetails(claim.verb!).length || claimAbility(claim) !== undefined || !firstPlace(claim)) return claim;
+  const { verb: _verb, ...rest } = claim;
+  return rest;
+}
+
 function claimFits(queryClaim: Claim, targetClaim: Claim, state: State, at: string, targetReading?: Reading): boolean {
-  const query = ratedOnce(contentOnD(genitiveOnZ(queryClaim)));
+  const query = withoutPresence(ratedOnce(contentOnD(genitiveOnZ(queryClaim))));
   const target = ratedOnce(contentOnD(genitiveOnZ(targetClaim)));
   wrapsAbility(query, state);
   wrapsAbility(target, state);

@@ -22,7 +22,7 @@ import { impliedDenial } from "./read-clauses.js";
 import { cannotSayDraft, clashReply, fillAnswerReply, firstReply, giveUpReply, noDraft, whyReply, yesDraft, type Reply } from "./reply.js";
 import { clashes, fill, giveUp, stands, type Answer, type Clash, type FillAnswer, type GiveUpResult, type Semantics, type SolveOptions, type StandsResult } from "./solve.js";
 import { couldBe, follows } from "./solve-questions.js";
-import { wholeQuestion } from "./translate-next-sentence.js";
+import { SEVERAL, wholeQuestion } from "./translate-next-sentence.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
 import { askView, nameKey, view, type ViewMatch } from "./view.js";
@@ -495,14 +495,14 @@ async function solveCommand(line: CommandLine<SolveCommand>): Promise<void> {
     return;
   }
   const query = flags.question!.trim();
-  let question: Reading | undefined;
+  let question: ReturnType<typeof wholeQuestion>;
   try {
     question = wholeQuestion(readQuestion(log, query, tables));
   } catch (error) {
     console.error(`query: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
     process.exit(1);
   }
-  if (!question) (console.error("query: holds no sentence"), process.exit(1));
+  if (!question || question === "several") (console.error(`query: ${question ? SEVERAL : "holds no sentence"}`), process.exit(1));
   // Who asks: the question's *I* is that speaker's, as a probe's question has the speaker of the line before it.
   const asker = flags.as ?? log.entries.at(-1)?.speaker;
   const asked: SolveOptions = { ...options, ...(asker === undefined ? {} : { asker }) };

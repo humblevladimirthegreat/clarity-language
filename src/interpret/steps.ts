@@ -381,3 +381,16 @@ function universalBound(target: Term): UniversalSetOf<92> | undefined {
   const relation = bound.hosted.kind === "pronoun" ? columnHookText(hookParts(membersOfText(HOOK_MEMBER_SETS, hook)).column) : hook;
   return { row: 92, join, relation, landmark: bound.hosted, anchor: bound.anchor, leftovers: [] };
 }
+
+/** The existence verb `vuzuvem` (predication.md#existence): `uzuve` on `v` with `-m`. */
+export function isExistenceVerb(term: Term | undefined): boolean {
+  if (term?.kind !== "thing") return false;
+  const w = term.head;
+  return w.pos === ROLE.verb && w.ending === ENDING.abstract && w.family.kind === "content" && w.family.roots.join("") === "uzuve";
+}
+
+/**
+ * A claim's first place detail with a landmark (`el bual ganal`, *at every book*): the one a command's step takes as
+ * its place.
+ */
+export const firstPlace = (claim: Claim): Detail | undefined => claim.details.find((d) => d.kind === "place" && !!d.hosted && !!d.words[0]);

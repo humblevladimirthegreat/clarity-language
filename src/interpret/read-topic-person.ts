@@ -1,10 +1,10 @@
-/** The person a person topic word sets as the topic (topic.md#topic, row `resolve.topic.bound`). */
+/** Whom or what a topic word sets as the topic (topic.md#topic, row `resolve.topic.bound`). */
 
 import { pronounRoot } from "../parse/pronoun-parts.js";
 import type { LexWord } from "../parse/types.js";
 import { termValues, type Ctx, type Here } from "./read-context.js";
 import type { Term } from "./types.js";
-import { ENDING } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /**
  * A person topic word (`xuwen`, `xawan`, `xayan`) fixes the topic to that person, or the address set, when it is set
@@ -29,6 +29,15 @@ export function personTopicTerm(word: LexWord, ctx: Ctx): Term | undefined {
           : undefined;
   if (term) ctx.terms.set(word, term);
   return term;
+}
+
+/**
+ * The word whose thing the topic is: the topic word, or for a return (`xodozer`, `xazozor`) the word it goes back to
+ * (topic.md#topic-return: "the return picks up something already in play"). Undefined with no topic.
+ */
+export function topicNoun(word: LexWord | undefined, ctx: Ctx): LexWord | undefined {
+  const back = word?.pos === ROLE.joiner && word.ending === ENDING.resume ? ctx.anaphors.get(word)?.antecedent : undefined;
+  return back ? topicNoun(back, ctx) : word;
 }
 
 /**

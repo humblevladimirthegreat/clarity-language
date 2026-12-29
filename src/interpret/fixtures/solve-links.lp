@@ -193,12 +193,14 @@ holds(eruvo(z(alazu))) :- on("t:2.1").
 fired("t:2.1",eruvo(z(alazu))) :- on("t:2.1").
 % t:2.2
 on("t:2.2").
-holds(ayebe(z(azozo),d(odoze))) :- on("t:2.2").
-fired("t:2.2",ayebe(z(azozo),d(odoze))) :- on("t:2.2").
+holds(isa(nm("t:2.2",d),odoze)) :- on("t:2.2").
+fired("t:2.2",isa(nm("t:2.2",d),odoze)) :- on("t:2.2").
+holds(ayebe(z(azozo),d(nm("t:2.2",d)))) :- on("t:2.2").
+fired("t:2.2",ayebe(z(azozo),d(nm("t:2.2",d)))) :- on("t:2.2").
 % t:2.3
 on("t:2.3").
-holds(eruvo(z(odoze))) :- on("t:2.3").
-fired("t:2.3",eruvo(z(odoze))) :- on("t:2.3").
+holds(eruvo(z(nm("t:2.2",d)))) :- on("t:2.3").
+fired("t:2.3",eruvo(z(nm("t:2.2",d)))) :- on("t:2.3").
 % t:2.4
 on("t:2.4").
 holds(owuro(z(alazu))) :- on("t:2.4").
@@ -631,7 +633,7 @@ fits(ezuve(z(azozo)),ezuve(z(azozo),d(nm("t:26.5",d1)))).
 fits(ehohe(z(azozo)),ehohe(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))).
 fits(ehohe(z(azozo)),ehohe(z(azozo),d(nm("t:26.1",d)))).
 fits(ehohe(z(azozo)),ehohe(z(azozo),d(nm("t:26.5",d1)))).
-fits(ayebe(z(azozo)),ayebe(z(azozo),d(odoze))).
+fits(ayebe(z(azozo)),ayebe(z(azozo),d(nm("t:2.2",d)))).
 fits(ayebe(z(azozo)),ayebe(z(azozo),d(nm("t:26.1",d)))).
 fits(ayebe(z(azozo)),ayebe(z(azozo),d(nm("t:26.5",d1)))).
 fits(eba(z(azozo)),eba(z(azozo),d(nm("t:26.1",d)))).
@@ -689,6 +691,7 @@ any(X) :- holds(isa(X,K)).
 named(else).
 named(azozo).
 named(alazu).
+any(nm("t:2.2",d)).
 any(nm("t:6.0",z)).
 any(nm("t:6.0",d)).
 any(nm("t:6.1",z)).

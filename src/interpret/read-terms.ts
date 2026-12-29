@@ -27,7 +27,7 @@ import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { itemHookJob } from "../parse/hook-jobs.js";
-import { personTopicTerm } from "./read-topic-person.js";
+import { personTopicTerm, topicNoun } from "./read-topic-person.js";
 import type { ClosedDiscourseHookJob } from "../grammar/sets.generated.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { vowelOfParts } from "../forms/vowel-parts.js";
@@ -44,12 +44,14 @@ import type { Pos } from "../parse/types.js";
 export function pronoun(word: LexWord, here: Here): Term {
   const bind = here.ctx.anaphors.get(word);
   if (bind) here.reading.links.push(link("anaphor", `anaphor:${bind.kind}`, [word], { bind }));
-  const at = bind?.antecedent;
+  const at = bind?.kind === "topic" ? topicNoun(bind.antecedent, here.ctx) : bind?.antecedent;
   const outer = here.ctx.options.outerTerm;
   // A person topic word's topic is the person it named when it was set (`personTopicTerm`, topic.md#topic).
   const person = at && bind?.kind === "topic" ? personTopicTerm(at, here.ctx) : undefined;
   const read = (to: LexWord): Term => here.ctx.terms.get(to) ?? here.ctx.lists.get(to) ?? person ?? (outer ? outerAntecedent(outer(to), to) : thing(to));
   const bound = at ? read(at) : undefined;
+  // The topic is one thing for every `zalen` about it, so its term is kept.
+  if (at && bound?.kind === "thing" && at.pos === ROLE.joiner) here.ctx.terms.set(at, bound);
   // A share names the participant's part in the event, "not the participant" (pronouns.md#share): the term the bind
   // names is whose part it is, never the share's antecedent. Its event is found once every reading is read (`shareEvents`).
   const share = bind?.kind === "pointer" && word.ending === ENDING.abstract && bound ? { of: bound } : undefined;

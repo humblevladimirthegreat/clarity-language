@@ -6417,7 +6417,7 @@
     "tracked": true
   },
   "src/game/planner-unknowns.test.ts": {
-    "hash": "328d5eb15d00",
+    "hash": "6e0fd3aac7d6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8047,7 +8047,7 @@
     "tracked": true
   },
   "src/interpret/solve-existence.test.ts": {
-    "hash": "bbc9fcd5afd4",
+    "hash": "9046284982cc",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8476,7 +8476,7 @@
     "tracked": true
   },
   "src/interpret/translate-next-sentence.test.ts": {
-    "hash": "83d15575c6c6",
+    "hash": "78c945f47a7d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

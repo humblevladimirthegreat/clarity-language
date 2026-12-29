@@ -30,7 +30,6 @@ import {
   blankSites,
   composes,
   composesDetail,
-  firstPlace,
   isTimeHinge,
   passThrough,
   thenNotVerb,
@@ -46,6 +45,7 @@ import {
   type Session,
   type Verdict,
 } from "./host.js";
+import { firstPlace } from "./steps.js";
 import { emptyLog, readQuestion, ruleBroken, type Log, type RuleBroken } from "./log.js";
 import { allReadings } from "./read.js";
 import { carriedOf } from "./reply-record.js";

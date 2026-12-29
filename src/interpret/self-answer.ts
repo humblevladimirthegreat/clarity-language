@@ -124,7 +124,7 @@ export function checkedDenialOf(text: string, reading: Reading, tables: Classify
 async function ask(turn: string, question: string, want: SolveVerdict, tables: ClassifyTables): Promise<SelfVerdict | undefined> {
   const log = buildLog([{ speaker: "speaker", at: 0, text: turn }], tables);
   if (log.rejected.length || !log.readings.length) return undefined;
-  let read: Reading | undefined;
+  let read: ReturnType<typeof wholeQuestion>;
   try {
     read = wholeQuestion(readQuestion(log, question, tables));
     // fallback: a question the parser rejects is reported, as a miss with verdict `error`
@@ -132,7 +132,7 @@ async function ask(turn: string, question: string, want: SolveVerdict, tables: C
     if (!isParseRejection(error)) throw error;
     return "error";
   }
-  if (!read) return "error";
+  if (!read || read === "several") return "error";
   // `har` after `yel` asks *when?* (fill-ask-jobs.md#when), so the statement has no yes/no question of its own.
   if (blankSites(read.claim).length) return undefined;
   const answer = await follows(log, read, { lexicon: tables, asker: { turn: 0 } });

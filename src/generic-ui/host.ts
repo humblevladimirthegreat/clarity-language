@@ -8,7 +8,8 @@ import { checkPermission, type PermissionResult, type Silence } from "../agent/p
 import type { CommandCall, RoleValue } from "../agent/permissions/command.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 import { plan, joinMembers, joinReadings, stepVerb, type PlanNode } from "../interpret/evaluate.js";
-import { blankSites, firstPlace, isEvery, passThrough, type Action, type Answer, type Asking, type Bound, type Effect, type HandlerResult, type Held, type HeldRefusal, type Host, type ListTerm, type MembersFound, type ReferCtx, type Referent, type Refusal, type Session, type Verdict } from "../interpret/host.js";
+import { blankSites, isEvery, passThrough, type Action, type Answer, type Asking, type Bound, type Effect, type HandlerResult, type Held, type HeldRefusal, type Host, type ListTerm, type MembersFound, type ReferCtx, type Referent, type Refusal, type Session, type Verdict } from "../interpret/host.js";
+import { firstPlace } from "../interpret/steps.js";
 import { statementKind } from "../interpret/kinds.js";
 import type { Turn } from "../interpret/log.js";
 import type { Match } from "../interpret/ask.js";

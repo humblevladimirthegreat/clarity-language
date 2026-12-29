@@ -19,6 +19,7 @@ import { contraryToStance } from "./standing.js";
 import { detailNumber } from "./value.js";
 import type { Ending, Series } from "../parse/types.js";
 import type { Pending } from "./run.js";
+import { firstPlace } from "./steps.js";
 
 /** What a term refers to in the host's world: one entity, several (ask *which one?*), or none. */
 export type Referent<E> = { kind: "one"; entity: E } | { kind: "several"; entities: E[] } | { kind: "none" };
@@ -409,12 +410,6 @@ export function isAndList(term: Term | undefined): term is ListTerm {
   if (term?.kind !== "list" || term.values["series"] !== SERIES.and || term.parts.length !== 1 || !term.members.length) return false;
   return term.members.every((m) => (m.kind === "thing" && !m.details.some(isNumber)) || m.kind === "pronoun");
 }
-
-/**
- * A claim's first place detail with a landmark (`el bual ganal`, *at every book*): the one a command's step takes as
- * its place.
- */
-export const firstPlace = (claim: Claim): Detail | undefined => claim.details.find((d) => d.kind === "place" && !!d.hosted && !!d.words[0]);
 
 /** Whether a term fills one of the claim's roles, or is its first place detail's landmark (the same object). */
 const fillsRole = (reading: Reading | undefined, term: Term | undefined): boolean =>

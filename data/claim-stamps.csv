@@ -41,10 +41,10 @@ causation.md#only-if,1a1415526ad4,agent,2026-12-27,"After a noun with no verb, t
 causation.md#only-if,f654401a8648,agent,2026-12-27,"The shape is the same as for *if*, with the *only if* hinge "
 cause.md#cause-sitting,e019f7d901e8,agent,2026-12-27,"With no hinge and a `bl-` word after it, it names the one wh"
 cause.md#make,7e1833e9863a,agent,2026-12-27,"Put the one who makes it happen, the causer, in a `bl-` word"
+clause-sequence.md#clause-sequence,07cca30464f3,agent,2026-12-29,Other clause joins have no sequence `-n`: `xon` and `xuan` c
 clause-sequence.md#clause-sequence,0d4f1dcfbcb3,agent,2026-12-29,It just tells you both things.
 clause-sequence.md#clause-sequence,22108853d066,agent,2026-12-27,"An act word, the `/y/` word that names the act (a command, a"
 clause-sequence.md#clause-sequence,85bc32e1e9dd,agent,2026-12-27,"Only these three one-vowel joins take the sequence `-n`, and"
-clause-sequence.md#clause-sequence,f3d6e6b402db,agent,2026-12-27,Other clause joins have no sequence `-n`: `xon` and `xuan` c
 clause.md#adjective-detail-w,71b1dd45e87b,agent,2026-12-27,"A noun takes none either: to describe the dog itself, use a "
 clause.md#adjective-detail-w,e54cd3ce96be,agent,2026-12-27,"After `gonumul`, `welazem` would stand right before the verb"
 clause.md#beginner-fix-it,8aa7a219da6a,agent,2026-12-27,"After the verb there is no host, so the one paid takes plain"
@@ -350,27 +350,27 @@ join-limits.md#allowed-joins-by-pos,939113b4cd07,agent,2026-12-28,A `/th/` join 
 join-relations.md#join-relations,16b55e650182,agent,2026-12-29,An adjective right after the join word is [SHARED](list-stru
 join-relations.md#join-relations,81891d330bf2,agent,2026-12-25,The adverbs work the same way: `zazozon han vowurol.` is *Az
 join-relations.md#join-relations,c6629e1601fa,agent,2026-12-27,"For an unnamed member or none at all, use a [standalone](/jo"
-joins.md#and-lists-a,3ed4a0594fe4,agent,2026-12-27,"To say *and*, write every item, then one join word with the "
+joins.md#and-lists-a,584d662e929a,agent,2026-12-29,"To say *and*, write every item, then one join word with the "
 joins.md#and-lists-a,958c7ba2c56c,agent,2026-12-27,"Closed `-l`, as above, means these are the only items."
 joins.md#choice-e,863349b863ca,agent,2026-12-27,"Open `-m` (`zem`) makes the pick optional, so the listener m"
 joins.md#choice-e,92662eccfa2e,agent,2026-12-27,"English *or* sometimes allows both, and `zel` never does."
 joins.md#clause-joins,0b6ffe32412e,agent,2026-12-27,"Join words that end in `-r`, and `xual`, only stand for a cl"
 joins.md#clause-joins,47b3911d064e,agent,2026-12-27,A clause join never sits on one clause alone inside a senten
-joins.md#clause-joins,5a663e23e10b,agent,2026-12-27,"A noun and its `/ɡ/` word already make a clause, so they joi"
+joins.md#clause-joins,91ca42352af1,agent,2026-12-29,"A noun and its `/ɡ/` word already make a clause, so they joi"
 joins.md#clause-joins,a28d7be25c76,agent,2026-12-27,A join word with no clause before it stands for a clause of 
-joins.md#clause-joins,d005fb48bf04,agent,2026-12-27,"As a pattern, `A xel B xal C` is *(A or B) and C*, so a grou"
+joins.md#clause-joins,d6d34c8e4d69,agent,2026-12-29,"As a pattern, `A xel B xal C` is *(A or B) and C*, so a grou"
 joins.md#everything-ua,57b06eeb32cd,agent,2026-12-25,"A [new-one pointer](/pronouns#a-new-one), the pointer in `-l"
-joins.md#joins,43578c2b56bf,agent,2026-12-27,The join's vowel says how the items combine: `a` means all o
-joins.md#negation-u,38b36072ff23,agent,2026-12-27,"One item before `zul` is *not X*, two are *neither A nor B*,"
-joins.md#negation-u,5e1bcb668079,agent,2026-12-27,"With two `u` lists in one clause, you deny every pairing: no"
-joins.md#right-close,1181e1d37292,agent,2026-12-27,A plain `/ɡ/` word right after `zal` describes every item be
+joins.md#joins,bfe58f9ad2c2,agent,2026-12-29,The join's vowel says how the items combine: `a` means all o
+joins.md#negation-u,2cf89b4447b2,agent,2026-12-29,"With two `u` lists in one clause, you deny every pairing: no"
+joins.md#negation-u,49bafa33162f,agent,2026-12-29,"One item before `zul` is *not X*, two are *neither A nor B*,"
 joins.md#right-close,18b7fa536d8a,agent,2026-12-25,Objects and extra nouns list the same way: two `/d/` objects
 joins.md#right-close,1ed83514a4c9,agent,2026-12-27,"Two nouns in the same role, or two verbs, can't stand side b"
+joins.md#right-close,ae302e86c506,agent,2026-12-29,A plain `/ɡ/` word right after `zal` describes every item be
 joins.md#unspecified-member-r-phrase,124e4fc40d63,agent,2026-12-27,"On a `/z/`, `/d/` or `/b/` join, `-x` goes after `-r` only."
-joins.md#unspecified-member-r-phrase,18169428a4d8,agent,2026-12-27,"When the sentence lists acts too, nobody else does any of th"
 joins.md#unspecified-member-r-phrase,52a16bb3c3ea,agent,2026-12-27,Here `-r` goes only on a join with one vowel (`a` / `o` / `e
 joins.md#unspecified-member-r-phrase,7bce07a4ff7d,agent,2026-12-29,"With `a` it's some member of the list, and with `u` it's a l"
 joins.md#unspecified-member-r-phrase,cb15b5adaeaf,agent,2026-12-25,The other two vowels work the same way on a menu and on a ra
+joins.md#unspecified-member-r-phrase,f419a6a3ab41,agent,2026-12-29,"When the sentence lists acts too, nobody else does any of th"
 knowing.md#follow-up-endings-may,0aa55f7b0b90,agent,2026-12-27,"MAY goes on a yes/no question too, a sentence that starts wi"
 knowing.md#may,22e16530bc67,agent,2026-12-27,"A noun or a name, such as *five dogs* or *Alazun*, has no jo"
 knowing.md#may,e146597eeb85,agent,2026-12-27,"Take `thomam` out, and the same words make a report:"
@@ -564,7 +564,7 @@ pronouns.md#role-pointers,caa471517e13,agent,2026-12-27,"A pointer points at a p
 pronouns.md#share,416e53bd8117,agent,2026-12-27,"A share takes no `-x` either: a share is a part, not a set."
 pronouns.md#share,4ed9164000a5,agent,2026-12-27,"`o` has no reading with `-m`, because a share can't be part "
 pronouns.md#themself,438bb065806b,agent,2026-12-27,A pointer never points at its own role: `zwuzor` as the subj
-pronouns.md#whoever-it-was,08678f24928c,agent,2026-12-27,"`zwudur` is *whatever it happened to*, when no sentence said"
+pronouns.md#whoever-it-was,67ff88088b00,agent,2026-12-29,"`zwudur` is *whatever it happened to*, when no sentence said"
 pronouns.md#whoever-it-was,b0ab5c395557,agent,2026-12-25,"Once used, `zwuzur` fills the subject like any noun, so a la"
 proper-names.md#multipart-names,4447eaba35c6,agent,2026-12-25,A [call](/speech-moves#vocative) takes the family name the s
 proper-names.md#multipart-names,97a73133c408,agent,2026-12-27,"The citation `alon golowon` has no role letter, so it only n"
@@ -702,7 +702,7 @@ sentence-linkers.md#sentence-linkers,3dc718d4cd0b,agent,2026-12-27,"Ageben has s
 sentence-linkers.md#sentence-linkers,9e57d5762441,agent,2026-12-25,"Any other `/x/` content word is a topic word, as the overvie"
 sentence-linkers.md#sentence-linkers,b625ca0fb6b1,agent,2026-12-27,"Inside one sentence, `xul` denies [every clause it joins](/j"
 sentence-linkers.md#sentence-linkers,fc8582f651fb,agent,2026-12-28,Linkers and topic words come only at the start of a sentence
-set-joins.md#and-or-and-denying-a-whole-list,c247230406a3,agent,2026-12-27,"When the verbs come straight before it, `vul` denies each ve"
+set-joins.md#and-or-and-denying-a-whole-list,9c4b55e527b9,agent,2026-12-29,"When the verbs come straight before it, `vul` denies each ve"
 set-joins.md#set-joins-with-one-item-or-none,7a86c68419e0,agent,2026-12-27,"Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and"
 set-joins.md#set-joins-with-one-item-or-none,96e472c261a2,agent,2026-12-27,"The kind word takes no `-x`, because *any cat* offers the ca"
 social-ties.md#genitive,11ba8fa55ce4,agent,2026-12-27,After a verb or at the start of a full sentence there is no 
@@ -812,26 +812,26 @@ topic.md#topic,1212ca59172c,agent,2026-12-25,Any [compound](/compounds) works th
 topic.md#topic,1931a3ca9b9a,agent,2026-12-25,"`/x/` takes the speaker, listener, interlocutors, or people "
 topic.md#topic,bd3a674dd23c,agent,2026-12-25,A topic word takes the same adjectives and hooks as any noun
 topic.md#topic-pronoun,197f5739adc9,agent,2026-12-25,"A thing works as a topic the same way, here with `dalen`:"
-topic.md#topic-pronoun,216972d77026,agent,2026-12-28,Only an `/x/` word or a goodbye does.
 topic.md#topic-pronoun,78cc492616c1,agent,2026-12-27,"Quoted words follow from that, and a later page covers them:"
 topic.md#topic-pronoun,81cc211173aa,agent,2026-12-27,"With Azozon as the topic, *Azozon sees themself* is `xazozon"
 topic.md#topic-pronoun,8e229bf72659,agent,2026-12-27,Only the role letter changes: `zalen` is the topic as subjec
+topic.md#topic-pronoun,cd04c2121dc6,agent,2026-12-29,Only an `/x/` word or a goodbye does.
 topic.md#topic-pronoun,f211dac5c0c5,agent,2026-12-27,"The topic pronoun means the topic itself, so it is never a t"
 topic.md#topic-question,30f04e522e8e,agent,2026-12-28,Only `/x/` sets the topic:
 topic.md#topic-return,02ea34d3df5a,agent,2026-12-27,"On a linker's stem, `-r` is an ordinary resume of the latest"
 topic.md#topic-return,0deb8cfcf209,agent,2026-12-27,"In the next run no topic is set before the return, so withou"
-topic.md#topic-return,1d1e8b02a4ab,agent,2026-12-27,They differ as any displaced `-r` differs from a first menti
-topic.md#topic-return,fb841b2bbd3c,agent,2026-12-27,"A return makes no claim by itself, but it does set the topic"
+topic.md#topic-return,a4ae2c6cd99e,agent,2026-12-29,They differ as any displaced `-r` differs from a first menti
+topic.md#topic-return,fe7b466e52e3,agent,2026-12-29,"A return makes no claim by itself, but it does set the topic"
 try.md#fallback,7aff0d2c8664,agent,2026-12-27,"To name them, chain the clauses with `xen`, first choice fir"
 try.md#trying,6ec5e385b080,agent,2026-12-27,"Take `howam` out, and the same words report the writing itse"
 try.md#trying,72f82526790e,agent,2026-12-27,"In Ageben the attempt is the `/h/` word, and `varuyol` is st"
 universals-domains.md#bound-tags,04bb076c67da,agent,2026-12-27,"In `zual gogozel zul` (*not every cat*), the denial leaves n"
+universals-domains.md#bound-tags,34a6572309c2,agent,2026-12-29,"After an ordinary list, a tag still names the whole group (`"
 universals-domains.md#bound-tags,551b087a0dbd,agent,2026-12-27,It also holds through every sentence that a [stand-in](/depe
 universals-domains.md#bound-tags,7c897329cb8a,agent,2026-12-27,"*If*, *only if*, and *iff* are [condition hinges](/causation"
 universals-domains.md#bound-tags,8320104d6d3d,agent,2026-12-27,"After *Every farmer owns a donkey*, a second sentence *He is"
-universals-domains.md#bound-tags,cb54e02baeeb,agent,2026-12-27,"After an ordinary list, a tag still names the whole group (`"
 universals-domains.md#bound-tags,e5056731cc91,agent,2026-12-27,"`zual gogozel zwal` is *every cat, each one A*, and a `zwar`"
-universals-domains.md#kind-reference,967050f3ec4e,agent,2026-12-27,"Because the kind is one individual, its verb and adjectives "
+universals-domains.md#kind-reference,732e578ccb1d,agent,2026-12-29,"Because the kind is one individual, its verb and adjectives "
 universals-domains.md#universals-domains-generics,96ff8c0b4aea,agent,2026-12-27,"When they all act together, put [collective `-x`](/plurality"
 universals-domains.md#universals-domains-generics,a4184ed7c3dc,agent,2026-12-27,"The kind word after the `ua` join takes no `-x`, because *ev"
 universals-domains.md#universals-domains-generics,a8efc6a6b04c,agent,2026-12-27,"For English *every cat*, write the *everything* join `zual` "

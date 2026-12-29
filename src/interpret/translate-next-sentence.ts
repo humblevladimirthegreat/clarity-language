@@ -131,10 +131,17 @@ export function fillStandIns(readings: Reading[]): { stoodFor: StoodFor; restore
 /**
  * The question to ask the solver, of the readings a question's text gives (`readQuestion`): the first one, with each
  * sentence after a period that fills a stand-in of it put in its place, as {@link fillStandIns} puts a statement's
- * (`yel zazozon veruvol thohem blarl. zalazun vowurol.`). The rest is no part of the question. The readings are the
- * question's own, so they stay filled. Undefined when the text holds no sentence.
+ * (`yel zazozon veruvol thohem blarl. zalazun vowurol.`). The readings are the question's own, so they stay filled.
+ * After a sentence that asks (`yel`), any other is a statement beside the question. With no such word the text asks every
+ * sentence of it, and the solver answers one at a time, so the answer is `several`. Undefined when the text holds no
+ * sentence.
  */
-export function wholeQuestion(readings: Reading[]): Reading | undefined {
-  fillStandIns(readings);
-  return readings[0];
+export function wholeQuestion(readings: Reading[]): Reading | "several" | undefined {
+  const { stoodFor } = fillStandIns(readings);
+  const [first, ...rest] = readings;
+  if (!first || first.frames.some((f) => f.family === "force" && f.values["ask"] !== undefined)) return first;
+  return rest.some((r) => !stoodFor.has(r.id)) ? "several" : first;
 }
+
+/** What a tool says of a question of several sentences ({@link wholeQuestion}). */
+export const SEVERAL = "holds several sentences: ask them one at a time";
