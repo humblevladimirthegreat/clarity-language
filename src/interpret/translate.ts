@@ -265,6 +265,8 @@ export class Translator {
   readonly pairs = new Map<string, HingePair>();
   /** R4d decision O-1: each plain claim's term (row 1, no frame, no list), by reading, for *therefore*'s `cause`. */
   readonly plainTerms = new Map<ReadingId, string>();
+  /** What a lone sake word right after a reading is about (row 58): its plain term, a denied claim's `neg(T)`, or no act (""). */
+  readonly sakeActs = new Map<ReadingId, string>();
 
   constructor(
     readonly options: TranslateOptions,
@@ -582,6 +584,9 @@ export class Translator {
     // bluwen.`, *my dog is big*), so a question asks it and never brings it.
     const { verb, predicate, roles } = ctx.reading.claim;
     const says = !verb && !predicate.length && !!roles.subject && throughAntecedent(roles.subject) === of;
+    // A question fits its claim to the log's by the noun a resume means, so a new word on the resume would go unasked: it
+    // is left out by name.
+    if (of !== t && !says && this.options.asked === ctx.reading.id) return;
     for (const d of t.details) {
       // Whose it is (social-ties.md#genitive), as a first mention's own detail is written: a fact of the thing, which no
       // view holds.

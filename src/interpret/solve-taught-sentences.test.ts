@@ -137,3 +137,9 @@ describe("solve: a resumed word that brings its own words along, and a reply wit
     await answers(["zazozon vowurol. zalazun vazozor vezuvel vel."], { "zalazun vowurol.": "unknown", "zalazun vowurol vezuvel vel.": "yes" });
   });
 });
+
+describe("solve: *not yet* (already-still-yet.md)", () => {
+  it("brings in no new noun, as a plain denial does not", async () => {
+    await answers(["zalazun thelom dodozel vayebel."], { "zodozel vuzuvem.": "unknown", "zalazun dodozel vayebel.": "no" });
+  });
+});

@@ -8151,7 +8151,7 @@
     "tracked": true
   },
   "src/interpret/solve-taught-sentences.test.ts": {
-    "hash": "9bf1a7fafff4",
+    "hash": "49de78460eaf",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8476,7 +8476,7 @@
     "tracked": true
   },
   "src/interpret/translate-members.test.ts": {
-    "hash": "b20e8d1b1745",
+    "hash": "0f56c496e236",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8590,7 +8590,7 @@
     "tracked": true
   },
   "src/interpret/translate-sake.test.ts": {
-    "hash": "182b9a36074d",
+    "hash": "fbbb8963c09a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

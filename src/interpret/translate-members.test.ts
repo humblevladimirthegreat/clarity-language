@@ -61,7 +61,7 @@ describe("translate: member claims (row 76, same-role-words.md#same-role-words, 
     assert.deepEqual(await each(["zazozon ewem zalazun vowurol vul."], ...walk), ["no", "no"]);
     assert.deepEqual(await each(["zazozon vowurol abam vozuyel thelom."], "zazozon vowurol.", "zazozon vozuyel."), ["no", "no"]);
     // A new noun, a chain, a denied object, and two roles.
-    assert.match(tr("zodozel abam zogozel vowurol thelom.").program, /^holds\(neg\(owuro\(z\(nm\("t:0\.0",z2\)\)\)\)\) :- /m);
+    assert.match(tr("zodozel abam zogozel vowurol thelom.").program, /^holds\(neg\(owuro\(z\(ogoze\)\)\)\) :- /m);
     assert.deepEqual(await each(["zazozon abam zalazun abam zahelan vowurol thelom."], ...walk, "zahelan vowurol."), ["no", "no", "no"]);
     assert.deepEqual(await each(["zazozon abam zalazun dogozel dul vayebel."], "zazozon dogozel vayebel.", "zalazun dogozel vayebel."), ["no", "no"]);
     assert.deepEqual(await each(["zazozon abam zalazun vowurol abam vozuyel thelom."], "zazozon vozuyel.", "zalazun vowurol.", "zalazun vozuyel."), ["no", "no", "no"]);

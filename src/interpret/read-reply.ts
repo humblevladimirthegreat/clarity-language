@@ -43,6 +43,7 @@
  */
 import { assertNever, invariant } from "../assert.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { actWord, isCommandAct } from "../parse/series.js";
 import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext } from "../parse/verbless.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { wReplyHost, type WReplyHost } from "../parse/enforce-structure.js";
@@ -478,6 +479,18 @@ function stanceOnly({ frames, claim }: Reading): boolean {
   return bare && own.length > 0 && own.every((f) => f.words[0]?.pos === ROLE.stance && f.key !== NOT_YET);
 }
 
+/**
+ * Whether a sentence is a *yes* or a *no* to the claim before it with one plain sake word (`yuol thunathal.`): "a reply of
+ * `/th/` words alone" (fill-ask-jobs.md#short-replies), about what its *yes* or *no* says. A lone sake word with no such
+ * word on it is about the act before it (`sakeActLink`, read.ts), and so is one after a command.
+ */
+function sakeReply(result: ParseResult, ui: number, bi: number, reply: Reading, before: number): boolean {
+  const polar = bi === 0 ? result.utterances[ui]!.left.polars[0] : undefined;
+  const series = polar && wordValues(polar)["series"];
+  if (series !== SERIES.rankLess && series !== SERIES.inOrder) return false;
+  return stanceOnly(reply) && reply.links.some((l) => l.kind === "sakeAct") && !isCommandAct(actWord(result.utterances[before]!.left));
+}
+
 /** Whether a reply comes right after its speaker's own *no*: the one that opens its turn, or a bare `yuol.` just before it. Of two polar words the first is the verdict. */
 function afterOwnNo(result: ParseResult, ui: number, bi: number): boolean {
   if (bi > 0) return false;
@@ -744,7 +757,8 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       const cited = letter ? citation : undefined;
       // A lone `vul` after a sentence denies its verb, or after a claim with no verb its one predicate (fill-ask-jobs.md#short-replies).
       const vul = kind === undefined && !answer && reply ? loneDenial(reply) : undefined;
-      if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited)) return;
+      const sake = kind === "kept" && !!base && !!reply && sakeReply(result, ui, bi, reply, before.utteranceIndex);
+      if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited || sake)) return;
       if (!base || !reply) return;
       // The reply as said, before the splice puts the sentence before in it, and its words (a turn's edge words are its first sentence's).
       const said: Reading = { ...reply, claim: { ...reply.claim } };
@@ -780,6 +794,7 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       const w = host ? takeW(reply, new Set(body.wReply)) : undefined;
       const word = host && host.kind === "word" ? host.word : undefined;
       rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), blanks, thFrame(readings, host || undefined), word);
+      if (sake) reply.links = reply.links.filter((l) => l.kind !== "sakeAct");
       if (host && w) placeW(reply, host, w, blanks);
       const graded: SaidUnit[] = body.wReply && host ? [{ words: body.wReply, ...(blanks.length ? { how: "filled", into: [...blanks] } : { how: "added", into: word ? [word] : [] }) }] : [];
       const units = [...graded, ...mergedUnits(body.clause.units, lastMain(base, word).at(-1)!, blanks, false)];
