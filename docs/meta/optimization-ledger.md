@@ -469,6 +469,24 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### commit-refused-after-piped-check
+
+- **Cause:** an owner writes a check through a pipe before a commit or another check, and the whole call is refused and sent again, though the agent file already says to use no pipe: `solver-wrong-answers-follow-ups-2026-12-28` P2a call 214, P2b call 99, P3 call 93 and P4 call 81, two of them at over 350k of context (high confidence)
+- **Estimate:** about 130k weighted tokens per run, 1 retro, about 130k weighted tokens in total
+- **Fix size:** small, the *commit* section of the runner's `conducting.md`, which the owner prints before its first commit, shows the shape that passes: `CHECK > tmp/scratch/check.txt 2>&1 && git commit …` (low confidence, since the rule is already in the agent file); the page is changed in the runner's own repository
+- **Source:** `tips-from_solver-wrong-answers-follow-ups-2026-12-28.md`
+- **Notified:** none
+- **Status:** open
+
+### scoped-check-blocks-next-cluster
+
+- **Cause:** `verify -- --since` reads the working tree, so an owner that has committed one cluster cannot edit the next until the check ends; `solver-wrong-answers-follow-ups-2026-12-28` P4 mapped C8 during C7's check (call 91) and then waited 10.6 minutes at call 110 (high confidence)
+- **Estimate:** about 10 critical-path minutes per run whose owner has a next cluster ready during a long scoped check, 1 retro, about 10 critical-path minutes in total
+- **Fix size:** medium, `scripts/verify.ts` and `scripts/lib/verify-snapshot.ts`: `verify -- --since REV` takes `--snapshot`, as `--baseline` does, and checks a detached worktree of `HEAD` while the owner edits on (medium confidence on the saving, low on the size)
+- **Source:** `tips-from_solver-wrong-answers-follow-ups-2026-12-28.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
