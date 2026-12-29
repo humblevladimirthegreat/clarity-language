@@ -33,6 +33,7 @@ import { dirname, join, relative } from "node:path";
 import type { GitRun } from "./git-run.ts";
 import { PLAN_ONLY_PATHS, RECORD_KINDS, reusable, type SavedRecords, type TreeState } from "./engine-diff-record.ts";
 import { holdHarnessLock, holdHeavyLock } from "../../runner/src/exports/locks.ts";
+import { STOP_SIGNALS as SIGNALS } from "./stop-children.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, readSharedRecord, STORE_GIT, treeInputsKey } from "./shared-store.ts";
 import { makeSnapshot, removeSnapshot, SNAPSHOT_SUFFIX } from "../../runner/src/exports/worktrees.ts";
 
@@ -47,9 +48,10 @@ export const SNAPSHOT_NEEDS_ENV = "VERIFY_SNAPSHOT_NEEDS";
 /** Set for the snapshot's build: the checkout it builds for, which its full run names in the shared store. */
 export const SNAPSHOT_OF_ENV = "VERIFY_SNAPSHOT_OF";
 
-// One `node` with the tsx loader (runner/src/lib/tsx-child.ts), with no launcher process above it.
-const DEFAULT_BUILD = "node --import tsx scripts/verify.ts --baseline";
-const DEFAULT_SAVE = "node --import tsx scripts/engine-diff.ts --save";
+// One `node` with the tsx loader (runner/src/lib/tsx-child.ts), with no launcher process and no shell above it, so a stop
+// signal sent to the child reaches it.
+const DEFAULT_BUILD = "exec node --import tsx scripts/verify.ts --baseline";
+const DEFAULT_SAVE = "exec node --import tsx scripts/engine-diff.ts --save";
 const BASELINE_REL = "tmp/state/verify-baseline.json";
 const ENGINE_RECORD_REL = "tmp/state/engine-diff.json";
 const ENGINE_RUN_REL = "tmp/state/engine-diff-run.json";
@@ -59,7 +61,6 @@ const LOGS_REL = "tmp/logs";
 const TEST_TIMES_LOG = /^test-times-.*\.json$/;
 /** What the locks' re-runs carry in the environment, which no command started under the locks may inherit. */
 const RERUN_MARKS = [SNAPSHOT_HEAD_ENV, SNAPSHOT_NEEDS_ENV, "HEAVY_CHECKOUT_HELD"] as const;
-const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1 } as const;
 
 /**
  * What a snapshot must run: the full build of the baseline, the `engine-diff` save, or both. `saveAt` is the commit the

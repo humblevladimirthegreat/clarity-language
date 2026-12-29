@@ -53,7 +53,7 @@
 // holder file, which outlives a machine that froze, and in the run's log line.
 // Each lock is held by re-running the calling script under `flock`. For the checkout lock the first
 // try is `flock -n -E 75`; when another holder has the lock it prints one waiting line and runs
-// under a blocking `flock`. The re-run (HEAVY_CHECKOUT_HELD=1) then re-runs the script once more
+// under a blocking `flock`, with LOCK_WAITED_FROM set to the time it asked. The re-run (HEAVY_CHECKOUT_HELD=1) then re-runs the script once more
 // under the first free slot, with HEAVY_LOCK_HELD=1, and when that ends appends a line to the
 // heavy-run log (heavyRunLogPath). Each script under a lock, and every job it spawns, inherits the
 // lock's file descriptor, so a lock lasts as long as the process that owns the jobs; each `flock`
@@ -156,6 +156,8 @@ const DEFAULT_MEMORY_WAIT_MS = 10 * 60_000;
 export const LOW_MEMORY = 69;
 /** Set in the re-run under the checkout lock, which still has a slot to take; dropped from the run under the slot. */
 const CHECKOUT_HELD = "HEAVY_CHECKOUT_HELD";
+/** Set for the script under a lock that it had to wait for: when it asked for the lock, in epoch ms. */
+export const LOCK_WAITED_FROM = "LOCK_WAITED_FROM";
 /** In a unit worktree's git directory: `{ owner, lock }`, the checkout that made the unit and the lock it shares. */
 export const UNIT_OWNER_FILE = "unit-owner.json";
 
@@ -669,7 +671,8 @@ async function holdLock(lock, held, shared, waitingFor, baseEnv, sys, guard, log
   if (guard.signal) return; // a signal came first, and the hold has exited
   closeSync(openSync(lock, "a"));
   const command = [process.execPath, ...process.execArgv, ...process.argv.slice(1)];
-  const env = { ...baseEnv, [held]: "1" };
+  const { [LOCK_WAITED_FROM]: _, ...outer } = baseEnv; // an outer lock's wait is not this one's
+  const env = { ...outer, [held]: "1" };
   const mode = shared ? ["-s"] : [];
   const asked = sys.now();
   const { steady } = sys.machine;
@@ -681,7 +684,7 @@ async function holdLock(lock, held, shared, waitingFor, baseEnv, sys, guard, log
   let run = await runFlock([...mode, "-n", "-E", String(BUSY)], lock, command, env, { onStart }, sys, guard);
   if (run.code === BUSY && !run.started) {
     console.error(`waiting for ${waitingFor} on this lock to finish (${lock})`);
-    run = await runFlock(mode, lock, command, env, { onStart }, sys, guard);
+    run = await runFlock(mode, lock, command, { ...env, [LOCK_WAITED_FROM]: String(asked) }, { onStart }, sys, guard);
   }
   if (log && run.started) logHeavyRun(log.root, baseEnv, { kind: "shared", asked, waitedMs: started - from, ranMs: steady() - started, exit: run.code }, log.git, sharedHoldLogPath(log.root, baseEnv, log.git));
   sys.exit(run.code);

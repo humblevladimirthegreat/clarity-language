@@ -1,7 +1,7 @@
 import { after, before, describe, it, mock } from "node:test";
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,7 +11,7 @@ import type { DocReads } from "./lib/doc-reads.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { hasFlock } from "../runner/src/exports/testing.ts";
 import { jobKeys } from "./lib/verify.ts";
-import { buildCrash, buildEnv, decideSnapshot, importersNotRun, leftNote, lintJobsAtOnce, missingPackageHint, missingPackageRefusal, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, start, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
+import { buildCrash, buildEnv, decideSnapshot, importersNotRun, leftNote, lintJobsAtOnce, missingPackageHint, missingPackageRefusal, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, shToFile, start, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -145,6 +145,49 @@ describe("verify's job runner", () => {
       written.mock.restore();
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  // The signal goes to the listener a running job adds, never to this process: the exit it asks for is the mock's.
+  it("passes a stop on to the job it runs, starts no other, and exits once that job has ended", async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "verify-stop-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const log = join(dir, "log");
+    writeFileSync(log, "");
+    // It ends only by the signal, and says so in a file, since a stopped run reports nothing.
+    const script = (name: string) => `trap 'touch ${name}.stopped; exit 1' TERM; touch ${name}.started; while :; do sleep 0.05; done`;
+    const job = (label: string) => ({ label, cmd: "sh", args: ["-c", script(label)] });
+    const starts: Record<string, () => Promise<unknown>> = {
+      lint: () => runJobs([job("lint"), job("next")], dir, 1),
+      test: () => runTestJob(job("test"), dir),
+      build: () => shToFile(`sh -c "cd ${dir}; ${script("build")}"`, {}, log),
+    };
+    for (const [name, start] of Object.entries(starts)) {
+      const before = process.listeners("SIGTERM");
+      const exits: number[] = [];
+      const exited = new Promise<void>((resolve) => {
+        t.mock.method(process, "exit", ((code: number) => (exits.push(code), resolve())) as typeof process.exit);
+      });
+      void start();
+      const [stop, ...more] = process.listeners("SIGTERM").filter((listener) => !before.includes(listener));
+      assert.ok(stop && more.length === 0, `${name}: no listener while the job runs`);
+      while (!existsSync(join(dir, `${name}.started`))) await new Promise((resolve) => setTimeout(resolve, 10));
+      stop("SIGTERM");
+      assert.deepEqual(exits, [], `${name}: exited before its job had ended`);
+      await exited;
+      t.mock.restoreAll();
+      assert.deepEqual([exits, existsSync(join(dir, `${name}.stopped`))], [[143], true], name);
+      assert.deepEqual(process.listeners("SIGTERM"), before, `${name}: a listener is left`);
+    }
+    assert.ok(!existsSync(join(dir, "next.started")), "the job after a stopped one started");
+  });
+
+  it("logs the build's output as it comes, and gives what that run added", async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "verify-log-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const log = join(dir, "log");
+    writeFileSync(log, "before\n");
+    assert.deepEqual(await shToFile("sh -c 'echo out; echo $GIVEN >&2; exit 3'", { GIVEN: "given" }, log), { code: 3, out: "out\ngiven\n" });
+    assert.equal(readFileSync(log, "utf8"), "before\nout\ngiven\n");
   });
 
   it("runs one lint at a time in a wave, four otherwise, unless VERIFY_LINT_JOBS gives a count", () => {
@@ -281,6 +324,7 @@ describe("verify --wait", () => {
     const holder = watch(spawn("flock", [lock(), "sh", "-c", "echo held; cat >/dev/null"], { stdio: ["pipe", "pipe", "pipe"] }));
     try {
       await holder.printed(/^held$/m);
+      const began = Date.now();
       const waiting = waitRun();
       await waiting.printed(/^waiting for a build on this lock to finish \(.*heavy\.lock\)$/m);
       assert.equal(waiting.exited(), false, "--wait returned while a baseline held the lock");
@@ -289,6 +333,9 @@ describe("verify --wait", () => {
       assert.equal(code, 0);
       // The baseline is this checkout's own, so the line may carry the warning for a package it was missing.
       assert.match(out, /^verify --wait: (BASELINE saved|no baseline saved|the saved baseline cannot be read).*\n(?: {2}warning: missing from node_modules.*\n)? {2}--wait waits for a baseline alone: a scoped check's/m);
+      const saved = Date.parse(/BASELINE saved ([^,]+),/.exec(out)?.[1] ?? "");
+      // The holder saved none; a baseline of the last minute may be a run's that was still ending (baselineLine).
+      if (saved < began - 60_000) assert.match(out, /from before this wait/);
     } finally {
       holder.child.stdin?.end();
       await holder.done;

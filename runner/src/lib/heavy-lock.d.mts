@@ -38,6 +38,8 @@ export const UNIT_OWNER_FILE: string;
 export const TIMED_OUT: number;
 /** The exit code of a heavy run that gave up waiting for memory: it never started. */
 export const LOW_MEMORY: number;
+/** Set for the script under a lock that it had to wait for: when it asked for the lock, in epoch ms. */
+export const LOCK_WAITED_FROM: string;
 /** The available memory and the floor a heavy run needs, in MB, by the limits in the machine's folder `machine` if any, or null when there is no check (HEAVY_MIN_FREE_MB=0, no /proc). */
 export function memoryCheck(env?: NodeJS.ProcessEnv, sys?: Pick<HeavyLockSys, "meminfo">, machine?: string | null): { availableMb: number; floorMb: number } | null;
 /**

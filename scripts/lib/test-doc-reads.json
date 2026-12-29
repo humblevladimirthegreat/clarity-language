@@ -162,7 +162,7 @@
     "tracked": true
   },
   "runner/src/fold-run-state.test.ts": {
-    "hash": "83f5b81c8fd7",
+    "hash": "5d15640b3e0c",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",
@@ -985,7 +985,7 @@
     "tracked": true
   },
   "runner/src/lib/heavy-lock.test.ts": {
-    "hash": "90458c2c2313",
+    "hash": "ec24bf028620",
     "reads": [
       "runner/src/lib/git-answers/heavy-lock.json",
       "runner/src/run-heavy.mjs",
@@ -1244,7 +1244,7 @@
     "tracked": true
   },
   "runner/src/lib/project-settings.test.ts": {
-    "hash": "2bcb6492d533",
+    "hash": "33276abbf3b1",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",
@@ -2008,7 +2008,7 @@
     "tracked": true
   },
   "runner/src/lib/seed-worktree.test.ts": {
-    "hash": "d150cacb04db",
+    "hash": "a1e5588a5fe9",
     "reads": [
       "tsconfig.json"
     ],
@@ -4872,6 +4872,13 @@
     ],
     "tracked": true
   },
+  "scripts/lib/stop-children.test.ts": {
+    "hash": "b0bd6ba95511",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/sweep-base.test.ts": {
     "hash": "7444e0a5623f",
     "reads": [
@@ -5638,7 +5645,7 @@
     "tracked": true
   },
   "scripts/lib/verify.test.ts": {
-    "hash": "65d08978b125",
+    "hash": "7c23efc1aa22",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -6032,7 +6039,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "cd9ed5b0ea0f",
+    "hash": "64f0b3f9060a",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",
