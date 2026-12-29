@@ -455,6 +455,20 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.deepEqual(warningsFor(call, new Set(["warning:backlog-data"]), command).keys, []);
   });
 
+  it("warns once a call that writes a claims brief to pass the claims before the reader starts", () => {
+    const key = "warning:claims-brief";
+    const warned = (command: string, delivered = new Set<string>()): boolean =>
+      warningsFor({ root: repoRoot, edits: [], runs: runNames(command) }, delivered, command).keys.includes(key);
+    for (const command of ["npm run grammar-rows -- --claims clause.md#subject --brief tmp/scratch/brief", "cd /x && npm run -s grammar-rows -- --claims --brief=tmp/scratch/brief"]) {
+      assert.ok(warned(command), command);
+      assert.ok(!warned(command, new Set([key])), command);
+    }
+    for (const command of ["npm run grammar-rows -- --confirm-claims --brief tmp/scratch/brief", "npm run grammar-rows -- --claims clause.md", "npm run claims", "ls"]) assert.ok(!warned(command), command);
+    const { text } = WARNINGS.find((rule: { id: string }) => rule.id === "claims-brief");
+    assert.match(text, /`npm run claims` and `npm run claims -- --solver` until both pass/);
+    assert.match(text, /an `Explore` call with a `model` and `effort: low`/);
+  });
+
   it("warns once a search of a grammar page for an `id=` anchor to print the section with `outline -- --prose`", () => {
     const key = "warning:grammar-anchor";
     const warned = (command: string, delivered = new Set<string>()): boolean => {

@@ -199,6 +199,20 @@ export const WARNINGS = [
       "job runs the laws) before the commit: fix a new break, or mark it in `KNOWN_BREAKS` (`src/solver-laws/lists.ts`) with the story that fixes it.",
   },
   {
+    id: "claims-brief",
+    command: (command) =>
+      commandsIn(command).some((c) => {
+        const run = npmCall(c);
+        const has = (flag) => run.args.some((a) => a === flag || a.startsWith(`${flag}=`));
+        return run?.script === "grammar-rows" && has("--claims") && has("--brief");
+      }),
+    text:
+      "claims-brief: before you start the reader of this brief, run `npm run claims` and `npm run claims -- --solver` until both pass, and write the " +
+      "brief again when a claim changed: a claim you change after the reader compared it goes to a reader again. Launch the reader as an `Explore` " +
+      "call with a `model` and `effort: low`, since a launch without them is refused. Two rounds at most, then settle what is left by " +
+      "`docs/meta/grammar-tables.md#claims-stamps`.",
+  },
+  {
     id: "grammar-sets",
     applies: (path) => path === "src/closed-roots.ts",
     text:
