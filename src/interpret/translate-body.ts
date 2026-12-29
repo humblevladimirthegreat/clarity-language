@@ -7,7 +7,7 @@ import { notOnly } from "./translate-unnamed.js";
 import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, over, placeOf } from "./translate-helpers.js";
 import { leftOutOf, openlyExcepted, resumedDetails } from "./translate-links.js";
 import { noteKind, thingKind } from "./translate-numeric.js";
-import { cancelled, type RuleFill } from "./translate-rows.js";
+import { cancelled, filledRules, type RuleFill } from "./translate-rows.js";
 import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { boundedAlways, periodRows, periodsOf } from "./translate-period.js";
@@ -333,15 +333,37 @@ function eventClaim(event: NonNullable<ReturnType<typeof roleEvent>>, who: Term 
  * text and `one` the claim the act is matched as, its subject a member's own term where `ctx` puts the member in the list's place.
  */
 export function labelAct(tr: Translator, reading: Reading, claim: Claim, said: string, ctx: Ctx, one: Claim = claim): void {
-  const [label] = claim.predicate;
+  const event = labelEvent(claim);
   const who = claim.roles.subject;
-  if (claim.verb || claim.predicate.length !== 1 || label?.kind !== "thing" || !who || !one.roles.subject || ctx.wrap || reading.id === tr.options.asked) return;
-  const event = label.details.length === 1 && !label.frames?.length ? roleEvent(label.details[0]!) : undefined;
-  // With a party the word says who knows them, sees them (`gwedanam blazozon`), which the set's own rule reads.
-  if (!event || event.party) return;
+  if (!event || !who || !one.roles.subject || ctx.wrap || reading.id === tr.options.asked) return;
   const act = tr.claim(eventClaim(event, who, claim.details), { ...ctx, asserted: false });
   tr.fromRow({ ...ctx, choice: false, gate: undefined }, 89, { when: "label", values: { "C[X]": act, "L[X]": said } });
   poolClaim(tr, reading, act, eventClaim(event, one.roles.subject, one.details), 1);
+}
+
+/** The event of a verbless claim whose one label is a role compound of reach `u` (`zalazun gwuzowurol.`); undefined for any other claim. */
+function labelEvent(claim: Claim): ReturnType<typeof roleEvent> {
+  const [label] = claim.predicate;
+  if (claim.verb || claim.predicate.length !== 1 || label?.kind !== "thing") return undefined;
+  const event = label.details.length === 1 && !label.frames?.length ? roleEvent(label.details[0]!) : undefined;
+  // With a party the word says who knows them, sees them (`gwedanam blazozon`), which the set's own rule reads.
+  return event?.party ? undefined : event;
+}
+
+/**
+ * Row 89's rule for a label that is asked about (`yel zalazun gwuzowurol.`): "one act is enough for it"
+ * (role-parts.md#reach), so any claim of the act gives the label. A denied act leaves it open, since another may do.
+ */
+export function askedLabel(tr: Translator, reading: Reading, heads: readonly Head[], ctx: Ctx): void {
+  if (reading.id !== tr.options.asked || ctx.wrap) return;
+  for (const [k, h] of heads.entries()) {
+    const event = labelEvent(h.claim);
+    const who = h.claim.roles.subject;
+    if (!event || !who) continue;
+    const slot = `act(${ctx.id},${k + 1})`;
+    tr.slots.set(slot, { reading: reading.id, claim: eventClaim(event, who, h.claim.details) });
+    for (const r of filledRules(89, { when: "asked", values: { "L[X]": h.text, "act(Id)": slot } })) tr.witness({ ...ctx, choice: false, gate: undefined }, r.head, "holds", r.body);
+  }
 }
 
 /**

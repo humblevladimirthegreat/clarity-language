@@ -1,7 +1,7 @@
 /** Translator atoms, ranges and claim helpers (docs/meta/solver.md): the pure functions the Translator calls. */
 import type { LexWord, NumberStem } from "../parse/types.js";
 import { firstPlace } from "./steps.js";
-import { isExistenceVerb, type ListTerm, oneOf, throughAntecedent, unnamedMember } from "./steps.js";
+import { isExistenceVerb, listedAction, type ListTerm, oneOf, throughAntecedent, unnamedMember } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { boundRange, hedgedFrames, hedgeOf, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
 import { type Conditional, type Ctx, type Frames, type LeftOut, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
@@ -25,7 +25,7 @@ export const RESERVED = new Set([
   "sake", "then", "px", "ap", "although", "evenif", "kind", "k", "stops", "nolonger", "withdrawn", "lifted", "live", "stated", "cand",
   "beats", "beaten", "ban", "ask", "later", "able", "abl", "unable", "aim", "bid", "narrowed", "limit", "involving", "sameevent", "unnamed", "part", "filled", "residue", "former", "already", "still", "notyet", "sa",
   "all", "but", "set", "almost", "barely", "sometimes",
-  "mark", "asof", "would", "looser", "tighter", "replaced", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "mention", "apart", "dated", "stopped", "ended", "restated", "outdated", "lapsed", "denied", "turn", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere", "corrected", "placed", "underway", "joint", "hedged", "by", "source", "at", "steps", "met",
+  "mark", "asof", "would", "looser", "tighter", "replaced", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "mention", "apart", "dated", "stopped", "ended", "restated", "outdated", "lapsed", "denied", "turn", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere", "corrected", "placed", "underway", "joint", "hedged", "by", "source", "at", "steps", "met", "both",
 ]);
 
 /** Rows 67 and 68: the RESIDUE and FORMER words on `/h/`, by key, each with the name of its term. */
@@ -383,6 +383,15 @@ export function deniableTerms(claim: Claim): Term[] {
   const place = firstPlace(claim);
   const landmark = claim.verb && place?.key !== "hookJob:extraNoun" ? undefined : place?.hosted;
   return [...claimTerms(claim, false), ...(landmark ? [landmark] : [])];
+}
+
+/** The claim inside a plain denial of one word (`vowurol vul`, `gelazem gul`), its denied list and the word; undefined for any other claim. */
+export function deniedClaim(claim: Claim): { list: ListTerm; item: Term; claim: Claim } | undefined {
+  const lists = claimTerms(claim).filter((t): t is ListTerm => t.kind === "list");
+  const [list] = lists;
+  if (lists.length > 1 || !list || !deniableTerms(claim).includes(list) || !list.frames?.some((f) => f.key === "joinSeries:not") || list.parts.length !== 1 || list.members.length !== 1) return undefined;
+  const item = list === claim.verb ? listedAction(list.members[0]!) : list.members[0]!;
+  return item && { list, item, claim: replaceTerm(claim, list, item) };
 }
 
 /**

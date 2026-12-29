@@ -143,3 +143,15 @@ describe("solve: *not yet* (already-still-yet.md)", () => {
     await answers(["zalazun thelom dodozel vayebel."], { "zodozel vuzuvem.": "unknown", "zalazun dodozel vayebel.": "no" });
   });
 });
+
+describe("solve: someone who does it (role-parts.md#reach, *one act is enough for it*)", () => {
+  it("whoever acts, or is acted on, is one of those the role word of reach `u` names", async () => {
+    await answers(["zalazun vowurol."], { "zalazun gwuzowurol.": "yes", "zalazun gwuzowurol gul.": "no", "zahelan gwuzowurol.": "unknown", "zalazun gwozowurol.": "unknown" });
+    await answers(["zalazun gwuzowurol."], { "zalazun vowurol.": "yes" });
+    await answers(["zalazun dahelan vayebel."], { "zahelan gwudayebel.": "yes", "zalazun gwuzayebel.": "yes", "zalazun gwudayebel.": "unknown" });
+  });
+
+  it("an act that did not happen leaves it open, since another may do", async () => {
+    await answers(["zalazun vowurol vul."], { "zalazun gwuzowurol.": "unknown" });
+  });
+});

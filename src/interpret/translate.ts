@@ -67,12 +67,14 @@ import {
   nounHinge as sayNounHinge,
   pool as poolClaim,
   type Outcome,
+  listedOutcomes,
+  outcomeOf,
 } from "./translate-conditions.js";
 import { droppedParts } from "./translate-dropped.js";
 import { nestedLists } from "./translate-nested.js";
 import { noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { rateRows } from "./translate-period.js";
-import { deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst, takenAsThere } from "./translate-body.js";
+import { askedLabel, deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst, takenAsThere } from "./translate-body.js";
 import { PLACED_TITLE, placedSection } from "./translate-at-place.js";
 import { frontNoun } from "./translate-cover.js";
 import { templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
@@ -962,6 +964,7 @@ export class Translator {
     if (denial) takenAsThere(this, reading, claim, ctx);
     if (soft) softWeRows(this, reading, soft, heads, ctx);
     else askedWe(this, reading, claim, heads, ctx);
+    if (!ranked && !frames.universal) askedLabel(this, reading, heads, ctx);
     if (!denial && !ranked && !frames.universal) labelAct(this, reading, claim, heads[0]!.text, ctx);
     // Row 76: a same-role word's B, and each pair of members under a relation with no model, hold where the claim's term does.
     const more = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : memberClaimsOf(claim);
@@ -989,6 +992,8 @@ export class Translator {
       if (list) for (const b of bareClaimsOf(this, reading, h.claim)) this.templates.push({ ctx, list, kind, too, claim: b.claim, sign: b.margin.name === "almost" ? -1 : 1, leftovers });
     }
 
+    const outcomes = listedOutcomes(this, reading, claim, frames, heads, ranked, ctx);
+    if (outcomes) return outcomes;
     if (frames.because) return because(this, reading, frames, heads, body, ctx, mayOver, open);
     if (frames.although) return although(this, reading, frames, heads, body, ctx);
     if (frames.result) return soResult(this, reading, frames, heads, body, ctx);
@@ -1120,7 +1125,7 @@ export class Translator {
     const v = claim.verb;
     // What *possibly* covers may be so of each verb, so each verb's claim is held in the word's view.
     const { wrap, ...unwrapped } = ctx;
-    if (v?.kind !== "list" || !memberList(v) || !bareFrames(frames, wrap?.kind === "view" && wrap.holder === POSSIBLE ? unwrapped : ctx)) return undefined;
+    if (v?.kind !== "list" || !memberList(v) || !(bareFrames(frames, wrap?.kind === "view" && wrap.holder === POSSIBLE ? unwrapped : ctx) || outcomeOf(frames, ctx))) return undefined;
     const shared = v.sharedDetails ?? [];
     const links = reading.links.filter((l) => l.kind === "verbShared");
     if (!shared.every((d) => d.key === "unit:adverb" && d.values["role"] === "distribute")) return undefined;

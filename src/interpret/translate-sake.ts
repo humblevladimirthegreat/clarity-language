@@ -14,7 +14,7 @@
  * beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left.
  */
 import { pool } from "./translate-conditions.js";
-import { accountReading, claimTerms, deniableTerms, isEmptyClaim, name, over, plainView, str, termFrames, seamVowelOf } from "./translate-helpers.js";
+import { accountReading, claimTerms, deniedClaim, isEmptyClaim, name, over, plainView, str, termFrames, seamVowelOf } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
 import { besidePair, readingPair } from "./translate-pairs.js";
 import type { Ctx, Frames, Why } from "./translate-types.js";
@@ -23,7 +23,6 @@ import { readingParts } from "./translate-steps.js";
 import { termWords } from "./translate-dropped.js";
 import { readingFrames } from "./translate-frames.js";
 import { markRows } from "./translate-marks.js";
-import type { ListTerm } from "./steps.js";
 import type { Claim, Detail, Frame, Link, Reading, Term } from "./types.js";
 import { memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
@@ -134,14 +133,6 @@ export function prescriptionRow(tr: Translator, reading: Reading, f: Frame, aske
   if (!accountReading(tr, reading, readingParts(reading))) return;
   tr.readings.push(reading.id);
   tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
-}
-
-/** The claim inside a plain denial of one word (`vowurol vul`, `gelazem gul`), and its denied list; undefined for any other claim. */
-function deniedClaim(claim: Claim): { list: ListTerm; item: Term } | undefined {
-  const lists = claimTerms(claim).filter((t): t is ListTerm => t.kind === "list");
-  const [list] = lists;
-  if (lists.length !== 1 || !list || !deniableTerms(claim).includes(list) || list.values["series"] !== SERIES.not || list.parts.length !== 1 || list.members.length !== 1) return undefined;
-  return { list, item: list.members[0]! };
 }
 
 /**

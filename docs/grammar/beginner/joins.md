@@ -25,7 +25,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #joins: 29 grammar row cites (src/grammar/)
-- #and-lists-a: 13 construction homes, 1 interpreter class, 34 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
+- #and-lists-a: 13 construction homes, 1 interpreter class, 35 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 - #right-close: 8 construction homes, 2 rejections, 3 interpreter classes, 57 grammar row cites (src/grammar/)
 - #choice-e: 1 construction home, 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #standalone-phrase: 4 construction homes, 17 grammar row cites (src/grammar/)
@@ -36,7 +36,7 @@ Sections named by data:
 - #rank-o: 1 construction home, 1 interpreter class, 8 grammar row cites (src/grammar/)
 - #unspecified-member-r-phrase: 1 construction home, 3 rejections, 51 grammar row cites (src/grammar/)
 - #join-endings: 3 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
-- #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 62 grammar row cites (src/grammar/)
+- #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 63 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
@@ -78,7 +78,7 @@ A join can also have two of these vowels stacked in a pair, and the **stack rule
 ### And-lists (`a`{data-form=parser.JOIN_SERIES.and})
 <!-- Agent summary: *and* = every item, then one join with vowel `a`{data-form=parser.JOIN_SERIES.and} after the last item (once, never between the items). The join's first letter = the items' role letter: `zodozel zogozel zal`, `vowurol veruvol vam.` Ending: closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = these are the only items; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = other members may exist, shown as *(and possibly more)*; unsure → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. The whole list fills one role, so a role pointer back to that role points to the whole group: `zazozon zalazun zal vowurol. zwuzer vehohel.` = both sit. Command + a list in one role = the act once for each member, in the order listed; the order says who goes first, not who matters more (`yol vehohel zazozon zalazun zal.` = Azozon sits, then Alazun). Same `a`{data-form=parser.JOIN_SERIES.and} as the root tail of a thing that holds or gathers. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #and-lists-a | rows 5aaef1b188eb | prose 7c52420e91a5 | confirmed by agent 2026-12-25, prose unchanged
+stamp: #and-lists-a | rows 83e28299a9ec | prose 7c52420e91a5 | confirmed by agent 2026-12-29, prose unchanged
 rows: 9 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row joinSeries.and | word | allowed
