@@ -16,7 +16,7 @@
 ---
 Fixes 25 follow-ups in the reader and the realizer, the grammar rows and their claims, the word endings that code writes by letter, the English helper, the guess test, and the plans, the wizard and the generic UI.
 
-*Its items are quoted as they were found: phase 1 [checks each one](../../../runner/docs/conducting.md#check-items) before its work map.*
+*Its items are quoted as they were found: phase 1 [checks each one](../../../.runner/node_modules/story-runner/docs/conducting.md#check-items) before its work map.*
 
 It runs at `xhigh` for Part 2: `genericPlural` and the `holder` cell are grammar rows, and a wrong one passes every check.
 

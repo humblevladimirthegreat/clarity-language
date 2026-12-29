@@ -22,8 +22,8 @@ export interface ContentAllow {
 const RESEARCHER = ".claude/agents/researcher.md";
 const RETRO = ".claude/agents/retro.md";
 const WORKER = ".claude/agents/worker.md";
-const DRIVER_SESSION = "runner/docs/driver-session.md";
-const OPTIMIZATIONS = "runner/docs/optimizations.md";
+const DRIVER_SESSION = ".runner/node_modules/story-runner/docs/driver-session.md";
+const OPTIMIZATIONS = ".runner/node_modules/story-runner/docs/optimizations.md";
 
 /** Values a rule states, not history markers and not quoted output. Add an entry only for such a value. */
 export const CONTENT_ALLOW: readonly ContentAllow[] = [
@@ -38,10 +38,10 @@ export const CONTENT_ALLOW: readonly ContentAllow[] = [
   { rule: "history", span: "100k", files: [".claude/agents/phase-owner.md"], why: "the size past which a cluster is split" },
   { rule: "history", span: "5 minutes", files: [RETRO], why: "a finding threshold" },
   { rule: "history", span: "2 minutes", files: [RETRO], why: "a gap threshold" },
-  { rule: "history", span: "3600000 ms", files: ["runner/docs/conducting.md"], why: "a Bash timeout" },
-  { rule: "history", span: "600000 ms", files: ["runner/docs/conducting.md"], why: "the longest foreground Bash timeout" },
+  { rule: "history", span: "3600000 ms", files: [".runner/node_modules/story-runner/docs/conducting.md"], why: "a Bash timeout" },
+  { rule: "history", span: "600000 ms", files: [".runner/node_modules/story-runner/docs/conducting.md"], why: "the longest foreground Bash timeout" },
   { rule: "history", span: "1h", files: [".claude/agents/phase-owner.md", ".claude/agents/run-merger.md", RETRO, ".claude/agents/auditor.md", ".claude/agents/optimization-applier.md"], why: "the prompt cache's time to live in the frontmatter" },
-  { rule: "history", span: "6 hours", files: ["runner/docs/backlog-store.md"], why: "the doctor's stale-claim threshold" },
+  { rule: "history", span: "6 hours", files: [".runner/node_modules/story-runner/docs/backlog-store.md"], why: "the doctor's stale-claim threshold" },
   { rule: "history", span: "5 s", files: ["docs/meta/testing.md"], why: "the test cost budget" },
   { rule: "history", span: "301s", files: ["docs/meta/site-redirects.md"], why: "an HTTP status, not a duration" },
   { rule: "history", span: "500k", files: [OPTIMIZATIONS], why: "the opportunity bar's threshold" },
@@ -115,7 +115,7 @@ export function scriptNames(scripts: Readonly<Record<string, string>>, files: re
   return names;
 }
 
-/** The real names: `package.json` and the files directly under `scripts/` and `runner/src/`. */
+/** The real names: `package.json` and the files directly under `scripts/` and `.runner/node_modules/story-runner/src/`. */
 export function loadScriptNames(root: string): Set<string> {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { scripts?: Record<string, string> };
   const files = ["scripts", join("runner", "src")]

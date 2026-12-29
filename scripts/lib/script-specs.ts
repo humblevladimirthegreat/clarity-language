@@ -37,7 +37,7 @@ export function withBundled(files: readonly string[], read: ReadSource): string[
   return [...out];
 }
 
-/** The entry files a `package.json` script value runs: each `scripts/…`, `src/…` and `runner/src/…` file it names, and the `src/X/cli.ts` and `src/X/cli-args.ts` of a `runBundled("X")` wrapper among them. */
+/** The entry files a `package.json` script value runs: each `scripts/…`, `src/…` and `.runner/node_modules/story-runner/src/…` file it names, and the `src/X/cli.ts` and `src/X/cli-args.ts` of a `runBundled("X")` wrapper among them. */
 export function scriptEntries(value: string, read: ReadSource): string[] {
   return withBundled([...value.matchAll(SOURCE_PATH)].map((m) => m[0]), read);
 }

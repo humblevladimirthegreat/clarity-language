@@ -5,7 +5,7 @@
  */
 import { insideRun, verifyRefusal } from "../fresh-reader.ts";
 import type { GitRun } from "../git-run.ts";
-import { runBranch, STORIES_DIR } from "../../../runner/src/exports/backlog-paths.ts";
+import { runBranch, STORIES_DIR } from "../../../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 
 /** What a story's `**Paid runs:**` line covers. */
 export type PaidRuns = { sets: string[]; overCap: boolean };

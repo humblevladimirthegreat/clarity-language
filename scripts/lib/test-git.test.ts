@@ -12,7 +12,7 @@ describe("testGitFindings", () => {
     'import { recordScene } from "./git-record.ts";',
     'import type { GitResult } from "./git-run.ts";',
     'import { mockGit } from "./git-mock.ts";',
-    'import { commitFiles } from "../../runner/src/lib/main-commit.ts";',
+    'import { commitFiles } from "../../.runner/node_modules/story-runner/src/lib/main-commit.ts";',
     'spawnSync("git", ["status"]);',
     'execSync("git log -1");',
     'spawnSync("gitk", []);',

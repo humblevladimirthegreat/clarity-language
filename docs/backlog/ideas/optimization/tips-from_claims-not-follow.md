@@ -1,7 +1,7 @@
 # Tips from claims-not-follow
 
 **Status:** IDEA, 2026-12-27 (retro of `claims-not-follow.md`).
-**Related:** [the phase owner](../../../../.claude/agents/phase-owner.md), [the edit-time hook](../../../../runner/src/hooks/procedure-at-edit.mjs)
+**Related:** [the phase owner](../../../../.claude/agents/phase-owner.md), [the edit-time hook](../../../../.runner/node_modules/story-runner/src/hooks/procedure-at-edit.mjs)
 
 Two phases, two researchers: 4.1M weighted tokens, $12.70, 83 minutes. The effort (`xhigh`) fitted: a claim that something does not follow also holds when the solver fails to read the question, so a wrong guard would pass every check. The story ran its forecast of 2 phases. Savings are estimates.
 

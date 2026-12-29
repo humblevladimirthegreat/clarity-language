@@ -5,7 +5,7 @@
  *
  * Prints the usage windows (`5h 42% · 7d 18%`), overwrites tmp/state/rate-limits.json with the
  * reading, and appends it to tmp/state/rate-limits.jsonl when it differs from the last one. The
- * record shape is the one `npm run usage-window` writes (runner/src/usage-window.ts), which reads the
+ * record shape is the one `npm run usage-window` writes (.runner/node_modules/story-runner/src/usage-window.ts), which reads the
  * same windows from anywhere. `rate_limits` is only present for subscribers, after the session's
  * first API response; when it is absent the snapshot records `rate_limits: null`.
  *

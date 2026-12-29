@@ -18,7 +18,7 @@
 ---
 Fixes 26 follow-ups in the runner, in the procedure pages and the hooks that repeat them, and in the standing epics, the optimization ledger and the notes.
 
-*Its items are quoted as they were found: phase 1 [checks each one](../../../runner/docs/conducting.md#check-items) before its work map.*
+*Its items are quoted as they were found: phase 1 [checks each one](../../../.runner/node_modules/story-runner/docs/conducting.md#check-items) before its work map.*
 
 It runs at `xhigh` for Part 1: the runner is on the always-review list, and a fault in its stops or its spend shows only in a later run.
 

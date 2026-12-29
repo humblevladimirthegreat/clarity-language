@@ -6,11 +6,11 @@ import { devNull } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { WITHOUT_PARSER } from "../../runner/src/exports/testing.ts";
+import { WITHOUT_PARSER } from "../../.runner/node_modules/story-runner/src/exports/testing.ts";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 
 // test-process: own
-// reads: scripts/hooks/ runner/src/hooks/ .runner/project.json
+// reads: scripts/hooks/ .runner/node_modules/story-runner/src/hooks/ .runner/project.json
 
 describe("a hook of the project's with the shell parser missing", () => {
   for (const hook of ["deny-release", "deny-prettier", "grammar-prose"]) {

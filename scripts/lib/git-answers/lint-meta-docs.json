@@ -7,7 +7,7 @@
         "dotGit": "folder",
         "files": {
           "package.json": "{ \"scripts\": {} }\n",
-          "runner/src/b.ts": "export {};\n",
+          ".runner/node_modules/story-runner/src/b.ts": "export {};\n",
           "scripts/a.ts": "// see docs/meta/glosses.md#nope\nexport const A = 1;\n"
         }
       },
@@ -28,7 +28,7 @@
             "docs"
           ],
           "ok": true,
-          "out": "runner/src/b.ts\u0000scripts/a.ts\u0000",
+          "out": ".runner/node_modules/story-runner/src/b.ts\u0000scripts/a.ts\u0000",
           "tree": "b9ad323c2b8f319a"
         },
         {

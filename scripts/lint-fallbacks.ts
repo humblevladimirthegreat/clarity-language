@@ -34,7 +34,7 @@ export const RULES = ["catch-all", "hook-exit-zero", "switch-default", "literal-
 export type Rule = (typeof RULES)[number];
 export type Finding = { file: string; line: number; rule: Rule; message: string };
 /** The TypeScript projects read, each linting only its own files. */
-export const PROJECTS = ["tsconfig.json", "runner/src/runner-ui/tsconfig.json", "docs/grammar/.vitepress/tsconfig.json"];
+export const PROJECTS = ["tsconfig.json", ".runner/node_modules/story-runner/src/runner-ui/tsconfig.json", "docs/grammar/.vitepress/tsconfig.json"];
 /** The folders whose `.mjs`, `.js` and `.cjs` files are read too. */
 export const JS_DIRS = ["src", "scripts", "runner/src", "docs/grammar/.vitepress"];
 const SKIP_DIRS = new Set(["node_modules", "dist", "cache", ".temp", "generated"]);

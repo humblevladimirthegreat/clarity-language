@@ -48,7 +48,7 @@ A lint does not belong here, since what it finds is most often the edit just mad
 
 A pass speaks for one commit's code, so the command refuses a run on any other code, and a checkout that has changed since. Files under `docs/plans/` and `docs/backlog/` do not count as code. So run the checks before the branch's first change, and write only stories and plans before you save.
 
-How old the oldest pass is shows wherever a refill of the epic can be started ([how old the last passes are](../../runner/docs/standing-epics.md#passes-age)), and [a release](releases.md#releasing) warns once it is more than 14 days old or a check never passed.
+How old the oldest pass is shows wherever a refill of the epic can be started ([how old the last passes are](../../.runner/node_modules/story-runner/docs/standing-epics.md#passes-age)), and [a release](releases.md#releasing) warns once it is more than 14 days old or a check never passed.
 
 ## Which merge broke it
 <a id="blame"></a>

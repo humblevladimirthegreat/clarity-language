@@ -1,7 +1,7 @@
 # Tips from plan-run
 
 **Status:** IDEA, 2026-12-26 (retro of `plan-run.md`).
-**Related:** [the handoff](../../../../runner/docs/conducting.md#consolidate), [dependency sync](../../../../runner/docs/queues.md#dependency-sync)
+**Related:** [the handoff](../../../../.runner/node_modules/story-runner/docs/conducting.md#consolidate), [dependency sync](../../../../.runner/node_modules/story-runner/docs/queues.md#dependency-sync)
 
 Three phases, no subagents: 5.6M weighted tokens, $17.27, 78 minutes. The effort (`xhigh`) fitted: a ban that a plan slips past would pass every check unseen, and phases 2 and 3 each found one. Savings are estimates.
 

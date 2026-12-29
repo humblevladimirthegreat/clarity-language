@@ -1,7 +1,7 @@
 # Tips from forms-trade-retie-gaps-4
 
 **Status:** IDEA, 2026-12-27 (retro of `forms-trade-retie-gaps-4.md`).
-**Related:** [the claims script](../../../../scripts/claims.ts), [the heavy lock](../../../../runner/src/lib/heavy-lock.mjs), [the memory guard](../../../../runner/src/lib/mem-guard.mjs)
+**Related:** [the claims script](../../../../scripts/claims.ts), [the heavy lock](../../../../.runner/node_modules/story-runner/src/lib/heavy-lock.mjs), [the memory guard](../../../../.runner/node_modules/story-runner/src/lib/mem-guard.mjs)
 
 One phase, no subagents: 1.05M weighted tokens, $3.17, 54 minutes. The effort (`high`) fitted: the four gaps and their tests were named, and the owner chose how to build them. The story ran its forecast of one phase. From its first full `verify` to its last took 34 minutes, where one that passed took 4.6. Savings are estimates.
 

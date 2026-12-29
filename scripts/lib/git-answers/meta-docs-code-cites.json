@@ -11,7 +11,7 @@
           "docs/backlog/x.md": "# X\n",
           "docs/guide/backlog.md": "# The backlog\n",
           "docs/meta/meta-docs.md": "# Meta docs\n",
-          "runner/docs/backlog.md": "# Backlog\n",
+          ".runner/node_modules/story-runner/docs/backlog.md": "# Backlog\n",
           "scripts/lib/meta-docs-sizes.json": "{}\n",
           "scripts/lint-meta-docs.ts": "export const RULES = [];\n",
           "scripts/new.ts": "export {};\n"

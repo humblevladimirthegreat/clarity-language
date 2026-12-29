@@ -1,7 +1,7 @@
 # Tips from forms-tree-trade-trial-9
 
 **Status:** IDEA, 2026-12-28 (retro of `forms-tree-trade-trial-9.md`).
-**Related:** [the memory guard](../../../../runner/src/lib/mem-guard.mjs), [the retie](../../../../scripts/retie-docs.ts)
+**Related:** [the memory guard](../../../../.runner/node_modules/story-runner/src/lib/mem-guard.mjs), [the retie](../../../../scripts/retie-docs.ts)
 
 One phase, no subagents, in a cloud session of 16 GB: 1.6M weighted tokens, $4.89, 62 minutes. The effort (`high`) fitted: the steps were settled, and the owner had to judge each failure and each word the retie left. The retro pack failed (the clone has no backlog store), so the figures come from `token-report -- --session`. Savings are estimates.
 

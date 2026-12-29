@@ -1,7 +1,7 @@
 # Tips from runner-any-project
 
 **Status:** IDEA, 2026-12-28 (retro of `runner-any-project.md`).
-**Related:** [quiet verification](../../../../runner/docs/conducting.md#quiet-verification), [the result cache](../../../meta/test-caches.md#result-cache)
+**Related:** [quiet verification](../../../../.runner/node_modules/story-runner/docs/conducting.md#quiet-verification), [the result cache](../../../meta/test-caches.md#result-cache)
 
 Three phases, no subagents: 4.3M weighted tokens, $13.36, 98 minutes of phases. The effort (`high`) fitted: the design was settled, and no phase was redone. Savings are estimates.
 

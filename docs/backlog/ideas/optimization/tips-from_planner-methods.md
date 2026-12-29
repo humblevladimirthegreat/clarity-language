@@ -1,7 +1,7 @@
 # Tips from planner-methods
 
 **Status:** IDEA, 2026-12-27 (retro of `planner-methods.md`).
-**Related:** [the plan planner](../../../meta/plan-planner.md), [conducting a story](../../../../runner/docs/conducting.md)
+**Related:** [the plan planner](../../../meta/plan-planner.md), [conducting a story](../../../../.runner/node_modules/story-runner/docs/conducting.md)
 
 Two phases, no subagents: 3.5M weighted tokens, $10.78, 63 minutes. The effort (`high`) fitted: the design was settled, and no decision or phase was redone. Savings are estimates.
 

@@ -102,7 +102,7 @@ export function testSideFiles(files: ReadonlyMap<string, string>, imports = impo
   for (const [from, list] of imports) for (const { path } of list) importers.set(path, [...(importers.get(path) ?? []), from]);
   const side = new Set([...files.keys()].filter((path) => SCENES.test(path)));
   const candidate = (path: string): boolean =>
-    !isTest(path) && !side.has(path) && !Object.keys(STARTERS).some((name) => path === `scripts/lib/${name}.ts` || path === `runner/src/lib/${name}.ts`) && !/process\.argv/.test(files.get(path)!) && (importers.get(path)?.length ?? 0) > 0;
+    !isTest(path) && !side.has(path) && !Object.keys(STARTERS).some((name) => path === `scripts/lib/${name}.ts` || path === `.runner/node_modules/story-runner/src/lib/${name}.ts`) && !/process\.argv/.test(files.get(path)!) && (importers.get(path)?.length ?? 0) > 0;
   for (let grew = true; grew; ) {
     grew = false;
     for (const path of files.keys())

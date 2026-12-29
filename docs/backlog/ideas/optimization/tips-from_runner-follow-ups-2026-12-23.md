@@ -1,7 +1,7 @@
 # Tips from runner-follow-ups-2026-12-23
 
 **Status:** IDEA, 2026-12-23 (retro of `runner-follow-ups-2026-12-23.md`).
-**Related:** [procedure-at-edit.mjs](../../../../runner/src/hooks/procedure-at-edit.mjs), `scripts/verify.ts`, `scripts/lib/changed-scope.ts`
+**Related:** [procedure-at-edit.mjs](../../../../.runner/node_modules/story-runner/src/hooks/procedure-at-edit.mjs), `scripts/verify.ts`, `scripts/lib/changed-scope.ts`
 
 One phase, one phase owner (`83942af5`) and two workers (C2, C3): 2.0M weighted, $6.35, 34 min. The heavy lock was waited on for 4.0 min, behind other stories' runs.
 

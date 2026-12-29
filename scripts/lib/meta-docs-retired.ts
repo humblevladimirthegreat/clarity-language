@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { checkoutAt } from "./checkouts.ts";
 import { rangesOf } from "./meta-docs-code-cites.ts";
 import { isMetaPage } from "./meta-docs-pages.ts";
-import { epicFile, epicFiles, epicRel } from "../../runner/src/exports/backlog-paths.ts";
+import { epicFile, epicFiles, epicRel } from "../../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 
 /** A repo path where a retired term is still right, with why. */
@@ -49,22 +49,22 @@ export const RETIRED_TERMS: readonly RetiredTerm[] = [
     use: "the story's record in the store",
     since: "2026-12-09",
     exempt: [
-      { file: "runner/src/lib/backlog-migrate.ts", why: MIGRATION },
-      { file: "runner/src/lib/backlog-migrate.test.ts", why: MIGRATION },
-      { file: "runner/src/lib/git-scenes/backlog-migrate.ts", why: MIGRATION },
-      { file: "runner/src/lib/backlog-legacy.ts", why: MIGRATION },
-      { file: "runner/src/lib/backlog-legacy-fixture.ts", why: "a checkout in the old layout, state files included, for the migration's tests" },
-      { file: "runner/src/lib/backlog-store-clone.ts", why: "names the migration while a tracked state file is left" },
-      { file: "runner/src/lib/backlog-store-clone.test.ts", why: "names the migration while a tracked state file is left" },
-      { file: "runner/src/lib/git-scenes/backlog-store-clone.ts", why: "names the migration while a tracked state file is left" },
-      { file: "runner/src/lib/backlog-schemas.ts", why: "reads the phase of an older runner's state file on a cloud branch" },
-      { file: "runner/src/lib/run-queue-life.test.ts", why: "`parseRun` names the legacy state file the migration reads" },
-      { file: "runner/src/lib/plan-paths.test.ts", why: "`storyStateFile` is the path the migration looks for" },
-      { file: "runner/src/lib/token-report-story.ts", why: FALLBACK },
-      { file: "runner/src/lib/token-report-story.test.ts", why: FALLBACK },
-      { file: "runner/src/lib/git-scenes/token-report-story.ts", why: FALLBACK },
-      { file: "runner/src/token-report.mjs", why: FALLBACK },
-      { file: "runner/docs/backlog-store.md", why: "says what the token report reads of a story that still has a state file" },
+      { file: ".runner/node_modules/story-runner/src/lib/backlog-migrate.ts", why: MIGRATION },
+      { file: ".runner/node_modules/story-runner/src/lib/backlog-migrate.test.ts", why: MIGRATION },
+      { file: ".runner/node_modules/story-runner/src/lib/git-scenes/backlog-migrate.ts", why: MIGRATION },
+      { file: ".runner/node_modules/story-runner/src/lib/backlog-legacy.ts", why: MIGRATION },
+      { file: ".runner/node_modules/story-runner/src/lib/backlog-legacy-fixture.ts", why: "a checkout in the old layout, state files included, for the migration's tests" },
+      { file: ".runner/node_modules/story-runner/src/lib/backlog-store-clone.ts", why: "names the migration while a tracked state file is left" },
+      { file: ".runner/node_modules/story-runner/src/lib/backlog-store-clone.test.ts", why: "names the migration while a tracked state file is left" },
+      { file: ".runner/node_modules/story-runner/src/lib/git-scenes/backlog-store-clone.ts", why: "names the migration while a tracked state file is left" },
+      { file: ".runner/node_modules/story-runner/src/lib/backlog-schemas.ts", why: "reads the phase of an older runner's state file on a cloud branch" },
+      { file: ".runner/node_modules/story-runner/src/lib/run-queue-life.test.ts", why: "`parseRun` names the legacy state file the migration reads" },
+      { file: ".runner/node_modules/story-runner/src/lib/plan-paths.test.ts", why: "`storyStateFile` is the path the migration looks for" },
+      { file: ".runner/node_modules/story-runner/src/lib/token-report-story.ts", why: FALLBACK },
+      { file: ".runner/node_modules/story-runner/src/lib/token-report-story.test.ts", why: FALLBACK },
+      { file: ".runner/node_modules/story-runner/src/lib/git-scenes/token-report-story.ts", why: FALLBACK },
+      { file: ".runner/node_modules/story-runner/src/token-report.mjs", why: FALLBACK },
+      { file: ".runner/node_modules/story-runner/docs/backlog-store.md", why: "says what the token report reads of a story that still has a state file" },
       { file: epicRel(epicFile("optimization.md")), why: "its Status line logs what landed, in the words of the day" },
     ],
   },

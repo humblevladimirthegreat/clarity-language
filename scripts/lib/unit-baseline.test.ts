@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 
 import { replay, replayAsync } from "./git-replay.ts";
 import { BASELINE, baselineText, SCENES } from "./git-scenes/unit-baseline.ts";
-import { flockFlags } from "../../runner/src/exports/testing.ts";
+import { flockFlags } from "../../.runner/node_modules/story-runner/src/exports/testing.ts";
 
 describe("unit baseline", () => {
   const { result: r, root } = replay(SCENES, "unit");

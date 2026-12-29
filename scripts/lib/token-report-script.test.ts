@@ -1,4 +1,4 @@
-// Runs runner/src/token-report.mjs as a script under plain node, once, on a synthetic transcript folder: what a spawn alone
+// Runs .runner/node_modules/story-runner/src/token-report.mjs as a script under plain node, once, on a synthetic transcript folder: what a spawn alone
 // shows (the loader the script registers under plain node, which the backlog store's modules need, and the exit code it
 // passes on). It reads one folder (`--dir`), so it starts no git. Every other test of the report is in
 // token-report.test.ts, in process.

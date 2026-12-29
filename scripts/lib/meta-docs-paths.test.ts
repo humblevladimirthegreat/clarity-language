@@ -8,7 +8,7 @@ const FILES: Record<string, string> = {
   "AGENTS.md": "# Agents\n\n## Layout\n",
   "docs/README.md": "# Docs\n",
   "docs/meta/solver.md": "# Solver\n\n## Terms\n\n## How to change it\n",
-  "runner/docs/runs.md": "# Runs\n\n## Where a run lives\n",
+  ".runner/node_modules/story-runner/docs/runs.md": "# Runs\n\n## Where a run lives\n",
   "src/parse/browser.ts": "",
   "scripts/lib/build-output.ts": "",
   "data/roots.csv": "",
@@ -70,16 +70,16 @@ describe("pathFindings", () => {
     assert.deepEqual(found("`src/parse/browser.ts:231`, `scripts/lib/build-output.ts,`"), []);
   });
   it("fails a link target that does not exist, by its plain path from the page", () => {
-    assert.deepEqual(found("[solver](solver.md), [runs](../../runner/docs/runs.md), [gone](gone.md), [code](../../src/parse/gone.ts)"), [
+    assert.deepEqual(found("[solver](solver.md), [runs](../../.runner/node_modules/story-runner/docs/runs.md), [gone](gone.md), [code](../../src/parse/gone.ts)"), [
       "1 ../../src/parse/gone.ts",
       "1 gone.md",
     ]);
     assert.deepEqual(found("[solver](docs/meta/solver.md) and [gone](docs/gone/)", "AGENTS.md"), ["1 docs/gone/"]);
-    assert.deepEqual(found("[solver](../../docs/meta/solver.md) and [gone](solver.md)", "runner/docs/runs.md"), ["1 solver.md"]);
+    assert.deepEqual(found("[solver](../../docs/meta/solver.md) and [gone](solver.md)", ".runner/node_modules/story-runner/docs/runs.md"), ["1 solver.md"]);
   });
   it("fails an id the page does not publish, on a backticked path and on a link", () => {
     assert.deepEqual(found("`docs/meta/solver.md#terms` and `docs/meta/solver.md#gone`."), ["1 docs/meta/solver.md#gone"]);
-    assert.deepEqual(found("[a](solver.md#how-to-change-it)\n[b](solver.md#gone)\n[c](../../runner/docs/runs.md#where-a-run-lives)"), ["2 solver.md#gone"]);
+    assert.deepEqual(found("[a](solver.md#how-to-change-it)\n[b](solver.md#gone)\n[c](../../.runner/node_modules/story-runner/docs/runs.md#where-a-run-lives)"), ["2 solver.md#gone"]);
     assert.deepEqual(found("`docs/meta/solver.md#gone`", "AGENTS.md"), ["1 docs/meta/solver.md#gone"]);
   });
   it("fails a link to an id its own page does not publish", () => {

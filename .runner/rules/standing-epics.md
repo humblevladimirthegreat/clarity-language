@@ -4,7 +4,7 @@
 <a id="project-standing-epics"></a>
 <!-- when: adds=story-fields -->
 
-The standing epics are `optimization.md`, `follow-ups.md`, `hygiene.md`, `agent-ideas.md` and `full-check.md` ([follow-ups](../../runner/docs/backlog.md#follow-ups)).
+The standing epics are `optimization.md`, `follow-ups.md`, `hygiene.md`, `agent-ideas.md` and `full-check.md` ([follow-ups](../node_modules/story-runner/docs/backlog.md#follow-ups)).
 
 ## Their files
 <a id="project-epic-files"></a>

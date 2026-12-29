@@ -16,7 +16,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
-import { failClosed, logFire } from "../../runner/src/exports/hooks.mjs";
+import { failClosed, logFire } from "../../.runner/node_modules/story-runner/src/exports/hooks.mjs";
 
 /**
  * The skill names of a `skill_listing` attachment's content. Names may hold a colon (`plugin:skill`), and a name may

@@ -26,7 +26,7 @@ describe("npm-ci", () => {
 
   it("imports no package, since it runs while node_modules is gone", () => {
     const files = [...readImportGraph([SCRIPT], REPO_ROOT).keys()];
-    assert.ok(files.includes("runner/src/lib/heavy-lock.mjs"), files.join(" "));
+    assert.ok(files.includes(".runner/node_modules/story-runner/src/lib/heavy-lock.mjs"), files.join(" "));
     const packages = files.flatMap((file) => importSpecifiers(readFileSync(join(REPO_ROOT, file), "utf8"))).filter((spec) => !spec.startsWith(".") && !builtinModules.includes(spec.replace(/^node:/, "")));
     assert.deepEqual(packages, []);
   });

@@ -1,10 +1,10 @@
 /**
  * This project's advice at an edit or a Bash call, which the runner's edit-time hook
- * (runner/src/hooks/procedure-at-edit.mjs) gives beside its own, each once per session: how to run one test file, the
+ * (.runner/node_modules/story-runner/src/hooks/procedure-at-edit.mjs) gives beside its own, each once per session: how to run one test file, the
  * grammar-page checks, the realizer tables, `engine-diff`, `sweep` and so on. .runner/project.json names this file under
  * `hooks.advice`. Plain JavaScript that loads no package of its own, since it runs before every such call. No CLI.
  */
-import { after, commandCall, commandsIn, npmCall, npmRun, readCommand, WAIT_LOOP } from "../../runner/src/exports/hooks.mjs";
+import { after, commandCall, commandsIn, npmCall, npmRun, readCommand, WAIT_LOOP } from "../../.runner/node_modules/story-runner/src/exports/hooks.mjs";
 
 const grammarMarkdown = (path) => path.startsWith("docs/grammar/") && path.endsWith(".md");
 
@@ -116,7 +116,7 @@ export const WARNINGS = [
     id: "runner-exports",
     writes: (text, edits) => RUNNER_INNER_IMPORT.test(text) && edits.some((path) => /\.(?:[cm]?[jt]s|vue)$/.test(path) && !path.startsWith("runner/")),
     text:
-      "runner-exports: a file outside `runner/` imports the runner's modules only from `runner/src/exports/` (docs/meta/code-layout.md#runner-edge): " +
+      "runner-exports: a file outside `runner/` imports the runner's modules only from `.runner/node_modules/story-runner/src/exports/` (docs/meta/code-layout.md#runner-edge): " +
       "when a name is missing there, add its `export { name } from …` line with a sentence above it on what it promises. " +
       "Run `npx --no-install tsx scripts/lint-runner-edge.ts` before the commit: `lint runner edge` fails the full `verify` otherwise.",
   },
@@ -130,7 +130,7 @@ export const WARNINGS = [
   {
     id: "npm-test-file",
     // The runner's fake world: a change there hangs the runner's tests before any test file is edited.
-    applies: (path) => /\.test\.(?:ts|mjs)$/.test(path) || path === "runner/src/lib/run-queue-world.ts",
+    applies: (path) => /\.test\.(?:ts|mjs)$/.test(path) || path === ".runner/node_modules/story-runner/src/lib/run-queue-world.ts",
     text:
       "npm-test-file: run one test file as `timeout 90 npm test -- FILE`, since a test file runs in seconds, and several files as " +
       "`timeout 300 npm test -- --test-timeout=20000 FILE…`, so a hung test fails and names itself in the one run (a named run stops a test at " +

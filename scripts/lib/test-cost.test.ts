@@ -76,8 +76,8 @@ describe("suiteWarning", () => {
 
 describe("areaTimes", () => {
   it("sums each area's files, tests and seconds, and its tests' seconds over the budget, then the total", () => {
-    const files = map([["src/interpret/a.test.ts", 3], ["runner/src/backlog.test.ts", 2], ["src/interpret/b.test.ts", 1]]);
-    const tests = map([["src/interpret/a.test.ts :: slow", 2.5], ["src/interpret/a.test.ts :: quick", 0.5], ["src/interpret/b.test.ts :: t", 1], ["runner/src/backlog.test.ts :: t", 2]]);
+    const files = map([["src/interpret/a.test.ts", 3], [".runner/node_modules/story-runner/src/backlog.test.ts", 2], ["src/interpret/b.test.ts", 1]]);
+    const tests = map([["src/interpret/a.test.ts :: slow", 2.5], ["src/interpret/a.test.ts :: quick", 0.5], ["src/interpret/b.test.ts :: t", 1], [".runner/node_modules/story-runner/src/backlog.test.ts :: t", 2]]);
     // b's tests ran concurrently: their seconds overlap, so its over-budget seconds stop at the file's 1 s.
     tests.set("src/interpret/b.test.ts :: u", 0.8);
     const rows = areaTimes(files, tests);

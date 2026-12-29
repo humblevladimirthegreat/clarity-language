@@ -1,7 +1,7 @@
 # Tips from engine-follow-ups-2026-12-28
 
 **Status:** IDEA, 2026-12-28 (retro of `engine-follow-ups-2026-12-28.md`).
-**Related:** [quiet verification](../../../../runner/docs/conducting.md#quiet-verification), [the edit-time hook](../../../../runner/docs/queues.md#the-edit-time-hook)
+**Related:** [quiet verification](../../../../.runner/node_modules/story-runner/docs/conducting.md#quiet-verification), [the edit-time hook](../../../../.runner/node_modules/story-runner/docs/queues.md#the-edit-time-hook)
 
 Three phases, 13 subagents: 18.2M weighted tokens, $55.60, 234 minutes of phases. The effort (`xhigh`) fitted: the story settles readings where a mistake passes unseen, and no phase was redone. Savings are estimates.
 

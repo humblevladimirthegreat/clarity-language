@@ -272,7 +272,7 @@ async function failingTests(tree: Tree, files: readonly string[], env: Readonly<
 /** The check that runs every case of the test file `file`, of which `npm test` runs a few (every-case.ts). */
 export const everyCase = (tree: Tree, file: string): Promise<Found> => failingTests(tree, [file], { [EVERY_CASE_ENV]: "1" });
 
-/** The check that runs the runner's tests in a project that is not this one (`runner/src/test.mjs`). */
+/** The check that runs the runner's tests in a project that is not this one (`.runner/node_modules/story-runner/src/test.mjs`). */
 export async function runnerAlone(tree: Tree): Promise<Found> {
   const ran = await tree.npm(["--prefix", "runner", "test"]);
   const lines = stripAnsi(ran.out).split("\n").map((line) => line.trimEnd());

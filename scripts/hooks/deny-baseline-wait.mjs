@@ -13,7 +13,7 @@
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-import { commandCall, firstForAgent, npmRun, readCommand, runRules } from "../../runner/src/exports/hooks.mjs";
+import { commandCall, firstForAgent, npmRun, readCommand, runRules } from "../../.runner/node_modules/story-runner/src/exports/hooks.mjs";
 
 /** Commands that only print or read, which a wait may stand before. */
 const PRINTERS = new Set(["echo", "printf", "date", "true", "cat", "tail", "head", "grep"]);
@@ -36,7 +36,7 @@ export function idleWork(command) {
 
 /** Whether a heavy run, such as the baseline's build, holds the lock of the checkout at `root`. */
 async function buildRuns(root) {
-  const { heavyLockPath } = await import("../../runner/src/exports/locks.ts");
+  const { heavyLockPath } = await import("../../.runner/node_modules/story-runner/src/exports/locks.ts");
   return spawnSync("flock", ["-n", "-s", heavyLockPath(root), "true"], { stdio: "ignore" }).status === 1;
 }
 

@@ -231,12 +231,12 @@
       "write-checkpoint": 3850,
       "write-level-review": 4250
     },
-    "runner/docs/backlog-store.md": {
+    ".runner/node_modules/story-runner/docs/backlog-store.md": {
       "(core)": 100,
       "change-store": 1850,
       "repair-store": 2250
     },
-    "runner/docs/backlog.md": {
+    ".runner/node_modules/story-runner/docs/backlog.md": {
       "(core)": 350,
       "add-follow-up": 1150,
       "ask-next": 2700,
@@ -247,7 +247,7 @@
       "turn-down": 800,
       "write-story": 6300
     },
-    "runner/docs/cloud-runs.md": {
+    ".runner/node_modules/story-runner/docs/cloud-runs.md": {
       "(core)": 400,
       "change-run-story": 1700,
       "handle-held-launch": 1650,
@@ -255,7 +255,7 @@
       "run-in-cloud": 1350,
       "watch-and-land": 2300
     },
-    "runner/docs/conducting.md": {
+    ".runner/node_modules/story-runner/docs/conducting.md": {
       "(core)": 850,
       "commit": 1700,
       "hand-off": 3750,
@@ -266,27 +266,27 @@
       "resume": 3400,
       "run-leaf": 3750
     },
-    "runner/docs/decisions.md": {
+    ".runner/node_modules/story-runner/docs/decisions.md": {
       "(core)": 100,
       "apply-user-decision": 1450,
       "audited-epic": 3350,
       "log-decision": 2100,
       "settle-decision": 4100
     },
-    "runner/docs/driver-session.md": {
+    ".runner/node_modules/story-runner/docs/driver-session.md": {
       "(core)": 100,
       "drive-sessions": 2950
     },
-    "runner/docs/final-phase.md": {
+    ".runner/node_modules/story-runner/docs/final-phase.md": {
       "(core)": 100,
       "cap-cut": 1450
     },
-    "runner/docs/ideas.md": {
+    ".runner/node_modules/story-runner/docs/ideas.md": {
       "(core)": 100,
       "move-document": 950,
       "write-idea": 600
     },
-    "runner/docs/optimizations.md": {
+    ".runner/node_modules/story-runner/docs/optimizations.md": {
       "(core)": 150,
       "apply-fixes": 3950,
       "apply-verdicts": 2200,
@@ -295,14 +295,14 @@
       "run-optimize": 1650,
       "write-fixes": 2600
     },
-    "runner/docs/planning.md": {
+    ".runner/node_modules/story-runner/docs/planning.md": {
       "(core)": 200,
       "check-ready": 700,
       "size-story": 4100,
       "write-epic": 1800,
       "write-story": 2250
     },
-    "runner/docs/queues.md": {
+    ".runner/node_modules/story-runner/docs/queues.md": {
       "(core)": 200,
       "change-runner": 2850,
       "edit-settings": 5400,
@@ -317,17 +317,17 @@
       "use-runner-ui": 450,
       "work-beside-runner": 750
     },
-    "runner/docs/refinement.md": {
+    ".runner/node_modules/story-runner/docs/refinement.md": {
       "(core)": 100,
       "close-epic": 950,
       "refine": 2050,
       "review": 700
     },
-    "runner/docs/runner-ui.md": {
+    ".runner/node_modules/story-runner/docs/runner-ui.md": {
       "(core)": 50,
       "use-runner-ui": 4400
     },
-    "runner/docs/runs.md": {
+    ".runner/node_modules/story-runner/docs/runs.md": {
       "(core)": 250,
       "conduct-phase": 1000,
       "end-run": 1500,
@@ -336,27 +336,27 @@
       "run-retro": 700,
       "stop-run": 700
     },
-    "runner/docs/session-builds.md": {
+    ".runner/node_modules/story-runner/docs/session-builds.md": {
       "(core)": 700,
       "build": 3250,
       "land": 1750,
       "resume": 2100,
       "stop": 1200
     },
-    "runner/docs/slots.md": {
+    ".runner/node_modules/story-runner/docs/slots.md": {
       "(core)": 100,
       "change-runner": 4150,
       "plan-beside-slot": 1000,
       "set-parallel": 5400
     },
-    "runner/docs/standing-epics.md": {
+    ".runner/node_modules/story-runner/docs/standing-epics.md": {
       "(core)": 350,
       "audit-story": 1200,
       "write-refill": 1050,
       "write-refill-plan": 1850,
       "write-standing-epic": 1200
     },
-    "runner/docs/stops.md": {
+    ".runner/node_modules/story-runner/docs/stops.md": {
       "(core)": 100,
       "cut-story": 2700,
       "drive-sessions": 850,

@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
-import { BACKLOG_ROOT } from "../runner/src/exports/backlog-paths.ts";
+import { BACKLOG_ROOT } from "../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 import { workaroundFindings } from "./lib/workarounds.ts";
 
 const ANCHOR = "docs/meta/code-layout.md#workarounds";

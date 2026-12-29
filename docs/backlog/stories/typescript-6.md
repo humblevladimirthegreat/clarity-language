@@ -17,7 +17,7 @@ Moves the repo from TypeScript 5.9 to 6.0.3, the first step of `effect-v4.md#typ
 ## Definition of Done
 
 - `typescript` in `package.json` is `^6.0.3`, and `npm ls typescript` shows the one copy 6.0.3 under every package that uses it.
-- `tsconfig.json`, `runner/src/runner-ui`'s tsconfig and `docs/grammar/.vitepress`'s tsconfig compile under 6.0.3 with no deprecation diagnostic and no `ignoreDeprecations`, and each option changed is one TypeScript 7 also accepts.
+- `tsconfig.json`, `.runner/node_modules/story-runner/src/runner-ui`'s tsconfig and `docs/grammar/.vitepress`'s tsconfig compile under 6.0.3 with no deprecation diagnostic and no `ignoreDeprecations`, and each option changed is one TypeScript 7 also accepts.
 - `npm run typecheck` passes.
 - The tests of each script that imports `typescript` pass, with any change 6.0's API asks of them made in this story.
 - `npm run build` passes, eslint and `vue-tsc` included.

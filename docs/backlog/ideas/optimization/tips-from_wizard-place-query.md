@@ -1,7 +1,7 @@
 # Tips from wizard-place-query
 
 **Status:** IDEA, 2026-12-23 (retro of `wizard-place-query.md`).
-**Related:** [phase-owner.md](../../../../.claude/agents/phase-owner.md), [follow-ups](../../../../runner/docs/backlog.md#follow-ups)
+**Related:** [phase-owner.md](../../../../.claude/agents/phase-owner.md), [follow-ups](../../../../.runner/node_modules/story-runner/docs/backlog.md#follow-ups)
 
 One phase, one phase owner (`243f1971`), no subagents: 69 tool calls, 39 API calls, 1.63M weighted, $5.11, 32 min. The story's effort (`xhigh`) fitted: a query that fits a claim it should not would pass every other check.
 

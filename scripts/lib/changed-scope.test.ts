@@ -62,8 +62,8 @@ describe("changedScope", () => {
   });
 
   it("a .mjs edit selects its sibling test", () => {
-    const exists = tree("runner/src/lib/heavy-lock.mjs", "runner/src/lib/heavy-lock.test.ts");
-    assert.deepEqual(changedScope(["runner/src/lib/heavy-lock.mjs"], exists).tests, ["runner/src/lib/heavy-lock.test.ts"]);
+    const exists = tree(".runner/node_modules/story-runner/src/lib/heavy-lock.mjs", ".runner/node_modules/story-runner/src/lib/heavy-lock.test.ts");
+    assert.deepEqual(changedScope([".runner/node_modules/story-runner/src/lib/heavy-lock.mjs"], exists).tests, [".runner/node_modules/story-runner/src/lib/heavy-lock.test.ts"]);
   });
 
   it("a .vitepress edit selects its sibling test and is no page", () => {
@@ -395,7 +395,7 @@ describe("changedScope: a test's git scenes", () => {
     const test = "scripts/lib/unit-baseline.test.ts";
     const index = directImporterIndex([test], readProject(join(root, "tsconfig.json")).options, root, undefined, isReadThrough);
     const importers = (source: string) => [...(index.get(source) ?? [])];
-    assert.deepEqual(changedScope(["runner/src/lib/heavy-lock.mjs"], tree("runner/src/lib/heavy-lock.mjs", test), undefined, undefined, importers).tests, [test]);
+    assert.deepEqual(changedScope([".runner/node_modules/story-runner/src/lib/heavy-lock.mjs"], tree(".runner/node_modules/story-runner/src/lib/heavy-lock.mjs", test), undefined, undefined, importers).tests, [test]);
   });
 });
 
@@ -410,11 +410,11 @@ describe("changedScope: docs and code", () => {
   });
 
   it("a code change runs tsc and the tests that recorded reading a changed file, the version file's readers here", () => {
-    const version = "runner/src/lib/backlog-store-version.json";
-    const reader = "runner/src/lib/backlog-store-backup.test.ts";
+    const version = ".runner/node_modules/story-runner/src/lib/backlog-store-version.json";
+    const reader = ".runner/node_modules/story-runner/src/lib/backlog-store-backup.test.ts";
     let asked: readonly string[] = ["unset"];
     const scope = changedScope([version, "src/a.ts"], tree(version, "src/a.ts", reader), undefined, (paths) => ((asked = paths), [reader]));
-    assert.deepEqual([scope.code, asked, scope.tests], [true, ["runner/src/lib/backlog-store-version.json", "src/a.ts"], [reader]]);
+    assert.deepEqual([scope.code, asked, scope.tests], [true, [".runner/node_modules/story-runner/src/lib/backlog-store-version.json", "src/a.ts"], [reader]]);
     assert.ok(scopedJobs(scope).some((j) => j.label === "tsc"));
   });
 
@@ -424,8 +424,8 @@ describe("changedScope: docs and code", () => {
     assert.deepEqual(labels("docs/grammar/.vitepress/components/GlossOverlay.vue"), ["tsc vitepress"]);
     const site = scopedJobs(changedScope(["docs/grammar/.vitepress/theme/Layout.vue"], tree("docs/grammar/.vitepress/theme/Layout.vue"))).find((j) => j.label === "tsc vitepress");
     assert.equal(site?.cmd, "node_modules/.bin/vue-tsc");
-    assert.deepEqual(labels("runner/src/runner-ui/src/app.ts"), ["tsc runner-ui"]);
-    assert.deepEqual(labels("runner/src/runner-ui.ts"), []);
+    assert.deepEqual(labels(".runner/node_modules/story-runner/src/runner-ui/src/app.ts"), ["tsc runner-ui"]);
+    assert.deepEqual(labels(".runner/node_modules/story-runner/src/runner-ui.ts"), []);
     assert.deepEqual(labels("src/a.ts"), []);
   });
 

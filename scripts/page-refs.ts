@@ -5,7 +5,7 @@
  * dropped), a Claritish lesson as `claritish/feelings.md`. The scan is link-rewrite.ts's, with links resolved by
  * folder: a bare `feelings.md` link inside `claritish/` is the lesson, elsewhere the stage page.
  *
- * A meta PAGE is its path from the repo root, in `docs/meta/`, `docs/meta/procedures/` or `runner/docs/`. Its
+ * A meta PAGE is its path from the repo root, in `docs/meta/`, `docs/meta/procedures/` or `.runner/node_modules/story-runner/docs/`. Its
  * references are the links and cites in the meta pages, AGENTS.md, the agent definitions and the epics (a link
  * resolved from its file's folder, a bare `page.md#id` by its name), and the cites in code under src/ and scripts/,
  * as the `code-cites` rule of `npm run lint:meta-docs` resolves them. An epic, by its path from the repo root, is read
@@ -28,7 +28,7 @@ import { codeCitesOf, type CodeCiteTargets, loadCodeCites } from "./lib/meta-doc
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
 import { loadEpics } from "./lib/meta-docs-retired.ts";
 import type { MetaPage } from "./lib/meta-docs-types.ts";
-import { epicFile, epicRel, STORIES_DIR } from "../runner/src/exports/backlog-paths.ts";
+import { epicFile, epicRel, STORIES_DIR } from "../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 import { findPageReferences } from "./lib/retarget-id.ts";
 
 const cli = defineCli({

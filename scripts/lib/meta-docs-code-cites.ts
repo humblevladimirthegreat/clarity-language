@@ -19,7 +19,7 @@ import type { MetaFinding, MetaPage } from "./meta-docs-types.ts";
 const SCENES = /^(?:scripts|runner\/src)\/lib\/git-scenes\//;
 
 export interface CodeCiteTargets {
-  /** Every page under `docs/meta/`, `docs/meta/procedures/` and `runner/docs/`, the record files included. */
+  /** Every page under `docs/meta/`, `docs/meta/procedures/` and `.runner/node_modules/story-runner/docs/`, the record files included. */
   pages: readonly MetaPage[];
   /** Pages elsewhere whose file name a meta page has too (`lexicon.md`): a bare cite's id may be theirs. */
   namesakes: readonly MetaPage[];
@@ -48,7 +48,7 @@ const META_DIR = /^(?:docs\/meta\/(?:procedures\/)?|runner\/docs\/)$/;
 const DOCS_RELATIVE = /^(?:\.\.\/)+(meta\/(?:procedures\/)?)$/;
 
 /**
- * The meta folder a cite's path prefix names, as a one-element match like `META`'s: a path ending in `docs/meta/` or `runner/docs/`, a
+ * The meta folder a cite's path prefix names, as a one-element match like `META`'s: a path ending in `docs/meta/` or `.runner/node_modules/story-runner/docs/`, a
  * relative prefix that resolves there from the citing file's folder, or a `../meta/` link written for a page under `docs/`.
  */
 function metaPrefix(prefix: string, sourceFile: string): [string, string] | null {

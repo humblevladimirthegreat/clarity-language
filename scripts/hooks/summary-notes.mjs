@@ -1,5 +1,5 @@
 /**
- * What the runner's edit-time hook (runner/src/hooks/procedure-at-edit.mjs) says of an agent summary edited by hand on a
+ * What the runner's edit-time hook (.runner/node_modules/story-runner/src/hooks/procedure-at-edit.mjs) says of an agent summary edited by hand on a
  * stage page. .runner/project.json names this file under `hooks.advice`. No CLI.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";

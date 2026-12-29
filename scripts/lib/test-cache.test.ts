@@ -86,7 +86,7 @@ describe("the key", () => {
   });
 
   it("keys the test of procedure-at-edit, whose hook lists the meta pages through git, on a page added since its record", () => {
-    const test = "runner/src/hooks/procedure-at-edit.test.ts";
+    const test = ".runner/node_modules/story-runner/src/hooks/procedure-at-edit.test.ts";
     const page = "docs/meta/added-since.md";
     const recordedReads = (JSON.parse(readFileSync(new URL("./test-doc-reads.json", import.meta.url), "utf8")) as DocReads)[test]!;
     const keyOf = (...added: [string, string][]) =>

@@ -7,7 +7,7 @@
 // is neither awaited, `void`-ed, handled by `.catch(handler)` or `.then(onFulfilled, onRejected)`, nor assigned
 // (node's test runner `it` / `describe` pass), as in the stock no-floating-promises, which needs a type-aware ESLint run.
 // A run-queue rule sits beside it, matched by the declaration the checker resolves, never by name alone: a call of `stop`,
-// `halt` or `giveUpSlot` (runner/src/lib/run-queue-taken-up.ts), or of `blocked` (runner/src/lib/run-queue-park.ts), must be
+// `halt` or `giveUpSlot` (.runner/node_modules/story-runner/src/lib/run-queue-taken-up.ts), or of `blocked` (.runner/node_modules/story-runner/src/lib/run-queue-park.ts), must be
 // returned (`return stop(tr, ...)`, `return await ...`, or an arrow's body), since each ends the step and the code after
 // it must not seem to run.
 // The return rule passes over test files, which drive a stop on its own.
@@ -28,7 +28,7 @@ const cli = defineCli({
 });
 
 /** The modules whose `Git` / `GitResult` type is the git result: this project's and the runner's. */
-export const GIT_MODULES = ["scripts/lib/git-run.ts", "runner/src/lib/git-run.ts"] as const;
+export const GIT_MODULES = ["scripts/lib/git-run.ts", ".runner/node_modules/story-runner/src/lib/git-run.ts"] as const;
 const GIT_TYPES = ["Git", "GitResult"];
 
 export type Finding = { file: string; line: number; message: string };
@@ -91,10 +91,10 @@ function resultKind(e: ts.Expression, checker: ts.TypeChecker, gitTypes: Set<ts.
 }
 
 /** The modules the run-queue rules match declarations in. */
-export const QUEUE_RUN_MODULE = "runner/src/run-queue.ts";
-export const PHASES_MODULE = "runner/src/lib/run-queue-phases.ts";
-export const PARK_MODULE = "runner/src/lib/run-queue-park.ts";
-export const TAKEN_UP_MODULE = "runner/src/lib/run-queue-taken-up.ts";
+export const QUEUE_RUN_MODULE = ".runner/node_modules/story-runner/src/run-queue.ts";
+export const PHASES_MODULE = ".runner/node_modules/story-runner/src/lib/run-queue-phases.ts";
+export const PARK_MODULE = ".runner/node_modules/story-runner/src/lib/run-queue-park.ts";
+export const TAKEN_UP_MODULE = ".runner/node_modules/story-runner/src/lib/run-queue-taken-up.ts";
 /** The functions whose call ends the step, so it must be returned, by the module that declares them. */
 const ENDING: Record<"taken-up" | "park", ReadonlySet<string>> = { "taken-up": new Set(["stop", "halt", "giveUpSlot"]), park: new Set(["blocked"]) };
 

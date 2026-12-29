@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { pageLoads, parsePage, runProcedure } from "../../runner/src/exports/procedures.ts";
+import { pageLoads, parsePage, runProcedure } from "../../.runner/node_modules/story-runner/src/exports/procedures.ts";
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/meta-docs-tasks.ts";
 import { recordFor } from "./meta-docs-shape.ts";
@@ -388,7 +388,7 @@ describe("procedure-calls", () => {
 
 describe("the lints on a project's rules page", () => {
   it("takes its tasks from the general page, and passes a sound pair", () => {
-    const general = page("# X\n\n| Task | When |\n|------|------|\n| `sort` | You sort. |\n\n## Sorting\n<a id=\"sorting\"></a>\n<!-- when: task=sort -->\n\nHow.\n", "runner/docs/x.md");
+    const general = page("# X\n\n| Task | When |\n|------|------|\n| `sort` | You sort. |\n\n## Sorting\n<a id=\"sorting\"></a>\n<!-- when: task=sort -->\n\nHow.\n", ".runner/node_modules/story-runner/docs/x.md");
     const rules = page("# X: this project\n\n## Our sorting\n<!-- when: adds=sorting -->\n\nHere.\n", ".runner/rules/x.md");
     assert.deepEqual(taskNames([general, rules]), []);
     assert.deepEqual(tagTargets([general, rules], [], []), []);

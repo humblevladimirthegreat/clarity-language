@@ -184,7 +184,7 @@ const WHOLE_SITE = [
   "scripts/lib/full-check-output.ts",
   "scripts/lib/guess-test/ask.ts",
   "scripts/lib/guess-test/taught.ts",
-  "runner/src/lib/git-line-stats.ts",
+  ".runner/node_modules/story-runner/src/lib/git-line-stats.ts",
   "scripts/lib/grammar-git.ts",
   "scripts/lib/grammar-rows-impact.ts",
   "scripts/lib/grammar-rows-own-text.ts",

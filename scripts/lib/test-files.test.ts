@@ -19,7 +19,7 @@ describe("TEST_PATTERNS", () => {
 
 describe("expandTestArgs", () => {
   // A temp root whose folder src/x holds two test files and one plain file, whose src/empty holds none, and whose
-  // runner/src/runner-ui holds one.
+  // .runner/node_modules/story-runner/src/runner-ui holds one.
   function withRoot(body: (root: string) => void): void {
     const root = mkdtempSync(join(tmpdir(), "test-files-"));
     try {
@@ -39,7 +39,7 @@ describe("expandTestArgs", () => {
     withRoot((root) => {
       assert.deepEqual(expandTestArgs(root, ["src/x/"]), ["src/x/a.test.ts", "src/x/b.test.ts"]);
       assert.deepEqual(expandTestArgs(root, ["src/x"]), ["src/x/a.test.ts", "src/x/b.test.ts"]);
-      assert.deepEqual(expandTestArgs(root, ["runner/src/runner-ui"]), ["runner/src/runner-ui/e.test.ts"]);
+      assert.deepEqual(expandTestArgs(root, [".runner/node_modules/story-runner/src/runner-ui"]), [".runner/node_modules/story-runner/src/runner-ui/e.test.ts"]);
     });
   });
 

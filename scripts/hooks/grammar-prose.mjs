@@ -9,7 +9,7 @@
 import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { checkCall, firstForAgent, runRules } from "../../runner/src/exports/hooks.mjs";
+import { checkCall, firstForAgent, runRules } from "../../.runner/node_modules/story-runner/src/exports/hooks.mjs";
 
 /** The lines of one stage page a call prints before the nudge. */
 export const GRAMMAR_LINES = 80;

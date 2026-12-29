@@ -24,7 +24,7 @@
  * `<code>d&lt;sushi&gt;l</code>`.
  *
  * Quinary (all scanned Markdown outside the editor notes: `docs/meta/`,
- * `runner/docs/`, `docs/backlog/`, `docs/plans/`):
+ * `.runner/node_modules/story-runner/docs/`, `docs/backlog/`, `docs/plans/`):
  * the em dash (U+2014) is banned in prose; use commas, colons, parentheses,
  * or separate sentences ([doc-style](docs/meta/doc-style.md)). Fenced code,
  * hang-tree lines, and a table cell that is only an em dash (an unused slot)
@@ -42,7 +42,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { Editor } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
-import { isEditorNote, isNoLinkPath, NO_LINK_ROOTS } from "../runner/src/exports/backlog-paths.ts";
+import { isEditorNote, isNoLinkPath, NO_LINK_ROOTS } from "../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 import { blankEditorData } from "../src/lint/page-front-matter.ts";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -347,7 +347,7 @@ function findProposalLinks(file, text) {
           col: (m.index ?? 0) + 1,
           url,
           reason:
-            "do not link into docs/backlog/ or docs/plans/: name the file in backticks (see runner/docs/conducting.md)",
+            "do not link into docs/backlog/ or docs/plans/: name the file in backticks (see .runner/node_modules/story-runner/docs/conducting.md)",
         });
       }
     }

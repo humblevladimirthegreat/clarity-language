@@ -88,7 +88,7 @@ A and B share one request per sentence. D and E are separate requests.
 
 ## Implementation plan
 
-Five phases. Each is one session in the orchestrator's own context with no subagents, because the work is a few source files that share one context. At the end of each phase, and if the user says to stop partway, the agent [consolidates the proposal](../../../runner/docs/conducting.md#consolidate) before the session ends. Commits follow the user's standing rule: the agent leaves the tree green and uncommitted unless told otherwise. Report the cost of each paid run from the `usage` field of the responses.
+Five phases. Each is one session in the orchestrator's own context with no subagents, because the work is a few source files that share one context. At the end of each phase, and if the user says to stop partway, the agent [consolidates the proposal](../../../.runner/node_modules/story-runner/docs/conducting.md#consolidate) before the session ends. Commits follow the user's standing rule: the agent leaves the tree green and uncommitted unless told otherwise. Report the cost of each paid run from the `usage` field of the responses.
 
 ### Phase 1: dry measure
 

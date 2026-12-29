@@ -28,7 +28,7 @@ export const FEWEST_TO_FORK = 12;
  * How each answerer's claims are split: into one part for each `perPart` claims, and at least `fewest` once a fork pays.
  * There are never more than `most` parts, and past that each takes more claims. Memory sets `most`, since each part is a
  * process with a parser of its own: with the solver's claims in up to 5 parts, a build with no pass kept held 16.8 to
- * 17.0 GB (2026-12-27) of the 18.7 at which the memory guard stops it (runner/src/lib/mem-guard.mjs), and left other
+ * 17.0 GB (2026-12-27) of the 18.7 at which the memory guard stops it (.runner/node_modules/story-runner/src/lib/mem-guard.mjs), and left other
  * checkouts' checks too little. The solver's 1,677 claims run alone with no pass kept (2026-12-28): 3 parts held 5.0 GB
  * and took 160 s, 5 parts 6.6 GB and 125 s.
  */

@@ -71,7 +71,7 @@ describe("the scanned pages", () => {
     for (const file of RECORD_FILES) assert.ok(existsSync(join(REPO_ROOT, file)), file);
   });
   it("keeps of git's listing the pages the tree holds, untracked ones included, less the record files, sorted, each with its text", () => {
-    const files = [".claude/agents/worker.md", "AGENTS.md", "docs/meta/meta-docs.md", "docs/meta/procedures/lexicon.md", "docs/meta/procedures/new.md", "runner/docs/backlog.md"];
+    const files = [".claude/agents/worker.md", "AGENTS.md", "docs/meta/meta-docs.md", "docs/meta/procedures/lexicon.md", "docs/meta/procedures/new.md", ".runner/node_modules/story-runner/docs/backlog.md"];
     const { result } = replay(PAGE_SCENES, "pages");
     assert.deepEqual(result.files, files);
     assert.deepEqual(
@@ -85,10 +85,10 @@ describe("the scanned pages", () => {
     assert.equal(result, `git ls-files failed in ${root} (other): fatal: not a git repository (or any of the parent directories): .git`);
   });
   it("is the five places only", () => {
-    assert.ok(isMetaPage("runner/docs/conducting.md"));
+    assert.ok(isMetaPage(".runner/node_modules/story-runner/docs/conducting.md"));
     assert.ok(isMetaPage("docs/meta/procedures/lexicon.md"));
     assert.ok(isMetaPage(".claude/agents/worker.md"));
-    for (const file of ["README.md", "docs/meta/x/y.md", "docs/meta/procedures/x/y.md", "runner/docs/x/y.md", "docs/meta/a.ts", "docs/grammar/index.md", RECORD_FILES[0]!]) {
+    for (const file of ["README.md", "docs/meta/x/y.md", "docs/meta/procedures/x/y.md", ".runner/node_modules/story-runner/docs/x/y.md", "docs/meta/a.ts", "docs/grammar/index.md", RECORD_FILES[0]!]) {
       assert.ok(!isMetaPage(file), file);
     }
   });
@@ -97,7 +97,7 @@ describe("the scanned pages", () => {
 describe("the files the rules read", () => {
   it("splits the code-cite inputs into meta pages, their site namesakes, sources and backlog names, untracked files included and deleted ones left out", () => {
     assert.deepEqual(replay(CITE_SCENES, "inputs").result, {
-      pages: ["docs/meta/meta-docs.md", "runner/docs/backlog.md"],
+      pages: ["docs/meta/meta-docs.md", ".runner/node_modules/story-runner/docs/backlog.md"],
       namesakes: ["docs/guide/backlog.md"],
       sources: [
         ["scripts/new.ts", "export {};\n"],

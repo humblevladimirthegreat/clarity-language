@@ -1,6 +1,6 @@
 /**
  * The headings of a Markdown text with their line ranges and sizes. It imports nothing, since the edit-time hook
- * (runner/src/hooks/procedure-at-edit.mjs) loads it on every call and must still load when the parser does not.
+ * (.runner/node_modules/story-runner/src/hooks/procedure-at-edit.mjs) loads it on every call and must still load when the parser does not.
  */
 
 /** A Markdown heading's section: its level, its title without a `{#id}`, and its 1-based lines down to the line before the next heading of the same or a higher level. */

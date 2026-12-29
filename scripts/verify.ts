@@ -30,11 +30,11 @@ import { shownWarnings } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { readImportGraph } from "./lib/test-imports.ts";
 import { holdRunTmp } from "./lib/test-tmpdir.ts";
-import { guardJob, holdHeavyLock, LOCK_WAITED_FROM, LOW_MEMORY, noteGuardedJob, waitForMemory } from "../runner/src/exports/locks.ts";
+import { guardJob, holdHeavyLock, LOCK_WAITED_FROM, LOW_MEMORY, noteGuardedJob, waitForMemory } from "../.runner/node_modules/story-runner/src/exports/locks.ts";
 import { watchChild } from "./lib/stop-children.ts";
 import { RESULT_ENV, verifyErrors, writeVerifyResult } from "./lib/verify-result.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
-import { fullRunRefusal, inUnitWorktree, makeSnapshot, removeSnapshot, waveActive } from "../runner/src/exports/worktrees.ts";
+import { fullRunRefusal, inUnitWorktree, makeSnapshot, removeSnapshot, waveActive } from "../.runner/node_modules/story-runner/src/exports/worktrees.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, unkeyedFailure, type PickedRecord } from "./lib/verify-reuse.ts";
 import { engineStartCommit, keptEngineRecord, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { BUILD_JOBS, jobLabels, scopedJob, type ScopedJob } from "./lib/build-jobs.ts";
@@ -158,7 +158,7 @@ export const cli = defineCli({
         "check only this checkout's uncommitted change: `git status --porcelain` (modified, added and untracked files;\n" +
         "workers never commit, so that is the unit's whole change); on a clean tree it runs nothing and fails, naming how\n" +
         "many commits HEAD is past main for `--since main`. It takes its orchestrator's heavy lock shared\n" +
-        "(runner/src/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for that orchestrator's full build.\n" +
+        "(.runner/node_modules/story-runner/src/lib/heavy-lock.mjs): scoped checks run side by side, and wait only for that orchestrator's full build.\n" +
         "Before its lint step and its test step it waits, with no slot, for the free memory a heavy run needs\n" +
         "(HEAVY_MIN_FREE_MB), saying so; after HEAVY_MEMORY_WAIT_MS it gives up with exit 69 and runs no further step.\n" +
         "In a unit worktree with no baseline of its own, it then reads the orchestrator's (so it waits for a running\n" +
@@ -172,7 +172,7 @@ export const cli = defineCli({
         "change, and the tests recorded as reading a changed file, a doc or not, such as a data file, the store's version file\n" +
         "or a scene folder (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts; package.json and tsconfig.json select none;\n" +
         "a test with no current record runs for any doc change, and `npm run test-doc-reads -- --write FILE…` records it).\n" +
-        "While unit worktrees of this run exist (runner/src/lib/wave-active.ts) the\n" +
+        "While unit worktrees of this run exist (.runner/node_modules/story-runner/src/lib/wave-active.ts) the\n" +
         `doc-reading tests and the importing tests of a hub source (more than ${HUB_IMPORTERS}) are left to the phase's \`npm test\` and\n` +
         "full verify, so four checks fit beside it. It runs every job of the build\n" +
         "(scripts/lib/build-jobs.ts), a project's `tsc -p` only when a file under its folder changed, except:\n" +
@@ -1050,7 +1050,7 @@ export async function start(options: VerifyOptions, root: string = REPO_ROOT, wo
     console.error(refusal);
     return 1;
   }
-  // The guard stops the verify, and everything it started, if it runs away (runner/src/lib/mem-guard.mjs).
+  // The guard stops the verify, and everything it started, if it runs away (.runner/node_modules/story-runner/src/lib/mem-guard.mjs).
   // A scoped check's peak is logged too, with its size (noteGuardedJob in runChanged), to size checks run side by side.
   if (!options.last) guardJob(scoped ? "npm run verify --changed" : "npm run verify", { peaks: !options.wait });
   if (scoped || options.wait) await holdHeavyLock(root, { shared: true });

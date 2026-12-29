@@ -1,7 +1,7 @@
 // Fails on code that crosses the edge of the queue runner's folder, `runner/`, which is to be copied to a repository of
 // its own (docs/meta/code-layout.md#runner-edge):
-// - a file of `runner/` that imports a file outside it, or a package that `runner/package.json` does not name;
-// - a file outside that imports a file of `runner/` past what `exports` in `runner/package.json` names;
+// - a file of `runner/` that imports a file outside it, or a package that `.runner/node_modules/story-runner/package.json` does not name;
+// - a file outside that imports a file of `runner/` past what `exports` in `.runner/node_modules/story-runner/package.json` names;
 // - a name in an exported module with no sentence above it on what it promises;
 // - a file of `runner/` that names this project, its grammar or its engines, or a path outside it (`runner-names.ts`).
 import { existsSync, globSync, readFileSync } from "node:fs";
@@ -21,14 +21,14 @@ const ANCHOR = "docs/meta/code-layout.md#runner-edge";
 const cli = defineCli({
   summary:
     "Fails on an import that crosses the edge of the runner's folder: one out of `runner/`, one of a package that\n" +
-    "runner/package.json does not name, one into it past its `exports`; on an exported name with no sentence on\n" +
+    ".runner/node_modules/story-runner/package.json does not name, one into it past its `exports`; on an exported name with no sentence on\n" +
     "what it promises; and on a file of `runner/` that names this project or a path of its own.\n" +
     `Prints each finding as \`file:line: runner-edge: message\` (${ANCHOR}).`,
   exits: { 0: "no finding", 1: "a finding; each is listed on stdout" },
 });
 
 const RUNNER = "runner/";
-const PACKAGE = "runner/package.json";
+const PACKAGE = ".runner/node_modules/story-runner/package.json";
 /** The code of the repo. */
 const CODE = ["*.{js,mjs,ts}", "{runner,scripts,src}/**/*.{js,mjs,mts,ts}", "docs/grammar/.vitepress/**/*.{js,mjs,mts,ts,vue}"];
 

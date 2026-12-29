@@ -16,8 +16,8 @@
           "docs/meta/procedures/x/y.md": "# Deeper still\n",
           "docs/meta/x/y.md": "# Deeper\n",
           "README.md": "# Readme\n",
-          "runner/docs/backlog.md": "# Backlog\n",
-          "runner/docs/x/y.md": "# Deeper too\n"
+          ".runner/node_modules/story-runner/docs/backlog.md": "# Backlog\n",
+          ".runner/node_modules/story-runner/docs/x/y.md": "# Deeper too\n"
         }
       },
       "calls": [
@@ -36,7 +36,7 @@
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
             ":(glob)docs/meta/procedures/*.md",
-            ":(glob)runner/docs/*.md"
+            ":(glob).runner/node_modules/story-runner/docs/*.md"
           ],
           "ok": true,
           "out": "docs/meta/procedures/new.md\u0000.claude/agents/worker.md\u0000AGENTS.md\u0000docs/meta/gone.md\u0000docs/meta/meta-docs.md\u0000docs/meta/optimization-ledger.md\u0000docs/meta/procedures/lexicon.md\u0000runner/docs/backlog.md\u0000",
@@ -57,7 +57,7 @@
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
             ":(glob)docs/meta/procedures/*.md",
-            ":(glob)runner/docs/*.md"
+            ":(glob).runner/node_modules/story-runner/docs/*.md"
           ],
           "ok": true,
           "out": "docs/meta/procedures/new.md\u0000.claude/agents/worker.md\u0000AGENTS.md\u0000docs/meta/gone.md\u0000docs/meta/meta-docs.md\u0000docs/meta/optimization-ledger.md\u0000docs/meta/procedures/lexicon.md\u0000runner/docs/backlog.md\u0000",
@@ -86,7 +86,7 @@
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
             ":(glob)docs/meta/procedures/*.md",
-            ":(glob)runner/docs/*.md"
+            ":(glob).runner/node_modules/story-runner/docs/*.md"
           ],
           "ok": false,
           "out": "fatal: not a git repository (or any of the parent directories): .git",

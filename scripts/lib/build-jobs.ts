@@ -123,8 +123,8 @@ export function splitParts(out: string, parts: readonly string[], exitCode: numb
  * Runs the build's jobs with `run`: every job but `test` side by side, then the test job alone once they have all
  * ended, and returns their results in that order. Side by side, the test shards and the heaviest other jobs
  * (`lint-typed`, vitepress, and the variants' round trip, a job until 2026-12-26) held about 17.6 GB at once, past the
- * free memory a heavy run starts with (HEAVY_MIN_FREE_MB, runner/src/lib/heavy-lock.mjs) and near the memory guard's limit
- * for one job (runner/src/lib/mem-guard.mjs).
+ * free memory a heavy run starts with (HEAVY_MIN_FREE_MB, .runner/node_modules/story-runner/src/lib/heavy-lock.mjs) and near the memory guard's limit
+ * for one job (.runner/node_modules/story-runner/src/lib/mem-guard.mjs).
  * A job with an `after` starts once that job has ended, passed or not. With `atOnce`, no more than that many of the
  * others run side by side, and a job that waits for its `after` counts as none of them.
  */
@@ -186,7 +186,7 @@ const TABLE: readonly BuildJob[] = [
   // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
   { label: "test", command: "npm", args: ["test", "--silent"], env: { TEST_REPORT: "raw" }, cache: { own: "npm test's result cache" } },
   { label: "tsc vitepress", command: "vue-tsc", args: ["-p", "docs/grammar/.vitepress"], cache: { own: "its build info" } },
-  { label: "tsc runner-ui", command: "tsc", args: ["-p", "runner/src/runner-ui", "--incremental", "--tsBuildInfoFile", tmpRel("cache", "tsc-runner-ui.tsbuildinfo")], cache: cached("runner/src/runner-ui/tsconfig.json", { caches: ["tmp/cache/tsc-runner-ui.tsbuildinfo"] }) },
+  { label: "tsc runner-ui", command: "tsc", args: ["-p", ".runner/node_modules/story-runner/src/runner-ui", "--incremental", "--tsBuildInfoFile", tmpRel("cache", "tsc-runner-ui.tsbuildinfo")], cache: cached(".runner/node_modules/story-runner/src/runner-ui/tsconfig.json", { caches: ["tmp/cache/tsc-runner-ui.tsbuildinfo"] }) },
   { label: "lint md balance", command: "node", args: ["scripts/lint-md-balance.mjs"], cache: cached("scripts/lint-md-balance.mjs") },
   { label: "lint sidebar", ...tsx("scripts/lint-sidebar-pages.ts"), cache: cached("scripts/lint-sidebar-pages.ts") },
   { label: "lint forward links", ...tsx("scripts/lint-forward-links.ts"), cache: cached("scripts/lint-forward-links.ts") },
@@ -214,8 +214,8 @@ const TABLE: readonly BuildJob[] = [
   { label: "lint game", ...tsx("scripts/lint-game.ts"), cache: cached("scripts/lint-game.ts") },
   { label: "cheat sheet blocks", ...tsx("scripts/cheat-sheet-blocks.ts"), cache: cached("scripts/cheat-sheet-blocks.ts") },
   { label: "page readers", ...tsx("scripts/page-readers.ts"), cache: cached("scripts/page-readers.ts") },
-  { label: "agent rules", ...tsx("runner/src/agent-rules.ts"), cache: cached("runner/src/agent-rules.ts") },
-  { label: "runner setup", ...tsx("runner/src/setup.ts", "--check"), cache: cached("runner/src/setup.ts") },
+  { label: "agent rules", ...tsx(".runner/node_modules/story-runner/src/agent-rules.ts"), cache: cached(".runner/node_modules/story-runner/src/agent-rules.ts") },
+  { label: "runner setup", ...tsx(".runner/node_modules/story-runner/src/setup.ts", "--check"), cache: cached(".runner/node_modules/story-runner/src/setup.ts") },
   // The grammar rows' witnesses and cites, their generated blocks on the pages (check mode: fails when stale), and the
   // judged pages' absolutes (fails on a sentence with no verdict); first, the agent rulings ledger (fails on a
   // malformed line or an unknown target).

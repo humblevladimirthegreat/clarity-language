@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { applyHashMoves } from "./hash-rows.ts";
-import { IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT } from "../../runner/src/exports/backlog-paths.ts";
+import { IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT } from "../../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 import {
   findPageReferences,
   findReferences,

@@ -1,7 +1,7 @@
 # Tips from planner-unknowns
 
 **Status:** IDEA, 2026-12-27 (retro of `planner-unknowns.md`).
-**Related:** [the plan planner](../../../meta/plan-planner.md), [owning a phase](../../../../runner/docs/conducting.md#phases)
+**Related:** [the plan planner](../../../meta/plan-planner.md), [owning a phase](../../../../.runner/node_modules/story-runner/docs/conducting.md#phases)
 
 Five phases, no subagents: 8.6M weighted tokens, $26.46, 122 minutes. The effort (`xhigh`) fitted: P3 and P5 each found by judgment a wrong fact or a bug that no check had shown. The story ran 5 phases against a first estimate of 2 and a map forecast of 4. That was not case after case of one recipe: each phase built another part, and P5's approach check said so. Savings are estimates.
 

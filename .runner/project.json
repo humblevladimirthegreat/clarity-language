@@ -313,7 +313,7 @@
       ],
       "ignores": [
         "docs/meta/",
-        "runner/docs/",
+        ".runner/node_modules/story-runner/docs/",
         "docs/backlog/",
         "docs/plans/",
         "*.md"
