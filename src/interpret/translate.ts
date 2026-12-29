@@ -1125,7 +1125,7 @@ export class Translator {
     const v = claim.verb;
     // What *possibly* covers may be so of each verb, so each verb's claim is held in the word's view.
     const { wrap, ...unwrapped } = ctx;
-    if (v?.kind !== "list" || !memberList(v) || !(bareFrames(frames, wrap?.kind === "view" && wrap.holder === POSSIBLE ? unwrapped : ctx) || outcomeOf(frames, ctx))) return undefined;
+    if (v?.kind !== "list" || !memberList(v) || !(bareFrames(frames, wrap?.kind === "view" && wrap.holder === POSSIBLE ? unwrapped : ctx) || (outcomeOf(frames, ctx) && v.values["ending"] === ENDING.abstract))) return undefined;
     const shared = v.sharedDetails ?? [];
     const links = reading.links.filter((l) => l.kind === "verbShared");
     if (!shared.every((d) => d.key === "unit:adverb" && d.values["role"] === "distribute")) return undefined;

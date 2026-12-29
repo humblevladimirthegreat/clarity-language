@@ -115,6 +115,7 @@ describe("translate: a pair of tags in the condition of a hinge over two sets (r
     for (const claimed of ["thahum", "thezem"]) await check([`zazozon zalazun zam vehohel ${claimed} blarl zahelan vowurol.`], { "yel zazozon vehohel.": "yes", "yel zahelan vowurol.": "yes" });
     // A closed list says of everyone else that they don't, which no hinge on one member does.
     assert.deepEqual(left("zazozon zalazun zal vehohel thohem blarl zahelan vowurol.")[0], "unused joinSeries:and");
+    assert.deepEqual(left("zazozon vowurol val thahum blarl zalazun vozuyel."), ["unused joinSeries:and"]);
   });
 
   it("a denied condition is what must not hold, as after *unless*", async () => {

@@ -151,6 +151,11 @@ describe("solve: someone who does it (role-parts.md#reach, *one act is enough fo
     await answers(["zalazun dahelan vayebel."], { "zahelan gwudayebel.": "yes", "zalazun gwuzayebel.": "yes", "zalazun gwudayebel.": "unknown" });
   });
 
+  it("what a pile does together makes no single box one that does it (collectives.md#adjectives-g)", async () => {
+    await answers(["zavonalx gwuzagebelx."], { "zavonal gwuzagebel.": "unknown", "zavonalx vagebelx.": "yes" });
+    await answers(["zavonalx vagebelx."], { "zavonal gwuzagebel.": "unknown", "zavonalx gwuzagebelx.": "yes" });
+  });
+
   it("an act that did not happen leaves it open, since another may do", async () => {
     await answers(["zalazun vowurol vul."], { "zalazun gwuzowurol.": "unknown" });
   });

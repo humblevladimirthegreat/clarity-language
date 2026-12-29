@@ -361,7 +361,9 @@ export function askedLabel(tr: Translator, reading: Reading, heads: readonly Hea
     const who = h.claim.roles.subject;
     if (!event || !who) continue;
     const slot = `act(${ctx.id},${k + 1})`;
-    tr.slots.set(slot, { reading: reading.id, claim: eventClaim(event, who, h.claim.details) });
+    const act = eventClaim(event, who, h.claim.details);
+    // What a pile does together (`vagebelx`) makes no single box one that does it (collectives.md#adjectives-g).
+    tr.slots.set(slot, { reading: reading.id, claim: act, ...(collective(act) ? {} : { apiece: true as const }) });
     for (const r of filledRules(89, { when: "asked", values: { "L[X]": h.text, "act(Id)": slot } })) tr.witness({ ...ctx, choice: false, gate: undefined }, r.head, "holds", r.body);
   }
 }
