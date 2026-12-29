@@ -1,13 +1,183 @@
 {
   "created": "2026-12-29T16:08:01.182Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.9
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 7.31
+      },
+      {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 6.04
+      },
+      {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 5.2
+      },
+      {
+        "model": "opus",
+        "phase": "5",
+        "units": 0,
+        "usd": 4.86
+      }
+    ],
+    "finished": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "park": {
+      "at": "2026-12-29T18:27:16.645Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "answer": {
+            "accepted": true,
+            "at": "2026-12-29T18:46:50.838Z",
+            "text": "(a). It is what `code-layout.md` describes, the landing's own order guards it, and a refused push stops the story with its work kept. (b) costs one more park, and is right if no agent should write to that repository's `main` by hand."
+          },
+          "confidence": "medium",
+          "n": 1,
+          "recommendation": "(a). It is what `code-layout.md` describes, the landing's own order guards it, and a refused push stops the story with its work kept. (b) costs one more park, and is right if no agent should write to that repository's `main` by hand.",
+          "text": "**Who pushes this story's change of the runner.** The Done item on a real change needs this story's change to be on the `main` of the runner's repository. The runner that lands such changes is what this story builds, and the pinned one can't, so this first time it is done by hand. The phase owner's file forbids an owner to fetch, rebase or push, while `docs/meta/code-layout.md#runner-edge` says that a story which changes the runner pushes it before the update, and names nobody. Until the push, do not rebuild the dev container: the runner's commits are in its own layer, with a copy in the run worktree's `tmp/state/story-runner.bundle`. After the story's merge, `npm run update -- <the landed commit>` moves the pin.\n   - (a) The owner of the next phase does it, for this story only: it fetches and rebases in the runner's worktree, runs `npm run check`, and pushes the branch to the runner's `main` once, never forced.\n   - (b) The user pushes. The next phase ends with the branch checked and the commands written out, and the story waits for the push before it closes.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It is what `code-layout.md` describes, the landing's own order guards it, and a refused push stops the story with its work kept. (b) costs one more park, and is right if no agent should write to that repository's `main` by hand."
+        }
+      ],
+      "lifted": "2026-12-29T18:46:50.838Z",
+      "phase": "5"
+    },
+    "phase": "5",
+    "phases": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "rest": true,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 3.9
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.9
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 7.31
+        },
+        "id": "runner-2",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 7.31
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 6.04
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 6.04
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "cells": {
+          "opus/session": 5.2
+        },
+        "id": "runner-4",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 5.2
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "cells": {
+          "opus/session": 4.86
+        },
+        "id": "runner-5",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 5",
+        "usd": 4.86
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-29T16:36:28.008Z"
   },
   "priority": {
     "at": "2026-12-29T16:08:01.182Z",
     "by": "ui",
     "value": 1
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-29T16:42:45.159Z",
+      "by": "agent",
+      "from": 3,
+      "phase": "1",
+      "reason": "map forecast: C1 76k, C2 177k, C3 170k, C4 100k, C5 101k, C6 45k over 300k phases; the second worktree with its own install, and a landing with its own journal step, drive it",
+      "to": 5
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

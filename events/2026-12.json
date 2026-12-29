@@ -232956,5 +232956,1119 @@
       "id": "forms-trade-retie-gaps-10",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-29T16:36:28.030Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T16:36:28.008Z",
+      "id": "runner-changes-anywhere",
+      "kind": "taken-up"
+    },
+    "seq": 11574,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:30.328Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-changes-anywhere",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11575,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:30.385Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-changes-anywhere",
+      "kind": "run-started"
+    },
+    "seq": 11576,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:36:31.781Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-changes-anywhere",
+      "kind": "moved"
+    },
+    "seq": 11577,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:42:45.159Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 3,
+      "id": "runner-changes-anywhere",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "map forecast: C1 76k, C2 177k, C3 170k, C4 100k, C5 101k, C6 45k over 300k phases; the second worktree with its own install, and a landing with its own journal step, drive it",
+      "to": 5
+    },
+    "seq": 11578,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:49:17.788Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-changes-anywhere",
+      "kind": "phase-started"
+    },
+    "seq": 11579,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:49:19.291Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-changes-anywhere",
+      "kind": "moved"
+    },
+    "seq": 11580,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:49:19.318Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-changes-anywhere",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 3.9
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.9
+      }
+    },
+    "seq": 11581,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:49:28.829Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.9
+      },
+      "finished": "1",
+      "id": "runner-changes-anywhere",
+      "kind": "phase-ended",
+      "next": "2"
+    },
+    "seq": 11582,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T16:49:30.329Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-changes-anywhere",
+      "kind": "moved"
+    },
+    "seq": 11583,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:00:44.511Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "phase-started"
+    },
+    "seq": 11584,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:00:46.065Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11585,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:00:46.088Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 9.63,
+          "sonnet/session": 0.1
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 9.74
+      }
+    },
+    "seq": 11586,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:00:55.506Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 9.74
+      },
+      "finished": "2",
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "phase-ended",
+      "next": "3"
+    },
+    "seq": 11587,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:00:55.742Z",
+    "by": "runner",
+    "command": {
+      "event": "rebase-started",
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11588,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:00:57.499Z",
+    "by": "runner",
+    "command": {
+      "event": "rebased",
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11589,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:00:59.053Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 11590,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:01:00.364Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11591,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:22:26.474Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-changes-anywhere",
+      "kind": "phase-started"
+    },
+    "seq": 11592,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:22:28.479Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-changes-anywhere",
+      "kind": "moved"
+    },
+    "seq": 11593,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:22:28.520Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-changes-anywhere",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 7.31
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 7.31
+      }
+    },
+    "seq": 11594,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:22:40.890Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 7.31
+      },
+      "finished": "2",
+      "id": "runner-changes-anywhere",
+      "kind": "phase-ended",
+      "next": "3"
+    },
+    "seq": 11595,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:22:42.539Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-changes-anywhere",
+      "kind": "moved"
+    },
+    "seq": 11596,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:44:39.463Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-changes-anywhere",
+      "kind": "phase-started"
+    },
+    "seq": 11597,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:44:41.444Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-changes-anywhere",
+      "kind": "moved"
+    },
+    "seq": 11598,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:44:41.470Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-changes-anywhere",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 6.04
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 6.04
+      }
+    },
+    "seq": 11599,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:44:48.968Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 6.04
+      },
+      "finished": "3",
+      "id": "runner-changes-anywhere",
+      "kind": "phase-ended",
+      "next": "4"
+    },
+    "seq": 11600,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:44:50.564Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-changes-anywhere",
+      "kind": "moved"
+    },
+    "seq": 11601,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:46:23.954Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "phase-started"
+    },
+    "seq": 11602,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:46:25.499Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11603,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:46:25.523Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 2
+        },
+        "cells": {
+          "opus/session": 8.06,
+          "sonnet/session": 0.11
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 8.17
+      }
+    },
+    "seq": 11604,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:46:31.916Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 8.17
+      },
+      "finished": "3",
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "phase-ended",
+      "next": "4"
+    },
+    "seq": 11605,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T17:46:33.441Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "moved"
+    },
+    "seq": 11606,
+    "subject": {
+      "id": "solver-wrong-answers-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:10:18.666Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-changes-anywhere",
+      "kind": "phase-started"
+    },
+    "seq": 11607,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:10:20.642Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "runner-changes-anywhere",
+      "kind": "moved"
+    },
+    "seq": 11608,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:10:20.682Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-changes-anywhere",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "cells": {
+          "opus/session": 5.2
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 5.2
+      }
+    },
+    "seq": 11609,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:10:31.196Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 5.2
+      },
+      "finished": "4",
+      "id": "runner-changes-anywhere",
+      "kind": "phase-ended",
+      "next": "5"
+    },
+    "seq": 11610,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:10:32.839Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-changes-anywhere",
+      "kind": "moved"
+    },
+    "seq": 11611,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:27:14.790Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-changes-anywhere",
+      "kind": "phase-started"
+    },
+    "seq": 11612,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:27:16.630Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "5",
+        "units": 0,
+        "usd": 4.86
+      },
+      "id": "runner-changes-anywhere",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "cells": {
+          "opus/session": 4.86
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 5",
+        "usd": 4.86
+      }
+    },
+    "seq": 11613,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:27:16.737Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-29T18:27:16.645Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). It is what `code-layout.md` describes, the landing's own order guards it, and a refused push stops the story with its work kept. (b) costs one more park, and is right if no agent should write to that repository's `main` by hand.",
+            "text": "**Who pushes this story's change of the runner.** The Done item on a real change needs this story's change to be on the `main` of the runner's repository. The runner that lands such changes is what this story builds, and the pinned one can't, so this first time it is done by hand. The phase owner's file forbids an owner to fetch, rebase or push, while `docs/meta/code-layout.md#runner-edge` says that a story which changes the runner pushes it before the update, and names nobody. Until the push, do not rebuild the dev container: the runner's commits are in its own layer, with a copy in the run worktree's `tmp/state/story-runner.bundle`. After the story's merge, `npm run update -- <the landed commit>` moves the pin.\n   - (a) The owner of the next phase does it, for this story only: it fetches and rebases in the runner's worktree, runs `npm run check`, and pushes the branch to the runner's `main` once, never forced.\n   - (b) The user pushes. The next phase ends with the branch checked and the commands written out, and the story waits for the push before it closes.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It is what `code-layout.md` describes, the landing's own order guards it, and a refused push stops the story with its work kept. (b) costs one more park, and is right if no agent should write to that repository's `main` by hand."
+          }
+        ],
+        "phase": "5"
+      },
+      "subject": {
+        "id": "runner-changes-anywhere",
+        "kind": "story"
+      }
+    },
+    "seq": 11614,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:27:18.418Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T18:27:18.393Z",
+      "id": "forms-tree-trade-trial-11",
+      "kind": "taken-up"
+    },
+    "seq": 11615,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:27:25.422Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11616,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:27:25.469Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "run-started"
+    },
+    "seq": 11617,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:27:26.946Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "forms-tree-trade-trial-11",
+      "kind": "moved"
+    },
+    "seq": 11618,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:46:50.919Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-29T18:46:50.838Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "runner-changes-anywhere",
+        "kind": "story"
+      },
+      "text": "(a). It is what `code-layout.md` describes, the landing's own order guards it, and a refused push stops the story with its work kept. (b) costs one more park, and is right if no agent should write to that repository's `main` by hand."
+    },
+    "seq": 11619,
+    "subject": {
+      "id": "runner-changes-anywhere",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:49:05.822Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "phase-started"
+    },
+    "seq": 11620,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:49:07.383Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.61
+      },
+      "finished": "1",
+      "id": "forms-tree-trade-trial-11",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "cells": {
+          "opus/session": 3.61
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.61
+      }
+    },
+    "seq": 11621,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:49:07.639Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "finishing"
+    },
+    "seq": 11622,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:49:07.684Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T18:49:07.665Z",
+      "id": "forms-tree-trade-trial-11",
+      "kind": "step-begun",
+      "main": "ee00efe88ee4232f8d09285dee5d374e011b1062",
+      "step": "retro",
+      "tip": "f118a5413f28c61b0b692dded61ac335ee8143c1"
+    },
+    "seq": 11623,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:49:07.755Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 11624,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:49:07.790Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T18:49:07.772Z",
+      "id": "forms-tree-trade-trial-11",
+      "kind": "step-begun",
+      "main": "ee00efe88ee4232f8d09285dee5d374e011b1062",
+      "step": "rebase",
+      "tip": "f118a5413f28c61b0b692dded61ac335ee8143c1"
+    },
+    "seq": 11625,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:49:07.928Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T18:49:07.908Z",
+      "id": "forms-tree-trade-trial-11",
+      "kind": "step-begun",
+      "main": "ee00efe88ee4232f8d09285dee5d374e011b1062",
+      "step": "rebase",
+      "tip": "1ce4c81d683649e7979b52bc4f9d0e998e90d43b"
+    },
+    "seq": 11626,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:49:10.822Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 3
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 11627,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:49:10.914Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T18:49:10.880Z",
+      "id": "forms-tree-trade-trial-11",
+      "kind": "step-begun",
+      "main": "ee00efe88ee4232f8d09285dee5d374e011b1062",
+      "step": "merge",
+      "tip": "80e5173c11dc40fedd375f39671e5f6ca4639ab4"
+    },
+    "seq": 11628,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:49:11.068Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T18:49:11.042Z",
+      "id": "forms-tree-trade-trial-11",
+      "kind": "step-begun",
+      "main": "2de4ed8ef43b3b8f429bd6b179f89f091d4bf439",
+      "step": "fold",
+      "tip": "80e5173c11dc40fedd375f39671e5f6ca4639ab4"
+    },
+    "seq": 11629,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:49:12.181Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T18:49:12.163Z",
+      "id": "forms-tree-trade-trial-11",
+      "kind": "step-begun",
+      "main": "2de4ed8ef43b3b8f429bd6b179f89f091d4bf439",
+      "step": "cleanup",
+      "tip": "80e5173c11dc40fedd375f39671e5f6ca4639ab4"
+    },
+    "seq": 11630,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T18:49:12.516Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 3,
+        "files_changed": 5,
+        "lines": {
+          "backlog": {
+            "added": 141,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 141,
+        "lines_modified": 1,
+        "lines_removed": 1
+      },
+      "id": "forms-tree-trade-trial-11",
+      "kind": "done"
+    },
+    "seq": 11631,
+    "subject": {
+      "id": "forms-tree-trade-trial-11",
+      "kind": "story"
+    }
   }
 ]
