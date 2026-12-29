@@ -43,9 +43,10 @@ const CLOSED = [
 
 const OVERLAYS = [
   "sense_form,pos,emoji,kind,gloss,definition,mnemonic,anchor,job",
+  `${sense("gexal")},g,➕,relation,including,including («gonulal» after it),set join a+${NAMED} on /g/; mill-${NAMED} and u+v stay,joins.md#set-and-rank,including`,
   "unam,th,🗳️,sake,autonomy,autonomy sake (choice / agency),ballot records choice; choice is agency and self-direction,sakes.md#word-shape,autonomy",
-  `${sense("havel")},h,🐣,phasal,already.lasting,ALREADY phasal (the change has happened); -l not expected to change back,hatched chick is already out of the shell,already-still-yet.md#stage-of-change,alreadyLasting`,
-  "«abal»,cite,🎒,clause_hinge,before,same-role before (A ahead of B; B is the whole of it),backpack holds what you need ahead; -l closes the line at B,same-role-words.md#before-and-after,sameRoleBefore",
+  `${sense("havel")},h,🐣,phasal,already.lasting,ALREADY phasal (the change has happened); -${CONCRETE} not expected to change back,hatched chick is already out of the shell,already-still-yet.md#stage-of-change,alreadyLasting`,
+  `«abal»,cite,🎒,clause_hinge,before,same-role before (A ahead of B; B is the whole of it),backpack holds what you need ahead; -${CONCRETE} closes the line at B,same-role-words.md#before-and-after,sameRoleBefore`,
   "",
 ].map(before).join("\n");
 
@@ -56,7 +57,7 @@ const COMPOUNDS = [
   "stem,left,join,right,concrete,abstract,mnemonic,core",
   `erula${CONCRETE}ogoba,erula,concrete,ogoba,raincoat,,rain specifying coat is weather-shell clothing,compounds.md#beginner-practice`,
   "ebaheha,ebahe,,ha,bedroom,sanctum,bed + ha (a place that holds it) is the sleeping room; sanctum is a guarded inner place,",
-  `«owurolul»,owuro,concrete,${FROM},leave,,walk cited -l plus from is leave,`,
+  `«owurolul»,owuro,concrete,${FROM},leave,,walk cited -${CONCRETE} plus from is leave,`,
   "",
 ].map(before).join("\n");
 
@@ -81,14 +82,19 @@ describe("respellClosedWordsCsv", () => {
 describe("respellOverlaysCsv", () => {
   const result = respellOverlaysCsv(OVERLAYS, CTX);
 
+  it("moves the endings and the words that a row's notes name, and no part of a hyphenated word or of a sum", () => {
+    const note = (form: string, word: string, ending: string): string => after(`${form},g,➕,relation,including,including («${word}» after it),set join a+${ending} on /g/; mill-${NAMED} and u+v stay,joins.md#set-and-rank,including`);
+    assert.equal(result.text.split("\n")[1], note(sense("gexan", ENDINGS), "gonulan", CONCRETE));
+  });
+
   it("respells a sense form as the word its PoS letter writes, and a same-role word bare", () => {
     const lines = result.text.split("\n");
-    assert.equal(lines[1], OVERLAYS.split("\n")[1]);
-    assert.equal(lines[2], `${sense("haven", ENDINGS)},h,🐣,phasal,already.lasting,ALREADY phasal (the change has happened); -l not expected to change back,hatched chick is already out of the shell,already-still-yet.md#stage-of-change,alreadyLasting`);
-    assert.equal(lines[3], after("«aban»,cite,🎒,clause_hinge,before,same-role before (A ahead of B; B is the whole of it),backpack holds what you need ahead; -l closes the line at B,same-role-words.md#before-and-after,sameRoleBefore"));
-    assert.deepEqual(result.changes.map((change) => [change.line, change.column, change.from, change.to]), [
-      [3, "sense_form", sense("havel"), sense("haven", ENDINGS)],
-      [4, "sense_form", before("«abal»"), after("«aban»")],
+    assert.equal(lines[2], OVERLAYS.split("\n")[2]);
+    assert.equal(lines[3], `${sense("haven", ENDINGS)},h,🐣,phasal,already.lasting,ALREADY phasal (the change has happened); -${NAMED} not expected to change back,hatched chick is already out of the shell,already-still-yet.md#stage-of-change,alreadyLasting`);
+    assert.equal(lines[4], after(`«aban»,cite,🎒,clause_hinge,before,same-role before (A ahead of B; B is the whole of it),backpack holds what you need ahead; -${NAMED} closes the line at B,same-role-words.md#before-and-after,sameRoleBefore`));
+    assert.deepEqual(result.changes.filter(({ column }) => column === "sense_form").slice(1).map((change) => [change.line, change.column, change.from, change.to]), [
+      [4, "sense_form", sense("havel"), sense("haven", ENDINGS)],
+      [5, "sense_form", before("«abal»"), after("«aban»")],
     ]);
   });
 });
@@ -118,7 +124,7 @@ describe("respellCompoundsCsv", () => {
   it("respells a hook compound by its parts: the stem by the respeller, the cited ending through the ending map", () => {
     const [stem, left, join, right, ...rest] = fields(lines[3]!);
     assert.equal(stem, respellWords(written("owurolul"), CTX));
-    assert.deepEqual([left, join, right, rest.join(",")], ["owuro", "concrete", FROM, "leave,,walk cited -l plus from is leave,"]);
+    assert.deepEqual([left, join, right, rest.join(",")], ["owuro", "concrete", FROM, `leave,,walk cited -${NAMED} plus from is leave,`]);
   });
 
   it("respells a hook compound's hook through the hook set's moves", () => {

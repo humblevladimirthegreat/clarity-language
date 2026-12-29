@@ -101,10 +101,12 @@ const isHookList = (words: readonly string[], ctx: FormsRetieContext): boolean =
  * What stays though the map would move it is a `review` line, when `whole`, the text that `text` is a part of, holds
  * other Ageben: a stretch of English-spelled words only, a short word, and an English-spelled word right beside an
  * Ageben one. So is a form that only English stands beside, in a code span, and with `namesForms`, for a test or a row,
- * anywhere (*clashes with hal*), and a wrong form that no grammar reads.
+ * anywhere (*clashes with hal*), one that `/` or `>` sets beside such a form (`form on / en`), and a wrong form that no grammar reads.
  */
 export function respellLoneWords(text: string, ctx: FormsRetieContext, least: number, changes: FormsRetieChange[], lines: FormsRetieLine[], at = 0, whole = text, namesForms = false): string {
   const besideAgeben = (whole.match(WORD_RE) ?? []).some((word) => isCertain(word, ctx));
+
+  const besideForm = new Set<string>();
 
   /** Lists each word at its place that the map would move. */
   const list = (words: readonly { word: string; at: number; isForm?: boolean }[]): void => {
@@ -138,7 +140,7 @@ export function respellLoneWords(text: string, ctx: FormsRetieContext, least: nu
       while (joined(first - 1, first)) first -= 1;
       while (joined(last, last + 1)) last += 1;
       // A form that a test's title or a row's text names, and one a rewrite's gap stands before (`{pos}ol`).
-      const isForm = (isCode && isClosedWord(one.word, ctx)) || (namesForms && (namesForm(one.word, ctx) || /\{[a-z]+\}$/.test(stretch.slice(0, one.at))));
+      const isForm = (isCode && isClosedWord(one.word, ctx)) || (namesForms && (namesForm(one.word, ctx) || besideForm.has(one.word) || /\{[a-z]+\}$/.test(stretch.slice(0, one.at))));
       if (isForm) kept.push({ word: one.word, at: start + one.at, isForm });
       else if (!ctx.english.has(one.word) || found.slice(first, last + 1).some(({ word }) => isCertain(word, ctx))) kept.push({ word: one.word, at: start + one.at });
     }
@@ -157,7 +159,7 @@ export function respellLoneWords(text: string, ctx: FormsRetieContext, least: nu
     const reading = NOT_WHOLE_RE.test(stretch) ? undefined : readingOf(stretch, ctx);
     if (reading && (isSentence(stretch, reading, shortest) || linked.has(stretch.trim()))) return respellWords(stretch, ctx, start, changes, lines);
     if (reading?.kind === "spelledSo") {
-      list([{ word: stretch, at: start, isForm: reading.words.some((word) => (isCode && isClosedWord(word, ctx)) || (namesForms && namesForm(word, ctx))) }]);
+      list([{ word: stretch, at: start, isForm: reading.words.some((word) => (isCode && isClosedWord(word, ctx)) || (namesForms && (namesForm(word, ctx) || besideForm.has(word)))) }]);
       return stretch;
     }
     const parts = stretch.split(PAUSE_RE);
@@ -179,20 +181,21 @@ export function respellLoneWords(text: string, ctx: FormsRetieContext, least: nu
       return `«${isAgeben ? respellWords(quoted, ctx, inner, changes, lines) : respellLoneWords(quoted, ctx, least, changes, lines, inner, whole, namesForms)}»`;
     }
     const stretches = stretchesOf(part);
-    const linked = linkedWords(stretches, ctx);
+    const linked = linkedWords(stretches, ctx, (one, other) => isCertain(other, ctx) && readsBefore(one, ctx) && tryParseWord(one, ctx.source)?.family.kind !== "content");
+    for (const word of linkedWords(stretches, ctx, (one, other) => namesForm(other, ctx) && isClosedWord(one, ctx))) besideForm.add(word);
     return stretches.map((one) => respellStretch(one.text, at + index + one.at, one.isCode ? 2 : least, linked, one.isCode) + one.sign).join("");
   });
 }
 
-/** The closed words spelled as English that `>` or `/` sets beside an Ageben word (`tholezem > hal`): each is Ageben wherever it stands alone in the text. */
-function linkedWords(stretches: readonly Stretch[], ctx: FormsRetieContext): ReadonlySet<string> {
+/** The words spelled as English that `>` or `/` sets beside another word and that `links` takes by it (`tholezem > hal`): each is Ageben wherever it stands alone in the text. */
+function linkedWords(stretches: readonly Stretch[], ctx: FormsRetieContext, links: (one: string, other: string) => boolean): ReadonlySet<string> {
   const linked = new Set<string>();
   for (const [i, { text, sign }] of stretches.entries()) {
     if (sign !== ">" && sign !== "/") continue;
     const [left, right] = [/(?<![A-Za-z'-])[a-z]+(?=\s*$)/.exec(text)?.[0], /(?<=^\s*)[a-z]+(?=[\s.]|$)/.exec(stretches[i + 1]!.text)?.[0]];
     if (left === undefined || right === undefined) continue;
     for (const [one, other] of [[left, right], [right, left]] as const) {
-      if (isCertain(other, ctx) && ctx.english.has(one) && !CODE_WORDS.has(one) && readsBefore(one, ctx) && tryParseWord(one, ctx.source)?.family.kind !== "content") linked.add(one);
+      if (ctx.english.has(one) && !CODE_WORDS.has(one) && links(one, other)) linked.add(one);
     }
   }
   return linked;

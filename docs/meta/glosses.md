@@ -512,13 +512,13 @@ An italic English cell beside an Ageben phrase or sentence (an **Ageben**, **Exa
 
 | Example | Gloss |
 |---------|-------|
-| `z<Sam>n z<Lea>n zol g<big>l` | *Sam is bigger than Lea* (closed; Sam ≻ Lea on *big*) |
+| `z<Sam> z<Lea> zol g<big>` | *Sam is bigger than Lea* (closed; Sam ≻ Lea on *big*) |
 
 When teaching the join morphology in the same table, add morph:
 
 | Example | Morph | Gloss |
 |---------|-------|-------|
-| `… zol g<big>l` | `[… \| z-rank/more \| g-big]` | *… is bigger …* |
+| `… zol g<big>` | `[… \| z-rank/more \| g-big]` | *… is bigger …* |
 
 Foreign `<>` roots: use the donor sense as the English label (`g-big`).
 

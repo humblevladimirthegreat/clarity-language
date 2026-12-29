@@ -69,6 +69,17 @@ describe("respellDerived on a word in a sentence", () => {
     assert.equal(text, "`blragen` /bl̩.ɹä.ɡe̞n/ is *bl-ra-gen*, not /blä.zo̞/.");
   });
 
+  it("moves the IPA of a stressed word, with and without a space inside the slashes", () => {
+    const { text } = respellDerived("`azozol` / ˈä.zo̞.zo̞n /, `azozol` /ˈä.zo̞.zo̞n/ and / ä.zo̞.zo̞n / (the mark ˈ comes first)", new Map([["azozon", "azozol"]]));
+    assert.equal(text, "`azozol` / ˈä.zo̞.zo̞l /, `azozol` /ˈä.zo̞.zo̞l/ and / ä.zo̞.zo̞l / (the mark ˈ comes first)");
+  });
+
+  it("reads a hint whose word the text does not spell by its letters, and leaves one that is no word", () => {
+    const words = new Map([["owurolul", "owuronun"], ["guemxohol", "guemxohon"]]);
+    const { text } = respellDerived("The ending starts a syllable (*o-wu-ro-lul*, *guem-xo-hol*), *pro-policy*.", new Map(), undefined, (letters) => words.get(letters));
+    assert.equal(text, "The ending starts a syllable (*o-wu-ro-nun*, *guem-xo-hon*), *pro-policy*.");
+  });
+
   it("reports a syllable named alone beside its word, and no other word in italics", () => {
     const { text, reviews } = respellDerived("Hear `azozol` stop at the *zon*.\nThe *zon* here is English.", new Map([["azozon", "azozol"]]));
     assert.equal(text, "Hear `azozol` stop at the *zon*.\nThe *zon* here is English.");

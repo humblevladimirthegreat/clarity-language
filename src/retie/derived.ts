@@ -103,23 +103,26 @@ export function ipaPairs(
 }
 
 const IPA_LINE_RE = /^([ \t]*(?:>[ \t]*)?)\/(.+)\/[ \t]*$/gm;
-const IPA_WORD_RE = /(?<=[\s(])\/([^\s/`]+)\/(?=$|[\s),.;:])/gmu;
+/** One word's IPA in a sentence, with a space inside each slash or none, and the mark of its stressed first syllable or none. */
+const IPA_WORD_RE = /(?<=[\s(])\/( ?ˈ?)([^\s/`ˈ]+)( ?)\/(?=$|[\s),.;:])/gmu;
 const SYLLABLE_RE = /(?<![*\w])\*([a-z]{2,5})\*(?![*\w])/g;
 const HINT_RE = /(?<![*\w])\*([a-z]+(?:-[a-z]+)+)\*(?![*\w])/g;
 const SPELLED_RE = /`([a-z]+)` (is|→|=) ((?:`[a-z]+`(?: |(?=[^`]|$)))+)/g;
 
 /**
  * Respell what `text` derives from the words in `pairs` (old → new). `names` is the letter-name
- * table (letter → name) for words spelled aloud; without it those are skipped.
+ * table (letter → name) for words spelled aloud; without it those are skipped. `wordOf` respells the letters of a hint
+ * whose word `text` does not spell, or gives undefined for letters that are no word.
  */
 export function respellDerived(
   text: string,
   pairs: ReadonlyMap<string, string>,
   names: ReadonlyMap<string, string> = new Map(),
+  wordOf?: (letters: string) => string | undefined,
 ): { text: string; fixes: DerivedFix[]; reviews: DerivedReview[] } {
   const fixes: DerivedFix[] = [];
   const reviews: DerivedReview[] = [];
-  if (pairs.size === 0) return { text, fixes, reviews };
+  if (pairs.size === 0 && !wordOf) return { text, fixes, reviews };
 
   // Whole-line IPA. A word's IPA is bounded by a space, a bracket, the slash, a stress mark, or a
   // sentence period (a period followed by a space or the slash, not a syllable dot).
@@ -139,11 +142,12 @@ export function respellDerived(
 
   // The IPA of one word in a sentence.
   const wordIpa = new Map(ipa);
-  out = out.replace(IPA_WORD_RE, (whole: string, body: string, offset: number) => {
+  out = out.replace(IPA_WORD_RE, (whole: string, lead: string, body: string, trail: string, offset: number) => {
     const next = wordIpa.get(body);
     if (next === undefined) return whole;
-    fixes.push({ index: offset, from: whole, to: `/${next}/` });
-    return `/${next}/`;
+    const fixed = `/${lead}${next}${trail}/`;
+    fixes.push({ index: offset, from: whole, to: fixed });
+    return fixed;
   });
 
   // Syllable hints: the letters of one or more moved words, split at syllables.
@@ -155,8 +159,9 @@ export function respellDerived(
     const spelled = body.replace(/-/g, "");
     const isPlain = syllableHint(spelled) === body;
     const words = tile(spelled, spelledWords);
-    if (!words && (!isPlain || !longRe)) return hint;
-    const moved = words ? words.map((word) => pairs.get(word) ?? word).join("") : spelled.replace(longRe!, (word) => pairs.get(word)!);
+    const alone = words ? undefined : wordOf?.(spelled);
+    if (!words && alone === undefined && (!isPlain || !longRe)) return hint;
+    const moved = words ? words.map((word) => pairs.get(word) ?? word).join("") : (alone ?? spelled.replace(longRe!, (word) => pairs.get(word)!)); // fallback: no whole word, so each moved word inside the letters
     // A hint that splits otherwise than `syllableHint` does (*bl-ra-gel*) keeps its own cuts, where the new letters fit them.
     if (moved === spelled || (!isPlain && moved.length !== spelled.length)) return hint;
     let at = 0;

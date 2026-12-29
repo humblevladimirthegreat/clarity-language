@@ -21,6 +21,7 @@ import { respellDerived, wordPairsOf } from "../retie/derived.js";
 import { followProse } from "../retie/follow.js";
 import { decodeHtmlCode, encodeValue, SOURCE_IDENTIFIERS } from "../retie/source.js";
 import { transformMarkdown, type CodeSpanMeta } from "../retie/tokens.js";
+import { endingMoves, listStrayEndings } from "./bare-endings.js";
 import { elidedTail, gapSides, respellRoundGap, respellTail, type GapHolds } from "./elided.js";
 import { tagParts } from "./form-tag.js";
 import { fragmentLetters, hasNativeLetters, isBareRoot, joinTarget, memberSpelling, tagAfter, type MemberRef } from "./fragments.js";
@@ -248,7 +249,10 @@ function respellFragment(page: string, span: string, letters: string, index: num
     if (refs) {
       const moves = refs.map((ref) => `${ref} ${letters} → ${ctx.moved.get(ref)!.to}`).join(", ");
       lines.push({ level: "review", index, text: span, detail: `untagged fragment spells a moved member (${moves}); left as written, tag it and respell it by hand` });
+      return span;
     }
+    const plural = endingMoves(ctx).get(letters);
+    if (plural !== undefined) lines.push({ level: "review", index, text: span, detail: `untagged fragment spells a moved ending with the plural (${letters} → ${plural}); left as written, tag it and respell it by hand` });
     return span;
   }
   const parts = tagParts(tag);
@@ -443,6 +447,7 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
   };
 
   const code = (text: string, index: number, meta: CodeSpanMeta): string => {
+    listStrayEndings(text, ctx, index, lines);
     const marker = meta.marker ? LINT_MARKER_RE.exec(meta.marker)?.[1] : undefined;
     if (marker === "fragment") return asAgeben(text, index);
     if (meta.kind === "html") return htmlCode(text, index);
@@ -490,7 +495,9 @@ export function respellMarkdownForms(input: string, ctx: FormsRetieContext, word
   };
   const respelled = transformMarkdown(input, 0, code, prose, { summaries: true, htmlCode: true });
   // A syllable hint and an IPA copy a word's letters, so they follow it. A respelling moves no line, so each is placed by its line.
-  const derived = respellDerived(respelled, wordPairsOf(changes));
+  // A hint may stand in a text that spells no word of its own (*o-wu-ro-lul*), and is then read by its letters.
+  const hinted = (letters: string): string | undefined => (letters.length > 3 && !ctx.english.has(letters) && readsBefore(letters, ctx) ? respellWords(letters, ctx) : undefined);
+  const derived = respellDerived(respelled, wordPairsOf(changes), undefined, hinted);
   const [oldStarts, newStarts] = [lineStarts(input), lineStarts(respelled)];
   const placed = (index: number): number => {
     const row = newStarts.findLastIndex((start) => start <= index);
