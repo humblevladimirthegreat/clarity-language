@@ -98,6 +98,7 @@ export const WORD_GROUPS = {
   plan: { phrases: ["plan", "plans"], places: ["stance"], pick: { set: "overlay.plan" } },
   want: { phrases: ["want", "wants"], places: ["stance"], pick: { set: "overlay.want" } },
   decision: { phrases: ["decision", "decisions"], places: ["stance"], pick: { set: "overlay.decision" } },
+  holderWord: { phrases: ["holder word", "holder words"], places: ["stance"], pick: { seam: "x", holderKind: ["evidential", "may"] } },
   heldChannel: { phrases: ["channel with a name joined on"], places: ["stance"], pick: { seam: "x", holderKind: ["evidential"] } },
   timeHinge: { phrases: ["time hinge", "time hinges"], places: ["adverb", "adjective"], pick: { set: "overlay.clauseHinge", roots: ["until", "by", "before", "after", "while"] } },
   closedRoot: {

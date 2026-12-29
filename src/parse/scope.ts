@@ -20,10 +20,10 @@ import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-ro
 import { actWord, isCommandAct } from "./series.js";
 import { kinNumber } from "./kin-number.js";
 import { stackKind } from "./enforce-act.js";
-import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit, visitUnit } from "./ast-walk.js";
+import { isGreeting, isIslandItem, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit, visitUnit } from "./ast-walk.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberIn } from "../forms/set-jobs.js";
-import type { BodyClause, Clause, Ending, AdjectivePackage, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, Series, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
+import type { BodyClause, Clause, Ending, AdjectivePackage, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, Series, ToneRecord, Unit, Utterance, VpCoord, VpItem } from "./types.js";
 import { actJobOf, hostKey } from "../forms/word-codes.js";
 
 /**
@@ -324,7 +324,8 @@ function holderFrames(word: LexWord, tables: ClassifyTables | undefined): ScopeF
 export function hostlessAbilityVerb(coord: VpCoord): LexWord | undefined {
   const [part, ...rest] = coord.parts;
   const word = part && rest.length === 0 && !part.join && part.items.length === 1 ? part.items[0] : undefined;
-  return word?.pos === ROLE.verb && word.reading === "ability" && word.hostOverlay?.kind === "ability" ? word : undefined;
+  if (!word || isIslandItem(word)) return undefined;
+  return word.pos === ROLE.verb && word.reading === "ability" && word.hostOverlay?.kind === "ability" ? word : undefined;
 }
 
 /** Whole-clause frames carried by one `/h/` or `/th/` word. */
@@ -494,8 +495,7 @@ export function framedLandmarks(units: readonly Unit[]): Set<NpCoord> {
 /**
  * The join word on `-l` or `-m` with no items that a hinge or a relation hosts (`thahum blual`, `herom blual gazurom`,
  * `gaen bluam gazurom`), or undefined: it is the list it is in a role (`zual`, `zuam`, joins.md#everything-ua), so it
- * binds as a role phrase's join does, and the count and the plain adjectives after it are its shared words
- * (`hostedShared`). A join on `-r` is a blank or an unspecified member, and no list here.
+ * binds as a role phrase's join does. A join on `-r` is a blank or an unspecified member, and no list here.
  */
 export function hostedJoin(hosted: Hosted | undefined): LexWord | undefined {
   const bound = hosted?.bound;
@@ -506,8 +506,8 @@ export function hostedJoin(hosted: Hosted | undefined): LexWord | undefined {
 const countPackages = new WeakMap<Hosted, AdjectivePackage>();
 
 /**
- * The shared words of a hosted join with no items (`hostedJoin`): the count right after it (`gaen blual gragel`), then
- * the plain adjectives, as after `zual` in a role (list-structure.md#a-word-for-the-whole-list). A count is the same
+ * The shared words of a hosted list (`hostedListJoin`): the count right after its join (`gaen blual gragel`), then the
+ * plain adjectives, as after a role's list (list-structure.md#a-word-for-the-whole-list). A count is the same
  * package on every call, since the shared records are looked up by it.
  */
 export function hostedShared(hosted: Hosted): AdjectivePackage[] {
@@ -528,24 +528,24 @@ export function isHostedNoKind(hosted: Hosted | undefined): boolean {
  * The noun-list join a hook right after the unit `before` is SHARED on (list-structure.md#a-word-for-the-whole-list):
  * the unit's last word, on a role's list or on one a word of the unit hosts (`gewem blodozel blogozel bal om blazozon`).
  * A genitive comes after its noun's `/ɡ/` words (social-ties.md#genitive), so it is SHARED past the list's own: past the
- * adjective SHARED on a role's list (`zodozel zogozel zal gamahum om blahelan`), a rank join's scale too, with the `bl-`
+ * adjective SHARED on the list (`zodozel zogozel zal gamahum om blahelan`), a rank join's scale too, with the `bl-`
  * words it hosts (`zodozel zogozel zal gegunum blazozon om blahelan`), and past the kind and its adjectives after a join
  * with no items, which names the range its kind says (`zal godozel om blazozon`, `hedam blual godozel om blazozon`).
  * The reader and the gloss both place the hook by it.
  */
 export function sharedHookJoin(before: Unit, job: Extract<Unit, { kind: "hook" }>["job"]): LexWord | undefined {
-  // `role`: a role's list with items; `hosted`: a hosted one, after which a `/ɡ/` word is the host noun's. `inAdjective`:
-  // a word of a `/ɡ/` word's package, the `bl-` words it hosts too.
-  const words: { word: LexWord; inAdjective?: boolean; list?: "role" | "hosted" | "none" }[] = [];
+  // `list`: a list's join; `end`: where a hosted list's own words end, past which a `/ɡ/` word is the host noun's.
+  // `inAdjective`: a word of a `/ɡ/` word's package, the `bl-` words it hosts too.
+  const words: { word: LexWord; inAdjective?: boolean; list?: boolean; end?: number }[] = [];
   let adjectives = 0;
   const hosted = (h: Hosted | undefined): void => {
     const join = hostedListJoin(h);
     const at = words.findLastIndex(({ word }) => word === join);
-    if (at >= 0) words[at]!.list = h!.boundJoin ? "hosted" : "none";
+    if (at >= 0) Object.assign(words[at]!, { list: true, end: words.length });
   };
   visitUnit(before, {
     word: (word) => void words.push({ word, inAdjective: adjectives > 0 }),
-    join: (word, site) => void words.push(site.kind === "np" ? { word, list: site.coord.parts.length === 1 && !site.coord.parts[0]!.items.length ? "none" : "role" } : { word }),
+    join: (word, site) => void words.push({ word, list: site.kind === "np" }),
     enter: (node) => {
       if (node.kind === "adjectivePackage") adjectives++;
     },
@@ -558,14 +558,14 @@ export function sharedHookJoin(before: Unit, job: Extract<Unit, { kind: "hook" }
   if (before.kind === ROLE.adverb) hosted(before.unit.hosted);
   const last = words.at(-1);
   if (last?.list) return last.word;
-  const at = words.findLastIndex(({ list }) => list && list !== "hosted");
+  const at = words.findLastIndex(({ list, end = words.length }) => list && end === words.length);
   if (job !== "genitive" || at < 0) return undefined;
   const pastAdjectives = words.slice(at + 1).every(({ word, inAdjective }) => inAdjective || word.pos === ROLE.adjective || word.pos === ROLE.nextDescriber);
   return pastAdjectives ? words[at]!.word : undefined;
 }
 
 /** The join word that closes the list a hinge or a relation hosts: after its items (`gaen blazozon blual`), or alone (`hostedJoin`). */
-function hostedListJoin(hosted: Hosted | undefined): LexWord | undefined {
+export function hostedListJoin(hosted: Hosted | undefined): LexWord | undefined {
   return hosted?.boundJoin?.join ?? hostedJoin(hosted);
 }
 
@@ -602,6 +602,18 @@ function isHFrameWord(unit: Unit | undefined): boolean {
   return isAsOfOverlay(word) || wordFrames(unit.unit, undefined, NO_BLANKS).length > 0;
 }
 
+/** An aside (`th(…)`): a remark apart from the sentence, so it is no occasion and ends no run of them (spans.md#asides-th). */
+export function isAside(word: LexWord): boolean {
+  return word.family.kind === "writingSpan" && word.family.bracket === "(";
+}
+
+/** Where the last unit before `k` that is no aside stands, or -1. */
+export function unitBefore(units: readonly Unit[], k: number): number {
+  let at = k - 1;
+  for (let unit = units[at]; unit?.kind === ROLE.adverb && isAside(unit.unit.word); unit = units[at]) at--;
+  return at;
+}
+
 /**
  * The `/h/` restrictors right after an `/h/` frame word or one with no lexicon root: no occasion list, since that
  * word ends the run before it starts (`helam hual`, FORMER over *always*; `hrawul hual`, *barely* and *always*), so the
@@ -609,7 +621,7 @@ function isHFrameWord(unit: Unit | undefined): boolean {
  */
 export function unlistedAfterFrameWord(units: readonly Unit[]): LexWord[] {
   return units.flatMap((unit, k) => {
-    const before = units[k - 1];
+    const before = units[unitBefore(units, k)];
     return unit.kind === ROLE.adverb && isHRestrictor(unit) && !isHRestrictor(before) && isHFrameWord(before) ? [unit.unit.word] : [];
   });
 }
@@ -623,7 +635,7 @@ function isHRestrictor(unit: Unit | undefined): boolean {
  * Each `/h/` restrictor's occasion list: the unbroken run of occasion words on `/h/` right before it, which it ends the
  * way a join word ends a list (restrictors.md#only-when-never-hal). A word of another role, an earlier restrictor, or an
  * `/h/` frame word (`isHFrameWord`: FORMER, RESIDUE, an as-of word, *barely* …) ends the run: that word keeps its own reading and
- * pairs with the restrictor by text order (residue-and-former.md#former-climate). `lead` is the `/h/` word a list's join
+ * pairs with the restrictor by text order (residue-and-former.md#former-climate). An aside in the run is passed over. `lead` is the `/h/` word a list's join
  * shares right before the units (a verb list's shared units, `… val herulal hal`), which starts the first unit's run
  * as any unit before it would (enforce-structure.ts `enforceListRestrictors`).
  */
@@ -633,7 +645,7 @@ export function restrictorOccasions(units: readonly Unit[], lead?: HUnit): Map<L
   run.forEach((unit, k) => {
     if (unit.kind !== ROLE.adverb || !isHRestrictor(unit)) return;
     const list: LexWord[] = [];
-    for (let j = k - 1; j >= 0; j--) {
+    for (let j = unitBefore(run, k); j >= 0; j = unitBefore(run, j)) {
       const before = run[j];
       if (before?.kind !== ROLE.adverb || before.unit.word.pos !== ROLE.adverb || isHRestrictor(before)) break;
       if (isHFrameWord(before)) break;
@@ -861,7 +873,7 @@ function islandsIn(clause: Clause): Clause[] {
   const walk = (value: unknown): void => {
     if (value === null || typeof value !== "object" || seen.has(value) || isWord(value)) return;
     seen.add(value);
-    const node = value as { kind?: unknown; island?: IslandUnit; itemUnits?: { verb: LexWord; units: Unit[] }[] };
+    const node = value as { kind?: unknown; island?: IslandUnit; itemUnits?: { verb: VpItem; units: Unit[] }[] };
     if (node.kind === "island" && node.island) {
       seen.add(node.island);
       out.push(node.island);

@@ -34,7 +34,7 @@ Page shape read by code:
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #joins-on-verbs-and-stances: 1 grammar row cite (src/grammar/)
-- #vp-clause-forms: 9 construction homes, 1 rejection, 2 interpreter classes, 149 grammar row cites (src/grammar/)
+- #vp-clause-forms: 9 construction homes, 2 rejections, 2 interpreter classes, 151 grammar row cites (src/grammar/)
 - #stance-joins: 3 construction homes, 32 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #stance-join-before-barl: 1 construction home, 13 grammar row cites (src/grammar/)
 - #standalone-stance-joins: 1 construction home, 10 interpreter classes, 10 frame keys, 13 pair-table rules, 46 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
@@ -53,8 +53,9 @@ The join vowels and endings from [joins](/joins) also join verbs (`/v/`), whole 
 <a id="ending-senses-clause-joins"></a>
 <!-- Agent summary: a join word for verbs starts `v`{data-form=form.roleLetter.verb} and closes its list on the right (`zazozon vowurol veruvol val.`); one for whole clauses starts `x`{data-form=form.roleLetter.joiner} and goes between the clauses (`zazozon vowurol xan zalazun veruvol.`); `th`{data-form=form.roleLetter.stance} joins stance words. Vowel and ending keep their phrase-list meanings: `val` listed acts only, `vam` and possibly more, `var` an act not named; `vol` rank = earlier act preferred (would rather walk than run); `vaol` = steps in order, the first item is the start; `vel` exactly one; `vul` neither. A two-vowel join takes no `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} under `/v/` or `/x/`; a two-vowel `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} exists only on a stance join, in a question. Items: an item = a verb + its words and ends at its verb; a word before a verb belongs to that verb (a verb's head side is before it, joins#right-close); an `/h/`, `/d/` or `/b/` word, or a hook with its `/b/`, between two joined verbs → the verb after it (`zazozon vowurol dahelan vayebel val.` = walks, and sees Ahelan; `vowurol hadurom veruvol val` = hastily is on run). The first item starts at the subject, or at the start of the clause with no subject. SHARED (every verb takes it; the words that could go with one verb, list-structure#a-word-for-the-whole-list) = after the join (`/d/` object, recipient `/b/`, `/h/` adverb: `zazozon vugudol vozedal val dabedal.`; the join counts as the verb, so a recipient right after it is in its usual place) or before the subject (scene-setting words; a shared object when the verbs should come last: `dabedal zazozon vugudol vozedal val.`). A verb with its own object takes no shared object, and one with its own recipient no shared recipient; put the second object in its own verb's item (`dabedal vugudol daledel vozedal val`). A `/th/` stance word and an intention adverb are never item words; a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after an `/h/`, `/ɡ/` or `/th/` word still completes that word. No subject + shared object: the statement starts with its verbs (`vugudol vozedal val dabedal`) = the default order of a command → name the subject when the act could be misheard. `/x/`: nothing SHARED after it, each clause carries its own words; all clauses share one speech act, any `/y/` word before the first clause only; `xaol` = steps whose order is part of the message, standalone `xaol` = any order; `xan` = what happened next; `xuon` = the later clause happened first; standalone `xal` = nothing happened, `xam.` = nothing happened, as far as I know. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vp-clause-forms | rows 1d2b8be70c86 | prose d96c5fe1cf82 | confirmed by agent 2026-12-24, prose unchanged
-rows: 10 (src/grammar/joins/verbs.ts)
+stamp: #vp-clause-forms | rows 72e74ba94232 | prose 75d75d386acf | confirmed by agent 2026-12-29, prose changed
+rows: 11 (src/grammar/joins/verbs.ts)
+form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row sentence.vpCoordPart.vpItemUnit | placement | allowed
   template: [list] items:d|b|h+ verb:v
   reads: structure | key unit:vp
@@ -117,6 +118,12 @@ row verbSharedOwn | placement | closed | rejects verbSharedOwn
   accept: dabedal vugudol daledel vozedal val.
   teach: dabedal vugudol daledel vozedal val. ; dabedal zazozon vugudol vozedal val.
   reject: dabedal vugudol vozedal val daledel.
+row verbJoinApart | predicate | allowed | rejects verbJoinApart
+  slot: d|b|h|th|g ; v {parser.JOIN_SERIES}
+  predicate: enforceOnePerRole (kept as code)
+  accept: zazozon vowurol veruvol val.
+  teach: zazozon vowurol veruvol val.
+  reject: zazozon vowurol veruvol thomam val.
 -->
 
 English joins acts with *and* or *or*: *Azozon walks and runs*. Ageben joins them with the join words you already use on a phrase list. A join word that starts with `v`{data-form=form.roleLetter.verb} goes after the verbs it joins, and one that starts with `x`{data-form=form.roleLetter.joiner} goes between whole clauses, as `xam` did in [Joins](/joins#clause-joins). With a `/v/` join, one clause holds several acts by one subject, and where you put each object or adverb says which verbs it goes with.

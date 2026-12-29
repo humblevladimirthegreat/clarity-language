@@ -311,7 +311,7 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
       "zual gwedanam vezuvel.",
       "zual gwudanam blayan vezuvel.",
       "zual gwubezuyol vezuvel.",
-      "zual gwedanam blayan vezuvel thohem guzemel.",
+      "zual gwedanam blayan vezuvel thohem bluzemel.",
     ]) {
       assert.deepEqual(left(text), ["noRow joinSeries:everythingBut"], text);
     }

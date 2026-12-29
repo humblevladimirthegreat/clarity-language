@@ -10,6 +10,7 @@ import { detailsAt, hostedOf, unit, type DetailContext, type PlacedDetails } fro
 import { detailEntry } from "./entries.js";
 import { joinRelationGloss } from "../interpret/read.js";
 import { frontLeaf } from "../forms/leaf-front.js";
+import { builtLeaf } from "./built.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -30,14 +31,16 @@ export function relationDetail(detail: MeaningDetail, out: PlacedDetails, contex
   const gloss = detail.values["job"] ? joinRelationGloss(detail.values["job"], ROLE.adverb) : detail.values["gloss"];
   if (!gloss) throw noRule(`${detail.key} with no gloss`);
   if (detail.details?.length) throw noRule(`${detail.key} with its own detail`);
+  // A label reach on the word is written back after its gloss (`h-in-exchange-for-th-episode`, label-seams.md#reach-vowels).
+  const word = detail.values["built"] ? builtLeaf(detail.values, ROLE.adverb, gloss) : frontLeaf(ROLE.adverb, gloss);
   // A join-relation with no `/b/` word leaves the extra thing unstated (join-relations.md: `zazozon han vowurol.`):
   // its `/h/` word alone. So does a hosted relation after a joined subject, whose model is the other members
-  // (relations.md#likeness: "Every hosted relation follows this rule."; the reader's role `distribute`).
+  // (relations.md#likeness: "Every hosted relation except a hinge follows this rule."; the reader's role `distribute`).
   if ((detail.key === "lexReading:joinRelation" || detail.values["role"] === "distribute") && !detail.hosted && !detail.content && !detail.frames?.length) {
-    place.push(frontLeaf(ROLE.adverb, gloss));
+    place.push(word);
     return true;
   }
-  place.push(unit([frontLeaf(ROLE.adverb, gloss), context.landmark(hostedOf(detail))]));
+  place.push(unit([word, context.landmark(hostedOf(detail))]));
   return true;
 }
 

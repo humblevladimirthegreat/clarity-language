@@ -11,13 +11,13 @@ import { defaultFormInventory, type FormInventory } from "../forms/inventory.js"
 import { wholeStem, roleLetterWord } from "../forms/word-reads.js";
 import { frontSpelling, HOSTED } from "../forms/leaf-front.js";
 import { actWord, isDigitless, joinHook } from "./series.js";
-import { isGreeting, isSharedAdjectivePackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
+import { isGreeting, isSharedAdjectivePackage, joinParts, taggedItems, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
 import { isGenitiveHookWord } from "./hook-jobs.js";
 import { closedDerived } from "../closed-roots.js";
 import { pronounRoot } from "./pronoun-parts.js";
 import { isAsOfOverlay, isStandIn, type ClassifyTables } from "./classify.js";
-import { clauseScopes, hingeSense, hostedJoin, hostedShared, isBareEdge, turnEnded } from "./scope.js";
+import { clauseScopes, hingeSense, hostedListJoin, hostedShared, isAside, isBareEdge, turnEnded } from "./scope.js";
 import { carriedFrames } from "./carry.js";
 import { crosses } from "./boundaries.js";
 import { type EndEvent, endsAt, type SlotId, SLOT_IDS, slotEnd, slotRow } from "./discourse-slots.js";
@@ -49,8 +49,11 @@ export type Filler = { words: LexWord[]; join?: LexWord | undefined; unnamed?: t
 /** One predicate and the participants a role pointer can read from its clause (pronouns.md#role-pointers). */
 export type Anchor = { predicate: LexWord; fillers: Partial<Record<RolePart, Filler>> };
 
-/** An open clause: its own anchor (absent with no predicate) and how many anchors came before it. */
-export type OpenClause = { anchor?: Anchor | undefined; before: number };
+/**
+ * An open clause: its own anchor (absent with no predicate), in a question the same with its blanks as fillers
+ * (`withBlanks`, for a self pointer), and how many anchors came before it.
+ */
+export type OpenClause = { anchor?: Anchor | undefined; withBlanks?: Anchor | undefined; before: number; pairs: AsOfPair[] };
 
 /**
  * A tag's holder (tag-pronouns.md#naming-with-a-tag): `word`, the phrase it was assigned to (or the tag word itself for a
@@ -73,8 +76,12 @@ type Topic = { word: LexWord; key: string };
  */
 type Landmark = { word: LexWord; time: boolean; vowels?: VowelJob | undefined };
 
-/** An as-of pair (as-of.md#as-of): its introducing word (`henam`, `hunom`) and the `/b/` snapshot right after it. */
-type AsOfPair = { word: LexWord; snapshot?: LexWord | undefined };
+/**
+ * An as-of pair (as-of.md#as-of): its introducing word (`henam`, `hunom`) and the `/b/` snapshot right after it.
+ * `open` while the walk is in the pair's own clause, or in the sentence that is its snapshot (`henam blarl …`), where a
+ * resume takes the pair of its letter before it, `before`.
+ */
+type AsOfPair = { word: LexWord; snapshot?: LexWord | undefined; open?: boolean; before?: AsOfPair | undefined };
 
 /**
  * The state the resolver carries through a conversation's walk: what is in play to point back to, the open clauses,
@@ -117,6 +124,8 @@ export type Ctx = {
   tags: Map<TagVowel, TagBinding>;
   /** Head of the noun package the walk is in: a tag **-l** riding on the package names it. */
   packageHead?: LexWord;
+  /** A tag on an item of a list that fills a hosted `/b/` slot, and that item. */
+  itemTags: Map<LexWord, LexWord>;
   /** A tag after a closed fence, and the group it names. */
   groupTags: Map<LexWord, GroupTag>;
   /** The live bound-tag reach, if any (universals-domains.md#bound-tags). */
@@ -516,7 +525,7 @@ type GroupTag = { join: LexWord; words: LexWord[] };
 function assignTag(ctx: Ctx, word: TagWord, slot: WordSlot | undefined): void {
   const vowel = word.family.vowels[0]!;
   const group = slot === "groupTag" ? ctx.groupTags.get(word) : undefined;
-  const named = slot === "tag" ? ctx.packageHead : group?.join;
+  const named = slot === "tag" ? (ctx.itemTags.get(word) ?? ctx.packageHead) : group?.join;
   // A tag that a fence bound and that is still live is not assigned again (enforce rejects it).
   if (ctx.reach?.bound.has(vowel)) {
     ctx.anaphors.push({ pronoun: word, kind: "tag", boundRebind: true, ...(named ? { antecedent: named } : {}) });
@@ -581,10 +590,6 @@ function endReach(reach: BoundReach, tags: Map<TagVowel, TagBinding>, expired: S
  */
 export type AsideContext = Pick<Ctx, "antecedents" | "landmarks" | "asOf" | "anchors" | "turns" | "referents" | "tags" | "expired" | "reach" | "topic" | "linkerReturns">;
 
-function isAside(word: LexWord): boolean {
-  return word.family.kind === "writingSpan" && word.family.bracket === "(";
-}
-
 /**
  * Note an aside's context. A bound reach passes only where the `aside` row's `boundTag` cell says so;
  * where it blocks, the aside sees the tags as they are once the reach ends. The topic passes
@@ -602,7 +607,7 @@ function noteAside(ctx: Ctx, word: LexWord): void {
     antecedents: [...ctx.antecedents],
     linkerReturns: new Set(ctx.linkerReturns),
     landmarks: [...ctx.landmarks],
-    asOf: new Map(ctx.asOf),
+    asOf: new Map([...ctx.asOf].map(([letter, pair]) => [letter, { ...pair, open: false }])),
     anchors: copyAnchors(ctx.anchors),
     turns: [...ctx.turns],
     referents: new Map(ctx.referents),
@@ -838,22 +843,29 @@ function bindLandmark(ctx: Ctx, word: LexWord): void {
 
 /**
  * An as-of word: one on `-m` (`henam`, `hunom`) is a pair, the latest of its letter, whose snapshot is its bound `/b/`;
- * one on `-r` (`henar`, `hunor`) resumes the latest pair of its letter, ledger or bookmark, in any earlier sentence,
+ * one on `-r` (`henar`, `hunor`) resumes the latest pair of its letter, ledger or bookmark, in any earlier clause,
  * until a new pair of that letter or a goodbye (the slot `asOfResume`).
  */
 function considerAsOf(ctx: Ctx, word: LexWord): void {
   const letter = word.pos;
   if (!letter) return;
   if (word.ending === ENDING.abstract) {
-    const pair: AsOfPair = { word };
+    const pair: AsOfPair = { word, open: true, before: ctx.asOf.get(letter) };
+    ctx.clauses.at(-1)?.pairs.push(pair);
     ctx.asOf.set(letter, pair);
     ctx.asOfOpen = pair;
     return;
   }
   if (word.ending !== ENDING.resume) return;
-  const pair = ctx.asOf.get(letter);
+  let pair = ctx.asOf.get(letter);
+  while (pair?.open) pair = pair.before;
   const antecedent = pair?.snapshot ?? pair?.word;
   ctx.anaphors.push({ pronoun: word, kind: "asOf", ...(antecedent ? { antecedent } : {}) });
+}
+
+/** The pairs a clause introduced are in play from its end on, and in its dependent sentence too, apart from the one that sentence dates (`dated`). */
+function closeAsOf(pairs: readonly AsOfPair[], dated?: LexWord): void {
+  for (const pair of pairs) if (!dated || pair.snapshot !== dated) pair.open = false;
 }
 
 /** The snapshot of the pair just introduced: the word right after its as-of word, when it fills the bound `/b/`. */
@@ -891,7 +903,10 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       if (isAside(word)) noteAside(ctx, word);
       if ((word.at ?? -1) >= (ctx.lastWord?.at ?? -1)) ctx.lastWord = word;
       if (slot === "boundJoinClose" || slot === "joinModifier" || slot === "factor") return;
-      if (slot === "orodo") ctx.standIn = word;
+      if (slot === "orodo") {
+        ctx.standIn = word;
+        closeAsOf(ctx.clauses.at(-1)?.pairs ?? [], word);
+      }
       if (slot === "linker" || slot === "joinAfterLinker") {
         if (isConsequenceLinker(word, ctx.inventory)) {
           ctx.pendingConsequence = true;
@@ -910,6 +925,8 @@ export function resolveVisitor(ctx: Ctx): Visitor {
     },
     enter(node) {
       if (node.kind === "npPackage") ctx.packageHead = node.pkg.head;
+      if (node.kind === "hUnit") for (const { word, tag } of taggedItems(node.unit.hosted)) ctx.itemTags.set(tag, word);
+      if (node.kind === "adjectivePackage") for (const { word, tag } of taggedItems(node.pkg.hosted)) ctx.itemTags.set(tag, word);
       if (node.kind === "np") {
         const heads: LexWord[] = [];
         for (const part of node.coord.parts) {
@@ -934,13 +951,14 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       if (node.kind === "island") noteRangeBlanks(ctx, node.island.units);
       if (node.kind === "vp") for (const units of vpUnitLists(node.coord)) noteRangeBlanks(ctx, units);
       if (node.kind === "clause") {
-        const anchor = anchorOf(node.clause, ctx.question || inWhether(ctx));
+        const asked = ctx.question || inWhether(ctx);
+        const anchor = anchorOf(node.clause, asked);
         if (anchor && ctx.pendingConsequence) {
           const prev = ctx.anchors.at(-1);
           if (prev) prev.fillers.joiner = { words: [anchor.predicate] };
           ctx.pendingConsequence = false;
         }
-        ctx.clauses.push({ anchor, before: ctx.anchors.length });
+        ctx.clauses.push({ anchor, withBlanks: asked ? anchorOf(node.clause, false) : undefined, before: ctx.anchors.length, pairs: [] });
         if (anchor) ctx.anchors.push(anchor);
       }
       if (node.kind === "utterance") {
@@ -959,7 +977,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       }
     },
     exit(node) {
-      if (node.kind === "clause") ctx.clauses.pop();
+      if (node.kind === "clause") closeAsOf(ctx.clauses.pop()?.pairs ?? []);
       if (node.kind === "body") {
         closeSentence(ctx);
         if (ctx.currentTurn?.head) ctx.turns.push({ head: ctx.currentTurn.head });
@@ -968,11 +986,11 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       if (node.kind === "shared" && node.join) {
         ctx.shared.push({ join: node.join, role: classifySharedRole(node.join, node.item, ctx.inventory), shared: node.item });
       }
-      // A join word a hinge or a relation hosts (`herom blual gazurom`) is the list it is in a role, so the count and the
-      // plain adjectives after it are its shared words, read by its series as a role phrase's are (`hostedShared`, scope.ts).
+      // A list a hinge or a relation hosts (`herom blual gazurom`) reads as it does in a role, so the count and the plain
+      // adjectives after its join are its shared words, read by its series as a role phrase's are (`hostedShared`, scope.ts).
       if (node.kind === "hUnit" || node.kind === "adjectivePackage") {
         const hosted = node.kind === "hUnit" ? node.unit.hosted : node.pkg.hosted;
-        const join = hostedJoin(hosted);
+        const join = hostedListJoin(hosted);
         if (hosted && join) for (const item of hostedShared(hosted)) ctx.shared.push({ join, role: classifySharedRole(join, item, ctx.inventory), shared: item });
       }
       if (node.kind === "utterance") {
@@ -1010,6 +1028,7 @@ function buildResolve(
     rangeBlanks: new Map(),
     named: new Set(),
     tags: new Map(seed?.tags),
+    itemTags: new Map(),
     groupTags: new Map(),
     ...(seed?.reach ? { reach: copyReach(seed.reach) } : {}),
     expired: new Set(seed?.expired),

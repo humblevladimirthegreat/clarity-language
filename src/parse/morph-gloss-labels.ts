@@ -501,6 +501,17 @@ function digitlessLabel(stem: NumberStem, pos: Pos | undefined): string | null {
   return null;
 }
 
+/**
+ * A hyperbole whose mantissa is a run of thousands groups (special-values.md#hyperbole, digitless-exponents.md#group-separator):
+ * `g+1,234e` is `1,234-gazillion`, as `g+1234e` is `1234-gazillion`. Null for a rank, whose comma opens a place within a
+ * place (`g#2,3e`), and for a group with an exponent, a percent or a code of its own.
+ */
+function groupedHyperboleLabel(stem: NumberStem, exp: string | undefined): string | null {
+  if (stem.groups.length < 2 || (exp !== "e" && exp !== "e-") || (stem.marker !== "+" && stem.marker !== "-")) return null;
+  if (stem.groups.some((g) => g.mantissa === undefined || g.exponentDigits || g.exponentSign || g.percent || g.code)) return null;
+  return hyperboleLabel(stem.marker, stem.groups.map(formatNumberGroup).join(","), exp === "e-") ?? null;
+}
+
 /** One plain mantissa group: a spelled cardinal or ordinal by marker; null when the stem is not one or its marker spells none. */
 function simpleMantissaLabel(stem: NumberStem, exp: string | undefined, pos: Pos | undefined): string | null {
   const first = stem.groups[0];
@@ -570,7 +581,7 @@ export function numberLabel(stem: NumberStem, pos: Pos | undefined): string {
   // A calendar date keeps its `#`, so it never reads as a clock time (digit-strings.md#time: `h_#9` vs `h_9`).
   if (stem.calendarOrdinal) return `_#${stem.groups.map(formatNumberGroup).filter(Boolean).join(",")}`;
 
-  return simpleMantissaLabel(stem, exp, pos) ?? markedBodyLabel(stem, exp, pos);
+  return simpleMantissaLabel(stem, exp, pos) ?? groupedHyperboleLabel(stem, exp) ?? markedBodyLabel(stem, exp, pos);
 }
 
 type XFamily = Extract<LexWord["family"], { kind: "x" }>;

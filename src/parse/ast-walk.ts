@@ -27,6 +27,7 @@ import type {
   Unit,
   Utterance,
   VpCoord,
+  VpItem,
 } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 
@@ -183,6 +184,15 @@ export function islandClauseGroup(units: readonly Unit[]): ClauseCoord | undefin
   return unit?.kind === "clauseCoord" && unit.coord.first && rest.length === 0 ? unit.coord : undefined;
 }
 
+/** The slot an island fills: its one phrase's (`{ hogugem dodozel }` fills `/d/`), or none for a `/ɡ/` stack and a clause group. */
+export function islandSlot(island: IslandUnit): NpCoord["level"] | typeof ROLE.verb | undefined {
+  for (const unit of island.units) {
+    if (unit.kind === "np") return unit.coord.level;
+    if (unit.kind === "vp") return ROLE.verb;
+  }
+  return undefined;
+}
+
 /** The clause group a clause is, when its one unit is an island that holds one (`… xol { B xel C }`): a right group. */
 export function clauseIslandGroup(clause: Clause): ClauseCoord | undefined {
   const [unit, ...rest] = clause.units;
@@ -290,14 +300,23 @@ export function visitUnit(unit: Unit, v: Visitor): void {
   }
 }
 
+/** The items of a list that fills a hosted `/b/` slot, each with the tag that names it. */
+export function taggedItems(hosted: Hosted | undefined): { word: LexWord; tag: LexWord }[] {
+  const join = hosted?.boundJoin;
+  if (!join) return [];
+  return [{ word: hosted.bound, tag: join.firstTag }, ...join.members].flatMap(({ word, tag }) => (tag ? [{ word, tag }] : []));
+}
+
 /** A host's hosted `/b/` slot: the `/b/`, a join filling it, a measure amount, then the landmark's adjectives. */
 function visitHosted(hosted: Hosted | undefined, v: Visitor): void {
   if (!hosted) return;
   v.word?.(hosted.bound, "bound");
   for (const adj of hosted.boundJoin?.firstAdjs ?? []) visitAdjectivePackage(adj, v);
+  if (hosted.boundJoin?.firstTag) v.word?.(hosted.boundJoin.firstTag, "tag");
   for (const member of hosted.boundJoin?.members ?? []) {
     v.word?.(member.word, "boundMember");
     for (const adj of member.adjs ?? []) visitAdjectivePackage(adj, v);
+    if (member.tag) v.word?.(member.tag, "tag");
   }
   if (hosted.boundJoin) v.word?.(hosted.boundJoin.join, "boundJoinClose");
   if (hosted.amount) v.word?.(hosted.amount, "boundAmount");
@@ -412,6 +431,21 @@ export function joinParts(units: Unit[]): { items: number; join?: LexWord; joinM
   );
 }
 
+/** An item of a verb list that is a scope island, and no verb of its own. */
+export function isIslandItem(item: VpItem): item is Exclude<VpItem, LexWord> {
+  return "island" in item;
+}
+
+/** The verbs one item of a verb list names: its own, or the ones inside its island. */
+export function itemVerbs(item: VpItem): LexWord[] {
+  return isIslandItem(item) ? item.island.units.flatMap((unit) => (unit.kind === "vp" ? verbsOf(unit.coord) : [])) : [item];
+}
+
+/** The verbs a verb list names, in spoken order, the ones inside an island among them. */
+export function verbsOf(coord: VpCoord): LexWord[] {
+  return coord.parts.flatMap((part) => part.items.flatMap(itemVerbs));
+}
+
 /** A verb list's own unit lists: each item's words before its verb, and the words every verb shares after the join. */
 export function vpUnitLists(coord: VpCoord): Unit[][] {
   return coord.parts.flatMap((part) => [...(part.itemUnits ?? []).map((e) => e.units), ...(part.sharedUnits ? [part.sharedUnits] : [])]);
@@ -423,7 +457,8 @@ function visitVp(coord: VpCoord, v: Visitor): void {
   coord.parts.forEach((part, index) => {
     for (const item of part.items) {
       for (const unit of part.itemUnits?.find((e) => e.verb === item)?.units ?? []) visitUnit(unit, v);
-      v.word?.(item, "item");
+      if (isIslandItem(item)) visitIsland(item.island, v);
+      else v.word?.(item, "item");
     }
     for (const verb of part.hostedVerbs ?? []) v.word?.(verb.hosted.bound, "hostedBound");
     for (const mod of part.joinModifiers ?? []) v.word?.(mod, "joinModifier");

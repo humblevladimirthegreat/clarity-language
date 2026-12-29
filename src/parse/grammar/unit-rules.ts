@@ -221,6 +221,8 @@ function unitKinds(p: GrammarParser): {
       ...lists("First"),
       ...lists("Free"),
       { ...unit, rule: r.run, state: "start" as const, end: "closed" as const },
+      { ...unit, rule: r.floatRunOpen, state: ROLE.adverb, end: "open" as const },
+      { ...unit, rule: r.floatRunClosed, state: ROLE.adverb, end: "closed" as const },
       { ...unit, rule: r.nounTagged, state: level, end: "closed" as const },
       { ...unit, rule: r.noun, state: level, end: "open" as const },
       { ...unit, rule: r.tag, state: level, end: "open" as const, free: "never" as const },
@@ -236,6 +238,7 @@ function unitKinds(p: GrammarParser): {
     ...np(ROLE.extraNoun),
     { rule: p.vpCoord, label: "vpCoord", state: ROLE.verb, end: "closed", kind: ROLE.verb },
     { rule: p.vpVerb, label: "vpCoord", state: ROLE.verb, end: "closed", kind: ROLE.verb },
+    { rule: p.vpRun, label: "vpCoord", state: "start", end: "closed", kind: ROLE.verb },
     // A speech-act verb whose sentence follows ends the main clause, so the chain goes on as at the start.
     { rule: p.vpStandIn, label: "vpCoord", state: "start", end: "closed", kind: ROLE.verb },
     { rule: p.adjectiveCoord, label: "adjectiveCoord", state: ROLE.adjective, end: "closed", kind: ROLE.adjective, after: ["closed"] },

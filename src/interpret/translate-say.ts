@@ -362,7 +362,7 @@ function zoneGrounds(tr: Translator, reading: Reading, channel: Frame, zone: str
  * Answer, Ending[, to(X)])` with the say word's wrap, its `Who` the say word's `bl-` party. A plan with no holder is the
  * turn speaker's. R4b decision 3: a want or a decision is `want(H)` / `decision(H)`, as a plan. R4a-6, R4b-10, R4b-11
  * (contrary-to.md#contrary-to-holder, #channel-zone): a holder after `uom` names `H` (Holders row 3), on its channel
- * alone `channel(Gloss, H)`; a channel with no holder is the turn speaker's. The holder's own channel before an
+ * or MAY alone `channel(Gloss, H)`; a channel with no holder is the turn speaker's. The holder's own channel before an
  * intention is used with no term. The stance's hosted word: a zone channel's grounds after `blarl` (`zoneGrounds`), and a
  * channel's or PLAN's source, offset or date (row 93, `channelFacts`), written as without `uom`.
  */
@@ -373,7 +373,8 @@ export function zoneOf(tr: Translator, reading: Reading, frame: Frame, ctx: Ctx)
   const rest = holder ? inner.slice(1) : inner;
   if (rest.length > 1 || (!holder && !rest.length)) return bad;
   const f = rest[0];
-  const host = holder?.inner?.length === 1 && holder.inner[0]!.key === "overlay:evidential:stance" ? holder.inner[0] : undefined;
+  const seam = holder?.inner?.length === 1 ? holder.inner[0]! : undefined;
+  const host = seam && (seam.key === "overlay:evidential:stance" || seam.key === "overlay:may:stance") ? seam : undefined;
   // Hope after `uom` (`theguyom`, the parser's only speaker attitude there) is written as an intention is: `hope(Who)`.
   const intention = f ? (ZONE_INTENTIONS[f.key] ?? (f.key === "slot:stance" && f.words.length === 1 && isZoneHope(f.words[0]!) ? "hope" : undefined)) : undefined;
   const channel = f ? (f.key === "overlay:evidential:stance" && !f.holderHost ? f : undefined) : host;

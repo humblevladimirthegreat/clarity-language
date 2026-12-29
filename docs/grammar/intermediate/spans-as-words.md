@@ -28,7 +28,7 @@ Sections named by data:
 - #mention: 1 construction home, 2 overlay rows, 3 interpreter classes, 59 grammar row cites (src/grammar/)
 - #span-noun: 50 grammar row cites (src/grammar/)
 - #gl-spans: 15 grammar row cites (src/grammar/)
-- #one-of-a-title: 1 construction home, 15 grammar row cites (src/grammar/)
+- #one-of-a-title: 1 construction home, 16 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- spans-as-words.md
 -->
 
@@ -236,12 +236,18 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 ### One of a title (`^@`) {#one-of-a-title}
 <!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} ending; like `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} it brings a new thing into the conversation. Two-row table: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`dazozon`) ↔ `@`, `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} (`dazozoln`) ↔ `^@`. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #one-of-a-title | rows 0e547d851916 | prose bef500cfd659 | first stamp by agent 2026-12-12
-rows: 1 (src/grammar/spans/words.ts)
+stamp: #one-of-a-title | rows 294b800fbae7 | prose 837fd7f95d62 | confirmed by agent 2026-12-28, prose changed
+rows: 2 (src/grammar/spans/words.ts)
 row span.mark.^@ | word | allowed
   also cites: proper-names.md#name-instance--ln
   accept: zalazun d^@<iPhone> vayebel.
   teach: zalazun d^@<iPhone> vayebel.
+row reserved.spanMarkOrder | word | open
+  shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y hosted:l?))? before:@|~* instance:^@ after:^@|@* approximate:~ span:…
+  note: `~` goes before `^@`, never after it.
+  advice: Write `d~^@[…]` for `d^@~[…]`.
+  accept: zalazun varuyol d~^@[onuren alazun].
+  reject: zalazun varuyol d^@~[onuren alazun].
 -->
 
 A span with `@` names the work or product itself: <code>d@&lt;iPhone&gt;</code> is the iPhone as a product. For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead. It is the span's form of the [`-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance}](proper-names.md#name-instance--ln) ending, which makes a name mean one thing the name applies to, and like `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} it brings a new thing into the conversation. (cue: `^` points up to the name the thing falls under)
@@ -267,7 +273,7 @@ With `@` the sentence is about the product, and with `^@` it is about one phone:
 >
 > "Alazun sees an iPhone."
 
-A cite takes `^@` the same way, for one copy or one performance of a titled work. `~`, the mark for wording you recall only roughly, can go before `^@`, as in the last row:
+A cite takes `^@` the same way, for one copy or one performance of a titled work. `~`, the mark for wording you recall only roughly, goes before `^@`, as in the last row:
 
 | Ageben | Use | English |
 |--------|-----|---------|

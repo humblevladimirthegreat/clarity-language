@@ -16,7 +16,7 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #from-the-end-end-relative-ordinal-marker-uo: 1 construction home, 48 grammar row cites (src/grammar/)
-- #stacked-markers: 2 construction homes, 2 rejections, 97 grammar row cites (src/grammar/)
+- #stacked-markers: 2 construction homes, 2 rejections, 99 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stacked-markers.md
 -->
 
@@ -107,8 +107,8 @@ The `/v/` form is the whole verb: `zazozon vruodol.` is *Azozon comes in second 
 ### Stacked markers {#stacked-markers}
 <!-- Agent summary: two marker symbols on one number word; a stack writes the symbols of its two vowels, and the vowels are spoken `u`{data-form=form.vowelSeries.close} first. `_-` = `rue`{data-form=form.numberMarker.negativeLabel}, a digit-string label whose value is negative (`gruebal` = floor −1; `al blurahal grebal` room 1 vs `al blurahal gruebal` room −1); `+-` = `rua`{data-form=form.numberMarker.errorBound}, a symmetric error bound ±N: a `/w/` word right before the number word it bounds, a `ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus} number with digits on `/ɡ/` or `/h/` (`wruagel` = ±3; `dogozelx wruabal grazal` = five cats, give or take one; `bozerom wruabal gradol` = two meters, give or take one); it grades that word alone, with anything else after it it has no reading, and `rua`{data-form=form.numberMarker.errorBound} on `/ɡ/` is not used; a plain bound is in the figure's units, `yo`{data-form=form.numberWord.percent} (`%`) makes it a percent of the figure, `yu`{data-form=form.numberWord.percentagePoints} (`%*`) percentage points before a figure in percent or points (`wruadoyul g+40%` = 40%, give or take two points); `#-` = `ruo`{data-form=form.numberMarker.rankFromEnd}, count from the end; `_#` = `roe`{data-form=form.numberMarker.labelRank}, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao`{data-form=none} and `rae`{data-form=none} are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-markers | rows 381ec444e99f | prose 4aed9aec3b5c | confirmed by agent 2026-12-22, prose unchanged
-rows: 7 (src/grammar/numbers/roles.ts)
+stamp: #stacked-markers | rows e71ea9f08b41 | prose a13b67ad911c | confirmed by agent 2026-12-28, prose changed
+rows: 8 (src/grammar/numbers/roles.ts)
 form marker.negativeLabel / marker.errorBound | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.negativeLabel | word | allowed
   slot: root marker.negativeLabel {parser.NUMBER_FEATURE_CONSTRUCTIONS}
@@ -137,6 +137,11 @@ row number.reserved.boundOnG | word | closed | rejects boundOnG
   accept: zazozon dogozelx wruabal grazal vayebel.
   teach: zazozon dogozelx wruabal grazal vayebel.
   reject: zazozon dogozelx grazal gruabal vayebel.
+row number.errorBoundLetter | word | allowed | rejects boundOnG
+  slot: z|d|b|v|h|th|x|y family number body(markers rua)
+  accept: zazozon dogozelx wruabal grazal vayebel.
+  teach: zazozon dogozelx wruabal grazal vayebel.
+  reject: zruabal vowurol.
 row number.reserved.stackRao | word | open
   slot: family number body(markers rao)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? ((marker:rao body:…+) | (mark:~|@|=? marker:+#|#+ body:…*))
@@ -152,7 +157,7 @@ row number.reserved.stackRae | word | open
   reject: zazozon dogozelx grazal graebal vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-markers | rows 2ba259bac886 | prose 4aed9aec3b5c | confirmed by agent 2026-12-22, prose unchanged
+stamp: #stacked-markers | rows 2ba259bac886 | prose a13b67ad911c | confirmed by agent 2026-12-28, prose changed
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.reserved.labelStackReversed | word | closed
   slot: family number body(markers rue)

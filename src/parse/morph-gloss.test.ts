@@ -29,6 +29,9 @@ const LINES: [string, string][] = [
   ["zazozon dodozexohahar vayebel.", "z-Azozon | d-←dog-x-house | v-see"],
   ["zazozoxalazur vowurol.", "z-←Azozon-x-Alazun | v-walk"],
   ["zrawaxolamar vowurol.", "z-←infinity-x-love | v-walk"],
+  // an -r points back under a label reach too: a common noun or the microphone
+  ["zodozethul vowurol. zodozethur vezuvel.", "z-dog-th-episode | v-walk . z-←dog-th-episode | v-sleep"],
+  ["zuwethul vowurol. zuwethur vezuvel.", "z-microphone-th-episode | v-walk . z-←speaker-th-episode | v-sleep"],
   // a compound host keeps every root before a bid, an ability or a label reach
   ["yazozoxalazuxon.", "y-Azozon-x-Alazun-minutes"],
   ["zazozon vezuvexowuroxol. zalazun vezuvexowuroxor.", "z-Azozon | v-sleep-x-walk-unable-temporary . z-Alazun | v-←sleep-x-walk-unable-temporary"],
@@ -89,6 +92,10 @@ const LINES: [string, string][] = [
   // tells a counted hyperbole from a bare order of magnitude (special-values.md#hyperbole)
   ["zazozon dadowemx gragewal vebal.", "z-Azozon | [d-voice-x | g-three-gazillion] | v-hear"],
   ["g+1.1e", "g-1.1-gazillion"],
+  // counts it by thousands groups on either amount marker; a rank's comma opens a place, so it keeps its digits
+  ["zalazun g+1,234e.", "z-Alazun | g-1,234-gazillion"],
+  ["zalazun g~-1,234e-.", "z-Alazun | g-minus-1,234-gazillionth.about"],
+  ["zalazun g#2,3e.", "z-Alazun | g-#2,3e"],
   ["g+1e", "g-+-1e.short"],
   // keeps al / ul as including / except between numbers
   ["zragel al zrodol.", "z-three | including | z-2nd"],
@@ -202,6 +209,13 @@ const LINES: [string, string][] = [
   ["zazozon vowurol hrawul hual.", "z-Azozon | v-walk | h-+-e- | h-always"],
   // an /h/ restrictor after a /th/ word has no occasion list: *always*, not *always except* (for-a-sake.md#sake-preference)
   ["zuwen vezuyol thawethom hual.", "z-speaker | v-tell | th-relatedness-motive-for-a-while | h-always"],
+  // an aside is no occasion, on any letter, and ends no run of them (spans.md#asides-th)
+  ["zazozon vowurol w(zazozon vezuyol) hual.", "z-Azozon | v-walk | [w-ASIDE[z-Azozon | v-tell] | h-always]"],
+  ["zazozon vowurol h(zazozon vezuyol) hal.", "z-Azozon | v-walk | h-ASIDE[z-Azozon | v-tell] | h-never"],
+  ["zazozon vowurol helam h(zazozon vezuyol) hual.", "z-Azozon | v-walk | h-FORMER | h-ASIDE[z-Azozon | v-tell] | h-always"],
+  ["zazozon vowurol herulal h(zazozon vezuyol) hal.", "z-Azozon | v-walk | h-rain | h-ASIDE[z-Azozon | v-tell] | h-only-when"],
+  ["zalazun w(zazozon vezuyol) wal guzemel.", "z-Alazun | [w-ASIDE[z-Azozon | v-tell] | w-never | g-sleepy]"],
+  ["zalazun werulal w(zazozon vezuyol) wal guzemel.", "z-Alazun | [w-rain | w-ASIDE[z-Azozon | v-tell] | w-only-when | g-sleepy]"],
   // every polar particle keeps its reading (polar-inventory.md#the-six-polar-words)
   ["yoem", "y-decline-to-answer-soft"],
   ["yoer", "y-decline-to-answer-for-now"],
@@ -211,6 +225,7 @@ const LINES: [string, string][] = [
   ["zazozon vowurol. zalazun vehohel hewuhothazozor.", "z-Azozon | v-walk . z-Alazun | v-sit | h-west-th-←Azozon"],
   // emits scope island edges in morph gloss
   ["zazozon { hogugem dodozel gerulol } vayebel", "z-Azozon | SCOPE[h-possibility | [d-dog | g-red]] | v-see"],
+  ["zazozon vowurol { vehohel val } vam", "z-Azozon | [v-walk | SCOPE[v-sit | v-and] | v-and.open]"],
   // a mention is a marker word plus the span: a one-word cite or an opaque interior stays as written
   ["glegol z[odoze] gamezem", '[gl-MENTION | z-CITE["odoze"]] | g-small'],
   ["zazozon d@[onuren alazun] vegugum", "z-Azozon | d-NAME.CITE[Onuren | Alazun] | v-rejection"],
@@ -252,8 +267,18 @@ const LINES: [string, string][] = [
   // An extra-noun hook after a `/ɡ/` word's own landmark describes that landmark (extra-noun-hooks.md), in a verbless clause too.
   ["zodozel gorel blogozel al blohahal", "z-dog | [g-IDENTITY | [bl-cat | [in | bl-house]]]"],
   ["zodozel gorel blogozel al blohahal vowurol", "[z-dog | [g-IDENTITY | [bl-cat | [in | bl-house]]]] | v-walk"],
+  // A tag in a hosted list names the item before it, past its adjectives; one in `bl-` is an item (locative-relations.md).
+  ["zohel gedam blwol blwel bal", "z-door | [g-between | [bl-tag.O | bl-tag.E | b-and]]"],
+  ["zohel gedam blurahal gelazem bwol blurahal bwel bal", "z-door | [g-between | [[bl-room | g-big | b-tag.O] | [bl-room | b-tag.E] | b-and]]"],
   // Right after a hosted list's join it is each item's (list-structure.md#a-word-for-the-whole-list).
   ["zodozel gewem blodozel blogozel bal om blazozon vowurol", "[z-dog | [g-like | [bl-dog | bl-cat | b-and | [used-by | bl-Azozon]]]] | v-walk"],
+  // So is a count, an adjective or a relation word there, whatever word hosts the list; a `/ɡ/` join makes the adjectives a list of their own.
+  ["zalazun hedam bledavol blezahol bal gelazem vehohel.", "z-Alazun | [h-between | [bl-train | bl-station | b-and | g-big]] | v-sit"],
+  ["zalazun hedam bledavol blezahol bal gragel gelazem gamahum vehohel.", "z-Alazun | [h-between | [bl-train | bl-station | b-and | g-three | g-big | g-challenge]] | v-sit"],
+  ["zalazun hedam bledavol blezahol bal gewem blodozel vehohel.", "z-Alazun | [h-between | [bl-train | bl-station | b-and | [g-like | bl-dog]]] | v-sit"],
+  ["zagayul gewem blodozel blogozel bal guzemel.", "z-guard | [g-like | [bl-dog | bl-cat | b-and | g-sleepy]]"],
+  ["zazozon vowurol hewem blodozel blogozel bol garolem.", "z-Azozon | v-walk | [h-like | [bl-dog | bl-cat | b-rank/more | g-heavy]]"],
+  ["zagayul gewem blodozel blogozel bal gelazem gamahum gal.", "z-guard | [[g-like | [bl-dog | bl-cat | b-and]] | g-big | g-challenge | g-and]"],
   ["zodozel gelazem al blahaham om bluwen", "[z-dog | g-big] | [in | [bl-locality | [used-by | bl-speaker]]]"],
   // label reach glosses its seam vowel
   ["zazozon venumuthel blalazun", "z-Azozon | [v-misstate-th-pair | bl-Alazun]"],
@@ -288,7 +313,7 @@ const LINES: [string, string][] = [
   ["zazozon vezuyol darm gohevem zalazun vehohel.", "z-Azozon | v-tell | [d-that-clause.open | g-UNPICKED] | z-Alazun | v-sit"],
   ["zazozon vezuyol glohevem darm zalazun vehohel.", "z-Azozon | v-tell | [gl-UNPICKED | d-that-clause.open] | z-Alazun | v-sit"],
   // nests an earlier stance fence inside a later one
-  ["zazozon vowurol thomam thal thahum thul.", "z-Azozon | v-walk | [[th-MAY | th-and] | th-because | th-not]"],
+  ["zazozon vowurol thomam thal thugem thul.", "z-Azozon | v-walk | [[th-MAY | th-and] | th-LIVE | th-not]"],
   // glosses yul yul
   ["yul yul vozuyul.", "y-prohibition | y-prohibition | v-sneak"],
   // glosses each stacked act word on its own

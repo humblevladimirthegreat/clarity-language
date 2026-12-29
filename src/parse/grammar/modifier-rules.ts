@@ -7,6 +7,7 @@ import {
   HostedBNoun,
   HostedBNumber,
   HostedBJoined,
+  HostedBShared,
   HostedOdo,
   LateOdo,
   HList,
@@ -316,7 +317,7 @@ function barRule(p: GrammarParser, name: string, bar: TokenType) {
  * plain adjectives that describe the landmark. The adjectives are part of the host's rule, so nothing has to look
  * back to find the host. Each helper takes `k`, the base of its DSL indices (it uses `k` to `k + 9`).
  *
- * `closedTail`: a join filling the slot, then the amount; no adjective describes this `/b/`.
+ * `closedTail`: the amount after a number or after the join that fills the slot.
  */
 export function closedTail(p: GrammarParser, k: number): void {
   // A number word right after the hosted /b/ is its amount (measure phrase, e.g. a signed offset).
@@ -326,14 +327,28 @@ export function closedTail(p: GrammarParser, k: number): void {
 }
 
 /**
- * A host's `/b/`: an `open` one is a noun with no join, which the plain adjectives after it describe (so a plain
- * adjective after the host would be one more of them); a `closed` one has a join, or is a number. With `grounds`
+ * A host's `/b/`: an `open` one is a noun with no join, or a list whose join shares an adjective ({@link HostedBShared}),
+ * which the plain adjectives after it describe (so a plain adjective after the host would be one more of them); a
+ * `closed` one is a list whose join shares none, or a number. With `grounds`
  * (a `/th/` host), `barl` may follow a number: a channel's offset, then the grounds (evidentiality.md#evidence-clause).
  */
 export function landmarkHosted(p: GrammarParser, k: number, shape: "open" | "closed" | "any", grounds = false): void {
   const open = () => {
-    p.consume(k, HostedBNoun, { LABEL: "B" });
-    p.option(k, () => p.consume(k, Amount, { LABEL: "G" }));
+    p.or(k + 1, [
+      {
+        ALT: () => {
+          p.consume(k, HostedBNoun, { LABEL: "B" });
+          p.option(k, () => p.consume(k, Amount, { LABEL: "G" }));
+        },
+      },
+      {
+        ALT: () => {
+          p.consume(k + 6, HostedBShared, { LABEL: "B" });
+          p.subrule(k + 6, p.boundJoinTail);
+          closedTail(p, k + 6);
+        },
+      },
+    ]);
     trailingAdjs(p, k + 1);
   };
   if (shape === "open") {

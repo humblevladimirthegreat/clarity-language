@@ -47,6 +47,22 @@ describe("reader: one fixture per frame family", () => {
     assert.deepEqual(adj.details?.[0]?.values, { degree: "very" });
   });
 
+  it("label-seams.md#reach-vowels: a hosted `/h/` relation with a label reach is that relation, its reach a value", () => {
+    const relation = (text: string): unknown[] => {
+      const { kind, key, values, hosted } = readText(text, tables)[0]!.claim.details[0]!;
+      return [kind, key, values["gloss"], values["stanceVowel"], values["root"], hosted?.kind === "thing" && hosted.root];
+    };
+    for (const [plain, reached, name] of [["hewem", "hewethum", "likeness"], ["hewel", "hewethul", "likeness"], ["heham", "hehathum", "exchange"], ["hanem", "hanethum", "proxy"]] as const) {
+      const [kind, key, gloss] = relation(`zalazun ${plain} blazozon vowurol.`);
+      assert.equal(key, `overlay:${name}:adverb`);
+      assert.deepEqual(relation(`zalazun ${reached} blazozon vowurol.`), [kind, key, gloss, "close", undefined, "azozo"], reached);
+    }
+    // After a joined subject with no `bl-` word it is each member's to the others, as `hewem` is (relations.md#likeness).
+    assert.equal(readText("zazozon zalazun zal hewethum vowurol.", tables)[0]!.claim.details[0]!.values["role"], "distribute");
+    // A name with a reach is no relation.
+    assert.equal(relation("zalazun hewethun blazozon vowurol.")[1], "unit:adverb");
+  });
+
   it("stance and mirative: a channel and MIRATIVE commute, so no order is recorded", () => {
     const [reading] = read("th-CLUES | z-Azozon | v-walk | th-MIRATIVE");
     assert.deepEqual(families(reading!), ["stance", "mirative"]);
@@ -344,6 +360,13 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     assert.deepEqual(hosted("zazozon vowurol hewem blual gragel gazurom."), [0, [["gragel", "lexReading:number", "kind"], ["gazurom", "slot:adj", "kind"]]]);
   });
 
+  it("a tag in a hosted list names its item's term (locative-relations.md#locative-relations)", () => {
+    const reading = readText("zazozon vowurol hedam blurahal gelazem bwol blogozel bwel bal.", tables)[0]!;
+    const list = reading.claim.details[0]?.hosted;
+    assert.ok(list?.kind === "list");
+    assert.deepEqual(reading.links.filter((l) => l.key === "slot:tag").map((l) => list.members.indexOf(l.tagged!)), [0, 1]);
+  });
+
   it("a measure phrase brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
     const [measure] = placedAll("z-cost | [b-percentage-point | g-two] | v-rise");
     assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.words[0]?.pos}`), [`slot:newMember ${ROLE.subject}`]);
@@ -440,8 +463,14 @@ describe("reader: tone marks (tone-marks.md#showing-your-tone)", () => {
     assert.deepEqual([quote.kind, tone("frames" in quote ? quote.frames : undefined).values["scope"]], ["quote", "span"]);
   });
 
+  it("an island in a verb list is a reading of its own among the list's verbs (scope-islands.md#scope-islands)", () => {
+    const { verb } = read("z-Azozon | [v-walk | SCOPE[v-sit | v-and] | v-and.open]")[0]!.claim;
+    assert.ok(verb?.kind === "list" && verb.members[1]?.kind === "clause");
+    assert.deepEqual([verb.members.map((m) => m.kind), verb.members[1].reading.claim.verb?.kind], [["thing", "clause"], "list"]);
+  });
+
   it("an island's two whole-clause frames come from its scope record, not the reader (interpreter.md#reader-rules, rule 3)", () => {
-    const all = allReadings(read("z-Azozon | SCOPE[h-possibility | h-already | [z-dog | g-red]] | v-see"));
+    const all = allReadings(read("z-Azozon | SCOPE[h-possibility | h-already | [d-dog | g-red]] | v-see"));
     const island = all.find((r) => /\/i\d+$/.test(r.id))!;
     assert.deepEqual([families(island), orders(island), all.flatMap((r) => r.unread)], [["phase", "binder"], ["phase>binder rule"], []]);
   });

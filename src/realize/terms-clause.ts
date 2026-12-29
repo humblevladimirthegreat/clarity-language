@@ -14,7 +14,7 @@ import type { Ending } from "./words.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** A phrase under `SCOPE[…]`, the brackets of a phrase that is one bracketed unit dropped (`SCOPE[z-Alazun | z-and]`). */
-function scoped(gloss: string): string {
+export function scoped(gloss: string): string {
   return `SCOPE[${bracketInside(gloss) ?? gloss}]`;
 }
 

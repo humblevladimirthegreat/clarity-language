@@ -156,9 +156,12 @@ describe("attaching the hit where a word fails", () => {
     assert.ok(error instanceof WordParseError);
     assert.equal(error.shape, undefined);
   });
-  it("an -m word on a published root with no abstract takes no wordShapeMiss row", () => {
+  it("an -m word on a listed root with no abstract takes that rule's row alone, and a root no lexicon lists never does", () => {
     const shapes = (text: string) => unknownWordsWith(parseWithTables(text, tables), tables).map((word) => word.shape?.id);
-    assert.deepEqual(shapes(written("ovemem.")), [undefined]);
+    assert.deepEqual(shapes(written("ovemem.")), ["noAbstractSense"]);
+    assert.deepEqual(shapes(written("zovemem vowurol.")), ["noAbstractSense"]);
+    assert.deepEqual(shapes(written("zababaham vowurol.")), ["noAbstractSense"]);
+    assert.deepEqual(shapes(written("zorubem vowurol.")), [undefined]);
     assert.deepEqual(shapes(`${SHORT_ROOT_CITED}.`), ["reserved.hookCompound.threeLetterRoot"]);
   });
   // No form built from slot values fails the sentence grammar with no id (slot-forms.test.ts), so the failure is built here.

@@ -287,7 +287,7 @@ writingSpan
     { return makeWord(text(), { ...role, ...shapeFields([["ending", spanEnding(marks)], ["family.kind", "writingSpan"], ["family.bracket", shapeGiven(bracketed, "bracket")], ["family.payload", shapeGiven(bracketed, "payload")], ["family.marks", (marks ?? [])]]) }); }
 
 WritingMarks
-  = marks:("^@" / "@" / "~")+
+  = !(("@" / "~")* ("^@") ("^@" / "@")* ("~")) marks:("^@" / "@" / "~")+
     { return marks; }
 
 freeNumber

@@ -113,6 +113,10 @@ export const grammar = {
         { text: "zalazun theyomeyelx vudurul.", teach: true },
         { text: "zalazun theyomeyel vudurul.", teach: true },
         "zalazun theyomawan vudurul.",
+        // A hyphenated name as the holder is one word: its roots after the seam join with `x` (proper-names.md#multipart-names).
+        "zazozon theyomagebexazozon vowurol.",
+        "zazozon theyomuwexazozon vowurol.",
+        "zagebexazozon vudurul. zazozon theyomagebexazozor vowurol.",
         { text: "xazozon theyomalen zalazun vudurul.", teach: true },
         { text: "theyomeyen zalazun vudurul.", teach: true },
         { text: "zalazun theyomazozon vudurul. zalazun vezuvel.", teach: true },
@@ -233,8 +237,10 @@ export const grammar = {
       agentText: [
         { anchor: "holder.md#what-the-holder-covers", says: "Only the seven channels and MAY take a holder; their own words → a cite." },
       ],
-      accept: ["zalazun theyomazozon vudurul.", { text: "zalazun thomamazozon vudurul.", teach: true }, "zazozon thebamazozon thagom vowurol."],
+      // A dictionary compound whose letters also cut as a seam reads as itself (`ohelebora` *doorbell*, `agebexazozo`).
+      accept: ["zalazun theyomazozon vudurul.", { text: "zalazun thomamazozon vudurul.", teach: true }, "zazozon thebamazozon thagom vowurol.", "zalazun thoheleboral vudurul.", "zalazun thagebexazozon vudurul."],
       reject: [
+        { text: "zalazun thagomagebexazozon vudurul.", rejection: "holderHost" },
         { text: "zalazun thagomazozon vudurul.", rejection: "holderHost" },
         { text: "zalazun thememazozon vudurul.", rejection: "holderHost" },
       ],
@@ -525,7 +531,7 @@ export const grammar = {
   },
   claimedPages: ["holder.md"],
   claims: [
-    { cite: { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel." }, worksIn: "zazozon thebal … vezuyol.", soWorksIn: "zazozon thebalazozon … vezuyol.", fill: [{ group: "landmark" }], firstLeavesOut: ["topicUnbound", "groundsChannel", "blNoHost", "tagUnbound", "numberResumeUnbound", "channelRankOffset", "resumeSenseName"] },
+    { cite: { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel." }, worksIn: "zazozon thebal … vezuyol.", soWorksIn: "zazozon thebalazozon … vezuyol.", fill: [{ group: "landmark" }], firstLeavesOut: ["topicUnbound", "groundsChannel", "tagUnbound", "numberResumeUnbound", "channelRankOffset", "resumeSenseName"] },
     { cite: { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel." }, works: "zazozon … blogorol vezuyol.", fill: [{ group: "channel" }] },
     { cite: { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel." }, works: "zazozon … blogorol vezuyol.", fill: [{ group: "heldChannel" }] },
     { cite: { anchor: "holder.md#what-the-holder-covers", quote: "Any other `/th/` stance, such as PLAN `thagom`, takes no name joined on, so someone else's plan goes through a channel's holder (`thebamazozon thagom`)." }, refused: "zazozon …azozon vowurol.", by: "holderHost", fill: [{ group: "fixedStance", only: [{ said: "Any other", overlayKind: ["plan", "want", "decision", "clause_hinge", "notional", "residue", "former_climate", "mirative", "attempt", "stimulus", "identity", "phasal", "cause"] }] }] },
@@ -541,7 +547,7 @@ export const grammar = {
     { cite: { anchor: "holder.md#naming-a-holder", quote: "MAY itself takes no [source](evidentiality.md#source), so a name in `/b/` right after `thomam` isn't a sentence, and nothing goes in `/b/` right after a holder on MAY." }, refused: "zalazun … blahelan vudurul.", by: "hostedJob", fill: [{ set: "overlay.may", root: "mayFindOut", roles: ["stance"], plural: false }, { set: "overlay.may", root: "may", roles: ["stance"], plural: false }, { set: "overlay.may", root: "mayWhoKnows", roles: ["stance"], plural: false }] },
     { cite: { anchor: "holder.md#naming-a-holder", quote: "MAY itself takes no [source](evidentiality.md#source), so a name in `/b/` right after `thomam` isn't a sentence, and nothing goes in `/b/` right after a holder on MAY." }, refused: "zalazun …azozon blahelan vudurul.", by: "hostedJob", fill: [{ set: "overlay.may", root: "mayFindOut", roles: ["stance"], plural: false }, { set: "overlay.may", root: "may", roles: ["stance"], plural: false }, { set: "overlay.may", root: "mayWhoKnows", roles: ["stance"], plural: false }] },
     { cite: { anchor: "holder.md#naming-a-holder", quote: "MAY itself takes no [source](evidentiality.md#source), so a name in `/b/` right after `thomam` isn't a sentence, and nothing goes in `/b/` right after a holder on MAY." }, works: "zalazun thebam … vudurul.", fill: [{ group: "name", as: "hosted" }] },
-    { cite: { anchor: "holder.md#naming-a-holder", quote: "MAY itself takes no [source](evidentiality.md#source), so a name in `/b/` right after `thomam` isn't a sentence, and nothing goes in `/b/` right after a holder on MAY." }, refused: "zalazun thomamazozon … vudurul.", by: "hostedJob", fill: [{ group: "landmark" }], leftOut: ["standInHost", "blNoHost"] },
+    { cite: { anchor: "holder.md#naming-a-holder", quote: "MAY itself takes no [source](evidentiality.md#source), so a name in `/b/` right after `thomam` isn't a sentence, and nothing goes in `/b/` right after a holder on MAY." }, refused: "zalazun thomamazozon … vudurul.", by: "hostedJob", fill: [{ group: "landmark" }], leftOut: ["standInHost"] },
     { cite: { anchor: "holder.md#naming-a-holder", quote: "MAY itself takes no [source](evidentiality.md#source), so a name in `/b/` right after `thomam` isn't a sentence, and nothing goes in `/b/` right after a holder on MAY." }, refused: "zalazun thomam… blahelan vudurul.", by: "hostedJob", fill: [{ roles: [], root: "azozo", endings: ["named"], plural: false }, { roles: [], root: "alazu", endings: ["named"], plural: false }, { roles: [], root: "ahela", endings: ["named"], plural: false }] },
     { cite: { anchor: "holder.md#naming-a-holder", quote: "MAY itself takes no [source](evidentiality.md#source), so a name in `/b/` right after `thomam` isn't a sentence, and nothing goes in `/b/` right after a holder on MAY." }, refused: "zalazun thomamazozon … grugel vudurul.", by: "hostedJob", fill: [{ group: "noun", as: "hosted" }] },
     { cite: { anchor: "holder.md#naming-a-holder", quote: "MAY itself takes no [source](evidentiality.md#source), so a name in `/b/` right after `thomam` isn't a sentence, and nothing goes in `/b/` right after a holder on MAY." }, refused: "zalazun thomamazozon bl_#22,7 ….", by: "hostedJob", fill: [{ group: "verb" }] },

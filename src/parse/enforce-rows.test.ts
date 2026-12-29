@@ -834,7 +834,7 @@ describe("enforce-rows: a units predicate (enforceUnitsRow)", () => {
   };
 
   it("passes an island whose binder is an /h/ word or a join, and raises the row's rejection when the predicate does not hold", () => {
-    const binder = islandUnits("zazozon { hogugem zodozel gerulol } vayebel.");
+    const binder = islandUnits("zazozon { hogugem dodozel gerulol } vayebel.");
     assert.deepEqual(
       [binder, islandUnits("zazozon { zalazun zal } zam vowurol."), binder.filter((unit) => unit.kind !== ROLE.adverb)].map(raisedBy),
       [undefined, undefined, "islandBinder"],

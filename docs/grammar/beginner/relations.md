@@ -9,7 +9,7 @@ checkpoint:
     **`gewel`**, exchange **`heham`**, proxy **`hanem`**
   notes: >-
     Recycle clause hosted `/b/`, hooks extra-noun, and very-and-slightly **`wuhuram`** (exactly like **`wuhuram hewem`**). No *between*, no of-relations, **`blarl`** only after
-    **`hewem`**, for an event model. Not **`hahebam`**
+    **`hewem`**, for an event model. No `/h/` word on the hand root
 movedFrom:
   - from: /exactly-like.html
     note: Exactly like merged into relations.md as part of Likeness.
@@ -27,7 +27,7 @@ Page shape read by code:
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter classes, 69 grammar row cites (src/grammar/)
+- #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter classes, 71 grammar row cites (src/grammar/)
 - #exactly-like: 9 grammar row cites (src/grammar/)
 - #like-nothing-else: 1 rejection, 2 overlay rows, 13 grammar row cites (src/grammar/)
 - #exchange: 2 overlay rows, 2 interpreter classes, 7 grammar row cites (src/grammar/)
@@ -45,10 +45,10 @@ You already write *like Azozon* as a hosted pair (`hewem blazozon`): a relation 
 ### Likeness (*like*) {#likeness}
 <!-- Agent summary: *like* a model = relation word `hewem` + the model in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it (hosted pair); the event or thing is real, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word only names what it is compared to (`zazozon hewem bladozal vowurol.` = Azozon walks like a duck). Optional `/w/` word right before `hewem` grades the likeness (`zazozon welazem hewem bladozal vowurol.`). `hewem` = adverb, describes the action; on a noun the root is `gewem` (`zohahal gewem blazozon` = a house like Azozon's; `zazozon gewem bladozal.` = Azozon is like a duck). Plain `/b/` = only ever the recipient, the page's one statement, linking hooks#landmark-test (`zazozon hewem blahelan vezuyol balazun.`). Model an event → `hewem` + `blarl`, pair last, then the model event as the next sentence; the model event is not claimed. Joined subject and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → the model is the other members = *alike* (`zazozon zalazun zal gewem.`, `zazozon zalazun zal hewem vowurol.`); every hosted relation follows this. Graded likeness, *about as big as* = `wewem` + the model as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word + the `/ɡ/` adjective, all right after the noun (`zodozel wewem blohahal gelazem vowurol.`); `wewem` is a `/w/` word that hosts a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, its model; no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} model → not a sentence. After `wewem` the adjective names the scale and claims only the match, as a tie does (the dog is not claimed big). The match is the whole claim → the equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`); the sentence is about one thing and the other is only the measure → `wewem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}. Before a verb they differ: `zodozel wewem blohahal gelazem vowurol.` = only the dog walks; `zodozel zohahal zoem gelazem vowurol.` = the dog and the house both walk. Ordinary `zewel` = a mirror. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #likeness | rows d2b6b10e1653 | prose f486fa20c95f | confirmed by agent 2026-12-24, prose unchanged
-rows: 8 (src/grammar/relations/core.ts)
-form gewem / wewem = like | job like | set overlay.likeness
-form gewel = like.closed | job likeClosed | set overlay.likeness
+stamp: #likeness | rows 09c2e533a6e0 | prose 8581d7033d2c | confirmed by agent 2026-12-28, prose changed
+rows: 9 (src/grammar/relations/core.ts)
+form gewem / wewem / hewem = like | job like | set overlay.likeness
+form hewel / gewel = like.closed | job likeClosed | set overlay.likeness
 row overlay.like.adjective | word | allowed
   slot: g root like {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:adjective
@@ -89,6 +89,12 @@ row reserved.likenessIntroduceModel | partner | open | rejects likenessIntroduce
   note: With no model there is nothing to be as big as; *alike in size* would have to guess the model from context.
   advice: Put the model as a `bl-` word right after `wewem`.
   reject: zodozel wewem gelazem vowurol. (likenessIntroduceModel)
+row missingLandmark.likeness | partner | allowed | rejects missingLandmark
+  slot: h {overlay.likeness} ; g {overlay.likeness} -m
+  partner: after * [required, adjacent]
+  accept: zazozon zalazun zal hewem vowurol.
+  teach: zazozon zalazun zal hewem vowurol. ; zazozon zalazun zal gewem.
+  reject: zazozon hewem vowurol.
 row overlay.likeClosed.adjective | word | allowed
   slot: g root likeClosed {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:adjective
@@ -148,7 +154,7 @@ When the model is an event (*walks the way a duck swims*), put [`blarl`](depende
 
 As a plain noun, `zewel` is *a mirror*.
 
-When the subject is a joined list and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word follows, the model is the other members: each one resembles the others. That is English *alike* or *similar to each other*. Every hosted relation follows this rule.
+When the subject is a joined list or a plural and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word follows, the model is the other members: each one resembles the others. That is English *alike* or *similar to each other*. Every hosted relation except a hinge follows this rule.
 
 > `zazozon zalazun zal gewem.`
 >

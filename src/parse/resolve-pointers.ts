@@ -1,7 +1,7 @@
 /** Role pointers: what a role or content pointer binds among the fillers and anchors of the clauses in play (pronouns.md#role-pointers). */
 
 import type { FormInventory } from "../forms/inventory.js";
-import { isSharedHUnit, isSharedAdjectivePackage, isScaleShared } from "./ast-walk.js";
+import { isSharedHUnit, isSharedAdjectivePackage, isScaleShared, verbsOf } from "./ast-walk.js";
 import { isClauseAdverb } from "./classify.js";
 import { linkerEnglish } from "./linkers.js";
 import { type Filler, type Anchor, type Ctx, type OpenClause, isNounSlot, nameKey } from "./resolve.js";
@@ -106,7 +106,7 @@ export function anchorOf(clause: Clause, asked: boolean): Anchor | undefined {
   clause.units.forEach((unit, index) => {
     switch (unit.kind) {
       case "vp":
-        verb ??= unit.coord.parts[0]?.items[0];
+        verb ??= verbsOf(unit.coord)[0];
         return;
       case "predicate":
         gPredicate ??= { word: unit.adj.word, hosted: unit.adj.hosted };
@@ -223,12 +223,17 @@ function bindSlotContentPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, s
   pinPointer(ctx, bind, pronoun, slot, filler, anchor.predicate);
 }
 
+/** What a self pointer (`o`) reads: its own clause with the question's blanks in, since it names whoever the answer is (`yel zar dwuzor vayebel.`). */
+function ownAnchor(open: OpenClause | undefined): Anchor | undefined {
+  return open?.withBlanks ?? open?.anchor;
+}
+
 /** A `g` content pointer: an anchor's resulting state. */
 function bindStatePointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part: RolePart, pointerVowel: PointerVowel, open: OpenClause | undefined, earlier: Anchor[]): void {
   let anchor: Anchor | undefined;
   let filler: Filler | undefined;
   if (pointerVowel === VOWEL.back) {
-    anchor = open?.anchor;
+    anchor = ownAnchor(open);
     filler = anchor ? resultingState(anchor) : undefined;
   } else if (pointerVowel === VOWEL.close) {
     anchor = earlier.find((item) => !resultingState(item)) ?? earlier[0];
@@ -345,7 +350,7 @@ export function bindPointer(ctx: Ctx, pronoun: LexWord): void {
   let anchor: Anchor | undefined;
   let filler: Filler | undefined;
   if (pointerVowel === VOWEL.back) {
-    anchor = open?.anchor;
+    anchor = ownAnchor(open);
     filler = anchor?.fillers[part];
     if (filler?.words.includes(pronoun)) {
       bind.ownSlot = true;
@@ -366,6 +371,9 @@ export function bindPointer(ctx: Ctx, pronoun: LexWord): void {
   if (!anchor) return;
   if (pointerVowel !== VOWEL.close && !filler) return;
   // A new one (**-l**) copies a kind, and *something* names none (pronouns.md#a-new-one).
-  if (filler?.unnamed && pronoun.ending === ENDING.concrete) return;
+  if (filler?.unnamed && pronoun.ending === ENDING.concrete) {
+    bind.noKind = true;
+    return;
+  }
   pinPointer(ctx, bind, pronoun, part, filler, anchor.predicate);
 }

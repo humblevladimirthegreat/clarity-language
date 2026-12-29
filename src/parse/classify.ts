@@ -593,9 +593,9 @@ export function isBarStance(word: LexWord, tables: ClassifyTables): boolean {
 const ZONE_OVERLAY_KINDS = new Set(["evidential", "plan", "decision", "want"]);
 
 /**
- * A `/th/` word or clause adverb that can be the zone of `uom` *contrary to*: a channel (or a holder on one), PLAN,
- * DECISION, WANT, a say word's no or requirement, or hope (`theguyom`, the one speaker attitude taught there). Sakes,
- * a say word's yes or *their call*, hinges, MAY, NOTIONAL, MIRATIVE, RESIDUE, FORMER, CAUSE, ATTEMPT, and ability say
+ * A `/th/` word or clause adverb that can be the zone of `uom` *contrary to*: a channel, PLAN, DECISION, WANT, a holder
+ * on a channel or MAY (contrary-to.md#contrary-to-holder), a say word's no or requirement, or hope (`theguyom`, the one
+ * speaker attitude taught there). Sakes, a say word's yes or *their call*, hinges, MAY with no holder, NOTIONAL, MIRATIVE, RESIDUE, FORMER, CAUSE, ATTEMPT, and ability say
  * nothing an event can contradict; every other speaker attitude is open (unassigned-reserved.md).
  */
 export function isZoneStance(word: LexWord, tables: ClassifyTables): boolean {
@@ -603,13 +603,13 @@ export function isZoneStance(word: LexWord, tables: ClassifyTables): boolean {
   const family = word.family;
   // A ban or a requirement can be gone against; a yes lifts a restriction, and *their call* sets none (D-49).
   if (family.kind === "say") return family.answer === VOWEL.close || family.answer === VOWEL.back;
-  const row =
-    family.kind === "x" && family.xFamily === "holder"
-      ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade, tables.inventory))
-      : word.overlay
-        ? tables.overlays.get(overlayKey(word.pos!, word.overlay.senseForm))
-        : undefined;
-  if (row) return ZONE_OVERLAY_KINDS.has(row.kind);
+  const held = family.kind === "x" && family.xFamily === "holder";
+  const row = held
+    ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade, tables.inventory))
+    : word.overlay
+      ? tables.overlays.get(overlayKey(word.pos!, word.overlay.senseForm))
+      : undefined;
+  if (row) return ZONE_OVERLAY_KINDS.has(row.kind) || (held && row.kind === "may");
   return isZoneHope(word);
 }
 
@@ -677,33 +677,58 @@ function tailLateral(word: MorphWord, tables: ClassifyTables): MorphWord | undef
 /** Overlay kinds whose `/th/` word can take a holder after its grade letter (holder.md#naming-a-holder). */
 export const HOLDER_HOST_KINDS = new Set(["evidential", "may"]);
 
-/** Each `/th/` overlay a one-root content word's root opens with, its grade after it and a holder's vowel next. */
-function seamHosts(word: MorphWord, tables: ClassifyTables): { host: string; grade: HostGrade; holder: string; kind: string }[] {
+/**
+ * The root a `/th/` word may hide a holder seam in, and the roots an `x` joins after it (`theyomagebexazozon`: the roots
+ * of a hyphenated name, proper-names.md#multipart-names): its only root, or the first of an `x` compound. Undefined for
+ * a root the lexicon lists, a dictionary compound or listed hook compound included: that word reads as itself.
+ */
+function seamRoot(word: MorphWord, tables: ClassifyTables): { root: string; rest: string[] } | undefined {
+  if (word.pos !== ROLE.stance) return undefined;
   const family = word.family;
-  if (word.pos !== ROLE.stance || family.kind !== "content" || family.roots.length !== 1) return [];
-  const root = family.roots[0]!;
-  if (tables.published.has(root)) return [];
-  return hostSplits(root, tables.inventory).flatMap(({ host, grade, holder }) => {
+  const roots =
+    family.kind === "content" && family.roots.length === 1
+      ? family.roots
+      : family.kind === "x" && family.xFamily === "compound"
+        ? [...family.leftRoots, ...(family.rightRoots ?? [])]
+        : [];
+  const [root, ...rest] = roots;
+  if (root === undefined || tables.published.has(root) || tables.compounds.has(root)) return undefined;
+  if (family.kind === "content" && isListedHookCompound(word, tables)) return undefined;
+  return { root, rest };
+}
+
+/** A hook compound with a row of its own in the compound table (`owurolal` *enter*). */
+function isListedHookCompound(word: MorphWord, tables: ClassifyTables): boolean {
+  const parts = readHookCompound(word, (root) => tables.published.has(root), tables.inventory);
+  return !!parts && tables.compounds.has(hookCompoundCode(parts));
+}
+
+/** Each `/th/` overlay the word's root opens with, its grade after it and a holder's vowel next; `holder` is the holder's roots. */
+function seamHosts(word: MorphWord, tables: ClassifyTables): { host: string; grade: HostGrade; holder: string[]; kind: string }[] {
+  const seam = seamRoot(word, tables);
+  if (!seam) return [];
+  return hostSplits(seam.root, tables.inventory).flatMap(({ host, grade, holder }) => {
     const row = /^[aeou]/.test(holder) ? tables.overlays.get(hostKey(host, grade, tables.inventory)) : undefined;
-    return row ? [{ host, grade, holder, kind: row.kind }] : [];
+    return row ? [{ host, grade, holder: [holder, ...seam.rest], kind: row.kind }] : [];
   });
 }
 
 /**
  * `HOST GRADE NAME` on `/th/`: an evidential or MAY root, its own **-l / -m / -r** as the seam,
- * then whose view the clause reports (`thevemazawan`). The word grammar sees one long content root.
+ * then whose view the clause reports (`thevemazawan`). The word grammar sees one long content root, or an `x` compound
+ * that opens with one when the name is hyphenated.
  */
 function holderSeam(word: MorphWord, tables: ClassifyTables): MorphWord | undefined {
   const seam = seamHosts(word, tables).find((hit) => HOLDER_HOST_KINDS.has(hit.kind));
   if (!seam) return undefined;
   const { host, grade, holder } = seam;
-  return { ...word, family: { kind: "x", xFamily: "holder", leftRoots: [host], rightRoots: [holder], grade } };
+  return { ...word, family: { kind: "x", xFamily: "holder", leftRoots: [host], rightRoots: holder, grade } };
 }
 
 /**
  * A seam on a `/th/` overlay that is no holder host (`thagomazozon`, `thememazozon`, `theyumazozon`): only a channel
  * or MAY takes a holder (holder.md#what-the-holder-covers). A host's seam was already read as a holder, so a hit left
- * on a content word is on a non-host.
+ * on a content word or an `x` compound is on a non-host.
  */
 export function isNonHostSeam(word: MorphWord, tables: ClassifyTables): boolean {
   return seamHosts(word, tables).length > 0;
@@ -714,10 +739,10 @@ export function isNonHostSeam(word: MorphWord, tables: ClassifyTables): boolean 
  * seam letter would end a syllable mid-word, so it is never a holder (D-56).
  */
 export function isHolderSeamW(word: MorphWord, tables: ClassifyTables): boolean {
-  const family = word.family;
-  if (word.pos !== ROLE.stance || family.kind !== "content" || family.roots.length !== 1) return false;
+  const seam = seamRoot(word, tables);
+  if (!seam) return false;
   // Only the first seam before a `w` and a vowel is read.
-  const split = hostSplits(family.roots[0]!, tables.inventory).find(({ holder }) => /^w[aeou]/.test(holder));
+  const split = hostSplits(seam.root, tables.inventory).find(({ holder }) => /^w[aeou]/.test(holder));
   const row = split && tables.overlays.get(hostKey(split.host, split.grade, tables.inventory));
   return !!row && HOLDER_HOST_KINDS.has(row.kind);
 }
@@ -998,6 +1023,18 @@ export function missingAbstractSense(word: MorphWord, tables: ClassifyTables): s
     if (!row.abstract && !packed) return root;
   }
   return undefined;
+}
+
+/**
+ * Whether a word pins a resume to the abstract sense (**-rm**) of a root or a compound that has none on any role letter
+ * (`zovemerm`; word-endings.md#abstract-m).
+ */
+export function lacksPinnedAbstract(word: MorphWord, tables: ClassifyTables): boolean {
+  if (word.resumeSense !== ENDING.abstract) return false;
+  const root = missingAbstractSense({ ...word, ending: ENDING.abstract }, tables);
+  if (root === undefined) return false;
+  const row = tables.compounds.has(root) ? undefined : tables.published.get(root);
+  return !row || Object.keys(row.posEnglish.abstract).length === 0;
 }
 
 /**

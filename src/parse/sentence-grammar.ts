@@ -116,6 +116,7 @@ export class AgebenSentenceParser extends CstParser {
   public vpCoordPartEndClosed!: ParserRule;
   public vpCoordPartMore!: ParserRule;
   public vpVerb!: ParserRule;
+  public vpRun!: ParserRule;
   public vpStandIn!: ParserRule;
   public vpItemsStart!: ParserRule;
   public vpItemsAfterD!: ParserRule;

@@ -565,6 +565,31 @@ export const grammar = {
       accept: ["zodozel vowurol. zodozerl vayebel.", "zazozon thomar vowurol.", "zazozon thagor vowurol."],
       reject: ["zazozon thomarl vowurol.", "zazozon thomarm vowurol.", "zazozon thagorl vowurol.", "zodozel growubarl vowurol.", "zazozon vozuyexarl.", "alazuxerl.", "zalazun theyomazozorl vudurul."],
     },
+    {
+      // The same rule where the letters give no word: `-rl` / `-rm` on a role pointer, a say word, a free hook or a
+      // hooked join, whose rules in the word grammar end in one letter. On a number's root it is `numeric.ending`.
+      id: "reserved.pinnedLetters",
+      shape: "word",
+      noWord: true,
+      wordShape: {
+        parts: [
+          { choice: [
+            { seq: [{ name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun"] }, { optional: { name: "hosted", set: "form.wordMark", jobs: ["hosted"] } }, { name: "w", set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", set: "form.vowelSeries" }, { name: "part", set: "form.roleLetter" }, { name: "pointer", set: "form.vowelSeries", jobs: ["open", "front", "back", "close"] }] },
+            { seq: [{ name: "PoS", set: "form.roleLetter", jobs: ["adverb"] }, { name: "say", set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", set: "form.vowelSeries" }, { name: "part", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "verb"] }, { name: "answer", set: "form.vowelSeries", jobs: ["open", "front", "back", "close"] }] },
+            { seq: [{ name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adverb"] }, { name: "HOOK", set: "form.vowelSeries" }, { optional: { name: "hookEnd", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["abstract", "resume"] } }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "JOIN", set: "parser.JOIN_SERIES" }] },
+            { name: "HOOK", set: "form.vowelSeries" },
+          ] },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["standInLocked", "standInOpen"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
+        ],
+      },
+      status: "open",
+      note: "`-rl` / `-rm` names one sense of a root, so only a content word or a compound takes it (`zodozerl` is the dog, not the loyalty); a role pointer, a say word, a hook and a hooked join have no root with two senses.",
+      advice: "Write `-r` alone: `zwuzer` for `zwuzerl`, `hwavar` for `hwavarl`, `ar` for `arl`, `zaxar` for `zaxarl`.",
+      cite: [{ anchor: "resume-sense.md#resume-sense", quote: "Only a content word or a compound takes `-rl` / `-rm`; a name has no sense to pin." }],
+      accept: ["zodozel vowurol. zodozerl vayebel.", "zazozon vowurol. zahelan dwuzer vayebel."],
+      reject: ["zwuzerl vowurol.", "zazozon vezuyol blwuzerm.", "zazozon vowurol hwavarl.", "zazozon arl vowurol.", "zazozon uorm vowurol.", "zaxarl blohahal vezuvel.", "zoxarl blohahal vezuvel.", "zemxarm blohahal vezuvel."],
+    },
   ],
   prose: {
     judged: ["word-endings.md", "proper-names.md", "place-name-roots.md"],
@@ -694,7 +719,7 @@ export const grammar = {
     { cite: { anchor: "place-name-roots.md#place-name-roots", quote: "The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people, on a root with [that sense](/word-endings#abstract-m)), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions))." }, given: "zazozon gazabanam ….", notFollows: "zazozon gazabanan ….", answer: "unknown", yesFrom: "zazozon gazabanan ….", fill: [{ roles: ["verb"], root: "owuro", endings: ["concrete"], plural: false }] },
     { cite: { anchor: "place-name-roots.md#place-name-roots", quote: "The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people, on a root with [that sense](/word-endings#abstract-m)), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions))." }, given: "zazozon dazabanal ….", notFollows: "zazozon dazabanan ….", answer: "unknown", yesFrom: "zazozon dazabanan ….", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
     { cite: { anchor: "place-name-roots.md#place-name-roots", quote: "The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people, on a root with [that sense](/word-endings#abstract-m)), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions))." }, given: "zazozon dazabanan ….", notFollows: "zazozon dazabanal ….", answer: "unknown", yesFrom: "zazozon dazabanal ….", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
-    { cite: { anchor: "place-name-roots.md#place-name-roots", quote: "The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people, on a root with [that sense](/word-endings#abstract-m)), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions))." }, refused: "zazozon gagangom ….", by: "notInDictionary", fill: [{ group: "verb" }] },
+    { cite: { anchor: "place-name-roots.md#place-name-roots", quote: "The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people, on a root with [that sense](/word-endings#abstract-m)), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions))." }, refused: "zazozon gandargdegam ….", by: "notInDictionary", fill: [{ group: "verb" }] },
     { cite: { anchor: "place-name-roots.md#place-name-roots", quote: "The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people, on a root with [that sense](/word-endings#abstract-m)), and `dazabanal` is *a Japanese flag* ([countries](/proper-names#countries-traditions))." }, untestable: "Which country, people or flag each word means, and which other roots have no word for a people: both are facts of the dictionary." },
   ],
   summaries: {

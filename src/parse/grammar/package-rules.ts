@@ -13,6 +13,7 @@ import {
   GOnItem,
   HostedBNoun,
   HostedBNumber,
+  HostedTag,
   HScale,
   BScale,
   JoinB,
@@ -79,12 +80,13 @@ export function definePackageRules(p: GrammarParser): void {
   p.glPackageCitation = adjectivePackageRule(p, "glPackageCitation", GGlBefore.Citation, "any");
 
   // The one hosted /b/ slot may hold a join: more /b/ members (nouns or written spans), each member and the first item
-  // with its own adjectives, closed by a /b/ join word.
+  // with its own adjectives and the tag that names it, closed by a /b/ join word.
   p.boundJoinTail = p.RULE("boundJoinTail", () => {
     p.MANY(() =>
       p.or(1, [
         ...B_ITEM_TOKENS.map((type, i) => ({ ALT: () => p.consume(i + 1, type, { LABEL: "B" }) })),
         { ALT: () => p.SUBRULE(p.gOnItem, { LABEL: "adjectivePackage" }) },
+        { ALT: () => p.CONSUME(HostedTag, { LABEL: "tag" }) },
       ]),
     );
     p.CONSUME(JoinB);

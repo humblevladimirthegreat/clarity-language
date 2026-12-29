@@ -41,6 +41,7 @@ const SETTLES: Record<string, { all?: Settles; join?: readonly string[]; word?: 
   gRun: { join: ["GInList", "GInRespList"] },
   glLean: { all: "word" },
   wLeaf: { all: "word" },
+  hostedShared: { all: "join" },
 };
 
 /** Where a decision of `pass` to type `to` settles (see {@link SETTLES}); `ahead` is the measured spread. */

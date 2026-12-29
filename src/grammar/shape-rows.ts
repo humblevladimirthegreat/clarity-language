@@ -37,7 +37,8 @@ export const grammar = {
         fields: { ending: { fn: "spanEnding", of: ["marks"] }, "family.kind": { constant: "writingSpan" }, "family.bracket": { given: "bracketed", field: "bracket" }, "family.payload": { given: "bracketed", field: "payload" }, "family.marks": { first: [{ given: "marks" }], default: { constant: [] } } },
       },
     },
-    { id: "WritingMarks.1", shape: { parts: [{ name: "marks", repeat: { set: "form.writingMark" } }], value: { list: "marks" } } },
+    // No `~` after `^@` (spans-as-words.md#one-of-a-title); `~` and `@` go in either order (spans.md#exact-approximate-proper).
+    { id: "WritingMarks.1", shape: { parts: [{ notFollowedBy: { seq: [{ repeat: { set: "form.writingMark", notJobs: ["nameInstance"] }, min: 0 }, { set: "form.writingMark", jobs: ["nameInstance"] }, { repeat: { set: "form.writingMark", notJobs: ["abstract"] }, min: 0 }, { set: "form.writingMark", jobs: ["abstract"] }] } }, { name: "marks", repeat: { set: "form.writingMark" } }], value: { list: "marks" } } },
 
     // Plural **-x** parses on any number; enforce keeps it to plural labels (numbers.md § Labels). A written word with
     // nothing after its marker symbol stops there (`g+`, `g~+`), with no ending letter (number-markers.md#body). A

@@ -327,7 +327,7 @@ export const grammar = {
       status: "closed",
       decision: "D-99",
       advice: "Put the bound on `/w/`, right before the figure it bounds (`wruabal grazal`).",
-      message: "a plus-or-minus bound is a /w/ word right before the number it bounds (`wruabal grazal`, `w+-2% g+40`); `rua` (`+-`) on /ɡ/ is not used",
+      message: "a plus-or-minus bound is a /w/ word right before the number it bounds (`wruabal grazal`, `w+-2% g+40`); `rua` (`+-`) goes on no other role letter",
       cite: [{ anchor: "stacked-markers.md#stacked-markers", quote: "On `/ɡ/`, `rua` is not used: the bound is the `/w/` word before the figure, not a second `/ɡ/` word after it." }],
       agentText: [
         { anchor: "stacked-markers.md#stacked-markers", saidBy: "number.marker.negativeLabel" },
@@ -336,6 +336,25 @@ export const grammar = {
       reject: [
         "zazozon dogozelx grazal gruabal vayebel.", "zogozelx gruabal grazal vehohel.", "zogozelx grazal gruabal gruabal vehohel.", "zogozelx gruabal vehohel.",
         "zogozelx grazal gruabal.", "zogozelx g+40% gruadol vehohel.", "zogozelx g+-25% vehohel.", "zogozelx gruadozayul vehohel.", "zanal grual vuzuvem.",
+      ],
+    },
+    // The bound on every other letter but `/w/`, a `bl-` word included. Run after the percent rows and the one on a mark beside an ending (enforce-word.ts), so
+    // `d+-25%` and `z~rual` keep their messages; a citation (`ruabal.`) has no role letter.
+    {
+      id: "number.errorBoundLetter",
+      shape: "word",
+      rejection: "boundOnG",
+      slotsList: "rejected",
+      slots: [{ roles: ["subject", "object", "extraNoun", "verb", "adverb", "stance", "joiner", "act"], family: ["number"], body: { markers: ["rua"] } }],
+      status: "allowed",
+      cite: [{ anchor: "stacked-markers.md#stacked-markers", quote: "An error bound is a `/w/` word." }],
+      agentText: [
+        { anchor: "stacked-markers.md#stacked-markers", saidBy: "number.marker.negativeLabel" },
+      ],
+      accept: [{ text: "zazozon dogozelx wruabal grazal vayebel.", teach: true }],
+      reject: [
+        "zruabal vowurol.", "zazozon druabal vayebel.", "zazozon vezuyol bruabal.", "zazozon vruabal.", "zazozon hruabal vowurol.", "zazozon thruabal vowurol.",
+        "xruabal zazozon vowurol.", "yruabal.", "zazozon hogugem blruabal vowurol.", "zruawal vowurol.", "z+-3l vowurol.",
       ],
     },
 
@@ -722,7 +741,7 @@ export const grammar = {
     { cite: { anchor: "number-roles.md#number-as-interjection-by-marker", quote: "It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word." }, works: "….", fill: [{ group: "shoutedNumber" }], leftOut: ["numberResumeUnbound"] },
     { cite: { anchor: "number-roles.md#number-as-interjection-by-marker", quote: "It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word." }, refused: "zahelan … vowurol.", by: "turnMidSentence", fill: [{ group: "shoutedNumber" }] },
     { cite: { anchor: "number-roles.md#number-as-interjection-by-marker", quote: "It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word." }, refused: "zahelan vowurol ….", by: "turnMidSentence", fill: [{ group: "shoutedNumber" }] },
-    { cite: { anchor: "number-roles.md#number-as-interjection-by-marker", quote: "It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word." }, untestable: "That it never comes after the act word: the parser does refuse `yel yrobal zahelan vowurol.`, but by no rejection id, and a claim of a refusal must name one." },
+    { cite: { anchor: "number-roles.md#number-as-interjection-by-marker", quote: "It sits with the other opening `/y/` words (before the act word, when a clause follows) or alone as a whole turn with no act word." }, refused: "yel … zahelan vowurol.", by: "callAfterAct", fill: [{ group: "shoutedNumber" }] },
     { cite: { anchor: "number-roles.md#number-as-degree", quote: "On `/w/`, first place is the superlative itself: `zazozon zol gelazem`, with no number." }, works: "… zol gelazem.", fill: [{ group: "name", as: "subject" }] },
     { cite: { anchor: "number-roles.md#number-as-degree", quote: "On `/w/`, first place is the superlative itself: `zazozon zol gelazem`, with no number." }, works: "zazozon zol ….", fill: [{ group: "adjective", as: "adjective" }] },
     { cite: { anchor: "number-roles.md#number-as-degree", quote: "On `/w/`, first place is the superlative itself: `zazozon zol gelazem`, with no number." }, refused: "… zol w#1 gelazem.", by: "degreeNumber", fill: [{ group: "name", as: "subject" }] },

@@ -18,6 +18,8 @@ import {
   HostedBNoun,
   HostedBNumber,
   HostedBJoined,
+  HostedBShared,
+  HostedTag,
   HostedOdo,
   LateOdo,
   HPlain,
@@ -250,6 +252,8 @@ function eachToken(typeAt: (tokens: IToken[], at: number, inventory: FormInvento
 /** The passes of {@link markContext}, in order; each reads the tokens as the passes before it left them. */
 export const CONTEXT_PASSES: readonly ContextPass[] = [
   { name: "sameRolePair", run: eachToken((tokens, i) => (isSameRolePairAt(tokens, i) ? SameRolePair : undefined)) },
+  // A `bl-` tag completes the word before it as a `bl-` noun does; right after a hook it stays the hook's own tag.
+  { name: "blTag", run: eachToken((tokens, i) => (isBlTagAt(tokens, i) ? B : undefined)) },
   {
     // Left to right: a word sees the words before it as this pass already retyped them.
     name: "hosted",
@@ -278,11 +282,12 @@ export const CONTEXT_PASSES: readonly ContextPass[] = [
   { name: "glLean", run: eachToken(glTypeAt) },
   { name: "standIn", run: eachToken(odoTypeAt) },
   { name: "wLeaf", run: eachToken(wTypeAt) },
+  { name: "hostedShared", run: eachToken(hostedSharedTypeAt) },
 ];
 
 /** Past a host's hosted `/b/` (the list that fills it) and its amount, from `next`. */
 function skipHosted(tokens: IToken[], next: number): number {
-  if (tokens[next]?.tokenType === HostedBJoined) {
+  if (tokens[next] && tokenIs(tokens[next]!, HostedBJoined, HostedBShared)) {
     next = skipHostedItems(tokens, next + 1);
     if (tokens[next]?.tokenType === JoinB) next += 1;
   } else if (tokens[next] && tokenIs(tokens[next]!, HostedB)) next += 1;
@@ -290,13 +295,35 @@ function skipHosted(tokens: IToken[], next: number): number {
   return next;
 }
 
-/** Past the later items of a list that fills a hosted `/b/`, each with its own adjectives, from `next` to its join. */
+/** A hosted list right before a plain adjective that no `/ɡ/` join closes into a list of its own ({@link HostedBShared}). */
+function hostedSharedTypeAt(tokens: IToken[], at: number): TokenType | undefined {
+  if (tokens[at]!.tokenType !== HostedBJoined) return undefined;
+  const adj = tokens[skipW(tokens, skipHosted(tokens, at))];
+  return adj && tokenIs(adj, GAdj) ? HostedBShared : undefined;
+}
+
+/** Past the later items of a list that fills a hosted `/b/`, each with what describes and names it, from `next` to its join. */
 function skipHostedItems(tokens: IToken[], next: number): number {
-  for (;;) {
-    const past = skipItemAdjs(tokens, isBItemToken(tokens[next]) ? next + 1 : next);
-    if (past === next) return next;
-    next = past;
-  }
+  next = skipItemTail(tokens, next);
+  while (isBItemToken(tokens[next])) next = skipItemTail(tokens, next + 1);
+  return next;
+}
+
+/** Past the adjectives on one item of such a list and the tag that names the item, from `next`. */
+function skipItemTail(tokens: IToken[], next: number): number {
+  next = skipItemAdjs(tokens, next);
+  return isItemTag(tokens[next]) ? next + 1 : next;
+}
+
+/** A plain `/b/` tag, which names the item before it (tag-pronouns.md#naming-with-a-tag); a `bl-` one is an item. */
+function isItemTag(token: IToken | undefined): boolean {
+  return !!token && tokenIs(token, TagB, HostedTag) && !(token.payload as LexWord | undefined)?.bl;
+}
+
+/** A `bl-` tag that is not right after a hook. */
+function isBlTagAt(tokens: IToken[], at: number): boolean {
+  const token = tokens[at]!;
+  return token.tokenType === TagB && !!(token.payload as LexWord | undefined)?.bl && !(tokens[at - 1] && tokenIs(tokens[at - 1]!, Hook));
 }
 
 /** Past the adjectives on one item of such a list, each with the `/w/` words that grade it, from `next`. */
@@ -343,8 +370,8 @@ function hListTypeAt(tokens: IToken[], at: number): TokenType | undefined {
   if (token.tokenType !== HPlain && token.tokenType !== HTh) return undefined;
   let next = at;
   while (true) {
-    // A noun `/b/` takes the plain adjectives after it, each with its own hosted `/b/` (longer-chains.md#complex-chaining).
-    const landmark = tokens[next + 1]?.tokenType === HostedBNoun;
+    // A noun `/b/` or a list takes the plain adjectives after it, each with its own hosted `/b/` (longer-chains.md#complex-chaining).
+    const landmark = !!tokens[next + 1] && tokenIs(tokens[next + 1]!, HostedBNoun, HostedBJoined);
     next = skipHosted(tokens, next + 1);
     if (landmark) {
       for (let adj = skipW(tokens, next); tokens[adj] && tokenIs(tokens[adj]!, GPlain); adj = skipW(tokens, next)) next = skipHosted(tokens, adj + 1);
@@ -594,6 +621,7 @@ function hostedType(token: IToken, before: IToken[], after: IToken[], inventory:
   const host = before.at(-1);
   if (!host) return undefined;
   if (tokenIs(token, G) && isItemAdj(token) && hostedListStart(before, before.length - 1) >= 0 && hostedListCloses(after, 0)) return GOnItem;
+  if (isItemTag(token) && !isItemTag(host) && hostedListStart(before, before.length - 1) >= 0) return HostedTag;
   // The word after an item's adjective is the list's next item, or a number that nothing here counts.
   if (host.tokenType === GOnItem || (tokenIs(host, GPlain) && isHookListItem(token, before, after))) return undefined;
   if (isStanceWord(token) && isZoneHook(host)) return HZone;
@@ -629,7 +657,7 @@ function hostedType(token: IToken, before: IToken[], after: IToken[], inventory:
  * neither is a speech-act verb that holds its sentence ({@link VStandIn}).
  */
 const VP_ITEM_MATERIAL = [
-  D, B, WritingSpanD, WritingSpanB, TagD, TagB, JoinD, JoinB, ItemHook, HookHosting, Bar, HScale, BScale, Factor,
+  D, B, WritingSpanD, WritingSpanB, TagD, TagB, HostedTag, JoinD, JoinB, ItemHook, HookHosting, Bar, HScale, BScale, Factor,
   H, JoinH, HostedB, Amount, G, W,
 ];
 
@@ -678,20 +706,38 @@ function isBlItem(token: IToken | undefined): boolean {
  * right after it, or by `/b/` words and then a `/b/` join. A written span is such a word ({@link isBItemToken}).
  * An adjective on that first item leaves it a list when one `bl-` word stands between the adjective and the join
  * (`bledavol gelazem blezahol bal`), since that word as the adjective's own `/b/` would leave the join one item. With two or
- * more there, they are the adjective's own list (`blodozel gegunum blazozon blahelan bal`).
+ * more there, they are the adjective's own list (`blodozel gegunum blazozon blahelan bal`). A tag names the item before it
+ * and is none itself, so the list goes on past it.
  */
 function joinClosesAhead(after: IToken[]): boolean {
   if (isBlItem(after[0])) return true;
+  if (isItemTag(after[0])) return hostedListCloses(after, 0);
   let i = 0;
-  while (isBItemToken(after[i])) i += 1;
+  while (isBItemToken(after[i])) i += isItemTag(after[i + 1]) ? 2 : 1;
   if (after[i]?.tokenType === JoinB) return true;
   const second = skipItemAdjs(after, 0);
-  return second > 0 && isBlItem(after[second]) && after[skipItemAdjs(after, second + 1)]?.tokenType === JoinB;
+  if (second > 0 && isItemTag(after[second])) return hostedListCloses(after, second);
+  return second > 0 && isBlItem(after[second]) && after[skipItemTail(after, second + 1)]?.tokenType === JoinB;
 }
 
 /** Whether `/b/` items, each with its own adjectives, and then a `/b/` join start at `from`. */
 export function hostedListCloses(tokens: IToken[], from: number): boolean {
   return tokens[skipHostedItems(tokens, from)]?.tokenType === JoinB;
+}
+
+/**
+ * What keeps the `bl-` words from `from` on from closing as a hosted list, though a `/b/` join follows: a `/w/` word
+ * right before the join (`blogozel wubam blal`), or, after a later item, a `/ɡ/` word that takes the `bl-` words after
+ * it and the join for itself (`blurahal gwezeduyol bal`, {@link isItemAdj}). `at` is that word; none for other tokens.
+ */
+export function hostedListSlip(tokens: IToken[], from: number): { kind: "joinDetail" | "itemRelation"; at: number } | undefined {
+  const stop = skipHostedItems(tokens, from);
+  const join = skipW(tokens, stop);
+  if (join > stop && tokens[join]?.tokenType === JoinB) return { kind: "joinDetail", at: join - 1 };
+  if (!tokens.slice(from, stop).some(isBItemToken) || !tokens[join] || !tokenIs(tokens[join]!, GPlain) || isItemAdj(tokens[join]!)) return undefined;
+  const own = skipHosted(tokens, join + 1);
+  const closes = tokens[own - 1]?.tokenType === JoinB || tokens[skipHostedItems(tokens, own)]?.tokenType === JoinB;
+  return closes ? { kind: "itemRelation", at: join } : undefined;
 }
 
 /**
@@ -701,13 +747,13 @@ export function hostedListCloses(tokens: IToken[], from: number): boolean {
 function isHookListItem(token: IToken, before: IToken[], after: IToken[]): boolean {
   if (!isBlItem(token) || !hostedListCloses(after, 0)) return false;
   let hook = before.length - 1;
-  while (before[hook] && (isBItemToken(before[hook]) || tokenIs(before[hook]!, W) || isItemAdj(before[hook]!))) hook -= 1;
+  while (before[hook] && (isBItemToken(before[hook]) || tokenIs(before[hook]!, W, TagB) || isItemAdj(before[hook]!))) hook -= 1;
   return before[hook]?.tokenType === HookHosting && joinClosesAhead([...before.slice(hook + 2), token, ...after]);
 }
 
-/** The start of the hosted list whose items (with their adjectives) end at `i`, or -1. */
+/** The start of the hosted list whose items (with their adjectives and tags) end at `i`, or -1. */
 function hostedListStart(before: IToken[], i: number): number {
-  while (before[i] && (isBItemToken(before[i]) || tokenIs(before[i]!, W, GOnItem))) i -= 1;
+  while (before[i] && (isBItemToken(before[i]) || tokenIs(before[i]!, W, GOnItem, HostedTag))) i -= 1;
   return before[i]?.tokenType === HostedBJoined ? i : -1;
 }
 

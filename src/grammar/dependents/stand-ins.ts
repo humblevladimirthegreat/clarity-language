@@ -210,7 +210,7 @@ export const grammar = {
         { text: "zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel.", teach: true },
         { text: "zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.", teach: true },
       ],
-      reject: [{ text: "zazozon guzemel thahum blarl zalazun vowurol thahum zahelan vezuvel.", rejection: "joinlessRun" }],
+      reject: [{ text: "zazozon guzemel thahum blarl zalazun vowurol thahum zahelan vezuvel.", rejection: "missingLandmark" }],
     },
     // A stand-in after a host is `blarl` (or the host's own stand-in), on a listed hinge, a grounds channel, likeness
     // `hewem` or an `/h/` hooked join (`enforceHostedStandIn`, and `enforceZone` for a stand-in after `uom` + stance,
@@ -218,6 +218,27 @@ export const grammar = {
     // (`hostedType`, src/parse/mark-context.ts), so a plain `/b/` one (`thezem barl`) fails here too. The host kinds are
     // no parser set, so the rule stays the predicate (run-state R5, Fields). A stand-in after a channel that takes no
     // grounds is the row `groundsChannel` (../knowing/channels.ts), with evidentiality.md's message.
+    // `-x` after `-rth`: the word grammar gives no word. After `-rl` / `-rm` / `-rn` it does, and `joinPlural` (joins/clauses.ts) refuses it.
+    {
+      id: "reserved.standInBackPlural",
+      shape: "word",
+      noWord: true,
+      wordShape: {
+        parts: [
+          { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun"] },
+          { optional: { name: "hosted", set: "form.wordMark", jobs: ["hosted"] } },
+          { name: "standIn", set: "form.vowelSeries", jobs: ["open", "front", "back", "close"] },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["standInBack"] },
+          { name: "plural", set: "form.pluralMark" },
+        ],
+      },
+      status: "open",
+      note: "A stand-in takes no plural `-x`: it stands for what a sentence says, which is not a group.",
+      advice: "Take out the `x`: `darth` for `darthx`.",
+      cite: { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in on `/z/`, `/d/` or `/b/` takes no `-x` either: it stands for what a sentence says, which is not a group, so `darlx` is not a word." },
+      accept: ["zalazun vehohel. zazozon vezuyol darth."],
+      reject: ["zazozon vezuyol darthx.", "zarthx gunugem.", "zazozon vowurol hewem blorthx."],
+    },
     {
       id: "standInHost",
       shape: "predicate",
@@ -310,8 +331,8 @@ export const grammar = {
     { cite: { anchor: "dependents.md#dependent-clauses", quote: "The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." }, worksIn: "… vezuyol balazun darl zodozel veruvol.", soWorksIn: "vezuyol balazun … darl zodozel veruvol.", fill: [{ group: "noun", as: "subject" }] },
     { cite: { anchor: "dependents.md#dependent-clauses", quote: "The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." }, worksIn: "zazozon … balazun darl zodozel veruvol.", soWorksIn: "… zazozon balazun darl zodozel veruvol.", fill: [{ group: "verb" }] },
     { cite: { anchor: "dependents.md#dependent-clauses", quote: "The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." }, worksIn: "zazozon … balazun darl zodozel veruvol.", soWorksIn: "zazozon balazun … darl zodozel veruvol.", fill: [{ group: "verb" }] },
-    { cite: { anchor: "dependents.md#dependent-clauses", quote: "The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." }, worksIn: "zazozon … vezuyol balazun darl zodozel veruvol.", soWorksIn: "… zazozon vezuyol balazun darl zodozel veruvol.", fill: [{ group: "adverb" }, { group: "stance" }], firstLeavesOut: ["asOfIntroduceBound", "asOfResumeUnbound", "stackedJoinResume", "numberResumeUnbound", "resumeSenseName"] },
-    { cite: { anchor: "dependents.md#dependent-clauses", quote: "The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." }, worksIn: "zazozon … vezuyol balazun darl zodozel veruvol.", soWorksIn: "zazozon vezuyol … balazun darl zodozel veruvol.", fill: [{ group: "adverb" }, { group: "stance" }], firstLeavesOut: ["asOfIntroduceBound", "asOfResumeUnbound", "stackedJoinResume", "numberResumeUnbound", "resumeSenseName"] },
+    { cite: { anchor: "dependents.md#dependent-clauses", quote: "The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." }, worksIn: "zazozon … vezuyol balazun darl zodozel veruvol.", soWorksIn: "… zazozon vezuyol balazun darl zodozel veruvol.", fill: [{ group: "adverb" }, { group: "stance" }], firstLeavesOut: ["asOfIntroduceBound", "asOfResumeUnbound", "stackedJoinResume", "numberResumeUnbound", "resumeSenseName", "missingLandmark"] },
+    { cite: { anchor: "dependents.md#dependent-clauses", quote: "The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." }, worksIn: "zazozon … vezuyol balazun darl zodozel veruvol.", soWorksIn: "zazozon vezuyol … balazun darl zodozel veruvol.", fill: [{ group: "adverb" }, { group: "stance" }], firstLeavesOut: ["asOfIntroduceBound", "asOfResumeUnbound", "stackedJoinResume", "numberResumeUnbound", "resumeSenseName", "missingLandmark"] },
     { cite: { anchor: "dependents.md#dependent-clauses", quote: "The words before `darl` can go in any order: `zazozon balazun vezuyol darl zodozel veruvol.` says the same thing." }, worksIn: "zazozon … vezuyol balazun darl zodozel veruvol.", soWorksIn: "zazozon vezuyol balazun … darl zodozel veruvol.", fill: [{ group: "adverb" }, { group: "stance" }], firstLeavesOut: ["asOfIntroduceBound", "asOfResumeUnbound", "stackedJoinResume", "numberResumeUnbound", "resumeSenseName"], pending: "the parser refuses an `/h/` or `/th/` word right before `darl`, as if `darl` were that word's own second piece" },
     { cite: { anchor: "dependents.md#dependent-clauses", quote: "Like any sentence, an inner sentence with no `/z/` word [says nothing about who does it](no-subject.md#no-subject)." }, worksIn: "….", soWorksIn: "zodozel vayebel darl ….", fill: [{ group: "verb" }] },
     { cite: { anchor: "dependents.md#dependent-clauses", quote: "Like any sentence, an inner sentence with no `/z/` word [says nothing about who does it](no-subject.md#no-subject)." }, given: "….", notFollows: "zazozon ….", answer: "unknown", yesFrom: "zazozon ….", fill: [{ group: "verb" }] },

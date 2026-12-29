@@ -193,7 +193,7 @@ export const grammar = {
     },
     {
       id: "reserved.hookedJoin.nEnding",
-      feature: "join -n or hook -n on a hooked join, and a stand-in coda after the join",
+      feature: "join -n or hook -n on a hooked join, and -rn after the join",
       status: "open",
       note: "A named bounded set, or a named hook inside a word, has no job yet.",
       site: "hooked-joins.md#hooked-joins",
@@ -201,18 +201,18 @@ export const grammar = {
       agentText: [
         { anchor: "hooked-joins.md#hooked-joins-endings", says: "the join part takes every join ending but `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} with its usual reading, under any hook ending, and the hook takes no `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} there either; the hook's ending sits before `x`{data-form=form.wordMark.compoundSeam} and the join's at the end of the word, chosen separately (`zemxuam bluwen` = everyone around here, as far as I know)." },
       ],
-      // word.hookedJoin with -n on the join, n before the seam, or a stand-in coda (`rl`, `rm`, `rn`) after the join.
+      // word.hookedJoin with -n on the join, n before the seam, or `rn` after the join (`rl` / `rm`: `reserved.pinnedLetters`, endings.ts).
       wordShape: {
         parts: [
           { name: "PoS", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "adverb"] },
           { name: "HOOK", set: "form.vowelSeries" },
-          { choice: [{ seq: [{ optional: { name: "hookEnd", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["abstract", "resume"] } }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "JOIN", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named", "standInLocked", "standInOpen", "standInNamed"] }] }, { seq: [{ name: "hookEnd", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named"] }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "JOIN", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] }] }] },
+          { choice: [{ seq: [{ optional: { name: "hookEnd", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["abstract", "resume"] } }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "JOIN", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named", "standInNamed"] }] }, { seq: [{ name: "hookEnd", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named"] }, { name: "seam", set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "JOIN", set: "parser.JOIN_SERIES" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "named", "resume"] }] }] },
           { optional: { name: "plural", set: "form.pluralMark" } },
         ],
       },
       noWord: true,
       accept: ["zexual blohahal vezuvel."],
-      reject: ["zoxuan blohahal vezuvel.", "zonxual blohahal vezuvel.", "zoxarl blohahal vezuvel."],
+      reject: ["zoxuan blohahal vezuvel.", "zonxual blohahal vezuvel.", "zoxarn blohahal vezuvel."],
     },
     {
       id: "reserved.hookedJoin.lx", cite: [{ anchor: "hooked-joins.md#hooked-joins-hooks", quote: "To spell one, take the free hook, leave off its `-l`, and write what's left before the `x`: `el` *at* gives `zexual`." }], agentText: [{ anchor: "hooked-joins.md#hooked-joins-hooks", saidBy: "word.hookedJoin#spelling-free-hook" }],
@@ -773,10 +773,10 @@ export const grammar = {
     { cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The landmark may be a free hook's landmark, any other hosted `bl-` word (one that completes the word before it), or an earlier hooked join's landmark." }, given: "zazozon vehohel el …. zerxual vezuvel.", follows: "zexual … vezuvel.", fill: [{ group: "noun", as: "hosted" }] },
     { cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The landmark may be a free hook's landmark, any other hosted `bl-` word (one that completes the word before it), or an earlier hooked join's landmark." }, given: "zazozon vehohel hegalom …. zerxual vezuvel.", follows: "zexual … vezuvel.", fill: [{ group: "noun", as: "hosted" }] },
     { cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The landmark may be a free hook's landmark, any other hosted `bl-` word (one that completes the word before it), or an earlier hooked join's landmark." }, given: "zexual … vehohel. zerxual vezuvel.", follows: "zexual … vezuvel.", fill: [{ group: "noun", as: "hosted" }] },
-    { cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The landmark may be a free hook's landmark, any other hosted `bl-` word (one that completes the word before it), or an earlier hooked join's landmark." }, works: "zazozon vehohel hegalom …. zerxual vezuvel.", fill: [{ group: "landmark" }], leftOut: ["hostedJob", "blNoHost", "standInHost", "topicUnbound", "tagUnbound", "numberResumeUnbound", "resumeSenseName"] },
+    { cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The landmark may be a free hook's landmark, any other hosted `bl-` word (one that completes the word before it), or an earlier hooked join's landmark." }, works: "zazozon vehohel hegalom …. zerxual vezuvel.", fill: [{ group: "landmark" }], leftOut: ["hostedJob", "standInHost", "topicUnbound", "tagUnbound", "numberResumeUnbound", "resumeSenseName"] },
     { cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The landmark may be a free hook's landmark, any other hosted `bl-` word (one that completes the word before it), or an earlier hooked join's landmark." }, works: "zazozon vehohel … blohahal. zerxual vezuvel.", fill: [{ group: "hook" }], leftOut: ["hookResumeNoun", "genitiveHost"] },
     { cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The landmark may be a free hook's landmark, any other hosted `bl-` word (one that completes the word before it), or an earlier hooked join's landmark." }, works: "zazozon gegunum … vehohel. zerxual vezuvel.", fill: [{ group: "landmark" }], leftOut: ["blNoHost", "topicUnbound", "tagUnbound", "numberResumeUnbound", "resumeSenseName"] },
-    { cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The landmark may be a free hook's landmark, any other hosted `bl-` word (one that completes the word before it), or an earlier hooked join's landmark." }, works: "zazozon thebam … vehohel. zerxual vezuvel.", fill: [{ group: "landmark" }], leftOut: ["blNoHost", "topicUnbound", "tagUnbound", "numberResumeUnbound", "channelRankOffset", "groundsChannel", "resumeSenseName"] },
+    { cite: { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The landmark may be a free hook's landmark, any other hosted `bl-` word (one that completes the word before it), or an earlier hooked join's landmark." }, works: "zazozon thebam … vehohel. zerxual vezuvel.", fill: [{ group: "landmark" }], leftOut: ["topicUnbound", "tagUnbound", "numberResumeUnbound", "channelRankOffset", "groundsChannel", "resumeSenseName"] },
     { cite: { anchor: "hooked-joins.md#hooked-joins-time", quote: "In the same way, [`habam`](/dependents#time-hinges) *before* places the event, and `hoemxual` bounds the *always* to the stretch leading up to the landmark." }, works: "zazozon vowurol … blerulal.", fill: [{ set: "overlay.clauseHinge", root: "before", roles: ["adverb"], endings: ["abstract"], plural: false }, { set: "parser.JOIN_SERIES", root: "everythingBut", roles: ["adverb"], seam: "mx", vowels: ["backFront"], endings: ["concrete"], plural: false }] },
     { cite: { anchor: "hooked-joins.md#hooked-joins-time", quote: "In the same way, [`habam`](/dependents#time-hinges) *before* places the event, and `hoemxual` bounds the *always* to the stretch leading up to the landmark." }, given: "zazozon vowurol habam ….", follows: "zazozon vowurol.", fill: [{ group: "noun", as: "hosted" }] },
     { cite: { anchor: "hooked-joins.md#hooked-joins-time", quote: "In the same way, [`habam`](/dependents#time-hinges) *before* places the event, and `hoemxual` bounds the *always* to the stretch leading up to the landmark." }, untestable: "Where on the timeline the event and the *always* stand: no question of the solver asks when." },

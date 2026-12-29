@@ -297,7 +297,7 @@ describe("unhostedJoins", () => {
   const found = (text: string) => unhostedJoins(parseWithTables(text, tables)).map(({ host, join }) => `${host.raw} ${join.raw}`);
 
   it("flags a plain /b/ join with no items right after a host word", () => {
-    assert.deepEqual(found("yel hewem bar zazozon vowurol."), ["hewem bar"]);
+    assert.deepEqual(found("yel hewem bar zazozon zalazun zal vowurol."), ["hewem bar"]);
     assert.deepEqual(found("zazozon vowurol huan bur."), ["huan bur"]);
     assert.deepEqual(found("yel hadurom bar zazozon varal."), ["hadurom bar"]);
   });

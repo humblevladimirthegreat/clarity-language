@@ -138,7 +138,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "spans-as-words.md#one-of-a-title", quote: "For one thing that name applies to (one phone, one copy of a book, one performance of a song), write **`^@`** where the `@` goes instead." },
-        { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, can go before `^@`, as in the last row:" },
+        { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, goes before `^@`, as in the last row:" },
         { anchor: "proper-names.md#name-instance--ln", quote: "A foreign name in a span uses the fence mark `^@` for the same job ([spans](/spans#when-required))." },
       ],
       agentText: [
@@ -158,6 +158,29 @@ export const grammar = {
         ["zalazun d@<iPhone> vayebel.", "zalazun d^@<iPhone> vayebel."],
         ["zahelan d@[onuren alazun] vayebel.", "zahelan d^@[onuren alazun] vayebel."],
       ],
+    },
+
+    // `~` after `^@`: the word grammar gives no word (`WritingMarks`, shape-rows.ts).
+    {
+      id: "reserved.spanMarkOrder",
+      shape: "word",
+      noWord: true,
+      wordShape: {
+        parts: [
+          { optional: { seq: [{ name: "PoS", set: "form.roleLetter" }, { optional: { name: "hosted", set: "form.wordMark", jobs: ["hosted"] } }] } },
+          { repeat: { name: "before", set: "form.writingMark", notJobs: ["nameInstance"] }, min: 0 },
+          { name: "instance", set: "form.writingMark", jobs: ["nameInstance"] },
+          { repeat: { name: "after", set: "form.writingMark", notJobs: ["abstract"] }, min: 0 },
+          { name: "approximate", set: "form.writingMark", jobs: ["abstract"] },
+          { name: "span", rest: true },
+        ],
+      },
+      status: "open",
+      note: "`~` goes before `^@`, never after it.",
+      advice: "Write `d~^@[…]` for `d^@~[…]`.",
+      cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, goes before `^@`, as in the last row:" },
+      accept: ["zalazun varuyol d~^@[onuren alazun].", "zalazun varuyol d@~[onuren alazun]."],
+      reject: ["zalazun varuyol d^@~[onuren alazun].", "zalazun d^@~<iPhone> vayebel."],
     },
 
     // ---- a topic word inside an aside (`enforceAsides`, enforce.ts) ----
@@ -265,11 +288,11 @@ export const grammar = {
     { cite: { anchor: "spans-as-words.md#span-noun", quote: "A span with plain `b` there is an error, as a plain `/b/` noun is: <code>bl@&lt;Sam&gt;</code> and <code>b@&lt;Ann&gt;</code> make no list." }, refused: "zodozel … bl@<Sam> b@<Ann> bal vezuvel.", by: "blListItem", fill: [{ group: "relationRoot", as: "adjective" }] },
     { cite: { anchor: "spans-as-words.md#span-noun", quote: "A span with plain `b` there is an error, as a plain `/b/` noun is: <code>bl@&lt;Sam&gt;</code> and <code>b@&lt;Ann&gt;</code> make no list." }, refused: "zodozel … bl@<Sam> b@<Ann> bal vezuvel.", by: "blListItem", fill: [{ group: "joinRelation", as: "adjective" }] },
     { cite: { anchor: "spans-as-words.md#span-noun", quote: "A span with plain `b` there is an error, as a plain `/b/` noun is: <code>bl@&lt;Sam&gt;</code> and <code>b@&lt;Ann&gt;</code> make no list." }, refused: "zodozel … bl@<Sam> b@<Ann> bal vezuvel.", by: "blListItem", fill: [{ group: "ofRelation", as: "adjective" }] },
-    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, can go before `^@`, as in the last row:" }, works: "zazozon d~^@[…] vayebel.", fill: [{ group: "noun", as: "bare" }] },
-    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, can go before `^@`, as in the last row:" }, works: "zazozon d~^@<…> vayebel.", fill: [{ group: "noun", as: "bare" }] },
-    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, can go before `^@`, as in the last row:" }, works: "zazozon d~[…] vezuyol.", fill: [{ group: "noun", as: "bare" }] },
-    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, can go before `^@`, as in the last row:" }, given: "zazozon d~^@[onuren alazun] ….", notFollows: "zazozon d@[onuren alazun] ….", answer: "unknown", yesFrom: "zazozon d@[onuren alazun] ….", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
-    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, can go before `^@`, as in the last row:" }, untestable: "That `~` marks wording you recall only roughly: the solver answers the same with it and without it." },
+    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, goes before `^@`, as in the last row:" }, works: "zazozon d~^@[…] vayebel.", fill: [{ group: "noun", as: "bare" }] },
+    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, goes before `^@`, as in the last row:" }, works: "zazozon d~^@<…> vayebel.", fill: [{ group: "noun", as: "bare" }] },
+    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, goes before `^@`, as in the last row:" }, works: "zazozon d~[…] vezuyol.", fill: [{ group: "noun", as: "bare" }] },
+    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, goes before `^@`, as in the last row:" }, given: "zazozon d~^@[onuren alazun] ….", notFollows: "zazozon d@[onuren alazun] ….", answer: "unknown", yesFrom: "zazozon d@[onuren alazun] ….", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "`~`, the mark for wording you recall only roughly, goes before `^@`, as in the last row:" }, untestable: "That `~` marks wording you recall only roughly: the solver answers the same with it and without it." },
     { cite: { anchor: "spans-as-words.md#span-noun", quote: "Write `bl` before its bracket, since every item of that list takes `bl-`, and put it first, in the middle or last:" }, works: "zazozon hewem bl@<Ann> … bal vezuvel.", fill: [{ group: "noun", as: "hosted" }] },
     { cite: { anchor: "spans-as-words.md#span-noun", quote: "Write `bl` before its bracket, since every item of that list takes `bl-`, and put it first, in the middle or last:" }, works: "zazozon hewem … bl@<Ann> blogozel bal vezuvel.", fill: [{ group: "noun", as: "hosted" }] },
     { cite: { anchor: "spans-as-words.md#span-noun", quote: "Write `bl` before its bracket, since every item of that list takes `bl-`, and put it first, in the middle or last:" }, works: "zazozon hewem bl… bl@<Ann> bal vezuvel.", fill: [{ group: "noun", as: "bare" }] },

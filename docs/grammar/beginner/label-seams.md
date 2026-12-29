@@ -22,7 +22,7 @@ Sections named by data:
 - #reach-vowels: 5 construction homes, 2 rejections, 1 interpreter class, 40 grammar row cites (src/grammar/)
 - #reach-occasion: 1 grammar row cite (src/grammar/)
 - #reach-occupation: 2 grammar row cites (src/grammar/)
-- #reach-relative: 2 construction homes, 9 grammar row cites (src/grammar/)
+- #reach-relative: 2 construction homes, 10 grammar row cites (src/grammar/)
 - #reach-type: 1 construction home, 3 grammar row cites (src/grammar/)
 - #reach-role: 5 grammar row cites (src/grammar/)
 - #reach-stacks: 12 construction homes, 38 grammar row cites (src/grammar/)
@@ -169,14 +169,21 @@ On `/h/`, a restrictor limits the whole sentence instead of the label:
 
 #### This pair (`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}) {#reach-relative}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #reach-relative | rows aca714b3aba1 | prose ecaf0062d72a | confirmed by agent 2026-12-23, prose unchanged
-rows: 2 (src/grammar/predication/reach.ts)
+stamp: #reach-relative | rows d00208cf0298 | prose ecaf0062d72a | confirmed by agent 2026-12-28, prose unchanged
+rows: 3 (src/grammar/predication/reach.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.front | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: label-seams.md#reach-role, role-parts.md#reach
   accept: zazozon gwezeduyol blalazun.
   teach: zazozon gwezeduyol blalazun. ; gwezeduyol blalazun
+row missingLandmark.pairReach | partner | allowed | rejects missingLandmark
+  slot: g|h
+  partner: after b !bl [forbidden, adjacent]
+  predicate: isPairReachLabel (kept as code)
+  accept: zazozon gulayethem blalazun.
+  teach: zazozon gulayethem blalazun.
+  reject: zazozon gwezeduyol balazun.
 row sentence.vpCoordPart.B | placement | allowed
   slot: b
   at: hosted

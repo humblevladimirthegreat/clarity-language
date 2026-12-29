@@ -5,7 +5,7 @@ import type { IToken } from "chevrotain";
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
 import { isSoftWe, type ClassifyTables } from "../parse/classify.js";
-import { predicateAdjs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
+import { predicateAdjs, isIslandItem, itemVerbs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import { scanChunks, spanInside } from "../forms/span-scan.js";
 import { isLexWordPayload, type TokenPayload } from "../parse/tokens.js";
@@ -414,13 +414,15 @@ export function gradesRestrictorHere(word: LexWord, here: Here): boolean {
  * A `/w/` restrictor's occasions (restrictors.md#on-the-following-adjective-w: `zazozon werulal wal guzemel.`, sleepy
  * only when it rains): the unbroken run of plain `/w/` words that ends right before it (`before`, its position less one),
  * in text order, as an `/h/` restrictor's are the `/h/` words before it (restrictors.md#listed-occasions-open: "one simple
- * content word with the restrictor's role letter"). A degree word ends the run, and stays the adjective's. The details
+ * content word with the restrictor's role letter"). A degree word ends the run, and stays the adjective's; an aside, a
+ * remark apart from the sentence (spans.md#asides-th), is passed over. The details
  * stay on the adjective; the frame points at them, as an `/h/` restrictor's do at the claim's (`Frame.occasions`).
  */
 function wOccasions(details: readonly Detail[], before: number, here: Here): Detail[] {
   const occasions: Detail[] = [];
   for (let at = before; ; at--) {
     const d = details.find((one) => one.words.length === 1 && one.words[0]!.at === at);
+    if (d?.kind === "aside") continue;
     const plain = d && d.kind === "degree" && d.key === "slot:nextDescriber" && !d.details?.length && !d.frames?.length && !d.hosted && !d.content;
     if (!plain || gradesRestrictorHere(d.words[0]!, here)) return occasions;
     occasions.unshift(d);
@@ -494,21 +496,25 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
     const shared = sharedDetails(hostedShared(hosted), here, clause, undefined, noKind);
     return listTerm([{ members: [], join, ...(shared.length ? { shared } : {}) }], here, undefined, shared, new Set(noKind ? [join] : []));
   }
-  const item = (word: LexWord, adjs: AdjectivePackage[] = []): Term => {
+  const item = (word: LexWord, adjs: AdjectivePackage[] = [], tag?: LexWord): Term => {
     const member = headTerm(word, here, clause);
+    if (tag) tagLink(tag, here).tagged = member;
     addDetails(member, unitAmounts(adjs.map((adj) => adjDetail(adj, here, clause))));
     return member;
   };
-  const itemList = ({ firstAdjs, members: later, join: closes }: BoundJoin): Term => {
-    const members = [item(bound, firstAdjs), ...later.map((member) => item(member.word, member.adjs))];
+  const itemList = ({ firstAdjs, firstTag, members: later, join: closes }: BoundJoin): Term => {
+    const members = [item(bound, firstAdjs, firstTag), ...later.map((member) => item(member.word, member.adjs, member.tag))];
     const values = wordValues(closes);
-    return { kind: "list", join: closes, members, shared: [], values, parts: [{ members, join: closes, values }] };
+    // The count and the plain adjectives after its join are each item's, as in a role (list-structure.md#a-word-for-the-whole-list).
+    const shared = sharedDetails(hostedShared(hosted), here, clause);
+    return { kind: "list", join: closes, members, shared: sharedOf([closes], here), values, parts: [{ members, join: closes, values, ...(shared.length ? { shared } : {}) }], ...(shared.length ? { sharedDetails: shared } : {}) };
   };
   const term = hosted.boundJoin ? itemList(hosted.boundJoin) : headTerm(bound, here, clause);
   if (hosted.boundJoin) {
     // The binder frame on an item list's join word (`gaen blazozon blual`) hosts the list, as a hook landmark's does.
     hostOnJoin(term, here);
     here.ctx.lists.set(hosted.boundJoin.join, term);
+    return term;
   }
   const details: Detail[] = [];
   if (hosted.amount) details.push(detailOf("slot:hosted", hosted.amount, "amount", here.ctx.options.tables));
@@ -940,9 +946,11 @@ export function vpTerm(coord: VpCoord, here: Here, clause: Clause): Term {
     const itemUnits = new Map((part.itemUnits ?? []).map((item) => [item.verb, item]));
     const members = part.items.map((w): Term => {
       const own = itemUnits.get(w);
-      if (!own) return verbOf(w, here);
-      const item = readIsland(own, here, `v${w.at ?? 0}`);
-      item.claim.verb = verbOf(w, { ...here, reading: item });
+      // An island's verb is a reading of its own, as an island in a noun list is (scope-islands.md#scope-islands).
+      const termOf = (at: Here): Term => (isIslandItem(w) ? { kind: "clause", reading: readIsland(w.island, at) } : verbOf(w, at));
+      if (!own) return termOf(here);
+      const item = readIsland(own, here, `v${itemVerbs(w)[0]?.at ?? 0}`);
+      item.claim.verb = termOf({ ...here, reading: item });
       return { kind: "clause", reading: item };
     });
     return { members, ...(part.join ? { join: part.join } : {}), ...(own.length ? { shared: own } : {}), ...(marks.length ? { details: marks } : {}) };

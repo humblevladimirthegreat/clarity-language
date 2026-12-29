@@ -39,11 +39,14 @@ import {
   Interjection,
   Vocative,
   HostedB,
+  HostedTag,
   isLexWordPayload,
+  IslandOpen,
   JoinB,
   JoinD,
   JoinG,
   JoinV,
+  JoinX,
   JoinZ,
   Linker,
   OdoB,
@@ -70,15 +73,15 @@ import {
   WritingSpanZ,
   Z,
 } from "./tokens.js";
-import { visitResult, visitUnit } from "./ast-walk.js";
+import { islandSlot, visitResult, visitUnit, verbsOf } from "./ast-walk.js";
 import { actWord } from "./series.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { turnEnded } from "./scope.js";
-import type { AnaphorBind, LexWord, ParseResult, Unit } from "./types.js";
+import type { AnaphorBind, LexWord, NpLevel, ParseResult, Unit } from "./types.js";
 import type { AsideContext } from "./resolve.js";
 import { enforceAt, enforceMainClause, enforceWordRow } from "./enforce-rows.js";
 import { failureRow } from "./enforce-failure.js";
-import { enforceErrorBound, enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
+import { enforceErrorBound, enforceWord, enforceUnpicked, enforceUnpickedJoinAt, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
 import { isDirectiveAct, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
@@ -318,7 +321,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       if (node.kind === "clause") enforceLeadingPredicate(node.clause.units, tables);
     },
   });
-  enforceSaySpeaker(result, tables);
+  enforceSaySpeaker(result);
   enforceDirectiveRemarks(result);
   for (const word of places.seen) if (!places.shaped.has(word)) throw new ConstructionError("degreePlaceShape", word.raw);
   for (const { bodies } of result.utterances) for (const body of bodies) enforceVerbPredicate(body.clause.units, tables);
@@ -341,7 +344,10 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
  * holds one verb phrase (joins.md#right-close). The grammar already refuses a second one right beside the first; this
  * refuses one with other words between the two: a list with no join, or a new clause with no period or `/x/` join. A
  * phrase right after a hook belongs to its hook, so it is not counted (`zazozon ol balazun vezuyol ol bahelan.`), unless
- * the hook takes none: after a point-back `-r` or a discourse hook it is the clause's own (`zazozon vowurol er veruvol.`).
+ * the hook takes none: after a point-back `-r`, a discourse hook, or `uom` with its stance, it is the clause's own
+ * (`zazozon vowurol er veruvol.`, `zazozon vowurol uom thagom zel thomam.`).
+ * An island fills the slot of the phrase it holds (scope-islands.md#scope-islands), so it is one of the two as a word is.
+ * A `/v/` join with words between it and its verb closes no list, and the first of those words is named (`verbJoinApart`).
  * `standIn` is the word the clause's dependent hangs on: the sentence after a speech-act verb is that verb's `/d/`, so
  * a `/d/` phrase beside the verb is a second one (stand-in-roles.md#speech-act-verbs).
  */
@@ -349,18 +355,41 @@ export function enforceOnePerRole(units: Unit[], standIn?: LexWord): void {
   const filled = new Map<string, Unit>();
   const holder = standIn?.pos === ROLE.verb ? standIn : undefined;
   units.forEach((unit, i) => {
-    const slot = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? "v" : undefined;
+    const slot = slotOf(unit);
     const before = units[i - 1];
-    if (!slot || (before?.kind === "hook" && before.job !== "resume" && before.job !== "discourse")) return;
+    if (!slot || (before?.kind === "hook" && before.job !== "resume" && before.job !== "discourse" && !before.zone)) return;
     const first = filled.get(slot);
-    if (first) throw new ConstructionError("joinlessRun", `${firstWord(first)} … ${firstWord(unit)}`);
+    const run = unit.kind === "vp" && !unit.coord.parts.at(-1)!.join && unit.coord.parts.at(-1)!.items.length > 1;
+    if (slot === ROLE.verb && (first || run)) refusePartedJoin(units, i);
+    if (first) throw new ConstructionError("joinlessRun", `${unitText(first)} … ${unitText(unit)}`);
     // Two nouns and an island after them, with no join of their role after it (`subjectRun`, np-rules.ts).
+    // Two verbs and an island after them, with no `/v/` join after it (`vpRun`, vp-rules.ts).
+    if (run) throw new ConstructionError("joinlessRun", verbsOf(unit.coord).slice(0, 2).map((verb) => verb.raw).join(" "));
     const last = unit.kind === "np" && units[i + 1]?.kind === "island" ? unit.coord.parts.at(-1) : undefined;
     if (last && !last.join && last.items.length > 1) throw new ConstructionError("joinlessRun", `${firstWord(unit)} … { … }`);
     if (slot === ROLE.object && holder) throw new ConstructionError("joinlessRun", `${firstWord(unit)} … ${holder.raw}`);
     filled.set(slot, unit);
   });
 }
+
+/** The role a unit fills: its own, or that of the phrase an island holds. */
+function slotOf(unit: Unit): NpLevel | typeof ROLE.verb | undefined {
+  if (unit.kind === "np") return unit.coord.level;
+  if (unit.kind === "vp") return ROLE.verb;
+  return unit.kind === "island" ? islandSlot(unit.island) : undefined;
+}
+
+/** From the verb phrase at `from` on, a `/v/` join of no items that other words part from the verb before it: the first of those words is named. */
+function refusePartedJoin(units: Unit[], from: number): void {
+  const join = units.findIndex((unit, i) => i >= from && unit.kind === "vp" && unit.coord.parts[0]!.items.length === 0);
+  if (join < 0) return;
+  let verb = join - 1;
+  while (verb >= 0 && slotOf(units[verb]!) !== ROLE.verb) verb -= 1;
+  if (verb >= 0 && verb < join - 1) throw new ConstructionError("verbJoinApart", unitText(units[verb + 1]!));
+}
+
+/** A unit as a message names it: its first word, or the braces of an island. */
+const unitText = (unit: Unit): string => (unit.kind === "island" ? "{ … }" : firstWord(unit));
 
 /** The first word of a unit, as written. */
 export function firstWord(unit: Unit): string {
@@ -415,19 +444,23 @@ export function diagnoseParseError(input: IToken[], error: unknown, inventory: F
   if (opening >= 0) throw new ConstructionError("sameRoleSides", tokens.slice(opening, opening + 2).map((token) => token.image).join(" "));
   // Every other host takes the `/b/` or stand-in right after it, so a failure there is an amount or a factor; a
   // check-back (`yel yaol.`) is a turn of its own: nothing follows its polar word (polar-inventory.md#check-backs).
-  raiseFailure(["slotlessHost", "checkBackBody"], tokens, at);
-  // *Respectively* (`wubam`) sits only right before a join word (list-structure.md#respectively).
-  const pairing = tokens.findIndex((token, i) => tokenMatcher(token, WPairing) && !isAny(tokens[i + 1] ?? token, PAIRING_JOINS));
+  // After a verb list with no join the parser goes on to look for an island ({@link openVerbList}), so there the list is
+  // the fault.
+  const openList = openVerbList(tokens, at);
+  if (openList < 0 || openList >= at) raiseFailure(["slotlessHost", "checkBackBody"], tokens, at);
+  // *Respectively* (`wubam`) sits only right before a join word (list-structure.md#respectively), one that closes a
+  // list: the parser stops at a `wubam` whose adjective join has no items (`wubam glal zalazun vowurol.`).
+  const pairing = tokens.findIndex((token, i) => tokenMatcher(token, WPairing) && (i === at || !isAny(tokens[i + 1] ?? token, PAIRING_JOINS)));
   if (pairing >= 0) throw new ConstructionError("joinDetail", tokens[pairing]!.image);
   // A `gl-` adjective leans on the noun or call after its hosted `/b/` (left-bound-adjectives.md#left-bound-adjectives). The parser
   // stops at the adjective (or a `/w/` before it) when no unit can start there, or at the word after it.
   let gl = -1;
   for (let i = at; i >= 0 && i < tokens.length && isAny(tokens[i]!, [W, GGl]); i += 1) if (tokenMatcher(tokens[i]!, GGl)) gl = i;
-  if (gl < 0) for (gl = (at < 0 ? tokens.length : at) - 1; gl >= 0 && isAny(tokens[gl]!, [HostedB, Amount, JoinB, GOnItem, B]); ) gl -= 1;
+  if (gl < 0) for (gl = (at < 0 ? tokens.length : at) - 1; gl >= 0 && isAny(tokens[gl]!, [HostedB, Amount, JoinB, GOnItem, HostedTag, B]); ) gl -= 1;
   let failAt = at;
   if (gl >= 0 && tokenMatcher(tokens[gl]!, GGl)) {
     let head = gl + 1;
-    while (head < tokens.length && isAny(tokens[head]!, [HostedB, Amount, JoinB, B, W, GPlain, GOnItem])) head += 1;
+    while (head < tokens.length && isAny(tokens[head]!, [HostedB, Amount, JoinB, B, W, GPlain, GOnItem, HostedTag])) head += 1;
     if (!tokens[head] || !isAny(tokens[head]!, LEAN_HEADS)) throw new ConstructionError("glNoNoun", tokens[gl]!.image);
     // A `/w/` right before the noun grades nothing (`glonumul welazem zodozel`, clause.md#adjective-detail-w): the row's
     // pattern picks it out.
@@ -458,20 +491,24 @@ export function diagnoseParseError(input: IToken[], error: unknown, inventory: F
   };
   const slot = PHRASE_SLOTS.find((s) => s.join !== JoinV && failAt > 0 && isAny(tokens[failAt]!, s.heads));
   if (slot) sideBySide(failAt, slot);
-  // A verb list must close with a join right after its last verb (joins.md#right-close). The parser may stop anywhere
-  // from the list's first verb on, so find the first list that does not close, from a verb that goes on a list.
-  for (let c = 0; c < tokens.length; c += 1) {
-    if (!tokenMatcher(tokens[c]!, V) || !isVerbListAt(tokens.slice(0, c)) || verbListCloses(tokens, c)) continue;
-    let verb = c - 1;
+  // A verb list must close with a join right after its last verb (joins.md#right-close).
+  if (openList >= 0) {
+    const apart = joinPartedFrom(tokens, openList);
+    if (apart) throw new ConstructionError("verbJoinApart", apart.image);
+    let verb = openList - 1;
     while (verb > 0 && !isAny(tokens[verb]!, [V, JoinV])) verb -= 1;
-    if (verb === c - 1 && tokenMatcher(tokens[verb]!, JoinV)) sideBySide(c, PHRASE_SLOTS.find((s) => s.join === JoinV)!);
-    throw new ConstructionError("joinlessRun", `${tokens[verb]!.image}${verb === c - 1 ? "" : " …"} ${tokens[c]!.image}`);
+    if (verb === openList - 1 && tokenMatcher(tokens[verb]!, JoinV)) sideBySide(openList, PHRASE_SLOTS.find((s) => s.join === JoinV)!);
+    throw new ConstructionError("joinlessRun", `${tokens[verb]!.image}${verb === openList - 1 ? "" : " …"} ${tokens[openList]!.image}`);
   }
+  // The unpicked marker before a join that is no tie of a phrase list (`wohevem thoem`, knowing.md#when-unsure).
+  for (const i of [at, at - 1]) if (i >= 0) enforceUnpickedJoinAt(tokens, i);
   // Last, the broad shapes where the parse stopped; the checks above name the narrower rules first.
   // A `/w/` word with nothing it can grade after it (clause.md#adjective-detail-w); a `/y/` word after a body word
   // starts the next turn, which needs a period first (speech-moves.md#turn-y), a `/w/` before it among them; a third
-  // act word right after a stack's two (more-turn-words.md#stacked-acts).
-  raiseFailure(["wNoHost", "reserved.wOnActOrPolar", "actStackThird", "turnMidSentence"], tokens, at);
+  // act word right after a stack's two (more-turn-words.md#stacked-acts); a call or a reaction right after the act word
+  // (speech-moves.md#turn-edge); an `/x/` word right after another at a sentence's start
+  // (sentence-linkers.md#sentence-linkers).
+  raiseFailure(["wNoHost", "reserved.wOnActOrPolar", "actStackThird", "callAfterAct", "turnMidSentence", "linkerSecond"], tokens, at);
   // `/w/` words that open a sentence before a noun parse as a reply's words, and the parse stops after them
   // (`welazem zodozel vowurol.`): the last of them grades the word it stopped on.
   if (at > 0) raiseFailure(["wNoHost"], tokens, at - 1);
@@ -486,6 +523,8 @@ const FAILURE_DETAIL: Partial<Record<RejectionId, (matched: IToken[]) => string>
   wNoHost: (matched) => matched[matched.length - 1]!.image,
   turnMidSentence: (matched) => matched.map((token) => token.image).join(" "),
   actStackThird: (matched) => matched.map((token) => token.image).join(" "),
+  callAfterAct: (matched) => matched.map((token) => token.image).join(" "),
+  linkerMidSentence: (matched) => matched.map((token) => token.image).join(" "),
 };
 
 /** Raise the rejection of the first of the rows `ids` whose `onFailure` matches the failed parse (enforce-failure.ts). */
@@ -518,12 +557,41 @@ export function enforceCitationSentences(tokens: IToken[]): void {
   }
 }
 
-/** From a verb on a list, the list's last verb (the first one marked `End`) has a `/v/` join right after it. */
-function verbListCloses(tokens: IToken[], from: number): boolean {
+/** From a verb on a list, the place right after the list's last verb (the first one marked `End`) and the `/b/` it hosts. */
+function afterLastVerb(tokens: IToken[], from: number): number {
   let at = from;
   while (tokens[at] && !tokenMatcher(tokens[at]!, VPlainEnd)) at += 1;
   at += 1;
-  if (tokens[at] && tokenMatcher(tokens[at]!, HostedB)) at += 1;
+  return tokens[at] && tokenMatcher(tokens[at]!, HostedB) ? at + 1 : at;
+}
+
+/**
+ * The first verb that goes on a list no join closes, or -1. The parser may stop anywhere from the list's first verb on.
+ * A list whose next item is an island the parser read past (`at`, where it stopped) is no fault of the parse: with no
+ * join after the island, `enforceOnePerRole` refuses it (scope-islands.md#scope-islands).
+ */
+function openVerbList(tokens: IToken[], at: number): number {
+  const stop = at < 0 ? tokens.length : at;
+  return tokens.findIndex((token, c) => {
+    if (!tokenMatcher(token, V) || !isVerbListAt(tokens.slice(0, c)) || verbListCloses(tokens, c)) return false;
+    let island = afterLastVerb(tokens, c);
+    while (tokens[island] && !isAny(tokens[island]!, [IslandOpen, V, JoinV, Period])) island += 1;
+    return !(island < stop && tokenMatcher(tokens[island]!, IslandOpen));
+  });
+}
+
+/** From a verb on a list, the list's last verb has a `/v/` join right after it. */
+function verbListCloses(tokens: IToken[], from: number): boolean {
+  let at = afterLastVerb(tokens, from);
   while (tokens[at] && tokenMatcher(tokens[at]!, W)) at += 1;
   return !!tokens[at] && tokenMatcher(tokens[at]!, JoinV);
+}
+
+/** The first word between a list's last verb and the `/v/` join that comes later in the clause, or none with no such join. */
+function joinPartedFrom(tokens: IToken[], from: number): IToken | undefined {
+  const after = afterLastVerb(tokens, from);
+  for (let at = after; tokens[at] && !isAny(tokens[at]!, [V, Period, QMark, Bang, Force, JoinX]); at += 1) {
+    if (tokenMatcher(tokens[at]!, JoinV)) return at > after ? tokens[after] : undefined;
+  }
+  return undefined;
 }

@@ -27,8 +27,8 @@ Sections named by data:
 - #turn-y: 2 rejections, 14 grammar row cites (src/grammar/)
 - #vocative: 5 construction homes, 1 rejection, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 51 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #interjections-reactions: 4 construction homes, 1 interpreter class, 1 frame key, 19 grammar row cites (src/grammar/)
-- #speech-act-statement-question-command: 8 construction homes, 1 rejection, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 29 grammar row cites (src/grammar/)
-- #turn-edge: 11 grammar row cites (src/grammar/)
+- #speech-act-statement-question-command: 8 construction homes, 1 rejection, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 31 grammar row cites (src/grammar/)
+- #turn-edge: 1 rejection, 13 grammar row cites (src/grammar/)
 - #act-word-order: 14 grammar row cites (src/grammar/)
 - #continue-x: 2 construction homes, 16 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
@@ -360,6 +360,17 @@ A call can come first in the same turn, before the act word:
 
 #### The opening of a turn {#turn-edge}
 <!-- Agent summary: one template for a turn's opening, slot by slot: calls and reactions (any number) → the act word (left out for a plain statement) → the body: `yalazun yemel yol vowurol.`. A `/y/` word after the body starts the next turn (#turn-y). -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #turn-edge | rows 174e821a3366 | prose e9639effb951 | first stamp by agent 2026-12-28
+rows: 1 (src/grammar/speech/turns.ts)
+row callAfterAct | predicate | allowed | rejects callAfterAct
+  slot: act ; y
+  on failure: at Vocative|Interjection after Force
+  also cites: speech-moves.md#speech-act-statement-question-command
+  accept: yalazun yol vowurol.
+  teach: yalazun yol vowurol. ; yalazun yemel yol vowurol.
+  reject: yol yalazun vowurol.
+-->
 
 Each turn opens in the same order. Each `/y/` word you know so far has its own slot, a fixed place in that order, and the body comes last:
 

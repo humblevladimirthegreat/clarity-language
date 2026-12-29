@@ -99,8 +99,8 @@ export const grammar = {
       agentText: [
         { anchor: "universals-domains.md#universals-domains-generics", says: "The kind word after the `ua`{data-form=parser.JOIN_SERIES.everythingBut} join takes no `-x`{data-form=form.pluralMark.plural}." },
       ],
-      accept: ["zual gogozel vezuvel.", "zul gogozelx vezuvel.", "zuol gogozelx vezuvel.", { text: "zual gogozel vehohel.", teach: true }, { text: "yol duel gogozel vohurol.", teach: true }],
-      reject: ["zual gogozelx vezuvel.", "zuam gogozelx vezuvel.", "zuan gogozelx gedozem.", "zuel gogozelx vezuvel.", "yol duel gogozelx vohurol."],
+      accept: ["zual gogozel vezuvel.", "zul gogozelx vezuvel.", "zuol gogozelx vezuvel.", { text: "zual gogozel vehohel.", teach: true }, { text: "yol duel gogozel vohurol.", teach: true }, "zazozon vowurol hewem blual godozel.", "zazozon vowurol hewem blul godozelx."],
+      reject: ["zual gogozelx vezuvel.", "zuam gogozelx vezuvel.", "zuan gogozelx gedozem.", "zuel gogozelx vezuvel.", "yol duel gogozelx vohurol.", "zazozon vowurol hewem blual godozelx."],
     },
     // *No K*: closed `zul` with no items + a shared `/ɡ/` kind binds as *every K* does; its denial rides in the binder
     // (`isNoKindFence`, ast-walk.ts; the frame `scope.ts`; the reader's `noKindBinder`, read-joins.ts).

@@ -359,7 +359,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
 
   it("an island with two whole-clause frames of its own orders them in its own record (scope-islands.md#scope-islands)", () => {
     // The outer clause has no record of them.
-    const scopes = scopeOf("z-Azozon | SCOPE[h-possibility | h-already | [z-dog | g-red]] | v-see");
+    const scopes = scopeOf("z-Azozon | SCOPE[h-possibility | h-already | [d-dog | g-red]] | v-see");
     assert.deepEqual(scopes.map((s) => s.frames.map((f) => f.family)), [["phase", "binder"]]);
     assert.deepEqual(orders(scopes[0]!), ["phase>binder clause.md#which-covers-which"]);
   });

@@ -339,14 +339,14 @@ export type LeftEdge = {
   impliedForce?: ImpliedForce | undefined;
 };
 
-/** A later item of a list that fills a hosted `/b/` slot, with the plain adjectives on it. */
-export type BoundMember = { word: LexWord; adjs?: AdjectivePackage[] };
+/** A later item of a list that fills a hosted `/b/` slot, with the plain adjectives on it and the tag that names it. */
+export type BoundMember = { word: LexWord; adjs?: AdjectivePackage[]; tag?: LexWord };
 
 /**
- * The hosted `/b/` slot filled by a join: the adjectives on the first item (`hedam bledavol gelazem blezahol bal`), the
- * later items, and the closing `/b/` join word.
+ * The hosted `/b/` slot filled by a join: the adjectives on the first item (`hedam bledavol gelazem blezahol bal`) and
+ * the tag that names it, the later items, and the closing `/b/` join word.
  */
-export type BoundJoin = { firstAdjs?: AdjectivePackage[]; members: BoundMember[]; join: LexWord };
+export type BoundJoin = { firstAdjs?: AdjectivePackage[]; firstTag?: LexWord; members: BoundMember[]; join: LexWord };
 
 /**
  * The hosted `/b/` slot of a host word (`/ɡ/`, `/h/`, a `tho` verb, a hook on a join item):
@@ -359,7 +359,7 @@ export type Hosted = {
   boundJoin?: BoundJoin;
   /** Number word right after the hosted `/b/` (measure amount, e.g. a signed time offset). */
   amount?: LexWord;
-  /** Plain adjectives after the hosted pair describe the landmark, not the host's noun. */
+  /** Plain adjectives after the hosted pair describe the landmark, not the host's noun; after a list's join, each of its items. */
   adjs?: AdjectivePackage[];
   /** `barl` after an evidential's offset: the next sentence is the grounds (evidentiality.md#evidence-clause). */
   grounds?: LexWord;
@@ -456,11 +456,14 @@ export type NpCoord = {
   parts: { items: NpItem[]; join?: LexWord; landmark?: LexWord; shared: CoordShared[]; joinModifiers?: LexWord[]; factor?: LexWord; tag?: LexWord }[];
 };
 
+/** One item of a verb list: a verb, or a scope island that holds one (`vowurol { vehohel val } vam`, scope-islands.md#scope-islands). */
+export type VpItem = LexWord | { kind: "island"; island: IslandUnit };
+
 /** A verb list, in parts that each end at a `/v/` join word; a lone verb is one part with no join. */
 export type VpCoord = {
   parts: {
-    /** The verbs of this part. */
-    items: LexWord[];
+    /** The verbs of this part, and the islands that hold one. */
+    items: VpItem[];
     /** The `/v/` join word that closes the part. */
     join?: LexWord;
     /** Words right after the join that the verbs share. */
@@ -471,9 +474,9 @@ export type VpCoord = {
     hostedVerbs?: { verb: LexWord; hosted: Hosted }[];
     /**
      * Words between two verbs of a joined list belong to the later verb's item (verb-and-stance-joins.md#vp-clause-forms):
-     * `/h/` units and `/d/` `/b/` phrases, in spoken order before `verb`.
+     * `/h/` units and `/d/` `/b/` phrases, in spoken order before `verb`, the item they belong to.
      */
-    itemUnits?: { verb: LexWord; units: Unit[] }[];
+    itemUnits?: { verb: VpItem; units: Unit[] }[];
     /**
      * Words right after the list's last join that every verb shares (verb-and-stance-joins.md#vp-clause-forms): `/d/`
      * and `/b/` phrases and `/h/` units, in spoken order after the join's own shared adverb.
@@ -652,6 +655,8 @@ export type AnaphorBind = {
   pointerVowel?: PointerVowel;
   /** A self pointer (`o`) that would name its own slot (`zwuzor` in `/z/`): never a sentence. */
   ownSlot?: true;
+  /** A new-one pointer (`-l`) that reaches a lone *something* (`zar`), which names no kind to copy: never a sentence (pronouns.md#a-new-one). */
+  noKind?: true;
   /** A tag assigned after a `zual` / `zuam` / `zul` fence: bound, naming each member in turn (universals-domains.md#bound-tags). */
   each?: true;
   /** A recall of a tag that expired with a bound reach and has no earlier holder: never a sentence (universals-domains.md#bound-tags). */

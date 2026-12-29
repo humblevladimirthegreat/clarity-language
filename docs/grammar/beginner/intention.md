@@ -22,7 +22,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #plan: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 1 pair-table rule, 26 grammar row cites (src/grammar/)
+- #plan: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 1 pair-table rule, 27 grammar row cites (src/grammar/)
 - #endings-how-much-of-the-plan-is-worked-out: 8 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- intention.md
@@ -88,7 +88,7 @@ English *plan to walk* looks like one verb in front of another. In Ageben the pl
 
 The plan stays yours when someone else does the act: `zazozon thagom vowurol` is *I plan for Azozon to walk*. It doesn't say that Azozon plans to walk. A plan is in a mind, so someone else's plan is their view, and you need to say how you know it. In a question, PLAN asks about the listener's plan: `yel zawan vowurol thagom.` is *Do you plan to walk?*
 
-Don't put the map root on `/h/`, as if *plan* were an adverb like *hastily*: a plan is in a mind, so PLAN is always a `/th/` stance. Someone else's plan comes later, through a word that names whose view it is.
+Except in a name, don't put the map root on `/h/`, as if *plan* were an adverb like *hastily*: a plan is in a mind, so PLAN is always a `/th/` stance. Someone else's plan comes later, through a word that names whose view it is.
 
 PLAN is about the whole sentence. Next to another word about the whole sentence, the earlier of the two covers the later ([which word covers which](clause.md#which-covers-which)).
 

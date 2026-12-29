@@ -231,13 +231,13 @@ export const grammar = {
       accept: [{ text: "yel war guzemel zazozon. wal.", teach: true }, { text: "yel zodozel gelazem. welazem.", teach: true }, { text: "zodozer welazem gelazem. wamezem.", teach: true }, { text: "yel zodozel gelazem. yuol wamezem.", teach: true }, "yel zodozel gelazem. yalazun wamezem.", "zazozon gelazem. xezem wamezem."],
       reject: ["welazem.", "yel zazozon vowurol. welazem.", "yel zazozon guzemel gelazem vowurol. wal."],
     },
-    // The same reply after a sentence linker or a topic word, which the body clause holds; one with no such word is
+    // The same reply after a sentence linker, a topic word or a clause join that starts the sentence, which the body clause holds; one with no such word is
     // `sentence.sentence.fragment`'s (endings.ts).
     {
       id: "sentence.bodyClause.wReply",
       idKey: "body:fragment",
       shape: "placement",
-      summary: "a run of /w/ words alone after a sentence linker or a topic word (a short reply)",
+      summary: "a run of /w/ words alone after a sentence linker, a topic word or a clause join that starts the sentence (a short reply)",
       placement: {
         scope: "sentence",
         positions: [
@@ -247,7 +247,7 @@ export const grammar = {
       },
       status: "allowed",
       cite: [{ anchor: "fill-ask-jobs.md#short-replies", quote: "It can also follow a [linker](speech-moves.md#continue-x): with `xezem` *however*, `zazozon gelazem. xezem wamezem.` means *Azozon is big. However, slightly.*" }],
-      accept: [{ text: "zazozon gelazem. xezem wamezem.", teach: true }, "zazozon gelazem. xahom wamezem."],
+      accept: [{ text: "zazozon gelazem. xezem wamezem.", teach: true }, "zazozon gelazem. xahom wamezem.", "zazozon gelazem. xan wamezem.", "zazozon gelazem. xezem xan wamezem."],
       reject: [],
     },
     // A short reply with no sentence before it (`enforceVerbless` after `verblessKind` and `sentenceBeforeReply`): no
@@ -419,9 +419,9 @@ export const grammar = {
     { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "Only [`thelom`](already-still-yet.md) *not yet*, whatever its ending, keeps to the sentence before, because it has a *not* of its own: `yel zazozon vowurol. yuol thelom.` means *Is Azozon walking? No, not yet.*" }, given: "yel zazozon vowurol. yuol ….", notFollows: "zazozon vowurol.", answer: "no", yesFrom: "zazozon vowurol.", fill: [{ set: "overlay.phasal", root: "notYet", roles: ["stance"], plural: false }] },
     { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "Only [`thelom`](already-still-yet.md) *not yet*, whatever its ending, keeps to the sentence before, because it has a *not* of its own: `yel zazozon vowurol. yuol thelom.` means *Is Azozon walking? No, not yet.*" }, given: "yel zazozon vowurol. yuol ….", follows: "zazozon vowurol vul ….", fill: [{ set: "overlay.may", root: "may", roles: ["stance"], plural: false }, { set: "overlay.may", root: "mayFindOut", roles: ["stance"], plural: false }, { set: "overlay.may", root: "mayWhoKnows", roles: ["stance"], plural: false }] },
     { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "Only [`thelom`](already-still-yet.md) *not yet*, whatever its ending, keeps to the sentence before, because it has a *not* of its own: `yel zazozon vowurol. yuol thelom.` means *Is Azozon walking? No, not yet.*" }, untestable: "That `thelom` keeps to a denial too: the solver does not read `thelom` over a denial yet, in a statement or in a reply." },
-    { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply with any other word after your *no* corrects the sentence before: `yel zazozon vowurol. yuol hanurul.` means *Is Azozon walking? No, at night.*" }, worksIn: "zazozon vowurol ….", soWorksIn: "yel zazozon vowurol. yuol ….", fill: [{ group: "word", as: "object" }, { group: "word", as: "extraNoun" }, { group: "word", as: "adverb" }], firstLeavesOut: ["numberResumeUnbound", "tagUnbound", "bareRestrictor", "resumeSenseName", "asOfIntroduceBound", "asOfResumeUnbound", "topicUnbound"] },
+    { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply with any other word after your *no* corrects the sentence before: `yel zazozon vowurol. yuol hanurul.` means *Is Azozon walking? No, at night.*" }, worksIn: "zazozon vowurol ….", soWorksIn: "yel zazozon vowurol. yuol ….", fill: [{ group: "word", as: "object" }, { group: "word", as: "extraNoun" }, { group: "word", as: "adverb" }], firstLeavesOut: ["numberResumeUnbound", "tagUnbound", "bareRestrictor", "resumeSenseName", "asOfIntroduceBound", "asOfResumeUnbound", "topicUnbound", "missingLandmark"] },
     { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply with any other word after your *no* corrects the sentence before: `yel zazozon vowurol. yuol hanurul.` means *Is Azozon walking? No, at night.*" }, worksIn: "yel zazozon vowurol. … vowurol.", soWorksIn: "yel zazozon vowurol. yuol ….", fill: [{ group: "word", as: "subject" }], firstLeavesOut: ["resumeSenseName", "numberResumeUnbound", "tagUnbound", "topicUnbound"] },
-    { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply with any other word after your *no* corrects the sentence before: `yel zazozon vowurol. yuol hanurul.` means *Is Azozon walking? No, at night.*" }, worksIn: "zazozon ….", soWorksIn: "yel zazozon vowurol. yuol ….", fill: [{ group: "word", as: "verb" }, { group: "word", as: "adjective" }], firstLeavesOut: ["numberResumeUnbound", "resumeSenseName", "asOfIntroduceBound", "asOfResumeUnbound", "unpickedStandIn"] },
+    { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply with any other word after your *no* corrects the sentence before: `yel zazozon vowurol. yuol hanurul.` means *Is Azozon walking? No, at night.*" }, worksIn: "zazozon ….", soWorksIn: "yel zazozon vowurol. yuol ….", fill: [{ group: "word", as: "verb" }, { group: "word", as: "adjective" }], firstLeavesOut: ["numberResumeUnbound", "resumeSenseName", "asOfIntroduceBound", "asOfResumeUnbound", "unpickedStandIn", "missingLandmark"] },
     { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply with any other word after your *no* corrects the sentence before: `yel zazozon vowurol. yuol hanurul.` means *Is Azozon walking? No, at night.*" }, given: "yel zazozon vowurol. yuol ….", follows: "zazozon vowurol ….", fill: [{ group: "adverb" }, { roles: ["adverb"], root: "anuru", endings: ["concrete"], plural: false }, { roles: ["extraNoun"], root: "alazu", endings: ["named"], plural: false, notBl: true }] },
     { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply with any other word after your *no* corrects the sentence before: `yel zazozon vowurol. yuol hanurul.` means *Is Azozon walking? No, at night.*" }, given: "yel zazozon dodozel vayebel. yuol ….", follows: "zazozon … vayebel.", fill: [{ roles: ["object"], root: "alazu", endings: ["named"], plural: false }] },
     { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply with any other word after your *no* corrects the sentence before: `yel zazozon vowurol. yuol hanurul.` means *Is Azozon walking? No, at night.*" }, given: "yel zazozon vowurol. yuol ….", follows: "… vowurol.", fill: [{ roles: ["subject"], root: "alazu", endings: ["named"], plural: false }] },

@@ -11,7 +11,7 @@ import { classifyToTokenType, classifyTokenBranch, HPlain, isLexWordPayload, typ
 import { POLAR_GROUP, RESTRICTOR_BLANK_GROUP, RESTRICTOR_GROUP } from "./construction-sets.js";
 import { actWord, isDigitless, isScaleStem } from "./series.js";
 import { stackKind } from "./enforce-act.js";
-import { isGreeting, isKindReference, isScaleShared, SKIP, visitClause, visitResult, vpUnitLists } from "./ast-walk.js";
+import { isGreeting, isIslandItem, isKindReference, isScaleShared, SKIP, visitClause, visitResult, vpUnitLists } from "./ast-walk.js";
 import { greetingHead, isAskingAct } from "./scope.js";
 import type { ClassifyTables } from "./classify.js";
 import { numberMarkerIdentity } from "./resolve.js";
@@ -210,7 +210,7 @@ function traceRuleOf(name: string): string {
   if (/^clauseItem(AfterCross|NoGlue|AfterTurn)$/.test(name)) return "clauseItem";
   if (/^bodyClause(NoGlue|AfterTurn)$/.test(name)) return "bodyClause";
   if (/^leftEdge(Force|Turn|Other|Tag)$/.test(name)) return "leftEdge";
-  if (name === "vpVerb" || /^vpCoordPart/.test(name)) return "vpCoordPart";
+  if (name === "vpVerb" || name === "vpRun" || /^vpCoordPart/.test(name)) return "vpCoordPart";
   if (/^vpItemUnit/.test(name)) return "vpItemUnit";
   if (/^verbJoinClose(EndClosed|More)$/.test(name)) return "verbJoinClose";
   if (/^gSingle(Open|Closed)$/.test(name) || /^adjectiveCoordPart(Plain|Lead|Join)$/.test(name)) return "adjectiveCoordPart";
@@ -223,7 +223,7 @@ function traceRuleOf(name: string): string {
   if (/^hUnit(Open|Closed)$/.test(name) || /^(hStandIn|hScale(Open|Closed)?|zoneUnit(Open|Closed)?|barUnit|fenceBarUnit|barStandIn)$/.test(name)) return "hUnitRule";
   if (/^(sharedAdj(Open|Closed)|sharedScale(Open)?)$/.test(name)) return "sharedAfterJoin";
   if (/^(subject|object|extraNoun)Coord(Part)?(Rest|Free)?(Grounds)?(Open|Closed|Shared|Bare|Tagged)$/.test(name)) return name.replace(/(Rest|Free)?(Grounds)?(Open|Closed|Shared|Bare|Tagged)$/, "");
-  if (/^(subject|object|extraNoun)Run$/.test(name)) return name.replace(/Run$/, "CoordPart");
+  if (/^(subject|object|extraNoun)(Run|FloatRun(Open|Closed))$/.test(name)) return name.replace(/(Run|FloatRun(Open|Closed))$/, "CoordPart");
   if (/^(subject|object|extraNoun)JoinClose(Open|Closed|Shared|Bare)$/.test(name)) return "npJoinClose";
   return name;
 }
@@ -602,7 +602,7 @@ export function addReadingConstructions(result: ParseResult, tables: ClassifyTab
     // A `gral` / `hral` scale parses as an ordinary shared `/ɡ/` / `/h/`; `bral` has its own grammar label (`sharedAfterJoin.scale`).
     enter(node) {
       if (node.kind === "vp") {
-        if (node.coord.parts.some((part) => part.items.some(isExistenceVerb))) out.add("reading.existence");
+        if (node.coord.parts.some((part) => part.items.some((item) => !isIslandItem(item) && isExistenceVerb(item)))) out.add("reading.existence");
         if (node.coord.parts[0]?.itemUnits?.some((e) => e.verb === node.coord.parts[0]!.items[0])) out.add("reading.verbFirstItem");
         if (node.coord.parts.some((part) => part.sharedUnits?.some((u) => u.kind === "np" || u.kind === ROLE.adverb))) out.add("reading.verbSharedNoun");
       }

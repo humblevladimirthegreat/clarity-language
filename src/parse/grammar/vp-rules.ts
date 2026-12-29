@@ -63,6 +63,24 @@ export function defineVpRules(p: GrammarParser): void {
   });
 
   /**
+   * Two verbs or more, then an island, with no join between them: the island is the next item of the list, and the
+   * list's join comes after it (`vowurol veruvol { vehohel val } vam`, scope-islands.md#scope-islands). The words right
+   * before the island go with it. The build splits the rule into units and puts them in the list the join closes, as it
+   * does one verb (`mergeIslandVerbs`, sentence-build.ts); `enforceOnePerRole` (enforce.ts) refuses a run no join closes.
+   */
+  p.vpRun = p.RULE("vpRun", () => {
+    verbItem(p, 1, VPlainMore);
+    verbItems(p, 1);
+    p.MANY(() => {
+      verbItem(p, 2, VPlainMore);
+      verbItems(p, 2);
+    });
+    verbItem(p, 3, VPlainEnd);
+    verbItems(p, 3);
+    p.SUBRULE(p.islandUnit, { LABEL: "vpItemUnit" });
+  });
+
+  /**
    * A speech-act verb with its sentence after it ({@link VStandIn}): a verb phrase of one verb, which ends the main
    * clause, so the unit chain starts again after it (stand-in-roles.md#speech-act-verbs).
    */
@@ -159,14 +177,8 @@ function vpCoordPartRule(p: GrammarParser, name: string, at: "first" | "alone" |
       alone.ALT();
       return;
     }
-    // A verb, and the `/b/` a pair-reach verb hosts.
-    const verb = (k: number, type: TokenType) => {
-      p.consume(k, type, { LABEL: "V" });
-      p.option(k, () => {
-        p.consume(k, HostedB, { LABEL: "B" });
-      });
-    };
-    const items = (k: number) => p.option(k + 10, () => p.subrule(k, p.vpItemsStart, { LABEL: "vpItemUnit" }));
+    const verb = (k: number, type: TokenType) => verbItem(p, k, type);
+    const items = (k: number) => verbItems(p, k);
     const verbs = {
       ALT: () => {
         if (at === "later") items(1);
@@ -191,6 +203,19 @@ function vpCoordPartRule(p: GrammarParser, name: string, at: "first" | "alone" |
     if (at === "first") p.OR([alone, verbs]);
     else verbs.ALT();
   });
+}
+
+/** A verb, and the `/b/` a pair-reach verb hosts. */
+function verbItem(p: GrammarParser, k: number, type: TokenType): void {
+  p.consume(k, type, { LABEL: "V" });
+  p.option(k, () => {
+    p.consume(k, HostedB, { LABEL: "B" });
+  });
+}
+
+/** The words a later verb's item has before its verb, or none. */
+function verbItems(p: GrammarParser, k: number): void {
+  p.option(k + 10, () => p.subrule(k, p.vpItemsStart, { LABEL: "vpItemUnit" }));
 }
 
 function vpItemsRule(p: GrammarParser, name: string, state: "start" | Extract<NpLevel, "object" | "extraNoun"> | typeof ROLE.adverb | "hook") {

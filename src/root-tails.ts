@@ -195,7 +195,7 @@ export function sizeFieldError(kind: Kind, size: string): string | null {
 
 /**
  * Every `/th/` overlay sense form (`ugur`, `odor`: host root + **-l / -m / -r**, holder.md#naming-a-holder). The
- * classifier reads a `/th/` stem that starts with one and is not a published root as a seam after it: a holder seam on
+ * classifier reads a `/th/` stem that starts with one and that the lexicon does not list as a seam after it: a holder seam on
  * an evidential or MAY form ([`holderSeam`](parse/classify.ts)), and an error on any other (`isNonHostSeam`), so no
  * root may start with any of them.
  */
@@ -207,7 +207,7 @@ export function holderHostForms(overlays: Iterable<OverlayRow>): Set<string> {
 
 /**
  * A five-letter root that starts with a holder host form (`ugur` + `u`): every compound and hook compound
- * built on it reads on `/th/` as that host + grade + a holder (`thugurumamol` = DEDUCED.weak of `umamo`).
+ * built on it that the dictionary does not list reads on `/th/` as that host + grade + a holder (`thugurumamol` = DEDUCED.weak of `umamo`).
  * Only an **l / m / r** second consonant can spell a grade, so the second-consonant ban used to rule it out.
  */
 export function holderClash(root: string, holderHosts: ReadonlySet<string>): boolean {

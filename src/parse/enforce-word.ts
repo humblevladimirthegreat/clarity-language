@@ -3,7 +3,7 @@ import { withoutOneEndingLetter, withoutSecondEnding, writeInstead, writtenBesid
 import { parseWord } from "../forms/word.js";
 import type { IToken } from "chevrotain";
 import { pronounRoot } from "./pronoun-parts.js";
-import { classify, type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn } from "./classify.js";
+import { classify, type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn, lacksPinnedAbstract } from "./classify.js";
 import { enforceAfterRow, enforceWordRow, wordRuleAllows } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
@@ -12,9 +12,9 @@ import { rolePronounRoots } from "./resolve.js";
 import { degreeJob } from "../forms/word-reads.js";
 import { joinHook } from "./series.js";
 import { isUnitWord } from "./stock-units.js";
-import { hostedListCloses } from "./mark-context.js";
+import { hostedListCloses, hostedListSlip } from "./mark-context.js";
 import { unlessRejected } from "./try-parse.js";
-import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, GOnItem } from "./tokens.js";
+import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, HostedBShared, HostedTag, TagB, W, GPlain, GOnItem } from "./tokens.js";
 import type { LexWord, RolePart, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 
@@ -198,7 +198,8 @@ export function enforceSameRoleEndings(tokens: IToken[], tables: ClassifyTables)
  * before it, so it needs that host; a plain `/b/` there is the recipient. In a hosted list, a hook's landmark list
  * included, every `/b/` item takes `bl-`, and the join word needs none (clause.md#extra-nouns). Only an `/h/` hooked join
  * takes a clause (hooked-joins.md#hooked-joins-clause). A `bl-` `u` join right after a landmark list's bare join is
- * hosted by that list (`blohahal blezahol bal blul`, set-joins.md#and-or-and-denying-a-whole-list).
+ * hosted by that list (`blohahal blezahol bal blul`, set-joins.md#and-or-and-denying-a-whole-list). A list that a word
+ * between its items and its join keeps open is named by that word ({@link hostedListSlip}).
  */
 export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
   let list = false;
@@ -214,8 +215,10 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
     closedLandmarkList = false;
     if (isAny(token, [HostedB, HostedOdo, LateOdo])) {
       if (isAny(token, [HostedB])) enforceUnitAmountHost(tokens, i);
+      const joined = isAny(token, [HostedBJoined, HostedBShared]);
+      if (joined) enforceListCloses(tokens, i + 1);
       // The parse marks a list at its second `bl-` word; it is one only if a `/b/` join closes it.
-      list = token.tokenType === HostedBJoined && hostedListCloses(tokens, i + 1);
+      list = joined && hostedListCloses(tokens, i + 1);
       landmarkList = false;
       continue;
     }
@@ -225,20 +228,30 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
         list = false;
         continue;
       }
-      if (!word.bl) throw new ConstructionError("blListItem", word.raw);
+      // A plain tag names the item before it; a `bl-` one is an item (tag-pronouns.md#naming-with-a-tag).
+      if (!word.bl && !isAny(token, [TagB, HostedTag])) throw new ConstructionError("blListItem", word.raw);
       continue;
     }
     if (list && !isAny(token, [W, GPlain, GOnItem])) list = false;
     if (word.bl && before) enforceAfterRow("hookedJoinClause", { word: before, after: word }, tables);
     // A hook's landmark list: `/b/` words, then a `/b/` join, after the first `bl-` member.
     if (word.bl && before && hostsLandmark(before)) {
+      if (before.family.kind === "hook") enforceListCloses(tokens, i + 1);
       list = before.family.kind === "hook" && hostedListCloses(tokens, i + 1);
       landmarkList = list;
       continue;
     }
     if (afterLandmarkList && word.bl && word.family.kind === "joinMarker" && word.family.series === SERIES.not) continue;
+    if (word.bl && before && word.family.kind === "joinMarker" && isAny(tokens[i - 1]!, [W])) throw new ConstructionError("joinDetail", `${before.raw} ${word.raw}`);
     if (word.bl) throw new ConstructionError("blNoHost", word.raw);
   }
+}
+
+/** The items of a hosted list from `from` on close with their join, and no word there keeps them from it. */
+function enforceListCloses(tokens: IToken[], from: number): void {
+  const slip = hostedListSlip(tokens, from);
+  if (slip?.kind === "joinDetail") throw new ConstructionError("joinDetail", `${tokens[slip.at]!.image} ${tokens[slip.at + 1]!.image}`);
+  if (slip) throw new ConstructionError("hostedItemRelation", tokens[slip.at]!.image);
 }
 
 /**
@@ -301,7 +314,7 @@ function enforceStandIn(word: LexWord, tables: ClassifyTables): void {
  * The unpicked marker `wohevem` goes right before the word it marks, a `/th/`, `/h/`, `/ɡ/` or `/w/` word on `-m` whose
  * ending picks from a set, and says that pick is not claimed (knowing.md#when-unsure). Never before a `/y/` act word, a word
  * on another ending, or an ordinary noun or adjective, whose ending picks a sense. Before a join word it goes only on the
- * tie `zoem` or a hooked join on `-m` (comparatives.md#equatives-oe-shared-scale, hooked-joins.md#hooked-joins-endings). On a stand-in on
+ * tie of a phrase list (`zoem`) or a hooked join on `-m` (comparatives.md#equatives-oe-shared-scale, hooked-joins.md#hooked-joins-endings). On a stand-in on
  * `-rm` the marker is `/ɡ/`: `gohevem` right after it, `glohevem` right before it (stand-in-vowels.md#stand-in).
  */
 export function enforceUnpicked(word: LexWord, tokens: IToken[], i: number, tables: ClassifyTables): void {
@@ -310,7 +323,8 @@ export function enforceUnpicked(word: LexWord, tokens: IToken[], i: number, tabl
   if (word.pos !== ROLE.nextDescriber) return;
   const next = tokenWord(tokens[i + 1]);
   if (!next?.pos) return;
-  if (next.family.kind === "joinMarker") return enforceUnpickedJoin(word, next);
+  // An act word (`yel`) is a join word by its letters, and the rule for its letter holds.
+  if (next.family.kind === "joinMarker" && next.pos !== ROLE.act) return enforceUnpickedJoin(word, next);
   if (!wordRuleAllows("unpickedHost", next.pos)) throw new ConstructionError("unpickedHost", `${word.raw} ${next.raw}`);
   // A degree word is an ordinary adjective's degree whatever ending spells it (`welazem`, `wohalal`;
   // very-and-slightly.md#grading-a-quality), so it fails as an ordinary word before its ending is read.
@@ -331,15 +345,34 @@ export function enforceErrorBound(word: LexWord, tokens: IToken[], i: number, ta
   enforceAfterRow("number.errorBoundPoints", placed, tables);
 }
 
+/** Letters whose `oe` word is no tie of a phrase list: a stance join, a restrictor (`thoem`, `hoem`). */
+const NO_TIE_LETTERS: ReadonlySet<string | undefined> = new Set([ROLE.stance, ROLE.adverb]);
+
+/** The tie of a phrase list (`zoem`, `doem`, `boem`, `voem`, `goem`), whatever its ending. */
+function isPhraseTie(join: LexWord): boolean {
+  return series(join) === SERIES.equalRank && !NO_TIE_LETTERS.has(join.pos);
+}
+
 /** A join word whose ending the unpicked marker may leave open: the tie `zoem` or a hooked join (`zexam`), on `-m`. */
 export function isUnpickedJoinHost(join: LexWord | undefined): boolean {
   if (join?.family.kind !== "joinMarker" || join.ending !== ENDING.abstract) return false;
-  return Boolean(join.family.hook) || join.family.series === SERIES.equalRank;
+  return Boolean(join.family.hook) || isPhraseTie(join);
+}
+
+/**
+ * The unpicked marker before a join word, whose place the sentence grammar has no rule for on some letters (`wohevem thoem`),
+ * so `diagnoseParseError` (enforce.ts) asks too, on the word where the parse stopped.
+ */
+export function enforceUnpickedJoinAt(tokens: IToken[], i: number): void {
+  const word = tokenWord(tokens[i]);
+  const join = tokenWord(tokens[i + 1]);
+  if (word?.overlay?.kind !== "unpicked" || word.pos !== ROLE.nextDescriber || join?.family.kind !== "joinMarker" || joinHook(join)) return;
+  enforceUnpickedJoin(word, join);
 }
 
 function enforceUnpickedJoin(word: LexWord, join: LexWord): void {
   if (isStandIn(join)) throw new ConstructionError("unpickedStandIn", `${word.raw} ${join.raw}`);
-  if (!joinHook(join) && series(join) !== SERIES.equalRank) throw new ConstructionError("unpickedJoin", `${word.raw} ${join.raw}`);
+  if (!joinHook(join) && !isPhraseTie(join)) throw new ConstructionError("unpickedJoin", `${word.raw} ${join.raw}`);
   if (!isUnpickedJoinHost(join)) throw new ConstructionError("unpickedEnding", `${word.raw} ${join.raw}`);
 }
 
@@ -388,8 +421,9 @@ function checkWord(word: LexWord, tables: ClassifyTables, afterHook: boolean): v
   if (word.family.kind === "tag") enforceTag(word, tables);
   enforceWordRow("holderSeamW", word, tables);
   enforceWordRow("holderHost", word, tables);
-  // The speaker is never a holder: your own view needs no seam (D-68, holder.md#what-the-holder-covers).
-  if (holder && word.family.kind === "x" && word.family.rightRoots?.[0] === pronounRoot("speaker")) throw new ConstructionError("holderSeamSpeaker", word.raw);
+  // The speaker is never a holder: your own view needs no seam (D-68, holder.md#what-the-holder-covers). The microphone as
+  // the first root of a hyphenated name (`theyomuwexazozon`) is part of that name.
+  if (holder && word.family.kind === "x" && word.family.rightRoots?.length === 1 && word.family.rightRoots[0] === pronounRoot("speaker")) throw new ConstructionError("holderSeamSpeaker", word.raw);
   enforceWordRow("joinPlural", word, tables);
   enforceWordRow("retiredSomeone", word, tables);
   enforceWordRow("retiredChannelRoot", word, tables);
@@ -505,6 +539,10 @@ function checkWord(word: LexWord, tables: ClassifyTables, afterHook: boolean): v
     } else if (word.reading === "ability" && word.pos) enforceWordRow("abilitySlot", word, tables);
   }
   enforceEndingLetters(word, tables);
+  // The bound on any other letter but `/w/`, after the rows whose message fits `d+-25%` (percent) and `z~rual` (a mark and an ending).
+  enforceWordRow("number.errorBoundLetter", word, tables);
+  // `-rm` resumes the abstract sense, so a root with none has no such word, as it has no `-m` word (word-endings.md#abstract-m).
+  if (lacksPinnedAbstract(word, tables)) throw new ConstructionError("noAbstractSense", word.raw);
 }
 
 /**
