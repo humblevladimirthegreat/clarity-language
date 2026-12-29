@@ -24380,3 +24380,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /performance\.now\(\)/` or `phase-owner: bash /CLAIMS_NO_CACHE/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-299 Warn when code outside runner/ imports past its exports
+
+- **Tier:** unattended
+- **Applied:** 2026-12-29, `76648da44`, `tips-from_tooling-follow-ups-2026-12-28.md` #3 (sketch 3)
+- **Cause:** P1's last cluster added a hook in `scripts/hooks/` that imported modules of `runner/src/` past the runner's `exports`, no check ran the lint before the commit, and the phase's full `verify` failed on `lint runner edge` alone, at 316k of context (high confidence)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `runner-exports` warning, once per context, on text written to a code file outside `runner/` that imports past `runner/src/exports/`), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 75k weighted tokens and 4 critical-path minutes per run whose code outside `runner/` takes a new module of the runner's
+- **Watch:** sessions that write an import of a `runner/src/` module in a file outside `runner/`: whether they move it to `runner/src/exports/` before the commit, and whether a full `verify` still fails on `lint runner edge`
+- **Harm:** a warning on text that is no import across the edge, or an export added that no file needs
+- **Probe:** `edit scripts/hooks/*.mjs` or `phase-owner: bash /runner\/src\/(?:hooks|lib)\/[\w-]+\.(?:mjs|ts)["'];/`
+- **Status:** trial
+- **Runs:**
