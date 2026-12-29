@@ -345,6 +345,7 @@ intention.md#plan,1d31948137ba,agent,2026-12-28,"Except in a name, don't put the
 intention.md#plan,31b7feadede3,agent,2026-12-27,"Take `thagom` out, and the same words report the walk as hap"
 join-limits.md#allowed-joins-by-pos,10b28159b508,agent,2026-12-28,On a `/v/` join it follows any ending and means one shared a
 join-limits.md#allowed-joins-by-pos,939113b4cd07,agent,2026-12-28,A `/th/` join takes no `-n`.
+join-relations.md#join-relations,16b55e650182,agent,2026-12-29,An adjective right after the join word is [SHARED](list-stru
 join-relations.md#join-relations,81891d330bf2,agent,2026-12-25,The adverbs work the same way: `zazozon han vowurol.` is *Az
 join-relations.md#join-relations,c6629e1601fa,agent,2026-12-27,"For an unnamed member or none at all, use a [standalone](/jo"
 joins.md#and-lists-a,3ed4a0594fe4,agent,2026-12-27,"To say *and*, write every item, then one join word with the "
@@ -508,8 +509,10 @@ permission-consent.md#consent,59e31ef56745,agent,2026-12-27,*No answer yet* need
 permission-consent.md#consent,a2c15709ea9f,agent,2026-12-27,"They are already in the clause, so the say word needs no `bl"
 permission-consent.md#consent,e098b57831fb,agent,2026-12-27,"Put `v` in the second sentence, and the yes is no longer Ala"
 permission-consent.md#consent,f138392a33ea,agent,2026-12-28,"Write `v`, give it pair reach `e` (their say covers only the"
-permission-consent.md#permission,3d9d6689b639,agent,2026-12-28,"Owning something in the clause is no part in the act, so a b"
-permission-consent.md#permission,6a3a6be135f4,agent,2026-12-28,"When the speaker has a part in the act, the speaker's own sa"
+permission-consent.md#permission,120e0d9835d0,agent,2026-12-29,"It can also be another person, or you yourself:"
+permission-consent.md#permission,1fe255e0725d,agent,2026-12-29,"When the speaker has a part in the act, the speaker's own sa"
+permission-consent.md#permission,36202bf28366,agent,2026-12-29,Owning something in the clause doesn't count as a part in th
+permission-consent.md#permission,84378e06656b,agent,2026-12-29,It can be the rules (`zuwen vowurol hwuvol.`) or custom (`zu
 permission-consent.md#say-reach,0f67c478df7a,agent,2026-12-28,"A different person, part, ending, or reach never clashes, so"
 permission-consent.md#say-reach,32e268e39cf2,agent,2026-12-25,"When a say word covers a list or an *every*, it applies to e"
 permission-consent.md#say-reach,7453d33d1252,agent,2026-12-28,Two say words about the same act contradict each other only 

@@ -169,7 +169,7 @@ To learn the twelve, learn the four answers down the side and the three sources 
 
 A requirement gives permission: if the rules require an act (`hwuvol`), they also allow it (`hwuval`), and the same holds for a person (`hwuvom`) and for custom (`hwuvor`). A ban takes permission away: if the rules forbid an act (`hwuvul`), they do not allow it (`hwuval`).
 
-When the speaker has a part in the act, the speaker's own say is written with the letter for that part, not with `v`{data-form=form.roleLetter.verb}, so a bare `v`{data-form=form.roleLetter.verb} on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} has no reading there, and neither has one with `bluwen` after it. That's why *I have to walk* can't be `zuwen vowurol` with a bare `hwuvom`: you say who requires it. It can be the rules (`zuwen vowurol hwuvol.`) or custom (`zuwen vowurol hwuvor.`). It can also be another person, or you yourself:
+When the speaker has a part in the act, the speaker's own say is written with the letter for that part, not with `v`{data-form=form.roleLetter.verb}, so a bare `v`{data-form=form.roleLetter.verb} on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} has no reading there, and one with `bluwen` after it has none either. That's why *I have to walk* can't be `zuwen vowurol` with a bare `hwuvom`: you say who requires it. It can be the rules (`zuwen vowurol hwuvol.`) or custom (`zuwen vowurol hwuvor.`). It can also be another person, or you yourself:
 
 > `zuwen vowurol hwuvom blalazun.`
 >
@@ -185,7 +185,7 @@ When the speaker has a part in the act, the speaker's own say is written with th
 
 That's how you tell an outside demand from one you put on yourself.
 
-Owning something in the clause is no part in the act, so a bare `v`{data-form=form.roleLetter.verb} on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is still yours in `zazozon dodozel om bluwen vayebel hwuvam.` (*Azozon may see my dog; I'm allowing it*).
+Owning something in the clause doesn't count as a part in the act, so a bare `v`{data-form=form.roleLetter.verb} on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is still yours in `zazozon dodozel om bluwen vayebel hwuvam.` (*Azozon may see my dog; I'm allowing it*).
 
 To ask for permission, put the clause under [ask](/questions#question), with `yem` at the start of the turn: `yem zuwen vehohel hwuvam.` (*May I sit?*). The question asks the listener, so the speaker may be in it, and a bare `hwuvam` is fine here. Grant it with [`yael`](/questions#polar-particle) (*go ahead*).
 
