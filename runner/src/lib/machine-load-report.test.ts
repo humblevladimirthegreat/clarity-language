@@ -37,6 +37,10 @@ describe("machineLoadSummary", () => {
     assert.match(machineLoadSummary([sample(0, [], { intervalS: undefined })], []).lines[0]!, /1 sample, no time measured yet/);
   });
 
+  it("gives a sample after a stop of the machine no time", () => {
+    assert.match(machineLoadSummary([sample(0, [], { intervalS: 300 }), sample(1, ["s1"], { intervalS: 301 })], []).lines[0]!, /2 samples over 5m 00s\.$/);
+  });
+
   it("memory by units running: used memory per count, heavy-slot share, and one unit checkout", () => {
     const GB = 1024 * 1024;
     const at = (min: number, units: number, usedGb: number, slotsHeld: number, unitKb: number[]) =>

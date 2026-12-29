@@ -3,6 +3,7 @@
  * way and the memory used at each number of units running, from the load samples, and how heavy runs fared at each number of slots held, from the
  * heavy-run log. Pure: the caller reads both logs and writes the listing.
  */
+import { STOP_INTERVAL_S } from "./machine-stops.ts";
 
 /**
  * One line of the load-sample log (`machineLoadLog`, runner/src/lib/machine-load.ts), as the sampler writes it. A
@@ -75,8 +76,8 @@ const SIGNAL_ORDER = ["oom", "swap-in", "memory", "load"];
  * Summarizes load samples and heavy runs: `lines` is the short summary (time share and overload at
  * each number of stories under way, memory used at each number of units running, heavy runs by
  * slots held, waits, OOM kills), `listing` one line
- * per heavy run, oldest first. Each sample weighs its `intervalS`; the first sample, with none,
- * weighs nothing. An empty log, or one with nothing since `since`, is said plainly.
+ * per heavy run, oldest first. Each sample weighs its `intervalS`; the first sample, with none, and
+ * the first after a stop of the machine weigh nothing (`weight`). An empty log, or one with nothing since `since`, is said plainly.
  */
 export function machineLoadSummary(
   samples: readonly LoadSample[],
@@ -221,9 +222,12 @@ function signalCounts(samples: readonly LoadSample[]): [string, number][] {
   return [...counts].sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b));
 }
 
-/** The seconds a sample stands for: its `intervalS`, or 0 when it has none. */
+/**
+ * The seconds a sample stands for: its `intervalS`, or 0 when it has none, or one over `STOP_INTERVAL_S`: the machine or
+ * the runner stopped in it, so nothing ran for most of that time.
+ */
 export function weight(s: LoadSample): number {
-  return typeof s.intervalS === "number" && s.intervalS > 0 ? s.intervalS : 0;
+  return typeof s.intervalS === "number" && s.intervalS > 0 && s.intervalS <= STOP_INTERVAL_S ? s.intervalS : 0;
 }
 
 /** The stories of the machine's other runners under way over the samples, on average by the time each stands for. */
