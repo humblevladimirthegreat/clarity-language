@@ -597,7 +597,6 @@ Page shape read on every page or every stage page:
 
 Tools that read or rewrite every page alike, with no page contract:
 
-- `.runner/node_modules/story-runner/src/lib/git-line-stats.ts`
 - `scripts/cheat-sheet-blocks.ts`
 - `scripts/checkpoint-pack.mjs`
 - `scripts/core-vocabulary.ts`
