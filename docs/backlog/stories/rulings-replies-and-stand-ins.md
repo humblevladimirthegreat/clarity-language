@@ -14,7 +14,7 @@
     "engine"
   ],
   "kind": "ruling",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Settles what a short reply, a call, a linker and a stand-in may stand beside and what they carry over, where a page and an engine differ.
@@ -166,3 +166,5 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run build`
 - `npm test`
 - `npm run verify -- --changed`
+
+**Audit:** moved to review: decisions 4 and 6, on whether a *should* carries into a short reply and whose sake it then serves, touch a psychological theme (`purpose.md#sakes-gratitude-and-oughts`), so they are of the blocking class (`decisions.md#decision-classes`), the user's at any confidence in this epic; what a question with a *should* asks was put to the user for the same reason (`rulings-claims-hope-should.md`). Decision 1 also drops `glohevem` before `blarm`, though `D-89` of `design-decisions.md` gives `glohevem` right before a stand-in with no exception. Its probes reproduce.
