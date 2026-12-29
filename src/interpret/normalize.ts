@@ -19,7 +19,6 @@ import type { Ending } from "../parse/types.js";
 import { senseParts } from "../forms/word-codes.js";
 import { vowelOfParts } from "../forms/vowel-parts.js";
 import { isSequenceLinker } from "../parse/linkers.js";
-import { solverForm } from "./solver-form.js";
 import { infinity, isEvenRange, termNumber, wordValue } from "./value.js";
 
 
@@ -33,10 +32,12 @@ const COPIES = new WeakMap<object, object>();
 const SHARED = new Set(["source", "words", "values", "bind", "answer", "stem", "anchors", "speakers"]);
 
 /**
- * The normal form of each reading: a copy with every rewrite below, the reading itself when it is already normal. With
- * `solver`, the words that only what a log is read for takes as another construction are rewritten too (solver-form.ts).
+ * The normal form of each reading: a copy with every rewrite below, the reading itself when it is already normal.
+ * `then` is one more rewrite in place, for a caller that takes more words as another construction than two equal sentences
+ * may differ by (`solverForm`, solver-form.ts). It is passed in so that equal, and the truth check with it, import nothing
+ * of the solver.
  */
-export function normalize(readings: readonly Reading[], { solver = false }: { solver?: boolean } = {}): Reading[] {
+export function normalize(readings: readonly Reading[], then?: (reading: Reading) => void): Reading[] {
   const made: Made[] = [];
   const out = readings.map((reading) => copy(reading, made) as Reading);
   // Frames and details first, then the terms that hold them, then the claims, so each rewrite sees its parts in normal form.
@@ -58,7 +59,7 @@ export function normalize(readings: readonly Reading[], { solver = false }: { so
     evenEnds(to.claim);
     pairLinks(to);
     sequenceLinker(to);
-    if (solver) solverForm(to);
+    then?.(to);
     carryOver(from as Reading, to);
   }
   return out;

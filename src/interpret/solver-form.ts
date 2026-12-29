@@ -1,7 +1,7 @@
 /**
  * A word the solver reads as another construction that says the same claim. The pages set the two apart (`gramowal` is
  * *absolutely no*, stronger than a plain zero), so they are not one sentence for equal (interpreter.md#equal-readings), and
- * only what a log is read for takes them so (`normalize` with `solver`, normalize.ts).
+ * only what a log is read for takes them so (the rewrite its readers pass to `normalize`, normalize.ts).
  *
  * **A count of zero.** `zogozelx gramol` (*zero cats*) and `zogozelx gramowal` (*absolutely no cats*,
  * special-values.md#zero-exponent) deny the claim of every cat, as `zul gogozel` does

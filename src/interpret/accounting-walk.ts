@@ -14,6 +14,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { tmpPath, tmpRel } from "../tmp-paths.js";
 import type { WholeExample } from "./self-answer.js";
 import { normalize } from "./normalize.js";
+import { solverForm } from "./solver-form.js";
 import { allReadings } from "./read.js";
 import { translate } from "./translate.js";
 import { leftWhole } from "./translate-types.js";
@@ -92,7 +93,7 @@ export function writeSnapshot(name: string, data: unknown): string {
 export function walkAccounting(tables: ClassifyTables, view?: PageView): Walk {
   const walk: Walk = { kept: 0, silent: [], threw: [], unnamed: [], left: [], whole: [] };
   forEachExample(tables, (file, example) => {
-    const readings = normalize(example.readings, { solver: true });
+    const readings = normalize(example.readings, solverForm);
     let t: ReturnType<typeof translate>;
     try {
       t = translate({ readings }, { lexicon: tables });

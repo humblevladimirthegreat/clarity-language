@@ -3,6 +3,7 @@
 import type { Log } from "./log.js";
 import { type TermSite, match } from "./match.js";
 import { normalize, renamed, type Renamed } from "./normalize.js";
+import { solverForm } from "./solver-form.js";
 import { allReadings, readTogether } from "./read.js";
 import { Model, negOf, splitAtom, tooLarge, inWorlds, consequences, call } from "./solve-clingo.js";
 import { marked, sourcesOf, statedBy } from "./solve-marks.js";
@@ -28,9 +29,9 @@ import { type MemberRule, anyOneOf, bodyOf, itemCount, itemRules, itemShapes, ke
  * itself; a claim is read as one reading's.
  */
 export function normalQuestion<Q extends Reading | Claim>(question: Q): Q {
-  if ("claim" in question) return normalize([question], { solver: true })[0] as Q;
+  if ("claim" in question) return normalize([question], solverForm)[0] as Q;
   const holder: Reading = { id: "?", source: undefined as never, frames: [], order: [], unordered: [], claim: question, links: [], unread: [] };
-  return normalize([holder], { solver: true })[0]!.claim as Q;
+  return normalize([holder], solverForm)[0]!.claim as Q;
 }
 
 /** What starts every id of a question and of what is nested in it: no text of a log has such a name. */
