@@ -3503,7 +3503,7 @@
     "tracked": true
   },
   "scripts/lib/claims-run.test.ts": {
-    "hash": "82376e312c34",
+    "hash": "1f0df6f94c85",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -3516,7 +3516,7 @@
     "tracked": true
   },
   "scripts/lib/claims-shard.test.ts": {
-    "hash": "f78e99876609",
+    "hash": "c24ba04b2e98",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3856,7 +3856,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/sweep.test.ts": {
-    "hash": "21de6e751237",
+    "hash": "1a56fbc0b4f8",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -4849,6 +4849,14 @@
   },
   "scripts/lib/script-specs.test.ts": {
     "hash": "12b7e14fe97d",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/shard-failure.test.ts": {
+    "hash": "b8625d3ed6e1",
     "reads": [
       "package.json",
       "tsconfig.json"

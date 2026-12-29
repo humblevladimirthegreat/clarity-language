@@ -135,17 +135,41 @@ export async function runClaims(claims: readonly FiledClaim[], by: Answerer, wor
   return out;
 }
 
-/** Checks each sentence's claims together, less those whose key (`checks`, {@link checksKey}; `words`, {@link wordsKey}) passed before. */
-export function checkSentences(claims: readonly FiledClaim[], options: PoolOptions, checks: string, words: string, before: Passes["sentences"]): { failures: ClaimFailure[]; passes: string[] } {
+/** Each sentence's claims, in order, with the key of their pass (`checks`, {@link checksKey}; `words`, {@link wordsKey}). */
+const keyedSentences = (claims: readonly FiledClaim[], checks: string, words: string): { group: FiledClaim[]; key: string }[] =>
+  bySentence(claims).map((group) => ({ group, key: hash(JSON.stringify([checks, words, group.map((g) => g.claim)])) }));
+
+/** The sentences whose claims did not pass together before, by their place in `bySentence`: those {@link checkSentences} has to check. */
+export function sentencesLeft(claims: readonly FiledClaim[], checks: string, words: string, before: Passes["sentences"]): number[] {
   const passed = new Set(before);
+  return keyedSentences(claims, checks, words).flatMap(({ key }, place) => (passed.has(key) ? [] : [place]));
+}
+
+/** What is wrong with the sentences at `places` ({@link sentencesLeft}), for each in order. */
+export function problemsAt(places: readonly number[], claims: readonly FiledClaim[], options: PoolOptions): string[][] {
+  const sentences = bySentence(claims);
+  return places.map((place) => {
+    const group = sentences[place];
+    invariant(group, () => `sentence ${place} is not among the claims' ${sentences.length}`);
+    return sentenceProblems(group.map((g) => g.claim), options);
+  });
+}
+
+/**
+ * Checks each sentence's claims together, less those that passed before. `found` is what {@link problemsAt} gave for
+ * {@link sentencesLeft}, when another process has checked them; without it they are checked here.
+ */
+export function checkSentences(claims: readonly FiledClaim[], options: PoolOptions, checks: string, words: string, before: Passes["sentences"], found?: readonly string[][]): { failures: ClaimFailure[]; passes: string[] } {
+  const left = sentencesLeft(claims, checks, words, before);
+  const problems = found ?? problemsAt(left, claims, options);
+  invariant(problems.length === left.length, () => `${left.length} sentence(s) were left to check, and ${problems.length} came back`);
+  const problemsOf = new Map(left.map((place, nth) => [place, problems[nth]!]));
   const failures: ClaimFailure[] = [];
   const passes: string[] = [];
-  for (const group of bySentence(claims)) {
-    const said = group.map((g) => g.claim);
-    const key = hash(JSON.stringify([checks, words, said]));
-    const problems = passed.has(key) ? [] : sentenceProblems(said, options);
-    if (problems.length === 0) passes.push(key);
-    failures.push(...problems.map((problem) => failureOf(group[0]!, problem)));
+  for (const [place, { group, key }] of keyedSentences(claims, checks, words).entries()) {
+    const wrong = problemsOf.get(place);
+    if (!wrong?.length) passes.push(key);
+    else failures.push(...wrong.map((problem) => failureOf(group[0]!, problem)));
   }
   return { failures, passes };
 }

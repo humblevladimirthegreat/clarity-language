@@ -122,10 +122,12 @@ function ask(child: ChildProcess, job: ShardJob): Promise<string[]> {
   });
 }
 
-/** Forks `jobs` children of this file; they load the tables while the parent parses. */
-export function startShards(jobs: number): Shards {
-  const entry = fileURLToPath(import.meta.url);
-  const children = Array.from({ length: jobs }, () => fork(entry, [], { execArgv: childExecArgv(), serialization: "advanced" }));
+/** A fork of this file. */
+const forkShard = (): ChildProcess => fork(fileURLToPath(import.meta.url), [], { execArgv: childExecArgv(), serialization: "advanced" });
+
+/** Starts `jobs` children by `start`, forks of this file; they load the tables while the parent parses. A test passes its own children. */
+export function startShards(jobs: number, start: () => ChildProcess = forkShard): Shards {
+  const children = Array.from({ length: jobs }, start);
   const run = async (shares: ShardJob[]): Promise<string[]> => mergeShares(await Promise.all(shares.map((job, i) => ask(children[i]!, job))));
   return {
     jobs,

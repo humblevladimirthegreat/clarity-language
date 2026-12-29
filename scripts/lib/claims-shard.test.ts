@@ -110,6 +110,31 @@ test("more claims make more parts, with no list of them, up to what the memory a
   }
 });
 
+test("work beside the parts goes out before the first part starts, and the run waits for its end", async () => {
+  const log: string[] = [];
+  const first = Promise.withResolvers<void>();
+  const by: Answerer = { ...answerer(), run: (claim) => (log.push("tried"), first.resolve(), runOf(claim)) };
+  let took: number[] = [];
+  const run = await runClaims(CLAIMS, by, "w", {}, claimsInParts(CLAIMS, by, { jobs: 2, tryPart: elsewhere(CLAIMS), took: (seconds) => void (took = seconds), beside: async (sent) => {
+    await setImmediate();
+    log.push("gone out");
+    sent();
+    await first.promise;
+    // More turns of the event loop than the first part takes.
+    for (const _ of CLAIMS) await setImmediate();
+    log.push("ended");
+  } }));
+  assert.deepEqual([log[0], log.at(-1)], ["gone out", "ended"]);
+  assert.equal(took.length, 2, "it is no part");
+  assert.deepEqual(run, await runClaims(CLAIMS, answerer(), "w", {}));
+});
+
+test("a run in one part starts no work beside it, and work beside the parts that fails fails the run", async () => {
+  const by = answerer();
+  await runClaims(CLAIMS, by, "w", {}, claimsInParts(CLAIMS, by, { jobs: 1, beside: () => assert.fail("no other process") }));
+  await assert.rejects(runClaims(CLAIMS, by, "w", {}, claimsInParts(CLAIMS, by, { jobs: 2, tryPart: elsewhere(CLAIMS), beside: async () => { throw new Error("broken"); } })), /broken/);
+});
+
 test("a part that fails fails the run", async () => {
   const by = answerer();
   await assert.rejects(runClaims(CLAIMS, by, "w", {}, claimsInParts(CLAIMS, by, { jobs: 2, tryPart: async () => { throw new Error("broken"); } })), /broken/);

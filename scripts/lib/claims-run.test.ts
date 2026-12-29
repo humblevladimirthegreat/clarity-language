@@ -13,7 +13,7 @@ import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { solverBuiltFrom } from "../claims.ts";
 import { BUILD_JOBS } from "./build-jobs.ts";
-import { arePasses, byParser, checkSentences, everyWord, rowsKey, runClaims, wordsKey, type LeftClaim, type Passes } from "./claims-run.ts";
+import { arePasses, byParser, checkSentences, everyWord, problemsAt, rowsKey, runClaims, sentencesLeft, wordsKey, type LeftClaim, type Passes } from "./claims-run.ts";
 import { bySolver } from "./claims-solver.ts";
 import { importGraph } from "./test-imports.ts";
 
@@ -128,6 +128,13 @@ test("a sentence is checked again when its claims, the checks or the words chang
   assert.match(failures[0]!.problem, /any hook/);
   // The one that failed is checked again, and the one that passed keeps its key.
   assert.deepEqual(check([...CLAIMS, failing], passes), { failures, passes });
+  // Another process is given the place of each sentence left, and what it finds gives what a check here does.
+  assert.deepEqual(sentencesLeft([...CLAIMS, failing], "c", "w", passes), [1]);
+  const places = sentencesLeft([failing, ...CLAIMS], "c", "w", []);
+  const found = structuredClone(problemsAt(places, [failing, ...CLAIMS], options));
+  assert.deepEqual(checkSentences([failing, ...CLAIMS], options, "c", "w", [], found), { failures, passes });
+  assert.deepEqual(checkSentences([...CLAIMS, failing], options, "c", "w", passes, [["from elsewhere"]]).failures.map(({ problem }) => problem), ["from elsewhere"]);
+  assert.throws(() => checkSentences([...CLAIMS, failing], options, "c", "w", passes, []), /1 sentence\(s\) were left to check, and 0 came back/);
   for (const changed of [check([CLAIMS[0]!], passes), check(CLAIMS, passes, "c2"), check(CLAIMS, passes, "c", "w2")]) assert.notDeepEqual(changed.passes, passes);
 });
 

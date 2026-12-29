@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { membersByJob } from "../../../src/forms/inventory.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { applyCandidate, treeDesign } from "./cost.js";
 import { firstSwap, fixtureDesign } from "./fixture-design.js";
+import { splitForm } from "./form-space.js";
 import { bareWord } from "./letters.js";
 import { movedSets } from "./oracle.js";
 import { runSweep, sweepLine, sweepPlacements } from "./sweep.js";
@@ -43,10 +45,22 @@ describe("the sweep", () => {
     assert.deepEqual([...new Set(swept("parser.JOIN_JOB_STANDALONE", sets).map((p) => p.set))].sort(), sets);
   });
 
-  it("places a traded role letter, a form.* set, where a word starts with it", () => {
-    const letters = swept("form.roleLetter", ["form.roleLetter"]);
-    assert.ok(letters.length > 0);
-    for (const p of letters) assert.ok(p.text.split(" ").some((word) => bareWord(word).startsWith(p.from)), p.text);
+  it("places a traded role letter, a form.* set, for the role letter one word starts with, before its first vowel", () => {
+    const members: readonly string[] = Object.values(membersByJob(treeDesign().inventory, "form.roleLetter"));
+    const split = (text: string) => text.split(" ").map((word) => splitForm(bareWord(word)));
+    const respelled = new Set<string>();
+    for (const { witness, text, from } of swept("form.roleLetter", ["form.roleLetter"])) {
+      const [was, now] = [split(witness), split(text)];
+      const words = text.split(" ");
+      const moved = witness.split(" ").flatMap((word, at) => (word === words[at] ? [] : [at]));
+      // The witness as it stands is a placement too, where the traded letter is the one the word has.
+      const [at = was.findIndex((word) => word?.letter === from && word.vowels !== "")] = moved;
+      const word = was[at];
+      assert.ok(moved.length <= 1 && word && word.vowels !== "" && members.includes(word.letter), `${witness}: ${text}`);
+      assert.deepEqual(now[at], { ...word, letter: from }, `${witness}: ${text}`);
+      if (moved.length) respelled.add(from);
+    }
+    assert.equal(respelled.size, 2, "each of the two letters traded stands where the witness has another");
   });
 
   it("runs to its budget and says how much of it ran", async () => {

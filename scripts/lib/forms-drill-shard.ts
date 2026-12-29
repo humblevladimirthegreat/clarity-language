@@ -41,10 +41,12 @@ function ask(child: ChildProcess, job: DrillJob): Promise<SetOutcome> {
   });
 }
 
-/** Forks `jobs` children of this file, each a worker of `drillSetsOn`; `close` ends them. */
-export function startDrillShards(jobs: number, all: boolean | undefined): { workers: SetWorker[]; close(): void } {
-  const entry = fileURLToPath(import.meta.url);
-  const children = Array.from({ length: jobs }, () => fork(entry, [], { execArgv: childExecArgv(), serialization: "advanced" }));
+/** A fork of this file. */
+const forkShard = (): ChildProcess => fork(fileURLToPath(import.meta.url), [], { execArgv: childExecArgv(), serialization: "advanced" });
+
+/** Starts `jobs` children by `start`, forks of this file, each a worker of `drillSetsOn`; `close` ends them. A test passes its own children. */
+export function startDrillShards(jobs: number, all: boolean | undefined, start: () => ChildProcess = forkShard): { workers: SetWorker[]; close(): void } {
+  const children = Array.from({ length: jobs }, start);
   return {
     workers: children.map((child) => ({ drill: (set) => ask(child, { set, all }) })),
     close: () => {
