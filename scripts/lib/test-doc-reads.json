@@ -2142,7 +2142,7 @@
     "tracked": true
   },
   "scripts/lib/retie-forms.test.ts": {
-    "hash": "7426284f6480",
+    "hash": "bc615bef413e",
     "reads": [
       ".runner/project.json",
       "package.json",
@@ -2955,7 +2955,7 @@
     "tracked": true
   },
   "scripts/lint-form-literals.test.ts": {
-    "hash": "dacb122f08b2",
+    "hash": "be27e69344fa",
     "reads": [
       "src/forms/",
       "src/interpret/",
@@ -4507,7 +4507,7 @@
     "tracked": true
   },
   "src/forms/retie-source.test.ts": {
-    "hash": "8909fab94c1c",
+    "hash": "5870fcb3e0e8",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -4521,7 +4521,7 @@
     "tracked": true
   },
   "src/forms/retie.test.ts": {
-    "hash": "ba8f85629f61",
+    "hash": "488ea8882762",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -9398,7 +9398,7 @@
     "tracked": true
   },
   "src/parse/classify.test.ts": {
-    "hash": "745efcc224f8",
+    "hash": "fb45c4670a1f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9536,7 +9536,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "48e447244c55",
+    "hash": "5e13344cdbbd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9659,7 +9659,7 @@
     "tracked": true
   },
   "src/parse/morph-gloss-labels.test.ts": {
-    "hash": "0b9ce56ee3da",
+    "hash": "03be31268021",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9768,7 +9768,7 @@
     "tracked": true
   },
   "src/parse/slot-match.test.ts": {
-    "hash": "8b379412abf2",
+    "hash": "ab158f304303",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11235,7 +11235,7 @@
     "tracked": true
   },
   "src/realize/details-aside.test.ts": {
-    "hash": "c3e27c11c9ff",
+    "hash": "1563357b4357",
     "reads": [
       "tsconfig.json"
     ],
@@ -11253,7 +11253,7 @@
     "tracked": true
   },
   "src/realize/details-island.test.ts": {
-    "hash": "fef7d5e67a4f",
+    "hash": "4165f2fdc1c2",
     "reads": [
       "tsconfig.json"
     ],
@@ -11372,7 +11372,7 @@
     "tracked": true
   },
   "src/realize/frames-span.test.ts": {
-    "hash": "57ed24b1ac9b",
+    "hash": "4f03398ee29d",
     "reads": [
       "tsconfig.json"
     ],

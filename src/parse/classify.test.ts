@@ -156,10 +156,10 @@ describe("classify", () => {
       ["vowurol", 'ordinary "walk"'],
       // Only a five-letter root fuses (hook-compounds.md#hook-compounds): `map` + l + `ul` stays unread, and `ehalo` + -l
       // spells `eha` + l + hook `ol` but only the five-letter root is in the lexicon.
-      [`v${CLOSED.map}lul`, "unknown"],
+      [`v${onEnding(CLOSED.map, ENDING.concrete)}ul`, "unknown"],
       [onEnding(`z${CLOSED.hibiscus}`, ENDING.concrete), 'ordinary "hibiscus"'],
       // No hook compound on a left piece that is not a dictionary root; an unlisted left root still fuses a productive one.
-      [`z${vcv}lol`, 'ordinary "bronze"'],
+      [onEnding(`z${vcv}lo`, ENDING.concrete), 'ordinary "bronze"'],
       ["veruvolul", 'ordinary "run-leave" hook eruvolul+ul unlisted'],
       // An ordinary compound glosses both roots.
       [onEnding(`z${rootOf("sushi")}x${rootOf("coffee")}`, ENDING.named), 'ordinary "sushi · coffee"'],

@@ -110,7 +110,7 @@ describe("enforce-rows: which way a word row's slots read", () => {
   });
 
   it("allowed: the slots name what the word may be, and a word no slot picks out is rejected; the verdict is the same on a second call, and a bad id or shape still throws", () => {
-    const prefixed = (pos: string) => word(`${pos}uoxuvuvul`, pos, "l", { kind: "x", xFamily: "hookPrefix" });
+    const prefixed = (pos: string) => word(onEnding(`${pos}uoxuvuvu`, ENDING.concrete), pos, onEnding("", ENDING.concrete), { kind: "x", xFamily: "hookPrefix" });
     for (let call = 0; call < 2; call++) {
       assert.throws(() => enforceWordRow("noSuchRow", prefixed("g"), tables), /grammar row noSuchRow: no word row with a rejection/);
       assert.throws(() => enforceWordRow("hookBeforeJoin", prefixed("g"), tables), /grammar row hookBeforeJoin: no word row with a rejection/);

@@ -180,28 +180,26 @@ function setPart(set: SetName, word: LexWord, tables?: SlotTables): string | und
 }
 
 /**
- * The seam a hooked join carries, by its hook's ending: `rx` in `zerxual`, `mx` in `zemxual`, and `lx` in `zexual`,
- * where the `-l` hook's `l` is not spelled; and a numeric prefix's approximate seam, `mx` in `zragemxezuyel`
- * (numeric-derivation.md). `x` stays the holder seam.
+ * The seam a hooked join carries, as a row's `seam` names it: the job of its hook's ending, `resume` in `zerxual`,
+ * `abstract` in `zemxual`, and `concrete` in `zexual`, where the `-l` hook's `l` is not spelled; and a numeric prefix's
+ * approximate seam, `abstract` in `zragemxezuyel` (numeric-derivation.md). `x` stays the holder seam.
  */
-function joinSeam(word: LexWord): string | undefined {
-  if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.approx) return "mx";
+function joinSeam(word: LexWord): Ending | undefined {
+  if (word.family.kind === "x" && word.family.xFamily === "numeric" && word.family.approx) return ENDING.abstract;
   const hook = word.family.kind === "joinMarker" ? word.family.hook : undefined;
   if (!hook) return undefined;
-  return JOIN_SEAM_BY_ENDING.get(hookParts(hook).ending);
+  const { ending } = hookParts(hook);
+  return JOIN_SEAMS.includes(ending) ? ending : undefined;
 }
 
-/** Each hooked-join seam as a row's `seam` names it, by its hook's ending. */
-const JOIN_SEAM_BY_ENDING: ReadonlyMap<Ending, string> = new Map([[ENDING.resume, "rx"], [ENDING.abstract, "mx"], [ENDING.concrete, "lx"]]);
-
 /** The hooked-join seams `joinSeam` gives. */
-const JOIN_SEAMS: readonly string[] = [...JOIN_SEAM_BY_ENDING.values()];
+const JOIN_SEAMS: readonly string[] = [ENDING.resume, ENDING.abstract, ENDING.concrete];
 
 /** A slot the parser can read, or a build error that names the row. */
 export function checkSlot(id: string, slot: Slot): void {
   const extra = Object.keys(slot).filter((key) => !SLOT_FIELDS.has(key));
   if (extra.length) throw new Error(`grammar row ${id}: the parser cannot read slot field ${extra.join(", ")}`);
-  if (slot.seam !== undefined && slot.seam !== "x" && slot.seam !== "th" && !JOIN_SEAMS.includes(slot.seam)) throw new Error(`grammar row ${id}: the parser reads only the holder seam (seam "x"), the lateral seam ("th") and a hooked join's "rx", "mx" and "lx"`);
+  if (slot.seam !== undefined && slot.seam !== "x" && slot.seam !== "th" && !JOIN_SEAMS.includes(slot.seam)) throw new Error(`grammar row ${id}: the parser reads only the holder seam (seam "x"), the lateral seam ("th") and a hooked join's by its hook's ending (${JOIN_SEAMS.join(", ")})`);
   if (slot.kind === "act" || slot.notKind?.includes("act")) throw new Error(`grammar row ${id}: the parser reads only the hook, stand-in and linker kinds`);
   const bodyExtra = Object.keys(slot.body ?? {}).filter((key) => !BODY_FIELDS.has(key));
   if (bodyExtra.length) throw new Error(`grammar row ${id}: the parser cannot read number body field ${bodyExtra.join(", ")}`);
@@ -272,7 +270,7 @@ function formMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
   if (slot.seam === "x" && !(word.family.kind === "x" && word.family.xFamily === "holder")) return false;
   // The `th` seam between a direction and whose facing it is measured from (viewpoint.md#a-side-of-a-facing-person).
   if (slot.seam === "th" && !(word.family.kind === "x" && word.family.xFamily === "lateral")) return false;
-  // The `rx`, `mx` and `lx` seams: a hooked join on an `-r`, `-m` or `-l` hook (hooked-joins.md#hooked-joins-hooks).
+  // The seams by an ending's job: a hooked join on an `-r`, `-m` or `-l` hook (hooked-joins.md#hooked-joins-hooks).
   if (slot.seam !== undefined && JOIN_SEAMS.includes(slot.seam) && joinSeam(word) !== slot.seam) return false;
   if (slot.notBl && word.bl) return false;
   if (slot.bl && !word.bl) return false;

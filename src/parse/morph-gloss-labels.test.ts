@@ -8,7 +8,7 @@ import type { LexWord } from "./types.js";
 import { memberJobs, membersOfText, memberText } from "../forms/set-jobs.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { unlessRejected } from "./try-parse.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
 
 const tables = loadDefaultTables();
@@ -70,7 +70,7 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
 
   it("a join word with a series no table holds throws", () => {
     const join = (reading: string, series: string, extra: Record<string, unknown> = {}) =>
-      word("x", { reading, pos: "z", ending: "l", family: { kind: "joinMarker", series }, ...extra });
+      word("x", { reading, pos: "z", ending: ENDING.concrete, family: { kind: "joinMarker", series }, ...extra });
     assert.throws(() => joinMarkerLabel(join("listVerb", "qq"), {}), /list verb/);
     assert.throws(() => joinMarkerLabel(join("joinRelation", "qq"), {}), /join-relation/);
     assert.throws(() => joinMarkerLabel(join("standInNamed", "qq"), {}), /named stand-in/);
@@ -82,7 +82,7 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
 
   it("an x word with a stance, hook or host no table holds throws", () => {
     const x = (fields: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
-      word("x", { pos: "z", ending: "l", family: { kind: "x", leftRoots: [ROOT], ...fields }, ...extra });
+      word("x", { pos: "z", ending: ENDING.concrete, family: { kind: "x", leftRoots: [ROOT], ...fields }, ...extra });
     assert.throws(() => xPieces(x({ xFamily: "hookPrefix", rightRoots: [ROOT], hook: "qqq" }), tables), /qqq/);
     assert.throws(() => xPieces(x({ xFamily: "scope" }), tables), /scope reach/);
     assert.throws(() => xPieces(x({ xFamily: "ability", stanceVowel: "q" }, { reading: "ability" }), tables), /ability stance/);

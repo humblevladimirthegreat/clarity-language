@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 
 import type { MeaningDetail, MeaningReading } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { asideDetail } from "./details-aside.js";
 import { Unrealized } from "./gaps.js";
 import { preferRows, withPreferRows, type PreferRow } from "./rows.js";
@@ -19,7 +20,7 @@ const context = (clause = true): DetailContext => ({
   ...(clause ? { clause: (reading: MeaningReading) => `said:${reading.id}` } : {}),
 });
 const SENTENCE: MeaningReading = { id: "t/a2", frames: [], order: [], unordered: [], claim: { roles: {}, predicate: [], details: [] }, links: [] };
-const aside = (pos: string, content: MeaningReading[] = [SENTENCE]): MeaningDetail => ({ kind: "aside", key: "unit:writingSpan", values: { bracket: "(", pos, ending: "l" }, content });
+const aside = (pos: string, content: MeaningReading[] = [SENTENCE]): MeaningDetail => ({ kind: "aside", key: "unit:writingSpan", values: { bracket: "(", pos, ending: ENDING.concrete }, content });
 
 describe("asideDetail", () => {
   it("writes an aside on /th/ after the verb, its sentence as a reading (spans.md#pos)", () => {

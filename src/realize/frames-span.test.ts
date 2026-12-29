@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 
 import type { MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import type { FrameSlots } from "./frames.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { quoteFrame } from "./frames-span.js";
 import { Unrealized } from "./gaps.js";
 
@@ -16,16 +17,16 @@ const frame = (ending: string, hosted?: MeaningTerm): MeaningFrame => ({ family:
 describe("quoteFrame", () => {
   it("leaves an exact or approximate cite in a role or a detail's landmark to its term, and has no rule for one outside the claim", () => {
     const cases: [boolean, ...Parameters<typeof quoteFrame>][] = [
-      [true, frame("l", QUOTE), 0, slots({ object: QUOTE })],
+      [true, frame(ENDING.concrete, QUOTE), 0, slots({ object: QUOTE })],
       // The term writes the approximate cite's mark.
-      [true, frame("m", QUOTE), 0, slots({ object: QUOTE })],
+      [true, frame(ENDING.abstract, QUOTE), 0, slots({ object: QUOTE })],
       // A cite as a relation's `bl-` word is written by its detail.
-      [true, frame("l", QUOTE), 0, slots({}, [LIKE])],
-      [false, frame("l", QUOTE), 0, slots({})],
+      [true, frame(ENDING.concrete, QUOTE), 0, slots({}, [LIKE])],
+      [false, frame(ENDING.concrete, QUOTE), 0, slots({})],
     ];
     assert.deepEqual(cases.map(([, ...args]) => quoteFrame(...args)), cases.map(([out]) => out));
   });
   it("is a missingValue gap for a span with no words in the view", () => {
-    assert.throws(() => quoteFrame(frame("l"), 0, slots({})), (e) => e instanceof Unrealized && e.kind === "missingValue");
+    assert.throws(() => quoteFrame(frame(ENDING.concrete), 0, slots({})), (e) => e instanceof Unrealized && e.kind === "missingValue");
   });
 });

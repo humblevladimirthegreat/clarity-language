@@ -215,10 +215,11 @@ export type Slot = {
   /** The word is a writing span opened by one of these brackets (`[` in `d[azozon`). */
   bracket?: WritingBracket[];
   /**
-   * A seam the word carries (`x` holder seam, `th` a viewpoint lateral's), or a hooked join's seam by its hook's ending (`rx` in
-   * `zerxual`, `mx` in `zemxual`, `lx` in `zexual`, where the `-l` hook's `l` drops before the `x`).
+   * A seam the word carries (`x` holder seam, `th` a viewpoint lateral's), or a hooked join's seam by the job of its hook's
+   * ending (`resume` in `zerxual`, `abstract` in `zemxual`, `concrete` in `zexual`, where the `-l` hook's `l` drops before the
+   * `x`); `abstract` is a numeric prefix's approximate seam too (`zragemxezuyel`).
    */
-  seam?: string;
+  seam?: "x" | "th" | Ending;
   /** The number body the word carries: a number word's own, or a numeric prefix's body before its `x`. */
   body?: NumberBody;
   /** The kind of word, where no letter or set says it ({@link WORD_KINDS}): `{ kind: "hook", endings: ["n"] }` is the `-n` hooks. */

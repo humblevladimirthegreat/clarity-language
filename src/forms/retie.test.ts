@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { lintWordBankMarkdown } from "../lint/word-bank-docs.js";
-import { respellLinkEndings } from "./bare-endings.js";
+import { respellPageEndings } from "./bare-endings.js";
 import { drillContext, tradedTables } from "./drill.js";
 import type { FormsMap } from "./map.js";
-import { formsRetieContext, listOldNameLabels, mapProblems, nameMoves, followNamesInPage, respellMarkdownForms, respellWords } from "./retie.js";
+import { type FormsRetieLine, formsRetieContext, listOldNameLabels, mapProblems, nameMoves, followNamesInPage, respellMarkdownForms, respellWords } from "./retie.js";
 import { respellSourceForms } from "./retie-source.js";
 import { memberText } from "./set-jobs.js";
 import { written } from "./test-spelling.js";
@@ -222,8 +222,24 @@ describe("respellMarkdownForms on a trade of concrete and named", () => {
     const [concrete, named] = (["concrete", "named"] as const).map((job) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job));
     const page = (ending: string | undefined): string => `Another one ([-${ending}](/pronouns#a-new-one)), [Resume with -${ending}](/pronouns#resume-r), [pro-${concrete}](/x), -${concrete} alone.\n`;
     const changes: { from: string; to: string; index: number }[] = [];
-    assert.equal(respellLinkEndings(page(concrete), ctx, changes), page(named));
+    const lines: FormsRetieLine[] = [];
+    assert.equal(respellPageEndings(page(concrete), ctx, changes, lines), page(named));
     assert.deepEqual(changes.map(({ from, index }) => page(concrete).slice(index, index + from.length)), [`-${concrete}`, `-${concrete}`]);
+    assert.deepEqual(lines.map(({ text, index }) => [text, index]), [[`-${concrete}`, page(concrete).indexOf(" alone") - 2]]);
+  });
+
+  it("moves a bare ending in a heading and in bold, its id and code spans left, and an elided word in bold", () => {
+    const [concrete, named] = (["concrete", "named"] as const).map((job) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job));
+    const page = (one: string | undefined, other: string | undefined): string =>
+      `### A new one (-${one}) {#a-new-${concrete}}\n\nChoose **-${one}** (new), **contact -${one} / -m / -${other}**, or **-${one}x**. \`-${concrete}\`{data-form=none} and **pro-${concrete}** stay.\n<!-- **-${concrete}** -->\n`;
+    const lines: FormsRetieLine[] = [];
+    assert.equal(respellPageEndings(page(concrete, named), ctx, [], lines), page(named, concrete));
+    assert.deepEqual(lines, []);
+    const option = `Count them with wc -${concrete} first.\n`;
+    assert.equal(respellPageEndings(option, ctx, [], lines), option);
+    assert.deepEqual(lines, []);
+    const elided = (ending: string | undefined): string => `Here **…u${ending}** denies the box.\n`;
+    assert.equal(respellMarkdownForms(elided(concrete), ctx).text, elided(named));
   });
 
   it("lists a syllable named alone, an Ageben word in emphasised English, and a wrong form once", () => {

@@ -104,10 +104,23 @@ describe("retie-forms", () => {
       changed: ["docs/a.md:5  zuba  `zubo` and zuba"],
       whole: ["docs/a.md:2  zuba  zuba left", 'src/a.ts:2  zuba  say("\\nzuba", zuba);'],
       english: ["docs/a.md:6  hal  hal"],
+      endings: [],
     });
     const label = "A resume is `z-←Onuren`.\n`z-←Onuren`\n`z-Ageben`, Onuren";
     const glosses = { file: `${REPO_ROOT}/docs/b.md`, before: label, after: label, changes: [], named: new Set([2]) };
     assert.deepEqual(formsLeftovers([glosses], new Set(["onuren"]), { from: "n", to: "l" }).whole, ["docs/b.md:1  onuren  A resume is `z-←Onuren`."]);
+  });
+
+  it("lists an ending that stands alone, and none that moved, is tagged, is a command's option, or has a review line", () => {
+    const [concrete, named] = [onEnding("", ENDING.concrete), onEnding("", ENDING.named)];
+    const leftovers = (file: string, before: string, after = before, listed: number[] = []): string[] =>
+      formsLeftovers([{ file: `${REPO_ROOT}/${file}`, before, after, changes: [], named: new Set(listed) }], new Set(), undefined, new Map([[concrete, named], [named, concrete], [`${concrete}${named}`, `${named}${concrete}`]])).endings.map((line) => line.split("  ").slice(0, 2).join("  "));
+    const page = [`one on -${concrete}`, `a \`${concrete}\` alone`, `\`-${concrete}\`{data-form=none} [x](#a-${concrete}) pro-${concrete}`, `<!-- -${concrete} -->`, `count with wc -${concrete}`, `listed -${concrete}`].join("\n");
+    assert.deepEqual(leftovers("docs/a.md", page, page, [6]), [`docs/a.md:1  ${concrete}`, `docs/a.md:2  ${concrete}`]);
+    assert.deepEqual(leftovers("docs/a.md", `**-${concrete}** or **-${named}**`, `**-${named}** or **-${concrete}**`), []);
+    assert.deepEqual(leftovers("docs/a.md", `-${concrete}${named} or -${named}`, `-${named}${concrete} or -${concrete}`), []);
+    const code = [`tag("zwal", "${concrete}");`, `const word = \`z\${root}${concrete}\`;`, `say("a hook on -${concrete}"); // -${concrete}`, `const ${concrete} = 1; // "${concrete}"`].join("\n");
+    assert.deepEqual(leftovers("src/a.test.ts", code), [1, 2, 3].map((line) => `src/a.test.ts:${line}  ${concrete}`));
   });
 
   it("moves the id of a heading that spells a moved form, never a pinned one, keyed by page", () => {

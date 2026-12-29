@@ -33,6 +33,7 @@ import { defaultFormInventory } from "../forms/inventory.js";
 import { headingSummaries } from "../lint/agent-summaries.js";
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { isMemberJob, memberSpelling, memberText } from "../forms/set-jobs.js";
+import { onEnding } from "../forms/word-endings.js";
 import type { Pos } from "../parse/types.js";
 import type { VowelJob } from "../forms/vowel-parts.js";
 import { slotRootText } from "../parse/pronoun-parts.js";
@@ -136,7 +137,7 @@ export function slotString(slot: Slot): string {
   if (slot.notEndings?.length) parts.push(`!-${endingSpellings(slot.notEndings).join("|")}`);
   if (slot.plural !== undefined) parts.push(slot.plural ? "plural" : "!plural");
   if (slot.pinned !== undefined) parts.push(slot.pinned ? "pinned" : "!pinned");
-  if (slot.seam) parts.push(`+${slot.seam}`);
+  if (slot.seam) parts.push(`+${slot.seam === "x" || slot.seam === "th" ? slot.seam : onEnding("", slot.seam) + memberText("form.wordMark", "compoundSeam")}`);
   if (slot.landmark) parts.push("landmark");
   if (slot.leftRoots?.length) parts.push(`left ${slot.leftRoots.map(slotRootText).join("|")}`);
   if (slot.rightRoots?.length) parts.push(`right ${slot.rightRoots.map(slotRootText).join("|")}`);

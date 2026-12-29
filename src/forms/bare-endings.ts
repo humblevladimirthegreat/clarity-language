@@ -3,6 +3,7 @@
  * joined to a series by a `+` (`a+n`), or after a payload or a gloss label, where no word takes one.
  */
 import type { FormsRetieChange, FormsRetieContext, FormsRetieLine } from "./retie.js";
+import { transformMarkdown } from "../retie/tokens.js";
 import { setForms } from "./word-shape.js";
 
 const ENDINGS = "parser.WORD_ENDING_CONSTRUCTIONS";
@@ -39,13 +40,89 @@ export function respellBareEndings(text: string, ctx: FormsRetieContext, changes
   });
 }
 
-/** The bare endings of a page's link texts (`[-l](/pronouns#a-new-one)`, `[Resume with -r](/pronouns#resume-r)`), which carry no code span and so no tag. */
-export function respellLinkEndings(page: string, ctx: FormsRetieContext, changes: FormsRetieChange[]): string {
-  return page.replace(/(?<=\[)[^[\]`\n]+(?=\]\()/g, (label, index: number) => {
-    const own: FormsRetieChange[] = [];
-    const next = respellBareEndings(label, ctx, own);
-    changes.push(...own.map((change) => ({ ...change, index: index + change.index })));
-    return next;
+/** `text` with its code spans, fences, HTML comments, link targets and attributes (`{#a-new-one}`) blanked, every other character in its place. */
+function maskCode(text: string): string {
+  const blank = (part: string): string => part.replace(/[^\n]/g, " ");
+  return transformMarkdown(text, 0, blank, (prose) => prose).replace(/<!--[\s\S]*?-->|(?<=\]\()[^)\n]*(?=\))|\{[^{}\n]*\}/g, blank);
+}
+
+/** A command that takes options (`wc -l`, `git tag -l`), up to a stop or a quote mark: a letter after `-` there is an option. */
+const COMMAND_RE = /\b(?:wc|ls|rg|sed|awk|head|tail|flock|e?grep|git(?: [a-z-]+)?)(?: +[^\s`"',.;:]+)* +-[a-z]*$/;
+
+/** Whether the `-` and letters that end at `end` are an option of a command that `text` writes before them on their line. */
+export const isOption = (text: string, end: number): boolean => COMMAND_RE.test(text.slice(text.lastIndexOf("\n", end - 1) + 1, end));
+
+/** Where a page's English names an ending and nothing else can stand: a heading, bold text and a link's text. */
+const ENDING_PLACES_RE = /^#{1,6} .*$|\*\*[^*\n]+\*\*|(?<=\[)[^[\]\n]+(?=\]\()/gm;
+
+/**
+ * The bare endings of a page's English, which carry no code span and so no tag: moved in a heading (`### A new one (-l)`),
+ * in bold (`**-l** is exact`) and in a link's text (`[Resume with -r](/pronouns#resume-r)`), and listed anywhere else.
+ */
+export function respellPageEndings(page: string, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+  const found: FormsRetieChange[] = [];
+  const masked = maskCode(page);
+  respellBareEndings(masked, ctx, found);
+  const places = [...masked.matchAll(ENDING_PLACES_RE)].map(({ 0: whole, index }) => ({ start: index, end: index + whole.length }));
+  let out = page;
+  for (const change of found.reverse()) {
+    const end = change.index + change.from.length;
+    if (isOption(masked, end)) continue;
+    if (places.some((place) => change.index >= place.start && end <= place.end)) {
+      changes.push(change);
+      out = out.slice(0, change.index) + change.to + out.slice(end);
+    } else lines.push({ level: "review", index: change.index, text: change.from, detail: `a bare ending in a page's English; not respelled (${change.from} → ${change.to})` });
+  }
+  return out;
+}
+
+/** The bare endings that a text of the code writes outside its code spans (`a new one ends in -l`), as the map moves the word endings; an option of a command stays. */
+export function respellTextEndings(text: string, ctx: FormsRetieContext, changes: FormsRetieChange[]): string {
+  const found: FormsRetieChange[] = [];
+  const masked = maskCode(text);
+  respellBareEndings(masked, ctx, found);
+  let out = text;
+  for (const change of found.reverse()) {
+    const end = change.index + change.from.length;
+    if (isOption(masked, end)) continue;
+    changes.push(change);
+    out = out.slice(0, change.index) + change.to + out.slice(end);
+  }
+  return out;
+}
+
+/** Lists each bare ending of a tool's text (`` `-l|m|n`: one of these endings ``), where `-n` may be an option of a command that the text does not name. */
+export function listTextEndings(text: string, ctx: FormsRetieContext): FormsRetieLine[] {
+  const found: FormsRetieChange[] = [];
+  respellBareEndings(text, ctx, found);
+  return found.filter(({ index, from }) => !isOption(text, index + from.length)).map(({ index, from, to }) => ({ level: "review", index, text: from, detail: `a bare ending in a tool's text, or an option of a command; not respelled (${from} → ${to})` }));
+}
+
+/**
+ * The word endings of `endings` that stand on each line of a text with nothing to read them by: after a `-`, alone
+ * between quote marks or backticks, and right after a template's gap. `readable` is the text with what no trade moves
+ * blanked (a comment, code outside its literals), every character in its place. A tagged one is settled by its tag.
+ */
+export function endingsAlone(text: string, readable: string, endings: ReadonlySet<string>, isCode: boolean): string[][] {
+  return lineSpans(text).map(({ start, end }) =>
+    [...readable.slice(start, end).matchAll(/(?<![A-Za-z])[a-z]+(?![A-Za-z])/g)].flatMap(({ 0: letters, index }) => {
+      const [from, to] = [start + index, start + index + letters.length];
+      const [before, after] = [text[from - 1] ?? "", text[to] ?? ""]; // fallback: the text's own start and end
+      if (!endings.has(letters) || /^`?\{/.test(text.slice(to, to + 2))) return [];
+      const isAfterDash = before === "-" && !/[A-Za-z0-9#-]/.test(text[from - 2] ?? "") && after !== "-" && !isOption(text, to); // fallback: the text's start
+      const isQuoted = /["'`]/.test(before) && before === after;
+      return isAfterDash || isQuoted || (isCode && before === "}") ? [letters] : [];
+    }),
+  );
+}
+
+/** Where each line of a text starts and ends. */
+function lineSpans(text: string): { start: number; end: number }[] {
+  let start = 0;
+  return text.split("\n").map((line) => {
+    const span = { start, end: start + line.length };
+    start = span.end + 1;
+    return span;
   });
 }
 

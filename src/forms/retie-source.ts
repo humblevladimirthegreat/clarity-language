@@ -46,20 +46,20 @@ import { WORD_GROUPS } from "../grammar/word-groups.js";
 import { quotesOf } from "./moved-text.js";
 import { respellWitness, WitnessRecord } from "./witness.js";
 import { followNamesInPage, listOldNameLabels, listSyllables, nameMoves, respellHints, respellMarkdownForms, respellWords, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult, type WitnessMoves } from "./retie.js";
-import { endingMoves, endingSpellings, listStrayEndings, respellBareEndings } from "./bare-endings.js";
+import { endingMoves, endingSpellings, listStrayEndings, listTextEndings, respellBareEndings, respellTextEndings } from "./bare-endings.js";
 import { type Reading, readingOf, GAP_RE, respellLoneWords, namesForm, CODE_WORDS, ENGLISH_HOOKS } from "./lone-words.js";
 
 /** What a source file may quote, as the walk moved it: a page by its name (`restrictors.md`), the rows' messages, and the wrong forms of the rows' witnesses. */
 export type MovedQuotes = {
   /** A quote of the page a cite's anchor names, moved with the page, or undefined when it stays. */
   page: (page: string, quote: string) => string | undefined;
-  /** Text a row's message holds, moved with the message. */
+  /** Text a message holds, a row's or the code's, moved with the message. */
   message: (text: string) => string | undefined;
   /** The wrong forms of the row files' witnesses, as those moved. */
   witnesses?: WitnessMoves;
 };
 
-/** A respelled source file, with each row message it changed, before and after, and the wrong forms of its rows' witnesses. */
+/** A respelled source file, with each message it changed, a row's or the code's, before and after, and the wrong forms of its rows' witnesses. */
 export type SourceFormsResult = FormsRetieResult & { messages: { before: string; after: string }[]; witnesses: WitnessMoves };
 
 const NO_QUOTES: MovedQuotes = { page: () => undefined, message: () => undefined };
@@ -76,8 +76,12 @@ const TITLED_RE = /^(?:describe|it|test)(?:\.\w+)?$/;
 const JOB_FIELD_RE = /^(?:job|jobs|notJobs|kind|id)$/;
 /** The fields of a grammar row whose text names endings bare. */
 const MESSAGE_FIELDS: ReadonlySet<string> = new Set(["message", "advice"]);
+/** The fields of a grammar row that are English of its own, quoting no page: a bare ending outside their code spans moves. */
+const OWN_TEXT_FIELDS: ReadonlySet<string> = new Set(["feature", "note", "why", "untestable", "classNote", "pending"]);
 
 export const isTestFile = (file: string): boolean => /\.test\.[mc]?ts$/.test(file);
+/** A file of the product's code, whose text names endings; in a tool's (`scripts/`), `-n` may be an option of a command. */
+const isProductFile = (file: string): boolean => /(?:^|\/)src\//.test(file);
 const isGrammarFile = (file: string): boolean => /(?:^|\/)src\/grammar\//.test(file);
 /** The word groups' file, whose phrases quote the pages' text. */
 const isGroupsFile = (file: string): boolean => /(?:^|\/)src\/grammar\/word-groups\.ts$/.test(file);
@@ -509,6 +513,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
     const own = <T extends { index: number }>(found: readonly T[]): T[] => found.map((one) => ({ ...one, index: one.index - lead.length })).filter(({ index }) => index >= 0 && index < value.length);
     const listed = (found: readonly FormsRetieLine[]): void => listAt(place, own(found));
     const moved: FormsRetieChange[] = [];
+    const isTitle = reader.isTitle(literal);
     let respelled = text;
     if (isMarkdown(text)) {
       const md = respellMarkdownForms(text, ctx);
@@ -545,7 +550,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       } else {
         if (!reading || value.includes("«")) respelled = respellLoneWords(text, ctx, isTest ? 2 : isMessage ? 3 : 4, moved, kept, 0, text, isTest || isGrammar);
         listed(kept);
-        if (reader.isTitle(literal)) respelled = respellBareEndings(respelled, ctx, moved);
+        if (isTitle) respelled = respellBareEndings(respelled, ctx, moved);
         const probe: FormsRetieChange[] = [];
         respellWords(respelled === text ? text : "", ctx, 0, probe);
         // In a text no grammar reads whole, an English word is English.
@@ -582,6 +587,15 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
     if (isMessage) {
       place.value = respellBareEndings(place.value, ctx, place.local);
       if (place.value !== value) messages.push({ before: value, after: place.value });
+    } else if (/\S\s+\S/.test(value) && !literal.regex && !fileName.endsWith(".json") && field?.name !== "summary" && !isTitle && !(isTest && isMarkdown(text))) {
+      // A bare ending in any other text of several words: English that the code says, or a title.
+      if (!isProductFile(fileName)) listAt(place, listTextEndings(place.value, ctx));
+      else if (!isGrammar || isTest || OWN_TEXT_FIELDS.has(field?.name ?? "")) { // fallback: a literal that is no field's value
+        const own: FormsRetieChange[] = [];
+        place.value = respellTextEndings(place.value, ctx, own);
+        place.local.push(...own);
+        if (own.length > 0 && !isTest) messages.push({ before: value, after: place.value });
+      }
     }
   }
 
