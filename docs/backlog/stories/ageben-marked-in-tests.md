@@ -14,7 +14,7 @@
     "tooling"
   ],
   "kind": "root-cause",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Marks Ageben where a test writes it, so that the retie respells what is marked and guesses nothing, and has the full check make a trade by itself.
@@ -92,3 +92,5 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run round-trip -- --check`
 - `npm test`
 - `npm run verify -- --changed`
+
+**Audit:** moved to review: its `areas` name `engine` and `tooling` and leave out `language`, which owns `src/forms/` and `docs/meta/procedures/retie.md`: the story takes the guesses of `LiteralReader` out of `src/forms/retie-source.ts` and changes what the retie respells, a major change by `backlog.md#areas`. Its kind rules and its effort hold.
