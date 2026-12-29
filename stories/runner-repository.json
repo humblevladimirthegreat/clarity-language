@@ -78,23 +78,6 @@
     "takenUp": "2026-12-29T13:17:14.812Z"
   },
   "priority": null,
-  "sessionBuild": {
-    "claimed": "2026-12-29T13:17:14.812Z",
-    "landingBegun": {
-      "at": "2026-12-29T15:20:12.302Z",
-      "main": "c4f65cc01c07733daf9b2f52145d8b1a9b8343f9",
-      "step": "merged",
-      "tip": "5cf00684f8e975dc933030e2908842a20e7f60a7"
-    },
-    "reading": {
-      "resets_at": "2027-01-05T03:00:00.000Z",
-      "used": 2
-    },
-    "sessions": [
-      "41310c69-4f95-43ce-a7bd-c8ad972c91da"
-    ],
-    "worktree": ".claude/worktrees/runner-repository"
-  },
   "skipRetro": false,
   "staged": {}
 }
