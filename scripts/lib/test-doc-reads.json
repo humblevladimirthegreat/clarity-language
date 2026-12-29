@@ -2143,8 +2143,9 @@
     "tracked": true
   },
   "scripts/lib/retie-forms.test.ts": {
-    "hash": "748b7fc50fc6",
+    "hash": "7426284f6480",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "tsconfig.json"
     ],
@@ -4314,7 +4315,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "e4e042455e3d",
+    "hash": "c3be2b001a18",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -4439,7 +4440,7 @@
     "tracked": true
   },
   "src/forms/name-labels.test.ts": {
-    "hash": "5c301aa2eab8",
+    "hash": "6b3f72f1afa5",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -4502,7 +4503,7 @@
     "tracked": true
   },
   "src/forms/retie-source.test.ts": {
-    "hash": "9a35910ef854",
+    "hash": "8909fab94c1c",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -4516,7 +4517,7 @@
     "tracked": true
   },
   "src/forms/retie.test.ts": {
-    "hash": "61bc6e1c25eb",
+    "hash": "ba8f85629f61",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",

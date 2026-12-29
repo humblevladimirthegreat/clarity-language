@@ -158,7 +158,8 @@ export function wordTrade(text: string, to: Inventory): Map<string, string> {
  * than letters (a number word, `bl_#22,7`, whose label a reading names) whole. A quoted span the text does not hold
  * is a row message's own example (`zodozel gelazem.` in a short reply's message), which a row writes as it stands, so
  * it stays as it is. A name's gloss label is the name as written (name-labels.ts), so one the value holds takes the
- * trade's spelling of the `named` ending (`z-Azozon` → `z-Azozol`, `[Onurel | Alazun]` inside a span's gloss too).
+ * trade's spelling of the `named` ending (`z-Azozon` → `z-Azozol`, `[Onurel | Alazun]` inside a span's gloss too), and
+ * one on a dictionary compound its stem's moved join.
  * A morph gloss (a parse's value, and what follows ` = ` in a realized one) holds English labels, and forms only in
  * those names and in a span's payload, quoted as written (`d-CITE["d<count>"]`): its `on` in `on.it` is the hook
  * `ael`'s label, not the hook `on`, so only its names and payloads are respelled. A denial with no join word of its
@@ -175,12 +176,12 @@ export function forward(value: string, text: string, trade: ReadonlyMap<string, 
   const escaped = marked.map((word) => `(?<![a-z])${word.replace(/[.*+?^${}()|[\]\\#-]/g, "\\$&")}(?![a-z0-9])`);
   const runs = new RegExp(["(?<=\\blist )\\([a-z]+\\)(?=\\()", ...escaped, letters].join("|"), "g");
   const respellWords = (part: string) => part.replace(runs, (run) => words.get(run) ?? run);
-  const respell = (part: string) => respellNameLabels(respellWords(part), named, tradedNamed);
+  const respell = (part: string) => respellNameLabels(respellWords(part), named, tradedNamed, to.stems);
   const forms = realized ? realized[0] : value.startsWith("accept ") ? "" : value;
   const gloss = value.slice(forms.length).replace(/"(?:[^"\\]|\\.)*"/g, respellWords);
   return (
     forms.replace(/`[^`\n]*`|[^`]+|`/g, (part) => (part.length > 1 && part.startsWith("`") && !text.includes(part.slice(1, -1)) ? part : respell(part))) +
-    respellNameLabels(gloss, named, tradedNamed)
+    respellNameLabels(gloss, named, tradedNamed, to.stems)
   );
 }
 

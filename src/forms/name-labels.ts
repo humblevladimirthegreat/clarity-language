@@ -10,10 +10,11 @@ import { ENDING } from "../grammar/jobs.generated.js";
 import { AGEBEN_CONSONANTS, AGEBEN_VOWELS } from "../root-shape.js";
 import type { FormInventory } from "./inventory.js";
 
+const capitalized = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
+
 /** A name's label: its root capitalized, with the inventory's `named` ending (`azozo` → `Azozon`). */
 export function nameLabel(root: string, inventory: FormInventory): string {
-  const name = `${root}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named, inventory)}`;
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return capitalized(`${root}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named, inventory)}`);
 }
 
 /** The root of a name as a text writes it (`azozon` → `azozo`): the text less the inventory's `named` ending, or undefined when it does not end so. */
@@ -28,6 +29,7 @@ export function nameLabelStem(piece: string, named: string): string | undefined 
   return named.length > 0 && lower.length > named.length && lower.endsWith(named) ? lower.slice(0, -named.length) : undefined;
 }
 
+const NO_STEMS: ReadonlyMap<string, string> = new Map();
 const VOWELS: ReadonlySet<string> = new Set(AGEBEN_VOWELS);
 const LETTERS = `[${[...AGEBEN_VOWELS, ...AGEBEN_CONSONANTS].join("")}]`;
 
@@ -38,17 +40,20 @@ const PIECE = new RegExp(`(?<![A-Za-z0-9_'])[${AGEBEN_VOWELS.join("").toUpperCas
  * `text` with each name label piece that ends in the `from` spelling of `named` written with the `to` spelling
  * (`z-Azozon | v-walk` → `z-Azozol | v-walk`; `d-NAME.CITE.about[Onurel | Alazun]`, `←Azozon.instance`, each piece
  * of `Azozo-x-Alazun`). A piece is a capitalized run of root letters whose stem before the ending ends in a vowel, as
- * a root does; a quoted payload (`"iPhone"`) is foreign text and stays as written.
+ * a root does; a quoted payload (`"iPhone"`) is foreign text and stays as written. A piece on a dictionary compound's stem
+ * takes the stem's new spelling in `stems` (`Inventory.stems`, whose join a move of `concrete` respells: `Oheleboran` →
+ * `Oheneboral`), also where `named` itself does not move.
  */
-export function respellNameLabels(text: string, from: string, to: string): string {
-  if (from === to) return text;
+export function respellNameLabels(text: string, from: string, to: string, stems: ReadonlyMap<string, string> = NO_STEMS): string {
+  if (from === to && stems.size === 0) return text;
   return text.replace(/"(?:[^"\\]|\\.)*"|[^"]+|"/g, (part) =>
     part.startsWith('"') && part.length > 1
       ? part
       : part.replace(PIECE, (piece) => {
           const stem = nameLabelStem(piece, from);
           if (stem === undefined || !VOWELS.has(stem.at(-1)!)) return piece;
-          return piece.slice(0, piece.length - from.length) + to;
+          const moved = stems.get(stem);
+          return (moved === undefined ? piece.slice(0, piece.length - from.length) : capitalized(moved)) + to;
         }),
   );
 }

@@ -72,6 +72,11 @@ describe("retie-forms", () => {
     const cell = (ending: string): string => `| Ageben | Morph |\n|---|---|\n| \`zazozo${concrete} vowuro${named}.\` | z-Azozo${ending} \\| v-walk |\n`;
     assert.equal(respellMorphNameLabels(cell(named), map).text, cell(concrete));
     assert.equal(respellMorphNameLabels(page, { ...map, sets: [] }).text, page);
+    // A name on a dictionary compound moves its join with the compound's stem.
+    const compound = (stem: string, ending: string): string => `> \`th${stem}${ending} vowuro${concrete}.\`\n>\n> th-${stem.charAt(0).toUpperCase()}${stem.slice(1)}${ending} | v-walk\n>\n> "It walks."\n`;
+    const [stem, moved] = [`ohe${concrete}ebora`, `ohe${named}ebora`];
+    const own = respellMorphNameLabels(compound(stem, named), map, new Map([[stem, moved]])).text;
+    assert.equal(own.split("\n")[2], compound(moved, concrete).split("\n")[2]);
   });
 
   it("moves a quote with the page its cite names, whichever other file shares that page's name, and a link in it with the heading", () => {

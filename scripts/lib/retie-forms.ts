@@ -16,8 +16,10 @@ import { oldNameLabels, respellNameLabels } from "../../src/forms/name-labels.js
 import { extractMorphPairs } from "../../src/lint/morph-gloss-docs.js";
 import { memberJob } from "../../src/forms/set-jobs.js";
 import { ENDING } from "../../src/grammar/jobs.generated.js";
+import { respellLinkEndings } from "../../src/forms/bare-endings.js";
+import { onEnding } from "../../src/forms/word-endings.js";
 import { RETIE_DATA_FILES, respellDataCsv } from "../../src/forms/retie-data.js";
-import { followNamesInPage, formsRetieContext, listOldNameLabels, mapProblems, nameMoves, respellMarkdownForms, type FormsRetieContext, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
+import { followNamesInPage, formsRetieContext, listOldNameLabels, mapProblems, nameMoves, respellMarkdownForms, type FormsRetieChange, type FormsRetieContext, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";
 import { quotesOf } from "../../src/forms/moved-text.js";
 import { isTestFile, respellSourceForms, respellTextForms } from "../../src/forms/retie-source.js";
 import { WitnessRecord } from "../../src/forms/witness.js";
@@ -144,25 +146,27 @@ const namedMove = (map: FormsMap): { from: string; to: string } | undefined => m
 /**
  * A page's morph lines with each name label respelled as the map moves the `named` ending (`z-Azozon | v-walk` →
  * `z-Azozol | v-walk`): the morph-gloss lint holds each line to the parser's gloss, which labels a name as it is
- * spelled (name-labels.ts). A table cell writes the `|` between words as `\|`. `missed` holds each morph with a label to
+ * spelled (name-labels.ts). A name on a dictionary compound takes its stem's new spelling in `stems` (`Inventory.stems`).
+ * A table cell writes the `|` between words as `\|`. `missed` holds each morph with a label to
  * move that the page does not hold as extracted, with the line its example starts on.
  */
-export function respellMorphNameLabels(markdown: string, map: FormsMap): { text: string; changes: number; missed: { morph: string; line: number }[] } {
-  const named = namedMove(map);
+export function respellMorphNameLabels(markdown: string, map: FormsMap, stems?: ReadonlyMap<string, string>): { text: string; changes: number; missed: { morph: string; line: number }[] } {
+  const kept = onEnding("", ENDING.named);
+  const { from, to } = namedMove(map) ?? { from: kept, to: kept };
+  const respell = (morph: string): string => respellNameLabels(morph, from, to, stems);
   const missed: { morph: string; line: number }[] = [];
-  if (!named) return { text: markdown, changes: 0, missed };
   let text = markdown;
   let changes = 0;
   const pairs = extractMorphPairs(markdown).sort((a, b) => b.index - a.index);
   for (const { morph: read, index } of pairs) {
-    if (respellNameLabels(read, named.from, named.to) === read) continue;
+    if (respell(read) === read) continue;
     const morph = [read, read.replaceAll("|", "\\|")].find((one) => text.includes(one, index));
     if (morph === undefined) {
       missed.push({ morph: read, line: lineNumberAt(markdown, index) });
       continue;
     }
     const at = text.indexOf(morph, index);
-    text = `${text.slice(0, at)}${respellNameLabels(morph, named.from, named.to)}${text.slice(at + morph.length)}`;
+    text = `${text.slice(0, at)}${respell(morph)}${text.slice(at + morph.length)}`;
     changes += 1;
   }
   return { text, changes, missed };
@@ -283,7 +287,9 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
   const pages = inputs.markdownFiles.map((file) => {
     const raw = readFileSync(file, "utf8");
     const page = fixtures.has(file) ? fixtureToMarkdown(raw) : raw;
-    return { file, raw, page, result: respellMarkdownForms(page, ctx, wordsSeen) };
+    const links: FormsRetieChange[] = [];
+    const result = respellMarkdownForms(respellLinkEndings(page, ctx, links), ctx, wordsSeen);
+    return { file, raw, page, result: { ...result, changes: [...links, ...result.changes] } };
   });
   // A name's English moves with the name's word, whichever page spells it.
   const names = nameMoves(pages.flatMap(({ result }) => result.changes), ctx);
@@ -294,7 +300,7 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
     if (english.changes.length > 0) out.log(`${rel(file)}  ${english.changes.length} names in its English and its glosses respelled`);
     total += english.changes.length;
     // Then a morph line's labels by the ending alone, for a name that no page spells (a fixture holds none).
-    const labels = fixtures.has(file) ? { text: english.text, changes: 0, missed: [] } : respellMorphNameLabels(english.text, map);
+    const labels = fixtures.has(file) ? { text: english.text, changes: 0, missed: [] } : respellMorphNameLabels(english.text, map, ctx.inventory.stems);
     if (labels.changes > 0) out.log(`${rel(file)}  ${labels.changes} morph lines with name labels respelled`);
     total += labels.changes;
     const left = [
