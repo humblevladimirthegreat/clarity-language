@@ -304,7 +304,7 @@ A page whose rule sentences all have one or the other is **claimed**: a grammar 
 **Two rounds, then stop.** The first round compares every claim, and the second only what was changed after it. A third reader always finds one more kind of word under an *only* or a *never*, so there is no third round. After the second, sort what the reader found:
 
 - **The claim is wrong:** it *says more* or *different things*, or the sentence is false. Settle it now, and have a reader compare that sentence alone.
-- **The claim says less:** add the words at once when one more fill or frame does it. Otherwise leave the claim as it is, stamp it, and log what it leaves out as one [follow-up](../../runner/docs/backlog.md#follow-ups) for the story, a line for each sentence.
+- **The claim says less:** add the words at once when one more fill or frame does it. Otherwise leave the claim as it is, stamp it, and log what it leaves out as one [follow-up](../../.runner/node_modules/story-runner/docs/backlog.md#follow-ups) for the story, a line for each sentence.
 
 ### When a sentence is `untestable`
 <a id="claims-untestable"></a>
@@ -317,7 +317,7 @@ Claim every part of a sentence that a tool can check, and give `untestable` only
 
 A word the parser refuses is never left over, though no rejection id names the refusal: [claim that the word is none](#claims-no-word).
 
-Before you write that the solver cannot answer, ask it (`npm run -s reading -- probe`). Where it does not yet answer a question it should, claim what the parser answers (`works`, `worksIn`), name the gap in the reason, and log it as a [follow-up](../../runner/docs/backlog.md#follow-ups).
+Before you write that the solver cannot answer, ask it (`npm run -s reading -- probe`). Where it does not yet answer a question it should, claim what the parser answers (`works`, `worksIn`), name the gap in the reason, and log it as a [follow-up](../../.runner/node_modules/story-runner/docs/backlog.md#follow-ups).
 
 ### The words a claim tries
 <a id="claims-words"></a>

@@ -20,13 +20,12 @@ Editors only. How large hand-written source files stay small, and how to split o
 ## Unread results
 <!-- when: task=write-script; runs=lint:unused-results -->
 
-- **The lint** (`scripts/lint-unused-results.ts`, run by the build as `npm run lint:unused-results`) fails on a git or npm result thrown away unread anywhere under `scripts/`: an expression statement whose type is the git result of `runner/src/lib/run-queue-procs.ts`, or the `Promise<boolean>` of a `Deps.npm` call, awaited or not.
-- **A deliberate discard** is written `void deps.git(...)`, with a comment on the line above saying why. A `void` discard with no comment is a finding too.
+- **The lint** (`scripts/lint-unused-results.ts`, run by the build as `npm run lint:unused-results`) fails on a git result thrown away unread anywhere under `scripts/`: an expression statement whose type is the git result of `scripts/lib/git-run.ts`, awaited or not.
+- **A deliberate discard** is written `void git(...)`, with a comment on the line above saying why. A `void` discard with no comment is a finding too.
 - **A dropped promise** under `scripts/` or `src/` is a finding of the same lint: a statement whose value is a promise that is not awaited, not assigned, and not handled by `.catch(handler)` or `.then(onFulfilled, onRejected)`. A deliberate discard is written `void promise`, with no comment needed; node's test runner calls (`it`, `describe`) pass.
-- **The run-queue rule** in the same lint: outside tests a call of `stop`, `halt`, `giveUpSlot` or `blocked` is returned (`return stop(tr, ...)`), since each ends the step.
 
 ## Fail loudly
-<!-- when: edits=src/**, scripts/**, runner/src/**, docs/grammar/.vitepress/lib/**; runs=lint:fallbacks -->
+<!-- when: edits=src/**, scripts/**, docs/grammar/.vitepress/lib/**; runs=lint:fallbacks -->
 
 Code that meets a state it was not written for throws, naming the state, and never carries on with a placeholder: a fallback that hides a bug comes out as wrong output (a gloss, a generated table, a passing check) far from its cause.
 
@@ -34,18 +33,18 @@ Code that meets a state it was not written for throws, naming the state, and nev
 - **A lookup that must hit throws on a miss.** A key from a closed table or set, a CSV row, or a map built from the same data gets no `?? ""`, `?? []`, `?? 0` or placeholder (`"?"`, `"unknown"`, a raw form standing in for an English label). `rowOf(key)` (`src/interpret/classes.ts`) and `membersOf(set)` (`src/grammar/sets.generated.ts`) throw on a miss; `classOf` is for keys built from words, whose callers record `noRow`. Any other must-hit check is `invariant(cond, message)` (`src/assert.ts`). `??` is for a value whose type and meaning are optional, and for accumulators (`map.get(k) ?? []` before a push).
 - **A switch over a union ends in `default: return assertNever(x)`** (`src/assert.ts`), never in a default value.
 - **Required input is required.** A file, folder, column or field the code needs is read so that a miss throws, and a row with the wrong field count or a required pattern that does not match throws too: `readRequired(path)` and `listDirRequired(path)` (`src/fs-required.ts`); `parseCsv(content, file, { requireCols })` (`src/csv.ts`), which throws on a row whose field count differs from the header's; and `parseJsonl` / `readJsonl` (`scripts/lib/jsonl.ts`) for transcripts and run logs, which drop only what a crash cut off: a cut-off record, and its NUL bytes. `existsSync` and skip-on-error are for what may truly be absent: a cache, a lock, an optional report.
-- **A check never passes on what it could not read.** A lint, a test helper or a `--check` that cannot read a file, row or anchor fails; a crash is never a verdict. A guard hook that crashes blocks the call: every hook (`runner/src/hooks/`, and this project's own in `scripts/hooks/`) runs its body under `failClosed` (`runner/src/hooks/fail-closed.mjs`), and [the launcher](#hook-launcher) blocks for a hook that cannot load.
+- **A check never passes on what it could not read.** A lint, a test helper or a `--check` that cannot read a file, row or anchor fails; a crash is never a verdict. A guard hook that crashes blocks the call: every hook (the runner's, and this project's own in `scripts/hooks/`) runs its body under the runner's `failClosed`, and [the launcher](#hook-launcher) blocks for a hook that cannot load.
 - **What may skip a check runs it when in doubt.** A cache, a scope or a reuse that meets a state it does not know runs the check, never takes the state as unchanged. It has a test that compares what it reads with the real thing, one case for each kind of change, on recorded output and never on lines typed by hand: `scripts/lib/test-cache.test.ts` holds the tree the caches read against the files on disk.
 - **An error is an error.** A state that means bad data or a bug throws or exits non-zero. `console.warn` is for what the run can still finish correctly without.
 - **An intended fallback is marked** `// fallback: <reason>` on its line or the line above (for a `catch`, its line is the `catch` keyword's, so a marker on the block's first line does not count), and the reason says which case it is: optional data, user or model input that is reported, best-effort cleanup, a stale lock or a process already gone, or a page showing a user what it lacks.
 - **The lint** (`scripts/lint-fallbacks.ts`, run by the build as `npm run lint:fallbacks`; test files left out) fails on a `catch` that neither throws, calls a `never` function nor exits non-zero; a hook's `process.exit(0)` in a `catch`; a `default` over a closed union that returns or assigns a value; a literal default (`?? ""`, `?? []`, `?? 0`, `|| ""`, a placeholder) on a lookup into a module-level literal table, or by a closed key into a named-key table whose entry is not optional; and a `// fallback:` marker with no reason. Any finding fails it, so a new fallback is fixed or marked before it lands.
 
 ## Workarounds
-<!-- when: edits=src/**, scripts/**, runner/src/**, docs/grammar/.vitepress/lib/**; runs=lint:workarounds -->
+<!-- when: edits=src/**, scripts/**, docs/grammar/.vitepress/lib/**; runs=lint:workarounds -->
 
 Code shaped around what a function of ours does to its caller (it trims, drops, reorders, or gives a default) is a finding about that function, even when its comment says it does so. A comment beside the workaround reaches nobody who calls the function next.
 
-- **Fix the function, or log it, before you commit.** Fix it when it needs no decision and lies in a file you may change. Otherwise add an item to `docs/backlog/follow-ups.md` that names it as `<file>#<name>` ([follow-ups](../../runner/docs/backlog.md#follow-ups)), urgent only by the test there.
+- **Fix the function, or log it, before you commit.** Fix it when it needs no decision and lies in a file you may change. Otherwise add an item to `docs/backlog/follow-ups.md` that names it as `<file>#<name>` ([follow-ups](../../.runner/node_modules/story-runner/docs/backlog.md#follow-ups)), urgent only by the test there.
 - **Mark the workaround** `// works around: <file>#<name>: <what it does>`, the file from the repo's root. The fix takes out the marker and the workaround.
 - **The lint** (`scripts/lint-workarounds.ts`, run by the build as `npm run lint:workarounds`) fails on a marker of another shape, one whose file declares no such name, one no file under `docs/backlog/` names, and on a second marker for the same function: the second time, change the function. It sees only what is marked.
 - **Code that is not ours** (Node, git, a package) takes no marker. Put what it needs in one function every caller uses, as `scripts/lib/git-status.ts` reads git's status, and give the command [one reader](#one-reader).
@@ -62,32 +61,31 @@ Two pieces of code that each take one command's output apart come to disagree, a
 
 ## The runner's edge
 <a id="runner-edge"></a>
+<!-- when: edits=.runner/package.json, .runner/project.json, scripts/lint-runner-edge.ts -->
 
-The queue runner is in `runner/` (its code in `src/`, its pages in `docs/`, its agents in `agents/`), which is to be copied to a repository of its own, so nothing in it leans on this project's code, and this project uses it only by what it exports.
+The queue runner is a package with a repository of its own, `https://github.com/humblevladimirthegreat/story-runner`. This repo installs it in `.runner/node_modules/`, at the commit that `.runner/package.json` pins, by `npm ci --prefix .runner`. A worktree has a link to the main checkout's copy.
 
-- **From inside,** a file of `runner/` imports files of `runner/` and the packages that `runner/package.json` names. It finds the project it runs for with `checkoutRoot()` (`runner/src/lib/checkout-root.ts`), never by counting folders up, and what it must know about that project is a [setting](../../runner/docs/project-settings.md). A small helper that both sides need is in each as a copy of its own.
-- **From outside,** a script runs the runner's command (`npm run backlog`) or imports a module of `runner/src/exports/`, by a relative path, since a worktree's `node_modules` is the main checkout's. Each name exported there has a sentence on what it promises. A script that has nothing to do with the runner imports none.
-- **Names.** No file of `runner/`, a test or a sample included, names this project, its grammar or its engines, and none but a test, a scene or the sample project names a file or folder outside `runner/`, except where every project has one: `.claude/`, `.runner/`, and the default folders of the settings. A recorded run keeps the names of its stories.
-- **The lint** (`scripts/lint-runner-edge.ts`, run by the build) fails on an import across the edge that is none of these, on an export with no sentence, and on a name (`scripts/lib/runner-names.ts`).
-- **The runner's tests** pass on this project's settings, in `npm test`, and in a project that is not this one: `npm --prefix runner test` copies `runner/sample/`, a small project, to a temporary folder with the runner in it and runs them there. So a test reads no file or setting that only this project has: it makes the files it needs, and takes an area, a hub or a path that both projects name. The [full check](full-check.md#checks) runs them so (`runner-alone`). The projects in `runner/samples/` are another thing: each is the whole of a small project in another language, and a test (`runner/src/sample-*.test.ts`) installs the runner in it and runs its stories from start to merge. What the agent does there is a shell script for each step, in the sample's `agent/`, which `runner/samples/claude.mjs` runs in the agent's place. The machine needs `python3` for one of them.
+- **Changing the runner.** Never edit the installed copy: the next install drops the edit. Change a clone of its repository, as its [own page](../../.runner/node_modules/story-runner/docs/changing-the-runner.md) says, and push. Then `npm run update` here moves the pin to the new commit. While the runner runs or a story is under way, the update waits for them ([updating](../../.runner/node_modules/story-runner/docs/project-settings.md#updating)). A story of this repo that changes the runner does both, the push before the update.
+- **What it must know of this project** is a [setting](../../.runner/node_modules/story-runner/docs/project-settings.md) in `.runner/project.json` or a page in `.runner/rules/`, never the runner's code.
+- **Using it.** A script runs the runner's command (`npm run backlog`) or imports a module of `.runner/node_modules/story-runner/src/exports/`, by a relative path. Each name exported there has a sentence on what it promises. A script that has nothing to do with the runner imports none.
+- **Under plain `node`,** a script and every module it loads import `plain.mjs` and `plain-locks.mjs` there and no other export but `hooks.mjs`, since node loads no TypeScript of an installed package. A name it lacks is added in the runner's repository.
+- **The lint** (`scripts/lint-runner-edge.ts`, run by the build) fails on an import of any other file of the package.
 
 ## The hooks' launcher
 <a id="hook-launcher"></a>
-<!-- when: edits=runner/src/hooks/**, scripts/hooks/**, .claude/settings.json -->
+<!-- when: edits=scripts/hooks/**, .claude/settings.json -->
 
-`.claude/settings.json`, where [`npm run setup`](agents-md.md) writes the runner's hooks, starts every hook, on every event, as `launch.mjs NAME` (`runner/src/hooks/launch.mjs`), a hook of this project's own by its path, and a test fails on one wired another way. The launcher imports nothing but Node's own modules. When the hook cannot load (a merge marker, a syntax error, a missing import), it blocks as a crash does and names the file at fault. Until that file loads, `Read`, `Edit` and `Write` pass on it and on any file under `runner/src/hooks/`, so the session that meets the break can repair it.
+`.claude/settings.json`, where [`npm run setup`](agents-md.md) writes the runner's hooks, starts every hook, on every event, as `.runner/hook.mjs NAME`, a hook of this project's own by its path, and `npm run setup -- --check` fails on one wired another way. Setup writes that file too. It starts the runner's launcher, which blocks when the hook cannot load (a merge marker, a syntax error, a missing import) and names the file at fault. While the runner is not installed, it blocks every call but a `Read` and `npm ci --prefix .runner` as the whole command.
 
-A Bash call starts one hook, `runner/src/hooks/bash.mjs`, which asks each rule in its `RULES` and joins the answers (`runner/src/hooks/rules.mjs`, whose header says what a rule answers). A new rule about Bash is a file with its own test and a row in `RULES`, or, when it is about this project and not the runner, an entry of `hooks.bash` in `.runner/project.json`, never a second hook wired on `Bash`. Every Bash call waits for whatever these files import, so a rule loads a library only some commands need when a command needs it.
+A Bash call starts one hook of the runner, which asks each of its rules and joins the answers. A new rule about Bash that concerns this project is a file under `scripts/hooks/` with its own test and an entry of `hooks.bash` in `.runner/project.json`, never a second hook wired on `Bash`. One that holds for any project goes in the runner's repository. Every Bash call waits for whatever these files import, so a rule loads a library only some commands need when a command needs it.
 
 ## One reader for shell text
 <a id="shell-reader"></a>
-<!-- when: edits=runner/src/hooks/**, scripts/hooks/** -->
+<!-- when: edits=scripts/hooks/** -->
 
-A hook that judges a Bash call asks `runner/src/hooks/shell-read.mjs` for the call's commands and applies its own rule to them. A hook that refuses a command it cannot read asks `readCommand`, whose reading holds the error; one that lets it through asks `commandsIn`, which then gives no commands. No hook splits the text. A regex over the whole text reads quoted text and a heredoc's body as commands, so a hook has one only where its rule means that text too (a URL, the code of an inline script), and says so beside it.
+A hook that judges a Bash call asks the runner's shell reader (exported by `hooks.mjs`) for the call's commands and applies its own rule to them. A hook that refuses a command it cannot read asks `readCommand`, whose reading holds the error; one that lets it through asks `commandsIn`, which then gives no commands. No hook splits the text. A regex over the whole text reads quoted text and a heredoc's body as commands, so a hook has one only where its rule means that text too (a URL, the code of an inline script), and says so beside it.
 
-A shell case the reader gets wrong is fixed there, once for every hook, with a line in the table of `shell-read.test.ts`. The header of `shell-read.mjs` says what a reading holds.
-
-The reader parses with the package `unbash`. While that is not installed, the hooks block each Bash call but a lone command that installs it: the project's setup (`node scripts/npm-ci.mjs`) or `npm ci`.
+A shell case the reader gets wrong is fixed in the runner's repository, once for every hook.
 
 ## Script arguments
 <!-- when: task=write-script; edits=src/define-cli.mjs,scripts/lib/cli-entry-lint.ts -->

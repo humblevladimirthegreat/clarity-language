@@ -4,7 +4,7 @@ Design docs and tooling for [Ageben](https://www.reddit.com/r/ClarityLanguage), 
 
 ## Run queues
 
-The runner plans and runs the product backlog's stories one after another, unattended, in priority order. Start, resume and stop it yourself, from the main checkout in a terminal; a hook denies these to agent sessions. Its settings are in the backlog's store, set by its flags or its local page (`npm run runner-ui`), and [queues.md](runner/docs/queues.md) covers the rest.
+The runner plans and runs the product backlog's stories one after another, unattended, in priority order. Start, resume and stop it yourself, from the main checkout in a terminal; a hook denies these to agent sessions. Its settings are in the backlog's store, set by its flags or its local page (`npm run runner-ui`), and [queues.md](.runner/node_modules/story-runner/docs/queues.md) covers the rest.
 
 ```bash
 # Start with a limit: --stories (how many stories this run may merge) or --ceiling (the share of the 7-day window
@@ -30,9 +30,12 @@ Node 24 or later (see [`.nvmrc`](.nvmrc)), then:
 
 ```bash
 npm install
+npm ci --prefix .runner   # the queue runner, a package of a private repository; Claude Code sessions need it too
 ```
 
-Or open the repo in the [Dev Container](.devcontainer/devcontainer.json), which installs Node 24, a Python venv and the npm packages.
+The second command needs read access to the runner's repository ([installing it, and access](.runner/node_modules/story-runner/docs/project-settings.md#access)); after a rebuild of the container the login has to be given again.
+
+Or open the repo in the [Dev Container](.devcontainer/devcontainer.json), which installs Node 24, a Python venv and the npm packages, but not the queue runner.
 
 ## Scripts
 

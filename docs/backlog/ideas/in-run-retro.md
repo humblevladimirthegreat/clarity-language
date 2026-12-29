@@ -1,7 +1,7 @@
 # Retro between phases
 
 **Status:** IDEA, 2026-12-04. Builds on `optimization-ledger.md` (the retro's tier labels, `npm run optimize`, the applier, the ledger, the hook-fire log), which has to land first, and uses the terms of `workflow-terminology.md`.
-**Related:** `runs.md`, `queues.md`, `.claude/agents/retro.md`, `runner/src/run-queue.ts`, `runner/src/conduct.ts`, `runner/src/token-report.mjs`
+**Related:** `runs.md`, `queues.md`, `.claude/agents/retro.md`, `.runner/node_modules/story-runner/src/run-queue.ts`, `.runner/node_modules/story-runner/src/conduct.ts`, `.runner/node_modules/story-runner/src/token-report.mjs`
 
 ## Problem
 

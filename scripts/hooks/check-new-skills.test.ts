@@ -9,6 +9,9 @@ import { fileURLToPath } from "node:url";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { checkSession, latestListing, ruledSkills, skillNames, warning } from "./check-new-skills.mjs";
 
+/** How Claude Code starts a hook: node loads the TypeScript of the installed runner only through it. */
+const LAUNCHER = join(import.meta.dirname, "../../.runner/hook.mjs");
+
 process.env["HOOK_FIRE_LOG"] = devNull;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -50,6 +53,8 @@ describe("check-new-skills", () => {
     try {
       const project = join(dir, "project");
       mkdirSync(join(project, ".claude"), { recursive: true });
+      mkdirSync(join(project, ".runner"));
+      writeFileSync(join(project, ".runner", "project.json"), JSON.stringify({ version: 1, name: "skills", checks: { full: { command: ["true"] } } }));
       writeFileSync(join(project, ".claude", "settings.json"), JSON.stringify({ skillOverrides: { known: "on" } }));
       use({ dir, project, transcript: join(dir, "t.jsonl") });
     } finally {
@@ -72,7 +77,7 @@ describe("check-new-skills", () => {
     withProject(({ dir, project, transcript }) => {
       writeFileSync(transcript, listing("- known: k\n- stranger: s") + "\n");
       const env = { ...process.env, CLAUDE_PROJECT_DIR: project, CHECK_NEW_SKILLS_DIR: join(dir, "markers"), HOME: dir };
-      const out = execFileSync("node", [hook], { input: JSON.stringify({ session_id: "s1", transcript_path: transcript }), env, encoding: "utf8" });
+      const out = execFileSync("node", [LAUNCHER, hook], { input: JSON.stringify({ session_id: "s1", transcript_path: transcript }), env, encoding: "utf8" });
       assert.deepEqual(JSON.parse(out), { systemMessage: warning(["stranger"]) });
     });
   });

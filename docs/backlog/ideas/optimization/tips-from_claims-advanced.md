@@ -1,7 +1,7 @@
 # Tips from claims-advanced
 
 **Status:** IDEA, 2026-12-27 (retro of `claims-advanced.md`).
-**Related:** [unit worktrees](../../../../runner/src/unit-worktree.ts), [the scoped check](../../../../scripts/verify.ts), [the claims report](../../../meta/grammar-tables.md#claims)
+**Related:** [unit worktrees](../../../../.runner/node_modules/story-runner/src/unit-worktree.ts), [the scoped check](../../../../scripts/verify.ts), [the claims report](../../../meta/grammar-tables.md#claims)
 
 Two phases, 11 workers, 9 researchers: 13.5M weighted tokens, $41.82, 91 minutes. The effort (`xhigh`) fitted: a claim that says less than its sentence passes every check, and the first readers found a difference in 22 of the 71 sentences. The epic ends with this story, so a fix that serves only claims is worth little now. Savings are estimates.
 

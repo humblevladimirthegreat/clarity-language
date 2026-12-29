@@ -16,7 +16,7 @@ Every one-shot model call (the evals, `fresh-reader`, `guess-test`, `job-frequen
 
 The adapters sit in `scripts/lib/models/adapters/`:
 
-- [`claude-cli.ts`](../../runner/src/lib/models/adapters/claude-cli.ts): `claudeCliProvider`, over `claude()`, one isolated `claude -p` call. `usageWindows` beside it is the usage-window probe, not a model call.
+- [`claude-cli.ts`](../../.runner/node_modules/story-runner/src/lib/models/adapters/claude-cli.ts): `claudeCliProvider`, over `claude()`, one isolated `claude -p` call. `usageWindows` beside it is the usage-window probe, not a model call.
 - [`openai-compatible.ts`](../../scripts/lib/models/adapters/openai-compatible.ts): `openAiCompatibleProvider`, over the chat client the LM Studio tools use (`chatCompletion`, `chatCompletionJson`). It speaks to OpenAI, OpenRouter, LM Studio, Ollama, vLLM and Gemini's compatibility endpoint. Embeddings (`embedTexts`) and the health check (`checkLlmHealth`) are extras outside the interface.
 
 ## models.json
@@ -38,7 +38,7 @@ To move a tier for every caller, edit its alias in `tiers`. To move it on one ma
 ## The runner's model words
 <a id="runner-models"></a>
 
-The queue runner's agent sessions do not call the interface, but they name their models in the same words, from the runner's own copy of the registry: [model words](../../runner/docs/model-words.md).
+The queue runner's agent sessions do not call the interface, but they name their models in the same words, from the runner's own copy of the registry: [model words](../../.runner/node_modules/story-runner/docs/model-words.md).
 
 ## Prices
 <a id="prices"></a>

@@ -31,7 +31,7 @@ A new frame family or kind of claim detail gets a family file of its own ([addin
 8. A note applies only while its key is stored at the count the note names, and is dropped when the key is lowered again.
 9. `npm run round-trip -- --check` runs the same comparison as `--lower` and changes no ratchet file; it exits non-zero on a listed trip that is no longer `ok` or a key that rose or is new.
 
-When the key counts conflict in a merge, take `main`'s side and rerun `--lower` ([rebasing onto `main`](../../runner/docs/conducting.md#rebasing-onto-main)).
+When the key counts conflict in a merge, take `main`'s side and rerun `--lower` ([rebasing onto `main`](../../.runner/node_modules/story-runner/docs/conducting.md#rebasing-onto-main)).
 
 When risen keys have built up unsorted, compare each risen key's trips (`npm run round-trip -- --detail KEY`) in the main tree and in a temporary worktree at the commit that last changed the key counts. A text that is new since then is coverage, to accept; a text that was there and passed is a regression, to fix. A trip counts under every one of its part keys, so one new failing text raises several keys.
 

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { BUILD_JOBS, jobLabels } from "./build-jobs.ts";
 import { BROWSER_ENTRIES_TEST, changedScope, GRAMMAR_REGISTRY, JOB_DATA, LINT_JOBS, NOT_SCOPED, partialJobs, passedBlockKeys, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, rowFilesOf, scopedJobs, staleBlockFixes, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
 import { directImporterIndex, readProject } from "./deps.ts";
-import { isReadThrough } from "./git-scene.ts";
+import { isSceneFile } from "./git-scene.ts";
 import { jobKeys } from "./verify.ts";
 
 const DATA = fileURLToPath(new URL("../../data/", import.meta.url));
@@ -62,8 +62,8 @@ describe("changedScope", () => {
   });
 
   it("a .mjs edit selects its sibling test", () => {
-    const exists = tree("runner/src/lib/heavy-lock.mjs", "runner/src/lib/heavy-lock.test.ts");
-    assert.deepEqual(changedScope(["runner/src/lib/heavy-lock.mjs"], exists).tests, ["runner/src/lib/heavy-lock.test.ts"]);
+    const exists = tree("scripts/hooks/edit-advice.mjs", "scripts/hooks/edit-advice.test.ts");
+    assert.deepEqual(changedScope(["scripts/hooks/edit-advice.mjs"], exists).tests, ["scripts/hooks/edit-advice.test.ts"]);
   });
 
   it("a .vitepress edit selects its sibling test and is no page", () => {
@@ -389,13 +389,13 @@ describe("changedScope: row files and the registry's importers", () => {
 });
 
 describe("changedScope: a test's git scenes", () => {
-  it("a change to the module a scene calls selects the test that replays the scene (heavy-lock.mjs, unit-baseline.test.ts)", () => {
-    // unit-baseline.test.ts reaches heavy-lock.mjs only through its scene file and the runner's exported module, so its own imports alone missed a change to it.
+  it("a change to the module a scene calls selects the test that replays the scene (shared-store.ts, verify-reuse.test.ts)", () => {
+    // verify-reuse.test.ts reaches shared-store.ts only through its scene file, so its own imports alone missed a change to it.
     const root = fileURLToPath(new URL("../../", import.meta.url));
-    const test = "scripts/lib/unit-baseline.test.ts";
-    const index = directImporterIndex([test], readProject(join(root, "tsconfig.json")).options, root, undefined, isReadThrough);
+    const test = "scripts/lib/verify-reuse.test.ts";
+    const index = directImporterIndex([test], readProject(join(root, "tsconfig.json")).options, root, undefined, isSceneFile);
     const importers = (source: string) => [...(index.get(source) ?? [])];
-    assert.deepEqual(changedScope(["runner/src/lib/heavy-lock.mjs"], tree("runner/src/lib/heavy-lock.mjs", test), undefined, undefined, importers).tests, [test]);
+    assert.deepEqual(changedScope(["scripts/lib/shared-store.ts"], tree("scripts/lib/shared-store.ts", test), undefined, undefined, importers).tests, [test]);
   });
 });
 
@@ -409,23 +409,21 @@ describe("changedScope: docs and code", () => {
     assert.deepEqual(scopedJobs(scope).at(-1)!.args.slice(-1), [reader]);
   });
 
-  it("a code change runs tsc and the tests that recorded reading a changed file, the version file's readers here", () => {
-    const version = "runner/src/lib/backlog-store-version.json";
-    const reader = "runner/src/lib/backlog-store-backup.test.ts";
+  it("a code change runs tsc and the tests that recorded reading a changed file, a JSON file's readers here", () => {
+    const version = "scripts/lib/full-check-passes.json";
+    const reader = "scripts/lib/full-check-run.test.ts";
     let asked: readonly string[] = ["unset"];
     const scope = changedScope([version, "src/a.ts"], tree(version, "src/a.ts", reader), undefined, (paths) => ((asked = paths), [reader]));
-    assert.deepEqual([scope.code, asked, scope.tests], [true, ["runner/src/lib/backlog-store-version.json", "src/a.ts"], [reader]]);
+    assert.deepEqual([scope.code, asked, scope.tests], [true, [version, "src/a.ts"], [reader]]);
     assert.ok(scopedJobs(scope).some((j) => j.label === "tsc"));
   });
 
-  it("a change under the vitepress or runner-ui project runs its tsc job, and a change elsewhere neither", () => {
+  it("a change under the vitepress project runs its tsc job, and a change elsewhere does not", () => {
     const labels = (path: string) => scopedJobs(changedScope([path], tree(path))).map((j) => j.label).filter((l) => l.startsWith("tsc "));
     assert.deepEqual(labels("docs/grammar/.vitepress/theme/index.ts"), ["tsc vitepress"]);
     assert.deepEqual(labels("docs/grammar/.vitepress/components/GlossOverlay.vue"), ["tsc vitepress"]);
     const site = scopedJobs(changedScope(["docs/grammar/.vitepress/theme/Layout.vue"], tree("docs/grammar/.vitepress/theme/Layout.vue"))).find((j) => j.label === "tsc vitepress");
     assert.equal(site?.cmd, "node_modules/.bin/vue-tsc");
-    assert.deepEqual(labels("runner/src/runner-ui/src/app.ts"), ["tsc runner-ui"]);
-    assert.deepEqual(labels("runner/src/runner-ui.ts"), []);
     assert.deepEqual(labels("src/a.ts"), []);
   });
 

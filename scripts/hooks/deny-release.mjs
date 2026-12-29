@@ -14,7 +14,7 @@
  */
 import { fileURLToPath } from "node:url";
 
-import { allCommands, commandCall, gitCall, readCommand, runRules, scriptWordIndex, textsOf, UNREAD_REASON } from "../../runner/src/exports/hooks.mjs";
+import { allCommands, commandCall, gitCall, readCommand, runRules, scriptWordIndex, textsOf, UNREAD_REASON } from "../../.runner/node_modules/story-runner/src/exports/hooks.mjs";
 
 /** `git tag` options that make it list or verify, never create or delete. */
 const TAG_READ_OPTION = /^(?:-l|--list|-v|--verify|-n\d*|--contains|--no-contains|--points-at|--merged|--no-merged|--column|--no-column)(?:=|$)/;

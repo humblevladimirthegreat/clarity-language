@@ -13,7 +13,7 @@ import { PLAN_ONLY_PATHS, RECORD_KINDS, type SavedRecords } from "../engine-diff
 import { defineScenes, logged, type Scene, type SceneContext, type SceneSetup, thrown } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "../shared-store.ts";
-import { makeSnapshot, removeSnapshot, snapshotPath } from "../../../runner/src/exports/worktrees.ts";
+import { makeSnapshot, removeSnapshot, snapshotPath } from "../../../.runner/node_modules/story-runner/src/exports/worktrees.ts";
 import { headOf, keptEngineRecord, reuseEngineRecord, snapshotBaseline, type SnapshotNeeds, type SnapshotSys } from "../verify-snapshot.ts";
 
 /** The scene's project settings, whose new worktrees get what this repo's do. */

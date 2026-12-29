@@ -28,7 +28,7 @@ import {
 } from "./lib/engine-diff-record.js";
 import { dealShares, mergeShares } from "./lib/shares.js";
 import { realizeItemOf, realizeOne } from "./lib/engine-diff-shard.js";
-import { flockFlags, harnessRunLine } from "../runner/src/exports/testing.ts";
+import { flockFlags, harnessRunLine } from "../.runner/node_modules/story-runner/src/exports/testing.ts";
 import { memberText } from "../src/forms/set-jobs.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { project } from "../src/realize/meaning.js";

@@ -45,6 +45,10 @@ describe("lintCliEntries", () => {
     ]);
   });
 
+  it("leaves a command of the runner's package to its repository", () => {
+    assert.deepEqual(lintCliEntries({ setup: ".runner/node_modules/.bin/story-runner setup" }, () => undefined), []);
+  });
+
   it("reads a bundled CLI's cli-args.ts whole, and neither its wrapper nor its cli.ts", () => {
     const files = {
       "scripts/tool.mjs": `await runBundled("tool");`,

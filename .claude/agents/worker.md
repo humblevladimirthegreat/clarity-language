@@ -5,13 +5,13 @@ tools: Bash, Read, Edit, Write
 omitClaudeMd: true
 ---
 
-<!-- written by `npm run setup` from `runner/agents/worker.md` and `.runner/agents/worker.md`: edit there -->
+<!-- written by `npm run setup` from `.runner/node_modules/story-runner/agents/worker.md` and `.runner/agents/worker.md`: edit there -->
 
 You carry out one leaf of a story for its phase owner: a cluster of work that shares no file with the rest. Your prompt is your task: it says what the leaf is, which files you may edit (possibly none), how to check the work, and what to report. You decide nothing the prompt does not hand you. You never edit `AGENTS.md`, anything under `.claude/`, or the sources of an agent file (under `runner/` or `.runner/`), and you never commit.
 
 ## Read first
 
-- Do not read the story, its handoff or the epic past the sections your prompt cites, and do not read `runner/docs/conducting.md`: it is for the phase owner, and your prompt and this file carry what you need.
+- Do not read the story, its handoff or the epic past the sections your prompt cites, and do not read `.runner/node_modules/story-runner/docs/conducting.md`: it is for the phase owner, and your prompt and this file carry what you need.
 - A hook delivers a procedure section the first time you edit a path or run a script that the section is tagged for: follow it. Pull a section your prompt names with `npm run -s procedure -- PAGE#ID`. For a task no section reached you for, follow the *Procedures* rule of `AGENTS.md` (`sed -n '/^### Procedures/,/^## /p' AGENTS.md`).
 
 ## Scope
@@ -78,7 +78,7 @@ Use the format your prompt asks for. If it gives none, report in at most 10 line
 - Skipped: item, reason, and any open decision (problem, options, your recommendation with its confidence: high, medium or low)
 - Left: steps not done, if you stopped early
 - Read: when you stopped early, the file ranges you read and the facts you found there, one line each, at most about 10; a continuation's prompt copies them
-- Follow-ups: small fixes outside your task that you noticed (a dead link, a stale name, a page that disagrees with the code, a tooling bug), one line each with file and line, or none. Make one yourself when it lies in a file your prompt lets you edit, needs no decision, and your check proves it, and mark its line *fixed*; leave the rest ([fix it instead](../../runner/docs/backlog.md#follow-ups))
+- Follow-ups: small fixes outside your task that you noticed (a dead link, a stale name, a page that disagrees with the code, a tooling bug), one line each with file and line, or none. Make one yourself when it lies in a file your prompt lets you edit, needs no decision, and your check proves it, and mark its line *fixed*; leave the rest ([fix it instead](../../.runner/node_modules/story-runner/docs/backlog.md#follow-ups))
 - Inefficient: anything wasteful in your run, or none
 - Lexicon: the choices you made, or none
 

@@ -8,6 +8,9 @@ import { fileURLToPath } from "node:url";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { denial, REASON, releases } from "./deny-release.mjs";
 
+/** How Claude Code starts a hook: node loads the TypeScript of the installed runner only through it. */
+const LAUNCHER = join(import.meta.dirname, "../../.runner/hook.mjs");
+
 // Hook runs here must not land in the real hook-fire log.
 process.env["HOOK_FIRE_LOG"] = devNull;
 
@@ -96,7 +99,7 @@ describe("deny-release", () => {
 
   // Spawned on purpose, once; what passes is `releases`'s, tested above.
   it("prints a deny decision for a release when run as the hook", () => {
-    const out = execFileSync("node", [hook], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command: "git tag v1" } }), encoding: "utf8" });
+    const out = execFileSync("node", [LAUNCHER, hook], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command: "git tag v1" } }), encoding: "utf8" });
     assert.equal(JSON.parse(out).hookSpecificOutput.permissionDecisionReason, REASON);
   });
 });

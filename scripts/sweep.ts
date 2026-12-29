@@ -8,7 +8,7 @@ import { dirname } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { TMP_ROOT, tmpPath } from "../src/tmp-paths.js";
-import { holdHarnessLock, recordHarnessRun, waitHarnessRun } from "../runner/src/exports/locks.ts";
+import { holdHarnessLock, recordHarnessRun, waitHarnessRun } from "../.runner/node_modules/story-runner/src/exports/locks.ts";
 import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, selfKeyNamed, selfTexts, textsFor } from "./lib/sweep.ts";
 import { diffBase } from "./lib/sweep-base.ts";
 
@@ -34,7 +34,7 @@ const cli = defineCli({
         "--base. It needs no save first: the base's counts come from the clone's shared store, by the commit's engine-inputs\n" +
         "key, and on a miss are computed once in a snapshot of the commit with its own code (about 2 min, no heavy slot)\n" +
         "and filed there (scripts/lib/sweep-base.ts). A diff holds this checkout's harness lock `sweep`\n" +
-        "(runner/src/lib/heavy-lock.mjs), which --wait waits on, and records itself in tmp/state/sweep-run.json\n" +
+        "(.runner/node_modules/story-runner/src/lib/heavy-lock.mjs), which --wait waits on, and records itself in tmp/state/sweep-run.json\n" +
         "(SWEEP_RUN_PATH overrides it): its args and start, and on exit its code and the last line it printed",
     },
     base: {

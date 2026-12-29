@@ -1,5 +1,5 @@
 # The queue runner reads the merge=union lines below, and those naming one of the repo's own merge drivers: two runs
-# that both change one of these files never hold each other (runner/docs/slots.md#merge-safe-paths).
+# that both change one of these files never hold each other (.runner/node_modules/story-runner/docs/slots.md#merge-safe-paths).
 # Round-trip ratchets (docs/meta/realizer.md#round-trip): the ok lists and the accepted notes merge by keeping both
 # sides' lines; the next `npm run round-trip -- --lower` drops any line that no longer applies.
 src/round-trip/*-ratchet-ok.txt merge=union
@@ -9,17 +9,17 @@ src/round-trip/*-ratchet-notes.tsv merge=union
 scripts/lib/test-times.tsv merge=union
 # Recorded process counts (scripts/lib/test-processes.ts): the same, the higher of two rows for one file counting.
 scripts/lib/test-processes.tsv merge=union
-# Agent rulings ledger (runner/docs/conducting.md#audited-runs): one line per decision, appended by each unit, so
+# Agent rulings ledger (.runner/node_modules/story-runner/docs/conducting.md#audited-runs): one line per decision, appended by each unit, so
 # a merge keeps both sides' lines; the reader drops a line both sides added, and order carries no meaning.
 src/grammar/agent-rulings.tsv merge=union
-# Agent decisions ledger (runner/docs/backlog.md#agent-decisions): one line per decision, appended by phase
+# Agent decisions ledger (.runner/node_modules/story-runner/docs/backlog.md#agent-decisions): one line per decision, appended by phase
 # owners on any branch, review cells filled on main, so a merge keeps both sides' lines; the reader drops a doubled line.
 docs/backlog/agent-decisions.tsv merge=union
-# Follow-ups (runner/docs/backlog.md#follow-ups): one item per line, appended by conductors, the retro and the
+# Follow-ups (.runner/node_modules/story-runner/docs/backlog.md#follow-ups): one item per line, appended by conductors, the retro and the
 # user on any branch, and removed by the refill, so a merge keeps both sides' lines; the next refill drops a duplicate,
 # and a line a story already quotes, which a union merge may have brought back.
 docs/backlog/follow-ups.md merge=union
-# Lexicon and sidebar merge drivers (runner/docs/slots.md#merge-safe-paths): the CSVs merge row by row by
+# Lexicon and sidebar merge drivers (.runner/node_modules/story-runner/docs/slots.md#merge-safe-paths): the CSVs merge row by row by
 # their key, and the sidebar's reading order item by item within each unit, so two runs that add rows or items merge
 # clean. `npm ci` defines the drivers in the clone's config (scripts/merge-drivers/install.mjs); without them git falls
 # back to its text merge, and `npm run backlog -- doctor` stops.

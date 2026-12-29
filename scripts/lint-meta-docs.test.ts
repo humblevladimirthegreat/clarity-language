@@ -71,7 +71,7 @@ describe("the scanned pages", () => {
     for (const file of RECORD_FILES) assert.ok(existsSync(join(REPO_ROOT, file)), file);
   });
   it("keeps of git's listing the pages the tree holds, untracked ones included, less the record files, sorted, each with its text", () => {
-    const files = [".claude/agents/worker.md", "AGENTS.md", "docs/meta/meta-docs.md", "docs/meta/procedures/lexicon.md", "docs/meta/procedures/new.md", "runner/docs/backlog.md"];
+    const files = [".claude/agents/worker.md", ".runner/rules/backlog.md", "AGENTS.md", "docs/meta/meta-docs.md", "docs/meta/procedures/lexicon.md", "docs/meta/procedures/new.md"];
     const { result } = replay(PAGE_SCENES, "pages");
     assert.deepEqual(result.files, files);
     assert.deepEqual(
@@ -84,11 +84,11 @@ describe("the scanned pages", () => {
     const { result, root } = replay(PAGE_SCENES, "noRepo");
     assert.equal(result, `git ls-files failed in ${root} (other): fatal: not a git repository (or any of the parent directories): .git`);
   });
-  it("is the five places only", () => {
-    assert.ok(isMetaPage("runner/docs/conducting.md"));
+  it("is the five places only, and not the installed runner's pages", () => {
+    assert.ok(isMetaPage(".runner/rules/conducting.md"));
     assert.ok(isMetaPage("docs/meta/procedures/lexicon.md"));
     assert.ok(isMetaPage(".claude/agents/worker.md"));
-    for (const file of ["README.md", "docs/meta/x/y.md", "docs/meta/procedures/x/y.md", "runner/docs/x/y.md", "docs/meta/a.ts", "docs/grammar/index.md", RECORD_FILES[0]!]) {
+    for (const file of ["README.md", "docs/meta/x/y.md", "docs/meta/procedures/x/y.md", ".runner/node_modules/story-runner/docs/conducting.md", ".runner/rules/x/y.md", "docs/meta/a.ts", "docs/grammar/index.md", RECORD_FILES[0]!]) {
       assert.ok(!isMetaPage(file), file);
     }
   });
@@ -97,7 +97,7 @@ describe("the scanned pages", () => {
 describe("the files the rules read", () => {
   it("splits the code-cite inputs into meta pages, their site namesakes, sources and backlog names, untracked files included and deleted ones left out", () => {
     assert.deepEqual(replay(CITE_SCENES, "inputs").result, {
-      pages: ["docs/meta/meta-docs.md", "runner/docs/backlog.md"],
+      pages: ["docs/meta/meta-docs.md", ".runner/node_modules/story-runner/docs/backlog.md"],
       namesakes: ["docs/guide/backlog.md"],
       sources: [
         ["scripts/new.ts", "export {};\n"],
@@ -192,10 +192,10 @@ describe("the command", () => {
       "allow-unused",
     ]);
     assert.deepEqual(named(SHAPE_RULES, "shape"), ["anchor-on-heading"]);
-    assert.deepEqual(named(TASK_RULES, "tasks"), ["task-names", "tag-targets", "tag-shape", "procedure-calls", "general-names"]);
+    assert.deepEqual(named(TASK_RULES, "tasks"), ["task-names", "tag-targets", "tag-shape", "procedure-calls"]);
     assert.deepEqual(named(SIZE_RULES, "size"), ["section-size", "file-size", "task-size"]);
     assert.deepEqual(named(CONTENT_RULES, "content"), ["history", "tool-output", "restated"]);
-    assert.equal(RULES.length, 21);
+    assert.equal(RULES.length, 20);
   });
   it("stamps each registered rule's findings with the rule's own name", () => {
     const stamped = replay(LINT_SCENES, "stamps").result;
@@ -296,18 +296,18 @@ describe("the command", () => {
 });
 
 describe("allow-unused", () => {
-  const MODULE = "scripts/lib/meta-docs-paths.ts";
-  const list = (used: boolean, entries: AllowEntry[] = [{ span: ".claude/worktrees" }]): AllowList => ({ name: "PATHS_ALLOW", module: MODULE, entries, used: () => used });
+  const MODULE = "scripts/lib/meta-docs-code-cites.ts";
+  const list = (used: boolean, entries: AllowEntry[] = [{ span: "docs/meta/grammar-map.md" }]): AllowList => ({ name: "CODE_CITES_ALLOW", module: MODULE, entries, used: () => used });
   const ALL: LintContext = { root: REPO_ROOT, pages: [], allPages: true };
   it("flags an entry that passed no finding, at its line in its module", () => {
-    const line = readFileSync(join(REPO_ROOT, MODULE), "utf8").split("\n").findIndex((text) => text.includes('span: ".claude/worktrees"')) + 1;
+    const line = readFileSync(join(REPO_ROOT, MODULE), "utf8").split("\n").findIndex((text) => text.includes('span: "docs/meta/grammar-map.md"')) + 1;
     assert.deepEqual(allowUnused(ALL, [list(false)]), [
-      { file: MODULE, line, rule: "allow-unused", span: ".claude/worktrees", note: "PATHS_ALLOW entry passed no finding: remove it" },
+      { file: MODULE, line, rule: "allow-unused", span: "docs/meta/grammar-map.md", note: "CODE_CITES_ALLOW entry passed no finding: remove it" },
     ]);
   });
   it("names the file a file-bound entry excuses", () => {
     const [finding] = allowUnused(ALL, [list(false, [{ span: "gone/", file: "AGENTS.md" }])]);
-    assert.equal(finding?.note, "PATHS_ALLOW entry for AGENTS.md passed no finding: remove it");
+    assert.equal(finding?.note, "CODE_CITES_ALLOW entry for AGENTS.md passed no finding: remove it");
   });
   it("passes an entry that passed a finding", () => {
     assert.deepEqual(allowUnused(ALL, [list(true)]), []);

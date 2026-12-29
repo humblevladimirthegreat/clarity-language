@@ -40,7 +40,7 @@ export const ENGINE_DIRS = ["src/forms", "src/parse", "src/interpret", "src/real
  */
 export const MIN_LENGTH = 3;
 /** The folders read for ending letters: all code, since a flashcard, an English helper row or a page's component reads and writes endings too. */
-export const ENDING_DIRS = ["src", "scripts", "runner/src", "docs/grammar/.vitepress"];
+export const ENDING_DIRS = ["src", "scripts", "docs/grammar/.vitepress"];
 /** Folders of installed or built code, which no lint reads. */
 const SKIPPED_DIRS: ReadonlySet<string> = new Set(["node_modules", "generated", "cache", "dist"]);
 const MARKER = /\/\/\s*form:(.*)$/;
@@ -216,11 +216,11 @@ export function endingFindings(file: string, source: string, spellings: ReturnTy
   return out;
 }
 
-/** Every such finding under `root`'s `dirs`, tests included, but not the runner's, which hold no Ageben. */
+/** Every such finding under `root`'s `dirs`, tests included. */
 export function endingLists(root: string, inventory: FormInventory = defaultFormInventory(), dirs: readonly string[] = ENDING_DIRS): Finding[] {
   const spellings = endingSpellings(inventory);
   return dirs.flatMap((dir) =>
-    [...sourceFiles(resolve(root, dir), dir !== "runner/src")].flatMap((path) => {
+    [...sourceFiles(resolve(root, dir), true)].flatMap((path) => {
       const file = relative(root, path).split(sep).join("/");
       return isTest(file) && HOLDS_BOTH.test(file) ? [] : endingFindings(file, readFileSync(path, "utf8"), spellings);
     }),

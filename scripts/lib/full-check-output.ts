@@ -272,14 +272,6 @@ async function failingTests(tree: Tree, files: readonly string[], env: Readonly<
 /** The check that runs every case of the test file `file`, of which `npm test` runs a few (every-case.ts). */
 export const everyCase = (tree: Tree, file: string): Promise<Found> => failingTests(tree, [file], { [EVERY_CASE_ENV]: "1" });
 
-/** The check that runs the runner's tests in a project that is not this one (`runner/src/test.mjs`). */
-export async function runnerAlone(tree: Tree): Promise<Found> {
-  const ran = await tree.npm(["--prefix", "runner", "test"]);
-  const lines = stripAnsi(ran.out).split("\n").map((line) => line.trimEnd());
-  const { failures } = buildFailures([{ label: "test", ok: ran.code === 0, lines }], tree.root, { jobs: new Set(), tests: new Set() });
-  return { failures: failuresOf(ran, /^ℹ tests \d/m, () => failures) };
-}
-
 // ── The forms drill ──
 
 /** The failures of a drill's compare: each set whose result moved or whose drill threw, by its name alone, since its counts differ from commit to commit. */

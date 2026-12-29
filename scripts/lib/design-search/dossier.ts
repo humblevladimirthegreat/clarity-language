@@ -1,6 +1,6 @@
 /**
  * The dossier (docs/meta/design-search.md): one built candidate written as an idea file, per the ideas procedure
- * (runner/docs/ideas.md). It holds, in order, the move and its route, the cost terms before and after, the
+ * (.runner/node_modules/story-runner/docs/ideas.md). It holds, in order, the move and its route, the cost terms before and after, the
  * oracle's counts, how it lands and what that respells, the design decisions it touches and the limits near it, the draft, the
  * simulated learner, and the feature criteria, unanswered. The dossier is where the tools stop: it writes the idea file
  * and nothing else, sets no priority and writes no epic.
@@ -14,7 +14,7 @@ import { decisionLink } from "../../../src/grammar/render-reserved.js";
 import type { Reject } from "../../../src/grammar/types.js";
 import { REPO_ROOT } from "../../../src/repo-paths.js";
 import { githubSlug } from "../../lint-anchors.js";
-import { IDEAS_DIR } from "../../../runner/src/exports/backlog-paths.ts";
+import { IDEAS_DIR } from "../../../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 import { DECISIONS_PAGE, readBacktest, type BacktestEntry } from "./backtest.js";
 import type { BuildRecord, Landing, LearnerResult } from "./build-record.js";
 import { RANKED_TERMS, REPORTED_TERMS, type Candidate, type Design } from "./cost.js";

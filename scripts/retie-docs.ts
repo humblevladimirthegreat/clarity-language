@@ -35,7 +35,7 @@ import { lineNumberAt, peelChunk } from "../src/retie/tokens.js";
 import { lexiconConverted, retieTables } from "../src/retie/tables.js";
 import { verifyRetiedSpans } from "../src/retie/verify.js";
 import { REPO_ROOT, dataPath, grammarFile } from "../src/repo-paths.js";
-import { BACKLOG_ROOT, PLANS_ROOT, REJECTED_DIR } from "../runner/src/exports/backlog-paths.ts";
+import { BACKLOG_ROOT, PLANS_ROOT, REJECTED_DIR } from "../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 import { commonEnglish, rebuildGoldens } from "./lib/retie-steps.ts";
 import { retieForms } from "./lib/retie-forms.ts";
 import { fixtureFromMarkdown, fixtureToMarkdown, goldenOf } from "../src/retie/fixtures.js";

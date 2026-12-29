@@ -12,7 +12,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
-import { holdHeavyLock } from "../runner/src/exports/locks.ts";
+import { holdHeavyLock } from "../.runner/node_modules/story-runner/src/exports/plain-locks.mjs";
 import { parseCsv } from "../src/csv.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 

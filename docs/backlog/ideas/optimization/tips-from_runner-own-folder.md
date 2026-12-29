@@ -1,7 +1,7 @@
 # Tips from runner-own-folder
 
 **Status:** IDEA, 2026-12-28 (retro of `runner-own-folder.md`).
-**Related:** [quiet verification](../../../../runner/docs/conducting.md#quiet-verification), [the context hook](../../../../runner/docs/queues.md#the-context-hook)
+**Related:** [quiet verification](../../../../.runner/node_modules/story-runner/docs/conducting.md#quiet-verification), [the context hook](../../../../.runner/node_modules/story-runner/docs/queues.md#the-context-hook)
 
 Eight phases, no subagents: 12.1M weighted tokens, $37.18, 239 minutes. The effort (`high`) fitted: no phase was redone, and each failed check was fixed once. The story ran 8 phases against a first estimate of 3 and a map forecast of 4. That was not case after case of one recipe: the approach checks of P6 and P7 kept the plan because what was left was different work each time (the hook's split, the names check, the paths, the rehearsal), and the measurement agrees. Savings are estimates.
 

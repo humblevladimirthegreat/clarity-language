@@ -17,7 +17,7 @@
 ---
 Fixes 24 follow-ups in the token report and the retro pack, the hooks, verify and the full check, and the tools around tests and moves.
 
-*Its items are quoted as they were found: phase 1 [checks each one](../../../runner/docs/conducting.md#check-items) before its work map.*
+*Its items are quoted as they were found: phase 1 [checks each one](../../../.runner/node_modules/story-runner/docs/conducting.md#check-items) before its work map.*
 
 It runs at `xhigh` for Part 2: `grant-run-queue.mjs` guards what only the user may grant, and one that lets too much through shows no error.
 

@@ -33,6 +33,7 @@ const CACHE_VERSION = 4;
 /** The files every test depends on: a change to one runs every test file. */
 export const SHARED_INPUTS = [
   "package-lock.json",
+  ".runner/package-lock.json",
   "package.json",
   "tsconfig.json",
   "scripts/test.mjs",

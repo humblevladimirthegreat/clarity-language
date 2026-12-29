@@ -258,14 +258,14 @@ describe("loadDeclared", () => {
       write("src/b.peggy", "start = word\nword \"a word\" = [a-z]+\n");
       write("scripts/lint-meta-docs.ts", `export const quoted = "reserved.spanSlot";\n`);
       write("scripts/gone.ts", "export function goneSoon() {}\n");
-      write("runner/src/b.ts", "export {};\n");
+      write(".runner/node_modules/story-runner/src/b.ts", "export {};\n");
       const cacheFile = join(root, "tmp/cache/declared.json");
       const sorted = (d: Declared) => Object.fromEntries(Object.entries(d).map(([k, v]) => [k, [...(v as Set<string>)].sort()]));
       const uncached = () => sorted(loadDeclared(root));
 
       assert.deepEqual(sorted(loadDeclared(root, undefined, { cacheFile })), uncached(), "cold");
       const cold = readFileSync(cacheFile, "utf8");
-      assert.deepEqual(Object.keys(JSON.parse(cold).files).sort(), ["runner/src/b.ts", "scripts/gone.ts", "scripts/lint-meta-docs.ts", "src/a.ts", "src/b.peggy"]);
+      assert.deepEqual(Object.keys(JSON.parse(cold).files).sort(), [".runner/node_modules/story-runner/src/b.ts", "scripts/gone.ts", "scripts/lint-meta-docs.ts", "src/a.ts", "src/b.peggy"]);
       assert.deepEqual(sorted(loadDeclared(root, undefined, { cacheFile })), uncached(), "warm");
       assert.equal(readFileSync(cacheFile, "utf8"), cold, "a warm run with nothing changed leaves the cache as it was");
 

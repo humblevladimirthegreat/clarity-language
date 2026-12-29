@@ -1,7 +1,7 @@
 # Tips from follow-ups-refill-2026-12-25
 
 **Status:** IDEA, 2026-12-28 (retro of `follow-ups-refill-2026-12-25.md`).
-**Related:** [the item reader](../../../../runner/src/lib/backlog-standing.ts), [ideas](../../../../runner/docs/ideas.md)
+**Related:** [the item reader](../../../../.runner/node_modules/story-runner/src/lib/backlog-standing.ts), [ideas](../../../../.runner/node_modules/story-runner/docs/ideas.md)
 
 One phase and an audit, no subagents: 1.0M weighted tokens, $3.55, about 10 minutes, for 169 items sorted into six stories and three ideas. The effort (`high`) fitted. The story did not run far from its size. Savings are estimates.
 

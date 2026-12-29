@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { LINT_JOBS } from "./changed-scope.ts";
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/verify-reuse.ts";
-import { EPICS_DIR, IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT, STORIES_DIR } from "../../runner/src/exports/backlog-paths.ts";
+import { EPICS_DIR, IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT, STORIES_DIR } from "../../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 import { LAST_FULL_REL, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, reuseDecision, unkeyedFailure, type LastFull } from "./verify-reuse.ts";
 
 const record: LastFull = { saved: "2026-12-01T00:00:00.000Z", head: "0123456789abcdef0123456789abcdef01234567", keys: ["tsc | x"] };

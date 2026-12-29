@@ -43,8 +43,6 @@ export function gitResult(cwd: string): GitResult {
 const DEPS = `import type { Git } from "./lib/git-run.ts";
 export type Deps = {
   git(cwd: string, ...args: string[]): Git;
-  npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
-  check(command: string[]): Promise<number>;
   other(cwd: string): Promise<boolean>;
 };
 `;
@@ -65,7 +63,7 @@ function project(files: Record<string, string>): string {
 function findings(body: string, extra: Record<string, string> = {}): string[] {
   const head = `import { git, gitResult } from "./lib/git-run.ts";\nimport type { Deps } from "./deps.ts";\n`;
   const root = project({ "scripts/use.ts": head + body, ...extra });
-  return unusedResults(root).map((f) => `${f.file}:${f.line}: ${f.message.startsWith("a `void`") ? "void" : f.message.match(/a (git|npm) result/)![1]}`);
+  return unusedResults(root).map((f) => `${f.file}:${f.line}: ${f.message.startsWith("a `void`") ? "void" : f.message.match(/a (git) result/)![1]}`);
 }
 
 describe("unusedResults", () => {
@@ -79,25 +77,12 @@ describe("unusedResults", () => {
     assert.deepEqual(findings(body), ["scripts/use.ts:4: git", "scripts/use.ts:5: git", "scripts/use.ts:6: git"]);
   });
 
-  it("finds a discarded `Deps.npm` or `Deps.check` result, awaited or not, but not another `Promise<boolean>`", () => {
-    const body = `export async function f(deps: Deps): Promise<void> {
-  await deps.npm(".", "verify");
-  deps.npm(".", "verify");
-  await deps.other(".");
-  await deps.check(["verify"]);
-}
-`;
-    // An npm member is matched by its declaration, whatever it returns.
-    const extra = { "scripts/void-deps.ts": `type Deps = { npm(cwd: string): void; check: (command: string[]) => number };\nexport function f(deps: Deps): void {\n  deps.npm(".");\n  deps.check(".");\n}\n` };
-    assert.deepEqual(findings(body, extra), ["scripts/use.ts:4: npm", "scripts/use.ts:5: npm", "scripts/use.ts:7: npm", "scripts/void-deps.ts:3: npm", "scripts/void-deps.ts:4: npm"]);
-  });
-
   it("passes a `void` discard with a comment on the line above, and refuses one without", () => {
     const body = `export async function f(deps: Deps): Promise<void> {
   // The abort only cleans up; the rebase's own failure is what is reported.
   void deps.git(".", "rebase", "--abort");
-  /* Best effort: the next phase runs verify again. */
-  void (await deps.npm(".", "verify"));
+  /* Best effort: the next fetch gets what this one missed. */
+  void git(".", "fetch");
   void git(".", "fetch");
 }
 `;
@@ -108,9 +93,7 @@ describe("unusedResults", () => {
     const body = `export async function f(deps: Deps): Promise<boolean> {
   const r = git(".", "fetch");
   if (!r.ok) return false;
-  if (!(await deps.npm(".", "verify"))) return false;
-  const ok = await deps.npm(".", "fold-run-state");
-  return ok && deps.git(".", "status").ok;
+  return (await deps.other(".")) && deps.git(".", "status").ok;
 }
 export function g(): ReturnType<typeof git> {
   return git(".", "status");
@@ -205,120 +188,6 @@ export function f(maybe: (() => Promise<void>) | undefined, held: { run?(): Prom
         dropped(body).map((l) => l.replace(/ is dropped.*/, "")),
         ["src/use.ts:13: the promise of maybe", "src/use.ts:14: the promise of held.run", "src/use.ts:15: the promise of load", "src/use.ts:17: the promise of same"],
       );
-    });
-  });
-
-  describe("the run-queue rules", () => {
-    const QUEUE = `export class QueueRun {
-  async save(id: string): Promise<void> {
-    await Promise.resolve(id);
-  }
-}
-`;
-    const PHASES = `import type { QueueRun } from "../run-queue.ts";
-export async function runPhases(tr: QueueRun, id: string): Promise<void> {
-  await tr.save(id);
-}
-export async function merge(tr: QueueRun, id: string): Promise<void> {
-  await tr.save(id);
-}
-`;
-    const TAKEN_UP = `import type { QueueRun } from "../run-queue.ts";
-export async function stop(tr: QueueRun, id: string, reason: string): Promise<never> {
-  throw new Error(id + reason);
-}
-export async function halt(tr: QueueRun, id: string, next: string): Promise<never> {
-  throw new Error(id + next);
-}
-export async function giveUpSlot(tr: QueueRun, id: string, line: string): Promise<never> {
-  throw new Error(id + line);
-}
-`;
-    const PARK = `import type { QueueRun } from "../run-queue.ts";
-import { stop } from "./run-queue-taken-up.ts";
-export async function blocked(tr: QueueRun, id: string): Promise<never> {
-  return stop(tr, id, "blocked");
-}
-`;
-    const modules = { "runner/src/run-queue.ts": QUEUE, "runner/src/lib/run-queue-phases.ts": PHASES, "runner/src/lib/run-queue-park.ts": PARK, "runner/src/lib/run-queue-taken-up.ts": TAKEN_UP };
-    /** The findings in `scripts/flow.ts` holding `body` after the run-queue imports, as `line: message` strings. */
-    const flow = (body: string, extra: Record<string, string> = {}): string[] => {
-      const head = `import type { QueueRun } from "../runner/src/run-queue.ts";\nimport { merge, runPhases } from "../runner/src/lib/run-queue-phases.ts";\nimport { blocked } from "../runner/src/lib/run-queue-park.ts";\nimport { giveUpSlot, halt, stop } from "../runner/src/lib/run-queue-taken-up.ts";\n`;
-      const root = project({ ...modules, "scripts/flow.ts": head + body, ...extra });
-      return unusedResults(root).map((f) => `${f.file}:${f.line}: ${f.message}`);
-    };
-
-    it("finds a dropped `await stop(tr, ...)`, and passes `return stop(tr, ...)`, `return await`, a conditional and an arrow's body", () => {
-      const body = `export async function f(tr: QueueRun, ok: boolean): Promise<void> {
-  if (!ok) await stop(tr, "a", "failed");
-  if (!ok) return stop(tr, "a", "failed");
-  if (ok) return await halt(tr, "a", "P2");
-  return ok ? giveUpSlot(tr, "a", "gave up") : stop(tr, "a", "no");
-}
-export const g = (tr: QueueRun) => stop(tr, "a", "failed");
-`;
-      assert.deepEqual(flow(body), ["scripts/flow.ts:6: a call of stop ends the step and is not returned; write `return stop(...)`"]);
-    });
-
-    it("finds a stop, halt or giveUpSlot neither awaited nor returned, and `await blocked(...)` not returned", () => {
-      const body = `export async function f(tr: QueueRun): Promise<void> {
-  void halt(tr, "a", "P2");
-  const held = giveUpSlot(tr, "a", "gave up");
-  await held;
-  await blocked(tr, "a");
-}
-`;
-      assert.deepEqual(
-        flow(body).map((l) => l.replace(/ ends the step.*/, "")),
-        ["scripts/flow.ts:6: a call of halt", "scripts/flow.ts:7: a call of giveUpSlot", "scripts/flow.ts:9: a call of blocked"],
-      );
-    });
-
-    it("finds a stop imported under another name, called through a namespace, or called optionally", () => {
-      const body = `import { stop as finish } from "../runner/src/lib/run-queue-taken-up.ts";
-import * as takenUp from "../runner/src/lib/run-queue-taken-up.ts";
-export async function f(tr: QueueRun, maybe: typeof stop | undefined): Promise<void> {
-  await finish(tr, "a", "failed");
-  await takenUp.stop(tr, "a", "failed");
-  await maybe?.(tr, "a", "failed");
-}
-`;
-      assert.deepEqual(
-        flow(body).map((l) => l.replace(/ ends the step.*/, "")),
-        ["scripts/flow.ts:8: a call of stop", "scripts/flow.ts:9: a call of stop", "scripts/flow.ts:10: a call of stop"],
-      );
-    });
-
-    it("names a dropped promise of runPhases, merge or a QueueRun method, and passes it awaited, returned or `void`-ed", () => {
-      const body = `export async function f(tr: QueueRun): Promise<void> {
-  runPhases(tr, "a");
-  merge(tr, "a");
-  tr.save("a");
-  await runPhases(tr, "a");
-  // The merge runs on while the next story starts.
-  void merge(tr, "a");
-  return merge(tr, "a");
-}
-`;
-      assert.deepEqual(flow(body), [
-        "scripts/flow.ts:6: the promise of runPhases is dropped; await it, return it or write `void ...`",
-        "scripts/flow.ts:7: the promise of merge is dropped; await it, return it or write `void ...`",
-        "scripts/flow.ts:8: the promise of QueueRun.save is dropped; await it, return it or write `void ...`",
-      ]);
-    });
-
-    it("matches the declarations, not the names: an unrelated `stop` passes, and so does a stop a test drives", () => {
-      const body = `class Timer {
-  async stop(): Promise<void> {}
-}
-async function merge2(): Promise<void> {}
-export async function f(t: Timer): Promise<void> {
-  await t.stop();
-  await merge2();
-}
-`;
-      const test = `import type { QueueRun } from "../runner/src/run-queue.ts";\nimport { stop } from "../runner/src/lib/run-queue-taken-up.ts";\nasync function rejects(p: Promise<unknown>): Promise<void> {\n  await p.catch(() => undefined);\n}\nexport async function t(tr: QueueRun): Promise<void> {\n  await rejects(stop(tr, "a", "b"));\n}\n`;
-      assert.deepEqual(flow(body, { "scripts/flow.test.ts": test }), []);
     });
   });
 });

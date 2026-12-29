@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-26
 
-**Related:** [`procedure-at-edit.mjs`](../../../../runner/src/hooks/procedure-at-edit.mjs), [`standing-epics.md`](../../../../runner/docs/standing-epics.md#auditor)
+**Related:** [`procedure-at-edit.mjs`](../../../../.runner/node_modules/story-runner/src/hooks/procedure-at-edit.mjs), [`standing-epics.md`](../../../../.runner/node_modules/story-runner/docs/standing-epics.md#auditor)
 
 The run took three phases, with one park before the first edit: $30.54, 10.0M weighted tokens, 161 minutes in the phases. The effort was `xhigh` and fitted: the story changed solver encodings and grammar rows with their pages. Savings below are estimates.
 

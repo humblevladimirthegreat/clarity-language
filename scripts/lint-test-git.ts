@@ -18,7 +18,7 @@ defineCli({
   exits: { 0: "every test file that starts git is marked", 1: "one is not, or a mark is wrong; each place is listed on stderr" },
 }).parse(process.argv.slice(2));
 
-const scripts = new Map(globSync("{scripts,runner/src}/**/*.{ts,mjs}", { cwd: REPO_ROOT, exclude: (f) => f.includes("node_modules") }).map((f) => [f, readFileSync(join(REPO_ROOT, f), "utf8")]));
+const scripts = new Map(globSync("scripts/**/*.{ts,mjs}", { cwd: REPO_ROOT, exclude: (f) => f.includes("node_modules") }).map((f) => [f, readFileSync(join(REPO_ROOT, f), "utf8")]));
 const inherited = inheritedStarts(scripts);
 let count = 0;
 for (const file of globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort()) {

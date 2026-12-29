@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { CliRefusal } from "../src/define-cli.mjs";
 import type { DocReads } from "./lib/doc-reads.ts";
 import type { GitRun } from "./lib/git-run.ts";
-import { hasFlock } from "../runner/src/exports/testing.ts";
+import { hasFlock } from "../.runner/node_modules/story-runner/src/exports/testing.ts";
 import { jobKeys } from "./lib/verify.ts";
 import { buildCrash, buildEnv, decideSnapshot, importersNotRun, leftNote, lintJobsAtOnce, missingPackageHint, missingPackageRefusal, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, shToFile, start, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
 

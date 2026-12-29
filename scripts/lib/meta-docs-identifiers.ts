@@ -55,8 +55,6 @@ export const IDENTIFIER_ALLOW: readonly IdentifierAllow[] = [
   { span: "performSelfAnalysis(", why: "Chevrotain's parser method: the code calls it and does not declare it" },
   { span: "getSerializedGastProductions(", why: "Chevrotain's parser method, named as the library's" },
   { span: "json.dumps", why: "Python's standard library, named beside its JavaScript counterpart" },
-  { span: "CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL", file: "runner/docs/driver-session.md", why: "Claude Code's environment variable for the subagent prompt cache" },
-  { span: "experimental.cacheTtl", file: "runner/docs/driver-session.md", why: "Claude Code's agent-file frontmatter key" },
   { span: "xOf(", file: "docs/meta/solver.md", why: "a placeholder for a row's finder function (`duringOf`, `sakeOf`)" },
   { span: "xRow(", file: "docs/meta/solver.md", why: "a placeholder for a row's writer function (`sakeRow`)" },
 ];
@@ -64,8 +62,8 @@ export const IDENTIFIER_ALLOW: readonly IdentifierAllow[] = [
 /** The source extensions whose declarations count. */
 export const SOURCE_EXTENSIONS = [".ts", ".mts", ".mjs", ".js", ".vue", ".peggy"] as const;
 
-/** The folders `loadDeclared` reads. */
-export const SOURCE_DIRS = ["src", "scripts", "runner/src"] as const;
+/** The folders `loadDeclared` reads: this repo's code and the queue runner's, whose settings and constants the pages name. */
+export const SOURCE_DIRS = ["src", "scripts", ".runner/node_modules/story-runner/src"] as const;
 
 // A dotted pair whose last segment is one of these names a file, which the `paths` rule checks.
 const FILE_EXTENSIONS = new Set(

@@ -16,7 +16,7 @@
  */
 import { fileURLToPath } from "node:url";
 
-import { commandsIn, commandStart, runRules, textsOf } from "../../runner/src/exports/hooks.mjs";
+import { commandsIn, commandStart, runRules, textsOf } from "../../.runner/node_modules/story-runner/src/exports/hooks.mjs";
 
 /** Words that run the command after them, beside the shared wrappers. */
 const PREFIXES = ["xargs"];
