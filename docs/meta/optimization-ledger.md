@@ -952,6 +952,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1228,6 +1229,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, the one `git worktree add --detach` was the scratch tree of the trade, not an earlier commit to compare round trips with
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1487,6 +1489,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -1759,6 +1762,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2014,6 +2018,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-050 End npm test's failure footer with a count
 
@@ -2361,6 +2366,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -2668,6 +2674,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -2932,6 +2939,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3173,6 +3181,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3461,6 +3470,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3698,6 +3708,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -3933,6 +3944,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4167,6 +4179,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4402,6 +4415,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -4635,6 +4649,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-092 verify --changed fails on a clean tree
 
@@ -4893,6 +4908,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5159,6 +5175,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -5367,6 +5384,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-115 Compute a leaf fork's engine record when the leaves are forked
 
@@ -5766,6 +5784,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -5964,6 +5983,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -6307,6 +6327,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -6499,6 +6520,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -6934,6 +6956,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -7251,6 +7274,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -7499,6 +7523,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -7765,6 +7790,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, the match was a grep of the meta pages, and no scoped check was seen failing on `lint md balance`
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, no grammar page edited; the matches are text in story bodies and a scratch script
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -7925,6 +7951,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: helped, P4's `--lints` round (call 156) found stale generated blocks and two stale stamps, and the full `verify` then passed the first time
   - runner-changes-anywhere 2026-12-29: not exercised, two clusters' scoped checks passed at once (P5, first session call 44 and the last session), so no lint round was needed
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, no lint fault came up: both `verify -- --changed` runs passed at once (57 s and 93 s), with no `--lints` round
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, the one scoped check (call 38, 406 s) ran without `--lints` and passed
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -8147,6 +8174,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -8320,6 +8348,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, the one full `verify` that failed (P2a) failed on `truth-check.test.ts`, which no recording step was seen naming
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, trigger not met: the recording step (call 38) named no failing test, and the full `verify` passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -8479,6 +8508,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -8823,6 +8853,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, no probe's *unknown* for *we* was seen leading to more rounds
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -8997,6 +9028,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -9169,6 +9201,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -9295,6 +9328,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-182 Warn at a text fixture that no retie walks
 
@@ -9418,6 +9452,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -9541,6 +9576,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -9654,6 +9690,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -9766,6 +9803,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -10037,6 +10075,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, no owner was seen sorting a list of over 100 examples by hand
   - runner-changes-anywhere 2026-12-29: not exercised, trigger not met: the long list was of ledger entries, not examples, and a script sorted it
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, trigger not met: no list of examples was sorted by hand; the matches are the scripts that wrote the stories and printed summaries
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, trigger not met: no list of examples was sorted by hand; the matches are edit scripts and a scan of literals
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -10141,6 +10180,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -10245,6 +10285,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -10549,6 +10590,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: no effect, P2a (call 156) and P3 (call 53) still ran on after a piped test joined with `;`, and four calls were refused for a piped check (finding 3)
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: no effect, the warning reached the owner, and call 37 still put a pipe and `;` between checks before the scoped check; `guard-long-output` refused it, and call 38 joined them with `&&` and a log
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -10686,6 +10728,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-216 Split the truth check among processes with --jobs
 
@@ -10802,6 +10845,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -10895,6 +10939,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: no effect, the summaries the owners printed went through `cut` or their own `grep`, and no `--grep` was seen
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: no effect, the owner did not use `--grep`: it saved the summaries of `docs/grammar` (call 31) and wrote its own `sum.mjs` to print the sections it needed (calls 32 and 33, about 5k tokens, 19k of carry)
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -11003,6 +11048,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -11173,6 +11219,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -11306,6 +11353,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -11509,6 +11557,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -11613,6 +11662,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -11917,6 +11967,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -11988,6 +12039,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
@@ -12055,6 +12107,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -12180,6 +12233,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -12239,6 +12293,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -12295,6 +12350,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, no full `verify` failed on a cite
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, `--check` gave 0 findings and no `verify` failed on a cite
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -12404,6 +12460,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -12459,6 +12516,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -12507,6 +12565,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: helped, P2a, P2b and P3 sent their long checks to logs of their own and read each log's last lines before going on
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-261 Read engine-diff before the other long checks start
 
@@ -12555,6 +12614,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, P4's `engine-diff` (call 161) led to a change of the printed reading alone, and the long checks were not all run again
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, trigger not met: no `engine-diff` ran; the matches are text in story bodies
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-264 Say in which order an action description's rules work
 
@@ -12598,6 +12658,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-265 Bound a stress run by the last run's pace
 
@@ -12641,6 +12702,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-266 Print one section of any page with outline --section
 
@@ -12684,6 +12746,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, no agent was seen searching a page twice for a section it had the link to
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
 
@@ -12778,6 +12841,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-272 Take a fixed fault's workaround out of the stories that cite it
 
@@ -12815,6 +12879,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-275 List the old words a forms retie leaves behind
 
@@ -12826,7 +12891,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that apply a forms map: whether they run `--leftovers` before `--write` or write a scan of their own, what reading its list costs, and what share of the listed lines are real leftovers
 - **Harm:** a real leftover the list missed and a later check or reader found, or an owner that spends more on reading the list than its own scan would have cost
 - **Probe:** `phase-owner: bash /retie-docs\b[^\n]*--leftovers/` or `phase-owner: bash /retie-docs\b[^\n]*--forms[^\n]*--write/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - solver-keeps-clingo-runs 2026-12-27: not exercised, probe matched nothing
   - runner-recordings 2026-12-27: not exercised, probe matched nothing
@@ -12848,6 +12913,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: helped, the owner ran `--leftovers` (call 47) before `--write` (call 49); the list of lone endings (call 48, 4k tokens, 12k carry) showed one false positive of the story's own new code, fixed in call 50
 
 ### OPT-277 Warn an edit of the closed roots to write the grammar sets again
 
@@ -12881,6 +12947,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, the matches seen were greps and edits of other files
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-278 Try several planner goals at once, each with a time limit
 
@@ -12914,6 +12981,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-281 Count the claims not compared yet on one line of a check
 
@@ -12945,6 +13013,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-282 List the sentences with no claim without trying any
 
@@ -12976,6 +13045,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, the owners wrote briefs of changed claims, and none was seen looking for sentences with no claim
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, no search for sentences with no claim; the match wrote a brief of changed claims
 
 ### OPT-283 Stamp the claims a reader's brief lists in one call
 
@@ -13036,6 +13106,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-286 Name --unclaimed where grammar-rows --claims is described
 
@@ -13065,6 +13136,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-291 Name the stored-hashes test in the pinned-lines warning
 
@@ -13089,6 +13161,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: helped, P2a (calls 89 and 91) and P3 (call 53) ran `stored-hashes.test.ts` by name, and no full `verify` failed on it
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-292 verify --changed --lints names the tests that import the change
 
@@ -13120,7 +13193,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions on a machine where the memory guard stops a build: whether they set `BUILD_JOBS_AT_ONCE`, with which N the build fits, and how long it takes; once a run shows which N fits, the build could hold jobs back by itself when the guard's limit is under what a whole build needs
 - **Harm:** a session that sets it on a machine where the whole build fits, and so builds more slowly, or a build that the guard still stops at N = 3
 - **Probe:** `bash /BUILD_JOBS_AT_ONCE/` or `report /memory guard|mem-guard/i`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
@@ -13131,6 +13204,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-294 Warn when an exit line is added to a guarded log
 
@@ -13142,7 +13216,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that send a full build, test run or `verify` to a file: whether they still add an exit line and wait for it after the warning, and whether a wait outlasts a job that the guard stopped
 - **Harm:** a session that drops the exit code altogether, or that reads a completion notice whose exit code is of a later command
 - **Probe:** `bash /npm run (?:-s )?(?:build|verify)[^\n]*>[^\n]*echo "?exit[^\n]*>>/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
@@ -13153,6 +13227,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, P3 added an exit line to the full `verify`'s log (call 71), but the guard stopped no job
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-295 Record and compare some tests with full-check --only
 
@@ -13174,6 +13249,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-296 Warn to ask read-records about one test with --only
 
@@ -13194,6 +13270,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-297 Record what each build job reads as it runs
 
@@ -13212,6 +13289,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-299 Warn when code outside runner/ imports past its exports
 
@@ -13228,6 +13306,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
 
 ### OPT-301 Warn to pass the claims before a brief's reader starts
 
@@ -13243,6 +13322,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+  - forms-trade-retie-gaps-11 2026-12-29: no effect, the warning came with the brief (call 32), but the owner started the reader in the same message as the claims (calls 33 and 34), not after they passed; one reader, not refused, and no claim changed; the two whole runs it asks for took 8.3 minutes (finding 1)
 
 ### OPT-302 Try only the named sections' claims with --only
 
@@ -13258,6 +13338,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, no `claims -- --solver` ran; the match is text in a story body
+  - forms-trade-retie-gaps-11 2026-12-29: no effect, call 33 ran the claims whole and in the foreground (161 s and 334 s) for five changed sentences, with no `--only` (finding 1)
 
 ### OPT-303 Plan a step the owner may not take as the story's one stop
 
