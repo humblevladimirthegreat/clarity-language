@@ -41,3 +41,12 @@ Its effort is `xhigh` because it lands in two repositories, and a mistake betwee
    **Recommendation (medium):** (a). It is what `code-layout.md` describes, the landing's own order guards it, and a refused push stops the story with its work kept. (b) costs one more park, and is right if no agent should write to that repository's `main` by hand.
 
    **User decision (2026-12-29):** (a). It is what `code-layout.md` describes, the landing's own order guards it, and a refused push stops the story with its work kept. (b) costs one more park, and is right if no agent should write to that repository's `main` by hand.
+
+2. **How the checked change gets onto the runner's `main`.** You chose that the phase owner pushes it. Claude Code's auto mode denied the owner's push as an unwanted action, and an owner may not get round that. The change is rebased, checked and committed, and only the push is left. It would move `main` of `https://github.com/humblevladimirthegreat/story-runner` from `eeeef65` to `87a1fef`, nine commits further, not forced. Do not rebuild the dev container before the push: the commits are in its own layer, with a copy in the run worktree's `tmp/state/story-runner.bundle`.
+   - (a) You push it yourself in a terminal, with `git -C /home/node/.local/state/story-runner/worktrees/ageben-runner-changes-anywhere push origin 87a1fefbc294d8aa6b3adeb6edd076770e413d5d:refs/heads/main`. The next phase sees that it is there and closes the story.
+   - (b) You add a permission rule to your Claude Code settings that allows that one command, and the next phase runs it.
+
+   **Class:** blocking, Process.
+   **Recommendation (medium):** (a). It is one command, and no agent's permissions change for a push that this story needs only once.
+
+   **User decision (2026-12-29):** (a). It is one command, and no agent's permissions change for a push that this story needs only once.
