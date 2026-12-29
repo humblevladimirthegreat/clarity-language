@@ -285,6 +285,8 @@ export type Ctx = {
   pointBacks: Map<LexWord, LexWord>;
   /** Each extra-noun hook's detail, by the head words of the landmark it hosts: what a point-back hook resumes. */
   hookHosts: Map<LexWord, Detail>;
+  /** Each `/h/` time hinge's detail (`habam blerulal`), by the hinge word: what its resume (`habar`) says again. */
+  timeHinges: Map<LexWord, Detail>;
 };
 
 export type Here = {

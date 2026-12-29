@@ -47,7 +47,7 @@ import { ZONE_INTENTIONS, claimTerms, elsewhere, name, over, seamVowelOf, str, t
 import { leftOpen } from "./translate-closed.js";
 import { exceptionsTo, resumedDetails } from "./translate-links.js";
 import { stageOf } from "./translate-phase.js";
-import { recastActionOf } from "./translate-recast.js";
+import { recastActionsOf } from "./translate-recast.js";
 import { detailSake } from "./translate-sake.js";
 import { thingKind } from "./translate-numeric.js";
 import type { Ctx, Frames } from "./translate-types.js";
@@ -144,6 +144,12 @@ const hingeLink = (reading: Reading, l: Link): boolean => reading.frames.some((f
 /** Whether a hinge of the reading takes only the gist of its sentence (`thahum blarm`). */
 const hingeGist = (reading: Reading): boolean => reading.links.some((l) => l.kind === "standIn" && hingeLink(reading, l) && !saysWhole(l));
 
+/** The stand-ins of the time hinges a reading says again (`habar` after `habam blarl …`): each is in the reading that said its hinge. */
+function resumedStandIns(tr: Translator, reading: Reading): Link[] {
+  const said = reading.claim.details.flatMap((d) => (d.resumes && d.hosted?.kind === "clause" ? [d.hosted.reading.id] : []));
+  return said.length ? [...tr.byId.values()].flatMap((r) => (r === reading ? [] : r.links.filter((l) => l.kind === "standIn" && l.to !== undefined && said.includes(l.to)))) : [];
+}
+
 /**
  * The places of the stand-ins that say their sentence is the whole content (`darl`, and `darth`, which stands for all of
  * what was said), as one on `-rm` does not (stand-in-vowels.md#stand-in): each closes its content. A stand-in inside
@@ -152,7 +158,7 @@ const hingeGist = (reading: Reading): boolean => reading.links.some((l) => l.kin
  */
 function wholeContents(tr: Translator, reading: Reading, outer = "", seen: readonly Reading[] = []): string[] {
   if (seen.includes(reading)) return [];
-  return reading.links.flatMap((l) => {
+  return [...reading.links, ...resumedStandIns(tr, reading)].flatMap((l) => {
     const content = l.to && (l.kind === "standIn" || l.kind === "standInBack") ? (tr.visited.find((v) => v.id === l.to) ?? tr.byId.get(l.to)) : undefined;
     if (!content) return [];
     const word = l.words[0]!;
@@ -274,7 +280,7 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     const of = throughAntecedent(t);
     return of.kind === "thing" && (!of.named || isNameInstance(of)) ? thingKind(tr, of) : text(of);
   };
-  const again = recastActionOf(reading.claim);
+  const again = recastActionsOf(reading.claim);
   const degrees = (frames.restrictor?.details ?? []).filter((d) => d.values["degree"] !== undefined);
   tr.write(...degrees);
   const people = tr.visited.flatMap((v) => termsOf(tr, v).flatMap((t) => {
@@ -321,7 +327,7 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     mention?.ending && `mention(${mention.ending.toLowerCase()})`,
     wholeDetails(reading.claim).some(possibly) ? POSSIBLE : undefined,
     ...asOfMarks(reading.claim, text),
-    again && `involving(${byKind(again.of)})`,
+    ...again.map((r) => `involving(${byKind(r.of)})`),
     ...properties,
     ...people,
   ].filter((m) => m !== undefined);

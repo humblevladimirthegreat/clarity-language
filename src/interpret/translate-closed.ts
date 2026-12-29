@@ -3,7 +3,7 @@
 import { memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
-import { type ListTerm, compoundHeads } from "./steps.js";
+import { type ListTerm, compoundHeads, listedAction } from "./steps.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { placeOf, replaceTerm } from "./translate-helpers.js";
 import { rootName } from "./translate-numeric.js";
@@ -94,7 +94,7 @@ export function closedLists(tr: Translator, reading: Reading, claim: Claim, ctx:
   if (closes(verbs) && claim.verb) for (const { subst } of ways(lists)) {
     tr.closed.add(verbs);
     const rest = subst.reduce((c, [l, { term }]) => replaceTerm(c, l, term), claim);
-    tr.closedVerbs.push({ ctx: { ...ctx, subst: new Map([...ctx.subst, ...subst]) }, reading, claim: rest, verbs: verbs.members });
+    tr.closedVerbs.push({ ctx: { ...ctx, subst: new Map([...ctx.subst, ...subst]) }, reading, claim: rest, verbs: verbs.members.map((m) => listedAction(m) ?? m) });
   }
 }
 

@@ -4,6 +4,8 @@ import { SERIES, ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { Series } from "../parse/types.js";
 import { claimTerms, placeOf, replaceTerm } from "./translate-helpers.js";
 import { thingKind } from "./translate-numeric.js";
+import { listedAction } from "./steps.js";
+import { NoRow } from "./translate-speech-acts.js";
 import { rowHead } from "./translate-steps.js";
 import type { Ctx, Subst } from "./translate-types.js";
 import type { Translator, RankHead } from "./translate.js";
@@ -79,7 +81,9 @@ export function tieHeads(tr: Translator, claim: Claim, scale: Detail, ctx: Ctx, 
 export function substitutedAll(tr: Translator, claim: Claim, pairs: [Term, Term][], ctx: Ctx): { text: string; claim: Claim } {
   const subst: Subst = new Map(ctx.subst);
   let out = claim;
-  for (const [list, item] of pairs) {
+  for (const [list, each] of pairs) {
+    const item = list === claim.verb ? listedAction(each) : each;
+    if (!item) throw new NoRow({ construction: "resolve.content.bound", key: "anaphor:content", reason: "noRow" });
     // Row 75: a place claim's landmark, written as its place detail writes it.
     const place = out.details.find((d) => d.hosted === list);
     const enc = list === claim.verb && item.kind === "thing"

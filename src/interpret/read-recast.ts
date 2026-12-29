@@ -20,8 +20,9 @@ import type { Pos } from "../parse/types.js";
 
 const NOUN_LETTERS: ReadonlySet<Pos | undefined> = new Set<Pos | undefined>([ROLE.subject, ROLE.object, ROLE.extraNoun]);
 
-/** Mark a verb or predicate term that is a noun recast on `/v/` or a verb recast on `/ɡ/` with what it resumes. */
+/** Mark a verb or predicate term that is a noun recast on `/v/` or a verb recast on `/ɡ/` with what it resumes, and each verb of a list (`vazozor vul`). */
 export function recastOf(term: Term | undefined, here: Here): void {
+  if (term?.kind === "list" && term.join?.pos === ROLE.verb) term.members.forEach((member) => recastOf(member, here));
   const recast = term?.kind === "thing" ? recastBy(term.head, here) : undefined;
   if (recast && term?.kind === "thing") term.recast = recast;
 }
@@ -86,11 +87,14 @@ export function pointPastReplaced(readings: readonly Reading[]): void {
   visit(readings);
 }
 
+/** A claim's verb, or each verb of its list, those of a list inside it included. */
+const verbsOf = (verb: Term | undefined): Term[] => (verb?.kind === "list" ? verb.members.flatMap(verbsOf) : verb ? [verb] : []);
+
 /** Each recast's event: the reading whose claim holds the word it resumes, as its verb or in a role. Run once every reading is read. */
 export function recastEvents(readings: readonly Reading[]): void {
   const home = homes(readings);
   for (const reading of readings) {
-    const own = [reading.claim.verb, ...reading.claim.predicate].map((t) => (t?.kind === "thing" ? t.recast : undefined));
+    const own = [...verbsOf(reading.claim.verb), ...reading.claim.predicate].map((t) => (t.kind === "thing" ? t.recast : undefined));
     const shared = Object.values(reading.claim.roles).flatMap((t) => (t?.kind === "list" ? (t.sharedDetails ?? []) : [])).map((d) => d.recast);
     for (const recast of [...own, ...shared]) {
       if (!recast) continue;

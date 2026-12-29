@@ -25,7 +25,7 @@ import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPerson
 import { plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
-import { asMember, claimMemberLists, collective, contentKind, eventPart, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
+import { asMember, claimMemberLists, collective, contentKind, eventPart, listedAction, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { detailNumber, hedgeOf, isNameInstance, marginOf, wordValue, type NumberValue } from "./value.js";
@@ -394,9 +394,14 @@ export class Translator {
     const t = throughAntecedent(term);
     const sub = ctx.subst.get(t);
     if (sub) return sub.text;
-    const known = this.consts.get(t);
-    if (known) return known;
-    place += this.beside.get(t) ?? "";
+    const text = this.consts.get(t) ?? this.newTerm(t, place + (this.beside.get(t) ?? ""), ctx);
+    // What a resume is said to be (`zahelar godozel om blazozon.`) is its own detail, a property of the thing it means.
+    if (term !== t && t.kind === "thing" && termDetails(term).length) this.namedAdjectives({ ...t, details: termDetails(term) }, text, ctx, t);
+    return text;
+  }
+
+  /** {@link term} for a term `t` with no antecedent and no constant of its own yet. */
+  private newTerm(t: Term, place: string, ctx: Ctx): string {
     switch (t.kind) {
       case "thing": {
         // One of a name (proper-names.md#name-instance--ln): a new mention like `-l`, a fresh referent the name applies to,
@@ -568,15 +573,15 @@ export class Translator {
    * clause it is the holder's, `view(H, isa(Name, Adj))` (holder.md#what-the-holder-covers), also under a say word in
    * the view. Under a say word alone it describes the person and is no part of what is said, so it writes nothing. Whose
    * it is (`zahelan godozel om blazozon.`, *Ahelan is Azozon's dog*) is its `detail(Name, D)`, which a set of
-   * Azozon's dogs takes as its premise.
+   * Azozon's dogs takes as its premise. `of` is the thing itself where `t` is it with a resume's own details.
    */
-  namedAdjectives(t: Extract<Term, { kind: "thing" }>, text: string, ctx: Ctx): void {
+  namedAdjectives(t: Extract<Term, { kind: "thing" }>, text: string, ctx: Ctx, of: Term = t): void {
     const view = ctx.asserted === "held" && ctx.wrap?.kind === "view" ? ctx.wrap.holder : undefined;
     if (ctx.asserted !== true && !view) return;
     // With no verb and no predicate the adjective is what the sentence says (social-ties.md#genitive: `zodozel gelazem om
     // bluwen.`, *my dog is big*), so a question asks it and never brings it.
     const { verb, predicate, roles } = ctx.reading.claim;
-    const says = !verb && !predicate.length && !!roles.subject && throughAntecedent(roles.subject) === t;
+    const says = !verb && !predicate.length && !!roles.subject && throughAntecedent(roles.subject) === of;
     for (const d of t.details) {
       // Whose it is (social-ties.md#genitive), as a first mention's own detail is written: a fact of the thing, which no
       // view holds.
@@ -1120,7 +1125,7 @@ export class Translator {
     // Each verb's claim. A verb with its own object is a clause item: its roles join the clause's, its object its own.
     const own = (m: Term): Claim | undefined => {
       // One shared act on the join (`valx`) is one on each verb.
-      if (m.kind === "thing") return { ...each, verb: v.values["plural"] === "x" ? { ...m, head: { ...m.head, plural: true } } : m };
+      if (m.kind === "thing") return listedAction(m) && { ...each, verb: v.values["plural"] === "x" ? { ...m, head: { ...m.head, plural: true } } : m };
       if (m.kind !== "clause") return undefined;
       const inner = m.reading.claim;
       if (inner.verb?.kind !== "thing" || inner.predicate.length || m.reading.links.length) return undefined;

@@ -115,6 +115,17 @@ export function throughAntecedent(term: Term): Term {
 }
 
 /**
+ * The action a verb of a list says: its own, or the one a recast (`vazozor` in `vazozor vul`) takes again, out of its
+ * denial. Undefined for a recast with no event in the log or with an action of several verbs, which no row reads in a list.
+ */
+export function listedAction(verb: Term): Term | undefined {
+  if (verb.kind !== "thing" || verb.recast?.kind !== "action") return verb;
+  const said = throughAntecedent(verb);
+  const action = said.kind === "list" && said.values["series"] === SERIES.not && said.members.length === 1 ? throughAntecedent(said.members[0]!) : said;
+  return action !== verb && action.kind === "thing" ? action : undefined;
+}
+
+/**
  * The positions of the words that the pronouns in a reading are bound to, its nested readings and the terms its pronouns
  * resume included, so a chain of pronouns gives each word on it (reader rule 6: the resolver's binding).
  */

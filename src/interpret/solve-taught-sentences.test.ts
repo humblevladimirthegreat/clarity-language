@@ -113,3 +113,27 @@ describe("solve: rows for a member in a *because*, for `uo` and for a sake word 
     await answers(["zewal gawethal."], { "zewal gawethal.": "yes", "zewal gawethal bluwen.": "yes", "zewal gawethal blalazun.": "unknown" });
   });
 });
+
+describe("solve: a resumed word that brings its own words along, and a reply with *no*", () => {
+  it("a time hinge on `-r` has its time again (resume-sense.md#how-english-approximates-r)", async () => {
+    for (const [said, resumed] of [["habam", "habar"], ["halam", "halar"], ["harum", "harur"], ["thohem", "thoher"]] as const)
+      await answers([`zalazun vowurol ${said} blerulal. zazozon vowurol ${resumed}.`], { [`zazozon vowurol ${said} blerulal.`]: "yes" });
+    await answers(["zalazun vowurol habam blarl zahelan vehohel. zazozon vowurol habar."], { "zazozon vowurol habam blarl zahelan vehohel.": "yes", "zazozon vowurol halam blarl zahelan vehohel.": "unknown" });
+  });
+
+  it("what a resumed name is said to be is said of the one it names", async () => {
+    await answers(["zahelan vehohel. zahelar godozel om blazozon."], { "zahelan godozel.": "yes", "zahelan godozel om blazozon.": "yes", "zahelan godozel om blalazun.": "unknown" });
+  });
+
+  it("a noun beside a lone `vul` is who does not (fill-ask-jobs.md#short-replies)", async () => {
+    await answers(["zazozon vowurol. zalazun vul."], { "zalazun vowurol.": "no", "zazozon vowurol.": "yes" });
+    await answers(["zazozon dodozel vayebel. dogozel vul."], { "zazozon dogozel vayebel.": "no", "zazozon dodozel vayebel.": "yes" });
+  });
+
+  it("a name recast on `/v/` in a list of verbs is its action there too (resume-sense.md#resuming-in-a-different-role)", async () => {
+    await answers(["zazozon vowurol. zalazun vazozor vul."], { "zalazun vowurol.": "no", "zazozon vowurol.": "yes" });
+    await answers(["zazozon vowurol. zalazun vazozor vahelar val."], { "zalazun vowurol.": "yes" });
+    await answers(["zazozon vowurol. zalazun vazozor vezuvel val."], { "zalazun vowurol.": "yes", "zalazun vezuvel.": "yes", "zalazun vozuyel.": "no" });
+    await answers(["zazozon vowurol. zalazun vazozor vezuvel vel."], { "zalazun vowurol.": "unknown", "zalazun vowurol vezuvel vel.": "yes" });
+  });
+});

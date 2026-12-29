@@ -8151,7 +8151,7 @@
     "tracked": true
   },
   "src/interpret/solve-taught-sentences.test.ts": {
-    "hash": "9a77e815cc6e",
+    "hash": "9bf1a7fafff4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8550,7 +8550,7 @@
     "tracked": true
   },
   "src/interpret/translate-recast.test.ts": {
-    "hash": "ba30bd9ec134",
+    "hash": "8b2b4f074c7a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
