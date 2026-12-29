@@ -13239,7 +13239,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that write a claims brief: whether `npm run claims` and `npm run claims -- --solver` passed before the reader started, how many readers a cluster's claims took, and whether a reader's first launch was still refused
 - **Harm:** an owner that reruns the claims with nothing changed, or waits minutes on the solver's claims for a brief that holds none of them
 - **Probe:** `phase-owner: bash /grammar-rows -- --claims [^;&|]*--brief/`
-- **Status:** trial
+- **Status:** superseded by OPT-304
 - **Runs:**
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
@@ -13272,3 +13272,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds a park on a step that an earlier phase's report or handoff had named as forbidden or likely to be denied
 - **Runs:**
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
+
+### OPT-304 Try a brief's own claims before its reader, the whole runs in the background
+
+- **Tier:** unattended
+- **Applied:** 2026-12-29, `31e659f03`, `tips-from_forms-trade-retie-gaps-11.md` #1 (sketch 1)
+- **Cause:** replaces OPT-301, whose warning asked for both whole claims runs before the reader and named neither `--only` (OPT-302) nor the background: in `forms-trade-retie-gaps-11` P1 (call 33) the owner ran `npm run claims` (161 s) and `npm run claims -- --solver` (334 s) whole and in the foreground for a brief of five sentences, whose sections' claims take 7 s and 5 s with `--only` (high confidence on the wait, medium on the cause)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `claims-brief` warning: the brief's sections with `--only` before the reader, both whole runs once in the background when the claims and the engine code are final), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 8 critical-path minutes per run that writes a claims brief
+- **Watch:** phase owners that write a claims brief: whether the brief's sections passed with `--only`, with and without `--solver`, before the reader started; whether both whole runs followed once, in the background; how many readers a cluster's claims took; and whether a reader's first launch was still refused
+- **Harm:** a full `verify` that fails on a claim only the `--only` rounds had tried, or a claim changed after its reader compared it because a whole run failed later
+- **Probe:** `phase-owner: bash /grammar-rows -- --claims [^;&|]*--brief/`
+- **Status:** trial
+- **Runs:**
