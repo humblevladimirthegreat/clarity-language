@@ -1013,6 +1013,7 @@ locative-relations.md 82c3fae5f6 zahelan vehohel havunam blazozon hohom blezahol
 locative-relations.md a8631c938f zazozon vowurol hewem blodozel gegunum blazozon blahelan ba…
 locative-relations.md a92e87ac43 zalazun vehohel huzurum blezahol.
 locative-relations.md b29a5e80c3 zalazun vehohel hedam bledavol gelazem blezahol bal.
+locative-relations.md c3908234be zalazun vehohel hedam blezahol gelazem bwal blezahol bwol b…
 locative-relations.md d882d96ced zazozon vowurol uel blezahol.
 locative-relations.md d918ebdbeb zalazun vehohel hedam bledavol blezahol bal.
 locative-relations.md dc17513d73 zazozon vowurol em blohahal.
