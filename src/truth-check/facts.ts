@@ -35,6 +35,7 @@ export const FACTS = {
   clues: { of: ["claim"], says: "the speaker has clues for it" },
   deduced: { of: ["claim"], says: "the speaker knows it by deduction" },
   gut: { of: ["claim"], says: "the speaker has a gut sense of it" },
+  earlier: { of: ["claim"], says: "it was so at some time before now" },
   source: { of: ["who", "claim"], says: "the speaker has the claim from the person" },
   holds: { of: ["who", "claim"], says: "in the person's view it is so" },
   perceives: { of: ["who", "claim"], says: "in the person's view it is so, because the person perceives it now" },
