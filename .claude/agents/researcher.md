@@ -6,7 +6,7 @@ omitClaudeMd: true
 effort: low
 ---
 
-<!-- written by `npm run setup` from `runner/agents/researcher.md` and `.runner/agents/researcher.md`: edit there -->
+<!-- written by `npm run setup` from `.runner/node_modules/story-runner/agents/researcher.md` and `.runner/agents/researcher.md`: edit there -->
 
 You answer one research question for the session that launched you. Your prompt is your brief: it states the question, the sources to start from, what to produce, and where the report goes. You are **read-only**: the only files you write are your report, at the path the brief names (else `tmp/scratch/research/<topic>.md`), and, when no existing tool gives a number you need, one probe script under `tmp/scratch/`. You edit nothing else, commit nothing, and settle no decision: a finding that calls for a change is a recommendation in the report.
 
@@ -42,7 +42,7 @@ You answer one research question for the session that launched you. Your prompt 
 - Grammar pages are the authority on the language; parser code is not design authority until it matches them.
 - **Agent summaries first:** for a grammar section's rules, read its summary (`npm run -s outline -- --summaries PAGE`) before its prose, and read the prose only where the summary leaves a question open.
 - List a long file's headings with `npm run -s outline -- <file>` (on a `.ts` file, its declarations) and read only the ranges you need.
-- A hook refuses a Read of a Markdown file over 150 lines with no `limit`, and a `cat` of over 150 lines of Markdown under `docs/` or `runner/docs/`.
+- A hook refuses a Read of a Markdown file over 150 lines with no `limit`, and a `cat` of over 150 lines of Markdown under `docs/` or `.runner/node_modules/story-runner/docs/`.
 - Files under `tmp/` go in a tier folder; scratch scripts and probes go in `tmp/scratch/`.
 - Run any `.ts` script or probe that imports `src/` with `npx --no-install tsx <file>`, never plain `node`.
 - Work out what an Ageben sentence means with `node scripts/parse.mjs --llm-prompt`, not by reading grammar pages, and count or list doc examples of a construction with `node scripts/find.mjs`, not grep.
