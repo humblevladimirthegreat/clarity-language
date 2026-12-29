@@ -449,9 +449,13 @@ export type ComposeRow = PassThroughRow & {
 
 const RESTRICTOR = "lexReading:restrictor";
 
-/** A restrictor's series and ending: `hual` (`ua`, `l`) is *always*, `hal` / `ham` (`a`, `l` / `m`) *only when* / *when*. */
+/**
+ * A restrictor's series and ending: `hual` (`ua`, `l`) is *always*, `hal` / `ham` (`a`, `l` / `m`) *only when* / *when*.
+ * One with a bound (`haxual blozulul`, *always, during the thunderstorm*) is not the bare word: no trigger ends an order at its bound,
+ * so a command with it is beyond, never an order that stands for good.
+ */
 const restrictorIs = (frame: Frame, series: Series, endings: readonly Ending[]): boolean =>
-  frame.key === RESTRICTOR && frame.values["series"] === series && endings.some((e) => e === frame.values["ending"]);
+  frame.key === RESTRICTOR && !frame.hosted && frame.values["series"] === series && endings.some((e) => e === frame.values["ending"]);
 
 /** A hinge the reading orders under a restrictor (`yol vowurol hual thohem blarl …`); with no reading, a restrictor among `all`. */
 function underRestrictor(frame: Frame, all: readonly Frame[], reading?: Reading): Frame | undefined {

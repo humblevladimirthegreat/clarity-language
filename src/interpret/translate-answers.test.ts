@@ -42,6 +42,15 @@ describe("translate: what holds instead after a *no* (row 34, polar-inventory.md
     assert.equal(await clashed("a: yel zazozon vowurol.", "b: yuol.", "a: hanurul."), true);
   });
 
+  it("a *yes* or *no* after a question word with no body answers what was said before it (questions.md#question)", async () => {
+    await check(["a: yel zazozon vowurol.", "b: yel.", "a: yuol."], { "zazozon vowurol.": "no" });
+    await check(["a: yel zazozon vowurol. yel yel. yem. yaol."], { "zazozon vowurol.": "yes" });
+    await check(["a: zazozon vowurol. yel. yel yaol.", "b: yuol."], { "zazozon vowurol.": "both" });
+    assert.equal(await clashed("a: zazozon vowurol. yel. yuol."), true);
+    await check(["a: yel. yuol."], { "zazozon vowurol.": "unknown" });
+    await check(["a: yel zar vowurol. yel. yuol."], { "zazozon vowurol.": "unknown" });
+  });
+
   it("a *no* to a statement still clashes with it", async () => {
     assert.equal(await clashed("a: zazozon vowurol.", "b: yuol hanurul."), true);
     await check(["a: zazozon vowurol.", "b: yuol hanurul."], { "zazozon vowurol.": "both", "zazozon hanurul vowurol.": "yes" });

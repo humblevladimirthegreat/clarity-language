@@ -8088,7 +8088,7 @@
     "tracked": true
   },
   "src/interpret/solve-question-ids.test.ts": {
-    "hash": "a52bd3895c3d",
+    "hash": "63fb71f6e30e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8186,7 +8186,7 @@
     "tracked": true
   },
   "src/interpret/standing-orders.test.ts": {
-    "hash": "7fab0916e76d",
+    "hash": "3d9cc52cfee1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8288,7 +8288,7 @@
     "tracked": true
   },
   "src/interpret/translate-answers.test.ts": {
-    "hash": "6282bd221336",
+    "hash": "37ba60164481",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

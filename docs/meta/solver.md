@@ -109,6 +109,7 @@ Some words add to a claim and change nothing the claim's term holds: when the ev
 - **Nobody and not just X.** A closed *and* with no items denies the claim of everyone. A denied list of one writes `neg(only(T))` and clashes only where X does it and everyone else is denied, so whether X does it stays open.
 - **A hook between two phrases** makes one claim for each phrase (row 99, `src/interpret/translate-phrase-hooks.ts`): both stand after *including*, and *instead* denies the first. *Except* leaves the second open, so the hook stays on the claim and `match()` answers no question without it. Inside a term (a hinge, a say word, MAY, a denial) no row writes the hook, and it is reported dropped.
 - **What follows a *no*.** The body after `yuol` says what holds instead, so *no, at night* claims the walk at night, and its *no* writes `corrected(T)` (row 34) in place of `neg(T)`: it answers *no* to T as it was asked and rules out nothing narrower. A short reply that adds only `/th/` words (*no, luckily*, *no, because of the rain*) is about the *no*, and the reader gives its claim denied (`underNo`, `src/interpret/read-reply.ts`). With *hopefully* or *I doubt*, which claim nothing, the denied claim goes under the feeling, `feels(Root, neg(T))`, so *no, hopefully* leaves the question open.
+- **A verdict after an empty question** answers the sentence that question is about (`askedAbout`, `translate-links.ts`): the one a check-back points to (`yel yaol.`), or the one before a question word with no body (`yel.`).
 
 ### The generic rules
 

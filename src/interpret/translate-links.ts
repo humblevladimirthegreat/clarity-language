@@ -261,8 +261,8 @@ export function pooled(tr: Translator, claim: Claim, reading: Reading): Claim {
  * a discourse hook that adds, rewords or returns (`edge:hook`, {@link KEPT_HOOKS}), and a polar word with no verdict
  * (`ua`, `oe`, `ae`, `ue`, or any polar word on a command or with no reading before it). R4d-2: `ao` / `uo` on any
  * ending (`-r` too, O-4) on a yes / no question or a statement is a verdict on that reading's claim; on a fill question,
- * or a reading with a frame or a list, it stays unused. A verdict on a check-back is one on the claim the check-back
- * asks about ({@link checkedBack}). Of two polar words only the first can be a verdict; the second goes to the notes. O-1: *therefore* (`xahom`, gloss `therefore`) names the reading its `cause` starts from.
+ * or a reading with a frame or a list, it stays unused. A verdict on a check-back or a bare question is one on
+ * the claim that one asks about ({@link askedAbout}). Of two polar words only the first can be a verdict; the second goes to the notes. O-1: *therefore* (`xahom`, gloss `therefore`) names the reading its `cause` starts from.
  */
 export function talkOf(tr: Translator, reading: Reading): Talk {
   const out: Talk = { used: [] };
@@ -282,7 +282,7 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
       }
       answered = true;
       const at = l.to ? tr.byId.get(l.to) : undefined;
-      const to = at && (checkedBack(tr, at) ?? at);
+      const to = at && askedAbout(tr, at);
       const force = to?.frames.find((f) => f.key === "edge:force");
       const command = force?.values["series"] === SERIES.rankMore || force?.values["series"] === SERIES.not;
       if (([SERIES.everythingBut, SERIES.equalRank, SERIES.andOr, SERIES.anythingBut] as readonly string[]).includes(series) || ((series === SERIES.inOrder || series === SERIES.rankLess) && (!to || command))) out.used.push(l);
@@ -316,14 +316,21 @@ function viewOver(tr: Translator, to: Reading): Wrap | "noRow" | undefined {
 }
 
 /**
- * The claim a check-back asks about (`zalazun vowurol. yel yaol.`): a reading with an empty claim whose own polar word
- * points back at a reading. The check-back asks the listener for that answer (polar-inventory.md#check-backs), so a
- * verdict on the check-back is a verdict on that claim.
+ * The sentence a verdict on `to` answers: `to` itself, or for a sentence with an empty claim the one it asks about. A
+ * check-back (`zalazun vowurol. yel yaol.`) points back with its own polar word and asks the listener for that answer
+ * (polar-inventory.md#check-backs); a question word with no body (`yel.`, *huh?*) asks about what was just said, the
+ * sentence before it (questions.md#question).
  */
-function checkedBack(tr: Translator, to: Reading): Reading | undefined {
-  if (!isEmptyClaim(to.claim)) return undefined;
-  const back = to.links.find((l) => l.key === "edge:polar" && l.values?.["series"] && l.to)?.to;
-  return back ? tr.byId.get(back) : undefined;
+function askedAbout(tr: Translator, to: Reading): Reading {
+  let at = to;
+  while (isEmptyClaim(at.claim)) {
+    const bare = at.frames.some((f) => f.key === "reading:bareQuestion");
+    const back = at.links.find((l) => l.key === "edge:polar" && l.values?.["series"] && l.to)?.to;
+    const before = bare ? tr.sentences[tr.sentences.indexOf(at) - 1] : back === undefined ? undefined : tr.byId.get(back);
+    if (!before) break;
+    at = before;
+  }
+  return at;
 }
 
 /**

@@ -11,6 +11,7 @@
  */
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { LexWord } from "../parse/types.js";
+import { rowOf } from "./classes.js";
 import { claimTerms } from "./translate-helpers.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { detailNumber, numberRange, wordStem, wordValue } from "./value.js";
@@ -33,7 +34,7 @@ const noneOf = (t: Term): Detail | undefined => (t.kind === "thing" && !t.named 
 function noKind(thing: Thing, count: Detail): Extract<Term, { kind: "list" }> {
   const { plural: _plural, ...head } = thing.head;
   const word: LexWord = { ...head, pos: ROLE.adjective };
-  const kind: Detail = { kind: "adjective", construction: "slot:adj", key: "slot:adj", anchor: "clause.md#adjectives-ɡ", words: [word], values: { ending: thing.head.ending!, root: thing.root, role: "kind" } };
+  const kind: Detail = { kind: "adjective", construction: "slot:adj", key: "slot:adj", anchor: rowOf("slot:adj").anchor, words: [word], values: { ending: thing.head.ending!, root: thing.root, role: "kind" } };
   const shared = [kind, ...thing.details.filter((d) => d !== count).map((d): Detail => (d.key === "slot:adj" ? { ...d, values: { ...d.values, role: "kind" } } : d))];
   const values = { series: SERIES.not, ending: ENDING.concrete };
   return { kind: "list", join: count.words[0]!, members: [], shared: [], values, parts: [{ members: [], join: count.words[0]!, shared, values }], sharedDetails: shared };
@@ -52,7 +53,7 @@ function zeroCounts(reading: Reading): void {
     const words = count.words;
     const values = { series: SERIES.not, ending: ENDING.concrete };
     roles[role] = list;
-    const none: Frame = { family: "binder", construction: "join.not", key: "joinSeries:not:kind", anchor: "universals-domains.md#universals-domains-generics", words: frame.words, values, hosted: list, inner: [{ family: "polarity", construction: "join.not", key: "joinSeries:not", anchor: "joins.md#negation-u", words, values }] };
+    const none: Frame = { family: "binder", construction: "join.not", key: "joinSeries:not:kind", anchor: rowOf("joinSeries:not:kind").anchor, words: frame.words, values, hosted: list, inner: [{ family: "polarity", construction: "join.not", key: "joinSeries:not", anchor: rowOf("joinSeries:not").anchor, words, values }] };
     Object.assign(frame, none);
   }
 }

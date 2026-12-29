@@ -391,6 +391,8 @@ export function readQuestion(log: Log, text: string, tables: ClassifyTables, opt
   }
   const out = log.options.asWritten ? question : normalize(question, { solver: true });
   nameSpeakers(out, readings, (r) => speakers[index.get(`${r.source.utterance}.${r.source.body}`) ?? -1]);
+  // `nameSpeakers` finds a sentence among the re-read ones, so the log's ids go in after it.
+  for (const { people } of allReadings(out)) for (const [term, id] of people ?? []) people!.set(term, loggedId(id) ?? id);
   return out;
 }
 
