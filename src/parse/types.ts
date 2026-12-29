@@ -359,7 +359,7 @@ export type Hosted = {
   boundJoin?: BoundJoin;
   /** Number word right after the hosted `/b/` (measure amount, e.g. a signed time offset). */
   amount?: LexWord;
-  /** Plain adjectives after the hosted pair describe the landmark, not the host's noun. */
+  /** Plain adjectives after the hosted pair describe the landmark, not the host's noun; after a list's join, each of its items. */
   adjs?: AdjectivePackage[];
   /** `barl` after an evidential's offset: the next sentence is the grounds (evidentiality.md#evidence-clause). */
   grounds?: LexWord;

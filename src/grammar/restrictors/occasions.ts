@@ -168,8 +168,12 @@ export const grammar = {
         "zazozon wor guzemel.",
         "yel heyaham hanurul hor zayan vowurol.",
         "zazozon vowurol veruvol val herulal hol.",
+        // An aside is a remark apart from the sentence (spans.md#asides-th): no occasion, and no end of a run of them.
+        "zazozon werulal w(zalazun vezuyol) wol guzemel.",
       ],
       reject: [
+        "zazozon w(zalazun vezuyol) wol guzemel.",
+        "zazozon vowurol h(zalazun vezuyol) hol.",
         "zazozon vowurol hel.",
         "zazozon vowurol hem.",
         "zazozon vowurol hael.",

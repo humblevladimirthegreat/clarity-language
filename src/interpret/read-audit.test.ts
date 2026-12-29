@@ -295,10 +295,24 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     const cat = list?.kind === "list" && !list.sharedDetails ? list.members[1] : undefined;
     assert.ok(cat?.kind === "thing");
     assert.deepEqual(keys(cat.details).map(([, , root]) => root), [undefined, "ahela"]);
-    // A plain `/ɡ/` word after a hosted list is the outer noun's (longer-chains.md#complex-chaining), and so is the `om` after it.
-    const outer = readText("zodozel gewem blodozel blogozel bal gamahum om blazozon vowurol.", tables)[0]!.claim.roles.subject;
-    assert.ok(outer?.kind === "thing");
-    assert.deepEqual(outer.details.map((d) => d.key), ["overlay:likeness:adjective", "slot:adj", "hookJob:genitive"]);
+  });
+
+  it("list-structure.md#a-word-for-the-whole-list: the count and the adjectives after a hosted list's join are SHARED, with the `om` after them, whatever word hosts the list", () => {
+    const adjective = (raw: string) => [raw, "distribute"];
+    const cases: [string, "subject" | "claim", unknown[]][] = [
+      ["zalazun hedam bledavol blezahol bal gelazem vehohel.", "claim", [adjective("gelazem")]],
+      ["zalazun hedam bledavol blezahol bal gragel gelazem gamahum vehohel.", "claim", [adjective("gragel"), adjective("gelazem"), adjective("gamahum")]],
+      ["zodozel gewem blodozel blogozel bal gamahum om blazozon vowurol.", "subject", [adjective("gamahum"), adjective("om")]],
+      ["zazozon vowurol hewem blodozel blogozel bol garolem.", "claim", [["garolem", "scale"]]],
+    ];
+    for (const [text, at, shared] of cases) {
+      const { claim } = readText(text, tables)[0]!;
+      const { subject } = claim.roles;
+      const details = at === "claim" ? claim.details : subject?.kind === "thing" ? subject.details : [];
+      const hosted = details.map((d) => d.hosted).find((t) => t?.kind === "list" && t.members.length === 2);
+      assert.ok(hosted?.kind === "list", text);
+      assert.deepEqual([(hosted.sharedDetails ?? []).map((d) => [d.words[0]?.raw, d.values["role"]]), claim.predicate], [shared, []], text);
+    }
   });
 
   it("list-structure.md#a-word-for-the-whole-list: `om` after the list's SHARED `gegunum` and its `bl-` word is each item's, not the `bl-` noun's", () => {
@@ -311,10 +325,10 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     const [owner, user] = owned?.kind === "list" ? (owned.sharedDetails ?? []) : [];
     assert.deepEqual([user?.key, user?.values["role"], user?.hosted?.kind === "thing" && user.hosted.root], ["hookJob:genitive", "distribute", "ahela"]);
     assert.ok(owner?.hosted?.kind === "thing" && owner.hosted.root === "azozo" && !owner.hosted.details.length);
-    // An adjective of the `bl-` noun does not stop it, nor does a list the word hosts when a `/ɡ/` word of the items' follows.
+    // An adjective of the `bl-` noun does not stop it.
     assert.deepEqual(shared("zodozel zogozel zam gegunum blazozon guzemel om blahelan vowurol."), ["gegunum", "om"]);
-    assert.deepEqual(shared("zodozel zogozel zal gegunum blazozon blalazun bal gamahum om blahelan vowurol."), ["gegunum", "gamahum", "om"]);
-    // Right after the hosted list's own join it is that list's.
+    // After the hosted list's own join it is that list's, past the adjective that join shares.
+    assert.deepEqual(shared("zodozel zogozel zal gegunum blazozon blalazun bal gamahum om blahelan vowurol."), ["gegunum"]);
     assert.deepEqual(shared("zodozel zogozel zal gegunum blazozon blalazun bal om blahelan vowurol."), ["gegunum"]);
   });
 

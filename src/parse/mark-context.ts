@@ -18,6 +18,7 @@ import {
   HostedBNoun,
   HostedBNumber,
   HostedBJoined,
+  HostedBShared,
   HostedTag,
   HostedOdo,
   LateOdo,
@@ -281,16 +282,24 @@ export const CONTEXT_PASSES: readonly ContextPass[] = [
   { name: "glLean", run: eachToken(glTypeAt) },
   { name: "standIn", run: eachToken(odoTypeAt) },
   { name: "wLeaf", run: eachToken(wTypeAt) },
+  { name: "hostedShared", run: eachToken(hostedSharedTypeAt) },
 ];
 
 /** Past a host's hosted `/b/` (the list that fills it) and its amount, from `next`. */
 function skipHosted(tokens: IToken[], next: number): number {
-  if (tokens[next]?.tokenType === HostedBJoined) {
+  if (tokens[next] && tokenIs(tokens[next]!, HostedBJoined, HostedBShared)) {
     next = skipHostedItems(tokens, next + 1);
     if (tokens[next]?.tokenType === JoinB) next += 1;
   } else if (tokens[next] && tokenIs(tokens[next]!, HostedB)) next += 1;
   if (tokens[next]?.tokenType === Amount) next += 1;
   return next;
+}
+
+/** A hosted list right before a plain adjective that no `/ɡ/` join closes into a list of its own ({@link HostedBShared}). */
+function hostedSharedTypeAt(tokens: IToken[], at: number): TokenType | undefined {
+  if (tokens[at]!.tokenType !== HostedBJoined) return undefined;
+  const adj = tokens[skipW(tokens, skipHosted(tokens, at))];
+  return adj && tokenIs(adj, GAdj) ? HostedBShared : undefined;
 }
 
 /** Past the later items of a list that fills a hosted `/b/`, each with what describes and names it, from `next` to its join. */
@@ -361,8 +370,8 @@ function hListTypeAt(tokens: IToken[], at: number): TokenType | undefined {
   if (token.tokenType !== HPlain && token.tokenType !== HTh) return undefined;
   let next = at;
   while (true) {
-    // A noun `/b/` takes the plain adjectives after it, each with its own hosted `/b/` (longer-chains.md#complex-chaining).
-    const landmark = tokens[next + 1]?.tokenType === HostedBNoun;
+    // A noun `/b/` or a list takes the plain adjectives after it, each with its own hosted `/b/` (longer-chains.md#complex-chaining).
+    const landmark = !!tokens[next + 1] && tokenIs(tokens[next + 1]!, HostedBNoun, HostedBJoined);
     next = skipHosted(tokens, next + 1);
     if (landmark) {
       for (let adj = skipW(tokens, next); tokens[adj] && tokenIs(tokens[adj]!, GPlain); adj = skipW(tokens, next)) next = skipHosted(tokens, adj + 1);

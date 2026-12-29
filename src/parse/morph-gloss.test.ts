@@ -209,6 +209,13 @@ const LINES: [string, string][] = [
   ["zazozon vowurol hrawul hual.", "z-Azozon | v-walk | h-+-e- | h-always"],
   // an /h/ restrictor after a /th/ word has no occasion list: *always*, not *always except* (for-a-sake.md#sake-preference)
   ["zuwen vezuyol thawethom hual.", "z-speaker | v-tell | th-relatedness-motive-for-a-while | h-always"],
+  // an aside is no occasion, on any letter, and ends no run of them (spans.md#asides-th)
+  ["zazozon vowurol w(zazozon vezuyol) hual.", "z-Azozon | v-walk | [w-ASIDE[z-Azozon | v-tell] | h-always]"],
+  ["zazozon vowurol h(zazozon vezuyol) hal.", "z-Azozon | v-walk | h-ASIDE[z-Azozon | v-tell] | h-never"],
+  ["zazozon vowurol helam h(zazozon vezuyol) hual.", "z-Azozon | v-walk | h-FORMER | h-ASIDE[z-Azozon | v-tell] | h-always"],
+  ["zazozon vowurol herulal h(zazozon vezuyol) hal.", "z-Azozon | v-walk | h-rain | h-ASIDE[z-Azozon | v-tell] | h-only-when"],
+  ["zalazun w(zazozon vezuyol) wal guzemel.", "z-Alazun | [w-ASIDE[z-Azozon | v-tell] | w-never | g-sleepy]"],
+  ["zalazun werulal w(zazozon vezuyol) wal guzemel.", "z-Alazun | [w-rain | w-ASIDE[z-Azozon | v-tell] | w-only-when | g-sleepy]"],
   // every polar particle keeps its reading (polar-inventory.md#the-six-polar-words)
   ["yoem", "y-decline-to-answer-soft"],
   ["yoer", "y-decline-to-answer-for-now"],
@@ -265,6 +272,13 @@ const LINES: [string, string][] = [
   ["zohel gedam blurahal gelazem bwol blurahal bwel bal", "z-door | [g-between | [[bl-room | g-big | b-tag.O] | [bl-room | b-tag.E] | b-and]]"],
   // Right after a hosted list's join it is each item's (list-structure.md#a-word-for-the-whole-list).
   ["zodozel gewem blodozel blogozel bal om blazozon vowurol", "[z-dog | [g-like | [bl-dog | bl-cat | b-and | [used-by | bl-Azozon]]]] | v-walk"],
+  // So is a count, an adjective or a relation word there, whatever word hosts the list; a `/ɡ/` join makes the adjectives a list of their own.
+  ["zalazun hedam bledavol blezahol bal gelazem vehohel.", "z-Alazun | [h-between | [bl-train | bl-station | b-and | g-big]] | v-sit"],
+  ["zalazun hedam bledavol blezahol bal gragel gelazem gamahum vehohel.", "z-Alazun | [h-between | [bl-train | bl-station | b-and | g-three | g-big | g-challenge]] | v-sit"],
+  ["zalazun hedam bledavol blezahol bal gewem blodozel vehohel.", "z-Alazun | [h-between | [bl-train | bl-station | b-and | [g-like | bl-dog]]] | v-sit"],
+  ["zagayul gewem blodozel blogozel bal guzemel.", "z-guard | [g-like | [bl-dog | bl-cat | b-and | g-sleepy]]"],
+  ["zazozon vowurol hewem blodozel blogozel bol garolem.", "z-Azozon | v-walk | [h-like | [bl-dog | bl-cat | b-rank/more | g-heavy]]"],
+  ["zagayul gewem blodozel blogozel bal gelazem gamahum gal.", "z-guard | [[g-like | [bl-dog | bl-cat | b-and]] | g-big | g-challenge | g-and]"],
   ["zodozel gelazem al blahaham om bluwen", "[z-dog | g-big] | [in | [bl-locality | [used-by | bl-speaker]]]"],
   // label reach glosses its seam vowel
   ["zazozon venumuthel blalazun", "z-Azozon | [v-misstate-th-pair | bl-Alazun]"],

@@ -414,13 +414,15 @@ export function gradesRestrictorHere(word: LexWord, here: Here): boolean {
  * A `/w/` restrictor's occasions (restrictors.md#on-the-following-adjective-w: `zazozon werulal wal guzemel.`, sleepy
  * only when it rains): the unbroken run of plain `/w/` words that ends right before it (`before`, its position less one),
  * in text order, as an `/h/` restrictor's are the `/h/` words before it (restrictors.md#listed-occasions-open: "one simple
- * content word with the restrictor's role letter"). A degree word ends the run, and stays the adjective's. The details
+ * content word with the restrictor's role letter"). A degree word ends the run, and stays the adjective's; an aside, a
+ * remark apart from the sentence (spans.md#asides-th), is passed over. The details
  * stay on the adjective; the frame points at them, as an `/h/` restrictor's do at the claim's (`Frame.occasions`).
  */
 function wOccasions(details: readonly Detail[], before: number, here: Here): Detail[] {
   const occasions: Detail[] = [];
   for (let at = before; ; at--) {
     const d = details.find((one) => one.words.length === 1 && one.words[0]!.at === at);
+    if (d?.kind === "aside") continue;
     const plain = d && d.kind === "degree" && d.key === "slot:nextDescriber" && !d.details?.length && !d.frames?.length && !d.hosted && !d.content;
     if (!plain || gradesRestrictorHere(d.words[0]!, here)) return occasions;
     occasions.unshift(d);
@@ -503,13 +505,16 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
   const itemList = ({ firstAdjs, firstTag, members: later, join: closes }: BoundJoin): Term => {
     const members = [item(bound, firstAdjs, firstTag), ...later.map((member) => item(member.word, member.adjs, member.tag))];
     const values = wordValues(closes);
-    return { kind: "list", join: closes, members, shared: [], values, parts: [{ members, join: closes, values }] };
+    // The count and the plain adjectives after its join are each item's, as in a role (list-structure.md#a-word-for-the-whole-list).
+    const shared = sharedDetails(hostedShared(hosted), here, clause);
+    return { kind: "list", join: closes, members, shared: sharedOf([closes], here), values, parts: [{ members, join: closes, values, ...(shared.length ? { shared } : {}) }], ...(shared.length ? { sharedDetails: shared } : {}) };
   };
   const term = hosted.boundJoin ? itemList(hosted.boundJoin) : headTerm(bound, here, clause);
   if (hosted.boundJoin) {
     // The binder frame on an item list's join word (`gaen blazozon blual`) hosts the list, as a hook landmark's does.
     hostOnJoin(term, here);
     here.ctx.lists.set(hosted.boundJoin.join, term);
+    return term;
   }
   const details: Detail[] = [];
   if (hosted.amount) details.push(detailOf("slot:hosted", hosted.amount, "amount", here.ctx.options.tables));

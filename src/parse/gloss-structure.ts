@@ -17,6 +17,7 @@ import type {
   CoordShared,
   AdjectiveCoord,
   AdjectivePackage,
+  Hosted,
   HUnit,
   IslandUnit,
   LeftEdge,
@@ -28,7 +29,6 @@ import type {
   Unit,
   VpCoord,
   Utterance,
-  BoundJoin,
 } from "./types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
@@ -69,26 +69,28 @@ function adjectivePackage(cur: Cursor, pack: AdjectivePackage): GlossNode | unde
   const likeness = pack.likeness ? group([cur.take(pack.likeness.word), cur.take(pack.likeness.bound)]) : undefined;
   const host = group([...mods, asOf, likeness, cur.take(pack.word)]);
   if (!pack.hosted) return host;
-  const bound = boundSlot(cur, pack.hosted.bound, pack.hosted.boundJoin);
-  return group([host, group([bound, cur.take(pack.hosted.amount), ...(pack.hosted.adjs ?? []).map((adj) => adjectivePackage(cur, adj))])]);
+  return group([host, hostedSlot(cur, pack.hosted)]);
 }
 
 function hUnit(cur: Cursor, unit: HUnit): GlossNode | undefined {
   const host = group([...unit.modifiers.map((m) => cur.take(m)), cur.take(unit.word)]);
   // `thoyem thul blarl`: the join sits between, so `barl` stays flat after it, as the dependent's stand-in.
   if (unit.hosted?.afterJoin) return host;
-  const bound = boundSlot(cur, unit.hosted?.bound, unit.hosted?.boundJoin);
-  const adjs = (unit.hosted?.adjs ?? []).map((adj) => adjectivePackage(cur, adj));
-  if (!unit.hosted?.amount && !unit.hosted?.grounds && adjs.length === 0) return group([host, bound]);
-  return group([host, group([bound, cur.take(unit.hosted?.amount), cur.take(unit.hosted?.grounds), ...adjs])]);
+  return unit.hosted ? group([host, hostedSlot(cur, unit.hosted)]) : host;
 }
 
-/** One hosted `/b/` slot: a single noun, or a join's members, each with its own adjectives and tag, plus its join word. */
-function boundSlot(cur: Cursor, bound: LexWord | undefined, join: BoundJoin | undefined): GlossNode | undefined {
-  if (!join) return cur.take(bound);
-  const item = (word: LexWord | undefined, adjs: AdjectivePackage[] = [], tag?: LexWord) =>
-    group([cur.take(word), ...adjs.map((adj) => adjectivePackage(cur, adj)), cur.take(tag)]);
-  return group([item(bound, join.firstAdjs, join.firstTag), ...join.members.map((m) => item(m.word, m.adjs, m.tag)), cur.take(join.join)]);
+/**
+ * One hosted `/b/` slot: a single noun, or a join's members, each with its own adjectives and tag, plus its join word;
+ * then its amount, its grounds and the adjectives after it. A list's join shares its count and its adjectives, so they
+ * stand in the list's own bracket, as a role's do.
+ */
+function hostedSlot(cur: Cursor, { bound, boundJoin: join, amount, grounds, adjs = [] }: Hosted): GlossNode | undefined {
+  const item = (word: LexWord, own: AdjectivePackage[] = [], tag?: LexWord) =>
+    group([cur.take(word), ...own.map((adj) => adjectivePackage(cur, adj)), cur.take(tag)]);
+  const items = join ? [item(bound, join.firstAdjs, join.firstTag), ...join.members.map((m) => item(m.word, m.adjs, m.tag)), cur.take(join.join)] : [cur.take(bound)];
+  const shared = [cur.take(amount), ...adjs.map((adj) => adjectivePackage(cur, adj))];
+  const ground = cur.take(grounds);
+  return ground ? group([group([...items, shared[0]]), ground, ...shared.slice(1)]) : group([...items, ...shared]);
 }
 
 function shared(cur: Cursor, item: CoordShared): GlossNode | undefined {

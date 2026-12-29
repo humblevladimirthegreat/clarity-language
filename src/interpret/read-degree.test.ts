@@ -102,6 +102,8 @@ describe("reader: a degree word or a special number before a restrictor", () => 
     assert.deepEqual(occasionFrames("zazozon wamezem wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | degree slot:nextDescriber wamezem"], unread: 0 });
     // restrictors.md#on-the-following-adjective-w: the unbroken run of plain `/w/` words right before it, which a degree word ends.
     assert.deepEqual(occasionFrames("zazozon werulal wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | occasions werulal"], unread: 0 });
+    // An aside in the run is no occasion, and ends none.
+    assert.deepEqual(occasionFrames("zazozon werulal w(zalazun vezuyol) wal guzemel.").frames, ["lexReading:restrictor:nextDescriber | wal | occasions werulal"]);
     assert.deepEqual(occasionFrames("zazozon werulal wanurul wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | occasions werulal wanurul"], unread: 0 });
     assert.deepEqual(occasionFrames("zazozon welazem werulal wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | occasions werulal"], unread: 0 });
     assert.deepEqual(occasionFrames("zazozon werulal welazem wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | degree slot:nextDescriber welazem"], unread: 0 });

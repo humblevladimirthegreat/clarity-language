@@ -397,7 +397,7 @@ export const grammar = {
     texts: [
     ],
     order: [
-      { anchor: "join-relations.md#join-relations", order: ["token.joinRelationG#join-relation-adjective", "token.joinRelationH", "token.joinRelationG#any-join-relation", "choose overlay.joinRelation.adjective", "token.joinRelationG#one-fixed-unit", "sentence.hUnitRule.boundJoinTail", "overlay.joinRelation.adjective#ten-pairs-including", "overlay.joinRelation.adjective#close-pairs", "token.joinRelationG#near-misses-tool"] },
+      { anchor: "join-relations.md#join-relations", order: ["token.joinRelationG#join-relation-adjective", "token.joinRelationH", "token.joinRelationG#any-join-relation", "choose overlay.joinRelation.adjective", "token.joinRelationG#one-fixed-unit", "sentence.hUnitRule.boundJoinTail", "shared.distribute#shared-in-hosted-list (src/grammar/joins/structure.ts)", "overlay.joinRelation.adjective#ten-pairs-including", "overlay.joinRelation.adjective#close-pairs", "token.joinRelationG#near-misses-tool"] },
     ],
   },
 } satisfies GrammarFile;

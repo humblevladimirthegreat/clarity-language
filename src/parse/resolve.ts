@@ -17,7 +17,7 @@ import { isGenitiveHookWord } from "./hook-jobs.js";
 import { closedDerived } from "../closed-roots.js";
 import { pronounRoot } from "./pronoun-parts.js";
 import { isAsOfOverlay, isStandIn, type ClassifyTables } from "./classify.js";
-import { clauseScopes, hingeSense, hostedJoin, hostedShared, isBareEdge, turnEnded } from "./scope.js";
+import { clauseScopes, hingeSense, hostedListJoin, hostedShared, isAside, isBareEdge, turnEnded } from "./scope.js";
 import { carriedFrames } from "./carry.js";
 import { crosses } from "./boundaries.js";
 import { type EndEvent, endsAt, type SlotId, SLOT_IDS, slotEnd, slotRow } from "./discourse-slots.js";
@@ -590,10 +590,6 @@ function endReach(reach: BoundReach, tags: Map<TagVowel, TagBinding>, expired: S
  */
 export type AsideContext = Pick<Ctx, "antecedents" | "landmarks" | "asOf" | "anchors" | "turns" | "referents" | "tags" | "expired" | "reach" | "topic" | "linkerReturns">;
 
-function isAside(word: LexWord): boolean {
-  return word.family.kind === "writingSpan" && word.family.bracket === "(";
-}
-
 /**
  * Note an aside's context. A bound reach passes only where the `aside` row's `boundTag` cell says so;
  * where it blocks, the aside sees the tags as they are once the reach ends. The topic passes
@@ -990,11 +986,11 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       if (node.kind === "shared" && node.join) {
         ctx.shared.push({ join: node.join, role: classifySharedRole(node.join, node.item, ctx.inventory), shared: node.item });
       }
-      // A join word a hinge or a relation hosts (`herom blual gazurom`) is the list it is in a role, so the count and the
-      // plain adjectives after it are its shared words, read by its series as a role phrase's are (`hostedShared`, scope.ts).
+      // A list a hinge or a relation hosts (`herom blual gazurom`) reads as it does in a role, so the count and the plain
+      // adjectives after its join are its shared words, read by its series as a role phrase's are (`hostedShared`, scope.ts).
       if (node.kind === "hUnit" || node.kind === "adjectivePackage") {
         const hosted = node.kind === "hUnit" ? node.unit.hosted : node.pkg.hosted;
-        const join = hostedJoin(hosted);
+        const join = hostedListJoin(hosted);
         if (hosted && join) for (const item of hostedShared(hosted)) ctx.shared.push({ join, role: classifySharedRole(join, item, ctx.inventory), shared: item });
       }
       if (node.kind === "utterance") {

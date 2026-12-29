@@ -245,6 +245,11 @@ export const HostedBNoun = wordToken("HostedBNoun", [HostedB]);
  * slot (joins.md#right-close).
  */
 export const HostedBJoined = wordToken("HostedBJoined", [HostedB]);
+/**
+ * A {@link HostedBJoined} whose join shares the plain adjectives after it (list-structure.md#a-word-for-the-whole-list:
+ * `hedam bledavol blezahol bal gelazem`). A `/ɡ/` join that closes those adjectives makes them a list of their own.
+ */
+export const HostedBShared = wordToken("HostedBShared", [HostedB]);
 /** A stand-in right after an `/h/` or `/th/` word (or a factor, scale or zone): it fills that word's `/b/` slot. Set by `markContext`. */
 export const HostedOdo = wordToken("HostedOdo");
 /**
@@ -417,6 +422,7 @@ export const allTokens = [
   HostedBNumber,
   HostedBNoun,
   HostedBJoined,
+  HostedBShared,
   HostedOdo,
   LateOdo,
   Amount,

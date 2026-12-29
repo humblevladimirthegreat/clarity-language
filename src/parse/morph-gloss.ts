@@ -15,7 +15,7 @@
  * | `zam` / `zal` | `z-and.open` / `z-and` | open vs closed |
  * | `al` left-edge | `additionally` | isolated word too |
  * | `al` in-clause | `including` | |
- * | `hal` listed / bare | `h-only-when` / `h-never` | listed = preceding `/h/`/`/w/`, or an `/h/` with its `/b/` |
+ * | `hal` listed / bare | `h-only-when` / `h-never` | listed = preceding `/h/`, or an `/h/` with its `/b/` |
  * | `ham` listed | `h-when.open` | open listed; not exclusive |
  * | `an` in-clause | `including.named` | proper-name phrase |
  * | `har` statement / fill-ask | `h-sometimes` / `h-when` | `-r` is unspecified occasion, not `hal` |
@@ -39,7 +39,7 @@ import { scanChunks, spanInside, toneMarkLength } from "../forms/span-scan.js";
 import { parseWithTables } from "./parse-core.js";
 import { ConstructionError } from "./enforce.js";
 import { isDigitlessNumberBlank } from "./resolve.js";
-import { restrictorOccasions, unlistedAfterFrameWord } from "./scope.js";
+import { isAside, restrictorOccasions, unlistedAfterFrameWord } from "./scope.js";
 import { gradesRestrictor } from "./mark-context.js";
 import { parseWords } from "../forms/word.js";
 import { isParseRejection, unlessRejected } from "./try-parse.js";
@@ -51,7 +51,6 @@ import { normalizeAgeben } from "./morph-gloss-blocks.js";
 import { senseLabel, WRITTEN_SPAN, hookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { frontLeaf, frontOf } from "../forms/leaf-front.js";
-import type { Pos } from "./types.js";
 
 /** One morph-gloss word: `{PoS}-{english}(-x-…)*[-x]`, or prefix-less English. */
 export function morphGlossFor(
@@ -345,7 +344,7 @@ function analyzeLine(
     if (listed !== undefined) ctx.restrictorListed = listed;
     // A degree word or a special number right before a restrictor grades it and lists nothing (`restrictor.degree`:
     // `welazem hual` *always*, very much so), so the restrictor reads bare, as the reader reads it.
-    const prev = words[index - 1];
+    const prev = wordBefore(words, index);
     if (word.reading === "restrictor" && prev && gradesRestrictor(prev, tables.inventory)) ctx.restrictorListed = false;
     if (standaloneIndexes.has(index)) ctx.standaloneJoin = true;
     if (kindIndexes.has(index)) ctx.kindReference = true;
@@ -434,14 +433,18 @@ function contextFor(
   }
   if (word.family.kind === "hook") ctx.hookJob = hookJobs.get(word.at ?? -1);
   if (word.reading === "restrictor") {
-    const prev = words[index - 1];
-    // A `/w/` restrictor is listed only after a `/w/` word, whose occasions sit in the adjective's bracket; an `/h/` word
-    // before it lists only an `/h/` restrictor, so the gloss agrees with the reader (restrictors.md). A `/th/` word is no
-    // occasion (scope.ts `restrictorOccasions`): `hual` after a motive word is bare *always* (for-a-sake.md#sake-preference).
-    const listedAfter: readonly Pos[] = word.pos === ROLE.nextDescriber ? [ROLE.nextDescriber] : [ROLE.adverb, ROLE.nextDescriber];
-    ctx.restrictorListed = Boolean(prev?.pos && listedAfter.includes(prev.pos));
+    // An occasion has its restrictor's own letter (restrictors.md#listed-occasions-open), so the gloss agrees with the
+    // reader (scope.ts `restrictorOccasions`): `hual` after a motive word is bare *always* (for-a-sake.md#sake-preference).
+    ctx.restrictorListed = wordBefore(words, index)?.pos === word.pos;
   }
   return ctx;
+}
+
+/** The word before `index`, past any aside, which is a remark apart from the sentence (spans.md#asides-th). */
+function wordBefore(words: readonly LexWord[], index: number): LexWord | undefined {
+  let at = index - 1;
+  while (words[at] && isAside(words[at]!)) at--;
+  return words[at];
 }
 
 function bindFor(word: LexWord, binds: AnaphorBind[]): AnaphorBind | undefined {

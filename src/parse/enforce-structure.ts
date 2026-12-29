@@ -19,7 +19,7 @@ import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { hasVowel } from "../forms/vowel-parts.js";
 import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ParseResult, Series, TurnWordMods, Unit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
-import { hingeSense, hostedJoin, hostedShared, isAskingAct, restrictorOccasions } from "./scope.js";
+import { hingeSense, hostedListJoin, hostedShared, isAside, isAskingAct, restrictorOccasions, unitBefore } from "./scope.js";
 import { unitWord } from "./slot-match.js";
 import { jobOfParts } from "../forms/series-parts.js";
 import { actJobOf } from "../forms/word-codes.js";
@@ -123,9 +123,9 @@ export function enforceShared(join: LexWord | undefined, shared: CoordShared[], 
   }
 }
 
-/** A join word a relation or a hinge hosts is the list it is in a role, so the words it shares keep that list's rules (`hewem blual godozel`). */
+/** A list a relation or a hinge hosts reads as it does in a role, so the words its join shares keep that list's rules (`hewem blual godozel`). */
 function enforceHostedShared(hosted: Hosted | undefined, tables: ClassifyTables): void {
-  const join = hostedJoin(hosted);
+  const join = hostedListJoin(hosted);
   if (hosted && join) enforceShared(join, hostedShared(hosted), tables);
 }
 
@@ -195,11 +195,11 @@ export function enforceHingeStack(lead: { word: LexWord; hosted?: unknown } | un
 /**
  * `+` / `-` of a signed offset in a hosted `/b/` (digitless `brul`, or a measure amount); zero has no sign (`bodySign`).
  * The offset is a number word: a noun with a numeric prefix (`blrubaxezuyol`) is a noun, and no offset. Nor is a count
- * after a hosted join (`herom blual gragel`), which is the list's shared word (`hostedJoin`).
+ * after a hosted list's join (`herom blual gragel`), which is the list's shared word (`hostedShared`).
  */
 export function offsetSign(hosted: Hosted | undefined): "+" | "-" | undefined {
-  if (!hosted || hostedJoin(hosted)) return undefined;
-  const number = [hosted.bound, hosted.amount].find((w) => w?.family.kind === "number");
+  if (!hosted) return undefined;
+  const number = [hosted.bound, hostedListJoin(hosted) ? undefined : hosted.amount].find((w) => w?.family.kind === "number");
   return number?.family.kind === "number" ? bodySign(number.family.stem) : undefined;
 }
 
@@ -482,8 +482,8 @@ function enforceListRestrictors(units: readonly Unit[], lead?: LexWord): void {
   const occasions = restrictorOccasions(units);
   units.forEach((unit, i) => {
     if (unit.kind !== ROLE.adverb || unit.unit.word.pos !== ROLE.adverb) return;
-    const prev = units[i - 1];
-    const before = i === 0 ? lead : prev!.kind === ROLE.adverb ? undefined : unitWords(prev).at(-1);
+    const prev = units[unitBefore(units, i)];
+    const before = !prev ? lead : prev.kind === ROLE.adverb ? undefined : unitWords(prev).at(-1);
     enforceRestrictorOccasion(unit.unit.word, occasions.has(unit.unit.word) || isOccasionWord(before));
   });
 }
@@ -500,6 +500,7 @@ export function restrictorVisitor(citation: boolean): Visitor {
     // A `/w/` restrictor's occasion is the `/w/` word right before it in its run, an earlier restrictor apart.
     word(word, slot) {
       const inRun = slot === "modifier" || slot === "hookModifier";
+      if (inRun && isAside(word)) return;
       if (inRun) enforceRestrictorOccasion(word, run !== undefined && run.reading !== "restrictor");
       run = inRun ? word : undefined;
     },
