@@ -230270,5 +230270,336 @@
       "id": "parser-follow-ups-2026-12-28",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-29T02:46:27.741Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 85
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 85
+        },
+        "cells": {
+          "opus/session": 1.58
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.58
+      }
+    },
+    "seq": 11454,
+    "subject": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:46:27.789Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T02:46:27.772Z",
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "step-begun",
+      "main": "a3680dd53b87b373be17aff80a9ad9cf03ae7a51",
+      "step": "rebase",
+      "tip": "2a22ccc59ad03a942a28bf39ebbb30fc3b928b7e"
+    },
+    "seq": 11455,
+    "subject": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:46:27.954Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T02:46:27.936Z",
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "step-begun",
+      "main": "a3680dd53b87b373be17aff80a9ad9cf03ae7a51",
+      "step": "rebase",
+      "tip": "9bfb3ea57416d83eef32ed03425764c701c7260e"
+    },
+    "seq": 11456,
+    "subject": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:46:29.979Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T02:46:29.962Z",
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "step-begun",
+      "main": "a3680dd53b87b373be17aff80a9ad9cf03ae7a51",
+      "step": "verify",
+      "tip": "3d2478b0d0f9497f58646d2a3358666a34a86b6a"
+    },
+    "seq": 11457,
+    "subject": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:49:53.622Z",
+    "by": "watcher",
+    "command": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "cloud-copied",
+      "life": {
+        "costs": [
+          {
+            "model": "opus",
+            "phase": "1",
+            "units": 0,
+            "usd": 7.34
+          },
+          {
+            "model": "opus",
+            "phase": "2",
+            "units": 0,
+            "usd": 9.82
+          }
+        ],
+        "finished": [
+          "1",
+          "2"
+        ],
+        "phase": "3",
+        "phases": [
+          "1",
+          "2",
+          "3"
+        ],
+        "rest": false,
+        "sessions": [
+          "3c47ed23-3cd8-45e7-bd9c-f7365465081f",
+          "2970ba9d-e0f8-4b1a-a8e4-58b0383e4003"
+        ],
+        "spent": [
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "cells": {
+              "opus/process": 7.34
+            },
+            "id": "runner-1",
+            "model": "opus",
+            "step": "phase 1",
+            "usd": 7.34
+          },
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 83
+            },
+            "id": "runner-2",
+            "step": "rebase before phase 2",
+            "usd": 0
+          },
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 84
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 84
+            },
+            "id": "runner-3",
+            "step": "rebase before phase 2",
+            "usd": 0
+          },
+          {
+            "after": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 85
+            },
+            "before": {
+              "resets_at": "2026-12-29T03:00:00.000Z",
+              "used": 84
+            },
+            "cells": {
+              "opus/process": 9.82
+            },
+            "id": "runner-4",
+            "model": "opus",
+            "step": "phase 2",
+            "usd": 9.82
+          }
+        ],
+        "status": "running",
+        "stops": 1,
+        "takenUp": "2026-12-28T21:45:17.935Z"
+      },
+      "tip": "cec6b0bc7ca4fa42e224cd85da0c3f3bcbfe526d"
+    },
+    "seq": 11458,
+    "subject": {
+      "id": "solver-unread-sentences-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:54:04.259Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 85
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 85
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 11459,
+    "subject": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:54:04.339Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T02:54:04.315Z",
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "step-begun",
+      "main": "a3680dd53b87b373be17aff80a9ad9cf03ae7a51",
+      "step": "merge",
+      "tip": "3d2478b0d0f9497f58646d2a3358666a34a86b6a"
+    },
+    "seq": 11460,
+    "subject": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:54:04.739Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T02:54:04.720Z",
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "step-begun",
+      "main": "c6a44259eaf1e7a82d3ba5dda37ea0058f72378f",
+      "step": "fold",
+      "tip": "3d2478b0d0f9497f58646d2a3358666a34a86b6a"
+    },
+    "seq": 11461,
+    "subject": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:54:05.550Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-29T02:54:05.531Z",
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "step-begun",
+      "main": "c6a44259eaf1e7a82d3ba5dda37ea0058f72378f",
+      "step": "cleanup",
+      "tip": "3d2478b0d0f9497f58646d2a3358666a34a86b6a"
+    },
+    "seq": 11462,
+    "subject": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-29T02:54:06.271Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 12,
+        "files_changed": 141,
+        "lines": {
+          "backlog": {
+            "added": 178,
+            "moved": 0,
+            "removed": 3
+          },
+          "code": {
+            "added": 120,
+            "moved": 0,
+            "removed": 57
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 43,
+            "moved": 0,
+            "removed": 25
+          },
+          "other": {
+            "added": 363,
+            "moved": 5,
+            "removed": 268
+          },
+          "test": {
+            "added": 51,
+            "moved": 0,
+            "removed": 27
+          }
+        },
+        "lines_added": 755,
+        "lines_modified": 370,
+        "lines_removed": 380
+      },
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 11463,
+    "subject": {
+      "id": "runner-and-procedure-follow-ups-2026-12-28",
+      "kind": "story"
+    }
   }
 ]

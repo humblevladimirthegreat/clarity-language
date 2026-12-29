@@ -1,9 +1,9 @@
 {
   "cloud": {
-    "copied": "2026-12-29T01:39:50.435Z",
+    "copied": "2026-12-29T02:49:53.622Z",
     "fired": "2026-12-29T01:39:47.940Z",
     "session": "cse_01Ly1cjpff5TwnHikpNxGZd6",
-    "tip": "c65bc37b3ec13ad34c76dd27c57fa9bb8eae0abd",
+    "tip": "cec6b0bc7ca4fa42e224cd85da0c3f3bcbfe526d",
     "url": "https://claude.ai/code/cse_01Ly1cjpff5TwnHikpNxGZd6"
   },
   "created": "2026-12-28T14:29:13.491Z",
@@ -14,20 +14,28 @@
         "phase": "1",
         "units": 0,
         "usd": 7.34
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 9.82
       }
     ],
     "finished": [
-      "1"
-    ],
-    "phase": "2",
-    "phases": [
       "1",
       "2"
     ],
-    "place": "rebasing",
+    "phase": "3",
+    "phases": [
+      "1",
+      "2",
+      "3"
+    ],
     "rest": false,
     "sessions": [
-      "3c47ed23-3cd8-45e7-bd9c-f7365465081f"
+      "3c47ed23-3cd8-45e7-bd9c-f7365465081f",
+      "2970ba9d-e0f8-4b1a-a8e4-58b0383e4003"
     ],
     "spent": [
       {
@@ -59,13 +67,39 @@
         "id": "runner-2",
         "step": "rebase before phase 2",
         "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 84
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 84
+        },
+        "id": "runner-3",
+        "step": "rebase before phase 2",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 85
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 84
+        },
+        "cells": {
+          "opus/process": 9.82
+        },
+        "id": "runner-4",
+        "model": "opus",
+        "step": "phase 2",
+        "usd": 9.82
       }
     ],
     "status": "running",
-    "stop": {
-      "at": "2026-12-28T22:58:50.689Z",
-      "reason": "git rebase main failed (dirty): error: cannot rebase: You have unstaged changes.\nerror: Please commit or stash them."
-    },
     "stops": 1,
     "takenUp": "2026-12-28T21:45:17.935Z"
   },
