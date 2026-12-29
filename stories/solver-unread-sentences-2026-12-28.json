@@ -25,12 +25,13 @@
       "2",
       "3"
     ],
-    "place": "rebasing",
-    "rest": false,
+    "place": "in-session",
+    "rest": true,
     "sessions": [
       "3c47ed23-3cd8-45e7-bd9c-f7365465081f",
       "2970ba9d-e0f8-4b1a-a8e4-58b0383e4003",
-      "a9840cf9d16c0b4b0"
+      "a9840cf9d16c0b4b0",
+      "3f6250d8-619c-4c2a-9259-63204c3b9012"
     ],
     "spent": [
       {
@@ -123,6 +124,17 @@
     "at": "2026-12-28T14:29:13.491Z",
     "by": "ui",
     "value": 4
+  },
+  "sessionBuild": {
+    "claimed": "2026-12-29T21:54:45.221Z",
+    "reading": {
+      "resets_at": "2027-01-05T03:00:00.000Z",
+      "used": 5
+    },
+    "sessions": [
+      "3f6250d8-619c-4c2a-9259-63204c3b9012"
+    ],
+    "worktree": ".claude/worktrees/solver-unread-sentences-2026-12-28"
   },
   "skipRetro": false,
   "staged": {}
