@@ -1,17 +1,17 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "3969961ffbebeadc",
+  "sceneHash": "d2176e72704fd392",
   "scenes": {
     "inputs": {
       "tree": {
         "dotGit": "folder",
         "files": {
+          ".runner/node_modules/story-runner/docs/backlog.md": "# Backlog\n",
           "docs/backlog/done/only-a-story.md": "# A story\n",
           "docs/backlog/stories/new-story.md": "# New\n",
           "docs/backlog/x.md": "# X\n",
           "docs/guide/backlog.md": "# The backlog\n",
           "docs/meta/meta-docs.md": "# Meta docs\n",
-          ".runner/node_modules/story-runner/docs/backlog.md": "# Backlog\n",
           "scripts/lib/meta-docs-sizes.json": "{}\n",
           "scripts/lint-meta-docs.ts": "export const RULES = [];\n",
           "scripts/new.ts": "export {};\n"
@@ -30,12 +30,11 @@
             "--",
             "src",
             "scripts",
-            "runner",
             "docs"
           ],
           "ok": true,
-          "out": "docs/backlog/stories/new-story.md\u0000scripts/new.ts\u0000docs/backlog/done/only-a-story.md\u0000docs/backlog/x.md\u0000docs/guide/backlog.md\u0000docs/meta/meta-docs.md\u0000runner/docs/backlog.md\u0000scripts/gone.ts\u0000scripts/lib/meta-docs-sizes.json\u0000scripts/lint-meta-docs.ts\u0000",
-          "tree": "a60bf2a2b4c02c42"
+          "out": "docs/backlog/stories/new-story.md\u0000scripts/new.ts\u0000docs/backlog/done/only-a-story.md\u0000docs/backlog/x.md\u0000docs/guide/backlog.md\u0000docs/meta/meta-docs.md\u0000scripts/gone.ts\u0000scripts/lib/meta-docs-sizes.json\u0000scripts/lint-meta-docs.ts\u0000",
+          "tree": "def40a544109b4d8"
         },
         {
           "runner": "gitRaw",
@@ -50,8 +49,8 @@
             "*.md"
           ],
           "ok": true,
-          "out": "docs/backlog/stories/new-story.md\u0000docs/backlog/done/only-a-story.md\u0000docs/backlog/x.md\u0000docs/guide/backlog.md\u0000docs/meta/meta-docs.md\u0000runner/docs/backlog.md\u0000",
-          "tree": "a60bf2a2b4c02c42"
+          "out": "docs/backlog/stories/new-story.md\u0000.runner/node_modules/story-runner/docs/backlog.md\u0000docs/backlog/done/only-a-story.md\u0000docs/backlog/x.md\u0000docs/guide/backlog.md\u0000docs/meta/meta-docs.md\u0000",
+          "tree": "def40a544109b4d8"
         }
       ]
     }

@@ -1,12 +1,14 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "742350ff6ef13416",
+  "sceneHash": "9b5a095985a31dcb",
   "scenes": {
     "pages": {
       "tree": {
         "dotGit": "folder",
         "files": {
           ".claude/agents/worker.md": "# Worker\n",
+          ".runner/rules/backlog.md": "# Backlog: this project\n",
+          ".runner/rules/x/y.md": "# Deeper too\n",
           "AGENTS.md": "# Agents\n",
           "docs/meta/a.ts": "export {};\n",
           "docs/meta/meta-docs.md": "# Meta docs\n\n## Record files\n",
@@ -15,9 +17,7 @@
           "docs/meta/procedures/new.md": "# New\n",
           "docs/meta/procedures/x/y.md": "# Deeper still\n",
           "docs/meta/x/y.md": "# Deeper\n",
-          "README.md": "# Readme\n",
-          ".runner/node_modules/story-runner/docs/backlog.md": "# Backlog\n",
-          ".runner/node_modules/story-runner/docs/x/y.md": "# Deeper too\n"
+          "README.md": "# Readme\n"
         }
       },
       "calls": [
@@ -35,12 +35,11 @@
             ":(glob).runner/rules/*.md",
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
-            ":(glob)docs/meta/procedures/*.md",
-            ":(glob).runner/node_modules/story-runner/docs/*.md"
+            ":(glob)docs/meta/procedures/*.md"
           ],
           "ok": true,
-          "out": "docs/meta/procedures/new.md\u0000.claude/agents/worker.md\u0000AGENTS.md\u0000docs/meta/gone.md\u0000docs/meta/meta-docs.md\u0000docs/meta/optimization-ledger.md\u0000docs/meta/procedures/lexicon.md\u0000runner/docs/backlog.md\u0000",
-          "tree": "bdffc99efaf3f344"
+          "out": "docs/meta/procedures/new.md\u0000.claude/agents/worker.md\u0000.runner/rules/backlog.md\u0000AGENTS.md\u0000docs/meta/gone.md\u0000docs/meta/meta-docs.md\u0000docs/meta/optimization-ledger.md\u0000docs/meta/procedures/lexicon.md\u0000",
+          "tree": "e185ef52e3074734"
         },
         {
           "runner": "gitRaw",
@@ -56,12 +55,11 @@
             ":(glob).runner/rules/*.md",
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
-            ":(glob)docs/meta/procedures/*.md",
-            ":(glob).runner/node_modules/story-runner/docs/*.md"
+            ":(glob)docs/meta/procedures/*.md"
           ],
           "ok": true,
-          "out": "docs/meta/procedures/new.md\u0000.claude/agents/worker.md\u0000AGENTS.md\u0000docs/meta/gone.md\u0000docs/meta/meta-docs.md\u0000docs/meta/optimization-ledger.md\u0000docs/meta/procedures/lexicon.md\u0000runner/docs/backlog.md\u0000",
-          "tree": "bdffc99efaf3f344"
+          "out": "docs/meta/procedures/new.md\u0000.claude/agents/worker.md\u0000.runner/rules/backlog.md\u0000AGENTS.md\u0000docs/meta/gone.md\u0000docs/meta/meta-docs.md\u0000docs/meta/optimization-ledger.md\u0000docs/meta/procedures/lexicon.md\u0000",
+          "tree": "e185ef52e3074734"
         }
       ]
     },
@@ -85,8 +83,7 @@
             ":(glob).runner/rules/*.md",
             ":(glob).claude/agents/*.md",
             ":(glob)docs/meta/*.md",
-            ":(glob)docs/meta/procedures/*.md",
-            ":(glob).runner/node_modules/story-runner/docs/*.md"
+            ":(glob)docs/meta/procedures/*.md"
           ],
           "ok": false,
           "out": "fatal: not a git repository (or any of the parent directories): .git",

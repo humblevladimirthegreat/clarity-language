@@ -61,13 +61,14 @@ Two pieces of code that each take one command's output apart come to disagree, a
 
 ## The runner's edge
 <a id="runner-edge"></a>
+<!-- when: edits=.runner/package.json, .runner/project.json, scripts/lint-runner-edge.ts -->
 
 The queue runner is a package with a repository of its own, `https://github.com/humblevladimirthegreat/story-runner`. This repo installs it in `.runner/node_modules/`, at the commit that `.runner/package.json` pins, by `npm ci --prefix .runner`. A worktree has a link to the main checkout's copy.
 
 - **Changing the runner.** Never edit the installed copy: the next install drops the edit. Change a clone of its repository, as its [own page](../../.runner/node_modules/story-runner/docs/changing-the-runner.md) says, and push. Then `npm run update` here moves the pin to the new commit. While the runner runs or a story is under way, the update waits for them ([updating](../../.runner/node_modules/story-runner/docs/project-settings.md#updating)). A story of this repo that changes the runner does both, the push before the update.
 - **What it must know of this project** is a [setting](../../.runner/node_modules/story-runner/docs/project-settings.md) in `.runner/project.json` or a page in `.runner/rules/`, never the runner's code.
 - **Using it.** A script runs the runner's command (`npm run backlog`) or imports a module of `.runner/node_modules/story-runner/src/exports/`, by a relative path. Each name exported there has a sentence on what it promises. A script that has nothing to do with the runner imports none.
-- **Under plain `node`,** a script and every module it loads import `plain.mjs` there and no other export, since node loads no TypeScript of an installed package. A name it lacks is added in the runner's repository.
+- **Under plain `node`,** a script and every module it loads import `plain.mjs` and `plain-locks.mjs` there and no other export but `hooks.mjs`, since node loads no TypeScript of an installed package. A name it lacks is added in the runner's repository.
 - **The lint** (`scripts/lint-runner-edge.ts`, run by the build) fails on an import of any other file of the package.
 
 ## The hooks' launcher

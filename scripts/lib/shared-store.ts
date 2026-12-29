@@ -12,7 +12,7 @@ import { dirname, join, resolve } from "node:path";
 
 import { inputsKey } from "./engine-diff-record.ts";
 import { cleanGit, type GitRun } from "./git-run.ts";
-import { hasFlock } from "../../.runner/node_modules/story-runner/src/exports/plain.mjs";
+import { hasFlock } from "../../.runner/node_modules/story-runner/src/exports/plain-locks.mjs";
 
 /**
  * The runner each function here takes last, by default: git's untrimmed stdout, without the variables that would point

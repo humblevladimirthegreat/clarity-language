@@ -41,7 +41,7 @@ const JOBS = [LINT, PUBLISH];
 
 describe("the build job cache", () => {
   it("is among the files a story's merge hands back to the main checkout", () => {
-    const { worktrees } = JSON.parse(readFileSync(join(REPO_ROOT, ".runner/project-added.json"), "utf8")) as { worktrees: { handBack: string[] } };
+    const { worktrees } = JSON.parse(readFileSync(join(REPO_ROOT, ".runner/project.json"), "utf8")) as { worktrees: { handBack: string[] } };
     const kept = [RESULTS_FILE, SCANS_FILE, TEST_RESULTS_FILE, TEST_SCANS_FILE].map((file) => relative(REPO_ROOT, resolve(REPO_ROOT, file)));
     assert.deepEqual(kept.filter((file) => !worktrees.handBack.includes(file)), []);
   });

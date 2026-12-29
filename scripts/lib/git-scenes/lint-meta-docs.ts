@@ -12,7 +12,7 @@ import type { MetaPage } from "../meta-docs-types.ts";
 
 /** This checkout's pages, from its tree rather than git's listing: what the rules read, not what git tracks. */
 function repoPages(): MetaPage[] {
-  const files = ["", ".claude/agents", "docs/meta", "docs/meta/procedures", "runner/docs"].flatMap((dir) =>
+  const files = ["", ".claude/agents", "docs/meta", "docs/meta/procedures", ".runner/rules"].flatMap((dir) =>
     readdirSync(join(REPO_ROOT, dir), { withFileTypes: true }).flatMap((e) => (e.isFile() ? [dir ? `${dir}/${e.name}` : e.name] : [])),
   );
   return files

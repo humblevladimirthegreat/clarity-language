@@ -24,8 +24,8 @@ const PAGES = [
   { file: "docs/backlog/epics/e.md", text: "The watcher (`cloud-runs.md#the-merge-lock`) lands it." },
 ];
 const CODE = [
-  { file: ".runner/node_modules/story-runner/src/lib/run-story-deps.ts", text: "// The cloud's deps (.runner/node_modules/story-runner/docs/cloud-runs.md#the-launch).\nconst a = 1;" },
-  { file: ".runner/node_modules/story-runner/src/lib/runner-lock.ts", text: "/** The merge lock (`cloud-runs.md#the-merge-lock`). */" },
+  { file: "scripts/lib/run-story-deps.ts", text: "// The cloud's deps (.runner/node_modules/story-runner/docs/cloud-runs.md#the-launch).\nconst a = 1;" },
+  { file: "scripts/lib/runner-lock.ts", text: "/** The merge lock (`cloud-runs.md#the-merge-lock`). */" },
   { file: "scripts/lib/a.test.ts", text: 'it("lands", () => run("cloud-runs.md#the-launch")); // cloud-runs.md' },
   { file: "scripts/lib/b.ts", text: "// docs/meta/cloud-runs.md, a page that is not this one" },
 ];
@@ -36,15 +36,15 @@ describe("metaRefs", () => {
   it("finds a same-page link, a relative link, a link from the root, a bare cite in a page, an agent and an epic, and a cite in code", () => {
     assert.deepEqual(rows, [
       ".claude/agents/worker.md:1 (bare) the-launch",
-      "AGENTS.md:1 [`cloud-runs.md`] the-launch",
-      "docs/backlog/epics/e.md:1 (bare) the-merge-lock",
-      "docs/meta/meta-docs.md:1 [cloud runs] (page)",
       ".runner/node_modules/story-runner/docs/cloud-runs.md:5 [the launch] the-launch",
       ".runner/node_modules/story-runner/docs/queues.md:3 [merge lock] the-merge-lock",
       ".runner/node_modules/story-runner/docs/queues.md:3 (bare) (page)",
-      ".runner/node_modules/story-runner/src/lib/run-story-deps.ts:1 (code) the-launch",
-      ".runner/node_modules/story-runner/src/lib/runner-lock.ts:1 (code) the-merge-lock",
+      "AGENTS.md:1 [`cloud-runs.md`] the-launch",
+      "docs/backlog/epics/e.md:1 (bare) the-merge-lock",
+      "docs/meta/meta-docs.md:1 [cloud runs] (page)",
       "scripts/lib/a.test.ts:1 (code) (page)",
+      "scripts/lib/run-story-deps.ts:1 (code) the-launch",
+      "scripts/lib/runner-lock.ts:1 (code) the-merge-lock",
     ]);
   });
   it("groups by id, the page itself first, and keeps one id with --id", () => {

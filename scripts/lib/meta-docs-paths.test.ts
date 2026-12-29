@@ -75,7 +75,7 @@ describe("pathFindings", () => {
       "1 gone.md",
     ]);
     assert.deepEqual(found("[solver](docs/meta/solver.md) and [gone](docs/gone/)", "AGENTS.md"), ["1 docs/gone/"]);
-    assert.deepEqual(found("[solver](../../docs/meta/solver.md) and [gone](solver.md)", ".runner/node_modules/story-runner/docs/runs.md"), ["1 solver.md"]);
+    assert.deepEqual(found("[solver](../../docs/meta/solver.md) and [gone](solver.md)", ".runner/rules/runs.md"), ["1 solver.md"]);
   });
   it("fails an id the page does not publish, on a backticked path and on a link", () => {
     assert.deepEqual(found("`docs/meta/solver.md#terms` and `docs/meta/solver.md#gone`."), ["1 docs/meta/solver.md#gone"]);

@@ -1,13 +1,13 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "05f2f2e58a8fade0",
+  "sceneHash": "cb6ab6fc51fea9d2",
   "scenes": {
     "stamps": {
       "tree": {
         "dotGit": "folder",
         "files": {
-          "package.json": "{ \"scripts\": {} }\n",
           ".runner/node_modules/story-runner/src/b.ts": "export {};\n",
+          "package.json": "{ \"scripts\": {} }\n",
           "scripts/a.ts": "// see docs/meta/glosses.md#nope\nexport const A = 1;\n"
         }
       },
@@ -24,12 +24,11 @@
             "--",
             "src",
             "scripts",
-            "runner",
             "docs"
           ],
           "ok": true,
-          "out": ".runner/node_modules/story-runner/src/b.ts\u0000scripts/a.ts\u0000",
-          "tree": "b9ad323c2b8f319a"
+          "out": "scripts/a.ts\u0000",
+          "tree": "10fc7c812ff76878"
         },
         {
           "runner": "gitRaw",
@@ -45,7 +44,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "b9ad323c2b8f319a"
+          "tree": "10fc7c812ff76878"
         },
         {
           "runner": "gitRaw",
@@ -58,8 +57,8 @@
             "--exclude-standard"
           ],
           "ok": true,
-          "out": "package.json\u0000runner/src/b.ts\u0000scripts/a.ts\u0000",
-          "tree": "b9ad323c2b8f319a"
+          "out": ".runner/node_modules/story-runner/src/b.ts\u0000package.json\u0000scripts/a.ts\u0000",
+          "tree": "10fc7c812ff76878"
         }
       ]
     }

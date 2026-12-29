@@ -9,6 +9,9 @@ import { fileURLToPath } from "node:url";
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { runsPrettier } from "./deny-prettier.mjs";
 
+/** How Claude Code starts a hook: node loads the TypeScript of the installed runner only through it. */
+const LAUNCHER = join(import.meta.dirname, "../../.runner/hook.mjs");
+
 // Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
 
@@ -63,7 +66,7 @@ describe("deny-prettier", () => {
     try {
       const command = "npx prettier --write src/a.ts";
       const input = JSON.stringify({ tool_input: { command }, session_id: "s1" });
-      const out = execFileSync("node", [hook], { input, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: log } });
+      const out = execFileSync("node", [LAUNCHER, hook], { input, encoding: "utf8", env: { ...process.env, HOOK_FIRE_LOG: log } });
       assert.equal(JSON.parse(out).hookSpecificOutput.permissionDecision, "deny");
       const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
       assert.deepEqual(lines.map((l) => [l.hook, l.kind, l.session]), [["deny-prettier", "deny", "s1"]]);

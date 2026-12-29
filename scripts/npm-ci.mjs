@@ -9,7 +9,7 @@
 // npm's environment. It exits with npm's exit code, or 1 when npm did not start.
 import { spawnSync } from "node:child_process";
 
-import { holdHeavyLock } from "../.runner/node_modules/story-runner/src/exports/plain.mjs";
+import { holdHeavyLock } from "../.runner/node_modules/story-runner/src/exports/plain-locks.mjs";
 
 await holdHeavyLock(process.cwd());
 

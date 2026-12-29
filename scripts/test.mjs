@@ -33,7 +33,8 @@ import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
-import { fullRunRefusal, guardJob, holdHeavyLock, holdTestSlot } from "../.runner/node_modules/story-runner/src/exports/plain.mjs";
+import { fullRunRefusal } from "../.runner/node_modules/story-runner/src/exports/plain.mjs";
+import { guardJob, holdHeavyLock, holdTestSlot } from "../.runner/node_modules/story-runner/src/exports/plain-locks.mjs";
 import { DROPPED_ENV, TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
 import { keepFailedLog } from "./lib/failed-log.ts";
 import { crashFilesLine, namesReporter, shardLine } from "./lib/test-shard-line.ts";
