@@ -1,11 +1,11 @@
 # Handoff: runner-changes-anywhere
 
-**Status:** IN PROGRESS, 2026-12-29, phase 5 done: C6 and C7. Parked on the push of the runner's part.
+**Status:** IN PROGRESS, 2026-12-29, the rest of phase 5: C8 is built and checked. Parked on its push, which Claude Code's auto mode denied.
 **Landable cut:** C7: D1, D2a, D2b, D3, D4, D5, D6, D7, D8, D9, D10 and D11 hold through it; its commits are in the runner's clone and not pushed.
 
 Two repositories. **The runner's part** is on the branch `ageben/runner-changes-anywhere` of the runner's clone, in the worktree `/home/node/.local/state/story-runner/worktrees/ageben-runner-changes-anywhere` (called **W** below; paths that start with `src/`, `docs/`, `agents/` or `samples/` are W's where this page says *in W*). **The project's part** is on this branch. Never edit the installed copy in `.runner/node_modules/`.
 
-Work in W with `( cd W && … )`. Its checks: `npm run -s typecheck` (9 s), `npm test -- src/FILE.test.ts` (1 s for a small one, 35 s for the sample of a runner's story), `npm run -s lint` (19 s), and all tests with `npm test` (about 2 min, 2,725 pass at C6). `npm run check` is the three in one (2 min 20 s). `npm run record-git -- --all --check` (about 1 min) names each recording of Git that no longer holds. At each phase's end, write `git -C W bundle create <this checkout>/tmp/state/story-runner.bundle origin/main..ageben/runner-changes-anywhere`: W is in the container's own layer, so a rebuild of the container would lose its commits. That holds until the push: the volume of C7, once mounted, hides the folder as it is now.
+Work in W with `( cd W && … )`. Its checks: `npm run -s typecheck` (9 s), `npm test -- src/FILE.test.ts` (1 s for a small one, 35 s for the sample of a runner's story), `npm run -s lint` (19 s), and all tests with `npm test` (about 2 min, 2,728 pass at C8). `npm run check` is the three in one (2 min 20 s). `npm run record-git -- --all --check` (about 1 min) names each recording of Git that no longer holds. At each phase's end, write `git -C W bundle create <this checkout>/tmp/state/story-runner.bundle origin/main..ageben/runner-changes-anywhere`: W is in the container's own layer, so a rebuild of the container would lose its commits. That holds until the push: the volume of C7, once mounted, hides the folder as it is now.
 
 ## Work map
 
@@ -20,8 +20,8 @@ Work in W with `( cd W && … )`. Its checks: `npm run -s typecheck` (9 s), `npm
 - D9 (a refused push stops the story and keeps its work): C4, done.
 - D10 (a new setting has a default; an older settings file is kept in a test): C5, done.
 - D11 (optimizations and the ledger, between the two repositories): C6, done.
-- D12 (a real change landed this way: the follow-up on a landing that failed after its merge): C8, waits for the user's decision on the push.
-- D13 (`npm run verify -- --changed` passes): C8.
+- D12 (a real change landed this way: the follow-up on a landing that failed after its merge): C8, built and checked; it holds once the runner's `main` has it.
+- D13 (`npm run verify -- --changed` passes): C8, met by the full `verify` of the phase that lands the story. `verify -- --since main` passes now.
 
 Clusters, each with its size by `outline --cluster`:
 
@@ -32,9 +32,9 @@ Clusters, each with its size by `outline --cluster`:
 - C5 (D6, D8, D10), done: landable.
 - C6 (D11), done: landable.
 - C7 (D2b), done: landable.
-- C8 (D12, D13), about 40k: landable.
+- C8 (D12, D13): not landable (the follow-up is out of the list, and its fix is not on the runner's `main` yet).
 
-Forecast: 5 phases (C1 with the map; C2 and C3; C4; C5; C6, C7 and what is now C8). C8 makes it 6. Project files the story changes: `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`, `docs/meta/code-layout.md`, `docs/meta/optimization-ledger.md`, `docs/meta/procedures/`, `docs/backlog/follow-ups.md`, `AGENTS.md`, `package.json`.
+Project files the story changes: `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`, `docs/meta/code-layout.md`, `docs/meta/optimization-ledger.md`, `docs/meta/procedures/`, `docs/backlog/follow-ups.md`, `AGENTS.md`, `package.json`.
 
 ## Done items that hold
 
@@ -51,33 +51,33 @@ Forecast: 5 phases (C1 with the map; C2 and C3; C4; C5; C6, C7 and what is now C
 
 ## Closed files
 
-In this checkout: `docs/meta/optimization-ledger.md`, `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`, `docs/meta/code-layout.md`. In W, without backticks since the handoff check looks each path up in this checkout:
+In this checkout: `package.json`, `docs/backlog/follow-ups.md`, `docs/meta/optimization-ledger.md`, `.devcontainer/devcontainer.json`, `.devcontainer/post-create.sh`, `docs/meta/code-layout.md`. In W, without backticks since the handoff check looks each path up in this checkout:
 
 - under src/lib: runner-clone.ts, machine-folder.ts, runner-worktree.ts, own-install.ts, own-install-mark.ts, runner-story.ts, rehearsal.ts, backlog-store-rehearsal.ts, backlog-files.ts, seed-worktree.ts, runner-landing.ts, story-states.json, story-states.ts, backlog-schemas.ts, backlog-commands.ts, backlog-store.ts, backlog-doctor.ts, run-queue-places.test.ts, git-scenes/run-story-land.ts, run-queue-phases.ts, runner-update.ts, run-queue-world.ts, git-scenes/run-queue-merge.ts, own-project.mjs, sample-project.ts, project-settings.ts, kept-settings, with their tests
 - under src/hooks: deny-installed-runner.mjs, shell-writes.mjs, bash.mjs, bash-denials.mjs, with their tests; and hooks.json
 - src/rehearse.ts, src/conduct.ts, src/backlog.ts, src/test.mjs, src/record.mjs, src/sample-runner-story.test.ts, samples/rehearsal, samples/claude.mjs, samples/shell
 - under src/lints: projects.ts, run.ts, pages.ts, with their tests
+- run-story-land.ts, backlog-schemas.ts and git-scenes/run-story-land.ts under src/lib, src/fold-run-state.ts, with their tests; docs/cloud-runs.md
 - src/optimize.ts, src/optimization-ledger.ts, src/lib/optimize-runner.ts, src/lib/runner-ledger.ts, with their tests; docs/optimizations.md, docs/optimization-ledger.md, docs/project-settings.md, docs/changing-the-runner.md; agents/retro.md, agents/optimization-applier.md
 
 ## Clusters left
 
-1. C8 (D12, D13). The follow-up's fix in W, in `run-story-land.ts` under src/lib, with its tests, then the landings and the story's close.
-   - **The fault.** `land` (191 to 216) takes a landing step already recorded, or a branch whose tip `main` holds, for the whole of `merged`, and goes on to `finishLanding` (279 to 317). When the merge itself stopped after Git's merge, at the fold of the run state, the story is still `finishing` with its stop, and its worktree and branch are there. The second landing has to fold, remove the worktree and the branch, and record the story `done` before it goes on. `mergeClaim` and `mergeBranch` further down the file run the runner's `merge`, whose steps after the fast-forward are resumable through its journal (`past` in `run-queue-phases.ts`), so look first at going through them again while the store does not say `done` (`mainSaysDone`, 219). A test covers it, in a worktree with no `tmp/state`.
-   - `docs/backlog/follow-ups.md` line 244 is that follow-up: take it out with the fix.
-   - `package.json` here gets `"rehearse": ".runner/node_modules/.bin/story-runner rehearse"` beside `procedure`, which works from the update on. See that no lint refuses a command the pinned version lacks; if one does, leave the script to the user with the update.
-   - Then the runner's landing as the user decided below, and the story's close (`land-story`).
+1. C8 (D12, D13), what is left of it. Its code is done and closed. No file is left to edit but this handoff.
+   - **The push.** The commit `87a1fefbc294d8aa6b3adeb6edd076770e413d5d` in W passed `npm ci` and `npm run check` on the newest `origin/main` (`eeeef65`). Go by the user's answer below. Afterwards `git -C /home/node/.local/state/story-runner/worktrees/ageben-runner-changes-anywhere fetch origin`, then `git -C /home/node/.local/state/story-runner/worktrees/ageben-runner-changes-anywhere merge-base --is-ancestor 87a1fefbc294d8aa6b3adeb6edd076770e413d5d origin/main` shows that it landed.
+   - **When `origin/main` moved before the push,** the push is refused: rebase W onto it, run `npm ci` and `npm run check` there, and the new tip is the commit to push. Never force it.
+   - **The close** (`land-story`), once `origin/main` holds the commit: the full `verify`, then the last commit removes this handoff and the folder `docs/plans/run-state/runner-changes-anywhere/`. The report names the update for the user, after the merge: `npm run update -- 87a1fefbc294d8aa6b3adeb6edd076770e413d5d` (or the new tip).
 
 ## Open files
 
-None of this checkout's. In W, without backticks as above, each with what is left:
-
-- run-story-land.ts under src/lib: C8's fix
+None.
 
 ## Facts
 
 - The pinned runner's `storyFileSchema` is a strict object, so a story file with `target` on `main` breaks the backlog of a project still on the version before. This story's own file therefore gets no `target`, and no story here may have one before the update. So the runner's part lands by hand, in the order of the landing: fetch, rebase W onto `origin/main`, `npm ci`, `npm run check`, push. Who does it is the decision below.
 - C4 raised the store's version from 18 to 19, for the journal's new step. The update upgrades the store, which it does only with no story under way, so it comes after this story's merge: `npm run update -- <the landed commit>`.
-- The project's part changes no `src/` and no `data/`. C8 is the last cluster, so it needs no start baseline.
+- The project's part changes no `src/` and no `data/`, so the phase that closes needs no start baseline.
+- `npm run rehearse` is in `package.json`. The pinned runner has no such command, so it works from the update on; no lint refuses it.
+- The bundle `tmp/state/story-runner.bundle` holds W's commits up to the tip above.
 - `machineLimits` (`src/lib/machine-folder.ts`) throws on a name it does not know in `limits.json`, so a new key there would break each project on an older version that shares the folder.
 - An update asked for while a story is under way waits for every one of them (`askUpdate`, made by `updateAtReload`), this story included.
 - The project's ledger fails its own `--check` on 45 old entries whose commits Git no longer has, as it did before this story. The highest id on the page is lower than the last one taken, so its intro names the next: OPT-301.
@@ -96,7 +96,9 @@ None of this checkout's. In W, without backticks as above, each with what is lef
 
 ## Decisions settled
 
-- **What may push** (corrected in phase 5): phases 1 to 4 settled as autonomous that the last phase's owner pushes. No owner may settle that: the phase owner's file says that it never fetches, rebases or pushes. It is the user's, below.
+- **Who pushes this story's change of the runner** (the user's, 2026-12-29): the owner of the next phase, for this story only, once and never forced, after a fetch, a rebase and `npm run check`. All but the push is done: Claude Code's auto mode denied that command, so nothing was pushed, and it was not tried another way.
+- **When a landing's merge is over** (autonomous): once the store says `done`, no longer when Git's `main` holds the branch's tip. Until then a landing run again goes through the runner's own merge, whose journal takes it on from the fold or the clean-up.
+- **A worktree with no `tmp/state`** (autonomous): its fold passes and brings what there is, since nothing of a run is lost with it. It failed before, which stopped each further try of the landing at the same place. A folder that is not there is still refused.
 - **Where the clone's setting is** (autonomous, following the design): a file of its own in the machine's folder, since the setting is the machine's and an unknown key in `limits.json` breaks older versions.
 - **The dev container** (autonomous, following the design): one named volume, mounted at the machine's folder, holds the setting, the clone and a login file that Git uses for the runner's repository only. `post-create.sh` makes the clone when it is missing. The user rebuilds the container and gives the token once; no phase copies the present one.
 - **What a rehearsal costs** (autonomous, following the design): nothing. Its agent is the samples' stand-in, first on the `PATH`, and the copy of the store has no runner settings, so it starts no cloud run. The scratch clone has no remote, so it can't push.
@@ -112,9 +114,9 @@ None of this checkout's. In W, without backticks as above, each with what is lef
 
 ## Decisions for the user
 
-1. **Who pushes this story's change of the runner.** The Done item D12 needs the change to be on the runner's `main`. The runner that lands such changes is what this story builds, and the pinned one can't, so this first time it is done by hand. The phase owner's file forbids an owner to fetch, rebase or push, while `docs/meta/code-layout.md#runner-edge` says that a story which changes the runner pushes it before the update, and names nobody.
-   - (a) The owner of the next phase does it, for this story only: it fetches and rebases in the runner's worktree, runs `npm run check`, and pushes the branch to the runner's `main` once, never forced.
-   - (b) The user pushes. The next phase ends with the branch checked and the commands written out, and the story waits for the push before it closes.
+1. **How the checked change gets onto the runner's `main`.** You chose that the phase owner pushes it. Claude Code's auto mode denied the owner's push as an unwanted action, and an owner may not get round that. The change is rebased, checked and committed, and only the push is left. It would move `main` of `https://github.com/humblevladimirthegreat/story-runner` from `eeeef65` to `87a1fef`, nine commits further, not forced.
+   - (a) You push it yourself in a terminal, with `git -C /home/node/.local/state/story-runner/worktrees/ageben-runner-changes-anywhere push origin 87a1fefbc294d8aa6b3adeb6edd076770e413d5d:refs/heads/main`. The next phase sees that it is there and closes the story.
+   - (b) You add a permission rule to your Claude Code settings that allows that one command, and the next phase runs it.
 
    **Class:** blocking, Process.
-   **Recommendation (medium):** (a). It is what `code-layout.md` describes, the landing's own order guards it, and a refused push stops the story with its work kept. (b) costs one more park and is right if no agent should write to that repository's `main` by hand.
+   **Recommendation (medium):** (a). It is one command, and no agent's permissions change for a push that this story needs only once.
