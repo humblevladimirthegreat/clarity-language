@@ -5,7 +5,7 @@
     "solver-unread-sentences-2026-12-28"
   ],
   "related": [],
-  "effort": "high",
+  "effort": "xhigh",
   "size": 2,
   "defer_until": null,
   "cloud": true,
@@ -18,6 +18,8 @@
 }
 ---
 Settles what words of evidence, plans, sakes, hinges and viewpoint allow and claim, where a page and an engine differ or no page speaks.
+
+**Why `xhigh`:** the refused forms change rows with their parser, pages and `unassigned-reserved.md`, and five lines of decision 1 change what the solver concludes.
 
 *Its ideas are quoted as they were found: phase 1 [checks each one](../../../.runner/node_modules/story-runner/docs/conducting.md#check-items) before its work map.*
 
