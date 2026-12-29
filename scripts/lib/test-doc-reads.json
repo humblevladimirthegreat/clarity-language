@@ -658,9 +658,10 @@
     "tracked": true
   },
   "runner/src/lib/backlog-sizes.test.ts": {
-    "hash": "cc8bb41aedf0",
+    "hash": "f43145ca29c0",
     "reads": [
-      "package.json",
+      ".runner/project-added.json",
+      ".runner/project.json",
       "runner/src/lib/backlog-store-version.json",
       "tsconfig.json"
     ],
@@ -2108,9 +2109,10 @@
     "tracked": true
   },
   "runner/src/lib/token-report-clusters.test.ts": {
-    "hash": "4eea862c36de",
+    "hash": "8f6b486a1ee1",
     "reads": [
-      "package.json",
+      ".runner/project-added.json",
+      ".runner/project.json",
       "runner/src/lib/backlog-store-version.json",
       "runner/src/lib/git-answers/token-report-clusters.json",
       "tsconfig.json"
@@ -2136,7 +2138,7 @@
     "tracked": true
   },
   "runner/src/lib/token-report-parse.test.ts": {
-    "hash": "1e7e48f74277",
+    "hash": "fb7792da35db",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",
@@ -2166,7 +2168,7 @@
     "tracked": true
   },
   "runner/src/lib/token-report-story.test.ts": {
-    "hash": "84325fb1cfd4",
+    "hash": "711be5054655",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",
@@ -2177,7 +2179,7 @@
     "tracked": true
   },
   "runner/src/lib/token-report.test.ts": {
-    "hash": "ebf68358b5ba",
+    "hash": "7300c2b58226",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",
@@ -2378,7 +2380,7 @@
     "tracked": true
   },
   "runner/src/run-queue.test.ts": {
-    "hash": "fb017b638484",
+    "hash": "a22df2a1d110",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",

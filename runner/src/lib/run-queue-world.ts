@@ -33,6 +33,7 @@ import { DRIVER_EXIT } from "./launch-requests.ts";
 import { OWN_STORE_VERSION, STORE_VERSION_FILE } from "./run-queue-reload.ts";
 import { type QueueSettings, type RunLimits, type RunnerSettings, type StandingKeys, NO_RUN_KEYS } from "./run-queue-settings.ts";
 import { sendSettings, storedSettings } from "./runner-settings-store.ts";
+import { LAST_HEADING } from "./retro-view-end.ts";
 import { type Life, saveParts, storyOf as storyOfRun, type StoryRun } from "./run-queue-life.ts";
 import { runOf, sendCommand } from "./run-queue-store.ts";
 import type { RunnerOutcome } from "./run-story-launch.ts";
@@ -200,7 +201,7 @@ export type World = {
   captured: string[];
   /**
    * Answers a captured process before the default, which exits 0 with the stdout `output of <command args…>` and a
-   * newline; null to fall through.
+   * newline, a token report's with the heading of its last section after it; null to fall through.
    */
   captureHook: ((cwd: string, command: string, args: string[]) => { code: number | null; stdout: string; stderr: string } | null) | null;
   pauses: number[];
@@ -720,7 +721,8 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
     },
     capture: async (cwd, command, args) => {
       w.captured.push([cwd, command, ...args].join(" "));
-      return w.captureHook?.(cwd, command, args) ?? { code: 0, stdout: `output of ${[command, ...args].join(" ")}\n`, stderr: "" };
+      const report = args.includes("token-report") ? `\n${LAST_HEADING}\n` : "";
+      return w.captureHook?.(cwd, command, args) ?? { code: 0, stdout: `output of ${[command, ...args].join(" ")}\n${report}`, stderr: "" };
     },
     pause: (ms) => w.pauses.push(ms),
     tick: (ms) => {

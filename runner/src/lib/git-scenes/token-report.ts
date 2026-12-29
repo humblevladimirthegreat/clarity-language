@@ -256,7 +256,8 @@ export const SCENES = defineScenes("token-report", {
    * Story `drive`, done, whose phase owner `aowner01` ran as a subagent of driver session `d1000000-1` (the session
    * transport), its transcript under the driver's `subagents/` with that of its worker `aleaf01` and of another
    * launch's `aother01`; the fire log holds
-   * a fire of the worker's and one of the driver's own: `--story drive`, then with `--retro`.
+   * a fire of the worker's and one of the driver's own: `--story drive`, then with `--retro`, then with
+   * `--gaps 1` and `--agent` naming the owner by its id, by its role, and naming nobody.
    */
   driver: {
     repo: {},
@@ -278,7 +279,14 @@ export const SCENES = defineScenes("token-report", {
       });
       const env = { TOKEN_REPORT_PROJECTS: projects, HOOK_FIRE_LOG: join(c.root, "tmp", "fires.jsonl") };
       try {
-        return { story: await report(["--story", "drive"], c.root, env, c), retro: await report(["--story", "drive", "--retro"], c.root, env, c) };
+        const drive = (...more: string[]) => report(["--story", "drive", ...more], c.root, env, c);
+        return {
+          story: await drive(),
+          retro: await drive("--retro"),
+          byId: await drive("--gaps", "1", "--agent", "aowner"),
+          byRole: await drive("--gaps", "1", "--agent", "phase-owner"),
+          nobody: await drive("--gaps", "1", "--agent", "aother01"),
+        };
       } finally {
         forgetStore(c.root);
       }

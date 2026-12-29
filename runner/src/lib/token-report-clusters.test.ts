@@ -94,6 +94,14 @@ describe("cluster growth", () => {
     assert.equal(unnamed.edges?.start.calls, 1);
   });
 
+  it("passes over a command that names another story's cluster in a session whose story is known, and reads its own commit past one", () => {
+    const test = `cat > a.test.ts <<'EOF'\ngit commit -m "story C1: a"\nEOF`;
+    const calls = [bash(9000, "ls"), commit(12000, "own C1: a"), bash(13000, test), commit(15000, "own C2: b")];
+    const spans = (all: ToolCallRow[]) => sessionGrowth({ ...owner(all), story: "own" }, textAt, ROOT).spans.map((s) => [s.clusters, s.calls]);
+    assert.deepEqual(spans(calls), [[["C1"], 2], [["C2"], 2]]);
+    assert.deepEqual(spans([...calls.slice(0, 3), bash(15000, `${test}\ngit commit -m "own C2: b"`)]), [[["C1"], 2], [["C2"], 2]]);
+  });
+
   it("finds a commit a script made by its time, and leaves another story's commit alone", () => {
     const at = (second: number): number => Date.parse("2026-12-10T10:00:00Z") + second * 1000;
     const ran = (row: ToolCallRow, from: number, to: number): ToolCallRow => ({ ...row, ran: { from: at(from), to: at(to) } });

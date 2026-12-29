@@ -37,19 +37,22 @@ export type TextAt = (file: string, commit: ToolCallRow) => string | null;
  * `<story> C2: …`, `<story> C2, C3: …` or `<story> C2+C3: …` in a commit message, at a line start or after a quote; a
  * few words may stand between the ids and the colon (`<story> C6a, C6b code: …`).
  */
-const CLUSTER_SUBJECT = /(?:^|[\s"'(])([a-z0-9][\w.-]*) (C\d+[a-z]?(?:(?:, ?| ?\+ ?| and | & )C\d+[a-z]?)*)(?: [^:\n"'`]{1,30})?:/m;
+const CLUSTER_SUBJECT = /(?:^|[\s"'(])([a-z0-9][\w.-]*) (C\d+[a-z]?(?:(?:, ?| ?\+ ?| and | & )C\d+[a-z]?)*)(?: [^:\n"'`]{1,30})?:/gm;
 const EDITS = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit"]);
 const OUTLINE_CLUSTER = /\boutline\b[^\n|;&]*--cluster\b/;
 const byId = (a: string, b: string): number => a.localeCompare(b, "en", { numeric: true });
 
-/** The story and clusters a `git commit` command's message names; null for any other command, or a message naming no cluster. */
-export function commitClusters(command: string): { story: string; clusters: string[] } | null {
-  return COMMIT.test(command) ? namedClusters(command) : null;
+/**
+ * The story and clusters a `git commit` command's message names; null for any other command, or a message naming no
+ * cluster. With `story` known, only its own count: a command may hold another's in a test it writes.
+ */
+export function commitClusters(command: string, story: string | null = null): { story: string; clusters: string[] } | null {
+  return COMMIT.test(command) ? namedClusters(command, story) : null;
 }
 
-/** The story and clusters `text`, a commit's subject or a command that holds one, names; null when it names no cluster. */
-function namedClusters(text: string): { story: string; clusters: string[] } | null {
-  const m = CLUSTER_SUBJECT.exec(text);
+/** The story and clusters `text`, a commit's subject or a command that holds one, names first, those of `story` when it is given; null when it names none. */
+function namedClusters(text: string, story: string | null = null): { story: string; clusters: string[] } | null {
+  const m = [...text.matchAll(CLUSTER_SUBJECT)].find((found) => story === null || found[1] === story);
   return m ? { story: m[1]!, clusters: [...new Set(m[2]!.match(/C\d+[a-z]?/g)!)] } : null;
 }
 
@@ -167,7 +170,7 @@ export function sessionGrowth(s: GrowthSession, textAt: TextAt, mainRoot: string
   const own = story === null ? [] : commits.filter((c) => c.subject.startsWith(`${story}:`) || namedClusters(c.subject)?.story === story);
   calls.forEach((c, i) => {
     const cmd = commandOf(c);
-    const inCommand = cmd === null ? null : commitClusters(cmd);
+    const inCommand = cmd === null ? null : commitClusters(cmd, s.story);
     for (const named of inCommand ? [inCommand] : madeDuring(c, own).flatMap((made) => namedClusters(made.subject) ?? [])) {
       story ??= named.story;
       for (const id of named.clusters) lastOf.set(id, i);

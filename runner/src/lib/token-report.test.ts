@@ -236,7 +236,7 @@ describe("token-report --story and --retro", () => {
 });
 
 describe("token-report --story under the session transport", () => {
-  let driver: { story: Report; retro: Report };
+  let driver: Record<"story" | "retro" | "byId" | "byRole" | "nobody", Report>;
   before(async () => {
     driver = (await replayAsync(SCENES, "driver")).result;
   });
@@ -246,6 +246,14 @@ describe("token-report --story under the session transport", () => {
     assert.match(out, /^Token report for story drive\n1 sessions, 1 subagents/);
     assert.match(out, /\n {2}aowner01 phase-owner 1: \$\? \(recorded \$1\.00\) · 4k weighted · 9 min · exit 0 · owner model \? · effort \?\n {4}under it: worker \$\?\n/);
     assert.doesNotMatch(out, /No transcript|no transcript|ls other/);
+  });
+
+  it("--agent picks the story's phase owner by its id or its role, with the agents it started, and no other launch's", () => {
+    for (const out of [ok(driver.byId), ok(driver.byRole)]) {
+      assert.match(out, /\n1 sessions, 1 subagents/);
+      assert.match(out, /\n## Gaps over 1 min between calls/);
+    }
+    assert.match(ok(driver.nobody), /^No transcript of story drive matches --agent aother01/);
   });
 
   it("--retro counts the hook fires of the agents under it, not the driver's own", () => {
