@@ -109,3 +109,5 @@ holds(owuro(z(alazu))) :- on("t:0.3").
 fired("t:0.3",owuro(z(alazu))) :- on("t:0.3").
 mark("t:0.3",present) :- on("t:0.3").
 fired("t:0.3",mark("t:0.3",present)) :- on("t:0.3").
+mark("t:0.3",by("live")) :- on("t:0.3").
+fired("t:0.3",mark("t:0.3",by("live"))) :- on("t:0.3").

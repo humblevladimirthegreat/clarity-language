@@ -9,9 +9,8 @@ import { wrapText, type Ctx, type Frames, type SayWrap, type Why, type Wrap } fr
 import { readingFrames } from "./translate-frames.js";
 import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames, seamVowelOf } from "./translate-helpers.js";
 import { evenIf } from "./translate-although.js";
-import { markRows } from "./translate-marks.js";
+import { hostedFact, markRows, unclaimedNow } from "./translate-marks.js";
 import { condition, namedObstacle, nounCondition, pool, secondClause } from "./translate-conditions.js";
-import { detailNumber } from "./value.js";
 import { noteKind, thingKind } from "./translate-numeric.js";
 import { pairException, pairFrame } from "./translate-pairs.js";
 import { bareCtx } from "./translate-members.js";
@@ -238,7 +237,11 @@ export function wrapOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ct
     return facts && facts !== true ? facts : { kind: "intention", name: wish };
   }
   const by = holderOver(tr, reading, frames, ctx);
-  if (!by) return inner;
+  if (!by) {
+    const now = inner || !only(frames, []) ? undefined : unclaimedNow(tr, reading.claim, ctx);
+    if (now) tr.holders.set(now, "a snapshot nobody claims");
+    return now ? { kind: "view", holder: now } : inner;
+  }
   if ("reason" in by) return by;
   const left = heldChannel(tr, frames, by.channel, ctx);
   if (left) return left;
@@ -322,22 +325,11 @@ export function alsoSays(tr: Translator, reading: Reading, frames: Frames, ctx: 
  * list, a clause, an offset noun with more than its count). Grounds after `blarl` are `groundsOf`'s.
  */
 export function channelFacts(tr: Translator, channel: Frame, ctx: Ctx): true | Why | undefined {
-  const hosted = channel.hosted;
-  if (!hosted) return undefined;
-  const bad = { construction: channel.construction, key: channel.key, reason: "noRow" };
-  const offset = hosted.kind === "thing" ? hosted.details.find((d) => d.kind === "amount") : undefined;
-  const amount = offset ? detailNumber(offset) : undefined;
-  let fact: { when: "source"; S: string } | { when: "at"; When: string };
-  // A label in the offset's place, a date (`bl_#22,7`) or a digitless offset (`blral`, some time after now), is its value.
-  if (hosted.kind === "number") fact = { when: "at", When: tr.value(hosted.word) };
-  else if (offset) {
-    if (!amount || hosted.kind !== "thing" || hosted.details.length !== 1) return bad;
-    fact = { when: "at", When: `rel(${name(hosted.root)},${tr.value(amount)})` };
-    tr.write(offset);
-  } else if (hosted.kind === "thing" || hosted.kind === "pronoun" || hosted.kind === "listener" || hosted.kind === "speaker" || hosted.kind === "we") {
-    fact = { when: "source", S: tr.term(hosted, frontText(HOSTED), { ...ctx, asserted: false }) };
-  } else return bad;
-  const { when, ...values } = fact;
+  const said = hostedFact(tr, channel, (t) => tr.term(t, frontText(HOSTED), { ...ctx, asserted: false }));
+  if (!said) return undefined;
+  if (said === "noRow") return { construction: channel.construction, key: channel.key, reason: "noRow" };
+  if (said.offset) tr.write(said.offset);
+  const { when, ...values } = said.fact;
   for (const r of filledRules(93, { when, values: { Id: ctx.id, ...values } })) tr.rule(ctx, r.head, r.body, r.kind);
   return true;
 }

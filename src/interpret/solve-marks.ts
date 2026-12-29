@@ -35,11 +35,14 @@ export function sourcesOf(model: Model, translation: Sources, held: string, term
   return [first, ...first.also.filter(({ reading }) => by.has(reading))];
 }
 
-/** Whether a mark concerns what an atom says: a person with their people (`with(P)`) only an atom about that person, so of two joined claims the other asks nothing of it; any other mark every atom. */
+/** Whether a mark concerns what an atom says: a person with their people (`with(R, P)`) only an atom about that person, so of two joined claims the other asks nothing of it; any other mark every atom. */
 const concerns = (mark: string, atom: string): boolean => {
-  const person = /^with\((.*)\)$/.exec(mark)?.[1];
+  const person = /^with\(\w+,(.*)\)$/.exec(mark)?.[1];
   return person === undefined || atom.includes(person);
 };
+
+/** Whether a held atom denies something, inside a view too (`view(H, neg(T))`). */
+const denies = (atom: string): boolean => negOf(atom) !== undefined || (atom.startsWith("view(") && atom.includes(",neg("));
 
 /**
  * One part's answers with what the question asks beside its claim: a *yes* from a reading that carries it all, and a
@@ -73,6 +76,6 @@ export function marked<Hits extends { yes: string[]; by: string[]; no: string[] 
     ...hits,
     yes: hits.yes.filter((atom) => from(atom).some(carries(all, atom))),
     by: hits.by.filter(carries(all)),
-    no: added.length ? hits.no.filter((atom) => !apart(atom) && (negOf(atom) !== undefined || from(atom).some(carries(added, atom)))) : hits.no,
+    no: added.length ? hits.no.filter((atom) => !apart(atom) && (denies(atom) || from(atom).some(carries(added, atom)))) : hits.no,
   };
 }

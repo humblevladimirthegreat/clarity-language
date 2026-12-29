@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { buildLog } from "./log.js";
+import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
 import { clashes, fill } from "./solve.js";
 import { follows } from "./solve-questions.js";
@@ -29,12 +29,48 @@ describe("marks: a question with the word asks for it too", () => {
     assert.deepEqual(await who("zazozon vezuyol dalazun."), []);
   });
   it("LIVE is present and MEMORY past (knowing.md#live-vs-memory)", async () => {
-    await check("zazozon thevum vowurol.", { "zazozon thugem vowurol.": "unknown", "zazozon vowurol.": "yes", "zazozon thevul vowurol.": "yes" });
-    await check("zazozon thubom vowurol.", { "zazozon thevum vowurol.": "unknown", "zazozon thebam vowurol.": "yes" });
+    await check("zazozon thevum vowurol.", { "zazozon thugem vowurol.": "unknown", "zazozon vowurol.": "yes" });
+    await check("zazozon thubom vowurol.", { "zazozon thevum vowurol.": "unknown" });
     await check("zazozon zalazun zal thevum vowurol.", { "zazozon thevum vowurol.": "yes", "zazozon thugem vowurol.": "unknown" });
     // A bare sentence keeps the channel before it, and a holder's channel has a time as yours has.
     await check("zazozon thevum vowurol. zalazun vozuyel.", { "zalazun thevum vozuyel.": "yes", "zalazun thugem vozuyel.": "unknown" });
     await check("zazozon thevumalazun vowurol.", { "zazozon thevumalazun vowurol.": "yes", "zazozon thugemalazun vowurol.": "unknown" });
+  });
+
+  it("a channel says which one it is, how strong the evidence is, and whom or when it names", async () => {
+    // evidentiality.md#evidentiality: "each one says what your claim rests on".
+    await check("zazozon thebam vowurol.", { "zazozon vowurol.": "yes", "zazozon thanam vowurol.": "unknown", "zazozon thebal vowurol.": "unknown", "zazozon thebar vowurol.": "unknown" });
+    await check("zazozon vowurol.", { "zazozon thebam vowurol.": "unknown" });
+    await check("zahelan thevum vagamul.", { "zahelan thevul vagamul.": "unknown", "zahelan thevur vagamul.": "unknown", "zahelan thevum vagamul.": "yes" });
+    await check("zalazun thebam blazozon vowurol. zalazun vehohel.", { "zalazun thebam blahelan vowurol.": "unknown", "zalazun thebam vowurol.": "yes", "zalazun thebam blazozon vehohel.": "yes", "zalazun thebam blahelan vehohel.": "unknown" });
+    await check("zalazun thebam blugorum grugel vowurol.", { "zalazun thebam blugorum gragel vowurol.": "unknown", "zalazun thebam blugorum grugel vowurol.": "yes" });
+    await check("zalazun thebam blazozon vowurol vul.", { "zalazun thebam blahelan vowurol.": "no" });
+    // On LIVE an offset only repeats *now* (dated-channel.md#now).
+    await check("zalazun thugem vowurol.", { "zalazun thugem blugorum gramol vowurol.": "yes" });
+  });
+
+  it("the date of a plan or a want, and how far a plan or a scene goes, are asked for too", async () => {
+    await check("zuwen thagom blazurom gragel vowurol.", { "zuwen thagom blazurom grabal vowurol.": "unknown", "zuwen thagom blazurom gragel vowurol.": "yes" });
+    await check("zazozon thalom bl_#22,7 vowurol.", { "zazozon thalom bl_#23,7 vowurol.": "unknown", "zazozon thalom bl_#22,7 vowurol.": "yes", "zazozon thalom vowurol.": "yes" });
+    // intention.md: `-m` is the steps, a level of its own.
+    await check("zuwen thagor vowurol.", { "zuwen thagom vowurol.": "unknown", "zuwen thagor vowurol.": "yes" });
+    const scene = read("zalazun theyum vowurol.");
+    for (const [asked, right] of [["zalazun theyul vowurol.", "unknown"], ["zalazun theyum vowurol.", "yes"]] as const)
+      assert.equal((await follows(scene, readQuestion(scene, asked, tables, { speaker: "a" })[0]!, { lexicon: tables })).verdict, right, asked);
+  });
+
+  it("a person has their people in the role that says so (plurality.md#associative)", async () => {
+    await check("zazozon dazozonx vayebel.", { "zazozonx dazozonx vayebel.": "unknown", "zazozon dazozonx vayebel.": "yes" });
+    await check("zazozon vazozonx.", { "zazozonx vazozonx.": "unknown" });
+  });
+
+  it("a claim measured from a snapshot nobody claims is no claim of now (as-of.md#as-of)", async () => {
+    assert.equal(await clashed("zazozon hunom bl_#22,7 vehohel. zazozon vehohel vul."), false);
+    assert.equal(await clashed("zazozon hunom bl_#22,7 vehohel. zazozon hunom bl_#22,7 vehohel vul."), true);
+    assert.equal(await clashed("zazozon henam bl_#22,7 vehohel. zazozon vehohel vul."), true);
+    await check("zazozon hunom bl_#22,7 vehohel. zazozon vehohel vul.", { "zazozon vehohel.": "no", "zazozon hunom bl_#22,7 vehohel.": "yes", "zazozon hunom bl_#23,7 vehohel.": "unknown" });
+    // No rule about sitting takes it.
+    await check("zazozon hunom bl_#22,7 vehohel. zalazun vowurol thohem blarl zazozon vehohel.", { "zalazun vowurol.": "unknown" });
   });
 
   it("a claim of one time and a denial of the other do not clash", async () => {

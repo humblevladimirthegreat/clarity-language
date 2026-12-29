@@ -158,3 +158,5 @@ holds(still(ehohe(z(alazu)))) :- on("t:0.6").
 fired("t:0.6",still(ehohe(z(alazu)))) :- on("t:0.6").
 mark("t:0.6",present) :- on("t:0.6").
 fired("t:0.6",mark("t:0.6",present)) :- on("t:0.6").
+mark("t:0.6",by("live")) :- on("t:0.6").
+fired("t:0.6",mark("t:0.6",by("live"))) :- on("t:0.6").

@@ -15,13 +15,8 @@ const members = (set: SetName, ...roots: string[]): Slot => ({ set, roots });
 /** A swap of any member of a slot for any other of it. */
 const among = (slot: Slot) => ({ slot, change: "swap", to: slot }) as const;
 
-/** A job of a set and its settled and passing ends (`thubom`, `thubol`, `thubor`). */
-const graded = (jobs: readonly string[]): string[] => jobs.flatMap((job) => [job, `${job}Strong`, `${job}Weak`]);
 
 const LIVE: Slot = { set: "parser.LIVE_CHANNELS" };
-const MEMORY: Slot = { set: "parser.MEMORY_CHANNELS" };
-/** The five channels that do not place the event in time. */
-const TIMELESS = members("overlay.evidential", ...graded(["pattern", "clues", "deduced", "reported", "intuition"]));
 /** A `/th/` join: every one in an example stands alone, since one after stance words changes the program. */
 const STANCE_JOIN: Slot = { roles: ["stance"], set: "parser.JOIN_SERIES" };
 const STATEMENT_ACT: Slot = { roles: ["act"], set: "parser.JOIN_SERIES", root: "and" };
@@ -41,9 +36,6 @@ const STANDALONE = { why: "a stance join with no stance words says how to take t
 export const HARMLESS_WORDS: readonly HarmlessWord[] = [
   // ── How you know ──
   { ...among(LIVE), ...STRENGTH },
-  { ...among(MEMORY), ...STRENGTH },
-  { ...among(TIMELESS), why: "the channel says what the claim rests on, and the event is the same", quotes: [{ anchor: "evidentiality.md#evidentiality", quote: "With all seven you can report the same event seven ways, and each one says what your claim rests on." }, ...STRENGTH.quotes] },
-  { slot: TIMELESS, change: "removal", why: "with no channel the claim stands and how you know it is unsaid", quotes: [{ anchor: "evidentiality.md#evidentiality", quote: "When you can't say which channel a claim reached you through, leave the channel word out: the sentence then doesn't say how you know ([when unsure](/knowing#when-unsure))." }] },
   { slot: { roles: ["stance"], body: { markers: ["ro"] } }, change: "removal", why: "the hands are counted on the evidence, not on the event", quotes: [{ anchor: "evidentiality.md#hand-depth", quote: "The channel says what form the claim reached you in, and the number says how far that is from the event." }] },
   { slot: { roles: ["stance"], body: { markers: ["re"] } }, change: "removal", why: "the label says where you have the claim from", quotes: [{ anchor: "number-roles.md#number-as-stance-by-marker", quote: "The other two markers say where you have the claim from." }] },
   { slot: { roles: ["stance"], body: { markers: ["ra"], special: true, tails: ["wa"] } }, change: "removal", why: "a claim said to be certain is claimed, as a plain one is", quotes: [{ anchor: "special-values.md#special-number-as-stance", quote: "The digitless infinity isn't an estimate: it says the claim is certain and allows no exceptions." }] },
@@ -56,7 +48,6 @@ export const HARMLESS_WORDS: readonly HarmlessWord[] = [
   { slot: { set: "overlay.may" }, change: "removal", why: "a denied MAY takes nothing from the claim; one not denied changes the program", quotes: [{ anchor: "verb-and-stance-joins.md#stance-joins", quote: "The claim itself still stands, and its grounds are what the join denies or ranks." }] },
   // ── What an ending adds ──
   { ...among({ set: "overlay.may" }), why: "the ending says what you will do about the guess, and the guess is the same", quotes: [{ anchor: "knowing.md#follow-up-endings-may", quote: "In Ageben the ending on MAY says this, so the guess and your follow-up are one word." }] },
-  { ...among({ set: "overlay.notional" }), why: "the ending says what the imagining is for, and the scene is the same", quotes: [{ anchor: "notional.md#follow-up-endings-notional", quote: "English let's practice …, imagine …, and what if … differ in what the imagining is for. The ending on NOTIONAL says it." }] },
   { ...among(IFF), why: "the three hinges make one claim", quotes: [{ anchor: "because-and-iff.md#closed-hinges", quote: "`thohel` and `thebel` make the same claim as `thewum`, so you have three ways to say if and only if." }] },
   { slot: { set: "overlay.unpicked" }, change: "removal", why: "the marker takes back only what the ending says", quotes: [{ anchor: "knowing.md#when-unsure", quote: "The `-m` word keeps its place, and its ending no longer says which member you mean." }] },
   // ── The turn ──

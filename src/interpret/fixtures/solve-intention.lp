@@ -96,18 +96,24 @@ sayHolds(I) :- cand(I, W, A), not beaten(I).
 on("t:0.0").
 holds(plan(owuro(z(azozo)))) :- on("t:0.0").
 fired("t:0.0",plan(owuro(z(azozo)))) :- on("t:0.0").
+mark("t:0.0",steps(plan)) :- on("t:0.0").
+fired("t:0.0",mark("t:0.0",steps(plan))) :- on("t:0.0").
 % t:0.1
 on("t:0.1").
 via("t:0.1",reported) :- on("t:0.1").
 fired("t:0.1",via("t:0.1",reported)) :- on("t:0.1").
 holds(plan(azozo,owuro(z(azozo)))) :- on("t:0.1").
 fired("t:0.1",plan(azozo,owuro(z(azozo)))) :- on("t:0.1").
+mark("t:0.1",steps(plan)) :- on("t:0.1").
+fired("t:0.1",mark("t:0.1",steps(plan))) :- on("t:0.1").
 % t:0.2
 on("t:0.2").
 via("t:0.2",clues) :- on("t:0.2").
 fired("t:0.2",via("t:0.2",clues)) :- on("t:0.2").
 holds(plan(alazu,owuro(z(azozo)))) :- on("t:0.2").
 fired("t:0.2",plan(alazu,owuro(z(azozo)))) :- on("t:0.2").
+mark("t:0.2",steps(plan)) :- on("t:0.2").
+fired("t:0.2",mark("t:0.2",steps(plan))) :- on("t:0.2").
 % t:0.3
 on("t:0.3").
 holds(want(owuro(z(azozo)))) :- on("t:0.3").

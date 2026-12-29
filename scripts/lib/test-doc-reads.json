@@ -8443,7 +8443,7 @@
     "tracked": true
   },
   "src/interpret/translate-marks.test.ts": {
-    "hash": "324ffee14d62",
+    "hash": "d6f120bb783d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8738,7 +8738,7 @@
     "tracked": true
   },
   "src/interpret/word-test.test.ts": {
-    "hash": "9c04dd5de33a",
+    "hash": "aa40bb80e176",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8759,7 +8759,6 @@
       "docs/grammar/intermediate/feelings.md",
       "docs/grammar/intermediate/list-structure.md",
       "docs/grammar/intermediate/mirative.md",
-      "docs/grammar/intermediate/notional.md",
       "docs/grammar/intermediate/number-roles.md",
       "docs/grammar/intermediate/set-joins.md",
       "docs/grammar/intermediate/tag-pronouns.md",

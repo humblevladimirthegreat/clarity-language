@@ -117,9 +117,13 @@ fired("t:0.3",plan(owuro(z(alazu)))) :- on("t:0.3").
 holds(against(owuro(z(alazu)),channel(reported,sp("a")))) :- holds(owuro(z(alazu))), on("t:0.3").
 fired("t:0.3",against(owuro(z(alazu)),channel(reported,sp("a")))) :- holds(owuro(z(alazu))), on("t:0.3").
 used("t:0.3",against(owuro(z(alazu)),channel(reported,sp("a"))),owuro(z(alazu))) :- holds(owuro(z(alazu))), on("t:0.3").
+mark("t:0.3",steps(plan)) :- on("t:0.3").
+fired("t:0.3",mark("t:0.3",steps(plan))) :- on("t:0.3").
 % t:0.4
 on("t:0.4").
 holds(uduru(z(ahela))) :- on("t:0.4").
 fired("t:0.4",uduru(z(ahela))) :- on("t:0.4").
 holds(against(uduru(z(ahela)),plan(sp("a")))) :- on("t:0.4").
 fired("t:0.4",against(uduru(z(ahela)),plan(sp("a")))) :- on("t:0.4").
+mark("t:0.4",by(reported)) :- on("t:0.4").
+fired("t:0.4",mark("t:0.4",by(reported))) :- on("t:0.4").
