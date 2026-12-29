@@ -81,6 +81,11 @@ Parts, in order: Part 1, The token report and the retro pack; Part 2, Hooks; Par
 
 **Files:** `runner/src/fold-run-state.ts`, `scripts/lib/design-search/sweep.test.ts`, `scripts/lib/design-search/sweep.ts`, `scripts/lib/engine-diff-shard.ts`, `scripts/lib/forms-drill-shard.ts`, `scripts/lib/shares.ts`, `scripts/move-decl.ts`, `scripts/lib/node-modules-sync.ts`
 
+## Dropped
+
+- 2026-12-27 (retro of `planner-look-ahead.md`): the `nudge-truth-check` hook says that a branch *changed the solver*: the hook is gone, with its test, since `aa1995d56` reverted it.
+- 2026-12-26 (retro of `degree-word-any-frame.md`): two test files have no current record in `scripts/lib/test-doc-reads.json`: both are recorded since; `npm run test-doc-reads` prints *962 of 962 test files recorded*.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason
