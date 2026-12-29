@@ -198,7 +198,7 @@ The inner sentence only fills a role. The main sentence's act word (the word tha
 ### Because, although (hinges) {#hinges}
 <!-- Agent summary: *because*, *although*, time links = a pair kept together: hinge word (names the link, ends `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: abstract sense of its root) + stand-in `blarl`; pair last in the main sentence for the same reason as `darl` (the sentence `blarl` stands for comes right after it; cites #dependent-clauses). `blarl` = the hinge's hosted `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it, with a period before it or without; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). *Despite* + noun (`thezem blalazun`): the noun = the obstacle, an act or a thing; a time measure (an offset from now) or a date there = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows 8e0f87642a50 | prose 3a3ddce3b05b | confirmed by agent 2026-12-28, prose unchanged
+stamp: #hinges | rows 8e0f87642a50 | prose 3a3ddce3b05b | confirmed by agent 2026-12-29, prose unchanged
 rows: 1 (src/grammar/dependents/stand-ins.ts)
 row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   slot: b -rl|rm ; th|h
@@ -210,7 +210,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows ac19e6bb3787 | prose 3a3ddce3b05b | confirmed by agent 2026-12-28, prose unchanged
+stamp: #hinges | rows 77de9b578176 | prose 3a3ddce3b05b | confirmed by agent 2026-12-29, prose unchanged
 rows: 16 (src/grammar/dependents/hinges.ts)
 form thahum / gahum = because | job because | set overlay.clauseHinge
 form thezem / gezem = although | job although | set overlay.clauseHinge
