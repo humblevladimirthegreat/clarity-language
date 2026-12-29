@@ -13366,3 +13366,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- --claims [^;&|]*--brief/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-305 Tell a cluster to pass the word test before the whole solver checks
+
+- **Tier:** unattended
+- **Applied:** 2026-12-29, `8fb91991d`, `tips-from_solver-unread-sentences-2026-12-28.md` #4 (sketch 4)
+- **Cause:** the whole claims, sweep and truth check ran before the word test, on code that then changed: in `solver-unread-sentences-2026-12-28` (calls 200 to 217) the first batch (5.5 minutes) found two faults, and the second (4.8 minutes) held the first word test since C6 and C7, which found two unmarked words; the `solver-long-checks` warning put the word test after the whole claims (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `solver-long-checks` warning: `word-test -- --jobs 4` and the `--only` claims of the touched sections before a cluster's commit, the whole claims, sweep, laws and truth check only once both are clean), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 9 critical-path minutes and 200k weighted tokens per run whose solver change leaves a word unmarked or breaks a claim
+- **Watch:** sessions that change the solver: whether the word test and the `--only` claims pass before each cluster's commit and before the whole checks start, and how many whole batches a cluster takes
+- **Harm:** a session that waits on word tests over rounds that changed nothing the solver writes, or that never runs the whole claims and whose full `verify` then fails on one
+- **Probe:** `bash /npm run (?:-s )?word-test/`
+- **Status:** trial
+- **Runs:**
