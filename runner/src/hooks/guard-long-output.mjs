@@ -28,6 +28,12 @@
  * chained checks can run past that, so the next call writes the whole context again. Run each
  * check in its own Bash call.
  *
+ * Lost failures. A command that runs `npm test` or a lint (`npm run lint:…`), drops its exit code with a
+ * pipe or goes on past it with `;`, and then runs `git commit` or the project's `quick` or `full` check:
+ * the commit or the long check runs though the first one failed. Join them with `&&`, with no pipe between.
+ * Allowed: a check whose code the command reads (`$?`), one in an `if`, one before `|| exit`, and one under
+ * `set -e` (past a pipe, `pipefail` too).
+ *
  * Saved output. A `phase-owner` whose `cat`s print files of over SAVED_CHARS characters in all gets one
  * line of context instead, once per agent: Bash saves such an output and shows 2 KB of it, so owners read
  * the files again in the next turn. Marked per agent under tmp/cache/long-output-nudge/; never denies.
@@ -42,9 +48,9 @@ import { basename, dirname, isAbsolute, join, posix, relative, resolve } from "n
 import { fileURLToPath } from "node:url";
 
 import { firstForAgent, inputFiles } from "./nudge-read-before-edit.mjs";
-import { hookSettings, projectFolders } from "./project-rules.mjs";
+import { checkScripts, hookSettings, projectFolders } from "./project-rules.mjs";
 import { runRules } from "./rules.mjs";
-import { commandCall, commandsIn, commandStart, npmRun, readCommand, textsOf } from "./shell-read.mjs";
+import { commandCall, commandsIn, commandStart, gitCall, npmRun, readCommand, textsOf } from "./shell-read.mjs";
 
 export const LIMIT = 150;
 /** The characters of output Bash shows whole; it saves a longer one to a file and shows a 2 KB preview. */
@@ -169,6 +175,44 @@ export function chainBlocked(command, agentType, scripts) {
   return longChecks(command, scripts).length >= 2;
 }
 
+/** A flag with which a check's script checks nothing: it prints or writes. */
+const NO_CHECK = /^--(?:help|list|last|wait|write|record)\b/;
+/** The words that end a script or give its failure on. */
+const GIVES_UP = new Set(["exit", "return", "false"]);
+
+/**
+ * The test or lint whose failure a command loses before it commits or starts a check of `scripts` (the project's `quick`
+ * and `full`), as `{ check, then }`, each as written, or null: a pipe drops the first one's exit code, or a `;`, a newline
+ * or a `&` goes on past it.
+ */
+export function lostCheck(command, scripts = checkScripts()) {
+  const { commands, error } = readCommand(command);
+  if (error !== null) return null;
+  const runs = (c, wanted) => {
+    const run = npmRun(c);
+    return run !== null && wanted(run.script) && !run.args.some((arg) => NO_CHECK.test(arg));
+  };
+  let errexit = false;
+  let pipefail = false;
+  let held = null; // a check whose exit code still decides whether what follows runs
+  let lost = null;
+  for (const c of commands) {
+    const call = commandCall(c);
+    if (c.keyword === null && /\$\?|pipestatus/i.test(c.raw)) held = lost = null;
+    if (held && c.op === "||" && GIVES_UP.has(call?.name)) held = null;
+    else if (held && [";", "&"].includes(c.op) && !errexit) [held, lost] = [null, lost ?? held];
+    if (lost && (gitCall(c)?.sub === "commit" || runs(c, (script) => scripts.includes(script)))) return { check: lost.raw, then: c.raw };
+    if (call?.name === "set") {
+      errexit ||= call.args.some((arg) => /^-[a-z]*e|^errexit$/.test(arg));
+      pipefail ||= call.args.includes("pipefail");
+    }
+    if (c.blocks.some((b) => b.keyword === "if") || !runs(c, (script) => script === "test" || /^lint(?::|$)/.test(script))) continue;
+    if (c.piped && !pipefail) lost ??= c;
+    else held = c;
+  }
+  return null;
+}
+
 /** Whether a command's texts are a direct node:test run: `tsx --test …`, `node --test …`, or either through `npx`, past any wrappers. */
 export function rawTestRun(texts) {
   let i = commandStart(texts);
@@ -178,6 +222,12 @@ export function rawTestRun(texts) {
   }
   return ["tsx", "node"].includes(basename(texts[i] ?? "")) && texts.slice(i + 1).includes("--test");
 }
+
+/** A command's text on one line, cut to a length a refusal can quote. */
+const quoted = (text) => {
+  const line = text.replace(/\s+/g, " ");
+  return line.length > 80 ? `${line.slice(0, 79)}…` : line;
+};
 
 /** The characters of `file`, or 0 when it is no file. */
 function charCount(file) {
@@ -261,6 +311,14 @@ export function denial(input, checked = checkCall(input)) {
     return (
       `Blocked: this call chains ${longChecks(command).join(", ")}. Your prompt cache lasts five minutes, and chained checks ` +
       "can run past that, so the next call would write your whole context again. Run each check in its own Bash call.\n"
+    );
+  }
+  const lost = lostCheck(command);
+  if (lost !== null) {
+    return (
+      `Blocked: \`${quoted(lost.then)}\` would run though \`${quoted(lost.check)}\` failed, since a pipe or a \`;\` drops that check's exit code. ` +
+      "Join the two with `&&` and no pipe between: `npm run -s lint:NAME && git commit …`. A named test run prints a capped footer, " +
+      "so it needs no `| tail`; to keep a long output, redirect it to a file under tmp/scratch/ and still join with `&&`.\n"
     );
   }
   if (checked.rawTest) {

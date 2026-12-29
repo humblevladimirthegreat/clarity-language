@@ -83,6 +83,7 @@ Parts, in order: Part 1, The token report and the retro pack; Part 2, Hooks; Par
 
 ## Dropped
 
+- 2026-12-25 (`hook-shell-reader`, phase 2): `stdinReader` in `scripts/hooks/deny-stdin-read.mjs` denies a substitution in a later stage of a pipe: what it describes does not happen in zsh, which the Bash tool runs. `echo OUTER | zsh -c 'echo hi | echo "$(cat)"'` prints *OUTER*, where bash prints *hi*, so that `cat` would wait on the open stdin and the refusal is right; a test now holds it. A substitution inside a block that a pipe feeds (`a | { b "$(cat)"; }`) does read the pipe in both shells, and that false refusal is fixed.
 - 2026-12-27 (retro of `planner-look-ahead.md`): the `nudge-truth-check` hook says that a branch *changed the solver*: the hook is gone, with its test, since `aa1995d56` reverted it.
 - 2026-12-26 (retro of `degree-word-any-frame.md`): two test files have no current record in `scripts/lib/test-doc-reads.json`: both are recorded since; `npm run test-doc-reads` prints *962 of 962 test files recorded*.
 

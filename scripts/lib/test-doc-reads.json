@@ -264,7 +264,7 @@
     "tracked": true
   },
   "runner/src/hooks/deny-stdin-read.test.ts": {
-    "hash": "e0b8bce85cac",
+    "hash": "54b4ae681e38",
     "reads": [
       ".runner/project.json",
       "tsconfig.json"
@@ -295,7 +295,7 @@
     "tracked": true
   },
   "runner/src/hooks/grant-run-queue.test.ts": {
-    "hash": "c9084447312c",
+    "hash": "d315f6772177",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",
@@ -304,7 +304,7 @@
     "tracked": true
   },
   "runner/src/hooks/guard-long-output.test.ts": {
-    "hash": "4b2c3739c6de",
+    "hash": "4e7c29c58050",
     "reads": [
       ".runner/project-added.json",
       ".runner/project.json",
@@ -3015,6 +3015,14 @@
     "hash": "764f7114ba37",
     "reads": [
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/hooks/deny-baseline-wait.test.ts": {
+    "hash": "f10bb2e08a21",
+    "reads": [
+      ".runner/project.json",
       "tsconfig.json"
     ],
     "tracked": true

@@ -230,6 +230,10 @@ function learn(c, known, sure, stage) {
  * commands run; a subshell, a substitution and a handed text get a copy. An assignment after `&&` holds to the end of its
  * `&&` chain, one in a list behind `&` to the end of that list, and one after `||`, or anywhere but at `top` (outside every
  * block but a subshell), adds nothing. `fed`: something feeds the text these commands stand in.
+ *
+ * A substitution reads what feeds the text or a block around its command, and never what feeds the command itself: zsh,
+ * which the Bash tool runs, expands `b $(cat)` before it joins `b` to its pipe, so in `a | b $(cat)` that `cat` reads the
+ * shell's own stdin (bash gives it the pipe).
  */
 function unfedReader(commands, known, { top, fed }) {
   const chained = new Set();
@@ -251,7 +255,7 @@ function unfedReader(commands, known, { top, fed }) {
       const why = fed || c.fed ? null : readsStdin(c.words, known);
       if (why) return { statement: [...c.assigns, ...c.words].map((w) => w.raw).join(" "), why };
       for (const { reading, raw, prose } of c.subs) {
-        const found = prose ? null : unfedReader(reading.commands, new Set(known), { top, fed: raw.startsWith(">(") });
+        const found = prose ? null : unfedReader(reading.commands, new Set(known), { top, fed: fed || raw.startsWith(">(") || c.blocks.some((b) => b.fed) });
         if (found) return found;
       }
       const found = c.handed && unfedReader(c.handed.commands, new Set(known), { top, fed: fed || c.fed });

@@ -252,7 +252,8 @@
     "bash": [
       "scripts/hooks/deny-prettier.mjs",
       "scripts/hooks/deny-release.mjs",
-      "scripts/hooks/grammar-prose.mjs"
+      "scripts/hooks/grammar-prose.mjs",
+      "scripts/hooks/deny-baseline-wait.mjs"
     ]
   },
   "checks": {

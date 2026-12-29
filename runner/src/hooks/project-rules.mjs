@@ -19,6 +19,15 @@ function settingsAt(root) {
 /** The `hooks` of the settings at `root`, as they are written: a setting left out is missing. */
 export const hookSettings = (root = checkoutRoot()) => settingsAt(root).hooks ?? {};
 
+/** The npm scripts that the project's `quick` and `full` checks run (`checks`), none for a check of another kind. */
+export const checkScripts = (root = checkoutRoot()) => {
+  const { quick, full } = settingsAt(root).checks ?? {};
+  return [quick, full].flatMap((check) => {
+    const [program, run, ...words] = check?.command ?? [];
+    return program === "npm" && run === "run" ? words.filter((word) => !word.startsWith("-")).slice(0, 1) : [];
+  });
+};
+
 /** The project's folders (`folders`), each that the settings leave out at its default. */
 export const projectFolders = (root = checkoutRoot()) => ({ ...FOLDER_DEFAULTS, ...settingsAt(root).folders });
 

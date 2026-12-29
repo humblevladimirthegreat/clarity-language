@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 
 import { checkoutRoot } from "../lib/checkout-root.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { chainBlocked, check, longChecks, markdownRefusal, procedureArg, rawTestRun, savedAdvice, SAVED_CHARS } from "./guard-long-output.mjs";
+import { chainBlocked, check, denial, longChecks, lostCheck, markdownRefusal, procedureArg, rawTestRun, savedAdvice, SAVED_CHARS } from "./guard-long-output.mjs";
 
 // Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -146,6 +146,46 @@ describe("guard-long-output: chained checks", () => {
     assert.ok(!chainBlocked(chained, undefined, SCRIPTS));
     assert.ok(!chainBlocked(chained, "phase-owner", SCRIPTS));
     assert.ok(!chainBlocked("npm run verify -- --changed", "worker", SCRIPTS));
+  });
+});
+
+describe("guard-long-output: a failure lost before a commit or a check", () => {
+  const lost = (command: string) => lostCheck(command, ["verify"]) !== null;
+
+  it("refuses a lint or a test whose exit code a pipe or a `;` drops before a commit or the project's check", () => {
+    for (const command of [
+      "npm run -s lint:sides | tail -5; git commit -m x",
+      "npm run -s lint:sides; npm run -s verify",
+      "npm run lint 2>&1 | tail -3 && git add a && git -C /w commit -m x",
+      "npm test -- a.test.ts 2>&1 | tail -4 | cut -c1-90 && npm run verify -- --changed",
+      "npm test -- a.test.ts > log 2>&1; tail -3 log; git commit -m x",
+      "npm test && git add a\ngit commit -m x",
+      "( cd /w && npm run lint:a ); git commit -m x",
+      "set -e; npm test | tail -3; git commit -m x",
+      "npm test || echo bad; git commit -m x",
+    ]) assert.ok(lost(command), command);
+  });
+
+  it("lets a joined check, one whose code is read, and one with no commit or check after it through", () => {
+    for (const command of [
+      "npm run -s lint:sides && git add a && git commit -m x",
+      "npm test -- a.test.ts > log 2>&1 && npm run verify -- --changed | tail -8 || tail -20 log",
+      "npm test -- a.test.ts | tail -4; npm run -s typecheck; git status",
+      "npm test | tail -4; npm run verify -- --last",
+      "npm run lint:tables -- --record; git commit -m x",
+      "npm test; code=$?; tail -3 log; [ $code -eq 0 ] && git commit -m x",
+      "npm test || exit 1; git commit -m x",
+      "if npm test; then git commit -m x; fi",
+      "set -eo pipefail; npm test | tail -3; git commit -m x",
+      "git commit -m x; npm test | tail -3",
+      "git commit -m 'npm test | tail; npm run lint:a; git commit'",
+      "npm test; git commit -m 'open",
+    ]) assert.ok(!lost(command), command);
+  });
+
+  it("names the check, what would run past it and the form that works", () => {
+    const text = denial({ tool_input: { command: "npm run -s lint:sides | tail -5; git commit -m x" }, cwd: tmpdir() });
+    assert.match(text, /^Blocked: `git commit -m x` would run though `npm run -s lint:sides` failed, .* with `&&`/);
   });
 });
 
