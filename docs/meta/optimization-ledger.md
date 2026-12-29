@@ -24237,7 +24237,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners in a driver worktree that run `unit-worktree -- add`: whether they still keep a cluster that waits on no leaf's result, and how long it waits for the slowest leaf
 - **Harm:** a leaf given a second cluster that then runs past its context or becomes the slowest, or a cluster given away that needed the owner's own context
 - **Probe:** `phase-owner: bash /unit-worktree -- add /`
-- **Status:** trial
+- **Status:** superseded by OPT-300
 - **Runs:**
   - runner-any-project 2026-12-28: not exercised, probe matched nothing
   - forms-tree-trade-trial-9 2026-12-28: not exercised, no unit worktrees
@@ -24391,5 +24391,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that write an import of a `runner/src/` module in a file outside `runner/`: whether they move it to `runner/src/exports/` before the commit, and whether a full `verify` still fails on `lint runner edge`
 - **Harm:** a warning on text that is no import across the edge, or an export added that no file needs
 - **Probe:** `edit scripts/hooks/*.mjs` or `phase-owner: bash /runner\/src\/(?:hooks|lib)\/[\w-]+\.(?:mjs|ts)["'];/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-300 Warn to start ready leaves when the leaf rules are printed
+
+- **Tier:** unattended
+- **Applied:** 2026-12-29, `1d10a28d2`, `tips-from_tooling-follow-ups-2026-12-28.md` #4 (sketch 4)
+- **Cause:** refines OPT-290, whose `kept-cluster` warning came on `unit-worktree -- add`, when P2 had already built and committed the cluster it kept: the handoff gave C4, C5 and C6 as ready leaves, yet they started only after C3, and the owner then sat idle for 14.3 minutes (high confidence on the cause, medium on the saving)
+- **Change:** `runner/src/hooks/procedure-at-edit.mjs` (the `kept-cluster` warning also fires on `procedure -- conducting run-leaf`, still once per context, and opens with starting the ready leaves before the owner's first edit), `runner/src/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 9 critical-path minutes per run whose owner has leaves ready at the phase's start
+- **Watch:** phase owners that print the leaf rules or run `unit-worktree -- add`: whether the ready leaves start before the owner's own first edit, whether they still keep a cluster that waits on no leaf's result, and how long the owner then sits idle
+- **Harm:** a leaf started before the facts its brief needs were settled, a leaf given a second cluster that then runs past its context or becomes the slowest, or a cluster given away that needed the owner's own context
+- **Probe:** `phase-owner: bash /procedure -- conducting run-leaf/` or `phase-owner: bash /unit-worktree -- add /`
 - **Status:** trial
 - **Runs:**
