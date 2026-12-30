@@ -51,6 +51,16 @@ describe("solve: what a list word reaches (list-structure.md#a-word-for-the-whol
     await answers(["zazozon vowurol vayebel val dodozel dogozel dal om blahelan."], { "zazozon vayebel dogozel om blahelan.": "yes", "zazozon vayebel dodozel om blahelan.": "yes", "zazozon vayebel dogozel om blalazun.": "unknown", "zazozon vowurol.": "yes" });
     await answers(["zazozon vowurol vayebel val dodozel om blahelan."], { "zazozon vayebel dodozel om blahelan.": "yes" });
   });
+
+  it("an `/h/` word after the join is each verb's, a time with its noun and a denied verb's too (verb-and-stance-joins.md#vp-clause-forms)", async () => {
+    await answers(["zahelan vowurol veruvol val habam blerulal."], { "zahelan vowurol habam blerulal.": "yes", "zahelan veruvol.": "yes", "zahelan veruvol habam blanurul.": "unknown" });
+    await answers(["zahelan vowurol veruvol vul habam blerulal."], { "zahelan veruvol habam blerulal.": "no", "zahelan veruvol.": "unknown", "zahelan veruvol habam blanurul.": "unknown" });
+    await answers(["zahelan vowurol veruvol val vul habam blerulal."], { "zahelan vowurol veruvol val habam blerulal.": "no", "zahelan vowurol habam blerulal.": "unknown" });
+    await answers(["zahelan vowurol vul hahunom."], { "zahelan vowurol hahunom.": "no", "zahelan vowurol.": "unknown" });
+    // A word over the whole clause, and a time whose sentence is claimed too, are no detail of a verb: left out, not dropped.
+    for (const text of ["zazozon vowurol vul havem.", "zazozon vowurol val hual.", "zazozon vowurol vozuyel val herom blarl zalazun vezuvel."])
+      assert.equal(translate(logOf([text]), { lexicon: tables }).left.length, 1, text);
+  });
 });
 
 describe("solve: sets and their exceptions (joins.md#everything-ua, hooks.md#except-ul)", () => {
@@ -138,6 +148,27 @@ describe("solve: a resumed word that brings its own words along, and a reply wit
     for (const [said, resumed] of [["habam", "habar"], ["halam", "halar"], ["harum", "harur"], ["thohem", "thoher"]] as const)
       await answers([`zalazun vowurol ${said} blerulal. zazozon vowurol ${resumed}.`], { [`zazozon vowurol ${said} blerulal.`]: "yes" });
     await answers(["zalazun vowurol habam blarl zahelan vehohel. zazozon vowurol habar."], { "zazozon vowurol habam blarl zahelan vehohel.": "yes", "zazozon vowurol halam blarl zahelan vehohel.": "unknown" });
+  });
+
+  it("a time hinge on `-r` answers as the full one does in the same place, after a verb list's join too", async () => {
+    for (const hinge of ["habar", "habam blerulal"])
+      for (const denied of [`zahelan vowurol vul ${hinge}.`, `zahelan ${hinge} vowurol vul.`])
+        await answers([`zazozon vowurol habam blerulal. ${denied}`], { "zahelan vowurol habam blerulal.": "no", "zahelan vowurol.": "unknown", "zazozon vowurol habam blerulal.": "yes" });
+    await answers(["zazozon vowurol veruvol val habam blerulal. zahelan vowurol habar."], { "zahelan vowurol habam blerulal.": "yes", "zahelan veruvol habam blerulal.": "unknown" });
+  });
+
+  it("a relation word on `-r` has its noun again, on each letter that hosts one (resume-sense.md#how-english-approximates-r)", async () => {
+    for (const [said, resumed] of [["hewem", "hewer"], ["hanem", "haner"], ["heham", "hehar"], ["hohom", "hohor"], ["hehugom", "hehugor"]] as const)
+      await answers([`zazozon ${said} blalazun vowurol. zahelan vowurol ${resumed}.`], { [`zahelan ${said} blalazun vowurol.`]: "yes", [`zahelan ${said} blazozon vowurol.`]: "unknown", "zahelan vowurol.": "yes" });
+    await answers(["zazozon gewem blalazun. zahelan gewer."], { "zahelan gewem blalazun.": "yes", "zahelan gewem blazozon.": "unknown" });
+    await answers(["zazozon wewem blalazun gelazem. zahelan wewer gelazem."], { "zahelan wewem blalazun gelazem.": "yes", "zahelan gelazem.": "unknown" });
+    await answers(["zazozon dodozel gulom blohahal vayebel. zahelan dodozel gulor vayebel."], { "zahelan dodozel gulom blohahal vayebel.": "yes", "zahelan dodozel gulom bluzahal vayebel.": "unknown" });
+  });
+
+  it("the resume takes the latest such word, denied as the full one is, and leaves its degree word behind", async () => {
+    await answers(["zazozon hewem blalazun vowurol. zazozon hewem blahelan veruvol. bahelan vehohel hewer."], { "bahelan vehohel hewem blahelan.": "yes", "bahelan vehohel hewem blalazun.": "unknown" });
+    await answers(["zazozon hewem blalazun vowurol. zahelan vowurol vul hewer."], { "zahelan hewem blalazun vowurol.": "no", "zahelan vowurol.": "unknown" });
+    await answers(["zazozon welazem hewem blalazun vowurol. zahelan vowurol hewer."], { "zahelan hewem blalazun vowurol.": "yes", "zahelan welazem hewem blalazun vowurol.": "unknown" });
   });
 
   it("what a resumed name is said to be is said of the one it names", async () => {

@@ -155,7 +155,7 @@ export type Detail = {
    * of the word.
    */
   label?: LexWord;
-  /** The time hinge a resume says again (`habam` for `habar`), whose word spells the detail (`plainWords`); it is no place of the word. */
+  /** The relation word a resume says again (`hewem` for `hewer`, `habam` for `habar`), whose word spells the detail (`plainWords`); it is no place of the word. */
   resumes?: LexWord;
   /** What the word says beyond its root, so a consumer never tests a spelling. */
   values: Record<string, string>;

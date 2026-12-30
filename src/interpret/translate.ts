@@ -81,7 +81,7 @@ import { caseLines, templateClaims, fitLines, headLines, numberLines } from "./t
 import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
 import { talkReading, framedReading } from "./translate-reading.js";
-import { substitutedAll, placeHeads, rankHeads, rankTurned, tieHeads } from "./translate-rank.js";
+import { sharedAdverbs, substitutedAll, placeHeads, rankHeads, rankTurned, tieHeads } from "./translate-rank.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -1143,9 +1143,9 @@ export class Translator {
     // What *possibly* covers may be so of each verb, so each verb's claim is held in the word's view.
     const { wrap, ...unwrapped } = ctx;
     if (v?.kind !== "list" || !memberList(v) || !(bareFrames(frames, wrap?.kind === "view" && wrap.holder === POSSIBLE ? unwrapped : ctx) || (outcomeOf(frames, ctx) && v.values["ending"] === ENDING.abstract))) return undefined;
-    const shared = v.sharedDetails ?? [];
+    const shared = sharedAdverbs(v);
     const links = reading.links.filter((l) => l.kind === "verbShared");
-    if (!shared.every((d) => d.key === "unit:adverb" && d.values["role"] === "distribute")) return undefined;
+    if (!shared) return undefined;
     const others = claimTerms(claim, false).filter((t) => t !== v && t.kind === "list");
     // A resumed place (`val er`) is each verb's as one said in the sentence is (`val el blohahal`), and so is a *before that*.
     const each: Claim = { ...claim, details: [...claim.details, ...shared, ...resumedDetails(this, claim, reading)] };

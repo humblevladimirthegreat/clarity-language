@@ -222,7 +222,7 @@ function pointerFits(pointer: Detail, plain: Detail): boolean {
  * word, `guzemexal`) drops the `x` and vowel before its ending, "the same `x`, vowel, and ending as a verb"
  * (can-and-cant.md#ability-fallback): the normal reading keeps the word as written and gives `oda` on `/w/` before the
  * plain word (`wodaxal guzemel`) the same detail and frame, so the two spell one word. An adjective before its noun is
- * the one after it ({@link afterItsNoun}), and a time hinge's resume (`habar`) is the hinge.
+ * the one after it ({@link afterItsNoun}), and a relation word's resume (`hewer`, `habar`) is that word.
  */
 export function plainWords(d: Detail): string {
   if (d.resumes) return raws([d.resumes]);

@@ -20,6 +20,7 @@ import { recastShared } from "./read-recast.js";
 import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, restSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { noMeaning, readBy, readParts } from "./read-parts.js";
+import { keepRelation, relationAgain } from "./read-resumed-frame.js";
 import { readParse, readDependent, readIsland } from "./read.js";
 import { holderFrame, holderParty, readUnit } from "./read-units.js";
 import type { Term, Reading, ReadingId, Detail, Link, Frame, FragmentPart } from "./types.js";
@@ -494,6 +495,11 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
     return;
   }
   if (!row) unread(here, "noRow", key, word);
+  const again = relationAgain(word, here);
+  if (again) {
+    into.details = [...(into.details ?? []), again];
+    return;
+  }
   const detail = wordDetailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "degree", row, here.ctx.options.tables);
   resumedRelation(word, here, detail.values);
   // A plain `/w/` resume (`welazer`, *very* again) names the earlier degree word it resumes (resume-sense.md#resuming-in-a-different-role):
@@ -636,7 +642,7 @@ export function adjDetail(pkg: AdjectivePackage, here: Here, clause: Clause): De
   const aside = asideDetail(word, here);
   const row = aside ? undefined : classOf(key);
   if (!row && !aside) unread(here, "noRow", key, word);
-  const detail = aside ?? wordDetailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "adjective", row, here.ctx.options.tables);
+  const detail = aside ?? (pkg.hosted ? undefined : relationAgain(word, here)) ?? wordDetailOf(key, word, row?.cls.startsWith("detail:") ? row.cls.slice(7) : "adjective", row, here.ctx.options.tables);
   if (itemHook) detail.values["onLeft"] = "true";
   if (row?.cls.startsWith("frame:")) detail.frames = [frameOf(key, word, here)];
   // A role word with the ability vowel (`gwuzaruyoxam`, can-and-cant.md#role-ability) names the role, with *can* over it
@@ -665,6 +671,7 @@ export function adjDetail(pkg: AdjectivePackage, here: Here, clause: Clause): De
       // The likeness pair: the `/w/` word and its model, the `/b/` the adjective's degree matches (relations.md#likeness).
       const likeness = detailOf("slot:likeness", pair.word, "likeness", here.ctx.options.tables);
       if (pair.bound) likeness.hosted = headTerm(pair.bound, here, clause);
+      keepRelation(likeness, here);
       detail.details = [...(detail.details ?? []), likeness];
     },
     hosted: (slot) => {
@@ -673,6 +680,7 @@ export function adjDetail(pkg: AdjectivePackage, here: Here, clause: Clause): De
       else detail.hosted = hosted;
     },
   });
+  keepRelation(detail, here);
   return detail;
 }
 
@@ -786,7 +794,7 @@ function hDetail(unit: HUnit, here: Here, clause: Clause): Detail {
   const row = classOf(key);
   if (!row) unread(here, "noRow", key, word);
   const kind = row?.cls.startsWith("detail:") ? row.cls.slice(7) : row?.cls.startsWith("frame:") ? "frame" : "adverb";
-  const detail = wordDetailOf(key, word, kind, row, here.ctx.options.tables);
+  const detail = (unit.hosted ? undefined : relationAgain(word, here)) ?? wordDetailOf(key, word, kind, row, here.ctx.options.tables);
   const frame = row?.cls.startsWith("frame:") ? frameOf(key, word, here) : undefined;
   if (frame) detail.frames = [frame];
   readParts(unit, {
@@ -803,6 +811,7 @@ function hDetail(unit: HUnit, here: Here, clause: Clause): Detail {
     },
     closes: readBy("wordKey"),
   });
+  keepRelation(detail, here);
   return detail;
 }
 

@@ -529,8 +529,8 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     // Only the reply's own tone marks frame it; a carried word's mark colored the sentence that said it.
     const tones = (info?.tones ?? []).filter((tone) => tone.words[0] !== undefined && own.has(tone.words[0]));
     const anew = new Set(words);
-    const [terms, lists, hookHosts, timeHinges] = [new Reread(ctx.terms, anew), new Reread(ctx.lists, anew), new Reread(ctx.hookHosts, anew), new Reread(ctx.timeHinges, anew)];
-    const inner: Ctx = { ...ctx, dependents: new Map(), terms, lists, hookHosts, timeHinges };
+    const [terms, lists, hookHosts, relations] = [new Reread(ctx.terms, anew), new Reread(ctx.lists, anew), new Reread(ctx.hookHosts, anew), new Reread(ctx.relations, anew)];
+    const inner: Ctx = { ...ctx, dependents: new Map(), terms, lists, hookHosts, relations };
     ctx.pairings.length = marks.pairings;
     ctx.shares.length = marks.shares;
     let reading: Reading;
@@ -563,8 +563,8 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       if (list) ctx.lists.set(word, list);
       const hooked = hookHosts.read(word);
       if (hooked) ctx.hookHosts.set(word, hooked);
-      const hinge = timeHinges.read(word);
-      if (hinge) ctx.timeHinges.set(word, hinge);
+      const relation = relations.read(word);
+      if (relation) ctx.relations.set(word, relation);
     }
     // D3: a person term keeps the people of the sentence its word was said in.
     saidIn ??= homes(result, ctx.text);

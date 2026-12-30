@@ -20,7 +20,7 @@ import { isThenNot, denyThenNot, clauseListValues, clauseGroups } from "./read-c
 import { type Here, unread, constructionFor, wordValues, frameOf, detailOf, wordKey, placeFrame, unpick, takesParty, valuedLink, resumedRelation, termValues, holderHostValues, framedMember, memberFrame, thing, hostOnHead } from "./read-context.js";
 import { noMeaning, readBy, readParts } from "./read-parts.js";
 import { recastOf } from "./read-recast.js";
-import { resumedHinge, resumedAbility, resumedTimeHinge } from "./read-resumed-frame.js";
+import { keepRelation, relationAgain, resumedHinge, resumedAbility } from "./read-resumed-frame.js";
 import { modifier, topicHook, asideDetail, buildHeadTerm, hostedTerm, pronoun, resumedSnapshot, discourseTo, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, spanTerm, pointsBack, readCovarying } from "./read-terms.js";
 import { DATED_STANCE_KEYS, linkerLink, readIsland, readClause } from "./read.js";
 import { throughAntecedent } from "./steps.js";
@@ -227,14 +227,8 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
     return;
   }
   const kind = row.cls.startsWith("detail:") ? row.cls.slice(7) : word.reading === "number" ? (word.pos === ROLE.nextDescriber ? "degree" : "adverb") : "adverb";
-  // A resume of a time hinge (`habar`) is that hinge again, with its time; with a `bl-` word of its own it is read as one.
-  const again = unit.hosted ? undefined : resumedTimeHinge(word, here);
-  if (again) {
-    readParts(unit, { ...named, modifiers: grading(here, again), hosted: noMeaning(here) });
-    here.reading.claim.details.push(again);
-    return;
-  }
-  const detail = detailOf(key, word, kind, here.ctx.options.tables);
+  // A resumed relation word (`hewer`) has its noun again; with a `bl-` word of its own it is read as any other.
+  const detail = (unit.hosted ? undefined : relationAgain(word, here)) ?? detailOf(key, word, kind, here.ctx.options.tables);
   if (relation) {
     detail.values["gloss"] = relation.gloss;
     delete detail.values["root"];
@@ -253,7 +247,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
     // An as-of resume (`henar`, `thenar`) hosts the snapshot it takes.
     else resumedSnapshot(word, here, detail);
   }
-  if (kind === "time" && word.pos === ROLE.adverb && hosted) here.ctx.timeHinges.set(word, detail);
+  keepRelation(detail, here);
   here.reading.claim.details.push(detail);
 }
 

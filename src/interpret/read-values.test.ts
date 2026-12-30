@@ -276,8 +276,20 @@ describe("reader (C19): values the realizer reads", () => {
     assert.deepEqual([predicate.values?.["gloss"], predicate.details?.[0]?.values["gloss"]], ["like", "like"]);
     const [, radio] = read("zalazun hewem blazozon vemowul. zarowel wewer gelazem.");
     assert.equal(keyed(radio, "slot:nextDescriber")[0]?.values["gloss"], "like");
-    const [, broadcast] = read("zalazun hewem blazozon vemowul. zahelan hewer varowem.");
-    assert.equal(broadcast!.claim.details.find((d) => d.key === "unit:adverb")?.values["gloss"], "like");
+  });
+
+  it("resume-sense.md#how-english-approximates-r: a relation word on -r under its own letter is that relation again, with its noun", () => {
+    const [mute, broadcast] = read("zalazun welazem hewem blazozon vemowul. zahelan hewer varowem.");
+    const [said, again] = [mute!, broadcast!].map((reading) => reading.claim.details.find((d) => d.key === "overlay:likeness:adverb"));
+    assert.deepEqual([again!.values, again!.words[0]?.raw, again!.resumes], [{ ...said!.values, ending: "resume" }, "hewer", said!.words[0]]);
+    assert.equal(again!.hosted, said!.hosted);
+    // The degree word before the first is another word, and stays with it.
+    assert.deepEqual([said!.details?.length, again!.details], [1, undefined]);
+    // With no earlier relation word it is read as any other resume, and a role letter of another kind has no noun either.
+    const [first] = read("zahelan hewer varowem.");
+    assert.deepEqual(keyed(first, "overlay:likeness:adverb"), []);
+    const [, mic] = read("zalazun hewem blazozon vemowul. zuzewel gewer.");
+    assert.deepEqual(keyed(mic, "overlay:likeness:adjective"), []);
   });
 
   it("dated-channel.md#counting-from-now: a date on a channel dates the event as h_#22,7 does, and the channel keeps it", () => {
