@@ -974,6 +974,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1263,6 +1264,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1535,6 +1537,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -1820,6 +1823,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2088,6 +2092,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-050 End npm test's failure footer with a count
 
@@ -2448,6 +2453,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -2768,6 +2774,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3045,6 +3052,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3299,6 +3307,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3600,6 +3609,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3850,6 +3860,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4098,6 +4109,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4345,6 +4357,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4593,6 +4606,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -4839,6 +4853,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-092 verify --changed fails on a clean tree
 
@@ -5110,6 +5125,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5389,6 +5405,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -5610,6 +5627,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-115 Compute a leaf fork's engine record when the leaves are forked
 
@@ -6022,6 +6040,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -6233,6 +6252,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -6589,6 +6609,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -6794,6 +6815,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -7242,6 +7264,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -7572,6 +7595,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -7833,6 +7857,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -8112,6 +8137,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -8285,6 +8311,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, the owner ran no `verify -- --changed`; the probe matched the handoff's text
   - family-member-by-slot 2026-12-30: no effect, C1 edited `docs/meta/interpreter.md` and the owner ran no `--changed --lints`; it ran the lints by name, and its one scoped check (call 45, 396 s) passed first time
   - claim-forms-by-member 2026-12-30: not exercised, the owner ran no `verify -- --changed`; the probe matched the handoff's text
+  - marker-holds-on-its-row 2026-12-30: helped, `--lints` ran once before the fix's commit (P1 call 54, PASS in 139 s), the owner then ran tests by name (call 55), and neither full `verify` failed on a lint job
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -8520,6 +8547,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -8706,6 +8734,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, the recording step (call 54) named no failing test, and the full `verify` failed on read-by blocks alone
   - family-member-by-slot 2026-12-30: not exercised, trigger not met: the recording step (call 44) named no failing test, and the full `verify` passed
   - claim-forms-by-member 2026-12-30: not exercised, trigger not met: the recording steps (calls 55 and 56) named no failing test, and the full `verify` passed
+  - marker-holds-on-its-row 2026-12-30: not exercised, the full `verify` failed on `truth-check.test.ts`, which no recording step had named
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -8878,6 +8907,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -9235,6 +9265,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -9422,6 +9453,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -9607,6 +9639,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -9746,6 +9779,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-182 Warn at a text fixture that no retie walks
 
@@ -9882,6 +9916,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -10018,6 +10053,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -10144,6 +10180,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -10269,6 +10306,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -10553,6 +10591,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: the 121 sentences went to three `Explore` readers in a brief, and no list of examples was sorted by hand
   - family-member-by-slot 2026-12-30: not exercised, no list of examples was sorted; both matches are edit scripts
   - claim-forms-by-member 2026-12-30: not exercised, trigger not met: a script asked the parser about all 800 claimed sentences (call 29, 20 s) and left 15 to read
+  - marker-holds-on-its-row 2026-12-30: not exercised, the scratch scripts were edits, and no list of over 100 examples was sorted
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -10670,6 +10709,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -10787,6 +10827,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -11104,6 +11145,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: helped, the warning came with a deny on call 41 (`npm test … | tail; git commit`); call 43 joined them with `&&` and a redirect, so the failing test stopped the commit, and no long check later ran on past a failed one
   - family-member-by-slot 2026-12-30: helped, the warning came with calls 43 and 44, which used `;` and pipes, and call 45 joined its checks with `&&` and redirected the row check
   - claim-forms-by-member 2026-12-30: harm, by its **Harm:** line: it fired at call 57, where `grammar-rows -- --check` came last and only a read of its log followed; the cost was the warning's text
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -11254,6 +11296,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-216 Split the truth check among processes with --jobs
 
@@ -11383,6 +11426,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -11489,6 +11533,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -11610,6 +11655,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -11793,6 +11839,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -11939,6 +11986,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -12155,6 +12203,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -12272,6 +12321,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -12589,6 +12639,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -12673,6 +12724,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
@@ -12753,6 +12805,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -12891,6 +12944,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -12963,6 +13017,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -13032,6 +13087,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, the render (call 59) named no cite, and no `verify` failed on one
+  - marker-holds-on-its-row 2026-12-30: not exercised, `--render --write` ran once (P1 call 40), and no `verify` failed on a cite
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -13154,6 +13210,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -13222,6 +13279,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -13283,6 +13341,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-261 Read engine-diff before the other long checks start
 
@@ -13344,6 +13403,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: `engine-diff` ran once (call 58) with 0 differences
   - family-member-by-slot 2026-12-30: not exercised, trigger not met: `engine-diff` (call 48) showed 0 differences, so nothing was taken back
   - claim-forms-by-member 2026-12-30: not exercised, trigger not met: `engine-diff` (call 63) showed 0 differences, and no long check ran again for it
+  - marker-holds-on-its-row 2026-12-30: not exercised, both `engine-diff` runs showed 0 differences, and the second followed a failed test
 
 ### OPT-264 Say in which order an action description's rules work
 
@@ -13400,6 +13460,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-265 Bound a stress run by the last run's pace
 
@@ -13456,6 +13517,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-266 Print one section of any page with outline --section
 
@@ -13512,6 +13574,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
 
@@ -13619,6 +13682,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-272 Take a fixed fault's workaround out of the stories that cite it
 
@@ -13669,6 +13733,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-275 List the old words a forms retie leaves behind
 
@@ -13759,6 +13824,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-278 Try several planner goals at once, each with a time limit
 
@@ -13805,6 +13871,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-281 Count the claims not compared yet on one line of a check
 
@@ -13849,6 +13916,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-282 List the sentences with no claim without trying any
 
@@ -13893,6 +13961,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, both `--claims` runs (calls 14 and 53) wrote a reader's brief; nobody looked for sentences with no claim
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, nobody looked for sentences with no claim; the match is a reader's brief (call 58)
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-283 Stamp the claims a reader's brief lists in one call
 
@@ -13966,6 +14035,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-286 Name --unclaimed where grammar-rows --claims is described
 
@@ -14008,6 +14078,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-291 Name the stored-hashes test in the pinned-lines warning
 
@@ -14091,6 +14162,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-294 Warn when an exit line is added to a guarded log
 
@@ -14126,6 +14198,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-295 Record and compare some tests with full-check --only
 
@@ -14160,6 +14233,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-296 Warn to ask read-records about one test with --only
 
@@ -14193,6 +14267,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-297 Record what each build job reads as it runs
 
@@ -14224,6 +14299,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-299 Warn when code outside runner/ imports past its exports
 
@@ -14253,6 +14329,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-301 Warn to pass the claims before a brief's reader starts
 
@@ -14317,6 +14394,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-304 Try a brief's own claims before its reader, the whole runs in the background
 
@@ -14375,6 +14453,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, neither the parser nor the solver changed; both whole passes ran once (call 57, about 17 s) before the full `verify`, and no check failed on a claim
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-307 Chain the quick checks before a full verify too
 
@@ -14409,6 +14488,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - claims-follow-ups-2026-12-29 2026-12-30: not exercised, no parser change; the whole claims ran in the foreground (call 57) for 11 s, since most passes were kept
   - family-member-by-slot 2026-12-30: not exercised, probe matched nothing
   - claim-forms-by-member 2026-12-30: not exercised, no change to what the parser accepts and no file on the warning's paths, so it never fired; the whole claims did run in the foreground (finding 1)
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-309 Check the read-by blocks in the command before a verify
 
@@ -14423,6 +14503,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - claim-forms-by-member 2026-12-30: helped, the owner ran `page-readers` after the last claims changed and before the full `verify` (calls 59 and 62), which passed first time
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-310 Warn against a type check in each round of claims
 
@@ -14437,6 +14518,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - claim-forms-by-member 2026-12-30: not exercised, probe matched nothing
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-311 Check the read-by blocks before a full verify asks for the heavy slot
 
@@ -14451,6 +14533,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds a full `verify` that failed on stale read-by blocks alone after sketch 2 (OPT-309) landed
 - **Runs:**
   - claim-forms-by-member 2026-12-30: not exercised, trigger not met: the one full `verify` passed
+  - marker-holds-on-its-row 2026-12-30: not exercised, no `verify` failed on read-by blocks
 
 ### OPT-312 Warn when the whole claims run while they still change
 
@@ -14464,6 +14547,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /npm run (?:-s )?claims(?: -- --solver)? *(?:>|2>|\||;|\)|$)/`
 - **Status:** trial
 - **Runs:**
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-313 Leave a claim's cite out of the key of its pass
 
@@ -14477,6 +14561,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- --tag-claims/`
 - **Status:** deferred: a later retro finds a whole claims run that tried claims again where only their quotes or tags had changed
 - **Runs:**
+  - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-314 Name the truth check's import test in the interpret-tests warning
 
