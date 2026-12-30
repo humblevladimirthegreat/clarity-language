@@ -34,7 +34,7 @@ import { dropAsides } from "./translate-aside.js";
 import { fillStandIns } from "./translate-next-sentence.js";
 import { askedWe, isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
 import { unsolved } from "./solver-form.js";
-import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
+import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, joinOf, looserCounts, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { answerAgain, clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { reportedQuestion, zoneOf } from "./translate-say.js";
@@ -75,7 +75,7 @@ import { nestedLists } from "./translate-nested.js";
 import { noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { rateRows } from "./translate-period.js";
 import { findLabels, plainLabel, type SoughtLabel, deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst, takenAsThere, ofOne } from "./translate-body.js";
-import { PLACED_TITLE, placedSection } from "./translate-at-place.js";
+import { LOOSER_TITLE, looserSection, PLACED_TITLE, placedSection } from "./translate-at-place.js";
 import { frontNoun } from "./translate-cover.js";
 import { caseLines, templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
 import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
@@ -202,6 +202,10 @@ export class Translator {
   readonly closedVerbs: ClosedVerb[] = [];
   /** The places row 92's rules read, each as its detail is written: an act done at one puts its doer there ({@link placedSection}). */
   readonly places = new Set<string>();
+  /** The looser place details row 92's rules read, each to its exact twin's ({@link looserSection}). */
+  readonly looser = new Map<string, string>();
+  /** The counts said to be *about* so many, each to those that say as much ({@link looserCounts}). */
+  readonly aboutCounts = new Map<string, string[]>();
   /** The closed lists whose rules shut out the others, and whoever a claim leaves unnamed (translate-unnamed.ts). */
   readonly closed = new Set<Term>();
   readonly unnamed: Unnamed[] = [];
@@ -564,8 +568,12 @@ export class Translator {
         if (range) {
           this.ranges.set(range.text, range.range);
           range.values.forEach(([end, value]) => this.values.set(end, value));
-          this.witness(ctx, `count(${text},${range.text})`, "count");
-        } else if (wordValue(number)) this.witness(ctx, `count(${text},${this.value(number)})`, "count");
+        } else if (wordValue(number)) this.value(number);
+        if (range || wordValue(number)) {
+          const [said, ...exact] = looserCounts(detail, number);
+          if (exact.length) this.aboutCounts.set(said, exact);
+          this.witness(ctx, `count(${text},${said})`, "count");
+        }
         continue;
       }
       this.witness(ctx, `detail(${text},${this.detail(detail, ctx)})`, "detail");
@@ -1405,6 +1413,8 @@ export class Translator {
       ...section(ABILITY_TITLE, abilitySection(this)),
       ...section(STAGE_TITLE, stageSection(this)),
       ...section(PLACED_TITLE, placedSection(this)),
+      ...section(LOOSER_TITLE, looserSection(this)),
+      ...section("Counts that say *about* so many.", [...this.aboutCounts].flatMap(([about, said]) => said.flatMap((exact) => [`count(X,${about}) :- count(X,${exact}).`, `fired(I,count(X,${about})) :- fired(I,count(X,${exact})).`]))),
       ...section(UNDER_WAY_TITLE, underWay),
       ...section("Switches.", switches),
       "",

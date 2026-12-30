@@ -101,12 +101,13 @@ export const scalarText = (value: NumberValue | undefined): string | undefined =
   value?.kind === "scalar" ? `${value.value}${value.percent ? ` ${value.percent}` : ""}` : undefined;
 
 /**
- * Whether two terms agree on their numeric prefix: neither has one, or both do with the same body, by its value ({@link countValues}), and
- * the same seam (`approx`). A prefixed and a bare term never agree; `widen` alone lets a prefix that keeps the kind answer for its root.
+ * Whether a term says what a query asks of its numeric prefix: neither has one, or both do with the same body, by its
+ * value ({@link countValues}), and the seam says as much: *three parts* are *about three*, and never the other way round
+ * (looser.ts). A prefixed and a bare term never agree; `widen` alone lets a prefix that keeps the kind answer for its root.
  */
-export function samePrefix(a: NumericValues | undefined, b: NumericValues | undefined): boolean {
-  if (!isNumericPrefix(a) && !isNumericPrefix(b)) return true;
-  if (!isNumericPrefix(a) || !isNumericPrefix(b) || a!.approx !== b!.approx) return false;
-  const [one, other] = [countValues({ ...a }), countValues({ ...b })];
+export function prefixFits(query: NumericValues | undefined, target: NumericValues | undefined): boolean {
+  if (!isNumericPrefix(query) && !isNumericPrefix(target)) return true;
+  if (!isNumericPrefix(query) || !isNumericPrefix(target) || (target!.approx && !query!.approx)) return false;
+  const [one, other] = [countValues({ ...query }), countValues({ ...target })];
   return one["number"] === other["number"] && one["marker"] === other["marker"];
 }

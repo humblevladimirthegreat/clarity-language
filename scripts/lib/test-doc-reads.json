@@ -7621,7 +7621,7 @@
     "tracked": true
   },
   "src/interpret/audit.test.ts": {
-    "hash": "7e3591cc5d7b",
+    "hash": "03098383c465",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7802,7 +7802,7 @@
     "tracked": true
   },
   "src/interpret/match.test.ts": {
-    "hash": "628dc545c386",
+    "hash": "ff4afd2e00f8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7824,7 +7824,7 @@
     "tracked": true
   },
   "src/interpret/numeric-kind.test.ts": {
-    "hash": "232188e81a2c",
+    "hash": "7edf2de35985",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8036,7 +8036,7 @@
     "tracked": true
   },
   "src/interpret/sense.test.ts": {
-    "hash": "10ec4b6ec2e5",
+    "hash": "35372d74ae92",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8110,7 +8110,7 @@
     "tracked": true
   },
   "src/interpret/solve-places.test.ts": {
-    "hash": "71b01d6b8c59",
+    "hash": "6099c82d0dd9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

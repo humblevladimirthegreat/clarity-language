@@ -29,6 +29,7 @@ import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { writtenAs } from "../forms/word-reads.js";
+import { exactHook } from "./looser.js";
 import type { LexWord } from "../parse/types.js";
 
 /**
@@ -316,9 +317,17 @@ function setTerm(tr: Translator, set: UniversalSet | undefined, k: string, ctx: 
  */
 function boundClaim(tr: Translator, bound: UniversalSetOf<92>, list: Term, ctx: Ctx): string {
   // The detail's word is the join, spelled as the free hook of its relation, the one word a place detail writes.
-  const hook = writtenAs(bound.join, bound.relation);
-  const detail: Detail = { kind: "place", construction: "hookJob:extraNoun", key: "hookJob:extraNoun", anchor: bound.anchor, words: [hook], values: {}, hosted: bound.landmark };
-  if (isPlaceHook(detail)) tr.places.add(tr.detail(detail, { ...ctx, asserted: false }));
+  const at = (relation: string): Detail => ({ kind: "place", construction: "hookJob:extraNoun", key: "hookJob:extraNoun", anchor: bound.anchor, words: [writtenAs(bound.join, relation)], values: {}, hosted: bound.landmark });
+  const write = (d: Detail): string => tr.detail(d, { ...ctx, asserted: false });
+  const detail = at(bound.relation);
+  if (isPlaceHook(detail)) tr.places.add(write(detail));
+  // Whoever is at the house is one of those near it (looser.ts).
+  const exact = exactHook(bound.relation);
+  if (exact !== undefined) {
+    const twin = write(at(exact));
+    tr.looser.set(write(detail), twin);
+    if (isPlaceHook(detail)) tr.places.add(twin);
+  }
   return tr.claim({ roles: { subject: list }, predicate: [], details: [detail] }, { ...ctx, asserted: false });
 }
 

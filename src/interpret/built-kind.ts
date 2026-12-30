@@ -7,7 +7,8 @@
  */
 import { ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
-import { samePrefix } from "./numeric-kind.js";
+import { hookFits } from "./looser.js";
+import { prefixFits } from "./numeric-kind.js";
 
 /** The values of a term or a detail, as `builtValues` writes them. */
 export type BuiltValues = Record<string, string> | undefined;
@@ -51,10 +52,10 @@ export function plainVerb<T extends { values?: Record<string, string> }>(verb: T
 
 /** Whether a word on `pos` built one way fits one built another way on the same root: it says as much, or more. */
 export function builtFits(query: BuiltValues, target: BuiltValues, pos: Pos | undefined): boolean {
-  if (!samePrefix(query, target)) return false;
+  if (!prefixFits(query, target)) return false;
   const [asked, stated] = [labelReach(query), labelReach(target)];
   if (asked !== stated && (asked || !saysPlain(stated!, pos))) return false;
   if (roleAbility(query, pos) !== roleAbility(target, pos)) return false;
   const role = query?.["built"] === "role" && target?.["built"] === "role";
-  return BUILT_PARTS.every((k) => query?.[k] === target?.[k] || (role && k === "reach" && oneActIsEnough(query?.[k], target?.[k])));
+  return BUILT_PARTS.every((k) => query?.[k] === target?.[k] || ((k === "hook" || k === "stemHook") && hookFits(query?.[k], target?.[k])) || (role && k === "reach" && oneActIsEnough(query?.[k], target?.[k])));
 }

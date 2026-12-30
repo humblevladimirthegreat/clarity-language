@@ -23,9 +23,10 @@ import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
-import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberRange, phraseHookOf, sameLiteral, sameNumberKind, sameNumberWord, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
+import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberFits, numberRange, phraseHookOf, sameLiteral, sameNumberKind, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, firstPlace, isExistenceVerb, throughAntecedent, pickedMember, universalInstance, unnamedMember, type ListTerm, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
+import { hookFits, looserDetail } from "./looser.js";
 import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
 import { endsAsRoot, sameSense, sensedRoot, senseOf } from "./sense.js";
@@ -185,10 +186,10 @@ function termDetails(term: Term): Detail[] {
 function sameDetailWords(query: Detail, target: Detail): boolean {
   const q = detailNumber(query);
   const t = detailNumber(target);
-  if (q && t) return sameNumberWord(q, t);
+  if (q && t) return numberFits(q, t);
   // A word read by its job (a discourse hook or a join-relation, read-context.ts) matches any spelling of that job.
   if (query.values["job"] || target.values["job"]) return query.values["job"] === target.values["job"];
-  return plainWords(query) === plainWords(target) || pointerFits(query, target) || pointerFits(target, query) || builtDetailFits(query, target) || pairwiseFits(query, target);
+  return plainWords(query) === plainWords(target) || looserDetail(query, target) || pointerFits(query, target) || pointerFits(target, query) || builtDetailFits(query, target) || pairwiseFits(query, target);
 }
 
 /** Strictly pairwise is more than both ways in general, so `hewul` fits a question on `hewum`, and never the other way round (collectives.md#reciprocal). */
@@ -591,11 +592,12 @@ function describes(own: readonly Detail[], term: Term, state: State, at: string,
 /**
  * A hooked join's bound on a blank (`zexar blohahal`, *who at the house?*, hooked-joins.md#hooked-joins) fits a list
  * bounded by the same hook to the same landmark, whatever its join says of the members (`zexual blohahal`, *everyone at
- * the house*). No other term says it: a free hook is an extra of the whole clause, not of the noun.
+ * the house*). No other term says it: a free hook is an extra of the whole clause, not of the noun. `fits` compares the
+ * two hooks.
  */
-function boundFits(query: Detail, target: Term, state: State, at: string): boolean {
+function boundFits(query: Detail, target: Term, state: State, at: string, fits = (asked: string | undefined, said: string | undefined): boolean => asked === said): boolean {
   const bound = target.kind === "list" ? target.bound : undefined;
-  if (!bound || bound.values["hook"] !== query.values["hook"]) return false;
+  if (!bound || !fits(query.values["hook"], bound.values["hook"])) return false;
   return !query.hosted || (!!bound.hosted && termMatch(query.hosted, bound.hosted, state, `${at}/hosted`));
 }
 
@@ -604,11 +606,13 @@ const UNBOUND_TOO: ReadonlySet<Series | undefined> = new Set([SERIES.and, SERIES
 
 /**
  * Whether two lists speak of one bound set: a query's bound is the target's too ({@link boundFits}), and a target's own is
- * asked for, but on a join that says no less without it ({@link UNBOUND_TOO}).
+ * asked for, but on a join that says no less without it ({@link UNBOUND_TOO}). *Someone at the house* is someone near it
+ * (looser.ts), while whoever ranks highest at the house need not rank highest near it.
  */
 function sameBound(query: Extract<Term, { kind: "list" }>, target: Extract<Term, { kind: "list" }>, state: State, at: string): boolean {
-  if (query.bound) return boundFits(query.bound, target, state, at);
-  return !target.bound || (target.values["ending"] === ENDING.resume && !target.members.length && UNBOUND_TOO.has(target.values["series"] as Series | undefined));
+  const wider = target.values["ending"] === ENDING.resume && !target.members.length && UNBOUND_TOO.has(target.values["series"] as Series | undefined);
+  if (query.bound) return boundFits(query.bound, target, state, at, wider ? hookFits : undefined);
+  return !target.bound || wider;
 }
 
 /**
@@ -653,7 +657,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
     case "thing": {
       const q = termNumber(query);
       const t = termNumber(target);
-      if (q || t) return q !== undefined && t !== undefined && sameNumberWord(q, t);
+      if (q || t) return q !== undefined && t !== undefined && numberFits(q, t);
       // One of a name (`-ln`, proper-names.md#name-instance--ln) is not the named one: each fits only its own ending.
       // The kind itself (`zuan` + kind, universals-domains.md#kind-reference) is not a name with its root.
       const kindItself = (t: Term): boolean => t.kind === "thing" && t.values?.["reading"] === "kind";
@@ -694,7 +698,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       return sameLiteral(query, target) && isNameInstance(query) === isNameInstance(target);
     case "number": {
       const t = termNumber(target);
-      return t !== undefined && sameNumberWord(query.word, t);
+      return t !== undefined && numberFits(query.word, t);
     }
     case "list":
       // A set that a hook bounds and no item names (`zexal blohahal`, *nobody at the house*) is closed only where it is

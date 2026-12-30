@@ -123,7 +123,7 @@ describe("the ending picks the sense of a noun and of an adjective (word-endings
   it("a verb fused with a hook keeps its left word's sense, whatever the hook's ending (hook-compounds.md#hook-compounds)", async () => {
     await answers([
       ["zazozon vezuyolul dohahal.", "zazozon vezuyomul dohahal.", "unknown"],
-      ["zazozon vezuyolul dohahal.", "zazozon vezuyolum dohahal.", "unknown"],
+      ["zazozon vezuyolul dohahal.", "zazozon vezuyolum dohahal.", "yes"],
       ["zazozon vezuyomul dohahal.", "zazozon vezuyomul dohahal.", "yes"],
     ]);
   });
