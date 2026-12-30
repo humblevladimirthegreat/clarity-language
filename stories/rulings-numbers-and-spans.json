@@ -81,7 +81,6 @@
       "2",
       "3"
     ],
-    "place": "optimizing",
     "spent": [
       {
         "after": {
@@ -181,6 +180,19 @@
         "id": "runner-6",
         "step": "retro",
         "usd": 2.81
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "id": "runner-7",
+        "step": "optimize",
+        "usd": 0
       }
     ],
     "status": "done",
