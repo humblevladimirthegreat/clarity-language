@@ -1069,7 +1069,7 @@ export type RuleKind = "holds" | "choice" | "clash" | "gate" | "marker" | "fact"
 /**
  * One rule template, in the logic language with placeholders. `trace` is the id of the rule's `fired` / `used`
  * twins (`widen`, `place`), which are built from it and from the head and body, so no template states them. `heldBy`
- * goes on a marker with a wrapper inside it, and on every such one (`markerProblem`, src/interpret/marker-holders.ts): what holds it.
+ * goes on a marker with a wrapper inside it, and on every such one (`markerProblem`, check.ts): what holds it.
  */
 export type SolverRule = { head: string; body: string[]; kind: RuleKind; trace?: string; heldBy?: HeldBy };
 

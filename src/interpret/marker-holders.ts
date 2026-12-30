@@ -5,7 +5,7 @@
 import { solvesOf } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { GrammarFile, SolverRule } from "../grammar/types.js";
-import { splitAtom } from "./solve-clingo.js";
+import { splitAtom } from "./atom-text.js";
 import { fill } from "./translate-rows.js";
 
 const compact = (text: string): string => text.replace(/\s+/g, "");
@@ -42,23 +42,4 @@ export function markerHolder(marker: string): string | undefined {
     if (fits(held.marker, marker, found)) return fill(held.holder, Object.fromEntries(found), true);
   }
   return undefined;
-}
-
-/** The claim itself, `T` or a template of it with its members (`T[X]`): a marker over it has no wrapper. */
-const CLAIM = /^T(\[[^\]]*\])*$/;
-
-/** Whether `part` is one of the arguments of `term`, at any depth. */
-const isPartOf = (part: string, term: string): boolean => splitAtom(term).args.some((arg) => arg === part || isPartOf(part, arg));
-
-/** What is wrong with a rule's `heldBy`, or with a marker that has a wrapper and no `heldBy`; undefined when nothing is. */
-export function markerProblem({ head, kind, heldBy }: SolverRule): string | undefined {
-  const marker = kind === "always" || kind === "never";
-  const [term] = marker ? splitAtom(compact(head)).args : [];
-  if (term === undefined || CLAIM.test(term)) return heldBy === undefined ? undefined : `\`${head}\` has a \`heldBy\` and no wrapper: only a marker over a part of the times (\`always(except(T, O))\`) says what holds it`;
-  if (!term.includes("(")) return `\`${head}\` hides its wrapper behind \`${term}\`: write the wrapper out, one rule for each`;
-  if (heldBy === undefined) return `\`${head}\` has a wrapper and does not say what holds it: give \`heldBy\` the marker that says at least as much (\`"${kind}(T)"\`), or \`{ nothing: "<why>" }\``;
-  if (typeof heldBy !== "string") return heldBy.nothing.trim() ? undefined : `\`${head}\` is held by nothing and does not say why`;
-  const holder = splitAtom(compact(heldBy));
-  if ((holder.name === "always" || holder.name === "never") && holder.args.length === 1 && isPartOf(holder.args[0]!, term)) return undefined;
-  return `\`${head}\` is held by \`${heldBy}\`, which is no \`always(..)\` or \`never(..)\` over a part of \`${term}\``;
 }

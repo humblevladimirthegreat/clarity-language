@@ -8194,7 +8194,7 @@
     "tracked": true
   },
   "src/interpret/solve.test.ts": {
-    "hash": "3841be1664fe",
+    "hash": "63218182575c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

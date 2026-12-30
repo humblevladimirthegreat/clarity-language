@@ -9,7 +9,7 @@
  * hooks: a path's landmark is where the act goes or comes from, and a purpose's is no place (hooks.md#extra-noun-intermediate).
  * An act with a time of its own puts its doer there then, which says nothing of the plain claim.
  */
-import { splitAtom } from "./solve-clingo.js";
+import { splitAtom } from "./atom-text.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail } from "./types.js";
 import { hookParts } from "../forms/hook-members.js";

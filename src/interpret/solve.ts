@@ -28,7 +28,8 @@ import { match, throughAntecedent, type Binding, type TermSite } from "./match.j
 import { isPerson, type StepLexicon } from "./steps.js";
 import { type AskedTurn, type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
-import { unquote, Model, call, negOf, splitAtom, tooLarge, inWorlds, consequences, oneWorld } from "./solve-clingo.js";
+import { unquote, Model, call, negOf, tooLarge, inWorlds, consequences, oneWorld } from "./solve-clingo.js";
+import { splitAtom } from "./atom-text.js";
 import { marked, sourcesOf } from "./solve-marks.js";
 import { namesElse } from "./translate-closed.js";
 import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";

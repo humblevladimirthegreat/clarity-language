@@ -1,7 +1,7 @@
 /** Translator types and the wrap helpers (docs/meta/solver.md): what `translate` takes and returns. */
 import type { VowelJob } from "../forms/vowel-parts.js";
 import { match, type TermSite } from "./match.js";
-import { splitAtom } from "./solve-clingo.js";
+import { splitAtom } from "./atom-text.js";
 import type { ListTerm, StepLexicon } from "./steps.js";
 import type { ConditionItems } from "./translate-condition-items.js";
 import { fillRule, intentionTerm, rowRules, sceneTerm, viewTerm } from "./translate-rows.js";
