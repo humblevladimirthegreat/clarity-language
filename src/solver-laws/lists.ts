@@ -4,22 +4,17 @@
  */
 import type { KnownBreak, LawException } from "./exceptions.js";
 
-/** The rows of a channel and its settled and passing ends. */
-const graded = (...channels: string[]): string[] => channels.flatMap((channel) => [channel, `${channel}Strong`, `${channel}Weak`]).map((job) => `overlay.${job}.stance`);
-
 const STRENGTH = { anchor: "evidentiality.md#evidence-strength", quote: "Strength grades your evidence. It doesn't say how sure you feel or how likely the event is." } as const;
 const SEVEN_WAYS = { anchor: "evidentiality.md#evidentiality", quote: "With all seven you can report the same event seven ways, and each one says what your claim rests on." } as const;
 
 /** The rules that make two statements of a `differ` pair answer every question alike: what tells them apart is no part of what a question asks. */
 export const LAW_EXCEPTIONS: readonly LawException[] = [
   // ── How you know, and whose view it is ──
-  { law: "differ", rows: graded("clues", "deduced", "intuition", "pattern", "reported").filter((row) => row !== "overlay.patternWeak.stance"), why: "the channel says what the claim rests on, and the event is the same", quotes: [SEVEN_WAYS, STRENGTH] },
   { law: "differ", rows: ["overlay.live.stance", "overlay.liveStrong.stance", "overlay.memory.stance", "overlay.memoryStrong.stance", "word.xFamily.holder"], why: "the ending grades the evidence, and the claim is the same", quotes: [STRENGTH] },
   { law: "differ", rows: ["resolve.carry.channel"], why: "the second claim rests on the channel or on nothing said, and the event is the same", quotes: [SEVEN_WAYS] },
   { law: "differ", rows: ["resolve.carry.holder"], why: "a bare claim after a holder is in that person's view already", quotes: [{ anchor: "holder.md#naming-a-holder", quote: "After a holder, your bare claims go on giving that person's view, until a new frame, so you can tell a stretch of the story as they see it." }] },
   { law: "differ", rows: ["overlay.may.stance", "overlay.mayFindOut.stance"], why: "the ending says what you will do about the guess, and the guess is the same", quotes: [{ anchor: "knowing.md#follow-up-endings-may", quote: "In Ageben the ending on MAY says this, so the guess and your follow-up are one word." }] },
   { law: "differ", rows: ["overlay.unpicked.nextDescriber"], why: "the marker leaves open what you will do about the guess, and the guess is the same", quotes: [{ anchor: "knowing.md#when-unsure", quote: "Only the follow-up is left open, so here the `-m` doesn't say *we'll see*." }] },
-  { law: "differ", rows: ["overlay.notional.stance", "overlay.notionalRehearse.stance"], why: "the ending says what the imagining is for, and the scene is the same", quotes: [{ anchor: "notional.md#follow-up-endings-notional", quote: "English let's practice …, imagine …, and what if … differ in what the imagining is for. The ending on NOTIONAL says it." }] },
   // ── What stays the speaker's in a question ──
   {
     law: "differ",
