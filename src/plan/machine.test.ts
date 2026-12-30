@@ -78,22 +78,40 @@ describe("each construct in the machine", () => {
     assert.ok(send.words.includes(send.roles.object!));
   });
 
+  /** The words of each step of a text, or of each condition. */
+  const wordsOf = (text: string, kind: "call" | "condition" = "call"): string[] => {
+    const read = readPlan(readText(text, tables), tables);
+    assert.ok("sentences" in read, JSON.stringify(read));
+    return [...statesOf(planMachine(read.sentences, "p")).values()].flatMap((s) => (s.meta?.kind === kind ? [s.meta.words] : []));
+  };
+
   it("a joined step's words have what the steps before it brought in, but nothing that the step says anew", () => {
-    const wordsOf = (text: string): string[] => {
-      const read = readPlan(readText(text, tables), tables);
-      assert.ok("sentences" in read, JSON.stringify(read));
-      return [...statesOf(planMachine(read.sentences, "p")).values()].flatMap((s) => (s.meta?.kind === "call" ? [s.meta.words] : []));
-    };
     // Said anew: the object with what describes it, a listed one, the one two steps back, and the place.
     assert.deepEqual(wordsOf("yol dumewel velobal xan dumewel vewal balazun."), ["dumewel velobal", "dumewel vewal balazun"]);
     assert.deepEqual(wordsOf("yol dumewel gwedohurol blagayul velobal xan deboral velobal."), ["dumewel gwedohurol blagayul velobal", "deboral velobal"]);
     assert.deepEqual(wordsOf("yol dumewel deboral dal velobal xan dubogal vohel."), ["dumewel deboral dal velobal", "dubogal vohel"]);
     assert.deepEqual(wordsOf("yol dumewel velobal xan dubogal vohel xan deboral velobal."), ["dumewel velobal", "dubogal vohel", "deboral velobal"]);
     assert.deepEqual(wordsOf("yol vavobol oel blurahal xan vavobol oel blagayul."), ["vavobol oel blurahal", "vavobol oel blagayul"]);
-    // Shared: the object, the subject, and the noun of the place.
+    // Shared: the object, the subject, and the place with its hook.
     assert.deepEqual(wordsOf("yol dumewel velobal xan vewal balazun."), ["dumewel velobal", "dumewel vewal balazun"]);
     assert.deepEqual(wordsOf("yol zagayul dumewel velobal xan deboral velobal."), ["zagayul dumewel velobal", "zagayul deboral velobal"]);
-    assert.deepEqual(wordsOf("yol dumewel velobal el blurahal xan deboral velobal."), ["dumewel velobal el blurahal", "blurahal deboral velobal"]);
+    assert.deepEqual(wordsOf("yol dumewel velobal el blurahal xan deboral velobal."), ["dumewel velobal el blurahal", "el blurahal deboral velobal"]);
+  });
+
+  it("a shared place keeps its hook in every later step, and no step has a place of another's", () => {
+    assert.deepEqual(wordsOf("yol dumewel velobal al blawahal el blurahal xan dubogal vohel xan deboral velobal.").slice(1), ["al blawahal el blurahal dubogal vohel", "al blawahal el blurahal deboral velobal"]);
+    assert.deepEqual(wordsOf("yol dumewel velobal el blurahal gwedohurol blagayul xan deboral velobal.")[1], "el blurahal gwedohurol blagayul deboral velobal");
+    assert.deepEqual(wordsOf("yol dumewel velobal xan deboral velobal el blurahal."), ["dumewel velobal", "deboral velobal el blurahal"]);
+    assert.deepEqual(wordsOf("yol dumewel velobal el blurahal xan deboral velobal al blawahal.")[1], "deboral velobal al blawahal");
+    // Where Alazun is, whom the second step says nothing of.
+    assert.deepEqual(wordsOf("yol dumewel vewal balazun el blurahal xan deboral velobal.")[1], "deboral velobal");
+  });
+
+  it("a step under a condition has the condition's stand-in, and the tags given in it", () => {
+    const [step, joined] = ["yol dumewel velobal thohem blarl zalazun dumewel vohurol vul.", "yol dumewel velobal el blurahal xan deboral velobal thohem blarl zalazun danal dwal vohurol."];
+    assert.deepEqual(wordsOf(step), ["yol dumewel velobal thohem blarl zalazun dumewel vohurol vul"]);
+    assert.deepEqual(wordsOf(joined)[1], "el blurahal deboral velobal thohem blarl zalazun danal dwal vohurol");
+    assert.deepEqual(wordsOf("yol dumewel velobal thohem blarl zalazun danal vohurol el blurahal xam zahelan vudurol.", "condition"), ["zalazun danal vohurol el blurahal", "danal el blurahal zahelan vudurol"]);
   });
 
   it("a backup is a move on failure, the next step a move on success", () => {

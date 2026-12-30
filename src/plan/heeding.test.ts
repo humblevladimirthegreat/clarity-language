@@ -6,7 +6,7 @@ import type { Value } from "../generic-ui/values.js";
 import { warmSolver } from "../interpret/solve-warm.js";
 import { heededIn } from "./heeding.js";
 import { orderOf, type Ordered } from "./order.js";
-import { stepText, type Held, type SearchAsking, type Searched } from "./search.js";
+import { search, searching, stepText, type Held, type SearchAsking, type Searched } from "./search.js";
 import type { Wanted } from "./relevance.js";
 import { ann, ASLEEP, bell, ben, BIG, door, fact, find, HANDS, HOLDS, IF, heldTo, me, ONE_HOLDER, ONLY, OPEN, opener, PERSON, plansOf, RED, SLEEPING, table, tables, TELLING, thing, told, wanted } from "./test-tools.js";
 import { emptyCopy, revise, type Fact } from "./trial-copy.js";
@@ -27,6 +27,24 @@ async function kept(texts: readonly string[], goal: readonly Wanted[], { facts =
   const at = people ? [...facts, ...people.map((v) => fact(PERSON, v))] : [...PEOPLE, ...facts];
   return { found: await find(lines, at, goal, { rules, ...rest }), asking: { copy: revise(emptyCopy(true), at, rules).copy, goal, rules, asking: { tables } } };
 }
+/** The kind of each answer as the limit goes up, each held to a new search with that limit, and the last one as a whole. */
+async function goingOn(texts: readonly string[], goal: readonly Wanted[], { more = [], ...rest }: With = {}, most = 5): Promise<string[]> {
+  const own = told([...TOOLS, ...more]);
+  const rules = await heldTo(texts, own.rules);
+  const asking: SearchAsking = { ...own, rules, copy: revise(emptyCopy(true), PEOPLE, rules).copy, goal, doer: () => me, asking: { tables }, ...rest };
+  const upTo = searching(asking);
+  const kinds: string[] = [];
+  for (let limit = 0; limit <= most; limit++) {
+    const [now, anew] = [await upTo(limit), await search({ ...asking, limit })];
+    assert.equal(now.kind, anew.kind === "held" || anew.kind === "banned" ? "barred" : anew.kind);
+    if (now.kind === "none") assert.equal(now.within, "within" in anew ? anew.within : undefined);
+    if (limit === most) assert.deepEqual(await now.whole(), anew);
+    kinds.push(anew.kind);
+  }
+  // Once it was asked for the whole, or for less than it went to, it answers as a new search does too.
+  for (const limit of [2, most + 1]) assert.deepEqual(await (await upTo(limit)).whole(), await search({ ...asking, limit }));
+  return kinds;
+}
 const shape = (one: Ordered): string => (one.kind === "step" ? stepText(one.step) : `${one.kind}[${one.members.map(shape).join("; ")}]`);
 /** Each plan, and for the first one its order and the acts that it has for an instruction. */
 async function planned(...of: Parameters<typeof kept>): Promise<{ plans: string[]; order: string; acts: string[]; spared: string[] }> {
@@ -43,6 +61,17 @@ async function heldBy(...of: Parameters<typeof kept>): Promise<string[]> {
   return [...found.by.map((h) => `${h.of} at ${stepText(h.step)}: ${why(h)}`), ...found.bans.map((b) => b.ban), ...(found.within === undefined ? [] : [`within ${found.within}`])];
 }
 const bans = (...names: string[]): With => ({ banned: ({ tool }) => (names.includes(tool.name) ? `never ${tool.name}` : undefined) });
+
+describe("a search that goes on to a higher limit", () => {
+  it("answers each limit as a new search does", async () => {
+    const GIVES = `${TELL} thohem blarl zezuyon dar vewal.`;
+    assert.deepEqual(await goingOn([GIVES], GIVE_IT), ["none", "none", "held", "plans", "plans", "plans"]);
+    assert.deepEqual(await goingOn([GIVES], GIVE_IT, bans("tell")), ["none", "none", "held", "held", "held", "held"]);
+    assert.deepEqual(await goingOn([], GIVE_IT, bans("give")), ["none", "none", "banned", "banned", "banned", "banned"]);
+    assert.deepEqual(await goingOn([], GIVE_IT, { more: SENDS, ...bans("carry") }), ["none", "plans", "plans", "plans", "plans", "plans"]);
+    assert.deepEqual(await goingOn([], [wanted(RED, [bell])]), Array(6).fill("none"));
+  });
+});
 
 describe("a plan with a standing instruction", () => {
   it("has the act that it asks for after the step at which it comes true, and none where it doesn't", async () => {

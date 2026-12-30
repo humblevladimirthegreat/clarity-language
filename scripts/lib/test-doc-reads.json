@@ -10214,7 +10214,7 @@
     "tracked": true
   },
   "src/plan/heeding.test.ts": {
-    "hash": "6d903932dd04",
+    "hash": "2a00038b26d4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10236,7 +10236,7 @@
     "tracked": true
   },
   "src/plan/machine.test.ts": {
-    "hash": "df67400f52ed",
+    "hash": "2be0e57d4c1b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
