@@ -197,7 +197,7 @@ Rank `o`{data-form=parser.JOIN_SERIES.rankMore} on the same names would instead 
 The table gives the route with one item and with none.
 
 <!-- cheat-sheet: joins-hooks -->
-<!-- generated: join-arity series=ao -->
+<!-- generated: join-arity series=inOrder -->
 | Ageben | Items | English |
 |--------|-------|---------|
 | `zaom` | one | *maybe start with X* |
@@ -238,7 +238,7 @@ Both tables below hold the same eleven join words, and you can learn them as fou
 
 **Rank: single-item**
 
-<!-- generated: join-arity series=o|oe|ao|uo items=1 -->
+<!-- generated: join-arity series=rankMore|equalRank|inOrder|rankLess items=1 -->
 | Ageben | Use | English |
 |--------|-----|---------|
 | `zol` | closed rank of one | *only X matters* / *X, period*; + SHARED scale → superlative ([comparatives](/comparatives)) |
@@ -285,7 +285,7 @@ The `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} forms are fixed phras
 
 Standalone `o`{data-form=parser.JOIN_SERIES.rankMore} says nothing is on top (no favorite; with a SHARED scale, *there is no biggest*). Standalone `uo`{data-form=parser.JOIN_SERIES.rankLess} says nothing is at the bottom (no least, no veto). Neither says the items are tied (that is `oe`{data-form=parser.JOIN_SERIES.equalRank}), and neither picks out *whichever is on top* (that is `zor`). Closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} states it as a fact about the set; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} says only that you know of none.
 
-<!-- generated: join-arity series=o|oe|ao|uo items=0 -->
+<!-- generated: join-arity series=rankMore|equalRank|inOrder|rankLess items=0 -->
 | Ageben | Use | English |
 |--------|-----|---------|
 | `zol` | closed empty rank | *no favorite* / *nobody's first*; + SHARED scale → *there is no biggest* |
