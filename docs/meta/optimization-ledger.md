@@ -11165,7 +11165,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
   - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - tooling-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
-  - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: no effect, the summaries the owners printed went through `cut` or their own `grep`, and no `--grep` was seen; the third exercised run in a row with no effect; not reverted: `git revert` of `bea55bc13` conflicts in `scripts/lib/test-doc-reads.json`, so the fix stays
+  - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: no effect, the summaries the owners printed went through `cut` or their own `grep`, and no `--grep` was seen
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: no effect, the owner did not use `--grep`: it saved the summaries of `docs/grammar` (call 31) and wrote its own `sum.mjs` to print the sections it needed (calls 32 and 33, about 5k tokens, 19k of carry)
   - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
@@ -11173,7 +11173,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-29 2026-12-29: not exercised, one page's summaries, cut with a plain `grep` to the one section wanted (call 31); no several pages printed whole
   - reader-reads-every-part 2026-12-29: not exercised, the one match (P2 call 19) printed the summaries of one page, cut to 60 lines
   - hook-host-from-the-parse 2026-12-29: not exercised, probe matched nothing
-  - rulings-nouns-and-describing-words 2026-12-29: no effect, P1 call 35 printed the summaries of two pages, about 3k tokens, and P3 calls 13 and 17 cut theirs with `grep` and `sed`; no `--grep` was seen
+  - rulings-nouns-and-describing-words 2026-12-29: no effect, P1 call 35 printed the summaries of two pages, about 3k tokens, and P3 calls 13 and 17 cut theirs with `grep` and `sed`; no `--grep` was seen; the third exercised run in a row with no effect; not reverted: `git revert` of `bea55bc13` conflicts in `scripts/lib/test-doc-reads.json`, so the fix stays
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
