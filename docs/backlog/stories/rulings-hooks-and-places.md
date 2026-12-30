@@ -120,6 +120,12 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 
 **Files:** `docs/grammar/intermediate/list-structure.md`, `docs/grammar/intermediate/universals-domains.md`, `docs/grammar/intermediate/locative-relations.md`, `docs/grammar/intermediate/in-clause-hooks.md`, `docs/grammar/intermediate/same-role-words.md`, `docs/grammar/advanced/hook-compounds.md`, `docs/grammar/advanced/hooked-joins.md`, the rows that hold these claims, and the tests beside them
 
+## Dropped
+
+- `wubam` *goes nowhere else* (the parser's message): already fixed. `wubam glal zalazun vowurol.` is refused by `joinDetail`, which says where `wubam` goes, and the row holds the sentence as a reject witness (`d322d26db`).
+- *A hook and a relation root take their landmark the same way*, a tag on `-l` (`hegalom blwal`): already fixed. It parses as `al blwal` does (`4df5829f0`); phase 1 adds the claim.
+- *A hook and a relation root take their landmark the same way*, an offset (`zalazun hegalom blral vowurol.`): sent on to `offset-after-a-relation-word.md`. It goes against D-10 of `design-decisions.md`, so it is blocking and the user's; no other line waits on it. Its probe line stays refused, and its claim stays pending.
+
 ## Definition of Done
 
 - Every idea is built, or listed under `## Dropped` with its reason, line by line for a quoted table or list
