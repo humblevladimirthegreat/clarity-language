@@ -22,7 +22,6 @@ import type { Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { marginOf } from "./value.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { Ending, Series } from "../parse/types.js";
-import { openAttitudeRoot } from "../parse/scope-profiles.js";
 
 /**
  * What a frame does to the claim it governs: the claim is not the speaker's plain statement (`denied` flips it).
@@ -708,6 +707,5 @@ export function plain(match: Match): boolean {
 
 /** The root of an attitude about something still open (`theguyom` *hopefully*, `thevemem` *I doubt*), which claims nothing; undefined for any other frame. */
 export function openAttitude(f: Frame | undefined): string | undefined {
-  const { root, ending, built } = f?.values ?? {};
-  return f?.key === "slot:stance" && built === undefined && openAttitudeRoot(root, ending) ? root : undefined;
+  return f?.wordMember === "openAttitude" ? f.values["root"] : undefined;
 }

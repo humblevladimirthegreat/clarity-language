@@ -27,7 +27,10 @@ export const grammar = {
         {
           id: "open-attitude",
           keys: ["slot:stance"],
-          roots: ["eguyo", "eveme", "uhame", "ozemu", "ubaya", "ehaye", "ezala", "ehaha", "egowo", "uduma", "ugove", "oguge"],
+          member: "openAttitude",
+          // On the ending for the concrete sense the root names the thing and not the feeling (`thevemel`, *thinking*). A word
+          // built on the root (a number before it, two roots) is none of them.
+          word: { roots: ["eguyo", "eveme", "uhame", "ozemu", "ubaya", "ehaye", "ezala", "ehaha", "egowo", "uduma", "ugove", "oguge"], notEndings: ["concrete"] },
           claims: false,
           anchor: "evidentiality.md#carry-forward",
         },

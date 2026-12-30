@@ -191,7 +191,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
 
   it("a doubled act word is two frames that commute (more-turn-words.md#doubled-act)", () => {
     const [scope] = scopeOf("y-question | y-question | z-Azozon | v-walk | th-hope");
-    assert.deepEqual(scope!.frames.map((f) => `${f.family} ${f.member ?? ""}`), ["force repeat", "force repeat", "attitude "]);
+    assert.deepEqual(scope!.frames.map((f) => `${f.family} ${f.member ?? ""}`), ["force repeat", "force repeat", "attitude openAttitude"]);
     assert.deepEqual(orders(scope!), ["attitude>force feelings.md#speaker-attitude", "attitude>force feelings.md#speaker-attitude"]);
     assert.deepEqual(scope!.unordered, []);
   });

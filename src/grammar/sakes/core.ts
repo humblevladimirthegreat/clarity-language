@@ -26,7 +26,9 @@ export const grammar = {
         {
           id: "feeling",
           traits: { owner: "speaker" },
-          feeling: true,
+          member: "feeling",
+          // A sake word with its horizon moved mid-word (`thudathumum`); a plain sake word keeps its horizon at the end.
+          word: { horizon: true },
           escapes: ["carried"],
           insideCarried: { kinds: ["notional"], cite: { anchor: "notional.md#follow-up-endings-notional", quote: "A NOTIONAL carried from an earlier sentence comes before everything in the later one, so it covers a feeling word there too." } },
           anchor: "how-you-feel.md#feeling-word",
@@ -35,7 +37,7 @@ export const grammar = {
         {
           id: "prescription",
           member: "prescription",
-          stanceVowel: "front",
+          word: { stanceVowel: ["front"] },
           traits: { layer: "claim" },
           layerCite: { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "The *should* is then what you ask about:" },
           remarkUnder: { act: "command", cite: { anchor: "for-a-sake.md#whose-stake", quote: "In a command, even a *should* is only your remark: `yol vowurol thobathem blawan.` is *Walk! You should, for your health*, and it asks only for the act." } },

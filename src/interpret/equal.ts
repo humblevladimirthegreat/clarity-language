@@ -677,7 +677,7 @@ function actOrder(frame: MeaningFrame): "over" | "under" | "unsettled" | undefin
   const row = pairRow("force", frame.family);
   // No row: the decided rule, text order; the act word is on the turn's left edge, so it is earlier.
   if (!row) return "over";
-  const member = pairMember(frame.family, frame.member, frame.values["stanceVowel"]);
+  const member = pairMember(frame.family, frame.member ?? frame.wordMember);
   const found = row.cases.find((c) => !c.when || Object.entries(c.when).some(([family, members]) => frame.family === family && member !== undefined && (members as string[]).includes(member)));
   if (!found || found.order === "commutes") return undefined;
   if (found.order === "unsettled") return "unsettled";

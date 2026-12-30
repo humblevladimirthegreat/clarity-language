@@ -12,6 +12,7 @@ import { deriveFamilyRow } from "../grammar/traits.js";
 import type { AnchorCite, FamilyRow, GrammarFile, MemberRow } from "../grammar/types.js";
 import type { FamilyProfile, MemberProfile } from "./scope-profiles.js";
 import type { FrameFamily, FrameKeyRow } from "./scope.js";
+import { checkSlot } from "./slot-match.js";
 
 /** A table entry whose value comes from the grammar files. */
 export const FROM_ROWS = "fromRows";
@@ -76,14 +77,16 @@ export function frameKeyNotes(families: readonly FamilyRowIn[] = FAMILY_ROWS): M
 }
 
 function memberProfile(m: MemberRow, file: GrammarFile): MemberProfile {
+  if (m.word) {
+    checkSlot(`${file.file} member ${m.id}`, m.word);
+    if (!m.member) throw new Error(`${file.file}: the member ${m.id} is told by its word, but states no member tag for its frames`);
+  }
   const anchors = (cites: AnchorCite[]): string[] => cites.map((c) => rowAnchor(c.anchor, file));
   return {
     id: m.id,
     ...(m.member && { member: m.member }),
     ...(m.keys && { keys: m.keys }),
-    ...(m.roots && { roots: m.roots }),
-    ...(m.feeling && { feeling: true as const }),
-    ...(m.stanceVowel && { stanceVowel: m.stanceVowel }),
+    ...(m.word && { word: m.word }),
     ...(m.layerCite && { claimed: rowAnchor(m.layerCite.anchor, file) }),
     ...(m.remarkUnder && { remarkUnder: m.remarkUnder.act }),
     ...(m.escapes && { escapes: m.escapes }),

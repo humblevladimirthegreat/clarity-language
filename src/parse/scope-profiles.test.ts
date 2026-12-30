@@ -8,7 +8,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { WORD_GROUPS } from "../grammar/word-groups.js";
-import { derivePairRows, EXCEPTIONS, explainPair, membersWhere, openAttitudeRoot, type FamilyProfile, type PairRow, TEXT_ORDER, textCase } from "./scope-profiles.js";
+import { isMember } from "./carry.js";
+import { parse } from "./index.js";
+import { loadDefaultTables } from "./default-tables.js";
+import type { ScopeFrame } from "./scope.js";
+import { derivePairRows, EXCEPTIONS, explainPair, membersWhere, pairMember, type FamilyProfile, type PairRow, TEXT_ORDER, textCase } from "./scope-profiles.js";
 
 /** The pair table before the profiles, one row per pair. */
 const FROZEN: readonly PairRow[] = [
@@ -226,11 +230,45 @@ describe("family profiles", () => {
   });
 });
 
-describe("the attitudes about something still open (feelings.md#speaker-attitude)", () => {
-  it("are the roots of the word group the claims try", () => {
-    const roots = membersWhere((m) => m.claims === false).flatMap(({ member }) => member.roots ?? []);
-    assert.deepEqual(roots, WORD_GROUPS.openFeeling.pick.roots);
-    assert.ok(roots.every((root) => openAttitudeRoot(root, "abstract") && !openAttitudeRoot(root, "concrete")));
-    assert.ok(WORD_GROUPS.feelingRoot.pick.roots.every((root) => !openAttitudeRoot(root, "abstract")));
+describe("a member told by its word (MemberRow.word)", () => {
+  const tables = loadDefaultTables();
+  /** The frame of a family in a one-clause sentence. */
+  const frameIn = (text: string, family: string): ScopeFrame => {
+    const found = (parse(text, tables).resolve?.scope ?? []).flatMap((scope) => scope.frames).filter((frame) => frame.family === family);
+    assert.equal(found.length, 1, text);
+    return found[0]!;
+  };
+  const member = (id: string) => {
+    const [found, ...more] = membersWhere((m) => m.id === id);
+    assert.ok(found && more.length === 0, id);
+    return found;
+  };
+
+  // [its member, a word that is it, words of its family that are not]
+  const cases: readonly [string, string, string[]][] = [
+    ["feeling", "thudathumum", ["thuwatham", "thuwathem"]],
+    ["prescription", "thuwathem", ["thuwatham", "thudathumum"]],
+    ["open-attitude", "theguyom", ["theguyol", "thavurom"]],
+  ];
+  for (const [id, is, others] of cases) {
+    it(`tells ${id} from the rest of its family`, () => {
+      const own = member(id);
+      const tried = [is, ...others].map((word) => frameIn(`${word} vowurol zazozon.`, own.family));
+      assert.deepEqual(tried.map((frame) => isMember(frame, own.family, own.member)), [true, ...others.map(() => false)]);
+      assert.equal(tried[0]!.member, own.member.member);
+    });
+  }
+
+  it("a member told by its key keeps every word on the key", () => {
+    const own = member("speaker-attitude");
+    for (const word of ["theguyom", "thavurom"]) assert.ok(isMember(frameIn(`${word} vowurol zazozon.`, own.family), own.family, own.member), word);
+  });
+
+  it("the pair table reads no prescription under a command, and one under any other act (for-a-sake.md#whose-stake)", () => {
+    assert.deepEqual([pairMember("sake", "prescription"), pairMember("sake", "prescription", "command"), pairMember("stance", "channel", "command")], ["prescription", undefined, "channel"]);
+  });
+
+  it("the attitudes about something still open are the roots of the word group the claims try (feelings.md#speaker-attitude)", () => {
+    assert.deepEqual(member("open-attitude").member.word?.roots, WORD_GROUPS.openFeeling.pick.roots);
   });
 });

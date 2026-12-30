@@ -17,8 +17,9 @@
  */
 import type { FrameFamily, FrameMember } from "./scope.js";
 import { fillProfiles, type FamilyRowIn, type ProfileFromRows } from "./scope-rows.js";
-import { ENDING } from "../grammar/jobs.generated.js";
-import type { VowelJob } from "../forms/vowel-parts.js";
+import type { Slot } from "../grammar/types.js";
+import { slotMatches } from "./slot-match.js";
+import type { LexWord } from "./types.js";
 
 /** The decided rule: the earlier in the text covers the later. */
 export const TEXT_ORDER = "clause.md#which-covers-which";
@@ -67,16 +68,12 @@ type MemberCase = { with: FrameFamily; member?: FrameMember; order: "commutes" |
 /** A member of a family that a row or a reader tells apart. */
 export type MemberProfile = {
   id: string;
-  /** The resolve stage's member tag, where pair rows match on it. */
+  /** The resolve stage's member tag, where pair rows match on it or `word` tells the member. */
   member?: FrameMember;
   /** The classification-table keys that are this member, where a reader matches on the key. */
   keys?: string[];
-  /** The roots whose word is this member, where the key takes any root (`MemberRow.roots`); {@link openAttitudeRoot} reads them. */
-  roots?: string[];
-  /** A feeling word: a sake word with its horizon moved mid-word (how-you-feel.md#feeling-word). */
-  feeling?: true;
-  /** The stance vowel that makes a sake word this member (`MemberRow.stanceVowel`); {@link pairMember} reads it. */
-  stanceVowel?: VowelJob;
+  /** The words that are this member, where no key tells it from its family (`MemberRow.word`); {@link wordMember} tries it. */
+  word?: Slot;
   /** Part of the claim in a family of remarks: the anchor that says a question asks about it (`MemberRow.layerCite`). */
   claimed?: string;
   /** The act under which it is a remark again (`MemberRow.remarkUnder`). */
@@ -401,28 +398,27 @@ export function explainPair(a: FrameFamily | PairSide, b: FrameFamily | PairSide
 }
 
 /**
- * The member of its family a frame is for the pair table: the resolve stage's tag, else the one its stance vowel picks
- * (a prescription, `thawethem`), unless the turn's act is the one that leaves it a remark: under a command the *should*
- * stays yours, and the command asks only for the act (for-a-sake.md#whose-stake).
+ * The member a frame is by its word (`MemberRow.word`), as its tag: a feeling word (`thudathumum`), a prescription
+ * (`thawethem`), an attitude about something still open (`theguyom`, *hopefully*). Undefined for a word that makes it none.
+ * The scope stage asks it once, for the frame's `member`; a reader takes the tag from the frame.
  */
-export function pairMember(family: FrameFamily, tag: string | undefined, stanceVowel: string | undefined, act?: "command"): string | undefined {
-  if (tag || !stanceVowel) return tag;
-  const picked = PROFILE.get(family)?.members?.find((m) => m.stanceVowel === stanceVowel);
-  return picked && !(act && picked.remarkUnder === act) ? picked.member : undefined;
+export function wordMember(family: FrameFamily, key: string, word: LexWord): FrameMember | undefined {
+  return PROFILE.get(family)?.members?.find((m) => m.word && (!m.keys || m.keys.includes(key)) && slotMatches(m.word, word))?.member;
+}
+
+/** Whether a family's member tag is of a member told by its word: a reading shows none of these (`Frame.wordMember`). */
+export const isWordMember = (family: FrameFamily, tag: string | undefined): boolean =>
+  tag !== undefined && (PROFILE.get(family)?.members?.some((m) => m.word && m.member === tag) ?? false);
+
+/**
+ * A frame's member tag as the pair table reads it: none where the turn's act is the one that leaves the member a remark
+ * (`remarkUnder`). Under a command the *should* stays yours, and the command asks only for the act (for-a-sake.md#whose-stake).
+ */
+export function pairMember(family: FrameFamily, tag: string | undefined, act?: "command"): string | undefined {
+  return act && PROFILE.get(family)?.members?.some((m) => m.member === tag && m.remarkUnder === act) ? undefined : tag;
 }
 
 /** The members of each family that satisfy `test`. */
 export function membersWhere(test: (member: MemberProfile) => boolean): { family: FrameFamily; member: MemberProfile }[] {
   return PROFILES.flatMap((p) => (p.members ?? []).filter(test).map((member) => ({ family: p.family, member })));
 }
-
-/** The roots of the attitudes about something still open, which claim nothing: the members with `claims: false` that list their roots. */
-const OPEN_ROOTS: ReadonlySet<string> = new Set(membersWhere((m) => m.claims === false).flatMap(({ member }) => member.roots ?? []));
-
-/**
- * Whether a plain `/th/` word on this root and ending is an attitude about something still open (`theguyom` *hopefully*,
- * `thevemem` *I doubt*), so that its sentence claims nothing (feelings.md#speaker-attitude). On the ending for the
- * concrete sense the root names the thing and not the feeling (`thevemel`, *thinking*). A word built on the root (a
- * number before it, two roots) is none of them.
- */
-export const openAttitudeRoot = (root: string | undefined, ending: string | undefined): boolean => root !== undefined && ending !== ENDING.concrete && OPEN_ROOTS.has(root);

@@ -128,6 +128,11 @@ export type Frame = {
   occasions?: Detail[];
   /** The resolve stage's member tag, where a pair row tells members apart. */
   member?: string;
+  /**
+   * That tag where the frame's word alone tells the member (scope-profiles.ts `wordMember`): `prescription`, `feeling`,
+   * `openAttitude`. For the readers only: the word's own `values` say it already, so nothing shows or compares it.
+   */
+  wordMember?: string;
   /** A holder's host stance, NOTIONAL or intention. */
   holderHost?: true;
 };
