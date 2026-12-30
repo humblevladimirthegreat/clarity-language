@@ -33,7 +33,7 @@ Sections named by data:
 - #except-ul: 1 construction home, 7 grammar row cites (src/grammar/)
 - #closed-open: 3 construction homes, 10 grammar row cites (src/grammar/)
 - #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 36 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
-- #extra-noun: 1 rejection, 63 grammar row cites (src/grammar/)
+- #extra-noun: 1 rejection, 67 grammar row cites (src/grammar/)
 - #since: 1 rejection, 21 grammar row cites (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- hooks.md

@@ -192,7 +192,7 @@ test("a gap that names an ending puts the fill's word on it, so a claim can say 
   // Every closed root in both places: the solver is asked of each word and its resume.
   const claim = (given: `${string}…${string}`): SolvedClaim => ({ cite: cite("Every closed root resumes on `-r`, as `zowar` does."), given, follows: "… vehohel.", fill: [{ group: "closedRoot", as: "subject" }], unanswered: [{ endings: ["resume"], why: "no earlier word" }] });
   const resumes = (text: string, sentence: string): Answered => ({ verdict: text.split(" ")[2] === sentence.split(" ")[0]!.replace(new RegExp(`${endingPattern([ENDING.concrete, ENDING.abstract, ENDING.named, ENDING.nameInstance])}(?=x?$)`), onEnding("", ENDING.resume)) ? "yes" : "unknown", left: [] });
-  const held = claim("… vowurol. …-resume vehohel.");
+  const held: SolvedClaim = { ...claim("… vowurol. …-resume vehohel."), leftOut: ["topicOfTopic"] };
   const ran = tryClaim(held, options, { ...engine, solve: resumes });
   assert.equal(runProblem(held, ran), undefined);
   assert.ok(ran.tried > 3 * WORD_GROUPS.closedRoot.pick.roots.length);
