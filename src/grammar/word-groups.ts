@@ -197,7 +197,7 @@ export const NO_GROUP_NOUNS = [
   "item", "option", "pairing", "pair", "phrase", "role", "letter", "role letter", "part consonant", "vowel", "act vowel", "ending", "digit", "comma", "mark", "space", "stress",
   // what a sentence or a word has or lacks
   "reading", "time reading", "departure reading", "say", "claim", "name joined on", "root", "part", "host", "relation", "gap", "sequence", "clause", "second clause", "subject", "blank",
-  "body", "event", "job", "anchor", "associate", "doer", "kind to copy", "quality", "sake", "sense", "urge", "span", "slot", "call", "bid", "topic", "resume", "assignment",
+  "body", "event", "job", "anchor", "associate", "doer", "kind to copy", "quality", "sake", "sense", "urge", "span", "cite", "island", "slot", "call", "bid", "topic", "resume", "assignment",
   "published abstract", "fault", "room", "order", "group", "route", "separate word", "earlier word", "earlier match", "earlier sentence", "prior telling",
   "list", "earlier number", "likelihood", "mantissa", "frame", "source", "level", "date", "range", "ranking", "end", "side", "row", "further purpose", "model", "dependent clause", "evidence clause",
   "label reach vowel",

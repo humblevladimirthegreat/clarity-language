@@ -1311,7 +1311,7 @@ Directions from a body are a different recipe. *Ahead*, *back*, *left* and *righ
 ### Literal content (fence words / fence marks)
 <a id="literal-content"></a>
 <a id="escape"></a>
-<!-- Agent summary: a fence glyph (`[` `]` `(` `)` `<` `>` `{` `}` `=` `|` `#`) or a tone mark (`!` `?`) as content = that one token alone in an opaque span, whose inside is taken exactly as spelled; so a cite of a word then a literal `]` wraps the `]` alone in its own opaque span inside the cite, and so does a cite of a single `|`. The wrapper is packaging, not cited words. Inside a span `#` is an editorial closer only right before `]` `)` `>` `|`, so a cite ending in a literal `#` = `d[ vezuyol d<#> ]`. A hyphen before a closer = ordinary content. An opaque span closes on the first `>`; a blob containing `>` → a cite, which closes on the first `]`: the `>` stands bare, and each foreign word or digit beside it keeps its own opaque span. `|` = close-all. Ordinals = number words with `#`. -->
+<!-- Agent summary: a fence glyph (`[` `]` `(` `)` `<` `>` `{` `}` `=` `|` `#`) or a tone mark (`!` `?`) as content = that one token alone in an opaque span, whose inside is taken exactly as spelled; so a cite of a word then a literal `]` wraps the `]` alone in its own opaque span inside the cite, and so does a cite of a single `|`. The wrapper is packaging, not cited words. Inside a cite or an aside `#` is an editorial closer only right before `]` `)` `|`, so a cite ending in a literal `#` = `d[ vezuyol d<#> ]`. A hyphen before a closer = ordinary content. An opaque span closes on the first `>`; a blob containing `>` → a cite, which closes on the first `]`: the `>` stands bare, and each foreign word or digit beside it keeps its own opaque span. `|` = close-all. Ordinals = number words with `#`. -->
 
 **Needs:** [Opaque and loan words](/spans#loans)
 
@@ -1333,7 +1333,7 @@ Opaque `d<…>` closes on the first `>`. If the content *contains* `>`, write it
 zahelan d[ d<count> > d<1> ] vezuyol.
 ```
 
-**For *ordinals*, use:** [number words](/numbers) with `#`. Inside a span, `#` is an editorial closer only when it sits immediately before `]` / `)` / `>` / `|`. `|` is close-all. A `#` or `|` anywhere else among a span's words is not a sentence.
+**For *ordinals*, use:** [number words](/numbers) with `#`. Inside a cite or an aside, `#` is an editorial closer only when it sits immediately before `]` / `)` / `|`. `|` is close-all. A `#` or `|` anywhere else among a span's words is not a sentence.
 
 ### Role, title, address {#role-title-address}
 <!-- Agent summary: *role* (the function someone plays) = a kind on `/ɡ/`; a practiced role = a role compound with reach `o`{data-form=form.vowelSeries.back} there (`zalazun gwozeduyol.` = Alazun is a teacher; `zwozeduyol` a teacher vs reach `u`{data-form=form.vowelSeries.close} `zwuzeduyol` someone who teaches, one act is enough). *title*: the name of a work = a cite with `@` (`d@[onuren alazun]`); a claim to own = `zegunum` *ownership* (`zanal gegunum blazozon.` = the book is Azozon's). *address*: speak to someone = `/y/` + their name (`yalazun.`); to a group = `/y/` + the kind as a title + `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} (`yeyenx.`); a speech = `vezuyol`, the telling. Street address = an ordinary named place on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, no separate form. -->

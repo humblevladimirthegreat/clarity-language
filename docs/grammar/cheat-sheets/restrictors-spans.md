@@ -180,7 +180,7 @@ A one-word name is an ordinary `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.n
 |---------|-----|---------|-------|
 | [`d[…]`](/span-nesting#close-forms-complete-editorial-close-all) | close one span, whole | the matching closer | A |
 | [`d[…#]`](/span-nesting#close-forms-complete-editorial-close-all) | editorial: cut off or faulty | *trailing off* | A |
-| [`d[…\|]`](/span-nesting#close-forms-complete-editorial-close-all) | close all open spans | sweep everything | A |
+| [`d[…\|]`](/span-nesting#close-forms-complete-editorial-close-all) | close every open cite and aside | sweep everything | A |
 
 <PageBreak />
 

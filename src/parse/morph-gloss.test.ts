@@ -237,6 +237,11 @@ const LINES: [string, string][] = [
   ["zazozon d[ azozon d[ abezum |] vezuyol.", "z-Azozon | d-CITE[Azozon | d-CITE[flaw]]| | v-tell"],
   ["zazozon d[ azozon th(hugowul d[abezum #|) vezuyol.", "z-Azozon | d-CITE[Azozon | th-ASIDE[h-quiet | d-CITE[flaw]]]#| | v-tell"],
   ["zazozon th( hugowul th( hadurom |) vezuyol.", "z-Azozon | th-ASIDE[h-quiet | th-ASIDE[h-haste]]| | v-tell"],
+  // It closes an island in them too, and a close mark goes right after an inner bracket.
+  ["zazozon d[ zalazun {vowurol |] vezuyol.", "z-Azozon | d-CITE[z-Alazun | v-walk]| | v-tell"],
+  ["zazozon vowurol th(zalazun vayebel { hogugem dodozel |).", "z-Azozon | v-walk | th-ASIDE[z-Alazun | v-see | SCOPE[h-possibility | d-dog]]|"],
+  ["zazozon d[azozon th(hugowul)|] vezuyol.", "z-Azozon | d-CITE[Azozon | th-ASIDE[h-quiet]]| | v-tell"],
+  ["zazozon d[zalazun varuyol d<README>#] vezuyol.", 'z-Azozon | d-CITE[z-Alazun | v-write | d-OPAQUE["README"]]# | v-tell'],
   // glosses -ln and ^@ as the name plus .instance (proper-names.md#name-instance--ln)
   ["zalazun dazozoln vayebel", "z-Alazun | d-Azozon.instance | v-see"],
   ["zalazun d^@<iPhone> vayebel", 'z-Alazun | d-NAME.OPAQUE.instance["iPhone"] | v-see'],
@@ -376,6 +381,12 @@ describe("morphGlossLine", () => {
       LINES.map(([ageben]) => [ageben, morphGlossLine(ageben, tables)]),
       LINES.map(([ageben, morph]) => [ageben, normalizeMorphLine(morph)]),
     );
+  });
+
+  it("an opaque span has no close marks: `#` and `|` are its spelling (span-nesting.md#close-forms-complete-editorial-close-all)", () => {
+    for (const spelled of ["README#", "abezum|", "abezum #|"]) {
+      assert.equal(morphGlossLine(`zazozon d<${spelled}> vayebel.`, tables), `z-Azozon | d-OPAQUE["${spelled}"] | v-see`);
+    }
   });
 
   it("a stand-in's gloss differs from the noun that shares its meaning (stand-in-roles.md#speech-act-verbs)", () => {

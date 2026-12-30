@@ -107,7 +107,7 @@ export class ConstructionError extends SentenceParseError {
 }
 
 /**
- * A closing bracket closes one open span, and a close-all `|` every span still open, so a closing bracket that opens
+ * A closing bracket closes one open span, and a close-all `|` every cite and aside still open, so a closing bracket that opens
  * a word has no span to close: none was open (`d[ azozon ] ]`), or a close-all before it closed them all
  * (span-nesting.md#close-forms-complete-editorial-close-all). A span's own closer ends its word and never opens one.
  * With both close marks, `#` goes first (`d[…#|]`), so `|#` just inside a cite's or aside's closing bracket is

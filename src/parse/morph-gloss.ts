@@ -259,9 +259,9 @@ function wordGloss(word: LexWord, tables: ClassifyTables, ctx: MorphGlossContext
   if (scale) return scale;
   const family = word.family;
   if (family.kind !== "writingSpan") return morphGlossFor(word, tables, ctx);
-  // Written editorial `#]` / close-all `|]` / both `#|]`; a close-all closes the spans still open inside before the
-  // inside is read (span-nesting.md#close-forms-complete-editorial-close-all).
-  const { text: payload, close } = spanInside(family.payload, family.bracket !== "<");
+  // Written editorial `#]` / close-all `|]` / both `#|]`; a close-all closes what is still open inside before the
+  // inside is read, and an opaque span has no close mark (span-nesting.md#close-forms-complete-editorial-close-all).
+  const { text: payload, close } = family.bracket === "<" ? { text: family.payload.trim(), close: "" } : spanInside(family.payload);
   const instance = family.marks.includes("^@");
   const named = instance || family.marks.includes("@") ? "NAME." : "";
   const about = family.marks.includes("~") ? ".about" : "";

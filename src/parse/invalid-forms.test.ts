@@ -565,6 +565,8 @@ const ROWS: Row[] = [
   { invalid: "zazozon d[ azozon th(hugowul |#] vezuyol.", rejection: "closeMarkOrder", valid: "zazozon d[ azozon th(hugowul #|] vezuyol." },
   { invalid: "zodozel veruvol. om blazozon.", rejection: "genitiveHost", valid: "zodozel om blalazun veruvol. om blazozon." },
   { invalid: "zodozel om blalazun dogozel om blahelan vayebel. om blazozon.", rejection: "genitiveHost", valid: "yel zodozel om blar vowurol. om blazozon." },
+  // An opaque `<…>` keeps `|` as spelled, so a close-all does not close one (span-nesting.md#close-forms-complete-editorial-close-all).
+  { invalid: "zazozon d[zalazun varuyol d<README |] vezuyol.", rejection: undefined, valid: "zazozon d[zalazun varuyol d<README> |] vezuyol." },
   { invalid: "zazozon d<README> > vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d<README> vezuyol." },
   // At the front too: `barl` right after the hook makes it an extra-noun hook, not glue (hooks.md#discourse-hooks).
   { invalid: "ol blarl zalazun vezuvel.", rejection: "hookStandIn", valid: "ul blarl zalazun vezuvel" },
