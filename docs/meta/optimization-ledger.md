@@ -969,6 +969,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1253,6 +1254,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1520,6 +1522,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -1800,6 +1803,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2063,6 +2067,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-050 End npm test's failure footer with a count
 
@@ -2418,6 +2423,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -2733,6 +2739,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3005,6 +3012,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3254,6 +3262,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3550,6 +3559,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3795,6 +3805,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, the probe matched a script's text; no `test-times` run
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4038,6 +4049,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4280,6 +4292,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4523,6 +4536,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -4764,6 +4778,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-092 verify --changed fails on a clean tree
 
@@ -5030,6 +5045,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5304,6 +5320,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -5520,6 +5537,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-115 Compute a leaf fork's engine record when the leaves are forked
 
@@ -5927,6 +5945,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -6133,6 +6152,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -6484,6 +6504,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -6684,6 +6705,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -7127,6 +7149,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -7452,6 +7475,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -7708,6 +7732,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -7826,7 +7851,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions the `grammar-markdown` warning reached that write a foreign-word fence: whether they escape it on the first draft and run `lint-md-balance.mjs` before the scoped verify, and whether a scoped verify still fails on `lint md balance`
 - **Harm:** `lint-md-balance.mjs` runs that found nothing on edits with no fence or HTML, costing more than the verifies they save
 - **Probe:** `bash /&lt;|lint-md-balance/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
@@ -7982,6 +8007,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, no foreign-word fence was seen written; the match is a chain of quick checks
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, no grammar page was edited and no foreign-word fence written
+  - rulings-numbers-and-spans 2026-12-30: helped, P2 wrote the escaped `&lt;…&gt;` on its first draft and ran `lint-md-balance.mjs` once (call 43) before the scoped check, and no check failed on it
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -8150,6 +8176,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: no effect, P1 edited docs and ran no lint round before its full `verify` (call 81, 514 s), which failed only on `page readers`
   - checks-follow-ups-2026-12-29 2026-12-29: no effect, the cluster check of C1 to C3 covered an edited docs page and ran whole first (call 38, 227 s, 2 minutes of them waiting for memory); it failed only on lint jobs (`lint meta docs`, `page readers`), and `--changed --lints` came only after it (call 40, 46 s)
   - forms-trade-retie-gaps-12 2026-12-29: no effect, the owner edited two docs pages and ran no `--lints` before its full `verify` (call 47, 572 s), which failed only on `lint meta docs`
+  - rulings-numbers-and-spans 2026-12-30: not exercised, no owner ran `--lints`, and all four scoped checks passed first time
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -8380,6 +8407,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -8561,6 +8589,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, trigger not met: neither failed full `verify` failed on a test
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, trigger not met: the full `verify` passed
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, no recording step named a failing test, and the full `verify` failed on a lint, not a test
+  - rulings-numbers-and-spans 2026-12-30: not exercised, no recording step named a failing test, and the one failed full `verify` failed on `page readers`
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -8728,6 +8757,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -9080,6 +9110,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -9262,6 +9293,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -9442,6 +9474,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -9576,6 +9609,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: no effect, P1 ran `--since main --lints` (69 s, passed) only after the full `verify` had failed on a read-by block that the round would have caught
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-182 Warn at a text fixture that no retie walks
 
@@ -9707,6 +9741,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -9838,6 +9873,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -9959,6 +9995,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -10079,6 +10116,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -10358,6 +10396,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, trigger not met: no list of over 100 examples was seen sorted by hand; the matches are edit scripts and probes
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, trigger not met: no list of examples was sorted by hand
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, no list of examples was sorted by hand
+  - rulings-numbers-and-spans 2026-12-30: not exercised, no owner printed a list of over 100 examples to sort by hand
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -10470,6 +10509,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -10582,6 +10622,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -10894,6 +10935,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: helped, the warning reached P1 (00:18) and P2 (01:12); the later scoped checks stood behind their short checks with `&&` (P1 call 73, P2 calls 49 and 82), though `guard-long-output` still refused P1 call 78 and P2 call 84
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: no effect, P1 call 48 went on through the typecheck, the claims, the tests and the lints after a row check that had failed, joined by `;`
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -10947,7 +10989,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** owners and workers that edit `src/interpret/` or `src/truth-check/`: whether they run the named tests and the lint before a cluster's first scoped check and its commit, and whether a scoped check or full `verify` still fails on one of them
 - **Harm:** the named tests run after every small edit, or in place of the scoped check, or `claims-solved.test.ts` run more than once a phase with nothing failing
 - **Probe:** `phase-owner: edit src/interpret/*.ts`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - forms-trade-ending-tests 2026-12-25: not exercised, probe matched nothing
   - solver-truth-pairs 2026-12-25: not exercised, probe matched nothing
@@ -11039,6 +11081,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: helped, P2 and P3 ran the named interpreter tests before their scoped checks, and P2 the word test before C5's commit, and no check failed on one of them
 
 ### OPT-216 Split the truth check among processes with --jobs
 
@@ -11163,6 +11206,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -11264,6 +11308,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: no effect, P1 call 35 printed the summaries of two pages, about 3k tokens, and P3 calls 13 and 17 cut theirs with `grep` and `sed`; no `--grep` was seen; the third exercised run in a row with no effect; not reverted: `git revert` of `bea55bc13` conflicts in `scripts/lib/test-doc-reads.json`, so the fix stays
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, trigger not met: P1 call 17 printed the summaries of two pages, about 2k tokens
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -11380,6 +11425,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -11558,6 +11604,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -11699,6 +11746,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -11910,6 +11958,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -12022,6 +12071,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -12334,6 +12384,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: no effect, C2 took two entries off `src/solver-laws/lists.ts` and added no quote; `page-readers -- --write` did not run before the scoped check (call 38), which failed on two stale read-by blocks, and ran after it (call 40), before the commit
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -12413,6 +12464,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
@@ -12488,6 +12540,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -12621,6 +12674,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -12688,6 +12742,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -12752,6 +12807,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, no full `verify` failed on a cite
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, no render named a cite and no `verify` failed on one
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -12869,6 +12925,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -12932,6 +12989,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -12988,6 +13046,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-261 Read engine-diff before the other long checks start
 
@@ -13044,6 +13103,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, trigger not met: `engine-diff` ran in P1 (call 80) and P3 (call 63), and neither led to a change being taken back
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, `engine-diff` in P2 and P3 showed nothing to take back
 
 ### OPT-264 Say in which order an action description's rules work
 
@@ -13095,6 +13155,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-265 Bound a stress run by the last run's pace
 
@@ -13146,6 +13207,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-266 Print one section of any page with outline --section
 
@@ -13197,6 +13259,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, trigger not met: no owner was seen searching a page twice for a section it had the link to
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
 
@@ -13299,6 +13362,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-272 Take a fixed fault's workaround out of the stories that cite it
 
@@ -13344,6 +13408,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-275 List the old words a forms retie leaves behind
 
@@ -13385,6 +13450,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: helped, the owner ran `--leftovers` (call 37) before `--write` (call 39) and wrote no scan of its own; reading the list (calls 37 to 39) carried about 27k tokens; the share of real leftovers was not measured
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-277 Warn an edit of the closed roots to write the grammar sets again
 
@@ -13426,6 +13492,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, `src/closed-roots.ts` was read (calls 9 and 12) and not edited
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-278 Try several planner goals at once, each with a time limit
 
@@ -13467,6 +13534,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-281 Count the claims not compared yet on one line of a check
 
@@ -13506,6 +13574,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-282 List the sentences with no claim without trying any
 
@@ -13545,6 +13614,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, the owners wrote briefs of changed claims, and none was seen looking for sentences with no claim
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, no owner looked for sentences with no claim
 
 ### OPT-283 Stamp the claims a reader's brief lists in one call
 
@@ -13613,6 +13683,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-286 Name --unclaimed where grammar-rows --claims is described
 
@@ -13650,6 +13721,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-291 Name the stored-hashes test in the pinned-lines warning
 
@@ -13728,6 +13800,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, the memory guard stopped no build and no session set `BUILD_JOBS_AT_ONCE`; since `f21eeab62` the build takes one job at a time by itself where the guard would stop a whole one, and a baseline under a 9,400 MB limit passed so in 459 s
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-294 Warn when an exit line is added to a guarded log
 
@@ -13758,6 +13831,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-295 Record and compare some tests with full-check --only
 
@@ -13787,6 +13861,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-296 Warn to ask read-records about one test with --only
 
@@ -13815,6 +13890,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-297 Record what each build job reads as it runs
 
@@ -13841,6 +13917,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-299 Warn when code outside runner/ imports past its exports
 
@@ -13865,6 +13942,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, the match is a one-off `node -e` import (call 16), in no file
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-301 Warn to pass the claims before a brief's reader starts
 
@@ -13924,6 +14002,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: not exercised, probe matched nothing
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-304 Try a brief's own claims before its reader, the whole runs in the background
 
@@ -13935,7 +14014,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that write a claims brief: whether the brief's sections passed with `--only`, with and without `--solver`, before the reader started; whether both whole runs followed once, in the background; how many readers a cluster's claims took; and whether a reader's first launch was still refused
 - **Harm:** a full `verify` that fails on a claim only the `--only` rounds had tried, or a claim changed after its reader compared it because a whole run failed later
 - **Probe:** `phase-owner: bash /grammar-rows -- --claims [^;&|]*--brief/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - solver-unread-sentences-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - follow-ups-refill-2026-12-29 2026-12-29: not exercised, probe matched nothing
@@ -13944,6 +14023,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-nouns-and-describing-words 2026-12-29: no effect, the warning reached all three owners, but P1 ran neither whole pass and P2 not the solver's (finding 2)
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: no effect, both phases passed the brief's sections with `--only` before each reader and no launch was refused, but P1 call 64 (127 s) and P2 call 79 ran the whole claims in the foreground
 
 ### OPT-305 Tell a cluster to pass the word test before the whole solver checks
 
@@ -13955,12 +14035,13 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that change the solver: whether the word test and the `--only` claims pass before each cluster's commit and before the whole checks start, and how many whole batches a cluster takes
 - **Harm:** a session that waits on word tests over rounds that changed nothing the solver writes, or that never runs the whole claims and whose full `verify` then fails on one
 - **Probe:** `bash /npm run (?:-s )?word-test/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - hook-host-from-the-parse 2026-12-29: helped, P2 got the warning and passed the word test (call 49, 0 failures) before the commit of C1 and C2 (call 53), and ran no whole batch; the full `verify` passed
   - rulings-nouns-and-describing-words 2026-12-29: no effect, P3 passed the word test (70 s) and the `--only` claims first, and still took two whole batches, since the first found a fault in a section it had not named; the warning did not reach P2
   - checks-follow-ups-2026-12-29 2026-12-29: not exercised, probe matched nothing
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: helped, P2 took one whole batch for C5, with the `--only` claims before it and the word test before the commit (calls 78 and 80), and no whole check ran twice
 
 ### OPT-306 Ask for the whole claims after a parser or solver change
 
@@ -13975,6 +14056,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
+  - rulings-numbers-and-spans 2026-12-30: helped, P1 ran the parser's whole claims (call 39, which found two failures) before its first scoped check and P2 the solver's before its full `verify`, and no check failed on a claim
 
 ### OPT-307 Chain the quick checks before a full verify too
 
@@ -13988,6 +14070,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /page-readers -- --write/`
 - **Status:** trial
 - **Runs:**
+  - rulings-numbers-and-spans 2026-12-30: helped, P3 chained the three quick checks before its scoped check (call 45), and that check and the full `verify` passed; P1 and P2 started before it landed
 
 ### OPT-308 Run the parser's whole claims in the background
 
