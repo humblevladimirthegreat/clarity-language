@@ -241795,5 +241795,391 @@
       "id": "claims-follow-ups-2026-12-29",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-30T07:01:23.607Z",
+    "by": "runner",
+    "command": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12014,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:01:25.493Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T07:01:25.470Z",
+      "id": "parser-and-writers-follow-ups-2026-12-29",
+      "kind": "taken-up"
+    },
+    "seq": 12015,
+    "subject": {
+      "id": "parser-and-writers-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:01:29.775Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-and-writers-follow-ups-2026-12-29",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12016,
+    "subject": {
+      "id": "parser-and-writers-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:01:29.819Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-and-writers-follow-ups-2026-12-29",
+      "kind": "run-started"
+    },
+    "seq": 12017,
+    "subject": {
+      "id": "parser-and-writers-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:01:31.490Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "parser-and-writers-follow-ups-2026-12-29",
+      "kind": "moved"
+    },
+    "seq": 12018,
+    "subject": {
+      "id": "parser-and-writers-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:02:27.072Z",
+    "by": "runner",
+    "command": {
+      "id": "family-member-by-slot",
+      "kind": "phase-started"
+    },
+    "seq": 12019,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:02:28.745Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.62
+      },
+      "finished": "1",
+      "id": "family-member-by-slot",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "cells": {
+          "opus/session": 3.62
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.62
+      }
+    },
+    "seq": 12020,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:02:29.010Z",
+    "by": "runner",
+    "command": {
+      "id": "family-member-by-slot",
+      "kind": "finishing"
+    },
+    "seq": 12021,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:02:29.060Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T07:02:29.036Z",
+      "id": "family-member-by-slot",
+      "kind": "step-begun",
+      "main": "75f894c4fd7e91014a4e671f4b58188b84934791",
+      "step": "retro",
+      "tip": "26e825faa6a77557642855ad0281893133ebb644"
+    },
+    "seq": 12022,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:08:04.146Z",
+    "by": "runner",
+    "command": {
+      "id": "family-member-by-slot",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/session": 1.24
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.24
+      }
+    },
+    "seq": 12023,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:08:04.198Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T07:08:04.171Z",
+      "id": "family-member-by-slot",
+      "kind": "step-begun",
+      "main": "75f894c4fd7e91014a4e671f4b58188b84934791",
+      "step": "rebase",
+      "tip": "c0131ecb0527093c76a97772d53a9299f206fe0d"
+    },
+    "seq": 12024,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:08:04.355Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T07:08:04.333Z",
+      "id": "family-member-by-slot",
+      "kind": "step-begun",
+      "main": "75f894c4fd7e91014a4e671f4b58188b84934791",
+      "step": "rebase",
+      "tip": "0e77269f1b16eb7ed7fb3f573b73c25aac0c24aa"
+    },
+    "seq": 12025,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:08:05.811Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T07:08:05.776Z",
+      "id": "family-member-by-slot",
+      "kind": "step-begun",
+      "main": "75f894c4fd7e91014a4e671f4b58188b84934791",
+      "step": "verify",
+      "tip": "53e4d1acef09fda540c468fafd777ef27ee831f9"
+    },
+    "seq": 12026,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:15:32.636Z",
+    "by": "runner",
+    "command": {
+      "id": "family-member-by-slot",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 12027,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:15:32.766Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T07:15:32.732Z",
+      "id": "family-member-by-slot",
+      "kind": "step-begun",
+      "main": "75f894c4fd7e91014a4e671f4b58188b84934791",
+      "step": "merge",
+      "tip": "53e4d1acef09fda540c468fafd777ef27ee831f9"
+    },
+    "seq": 12028,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:15:33.131Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T07:15:33.099Z",
+      "id": "family-member-by-slot",
+      "kind": "step-begun",
+      "main": "923de16b796551bea3eae5d733fd0133118d2df9",
+      "step": "fold",
+      "tip": "53e4d1acef09fda540c468fafd777ef27ee831f9"
+    },
+    "seq": 12029,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:15:34.201Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T07:15:34.164Z",
+      "id": "family-member-by-slot",
+      "kind": "step-begun",
+      "main": "923de16b796551bea3eae5d733fd0133118d2df9",
+      "step": "cleanup",
+      "tip": "53e4d1acef09fda540c468fafd777ef27ee831f9"
+    },
+    "seq": 12030,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T07:15:35.105Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 23,
+        "lines": {
+          "backlog": {
+            "added": 122,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 87,
+            "moved": 0,
+            "removed": 79
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 6,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 46,
+            "moved": 0,
+            "removed": 8
+          }
+        },
+        "lines_added": 264,
+        "lines_modified": 56,
+        "lines_removed": 92
+      },
+      "id": "family-member-by-slot",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12031,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
   }
 ]
