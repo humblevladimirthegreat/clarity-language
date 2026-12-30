@@ -67,6 +67,18 @@ describe("two forms answer apart where a page tells them apart", () => {
     assert.equal(await clashed("zalazun d^@<iPhone> vayebel vul. zalazun d^@<iPhone> vayebel."), true);
   });
 
+  it("a foreign name is not the foreign word spelled alike (spans.md#pos)", async () => {
+    await answers([
+      ["zazozon d<koala> vayebel.", "zazozon d@<koala> vayebel.", "unknown"],
+      ["zazozon d@<koala> vayebel.", "zazozon d<koala> vayebel.", "unknown"],
+      ["zazozon d<koala> vayebel.", "zazozon d<koala> vayebel.", "yes"],
+      ["zazozon d@<koala> vayebel.", "zazozon d@<koala> vayebel.", "yes"],
+      ["zazozon d<koala> vayebel vul.", "zazozon d@<koala> vayebel.", "unknown"],
+    ]);
+    assert.equal(await clashed("zazozon d<koala> vayebel vul. zazozon d@<koala> vayebel."), false);
+    assert.equal(await clashed("zazozon d@<koala> vayebel vul. zazozon d@<koala> vayebel."), true);
+  });
+
   it("one of a name is not the named one, denied either (proper-names.md#name-instance--ln)", async () => {
     await answers([
       ["zalazun dazozoln vayebel.", "zalazun dazozoln vayebel.", "yes"],

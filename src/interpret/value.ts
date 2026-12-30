@@ -240,9 +240,17 @@ export function isNameInstance(t: Term): boolean {
   return t.kind === "thing" && t.values?.["ending"] === ENDING.nameInstance;
 }
 
-/** Literal payload equality: a foreign or quoted payload matches only itself, character for character. */
-export function samePayload(a: Term, b: Term): boolean {
-  return a.kind === "literal" && b.kind === "literal" && a.payload === b.payload;
+/**
+ * Whether a span's literal is a name or a title, by its `@` (`d@<koala>`, somebody or something called that), and not the
+ * foreign word used as a noun (`d<koala>`; spans.md#pos, spans.md#loans).
+ */
+export function isNamedLiteral(t: Extract<Term, { kind: "literal" }>): boolean {
+  return t.word.family.kind === "writingSpan" && t.word.family.marks.some((mark) => mark.includes("@"));
+}
+
+/** Literal equality: a payload matches only itself, character for character, and a name only a name, a word only a word. */
+export function sameLiteral(a: Term, b: Term): boolean {
+  return a.kind === "literal" && b.kind === "literal" && a.payload === b.payload && isNamedLiteral(a) === isNamedLiteral(b);
 }
 
 // ── Ranges ──────────────────────────────────────────────────────────────────

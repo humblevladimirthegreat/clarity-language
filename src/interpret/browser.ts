@@ -15,7 +15,7 @@ export { parseConversation, parseTarget, targetLine } from "./conversation.js";
 export type { Conversation, ConversationTurn, Target } from "./conversation.js";
 export { framePath, listStandings, match, negated, readingTree, throughAntecedent } from "./match.js";
 export type { Binding, BlankBinding, FramePath, ListStanding, MatchOptions, Parent, PathFrame, Switch, TermSite, Via } from "./match.js";
-export { compareValues, measureValue, numberValue, sameNumberWord, samePayload, sameValue, termValue } from "./value.js";
+export { compareValues, measureValue, numberValue, sameLiteral, sameNumberWord, sameValue, termValue } from "./value.js";
 export type { MeasureValue, NumberValue } from "./value.js";
 export { ask, questionFilters } from "./ask.js";
 export type { Host, Match } from "./ask.js";

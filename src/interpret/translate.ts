@@ -28,7 +28,7 @@ import { thing } from "./read-context.js";
 import { asMember, claimMemberLists, collective, contentKind, eventPart, listedAction, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
-import { detailNumber, hedgeOf, isNameInstance, marginOf, wordValue, type NumberValue } from "./value.js";
+import { detailNumber, hedgeOf, isNamedLiteral, isNameInstance, marginOf, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
@@ -495,7 +495,8 @@ export class Translator {
         if (mention) this.write(mention);
         const lit = `lit(${str(t.payload)})`;
         if (!mention && isNameInstance(t)) return this.titleInstance(t, lit, place, ctx);
-        const text = mention ? `mention(${name(mention.values["ending"]!.toLowerCase())},${lit})` : lit;
+        // A name is who or what is called that, never the foreign word spelled alike (spans.md#pos).
+        const text = mention ? `mention(${name(mention.values["ending"]!.toLowerCase())},${lit})` : isNamedLiteral(t) ? `called(${lit})` : lit;
         this.individuals.set(text, t);
         return text;
       }
@@ -529,7 +530,7 @@ export class Translator {
   /**
    * One thing a title applies to (`d^@<iPhone>`, spans-as-words.md#one-of-a-title): "it brings a new thing into the
    * conversation", so where it is claimed it is a first mention, a constant of its own of the kind `bearer(lit(..))`,
-   * and elsewhere (a denial, a question) that kind. It is never the title's own `lit(..)`.
+   * and elsewhere (a denial, a question) that kind. It is never the title's own `called(lit(..))`.
    */
   private titleInstance(t: Extract<Term, { kind: "literal" }>, lit: string, place: string, ctx: Ctx): string {
     const kind = `bearer(${lit})`;

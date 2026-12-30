@@ -741,9 +741,9 @@ spans.md#asides-th,6fc5403083c3,agent,2026-12-27,"It doesn’t call anyone or re
 spans.md#exact-approximate-proper,33a99e6ec3ae,agent,2026-12-27,The two marks are `~` for wording you recall only roughly an
 spans.md#exact-approximate-proper,4ad500e469eb,agent,2026-12-27,A work or a person with a one-word name usually needs no spa
 spans.md#exact-approximate-proper,8cbae577a879,agent,2026-12-27,"`~` makes an **approximate** quote, for when you aren’t sure"
-spans.md#loans,634ec26edbbd,agent,2026-12-27,"No mark gives the exact spelling, `~` goes on a word you rec"
 spans.md#loans,6c5a19ab721d,agent,2026-12-28,That span is **opaque**: the inside is taken exactly as spel
-spans.md#pos,29328162f747,agent,2026-12-27,"With `@` it is the person or the work with that name, and wi"
+spans.md#loans,89bd3d03eb3e,agent,2026-12-30,"No mark gives the exact spelling, `~` goes on a word you rec"
+spans.md#pos,78b736d3eab2,agent,2026-12-30,"With `@` it is the person or the work with that name, and wi"
 spans.md#pos,ba1bb1a605f1,agent,2026-12-27,"An aside fills no slot: it comments on something, so it take"
 spans.md#pos,d4962d172133,agent,2026-12-27,A cite or an opaque span goes under every letter except `/th
 spans.md#y-spans,b86298f6c2d1,agent,2026-12-28,Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes t
