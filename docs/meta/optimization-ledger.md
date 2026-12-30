@@ -14697,3 +14697,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- --changed/`
 - **Status:** deferred: a later retro finds another scoped check of over 5 minutes on a phase's last cluster, right before its full `verify`
 - **Runs:**
+
+### OPT-318 Put the page sentences a cluster must quote in the handoff
+
+- **Tier:** unattended
+- **Applied:** 2026-12-30, `a84387577`, `tips-from_pair-truth-by-reach.md` #3 (sketch 3)
+- **Cause:** in `pair-truth-by-reach` P1 read 12 page sections and `word-reach.md`, and its handoff named the sections for C2's table nearly all by anchor alone, though each line of the table had to quote its page; P2 wrote a section printer in `tmp/scratch/` and read 13 sections back whole, most of them P1's (calls 17 to 19), about 70k weighted tokens avoidable (medium confidence)
+- **Change:** `.runner/agents/phase-owner.md`, `.claude/agents/phase-owner.md` (when a cluster left must quote page sentences, the handoff's *Facts* hold the sentences themselves, found with `outline -- --prose … --grep`)
+- **Expected:** about 70k weighted tokens per run whose later phase quotes page sentences an earlier one read
+- **Watch:** phase owners that hand off a cluster which must quote page sentences: whether the handoff holds the sentences, and whether the next owner still reads the sections whole to find them
+- **Harm:** a handoff filled with sentences the next phase does not use, or a next owner that quotes a sentence the page no longer has
+- **Probe:** `phase-owner: bash /outline -- --prose/` or `phase-owner: bash /tmp\/scratch\/sections?\.(?:py|mjs|ts)/`
+- **Status:** trial
+- **Runs:**
