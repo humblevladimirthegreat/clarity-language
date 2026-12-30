@@ -11086,7 +11086,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that run `outline -- --summaries` on several pages: whether they print them whole to find a few sections, and once applied, whether they use `--grep`
 - **Harm:** a `--grep` that misses the section the reader needed, so the summaries are printed whole after it
 - **Probe:** `phase-owner: bash /outline -- --summaries/`
-- **Status:** trial
+- **Status:** regressed
 - **Runs:**
   - hygiene-test-cost-slow-tests-2 2026-12-25: not exercised, probe matched nothing
   - hygiene-split-conducting-backlog-tables 2026-12-25: not exercised, probe matched nothing
@@ -11165,7 +11165,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - truth-check-count-lists-and-same-role 2026-12-28: not exercised, probe matched nothing
   - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - tooling-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
-  - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: no effect, the summaries the owners printed went through `cut` or their own `grep`, and no `--grep` was seen
+  - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: no effect, the summaries the owners printed went through `cut` or their own `grep`, and no `--grep` was seen; the third exercised run in a row with no effect; not reverted: `git revert` of `bea55bc13` conflicts in `scripts/lib/test-doc-reads.json`, so the fix stays
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: no effect, the owner did not use `--grep`: it saved the summaries of `docs/grammar` (call 31) and wrote its own `sum.mjs` to print the sections it needed (calls 32 and 33, about 5k tokens, 19k of carry)
   - forms-trade-retie-gaps-11 2026-12-29: not exercised, probe matched nothing
