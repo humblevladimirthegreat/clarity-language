@@ -422,7 +422,7 @@ function spellHolder({ raw, family }: MorphWord, prefix: string, to: Inventory):
     const sense = hosts.get(host);
     const next = sense !== undefined ? spellSlot("pos", prefix, to) + sense : undefined;
     if (next === undefined || next === host) continue;
-    if (tryParseWord(`z${raw.slice(k)}`, parser)) return next + (spellAnchorNoun(raw.slice(k), to) ?? raw.slice(k));
+    if (tryParseWord(`${memberText("form.roleLetter", ROLE.subject)}${raw.slice(k)}`, parser)) return next + (spellAnchorNoun(raw.slice(k), to) ?? raw.slice(k));
   }
   return undefined;
 }
@@ -456,8 +456,9 @@ function spellAnchor(word: MorphWord, parts: readonly WordPart[], prefix: string
 /** An anchor as `to` spells its noun, less the role letter. It is a noun on one root (`ayan`), never a join word its letters may also spell (`oxal` in `thowuroxal`): undefined for any other. */
 function spellAnchorNoun(anchor: string, to: Inventory): string | undefined {
   const parser = sourceParser(to);
-  const noun = tryParseWord(`z${anchor}`, parser);
-  return noun?.family.kind === "content" && noun.family.roots.length === 1 ? spellParts(respellerParts(noun, to.isRoot, parser), to).slice(spellSlot("pos", "z", to).length) : undefined;
+  const subject = memberText("form.roleLetter", ROLE.subject);
+  const noun = tryParseWord(`${subject}${anchor}`, parser);
+  return noun?.family.kind === "content" && noun.family.roots.length === 1 ? spellParts(respellerParts(noun, to.isRoot, parser), to).slice(spellSlot("pos", subject, to).length) : undefined;
 }
 
 /** One word of a text and its spelling under `to`. */

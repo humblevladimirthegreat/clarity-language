@@ -27,6 +27,7 @@ import { isAgebenLintCandidate, peelLintChunk, looksLikeFullSpelledWord, decodeE
 import { ROLE } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
 import { asSpelling } from "../forms/spelling.js";
+import { memberText } from "../forms/set-jobs.js";
 
 /**
  * Whole-span checks ([grammar-docs.md § Marking Ageben](../../docs/meta/grammar-docs.md#marking-ageben)).
@@ -223,7 +224,7 @@ function lintSpanText(
         text,
         index,
         kind: "unhosted-join",
-        detail: `\`${join.raw}\` right after \`${host.raw}\` is the recipient, not its complement; write \`bl${join.raw.slice(1)}\` to complete \`${host.raw}\`, or move a recipient elsewhere in the clause`,
+        detail: `\`${join.raw}\` right after \`${host.raw}\` is the recipient, not its complement; write \`${memberText("form.roleLetter", ROLE.extraNoun)}${memberText("form.wordMark", "hosted")}${join.raw.slice(1)}\` to complete \`${host.raw}\`, or move a recipient elsewhere in the clause`,
       });
     }
     return;

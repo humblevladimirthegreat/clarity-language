@@ -9,7 +9,8 @@ import { mappedSourceLetters } from "./letter-map.ts";
 import { finishPlaceLetters, placeRoot } from "./place-root.ts";
 import { PLACE_KIND } from "./root-tails.ts";
 import { onEnding } from "./forms/word-endings.js";
-import { ENDING } from "./grammar/jobs.generated.js";
+import { memberText } from "./forms/set-jobs.js";
+import { ENDING, ROLE } from "./grammar/jobs.generated.js";
 
 export type NamePiece = {
   source: string;
@@ -87,6 +88,11 @@ export function matchNamedRow(query: string, rows: readonly PublishedRow[]): Pub
     }
   }
   return null;
+}
+
+/** A given name with its family names after it, each an adjective: `azamanan gowananan`. */
+export function fullNameCitation({ given, family }: NonNullable<NameRespell["fullName"]>): string {
+  return [given.citation, ...family.map((piece) => `${memberText("form.roleLetter", ROLE.adjective)}${piece.citation}`)].join(" ");
 }
 
 /**
