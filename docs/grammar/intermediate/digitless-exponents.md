@@ -196,7 +196,7 @@ Do not confuse that blank with `har`, which has no number marker. `har` is a [re
 ### Exponents {#exponents}
 <!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa`{data-form=form.numberWord.exponentUp} (positive) / `wu`{data-form=form.numberWord.exponentDown} (negative) + exponent digits, then `ya`{data-form=form.numberWord.exponentEnd} if mantissa digits follow, then the mantissa; writing: mantissa, then `e`{data-form=form.writtenExponent.exponentUp} for `wa`{data-form=form.numberWord.exponentUp} / `e-`{data-form=form.writtenExponent.exponentDown} for `wu`{data-form=form.numberWord.exponentDown}: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya`{data-form=form.numberWord.exponentEnd} (*e9* = `wa`{data-form=form.numberWord.exponentUp} + `na`{data-form=form.digit.nine}). `ye`{data-form=form.numberWord.decimalPoint} = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo`{data-form=form.numberWord.percent} = percent closer (*25%*); `yu`{data-form=form.numberWord.percentagePoints} = percentage-point closer (*+2 pp*). No exponent = always read at the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3). No zero in front of an exponent's other digits: `g+5e-6`, not `g+5e-06`. An exponent, by default → engineering notation, usually a multiple of 3 (`27e6`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #exponents | rows 9179f0154d07 | prose 083f1a6bdcc9 | confirmed by agent 2026-12-30, prose changed
+stamp: #exponents | rows 89f43e1c9112 | prose e16251db3132 | confirmed by agent 2026-12-30, prose changed
 rows: 5 (src/grammar/numbers/exponents.ts)
 form exponent / decimal | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exponent | word | allowed
@@ -303,7 +303,7 @@ A number with no exponent is always read at the ones place: `gragel` is 3. `Ne0`
 >
 > "There are three cats."
 
-An exponent takes no zero in front, because it would add nothing: write `g+5e-6`, not `g+5e-06`.
+Leave out a zero in front of an exponent, because it would add nothing: write `g+5e-6`, not `g+5e-06`.
 
 When you write an exponent, the default is **engineering notation**: exponents are usually multiples of 3, as in `27e6`.
 
