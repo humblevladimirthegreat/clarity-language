@@ -14477,3 +14477,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- --tag-claims/`
 - **Status:** deferred: a later retro finds a whole claims run that tried claims again where only their quotes or tags had changed
 - **Runs:**
+
+### OPT-314 Name the truth check's import test in the interpret-tests warning
+
+- **Tier:** unattended
+- **Applied:** 2026-12-30, `b1875d7bf`, `tips-from_marker-holds-on-its-row.md` #1 (sketch 1)
+- **Cause:** in `marker-holds-on-its-row` P1 `src/grammar/check.ts` came to import solver files through `src/interpret/marker-holders.ts`, which the truth checker may not reach; only `src/truth-check/truth-check.test.ts` shows it, in 0.15 seconds, and the `interpret-tests` warning (call 37) did not name that test and spoke only of imports written in `src/truth-check/`, so the full `verify` failed on it (call 49, 449 s) and `sweep`, `engine-diff`, `round-trip` and the `verify` ran twice (high confidence on the cause, medium on how often it comes up)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `interpret-tests` warning: `truth-check.test.ts` among the named tests, and the rule on solver imports also for `src/grammar/check.ts` and what it imports), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 9.6 critical-path minutes and 60k weighted tokens per run that adds such an import
+- **Watch:** phase owners that edit `src/interpret/` or `src/grammar/check*.ts`: whether they run `truth-check.test.ts` before the long checks, and whether a full `verify` still fails on its import test
+- **Harm:** owners that run the test again and again where no import changed, or that shape code around the rule where no import breaks it
+- **Probe:** `phase-owner: edit src/interpret/*.ts` or `phase-owner: edit src/grammar/check*.ts` or `phase-owner: bash /truth-check\.test\.ts/`
+- **Status:** trial
+- **Runs:**
