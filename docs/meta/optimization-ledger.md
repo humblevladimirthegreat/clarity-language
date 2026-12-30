@@ -14368,3 +14368,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /page-readers -- --write/`
 - **Status:** deferred: a later retro finds a full `verify` that failed on stale read-by blocks alone after sketch 2 (OPT-309) landed
 - **Runs:**
+
+### OPT-312 Warn when the whole claims run while they still change
+
+- **Tier:** unattended
+- **Applied:** 2026-12-30, `5c2a12159`, `tips-from_claim-forms-by-member.md` #1 (sketch 1)
+- **Cause:** in `claim-forms-by-member` P1 the whole claims ran in the foreground with nothing beside them (calls 44 and 49, 3.8 and 9.0 minutes); call 49 found one wrong answer, which `--solver --only` on the six changed sections would likely have shown in seconds, and the tests, docs and lints came only after it (high confidence on the times, medium on the saving)
+- **Change:** `scripts/hooks/edit-advice.mjs` (a `claims-whole` warning, once per context, on a Bash call that runs `claims` with no `--only`), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 6 critical-path minutes per run whose owner runs the whole claims more than once
+- **Watch:** phase owners that get the `claims-whole` warning: whether their later rounds of claims use `--only`, and whether the whole runs after it go to the background beside other work
+- **Harm:** a full `verify` that fails on a claim because the whole claims never ran or their logs were not read, or whole runs in the background that slow the work beside them
+- **Probe:** `phase-owner: bash /npm run (?:-s )?claims(?: -- --solver)? *(?:>|2>|\||;|\)|$)/`
+- **Status:** trial
+- **Runs:**
