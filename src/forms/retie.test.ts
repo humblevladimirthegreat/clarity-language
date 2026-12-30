@@ -6,7 +6,7 @@ import { lintWordBankMarkdown } from "../lint/word-bank-docs.js";
 import { respellPageEndings } from "./bare-endings.js";
 import { drillContext, tradedTables } from "./drill.js";
 import type { FormsMap } from "./map.js";
-import { type FormsRetieLine, formsRetieContext, listOldNameLabels, mapProblems, nameMoves, followNamesInPage, respellMarkdownForms, respellWords } from "./retie.js";
+import { type FormsRetieLine, formsRetieContext, listOldNameLabels, mapProblems, nameMoves, followNamesInPage, respellMarkdownForms, respellWords, writtenNameMoves } from "./retie.js";
 import { respellSourceForms } from "./retie-source.js";
 import { memberText } from "./set-jobs.js";
 import { written } from "./test-spelling.js";
@@ -235,6 +235,8 @@ describe("respellMarkdownForms on a trade of concrete and named", () => {
     const lines: FormsRetieLine[] = [];
     assert.equal(respellPageEndings(page(concrete, named), ctx, [], lines), page(named, concrete));
     assert.deepEqual(lines, []);
+    const inCode = (ending: string | undefined): string => `Never tag \`(**-${ending}**)\`, nor \`-${concrete}\`{data-form=none}.\n`;
+    assert.equal(respellPageEndings(inCode(concrete), ctx, [], lines), inCode(named));
     const option = `Count them with wc -${concrete} first.\n`;
     assert.equal(respellPageEndings(option, ctx, [], lines), option);
     assert.deepEqual(lines, []);
@@ -323,6 +325,17 @@ describe("a name's English under a trade of concrete and named", () => {
     assert.equal(followNamesInPage(page(NAME), names).text, page(MOVED));
     const source = (name: string, word: string) => `const a = ["${name} walks to z@<${NAME}>.", "Say \`${word}\` for *${name}*."];\n`;
     assert.equal(respellSourceForms(source(NAME, before("zazozon")), "x.ts", ctx, names).text, source(MOVED, afterEndings("zazozol")));
+  });
+
+  it("moves a name that only English writes on a root, shouted or plural too, and no payload, unknown root, English name or the language's own", () => {
+    const text = (name: string) => `${name} walks. Two ${name}s, ${name.toUpperCase()}.`;
+    const roots = new Set(["azozo", "onure", "owe", "agebe", "ohelebora"]);
+    const [owen, ageben] = ["owe", "agebe"].map((root) => `${root.charAt(0).toUpperCase()}${root.slice(1)}${NAMED}`);
+    const english = `${text(NAME)} ${owen} and ${ageben} see z<${before("Onuren")}> and ${before("Alazun")}.`;
+    const names = writtenNameMoves(english, formsRetieContext(ENDINGS, new Set([owen!.toLowerCase()])), roots);
+    assert.deepEqual([...names], [[NAME, MOVED]]);
+    assert.equal(followNamesInPage(text(NAME), names).text, text(MOVED));
+    assert.deepEqual(writtenNameMoves(english, formsRetieContext(MAP, new Set()), roots), new Map());
   });
 
   it("moves it in any code span and in a table cell, a resumed label alone too, and lists a label whose name no page spells", () => {

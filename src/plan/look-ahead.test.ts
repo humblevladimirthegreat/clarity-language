@@ -28,7 +28,7 @@ const spelled = (gloss: string): string => {
 /** Descriptions from `label: gloss` lines. */
 const describedBy = (...lines: string[]): ActionRecord[] => readActions(lines.map((line) => `@ ${line.slice(0, line.indexOf(":"))}\n${spelled(line.slice(line.indexOf(":") + 2))}\n`).join("\n"), tables);
 const thing = (id: string): Value => ({ type: "handle", application: "app", id, label: "bell" });
-const [ana, ben, bell, hall] = ["ana", "ben", "bell", "hall"].map(thing) as [Value, Value, Value, Value];
+const [ana, carl, bell, hall] = ["ana", "carl", "bell", "hall"].map(thing) as [Value, Value, Value, Value];
 
 /** A fact from a gloss about the tags A, O and E in the order it names them. */
 const fact = (gloss: string, of: Value[], so: Truth = "yes"): Fact => {
@@ -46,7 +46,7 @@ const give = describedBy(
   `give.gives: z-tag.E | d-tag.O | v-hold | ${IF} | z-tag.A | d-←tag.O | v-give | b-←tag.E`,
 );
 const one = describedBy(`held.rule-one: z-tag.E | d-tag.O | [v-hold | v-not] | ${IF} | z-tag.A | d-←tag.O | v-hold`);
-const step = { act: give[0]!, things: { [A]: ana, [O]: bell, [E]: ben } };
+const step = { act: give[0]!, things: { [A]: ana, [O]: bell, [E]: carl } };
 const made = (closed: boolean, facts: Fact[], rules: Rules): TrialCopy => {
   const { copy, clashes } = revise(emptyCopy(closed), facts, rules);
   assert.deepEqual(clashes, []);
@@ -63,14 +63,14 @@ describe("looking ahead", () => {
     const was = structuredClone([...copy.facts].map(([key, of]) => [key, [...of].map(([id, f]) => [id, f.so])]));
     const { copy: after, clashes, beyond } = played(copy, step, rules);
     assert.deepEqual([clashes, beyond], [[], []]);
-    assert.deepEqual([told(after, HOLDS, [ana, bell]), told(after, HOLDS, [ben, bell])], ["no", "yes"]);
+    assert.deepEqual([told(after, HOLDS, [ana, bell]), told(after, HOLDS, [carl, bell])], ["no", "yes"]);
     assert.deepEqual([await need(copy), await need(after)], ["yes", "no"]);
     assert.deepEqual([...copy.facts].map(([key, of]) => [key, [...of].map(([id, f]) => [id, f.so])]), was);
   });
 
   it("can't tell what nobody said, and takes it to be not so only where the copy holds everything", async () => {
-    assert.equal(await need(made(false, [fact(HOLDS, [ben, hall])], rules)), "unknown");
-    assert.equal(await need(made(true, [fact(HOLDS, [ben, hall])], rules)), "no");
+    assert.equal(await need(made(false, [fact(HOLDS, [carl, hall])], rules)), "unknown");
+    assert.equal(await need(made(true, [fact(HOLDS, [carl, hall])], rules)), "no");
   });
 
   it("can't tell what the solver refuses", async () => {
@@ -114,7 +114,7 @@ describe("looking ahead", () => {
 
   it("clashes where a rule denies what the act makes so, or the news denies itself", () => {
     const banned = rulesOf(describedBy(`held.rule-guard: z-tag.A | d-tag.O | [v-hold | v-not] | ${IF} | z-←tag.A | g-guard`), tables);
-    const copy = made(false, [fact("z-tag.A | g-guard", [ben]), fact(HOLDS, [ana, bell])], banned);
+    const copy = made(false, [fact("z-tag.A | g-guard", [carl]), fact(HOLDS, [ana, bell])], banned);
     assert.deepEqual(played(copy, step, banned).clashes.map((c) => c.rule?.label), ["held.rule-guard"]);
     assert.equal(revise(emptyCopy(), [fact(HOLDS, [ana, bell]), fact(HOLDS, [ana, bell], "no")], banned).clashes.length, 1);
   });

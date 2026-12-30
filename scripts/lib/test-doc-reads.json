@@ -2142,7 +2142,7 @@
     "tracked": true
   },
   "scripts/lib/retie-forms.test.ts": {
-    "hash": "bc615bef413e",
+    "hash": "0808f21e10e0",
     "reads": [
       ".runner/project.json",
       "package.json",
@@ -2955,7 +2955,7 @@
     "tracked": true
   },
   "scripts/lint-form-literals.test.ts": {
-    "hash": "be27e69344fa",
+    "hash": "d41032212d66",
     "reads": [
       "src/forms/",
       "src/interpret/",
@@ -3821,7 +3821,7 @@
     "tracked": true
   },
   "src/english-helper/coverage.test.ts": {
-    "hash": "59dcbf561398",
+    "hash": "70c086bb9b86",
     "reads": [
       "data/",
       "docs/grammar/",
@@ -4118,7 +4118,7 @@
     "tracked": true
   },
   "src/flashcards-claritish.test.ts": {
-    "hash": "a10824adc40e",
+    "hash": "0774ee1772df",
     "reads": [
       "data/claritish-keywords.csv",
       "docs/grammar/claritish/allowed-required-agreed.md",
@@ -4140,7 +4140,7 @@
     "tracked": true
   },
   "src/flashcards.test.ts": {
-    "hash": "370d489aa97a",
+    "hash": "994edade19e8",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -4507,7 +4507,7 @@
     "tracked": true
   },
   "src/forms/retie-source.test.ts": {
-    "hash": "5870fcb3e0e8",
+    "hash": "20b1dd7d2768",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -4521,7 +4521,7 @@
     "tracked": true
   },
   "src/forms/retie.test.ts": {
-    "hash": "488ea8882762",
+    "hash": "921ec60dc978",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -7411,7 +7411,7 @@
     "tracked": true
   },
   "src/grammar/render.test.ts": {
-    "hash": "b4937a45572e",
+    "hash": "c1c4dd46121d",
     "reads": [
       "tsconfig.json"
     ],
@@ -10200,7 +10200,7 @@
     "tracked": true
   },
   "src/plan/look-ahead.test.ts": {
-    "hash": "215fdf6ebaa3",
+    "hash": "74bf40c00385",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

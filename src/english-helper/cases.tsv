@@ -83,9 +83,9 @@ Uzozen is a singing type, except this time.	except this time	reach:thua:sing	an 
 Olazun is becoming a singer.	becoming	reach:thoe:sing	no word before: the doer noun after, as its verb
 Olazun is becoming a liar.	becoming	link:say-reasons.md#mind-verbs	*becoming* keeps the *become* row
 # Sake words: sake + stance + horizon, composed when the sentence names all three
-My book serves competence right now.	competence	sake:g-thar	*my*: on /ɡ/; *right now*: -r
+My book serves competence right now.	competence	sake:g-thar	*my*: on /ɡ/; *right now*: the resume ending
 The gathering detracts from autonomy right now.	autonomy	sake:w-thur	not *my*: on /w/ before the stimulus
-My tent serves the physical sake in the long term.	physical	sake:g-tha{parser.WORD_ENDING_CONSTRUCTIONS.concrete}	*in the long term*: -l
+My tent serves the physical sake in the long term.	physical	sake:g-tha{parser.WORD_ENDING_CONSTRUCTIONS.concrete}	*in the long term*: the concrete ending
 I kneel for a quick sense of purpose.	purpose	sake:th-thor	a motive goes on /th/
 I want competence.	competence	sake:none	a sake with no stance spells nothing
 # Habit as CAUSE plus a hinge

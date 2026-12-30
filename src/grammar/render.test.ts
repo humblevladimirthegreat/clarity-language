@@ -198,11 +198,11 @@ describe("grammar block render", () => {
       { name: "seam", spell: ["x", "mx"], min: 1, max: 1 },
       { repeat: { group: [{ name: "ROOT", root: true as const, min: 1, max: 1 }, { name: "x", spell: ["x"], min: 1, max: 1 }] }, min: 0 },
       { name: "ROOT", root: true as const, min: 1, max: 1 },
-      { name: "ending", spell: ["l"], min: 1, max: 1 },
+      { name: "ending", spell: [onEnding("", ENDING.concrete)], min: 1, max: 1 },
     ];
     assert.equal(
       templateString({ scope: "word", positions }),
-      "[word] PoS:z|g? (NUM:body(markers ra, digit ..0, exponent sign + value ..0) | NUM:body(markers ro, groups ..0, exponent) | NUM:body(exponent sign - value 3.. digits 1..2)) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l",
+      `[word] PoS:z|g? (NUM:body(markers ra, digit ..0, exponent sign + value ..0) | NUM:body(markers ro, groups ..0, exponent) | NUM:body(exponent sign - value 3.. digits 1..2)) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:${onEnding("", ENDING.concrete)}`,
     );
   });
 

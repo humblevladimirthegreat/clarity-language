@@ -8,7 +8,8 @@ import { cellEnglish, plain, readFormula, readSheet, readSwap } from "./claritis
 import { loadClaritishKeywords, parseClaritishKeywords } from "./claritish-keywords.js";
 import { buildClaritishPack, claritishGuid, claritishReleaseTag, endingVariants, claritishLessonList, claritishTsv, loadClaritishPack, type ClaritishLessonPage } from "./flashcards-claritish.js";
 import { spans } from "./lint/cheat-sheet-tables.js";
-import { endingPattern, SENSE_FORM_ENDINGS } from "./forms/word-endings.js";
+import { endingPattern, endsOn, SENSE_FORM_ENDINGS } from "./forms/word-endings.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 import { REPO_ROOT } from "./repo-paths.js";
 
 const dir = join(REPO_ROOT, "docs", "grammar", "claritish");
@@ -64,7 +65,7 @@ describe("Claritish notes", () => {
         const endingCols = t.header.flatMap((h, j) => (new RegExp(`^\`-${endingPattern(SENSE_FORM_ENDINGS)}\``).test(h.trim()) ? [j] : []));
         t.rows.forEach((row, r) => {
           const forms = endingCols.map((j) => spans(row[j] ?? "")[0]!);
-          const main = forms.find((f) => f.endsWith("m"))!;
+          const main = forms.find((f) => endsOn(f, [ENDING.abstract]))!;
           if (r === 0) {
             for (const f of forms) assert.ok(byFront.has(f), `${f}: first row of its table has no note`);
             return;

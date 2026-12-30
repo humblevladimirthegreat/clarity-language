@@ -9,7 +9,7 @@ import { parseWord } from "../forms/word.js";
 import { analyzeEnglish } from "./analyze.js";
 import { coverWord, parseAnswers, promptShows, treeWords, type TreeWord } from "./coverage.js";
 import { buildHelperPrompt } from "./llm-prompt.js";
-import { onEnding } from "../forms/word-endings.js";
+import { endsOn, onEnding } from "../forms/word-endings.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { loadHelperData } from "./load.js";
 
@@ -40,7 +40,7 @@ describe("prompt coverage", () => {
   });
 
   it("builds a shown root on the other ending, but not a closed row", () => {
-    const concrete = spelled.find((w) => w.endsWith("l") && !w.startsWith("w"))!;
+    const concrete = spelled.find((w) => endsOn(w, [ENDING.concrete]) && !w.startsWith("w"))!;
     const abstract = concrete.slice(0, -1) + "m";
     assert.ok(!shows.words.has(abstract));
     assert.equal(coverWord(ordinary(abstract), shows), "pattern");

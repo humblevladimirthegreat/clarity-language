@@ -55,13 +55,29 @@ export const isOption = (text: string, end: number): boolean => COMMAND_RE.test(
 /** Where a page's English names an ending and nothing else can stand: a heading, bold text and a link's text. */
 const ENDING_PLACES_RE = /^#{1,6} .*$|\*\*[^*\n]+\*\*|(?<=\[)[^[\]\n]+(?=\]\()/gm;
 
+/** An ending in bold inside a code span, which shows the page's own Markdown (`` `(**-l**)` ``). */
+const BOLD_IN_CODE_RE = /(?<=\*\*)-[a-z]+(?=\*\*)/g;
+
+/** `page` as `maskCode` blanks it, with the endings in bold inside its code spans left in their places. */
+function maskPage(page: string): string {
+  let out = maskCode(page);
+  for (const { 0: span, index } of page.matchAll(/(?<!`)`[^`\n]+`(?!`)/g)) {
+    for (const bold of span.matchAll(BOLD_IN_CODE_RE)) {
+      const at = index + bold.index - 2;
+      const text = `**${bold[0]}**`;
+      if (out.slice(at, at + text.length).trim() === "") out = `${out.slice(0, at)}${text}${out.slice(at + text.length)}`;
+    }
+  }
+  return out;
+}
+
 /**
  * The bare endings of a page's English, which carry no code span and so no tag: moved in a heading (`### A new one (-l)`),
- * in bold (`**-l** is exact`) and in a link's text (`[Resume with -r](/pronouns#resume-r)`), and listed anywhere else.
+ * in bold (`**-l** is exact`), inside a code span too, and in a link's text (`[Resume with -r](/pronouns#resume-r)`), and listed anywhere else.
  */
 export function respellPageEndings(page: string, ctx: FormsRetieContext, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
   const found: FormsRetieChange[] = [];
-  const masked = maskCode(page);
+  const masked = maskPage(page);
   respellBareEndings(masked, ctx, found);
   const places = [...masked.matchAll(ENDING_PLACES_RE)].map(({ 0: whole, index }) => ({ start: index, end: index + whole.length }));
   let out = page;
