@@ -556,10 +556,10 @@ predication.md#property-is-adj,15e2e7f79953,agent,2026-12-30,"In a sentence with
 predication.md#property-is-adj,56bc68b7044e,agent,2026-12-30,"In Ageben a `/ɡ/` word right after the verb has no reading, "
 predication.md#property-is-adj,a534e33a319d,agent,2026-12-30,So `guzemel` can't come right after `hadurom` in `zazozon ha
 pronouns.md#a-new-one,5650ac2eec20,agent,2026-12-27,"`-l` takes pointer vowels `e`, `a` and `o`, and every part c"
-pronouns.md#a-new-one,868ea37e0137,agent,2026-12-27,"`-l` copies only the noun, never the words that described it"
+pronouns.md#a-new-one,72afada37c6f,agent,2026-12-30,"`-l` copies only the noun, never the words that described it"
+pronouns.md#a-new-one,95ad35344274,agent,2026-12-30,"After a red dog, the pointer means only *a dog*, and a `/ɡ/`"
 pronouns.md#a-new-one,bddfe82a23f0,agent,2026-12-28,"It has no reading with `u`, because an unsaid part has no ki"
 pronouns.md#a-new-one,cac66d97d8f6,agent,2026-12-30,"**Compare with:** for a common noun, writing the noun out (`"
-pronouns.md#a-new-one,cd2110f41c2c,agent,2026-12-27,"After a red dog, the pointer means only *a dog*, and a `/ɡ/`"
 pronouns.md#generic-pronoun,a2d15f1bbdb8,agent,2026-12-27,`zeyen` claims nothing about any other particular individual
 pronouns.md#generic-pronoun,be9573a98223,agent,2026-12-28,"The generic pronoun takes no number that counts or ranks, an"
 pronouns.md#resume-r,28158cd8f40b,agent,2026-12-27,"`debaher` is *the bed* and never points at a bedroom, and he"
@@ -668,8 +668,8 @@ role-parts.md#content-of-the-event,6bd31f9aee47,agent,2026-12-27,`dwugar` and `d
 role-parts.md#content-of-the-event,8bc073393a3a,agent,2026-12-27,`w` always reads the event's own extent: a `/w/` word grades
 role-parts.md#content-of-the-event,a2a7be25bea1,agent,2026-12-27,"With no such word, `dwuther` is still *the reason for it*, w"
 role-parts.md#reach,000ff27a7ff5,agent,2026-12-27,"So far you've used `u` and `o` there, and a role word takes "
-role-parts.md#reach,332eb1cc66ec,agent,2026-12-27,"A pointer with `-l` is [a new one](/pronouns#a-new-one), whi"
 role-parts.md#reach,60285612f380,agent,2026-12-28,"Each one reads as it does in the `th` seam, and each pair as"
+role-parts.md#reach,667631965f60,agent,2026-12-30,"A pointer with `-l` is [a new one](/pronouns#a-new-one), whi"
 roles.md#beginner-english-to-ageben,b95f534a0921,agent,2026-12-27,"With no earlier building in the conversation, **`-r`** point"
 roles.md#one-time-or-a-practice,21affc3c172a,agent,2026-12-29,"With `u`, the word never claims a practice, so one fight is "
 roles.md#one-time-or-a-practice,b0627aa725f2,agent,2026-12-27,"A role compound always has a reach vowel at the front, right"
