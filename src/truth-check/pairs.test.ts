@@ -6,12 +6,12 @@ import { GRAMMAR_SOURCES } from "../grammar/index.js";
 import type { Ask, Reply, Verdict } from "./compare.js";
 import { checkPair, pairQuestions, pairText } from "./pair-check.js";
 import { pairsOf, refusalOf, rowsInTextOrder, type PairSentence } from "./pairs.js";
-import { truthRules } from "./rules.js";
+import { FIRST_SEATS, fillPattern, truthRules } from "./rules.js";
 import { rightAnswer } from "./world.js";
 
 const RULES = truthRules(GRAMMAR_SOURCES);
 const IN_ORDER = rowsInTextOrder(GRAMMAR_SOURCES);
-const pairs = (...says: string[]) => pairsOf(says.map((one) => RULES.find(({ rule }) => rule.says === one)!), IN_ORDER);
+const pairs = (...says: string[]) => pairsOf(says.map((one) => RULES.find(({ rule }) => rule.says === one)!), IN_ORDER, RULES);
 
 /** The one sentence of these rules that holds the words, and its right answers. */
 function sentence(said: string, ...says: string[]): PairSentence {
@@ -51,6 +51,7 @@ test("a pair's truth is the outer rule's with the inner rule's in the gap", () =
   // An inner list closes itself alone, and a kind comes with no time.
   assert.deepEqual(right(sentence("zazozon zalazun zal zahelan zam vowurol.", "{A} {B} zal {P}.", "{A} {B} zam {P}."), "zahelan vowurol."), ["yes"]);
   assert.equal(pairs("{A} {K}.", "{A} {P} hal.").noTruth, 1);
+  assert.equal(pairs("{A} {K}.", "{A} {P} hual.").noTruth, 0, "what is so at every time tells none apart");
 });
 
 test("a phrase of people fills a rank, and an act done to one person", () => {
@@ -165,6 +166,8 @@ test("each person of a list does each act, and whoever a closed list shuts out d
     assert.deepEqual(only(both, "zahelan vowurol.", "zazozon vezuvel."), [people === "zal" ? "no" : "unknown", acts === "val" ? "no" : "unknown"]);
   }
   assert.deepEqual(only(sentence("zazozon zal vowurol vozuyel val.", "{A} zal {P}.", "{A} {P} {Q} val."), "zalazun vowurol.", "zalazun vozuyel.", "zazozon vezuvel.", "zalazun vezuvel."), ["no", "no", "no", "unknown"]);
+  // *Nobody just walks* says of no other act that someone does it.
+  assert.deepEqual(only(sentence("zal vowurol val.", "zal {P}.", "{A} {P} val."), "zazozon vowurol.", "zazozon vozuyel."), ["no", "unknown"]);
 });
 
 test("*instead* replaces every item of an and-list, and a denial or *not yet* beside it is said of B alone", () => {
@@ -236,6 +239,68 @@ test("a closed list shuts out the rest beside a channel and on the right of *ins
   assert.deepEqual(only(sentence("zazozon el zalazun varn zahelan vowurol.", states, "{A} el {B} {P}."), "zahelan vowurol."), ["unknown"]);
 });
 
+test("both ways of building a sentence give one answer, but where no page says what *instead* or a denial beside it is of", () => {
+  const two = pairsOf(RULES, IN_ORDER).sentences.filter((pair) => pair.readings.length > 1 && pair.builds.every(({ how }) => how === "inside") && pairQuestions(pair).some((one) => one.right.length > 1));
+  assert.deepEqual(two.map(({ said }) => said).sort(), [
+    // *Instead* in the place of no *and* list: of the whole phrase, or of each it names.
+    "zal el zazozon vowurol.",
+    "zal zazozon zal el zuwen vowurol.",
+    "zazozon zalazun zaem el zahelan vowurol.",
+    "zazozon zalazun zaem zahelan zal el zuwen vowurol.",
+    "zazozon zual el zalazun vowurol.",
+    "zazozon zual zalazun zal el zuwen vowurol.",
+    "zual el zazozon vowurol.",
+    "zual zazozon zal el zuwen vowurol.",
+    // A denial of who acts beside *instead* on the act.
+    "zazozon zalazun zul vowurol el vozuyel.",
+    "zazozon zul vowurol el vozuyel.",
+  ].sort());
+});
+
+test("a rule of two words is the clause of its two phrases", () => {
+  for (const [says, people, acts] of [
+    ["{A} el {B} {P} thelom.", "{A} el {B} {P}.", "{A} {P} thelom."],
+    ["{A} abam {B} {P} thelom.", "{A} abam {B} {P}.", "{A} {P} thelom."],
+    ["{A} zal {P} {Q} vam.", "{A} zal {P}.", "{A} {P} {Q} vam."],
+    ["{A} {B} zam {P} {Q} vam.", "{A} {B} zam {P}.", "{A} {P} {Q} vam."],
+  ] as const) {
+    const { rule } = RULES.find((one) => one.rule.says === says)!;
+    const built = sentence(fillPattern(says, FIRST_SEATS), people, acts);
+    for (const { asked, seats, right: answers } of pairQuestions(built)) assert.deepEqual(answers, [rightAnswer({ truth: rule.truth, seats: FIRST_SEATS }, { truth: { does: "P", who: "A" }, seats }).verdict], `${says} ? ${asked}`);
+  }
+});
+
+test("each line of the reach table settles what a pair says", () => {
+  const three = ["zazozon vowurol.", "zazozon vozuyel.", "zazozon vezuvel."] as const;
+  const people = ["zazozon vowurol.", "zalazun vowurol.", "zahelan vowurol."] as const;
+  type Case = readonly [said: string, outer: string, inner: string, asked: readonly string[], right: readonly Verdict[]];
+  const cases: Case[] = [
+    // A word about the clause covers a list, a denial and a chain (`LINES.clauseAdverb`, `LINES.every`).
+    ["zazozon zul vowurol hual.", "{A} zul {P}.", "{A} {P} hual.", people.slice(0, 2), ["no", "unknown"]],
+    ["zazozon zul vowurol hal.", "{A} zul {P}.", "{A} {P} hal.", people.slice(0, 2), ["yes", "unknown"]],
+    ["zazozon zal vowurol hal.", "{A} zal {P}.", "{A} {P} hal.", people.slice(0, 2), ["unknown", "unknown"]],
+    ["zazozon el zalazun vowurol haram.", "{A} el {B} {P}.", "{A} {P} haram.", people, ["no", "yes", "unknown"]],
+    ["zual vowurol el vozuyel.", "zual {P}.", "{A} {P} el {Q}.", three, ["no", "yes", "unknown"]],
+    ["zual ul zazozon zalazun zal vowurol.", "zual ul {A} {P}.", "{A} {B} zal {P}.", people, ["unknown", "unknown", "yes"]],
+    // A remark stays outside what is claimed, and so over it (`LINES.remark`).
+    ["zazozon vowurol uom thagom hal.", "{A} {P} hal.", "{A} {P} uom thagom.", three.slice(0, 2), ["no", "unknown"]],
+    // After a list an adverb is SHARED: each act of the list has it, and the rest is as plain as before.
+    ["zazozon vowurol vozuyel val hal.", "{A} {P} hal.", "{A} {P} {Q} val.", three, ["no", "no", "no"]],
+    ["zazozon vowurol vul hual.", "{A} {P} hual.", "{A} {P} vul.", three.slice(0, 2), ["unknown", "unknown"]],
+    // A list of acts is said of one subject, and nobody else does any of them (`LINES.list`).
+    ["zazozon zal vowurol vozuyel vel.", "{A} zal {P}.", "{A} {P} {Q} vel.", ["zazozon vowurol.", "zalazun vowurol.", "zalazun vozuyel."], ["unknown", "no", "no"]],
+    ["zal vowurol vozuyel vael.", "zal {P}.", "{A} {P} {Q} vael.", three, ["no", "no", "unknown"]],
+    // *Instead* in a list, and a list of acts around it, are of B alone (`LINES.instead`).
+    ["zazozon el zalazun vowurol vozuyel val.", "{A} el {B} {P}.", "{A} {P} {Q} val.", ["zazozon vozuyel.", "zazozon vezuvel.", "zalazun vozuyel.", "zalazun vezuvel."], ["no", "unknown", "yes", "no"]],
+    ["zazozon zal vowurol el vozuyel.", "{A} zal {P}.", "{A} {P} el {Q}.", ["zazozon vowurol.", "zazozon vozuyel.", "zalazun vowurol.", "zalazun vozuyel."], ["no", "yes", "unknown", "no"]],
+    ["zazozon zalazun zal el zuwen vowurol vul.", "{A} {B} zal el zuwen {P}.", "{A} {P} vul.", people, ["unknown", "unknown", "unknown"]],
+    ["zazozon el zalazun zahelan zel vowurol.", "{A} el {B} {P}.", "{A} {B} zel {P}.", [...people, "zalon vowurol."], ["no", "unknown", "unknown", "no"]],
+    // A clause of a sentence of several is read as it is alone.
+    ["zazozon zal vowurol vul. xugohul zazozon zal vozuyel.", "{A} {P} vul. xugohul {A} {Q}.", "{A} zal {P}.", ["zazozon vowurol.", "zazozon vozuyel.", "zalazun vowurol.", "zalazun vozuyel."], ["no", "yes", "yes", "no"]],
+  ];
+  for (const [said, outer, inner, asked, verdicts] of cases) assert.deepEqual(only(sentence(said, outer, inner), ...asked), verdicts, said);
+});
+
 /** A stand-in solver that answers every question alike, but for those it is given. */
 const says = (rest: Reply, but: Record<string, Reply> = {}): Ask => (_, asked) => Promise.resolve(but[asked] ?? rest);
 const UNKNOWN: Reply = { verdict: "unknown", left: [] };
@@ -243,15 +308,14 @@ const UNKNOWN: Reply = { verdict: "unknown", left: [] };
 test("an answer no reading gives is a difference, one that some give is a question, and an unknown with a part left out a gap", async () => {
   const pair = sentence("zazozon zul vowurol el vozuyel.", "{A} zul {P}.", "{A} {P} el {Q}.");
   assert.deepEqual([...right(pair, "zazozon vozuyel.")].sort(), ["no", "unknown"]);
-  const good: Record<string, Reply> = { "zazozon vowurol.": { verdict: "no", left: [] } };
   const asked = (found: { asked: string }[]) => found.map((one) => one.asked);
-  const plain = await checkPair(pair, says(UNKNOWN, good));
-  assert.deepEqual([asked(plain.differences), asked(plain.questions)], [[], ["zazozon vowurol.", "zazozon vozuyel."]]);
-  const wrong = await checkPair(pair, says(UNKNOWN, { ...good, "zazozon vozuyel.": { verdict: "yes", left: [] } }));
+  const plain = await checkPair(pair, says(UNKNOWN));
+  assert.deepEqual([asked(plain.differences), asked(plain.questions)], [[], ["zazozon vozuyel."]]);
+  const wrong = await checkPair(pair, says(UNKNOWN, { "zazozon vozuyel.": { verdict: "yes", left: [] } }));
   assert.deepEqual(asked(wrong.differences), ["zazozon vozuyel."]);
   assert.match(pairText(wrong.differences[0]!), /the solver: yes; the count: .*\n.*world of the statement: .*\n  rules: /);
   const gap = await checkPair(pair, says({ verdict: "unknown", left: ["joinSeries:and: noRow"] }, {}));
-  assert.deepEqual([gap.differences, asked(gap.gaps).includes("zazozon vowurol.")], [[], true]);
+  assert.deepEqual([gap.differences, asked(gap.gaps).includes("zazozon vozuyel.")], [[], true]);
 });
 
 test("a statement no world makes true needs one question that shows the clash", async () => {

@@ -560,11 +560,13 @@ export function isQuantifierFence(join: LexWord): boolean {
  * A bound reach ends with its sentence, unless the sentence ends on a forward stand-in, whose sentence is still inside it
  * (universals-domains.md#bound-tags): the `grounds` row's `boundTag` cell. Clause-join members,
  * dependents and islands sit inside the sentence, so the walk keeps the reach open across them, as their cells say. Every
- * tag assigned inside it goes back to its earlier holder; one with none is free.
+ * tag assigned inside it goes back to its earlier holder; one with none is free. A dependent ends there too, so a blank of
+ * the next sentence is not its own (fill-ask-roles.md#blank-in-dependent).
  */
 function closeSentence(ctx: Ctx): void {
   const carries = ctx.lastWord?.reading === "standIn" && crosses("grounds", "boundTag", "resolve");
   ctx.lastWord = undefined;
+  ctx.standIn = undefined;
   if (!ctx.reach || carries) return;
   endReach(ctx.reach, ctx.tags, ctx.expired);
   ctx.reach = undefined;
@@ -983,7 +985,6 @@ export function resolveVisitor(ctx: Ctx): Visitor {
         ctx.question = isQuestionForce(node.utterance.left.leadForce) || isQuestionForce(node.utterance.left.force);
         ctx.gaps = [];
         ctx.innerGaps = [];
-        ctx.standIn = undefined;
       }
     },
     exit(node) {

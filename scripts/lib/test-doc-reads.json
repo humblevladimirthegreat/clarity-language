@@ -9766,7 +9766,7 @@
     "tracked": true
   },
   "src/parse/resolve.test.ts": {
-    "hash": "043d3298a56c",
+    "hash": "3b0578ea54c9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -12361,8 +12361,30 @@
     "tracked": true
   },
   "src/truth-check/pairs.test.ts": {
-    "hash": "06f1f86ffd00",
+    "hash": "336009e21464",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/truth-check/reach.test.ts": {
+    "hash": "5034fef3653f",
+    "reads": [
+      "docs/grammar/advanced/special-values.md",
+      "docs/grammar/advanced/stand-in-roles.md",
+      "docs/grammar/beginner/clause.md",
+      "docs/grammar/beginner/hooks.md",
+      "docs/grammar/beginner/joins.md",
+      "docs/grammar/intermediate/because-and-iff.md",
+      "docs/grammar/intermediate/contrary-to.md",
+      "docs/grammar/intermediate/in-clause-hooks.md",
+      "docs/grammar/intermediate/join-relations.md",
+      "docs/grammar/intermediate/list-structure.md",
+      "docs/grammar/intermediate/same-role-words.md",
+      "docs/grammar/intermediate/sentence-linkers.md",
+      "docs/grammar/intermediate/verb-and-stance-joins.md",
+      "docs/grammar/intermediate/word-reach.md",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true

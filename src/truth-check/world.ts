@@ -24,13 +24,15 @@ const LEVELS = [0, 1, 2] as const;
 export const IS_KIND = "kind";
 
 /**
- * A gap filled with a phrase of another rule's sentence (pairs.ts): its truth with one gap, the `hole`, left for what the
- * sentence around it gives. An act phrase leaves the person who acts (`A`), a person phrase the act (`P`). With `deniesEach`, a
- * denial around the phrase is said of each member the phrase names, and not of the phrase as a whole. `denied` is what a
- * denial of the phrase denies, where that is not the whole of its truth. `bound` is what the variables around it stand for,
- * where its truth names them. `made` is one the count makes itself, of what is said around a phrase of the sentence.
+ * A gap filled with a phrase (pairs.ts): its truth with one gap, the `hole`, left for what the sentence around it gives. An act
+ * phrase leaves the person who acts (`A`), a person phrase the act (`P`). Where a phrase does a phrase, the one with the greater
+ * `width` covers the other, and of two of one width the people's does (reach.ts). `refused` is what the sentence says where it
+ * denies the phrase, when that is not that its truth does not hold. `shut` is what is said of whoever a closed list of people
+ * shuts out, when that is not that the act phrase as a whole does not hold. `bound` is what the variables around the phrase stand
+ * for, where its truth names them. `made` is one the count makes itself, of what is said around a phrase of the sentence, and `within`
+ * one that another covers, so that it covers no event around it.
  */
-export type Phrase = { truth: Truth; seats: Seats; hole: "A" | "P"; deniesEach: boolean; denied?: Truth; bound?: Bound; made?: true };
+export type Phrase = { truth: Truth; seats: Seats; hole: "A" | "P"; width: number; refused?: Truth; shut?: Truth; bound?: Bound; made?: true; within?: true };
 
 /** What each gap of a pattern stands for: a member of the world, or a phrase. `{T}` and `{K}` have one member each. */
 export type Seats = Partial<Record<Gap, number | typeof IS_KIND | Phrase>>;
@@ -129,9 +131,6 @@ export function rangesOf(truth: Truth): { of: string; range: Range }[] {
 export const membersIn = (seats: Seats, sort: "person" | "act"): number[] =>
   Object.entries(seats).flatMap(([gap, at]) => (typeof at === "object" ? membersIn(at.seats, sort) : typeof at === "number" && (GAPS[sort] as readonly string[]).includes(gap) ? [at] : []));
 
-/** That the person does not do the act: what each member of a phrase is said to do where the denial around it is said of each. */
-const DOES_NOT: Truth = { not: { does: "P", who: "A" } };
-
 /** Whether a truth says that the speaker acts: whoever says *we* is among the ones the phrase names, though no gap names them (`zayam`). */
 const NAMES_SPEAKER = /"does":"\w","who":"S"/;
 
@@ -169,23 +168,30 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
     invariant(bound.W !== undefined, "the truth names the time W, which nothing fills");
     return bound.W;
   };
-  /** That a person does an act, where either may be a phrase: the phrase's own truth, said of the other. */
+  /** Of who acts and the act, the phrase that covers the other; undefined where neither is one. */
+  const covering = (who: ReturnType<typeof seat>, act: ReturnType<typeof seat>): Phrase | undefined =>
+    typeof who === "object" && !(typeof act === "object" && act.width > who.width) ? who : typeof act === "object" ? act : undefined;
+  /** The seats of a phrase that covers, with who acts or the act in its hole. */
+  const holding = (over: Phrase, who: ReturnType<typeof seat>, act: ReturnType<typeof seat>): Seats => {
+    const other = over === who ? act : who;
+    return { ...over.seats, [over.hole]: typeof other === "object" ? { ...other, within: true } : other };
+  };
+  /** That a person does an act, where either may be a phrase: the truth of the one that covers, said of the other. */
   const does = (who: ReturnType<typeof seat>, act: ReturnType<typeof seat>, plain: number): Holds => {
-    const there = { plain, way: here.way };
-    if (typeof act === "object" && act.truth === DOES_NOT && typeof who === "object") return ground(who.truth, { ...who.seats, P: act }, there, facts);
-    if (typeof act === "object") return ground(act.truth, { ...act.seats, A: who }, there, facts, act.bound);
-    if (typeof who === "object") return ground(who.truth, { ...who.seats, P: act }, there, facts, who.bound);
-    invariant(who !== IS_KIND, "a kind is no person");
+    const over = covering(who, act);
+    if (over) return ground(over.truth, holding(over, who, act), { plain, way: here.way }, facts, over.bound);
+    invariant(typeof who === "number" && typeof act !== "object", "a kind is no person");
     return readFact(facts, act === IS_KIND ? { who, kind: "K", ...way } : { who, act, time: plain, ...way });
   };
-  /** The truth said of each person or act a phrase names, where a phrase fills one of these gaps: the phrase's own truth, with this one as what is done, or as who does it. */
-  const ofPhrase = (gaps: readonly (Who | Act | undefined)[]): Holds | undefined => {
+  /** The truth said of each person or act a phrase names, where a phrase fills one of these gaps: the phrase's own truth, with this one as what is done, or as who does it; with `denied`, what the sentence says where it denies that of the phrase. */
+  const ofPhrase = (gaps: readonly (Who | Act | undefined)[], denied?: Truth): Holds | undefined => {
     const gap = gaps.find((name): name is "A" | "B" | "P" | "Q" => name !== undefined && name !== "S" && name !== "X" && name !== "Y" && typeof seats[name] === "object");
     if (gap === undefined) return undefined;
-    const { truth: named, seats: own } = seats[gap] as Phrase;
+    const phrase = seats[gap] as Phrase;
     const [hole, other] = gap === "A" || gap === "B" ? (["A", "B"] as const) : (["P", "Q"] as const);
-    const [said, others] = gap === hole ? [truth, seats] : [swapped(truth, [hole, other]), { ...seats, [hole]: seats[other], [other]: seats[hole] } as Seats];
-    return ground(named, { ...own, [hole === "A" ? "P" : "A"]: { truth: said, seats: others, hole, deniesEach: false, bound, made: true } }, here, facts);
+    const around = denied ?? truth;
+    const [said, others] = gap === hole ? [around, seats] : [swapped(around, [hole, other]), { ...seats, [hole]: seats[other], [other]: seats[hole] } as Seats];
+    return ground(denied ? phrase.refused! : phrase.truth, { ...phrase.seats, [phrase.hole]: { truth: said, seats: others, hole, width: 0, bound, made: true } }, here, facts);
   };
   const person = (name: Who): number => {
     const at = seat(name);
@@ -233,11 +239,13 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
   if ("not" in truth) {
     const denied = truth.not;
     if ("does" in denied) {
-      const [named, said, at] = [seat(denied.who), seat(denied.does), time(denied.when ?? "plain")];
-      const [who, act] = [named, said].map((one) => (typeof one === "object" && one.denied ? { ...one, truth: one.denied } : one)) as [typeof named, typeof said];
-      if (typeof who === "object" && who.deniesEach) return does(who, { truth: DOES_NOT, seats: { P: act }, hole: "A", deniesEach: false }, at);
-      if (typeof act === "object" && act.deniesEach) return does({ truth: DOES_NOT, seats: { A: who }, hole: "P", deniesEach: false }, act, at);
-      if (act !== said || who !== named) return not(ground(denied, { ...seats, [denied.who]: who, [denied.does]: act }, here, facts, bound));
+      const [who, act, there] = [seat(denied.who), seat(denied.does), { plain: time(denied.when ?? "plain"), way: here.way }];
+      // `X` is here whoever a closed list shuts out: a rule's `every` with a `but`.
+      if (denied.who === "X" && typeof act === "object" && act.shut) return ground(act.shut, { ...act.seats, A: who }, there, facts);
+      // Of two phrases the wider one says what is denied, or the other where the wider says nothing of its own.
+      const over = [covering(who, act), who, act].find((one): one is Phrase => typeof one === "object" && !!one.refused);
+      if (over && denied.to === undefined) return ground(over.refused!, holding(over, who, act), there, facts);
+      if (over && over === who) return ofPhrase([denied.who], denied)!;
     }
     return not(each([denied])[0]!);
   }
@@ -246,7 +254,7 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
     const act = JSON.stringify(truth.event[0]);
     const phrases = (["A", "B", "P", "Q"] as const).filter((gap) => {
       const at = seats[gap];
-      return act.includes(`"${gap}"`) && typeof at === "object" && !at.made;
+      return act.includes(`"${gap}"`) && typeof at === "object" && !at.made && !at.within;
     });
     return ofPhrase(phrases) ?? allOf(each(truth.event));
   }
@@ -279,8 +287,8 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
   };
 }
 
-/** A truth and the members its gaps stand for. */
-export type Said = { truth: Truth; seats: Seats };
+/** A truth and the members its gaps stand for; `also` is one that holds beside it, with seats of its own. */
+export type Said = { truth: Truth; seats: Seats; also?: Said };
 
 export type RightAnswer = {
   /** `clash`: the statement is true in no world. */
@@ -318,11 +326,12 @@ export function rightAnswer(statement: Said, question: Said & { granted?: Truth 
   const sizeOf = (sort: "person" | "act", more: number) => Math.max(SIZE[sort], ...[statement, question].flatMap(({ seats }) => membersIn(seats, sort)).map((at) => at + 1 + more));
   // A number of a kind needs that many beside the ones named, or the world itself would say who they are.
   const counted = Math.max(0, ...[...JSON.stringify([statement.truth, question.truth]).matchAll(/"count":"X","of":"[KJ]","is":\{"\w+":(\d+)/g)].map((match) => Number(match[1])));
-  const people = sizeOf("person", (/"S"/.test(JSON.stringify([statement, question])) ? 1 : 0) + counted);
+  const people = sizeOf("person", (/"S"/.test(JSON.stringify([statement, question])) || membersIn(statement.seats, "person").includes(SPEAKER) ? 1 : 0) + counted);
   const acts = sizeOf("act", 1);
   for (const plain of PLAIN_TIMES) {
     const facts: Facts = { list: [], at: new Map(), people, acts };
-    const alone = ground(statement.truth, statement.seats, { plain, way: 0 }, facts);
+    const grounded = ({ truth, seats, also }: Said): Holds => allOf([ground(truth, seats, { plain, way: 0 }, facts), ...(also ? [grounded(also)] : [])]);
+    const alone = grounded(statement);
     const said = question.granted ? allOf([alone, ground(question.granted, question.seats, { plain, way: 0 }, facts)]) : alone;
     const asked = ground(question.truth, question.seats, { plain, way: 0 }, facts);
     for (const [answer, holds] of [["true", allOf([said, asked])], ["false", allOf([said, not(asked)])]] as const) {

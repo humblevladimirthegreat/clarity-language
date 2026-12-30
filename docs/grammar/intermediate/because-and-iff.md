@@ -29,7 +29,7 @@ Page shape read by code:
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #because-and-iff: 1 grammar row cite (src/grammar/)
-- #choosing-a-hinge: 1 rejection, 2 overlay rows, 1 pair-table rule, 53 grammar row cites (src/grammar/)
+- #choosing-a-hinge: 1 rejection, 2 overlay rows, 1 pair-table rule, 53 grammar row cites (src/grammar/), 1 truth check reach quote (truth-check/reach.ts)
 - #unless-and-even-if: 9 grammar row cites (src/grammar/)
 - #closed-hinges: 8 overlay rows, 1 interpreter class, 86 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #intermediate-english-to-ageben: 8 grammar row cites (src/grammar/)
