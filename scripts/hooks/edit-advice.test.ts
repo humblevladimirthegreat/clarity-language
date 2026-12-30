@@ -480,7 +480,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(text, /an `Explore` call with a `model` and `effort: low`/);
   });
 
-  it("warns once a call that runs the type check beside a round of named claims to leave it for the commit", () => {
+  it("warns once a call that runs the type check beside a round of named claims or a probe to leave it for the commit", () => {
     const key = "warning:claims-typecheck";
     const warned = (command: string, delivered = new Set<string>()): boolean => {
       const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
@@ -492,16 +492,28 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
       'S="hooks.md#extra-noun in-clause-hooks.md#hook-resume hooked-joins.md#hooked-joins-hooks scope-islands.md#scope-islands clause.md#extra-nouns ' +
       'for-a-sake.md#attachment-sites topic.md#topic"; npm run -s claims -- --only ${=S} 2>&1 | cut -c1-900 | tail -30;  ' +
       "npm run -s claims -- --solver --only ${=S} 2>&1 | cut -c1-1500 | tail -30";
-    assert.ok(warned(command));
-    assert.ok(!warned(command, new Set([key])));
+    // A round of `rulings-hooks-and-places` P3.
+    const probe =
+      "cd /workspaces/clarity-language/.claude/worktrees/rulings-hooks-and-places && sed -i '172s/pool(tr/poolClaim(tr/' src/interpret/translate-reading.ts && " +
+      "sed -i 's/zodozel am gadamul zogozel/zodozel am zogozel gadamul/; s/gadamul al guzemel dodozel/dodozel gadamul al guzemel/; " +
+      "s/gadamul am guzemel dodozel/dodozel gadamul am guzemel/; s/veruvol guzemel dodozel/veruvol dodozel guzemel/; " +
+      "s/gomalazun \\(.*\\) vowurol\\./\\1 vowurol thomalazun./' tmp/scratch/p3-probe.txt && npm run -s typecheck && " +
+      "node scripts/reading.mjs probe tmp/scratch/p3-probe.txt > tmp/scratch/p3-after.txt; diff tmp/scratch/p3-before.txt tmp/scratch/p3-after.txt | cut -c1-200";
+    for (const round of [command, probe]) {
+      assert.ok(warned(round), round);
+      assert.ok(!warned(round, new Set([key])), round);
+    }
     for (const other of [
       "npm run -s typecheck",
+      "node scripts/reading.mjs probe tmp/scratch/p3-probe.txt",
+      "npm run -s typecheck && node scripts/reading.mjs solve tmp/scratch/talk.txt",
       "npm run -s claims -- --only topic.md#topic",
       "npm run -s typecheck && npm run claims > tmp/scratch/claims.log 2>&1",
       "echo 'npm run -s typecheck'; npm run -s claims -- --only topic.md#topic",
     ])
       assert.ok(!warned(other), other);
     const { text } = WARNINGS.find((rule: { id: string }) => rule.id === "claims-typecheck");
+    assert.match(text, /`node scripts\/reading\.mjs probe FILE` runs without the type check/);
     assert.match(text, /Run `npm run -s typecheck` once, before the cluster's commit/);
   });
 

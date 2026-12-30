@@ -220,12 +220,18 @@ export const WARNINGS = [
   {
     id: "claims-typecheck",
     command: (command) => {
-      const runs = commandsIn(command).map(npmCall);
-      return runs.some((r) => r?.script === "typecheck") && runs.some((r) => r?.script === "claims" && r.args.some((a) => /^--only(?:=|$)/.test(a)));
+      const all = commandsIn(command);
+      const runs = all.map(npmCall);
+      const probes = all.some((c) => {
+        const call = commandCall(c);
+        return call?.name === "node" && /(?:^|\/)scripts\/reading\.mjs$/.test(call.args[0] ?? "") && call.args[1] === "probe";
+      });
+      return runs.some((r) => r?.script === "typecheck") && (probes || runs.some((r) => r?.script === "claims" && r.args.some((a) => /^--only(?:=|$)/.test(a))));
     },
     text:
       "claims-typecheck: while the claims still change, run `npm run claims -- --only PAGE#ID…` alone each round: it names a group or a fill that " +
-      "does not exist, in seconds, where a type check can take 40 s. Run `npm run -s typecheck` once, before the cluster's commit.",
+      "does not exist, in seconds, where a type check can take 40 s. `node scripts/reading.mjs probe FILE` runs without the type check and answers in seconds too, " +
+      "so run it alone each round. Run `npm run -s typecheck` once, before the cluster's commit.",
   },
   {
     id: "claims-whole",
