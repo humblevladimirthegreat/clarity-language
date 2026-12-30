@@ -458,6 +458,19 @@ export function vpUnitLists(coord: VpCoord): Unit[][] {
   return coord.parts.flatMap((part) => [...(part.itemUnits ?? []).map((e) => e.units), ...(part.sharedUnits ? [part.sharedUnits] : [])]);
 }
 
+/** Every unit list under a clause: its own, those of its islands and verb lists, and those of the clauses it holds. */
+export function clauseUnitLists(clause: Clause): Unit[][] {
+  const lists: Unit[][] = [];
+  visitClause(clause, {
+    enter: (node) => {
+      if (node.kind === "clause") lists.push(node.clause.units);
+      if (node.kind === "island") lists.push(node.island.units);
+      if (node.kind === "vp") lists.push(...vpUnitLists(node.coord));
+    },
+  });
+  return lists;
+}
+
 function visitVp(coord: VpCoord, v: Visitor): void {
   const node: AstNode = { kind: "vp", coord };
   if (v.enter?.(node) === SKIP) return;

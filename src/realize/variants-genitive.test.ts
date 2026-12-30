@@ -25,6 +25,10 @@ describe("variants: a genitive on a term", () => {
     for (const text of ["zuwen danal om blawan vanalayebel hwever blawan.", "yel zodozel om bler vowurol."]) assert.deepEqual(realized(text), [text], text);
   });
 
+  it("writes the genitive after a tag on its noun or list", () => {
+    for (const text of ["zodozel zwal om blahelan vowurol.", "zodozel gelazem zwal om blahelan vowurol.", "zodozel zogozel zal zwal om blahelan vowurol."]) assert.deepEqual(realized(text), [text], text);
+  });
+
   it("writes a chain, and a genitive SHARED on a list or on a join with no items, as it is said", () => {
     const texts = [
       "zodozel om blazozon om blalazun vowurol.",
@@ -44,6 +48,12 @@ describe("variants: a genitive on a term", () => {
       "zual godozel om blazozon vowurol.",
       "zuan godozel om blazozon vowurol.",
       "zazozon duan godozel om blazozon vobohal.",
+      "zodozel zogozel zol hagamum om blahelan vowurol.",
+      "zazozon zalazun zoel gelazem hradol om blahelan.",
+      "zazozon vowurol vayebel val dodozel dogozel dal om blahelan.",
+      "zazozon vowurol vayebel val dodozel om blahelan.",
+      "zexual blohahal godozel om blazozon vowurol.",
+      "zazozon hewem blalazun gelazem om blahelan vowurol.",
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });

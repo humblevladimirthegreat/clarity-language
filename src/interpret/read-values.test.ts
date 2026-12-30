@@ -65,6 +65,35 @@ describe("reader (C15): values the realizer reads", () => {
     assert.deepEqual([details?.map((d) => [d.key, d.values["onLeft"]]), reading!.claim.details], [[["slot:adj", undefined], ["hookJob:genitive", "true"]], []]);
   });
 
+  it("social-ties.md#genitive: a genitive is a detail of the noun or the list it describes, and nothing is left on the claim", () => {
+    /** The term that holds the genitive, by its head or its join word, `shared` when each item of a list has it. */
+    const owner = (text: string): string[] => {
+      const { claim } = read(text)[0]!;
+      const owns = (details: Detail[] | undefined): boolean => details?.some((d) => d.key === "hookJob:genitive") ?? false;
+      return [...Object.values(claim.roles), ...claim.details.flatMap((d) => d.hosted ?? [])].flatMap((term) => [
+        ...(term.kind === "thing" && owns(term.details) ? [term.head.raw] : []),
+        ...(term.kind === "list" && owns(term.sharedDetails) ? [`shared ${term.join?.raw}`] : []),
+      ]).concat(owns(claim.details) ? ["claim"] : []);
+    };
+    const rows: [string, string[]][] = [
+      ["zodozel zogozel zol hagamum om blahelan vowurol.", ["shared zol"]],
+      ["zazozon zalazun zoel gelazem hradol om blahelan.", ["shared zoel"]],
+      ["zazozon vowurol vayebel val dodozel dogozel dal om blahelan.", ["shared dal"]],
+      ["zazozon vowurol vayebel val dodozel om blahelan.", ["dodozel"]],
+      ["zodozel zogozel zol hagamum blazozon om blahelan vowurol.", ["shared zol"]],
+      ["zodozel zwal om blahelan vowurol.", ["zodozel"]],
+      ["zuan godozel om blazozon vowurol.", ["godozel"]],
+      ["zazozon vowurol hewem blalazun gegunum blazozon om blahelan.", ["blalazun"]],
+      ["xodozel om blazozon zalen vezuvel.", ["claim"]],
+    ];
+    assert.deepEqual(rows.map(([text]) => [text, owner(text)]), rows);
+  });
+
+  it("verb-and-stance-joins.md#vp-clause-forms: a hook's landmark is no noun that joined verbs share", () => {
+    const [reading] = read("zazozon vowurol vayebel val dodozel om blahelan.");
+    assert.deepEqual(reading!.links.filter((l) => l.kind === "verbShared").map((l) => l.values?.["part"]), ["object"]);
+  });
+
   it("proper-names.md#titled-phrases: a hook on -n names the unit it titles with its landmark", () => {
     const titled = (text: string) => keyed(read(text), "hookJob:extraNoun").map((d) => d.values["titleLeft"]);
     assert.deepEqual(titled("zazozon danal aon blabewol varuyol."), ["object"]);

@@ -1049,9 +1049,10 @@ export function vpTerm(coord: VpCoord, here: Here, clause: Clause): Term {
     let marks: Detail[] = [];
     const sharedUnit = (unit: Unit): void => {
       const before = here.reading.claim.details.length;
+      const landmark = here.pendingHook !== undefined;
       readUnit(unit, here, clause);
-      // The role of the noun the joined verbs share, so the link says which role term it is.
-      if (unit.kind === "np") here.reading.links.push(link("verbShared", "reading:verbSharedNoun", [], { values: { part: unit.coord.level } }));
+      // The role of the noun the joined verbs share, so the link says which role term it is; a hook's landmark fills none.
+      if (unit.kind === "np" && !landmark) here.reading.links.push(link("verbShared", "reading:verbSharedNoun", [], { values: { part: unit.coord.level } }));
       // A shared `/h/` adverb after the join (`val bazozon hahunom`) stays a claim detail; the link names that detail,
       // so the shared word is told from an adverb before the subject, which covers every verb too.
       const adverbs = here.reading.claim.details.slice(before);

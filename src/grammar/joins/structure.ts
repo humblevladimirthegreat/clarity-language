@@ -265,7 +265,7 @@ export const grammar = {
       reads: {
         class: "link",
         classKey: "shared:distribute",
-        classNote: "SHARED describes each member. A hook right after a noun list's join word (\"is SHARED, like an adjective there: it belongs to every item\") is read by its `hookJob` row into the list's `sharedDetails` with role `distribute`, not into the claim's details, and so is an `om` after the SHARED adjective, past the `bl-` word it hosts too (`zal gamahum om blahelan`, `zal gegunum blazozon om blahelan`); the parser keeps it a clause unit and gives it no `SharedRecord`, so it has no `shared` link. A hosted `/ɡ/` + `/b/` and a verb join's shared `/d/`, `/b/` or `/h/`: a detail of each member (row 14) / a part of each verb's term. A hosted relation with no `bl-` word: each member to each other member",
+        classNote: "SHARED describes each member. A hook right after a noun list's join word (\"is SHARED, like an adjective there: it belongs to every item\") is read by its `hookJob` row into the list's `sharedDetails` with role `distribute`, not into the claim's details, and so is an `om` after the other SHARED words, whatever their role letter, past the `bl-` word one of them hosts too (`zal gamahum om blahelan`, `zal gegunum blazozon om blahelan`, `zol hagamum om blahelan`); the parser keeps it a clause unit and gives it no `SharedRecord`, so it has no `shared` link. A hosted `/ɡ/` + `/b/` and a verb join's shared `/d/`, `/b/` or `/h/`: a detail of each member (row 14) / a part of each verb's term. A hosted relation with no `bl-` word: each member to each other member",
       },
       solve: [
         {

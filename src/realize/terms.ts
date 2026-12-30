@@ -584,16 +584,33 @@ export function roleTerm(term: MeaningTerm, pos: ClaimRole, ending: Ending | und
   return attempt(`term:${term.kind}`, () => roleUnit(term, pos, ending, tables, style), PLACEHOLDER);
 }
 
+/**
+ * A term and the genitive last on it (`hookJob:genitive`), which is written after every word on its noun or list, a tag
+ * too (social-ties.md#genitive: `zodozel zwal om blahelan`); no `pair` where the last word on the term is another.
+ */
+function lastGenitive(term: MeaningTerm): { bare: MeaningTerm; pair?: MeaningDetail } {
+  const cut = (details: MeaningDetail[] | undefined): MeaningDetail[] | undefined => (details?.at(-1)?.key === "hookJob:genitive" ? details.slice(0, -1) : details);
+  if (term.kind === "list") {
+    const pair = term.sharedDetails?.at(-1);
+    if (pair?.key !== "hookJob:genitive") return { bare: term };
+    // The list's last part holds its SHARED words too.
+    return { bare: { ...term, sharedDetails: cut(term.sharedDetails)!, parts: term.parts.map((part, i) => (part.shared && i === term.parts.length - 1 ? { ...part, shared: cut(part.shared)! } : part)) }, pair };
+  }
+  const pair = term.kind === "thing" ? term.details.at(-1) : undefined;
+  return term.kind === "thing" && pair?.key === "hookJob:genitive" ? { bare: { ...term, details: cut(term.details)! }, pair } : { bare: term };
+}
+
 /** A role term's unit, its tag after it. */
 function roleUnit(term: MeaningTerm, pos: ClaimRole, ending: Ending | undefined, tables: ClassifyTables, style: ListStyle = STANDALONE): string {
   // A tag that names this term goes right after it, in the same role (tag-pronouns.md#naming-with-a-tag).
   const tag = style.tags?.get(term);
   if (tag) {
     style.tags!.delete(term);
-    const phrase = roleTerm(term, pos, ending, tables, style);
+    const { bare, pair } = lastGenitive(term);
+    const phrase = roleTerm(bare, pos, ending, tables, style);
     // The tag is the last word of a noun's own unit (`[z-dog | g-big | z-tag.A]`); a list or an island is a unit it goes after.
     const own = term.kind === "thing" && phrase.startsWith("[") && phrase.endsWith("]") ? phrase.slice(1, -1) : phrase;
-    return `[${own} | ${frontText(pos)}-${tag}]`;
+    return `[${[own, `${frontText(pos)}-${tag}`, ...(pair ? [termHook(pair, tables)] : [])].join(" | ")}]`;
   }
   const gloss = roleWord(term, pos, ending, tables, style);
   // A list's frames are its join's; a blank writes its own mark.

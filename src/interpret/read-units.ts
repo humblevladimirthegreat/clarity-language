@@ -7,11 +7,13 @@ import { CLOSED } from "../closed-roots.js";
 import { hostKey } from "../forms/word-codes.js";
 import { senseKey } from "../forms/word-reads.js";
 import { ROLE, ENDING, SERIES } from "../grammar/jobs.generated.js";
-import { visitUnit, SKIP, clauseIslandGroup, verbsOf } from "../parse/ast-walk.js";
+import { visitUnit, clauseIslandGroup, verbsOf } from "../parse/ast-walk.js";
 import { covaryingScales } from "../parse/construction-trace.js";
+import type { HookUnit } from "../parse/hook-host.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
 import { isGenericPronoun, landmarkWords } from "../parse/resolve.js";
-import { sharedHookJoin, hostlessAbilityVerb } from "../parse/scope.js";
+import { hostlessAbilityVerb } from "../parse/scope.js";
+import { wordsUnder } from "../parse/tree-words.js";
 import type { HUnit, Clause, ClauseCoord, LexWord, Unit, Pos, NpLevel, NpCoord, AdjectivePackage } from "../parse/types.js";
 import { classOf, overlayClassKey, rowOf } from "./classes.js";
 import { isThenNot, denyThenNot, clauseListValues, clauseGroups } from "./read-clauses.js";
@@ -27,9 +29,6 @@ import type { Frame, Detail, Link, StanceList, Term, Reading } from "./types.js"
 // ── Units ───────────────────────────────────────────────────────────────────
 
 const STANCE_JOINS = "verb-and-stance-joins.md#stance-joins";
-
-/** A hook among a clause's units. */
-type HookUnit = Extract<Unit, { kind: "hook" }>;
 
 /** A frame on the reading, or held in one, whose own word is at `at`. */
 function frameAt(frames: Frame[] | undefined, at: number): Frame | undefined {
@@ -376,37 +375,24 @@ function sharedOccasions(verb: Term, here: Here, clause: Clause): Term {
 }
 
 /**
- * The noun a hook on its left describes (extra-noun-hooks.md: "It goes right after a noun"; "A hook and its `/b/` right
- * after a landmark … describe that landmark"): the term of the last noun the unit before the hook read, if it has one.
- * The hook is that term's detail, as a hook inside a noun phrase is: this gives the term's details. The adjectives
- * after a noun belong to it (social-ties.md#genitive: `zodozel gelazem om bluwen`), so a genitive after them still
- * describes that noun: the walk skips the adjectives of a noun package. An extra-noun hook is on its left only right
- * after a landmark, a `/ɡ/` word's own `bl-` word too, which it describes (`zalazun gorel blazozon el blohahal.`). A
- * genitive after a kind and its adjectives is the kind's (`zuan godozel om blazozon`): the kind is one individual, named
- * as a person is (universals-domains.md#kind-reference).
+ * Puts a hook's detail with the noun or list it describes, which the parse says (`describes`, hook-host.ts). A noun
+ * takes it among its own details, as a hook inside a noun phrase is, and so does a kind (`zuan godozel om blazozon`),
+ * one individual named as a person is (universals-domains.md#kind-reference). A list shares it, so that it is each
+ * item's (`distribute`, list-structure.md#a-word-for-the-whole-list). The claim takes a hook that describes nothing in
+ * the clause (a topic word stands before it), or a term that holds no details (a number).
  */
-function leftDetails(unit: HookUnit, here: Here, clause: Clause): Detail[] | undefined {
-  const before = clause.units[clause.units.indexOf(unit) - 1];
-  if (!before) return undefined;
-  const join = sharedHookJoin(before, unit.job);
-  const kind = join && here.ctx.lists.get(join);
-  if (kind?.kind === "thing") return kind.details;
-  const words: LexWord[] = [];
-  const parents: string[] = [];
-  const genitive = unit.job === "genitive";
-  visitUnit(before, {
-    word: (w) => words.push(w),
-    enter: (node) => {
-      if (genitive && (node.kind === "adjectivePackage" || node.kind === "g") && parents.at(-1) === "npPackage") return SKIP;
-      parents.push(node.kind);
-    },
-    exit: () => void parents.pop(),
-  });
-  const last = words.filter((w) => w.pos !== ROLE.nextDescriber).at(-1);
-  const term = last ? here.ctx.terms.get(last) : undefined;
-  if (!term || !("details" in term)) return undefined;
-  const host = term as { details?: Detail[] };
-  return (host.details ??= []);
+function placeHook(unit: HookUnit, detail: Detail, here: Here, clause: Clause): void {
+  const { describes } = unit;
+  const word = describes && wordsUnder(clause.units).find((w) => w.at === describes.at);
+  const term = word && (describes.kind === "list" ? here.ctx.lists.get(word) : here.ctx.terms.get(word));
+  if (term?.kind === "list" && describes?.kind === "list") {
+    detail.values["role"] = "distribute";
+    term.sharedDetails = [...(term.sharedDetails ?? []), detail];
+    // The hook is after the last part's join, so it is that part's SHARED word too.
+    const part = term.parts.at(-1);
+    if (part && term.parts.some((p) => p.shared)) part.shared = [...(part.shared ?? []), detail];
+  } else if (term && "details" in term) (term.details ??= []).push(detail);
+  else here.reading.claim.details.push(detail);
 }
 
 /**
@@ -465,7 +451,7 @@ function readHook(unit: HookUnit, here: Here, clause: Clause): void {
   const none = noMeaning(here);
   // The parts that say which hook it is, the same for each job; `own` are the parts of one job, which the others lack.
   const named = { kind: readBy("readUnit"), word: readBy("the job's own link, frame or detail"), job: readBy("the switch below"), opening: readBy("enforce-structure.ts") };
-  const own = { onLeft: none, zone: none, heldIntention: none, fromTo: none };
+  const own = { onLeft: none, describes: none, zone: none, heldIntention: none, fromTo: none };
   switch (unit.job) {
     case "discourse":
     case "resume": {
@@ -507,19 +493,13 @@ function readHook(unit: HookUnit, here: Here, clause: Clause): void {
         ...named,
         ...own,
         onLeft: () => (detail.values["onLeft"] = "true"),
+        describes: readBy("placeHook"),
         fromTo: () => (detail.values["fromTo"] = "true"),
         modifiers: grading(here, detail),
       });
       const titled = word.ending === ENDING.named ? titleLeft(unit, clause) : undefined;
       if (titled) detail.values["titleLeft"] = titled;
-      const list = unit.job === "span" ? undefined : sharedHookList(unit, here, clause);
-      if (list) {
-        detail.values["role"] = "distribute";
-        list.sharedDetails = [...(list.sharedDetails ?? []), detail];
-        // The hook is right after the last part's join, so it is that part's SHARED word too.
-        const part = list.parts.at(-1);
-        if (part && list.parts.some((p) => p.shared)) part.shared = [...(part.shared ?? []), detail];
-      } else (unit.onLeft ? leftDetails(unit, here, clause) : undefined)?.push(detail) ?? here.reading.claim.details.push(detail);
+      placeHook(unit, detail, here, clause);
       here.pendingHook = detail;
       return;
     }
@@ -545,24 +525,6 @@ function sameRoleKey(word: LexWord): string {
  */
 function sameRoleMember(hook: Detail): void {
   if (hook.words[0]?.reading === "sameRole" && !hook.values["role"]) hook.values["role"] = "member";
-}
-
-/**
- * The noun list a hook right after its join word belongs to (list-structure.md#a-word-for-the-whole-list): "A hook right
- * after the join word is SHARED, like an adjective there: it belongs to every item." The parser keeps it a clause unit,
- * so the reader puts its detail with the list's SHARED details, each item's (`distribute`). The list fills a role, or a
- * word or an earlier hook hosts it (`el blodozel blogozel bal om blazozon`), where only a hook that describes a noun is
- * its own: the end of a from-to range is the range's. A join with no items names the range it covers, its kind
- * included, so a genitive after the kind and its adjectives is SHARED too (`zal godozel om blazozon`, *no dog of
- * Azozon's*).
- */
-function sharedHookList(unit: HookUnit, here: Here, clause: Clause): Extract<Term, { kind: "list" }> | undefined {
-  const before = clause.units[clause.units.indexOf(unit) - 1];
-  const join = before && sharedHookJoin(before, unit.job);
-  const list = join && here.ctx.lists.get(join);
-  if (list?.kind !== "list" || list.join !== join) return undefined;
-  const inRole = Object.values(here.reading.claim.roles).includes(list);
-  return inRole || unit.job === "genitive" || (unit.job === "extraNoun" && !unit.fromTo) ? list : undefined;
 }
 
 /** The hosted relations on `/h/` (relations.md): likeness, exchange and proxy. */
@@ -650,7 +612,7 @@ function countedRange(units: Unit[], i: number, here: Here, clause: Clause): boo
   const range = detailOf("hookJob:span", hook.word, "range", here.ctx.options.tables);
   const none = noMeaning(here);
   const named = { kind: readBy("the test above"), word: readBy("the range or its end"), job: readBy("the test above"), opening: readBy("enforce-structure.ts") };
-  readParts(hook, { ...named, modifiers: grading(here, range), onLeft: none, zone: none, heldIntention: none, fromTo: none });
+  readParts(hook, { ...named, modifiers: grading(here, range), onLeft: none, describes: none, zone: none, heldIntention: none, fromTo: none });
   range.hosted = headTerm(end.adj.word, here, clause);
   // The second end is a number alone: a word after it is a unit of its own, and no page gives it a `bl-` word (ranges.md#number-ranges).
   readParts(end.adj, { word: named.word, hosted: none, modifiers: none, asOf: none, likeness: none });
