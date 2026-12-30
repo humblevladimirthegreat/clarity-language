@@ -5,7 +5,7 @@ import { setImmediate } from "node:timers/promises";
 
 import { isSolved, type ClaimRun, type FiledClaim } from "../../src/grammar/claims.js";
 import type { Claim } from "../../src/grammar/types.js";
-import { claimsNamed, flagClash, triesAll } from "../claims.ts";
+import { claimsNamed, flagClash, onlyNote, triesAll } from "../claims.ts";
 import { runClaims, type Answerer } from "./claims-run.ts";
 import { claimsInParts, dealByWeight, FEWEST_TO_FORK, partsFor, SPLIT, type PartRun, type SentClaim, type TryPart } from "./claims-shard.ts";
 
@@ -139,6 +139,11 @@ test("`--every-word` goes with neither `--jobs` nor `--solver`", () => {
   assert.match(flagClash({ jobs: "1", "every-word": true }) ?? "", /--every-word .* not go with --jobs/);
   assert.match(flagClash({ solver: true, "every-word": true }) ?? "", /--every-word .* not go with --solver/);
   for (const flags of [{}, { jobs: "2" }, { solver: true }, { solver: true, jobs: "4" }, { "every-word": true }]) assert.equal(flagClash(flags), undefined);
+});
+
+test("the last line of an `--only` run says which whole run is still to come, and before which check", () => {
+  assert.match(onlyNote(7, false), /the other 7 claim\(s\) not tried: .* run `npm run claims` whole before the first scoped check$/);
+  assert.match(onlyNote(7, true), /run `npm run claims -- --solver` whole before the full `verify`$/);
 });
 
 test("`--only` takes the claims of the sections named, in order, and gives back a name no claim cites", () => {

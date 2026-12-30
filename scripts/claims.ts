@@ -74,6 +74,10 @@ export function claimsNamed(claims: readonly FiledClaim[], only: readonly string
   return { named, unknown: only.filter((name) => !named.some(({ claim }) => claim.cite.anchor === name)) };
 }
 
+/** What the last line of an `--only` run adds: the claims it left out, and when to try them all. */
+export const onlyNote = (left: number, solver: boolean): string =>
+  `; --only: the other ${left} claim(s) not tried: after a change to the parser${solver ? " or the solver" : ""}, run \`npm run claims${solver ? " -- --solver" : ""}\` whole before the ${solver ? "full `verify`" : "first scoped check"}`;
+
 async function main(): Promise<number> {
   const { flags } = cli.parse(process.argv.slice(2));
   const clash = flagClash(flags);
@@ -119,7 +123,7 @@ async function main(): Promise<number> {
   const others = flags.solver
     ? `${count((c) => isTried(c) && isSolved(c))} for the solver`
     : `${count((c) => !isTried(c))} untestable, ${count((c) => isTried(c) && c.pending !== undefined)} pending, ${count((c) => isTried(c) && isSolved(c))} for the solver`;
-  const rest = flags.only ? `; --only: the other ${claims.length - named.length} claim(s) not tried` : "";
+  const rest = flags.only ? onlyNote(claims.length - named.length, Boolean(flags.solver)) : "";
   console.log(`claims${flags.solver ? " --solver" : ""}: ${named.length} claim(s), ${others}; ${run.ran.length} tried on ${run.tried} word(s)${parts.length > 1 ? ` in ${parts.length} parts (${parts.map((each) => `${each.toFixed(1)}s`).join(", ")})` : ""}, ${run.kept} unchanged; ${failures.length} failure(s)${rest} (${seconds()}s)`);
   return failures.length ? 1 : 0;
 }

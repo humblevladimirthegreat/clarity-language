@@ -175,6 +175,12 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.ok(!warningsFor(call, new Set([key])).keys.includes(key));
   });
 
+  it("warns a parser edit to run the claims whole, not only named sections, before the first scoped check", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "parser-with-grammar");
+    assert.ok(warning.applies("src/parse/sentence-build.ts"));
+    assert.match(warning.text, /what the parser refuses or accepts, also run `npm run claims` whole \([^)]*\) before that check, not only with `--only`, and `npm run claims -- --solver` whole in the background, read before the full `verify`/);
+  });
+
   it("warns an engine-diff run to start a sweep diff beside it, not after it", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "engine-diff");
     assert.match(warning.text, /`npm run sweep -- --diff`, start it first, in its own call with `run_in_background`/);
