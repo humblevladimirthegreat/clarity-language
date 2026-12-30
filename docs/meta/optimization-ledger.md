@@ -14179,3 +14179,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: edit src/grammar/**/*.ts` or `phase-owner: bash /grammar-rows -- --check --render/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-310 Warn against a type check in each round of claims
+
+- **Tier:** unattended
+- **Applied:** 2026-12-30, `416b32258`, `tips-from_claims-follow-ups-2026-12-29.md` #3 (sketch 4)
+- **Cause:** the owner of `claims-follow-ups-2026-12-29` P1 ran `npm run -s typecheck` in 12 calls (32, 33, 37, 38, 40, 49 to 53, 56 and 57), nearly always in series with `claims`, though `claims` itself names a wrong group or a fill that finds no word; one type check before each of the 2 cluster commits would do (medium confidence)
+- **Change:** `scripts/hooks/edit-advice.mjs` (a `claims-typecheck` warning, once per context, on a Bash call that runs both `typecheck` and `claims -- … --only`), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 7 critical-path minutes per run that changes claims over many rounds
+- **Watch:** phase owners that get the `claims-typecheck` warning: whether their later rounds of claims leave out the type check, and whether it still runs once before each cluster's commit
+- **Harm:** a type error that a commit or a verify meets because no type check ran before it, or a round lost to a type error that `claims` does not name
+- **Probe:** `phase-owner: bash /run -s typecheck[^]*claims -- [^;&|]*--only/`
+- **Status:** trial
+- **Runs:**
