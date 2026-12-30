@@ -186,6 +186,7 @@ export function bodyString(body: NumberBody): string {
     if (e.sign) exponent.push(`sign ${e.sign}`);
     if (e.value) exponent.push(`value ${boundString(e.value)}`);
     if (e.digits) exponent.push(`digits ${boundString(e.digits)}`);
+    if (e.zeroInFront) exponent.push("zero in front");
     parts.push(exponent.join(" "));
   }
   return parts.length ? `body(${parts.join(", ")})` : "body";

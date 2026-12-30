@@ -385,6 +385,9 @@ const ROWS: Row[] = [
   { invalid: "zrawageyabayoxezuyol vayebel.", rejection: "percentExponent", valid: "zrageyoxezuyol vayebel." },
   { invalid: "zogozelx grabayowal vuzuvem.", rejection: "percentExponent", valid: "zogozelx grabawal vuzuvem." },
   { invalid: "zogozelx grabayuwul vuzuvem.", rejection: "percentExponent", valid: "zogozelx grubawul vuzuvem." },
+  // An exponent takes no zero in front, on a free number and before `x` alike.
+  { invalid: "zalazun grawamogel.", rejection: "exponentZeroInFront", valid: "zalazun grawagel." },
+  { invalid: "zrawamogexezuyol vowurol.", rejection: "exponentZeroInFront", valid: "zrawagexezuyol vowurol." },
   { invalid: "zogozelx g+2%,300% vehohel.", rejection: "percentGroups", valid: "zogozelx g+2,300% vehohel." },
   { invalid: "zogozelx g+2%*,300% vehohel.", rejection: "percentGroups", valid: "zogozelx g+2,300%* vehohel." },
   { invalid: "zogozelx g+2%,300 vehohel.", rejection: "percentNotLast", valid: "zogozelx g+2,300% vehohel." },

@@ -692,7 +692,7 @@ The role letters work as on the other rank prefixes: `/z/` is a disqualified kin
 <a id="ordinal-digit-morphs"></a>
 <!-- Agent summary: `#NxROOT` (spoken `ro`{data-form=form.numberMarker.rank} + digit) = which rank the kind holds, not which item is Nth; the body reads as a free rank, with the kind in the place of the item. `zalazun drobaxobewom varuyol.` a first draft (kind) / `zalazun dobewom grobal varuyol.` the first draft in the series (free `g#N` after the noun) / `zalazun drabaxobewom varuyol.` a single draft (`+1` = parts). `#1xROOT` first-class, `#2xROOT` secondary, `#3xROOT` tertiary, `#4xROOT` to `#9xROOT` Nth-order, `#0xROOT` zeroth-order. A rank past the ninth takes more digits, same Nth-order sense: `#12` = `zrobadoxobewom` a twelfth draft. A stage between `#e-` first form and `#e` final form; `#0e` = rank annihilated. Lacks N parts → `-N`. Digits that are a code, not a rank → the label marker `_`. Any role letter, as on a free rank (free `v#1` take 1st place, `y#1` First!): `zrodoxobewom`, `vrobaxamahum`, `grodoxumunom`, `hromoxaborom`, `wrogexezuyol gezuyol`, `yrobaxobewom`. `_N` = which code. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ordinal-digit-morphs-n | rows 51c073c329a5 | prose 05b49d9431fe | confirmed by agent 2026-12-30, prose changed
+stamp: #ordinal-digit-morphs-n | rows 72bcfe673a5d | prose 05b49d9431fe | confirmed by agent 2026-12-30, prose unchanged
 rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rank | word | allowed
   slot: family x body(markers ro, digits 1, tails none)

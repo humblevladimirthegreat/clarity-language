@@ -449,6 +449,8 @@ function checkWord(word: LexWord, tables: ClassifyTables, afterHook: boolean): v
   // bound on `/w/` aside (stacked-markers.md#stacked-markers), and a word with either takes no exponent. The rows name no letter, so they read a numeric prefix's body too.
   enforceWordRow("number.percentMarker", word, tables);
   enforceWordRow("number.percentExponent", word, tables);
+  // No exponent takes a zero in front of its digits (`g+e03`), a numeric prefix's included (D-106).
+  enforceWordRow("number.reserved.exponentZeroInFront", word, tables);
   // Nor a second `yo` or `yu` group (`g+2%,300%`).
   enforceWordRow("number.percentGroups", word, tables);
   // Nor `yo` or `yu` on a digit group before the last (`g+2%,300`).

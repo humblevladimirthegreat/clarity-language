@@ -142,7 +142,8 @@ function exponentMatches(want: NonNullable<NumberBody["exponent"]>, stem: Number
     (exp) =>
       (want.sign === undefined || exp.sign === want.sign) &&
       (want.value === undefined || within(Number(exp.digits), want.value)) &&
-      (want.digits === undefined || within(exp.digits.length, want.digits)),
+      (want.digits === undefined || within(exp.digits.length, want.digits)) &&
+      (want.zeroInFront === undefined || /^0\d/.test(exp.digits)),
   );
 }
 
