@@ -76,7 +76,7 @@ The parser keeps what stands on a word as fields of its unit (`Hosted`, `Adjecti
 
 ## Links
 
-A carried frame appears on a later reading as a link to the reading that set it, not as a copied frame. A link whose word's meaning the solver acts on carries that word's `values`, as a frame does, so the solver tests no spelling.
+A carried frame appears on a later reading as a link to the reading that set it, not as a copied frame. A link whose word's meaning the solver acts on carries that word's `values`, as a frame does, so the solver tests no spelling. A `/w/` word before a hook that is a link (`wal ar`) is a detail or a frame of the link (`gradeLink`, `src/interpret/read-units.ts`); no page says what the graded hook claims, so no row of the solver takes the word, and the reading is left out of the program (`linkGrades`, `src/interpret/translate-steps.ts`).
 
 ## Discourse slots
 

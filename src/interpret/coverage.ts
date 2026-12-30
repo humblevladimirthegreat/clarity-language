@@ -213,9 +213,11 @@ export function placements(readings: Reading[]): { hits: Map<LexWord, Hit>; word
     for (const d of claim.details) detail(d, r, none);
     term(claim.clauses, r, none);
     for (const l of r.links) for (const w of l.words) hit(w, r, `link:${l.kind}`, none, { pointer: true });
-    // The unpicked marker beside a stand-in is a detail of its link (stand-in-vowels.md#stand-in).
+    // The unpicked marker beside a stand-in is a detail of its link (stand-in-vowels.md#stand-in), as what grades a hook
+    // that is a link is a detail or a frame of it (read-units.ts `gradeLink`).
     // A shared `/h/` adverb's verbShared link names a claim detail, met above: the same object is not a second place.
     for (const l of r.links) for (const d of l.details ?? []) if (!claim.details.includes(d)) detail(d, r, none);
+    for (const l of r.links) for (const f of l.frames ?? []) frame(f, r, none);
     // A `dropped` entry is this check's own report of a word with no place, not a place.
     for (const u of r.unread) if (u.reason !== "dropped") hit(u.word, r, `unread:${u.reason}`, none, { pointer: true });
     path.delete(r);

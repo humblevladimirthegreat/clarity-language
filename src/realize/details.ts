@@ -18,6 +18,8 @@ import type { FrameSlots, HostedWriters } from "./frames.js";
 import { tableOf } from "./entries.js";
 import { DETAIL_ENTRIES } from "./tables.generated.js";
 import { besideHost, preferOf } from "./rows.js";
+import { frameDegrees, ungraded } from "./frame-degrees.js";
+import { restrictorOnHook } from "./terms.js";
 import { sayGloss } from "./frames-say.js";
 import { stanceWordGloss } from "./frames-stance.js";
 import { frontLeaf, HOSTED, type LeafFront } from "../forms/leaf-front.js";
@@ -199,16 +201,19 @@ export function placeDetails(details: readonly MeaningDetail[], adverb: (detail:
  * A contrary-to zone (contrary-to.md#contrary-to-stance): `uom` and the stance words it holds, which the reader keeps
  * as the frame's inner frames, in order, a held one on its holder's seam (`[contrary-to | th-CLUES-Alazun |
  * th-plan-itinerary]`, contrary-to.md#contrary-to-stance), or the say word it holds (contrary-to.md#contrary-to-say).
+ * The `/w/` words that grade `uom` stand before it (in-clause-hooks.md#hook-w), a restrictor among them an inner frame too.
  */
 export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters): string | undefined {
   if (frame.key !== "hookJob:zone") return undefined;
   const label = hookValueLabel(extraNounHookLabel, frame.values["series"], frame.values["ending"]);
-  const inner = frame.inner ?? [];
-  if (!label || frame.party || frame.content || frame.hosted || frame.details?.length || !inner.length) throw noRule("a zone that is not one stance");
+  const restricts = (held: MeaningFrame): boolean => held.key === "lexReading:restrictor:nextDescriber";
+  const inner = (frame.inner ?? []).filter((held) => !restricts(held));
+  if (!label || frame.party || frame.content || frame.hosted || ungraded(frame).details?.length || !inner.length) throw noRule("a zone that is not one stance");
+  const hook = unit([...frameDegrees(frame, tables), ...(frame.inner ?? []).filter(restricts).map((held) => restrictorOnHook(held, tables)), label]);
   const [only] = inner;
   // A say word writes its own party or hosted word, as it does in the unit list (`uom hwuvum blalazun`).
-  if (inner.length === 1 && only!.family === "say") return `[${label} | ${sayGloss(only!, tables)}]`;
-  return `[${[label, ...inner.map((stance) => zoneStance(stance, tables, writers))].join(" | ")}]`;
+  if (inner.length === 1 && only!.family === "say") return `[${hook} | ${sayGloss(only!, tables)}]`;
+  return `[${[hook, ...inner.map((stance) => zoneStance(stance, tables, writers))].join(" | ")}]`;
 }
 
 /**

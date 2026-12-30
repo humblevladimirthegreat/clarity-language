@@ -144,10 +144,13 @@ function formatClaim(c: Claim): string[] {
   return out;
 }
 
+/** The links whose details stand nowhere else in the printed reading. */
+const DESCRIBED_LINKS: ReadonlySet<Link["kind"]> = new Set(["linker", "discourse", "hookResume"]);
+
 function formatLink(l: Link): string {
   const covarying = l.kind === "covarying" ? ` ${l.values?.["direction"]} scales:${l.values?.["scales"]}` : "";
-  // A topic word's adjectives (`topicDetails`); another link's details stand in the claim or on the word already.
-  const described = l.kind === "linker" && l.details?.length ? ` {${l.details.map(formatDetail).join("; ")}}` : "";
+  // A topic word's adjectives (`topicDetails`), and what grades a hook (`gradeLink`); another link's details stand in the claim or on the word already.
+  const described = DESCRIBED_LINKS.has(l.kind) && l.details?.length ? ` {${l.details.map(formatDetail).join("; ")}}` : "";
   return `link ${l.kind} ${l.key}${l.values?.["job"] ? ` job:${l.values["job"]}` : ""}${covarying} "${words(l.words)}"${described}${l.to ? ` -> ${l.to}` : ""}${l.partners?.length ? ` with ${l.partners.map(formatTerm).join(", ")}` : ""}${l.frames?.length ? ` (${l.frames.map(formatFrame).join("; ")})` : ""}`;
 }
 

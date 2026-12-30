@@ -378,12 +378,14 @@ export type Link = {
   values?: Record<string, string>;
   /**
    * standIn: the unpicked marker beside the stand-in, its ending then in `values.unpicked` (stand-in-vowels.md#stand-in).
-   * verbShared on `h`: the shared adverb, the same object as its claim detail.
+   * verbShared on `h`: the shared adverb, the same object as its claim detail. discourse, hookResume: the degree words
+   * and asides right before the hook (in-clause-hooks.md#hook-w).
    */
   details?: Detail[];
   /**
    * The tone marks on the word that carries the link, where that word has no term, detail or frame of its own (a polar
-   * word, a linker, an opening hook; tone-marks.md#showing-your-tone). Absent when there are none.
+   * word, a linker, an opening hook; tone-marks.md#showing-your-tone). discourse, hookResume: also the restrictors and
+   * mood words right before the hook (`wal ar`). Absent when there are none.
    */
   frames?: Frame[];
   /** The reading it points to, where the tree or the resolve stage names one. */
