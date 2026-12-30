@@ -165,7 +165,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.ok(warning.applies("src/truth-check/ask.ts"));
     assert.ok(!warning.applies("src/interpret/solve-fns.test.ts"));
     assert.ok(!warning.applies("src/realize/realize.ts"));
-    assert.match(warning.text, /`npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts src\/interpret\/solve-fns\.test\.ts src\/interpret\/word-test\.test\.ts src\/interpret\/accounting\.test\.ts src\/truth-check\/truth-check\.test\.ts`/);
+    assert.match(warning.text, /`npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts src\/interpret\/solve-fns\.test\.ts src\/interpret\/word-test\.test\.ts src\/interpret\/accounting\.test\.ts src\/truth-check\/truth-check\.test\.ts src\/argument\/\*\.test\.ts`/);
     assert.match(warning.text, /neither that file nor anything it imports may import a `solve\*` or `translate\*` file/);
     assert.match(warning.text, /`npm run word-test -- --jobs 4` \([^)]*in a call of its own\) before each `verify -- --since`/);
     assert.match(warning.text, /Before each commit, `npm run -s lint:inventory-sides`/);

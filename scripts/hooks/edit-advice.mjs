@@ -336,7 +336,8 @@ export const WARNINGS = [
     applies: (path) => /^src\/(?:interpret|truth-check)\/.*(?<!\.test)\.ts$/.test(path),
     text:
       "interpret-tests: before the cluster's first scoped verify, run `npm test -- src/interpret/translate*.test.ts src/interpret/read*.test.ts " +
-      "src/interpret/solve-fns.test.ts src/interpret/word-test.test.ts src/interpret/accounting.test.ts src/truth-check/truth-check.test.ts` (about 20 s) and the test file beside each other file you changed. " +
+      "src/interpret/solve-fns.test.ts src/interpret/word-test.test.ts src/interpret/accounting.test.ts src/truth-check/truth-check.test.ts src/argument/*.test.ts` (about 25 s) and the test file beside each other file you changed. " +
+      "The argument map reads the solver's answers, and the scoped check does not select its tests. " +
       "After a change to what the solver writes or reports left out, run `npm run word-test -- --jobs 4` (about 30 s and 4.5 GB, so in a call of its own) before " +
       "each `verify -- --since`, which runs the same job at its end: `word-test.test.ts` can pass where it fails. Before " +
       "each commit, `npm run -s lint:inventory-sides` (about 10 s). A new translation-table row also raises " +
