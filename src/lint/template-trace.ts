@@ -17,7 +17,7 @@ import { CLOSED, closedDerived } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import { type MemberJob, memberText } from "../forms/set-jobs.js";
-import { ENDING } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { onEnding, PLAIN_ENDINGS } from "../forms/word-endings.js";
 
 /** A template or fragment with no filling that parses: the span's finding, not a bug. */
@@ -31,9 +31,14 @@ const WORD_CHAR_RE = /[a-z0-9#+_~@=±-]/;
 /** The hooks a `HOOK` slot is filled with. */
 const HOOK_FILLERS: readonly MemberJob<"closed.discourseHook">[] = ["add", "addOpen", "except", "replace", "reword", "instance"];
 
-/** A sample word on a role letter (none for ""), as a thing or as a name. */
-const thing = (pos: string, root: string): string => onEnding(`${pos}${root}`, ENDING.concrete);
-const named = (pos: string, root: string): string => onEnding(`${pos}${root}`, ENDING.named);
+/** `rest` after a role's letter (with no letter for ""). */
+const onRole = (role: MemberJob<"form.roleLetter"> | "", rest: string): string => (role === "" ? rest : `${memberText("form.roleLetter", role)}${rest}`);
+/** A sample word in a role (with no role letter for ""), as a thing or as a name. */
+const thing = (role: MemberJob<"form.roleLetter"> | "", root: string): string => onEnding(onRole(role, root), ENDING.concrete);
+const named = (role: MemberJob<"form.roleLetter"> | "", root: string): string => onEnding(onRole(role, root), ENDING.named);
+
+/** The roles a slot before letters is filled with, in the order tried: the first fillings that parse decide the trace. */
+const LEADING_ROLES = [ROLE.subject, ROLE.object, ROLE.verb, ROLE.adjective, ROLE.extraNoun, ROLE.adverb, ROLE.nextDescriber, ROLE.joiner, ROLE.act, ROLE.stance] as const;
 
 /** Sample fillers, spelled from the closed roots of the lexicon being read. */
 const fillers = closedDerived(() => {
@@ -41,24 +46,24 @@ const fillers = closedDerived(() => {
   const walk = CLOSED.walk;
   return {
     swan,
-    word: [named("z", swan), thing("v", walk), thing("g", swan), named("b", swan), `${named("z", swan)} ${thing("v", walk)}`, named("d", swan), thing("h", swan), thing("w", swan)],
+    word: [named(ROLE.subject, swan), thing(ROLE.verb, walk), thing(ROLE.adjective, swan), named(ROLE.extraNoun, swan), `${named(ROLE.subject, swan)} ${thing(ROLE.verb, walk)}`, named(ROLE.object, swan), thing(ROLE.adverb, swan), thing(ROLE.nextDescriber, swan)],
     named: {
       HOOK: HOOK_FILLERS.map((member) => memberText("closed.discourseHook", member)),
-      BODY: [`${named("z", swan)} ${thing("v", walk)}`, thing("v", walk)],
+      BODY: [`${named(ROLE.subject, swan)} ${thing(ROLE.verb, walk)}`, thing(ROLE.verb, walk)],
       LINKER: ["xal", "xel"],
       JOIN: ["zal", "zel", "zol"],
     } as Record<string, string[]>,
     leading: [
-      "z", "d", "v", "g", "b", "h", "w", "x", "y", "th",
-      `z${swan}`, `v${walk}`, `g${swan}`, `g${CLOSED.knot}`, `g${CLOSED.tool}`, `th${CLOSED.knot}`, `w${CLOSED.ballot}`,
-      "g+", "g+2", "g~+", "g#", "grawozozo",
+      ...LEADING_ROLES.map((role) => onRole(role, "")),
+      onRole(ROLE.subject, swan), onRole(ROLE.verb, walk), onRole(ROLE.adjective, swan), onRole(ROLE.adjective, CLOSED.knot), onRole(ROLE.adjective, CLOSED.tool), onRole(ROLE.stance, CLOSED.knot), onRole(ROLE.nextDescriber, CLOSED.ballot),
+      ...["+", "+2", "~+", "#", "rawozozo"].map((rest) => onRole(ROLE.adjective, rest)),
     ],
     trailing: ["", ...PLAIN_ENDINGS.map((ending) => onEnding("", ending)), "2", thing("", "2"), named("", "2"), thing("", swan), named("", swan), thing("", walk), "a", onEnding("u", ENDING.concrete)],
     root: [swan, walk],
     /** Sake roots, for sake patterns (`g…tha…`). */
     sake: [CLOSED.knot, CLOSED.tool],
-    fragmentBefore: ["", named("z", swan), `${named("z", swan)} ${thing("v", walk)}`],
-    fragmentAfter: ["", named("z", swan), thing("v", walk)],
+    fragmentBefore: ["", named(ROLE.subject, swan), `${named(ROLE.subject, swan)} ${thing(ROLE.verb, walk)}`],
+    fragmentAfter: ["", named(ROLE.subject, swan), thing(ROLE.verb, walk)],
   };
 });
 const NUMBER_FILLERS = ["2", "3"].flatMap((digit) => [digit, thing("", digit), named("", digit)]);
@@ -129,7 +134,8 @@ const DERIVATION_SHAPE_RE = /^([+\-#_±~@=][^x]*?)m?x(?:ROOT|…)$/;
 
 /** The prefix shape exercises what the free number `g+0` does, on a numeric-prefix word. */
 function traceDerivationShape(num: string, tables: ClassifyTables): string[] | null {
-  const ids = traceFilled(`g${num}`, findSlots(`g${num}`), tables);
+  const word = onRole(ROLE.adjective, num);
+  const ids = traceFilled(word, findSlots(word), tables);
   if (!ids) return null;
   const derived = ids.map((id) => (id === "word.family.number" ? "word.family.x" : id));
   return [...new Set([...derived, "word.xFamily.numeric"])].sort();
@@ -142,9 +148,9 @@ function traceDerivationShape(num: string, tables: ClassifyTables): string[] | n
 function variants(template: string): string[] {
   const out: string[] = [];
   // A shape that starts mid-word (`axROOT`, `DIRthANCHOR`) gets its role letter first, not a citation reading.
-  if (/^([aeiou]|[A-Z]+[a-z])/.test(template)) out.push(...["z", "g", "d"].map((pos) => `${pos}${template}`));
+  if (/^([aeiou]|[A-Z]+[a-z])/.test(template)) out.push(...[ROLE.subject, ROLE.adjective, ROLE.object].map((role) => onRole(role, template)));
   out.push(template);
-  if (/^[[{(<^]/.test(template)) out.push(`d${template}`, `th${template}`);
+  if (/^[[{(<^]/.test(template)) out.push(onRole(ROLE.object, template), onRole(ROLE.stance, template));
   for (const word of [...out]) {
     if (/([a-z0-9]|[a-z][A-Z]+)$/.test(word)) out.push(thing("", word), named("", word));
   }
@@ -196,7 +202,7 @@ function withContext(shape: string): [string, Slot[]] {
     [
       { start: 0, end: 1, options: fillers().fragmentBefore },
       ...inner,
-      { start: template.length - 1, end: template.length, options: [...fillers().fragmentAfter, thing("h", fillers().swan)] },
+      { start: template.length - 1, end: template.length, options: [...fillers().fragmentAfter, thing(ROLE.adverb, fillers().swan)] },
     ],
   ];
 }

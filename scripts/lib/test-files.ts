@@ -1,5 +1,6 @@
 import { globSync, statSync } from "node:fs";
-import { basename, relative, resolve, sep } from "node:path";
+import { tmpdir } from "node:os";
+import { basename, join, relative, resolve, sep } from "node:path";
 
 // The test files `npm test` runs, as globs from the repo root; scripts/test.mjs and scripts/test-doc-reads.ts share them.
 // Recursive, so a test file in a new subfolder runs; test-files.test.ts fails on a test file in a root none names.
@@ -10,7 +11,14 @@ export const TEST_PATTERNS = ["src/**/*.test.ts", "scripts/**/*.test.ts", "docs/
 // So is a reloaded runner's RUN_QUEUE_RELOADED, which its phases inherit: with it, `isRunning` reads a lock held
 // by the test's parent as a reload's launcher, not as a live runner.
 // And VERIFY_RESULT, which the runner's gate gives its test run too: a verify that a test starts writes no result for it.
-export const DROPPED_ENV = { CLAUDE_CODE_REMOTE: undefined, RUN_QUEUE_RELOADED: undefined, VERIFY_RESULT: undefined };
+const DROPPED_ENV = { CLAUDE_CODE_REMOTE: undefined, RUN_QUEUE_RELOADED: undefined, VERIFY_RESULT: undefined };
+
+// The environment a process of the tests starts with, in a run of them and in the recorder's alike: this one's without
+// DROPPED_ENV, and with a machine folder under the run's temp folder, so no test takes a slot of the machine's or writes
+// in its real one (.runner/node_modules/story-runner/src/lib/machine-folder.ts).
+export function testEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  return { ...env, ...DROPPED_ENV, STORY_RUNNER_MACHINE: join(tmpdir(), "machine") };
+}
 
 // The files `npm test -- ARG…` runs: a named file passes through as given; a named directory
 // becomes the test files under it that match TEST_PATTERNS, sorted, as paths from `root`.

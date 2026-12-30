@@ -19,8 +19,9 @@ import { tmpPath } from "../src/tmp-paths.js";
 import { normalizeReads, recorded, sourceHash, statedReads, type DocReads } from "./lib/doc-reads.ts";
 import { git } from "./lib/git-run.ts";
 import { readTree } from "./lib/test-cache.ts";
-import { DROPPED_ENV, TEST_PATTERNS } from "./lib/test-files.ts";
+import { testEnv, TEST_PATTERNS } from "./lib/test-files.ts";
 import { readImportGraph } from "./lib/test-imports.ts";
+import { holdRunTmp } from "./lib/test-tmpdir.ts";
 
 export const DOC_READS_FILE = join(REPO_ROOT, "scripts", "lib", "test-doc-reads.json");
 const PRELOAD = join(REPO_ROOT, "scripts", "lib", "doc-reads-preload.cjs");
@@ -35,7 +36,7 @@ function recordOne(test: string, dir: string): Promise<{ reads: string[]; script
     const child = spawn(join(REPO_ROOT, "node_modules", ".bin", "tsx"), ["--test", test], {
       cwd: REPO_ROOT,
       stdio: "ignore",
-      env: { ...process.env, ...DROPPED_ENV, DOC_READS_OUT: out, DOC_READS_SCRIPTS: ran, DOC_READS_ROOT: REPO_ROOT, NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --require ${PRELOAD}`.trim() },
+      env: { ...testEnv(), DOC_READS_OUT: out, DOC_READS_SCRIPTS: ran, DOC_READS_ROOT: REPO_ROOT, NODE_OPTIONS: `${process.env["NODE_OPTIONS"] ?? ""} --require ${PRELOAD}`.trim() },
     });
     child.on("close", (code) => resolve({ reads: lines(out), scripts: [...new Set(lines(ran))].sort(), ok: code === 0 }));
   });
@@ -122,6 +123,8 @@ async function main(): Promise<void> {
     }
     return seen;
   };
+  // Each test inherits the run's temp folder, which holds the machine folder testEnv names.
+  holdRunTmp(REPO_ROOT);
   const dir = tmpPath("scratch", "doc-reads");
   mkdirSync(dir, { recursive: true });
   const failed: string[] = [];

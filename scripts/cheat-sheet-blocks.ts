@@ -45,7 +45,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { loadClosedWords } from "../src/closed-words.js";
 import { defaultFormInventory } from "../src/forms/inventory.js";
 import { memberSpelling, memberText } from "../src/forms/set-jobs.js";
-import { ENDING } from "../src/grammar/jobs.generated.js";
+import { ENDING, ROLE } from "../src/grammar/jobs.generated.js";
 import { parseOverlayCsv, senseFormRoot, type OverlayRow } from "../src/lexicon-search.js";
 import { overlaySpelling } from "../src/parse/classify.js";
 import { pageSections, type Band, type PageSections } from "../src/lint/learning-order.js";
@@ -122,8 +122,8 @@ function latestStage(anchors: readonly string[]): string {
 
 const table = (header: string[], rows: string[][]): string => renderTable({ header, rows });
 
-/** An overlay row as written: a mention marker is a left-bound `gl-` word (`markMentions`, spans-as-words.md#mention). */
-const overlayForm = (o: OverlayRow) => (o.kind === "mention" ? `gl${o.senseForm}` : overlaySpelling(o));
+/** An overlay row as written: a mention marker is a left-bound adjective (`markMentions`, spans-as-words.md#mention). */
+const overlayForm = (o: OverlayRow) => (o.kind === "mention" ? `${memberText("form.roleLetter", ROLE.adjective)}${memberText("form.wordMark", "hosted")}${o.senseForm}` : overlaySpelling(o));
 
 const overlays = () => parseOverlayCsv(readData("lexicon-overlays.csv"));
 
@@ -155,9 +155,10 @@ function overlayRows(params: Params): string {
 }
 
 function sakeRows(): string {
+  const stance = memberText("form.roleLetter", ROLE.stance);
   const byRoot = new Map<string, OverlayRow>();
   for (const o of overlays()) {
-    if (o.kind === "sake" && o.pos === "th") byRoot.set(senseFormRoot(o.senseForm), o);
+    if (o.kind === "sake" && o.pos === stance) byRoot.set(senseFormRoot(o.senseForm), o);
   }
   return table(
     ["Serves", "Detracts from", "Sake", "Taught in", "Stage"],
@@ -165,7 +166,7 @@ function sakeRows(): string {
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([root, o]) => {
         const { link, stage } = sectionCell(o.anchor);
-        return [`\`th${root}tham\``, `\`th${root}thum\``, cell(o.definition.replace(/ sake\b/, "")), link, stage];
+        return [`\`${stance}${root}tham\``, `\`${stance}${root}thum\``, cell(o.definition.replace(/ sake\b/, "")), link, stage];
       }),
   );
 }
@@ -440,6 +441,7 @@ function arityRows(params: Params): string {
   if (!cells.length) throw new Error("no arity cell matches the block's parameters");
   const english = (c: ArityCell, grid = false) =>
     cell(c.english + (c.shared && stage !== "B" ? `; + SHARED ${c.shared}` : "") + (grid && c.idiom ? " (idiom)" : ""));
+  const subject = memberText("form.roleLetter", ROLE.subject);
   const word = (c: ArityCell) => memberSpelling("parser.JOIN_SERIES", c.series, defaultFormInventory()) + memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", c.ending, defaultFormInventory());
   if (params["layout"]?.[0] === "grid") {
     const rows = new Map<string, [ArityCell | undefined, ArityCell | undefined]>();
@@ -450,10 +452,10 @@ function arityRows(params: Params): string {
     }
     return table(
       ["Ageben", "One item", "No items"],
-      [...rows].map(([key, [one, none]]) => [`\`z${key}\``, one ? english(one, true) : "—", none ? english(none, true) : "—"]),
+      [...rows].map(([key, [one, none]]) => [`\`${subject}${key}\``, one ? english(one, true) : "—", none ? english(none, true) : "—"]),
     );
   }
-  const form = (c: ArityCell) => `\`z${word(c)}\``;
+  const form = (c: ArityCell) => `\`${subject}${word(c)}\``;
   if (items?.length === 1) return table(["Ageben", "Use", "English"], cells.map((c) => [form(c), cell(c.use), english(c)]));
   return table(["Ageben", "Items", "English"], cells.map((c) => [form(c), c.items === 1 ? "one" : "none", english(c)]));
 }

@@ -289,7 +289,7 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   const place = own ? undefined : itemPlace(outer.rule.says, gap);
   const besideMore = own || (isOneSentence(outer.rule.says) && place) || NOT_YET_PAIR.test(outer.rule.says);
   if ((besideMore && VERB_AND_STANCE.test(phrase.words)) || (own && phrase.adverb && VERB_AND_ADVERBS.test(own.words))) {
-    // An adverb of how or how much is about the act right where it is, and the one that says how often covers it (`word-reach.md#order`).
+    // An adverb of how or how much is about the act right where it is, and the one that says how often covers it (`word-reach.md#earlier-covers-later`).
     // "Two kinds of word are never item words, wherever they sit: a stance `/th/` word, which says how you stand toward the
     // whole claim" (`verb-and-stance-joins.md#vp-clause-forms`): so it covers the whole list it stands in, with whoever a
     // closed list of people shuts out ("nobody else does any of them", `joins.md#join-endings`), and the *not yet* after it,

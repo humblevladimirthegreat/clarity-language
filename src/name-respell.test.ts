@@ -5,7 +5,7 @@ import { parseCmuDict } from "./cmu-dict.ts";
 import { parsePublishedCsv } from "./lexicon-search.ts";
 import { onEnding } from "./forms/word-endings.ts";
 import { ENDING } from "./grammar/jobs.generated.ts";
-import { matchNamedRow, respellEnglishName } from "./name-respell.ts";
+import { fullNameCitation, matchNamedRow, respellEnglishName } from "./name-respell.ts";
 import { readFileSync } from "node:fs";
 import { dataPath } from "./repo-paths.ts";
 
@@ -48,6 +48,11 @@ describe("respellEnglishName", () => {
 
   it("joins New Zealand as one published place, not a full name", () => {
     assert.deepEqual(respell("New Zealand", cmu), { query: "New Zealand", whole: spelled("New Zealand", "unuzelanda"), fullName: undefined, published: "unuzelanda" });
+  });
+
+  it("writes a full name as the given name, then each family name as an adjective", () => {
+    const { fullName } = respell("Sam Owen", cmu);
+    assert.equal(fullName && fullNameCitation(fullName), "azamanan gowananan");
   });
 
   it("falls back to letters when CMU is missing", () => {

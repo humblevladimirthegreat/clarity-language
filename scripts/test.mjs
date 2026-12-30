@@ -35,7 +35,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
 import { fullRunRefusal } from "../.runner/node_modules/story-runner/src/exports/plain.mjs";
 import { guardJob, holdHeavyLock, holdTestSlot } from "../.runner/node_modules/story-runner/src/exports/plain-locks.mjs";
-import { DROPPED_ENV, TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
+import { TEST_PATTERNS, expandTestArgs, testEnv } from "./lib/test-files.ts";
 import { keepFailedLog } from "./lib/failed-log.ts";
 import { crashFilesLine, namesReporter, shardLine } from "./lib/test-shard-line.ts";
 import { parserFilesOf, readParserFiles } from "./lib/test-imports.ts";
@@ -44,7 +44,6 @@ import { NO_LOADS, parseLoads, parseTimes, planShards, processPlanFlag, readOwnP
 import { testCostReport, timeAlone } from "./lib/test-cost.ts";
 import { PRELOAD, summarizeLog } from "./lib/test-processes.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
-import { tmpdir } from "node:os";
 import { holdRunTmp } from "./lib/test-tmpdir.ts";
 
 
@@ -295,9 +294,8 @@ function runShard(index) {
     const child = spawn(tsx, shardArgs, {
       cwd: root,
       stdio: ["ignore", "pipe", "pipe"],
-      // STORY_RUNNER_MACHINE: no test takes a slot of the machine's or writes in its folder.
       // TEST_SLOT_HELD: a test's own `npm test -- FILE` or scoped check runs under this run's slot, a test or a heavy one.
-      env: { ...process.env, ...DROPPED_ENV, TEST_SLOT_HELD: "1", STORY_RUNNER_MACHINE: join(tmpdir(), "machine"), FORCE_COLOR: process.stdout.isTTY ? "1" : "0", ...processEnv(index), ...(reading.length ? { TEST_MEMORY_LOG: memoryLog(index) } : {}) },
+      env: { ...testEnv(), TEST_SLOT_HELD: "1", FORCE_COLOR: process.stdout.isTTY ? "1" : "0", ...processEnv(index), ...(reading.length ? { TEST_MEMORY_LOG: memoryLog(index) } : {}) },
     });
     let out = "";
     child.stdout.on("data", (d) => (out += d));

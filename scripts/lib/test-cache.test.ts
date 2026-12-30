@@ -110,7 +110,7 @@ describe("the key", () => {
     const record = { "a.test.ts": { ...entry("a.test.ts", ["src/launch.mjs"]) } };
     const tree = new Map([...base, ["src/launch.mjs", "h"]]);
     const keys = fileKeys(["a.test.ts"], { ...inputs(tree), scan: (path) => scanModule(path === "src/launch.mjs" ? "await import(name);" : sources[path]!), reads: record });
-    assert.deepEqual(keys.get("a.test.ts"), { reason: "the import scan cannot see all it loads: src/launch.mjs holds an import() of a path that is not a string literal" });
+    assert.deepEqual(keys.get("a.test.ts"), { reason: "the import scan cannot see all it loads: src/launch.mjs holds an import() or a createRequire() call of a path that is not a string literal" });
   });
 
   it("runs every file again when the lookahead preload each shard loads, or the cache it imports, changes", () => {
@@ -128,7 +128,7 @@ describe("the key", () => {
     assert.deepEqual(
       ["blind.test.ts", "unrecorded.test.ts", "docs-only.test.ts", "stale.test.ts"].map((test) => keys.get(test)),
       [
-        { reason: "the import scan cannot see all it loads: blind.test.ts holds an import() of a path that is not a string literal" },
+        { reason: "the import scan cannot see all it loads: blind.test.ts holds an import() or a createRequire() call of a path that is not a string literal" },
         { reason: "no record of the files it reads: npm run test-doc-reads -- --write FILE" },
         { reason: "no record of the files it reads: npm run test-doc-reads -- --write FILE" },
         { reason: "its record of the files it reads is older than it: npm run test-doc-reads -- --write FILE" },

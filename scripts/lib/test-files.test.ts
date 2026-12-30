@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { globSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, matchesGlob, resolve, sep } from "node:path";
 import { describe, it } from "node:test";
 
-import { expandTestArgs, TEST_PATTERNS } from "./test-files.ts";
+import { expandTestArgs, TEST_PATTERNS, testEnv } from "./test-files.ts";
 
 describe("TEST_PATTERNS", () => {
   it("matches every test file in the repo, so none is left out of npm test", () => {
@@ -13,6 +13,17 @@ describe("TEST_PATTERNS", () => {
     assert.ok(files.length > 100, `found only ${files.length} test files under ${root}`);
     const missed = files.filter((f) => !TEST_PATTERNS.some((p) => matchesGlob(f, p)));
     assert.deepEqual(missed, [], "add a pattern to TEST_PATTERNS in scripts/lib/test-files.ts for each");
+  });
+});
+
+describe("testEnv", () => {
+  it("names a machine folder under the temp folder, whatever the session names, and drops what a test must not see", () => {
+    const env = testEnv({ KEPT: "1", STORY_RUNNER_MACHINE: "/real", CLAUDE_CODE_REMOTE: "true", RUN_QUEUE_RELOADED: "1", VERIFY_RESULT: "/result" });
+    assert.deepEqual(Object.entries(env).filter(([, value]) => value !== undefined), [["KEPT", "1"], ["STORY_RUNNER_MACHINE", join(tmpdir(), "machine")]]);
+  });
+
+  it("is the environment that npm test and the read recorder both start a test with", () => {
+    for (const script of ["scripts/test.mjs", "scripts/test-doc-reads.ts"]) assert.match(readFileSync(resolve(import.meta.dirname, "../..", script), "utf8"), /env: \{ \.\.\.testEnv\(\)/, script);
   });
 });
 

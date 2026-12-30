@@ -4,7 +4,7 @@ import { withBase } from 'vitepress'
 import publishedCsv from '@data/lexicon-published.csv?raw'
 import { parseCmuDict } from '@cmu-lookup'
 import { parsePublishedCsv, type PublishedRow } from '@lexicon-search'
-import { respellEnglishName, type NamePiece, type NameRespell } from '@name-respell'
+import { fullNameCitation, respellEnglishName, type NamePiece, type NameRespell } from '@name-respell'
 
 const DEBOUNCE_MS = 150
 const COPIED_MS = 1200
@@ -30,12 +30,6 @@ const result = computed<NameRespell | null>(() => {
     return null
   }
 })
-
-function familyCitation(result: NameRespell): string {
-  const full = result.fullName
-  if (!full) return ''
-  return `${full.given.citation} ${full.family.map((piece) => `g${piece.citation}`).join(' ')}`
-}
 
 function opaqueCitation(source: string): string {
   return `@<${source}>`
@@ -118,7 +112,7 @@ onMounted(async () => {
       </p>
       <p v-if="result.fullName" class="note">
         As a given name and family name:
-        <code>{{ familyCitation(result) }}</code>.
+        <code>{{ fullNameCitation(result.fullName) }}</code>.
       </p>
       <div class="actions">
         <button type="button" class="btn" @click="copy(result.published?.citation ?? result.whole.citation)">
@@ -128,7 +122,7 @@ onMounted(async () => {
           v-if="result.fullName"
           type="button"
           class="btn"
-          @click="copy(familyCitation(result))"
+          @click="copy(fullNameCitation(result.fullName))"
         >
           Copy full name
         </button>

@@ -532,7 +532,7 @@
     "tracked": true
   },
   "scripts/lib/build-jobs.test.ts": {
-    "hash": "c3d04c7a0b88",
+    "hash": "32b0be9266cb",
     "reads": [
       "docs/grammar/.vitepress/",
       "package.json",
@@ -2268,7 +2268,7 @@
     "tracked": true
   },
   "scripts/lib/test-cache.test.ts": {
-    "hash": "8cb8893bf711",
+    "hash": "0de379bce5a6",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/test-cache.json",
@@ -2292,7 +2292,7 @@
     "tracked": true
   },
   "scripts/lib/test-files.test.ts": {
-    "hash": "2280fdb83fc0",
+    "hash": "e608d54681b2",
     "reads": [
       "./"
     ],
@@ -2313,7 +2313,7 @@
     "tracked": true
   },
   "scripts/lib/test-imports.test.ts": {
-    "hash": "5528dfe33f84",
+    "hash": "70ffcffbd508",
     "reads": [
       "tsconfig.json"
     ],
@@ -9386,7 +9386,7 @@
     "tracked": true
   },
   "src/name-respell.test.ts": {
-    "hash": "6dcb7e8bc66b",
+    "hash": "3244492fce87",
     "reads": [
       "data/lexicon-published.csv",
       "package.json",
