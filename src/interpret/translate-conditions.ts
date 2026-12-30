@@ -18,7 +18,7 @@ import { conditionItems, conditionText, itemRules, itemSlot, itemTexts, joinedCl
 import { open } from "./translate-body.js";
 import { closedLists } from "./translate-closed.js";
 import { marginRows } from "./translate-margin.js";
-import { memberRows } from "./translate-members.js";
+import { deniedMemberRows, memberRows } from "./translate-members.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import type { SolverRule } from "../grammar/types.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
@@ -42,6 +42,15 @@ export function condition(tr: Translator, reading: Reading, frame: Frame): Readi
   return predicate ? { ...cond, claim: predicate } : cond;
 }
 
+/** What a hinge's denied condition denies: its denied list, and the condition as it is said. */
+export type Denial = { list: ListTerm; said: Reading };
+
+/** A hinge's condition without its plain denial (*Azozon doesn't walk*), which a rule or a claim of it says as `neg(..)`. */
+export function splitDenial(said: Reading | undefined): { cond: Reading | undefined; denial: Denial | undefined } {
+  const no = said && deniedClaim(said.claim);
+  return no ? { cond: { ...said, claim: no.claim }, denial: { list: no.list, said } } : { cond: said, denial: undefined };
+}
+
 /** Whether a hinge's sentence is one that must not hold: after `blurl`, *unless* and *so that … not* (stand-in-vowels.md#stand-in). */
 export const heldOff = (frame: Frame): boolean => frame.hosted?.kind === "clause" && frame.hosted.content === SERIES.not;
 
@@ -62,7 +71,9 @@ type BecauseParts = {
   orCond: ListTerm | undefined;
   /** The outcome's *or* list. */
   orOut: ListTerm | undefined;
+  /** The condition clause, without the `denial` it is said with. */
   cond: Reading | undefined;
+  denial: Denial | undefined;
   /** The condition clause's own frames, a first mention's left out. */
   condFrames: Frame[];
   /** Said under `hual`. */
@@ -72,6 +83,9 @@ type BecauseParts = {
   /** On a universal, the condition's words that name the set's member, each with its set. */
   bound: ReadonlyMap<Term, HingeSet>;
 };
+
+/** A *because*'s condition as its term, and its claim's own text where a frame or a denial covers it. */
+type BecauseSaid = { text: string; inner?: string };
 
 /** Whether a condition's own claim has a row; joined clauses have one where they name no member of a set, claimed as a list's items are. */
 const rowedCondition = (tr: Translator, cond: Reading, ctx: Ctx, claimed = true): boolean => (cond.claim.clauses ? !ctx.every && !!joinedClauses(tr, cond, claimed) : !tr.unrowed(cond));
@@ -88,7 +102,7 @@ function becauseParts(tr: Translator, reading: Reading, frames: Frames, heads: O
   // The hinge's hosted list keeps no parts of its own.
   const hosted = frame.hosted;
   const orCond = !noun && hosted?.kind === "list" && hosted.parts.length <= 1 && isOrList({ ...hosted, parts: [hosted.parts[0] ?? { members: hosted.members }] as ListTerm["parts"] }) ? hosted : undefined;
-  const cond = noun || named || orCond ? undefined : condition(tr, reading, frame);
+  const { cond, denial } = splitDenial(noun || named || orCond ? undefined : condition(tr, reading, frame));
   const condFrames = cond?.frames.filter((f) => f.key !== "slot:newMember") ?? [];
   if (heads.length !== 1 || (!noun && !named && !orCond && (!cond || !rowedCondition(tr, cond, ctx) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return undefined;
   const orOut = claimTerms(heads[0]!.claim, false).find(isOrList);
@@ -105,19 +119,23 @@ function becauseParts(tr: Translator, reading: Reading, frames: Frames, heads: O
   const bound = memberWords(ctx.every ?? [], cond, undefined);
   // A list beside the member's word would need a rule per item and member.
   if (!bound || (bound.size && claimTerms(cond!.claim).some((t) => t.kind === "list"))) return undefined;
-  return { gloss, denied, noun, named, orCond, orOut, cond, condFrames, always, often, bound };
+  return { gloss, denied, noun, named, orCond, orOut, cond, denial, condFrames, always, often, bound };
 }
 
 /**
- * The condition of a *because* as its term, and its claim's own text (`inner`) when the condition's frame wraps it, or
- * undefined when it has no row. R4b-4 (D2): a condition with its own MAY, holder or say word is that clause's own term,
+ * The condition of a *because* as its term, and its claim's own text (`inner`) when the condition's frame wraps it or
+ * its denial covers it, or undefined when it has no row. R4b-4 (D2): a condition with its own MAY, holder or say word is that clause's own term,
  * `may(T)` (with row 15's choice on T), `view(H, T)` or `say(.., T)`.
  */
-function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, body: Literal[], ctx: Ctx, mayOver: MayOver | undefined): { text: string; inner?: string } | undefined {
+function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, body: Literal[], ctx: Ctx, mayOver: MayOver | undefined): BecauseSaid | undefined {
   const { noun, named, orCond, condFrames, denied, bound } = parts;
   const cond = parts.cond!;
   const subst = bound.size ? new Map([...ctx.subst, ...[...bound].map(([t, set]) => [t, { text: set.variable }] as const)]) : ctx.subst;
-  if (!condFrames.length) return { text: noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : orCond ? "" : conditionText(tr, cond, { ...ctx, reading: cond, asserted: false, subst })) };
+  const signed = (t: string): string => (parts.denial ? `neg(${t})` : t);
+  if (!condFrames.length) {
+    const own = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : orCond ? "" : conditionText(tr, cond, { ...ctx, reading: cond, asserted: false, subst }));
+    return parts.denial ? { text: signed(own), inner: own } : { text: own };
+  }
   if (denied || mayOver || frames.restrictor || frames.hinge || ctx.wrap || body.length || cond.stanceLists?.length) return undefined;
   const cf = readingFrames(cond);
   const own = [cf.may, cf.holder, cf.say].filter(Boolean).length;
@@ -127,12 +145,12 @@ function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, b
   const inner = tr.claim(cond.claim, { ...ctx, reading: cond, asserted: false });
   let text: string;
   if (cf.may) {
-    text = `may(${inner})`;
-    tr.rule({ ...ctx, choice: true }, inner, []);
+    text = `may(${signed(inner)})`;
+    tr.rule({ ...ctx, choice: true }, signed(inner), []);
   } else {
     const wrap = wrapOf(tr, cond, cf, { ...ctx, reading: cond });
     if (!wrap || "reason" in wrap) return undefined;
-    text = wrapText(wrap, inner);
+    text = wrapText(wrap, signed(inner));
   }
   tr.use(...condFrames);
   return { text, inner };
@@ -141,10 +159,15 @@ function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, b
 /**
  * What a hinge's second clause says beside its own term `text`, where it is claimed as a statement is: the claims of its
  * same-role words (row 76), what *almost* and *barely* leave of it (row 94), what its closed lists shut out
- * (joins.md#join-endings), and each member's claim of a list (row 98). The members' terms, in order.
+ * (joins.md#join-endings), and each member's claim of a list (row 98). The members' terms, in order. With a `denial`,
+ * `neg(text)` is what is claimed, and all it brings is the denial of what a same-role word says of each of its two.
  */
-export function secondClause(tr: Translator, second: Reading, text: string, ctx: Ctx): string[] {
+export function secondClause(tr: Translator, second: Reading, text: string, ctx: Ctx, denial?: Denial): string[] {
   const own: Ctx = { ...ctx, reading: second, asserted: false };
+  if (denial) {
+    deniedMemberRows(tr, denial.said, { text, claim: second.claim, sign: -1 }, [denial.list], own);
+    return [];
+  }
   memberRows(tr, second, text, second.claim, ctx);
   marginRows(tr, second, text, second.claim, own);
   closedLists(tr, second, second.claim, own, second.claim.verb);
@@ -163,8 +186,8 @@ export function secondClause(tr: Translator, second: Reading, text: string, ctx:
 }
 
 /** {@link secondClause} for a *because*'s condition with no frame of its own. */
-function claimedCondition(tr: Translator, { cond, condFrames }: BecauseParts, text: string, ctx: Ctx): string[] {
-  return cond && !condFrames.length ? secondClause(tr, cond, text, ctx) : [];
+function claimedCondition(tr: Translator, { cond, condFrames, denial }: BecauseParts, said: BecauseSaid, ctx: Ctx): string[] {
+  return cond && !condFrames.length ? secondClause(tr, cond, said.inner ?? said.text, ctx, denial) : [];
 }
 
 /** The marker `-l` or `-r` adds to a *because*'s link: `fault(C, O)`, `share(C, O)`, or none. */
@@ -173,10 +196,10 @@ function causeMarker(gloss: BecauseParts["gloss"], c: string, o: string): string
 }
 
 /** On a universal, a *because*'s condition that names the set's member, for the questions about each one, and the words that name it. */
-function memberCondition(tr: Translator, cond: Reading, bound: BecauseParts["bound"], ctx: Ctx): void {
+function memberCondition(tr: Translator, cond: Reading, bound: BecauseParts["bound"], sign: 1 | -1, ctx: Ctx): void {
   const [set] = bound.values();
   const claim = conditionWith(cond.claim, undefined, (word) => bound.get(word)?.list);
-  tr.templates.push({ ctx: { ...ctx, reading: cond }, list: set!.list, kind: set!.kind, claim, sign: 1 });
+  tr.templates.push({ ctx: { ...ctx, reading: cond }, list: set!.list, kind: set!.kind, claim, sign });
   useMemberWords(tr, cond, bound);
 }
 
@@ -203,8 +226,9 @@ function orConditionItems(tr: Translator, reading: Reading, list: ListTerm, ctx:
  * R4b-7: an *or* list in the condition or the outcome of a *because*: row 20 on the list, the link per item where it
  * holds. False when an item has no row.
  */
-function becauseItems(tr: Translator, reading: Reading, parts: BecauseParts, list: ListTerm, h: Outcome, out: string, condText: string, ctx: Ctx): boolean {
+function becauseItems(tr: Translator, reading: Reading, parts: BecauseParts, list: ListTerm, h: Outcome, out: string, said: BecauseSaid, ctx: Ctx): boolean {
   const { orCond, noun, cond, gloss } = parts;
+  const condText = said.text;
   const items = orCond ? orConditionItems(tr, reading, orCond, ctx) : listItems(tr, reading, h.claim, list, ctx);
   if (items.some((it) => !it)) return false;
   const its = items as { text: string; slot: string }[];
@@ -214,9 +238,9 @@ function becauseItems(tr: Translator, reading: Reading, parts: BecauseParts, lis
     pool(tr, reading, h.text, h.claim, h.sign);
     tr.rule(ctx, out, []);
   } else {
-    pool(tr, cond ?? reading, condText, noun?.claim ?? cond!.claim, 1);
+    pool(tr, cond ?? reading, said.inner ?? condText, noun?.claim ?? cond!.claim, parts.denial ? -1 : 1);
     tr.rule(ctx, condText, []);
-    claimedCondition(tr, parts, condText, ctx);
+    claimedCondition(tr, parts, said, ctx);
     closedLists(tr, reading, h.claim, ctx, h.claim.verb === list ? list : undefined);
   }
   for (const it of its) {
@@ -230,10 +254,11 @@ function becauseItems(tr: Translator, reading: Reading, parts: BecauseParts, lis
 }
 
 /** R4b-6 (D11): the hinge over MAY, a world cause of a possible outcome: the outcome is a choice, `may(O)`, and the link `cause(C, may(O))`. */
-function becausePossible(tr: Translator, parts: BecauseParts, condText: string, out: string, ctx: Ctx): void {
+function becausePossible(tr: Translator, parts: BecauseParts, said: BecauseSaid, out: string, ctx: Ctx): void {
   const may = `may(${out})`;
+  const condText = said.text;
   tr.rule(ctx, condText, []);
-  claimedCondition(tr, parts, condText, ctx);
+  claimedCondition(tr, parts, said, ctx);
   tr.rule({ ...ctx, choice: true }, out, []);
   tr.rule(ctx, may, []);
   tr.rule(ctx, `cause(${condText},${may})`, []);
@@ -281,7 +306,7 @@ export function because(tr: Translator, reading: Reading, frames: Frames, heads:
   // *Only because* adds a hinge, and an open *every* under one has no row (`Translator.body`), nor has one whose condition
   // names the set's member.
   if (!parts || (isOpen && (frames.hinge || parts.bound.size))) return bad;
-  const { gloss, denied, noun, named, cond, bound } = parts;
+  const { gloss, denied, noun, named, cond, denial, bound } = parts;
   const said = becauseCondition(tr, frames, parts, body, ctx, mayOver);
   if (!said || (!bound.size && /\bX\b/.test(said.text))) return bad;
   const condText = said.text;
@@ -290,14 +315,15 @@ export function because(tr: Translator, reading: Reading, frames: Frames, heads:
   const w = (t: string): string => tr.w(ctx, t);
   tr.use(frame, frames.restrictor);
   if (denied) tr.useDenied(reading, becauseDenied(reading)!);
+  if (denial) tr.write(denial.list);
   const list = parts.orCond ?? parts.orOut;
-  if (list) return becauseItems(tr, reading, parts, list, h, out, condText, ctx) || bad;
+  if (list) return becauseItems(tr, reading, parts, list, h, out, said, ctx) || bad;
 
-  if (bound.size) memberCondition(tr, cond!, bound, ctx);
-  else if (!named) pool(tr, cond ?? reading, said.inner ?? condText, noun?.claim ?? cond!.claim, 1);
+  if (bound.size) memberCondition(tr, cond!, bound, denial ? -1 : 1, ctx);
+  else if (!named) pool(tr, cond ?? reading, said.inner ?? condText, noun?.claim ?? cond!.claim, denial ? -1 : 1);
   if (!body.length) pool(tr, reading, h.text, h.claim, h.sign);
   if (mayOver === "outcome") {
-    becausePossible(tr, parts, condText, out, ctx);
+    becausePossible(tr, parts, said, out, ctx);
     return true;
   }
   if (parts.often) {
@@ -321,8 +347,8 @@ export function because(tr: Translator, reading: Reading, frames: Frames, heads:
   if (!denied && !named) {
     // On a universal, a condition that names no member holds whether or not the set has one.
     tr.rule(ctx, w(condText), bound.size ? body : []);
-    if (cond && parts.condFrames.length) memberRows(tr, cond, said.inner ?? condText, cond.claim, ctx);
-    atoms.push(condText, ...claimedCondition(tr, parts, condText, ctx));
+    if (cond && parts.condFrames.length && !denial) memberRows(tr, cond, said.inner ?? condText, cond.claim, ctx);
+    atoms.push(condText, ...claimedCondition(tr, parts, said, ctx));
   }
   if (mayOver === "link") {
     // R4b-5 (D3): MAY right before the hinge hedges only the link; the outcome and the condition stay claimed.
@@ -379,26 +405,24 @@ type HingeCondition = {
   /** *Unless*: the condition is the one that must not hold. So is what a denied condition denies (*if Alazun doesn't walk*). */
   unless: boolean;
   /** The denial of a denied condition, whose claim `cond` has without it. */
-  denial: ListTerm | undefined;
+  denial: Denial | undefined;
 };
 
 /** A hinge's condition, or undefined when it, or the outcome beside it, has no row. */
 function hingeCondition(tr: Translator, reading: Reading, frame: Frame, heads: Outcome[], ctx: Ctx): HingeCondition | undefined {
   const noun = nounCondition(tr, frame);
-  const said = noun ? undefined : condition(tr, reading, frame);
-  const no = said && deniedClaim(said.claim);
-  const cond = no ? { ...said, claim: no.claim } : said;
+  const { cond, denial } = splitDenial(noun ? undefined : condition(tr, reading, frame));
   // R4e finding 1: a first mention in the condition is written as its kind (R1-3), so its frame is no bar.
   const condFrames = cond?.frames.filter((f) => f.key !== "slot:newMember") ?? [];
   // R3-5: MAY inside the condition: the hinge rows' `in: "condition"` pairs.
   const mayCond = condFrames.length === 1 && conditionRule(readingFrames(reading), frame, readingFrames(cond!), condFrames[0]!) === "rules" ? condFrames[0] : undefined;
   // *Unless*: the hinge's forward stand-in on `u` (`blurl`, `blurm`), or a denied condition; after both, it must hold.
   // MAY inside such a condition has no row.
-  const unless = heldOff(frame) !== !!no;
-  if ((unless || no) && mayCond) return undefined;
+  const unless = heldOff(frame) !== !!denial;
+  if ((unless || denial) && mayCond) return undefined;
   if (heads.length !== 1 || (!noun && (!cond || (condFrames.length && !mayCond) || !rowedCondition(tr, cond, ctx, false) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return undefined;
   if (claimTerms(heads[0]!.claim, false).some(isOrList)) return undefined;
-  return { noun, cond, mayCond, unless, denial: no?.list };
+  return { noun, cond, mayCond, unless, denial };
 }
 
 /** What `hinge` reads before it writes a rule. */
@@ -647,20 +671,20 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: Out
   const h = heads[0]!;
   const slots = hingeSlots(tr, ctx, h, parts);
   const { c, o, w, wc } = slots;
-  if (!every) tr.slots.set(c, { reading: condSite.id, claim: condClaim });
+  if (!every) tr.slots.set(c, { reading: condSite.id, claim: condClaim, text: condText });
   pool(tr, condSite, condText, condClaim, 1);
   if (items) {
     useItems(tr, condSite, items);
     if (!every) {
       items.claims.forEach((claim, k) => {
         const from = items.sites?.[k] ?? condSite;
-        tr.slots.set(itemSlot(c, k), { reading: from.id, claim });
+        tr.slots.set(itemSlot(c, k), { reading: from.id, claim, text: items.texts[k]! });
         pool(tr, from, items.texts[k]!, claim, 1);
       });
     }
   }
   if (!every) {
-    tr.slots.set(o, { reading: reading.id, claim: h.claim });
+    tr.slots.set(o, { reading: reading.id, claim: h.claim, text: h.text });
     pool(tr, reading, h.text, h.claim, 1);
     h.each?.forEach((m, k) => {
       tr.slots.set(itemSlot(o, k), { reading: reading.id, claim: m.claim });
@@ -690,7 +714,7 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: Out
   else plainHingeRules(tr, ctx, h, parts, slots, rules.filter((r) => !claims.includes(r)), member, [...gate, ...body], zone);
   if (zone === undefined) definition(tr, ctx, h, parts, body);
   tr.use(frame, mayCond);
-  if (parts.denial) tr.write(parts.denial);
+  if (parts.denial) tr.write(parts.denial.list);
   useMemberWords(tr, cond, bound);
   return true;
 }

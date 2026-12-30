@@ -77,7 +77,7 @@ import { rateRows } from "./translate-period.js";
 import { askedLabel, deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst, takenAsThere } from "./translate-body.js";
 import { PLACED_TITLE, placedSection } from "./translate-at-place.js";
 import { frontNoun } from "./translate-cover.js";
-import { templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
+import { caseLines, templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
 import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
 import { talkReading, framedReading } from "./translate-reading.js";
@@ -1380,6 +1380,7 @@ export class Translator {
       if (reading) s.claim = pooled(this, s.claim, reading);
     }
     const fits = fitLines(this);
+    const cases = caseLines(this);
     const heads = headLines(this);
     const numbers = numberLines(this);
     const switches = Object.entries(this.options.switches ?? {})
@@ -1398,6 +1399,7 @@ export class Translator {
       "",
       ...withdrawn(this.lines, this.withdrawn),
       ...section("Fits, from match().", [...new Set(fits)]),
+      ...section("Cases, from caseLines(): what two hinges give together, whichever way their open condition is.", cases),
       ...section("Members, from claimMemberLists().", [...this.facts]),
       ...section("Pairs of a hinge over two sets, from everyHingeMembers().", [...this.pairs.keys()].map((id) => `pair(${id}).`)),
       ...section("Everyone: who the log names, and `else` for whoever it does not.", everyone(this)),

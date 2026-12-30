@@ -73,7 +73,8 @@ export type Talk = { used: Link[]; answer?: { to: Reading; sign: 1 | -1; /** The
 
 /**
  * A term in the program and the claim it stands for: the matcher's input for a question asked of the answer set. A slot
- * whose claim no line of the program writes (an item of a whole-list denial, row 4) has the claim's term as `text`.
+ * whose claim no line of the program writes (an item of a whole-list denial, row 4) has the claim's term as `text`, and so
+ * has a hinge's (`caseLines`, translate-facts.ts).
  * `also`: the claims of later readings that give the same term, since a term leaves out what its details add
  * (`sourcesOf`, solve-marks.ts, gives those that hold). `apiece`: a slot that no act done together holds (`askedLabel`).
  */

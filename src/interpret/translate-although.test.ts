@@ -29,6 +29,25 @@ describe("translate: row 59, *although* (dependents.md#hinges, holder.md#what-th
     assert.equal(await ask(["zazozon vowurol thezem blarl zalazun vezuvel."], "zalazun vezuvel."), "yes");
   });
 
+  it("a denied obstacle and a denied event are each claimed as a denial, in the marker too", async () => {
+    const [plain, no] = ["zazozon vowurol thezem blarl zalazun vezuvel.", "zazozon vowurol thezem blarl zalazun vezuvel vul."];
+    const neither = "zazozon vowurol vul thezem blarl zalazun vezuvel vul.";
+    const t = translate(logOf(neither), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    for (const head of ["neg(owuro(z(azozo)))", "neg(ezuve(z(alazu)))", "although(neg(ezuve(z(alazu))),neg(owuro(z(azozo))))"]) assert.match(t.program, rule(head));
+    for (const [text, question, verdict] of [
+      [no, "zazozon vowurol.", "yes"],
+      [no, "zalazun vezuvel.", "no"],
+      [no, `yel ${no}`, "yes"],
+      [no, `yel ${plain}`, "no"],
+      [plain, `yel ${no}`, "no"],
+      [neither, "zazozon vowurol.", "no"],
+      [neither, `yel ${no}`, "no"],
+      ["zazozon vowurol waburom thezem blarl zalazun vezuvel vul.", `yel ${no}`, "unknown"],
+      ["zazozon vowurol waburom thezem blarl zalazun vezuvel vul.", "zalazun vezuvel.", "no"],
+    ] as const) assert.equal(await ask([text], question), verdict, `${text} ${question}`);
+  });
+
   it("a holder wraps all three terms wherever it sits, right before `thezem` too", async () => {
     for (const text of ["zazozon vowurol theyomalazun thezem blerulal.", "zazozon theyomalazun vowurol thezem blerulal."]) {
       const t = translate(logOf(text), { lexicon: tables });
@@ -98,6 +117,15 @@ describe("translate: *even if*, `thezem` over `thohem` (because-and-iff.md#unles
     assert.doesNotMatch(t.program, rule("ezuve(z(alazu))"));
     assert.equal(await ask([text], "zazozon vowurol."), "yes");
     assert.equal(await ask([text], "zalazun vezuvel."), "unknown");
+  });
+
+  it("a denied condition is not claimed either, and is denied in the marker unless `blurl` denies it again", () => {
+    for (const [stand, cond] of [["blarl", "neg(ezuve(z(alazu)))"], ["blurl", "ezuve(z(alazu))"]] as const) {
+      const t = translate(logOf(`zazozon vowurol thezem thohem ${stand} zalazun vezuvel vul.`), { lexicon: tables });
+      assert.deepEqual(t.left, []);
+      assert.match(t.program, rule(`although(${cond},owuro(z(azozo)))`));
+      assert.doesNotMatch(t.program, rule("neg(ezuve(z(alazu)))"));
+    }
   });
 
   it("a noun condition is its kind, not claimed; under a holder it stays left", () => {
