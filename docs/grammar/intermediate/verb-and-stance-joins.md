@@ -34,7 +34,7 @@ Page shape read by code:
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #joins-on-verbs-and-stances: 1 grammar row cite (src/grammar/)
-- #vp-clause-forms: 9 construction homes, 2 rejections, 2 interpreter classes, 151 grammar row cites (src/grammar/)
+- #vp-clause-forms: 9 construction homes, 2 rejections, 2 interpreter classes, 151 grammar row cites (src/grammar/), 3 truth check reach quotes (truth-check/reach.ts)
 - #stance-joins: 3 construction homes, 32 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #stance-join-before-barl: 1 construction home, 13 grammar row cites (src/grammar/)
 - #standalone-stance-joins: 1 construction home, 10 interpreter classes, 10 frame keys, 13 pair-table rules, 46 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
