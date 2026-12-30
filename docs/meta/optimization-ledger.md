@@ -987,6 +987,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: no worker spent 3 calls on a `no verdict` sentence; C3b's two searches of the log (calls 26 and 27) were for stale blocks and stamps
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: no worker spent 3 calls on a `no verdict` sentence; the log searches were for stamps and uncompared claims
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1280,6 +1281,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1556,6 +1558,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, every leaf ran `sweep -- --diff --base HEAD`, which read the base's counts from the clone's store, so no save was needed
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -1845,6 +1848,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2117,6 +2121,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, no scoped check of the leaves printed an unbaselined note
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, no scoped check of the leaves was seen printing an unbaselined note; C3c set its edit aside once (call 79) over two stale stamps that came from the first wave's merge
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-050 End npm test's failure footer with a count
 
@@ -2481,6 +2486,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -2805,6 +2811,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3086,6 +3093,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3344,6 +3352,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3649,6 +3658,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: no effect, C5 started its recall run in the background at once and ran no `--check`, but sent its polls two to a message, and two whole-context rewrites followed (286k, finding 2)
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3903,6 +3913,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4155,6 +4166,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4406,6 +4418,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4658,6 +4671,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -4908,6 +4922,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-092 verify --changed fails on a clean tree
 
@@ -5183,6 +5198,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5466,6 +5482,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: promote, trigger met: P2 renumbered table rows after each wave (calls 26 to 28, one refused and one failed, and call 42), though its brief had given provisional numbers; not applied: a numbering rule in `docs/meta/solver.md` is none of the kinds an unattended fix may be, and the brief already gave provisional numbers, so the sentence would not have stopped a renumbering after each of two waves
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -5691,6 +5708,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, the matched fixture is the golden of the rows; no leaf ran
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-115 Compute a leaf fork's engine record when the leaves are forked
 
@@ -6107,6 +6125,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -6322,6 +6341,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -6682,6 +6702,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -6891,6 +6912,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -7343,6 +7365,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -7677,6 +7700,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -7942,6 +7966,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -8225,6 +8250,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, no foreign-word fence was written; `lint-md-balance.mjs` ran chained with other lints (P3 call 60, P4 call 36), and found nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -8402,6 +8428,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, P1's one scoped check (call 51) ran with no `--lints` before it and failed on a test, not on a lint job; P2 ran no scoped check of its own
   - pair-truth-by-reach 2026-12-30: not exercised, no `--lints` run, and no scoped check was seen to fail on a lint
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, no `--lints` run; P1's one scoped check (call 54) failed on uncompared claims, not on a lint job
+  - rulings-hooks-and-places 2026-12-30: no effect, no owner ran `--changed --lints`; P2's scoped check (call 61, 777 s, 166 test files) failed only in its lint step
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -8641,6 +8668,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -8831,6 +8859,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, no recording step named a failing test, and both full `verify` runs passed
   - pair-truth-by-reach 2026-12-30: not exercised, the full `verify` that failed did so on a golden the recording step had not run
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: the full `verify` failed on `src/argument/ending.test.ts`, which no recording step had named
+  - rulings-hooks-and-places 2026-12-30: not exercised, trigger not met: all three full `verify` runs passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -9007,6 +9036,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -9368,6 +9398,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -9559,6 +9590,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -9748,6 +9780,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -9891,6 +9924,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-182 Warn at a text fixture that no retie walks
 
@@ -10031,6 +10065,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -10171,6 +10206,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -10301,6 +10337,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -10430,6 +10467,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -10718,6 +10756,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: no owner was seen printing a list of over 100 examples to sort by hand
   - pair-truth-by-reach 2026-12-30: not exercised, the lists printed (P1 calls 28 to 30) were a script's own verdicts, and `judge.mjs` sorted the differences by the solver's answers before the handoff
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: the owners' scratch scripts were edits and probes, and no list of over 100 examples was sorted by hand
+  - rulings-hooks-and-places 2026-12-30: not exercised, trigger not met: no owner was seen sorting a list of over 100 examples; the matches are edit and probe scripts
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -10839,6 +10878,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -10960,6 +11000,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -11281,6 +11322,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: no effect, the warning came at P1 call 21 and P2 call 26; P1 call 53 and P2 call 76 still went on past a check with `;` or a pipe and were refused, then calls 54 and 77 used `&&`
+  - rulings-hooks-and-places 2026-12-30: helped, after the warning (P2 call 41) call 57 joined its checks with `&&`, and the scoped check did not start on a failed row check; no long check was seen running on after a failed short one
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -11435,6 +11477,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: helped, P3 and P4 ran the word test and `lint:inventory-sides` before their commits; the lint found 2 faults in P4 (call 66) before C5's commit, and no `verify` failed on one
 
 ### OPT-216 Split the truth check among processes with --jobs
 
@@ -11568,6 +11611,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -11678,6 +11722,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, P1 call 12 printed the summaries of one page, cut with `head`
   - pair-truth-by-reach 2026-12-30: not exercised, one `--summaries` call on one page, cut to 30 lines (P2 call 64)
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: helped, P1 used `--summaries --grep` over all pages (call 23, about 2k tokens)
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -11803,6 +11848,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, `--jobs` is now 4 by default, so the leaves' `truth-check -- --rows` runs (33 to 75 s) needed no flag
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -11990,6 +12036,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: no effect, 1 `long-turn` fire (C5), after its second message of two waits; 2 calls wrote the whole context again (286k, finding 2); no leaf ran `engine-diff`
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: no effect, 1 `long-turn` fire (C3b), after a message of three checks; the next call wrote the whole context again (279k, finding 2); no leaf ran `engine-diff`
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -12140,6 +12187,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, P2 read one law break (call 52), not over 100
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -12360,6 +12408,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -12481,6 +12530,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -12802,6 +12852,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, no edit of `src/solver-laws/lists.ts`; the probe matched greps for its name
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -12890,6 +12941,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
@@ -12974,6 +13026,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -13116,6 +13169,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -13192,6 +13246,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -13265,6 +13320,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, no render was seen naming a cite, and both full `verify` runs passed
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, no owner's `verify` failed on a cite
+  - rulings-hooks-and-places 2026-12-30: not exercised, no `verify` failed on a cite after a render
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -13391,6 +13447,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -13463,6 +13520,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -13528,6 +13586,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: helped, the background truth check failed with 2 differences while its notice said exit code 0 (P2 call 76); the owner read the summary in its log (call 83) and fixed them next
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-261 Read engine-diff before the other long checks start
 
@@ -13593,6 +13652,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: P2 ran `engine-diff` (call 39) before the long solver checks (call 50) and took nothing back for it
   - pair-truth-by-reach 2026-12-30: not exercised, both `engine-diff` runs showed 0 differences, so nothing was taken back
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: `engine-diff` (P2 call 69) made the owner take nothing back; the long checks ran again because of the argument map's test
+  - rulings-hooks-and-places 2026-12-30: not exercised, trigger not met: P4's `engine-diff` (call 87) showed 1 changed answer, and nothing was taken back
 
 ### OPT-264 Say in which order an action description's rules work
 
@@ -13653,6 +13713,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-265 Bound a stress run by the last run's pace
 
@@ -13713,6 +13774,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-266 Print one section of any page with outline --section
 
@@ -13773,6 +13835,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, trigger not met: no owner was seen searching a page twice for a section it had the link to
 
 ### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
 
@@ -13884,6 +13947,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-272 Take a fixed fault's workaround out of the stories that cite it
 
@@ -13938,6 +14002,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-275 List the old words a forms retie leaves behind
 
@@ -14032,6 +14097,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-278 Try several planner goals at once, each with a time limit
 
@@ -14082,6 +14148,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-281 Count the claims not compared yet on one line of a check
 
@@ -14130,6 +14197,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: no effect, C2 (calls 54 and 76) and C2b (call 53) still ran `verify -- --last` through a `grep -v`, mostly to drop stamp lines; C3b's check did fold its 3 uncompared claims into one line
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: no effect, C5 (call 54) still ran `verify -- --last` through a `grep -v`, C4c (call 62) ran `--last`, and C4b (call 64) and C3b (call 70) searched the log; third exercised run in a row with no effect, but the revert of `1544ebb1c` conflicts in `scripts/verify.test.ts` and `scripts/lib/test-doc-reads.json`, so the fix stays
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-282 List the sentences with no claim without trying any
 
@@ -14178,6 +14246,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, the `--claims` runs wrote a reader's brief; nobody looked for sentences with no claim
+  - rulings-hooks-and-places 2026-12-30: not exercised, the `--claims` runs wrote a reader's brief; nobody was seen looking for sentences with no claim
 
 ### OPT-283 Stamp the claims a reader's brief lists in one call
 
@@ -14255,6 +14324,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-286 Name --unclaimed where grammar-rows --claims is described
 
@@ -14301,6 +14371,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-291 Name the stored-hashes test in the pinned-lines warning
 
@@ -14388,6 +14459,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-294 Warn when an exit line is added to a guarded log
 
@@ -14399,7 +14471,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that send a full build, test run or `verify` to a file: whether they still add an exit line and wait for it after the warning, and whether a wait outlasts a job that the guard stopped
 - **Harm:** a session that drops the exit code altogether, or that reads a completion notice whose exit code is of a later command
 - **Probe:** `bash /npm run (?:-s )?(?:build|verify)[^\n]*>[^\n]*echo "?exit[^\n]*>>/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - cache-folders-listed-by-git 2026-12-28: not exercised, probe matched nothing
   - cache-unread-marks 2026-12-28: not exercised, probe matched nothing
@@ -14427,6 +14499,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: no effect, the warning came with P2's full `verify` (call 83), and call 88 still waited 5.2 minutes on the exit line, with `mem-guard: stopped` as a second end; the guard stopped no job
 
 ### OPT-295 Record and compare some tests with full-check --only
 
@@ -14465,6 +14538,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-296 Warn to ask read-records about one test with --only
 
@@ -14502,6 +14576,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-297 Record what each build job reads as it runs
 
@@ -14537,6 +14612,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-299 Warn when code outside runner/ imports past its exports
 
@@ -14570,6 +14646,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-301 Warn to pass the claims before a brief's reader starts
 
@@ -14638,6 +14715,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-304 Try a brief's own claims before its reader, the whole runs in the background
 
@@ -14688,7 +14766,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `claims -- --only`: whether, after a parser or solver change, the parser's whole pass runs before the first scoped check and the solver's before the full `verify`, and whether either check still fails on a claim not tried
 - **Harm:** whole passes run in every round of a change, or for a change that touches neither the parser nor the solver, with the owner waiting on them
 - **Probe:** `phase-owner: bash /claims -- [^;&|]*--only/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - forms-trade-retie-gaps-12 2026-12-29: not exercised, probe matched nothing
   - rulings-numbers-and-spans 2026-12-30: helped, P1 ran the parser's whole claims (call 39, which found two failures) before its first scoped check and P2 the solver's before its full `verify`, and no check failed on a claim
@@ -14700,6 +14778,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: helped, both owners ran the solver's whole claims before their full `verify` (P1 call 89, P2 call 58), and no `verify` failed on a claim not tried; P1's parser pass came after its scoped check
+  - rulings-hooks-and-places 2026-12-30: helped, P2 ran the parser's whole claims (call 38) before its first scoped check, P3 and P4 the solver's before their full `verify`, and no check failed on a claim not tried
 
 ### OPT-307 Chain the quick checks before a full verify too
 
@@ -14738,6 +14817,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: helped, P1 ran the parser's whole claims in the background (call 59) and read the log (call 61) before its full `verify`; P2 ran them in the foreground (call 50), 0.4 s since the passes were kept, but with the solver's 234 s behind them
   - pair-truth-by-reach 2026-12-30: no effect, the `parser-with-grammar` warning came at 09:49 and the parser's whole claims still ran in the foreground with nothing beside them (P2, 171 s)
   - solver-follow-ups-2026-12-29 2026-12-30: no effect, P1 changed the parser and ran the parser's whole claims in the foreground (call 89, 99 s behind the solver's 167 s) with nothing beside them
+  - rulings-hooks-and-places 2026-12-30: helped, P2 ran the parser's whole claims in the background beside its tests (call 38) and read the log before its scoped check (call 57)
 
 ### OPT-309 Check the read-by blocks in the command before a verify
 
@@ -14756,6 +14836,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: helped, P1 ran `page-readers` in the command before its scoped check (call 51) and P2 wrote the blocks before its full `verify` (calls 51 and 54); no `verify` of an owner failed on stale read-by blocks
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: helped, `page-readers` ran before both owners' full `verify` runs (P1 call 90, P2 calls 72 and 78), and none failed on stale read-by blocks
+  - rulings-hooks-and-places 2026-12-30: helped, `page-readers` ran before each full `verify` (P2 call 81, P3 call 75, P4 calls 81 to 85), and none failed on stale read-by blocks
 
 ### OPT-310 Warn against a type check in each round of claims
 
@@ -14774,6 +14855,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-311 Check the read-by blocks before a full verify asks for the heavy slot
 
@@ -14792,6 +14874,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: both full `verify` runs passed
   - pair-truth-by-reach 2026-12-30: not exercised, no full `verify` failed on a read-by block
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: no full `verify` failed on stale read-by blocks
+  - rulings-hooks-and-places 2026-12-30: not exercised, trigger not met: no full `verify` failed on stale read-by blocks
 
 ### OPT-312 Warn when the whole claims run while they still change
 
@@ -14808,6 +14891,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, the warning fired once, but the claims did not change and each whole run passed the first time
   - solver-follow-ups-2026-12-29 2026-12-30: helped, after the warning (P1 call 38) the later rounds used `--only` (calls 42 to 44), and P2 ran the whole claims in the background (call 58); P1's last whole run was still in the foreground (call 89)
+  - rulings-hooks-and-places 2026-12-30: helped, P2 and P4 ran the whole claims in the background; P3's one whole run was still in the foreground with nothing beside it (call 70, 234 s)
 
 ### OPT-313 Leave a claim's cite out of the key of its pass
 
@@ -14824,6 +14908,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: engine code had changed before each whole claims run
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-314 Name the truth check's import test in the interpret-tests warning
 
@@ -14839,6 +14924,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - pair-truth-by-reach 2026-12-30: not exercised, no edit of `src/interpret/` or `src/grammar/check*.ts`; no `verify` failed on the import test
   - solver-follow-ups-2026-12-29 2026-12-30: helped, P2 ran `truth-check.test.ts` with the merged tests (call 31) before its long checks, and no full `verify` failed on the import test
+  - rulings-hooks-and-places 2026-12-30: helped, P3 (call 55) and P4 (call 37) ran `truth-check.test.ts` before their long checks, and no `verify` failed on the import test
 
 ### OPT-315 Let a leaf's row check pass with claims no reader has compared
 
@@ -14853,6 +14939,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - solver-follow-ups-2026-12-29 2026-12-30: helped, six of the eight leaves that changed grammar rows ran the row check with `--uncompared-ok` before their scoped check; C3c ran it only after its first one (call 77), which had failed on a quote the row check finds
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-316 Have the no-rejection-id test find its own sentence
 
@@ -14867,6 +14954,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another owner that searched for a sentence for the *no rejection id* case of `src/grammar/claims.test.ts`
 - **Runs:**
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, probe matched nothing
+  - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
 
 ### OPT-317 Say when a scoped check takes about as long as the full verify
 
@@ -14881,6 +14969,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another scoped check of over 5 minutes on a phase's last cluster, right before its full `verify`
 - **Runs:**
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: P1's scoped check of 440 s was on C1, with C2 still to come
+  - rulings-hooks-and-places 2026-12-30: promote, trigger met: P2's scoped check of 777 s (call 61, 166 test files) was on C1, the only cluster the phase built, and the full `verify` (call 83, 371 s) was the next check; the owner still meant to build C2 when it started the check, and it piped the check to `tail`, which would have hidden a line printed before the tests
 
 ### OPT-318 Put the page sentences a cluster must quote in the handoff
 
@@ -14894,6 +14983,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /outline -- --prose/` or `phase-owner: bash /tmp\/scratch\/sections?\.(?:py|mjs|ts)/`
 - **Status:** trial
 - **Runs:**
+  - rulings-hooks-and-places 2026-12-30: helped, P1's handoff held the page sentences of decision 3 for C5, which P4 built from it; P3 still printed a few thousand tokens of C2's sections (calls 24, 32 and 51)
 
 ### OPT-319 Give a leaf at most two unrelated solver or reader items
 
