@@ -237352,5 +237352,391 @@
       "id": "follow-ups-refill-2026-12-29",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-30T00:10:48.396Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 11795,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:10:49.615Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T00:10:49.598Z",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "taken-up"
+    },
+    "seq": 11796,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:10:51.423Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11797,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:10:51.460Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "run-started"
+    },
+    "seq": 11798,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:10:52.545Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "moved"
+    },
+    "seq": 11799,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:31:36.370Z",
+    "by": "runner",
+    "command": {
+      "id": "reader-reads-every-part",
+      "kind": "phase-started"
+    },
+    "seq": 11800,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:31:37.774Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.45
+      },
+      "finished": "2",
+      "id": "reader-reads-every-part",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 6
+        },
+        "cells": {
+          "opus/session": 6.45
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 6.45
+      }
+    },
+    "seq": 11801,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:31:38.019Z",
+    "by": "runner",
+    "command": {
+      "id": "reader-reads-every-part",
+      "kind": "finishing"
+    },
+    "seq": 11802,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:31:38.075Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T00:31:38.052Z",
+      "id": "reader-reads-every-part",
+      "kind": "step-begun",
+      "main": "eea843aa7cc04573557818387fc96da636411578",
+      "step": "retro",
+      "tip": "e022dc59f7ad1a3a6d3d13eb03ed1f397a769221"
+    },
+    "seq": 11803,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:37:18.789Z",
+    "by": "runner",
+    "command": {
+      "id": "reader-reads-every-part",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "cells": {
+          "opus/session": 1.83
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.83
+      }
+    },
+    "seq": 11804,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:37:18.833Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T00:37:18.815Z",
+      "id": "reader-reads-every-part",
+      "kind": "step-begun",
+      "main": "eea843aa7cc04573557818387fc96da636411578",
+      "step": "rebase",
+      "tip": "0fbe5d6668f5411e1da7502cff5cff78c19ab676"
+    },
+    "seq": 11805,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:37:18.966Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T00:37:18.948Z",
+      "id": "reader-reads-every-part",
+      "kind": "step-begun",
+      "main": "eea843aa7cc04573557818387fc96da636411578",
+      "step": "rebase",
+      "tip": "24941866bdf79072975afc19ea9edb2d6d7d8be1"
+    },
+    "seq": 11806,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:37:20.205Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T00:37:20.188Z",
+      "id": "reader-reads-every-part",
+      "kind": "step-begun",
+      "main": "eea843aa7cc04573557818387fc96da636411578",
+      "step": "verify",
+      "tip": "f30217b56599286372518415aecf78c5ee1bc3c0"
+    },
+    "seq": 11807,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:39:42.223Z",
+    "by": "runner",
+    "command": {
+      "id": "reader-reads-every-part",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 11808,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:39:42.322Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T00:39:42.294Z",
+      "id": "reader-reads-every-part",
+      "kind": "step-begun",
+      "main": "eea843aa7cc04573557818387fc96da636411578",
+      "step": "merge",
+      "tip": "f30217b56599286372518415aecf78c5ee1bc3c0"
+    },
+    "seq": 11809,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:39:42.608Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T00:39:42.576Z",
+      "id": "reader-reads-every-part",
+      "kind": "step-begun",
+      "main": "b44df47432b4e10a315946715402805f58195aff",
+      "step": "fold",
+      "tip": "f30217b56599286372518415aecf78c5ee1bc3c0"
+    },
+    "seq": 11810,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:39:43.391Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T00:39:43.367Z",
+      "id": "reader-reads-every-part",
+      "kind": "step-begun",
+      "main": "b44df47432b4e10a315946715402805f58195aff",
+      "step": "cleanup",
+      "tip": "f30217b56599286372518415aecf78c5ee1bc3c0"
+    },
+    "seq": 11811,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:39:44.008Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 30,
+        "lines": {
+          "backlog": {
+            "added": 176,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 789,
+            "moved": 7,
+            "removed": 390
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 10,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 24,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 204,
+            "moved": 0,
+            "removed": 4
+          }
+        },
+        "lines_added": 1203,
+        "lines_modified": 280,
+        "lines_removed": 397
+      },
+      "id": "reader-reads-every-part",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 11812,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
   }
 ]
