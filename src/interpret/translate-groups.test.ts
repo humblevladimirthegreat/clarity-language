@@ -79,3 +79,10 @@ describe("a closed list of describing words leaves other qualities open (joins.m
     await check("zazozon gelazem guzemel gal.", { "zazozon guzemel.": "yes", "zazozon godozel.": "unknown", "zazozon gerulol.": "unknown" });
   });
 });
+
+describe("a pointer on `-l` is a new one of the kind, with none of the words that described the first (pronouns.md#a-new-one)", () => {
+  it("after *a red dog*, another dog need not be red", async () => {
+    await check("zazozon dodozel gerulol vayebel. zalazun dwudel vayebel.", { "zalazun dodozel vayebel.": "yes", "zalazun dodozel gerulol vayebel.": "unknown", "zazozon dodozel gerulol vayebel.": "yes" });
+    await check("zodozel gubulel vowurol. zwozel veruvol.", { "zodozel veruvol.": "yes", "zodozel gubulel veruvol.": "unknown" });
+  });
+});
