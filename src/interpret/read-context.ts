@@ -8,6 +8,7 @@ import { linkerEnglish } from "../parse/linkers.js";
 import { hookLabel, joinMarkerLabel, listVerbLabel } from "../parse/morph-gloss-labels.js";
 import type { NestedKind } from "../parse/boundaries.js";
 import { FRAME_KEYS, newMemberHead, type ClauseScope, type ScopeFrame } from "../parse/scope.js";
+import { isWordMember } from "../parse/scope-profiles.js";
 import type {
   AnaphorBind,
   Clause,
@@ -357,7 +358,7 @@ export function fromScope(frame: ScopeFrame, ctx: Ctx): Frame {
   return {
     ...out,
     family: frame.family,
-    ...(frame.member ? { member: frame.member } : {}),
+    ...(frame.member ? { [isWordMember(frame.family, frame.member) ? "wordMember" : "member"]: frame.member } : {}),
     ...(frame.holderHost ? { holderHost: true as const } : {}),
     // A restrictor's occasion list; each word's detail joins it as the reader meets the word (readH).
     ...(frame.occasions ? { occasions: [] } : {}),

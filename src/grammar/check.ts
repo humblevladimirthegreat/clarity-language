@@ -177,6 +177,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       checkBoundaryCells(f, add);
       checkFamilyTraits(f, add);
       checkTraitCites(f, families, add);
+      checkMemberWords(f, add);
     }
     for (const m of file.memberEnglish ?? []) {
       if (!membersOf(m.set).some((member) => memberKey(m.set, member) === m.member)) add(`memberEnglish ${m.set}`, "member", `${m.member} is not a member of ${m.set}`);
@@ -786,6 +787,15 @@ function checkBoundaryCells(f: FamilyRow, add: Add): void {
     const stated = cell.verdict === "passes" ? `passes (${cell.via})` : "blocks";
     const engine = today.verdict === "passes" ? `passes (${today.via})` : today.verdict;
     if (stated !== engine) add(`family ${f.family}`, "boundary", `${f.boundaryColumn} into ${cell.nested}: the row says ${stated}, the boundary table ${engine}`);
+  }
+}
+
+/** The slot of each member told by its word (`MemberRow.word`), as a construction row's slots are checked; scope-rows.ts holds it to a `member` tag. */
+function checkMemberWords(f: FamilyRow, add: Add): void {
+  for (const m of f.members ?? []) {
+    if (!m.word) continue;
+    const field = (message: string) => add(`family ${f.family} member ${m.id}`, "field", message);
+    checkSlot(m.word, "word", (list, name, what, value) => void (list.includes(value) || field(`${what} ${value} is not in ${name}`)), field);
   }
 }
 

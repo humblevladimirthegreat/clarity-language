@@ -15,7 +15,7 @@ import { invariant } from "../assert.js";
 import { writtenMarkerJob } from "../forms/number-marker.js";
 import { fillsStandIn, isAsOfOverlay, isSoftWe, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
-import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, pairMember, type PairSide, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
+import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, pairMember, type PairSide, TEXT_ORDER, type PairRow, wordMember } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
 import { actWord, isCommandAct } from "./series.js";
 import { kinNumber } from "./kin-number.js";
@@ -147,15 +147,11 @@ const ACT_FRAME_KEYS: ReadonlySet<string> = new Set(["edge:force", "reading:bare
 export const isActFrameKey = (key: string): boolean => ACT_FRAME_KEYS.has(key);
 
 /**
- * Which member of a family a frame is, where a pair row tells members apart. `repeat`: either word of a doubled act
- * word (more-turn-words.md#doubled-act).
+ * Which member of its family a frame is, where a pair row or a reader tells members apart. `repeat`: either word of a
+ * doubled act word (more-turn-words.md#doubled-act). `handCount`: a stance number with the rank marker, `th#N`
+ * (evidentiality.md#hand-depth). `feeling`, `openAttitude` and `prescription` are told by the word alone ({@link wordMember}).
  */
-/**
- * A frame's member tag; `handCount` is a stance number with the rank marker, `th#N` (evidentiality.md#hand-depth).
- * `prescription` is on no frame: the pair table's readers ask {@link pairMember} for it, since the word's stance vowel
- * and the turn's act say it.
- */
-export type FrameMember = "channel" | "may" | "number" | "handCount" | "residue" | "former" | "repeat" | "prescription";
+export type FrameMember = "channel" | "may" | "number" | "handCount" | "residue" | "former" | "repeat" | "prescription" | "feeling" | "openAttitude";
 
 /** One whole-clause frame of a clause: its family, its classification key, and the word that carries it. */
 export type ScopeFrame = {
@@ -164,7 +160,7 @@ export type ScopeFrame = {
   key: string;
   /** The word that carries it: text, gloss, and position (`word.at`). */
   word: LexWord;
-  /** Which member of its family the frame is, where a pair row tells members apart. */
+  /** Which member of its family the frame is, where a pair row or a reader tells members apart. */
   member?: FrameMember;
   /** A holder's stance, NOTIONAL or intention: the frame the holder seam sits on (holder.md#naming-a-holder). */
   holderHost?: true;
@@ -233,12 +229,11 @@ function mayRightBefore(earlier: ScopeFrame, later: ScopeFrame): boolean {
 
 const position = (frame: ScopeFrame): number => (frame.tone ? frame.tone.at - 0.5 : (frame.word.at ?? -1));
 
-/** A frame as one side of its pair: its family and the member the pair table tells apart ({@link pairMember}), given the frames of its clause. */
+/** A frame as one side of its pair: its family and its member as the pair table reads it ({@link pairMember}), given the frames of its clause. */
 function pairSide(frame: ScopeFrame, frames: readonly ScopeFrame[]): PairSide {
-  const { family } = frame.word;
   // The first act word is what the turn really does (more-turn-words.md#stacked-acts).
   const act = frames.find((f) => isActFrameKey(f.key));
-  const member = pairMember(frame.family, frame.member, family.kind === "x" ? family.stanceVowel : undefined, isCommandAct(act?.word) ? "command" : undefined);
+  const member = pairMember(frame.family, frame.member, isCommandAct(act?.word) ? "command" : undefined);
   return { family: frame.family, ...(member && { member }), ...(frame.holderHost && { holderHost: true as const }) };
 }
 
@@ -290,9 +285,11 @@ export function hingeSense(gloss: string): string {
   return CLOSED_HINGES[gloss] ?? gloss;
 }
 
-function frame(key: string, word: LexWord, member?: FrameMember): ScopeFrame | undefined {
+/** A whole-clause frame on a word, tagged as the member the caller tells it is, else the one its word makes it ({@link wordMember}). */
+function frame(key: string, word: LexWord, told?: FrameMember): ScopeFrame | undefined {
   const row = FRAME_KEYS[key];
   if (!row || row.reach !== "clause") return undefined;
+  const member = told ?? wordMember(row.family, key, word);
   return { family: row.family, key, word, ...(member ? { member } : {}) };
 }
 

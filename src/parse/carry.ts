@@ -33,7 +33,7 @@ import { boundaryCell, todayOf, type BoundaryColumn, type NestedKind } from "./b
 import { endsAt, goodbyeEndsEveryone, perSpeaker } from "./discourse-slots.js";
 import { linkerEnglish } from "./linkers.js";
 import type { ClauseScope, FrameFamily, ScopeFrame } from "./scope.js";
-import { membersWhere, openAttitudeRoot, type MemberProfile } from "./scope-profiles.js";
+import { membersWhere, type MemberProfile } from "./scope-profiles.js";
 import { actWord } from "./series.js";
 import { ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { BodyCarry, BodyClause, CarriedFrame, CarryKind, Clause, HUnit, LexWord, Utterance } from "./types.js";
@@ -46,15 +46,13 @@ const CARRY_KEYS: Readonly<Record<string, CarryKind>> = {
 };
 
 /**
- * The keys of a frame that leaves no claim: a greeting, and a stance whose content is not asserted (evidentiality.md#carry-forward,
- * intention.md#plan, want-and-decide.md#want, #decision-revisability). The family profiles' members with `claims: false`;
- * one that lists its roots is told by its word ({@link leavesNoClaim}).
+ * The members whose frame leaves no claim: a greeting, a stance whose content is not asserted (evidentiality.md#carry-forward,
+ * intention.md#plan, want-and-decide.md#want, #decision-revisability), and an attitude about something still open
+ * (`theguyom`, feelings.md#speaker-attitude). The family profiles' members with `claims: false`.
  */
-const NO_CLAIM_KEYS: ReadonlySet<string> = new Set(membersWhere((m) => m.claims === false && !m.roots).flatMap(({ member }) => member.keys ?? []));
+const NO_CLAIM = membersWhere((m) => m.claims === false);
 
-/** Whether a frame leaves no claim: by its key, or as an attitude about something still open (`theguyom`, feelings.md#speaker-attitude). */
-const leavesNoClaim = ({ key, word }: ScopeFrame): boolean =>
-  NO_CLAIM_KEYS.has(key) || (key === "slot:stance" && word.family.kind === "content" && openAttitudeRoot(word.family.roots.join(""), word.ending));
+const leavesNoClaim = (frame: ScopeFrame): boolean => NO_CLAIM.some((own) => isMember(frame, own.family, own.member));
 
 /**
  * The members a carried frame sits under: a speaker attitude, an ordinary root on `/th/` (feelings.md#speaker-attitude),
@@ -62,16 +60,11 @@ const leavesNoClaim = ({ key, word }: ScopeFrame): boolean =>
  */
 const UNDER_OWN = membersWhere((m) => m.escapes?.includes("carried") ?? false);
 
-/** A feeling word: a sake word with its horizon moved mid-word and an urge (how-you-feel.md#feeling-word). Plain sake words are not. */
-function isFeelingWord(word: LexWord): boolean {
-  return word.family.kind === "x" && word.family.xFamily === "sake" && word.family.horizon !== undefined;
-}
-
-/** Whether a frame is a member: of its family, with one of its keys if it names any, and a feeling word if it is one. */
-function isMember(frame: ScopeFrame, family: FrameFamily, member: MemberProfile): boolean {
+/** Whether a frame is a member: of its family, with one of its keys if it names any, and with its tag if its word tells it. */
+export function isMember(frame: ScopeFrame, family: FrameFamily, member: MemberProfile): boolean {
   if (frame.family !== family) return false;
   if (member.keys && !member.keys.includes(frame.key)) return false;
-  return !member.feeling || isFeelingWord(frame.word);
+  return !member.word || frame.member === member.member;
 }
 
 /**

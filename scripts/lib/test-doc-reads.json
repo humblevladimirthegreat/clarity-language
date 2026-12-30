@@ -9763,8 +9763,12 @@
     "tracked": true
   },
   "src/parse/scope-profiles.test.ts": {
-    "hash": "06e480c8c579",
+    "hash": "56d670450637",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -9777,7 +9781,7 @@
     "tracked": true
   },
   "src/parse/scope.test.ts": {
-    "hash": "23c65b0f4451",
+    "hash": "f3a5b96a52b0",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

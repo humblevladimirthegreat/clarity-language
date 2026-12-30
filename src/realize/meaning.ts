@@ -91,6 +91,8 @@ export type MeaningFrame = {
   /** The claim details the restrictor covers: the same objects as in the claim's `details`. */
   occasions?: MeaningDetail[] | undefined;
   member?: string | undefined;
+  /** The member its word alone tells (`Frame.wordMember`), for the pair table; no comparison reads it. */
+  wordMember?: string | undefined;
   /** The label of the word a word on **-r** resumes, as the parser glosses the resume (`resumedLabel`); a gloss only, which no comparison reads. */
   resumes?: string | undefined;
   holderHost?: true | undefined;
@@ -320,6 +322,7 @@ export class Projector {
       details: opt(frame.details, (details) => this.details(details)),
       occasions: opt(frame.occasions, (details) => this.details(details)),
       member: frame.member,
+      wordMember: frame.wordMember,
       holderHost: frame.holderHost,
     }));
   }

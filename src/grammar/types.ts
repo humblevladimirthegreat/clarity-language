@@ -1206,19 +1206,16 @@ export type MemberEnglish = { set: SetName; member: string; form?: string; engli
 /** A member of a family that a row or a reader tells apart (today's `MemberProfile`). */
 export type MemberRow = {
   id: string;
-  /** The resolve stage's member tag, where pair rows match on it. */
+  /** The resolve stage's member tag, where pair rows match on it or `word` tells the member. */
   member?: FrameMember;
   /** The classification keys that are this member, where a reader matches on the key. */
   keys?: string[];
   /**
-   * The published roots whose word is this member, where the key takes any root: the attitudes about something still
-   * open (`theguyom`, feelings.md#speaker-attitude), on any ending but the one for the concrete sense.
+   * The words that are this member, where no key tells it from its family: a feeling word, a prescription, an attitude
+   * about something still open. The scope stage tries it on a frame's word and writes `member`, which such a member must
+   * state, on the frame (scope-profiles.ts `wordMember`); every reader takes the member from that tag.
    */
-  roots?: string[];
-  /** A feeling word: a sake word with its horizon moved mid-word (how-you-feel.md#feeling-word). */
-  feeling?: true;
-  /** The stance vowel that makes a sake word this member: `front`, the prescription (`thawethem`, ought-for-a-sake.md). */
-  stanceVowel?: VowelJob;
+  word?: Slot;
   /** What the member stays outside of because it stays the speaker's: a holder's view, a frame carried from an earlier statement. */
   escapes?: ("holder" | "carried")[];
   /**

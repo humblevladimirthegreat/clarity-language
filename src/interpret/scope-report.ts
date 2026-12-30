@@ -17,7 +17,7 @@ export type ReadingRecord = {
   /** The kind of nested reading, from the last path step: `member`, `dependent`, `island`, `quote`, `aside`. Absent at top level. */
   nested?: string;
   /**
-   * Each frame's family, `family/member` where the pair table tells a member apart (`pairMember`), and `@seam` after it
+   * Each frame's family, `family/member` where it has a member tag the pair table reads (`pairMember`), and `@seam` after it
    * on the frame the holder seam sits on (holder.md#naming-a-holder), in text order.
    */
   families: string[];
@@ -45,7 +45,7 @@ const NESTED: Record<string, string> = { m: "member", d: "dependent", i: "island
 /** The suffix on the frame the holder seam sits on, so `explainPair` sees the seam word. */
 const SEAM = "@seam";
 const family = (f: Frame, act?: "command"): string => {
-  const member = pairMember(f.family, f.member, f.values["stanceVowel"], act);
+  const member = pairMember(f.family, f.member ?? f.wordMember, act);
   return `${member ? `${f.family}/${member}` : f.family}${f.holderHost ? SEAM : ""}`;
 };
 /** The act a reading's frames name, where the pair table reads it. */
