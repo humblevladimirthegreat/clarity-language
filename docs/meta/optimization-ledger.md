@@ -14920,3 +14920,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: edit src/interpret/*.ts` or `phase-owner: edit src/interpret/*.ts`
 - **Status:** trial
 - **Runs:**
+
+### OPT-321 Say that claims nobody compared stop a scoped check too
+
+- **Tier:** unattended
+- **Applied:** 2026-12-30, `d2fee79e8`, `tips-from_rulings-hooks-and-places.md` #5 (sketch 1)
+- **Cause:** in `rulings-hooks-and-places` P2 the row check before the scoped check stopped rightly, since four claimed sentences waited for a reader (call 57), but the owner ran `verify -- --changed` alone all the same (call 61, 777 s, 166 test files); only its `grammar rows` job failed, on those four sentences, and the reader, started after it, took under a minute (high confidence)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `grammar-row-edit` warning: when the log lists claims or word groups to compare, start their reader and stamp them before any verify), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 12 critical-path minutes per run whose owner starts a scoped check on claims no reader has compared
+- **Watch:** phase owners whose row check stops on claims or word groups to compare: whether they start the reader and stamp them before the next `verify`, and whether a scoped check still fails on such claims alone
+- **Harm:** a reader started on claims that still change, so that they go to a reader again
+- **Probe:** `phase-owner: bash /grammar-rows -- [^;|]*--check[^;|]*&&[^;|]*verify/`
+- **Status:** trial
+- **Runs:**
