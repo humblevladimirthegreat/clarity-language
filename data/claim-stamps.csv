@@ -304,8 +304,8 @@ hook-compounds.md#hook-compounds,e49440f15535,agent,2026-12-25,The dictionary li
 hooked-joins.md#hooked-joins,cbd72b7ae0bf,agent,2026-12-27,A [SHARED](/list-structure#a-word-for-the-whole-list) `/ɡ/` 
 hooked-joins.md#hooked-joins-clause,69c04f682d1e,agent,2026-12-27,"You can tell the two apart by what follows `x`, which is a r"
 hooked-joins.md#hooked-joins-clause,7c5b2294886f,agent,2026-12-29,"To name it with a sentence (*never, in all the time since we"
+hooked-joins.md#hooked-joins-endings,369e2a4fad4c,agent,2026-12-30,"The join inside a hooked join is still a join, so it takes e"
 hooked-joins.md#hooked-joins-endings,a675574937dc,agent,2026-12-25,"Right after an extra-noun hook, it is that hook's landmark, "
-hooked-joins.md#hooked-joins-endings,a925ed1357df,agent,2026-12-27,"The join inside a hooked join is still a join, so it takes e"
 hooked-joins.md#hooked-joins-hooks,6de2f6c6b43e,agent,2026-12-30,"A free hook on `-m`, except `om` *used by*, is a [looser ver"
 hooked-joins.md#hooked-joins-hooks,f2ab492a4f76,agent,2026-12-30,An [abstract landmark](/extra-noun-hooks#abstract-landmarks)
 hooked-joins.md#hooked-joins-point-back,5b5797d013a0,agent,2026-12-29,"The landmark may be a free hook's landmark, any other hosted"
@@ -345,8 +345,8 @@ in-clause-hooks.md#hook-w,56cd766f1e40,agent,2026-12-25,A discourse hook (a hook
 in-clause-hooks.md#hook-w,95e0748fe46e,agent,2026-12-25,"A `/w/` word always describes the word *right after* it, and"
 in-clause-hooks.md#hook-w,c716031e1116,agent,2026-12-27,"To add detail to the hook itself (*hesitantly excepting*, *n"
 in-clause-hooks.md#in-clause,58c5312425a8,agent,2026-12-28,"The hook `ul`, with no role letter, always takes a B out of "
-in-clause-hooks.md#in-clause,6e69a29012c0,agent,2026-12-27,"These are the **same-role hooks**, and each follows the one "
-in-clause-hooks.md#parallel-chains,ebe228f660ec,agent,2026-12-27,"In Ageben, C never applies to B alone: here `ul zalazun` tak"
+in-clause-hooks.md#in-clause,d97eec0d1d0a,agent,2026-12-30,"These are the **same-role hooks**, and each follows the one "
+in-clause-hooks.md#parallel-chains,d64cdaeb1adb,agent,2026-12-30,"In Ageben, C never applies to B alone: here `ul zalazun` tak"
 intention.md#endings-how-much-of-the-plan-is-worked-out,cbc493c5018d,agent,2026-12-29,The ending on PLAN says how fully you have planned it: `-l` 
 intention.md#plan,1d31948137ba,agent,2026-12-28,"Except in a name, don't put the map root on `/h/`, as if *pl"
 intention.md#plan,31b7feadede3,agent,2026-12-27,"Take `thagom` out, and the same words report the walk as hap"
@@ -414,14 +414,15 @@ list-verbs.md#list-verbs,4c1a4d569b9b,agent,2026-12-27,"A list verb's stem is on
 list-verbs.md#list-verbs,629f96823fa9,agent,2026-12-27,"List verbs are ordinary content verbs, with one difference: "
 list-verbs.md#list-verbs,a717f3b67ff8,agent,2026-12-27,"Ageben makes each of these moves a verb: first letter `v`, t"
 list-verbs.md#list-verbs,d8adfa6dbe8a,agent,2026-12-29,After `ven` the peanuts are the only pick.
+locative-relations.md#locative-relations,46a8e7b6ed6a,agent,2026-12-30,A join (`bal`) or a [plural](/plurality) fills that landmark
 locative-relations.md#locative-relations,508ffe444d9b,agent,2026-12-28,An adjective in the list goes right after the landmark it de
 locative-relations.md#locative-relations,89efec1166ac,agent,2026-12-28,Only an adjective such as `gelazem` goes on a later landmark
 locative-relations.md#locative-relations,8da86260f581,agent,2026-12-30,"A hook and a relation root take their landmark the same way,"
 locative-relations.md#locative-relations,934ee890eb7e,agent,2026-12-27,Each of the three roots has an `/h/` form for the verb and a
 locative-relations.md#locative-relations,98296aa81cc7,agent,2026-12-29,"A tag in `bl-` is a landmark of its own, so it can stand any"
-locative-relations.md#locative-relations,ac63656fc408,agent,2026-12-27,A join (`bal`) or a [plural](/plurality) fills that landmark
 locative-relations.md#locative-relations,c436bbbf41a8,agent,2026-12-30,"After the list's join word, a tag without `bl-` names the la"
 locative-relations.md#locative-relations,d44e636b43b9,agent,2026-12-25,"Like any [adverb](/clause#adverbs-h), it may go anywhere in "
+locative-relations.md#locative-relations,e2a5bb5a1d42,agent,2026-12-30,Everything in `bl-` after the relation word counts as one la
 locative-relations.md#locative-relations,e9dbfe95b489,agent,2026-12-29,A [tag](/tag-pronouns#naming-with-a-tag) without `bl-` names
 locative-relations.md#locative-relations,fc48e2d2a158,agent,2026-12-28,"A join with no items before it is the whole landmark, so it "
 locative-relations.md#path-and-far-side,67dfe5aa7dda,agent,2026-12-25,"Each is a relation root too, and takes one landmark in a `bl"
@@ -696,7 +697,7 @@ sakes.md#word-shape,8652590dfe81,agent,2026-12-27,"Every sake word has the same 
 sakes.md#word-shape,fcacd05f2b87,agent,2026-12-25,Every sake root works the same way on `/th/`:
 same-role-words.md#same-role-like,33ad57fef324,agent,2026-12-28,"`ewel` has no role letter, and the phrase after it keeps A's"
 same-role-words.md#same-role-like,344bca42124b,agent,2026-12-27,[`hewel`](/relations#like-nothing-else) has the same `-l` an
-same-role-words.md#same-role-words,003c8c9e1481,agent,2026-12-27,"In a chain `A WORD₁ B WORD₂ C`, each later word still relate"
+same-role-words.md#same-role-words,1206817b1d4b,agent,2026-12-30,"In a chain `A WORD₁ B WORD₂ C`, each later word still relate"
 same-role-words.md#same-role-words,9abe2a7c43c4,agent,2026-12-29,"Whatever the sentence says of that shared part, it says of e"
 scope-islands.md#clause-groups,fa67b3687538,agent,2026-12-27,"Here `xel` joins only the two clauses inside the braces, and"
 scope-islands.md#scope-islands,392be69d0d6b,agent,2026-12-27,"Here only *not small* is grouped, so `gul` denies *small* al"
