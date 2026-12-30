@@ -5,6 +5,7 @@
 import { built, frontParts, memberParts } from "../forms/built.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { termEntry } from "./entries.js";
+import type { ListStyle } from "./lists.js";
 import { Unrealized } from "./gaps.js";
 import type { MeaningTerm } from "./meaning.js";
 import { unit, withPlural, adjectives, cited } from "./terms.js";
@@ -30,9 +31,9 @@ export function pronounWordLeaf(pos: LeafFront, job: string, tables: ClassifyTab
  * A discourse special (`speaker`, `listener`, `we`): its pronoun word, then its adjectives; a citation is bare (`uwen.`,
  * `speaker`). Soft *we*, hedging the shared act, is the `softWe` pronoun (`zayam`, collectives.md#addressing-several-people).
  */
-function specialRoleWord(term: Extract<MeaningTerm, { kind: "speaker" | "listener" | "we" }>, pos: ClaimRole, _ending: Ending | undefined, tables: ClassifyTables): string {
+function specialRoleWord(term: Extract<MeaningTerm, { kind: "speaker" | "listener" | "we" }>, pos: ClaimRole, _ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {
   const job = term.kind === "we" && term.values?.["hedge"] === "share" ? "softWe" : SPECIAL_JOB[term.kind];
-  return unit([cited(withPlural(pronounWordLeaf(pos, job, tables), term.values), term.values), ...adjectives(term.details, tables)]);
+  return unit([cited(withPlural(pronounWordLeaf(pos, job, tables), term.values), term.values), ...adjectives(term.details, tables, false, style)]);
 }
 
 export const SPECIAL_TERMS = termEntry(["speaker", "listener", "we"], specialRoleWord);

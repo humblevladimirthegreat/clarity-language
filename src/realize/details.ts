@@ -212,7 +212,7 @@ export function zoneGloss(frame: MeaningFrame, tables: ClassifyTables, writers: 
   const hook = unit([...frameDegrees(frame, tables), ...(frame.inner ?? []).filter(restricts).map((held) => restrictorOnHook(held, tables)), label]);
   const [only] = inner;
   // A say word writes its own party or hosted word, as it does in the unit list (`uom hwuvum blalazun`).
-  if (inner.length === 1 && only!.family === "say") return `[${hook} | ${sayGloss(only!, tables)}]`;
+  if (inner.length === 1 && only!.family === "say") return `[${hook} | ${sayGloss(only!, tables, writers.style)}]`;
   return `[${[hook, ...inner.map((stance) => zoneStance(stance, tables, writers))].join(" | ")}]`;
 }
 

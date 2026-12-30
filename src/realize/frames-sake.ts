@@ -13,6 +13,7 @@ import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { frameDegrees, gradedWord, ungraded } from "./frame-degrees.js";
 import { landmarkOf, plainWord, unit } from "./terms.js";
 import { Unrealized } from "./gaps.js";
+import type { ListStyle } from "./lists.js";
 import { ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
 import { frontText, frontLeaf } from "../forms/leaf-front.js";
@@ -55,10 +56,10 @@ export function isSakeWord(frame: MeaningFrame): boolean {
  * horizon letter, urge vowels and duration ending) is only a key the gloss is read off; a stake holder or an urge's
  * landmark is its `bl-` word right after it.
  */
-export function sakeWordGloss(frame: MeaningFrame, tables: ClassifyTables): string {
+export function sakeWordGloss(frame: MeaningFrame, tables: ClassifyTables, style: ListStyle): string {
   const word = gradedWord(frame, sakeWordAlone(frame, tables), tables);
   const bl = frame.party ?? frame.hosted;
-  return bl ? unit([word, landmarkOf(bl, tables)]) : word;
+  return bl ? unit([word, landmarkOf(bl, tables, style)]) : word;
 }
 
 /**
@@ -80,14 +81,14 @@ export function sakeWordAlone(frame: MeaningFrame, tables: ClassifyTables): stri
  * you relative to someone (how-you-feel.md#urge-landmark: `zonal gawethumem blalazun`) has that landmark on the
  * adjective, not on its frame, and it is the `bl-` word right after it.
  */
-export function sakeAdjective(detail: MeaningDetail, tables: ClassifyTables): string {
+export function sakeAdjective(detail: MeaningDetail, tables: ClassifyTables, style: ListStyle): string {
   const [frame, ...more] = detail.frames ?? [];
   const plain = !detail.content && !detail.details?.length && !detail.values["plural"];
   const landmark = detail.hosted && frame && !frame.party && !frame.hosted && !sakeTakesParty(frame) ? detail.hosted : undefined;
   if (!frame || more.length || !plain || (detail.hosted && !landmark) || frame.values["pos"] !== ROLE.adjective || !isSakeWord(frame))
     throw new Unrealized("noRule", `a ${detail.key} word with more than its sake frame`);
-  const word = sakeWordGloss(frame, tables);
-  return landmark ? unit([word, landmarkOf(landmark, tables)]) : word;
+  const word = sakeWordGloss(frame, tables, style);
+  return landmark ? unit([word, landmarkOf(landmark, tables, style)]) : word;
 }
 
 /**
@@ -96,7 +97,7 @@ export function sakeAdjective(detail: MeaningDetail, tables: ClassifyTables): st
  * "before a `/w/` feeling word it grades the feeling", the reader's `modifier`), and whose stake as the `bl-` word
  * after them (feelings.md#whose-stake).
  */
-export function stimulusAdjective(detail: MeaningDetail, tables: ClassifyTables): string {
+export function stimulusAdjective(detail: MeaningDetail, tables: ClassifyTables, style: ListStyle): string {
   const [own, ...feelings] = detail.frames ?? [];
   const gloss = detail.values["gloss"];
   const plain = !detail.content && !detail.hosted && !detail.values["plural"];
@@ -111,5 +112,5 @@ export function stimulusAdjective(detail: MeaningDetail, tables: ClassifyTables)
     return plainWord(d, ROLE.nextDescriber, d.values["root"], tables);
   });
   const word = unit([...degrees, ...words, frontLeaf(ROLE.adjective, gloss)]);
-  return own.party ? unit([word, landmarkOf(own.party, tables)]) : word;
+  return own.party ? unit([word, landmarkOf(own.party, tables, style)]) : word;
 }

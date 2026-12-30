@@ -37,6 +37,19 @@ describe("realizer: a cite read back", () => {
     const texts = ["zahelan d[onuren alazun] vozuyel.", "zalazun d[odoze] varuyol.", "zazozon d[azozon th(hugowul |] vezuyol."];
     assert.deepEqual(texts.flatMap(written), texts);
   });
+  it("writes a cite that is a list's item, in a role, on a verb or a landmark, before any join (joins.md#right-close)", () => {
+    const texts = [
+      "zazozon d[?azozon] der vezuyol.",
+      "zazozon d[azozon] d[alazun] der vezuyol.",
+      "zazozon d[azozon] d[alazun] dal vezuyol.",
+      "zazozon dodozel d[azozon] der vezuyol.",
+      // The noun after a cite is on its own ending, not on the one the list's new-member frame has from the cite.
+      "zazozon d[azozon] dodozem der vezuyol.",
+      "zazozon v[vezohul] ver.",
+      "zazozon vezuyol al bl[azozon] ber.",
+    ];
+    assert.deepEqual(texts.flatMap(written), texts);
+  });
   it("writes a sentence that is one bracketed unit as its inside, under the cite's bracket", () => {
     assert.equal(citeGloss(ROLE.object, [reading("x")], () => "[in | bl-bank]"), "d-CITE[in | bl-bank]");
     assert.deepEqual(written("zazozon d[al blabahal] vezuyol."), ["zazozon d[al blabahal] vezuyol."]);

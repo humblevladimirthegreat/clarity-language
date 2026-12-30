@@ -62,6 +62,18 @@ describe("realizer: a lone noun and its /ɡ/ predicate", () => {
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
+  it("writes a tag on an item of the list another word hosts: a /ɡ/ word, a hook on a noun, a likeness, a hinge, a stance word (tag-pronouns.md#naming-with-a-tag)", () => {
+    const texts = [
+      "zohel gedam blurahal bwol blurahal bwel bal.",
+      "zohel gedam blurahal blurahal bwel bal.",
+      "zohel gedam blurahal bwol blurahal bwel bal vowurol.",
+      "zodozel gorel blogozel bwol blohahal bal.",
+      "zodozel om blahelan bwol blalazun bal vowurol.",
+      "zazozon hewem blodozel bwol blogozel bal vowurol.",
+      "zazozon vowurol thahum blodozel bwol blogozel bal.",
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
+  });
   it("writes a fraction predicate right after the subject, before a verb, and after a plain count predicate (measures-and-percent.md#fractions)", () => {
     const texts = ["zodozelx gragel oel grazal grugel vehohel.", "zodozelx gragel oel grazal grabal grugel.", "zodozel grabal grugel vehohel."];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);

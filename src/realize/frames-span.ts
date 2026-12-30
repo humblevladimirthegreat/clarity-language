@@ -7,6 +7,7 @@ import type { MeaningFrame } from "./meaning.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
 import { frameEntry } from "./entries.js";
+import { placedTerms } from "./frames-binder.js";
 import { markCite } from "./terms-quote.js";
 import { payloadGloss } from "./terms-literal.js";
 import { wordsAt } from "./frames-occasion.js";
@@ -16,8 +17,8 @@ import { ROLE } from "../grammar/jobs.generated.js";
 const missing = (detail: string): Unrealized => new Unrealized("missingValue", detail);
 
 /**
- * The `quote` family's frame realizer (frames.ts): a cite in a role of the claim, its verb or a detail's landmark is
- * written by its term (terms-quote.ts), which it hands the span's marks; a loan word on `/h/` (spans.md#pos) is its payload; any other
+ * The `quote` family's frame realizer (frames.ts): a cite in a role of the claim, its verb, a landmark or a list of
+ * these is written by its term (terms-quote.ts), which it hands the span's marks; a loan word on `/h/` (spans.md#pos) is its payload; any other
  * span whose words the view does not hold is a gap.
  */
 export function quoteFrame(frame: MeaningFrame, _index: number, slots: FrameSlots): boolean {
@@ -31,9 +32,9 @@ export function quoteFrame(frame: MeaningFrame, _index: number, slots: FrameSlot
   }
   if (hosted.kind !== "quote" || frame.party || frame.inner?.length || frame.details?.length) return false;
   // A cite in the verb slot (spans.md#pos: `v[vezohul]`) is written by the verb word (terms.ts `verbWord`); one a hook or
-  // relation hosts as its `bl-` word (`hewem bl[zalazun vezuvel]`) by its detail (details-likeness.ts).
-  const { claim } = slots.view;
-  if (claim.verb !== hosted && !Object.values(claim.roles).includes(hosted) && !claim.details.some((detail) => detail.hosted === hosted)) return false;
+  // relation hosts as its `bl-` word (`hewem bl[zalazun vezuvel]`) by its detail (details-likeness.ts); one that is a
+  // list's item (joins.md#right-close: `d[azozon] d[alazun] dal`) by its list (lists.ts), in any of these places.
+  if (!placedTerms(slots.view).cites.has(hosted)) return false;
   markCite(hosted, frame.values);
   return true;
 }
