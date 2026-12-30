@@ -14969,7 +14969,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another scoped check of over 5 minutes on a phase's last cluster, right before its full `verify`
 - **Runs:**
   - solver-follow-ups-2026-12-29 2026-12-30: not exercised, trigger not met: P1's scoped check of 440 s was on C1, with C2 still to come
-  - rulings-hooks-and-places 2026-12-30: promote, trigger met: P2's scoped check of 777 s (call 61, 166 test files) was on C1, the only cluster the phase built, and the full `verify` (call 83, 371 s) was the next check; the owner still meant to build C2 when it started the check, and it piped the check to `tail`, which would have hidden a line printed before the tests
+  - rulings-hooks-and-places 2026-12-30: promote, trigger met: P2's scoped check of 777 s (call 61, 166 test files) was on C1, the only cluster the phase built, and the full `verify` (call 83, 371 s) was the next check; the owner still meant to build C2 when it started the check, and it piped the check to `tail`, which would have hidden a line printed before the tests; not applied, stays deferred: the sketch's confidence is low, under the envelope's medium, and a line printed by `scripts/verify.ts` is none of the envelope's kinds
 
 ### OPT-318 Put the page sentences a cluster must quote in the handoff
 
