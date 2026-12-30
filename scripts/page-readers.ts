@@ -33,6 +33,7 @@ import { loadSoundNames, SOUND_NAME_FILE } from "../src/sound-names.js";
 import { FAMILY_TERMS } from "../src/interpret/inspect-notes.js";
 import { HARMLESS_WORDS } from "../src/interpret/word-test-lists.js";
 import { LAW_EXCEPTIONS } from "../src/solver-laws/lists.js";
+import { REACH_CITES } from "../src/truth-check/reach.js";
 import { CONSTRUCTIONS, REJECTIONS } from "../src/grammar/registry.js";
 import { FRAME_KEYS, PAIR_ROWS } from "../src/parse/scope.js";
 import { boundaryCells } from "../src/parse/boundaries.js";
@@ -87,6 +88,7 @@ const REGISTRIES: readonly Registry[] = [
   { name: "grammar-rows", kind: "section", singular: "grammar row cite (src/grammar/)", plural: "grammar row cites (src/grammar/)" },
   { name: "harmless-words", kind: "section", singular: "word test quote (word-test-lists.ts)", plural: "word test quotes (word-test-lists.ts)" },
   { name: "law-exceptions", kind: "section", singular: "solver law quote (solver-laws/lists.ts)", plural: "solver law quotes (solver-laws/lists.ts)" },
+  { name: "truth-reach", kind: "section", singular: "truth check reach quote (truth-check/reach.ts)", plural: "truth check reach quotes (truth-check/reach.ts)" },
   { name: "cues", kind: "page", singular: "cue (claritish-triggers.csv)", plural: "cues (claritish-triggers.csv)" },
   { name: "flows", kind: "page", singular: "flow (claritish-flows.json)", plural: "flows (claritish-flows.json)" },
   { name: "cheat-sheet", kind: "page", singular: "cheat-sheet row", plural: "cheat-sheet rows" },
@@ -106,6 +108,7 @@ const READ_FILES = new Set([
   "src/interpret/inspect-notes.ts",
   "src/interpret/word-test-lists.ts",
   "src/solver-laws/lists.ts",
+  "src/truth-check/reach.ts",
   ...GRAMMAR_FILES.map((f) => f.file),
   "src/grammar/joins/arity.ts",
   // Not a registry: it reads the pages that grammar-row cites name, to check each quote (src/grammar/check.ts).
@@ -345,6 +348,7 @@ function registryRefs(): RegistryRef[] {
   }
   for (const { why, quotes } of HARMLESS_WORDS) for (const { anchor } of quotes) refs.push(anchorRef("harmless-words", anchor, `word-test-lists.ts ${why}`));
   for (const { why, quotes } of LAW_EXCEPTIONS) for (const { anchor } of quotes) refs.push(anchorRef("law-exceptions", anchor, `solver-laws/lists.ts ${why}`));
+  for (const { anchor } of REACH_CITES) refs.push(anchorRef("truth-reach", anchor, "truth-check/reach.ts"));
   // A grammar file's rows cite the sections they rest on (src/grammar/check.ts reads the same cites), and so do cells of the join grid.
   for (const file of [...GRAMMAR_FILES, { file: "src/grammar/joins/arity.ts", cells: JOIN_ARITY }]) {
     for (const cite of citesIn(file)) {

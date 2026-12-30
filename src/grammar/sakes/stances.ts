@@ -135,7 +135,7 @@ export const grammar = {
         },
       },
       truth: [
-        { says: "{A} {P} hual thawethom.", truth: { all: [{ does: "P", who: "A" }, { fact: "usual", claim: { does: "P", who: "A" } }] }, cite: { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "Before the motive word, `hual` is about the act as well as the reason: `zuwen vezuyol hual thawethom.` is *I always talk, to feel connected*." } },
+        { says: "{A} {P} hual thawethom.", truth: { all: [{ every: "W", of: "times", holds: { does: "P", who: "A", when: "W" } }, { fact: "usual", claim: { does: "P", who: "A" } }] }, cite: { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "Before the motive word, `hual` is about the act as well as the reason: `zuwen vezuyol hual thawethom.` is *I always talk, to feel connected*." } },
         { says: "{A} {P} thawethom hual.", truth: { does: "P", who: "A" }, cite: { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "To say this is the usual reason, add `hual` *always* after the motive word (`…thom` plus `hual`)." } },
       ],
       status: "allowed",
