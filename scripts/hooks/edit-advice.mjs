@@ -216,6 +216,16 @@ export const WARNINGS = [
       "and read both logs before the full `verify`.",
   },
   {
+    id: "claims-typecheck",
+    command: (command) => {
+      const runs = commandsIn(command).map(npmCall);
+      return runs.some((r) => r?.script === "typecheck") && runs.some((r) => r?.script === "claims" && r.args.some((a) => /^--only(?:=|$)/.test(a)));
+    },
+    text:
+      "claims-typecheck: while the claims still change, run `npm run claims -- --only PAGE#ID…` alone each round: it names a group or a fill that " +
+      "does not exist, in seconds, where a type check can take 40 s. Run `npm run -s typecheck` once, before the cluster's commit.",
+  },
+  {
     id: "grammar-sets",
     applies: (path) => path === "src/closed-roots.ts",
     text:

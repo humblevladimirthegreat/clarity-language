@@ -478,6 +478,31 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(text, /an `Explore` call with a `model` and `effort: low`/);
   });
 
+  it("warns once a call that runs the type check beside a round of named claims to leave it for the commit", () => {
+    const key = "warning:claims-typecheck";
+    const warned = (command: string, delivered = new Set<string>()): boolean => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys.includes(key) : false;
+    };
+    // A round of `claims-follow-ups-2026-12-29` P1.
+    const command =
+      "python3 tmp/scratch/cfu/edit.py tmp/scratch/cfu/c1.spec && npm run -s typecheck 2>&1 | cut -c1-400 | head -6; " +
+      'S="hooks.md#extra-noun in-clause-hooks.md#hook-resume hooked-joins.md#hooked-joins-hooks scope-islands.md#scope-islands clause.md#extra-nouns ' +
+      'for-a-sake.md#attachment-sites topic.md#topic"; npm run -s claims -- --only ${=S} 2>&1 | cut -c1-900 | tail -30;  ' +
+      "npm run -s claims -- --solver --only ${=S} 2>&1 | cut -c1-1500 | tail -30";
+    assert.ok(warned(command));
+    assert.ok(!warned(command, new Set([key])));
+    for (const other of [
+      "npm run -s typecheck",
+      "npm run -s claims -- --only topic.md#topic",
+      "npm run -s typecheck && npm run claims > tmp/scratch/claims.log 2>&1",
+      "echo 'npm run -s typecheck'; npm run -s claims -- --only topic.md#topic",
+    ])
+      assert.ok(!warned(other), other);
+    const { text } = WARNINGS.find((rule: { id: string }) => rule.id === "claims-typecheck");
+    assert.match(text, /Run `npm run -s typecheck` once, before the cluster's commit/);
+  });
+
   it("warns once a search of a grammar page for an `id=` anchor to print the section with `outline -- --prose`", () => {
     const key = "warning:grammar-anchor";
     const warned = (command: string, delivered = new Set<string>()): boolean => {
