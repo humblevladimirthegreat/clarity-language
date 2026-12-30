@@ -406,7 +406,7 @@ With an `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} before the `x`{
 #### A longer count of parts {#longer-part-count}
 <!-- Agent summary: Example of the prefix rule: any free number body may stand before `x`{data-form=form.wordMark.compoundSeam}, however many digits; for a count the word = the kind with that many parts, not a count of things. Several digits: `+12xROOT` = `ra`{data-form=form.numberMarker.plus} + `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two} (`zrabadoxezuyol` a twelve-part dialogue). Decimal point `ye`{data-form=form.numberWord.decimalPoint} after the digits to its left: `+2.5xROOT` (`zradoyezaxonom` a story in two and a half parts). A thousand or more: may take groups as a free number may, `the`{data-form=form.numberWord.groupSeparator} where English writes the comma, in a count each group after the first three digits: `+3,000xROOT` (`zragethemomomoxobeval` a 3,000-piece puzzle). On a rank a comma opens a place within a place, as on a free rank, so a thousandth is one run of digits: `#1000xROOT` (`drobamomomoxobeval` a thousandth puzzle). Always spelled out. Pair: `zazozon dezuyolx grabadol vayebel.` twelve dialogues / `zazozon drabadoxezuyol vayebel.` a twelve-part dialogue. Minus = still the privative, with several digits, a decimal or groups: `-12xROOT` (`zazozon drubadoxezuyol vayebel.` a dialogue without a twelve-part structure); free `-12` after a noun is a fraction. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #longer-part-count | rows eb66d2758d25 | prose c60c35cb8209 | confirmed by agent 2026-12-30, prose changed
+stamp: #longer-part-count | rows eb66d2758d25 | prose a204d3ad92e4 | confirmed by agent 2026-12-30, prose changed
 rows: 5 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsLong | word | allowed
   slot: family x body(markers ra, digits 2.., tails none)
@@ -464,7 +464,7 @@ A decimal point in the body is `ye`{data-form=form.numberWord.decimalPoint} afte
 >
 > "Alazun writes a story in two and a half parts."
 
-A body of a thousand or more may be said in groups, as a free number may, with `the`{data-form=form.numberWord.groupSeparator} where English writes the comma. In a count, each group after the first has three digits. This is the [group separator](/digitless-exponents#group-separator) of a free number. So `+3,000` is `ra`{data-form=form.numberMarker.plus} `ge`{data-form=form.digit.three}, then `the`{data-form=form.numberWord.groupSeparator}, then `mo`{data-form=form.digit.zero} `mo`{data-form=form.digit.zero} `mo`{data-form=form.digit.zero}:
+A body of a thousand or more may be said in groups, as a free number may, with `the`{data-form=form.numberWord.groupSeparator} where English writes the comma. In a count, the first group has at most three digits, and each group after it has three. This is the [group separator](/digitless-exponents#group-separator) of a free number. So `+3,000` is `ra`{data-form=form.numberMarker.plus} `ge`{data-form=form.digit.three}, then `the`{data-form=form.numberWord.groupSeparator}, then `mo`{data-form=form.digit.zero} `mo`{data-form=form.digit.zero} `mo`{data-form=form.digit.zero}:
 
 > `zalazun dragethemomomoxobeval vayebel.`
 >
