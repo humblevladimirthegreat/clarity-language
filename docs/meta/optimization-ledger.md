@@ -13988,3 +13988,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /page-readers -- --write/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-308 Run the parser's whole claims in the background
+
+- **Tier:** unattended
+- **Applied:** 2026-12-30, `3191f6054`, `tips-from_rulings-numbers-and-spans.md` #4 (sketch 4)
+- **Cause:** the `parser-with-grammar` warning asked for the parser's whole `npm run claims` without saying to run it in the background, as it does of the solver's: in `rulings-numbers-and-spans` P1 waited on it twice (call 39, 183 s of a 6.8-minute call, and call 64, 127 s), about 5 critical-path minutes (high confidence on the cause, medium on the amount)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `parser-with-grammar` warning: the parser's whole claims to a log, in a call of its own with `run_in_background`, started before the next cluster's work and read before the first scoped check), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 3 to 5 critical-path minutes per run that changes what the parser refuses or accepts
+- **Watch:** phase owners that run the whole `npm run claims` after a parser change: whether it runs in the background beside the next work, and whether its log is read before the first scoped check
+- **Harm:** a scoped check or a commit that goes ahead with the claims' log unread and then fails on a claim, or a background run on code that the next cluster's edits change under it, so that it runs again
+- **Probe:** `phase-owner: bash /npm run (?:-s )?claims(?: -- --solver)? *(?:>|2>|\||;|$)/`
+- **Status:** trial
+- **Runs:**
