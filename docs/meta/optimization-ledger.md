@@ -356,10 +356,10 @@ Notified is none until the first notice.
 
 ### prototype-run-over-all-cases
 
-- **Cause:** an owner runs a prototype script over every case while the script still has mistakes, though `phase-owner.md` says to run a one-off script on a few cases first; in `solver-laws` P1 calls 24, 26 and 27 took about 2.6, 2.9 and 10.4 minutes, and the owner changed the script after each of the first two, where a run on every tenth case would probably have shown what to change (medium confidence)
-- **Estimate:** about 5 critical-path minutes per run that prototypes a check over many cases, 1 retro, about 5 critical-path minutes in total
+- **Cause:** an owner runs a prototype script over every case while the script still has mistakes, though `phase-owner.md` says to run a one-off script on a few cases first; in `solver-laws` P1 calls 24, 26 and 27 took about 2.6, 2.9 and 10.4 minutes, and the owner changed the script after each of the first two, where a run on every tenth case would probably have shown what to change (medium confidence); in `checks-follow-ups-2026-12-29` P1 call 51 a comparison script traced 2,599 doc templates before it was timed on a few, and ran into its 550 s limit with nothing printed; a sample then took 97 s for 65 templates (call 52), and comparing the filler lists instead covered every template in 2 s (call 55) (high confidence on the times)
+- **Estimate:** about 5 critical-path minutes per run that prototypes a check over many cases, 2 retros, about 10 critical-path minutes in total (solver-laws 5, checks-follow-ups-2026-12-29 5)
 - **Fix size:** unknown, no fix found: the rule is already in `phase-owner.md` and was missed, so another sentence would not help (low confidence on any fix)
-- **Source:** `tips-from_solver-laws.md`
+- **Source:** `tips-from_solver-laws.md`, `tips-from_checks-follow-ups-2026-12-29.md`
 - **Notified:** none
 - **Status:** open
 
