@@ -73,3 +73,9 @@ describe("a verb's `-x` is one shared act (collectives.md#verbs-v)", () => {
     assert.equal(await clashed("zazozon vozuyel vul. zazozon vozuyelx."), true);
   });
 });
+
+describe("a closed list of describing words leaves other qualities open (joins.md#join-endings)", () => {
+  it("*big and sleepy* rules out neither a kind nor a quality", async () => {
+    await check("zazozon gelazem guzemel gal.", { "zazozon guzemel.": "yes", "zazozon godozel.": "unknown", "zazozon gerulol.": "unknown" });
+  });
+});
