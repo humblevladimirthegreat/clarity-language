@@ -18,7 +18,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #property-is-adj: 1 rejection, 16 grammar row cites (src/grammar/)
+- #property-is-adj: 2 rejections, 25 grammar row cites (src/grammar/)
 - #classification: 15 grammar row cites (src/grammar/)
 - #in-progress: 13 grammar row cites (src/grammar/)
 - #existence: 1 construction home, 1 rejection, 1 interpreter class, 34 grammar row cites (src/grammar/)
@@ -35,19 +35,30 @@ English *is* does two jobs that look alike. You can say someone is a kind or rol
 
 ### Property (*is ADJ*)
 <a id="classification-property"></a>
-<!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* needs a join word after the two (lists, later). A `/ɡ/` word right after the verb has no reading (no *left tired*), since `/ɡ/` binds left, to a noun (clause.md#role-letters): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`gazabanam` = Japanese). -->
+<!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* needs a join word after the two (lists, later). A `/ɡ/` word right after the verb has no reading (no *left tired*), since `/ɡ/` binds left, to a noun (clause.md#role-letters): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). In a sentence with a verb, no `/ɡ/` word right after an `/h/` word either, on either side of the verb: put it right after its noun (`zazozon guzemel hadurom vowurol.`) or in its own sentence. Belonging to a country or tradition = `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`gazabanam` = Japanese). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #property-is-adj | rows ac2739fc9e71 | prose 3ba88a8299e0 | first stamp by agent 2026-12-12
-rows: 1 (src/grammar/predication/core.ts)
+stamp: #property-is-adj | rows 659c50a02357 | prose 2773d06fd410 | confirmed by agent 2026-12-30, prose unchanged
+rows: 2 (src/grammar/predication/core.ts)
 row predicateAfterVerb | partner | closed | rejects predicateAfterVerb
-  slot: unit predicate !hosts
-  partner: after unit np [required, adjacent]
+  slot: unit predicate ; unit adjectiveCoord
+  partner: after unit np -rl|rm|rn|rth [required, adjacent]
   at: afterVerb (skip hook job resume)
   decision: D-33
-  advice: Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`.
+  advice: To describe the noun after it, use `gl-` (`zazozon vayebel glonumul dodozel.`). Say a state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`; a side word that places the act goes on `/h/` (`habuhol blodozel`).
+  also cites: stand-in-roles.md#sentence-as-subject
   accept: zalazun gadamul. zalazur vudurul.
   teach: zalazun gadamul. zalazur vudurul.
   reject: zalazun vudurul gadamul.
+row predicateSetOff | partner | closed | rejects predicateSetOff
+  slot: unit predicate ; unit adjectiveCoord
+  partner: after unit np -rl|rm|rn|rth [required, adjacent]
+  at: afterFreeWord
+  decision: D-33
+  advice: Put it right after its noun (`zazozon guzemel hadurom vowurol.`), or say it in a second sentence (`zazozon guzemel. zazozor hadurom vowurol.`).
+  also cites: in-clause-hooks.md#hook-resume
+  accept: zazozon guzemel hadurom vowurol.
+  teach: zazozon guzemel hadurom vowurol.
+  reject: zazozon huzugom guzemel vowurol.
 -->
 
 To say someone *is* a quality (*Azozon is challenging*), say the noun and then the quality on `/ɡ/`. It's the pair you already write for *a blue dog*, and you add nothing to it: there's no verb and no separate *is*. The `/ɡ/` word is the piece English would put after *is*.
@@ -76,13 +87,21 @@ The same holds when a noun has two `/ɡ/` words and a period. Only the last one 
 
 Here *angry* only says which dog you mean. To say that a dog is both angry and big, the two words need a join word after them, which comes with lists later.
 
-English can also put the quality after the verb, as in *Alazun left tired*. In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`. A `/ɡ/` word binds left, to a noun ([attachment](clause.md#role-letters)), and a verb isn't a noun. Give the state its own sentence instead:
+English can also put the quality after the verb, as in *Alazun left tired*. In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`. A `/ɡ/` word binds left, to a noun ([attachment](clause.md#role-letters)), and a verb isn't a noun. A noun after the `/ɡ/` word changes nothing: *sees an angry dog* is `vayebel dodozel gonumul`, with the quality after its noun. Give the state its own sentence instead:
 
 > `zalazun gadamul. zalazur vudurul.`
 >
 > z-Alazun | g-tired . z-←Alazun | v-departure
 >
 > "Alazun is tired. Alazun leaves."
+
+In a sentence with a verb, an `/h/` word cuts a `/ɡ/` word off from its noun, on either side of the verb. So `guzemel` can't come right after `hadurom` in `zazozon hadurom vowurol`. Put it right after its noun, or give it its own sentence:
+
+> `zazozon guzemel hadurom vowurol.`
+>
+> [z-Azozon | g-sleepy] | h-haste | v-walk
+>
+> "Sleepy Azozon walks hastily."
 
 To say someone belongs to a country or tradition (*Japanese*), use the `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} ending.
 

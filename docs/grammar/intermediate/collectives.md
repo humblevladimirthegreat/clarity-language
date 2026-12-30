@@ -262,7 +262,7 @@ In the gloss line, *lock-and-key* is the meaning of `ewul`, the `-l`{data-form=p
 <a id="collective"></a>
 <!-- Agent summary: `-x`{data-form=form.pluralMark.plural} on an adjective, after its ending = collective: the property holds of the noun's group as one unit, so a pile can be heavy when no single box is. No `-x`{data-form=form.pluralMark.plural} → open whether it holds of each member or of the whole pile (`zavonalx garolem.` vs `zavonalx garolemx.`). After nouns joined into a list with `a`{data-form=parser.JOIN_SERIES.and}: one plain `/ɡ/` word applies to each member; with `-x`{data-form=form.pluralMark.plural} it applies to the list as one unit (`zavonal zuwal zal garolem.` vs `zavonal zuwal zal garolemx.`). `gorelx` likewise: the group as one unit is the one the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word names (`zalazun zazozon zal gorelx blagayulx.` = Alazun and Azozon together are the guards). `zuvayal gagalam` = the family is vast, group-level size with no `-x`{data-form=form.pluralMark.plural}. `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} on `/ɡ/` resumes a prior collective adjective. *Red books* → `-x`{data-form=form.pluralMark.plural} on the noun, the color plain (`zanalx gerulol.`); a character trait → plain `/ɡ/` + `hual`, no `-x`{data-form=form.pluralMark.plural} (`zazozon gugowul hual.` = Azozon is always quiet). Who is in the set = `-x`{data-form=form.pluralMark.plural} on the noun. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjectives-g | rows b8846e7f58da | prose 8beb2ef38314 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #adjectives-g | rows 71c602af4bd9 | prose 8beb2ef38314 | confirmed by agent 2026-12-30, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 row shared.collective | partner | allowed
   slot: g
@@ -271,7 +271,7 @@ row shared.collective | partner | allowed
   reads: link | key shared:collective
   prefer: slot afterHost
   predicate: classifySharedRole (kept as code)
-  solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
+  solve: fn Translator.asOne | heads isa(ls(Id, z), joint(K)) over one
   also cites: collectives.md#intermediate-pick-one
   accept: zavonal zuwal zal garolemx.
   teach: zavonal zuwal zal garolemx. ; zadorol zehorol zal garolemx.

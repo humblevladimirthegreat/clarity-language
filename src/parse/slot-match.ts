@@ -345,11 +345,18 @@ export function unitWord(unit: Unit): LexWord | undefined {
   return undefined;
 }
 
+/** The head of a unit that is one noun phrase and no list (`darl` in `gamahum darl`), or none. */
+function phraseHead(unit: Unit): LexWord | undefined {
+  const part = unit.kind === "np" && unit.coord.parts.length === 1 ? unit.coord.parts[0]! : undefined;
+  const item = part && !part.join && part.items.length === 1 ? part.items[0]! : undefined;
+  return item?.kind === "package" ? item.package.head : undefined;
+}
+
 /**
  * Whether a unit is one a slot picks out, where the site hands over a unit: its kind is one of `unit`, it hosts a `/b/`
  * as `hosts` says (a predicate's or an `/h/` word's package; any other unit never matches `hosts`), and the slot's
- * word fields hold on its own word (`unitWord`), a hook's with its job. A slot with a word field never picks out a
- * unit with no word of its own (a phrase, an island, a join).
+ * word fields hold on its own word (`unitWord`), a hook's with its job, or on the head of one noun phrase
+ * (`phraseHead`). A slot with a word field never picks out a unit with neither (a list, an island, a join).
  */
 export function unitMatches(slot: Slot, unit: Unit, tables?: SlotTables): boolean {
   const { unit: kinds, hosts, ...rest } = slot;
@@ -359,6 +366,6 @@ export function unitMatches(slot: Slot, unit: Unit, tables?: SlotTables): boolea
     if ((unit.kind !== "predicate" && unit.kind !== ROLE.adverb) || Boolean(hosted) !== hosts) return false;
   }
   if (!Object.keys(rest).length) return true;
-  const word = unitWord(unit);
+  const word = unitWord(unit) ?? phraseHead(unit);
   return word !== undefined && slotMatches(rest, word, unit.kind === "hook" ? unit.job : undefined, undefined, tables);
 }

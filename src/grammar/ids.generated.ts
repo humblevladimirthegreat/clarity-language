@@ -137,6 +137,7 @@ export type RejectionId =
   | "polarOrder"
   | "predicateAfterVerb"
   | "predicateBeforeNoun"
+  | "predicateSetOff"
   | "prescriptionSlot"
   | "rangeEndpointKind"
   | "rangeHookPair"
@@ -240,7 +241,7 @@ export const REJECTION_IDS = [
   "pluralInterjection", "pluralKindAfterUniversal", "pluralKindReference", "pluralOnPos", "pointerNewSpecial",
   "pointerNewUnsaid", "pointerOtherExtent", "pointerOtherState", "pointerOwnSlot", "pointerSharePlural",
   "pointerShareSelf", "pointerSlot", "pointerUnbound", "polarOrder", "predicateAfterVerb", "predicateBeforeNoun",
-  "prescriptionSlot", "rangeEndpointKind", "rangeHookPair", "rankJoinNumberManner", "recastPlaceOnH",
+  "predicateSetOff", "prescriptionSlot", "rangeEndpointKind", "rangeHookPair", "rankJoinNumberManner", "recastPlaceOnH",
   "replyHookMismatch", "replyLetterMismatch", "respectivePartner", "resumeSenseName", "retiredChannelRoot",
   "retiredDeonticRoot", "retiredDespiteHinge", "retiredIntentionRoot", "retiredNotYet", "retiredPurposeHinge",
   "retiredSomeone", "roleCompoundSlot", "roleCompoundStem", "sakeEnding", "sakeSlot", "sakeStackedVowel",

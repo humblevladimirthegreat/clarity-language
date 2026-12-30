@@ -131,7 +131,7 @@ For English *so can I* / *can too*, [resume](pronouns.md#resume-r) the verb, whi
 #### Can be (role + ability)
 <a id="role-ability"></a>
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #can-be-role-ability | rows c54e36601332 | prose 662fb29103a6 | first stamp by agent 2026-12-28
+stamp: #can-be-role-ability | rows 6dc06aeb9913 | prose 662fb29103a6 | confirmed by agent 2026-12-30, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 row reserved.roleAbilitySlot | word | open
   shape: [word] PoS:z|d|b|h hosted:l? w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:z|d|b|g|w|h|th|x|y ROOT:root ((x:x ROOT:root))* seam:x ability:a|e|o|u ending:l|m|n|r|rl|rm|rn plural:x?

@@ -35,9 +35,9 @@ export function sourcesOf(model: Model, translation: Sources, held: string, term
   return [first, ...first.also.filter(({ reading }) => by.has(reading))];
 }
 
-/** Whether a mark concerns what an atom says: a person with their people (`with(R, P)`) only an atom about that person, so of two joined claims the other asks nothing of it; any other mark every atom. */
+/** Whether a mark concerns what an atom says: a person with their people (`with(R, P)`) and the people called (`addressed(R, P)`) only an atom about them, so of two joined claims the other asks nothing of it; any other mark every atom. */
 const concerns = (mark: string, atom: string): boolean => {
-  const person = /^with\(\w+,(.*)\)$/.exec(mark)?.[1];
+  const person = /^(?:with|addressed)\(\w+,(.*)\)$/.exec(mark)?.[1];
   return person === undefined || atom.includes(person);
 };
 

@@ -18,7 +18,9 @@
  * - **A topic said as a spelling** (spans-as-words.md#mention): `mention(E)`, E the marker's ending. On a noun phrase the
  *   marker is in the term itself.
  * - **A person with their people** (plurality.md#associative, plurality.md#person-role-x): `with(R, P)`, R the role they
- *   have, so *he sees them and their people* does not say *he and his people see them*.
+ *   have, so *he sees them and their people* does not say *he and his people see them*. Plural *you* (`zawanx`) is the
+ *   people called and nobody else, `addressed(R, P)`, so it does not say *you and your people*, and *you*
+ *   alone does not say it. Someone called with their people (`yazozonx.`) is there with them.
  * - **The clause a later one replaces** in one sentence (`A xam el B`, hooks.md#discourse-hooks): `replaced(T)`, written
  *   by the clause list.
  * - **Only the gist after a hinge** (`thahum blarm`, stand-in-vowels.md#stand-in): `gist`. A reading that carries it
@@ -103,6 +105,12 @@ function anchorOf(term: Term): Term | undefined {
   if (!word?.plural) return undefined;
   const t = throughAntecedent(term);
   return (t.kind === "thing" && t.named && t.values?.["ending"] !== ENDING.nameInstance) || t.kind === "speaker" || t.kind === "listener" || t.kind === "we" ? t : undefined;
+}
+
+/** Those whom plural *you* was called by with their people (`yazozonx. zawanx vehohel.`, collectives.md#vocatives-y). */
+function calledWithPeople(tr: Translator, you: Extract<Term, { word: unknown }>, ctx: Ctx): Term[] {
+  const links = [ctx.reading, tr.home(you, ctx)].flatMap((r) => r.links.filter((l) => l.kind === "addressees" && l.words.includes(you.word)));
+  return [...new Set(links.flatMap((l) => (l.frame?.party ? [l.frame.party] : [])))].flatMap((party) => anchorOf(party) ?? []);
 }
 
 /** A term with every one inside it: a list's members, and what its details host. */
@@ -290,7 +298,11 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     const anchor = anchorOf(t);
     if (!anchor) return [];
     const role = CLAIM_ROLES.find((r) => v.claim.roles[r] && ofTerm(v.claim.roles[r]).includes(t));
-    return [`with(${role ? memberText("form.roleLetter", role) : frontText(HOSTED)},${tr.term(anchor, frontText(HOSTED), { ...ctx, reading: v, asserted: false })})`];
+    const mark = (kind: "with" | "addressed", who: Term): string =>
+      `${kind}(${role ? memberText("form.roleLetter", role) : frontText(HOSTED)},${tr.term(who, frontText(HOSTED), { ...ctx, reading: v, asserted: false })})`;
+    // `awanx` is the address set; a pointer with `-x` back to one *you* is that person with their people.
+    if (anchor.kind !== "listener" || !anchor.word.plural) return [mark("with", anchor)];
+    return [mark("addressed", anchor), ...calledWithPeople(tr, anchor, { ...ctx, reading: v }).map((p) => mark("with", p))];
   }));
   // A source with no name goes by its kind, as what an action taken again involves does.
   const source = (t: Term): string => (t.kind === "thing" && !t.named ? thingKind(tr, t) : text(t));

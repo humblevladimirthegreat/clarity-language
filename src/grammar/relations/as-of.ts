@@ -500,7 +500,7 @@ export const grammar = {
         "zazozon henam bl_#22,7 dohahal genam bl_#22,7 vayebel.",
         "zazozon genam bl_#22,7 dohahal gunom bl_#23,7 vayebel.",
         // A clause pair beside an adjective pair, and beside *before* or *after*: neither is a second clause pair.
-        "zalazun henam bl_#22,7 wenam b_#23,7 gamahum vudurul.",
+        "zalazun wenam b_#23,7 gamahum henam bl_#22,7 vudurul.",
         "zazozon henam bl_#22,7 habam bludurul vehohel al blohahal.",
         "zazozon henam bl_#22,7 halam bludurul vehohel.",
       ],

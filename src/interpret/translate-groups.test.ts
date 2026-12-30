@@ -73,3 +73,56 @@ describe("a verb's `-x` is one shared act (collectives.md#verbs-v)", () => {
     assert.equal(await clashed("zazozon vozuyel vul. zazozon vozuyelx."), true);
   });
 });
+
+describe("a closed list of describing words leaves other qualities open (joins.md#join-endings)", () => {
+  it("*big and sleepy* rules out neither a kind nor a quality", async () => {
+    await check("zazozon gelazem guzemel gal.", { "zazozon guzemel.": "yes", "zazozon godozel.": "unknown", "zazozon gerulol.": "unknown" });
+  });
+});
+
+describe("a pointer on `-l` is a new one of the kind, with none of the words that described the first (pronouns.md#a-new-one)", () => {
+  it("after *a red dog*, another dog need not be red", async () => {
+    await check("zazozon dodozel gerulol vayebel. zalazun dwudel vayebel.", { "zalazun dodozel vayebel.": "yes", "zalazun dodozel gerulol vayebel.": "unknown", "zazozon dodozel gerulol vayebel.": "yes" });
+    await check("zodozel gubulel vowurol. zwozel veruvol.", { "zodozel veruvol.": "yes", "zodozel gubulel veruvol.": "unknown" });
+  });
+});
+
+describe("plural *you* is the people called, and not their people (plurality.md#person-role-x)", () => {
+  it("after a call by name, it says nothing of that one's associates", async () => {
+    await check("yazozon. zawanx vehohel.", { "zazozonx vehohel.": "unknown", "zazozon vehohel.": "yes" });
+    await check("yazozon. zawanx vowurol. zwuzerx vehohel.", { "zazozonx vehohel.": "unknown" });
+    await check("zawan vehohel.", { "zawanx vehohel.": "unknown" });
+  });
+
+  it("someone called with their people is there with them", async () => {
+    await check("yazozonx. zawanx vehohel.", { "zazozonx vehohel.": "yes", "zazozon vehohel.": "yes" });
+    await check("yazozonx. yawanx. zawanx vehohel.", { "zazozonx vehohel.": "yes" });
+  });
+
+  it("a pointer on `-x` back to one *you* is that person with their people", async () => {
+    await check("yazozon. zawan vowurol. zwuzerx vehohel.", { "zazozonx vehohel.": "yes" });
+  });
+});
+
+describe("a describing word on `-x` holds of the group as one unit (collectives.md#adjectives-g)", () => {
+  it("a heavy pile makes none of its boxes heavy, and no heavy box is needed for one", async () => {
+    await check("zavonalx garolemx.", { "zul gavonal garolem.": "unknown", "zavonalx garolemx.": "yes" });
+    await check("zavonalx garolem.", { "zul gavonal garolem.": "no" });
+    await check("zul gavonal garolem.", { "zavonalx garolemx.": "unknown" });
+    assert.equal(await clashed("zul gavonal garolem. zavonalx garolemx."), false);
+  });
+});
+
+describe("*nothing together* denies only the shared act (join-limits.md#allowed-joins-by-pos)", () => {
+  it("each of the two may do it alone, or with someone else", async () => {
+    await check("zazozon zalazun zal valx.", { "zazozon vozuyel.": "unknown", "zazozon vozuyelx.": "unknown", "zazozon zalazun zal vozuyelx.": "no", "zazozon zalazun zal valx.": "yes" });
+    await check("zazozon zalazun zal val.", { "zazozon vozuyel.": "no", "zazozon zalazun zal valx.": "unknown" });
+    await check("zazozon valx.", { "zazozon vozuyel.": "unknown", "zazozon vozuyelx.": "no" });
+    assert.equal(await clashed("zazozon zalazun zal valx. zazozon vozuyel."), false);
+    assert.equal(await clashed("zazozon zalazun zal valx. zazozon zalazun zal vozuyelx."), true);
+  });
+
+  it("a closed list of verbs on `-x` leaves another act done alone open", async () => {
+    await check("zazozon vezuvel vowurol valx.", { "zazozon vozuyel.": "unknown", "zazozon vozuyelx.": "no" });
+  });
+});

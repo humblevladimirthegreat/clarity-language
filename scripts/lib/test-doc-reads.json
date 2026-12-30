@@ -4634,7 +4634,7 @@
     "tracked": true
   },
   "src/forms/vowel-trade.test.ts": {
-    "hash": "1213e73eb89a",
+    "hash": "197989d6e781",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -8121,7 +8121,7 @@
     "tracked": true
   },
   "src/interpret/solve-rounds.test.ts": {
-    "hash": "3de5854b6f69",
+    "hash": "372758a93290",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8432,7 +8432,7 @@
     "tracked": true
   },
   "src/interpret/translate-groups.test.ts": {
-    "hash": "8df5889d6da8",
+    "hash": "2f69f62d3597",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8667,7 +8667,7 @@
     "tracked": true
   },
   "src/interpret/translate-time-bound.test.ts": {
-    "hash": "6f056c3c8602",
+    "hash": "93ce06b27b4a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9645,7 +9645,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "2d789b5a0ee7",
+    "hash": "2c710caf2689",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11568,7 +11568,7 @@
     "tracked": true
   },
   "src/realize/placement.test.ts": {
-    "hash": "fe53f9d88699",
+    "hash": "98b789e188d3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -140,10 +140,10 @@ const CASES = [
   },
   // A lateral's landmark.
   {
-    text: "zodozel vehohel gazuhothal blohahal.",
-    gloss: "z-dog | v-sit | [g-south-th-landmark | bl-house]",
+    text: "zodozel gazuhothal blohahal.",
+    gloss: "z-dog | [g-south-th-landmark | bl-house]",
     ids: "word.xFamily.lateral",
-    readings: ["t:0.0", 'frame binder slot:newMember "zodozel" hosted zodozel', "claim verb vehohel | z zodozel | pred gazuhothal {adjective slot:adj gazuhothal of blohahal}"],
+    readings: ["t:0.0", 'frame binder slot:newMember "zodozel" hosted zodozel', "claim verb - | z zodozel | pred gazuhothal {adjective slot:adj gazuhothal of blohahal}"],
   },
   // A label reach after a hook prefix on a column the trade leaves.
   {

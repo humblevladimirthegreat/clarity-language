@@ -669,9 +669,20 @@ export class Translator {
     return `kd(${kind},w(${details.join(",")}))`;
   }
 
+  /**
+   * What a predicate word says someone is. An adjective on `-x` holds of the group as one unit, `joint(K)`, so a heavy pile
+   * makes none of its boxes heavy (collectives.md#adjectives-g).
+   */
   kind(term: Term, place: string, ctx: Ctx): string {
     const own = ctx.subst.get(term);
     if (own) return own.text;
+    const word = term.kind === "thing" ? term.head : "word" in term ? term.word : undefined;
+    const kind = this.plainKind(term, place, ctx);
+    return word?.plural && word.pos === ROLE.adjective ? `joint(${kind})` : kind;
+  }
+
+  /** What a predicate word says someone is, its `-x` aside. */
+  private plainKind(term: Term, place: string, ctx: Ctx): string {
     this.resume(term, ctx);
     const t = throughAntecedent(term);
     if (t.kind === "thing") {
@@ -1196,7 +1207,7 @@ export class Translator {
 
   /**
    * Members as one, with no verb and no member rule (`one`):
-   * - R4c-7 (collectives.md#adjectives-g): a collective SHARED `/ɡ/` adjective (`-x`), `isa(ls(Id, z), K)`, the list as
+   * - R4c-7 (collectives.md#adjectives-g): a collective SHARED `/ɡ/` adjective (`-x`), `isa(ls(Id, z), joint(K))`, the list as
    *   one unit, with no `member` facts and no `isa` per member (as row 11 for a collective verb).
    * - R4c-6 (relations.md, likeness; generations.md#kin-generations): a SHARED likeness or kin number with no `bl-` word
    *   on named members, each to each other member: for each ordered pair A ≠ B the term of `A gewem blB.`
@@ -1212,7 +1223,7 @@ export class Translator {
     const heads: { text: string; claim: Claim }[] = [];
     if (d.values["role"] === "collective" && d.key === "slot:adj" && word.family.kind === "content") {
       const one: Claim = { ...claim, predicate: [{ kind: "thing", head: word, root: word.family.roots.join(""), named: false, details: [d] }] };
-      heads.push({ text: filledHeads(29, { values: { "ls(Id, z)": this.term(z, memberText("form.roleLetter", ROLE.subject), ctx), K: this.kind(one.predicate[0]!, memberText("form.roleLetter", ROLE.adjective), ctx) } })[0]!.term, claim: one });
+      heads.push({ text: filledHeads(29, { values: { "ls(Id, z)": this.term(z, memberText("form.roleLetter", ROLE.subject), ctx), K: this.plainKind(one.predicate[0]!, memberText("form.roleLetter", ROLE.adjective), ctx) } })[0]!.term, claim: one });
     } else if (relatesMembers(d) && z.members.every((m) => m.kind === "thing" && m.named)) {
       this.write(z);
       // Row 28, the verbless case of row 76: the pairs are the list's whole claim, its heads.

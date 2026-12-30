@@ -79,20 +79,15 @@ export const VERB_FIRST_ORDER: readonly BodyPosition[] = ["early", "askedFirst",
  * Where a position's words go next when the line that puts them there reads back as another reading
  * (docs/meta/realizer.md#canonical-choices): each position's fallbacks, in the order `realize` tries them, with the page
  * that allows the word there. The place a row's `preferSlot` names is always tried first (placement.ts). No fallback
- * is the stand-in clause or after it. `behind` names later positions whose words may go along, in front of the moved
- * words, where the moved words alone would attach to the phrase before them; `behindPage` allows those words there.
+ * is the stand-in clause or after it.
  */
-export const PLACEMENT_FALLBACKS: Readonly<Partial<Record<BodyPosition, { to: readonly BodyPosition[]; page: string; behind?: readonly BodyPosition[]; behindPage?: string }>>> = {
+export const PLACEMENT_FALLBACKS: Readonly<Partial<Record<BodyPosition, { to: readonly BodyPosition[]; page: string }>>> = {
   /** An adverb after the verb, as after a rank join's list, where an `/h/` word is the list's SHARED scale (rank-joins.md#rank-joins). */
   detailsBefore: { to: ["detailsAfter"], page: "clause.md#adverbs-h" },
   /** A stance word last in the body, as after a rank join's list, where a `/th/` word is the list's SHARED word. */
   late: { to: ["stanceList"], page: "clause.md#stance-th" },
-  /**
-   * The predicate before the verb: a `/ɡ/` word right after the verb has no reading. Right after a noun it would describe
-   * the noun, so a point-back hook, which may stand right before the predicate, goes between them, after the extra-noun
-   * hook whose landmark it may point to (`zodozel gragel ar grazal vowurol`).
-   */
-  predicate: { to: ["detailsBefore"], page: "predication.md#property-is-adj", behind: ["detailsAfter", "resumes"], behindPage: "in-clause-hooks.md#hook-resume" },
+  /** The predicate before the verb: a `/ɡ/` word right after the verb has no reading. */
+  predicate: { to: ["detailsBefore"], page: "predication.md#property-is-adj" },
   /** An extra-noun hook first in the body, as a titled `-n` hook with nothing before it, which after a unit titles that unit. */
   detailsAfter: { to: ["detailsFront"], page: "hooks.md#discourse-hooks" },
 };

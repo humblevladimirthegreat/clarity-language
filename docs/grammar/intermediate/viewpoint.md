@@ -29,7 +29,7 @@ Sections named by data:
 - #the-eight-arrow-roots: 7 grammar row cites (src/grammar/)
 - #gravity: 11 grammar row cites (src/grammar/)
 - #viewpoint-vs-landmark: 15 grammar row cites (src/grammar/)
-- #landmark-facing: 2 rejections, 22 grammar row cites (src/grammar/)
+- #landmark-facing: 2 rejections, 23 grammar row cites (src/grammar/)
 - #endings-and-resume: 7 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- viewpoint.md
 -->
@@ -43,7 +43,7 @@ Ageben's eight arrow roots name compass headings (*west*), and with `th`{data-fo
 <a id="my-left-your-left"></a>
 <!-- Agent summary: viewpoint lateral = role letter + arrow root (DIR) + mid-word `th`{data-form=form.wordMark.reachSeam} + anchor + ordinary ending, one word; the anchor's facing counts as north. `yol vowurol hewuhothazozon.` = walk left (Azozon's left); bare `yol vowurol hewuhol.` = walk west (compass, north-up map). Anchor: special pronoun roots `uwe` / `awa` / `aya` (`hewuhothuwen` my left, `hewuhothawan` your left, `hewuhothayan` our left), a person's name, or a resumed person or oriented object on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zazozon vowurol. zalazun vehohel hewuhothazozor.` = Alazun sits on Azozon's left). Role letter as usual: `/h/` path or manner, `/ɡ/` property (`zanal gewuhothazozon.` = the book is on Azozon's left), `/z/` `/d/` `/b/` side-region. Front: a person's = the direction they face; an object's = what its design or current use makes forward, else make the frame clear from context. Sake roots are never a direction: `th`{data-form=form.wordMark.reachSeam} after one starts a sake word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-side-of-a-facing-person | rows 4aa14a5cdf06 | prose 1deddeeb462c | confirmed by agent 2026-12-26, prose unchanged
+stamp: #a-side-of-a-facing-person | rows 27f5d40a6cc7 | prose 1deddeeb462c | confirmed by agent 2026-12-30, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 form lateral | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.lateral | word | allowed
@@ -229,7 +229,7 @@ The third root in the table, `evuho`, is the up–down axis only: it names the v
 | **`evuhol`** | the vertical axis | *up–down axis* | | ↕️: the axis only |
 
 ### Viewpoint vs landmark
-<!-- Agent summary: facing person after `th`{data-form=form.wordMark.reachSeam}, landmark (tree, door, wall) in `/b/`: `zanal gewuhothazozon bledalol.` = the book is left of the tree, from Azozon's view; the `/b/` word is the landmark, whose left comes from the word after `th`{data-form=form.wordMark.reachSeam}; with no `/b/` word the place is measured from the facing person (`zanal gewuhothazozon.` = the book is on Azozon's left). Bare compass word + `/b/` = the region on that side of the landmark: `zanal gewuhol bledalol.` = west of the tree. Gravity + `/b/`: bare `oduho` = under (`zodozel vezuvel hoduhol bledalol.`), bare `abuho` = above / over (`zebezel vehohel gabuhol blodozel.`). *Up the hill*, a path on the slope and not the space above it → *along* with the hill as its landmark, then a bare gravity word with no `/b/` (`zazozon vowurol herahom blamahul habuhol.`, or `hoduhol` for *down*). Locative *at* / *on* / *inside* name how the figure sits relative to the landmark, no compass heading. -->
+<!-- Agent summary: facing person after `th`{data-form=form.wordMark.reachSeam}, landmark (tree, door, wall) in `/b/`: `zanal gewuhothazozon bledalol.` = the book is left of the tree, from Azozon's view; the `/b/` word is the landmark, whose left comes from the word after `th`{data-form=form.wordMark.reachSeam}; with no `/b/` word the place is measured from the facing person (`zanal gewuhothazozon.` = the book is on Azozon's left). Bare compass word + `/b/` = the region on that side of the landmark: `zanal gewuhol bledalol.` = west of the tree. Gravity + `/b/`: bare `oduho` = under (`zodozel vezuvel hoduhol bledalol.`), bare `abuho` = above / over (`zebezel vehohel habuhol blodozel.`). *Up the hill*, a path on the slope and not the space above it → *along* with the hill as its landmark, then a bare gravity word with no `/b/` (`zazozon vowurol herahom blamahul habuhol.`, or `hoduhol` for *down*). Locative *at* / *on* / *inside* name how the figure sits relative to the landmark, no compass heading. -->
 
 English *left of the tree, from Azozon’s view* needs both a facing person and a landmark. Put the facing person after `th`{data-form=form.wordMark.reachSeam}, and put the landmark (the tree, door, or wall) in a `/b/` word.
 
@@ -257,17 +257,17 @@ Gravity works the same way: bare `oduho` with a `/b/` word is *under* the landma
 >
 > "The dog sleeps under the tree."
 
-> `zebezel vehohel gabuhol blodozel.`
+> `zebezel vehohel habuhol blodozel.`
 >
-> z-bird | v-sit | [g-up | bl-dog]
+> z-bird | v-sit | [h-up | bl-dog]
 >
 > "A bird sits above the dog."
 
 English *up the hill* looks like this pattern and isn't. With the mountain as the `/b/` landmark of `abuho`, you get the space over it:
 
-> `zebezel vehohel gabuhol blamahul.`
+> `zebezel vehohel habuhol blamahul.`
 >
-> z-bird | v-sit | [g-up | bl-mountain]
+> z-bird | v-sit | [h-up | bl-mountain]
 >
 > "A bird sits above the mountain."
 
@@ -300,30 +300,30 @@ The table sets the patterns side by side. Its third row, with `e`{data-form=form
 | **complex `/ɡ/` + `/b/`** | region on a side of a landmark | `gewuhothazozon bledalol` *left of the tree, from Azozon’s view* |
 
 ### The landmark's own front {#landmark-facing}
-<!-- Agent summary: landmark's own front = arrow root + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} (in place of a facing person) + ending, landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `zodozel vehohel gazuhothel blohahal.` = the dog sits behind the house (the house's own back); `zazozon vowurol honuhothel blohel.` = Azozon walks in front of the door. Same house three ways: `zodozel vehohel gewuhothel blohahal.` = on the house's left; `zodozel vehohel gewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel gewuhol blohahal.` = west of the house. `e`{data-form=form.vowelSeries.front} = label reach `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts. Arrow roots take no other reach vowel. Landmark's front = where its design or current use faces. A DIR + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} word always takes a `/b/` landmark. -->
+<!-- Agent summary: landmark's own front = arrow root + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} (in place of a facing person) + ending, landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `zodozel vehohel hazuhothel blohahal.` = the dog sits behind the house (the house's own back); `zazozon vowurol honuhothel blohel.` = Azozon walks in front of the door. Same house three ways: `zodozel vehohel hewuhothel blohahal.` = on the house's left; `zodozel vehohel hewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel hewuhol blohahal.` = west of the house. `e`{data-form=form.vowelSeries.front} = label reach `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts. Arrow roots take no other reach vowel. Landmark's front = where its design or current use faces. A DIR + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} word always takes a `/b/` landmark. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #landmark-facing | rows 345ec2861076 | prose 16ec1d225dd7 | confirmed by agent 2026-12-27, prose unchanged
+stamp: #landmark-facing | rows dfbc08cdd3d4 | prose 88ac81398511 | confirmed by agent 2026-12-30, prose changed
 rows: 2 (src/grammar/roles/core.ts)
 row labelReachArrow | word | allowed | rejects labelReachArrow
   slot: left onuho|unuho|aho|ozuho|azuho|uzuho|ewuho|anuho
   also cites: compound-families.md#which-family-is-this
   exception to: word.xFamily.scope
-  accept: zodozel vehohel gewuhothel blohahal.
-  teach: zodozel vehohel gewuhothel blohahal.
-  reject: zodozel vehohel gewuhothul blohahal.
+  accept: zodozel vehohel hewuhothel blohahal.
+  teach: zodozel vehohel hewuhothel blohahal.
+  reject: zodozel vehohel hewuhothul blohahal.
 row landmarkLateralBound | partner | allowed | rejects landmarkLateralBound
   slot: landmark
   partner: after * [required, adjacent]
   accept: zazozon vowurol honuhothel blohel.
-  teach: zazozon vowurol honuhothel blohel. ; zodozel vehohel gewuhothel blohahal.
-  reject: zodozel vehohel gewuhothel.
+  teach: zazozon vowurol honuhothel blohel. ; zodozel vehohel hewuhothel blohahal.
+  reject: zodozel vehohel hewuhothel.
 -->
 
 English *behind the house* means the house's own back, which is neither a compass heading nor the speaker's back. Here the landmark is also the one whose facing counts. Write the arrow root, then `th`{data-form=form.wordMark.reachSeam}, then **`e`{data-form=form.vowelSeries.front}** in place of a facing person, then the ending. Put the landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it.
 
-> `zodozel vehohel gazuhothel blohahal.`
+> `zodozel vehohel hazuhothel blohahal.`
 >
-> z-dog | v-sit | [g-south-th-landmark | bl-house]
+> z-dog | v-sit | [h-south-th-landmark | bl-house]
 >
 > "The dog sits behind the house."
 
@@ -337,21 +337,21 @@ The landmark's front is where its design or current use faces (a house's front d
 
 What follows `th`{data-form=form.wordMark.reachSeam} says whose left you mean. Here is the same dog and the same house with `e`{data-form=form.vowelSeries.front}, with a facing person, and with the bare compass word:
 
-> `zodozel vehohel gewuhothel blohahal.`
+> `zodozel vehohel hewuhothel blohahal.`
 >
-> z-dog | v-sit | [g-west-th-landmark | bl-house]
+> z-dog | v-sit | [h-west-th-landmark | bl-house]
 >
 > "The dog sits on the house's left."
 
-> `zodozel vehohel gewuhothazozon blohahal.`
+> `zodozel vehohel hewuhothazozon blohahal.`
 >
-> z-dog | v-sit | [g-west-th-Azozon | bl-house]
+> z-dog | v-sit | [h-west-th-Azozon | bl-house]
 >
 > "The dog sits left of the house, from Azozon's view."
 
-> `zodozel vehohel gewuhol blohahal.`
+> `zodozel vehohel hewuhol blohahal.`
 >
-> z-dog | v-sit | [g-west | bl-house]
+> z-dog | v-sit | [h-west | bl-house]
 >
 > "The dog sits west of the house."
 
@@ -449,17 +449,17 @@ y-command | v-walk | z-Ahelan | h-west-th-Azozon
 **2.** *Azozon sits above the boat.*
 
 ::: details Show answer
-`zazozon vehohel gabuhol blubaval.`
+`zazozon vehohel habuhol blubaval.`
 
-z-Azozon | v-sit | [g-up | bl-boat]
+z-Azozon | v-sit | [h-up | bl-boat]
 :::
 
 **3.** *Alazun sits west of the island.*
 
 ::: details Show answer
-`zalazun vehohel gewuhol blalahel.`
+`zalazun vehohel hewuhol blalahel.`
 
-z-Alazun | v-sit | [g-west | bl-island]
+z-Alazun | v-sit | [h-west | bl-island]
 :::
 
 **4.** *Ahelan runs. Azozon sits on Ahelan's left.*

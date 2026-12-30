@@ -282,7 +282,7 @@ export const grammar = {
       partner: { side: "after", need: "forbidden", adjacent: true, slot: { roles: ["extraNoun"], notBl: true } },
       status: "allowed",
       cite: { anchor: "label-seams.md#reach-relative", quote: "Put that party in a `bl-` word right after the word, on `/ɡ/`, `/h/`, and `/v/` alike." },
-      accept: [{ text: "zazozon gulayethem blalazun.", teach: true }, "zazozon gwezeduyol blalazun.", "zazozon varal gwezeduyol balazun.", "zalazun vowurol. zazozon gwezeduyol balazun."],
+      accept: [{ text: "zazozon gulayethem blalazun.", teach: true }, "zazozon gwezeduyol blalazun.", "zalazun vowurol. zazozon gwezeduyol balazun."],
       reject: ["zazozon gwezeduyol balazun.", "zazozon gulayethem balazun."],
     },
     {

@@ -23,7 +23,7 @@ import { noMeaning, readBy, readParts } from "./read-parts.js";
 import { readParse, readDependent, readIsland } from "./read.js";
 import { holderFrame, holderParty, readUnit } from "./read-units.js";
 import type { Term, Reading, ReadingId, Detail, Link, Frame, FragmentPart } from "./types.js";
-import { contentKind } from "./steps.js";
+import { contentKind, throughAntecedent } from "./steps.js";
 import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import { kinNumber } from "../parse/kin-number.js";
@@ -57,7 +57,8 @@ export function pronoun(word: LexWord, here: Here): Term {
   // A share names the participant's part in the event, "not the participant" (pronouns.md#share): the term the bind
   // names is whose part it is, never the share's antecedent. Its event is found once every reading is read (`shareEvents`).
   const share = bind?.kind === "pointer" && word.ending === ENDING.abstract && bound ? { of: bound } : undefined;
-  const antecedent = share ? undefined : bound;
+  const isNew = bind?.kind === "pointer" && word.ending === ENDING.concrete && word.pos !== ROLE.verb;
+  const antecedent = share ? undefined : isNew && bound ? newOne(bound, word) : bound;
   // A tag pair recalls two at once (tag-pronouns.md#tag-pairs), and keeps the term of each.
   const pair = bind?.kind === "tag" && word.ending !== ENDING.abstract ? bind.antecedents?.map(read) : undefined;
   const sort = isTopicPronoun(word) ? "topic" : isGenericPronoun(word) ? "generic" : undefined;
@@ -121,6 +122,18 @@ export function pronoun(word: LexWord, here: Here): Term {
   // with the shares for every reading (`shareEvents`).
   if (share || role["part"] || (bind?.kind === "pointer" && (bind.namesPart || bind.part === ROLE.act))) here.ctx.shares.push(term);
   return term;
+}
+
+/**
+ * What a pointer on `-l` names (pronouns.md#a-new-one): a new one of the kind the bound term is, a term of its own with
+ * none of the words that described that one. A term that is no common noun (a list, a clause, a name) is kept.
+ */
+function newOne(bound: Term, word: LexWord): Term {
+  const of = throughAntecedent(bound);
+  if (of.kind !== "thing" || of.named) return bound;
+  const { plural: _plural, group: _group, ...values } = of.values ?? {};
+  const { plural, group } = termValues(word);
+  return { kind: "thing", head: of.head, root: of.root, named: false, values: { ...values, ending: ENDING.concrete, ...(plural ? { plural } : {}), ...(group ? { group } : {}) }, details: [] };
 }
 
 /** The words a term is read from: a list by the join word of each part, as the resolver's bind names it. */

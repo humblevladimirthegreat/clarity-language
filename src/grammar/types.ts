@@ -141,8 +141,9 @@ export type Shape = "word" | "partner" | "placement" | "binding" | "predicate";
  * place; `leftEdge` a hook before or right after the act word; `afterJoin`, `afterLinker` the opening hook run of a
  * joined clause, or of the clause after a linker; `afterTopic` the first unit after a linker that introduces or
  * returns a topic; `clauseStart`, `clauseEnd` the first and the last unit of a clause; `beforeVerb` a unit with no
- * verb before it and a verb after it (in a clause with no verb, its predicate); `afterVerb` the unit right after a verb; `beforeJoin` the last unit of a clause
- * that a clause join follows; `listFirst` a list's first part, before any item; `listLast` right before a list's join
+ * verb before it and a verb after it (in a clause with no verb, its predicate); `afterVerb` the unit right after a verb;
+ * `afterFreeWord` the unit right after an `/h/` word or a hook that points back, in a clause with a verb; `beforeJoin`
+ * the last unit of a clause that a clause join follows; `listFirst` a list's first part, before any item; `listLast` right before a list's join
  * word, and the list's last item; `afterListJoin` what follows a list's join word; `hosted` the `/b/` right after a
  * host; `anywhere` (the default) any unit of a unit list, with its neighbours. A position says nothing of a hook's
  * job: that is `job` on the {@link Slot}. Where a form goes is another list: `preferSlot` ({@link Preference}) names a
@@ -158,6 +159,7 @@ export const POSITIONS = [
   "clauseStart",
   "beforeVerb",
   "afterVerb",
+  "afterFreeWord",
   "beforeJoin",
   "clauseEnd",
   "listFirst",
@@ -280,7 +282,7 @@ export type Slot = {
   /**
    * The unit is of one of these kinds ({@link UNIT_KINDS}; `unitRole` gives its phrase role), read where the site hands
    * over a unit: `{ unit: ["predicate"] }` is a `/ɡ/` predicate, not a `/ɡ/` join. A word handed over with no unit never
-   * matches. The slot's word fields read the unit's own word (a predicate's `/ɡ/`, a hook, an `/h/` word, a linker).
+   * matches. The slot's word fields read the unit's own word (a predicate's `/ɡ/`, a hook, an `/h/` word, a linker), or the head of one noun phrase.
    */
   unit?: UnitKind[];
   /** The unit, a `/ɡ/` predicate or an `/h/` word, hosts a `/b/` (`true`: `gegunum blahelan`) or hosts none (`false`); any other unit never matches. */

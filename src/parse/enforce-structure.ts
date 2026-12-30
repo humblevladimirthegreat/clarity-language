@@ -802,16 +802,23 @@ export function enforceForcePair(left: LeftEdge, tables: ClassifyTables): void {
 }
 
 /**
- * A bare `/ɡ/` after the verb is not a depictive or resultative (predication.md § Property), nor is one after the verb
- * and a point-back hook; a `/ɡ/` before the object noun or with a hosted `/b/` is a different shape.
+ * A `/ɡ/` word right after the verb, or after the verb and a point-back hook, has no reading, whatever follows it
+ * (predication.md#property-is-adj); nor has one that an `/h/` word or a point-back hook sets off from its noun, on
+ * either side of the verb. Read in every clause: a dependent sentence and a joined clause too.
  */
 export function enforceVerbPredicate(units: Unit[], tables: ClassifyTables): void {
+  if (!units.some((unit) => unit.kind === "vp")) return;
   units.forEach((unit, i) => {
     const next = units[i + 1];
     const word = next && (unitWord(next) ?? unitWords(next)[0]);
-    if (unit.kind === "vp" && word) enforceAt("afterVerb", { word, job: next.kind === "hook" ? next.job : undefined, unit: next, later: units.slice(i + 2) }, tables);
+    if (!word) return;
+    const position = unit.kind === "vp" ? "afterVerb" : isFreeWord(unit) ? "afterFreeWord" : undefined;
+    if (position) enforceAt(position, { word, job: next.kind === "hook" ? next.job : undefined, unit: next, later: units.slice(i + 2) }, tables);
   });
 }
+
+/** Whether a unit is an `/h/` word (not a `/th/` stance, which may cover the `/ɡ/` word after it) or a hook that points back. */
+const isFreeWord = (unit: Unit): boolean => (unit.kind === ROLE.adverb ? unit.unit.word.pos === ROLE.adverb : unit.kind === "hook" && unit.job === "resume");
 
 /**
  * A plain `/ɡ/` describes the noun before it; one ahead of every noun in a clause with a verb has no reading

@@ -28,6 +28,7 @@ const ROWS: Row[] = [
   { invalid: "zazozon bozerom gradol blalazun vowurol.", rejection: "slotlessHost", valid: "zazozon danal gragel blalazun vayebel." },
   { invalid: "zazozon vowurol bugorum grabal grugel blalazun.", rejection: "slotlessHost", valid: "zazozon vowurol bugorum grabal grugel." },
   { invalid: "zazozon globulol.", rejection: "glNoNoun", valid: "globulol zazozon" },
+  { invalid: "zazozon vowurol hewem glelazem blazozon.", rejection: "glNoNoun", valid: "zazozon vowurol hewem blazozon gelazem." },
   { invalid: "zazozon dedavol globulol vayebel.", rejection: "glNoNoun", valid: "zazozon globulol dedavol vayebel." },
   { invalid: "yul yul yul vowurol.", rejection: "actStackThird", valid: "yul yul vowurol." },
   { invalid: "zahelan veruvol. yel al yol vowurol.", rejection: "turnMidSentence", valid: "zahelan veruvol. al yol yel vowurol." },
@@ -121,7 +122,7 @@ const ROWS: Row[] = [
   { invalid: "zazozon vowurol hol.", rejection: "bareRestrictor", valid: "zazozon vowurol heyaham hol." },
   { invalid: "zazozon wel guzemel.", rejection: "bareRestrictor", valid: "zazozon werulal wel guzemel." },
   { invalid: "zazozon gewuhothal.", rejection: "labelReachArrow", valid: "zazozon gewuhothel blohahal." },
-  { invalid: "zodozel vehohel gazuhothel.", rejection: "landmarkLateralBound", valid: "zodozel vehohel gazuhothel blohahal." },
+  { invalid: "zodozel vehohel hazuhothel.", rejection: "landmarkLateralBound", valid: "zodozel vehohel hazuhothel blohahal." },
   { invalid: "zual gogozelx.", rejection: "pluralKindAfterUniversal", valid: "zual gogozel" },
   { invalid: "zuan gogozel vezuvelx.", rejection: "pluralKindReference", valid: "zuan gogozel vezuvel." },
   { invalid: "zuan gogozel gedozemx.", rejection: "pluralKindReference", valid: "zuan gogozel gedozem." },
@@ -136,6 +137,9 @@ const ROWS: Row[] = [
   { invalid: "thudatham zoel.", rejection: "barNoItem", valid: "zodozel thudatham zoel gelazem." },
   { invalid: "zazozon thudatham.", rejection: "feelingNounNoVerb", valid: "zazozon vuzuvem thudatham." },
   { invalid: "zuwen vowurol. zwuzel veruvol.", rejection: "pointerNewSpecial", valid: "xodozel zalen vowurol. zwuzel veruvol." },
+  // A resume of a special pronoun names no kind either; a common noun on its root (`duwel` *a microphone*) does.
+  { invalid: "zuwen vowurol. zuwer vezuvel. zwuzel veruvol.", rejection: "pointerNewSpecial", valid: "zazozon duwel vayebel. zalazun dwudel vayebel." },
+  { invalid: "zayam vowurol. zwuzel veruvol.", rejection: "pointerNewSpecial", valid: "zazozon duwel vayebel. zalazun duwer vayebel. zahelan dwudel vayebel." },
   { invalid: "zar oel zahelan vowurol.", rejection: "rangeEndpointKind", valid: "zazozon oel zahelan vowurol." },
   { invalid: "zeyel zwan vowurol. zwarn veruvol.", rejection: "tagEnding", valid: "zeyel zwan vowurol. zwanx veruvol." },
   { invalid: "zazozon vowurol oel al blohahal.", rejection: "rangeHookPair", valid: "zazozon vowurol oel blohahal." },
@@ -219,8 +223,21 @@ const ROWS: Row[] = [
   { invalid: "zazozon gobulol garn.", rejection: "standInRole", valid: "zazozon gobulol." },
   { invalid: "zazozon vowurol tharl zalazun vehohel.", rejection: "standInRole", valid: "zazozon vowurol thahum blarl zalazun vehohel." },
   { invalid: "zalazun vudurul gadamul.", rejection: "predicateAfterVerb", valid: "zalazun gadamul. zenumur vudurul." },
+  // Whatever follows it: a noun, its own `bl-` word, or the rest of a list.
+  { invalid: "vowurol gonumul zodozel.", rejection: "predicateAfterVerb", valid: "vowurol glonumul zodozel." },
+  { invalid: "zazozon vayebel gonumul dodozel.", rejection: "predicateAfterVerb", valid: "zazozon vayebel dodozel gonumul." },
+  { invalid: "zebezel vehohel gabuhol blodozel.", rejection: "predicateAfterVerb", valid: "zebezel vehohel habuhol blodozel." },
+  { invalid: "vowurol gelazem guzemel gal zodozel.", rejection: "predicateAfterVerb", valid: "vowurol zodozel gelazem guzemel gal." },
+  // In a dependent sentence and a joined clause too.
+  { invalid: "zazozon vayebel darl zalazun vudurul gadamul.", rejection: "predicateAfterVerb", valid: "zazozon vayebel darl zalazun gadamul vudurul." },
+  { invalid: "zazozon vowurol gadamul xal zalazun vayebel.", rejection: "predicateAfterVerb", valid: "zazozon gadamul vowurol xal zalazun vayebel." },
   // A point-back hook between the verb and the /ɡ/ word changes nothing.
   { invalid: "zazozon vowurol er gamezem.", rejection: "predicateAfterVerb", valid: "zazozon vowurol er." },
+  // Set off from its noun by an /h/ word or a point-back hook, on either side of the verb.
+  { invalid: "zazozon huzugom guzemel vowurol.", rejection: "predicateSetOff", valid: "zazozon guzemel. zazozor huzugom vowurol." },
+  { invalid: "zodozel gragel ar grazal vowurol.", rejection: "predicateSetOff", valid: "zodozel gragel ar vowurol." },
+  { invalid: "zazozon vayebel dodozel huzugom gelazem.", rejection: "predicateSetOff", valid: "zazozon vayebel dodozel gelazem huzugom." },
+  { invalid: "zazozon vayebel dodozel or gelazem.", rejection: "predicateSetOff", valid: "zazozon vayebel dodozel gelazem or." },
   { invalid: "gonumul zodozel vowurol.", rejection: "predicateBeforeNoun", valid: "glonumul zodozel vowurol." },
   { invalid: "zazozon vehohel xon zazozor vowurol.", rejection: "sequenceSeries", valid: "zazozon vehohel xan zazozor vowurol." },
   { invalid: "zazozon vehohel xuan zazozor vowurol.", rejection: "sequenceSeries", valid: "zazozon vehohel xuon zazozor vowurol." },
@@ -450,7 +467,7 @@ const ROWS: Row[] = [
     rejection: "respectivePartner",
     valid: "zazozon zalazun zahelan zal vayebel dogozel dodozel debezel wubam dal.",
   },
-  { invalid: "zazozon vayebel wubam guzemel dogozel.", rejection: "joinDetail", valid: "zazozon vayebel guzemel dogozel." },
+  { invalid: "zazozon vayebel wubam guzemel dogozel.", rejection: "joinDetail", valid: "zazozon vayebel dogozel guzemel." },
   {
     invalid: "zazozon zalazun zal vayebel dogozel dodozel welazem dal.",
     rejection: "joinDetail",
