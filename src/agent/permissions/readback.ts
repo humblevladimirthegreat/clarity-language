@@ -6,6 +6,7 @@
  */
 import { ask } from "../../interpret/ask.js";
 import type { Turn } from "../../interpret/log.js";
+import { plainNames } from "../../interpret/plain-names.js";
 import { readText } from "../../interpret/read.js";
 import { cannotSayDraft, fillFragmentDrafts, firstReply, noDraft, whyReply, yesDraft, answerLeaf, type Reply } from "../../interpret/reply.js";
 import type { Frame, Reading, Term } from "../../interpret/types.js";
@@ -107,7 +108,8 @@ export async function askState(turns: readonly Turn[], question: string, options
   const at: Asked | undefined = z?.kind === "blank" ? ROLE.subject : d?.kind === "blank" ? ROLE.object : undefined;
   if (!at || (at === ROLE.subject ? payloadOf(d) === undefined : !nameOf(z))) return { kind: "unasked", why: "a fill question asks for the /z/ name or the /d/ span of an act that names the other" };
   // The say word would be a filter of equal values (interpreter.md#matching): left out, every say record of the act fits.
-  const bare: Reading = { ...reading, frames: reading.frames.filter((f) => !isSay(f)) };
+  const plain = plainNames([reading])(reading);
+  const bare: Reading = { ...plain, frames: plain.frames.filter((f) => !isSay(f)) };
   const { log } = readTurns(turns, tables);
   const seen = new Map<string, { call: ToolCall; term: Term }>();
   for (const m of ask(bare, log)) {

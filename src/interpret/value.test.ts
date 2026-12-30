@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 
 import { readText } from "./read.js";
 import type { Term } from "./types.js";
-import { compareValues, measureValue, numberValue, sameNumberWord, samePayload, termNumber, termValue, type NumberValue } from "./value.js";
+import { compareValues, measureValue, numberValue, sameLiteral, sameNumberWord, termNumber, termValue, type NumberValue } from "./value.js";
 import { STOCK_UNIT_ROOTS } from "../parse/stock-units.js";
 import { sectionLines } from "../grammar/stamp.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -83,11 +83,11 @@ describe("measureValue", () => {
   });
 });
 
-describe("samePayload", () => {
+describe("sameLiteral", () => {
   it("a literal matches only its own payload", () => {
     const literal = (payload: string): Term => ({ kind: "literal", word: { raw: payload, family: { kind: "foreign", payload }, reading: "foreign" } as never, payload });
-    assert.ok(samePayload(literal("Ana"), literal("Ana")));
-    assert.ok(!samePayload(literal("Ana"), literal("ana")));
+    assert.ok(sameLiteral(literal("Ana"), literal("Ana")));
+    assert.ok(!sameLiteral(literal("Ana"), literal("ana")));
   });
 });
 

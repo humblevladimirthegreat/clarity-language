@@ -245,6 +245,8 @@ describe("audit: literal", () => {
     const said = passage("zazozon d<kimchi> vayebel.");
     assert.deepEqual(found(said, "yel zazozon d<kimchi> vayebel."), ["0:A [] {}"]);
     assert.deepEqual(found(said, "yel zazozon d<Kimchi> vayebel."), []);
+    // `@` makes it a name, which the food is not.
+    assert.deepEqual(found(said, "yel zazozon d@<kimchi> vayebel."), []);
     assert.deepEqual(found(said, "y-question | z-Azozon | d-wh | v-see"), ["0:A [d=<kimchi>] {}"]);
   });
 });

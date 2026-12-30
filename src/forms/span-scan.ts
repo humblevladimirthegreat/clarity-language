@@ -93,19 +93,24 @@ export function scanPairedEnd(text: string, openAt: number): number | undefined 
   return undefined;
 }
 
-/** The marks written just inside a span's closing bracket: editorial `#`, close-all `|`, or both as `#|`. */
-const CLOSE_MARKS = /(?:^|\s|(?<=[a-z]))(#?\|?)$/;
+/**
+ * The marks written just inside a span's closing bracket: editorial `#`, close-all `|`, or both as `#|`, right after
+ * whatever ends the inside: a word, an inner span's own bracket (`d[azozon th(hugowul)|]`), a digit. Not after another
+ * mark: a doubled one is no close mark (`closeMarkStray`).
+ */
+const CLOSE_MARKS = /(?<![#|])(#?\|?)$/;
 
 /**
  * A span's inside as the text to read, and its close marks (span-nesting.md#close-forms-complete-editorial-close-all).
- * A close-all `|` closes every span still open inside, so with `closeOpen` each of them gets its closing bracket before
- * the inside is read (`d[ azozon th(hugowul |]` reads `azozon th(hugowul)`, span-nesting.md#nesting).
+ * A close-all `|` closes every cite, aside and island still open inside, so each of them gets its closing bracket before
+ * the inside is read (`d[ azozon th(hugowul |]` reads `azozon th(hugowul)`, span-nesting.md#nesting). For a
+ * cite or an aside only: an opaque `<…>` keeps its text as spelled, `#` and `|` included.
  */
-export function spanInside(payload: string, closeOpen = true): { text: string; close: string } {
+export function spanInside(payload: string): { text: string; close: string } {
   const trimmed = payload.trim();
   const close = trimmed.match(CLOSE_MARKS)?.[1] ?? "";
   const text = close ? trimmed.slice(0, -close.length).trim() : trimmed;
-  if (!closeOpen || !close.endsWith("|")) return { text, close };
+  if (!close.endsWith("|")) return { text, close };
   const open: string[] = [];
   for (let i = 0; i < text.length; i += 1) {
     const c = text[i]!;
@@ -115,6 +120,7 @@ export function spanInside(payload: string, closeOpen = true): { text: string; c
       if (gt < 0) break;
       i = gt;
     } else if (c === "[" || c === "(") open.push(OPEN_CLOSE[c]!);
+    else if (c === "{") open.push("}");
     else if (c === open.at(-1)) open.pop();
   }
   return { text: text + open.reverse().join(""), close };

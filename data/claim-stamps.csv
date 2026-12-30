@@ -129,6 +129,8 @@ digitless-exponents.md#bare-oom,53904d40babe,agent,2026-12-25,"These work the sa
 digitless-exponents.md#bare-oom,599340daf385,agent,2026-12-27,In speech that is `wa` and the exponent digit with no `ya`: 
 digitless-exponents.md#exponents,49d5fbd9436f,agent,2026-12-27,"With an exponent only and no mantissa, say `wa` / `wu` and t"
 digitless-exponents.md#exponents,7d0030c04466,agent,2026-12-27,"- `yo` and `yu`: each closes its figure, `yo` a percent such"
+digitless-exponents.md#exponents,9eb24d54cd13,agent,2026-12-30,"Leave out a zero in front of an exponent, because it would a"
+digitless-exponents.md#exponents,f6cd7b5aaa5d,agent,2026-12-30,"A number may start at its point, as English *.5* does: `g+.5"
 digitless-exponents.md#group-separator,19f14c55d744,agent,2026-12-27,"The first group has at most three digits, as in English: *1,"
 digitless-exponents.md#group-separator,feb0ab4e0480,agent,2026-12-27,"After the first group, each of these thousands groups has ex"
 digitless-exponents.md#how-big,23b7adcc5ad5,agent,2026-12-25,Other role letters take the same blank: the marker with no d
@@ -496,8 +498,10 @@ numeric-derivation.md#hyperbole-sense,6b16263dd04f,agent,2026-12-28,"A nonzero d
 numeric-derivation.md#hyperbole-sense,9bdbc1ce2b2b,agent,2026-12-28,"`rawa` alone, with no mantissa, is the essence:"
 numeric-derivation.md#label-code-sense,6dda798c6501,agent,2026-12-27,"With no digits after the marker, `_xROOT` is a thing that be"
 numeric-derivation.md#limit-polarity-stage,c2d47962e506,agent,2026-12-28,The last pair has no `wa` or `wu`.
+numeric-derivation.md#longer-part-count,4d6b1ccc18ee,agent,2026-12-30,"In a count, the first group has at most three digits, and ea"
 numeric-derivation.md#longer-part-count,5aec7e1fae8b,agent,2026-12-28,"The prefix is spelled out, as every numeric prefix is: the m"
-numeric-derivation.md#longer-part-count,fdff8b01b256,agent,2026-12-27,"A body of a thousand or more is said in groups, with `the` w"
+numeric-derivation.md#longer-part-count,6399b0c528e3,agent,2026-12-30,"A body of a thousand or more may be said in groups, as a fre"
+numeric-derivation.md#longer-part-count,795710d9bccd,agent,2026-12-30,"On a rank, each comma opens a place within the place before "
 numeric-derivation.md#null-anti-null-by-pos-0-0,49072ced6c31,agent,2026-12-27,"With an `m` before the `x`, the approximate seam, the wipe i"
 numeric-derivation.md#numeric-derivation,df99254afb90,agent,2026-12-28,The tables on this page write the number body in shorthand (
 numeric-derivation.md#numeric-derivation-page,a9343228ca11,agent,2026-12-28,"The root comes last, as in every `x` compound, and it names "
@@ -718,8 +722,9 @@ social-ties.md#genitive,b1156123eed3,agent,2026-12-27,`om` always needs a noun o
 social-ties.md#genitive,b33ec3c15649,agent,2026-12-30,After the [join word](joins.md#right-close) of a list of nou
 social-ties.md#genitive,f300e6fe469f,agent,2026-12-30,"When the items share another word after the join, such as th"
 social-ties.md#genitive,f3bfd5746448,agent,2026-12-25,`gegunum` after a person is odd in the same way: `zazozon ge
-span-nesting.md#close-forms-complete-editorial-close-all,04b8d935acb2,agent,2026-12-28,"**`|`** closes every span still open around it at once, so y"
-span-nesting.md#close-forms-complete-editorial-close-all,3dc72354c34f,agent,2026-12-28,"Each mark is written once, just inside the closing bracket, "
+span-nesting.md#close-forms-complete-editorial-close-all,9636d26ef256,agent,2026-12-30,**`|`** closes every cite and aside still open around it at 
+span-nesting.md#close-forms-complete-editorial-close-all,d150787e15df,agent,2026-12-30,"Each mark is written once, just inside the closing bracket, "
+span-nesting.md#close-forms-complete-editorial-close-all,dc06c72fb1f8,agent,2026-12-30,Neither mark closes an [opaque span](/spans#loans): its <cod
 spans-as-words.md#gl-spans,0c4df3e59b08,agent,2026-12-25,"A span on `/ɡ/` follows its noun, like any adjective."
 spans-as-words.md#gl-spans,44b79310e993,agent,2026-12-25,"A cite goes before the noun the same way, and so does a noun"
 spans-as-words.md#mention,02ed30796679,agent,2026-12-27,"A `/w/` word is never a marker either, because `/w/` grades "
@@ -736,14 +741,14 @@ spans.md#asides-th,6fc5403083c3,agent,2026-12-27,"It doesn’t call anyone or re
 spans.md#exact-approximate-proper,33a99e6ec3ae,agent,2026-12-27,The two marks are `~` for wording you recall only roughly an
 spans.md#exact-approximate-proper,4ad500e469eb,agent,2026-12-27,A work or a person with a one-word name usually needs no spa
 spans.md#exact-approximate-proper,8cbae577a879,agent,2026-12-27,"`~` makes an **approximate** quote, for when you aren’t sure"
-spans.md#loans,634ec26edbbd,agent,2026-12-27,"No mark gives the exact spelling, `~` goes on a word you rec"
 spans.md#loans,6c5a19ab721d,agent,2026-12-28,That span is **opaque**: the inside is taken exactly as spel
-spans.md#pos,29328162f747,agent,2026-12-27,"With `@` it is the person or the work with that name, and wi"
+spans.md#loans,89bd3d03eb3e,agent,2026-12-30,"No mark gives the exact spelling, `~` goes on a word you rec"
+spans.md#pos,78b736d3eab2,agent,2026-12-30,"With `@` it is the person or the work with that name, and wi"
 spans.md#pos,ba1bb1a605f1,agent,2026-12-27,"An aside fills no slot: it comments on something, so it take"
 spans.md#pos,d4962d172133,agent,2026-12-27,A cite or an opaque span goes under every letter except `/th
 spans.md#y-spans,b86298f6c2d1,agent,2026-12-28,Only an opaque <code>&lt;…&gt;</code> or a cite `[…]` goes t
 special-values.md#infinity-zero-and-hyperbole,b038c83eb667,agent,2026-12-27,In Ageben you say them with a number word whose exponent mar
-special-values.md#ordinal-rank-annihilated-0e,dcff1b8cfe1f,agent,2026-12-27,"Under `/x/`, the struck point is the one zero with a digitle"
+special-values.md#ordinal-rank-annihilated-0e,569e2fc13fde,agent,2026-12-30,"Under `/x/`, the struck point is the one zero with a digitle"
 special-values.md#scalar-ra-ru,b98fcfc306df,agent,2026-12-25,"Amounts work the same way on `/z/`, `/d/`, and `/b/`."
 special-values.md#special-number-as-discourse,12e23802f12d,agent,2026-12-27,It is the one amount landmark with a discourse form: `xrawal
 special-values.md#special-number-as-interjection,5258e94a34ef,agent,2026-12-25,The other two endings work as on any other `/y/` number: nam
@@ -754,8 +759,8 @@ special-values.md#special-number-as-verb-and-adverb,d2608c50de59,agent,2026-12-2
 special-values.md#special-number-as-verb-and-adverb,fa689b9282da,agent,2026-12-27,"*Almost always* falls short of *always*, so there are times "
 special-values.md#special-referential,33dbde70edd2,agent,2026-12-27,`gruwul` is the last of the six: the negative marker `ru` pl
 special-values.md#special-values,9c703e2ffd8a,agent,2026-12-27,"A date, `roe`, takes no digitless exponent, so `groewal` is "
-special-values.md#the-umpteenth-place-toward-the-end-or-the-start,b4c69dc9bc74,agent,2026-12-27,A digitless exponent ends its number: no `ye` comes after it
 special-values.md#the-umpteenth-place-toward-the-end-or-the-start,beb0b5f09ff3,agent,2026-12-25,"On `/v/`, `/h/`, `/y/`, and `/x/`, hyperbole works the same "
+special-values.md#the-umpteenth-place-toward-the-end-or-the-start,ea869fb488f8,agent,2026-12-30,A digitless exponent ends its number: no `ye` comes after it
 special-values.md#zero-exponent,754520674629,agent,2026-12-29,"The second is the stronger statement: an absolute zero, a to"
 special-values.md#zero-exponent,7bb146b6c794,agent,2026-12-27,"On a noun or `/ɡ/` that digit does another job, and `0` has "
 speech-moves.md#act-word-order,44865fc1fa2f,agent,2026-12-25,"An act word with another ending, which you'll meet later, ta"
@@ -770,8 +775,8 @@ speech-moves.md#vocative,2027232ca5c6,agent,2026-12-27,A `/y/` word that ends in
 speech-moves.md#vocative,20fc5a193983,agent,2026-12-27,"The second sentence has no call of its own, and its `zawan` "
 speech-moves.md#vocative,8b4c7a0b7493,agent,2026-12-27,A `/ɡ/` word right after the call describes the person you c
 speech-moves.md#vocative,c7888fd87289,agent,2026-12-25,"In the same way, `yalazun guzemel.` is *sleepy Alazun!*."
-stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo,5999fffc67ea,agent,2026-12-27,"`#-` counts back within the same generation, among peers at "
 stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo,6bb2a74b5c72,agent,2026-12-27,"With no digits, `g#-` (`gruol`) says the rank is counted fro"
+stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo,f11ee4b076ea,agent,2026-12-30,"`#-` counts back within the same generation, among peers at "
 stacked-markers.md#stacked-markers,636c093854e3,agent,2026-12-27,It goes right before the number word it bounds and grades th
 stacked-markers.md#stacked-markers,680f6be048bb,agent,2026-12-27,A plain label has no sign (a dialing code `+44` is written `
 stacked-markers.md#stacked-markers,8adb67876f2a,agent,2026-12-27,"Two other pairs, `rao` and `rae`, have no reading and are no"
@@ -813,10 +818,10 @@ tag-pronouns.md#naming-with-a-tag,b3451a6f7ffc,agent,2026-12-27,"A role pointer 
 tag-pronouns.md#naming-with-a-tag,cf3c86770d23,agent,2026-12-27,"With no phrase before it, `zwalx` brings in a group as a pla"
 tag-pronouns.md#naming-with-a-tag,ebcafc031626,agent,2026-12-27,A tag with `-r` or `-m` and no assignment earlier in the con
 tag-pronouns.md#tag-pairs,5636e45003ad,agent,2026-12-27,"A pair never names a phrase: to tag two things, tag each one"
-tone-marks.md#showing-your-tone,0fa8b53545e2,agent,2026-12-28,"Moving a word adds no stress, so `&` is the only way to sing"
-tone-marks.md#showing-your-tone,1fdbb08a30e7,agent,2026-12-28,"A mark can go on any word, including an act word, and the ac"
 tone-marks.md#showing-your-tone,22ab92a21040,agent,2026-12-27,"Each mark can appear at most twice in a stack, so `!!!` isn'"
 tone-marks.md#showing-your-tone,81a275c76fec,agent,2026-12-27,Marks written together with no space between them are a stac
+tone-marks.md#showing-your-tone,9aaab695069a,agent,2026-12-30,"Moving a word adds no stress, so `&` is the only way to sing"
+tone-marks.md#showing-your-tone,c8167cb3afa9,agent,2026-12-30,"A mark can go on any word, including an act word, and the ac"
 topic.md#topic,1212ca59172c,agent,2026-12-25,Any [compound](/compounds) works the same way: a hyphenated 
 topic.md#topic,1931a3ca9b9a,agent,2026-12-25,"`/x/` takes the speaker, listener, interlocutors, or people "
 topic.md#topic,a6fcd1eae73a,agent,2026-12-29,A topic word takes the same adjectives as any noun (`xodozel

@@ -100,7 +100,7 @@ Applications share roots, so two of them can have the act of one command, or a q
 These narrow, in this order (`actsFor` and `queriesFor`, `src/generic-ui/host.ts`; `src/generic-ui/narrow.ts`):
 
 1. **The person names one** in the sentence, as what holds a thing in it, the way a grant [names a folder](agent-permissions.md#sets): `yol danal gwedovonal blobohan vobohal balazun.` (*send Alazun the book that Obohan holds*). The word can sit on any role or on a question's blank, and for a described role on the description or on the command's word. The thing is then looked up only there.
-2. **The records rule one out:** its call lacks a role or takes another kind, it cannot take the value, or the log says that a need of it does not hold. A need that nobody spoke of rules nothing out.
+2. **The records rule one out:** its call lacks a role or takes another kind, it cannot take the value, or the log says that a need of it does not hold. What the log says of a text counts whether the text is said as a span or by name (`d<two>`, `d@<two>`), as [in a grant](agent-permissions.md#the-act). A need that nobody spoke of rules nothing out.
 3. **For a described role,** a query in the application of the act that uses its result comes first.
 4. **The person said which one they want:** their latest wish or decision about the same act, with the application as its doer (`thalom zobohan vobohal.`, *I want Obohan to send*) or as what holds a thing in it. A denied one takes back what they said before of that application. Someone else's wish counts for nothing.
 

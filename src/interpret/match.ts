@@ -23,7 +23,7 @@ import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
-import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
+import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberRange, phraseHookOf, sameLiteral, sameNumberKind, sameNumberWord, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, firstPlace, isExistenceVerb, throughAntecedent, universalInstance, unnamedMember, type ListTerm, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
 import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
@@ -653,7 +653,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       return query.sort === "generic" && target.kind === "pronoun" && target.sort === "generic";
     case "literal":
       // One of a title (`^@`, spans-as-words.md#one-of-a-title) is not the titled thing.
-      return samePayload(query, target) && isNameInstance(query) === isNameInstance(target);
+      return sameLiteral(query, target) && isNameInstance(query) === isNameInstance(target);
     case "number": {
       const t = termNumber(target);
       return t !== undefined && sameNumberWord(query.word, t);

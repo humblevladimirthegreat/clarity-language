@@ -157,14 +157,19 @@ export const grammar = {
       accept: ["zogozelx g+2,300% vehohel.", { text: "zogozelx g+25% vehohel.", teach: true }],
       reject: ["zogozelx g+2%,300 vehohel."],
     },
-    // An exponent with digits in a word that has `yo` or `yu`, on its own group or on another (`g+2e3,5%`). The slots
-    // name no letter, so they read a numeric prefix's body too.
+    // An exponent in a word that has `yo` or `yu`: with digits, on its own group or on another (`g+2e3,5%`), or with none
+    // (`g+1%e`). The slots name no letter, so they read a numeric prefix's body too.
     {
       id: "number.percentExponent",
       shape: "word",
       rejection: "percentExponent",
       slotsList: "rejected",
-      slots: [{ family: ["number", "x"], body: { percent: true, exponent: {} } }, { family: ["number", "x"], body: { percentPoints: true, exponent: {} } }],
+      slots: [
+        { family: ["number", "x"], body: { percent: true, exponent: {} } },
+        { family: ["number", "x"], body: { percentPoints: true, exponent: {} } },
+        { family: ["number", "x"], body: { percent: true, tails: ["mowa", "mowu", "bawa", "bawu", "wa", "wu"] } },
+        { family: ["number", "x"], body: { percentPoints: true, tails: ["mowa", "mowu", "bawa", "bawu", "wa", "wu"] } },
+      ],
       status: "allowed",
       message: "a number with `yo` or `yu` takes no exponent (`wa`, `wu`); say the digits you mean (`g+2000%`)",
       cite: [{ anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "The word has at most one `yo` or `yu` group, and you leave the exponent syllables `wa` and `wu` off it." }],
@@ -181,6 +186,10 @@ export const grammar = {
         "zogozelx g+e3% vehohel.",
         "zogozelx g+2e3,5% vehohel.",
         "zrawageyabayoxezuyol vayebel.",
+        "zogozelx grabayowal vuzuvem.",
+        "zogozelx grabayuwul vuzuvem.",
+        "zogozelx g+2%1e vuzuvem.",
+        "zrabayowaxezuyol vayebel.",
       ],
     },
     // A `bl-` word after a hosted measure amount. Raised after the parse fails (`diagnoseParseError`, enforce.ts): the

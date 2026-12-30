@@ -71,6 +71,12 @@ describe("checkPermission on a command: grants and bans that name roles", () => 
 });
 
 describe("checkPermission on a command: the act", () => {
+  it("a file the command itself names, with @ or not, is the one a rule names", async () => {
+    for (const [said, rule] of [["d@<src/a.ts>", "d<src/a.ts>"], ["d<src/a.ts>", "d@<src/a.ts>"]]) {
+      const call: CommandCall = { claim: claimOf(`yol ${said} vobohal balazun.`), agent: "azozon" };
+      assert.deepEqual(await verdict(policy("zazozon vobohal hwoval.", `zazozon ${rule} vobohal hwovul.`), call), ["deny forbidden", 1], said);
+    }
+  });
   it("shows the act and asks its question with every role", async () => {
     const r = await checkPermission([], send, { tables, silence: "ask" });
     assert.equal(r.act, "zazozon d<src/a.ts> vobohal balazun.");

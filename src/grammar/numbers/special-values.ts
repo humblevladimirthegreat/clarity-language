@@ -180,19 +180,19 @@ export const grammar = {
 
     // ---- a special value on `#-` (the free-number site, enforce-word.ts) ----
     {
-      // A digitless exponent with no digit group (bands `e3` and hyperbole `1e` included) on `#-`; the free-number site
-      // (enforce-word.ts) runs this row. The slot names no letter, so it also picks out
+      // A digitless exponent on `#-`: with no digit group (a band `e3`, `#-1e`) or after one (`#-3e`, `#-2,3e`); the
+      // free-number site (enforce-word.ts) runs this row. The slot names no letter, so it also picks out
       // the `/x/` words of the row below, with the same rejection. The kind twin is
       // `numeric.reserved.rankFromEndSpecial` (numeric-prefixes.ts), which the numeric-prefix site runs.
       id: "number.reserved.fromEndSpecial",
       shape: "word",
       rejection: "specialValueMarker",
       slotsList: "rejected",
-      slots: [{ family: ["number"], body: { markers: ["ruo"], digits: { min: 0, max: 0 }, special: true } }],
+      slots: [{ family: ["number"], body: { markers: ["ruo"], special: true } }, { family: ["number"], body: { markers: ["ruo"], tails: ["mowa", "mowu", "bawa", "bawu", "wa", "wu"] } }],
       status: "open",
-      note: "Counting from the end flips which landmark the form points at, so no reading is guessable.",
+      note: "Counting from the end flips which landmark the form points at, so no reading is guessable, and digits before the empty exponent only exaggerate that place.",
       advice: "Count from the end with digits (`gruogel`), or use the special value on `ra`, `ru` or `ro` (`growal`).",
-      message: "a special value (no digits, then `wa` or `wu`) takes the marker `ra`, `ru` or `ro` (`grawal`, `gruwul`, `growal`); with `ruo` (`gruowal`, `g#-e`, `gruowamol`, `vruomowal`, `gruobawal`) or `rue` (`gruewal`, `g_-e`) it has no reading, and `rue` takes no exponent after digits either (`g_-3e`, `g_-5e3`); nor does a date, `roe`, take a digitless exponent, with digits before it or not (`groewal`, `g_#e`, `h_#22,7e`)",
+      message: "a special value (no digits, then `wa` or `wu`) takes the marker `ra`, `ru` or `ro` (`grawal`, `gruwul`, `growal`); with `ruo` (`gruowal`, `g#-e`, `gruowamol`, `vruomowal`), with digits before it too (`gruogewal`), or `rue` (`gruewal`, `g_-e`) it has no reading, and `rue` takes no exponent after digits either (`g_-3e`, `g_-5e3`); nor does a date, `roe`, take a digitless exponent, with digits before it or not (`groewal`, `g_#e`, `h_#22,7e`)",
       cite: [{ anchor: "special-values.md#special-values", quote: "With nothing before the empty exponent, the number names a special value: plus or minus infinity, last place, the start place, or an amount a hair over or under." }, { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "`#-` counts back within the same generation, among peers at one level, so it takes no digitless exponent and has no landmark or special value of its own: the two ends are already `#e` and `#e-`." }],
       agentText: [
         { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", saidBy: "numeric.reserved.rankFromEndSpecial (src/grammar/numeric-prefixes.ts)" },
@@ -208,6 +208,9 @@ export const grammar = {
         "zazozon gruowamol vayebel.",
         "zazozon g#-e3 vayebel.",
         "zazozon gruobawal vayebel.",
+        "zanal gruogewal vuzuvem.",
+        "zazozon g#-2,3e- vayebel.",
+        "zazozon g#-1.5e vayebel.",
       ],
     },
     {
@@ -306,23 +309,23 @@ export const grammar = {
     },
     // ---- `/x/` amounts that number no point (the free-number site, enforce-word.ts) ----
     {
-      // D-96: a wiped amount under `/x/` (`x+0e`, `x-0e`, `x+0e-`, `x-0e-`), on any ending. The rank annihilated
+      // D-96: a wiped amount under `/x/` (`x+0e`, `x-0e`, `x+0e-`, `x-0e-`), or a rank zero with `wu` (`x#0e-`), on any ending. The rank annihilated
       // (`xromowal`) and a zero with exponent digits (`x+0e-1`) are witnesses of `number.exp.zero`.
       id: "number.reserved.discourseZeroAmount",
       shape: "word",
       rejection: "discourseZeroAmount",
       slotsList: "rejected",
-      slots: [{ roles: ["joiner"], family: ["number"], body: { markers: ["ra", "ru"], tails: ["mowa", "mowu"] } }],
+      slots: [{ roles: ["joiner"], family: ["number"], body: { markers: ["ra", "ru"], tails: ["mowa", "mowu"] } }, { roles: ["joiner"], family: ["number"], body: { markers: ["ro"], tails: ["mowu"] } }],
       status: "closed",
       decision: "D-96",
       advice: "Mark a struck point with `xromowal`, or number the point (`xrobal`).",
-      message: "under /x/ a zero with a digitless exponent is the struck point (xromowal); a wiped amount (xramowal, xrumowul) numbers no point",
+      message: "under /x/ the one zero with a digitless exponent is the struck point (xromowal); a wiped amount (xramowal, xrumowul) numbers no point, and a rank zero with wu (xromowul) has no reading",
       cite: [{ anchor: "special-values.md#ordinal-rank-annihilated-0e", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." }, { anchor: "special-values.md#zero-exponent", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." }],
       agentText: [
         { anchor: "special-values.md#zero-exponent", saidBy: "number.exp.zero#rank-rank-annihilated" },
       ],
       accept: [{ text: "xromowal zazozon vayebel.", teach: true }, "xrawubayamol zazozon vayebel.", "xramol zazozon vayebel."],
-      reject: ["xramowal zazozon vayebel.", "xrumowal zazozon vayebel.", "xramowul zazozon vayebel.", "xrumowul zazozon vayebel.", "xramowam zazozon vayebel.", "x+0e zazozon vayebel."],
+      reject: ["xramowal zazozon vayebel.", "xrumowal zazozon vayebel.", "xramowul zazozon vayebel.", "xrumowul zazozon vayebel.", "xramowam zazozon vayebel.", "x+0e zazozon vayebel.", "xromowul zazozon vayebel.", "x#0e- zazozon vayebel."],
     },
     {
       // D-97: an amount landmark under `/x/` (`x+e`, `x-e`, `x+e-`), on any ending; `x-e-` (`xruwul`, *just before
@@ -465,7 +468,8 @@ export const grammar = {
     { cite: { anchor: "special-values.md#ordinal-rank-annihilated-0e", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." }, refused: "xrumowul … vayebel.", by: "discourseZeroAmount", fill: [{ roles: ["subject"], root: "azozo", endings: ["named"], plural: false }] },
     { cite: { anchor: "special-values.md#ordinal-rank-annihilated-0e", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." }, refused: "x… zazozon vayebel.", by: "discourseZeroAmount", fill: [{ group: "number", as: "bare", only: [{ said: "the amount forms", body: { markers: ["ra", "ru"] } }, { said: "zero with a digitless exponent", body: { tails: ["mowa", "mowu"] } }] }] },
     { cite: { anchor: "special-values.md#ordinal-rank-annihilated-0e", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." }, refused: "xruomowal … vayebel.", by: "specialValueMarker", fill: [{ roles: ["subject"], root: "azozo", endings: ["named"], plural: false }] },
-    { cite: { anchor: "special-values.md#ordinal-rank-annihilated-0e", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." }, refused: "… zazozon vayebel.", by: "discourseZeroAmount", fill: [{ group: "number", as: "joiner", only: [{ said: "the one zero with a digitless exponent", body: { markers: ["ro"], tails: ["mowu"] } }] }], pending: "The parser takes `xromowul`, a wiped rank with `wu`, which no page gives a reading; the page has `xromowal` as the one such word." },
+    { cite: { anchor: "special-values.md#ordinal-rank-annihilated-0e", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." }, refused: "xromowul … vayebel.", by: "discourseZeroAmount", fill: [{ roles: ["subject"], root: "azozo", endings: ["named"], plural: false }] },
+    { cite: { anchor: "special-values.md#ordinal-rank-annihilated-0e", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." }, refused: "x#0e- … vayebel.", by: "discourseZeroAmount", fill: [{ roles: ["subject"], root: "azozo", endings: ["named"], plural: false }] },
     { cite: { anchor: "special-values.md#ordinal-rank-annihilated-0e", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." }, works: "zogozelx … vuzuvem.", fill: [{ group: "number", as: "adjective", only: [{ said: "the amount forms", body: { markers: ["ra", "ru"] } }, { said: "zero with a digitless exponent", body: { tails: ["mowa", "mowu"] } }] }], leftOut: ["numberResumeUnbound"] },
     { cite: { anchor: "special-values.md#ordinal-rank-annihilated-0e", quote: "Under `/x/`, the struck point is the one zero with a digitless exponent: the amount forms `xramowal` and `xrumowul` are not words there, because a wiped amount numbers no item." }, works: "… zazozon vayebel.", fill: [{ roles: ["joiner"], family: ["number"], body: { plain: true, markers: ["ra"], value: { min: 0, max: 0 } }, endings: ["concrete"], plural: false }] },
     { cite: { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "A digitless exponent ends its number: no `ye` comes after it, and that number takes no `yo` / `yu`." }, works: "zogozelx … vuzuvem.", fill: [{ group: "hyperbole", as: "adjective" }, { group: "limitNumber", as: "adjective" }], leftOut: ["numberResumeUnbound"] },
@@ -483,10 +487,10 @@ export const grammar = {
     { cite: { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "A digitless exponent ends its number: no `ye` comes after it, and that number takes no `yo` / `yu`." }, refused: "zogozelx grabawathedogehul ….", by: "noWord", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
     { cite: { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "A digitless exponent ends its number: no `ye` comes after it, and that number takes no `yo` / `yu`." }, refused: "zogozelx grabathedogehuwayol ….", by: "noWord", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
     { cite: { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "A digitless exponent ends its number: no `ye` comes after it, and that number takes no `yo` / `yu`." }, refused: "zogozelx grabathedogehuwuyul ….", by: "noWord", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
-    { cite: { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "A digitless exponent ends its number: no `ye` comes after it, and that number takes no `yo` / `yu`." }, refused: "zogozelx grabayothedogehuwal ….", by: "percentNotLast", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
-    { cite: { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "A digitless exponent ends its number: no `ye` comes after it, and that number takes no `yo` / `yu`." }, refused: "zogozelx grabayuthedogehuwul ….", by: "percentNotLast", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
-    { cite: { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "A digitless exponent ends its number: no `ye` comes after it, and that number takes no `yo` / `yu`." }, refused: "zogozelx grabayowal ….", by: "percentExponent", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }], pending: "The parser takes a percent right before the empty exponent, as in `grabayowal` and `g+2%e`." },
-    { cite: { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "A digitless exponent ends its number: no `ye` comes after it, and that number takes no `yo` / `yu`." }, refused: "zogozelx grabayuwul ….", by: "percentExponent", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }], pending: "The parser takes percentage points right before the empty exponent, as in `grabayuwul` and `g+2%*e-`." },
+    { cite: { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "A digitless exponent ends its number: no `ye` comes after it, and that number takes no `yo` / `yu`." }, refused: "zogozelx grabayothedogehuwal ….", by: "percentExponent", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "A digitless exponent ends its number: no `ye` comes after it, and that number takes no `yo` / `yu`." }, refused: "zogozelx grabayuthedogehuwul ….", by: "percentExponent", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "A digitless exponent ends its number: no `ye` comes after it, and that number takes no `yo` / `yu`." }, refused: "zogozelx grabayowal ….", by: "percentExponent", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "special-values.md#the-umpteenth-place-toward-the-end-or-the-start", quote: "A digitless exponent ends its number: no `ye` comes after it, and that number takes no `yo` / `yu`." }, refused: "zogozelx grabayuwul ….", by: "percentExponent", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
   ],
   summaries: {
     texts: [

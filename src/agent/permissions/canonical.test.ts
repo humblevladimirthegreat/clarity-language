@@ -28,8 +28,8 @@ describe("canonicalText", () => {
     const other = turns(
       ["policy", "zazozon vebuyoluyugol d<ls> hwuvul."],
       ["ahelan", "yazozon zawan d<src/b.ts> varuyol hwuvam."],
-      ["ahelan", "yazozon zawan d<src/b.ts> varuyol hwuvum."],
-      ["policy", "zazozon varuyol d<src/a.ts> hwuval."],
+      ["ahelan", "yazozon zawan d@<src/b.ts> varuyol hwuvum."],
+      ["policy", "zazozon varuyol d@<src/a.ts> hwuval."],
       ["ahelan", "yazozon zawan varuyol d<src/b.ts> hwuvam."],
     );
     assert.equal(canonicalText(other, { tables }), STATE);

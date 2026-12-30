@@ -47,6 +47,8 @@ describe("askState: a yes / no question is a permission check", () => {
 describe("askState: a fill question lists the acts that stand as asked", () => {
   it("who may run ls", async () => {
     assert.deepEqual(await asked("yel zar vebuyoluyugol d<ls> hwuval."), { kind: "fill", answers: ["azozon ls", "alazun ls"], reply: "zazozon zalazun zal" });
+    // The question, and a rule, may name the command.
+    assert.deepEqual((await asked("yel zar vebuyoluyugol d@<ls> hwuval.")).answers, ["azozon ls", "alazun ls"]);
   });
   it("what may Azozon write: the banned file drops out", async () => {
     assert.deepEqual(await asked("yel zazozon varuyol dar hwuval."), { kind: "fill", answers: ["azozon src/a.ts"], reply: "d<src/a.ts>" });

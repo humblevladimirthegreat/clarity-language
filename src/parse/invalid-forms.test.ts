@@ -162,10 +162,12 @@ const ROWS: Row[] = [
   { invalid: "vruomowal.", rejection: "specialValueMarker", valid: "vromowal." },
   { invalid: "zazozon gruobawal vayebel.", rejection: "specialValueMarker", valid: "zazozon grobawal vayebel." },
   { invalid: "zazozon g#-e3 vayebel.", rejection: "specialValueMarker", valid: "x#-3e3 zazozon vayebel." },
+  { invalid: "zanal gruogewal vuzuvem.", rejection: "specialValueMarker", valid: "zanal grogewal vuzuvem." },
   { invalid: "zalazun g#-1e0 blazozon vowurol.", rejection: "kinFromEnd", valid: "zalazun gruobal growamol blazozon vowurol." },
   { invalid: "zrowubayamol vowurol.", rejection: "kinZero", valid: "zrowubal vowurol." },
   { invalid: "xramowal zazozon vayebel.", rejection: "discourseZeroAmount", valid: "xromowal zazozon vayebel." },
   { invalid: "xrumowul zazozon vayebel.", rejection: "discourseZeroAmount", valid: "xrawubayamol zazozon vayebel." },
+  { invalid: "xromowul zazozon vayebel.", rejection: "discourseZeroAmount", valid: "xromowal zazozon vayebel." },
   { invalid: "xrawal zazozon vayebel.", rejection: "discourseAmountLandmark", valid: "xrowal zazozon vayebel." },
   { invalid: "xruwal zazozon vayebel.", rejection: "discourseAmountLandmark", valid: "xruwul zazozon vayebel." },
   { invalid: "zazozon gruewal vayebel.", rejection: "specialValueMarker", valid: "zazozon debebul g_-1 vozedal." },
@@ -381,6 +383,11 @@ const ROWS: Row[] = [
   { invalid: "zogozelx g+2e3% vehohel.", rejection: "percentExponent", valid: "zogozelx g+2000% vehohel." },
   { invalid: "zogozelx grawageyadoyol vehohel.", rejection: "percentExponent", valid: "zogozelx grawageyadol vehohel." },
   { invalid: "zrawageyabayoxezuyol vayebel.", rejection: "percentExponent", valid: "zrageyoxezuyol vayebel." },
+  { invalid: "zogozelx grabayowal vuzuvem.", rejection: "percentExponent", valid: "zogozelx grabawal vuzuvem." },
+  { invalid: "zogozelx grabayuwul vuzuvem.", rejection: "percentExponent", valid: "zogozelx grubawul vuzuvem." },
+  // An exponent takes no zero in front, on a free number and before `x` alike.
+  { invalid: "zalazun grawamogel.", rejection: "exponentZeroInFront", valid: "zalazun grawagel." },
+  { invalid: "zrawamogexezuyol vowurol.", rejection: "exponentZeroInFront", valid: "zrawagexezuyol vowurol." },
   { invalid: "zogozelx g+2%,300% vehohel.", rejection: "percentGroups", valid: "zogozelx g+2,300% vehohel." },
   { invalid: "zogozelx g+2%*,300% vehohel.", rejection: "percentGroups", valid: "zogozelx g+2,300%* vehohel." },
   { invalid: "zogozelx g+2%,300 vehohel.", rejection: "percentNotLast", valid: "zogozelx g+2,300% vehohel." },
@@ -558,6 +565,8 @@ const ROWS: Row[] = [
   { invalid: "zazozon d[ azozon th(hugowul |#] vezuyol.", rejection: "closeMarkOrder", valid: "zazozon d[ azozon th(hugowul #|] vezuyol." },
   { invalid: "zodozel veruvol. om blazozon.", rejection: "genitiveHost", valid: "zodozel om blalazun veruvol. om blazozon." },
   { invalid: "zodozel om blalazun dogozel om blahelan vayebel. om blazozon.", rejection: "genitiveHost", valid: "yel zodozel om blar vowurol. om blazozon." },
+  // An opaque `<…>` keeps `|` as spelled, so a close-all does not close one (span-nesting.md#close-forms-complete-editorial-close-all).
+  { invalid: "zazozon d[zalazun varuyol d<README |] vezuyol.", rejection: undefined, valid: "zazozon d[zalazun varuyol d<README> |] vezuyol." },
   { invalid: "zazozon d<README> > vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d<README> vezuyol." },
   // At the front too: `barl` right after the hook makes it an extra-noun hook, not glue (hooks.md#discourse-hooks).
   { invalid: "ol blarl zalazun vezuvel.", rejection: "hookStandIn", valid: "ul blarl zalazun vezuvel" },

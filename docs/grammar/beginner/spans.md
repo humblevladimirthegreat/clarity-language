@@ -25,7 +25,7 @@ Sections named by data:
 - #spans: 2 grammar row cites (src/grammar/)
 - #writing: 4 construction homes, 2 interpreter classes, 1 frame key, 17 grammar row cites (src/grammar/)
 - #exact-approximate-proper: 2 construction homes, 1 discourse slot cell, 45 grammar row cites (src/grammar/)
-- #loans: 1 construction home, 1 interpreter class, 34 grammar row cites (src/grammar/)
+- #loans: 1 construction home, 1 interpreter class, 35 grammar row cites (src/grammar/)
 - #y-spans: 2 rejections, 23 grammar row cites (src/grammar/)
 - #asides-th: 1 construction home, 1 rejection, 1 interpreter class, 7 boundary cells, 11 discourse slot cells, 38 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #pos: 1 rejection, 66 grammar row cites (src/grammar/)
@@ -176,13 +176,13 @@ A work or a person with a one-word name usually needs no span: the name is an or
 ### Opaque and loan words {#loans}
 <!-- Agent summary: opaque span = role letter + angle brackets around a word from another language, a bit of code, or any spelling that is not Ageben. The inside is taken exactly as spelled, never read as Ageben words; no letter after the closing bracket. Like a cite, a closed box: a word outside applies to the span as a whole, never to the spelling inside. Marks as on a cite: none = exact spelling, `~` = a word recalled only roughly, `@` = a name or title. Inside keeps the source's capital letters; Ageben letters outside are written lowercase, and a capital there reads as the same letter in lowercase. The lexicon has a matching root → the ordinary word (`dogozel`), no span. Outside a sentence: no role letter, only marks + brackets; in a sentence the span takes a role letter. A person or place you talk about → by convention the name respelled in Ageben (in the lexicon, following the English sound); the original spelling matters → the span, which stays allowed elsewhere, only less usual. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #loans | rows a03e90fe1d82 | prose cc01e066cd32 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #loans | rows 074fcd07a678 | prose cc01e066cd32 | confirmed by agent 2026-12-30, prose unchanged
 rows: 1 (src/grammar/spans/core.ts)
 row word.family.foreign | word | allowed
   reads: label | key wordFamily:foreign
-  also cites: spans.md#y-spans, spans-as-words.md#written-only
+  also cites: spans.md#y-spans, spans-as-words.md#written-only, span-nesting.md#close-forms-complete-editorial-close-all
   accept: zazozon d<kimchi> vayebel.
-  teach: zazozon d<kimchi> vayebel. ; zazozon d@<Sam> vayebel. ; y<Wow>. ; zalazun d<kimchi> varuyol.
+  teach: zazozon d<kimchi> vayebel. ; zazozon d<C#> varuyol. ; zazozon d@<Sam> vayebel. ; y<Wow>. ; zalazun d<kimchi> varuyol.
 -->
 
 To use a word from another language, a bit of code, or any spelling that isn’t Ageben, write the role letter, then angle brackets around it. That span is **opaque**: the inside is taken exactly as spelled and isn’t read as Ageben words. Write no letter after the closing `>`. Like a cite, it is a closed box: a word in your sentence applies to the span as a whole, never to the spelling inside it.

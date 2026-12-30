@@ -92,6 +92,26 @@ describe("checkPermission: the act", () => {
     // A `>` ends the span, and a span does not keep an edge space: neither reads back as the payload.
     for (const payload of ["a>b", "src/a.ts "]) assert.deepEqual(await verdict(granted, {}, { ...write, payload }), { verdict: "deny", basis: "payload", test: undefined, records: [], unread: [] });
   });
+  it("a rule that names the file with @ covers the call as one with the plain span does", async () => {
+    const file: ToolCall = { ...write, kind: "file", folders: ["src"] };
+    // Each rule, or rules, with the span plain and by name; a later say in the other spelling still withdraws the earlier one.
+    const rules: [string, string[], string][] = [
+      ["a ban after a grant of all", ["yazozon varuyol hwuvam.", "yazozon varuyol d%<src/a.ts> hwuvum."], "forbidden"],
+      ["a ban", ["yazozon varuyol d%<src/a.ts> hwuvum."], "forbidden"],
+      ["a grant", ["yazozon varuyol d%<src/a.ts> hwuvam."], "allowed"],
+      ["everything but the file", ["zazozon d%<src/a.ts> dual varuyol hwuval."], "silence"],
+      ["everything its folder holds", ["zazozon varuyol hwuval.", "zazozon dual gwedovonal bl%<src> varuyol hwuvul."], "forbidden"],
+      ["a grant, then a ban", ["zazozon d<src/a.ts> varuyol hwuvam.", "zazozon d%<src/a.ts> varuyol hwuvum."], "forbidden"],
+      ["a ban, then a grant", ["zazozon d%<src/a.ts> varuyol hwuvum.", "zazozon d<src/a.ts> varuyol hwuvam."], "allowed"],
+    ];
+    for (const [what, lines, basis] of rules) for (const mark of ["", "@"]) {
+      const said = lines.map((line): [string, string] => ["ahelan", line.replace("%", mark)]);
+      assert.equal((await verdict(turns(...said), {}, file)).basis, basis, `${what}, ${mark || "plain"}`);
+    }
+  });
+  it("one bearer of a file's name is not the file", async () => {
+    assert.equal((await verdict(turns(["policy", "zazozon d^@<src/a.ts> varuyol hwuvul."]))).basis, "silence");
+  });
   it("a ban that holds whatever the payload is forbids one no span can hold; any other rule leaves it unasked", async () => {
     const odd: ToolCall = { ...write, payload: "a>b" };
     const ban = turns(["policy", "zazozon varuyol hwuvul."]);

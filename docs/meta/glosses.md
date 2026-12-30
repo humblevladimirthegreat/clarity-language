@@ -302,7 +302,7 @@ A **labeled bracket** `LABEL[ … ]` marks a package. The label is uppercase Eng
 | `NAME.CITE[…]` | Proper **-n** span (`d@[…]`) |
 | `SCOPE[…]` | Scope island `{ … }` |
 
-The closing bracket records the close: `]` complete, `]#` editorial (`#]`), `]|` close-all (`|`). A close-all ends every span open at that point.
+The closing bracket records the close: `]` complete, `]#` editorial (`#]`), `]|` close-all (`|`). A close-all ends every cite, aside and island open at that point.
 
 The mention marker is a word, not a bracket: `glegol` → `gl-MENTION`, `glegon` → `gl-NAME.MENTION`, written before the span it marks.
 

@@ -138,14 +138,17 @@ const LINES: [string, string][] = [
   ["g+3 g+12", "g-three | g-twelve"],
   // a rank the ordinals do not spell keeps `#` with no hyphen, so it never reads as one from the end (digitless-exponents.md#group-separator)
   ["drobathemomomoxobewom", "d-#1,000-x-draft"],
+  // a rank's comma opens a place within a place, and a count may be one run of digits, as on a free number
+  ["drobathegexobewom dragemomomoxobewom", "d-#1,3-x-draft | d-3000-x-draft"],
   ["grobathemomomol", "g-#1,000.spelled"],
   ["g#2,3 g#-2,3", "g-#2,3 | g-#-2,3"],
   // a rank's digitless exponent stays after its body, as written, so it never reads as a negative exponent's (`g#-e-2,3`)
   ["g#2,3el g#-e-2,3l g#e-2,3l", "g-#2,3e | g-#-e-2,3 | g-#e-2,3"],
-  ["g#2,3e-l g#-2,3el g#-2,3e-l", "g-#2,3e- | g-#-2,3e | g-#-2,3e-"],
-  ["g#-3el", "g-#-3e.short"],
+  ["g#2,3e-l", "g-#2,3e-"],
   ["g#12 g#-12 g#3e2", "g-12th | g-12th-from-end | g-#3e2"],
   ["growamol", "g-#-e0"],
+  // a number may start at its point
+  ["g+.5% grayezayol", "g-.5yo.short | g-.5yo"],
   // glosses a tag pronoun by its letter name, never the referent (glosses.md § Anaphors)
   ["zodozel zwal dogozel dwol vayebel. zwor vowurol.", "[z-dog | z-tag.A] | [d-cat | d-tag.O] | v-see . z-←tag.O | v-walk"],
   ["zazozon zwal vowurol. zalazun dwam vayebel.", "[z-Azozon | z-tag.A] | v-walk . z-Alazun | d-←tag.A.part | v-see"],
@@ -234,6 +237,11 @@ const LINES: [string, string][] = [
   ["zazozon d[ azozon d[ abezum |] vezuyol.", "z-Azozon | d-CITE[Azozon | d-CITE[flaw]]| | v-tell"],
   ["zazozon d[ azozon th(hugowul d[abezum #|) vezuyol.", "z-Azozon | d-CITE[Azozon | th-ASIDE[h-quiet | d-CITE[flaw]]]#| | v-tell"],
   ["zazozon th( hugowul th( hadurom |) vezuyol.", "z-Azozon | th-ASIDE[h-quiet | th-ASIDE[h-haste]]| | v-tell"],
+  // It closes an island in them too, and a close mark goes right after an inner bracket.
+  ["zazozon d[ zalazun {vowurol |] vezuyol.", "z-Azozon | d-CITE[z-Alazun | v-walk]| | v-tell"],
+  ["zazozon vowurol th(zalazun vayebel { hogugem dodozel |).", "z-Azozon | v-walk | th-ASIDE[z-Alazun | v-see | SCOPE[h-possibility | d-dog]]|"],
+  ["zazozon d[azozon th(hugowul)|] vezuyol.", "z-Azozon | d-CITE[Azozon | th-ASIDE[h-quiet]]| | v-tell"],
+  ["zazozon d[zalazun varuyol d<README>#] vezuyol.", 'z-Azozon | d-CITE[z-Alazun | v-write | d-OPAQUE["README"]]# | v-tell'],
   // glosses -ln and ^@ as the name plus .instance (proper-names.md#name-instance--ln)
   ["zalazun dazozoln vayebel", "z-Alazun | d-Azozon.instance | v-see"],
   ["zalazun d^@<iPhone> vayebel", 'z-Alazun | d-NAME.OPAQUE.instance["iPhone"] | v-see'],
@@ -373,6 +381,12 @@ describe("morphGlossLine", () => {
       LINES.map(([ageben]) => [ageben, morphGlossLine(ageben, tables)]),
       LINES.map(([ageben, morph]) => [ageben, normalizeMorphLine(morph)]),
     );
+  });
+
+  it("an opaque span has no close marks: `#` and `|` are its spelling (span-nesting.md#close-forms-complete-editorial-close-all)", () => {
+    for (const spelled of ["README#", "abezum|", "abezum #|"]) {
+      assert.equal(morphGlossLine(`zazozon d<${spelled}> vayebel.`, tables), `z-Azozon | d-OPAQUE["${spelled}"] | v-see`);
+    }
   });
 
   it("a stand-in's gloss differs from the noun that shares its meaning (stand-in-roles.md#speech-act-verbs)", () => {

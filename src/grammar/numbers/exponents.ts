@@ -55,12 +55,12 @@ export const grammar = {
       summary: "decimal point",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "decimal" }],
       status: "allowed",
-      cite: [{ anchor: "digitless-exponents.md#exponents", quote: "`ye`: for a decimal point, say `ye` after the digit(s) left of the point; digits after `ye` are the fractional part." }, { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "You can also give *half* of a unit as a decimal (`bozerom g+0.5`)." }],
+      cite: [{ anchor: "digitless-exponents.md#exponents", quote: "`ye`: for a decimal point, say `ye` after the digit(s) left of the point; digits after `ye` are the fractional part." }, { anchor: "digitless-exponents.md#exponents", quote: "A number may start at its point, as English *.5* does: `g+.5` is said `grayezal` and means `g+0.5`." }, { anchor: "measures-and-percent.md#percent-and-percentage-points", quote: "You can also give *half* of a unit as a decimal (`bozerom g+0.5`)." }],
       agentText: [
-        { anchor: "digitless-exponents.md#exponents", says: "`ye`{data-form=form.numberWord.decimalPoint} = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields)." },
+        { anchor: "digitless-exponents.md#exponents", says: "`ye`{data-form=form.numberWord.decimalPoint} = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`), or first in the number (`g+.5` = `grayezal`, the same number as `g+0.5`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields)." },
         { anchor: "measures-and-percent.md#percent-and-percentage-points", says: "Half of a unit also `bozerom g+0.5`." },
       ],
-      accept: [{ text: "bozerom g+0.5", teach: true }, "zogozelx g+1.5 vuzuvem.", "zogozelx grabayezal vuzuvem.", { text: "g+5.2", teach: true }, "zogozelx grawuhuyazayedol vuzuvem.", "zazozon darowel g_101.9 vebal."],
+      accept: [{ text: "bozerom g+0.5", teach: true }, "zogozelx g+1.5 vuzuvem.", "zogozelx grabayezal vuzuvem.", { text: "g+5.2", teach: true }, { text: "g+.5", teach: true }, "zalazun g+.5%.", "zalazun grayezayol.", "zogozelx grawuhuyazayedol vuzuvem.", "zazozon darowel g_101.9 vebal."],
       reject: [],
     },
     {
@@ -88,6 +88,25 @@ export const grammar = {
       // `ya` with no mantissa after it: the word grammar gives no word.
       reject: ["zazozon grawageyal vayebel."],
       same: [["zogozelx g+e3 vuzuvem.", "zogozelx grawagel vuzuvem."]],
+    },
+    {
+      // D-106: a zero before an exponent's other digits (`e03`, `5e-06`), on a free number and a numeric prefix alike; `e0`
+      // is the zero itself. The slot names no letter, so it reads a prefix's body too.
+      id: "number.reserved.exponentZeroInFront",
+      shape: "word",
+      rejection: "exponentZeroInFront",
+      slotsList: "rejected",
+      slots: [{ family: ["number", "x"], body: { exponent: { zeroInFront: true } } }],
+      status: "closed",
+      decision: "D-106",
+      advice: "Leave the zero out (`grawagel`, `g+5e-6`).",
+      message: "an exponent takes no zero in front, which would add nothing: write `g+5e-6`, not `g+5e-06`",
+      cite: [{ anchor: "digitless-exponents.md#exponents", quote: "Leave out a zero in front of an exponent, because it would add nothing: write `g+5e-6`, not `g+5e-06`." }],
+      agentText: [
+        { anchor: "digitless-exponents.md#exponents", says: "No zero in front of an exponent's other digits: `g+5e-6`, not `g+5e-06`." },
+      ],
+      accept: [{ text: "g+5e-6", teach: true }, "zalazun grawagel.", "zogozelx g+3e0 vuzuvem.", "zogozelx g+e0 vuzuvem.", "zogozelx g+3e10 vuzuvem.", "zazozon g_e03 vayebel.", "zrawagexezuyol vowurol."],
+      reject: ["zalazun grawamogel.", "zalazun g+e03.", "zogozelx g+5e-06 vuzuvem.", "zogozelx g+5e00 vuzuvem.", "zogozelx g+5e03,200 vuzuvem.", "zazozon v#2e03.", "zrawamogexezuyol vowurol.", "zrawamogeyazaxezuyol vowurol."],
     },
     // ---- the hand entries of unassigned-reserved.md § Numbers — free forms that a row now states ----
     {
@@ -212,6 +231,17 @@ export const grammar = {
     { cite: { anchor: "digitless-exponents.md#exponents", quote: "With an exponent only and no mantissa, say `wa` / `wu` and the exponent digits, with no `ya`." }, refused: "zogozelx grawanayal ….", by: "noWord", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
     { cite: { anchor: "digitless-exponents.md#exponents", quote: "With an exponent only and no mantissa, say `wa` / `wu` and the exponent digits, with no `ya`." }, refused: "zogozelx grawugeyal ….", by: "noWord", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
     { cite: { anchor: "digitless-exponents.md#exponents", quote: "With an exponent only and no mantissa, say `wa` / `wu` and the exponent digits, with no `ya`." }, refused: "zogozelx grawunayal ….", by: "noWord", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "digitless-exponents.md#exponents", quote: "Leave out a zero in front of an exponent, because it would add nothing: write `g+5e-6`, not `g+5e-06`." }, works: "zogozelx g+5e-6 ….", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "digitless-exponents.md#exponents", quote: "Leave out a zero in front of an exponent, because it would add nothing: write `g+5e-6`, not `g+5e-06`." }, refused: "zogozelx g+5e-06 ….", by: "exponentZeroInFront", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "digitless-exponents.md#exponents", quote: "Leave out a zero in front of an exponent, because it would add nothing: write `g+5e-6`, not `g+5e-06`." }, refused: "zogozelx grawamogel ….", by: "exponentZeroInFront", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "digitless-exponents.md#exponents", quote: "Leave out a zero in front of an exponent, because it would add nothing: write `g+5e-6`, not `g+5e-06`." }, refused: "zogozelx g-5e00,200 ….", by: "exponentZeroInFront", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "digitless-exponents.md#exponents", quote: "Leave out a zero in front of an exponent, because it would add nothing: write `g+5e-6`, not `g+5e-06`." }, refused: "zogozelx g#2e010 ….", by: "exponentZeroInFront", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "digitless-exponents.md#exponents", quote: "Leave out a zero in front of an exponent, because it would add nothing: write `g+5e-6`, not `g+5e-06`." }, refused: "zrawamogexezuyol ….", by: "exponentZeroInFront", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "digitless-exponents.md#exponents", quote: "A number may start at its point, as English *.5* does: `g+.5` is said `grayezal` and means `g+0.5`." }, works: "zogozelx g+.5 ….", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "digitless-exponents.md#exponents", quote: "A number may start at its point, as English *.5* does: `g+.5` is said `grayezal` and means `g+0.5`." }, works: "zogozelx grayezal ….", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "digitless-exponents.md#exponents", quote: "A number may start at its point, as English *.5* does: `g+.5` is said `grayezal` and means `g+0.5`." }, given: "zogozelx grayezal ….", follows: "zogozelx g+0.5 ….", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "digitless-exponents.md#exponents", quote: "A number may start at its point, as English *.5* does: `g+.5` is said `grayezal` and means `g+0.5`." }, given: "zogozelx g+.5 ….", follows: "zogozelx g+0.5 ….", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "digitless-exponents.md#exponents", quote: "A number may start at its point, as English *.5* does: `g+.5` is said `grayezal` and means `g+0.5`." }, given: "zogozelx g+0.5 ….", follows: "zogozelx g+.5 ….", fill: [{ roles: ["verb"], root: "uzuve", endings: ["abstract"], plural: false }] },
     { cite: { anchor: "digitless-exponents.md#exponents", quote: "- `yo` and `yu`: each closes its figure, `yo` a percent such as *25%* and `yu` a count of percentage points such as *+2 pp*." }, works: "zogozelx … vehohel.", fill: [{ group: "number", as: "adjective", only: [{ said: "`yo` a percent", body: { percent: true } }] }], leftOut: ["numberResumeUnbound"] },
     { cite: { anchor: "digitless-exponents.md#exponents", quote: "- `yo` and `yu`: each closes its figure, `yo` a percent such as *25%* and `yu` a count of percentage points such as *+2 pp*." }, works: "zogozelx … vehohel.", fill: [{ group: "number", as: "adjective", only: [{ said: "`yu` a count of percentage points", body: { percentPoints: true } }] }], leftOut: ["numberResumeUnbound"] },
     { cite: { anchor: "digitless-exponents.md#exponents", quote: "- `yo` and `yu`: each closes its figure, `yo` a percent such as *25%* and `yu` a count of percentage points such as *+2 pp*." }, refused: "zazozon … g+2%,300 vayebel.", by: "percentNotLast", fill: [{ group: "noun", as: "object" }] },
@@ -260,7 +290,7 @@ export const grammar = {
       { anchor: "digitless-exponents.md#a-number-with-no-digits", order: ["number.digitless#digitless-number-role (src/grammar/numbers/core.ts)", "number.digitless#unspecified-positive-amount (src/grammar/numbers/core.ts)", "number.digitless#endings-leave-amount (src/grammar/numbers/core.ts)", "number.digitless#soft-count-few (src/grammar/numbers/core.ts)", "number.digitless#mass-noun-some (src/grammar/numbers/core.ts)", "number.digitless#on-noun-group (src/grammar/numbers/core.ts)", "word.family.number#near-miss (src/grammar/numbers/core.ts)", "hostedJob (src/grammar/knowing/core.ts)", "numberResumeUnbound (src/grammar/numbers/markers.ts)"] },
       { anchor: "digitless-exponents.md#how-many", order: ["number.digitless#ask-for-number (src/grammar/numbers/core.ts)", "number.digitless#marker-kind-of (src/grammar/numbers/core.ts)", "link.answer (src/grammar/questions/core.ts)", "number.digitless#outside-question-same (src/grammar/numbers/core.ts)"] },
       { anchor: "digitless-exponents.md#how-big", order: ["wNoHost (src/grammar/clause/modifiers.ts)", "restrictor.sometimes (src/grammar/restrictors/core.ts)"] },
-      { anchor: "digitless-exponents.md#exponents", order: ["number.exponent#exponent-power-of", "number.exponent#speech-positive-negative", "number.exponent#exponent-only-no", "number.decimal", "number.percent (src/grammar/numbers/measures.ts)", "number.exponent#no-exponent-always", "choose number.exponent#default-engineering-notation"] },
+      { anchor: "digitless-exponents.md#exponents", order: ["number.exponent#exponent-power-of", "number.exponent#speech-positive-negative", "number.exponent#exponent-only-no", "number.decimal", "number.percent (src/grammar/numbers/measures.ts)", "number.exponent#no-exponent-always", "number.reserved.exponentZeroInFront", "choose number.exponent#default-engineering-notation"] },
       { anchor: "digitless-exponents.md#bare-oom", order: ["number.exp.bareOom#bare-order-of", "number.exp.bareOom#exponent-k-covers", "number.exp.bareOom#ones-tens-hundreds", "number.exp.bareOom#same-on", "number.exp.bareOom#about-in-thousands", "number.exponent"] },
       { anchor: "digitless-exponents.md#group-separator", order: ["number.groups#comma-splits-by (src/grammar/numbers/core.ts)", "number.reserved.shortGroup#count-s-group", "number.reserved.shortGroup#first-group-of", "number.exponent#group-with-exponent", "number.groups#number-with-more (src/grammar/numbers/core.ts)", "number.exponent#forms", "number.groups#separator-exactly-where (src/grammar/numbers/core.ts)", "number.groups#sign-said-once (src/grammar/numbers/core.ts)", "number.groups#nested-rank-on (src/grammar/numbers/core.ts)"] },
     ],

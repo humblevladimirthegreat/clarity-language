@@ -44,6 +44,8 @@ The check reads the call as the claim *AGENT PAYLOAD ACTION*: the agent's name o
 
 Each class is found by the concrete sense of a published root or a [dictionary compound](../grammar/beginner/compounds.md#dictionary-compounds). Another verb names no class, however near: a grant to *see* a file (`vayebel`) does not cover reading it. A grant fits the act when its own act is the same claim: the same agent, the same verb and the same payload.
 
+**A name is the file it names.** For the solver `d@<README>`, something called *README*, is not `d<README>`, the foreign word ([a span's role](../grammar/beginner/spans.md#pos)). Here a span is an exact path or command, so a rule covers the call in either spelling: `plainLog` (`src/interpret/plain-names.ts`) reads each `@` name of the turns as the plain span, and the check does the same for a span that a command itself holds. So an `@` cannot weaken a ban, an exception (*everything but X*) or a folder's rule, and a later say in the other spelling still withdraws the earlier one. One bearer of a name (`d^@<README>`) is another thing, and no rule over it covers the call.
+
 A call's `kind` is a noun by the same rule, the concrete sense of a published root or a dictionary compound ([sets](#sets)):
 
 | Kind | Word | Sense |

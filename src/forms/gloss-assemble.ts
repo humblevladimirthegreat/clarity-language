@@ -73,12 +73,10 @@ function groupPieces(node: Extract<Node, { t: "group" }>, index: GlossIndex, tab
     const inner = assemble(node.kids, index, tables);
     payload = render(inner, inner.filter((p) => "alts" in p).map(() => 0));
   }
-  const spelled = (text: string, gap: string) => `${pos}${mark}${lb}${text}${gap}${close}${rb}`;
-  if (!close || !/[\])>]$/.test(payload)) return [{ alts: [spelled(payload, "")] }];
-  // A close mark is read after a word or a space, so a space goes between it and an inner span's closing bracket
-  // (`d[azozon th(hugowul) |]`). A close-all `|` closes every span still open, so the spelling that leaves the inner
-  // brackets to it comes first (`d[azozon th(hugowul |]`, span-nesting.md#nesting).
-  const alts = [spelled(payload, " ")];
+  const spelled = (text: string, gap = "") => `${pos}${mark}${lb}${text}${gap}${close}${rb}`;
+  // A close-all `|` closes every span still open, so the spelling that leaves the inner brackets to it comes first
+  // (`d[azozon th(hugowul |]`, span-nesting.md#nesting), before the one that closes each (`d[azozon th(hugowul)|]`).
+  const alts = [spelled(payload)];
   const open = payload.replace(/[\])]+$/, "");
   if (close.endsWith("|") && open !== payload && /[a-z]$/.test(open)) alts.unshift(spelled(open, " "));
   return [{ alts }];

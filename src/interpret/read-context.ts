@@ -32,6 +32,7 @@ import { firstMemberText, memberText } from "../forms/set-jobs.js";
 import { vowelOfParts } from "../forms/vowel-parts.js";
 import { HOOK_MEMBER_SETS, hookParts, hookVowelsText } from "../forms/hook-members.js";
 import { frontText, LEFT_BOUND } from "../forms/leaf-front.js";
+import { spanInside } from "../forms/span-scan.js";
 import { hostKey } from "../forms/word-codes.js";
 
 /** What a caller may pass the reader beyond the parse. */
@@ -183,7 +184,7 @@ function spanValues(word: LexWord): Record<string, string> {
   const values: Record<string, string> = { bracket: family.bracket };
   const marks = [...family.marks.filter((mark) => mark === "~"), ...family.marks.filter((mark) => mark !== "~")];
   if (marks.length > 0) values["marks"] = marks.join("");
-  const close = family.bracket === "<" ? "" : (family.payload.trim().match(/(?:^|\s|(?<=[a-z]))(#?\|?)$/)?.[1] ?? "");
+  const close = family.bracket === "<" ? "" : spanInside(family.payload).close;
   if (close) values["close"] = close;
   if (word.pos) values["pos"] = word.pos;
   // A `/ɡ/` span's side (spans-as-words.md#gl-spans): `gl` before its noun; an after-noun span carries no side.
