@@ -1,7 +1,65 @@
 {
   "created": "2026-12-30T01:14:41.011Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.84
+      }
+    ],
+    "finished": [],
+    "park": {
+      "at": "2026-12-30T03:50:05.645Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "answer": {
+            "accepted": true,
+            "at": "2026-12-30T03:59:32.944Z",
+            "text": "(a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push: the clone has no login of its own (no `login` file in `~/.local/state/story-runner/`), and I did not test whether the machine's general Git login may write to that repository. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it: *Everything up-to-date* means that it may. A refused push stops the story later, with its work kept."
+          },
+          "confidence": "medium",
+          "n": 1,
+          "recommendation": "(a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push: the clone has no login of its own (no `login` file in `~/.local/state/story-runner/`), and I did not test whether the machine's general Git login may write to that repository. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it: *Everything up-to-date* means that it may. A refused push stops the story later, with its work kept.",
+          "text": "**How this story gets a runner that can build it.** Ten of its twelve items change the runner's own repository, and two are dropped with their reasons. The version installed here (`eeeef65`) gives a story no worktree of that repository and can't land a change there, and a phase owner may not push: Claude Code's auto mode denied that push for `runner-changes-anywhere`. The runner's `main` (`87a1fef`) does both. No code is changed yet. The work map is on the run branch, with a cause for the test failures seen in a cloud session: with the `ss` program hidden, this machine gives the same wrong answers.\n   - (a) Update first, then go on with this story in place. You do four things, in this order. First, `npm run backlog -- priority runner-reports-follow-ups-2026-12-29 none`, so that the reloaded runner does not take that story up without its target. Second, `npm run update`: the runner starts no new story, and updates once the stories under way have merged; a parked one does not hold it back. Third, once the update is in, add `\"target\": \"runner\"` to the frontmatter of both stories on `main`, commit, and give the other one its priority 5 back. Fourth, answer this decision. The next owner then makes the runner's worktree by hand at the place and on the branch the handoff names, since the updated runner makes it only for a story it takes up anew, and installs it with `<main checkout>/.runner/node_modules/.bin/story-runner rehearse --install`. The runner lands both parts.\n   - (b) Update first, then start this story over. The first three steps are those of (a), with this story's priority taken off too. Then `npm run backlog -- abort runner-machinery-follow-ups-2026-12-29 \"waits for the updated runner\"`, and give it back its priority 4 in place of an answer here. The updated runner takes it up anew and makes the worktree itself. The work map stays only under the tag that the abort sets, so phase 1 maps again.\n   - (c) Build it with the version installed now, in a worktree of the clone made by hand. You push the runner's part yourself at the end, as for `runner-changes-anywhere`, which costs one more park, and nothing rehearses the changed runner.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push: the clone has no login of its own (no `login` file in `~/.local/state/story-runner/`), and I did not test whether the machine's general Git login may write to that repository. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it: *Everything up-to-date* means that it may. A refused push stops the story later, with its work kept."
+        }
+      ],
+      "lifted": "2026-12-30T03:59:32.944Z",
+      "phase": "1"
+    },
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "cells": {
+          "opus/session": 2.84
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.84
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-30T03:41:30.372Z"
+  },
+  "paused": {
+    "at": "2026-12-30T04:09:23.092Z",
+    "by": "ui"
   },
   "priority": {
     "at": "2026-12-30T01:14:41.011Z",

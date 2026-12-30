@@ -239331,5 +239331,1043 @@
       "id": "checks-follow-ups-2026-12-29",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-30T03:35:01.687Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 11891,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:35:03.126Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:35:03.090Z",
+      "id": "rulings-numbers-and-spans",
+      "kind": "taken-up"
+    },
+    "seq": 11892,
+    "subject": {
+      "id": "rulings-numbers-and-spans",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:35:07.172Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers-and-spans",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11893,
+    "subject": {
+      "id": "rulings-numbers-and-spans",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:35:07.574Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers-and-spans",
+      "kind": "run-started"
+    },
+    "seq": 11894,
+    "subject": {
+      "id": "rulings-numbers-and-spans",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:35:08.579Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "rulings-numbers-and-spans",
+      "kind": "moved"
+    },
+    "seq": 11895,
+    "subject": {
+      "id": "rulings-numbers-and-spans",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:41:28.812Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 11896,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:41:30.407Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:41:30.372Z",
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "taken-up"
+    },
+    "seq": 11897,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:41:34.040Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11898,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:41:34.512Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "run-started"
+    },
+    "seq": 11899,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:41:35.717Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "moved"
+    },
+    "seq": 11900,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:50:04.355Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "phase-started"
+    },
+    "seq": 11901,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:50:05.635Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.84
+      },
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "cells": {
+          "opus/session": 2.84
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.84
+      }
+    },
+    "seq": 11902,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:50:05.710Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-30T03:50:05.645Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push: the clone has no login of its own (no `login` file in `~/.local/state/story-runner/`), and I did not test whether the machine's general Git login may write to that repository. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it: *Everything up-to-date* means that it may. A refused push stops the story later, with its work kept.",
+            "text": "**How this story gets a runner that can build it.** Ten of its twelve items change the runner's own repository, and two are dropped with their reasons. The version installed here (`eeeef65`) gives a story no worktree of that repository and can't land a change there, and a phase owner may not push: Claude Code's auto mode denied that push for `runner-changes-anywhere`. The runner's `main` (`87a1fef`) does both. No code is changed yet. The work map is on the run branch, with a cause for the test failures seen in a cloud session: with the `ss` program hidden, this machine gives the same wrong answers.\n   - (a) Update first, then go on with this story in place. You do four things, in this order. First, `npm run backlog -- priority runner-reports-follow-ups-2026-12-29 none`, so that the reloaded runner does not take that story up without its target. Second, `npm run update`: the runner starts no new story, and updates once the stories under way have merged; a parked one does not hold it back. Third, once the update is in, add `\"target\": \"runner\"` to the frontmatter of both stories on `main`, commit, and give the other one its priority 5 back. Fourth, answer this decision. The next owner then makes the runner's worktree by hand at the place and on the branch the handoff names, since the updated runner makes it only for a story it takes up anew, and installs it with `<main checkout>/.runner/node_modules/.bin/story-runner rehearse --install`. The runner lands both parts.\n   - (b) Update first, then start this story over. The first three steps are those of (a), with this story's priority taken off too. Then `npm run backlog -- abort runner-machinery-follow-ups-2026-12-29 \"waits for the updated runner\"`, and give it back its priority 4 in place of an answer here. The updated runner takes it up anew and makes the worktree itself. The work map stays only under the tag that the abort sets, so phase 1 maps again.\n   - (c) Build it with the version installed now, in a worktree of the clone made by hand. You push the runner's part yourself at the end, as for `runner-changes-anywhere`, which costs one more park, and nothing rehearses the changed runner.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push: the clone has no login of its own (no `login` file in `~/.local/state/story-runner/`), and I did not test whether the machine's general Git login may write to that repository. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it: *Everything up-to-date* means that it may. A refused push stops the story later, with its work kept."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "runner-machinery-follow-ups-2026-12-29",
+        "kind": "story"
+      }
+    },
+    "seq": 11903,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:50:06.880Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:50:06.863Z",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "taken-up"
+    },
+    "seq": 11904,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:50:08.553Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11905,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:50:08.590Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "run-started"
+    },
+    "seq": 11906,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:50:09.609Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "moved"
+    },
+    "seq": 11907,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:55:35.524Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "phase-started"
+    },
+    "seq": 11908,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:55:36.846Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.91
+      },
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "cells": {
+          "opus/session": 1.91
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.91
+      }
+    },
+    "seq": 11909,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:55:36.916Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-30T03:55:36.857Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push to its repository: I did not test the login. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it, where *Everything up-to-date* means that it may.",
+            "text": "**How this story gets a runner that can build it.** Eleven of its twelve items are open, and ten of those change the runner's own repository. The twelfth is already fixed and is dropped. The version installed here (`eeeef65`) gives a story no worktree of that repository and can't land a change there, and a phase owner may not push. The runner's `main` (`87a1fef`) does both. `runner-machinery-follow-ups-2026-12-29` is parked on the same question, and one update serves both stories. No code is changed yet, and the work map is on the run branch.\n   - (a) Update first, then go on with this story in place. You do three things, in this order. First, `npm run update`: the runner starts no new story, and updates once the stories under way have merged; a parked one does not hold it back. Second, once the update is in, add `\"target\": \"runner\"` to the frontmatter of both stories on `main` and commit. Third, answer this decision and the other story's. The next owner then makes the runner's worktree by hand, at the place and on the branch the handoff names, since the updated runner makes it only for a story it takes up anew. The runner lands both parts. This story is parked now, so its priority can stay, whatever the first step of the other story's option (a) says.\n   - (b) Update first, then start this story over. The first two steps are those of (a). Then, in place of an answer here, `npm run backlog -- abort runner-reports-follow-ups-2026-12-29 \"waits for the updated runner\"`, which keeps its priority. The updated runner takes it up anew and makes the worktree itself. The work map stays only under the tag that the abort sets, so phase 1 maps again.\n   - (c) Build it with the version installed now, in a worktree of the clone made by hand. You push the runner's part yourself at the end, as for `runner-changes-anywhere`, which costs one more park, and nothing rehearses the changed runner.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push to its repository: I did not test the login. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it, where *Everything up-to-date* means that it may."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "runner-reports-follow-ups-2026-12-29",
+        "kind": "story"
+      }
+    },
+    "seq": 11910,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:55:38.178Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:55:38.156Z",
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "taken-up"
+    },
+    "seq": 11911,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:55:39.964Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11912,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:55:40.007Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "run-started"
+    },
+    "seq": 11913,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:55:41.065Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "moved"
+    },
+    "seq": 11914,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:59:33.207Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-30T03:59:32.944Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "runner-machinery-follow-ups-2026-12-29",
+        "kind": "story"
+      },
+      "text": "(a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push: the clone has no login of its own (no `login` file in `~/.local/state/story-runner/`), and I did not test whether the machine's general Git login may write to that repository. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it: *Everything up-to-date* means that it may. A refused push stops the story later, with its work kept."
+    },
+    "seq": 11915,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:59:45.614Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-30T03:59:45.420Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "runner-reports-follow-ups-2026-12-29",
+        "kind": "story"
+      },
+      "text": "(a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push to its repository: I did not test the login. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it, where *Everything up-to-date* means that it may."
+    },
+    "seq": 11916,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:00:21.814Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "ageben-marked-in-tests",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 11917,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:00:31.165Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "claim-forms-by-member",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 11918,
+    "subject": {
+      "id": "claim-forms-by-member",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:00:32.705Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "family-member-by-slot",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 11919,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:00:33.705Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "marker-holds-on-its-row",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 11920,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:00:35.024Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "pair-truth-by-reach",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 11921,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:00:36.015Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-hooks-and-places",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 11922,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:00:38.347Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-replies-and-stand-ins",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 11923,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:00:39.604Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "rulings-stances-and-viewpoint",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 11924,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:03:34.324Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-tree-trade-trial-13",
+        "kind": "story"
+      },
+      "value": null
+    },
+    "seq": 11925,
+    "subject": {
+      "id": "forms-tree-trade-trial-13",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:04:49.000Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-trade-vowel-gaps",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 11926,
+    "subject": {
+      "id": "forms-trade-vowel-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:09:23.092Z",
+    "by": "ui",
+    "command": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "pause-set",
+      "on": true
+    },
+    "seq": 11927,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:09:26.593Z",
+    "by": "ui",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "pause-set",
+      "on": true
+    },
+    "seq": 11928,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:12:03.490Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stopAt": "2026-12-30T13:00:00.000Z"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 11929,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-30T04:27:31.653Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "phase-started"
+    },
+    "seq": 11930,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:27:33.373Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.08
+      },
+      "finished": "1",
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "cells": {
+          "opus/session": 4.08
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.08
+      }
+    },
+    "seq": 11931,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:27:33.783Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "finishing"
+    },
+    "seq": 11932,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:27:33.864Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T04:27:33.827Z",
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "step-begun",
+      "main": "71a47a31ff4182860142861e2afaf9fae667414c",
+      "step": "retro",
+      "tip": "a36286f0e5c30e2bec2eacbd309ad38807fc623a"
+    },
+    "seq": 11933,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:28:37.714Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers-and-spans",
+      "kind": "phase-started"
+    },
+    "seq": 11934,
+    "subject": {
+      "id": "rulings-numbers-and-spans",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:28:39.051Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "rulings-numbers-and-spans",
+      "kind": "moved"
+    },
+    "seq": 11935,
+    "subject": {
+      "id": "rulings-numbers-and-spans",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:28:39.077Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-numbers-and-spans",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "cells": {
+          "opus/session": 5.56,
+          "sonnet/session": 0.28
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.84
+      }
+    },
+    "seq": 11936,
+    "subject": {
+      "id": "rulings-numbers-and-spans",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:34:16.837Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "cells": {
+          "opus/session": 1.55
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.55
+      }
+    },
+    "seq": 11937,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:34:16.893Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T04:34:16.870Z",
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "step-begun",
+      "main": "71a47a31ff4182860142861e2afaf9fae667414c",
+      "step": "rebase",
+      "tip": "c05e33af0b6fc57dbcf1ff0f2356b01213f48d91"
+    },
+    "seq": 11938,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:34:17.085Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T04:34:17.063Z",
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "step-begun",
+      "main": "71a47a31ff4182860142861e2afaf9fae667414c",
+      "step": "rebase",
+      "tip": "a41b709089a47fcc7550fa9b357d4e63b4fdf876"
+    },
+    "seq": 11939,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:34:19.614Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 11940,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:34:19.703Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T04:34:19.681Z",
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "step-begun",
+      "main": "71a47a31ff4182860142861e2afaf9fae667414c",
+      "step": "merge",
+      "tip": "ab99111e7138e6ff1803c67ca0c89d76d5195562"
+    },
+    "seq": 11941,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:34:19.976Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T04:34:19.954Z",
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "step-begun",
+      "main": "77abf2b91835453e72236f5e5d6cfc0040f39972",
+      "step": "fold",
+      "tip": "ab99111e7138e6ff1803c67ca0c89d76d5195562"
+    },
+    "seq": 11942,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:34:20.952Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T04:34:20.928Z",
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "step-begun",
+      "main": "77abf2b91835453e72236f5e5d6cfc0040f39972",
+      "step": "cleanup",
+      "tip": "ab99111e7138e6ff1803c67ca0c89d76d5195562"
+    },
+    "seq": 11943,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T04:34:21.885Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 8,
+        "files_changed": 22,
+        "lines": {
+          "backlog": {
+            "added": 133,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 110,
+            "moved": 0,
+            "removed": 22
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 5,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 20,
+            "moved": 0,
+            "removed": 20
+          },
+          "test": {
+            "added": 59,
+            "moved": 0,
+            "removed": 15
+          }
+        },
+        "lines_added": 327,
+        "lines_modified": 59,
+        "lines_removed": 62
+      },
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 11944,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
   }
 ]
