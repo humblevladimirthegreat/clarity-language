@@ -107,7 +107,7 @@ export const grammar = {
         { anchor: "predication.md#property-is-adj", says: "A `/ɡ/` word right after the verb has no reading (no *left tired*), since `/ɡ/` binds left, to a noun (clause.md#role-letters): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`)." },
       ],
       accept: [{ text: "zalazun gadamul. zalazur vudurul.", teach: true }, "zazozon vayebel glonumul dodozel.", "zebezel vehohel habuhol blodozel.", "zazozon vayebel gamahum darl zalazun vowurol."],
-      reject: ["zalazun vudurul gadamul.", "zodozel vudurul gadamul.", "zalazun vudurul or gadamul.", "zazozon vayebel gonumul dodozel.", "vowurol gonumul zodozel.", "zalazun vudurul gadamul blazozon.", "vowurol gelazem guzemel gal zodozel."],
+      reject: ["zalazun vudurul gadamul.", "zodozel vudurul gadamul.", "zalazun vudurul or gadamul.", "zazozon vayebel gonumul dodozel.", "vowurol gonumul zodozel.", "zalazun vudurul gadamul blazozon.", "vowurol gelazem guzemel gal zodozel.", "zazozon vayebel darl zalazun vudurul gadamul.", "zazozon vowurol gadamul xal zalazun vayebel."],
     },
 
     // ---- existence: `vuzuvem` (construction-trace.ts) ----

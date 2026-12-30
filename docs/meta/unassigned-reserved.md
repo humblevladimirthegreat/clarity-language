@@ -384,7 +384,7 @@ Source: [holder.md](/holder#naming-a-holder)
 Source: [predication.md](/predication)
 
 <!-- generated:unassigned-rows predication -->
-- **closed ([D-33](design-decisions.md)):** To describe the noun after it, use `gl-` (`zazozon vayebel glonumul dodozel.`). Say a state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`; a side word that places the act goes on `/h/` (`habuhol blodozel`). Spellings: `zalazun vudurul gadamul.`, `zodozel vudurul gadamul.`, `zalazun vudurul or gadamul.`, `zazozon vayebel gonumul dodozel.`, `vowurol gonumul zodozel.`, `zalazun vudurul gadamul blazozon.`, `vowurol gelazem guzemel gal zodozel.`; parser: `predicateAfterVerb`. Row `predicateAfterVerb`.
+- **closed ([D-33](design-decisions.md)):** To describe the noun after it, use `gl-` (`zazozon vayebel glonumul dodozel.`). Say a state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`; a side word that places the act goes on `/h/` (`habuhol blodozel`). Spellings: `zalazun vudurul gadamul.`, `zodozel vudurul gadamul.`, `zalazun vudurul or gadamul.`, `zazozon vayebel gonumul dodozel.`, `vowurol gonumul zodozel.`, `zalazun vudurul gadamul blazozon.`, `vowurol gelazem guzemel gal zodozel.`, `zazozon vayebel darl zalazun vudurul gadamul.`, `zazozon vowurol gadamul xal zalazun vayebel.`; parser: `predicateAfterVerb`. Row `predicateAfterVerb`.
 - **closed ([D-33](design-decisions.md)):** Write `gorel` (or `gorem` for basically the same). No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness. Row `reserved.identityEnding`.
 <!-- /generated -->
 

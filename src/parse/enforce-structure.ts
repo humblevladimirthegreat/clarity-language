@@ -802,8 +802,8 @@ export function enforceForcePair(left: LeftEdge, tables: ClassifyTables): void {
 }
 
 /**
- * A bare `/ɡ/` after the verb is not a depictive or resultative (predication.md § Property), nor is one after the verb
- * and a point-back hook; a `/ɡ/` before the object noun or with a hosted `/b/` is a different shape.
+ * A `/ɡ/` word right after the verb, or after the verb and a point-back hook, has no reading, whatever follows it
+ * (predication.md#property-is-adj). Read in every clause: a dependent sentence and a joined clause too.
  */
 export function enforceVerbPredicate(units: Unit[], tables: ClassifyTables): void {
   units.forEach((unit, i) => {

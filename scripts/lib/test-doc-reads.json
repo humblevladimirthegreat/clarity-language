@@ -9645,7 +9645,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "2c311220a88c",
+    "hash": "32e01f3474be",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -37,7 +37,7 @@ English *is* does two jobs that look alike. You can say someone is a kind or rol
 <a id="classification-property"></a>
 <!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* needs a join word after the two (lists, later). A `/ɡ/` word right after the verb has no reading (no *left tired*), since `/ɡ/` binds left, to a noun (clause.md#role-letters): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`gazabanam` = Japanese). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #property-is-adj | rows 9fee8efab9e1 | prose 42b1c5ff7b0f | confirmed by agent 2026-12-30, prose unchanged
+stamp: #property-is-adj | rows f8945b8886ca | prose 42b1c5ff7b0f | confirmed by agent 2026-12-30, prose unchanged
 rows: 1 (src/grammar/predication/core.ts)
 row predicateAfterVerb | partner | closed | rejects predicateAfterVerb
   slot: unit predicate ; unit adjectiveCoord

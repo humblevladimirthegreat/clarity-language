@@ -228,6 +228,9 @@ const ROWS: Row[] = [
   { invalid: "zazozon vayebel gonumul dodozel.", rejection: "predicateAfterVerb", valid: "zazozon vayebel dodozel gonumul." },
   { invalid: "zebezel vehohel gabuhol blodozel.", rejection: "predicateAfterVerb", valid: "zebezel vehohel habuhol blodozel." },
   { invalid: "vowurol gelazem guzemel gal zodozel.", rejection: "predicateAfterVerb", valid: "vowurol zodozel gelazem guzemel gal." },
+  // In a dependent sentence and a joined clause too.
+  { invalid: "zazozon vayebel darl zalazun vudurul gadamul.", rejection: "predicateAfterVerb", valid: "zazozon vayebel darl zalazun gadamul vudurul." },
+  { invalid: "zazozon vowurol gadamul xal zalazun vayebel.", rejection: "predicateAfterVerb", valid: "zazozon gadamul vowurol xal zalazun vayebel." },
   // A point-back hook between the verb and the /ɡ/ word changes nothing.
   { invalid: "zazozon vowurol er gamezem.", rejection: "predicateAfterVerb", valid: "zazozon vowurol er." },
   { invalid: "gonumul zodozel vowurol.", rejection: "predicateBeforeNoun", valid: "glonumul zodozel vowurol." },
