@@ -37,6 +37,15 @@ It waits on `rulings-nouns-and-describing-words`, which changes claims of two of
 
 **Files:** `src/grammar/word-groups.ts`, `src/grammar/topic.ts`, `src/grammar/hooks/joined.ts`, the other files of `src/grammar/` that hold the claims of the sections the items name
 
+## Dropped
+
+- *what a fresh reader still finds missing in the claims of five sentences and one word group*, in part: `stand-in-roles.md#speech-act-verbs` and `word-reach.md#reach-sizes` are already fixed (a fresh reader finds the claims of *Only a stand-in takes it* and of the reach sizes the same as their sentences). The code the parser refuses on the generic pronoun is sent on to `plain-b-stage-words-topic-gl-codes.md`, as a page and a parser that differ.
+- *a fresh reader finds that the claims say less than their sentence in 14 sections*, in part: `list-structure.md#a-word-for-the-whole-list`, `dependents.md#hinges` and `same-role-words.md#same-role-like` are already fixed (a fresh reader finds the claims of each the same as its sentences).
+- *a fresh reader finds that the claims say less than their sentence in these sections, whose claims now try tags too*, in part: `hooked-joins.md#hooked-joins-point-back`, `holder.md#naming-a-holder`, `notional.md#notional-as-if-framing`, `comparative-arity.md#factor`, `want-and-decide.md#decision-revisability` and `how-you-feel.md#urge-landmark` are already fixed, by the same reading.
+- *claims of `as-of.md#as-of` and `as-of.md#stance-as-of` try every landmark where the sentence speaks of a moment or an amount of time*: dropped. No word class tells a moment from another landmark, and the parser takes every one, so a claim on every landmark holds for each moment too. A fresh reader finds these claims the same as their sentences.
+- Two claims come out false and are marked `pending`, for the user's ruling: a plain `/b/` noun right after a stage word (`already-still-yet.md#stage-of-change`), and a `gl-` adjective before a topic word (`topic.md#topic`). Both are sent on to `plain-b-stage-words-topic-gl-codes.md`.
+- What the second round of the fresh reader still finds missing: sent on to the end of `## Items` in `docs/backlog/follow-ups.md`, by sentence, since a third reader always finds one more kind of word ([stamps](../../meta/grammar-tables.md#claims-stamps)). What the solver can't answer yet is the item before it.
+
 ## Definition of Done
 
 - every item is fixed, or listed under `## Dropped` with its reason
