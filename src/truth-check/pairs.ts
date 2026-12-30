@@ -8,7 +8,7 @@ import type { GrammarFile } from "../grammar/types.js";
 import { FIRST_SEATS, fillPattern, gapsOf, isOneSentence, type FiledRule } from "./rules.js";
 import { HOOK_ROW, JOIN_WORD, LINES, SAME_ROLE_ROW, WHOLE_DENIALS, deniesAct, eachDenied, innerCovers, joinOn, sortOf, widthOf, wordOf, type PhraseSort, type Word, type WordKind } from "./reach.js";
 import { GAPS, type Gap, type Truth } from "./truth.js";
-import { SPEAKER, rangesOf, rightAnswer, type Phrase, type Said } from "./world.js";
+import { SPEAKER, partsOf, rangesOf, rightAnswer, type Phrase, type Said } from "./world.js";
 
 /** One way a sentence is built from two rules: the inner rule's phrase in a gap of the outer one, or the second rule's sentence after the first's. */
 export type Build = { how: "inside"; outer: FiledRule; gap: Gap; inner: FiledRule } | { how: "after"; first: FiledRule; second: FiledRule };
@@ -312,14 +312,11 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   if (whole) return { said, readings: whole };
   const back = pointingBack(outer, gap, sort, inner, phrase);
   if (back === "noTruth") return "noTruth";
-  const { truth: ownTruth } = outer.rule;
-  // "With yourself as the subject (`zuwen`)", `varn` also claims the sentence after it (`stand-in-roles.md#speech-act-verbs`), and
-  // *instead* puts yourself in the place of those before it.
-  const speakerStates = gap === "A" && "fact" in ownTruth && ownTruth.fact === "states" && spoken.word.kind === "instead" && putsSpeaker(spoken.truth);
-  const outerTruth = speakerStates ? { all: [ownTruth, ownTruth.claim] } : framedAfter(outer, gap, phrase, back?.truth ?? ownTruth);
-  // A stance in a list of a clause, or before a *because* clause, is about all of it (`LINES.stance`).
+  const outerTruth = stated(framedAfter(outer, gap, phrase, back?.truth ?? outer.rule.truth), gap, inner.rule);
+  const { reach } = LINES[spoken.word.kind];
+  // A word about the whole claim, in a list of a clause or before a *because* clause, is about all of it (`LINES.stance`).
   const place = itemPlace(says, gap);
-  if (sort === "act" && spoken.word.kind === "stance" && ((isOneSentence(says) && place) || (says.startsWith(`{A} {${gap}} `) && BECAUSE.test(says)))) {
+  if (sort === "act" && reach === "claim" && ((isOneSentence(says) && place) || (says.startsWith(`{A} {${gap}} `) && BECAUSE.test(says)))) {
     const about = (member: number): Phrase => ({ truth: outerTruth, seats: { ...fixed, ...seats, [gap]: member }, hole: "A", width: 0 });
     return { said, readings: [{ truth: spoken.truth, seats: { ...fixed, ...seats, ...Object.fromEntries(Object.entries(innerSeats).map(([name, member]) => [name, about(member)])) } }] };
   }
@@ -327,8 +324,8 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   const parts = "all" in outerTruth ? outerTruth.all : [outerTruth];
   const own = [...phrases.values()].find(({ filed: { rule } }) => gapsOf(rule.says).includes(gap) && says.includes(rule.says.slice(0, -1)) && parts.some((part) => JSON.stringify(part) === JSON.stringify(rule.truth)));
   const rest: Truth = own ? { all: parts.filter((part) => JSON.stringify(part) !== JSON.stringify(own.filed.rule.truth)) } : outerTruth;
-  // An adverb of how or how much is about its own act, so the clause after a hinge stays claimed (`LINES.adverb`).
-  const truth = spoken.word.kind === "adverb" && HINGE.test(says) && "event" in rest ? { all: rest.event } : rest;
+  // A word about its own act or noun leaves the clause after a hinge claimed (`LINES.adverb`).
+  const truth = reach === "own" && HINGE.test(says) && "event" in rest ? { all: rest.event } : rest;
   // Its words around the phrase; an exception takes out only whom it names (`LINES.every`), and an inner list closes itself alone.
   const around: Around = { denies: deniesAct(truth, gap), closes: false, offers: false, whole: WHOLE_DENIALS[sort].test(says), sort: sort === "act" ? "person" : "act" };
   const listed = place === "first" || (place === "only" && itemsIn(spoken) > 1) || (outer.row === EXCEPT_ROW && sort === "person");
@@ -336,6 +333,19 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   const pointed = back ? { [OTHER[gap as "A"]]: phraseFor({ ...spoken, truth: back.also }, []) } : {};
   const beside = own ? clause(own.filed.rule.says)! : [undefined];
   return { said, readings: beside.map((also) => ({ truth, seats: { ...fixed, ...seats, ...pointed, [gap]: filled }, ...(also ? { also } : {}) })) };
+}
+
+/** Everyone a truth says does the act. */
+const doersOf = (truth: Truth): string[] => ("does" in truth ? [truth.who] : "not" in truth ? [] : partsOf(truth).flatMap(doersOf));
+/**
+ * A statement as someone's act, its content claimed too where the phrase in its gap makes you alone the one who states it:
+ * "With yourself as the subject (`zuwen`)", `varn` also claims the sentence after it (`stand-in-roles.md#speech-act-verbs`).
+ * *We* is about others too, as its question shows.
+ */
+function stated(truth: Truth, gap: Gap, { truth: said, asks }: FiledRule["rule"]): Truth {
+  if (!("fact" in truth) || truth.fact !== "states" || truth.who !== gap) return truth;
+  const doers = [said, ...(asks ? [asks.truth] : [])].flatMap(doersOf);
+  return doers.length && doers.every((who) => who === "S") ? { all: [truth, truth.claim] } : truth;
 }
 
 /** Whether a truth says that the speaker does the act. */
