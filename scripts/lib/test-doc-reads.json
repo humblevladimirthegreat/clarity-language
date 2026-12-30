@@ -12361,8 +12361,30 @@
     "tracked": true
   },
   "src/truth-check/pairs.test.ts": {
-    "hash": "84571e06d175",
+    "hash": "6460b209c432",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/truth-check/reach.test.ts": {
+    "hash": "5034fef3653f",
+    "reads": [
+      "docs/grammar/advanced/special-values.md",
+      "docs/grammar/advanced/stand-in-roles.md",
+      "docs/grammar/beginner/clause.md",
+      "docs/grammar/beginner/hooks.md",
+      "docs/grammar/beginner/joins.md",
+      "docs/grammar/intermediate/because-and-iff.md",
+      "docs/grammar/intermediate/contrary-to.md",
+      "docs/grammar/intermediate/in-clause-hooks.md",
+      "docs/grammar/intermediate/join-relations.md",
+      "docs/grammar/intermediate/list-structure.md",
+      "docs/grammar/intermediate/same-role-words.md",
+      "docs/grammar/intermediate/sentence-linkers.md",
+      "docs/grammar/intermediate/verb-and-stance-joins.md",
+      "docs/grammar/intermediate/word-reach.md",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
