@@ -8667,7 +8667,7 @@
     "tracked": true
   },
   "src/interpret/translate-time-bound.test.ts": {
-    "hash": "6f056c3c8602",
+    "hash": "93ce06b27b4a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9645,7 +9645,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "32e01f3474be",
+    "hash": "2c710caf2689",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

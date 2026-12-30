@@ -233,6 +233,11 @@ const ROWS: Row[] = [
   { invalid: "zazozon vowurol gadamul xal zalazun vayebel.", rejection: "predicateAfterVerb", valid: "zazozon gadamul vowurol xal zalazun vayebel." },
   // A point-back hook between the verb and the /ɡ/ word changes nothing.
   { invalid: "zazozon vowurol er gamezem.", rejection: "predicateAfterVerb", valid: "zazozon vowurol er." },
+  // Set off from its noun by an /h/ word or a point-back hook, on either side of the verb.
+  { invalid: "zazozon huzugom guzemel vowurol.", rejection: "predicateSetOff", valid: "zazozon guzemel. zazozor huzugom vowurol." },
+  { invalid: "zodozel gragel ar grazal vowurol.", rejection: "predicateSetOff", valid: "zodozel gragel ar vowurol." },
+  { invalid: "zazozon vayebel dodozel huzugom gelazem.", rejection: "predicateSetOff", valid: "zazozon vayebel dodozel gelazem huzugom." },
+  { invalid: "zazozon vayebel dodozel or gelazem.", rejection: "predicateSetOff", valid: "zazozon vayebel dodozel gelazem or." },
   { invalid: "gonumul zodozel vowurol.", rejection: "predicateBeforeNoun", valid: "glonumul zodozel vowurol." },
   { invalid: "zazozon vehohel xon zazozor vowurol.", rejection: "sequenceSeries", valid: "zazozon vehohel xan zazozor vowurol." },
   { invalid: "zazozon vehohel xuan zazozor vowurol.", rejection: "sequenceSeries", valid: "zazozon vehohel xuon zazozor vowurol." },

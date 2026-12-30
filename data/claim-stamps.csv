@@ -337,6 +337,7 @@ in-clause-hooks.md#hook-resume,6bfe4bd5a2c5,agent,2026-12-27,"A sentence with no
 in-clause-hooks.md#hook-resume,82ec16fc7282,agent,2026-12-27,"With no landmark in play, a hook with `-r` means the place y"
 in-clause-hooks.md#hook-resume,84d67fbb12b5,agent,2026-12-29,"A landmark is the `bl-` word after an extra-noun hook, or an"
 in-clause-hooks.md#hook-resume,a5129f95acba,agent,2026-12-27,"A hook that points back with `-r` has no noun on its right, "
+in-clause-hooks.md#hook-resume,be016edb7c5d,agent,2026-12-30,"In a sentence with a verb, no `/ɡ/` word can come right afte"
 in-clause-hooks.md#hook-resume,f0d8f6b5fb8f,agent,2026-12-27,"In short, a one-vowel hook with `-r` looks for a landmark, w"
 in-clause-hooks.md#hook-w,56cd766f1e40,agent,2026-12-25,A discourse hook (a hook at the front of a sentence that tie
 in-clause-hooks.md#hook-w,95e0748fe46e,agent,2026-12-25,"A `/w/` word always describes the word *right after* it, and"
@@ -549,7 +550,10 @@ predication.md#existence,24ad99cdcdda,agent,2026-12-27,"Ask about it with `yel` 
 predication.md#existence,42d0430b71fa,agent,2026-12-27,"Neither is a noun and a feeling word with no verb, so `vuzuv"
 predication.md#existence,87eabf3113a4,agent,2026-12-27,A noun with no verb and no `/ɡ/` word isn't a sentence.
 predication.md#identity,14575db2d3b8,agent,2026-12-27,"With *no* `bl-` word after it, `gorel` points back to the on"
+predication.md#property-is-adj,11fe19ec78a6,agent,2026-12-30,"Put it right after its noun, or give it its own sentence:"
+predication.md#property-is-adj,15e2e7f79953,agent,2026-12-30,"In a sentence with a verb, an `/h/` word cuts a `/ɡ/` word o"
 predication.md#property-is-adj,56bc68b7044e,agent,2026-12-30,"In Ageben a `/ɡ/` word right after the verb has no reading, "
+predication.md#property-is-adj,a534e33a319d,agent,2026-12-30,So `guzemel` can't come right after `hadurom` in `zazozon ha
 pronouns.md#a-new-one,5650ac2eec20,agent,2026-12-27,"`-l` takes pointer vowels `e`, `a` and `o`, and every part c"
 pronouns.md#a-new-one,868ea37e0137,agent,2026-12-27,"`-l` copies only the noun, never the words that described it"
 pronouns.md#a-new-one,bddfe82a23f0,agent,2026-12-28,"It has no reading with `u`, because an unsaid part has no ki"

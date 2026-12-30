@@ -69,6 +69,7 @@ const POSITION_WORDS: Record<Position, string | undefined> = {
   clauseStart: "first in a clause",
   beforeVerb: "before the verb",
   afterVerb: "right after the verb",
+  afterFreeWord: "right after an `/h/` word or a point-back hook, in a sentence with a verb",
   beforeJoin: "right before a clause join",
   clauseEnd: "last in a clause",
   listFirst: "first in a list",

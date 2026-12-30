@@ -56,7 +56,7 @@ describe("translate: a restrictor bounded by a time (row 38, hooked-joins.md#hoo
 
 describe("translate: *always* beside a time (restrictors.md#always-hual, restrictors.md#only-when-never-hal)", () => {
   it("*only at night* leaves open an *always* said of the night or of an hour, and rules out a plain one", async () => {
-    await check("zahelan vazuvol hanurul hal.", { "zahelan vazuvol hual h_23.": "unknown", "zahelan vazuvol hual hanurul.": "unknown", "zahelan vazuvol hual.": "no", "zahelan vazuvol hual gelazem.": "no" });
+    await check("zahelan vazuvol hanurul hal.", { "zahelan vazuvol hual h_23.": "unknown", "zahelan vazuvol hual hanurul.": "unknown", "zahelan vazuvol hual.": "no", "zahelan gelazem vazuvol hual.": "no" });
     await check("zahelan vazuvol hanurul herulal hal.", { "zahelan vazuvol hual hanurul.": "unknown", "zahelan vazuvol hual herulal.": "unknown", "zahelan vazuvol hual.": "no" });
   });
 

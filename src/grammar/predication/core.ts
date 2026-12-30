@@ -109,6 +109,31 @@ export const grammar = {
       accept: [{ text: "zalazun gadamul. zalazur vudurul.", teach: true }, "zazozon vayebel glonumul dodozel.", "zebezel vehohel habuhol blodozel.", "zazozon vayebel gamahum darl zalazun vowurol."],
       reject: ["zalazun vudurul gadamul.", "zodozel vudurul gadamul.", "zalazun vudurul or gadamul.", "zazozon vayebel gonumul dodozel.", "vowurol gonumul zodozel.", "zalazun vudurul gadamul blazozon.", "vowurol gelazem guzemel gal zodozel.", "zazozon vayebel darl zalazun vudurul gadamul.", "zazozon vowurol gadamul xal zalazun vayebel."],
     },
+    {
+      // A `/ɡ/` word set off from its noun by an `/h/` word or a point-back hook, in a clause with a verb, on either side
+      // of the verb. A stand-in after it is described by it, as in `predicateAfterVerb`. A `/th/` word may stand between
+      // (mood-on-one-adjective.md), and so may a hook between two phrases (`gragel oel grazal`).
+      id: "predicateSetOff",
+      shape: "partner",
+      rejection: "predicateSetOff",
+      at: ["afterFreeWord"],
+      slots: [{ unit: ["predicate"] }, { unit: ["adjectiveCoord"] }],
+      partner: { side: "after", need: "required", adjacent: true, slot: { unit: ["np"], endings: ["standInLocked", "standInOpen", "standInNamed", "standInBack"] } },
+      status: "closed",
+      decision: "D-33",
+      advice: "Put it right after its noun (`zazozon guzemel hadurom vowurol.`), or say it in a second sentence (`zazozon guzemel. zazozor hadurom vowurol.`).",
+      message: "in a sentence with a verb, a /ɡ/ word right after an /h/ word or a point-back hook has no reading, since it is cut off from its noun; say it in a second sentence (`zazozon guzemel. zazozor hadurom vowurol.`), or put it right after its noun (`zazozon guzemel hadurom vowurol.`)",
+      cite: [
+        { anchor: "predication.md#property-is-adj", quote: "In a sentence with a verb, an `/h/` word cuts a `/ɡ/` word off from its noun, on either side of the verb." },
+        { anchor: "in-clause-hooks.md#hook-resume", quote: "In a sentence with a verb, no `/ɡ/` word can come right after the hook, which cuts it off from its noun as an [`/h/` word](/predication#property-is-adj) does." },
+      ],
+      agentText: [
+        { anchor: "predication.md#property-is-adj", says: "In a sentence with a verb, no `/ɡ/` word right after an `/h/` word either, on either side of the verb: put it right after its noun (`zazozon guzemel hadurom vowurol.`) or in its own sentence." },
+        { anchor: "in-clause-hooks.md#hook-resume", says: "In a sentence with a verb, no `/ɡ/` word right after the hook.", name: "no-word-after" },
+      ],
+      accept: [{ text: "zazozon guzemel hadurom vowurol.", teach: true }, "zazozon hadurom guzemel.", "zazozon guzemel ar vowurol.", "zazozon dahobal thugem gerulol vayebel.", "zodozel gragel oel grazal vowurol.", "zazozon vowurol huzugom gamahum barl zalazun vayebel."],
+      reject: ["zazozon huzugom guzemel vowurol.", "zodozel gragel ar grazal vowurol.", "zazozon vayebel dodozel huzugom gelazem.", "zazozon hadurom guzemel gelazem gal vowurol.", "zazozon vayebel darl zalazun hadurom gadamul vudurul."],
+    },
 
     // ---- existence: `vuzuvem` (construction-trace.ts) ----
     {
@@ -344,6 +369,13 @@ export const grammar = {
     { cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." }, refused: "zalazun … gadamul.", by: "predicateAfterVerb", fill: [{ group: "verb" }] },
     { cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." }, refused: "zazozon vayebel … dodozel.", by: "predicateAfterVerb", fill: [{ group: "adjective", as: "adjective" }] },
     { cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." }, refused: "zalazun vudurul … blazozon.", by: "predicateAfterVerb", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "predication.md#property-is-adj", quote: "In a sentence with a verb, an `/h/` word cuts a `/ɡ/` word off from its noun, on either side of the verb." }, refused: "zazozon … guzemel vowurol.", by: "predicateSetOff", fill: [{ group: "adverb" }] },
+    { cite: { anchor: "predication.md#property-is-adj", quote: "In a sentence with a verb, an `/h/` word cuts a `/ɡ/` word off from its noun, on either side of the verb." }, refused: "zazozon vowurol … guzemel.", by: "predicateSetOff", fill: [{ group: "adverb" }] },
+    { cite: { anchor: "predication.md#property-is-adj", quote: "In a sentence with a verb, an `/h/` word cuts a `/ɡ/` word off from its noun, on either side of the verb." }, refused: "zazozon hadurom … vowurol.", by: "predicateSetOff", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "predication.md#property-is-adj", quote: "In a sentence with a verb, an `/h/` word cuts a `/ɡ/` word off from its noun, on either side of the verb." }, refused: "zazozon vowurol hadurom ….", by: "predicateSetOff", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "predication.md#property-is-adj", quote: "So `guzemel` can't come right after `hadurom` in `zazozon hadurom vowurol`." }, refused: "zazozon hadurom … vowurol.", by: "predicateSetOff", fill: [{ roles: ["adjective"], root: "uzeme", endings: ["concrete"], plural: false, notGl: true }] },
+    { cite: { anchor: "predication.md#property-is-adj", quote: "Put it right after its noun, or give it its own sentence:" }, works: "zazozon … hadurom vowurol.", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "predication.md#property-is-adj", quote: "Put it right after its noun, or give it its own sentence:" }, works: "zazozon …. zazozor hadurom vowurol.", fill: [{ group: "adjective", as: "adjective" }] },
     { cite: { anchor: "predication.md#classification", quote: "It's the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*." }, works: "zazozon ….", fill: [{ group: "adjective", as: "adjective" }] },
     { cite: { anchor: "predication.md#classification", quote: "It's the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*." }, works: "… godozel.", fill: [{ group: "noun", as: "subject" }] },
     { cite: { anchor: "predication.md#classification", quote: "It's the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*." }, untestable: "That it is what English puts after *is a*: no tool reads the English." },
@@ -402,7 +434,7 @@ export const grammar = {
       { anchor: "predication.md#classification", says: "Called classification: it puts someone in a category.", kind: "noise", about: "remark", why: "the name of the construction; it rules out no form" },
     ],
     order: [
-      { anchor: "predication.md#property-is-adj", order: ["sentence.unit.predicate#x-is-adj", "sentence.npPackage.adjectivePackage (src/grammar/clause/modifiers.ts)", "sentence.unit.predicate#several-bare-words", "predicateAfterVerb", "word.ending.abstract (src/grammar/endings.ts)"] },
+      { anchor: "predication.md#property-is-adj", order: ["sentence.unit.predicate#x-is-adj", "sentence.npPackage.adjectivePackage (src/grammar/clause/modifiers.ts)", "sentence.unit.predicate#several-bare-words", "predicateAfterVerb", "predicateSetOff", "word.ending.abstract (src/grammar/endings.ts)"] },
       { anchor: "predication.md#classification", order: ["sentence.unit.predicate#x-is-kind", "sentence.unit.predicate#with-quality-after", "noise", "sentence.npPackage.Z (src/grammar/clause/core.ts)"] },
       { anchor: "predication.md#in-progress", order: ["reader sentence.npPackage.adjectivePackage#event-root-walk (src/grammar/clause/modifiers.ts)", "reader sentence.npPackage.adjectivePackage#same-root-as (src/grammar/clause/modifiers.ts)", "sentence.unit.predicate#one-way-is", "reader sentence.npPackage.adjectivePackage#ending-picks-sense (src/grammar/clause/modifiers.ts)", "sentence.npPackage.adjectivePackage (src/grammar/clause/modifiers.ts)", "sentence.unit.predicate#thing-root-on"] },
       { anchor: "predication.md#existence", order: ["reading.existence#there-is-x", "reading.existence#always-write-verb", "reading.existence#yes-no-question", "sentence.unit.predicate"] },

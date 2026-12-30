@@ -62,7 +62,7 @@ export const grammar = {
       accept: [{ text: "zazozon waram gadamul vowurol.", teach: true }, "zazozon dahobal waram gerulol vayebel."],
       reject: [],
       differ: [
-        ["zazozon waram gadamul vowurol.", "zazozon haram gadamul vowurol."],
+        ["zazozon waram gadamul vowurol.", "zazozon gadamul haram vowurol."],
         ["zazozon waram gadamul vowurol.", "zazozon gadamul vowurol."],
       ],
     },
