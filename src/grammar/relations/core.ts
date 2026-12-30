@@ -376,6 +376,8 @@ export const grammar = {
       cite: [
         { anchor: "social-ties.md#genitive", quote: "Put **`om`** right after the noun, then the user as a `bl-` word (call that person B)." },
         { anchor: "social-ties.md#genitive", quote: "With no verb, the same order is a sentence." },
+        { anchor: "social-ties.md#genitive", quote: "After the [join word](joins.md#right-close) of a list of nouns, `om` belongs to every item, so you write it once for the whole list." },
+        { anchor: "social-ties.md#genitive", quote: "When the items share another word after the join, such as the adjective of a [comparison](comparatives.md#comparatives), put `om` after that word, and it still belongs to every item:" },
         // A person on the left is a meaning the parser cannot see (grammar-tables.md#settling, rule 2): the form reads as after a thing.
         { anchor: "social-ties.md#genitive", quote: "After a person, `om` says what it says after a thing: `zazozon om blalazun vowurol.` is *Azozon, who is in Alazun's use, walks.*" },
         { anchor: "social-ties.md#genitive", quote: "After a feeling or trait, `om` says the same: `zazozon devemul om blalazun vayebel.` is *Azozon sees the fear that is in Alazun's use.*" },
@@ -391,6 +393,7 @@ export const grammar = {
         { anchor: "social-ties.md#genitive", says: "The thing's `/ɡ/` word goes between the noun and `om` (`zodozel gelazem om blazozon vezuvel.`); a `/ɡ/` word after the `/b/` describes B (`zodozel om blazozon gelazem vezuvel.`).", name: "thing-s-word" },
         { anchor: "social-ties.md#genitive", says: "No verb, same order = a property of a noun the listener can pick out (`zodozel gelazem om bluwen.` = my dog is big); *is here* keeps `vuzuvem`.", name: "no-verb-same" },
         { anchor: "social-ties.md#genitive", says: "Things B uses: places B lives or sits, tools, rides, ideas, B's turn, time or occasion (`zuburol om blazozon vuzuvem.`).", name: "things-b-uses" },
+        { anchor: "social-ties.md#genitive", says: "After a noun list's join word `om` belongs to every item, also past another word the items share there (`zodozel zogozel zol garolem om blahelan.` = Ahelan's dog is heavier than Ahelan's cat).", name: "after-noun-list" },
         { anchor: "social-ties.md#genitive", says: "A person on the left parses but is odd: `om` = that person is in B's use, `gegunum` = B owns them (`zazozon om blalazun vowurol.`, `zazozon gegunum blalazun vowurol.`), so *Azozon's friend* takes neither.", name: "person-on-left" },
         { anchor: "social-ties.md#genitive", says: "A feeling or trait on the left reads the same, *in B's use*, so it is odd too, since B has it rather than uses it (`zazozon devemul om blalazun vayebel.`); B's own trait = `/ɡ/` word on B.", name: "feeling-or-trait" },
         { anchor: "social-ties.md#genitive", says: "*for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol blalazun.` vs `zazozon dogobal om blalazun vuruyel.`).", name: "for-b-on" },
@@ -401,6 +404,10 @@ export const grammar = {
         { text: "zodozel gelazem om bluwen vezuvel.", teach: true },
         { text: "zodozel gelazem om bluwen.", teach: true },
         "zodozel zogozel zal om blahelan vowurol.",
+        { text: "zodozel zogozel zol garolem om blahelan.", teach: true },
+        // The word before `om` may have any role letter: an `/h/` scale, or the factor of a tie. Both are taught after this page.
+        "zodozel zogozel zol hagamum om blahelan vowurol.",
+        "zazozon zalazun zoel gelazem hradol om blahelan.",
         { text: "zazozon om blalazun vowurol.", teach: true },
         { text: "zazozon devemul om blalazun vayebel.", teach: true },
         { text: "zazozon danal om blalazun vayebel.", teach: true },
@@ -416,6 +423,8 @@ export const grammar = {
       differ: [
         // A `/ɡ/` word before `om` describes the thing; one after the `bl-` word describes B.
         ["zodozel gelazem om blazozon vezuvel.", "zodozel om blazozon gelazem vezuvel."],
+        // `om` after the join word is every item's; right before it, the last item's alone.
+        ["zodozel zogozel zol garolem om blahelan.", "zodozel zogozel om blahelan zol garolem."],
         // `om` goes with the noun B uses; `ol` + `/b/` goes with the act and names who it is meant for.
         ["zazozon dogobal om blalazun vuruyel.", "zazozon dogobal vuruyel ol blalazun."],
       ],
@@ -568,6 +577,16 @@ export const grammar = {
     { cite: { anchor: "social-ties.md#genitive", quote: "After a verb or at the start of a full sentence there is no thing for B to use, so `om` + `bl-` can't go there: what you get is not a sentence at all." }, refused: "om … zodozel veruvol.", by: "genitiveHost", fill: [{ group: "noun", as: "hosted" }] },
     { cite: { anchor: "social-ties.md#genitive", quote: "In `zodozel om blazozon veruvol.` it follows `zodozel`; move `om` and `blazozon` to the end, after `veruvol`, and you no longer have a sentence." }, works: "zodozel … blazozon veruvol.", fill: [{ kind: "hook", vowels: ["back"], endings: ["abstract"] }] },
     { cite: { anchor: "social-ties.md#genitive", quote: "In `zodozel om blazozon veruvol.` it follows `zodozel`; move `om` and `blazozon` to the end, after `veruvol`, and you no longer have a sentence." }, refused: "zodozel veruvol … blazozon.", by: "genitiveHost", fill: [{ kind: "hook", vowels: ["back"], endings: ["abstract"] }] },
+    { cite: { anchor: "social-ties.md#genitive", quote: "After the [join word](joins.md#right-close) of a list of nouns, `om` belongs to every item, so you write it once for the whole list." }, given: "zodozel zogozel zal om … vowurol.", follows: "zodozel om … vowurol.", fill: [{ group: "noun", as: "hosted" }] },
+    { cite: { anchor: "social-ties.md#genitive", quote: "After the [join word](joins.md#right-close) of a list of nouns, `om` belongs to every item, so you write it once for the whole list." }, given: "zodozel zogozel zal om … vowurol.", follows: "zogozel om … vowurol.", fill: [{ group: "noun", as: "hosted" }] },
+    { cite: { anchor: "social-ties.md#genitive", quote: "After the [join word](joins.md#right-close) of a list of nouns, `om` belongs to every item, so you write it once for the whole list." }, given: "zodozel zogozel zohahal zal om … vuzuvem.", follows: "zogozel om … vuzuvem.", fill: [{ group: "noun", as: "hosted" }] },
+    { cite: { anchor: "social-ties.md#genitive", quote: "After the [join word](joins.md#right-close) of a list of nouns, `om` belongs to every item, so you write it once for the whole list." }, given: "zazozon dodozel dogozel dal om … vayebel.", follows: "zazozon dodozel om … vayebel.", fill: [{ group: "noun", as: "hosted" }] },
+    { cite: { anchor: "social-ties.md#genitive", quote: "After the [join word](joins.md#right-close) of a list of nouns, `om` belongs to every item, so you write it once for the whole list." }, works: "zodozel zogozel … om blahelan vowurol.", fill: [{ group: "joinWord", as: "subject" }] },
+    { cite: { anchor: "social-ties.md#genitive", quote: "When the items share another word after the join, such as the adjective of a [comparison](comparatives.md#comparatives), put `om` after that word, and it still belongs to every item:" }, given: "zodozel zogozel zol … om blahelan.", follows: "zodozel zogozel om blahelan zol ….", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "social-ties.md#genitive", quote: "When the items share another word after the join, such as the adjective of a [comparison](comparatives.md#comparatives), put `om` after that word, and it still belongs to every item:" }, given: "zodozel zogozel om blahelan zol ….", notFollows: "zodozel zogozel zol … om blahelan.", answer: "unknown", yesFrom: "zodozel zogozel zol … om blahelan.", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "social-ties.md#genitive", quote: "When the items share another word after the join, such as the adjective of a [comparison](comparatives.md#comparatives), put `om` after that word, and it still belongs to every item:" }, given: "zodozel zogozel zal … om blahelan vowurol.", follows: "zodozel om blahelan vowurol.", fill: [{ group: "adjective", as: "adjective" }], unanswered: [{ plural: true, why: "with `-x` the adjective is about the list as one unit, which the solver does not read beside `om` yet" }] },
+    { cite: { anchor: "social-ties.md#genitive", quote: "When the items share another word after the join, such as the adjective of a [comparison](comparatives.md#comparatives), put `om` after that word, and it still belongs to every item:" }, given: "zodozel zogozel zal … om blahelan vowurol.", follows: "zogozel om blahelan vowurol.", fill: [{ group: "adjective", as: "adjective" }], unanswered: [{ plural: true, why: "with `-x` the adjective is about the list as one unit, which the solver does not read beside `om` yet" }] },
+    { cite: { anchor: "social-ties.md#genitive", quote: "When the items share another word after the join, such as the adjective of a [comparison](comparatives.md#comparatives), put `om` after that word, and it still belongs to every item:" }, works: "zodozel zogozel zol … om blahelan vowurol.", fill: [{ group: "adverb" }] },
     { cite: { anchor: "social-ties.md#genitive", quote: "`gegunum` after a person is odd in the same way: `zazozon gegunum blalazun vowurol.` says that Alazun owns Azozon, and people are not owned." }, works: "… gegunum blalazun vowurol.", fill: [{ group: "noun", as: "subject", only: [{ said: "a person", endings: ["named"] }] }, { roles: ["subject"], root: "azozo", endings: ["named"], plural: false }] },
     { cite: { anchor: "social-ties.md#genitive", quote: "`gegunum` after a person is odd in the same way: `zazozon gegunum blalazun vowurol.` says that Alazun owns Azozon, and people are not owned." }, untestable: "That Alazun is the owner, and that it is odd to own a person: the solver leaves the `gegunum` phrase out, and what is odd is about the world." },
   ],
@@ -584,7 +603,7 @@ export const grammar = {
       { anchor: "relations.md#like-nothing-else", order: ["overlay.likeClosed.adverb#likeness-relation-word", "overlay.likeClosed.adverb#leaves-other-models", "overlay.likeClosed.adverb#not-exactly-like", "likenessDegreeClosed"] },
       { anchor: "relations.md#exchange", order: ["overlay.inExchangeFor.adverb#other-side-of", "overlay.inExchangeFor.adverb#word-other-half", "overlay.inExchangeFor.adjective", "noise#ordinary-currency-exchange"] },
       { anchor: "relations.md#proxy", order: ["overlay.onBehalfOf.adverb#acting-as-another", "overlay.onBehalfOf.adverb#subject-does-act", "overlay.onBehalfOf.adverb#recipient-can-follow", "overlay.onBehalfOf.adjective", "overlay.onBehalfOf.adverb#not-benefit-hook", "noise#ordinary-id"] },
-      { anchor: "social-ties.md#genitive", order: ["hookJob.genitive#thing-user-in", "hookJob.genitive#one-hook-whose", "hookJob.genitive#my-your", "hookJob.genitive#thing-s-word", "hookJob.genitive#no-verb-same", "hookJob.genitive#things-b-uses", "sentence.adjectivePackage.B (src/grammar/predication/core.ts)", "genitiveHost", "choose hookJob.genitive", "hookJob.genitive#person-on-left", "hookJob.genitive#feeling-or-trait", "hookJob.genitive#for-b-on", "word.reading.sake (src/grammar/sakes/core.ts)"] },
+      { anchor: "social-ties.md#genitive", order: ["hookJob.genitive#thing-user-in", "hookJob.genitive#one-hook-whose", "hookJob.genitive#my-your", "hookJob.genitive#thing-s-word", "hookJob.genitive#no-verb-same", "hookJob.genitive#things-b-uses", "sentence.adjectivePackage.B (src/grammar/predication/core.ts)", "genitiveHost", "choose hookJob.genitive", "hookJob.genitive#after-noun-list", "hookJob.genitive#person-on-left", "hookJob.genitive#feeling-or-trait", "hookJob.genitive#for-b-on", "word.reading.sake (src/grammar/sakes/core.ts)"] },
       { anchor: "social-ties.md#social-relations", order: ["hookJob.genitive#person-tied-to", "sentence.adjectivePackage.B#tie-root-on (src/grammar/predication/core.ts)", "sentence.adjectivePackage.B#on-noun-in (src/grammar/predication/core.ts)", "pending", "sentence.adjectivePackage.B#roots-friend-of (src/grammar/predication/core.ts)", "choose hookJob.genitive#other-side-of", "choose hookJob.genitive#plain-s-on"] },
     ],
   },
