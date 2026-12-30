@@ -43,6 +43,13 @@ describe("solve: what a list word reaches (list-structure.md#a-word-for-the-whol
   it("an `om` after a rank's scale is each item's, and the scale still ranks them", async () => {
     await answers(["zodozel zogozel zol garolem om blahelan."], { "zodozel zogozel zol garolem om blahelan.": "yes", "zodozel zogozel zol garolem.": "yes", "zogozel zodozel zol garolem om blahelan.": "no" });
     await answers(["zodozel zogozel zol garolem."], { "zodozel zogozel zol garolem om blahelan.": "unknown" });
+    // After an equative's factor too.
+    await answers(["zazozon zalazun zoel gelazem hradol om blahelan."], { "zazozon zalazun zoel gelazem hradol om blahelan.": "yes", "zazozon zalazun zoel gelazem hradol om blazozon.": "unknown" });
+  });
+
+  it("an `om` on what joined verbs share is on each item of it, for each verb", async () => {
+    await answers(["zazozon vowurol vayebel val dodozel dogozel dal om blahelan."], { "zazozon vayebel dogozel om blahelan.": "yes", "zazozon vayebel dodozel om blahelan.": "yes", "zazozon vayebel dogozel om blalazun.": "unknown", "zazozon vowurol.": "yes" });
+    await answers(["zazozon vowurol vayebel val dodozel om blahelan."], { "zazozon vayebel dodozel om blahelan.": "yes" });
   });
 });
 

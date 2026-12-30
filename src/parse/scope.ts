@@ -20,7 +20,7 @@ import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-ro
 import { actWord, isCommandAct } from "./series.js";
 import { kinNumber } from "./kin-number.js";
 import { stackKind } from "./enforce-act.js";
-import { isGreeting, isIslandItem, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit, visitUnit } from "./ast-walk.js";
+import { isGreeting, isIslandItem, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit } from "./ast-walk.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberIn } from "../forms/set-jobs.js";
 import type { BodyClause, Clause, Ending, AdjectivePackage, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, Series, ToneRecord, Unit, Utterance, VpCoord, VpItem } from "./types.js";
@@ -522,46 +522,6 @@ export function hostedShared(hosted: Hosted): AdjectivePackage[] {
 export function isHostedNoKind(hosted: Hosted | undefined): boolean {
   const join = hostedJoin(hosted);
   return !!hosted && !!join && isNoKindFence({ items: [], join, shared: hostedShared(hosted) });
-}
-
-/**
- * The noun-list join a hook right after the unit `before` is SHARED on (list-structure.md#a-word-for-the-whole-list):
- * the unit's last word, on a role's list or on one a word of the unit hosts (`gewem blodozel blogozel bal om blazozon`).
- * A genitive comes after its noun's `/ɡ/` words (social-ties.md#genitive), so it is SHARED past the list's own: past the
- * adjective SHARED on the list (`zodozel zogozel zal gamahum om blahelan`), a rank join's scale too, with the `bl-`
- * words it hosts (`zodozel zogozel zal gegunum blazozon om blahelan`), and past the kind and its adjectives after a join
- * with no items, which names the range its kind says (`zal godozel om blazozon`, `hedam blual godozel om blazozon`).
- * The reader and the gloss both place the hook by it.
- */
-export function sharedHookJoin(before: Unit, job: Extract<Unit, { kind: "hook" }>["job"]): LexWord | undefined {
-  // `list`: a list's join; `end`: where a hosted list's own words end, past which a `/ɡ/` word is the host noun's.
-  // `inAdjective`: a word of a `/ɡ/` word's package, the `bl-` words it hosts too.
-  const words: { word: LexWord; inAdjective?: boolean; list?: boolean; end?: number }[] = [];
-  let adjectives = 0;
-  const hosted = (h: Hosted | undefined): void => {
-    const join = hostedListJoin(h);
-    const at = words.findLastIndex(({ word }) => word === join);
-    if (at >= 0) Object.assign(words[at]!, { list: true, end: words.length });
-  };
-  visitUnit(before, {
-    word: (word) => void words.push({ word, inAdjective: adjectives > 0 }),
-    join: (word, site) => void words.push({ word, list: site.kind === "np" }),
-    enter: (node) => {
-      if (node.kind === "adjectivePackage") adjectives++;
-    },
-    exit: (node) => {
-      if (node.kind !== "adjectivePackage") return;
-      adjectives--;
-      hosted(node.pkg.hosted);
-    },
-  });
-  if (before.kind === ROLE.adverb) hosted(before.unit.hosted);
-  const last = words.at(-1);
-  if (last?.list) return last.word;
-  const at = words.findLastIndex(({ list, end = words.length }) => list && end === words.length);
-  if (job !== "genitive" || at < 0) return undefined;
-  const pastAdjectives = words.slice(at + 1).every(({ word, inAdjective }) => inAdjective || word.pos === ROLE.adjective || word.pos === ROLE.nextDescriber);
-  return pastAdjectives ? words[at]!.word : undefined;
 }
 
 /** The join word that closes the list a hinge or a relation hosts: after its items (`gaen blazozon blual`), or alone (`hostedJoin`). */

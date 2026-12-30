@@ -1,5 +1,5 @@
 /**
- * The job each hook plays, decided once here after the sentence parses (hooks.md); the morph gloss and the
+ * The job each hook plays, decided once here after the sentence parses (hooks.md), with what it describes (hook-host.ts); the morph gloss and the
  * gloss brackets read it instead of re-deriving it from the flat word list
  * (proposals: parser-rule-consolidation A3).
  *
@@ -19,11 +19,12 @@
 import { visitResult, visitUnit, vpUnitLists } from "./ast-walk.js";
 import { assertNever } from "../assert.js";
 import { type NextUnit, type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
+import { markHookHosts } from "./hook-host.js";
 import { topicEffect } from "./linkers.js";
 import { writtenMarkerJob } from "../forms/number-marker.js";
 import { isMemberJob, type MemberJob } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "./classify.js";
-import type { LexWord, ParseResult, Pos, Unit } from "./types.js";
+import type { BodyClause, LexWord, ParseResult, Pos, Unit } from "./types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { hookParts, spanJobOfColumn } from "../forms/hook-members.js";
 
@@ -227,10 +228,10 @@ export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterT
 export function assignHookJobs(result: ParseResult, tables: ClassifyTables): void {
   const afterJoin = new WeakSet<object>();
   const afterLinker = new WeakSet<object>();
-  const afterTopic = new WeakSet<object>();
+  const afterTopic = new WeakMap<object, BodyClause>();
   // Clauses after a topic word whose last adjective has a landmark of its own (`xodozel gewem blazozon el blohahal …`).
   const afterLandmark = new WeakSet<object>();
-  const assign = (units: Unit[], clauseAfterJoin: boolean, clauseAfterTopic: boolean, clauseAfterLinker = false, clauseAfterLandmark = false): void => {
+  const assign = (units: Unit[], clauseAfterJoin: boolean, topic: BodyClause | undefined, clauseAfterLinker = false, clauseAfterLandmark = false): void => {
     units.forEach((unit, index) => {
       if (unit.kind !== "hook") return;
       if (closesFromTo(units, index)) {
@@ -243,17 +244,18 @@ export function assignHookJobs(result: ParseResult, tables: ClassifyTables): voi
       const opens = opensAt(units, index, position);
       if (opens && position) unit.opening = position;
       else delete unit.opening;
-      unit.job = hookJob(units, index, opens, index === 0 && clauseAfterTopic);
+      unit.job = hookJob(units, index, opens, index === 0 && topic !== undefined);
       // A genitive, or an extra-noun hook right after a landmark `/b/`, describes what is on its left.
       const prevPos = index === 0 && clauseAfterLandmark ? ROLE.extraNoun : unitWords(units[index - 1]).filter((w) => w.pos !== ROLE.nextDescriber).at(-1)?.pos;
       if (unit.job === "genitive" || (unit.job === "extraNoun" && prevPos === ROLE.extraNoun)) unit.onLeft = true;
       else delete unit.onLeft;
     });
+    markHookHosts(units, topic);
   };
   visitResult(result, {
     enter(node) {
       if (node.kind === "body" && (node.body.linker && ["introduce", "return"].includes(topicEffect(node.body.linker, tables.inventory)))) {
-        afterTopic.add(node.body.clause);
+        afterTopic.set(node.body.clause, node.body);
         if (node.body.topicAdjs?.adjs.at(-1)?.hosted) afterLandmark.add(node.body.clause);
       }
       if (node.kind === "body" && node.body.linker) afterLinker.add(node.body.clause);
@@ -262,9 +264,9 @@ export function assignHookJobs(result: ParseResult, tables: ClassifyTables): voi
           if (link.clause && (node.coord.first || i > 0)) afterJoin.add(link.clause);
         });
       }
-      if (node.kind === "clause") assign(node.clause.units, afterJoin.has(node.clause), afterTopic.has(node.clause), afterLinker.has(node.clause), afterLandmark.has(node.clause));
-      if (node.kind === "island") assign(node.island.units, false, false);
-      if (node.kind === "vp") for (const units of vpUnitLists(node.coord)) assign(units, false, false);
+      if (node.kind === "clause") assign(node.clause.units, afterJoin.has(node.clause), afterTopic.get(node.clause), afterLinker.has(node.clause), afterLandmark.has(node.clause));
+      if (node.kind === "island") assign(node.island.units, false, undefined);
+      if (node.kind === "vp") for (const units of vpUnitLists(node.coord)) assign(units, false, undefined);
     },
   });
 }

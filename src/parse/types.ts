@@ -524,6 +524,11 @@ export type Unit =
       opening?: OpeningPosition;
       /** Its `/b/` pair describes the noun or landmark on its left, not the clause. */
       onLeft?: true;
+      /**
+       * What its `/b/` pair describes (hook-host.ts): one noun, or a whole list; absent when the pair is the clause's.
+       * `at` is the word position of the noun's head or the list's join word, no word, so the tree stays a tree ({@link HUnit.closes}).
+       */
+      describes?: { kind: "noun" | "list"; at: number };
       /** `uom` + a `/th/` stance: the opposing zone the event goes contrary to (contrary-to.md#contrary-to-stance). */
       zone?: HUnit;
       /** WANT, PLAN or DECISION after a holder zone: the holder's wish, plan or choice the event goes against (want-and-decide.md#whose-intention). */

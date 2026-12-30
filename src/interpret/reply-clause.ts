@@ -31,6 +31,8 @@
  * reply-record.ts).
  */
 import { invariant } from "../assert.js";
+import { clauseUnitLists } from "../parse/ast-walk.js";
+import { markClauseHookHosts, type HookUnit } from "../parse/hook-host.js";
 import { sentenceBeforeReply, verblessKind, type VerblessContext } from "../parse/verbless.js";
 import { clauseScopes, isWord, restrictorOccasions, wordsUnder } from "../parse/scope.js";
 import type { Clause, AdjectivePackage, Hosted, HUnit, LexWord, ParseResult, Unit, VpCoord } from "../parse/types.js";
@@ -321,8 +323,8 @@ function denyVerb(build: Build, src: Clause, vul: LexWord | undefined): Clause[]
  */
 function replaceWhose(build: Build, src: Clause, units: readonly Unit[]): boolean {
   const [hook, noun, ...more] = units;
-  const slots = nodesWhere(src, (node): node is { units: Unit[] } => Array.isArray((node as { units?: unknown }).units)).flatMap((list) =>
-    list.units.flatMap((unit, i) => (unit.kind === "hook" && unit.job === "genitive" && list.units[i + 1]?.kind === "np" ? [{ hook: unit, noun: list.units[i + 1]! }] : [])),
+  const slots = clauseUnitLists(src).flatMap((list) =>
+    list.flatMap((unit, i) => (unit.kind === "hook" && unit.job === "genitive" && list[i + 1]?.kind === "np" ? [{ hook: unit, noun: list[i + 1]! }] : [])),
   );
   const [slot, ...others] = slots;
   if (!slot || others.length || hook?.kind !== "hook" || noun?.kind !== "np" || more.length) return false;
@@ -522,6 +524,8 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const now = new Map(words.map((word, i) => [word.at, start + i]));
     const closers = nodesWhere(root, (node): node is HUnit & { closes: number[] } => Array.isArray((node as HUnit).closes));
     const closed = closers.map((unit) => unit.closes);
+    const hooks = nodesWhere(root, (node): node is HookUnit => (node as Unit).kind === "hook");
+    const described = hooks.map((unit) => unit.describes);
     // Only the reply's own tone marks frame it; a carried word's mark colored the sentence that said it.
     const tones = (info?.tones ?? []).filter((tone) => tone.words[0] !== undefined && own.has(tone.words[0]));
     const anew = new Set(words);
@@ -533,6 +537,8 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     try {
       words.forEach((word, i) => (word.at = start + i));
       closers.forEach((unit) => (unit.closes = unit.closes.map((at) => now.get(at) ?? at)));
+      // A swapped noun, or a list that is one noun now, takes the hook that described the one before.
+      markClauseHookHosts(root);
       const scopes = clauseScopes([{ ...utterance, bodies: [{ ...body, clause: root }] }], ctx.options.tables, ctx.blanks, tones);
       inner.scopes = new Map(scopes.map((scope) => [scope.clause, { ...scope, utteranceIndex: ui }]));
       reading = read(root, ui, bi, reply.id, inner);
@@ -543,6 +549,11 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
         else word.at = at;
       });
       closers.forEach((unit, i) => (unit.closes = closed[i]!));
+      hooks.forEach((unit, i) => {
+        const at = described[i];
+        if (at) unit.describes = at;
+        else delete unit.describes;
+      });
     }
     // A later sentence's pronoun finds the reply's own words in the rebuilt reading, and a carried word where it was said.
     for (const word of own) {

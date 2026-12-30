@@ -272,6 +272,17 @@ const LINES: [string, string][] = [
   ["zohel gedam blurahal gelazem bwol blurahal bwel bal", "z-door | [g-between | [[bl-room | g-big | b-tag.O] | [bl-room | b-tag.E] | b-and]]"],
   // Right after a hosted list's join it is each item's (list-structure.md#a-word-for-the-whole-list).
   ["zodozel gewem blodozel blogozel bal om blazozon vowurol", "[z-dog | [g-like | [bl-dog | bl-cat | b-and | [used-by | bl-Azozon]]]] | v-walk"],
+  // A hook past a list's join word stands in the list's bracket, whatever word is between (social-ties.md#genitive).
+  ["zodozel zogozel zol hagamum om blahelan vowurol.", "[z-dog | z-cat | z-rank/more | h-anguish | [used-by | bl-Ahelan]] | v-walk"],
+  ["zazozon zalazun zoel gelazem hradol om blahelan.", "[z-Azozon | z-Alazun | z-equal-rank | g-big | h-two | [used-by | bl-Ahelan]]"],
+  ["zazozon vowurol vayebel val dodozel dogozel dal om blahelan.", "z-Azozon | [v-walk | v-see | v-and | [d-dog | d-cat | d-and | [used-by | bl-Ahelan]]]"],
+  // The landmark of a hooked join is a noun of its own, and a pair that describes the clause stands outside the list.
+  ["zexual blohahal om blazozon vowurol.", "[z-at-x-everything | [bl-house | [used-by | bl-Azozon]]] | v-walk"],
+  ["zazozon vowurol vayebel val dodozel gewem blogozel el blohahal.", "z-Azozon | [v-walk | v-see | v-and | [d-dog | [g-like | [bl-cat | [at | bl-house]]]]]"],
+  ["zodozel zogozel zal el blohahal vowurol.", "[z-dog | z-cat | z-and] | [at | bl-house] | v-walk"],
+  // A pair after a name or a tagged group stands beside it.
+  ["zuan om blazozon vowurol.", "[NAME[z-everything] | [used-by | bl-Azozon]] | v-walk"],
+  ["zodozel zogozel zal zwal om blahelan vowurol.", "[[z-dog | z-cat | z-and] | z-tag.A | [used-by | bl-Ahelan]] | v-walk"],
   // So is a count, an adjective or a relation word there, whatever word hosts the list; a `/ɡ/` join makes the adjectives a list of their own.
   ["zalazun hedam bledavol blezahol bal gelazem vehohel.", "z-Alazun | [h-between | [bl-train | bl-station | b-and | g-big]] | v-sit"],
   ["zalazun hedam bledavol blezahol bal gragel gelazem gamahum vehohel.", "z-Alazun | [h-between | [bl-train | bl-station | b-and | g-three | g-big | g-challenge]] | v-sit"],

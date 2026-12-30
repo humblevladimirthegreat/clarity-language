@@ -174,8 +174,9 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     const users = (reading: Reading): string[] => {
       const out: string[] = reading.frames.map((f) => `[${f.words[0]?.raw}]`);
       for (const term of Object.values(reading.claim.roles)) {
-        if (term.kind !== "thing") continue;
-        for (const d of term.details) out.push(`${term.head.raw} ${d.key} ${d.words[0]?.raw} ${d.hosted && "word" in d.hosted ? d.hosted.word.raw : d.hosted?.kind === "thing" ? d.hosted.head.raw : "-"}`);
+        const details = term.kind === "thing" ? term.details : term.kind === "list" && term.join ? (term.sharedDetails ?? []) : [];
+        const said = term.kind === "thing" ? term.head : term.kind === "list" ? term.join : undefined;
+        for (const d of details) if (said && d.kind === "relation") out.push(`${said.raw} ${d.key} ${d.words[0]?.raw} ${d.hosted && "word" in d.hosted ? d.hosted.word.raw : d.hosted?.kind === "thing" ? d.hosted.head.raw : "-"}`);
       }
       return [...out, ...reading.claim.details.map((d) => `claim ${d.key}`)];
     };
@@ -184,6 +185,9 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
       ["it corrects the user", "zodozel om blalazun veruvol. om blazozon.", ["[zodozel]", "zodozel hookJob:genitive om blazozon"]],
       ["the user it replaces takes its binder with it", "zodozel om blogozel veruvol. om blohahal.", ["[zodozel]", "[blohahal]", "zodozel hookJob:genitive om blohahal"]],
       ["a second reply replaces the first", "yel zodozel om blar vowurol. om blazozon. om blalazun.", ["[zodozel]", "zodozel hookJob:genitive om blalazun"]],
+      ["it answers for each item of a list after a scale", "yel zodozel zogozel zol hagamum om blar vowurol. om blazozon.", ["zol hookJob:genitive om blazozon"]],
+      ["it answers for a noun that joined verbs share", "yel zazozon vowurol vayebel val dodozel om blar. om blahelan.", ["[dodozel]", "dodozel hookJob:genitive om blahelan"]],
+      ["a noun put in a list's place takes the list's user", "zodozel zogozel zal om blazozon veruvol. zebezel.", ["[zebezel]", "zebezel hookJob:genitive om blazozon"]],
       ["a later reply keeps the user", "yel zodozel om blar vowurol. om blazozon. hadurom.", ["[zodozel]", "zodozel hookJob:genitive om blazozon", "claim unit:adverb"]],
     ];
     assert.deepEqual(

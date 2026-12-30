@@ -8,10 +8,10 @@
  * (vocatives, force, linkers, …) stay flat at clause level.
  */
 
-import { isIslandItem, isKindReference, predicateAdjs, visitUnit } from "./ast-walk.js";
+import { isIslandItem, isKindReference, predicateAdjs } from "./ast-walk.js";
 import { assertNever } from "../assert.js";
 import { isClauseAdverb } from "./classify.js";
-import { sharedHookJoin } from "./scope.js";
+import type { HookUnit } from "./hook-host.js";
 import type {
   Clause,
   CoordShared,
@@ -43,6 +43,8 @@ export type GlossNode =
 
 class Cursor {
   used: boolean[];
+  /** The hook pairs still to place, by the position of the word that heads the noun or list each describes (hook-host.ts). */
+  private pairs = new Map<number, () => GlossNode | undefined>();
   constructor(words: LexWord[]) {
     this.used = words.map(() => false);
   }
@@ -52,6 +54,24 @@ class Cursor {
     if (i === undefined || i >= this.used.length || this.used[i]) return undefined;
     this.used[i] = true;
     return { t: "leaf", i };
+  }
+  /** Keeps a hook pair for the bracket of the phrase whose head stands at `at`. */
+  keep(at: number, pair: () => GlossNode | undefined): void {
+    this.pairs.set(at, pair);
+  }
+  /** The hook pair that describes the phrase `head` heads, last in that phrase's bracket; its own landmark takes the pair after it. */
+  pairOn(head: LexWord | undefined): GlossNode | undefined {
+    const pair = head?.at === undefined ? undefined : this.pairs.get(head.at);
+    if (pair) this.pairs.delete(head!.at!);
+    return pair?.();
+  }
+  /** Builds a scope island, whose bracket holds no hook pair from outside its braces. */
+  inside<T>(build: () => T): T {
+    const outer = this.pairs;
+    this.pairs = new Map();
+    const built = build();
+    this.pairs = outer;
+    return built;
   }
 }
 
@@ -87,8 +107,9 @@ function hUnit(cur: Cursor, unit: HUnit): GlossNode | undefined {
 function hostedSlot(cur: Cursor, { bound, boundJoin: join, amount, grounds, adjs = [] }: Hosted): GlossNode | undefined {
   const item = (word: LexWord, own: AdjectivePackage[] = [], tag?: LexWord) =>
     group([cur.take(word), ...own.map((adj) => adjectivePackage(cur, adj)), cur.take(tag)]);
+  const closing = join ? join.join : bound;
   const items = join ? [item(bound, join.firstAdjs, join.firstTag), ...join.members.map((m) => item(m.word, m.adjs, m.tag)), cur.take(join.join)] : [cur.take(bound)];
-  const shared = [cur.take(amount), ...adjs.map((adj) => adjectivePackage(cur, adj))];
+  const shared = [cur.take(amount), ...adjs.map((adj) => adjectivePackage(cur, adj)), cur.pairOn(closing)];
   const ground = cur.take(grounds);
   return ground ? group([group([...items, shared[0]]), ground, ...shared.slice(1)]) : group([...items, ...shared]);
 }
@@ -101,7 +122,7 @@ function npPackage(cur: Cursor, pack: NpPackage): GlossNode | undefined {
   const gl = pack.glAdjs.map((adj) => adjectivePackage(cur, adj));
   const head = cur.take(pack.head);
   const adjs = pack.adjCoord ? adjectiveCoordNodes(cur, pack.adjCoord) : pack.adjs.map((adj) => adjectivePackage(cur, adj));
-  return group([...gl, head, ...adjs, cur.take(pack.tag)]);
+  return group([...gl, head, ...adjs, cur.take(pack.tag), cur.pairOn(pack.head)]);
 }
 
 function npItem(cur: Cursor, item: NpItem): GlossNode | undefined | (GlossNode | undefined)[] {
@@ -134,11 +155,14 @@ function fences<T>(
     const named = part.join.ending === ENDING.named && join?.t === "leaf" && !isKind(part);
     if (named) join.named = true;
     // A hooked join's landmark sits right after it, inside the fence: `[z-at-x-everything | bl-house]`.
-    const landmark = cur.take(part.landmark);
+    const landmark = group([cur.take(part.landmark), cur.pairOn(part.landmark)]);
     const factor = cur.take(part.factor);
-    const node = group([...acc, ...items, ...joinModifiers, join, landmark, ...sharedNodes, factor], named ? "NAME" : undefined);
-    // A tag after the fence names the whole group: `[[z-dog | z-cat | z-and.open] | z-tag.A]`.
-    const tagged = part.tag ? group([node, cur.take(part.tag)]) : node;
+    const pair = cur.pairOn(part.join);
+    // A tag after the fence names the whole group: `[[z-dog | z-cat | z-and.open] | z-tag.A]`. A hook pair after a name or
+    // a tagged group stands beside it: `[NAME[z-everything] | [used-by | bl-Azozon]]`.
+    const beside = named || part.tag !== undefined;
+    const node = group([...acc, ...items, ...joinModifiers, join, landmark, ...sharedNodes, factor, beside ? undefined : pair], named ? "NAME" : undefined);
+    const tagged = beside ? group([node, cur.take(part.tag), pair]) : node;
     acc = tagged ? [tagged] : [];
   }
   return acc;
@@ -153,7 +177,7 @@ function np(cur: Cursor, coord: NpCoord): GlossNode[] {
 }
 
 function island(cur: Cursor, isl: IslandUnit): GlossNode {
-  const kids = isl.units.flatMap((u) => unitNodes(cur, u));
+  const kids = cur.inside(() => isl.units.flatMap((u) => unitNodes(cur, u)));
   return { t: "group", label: "SCOPE", kids };
 }
 
@@ -168,7 +192,7 @@ function unitNodes(cur: Cursor, unit: Unit): GlossNode[] {
         const pre = unit.coord.parts.flatMap((p) => p.itemUnits ?? []).find((e) => e.verb === w);
         const preNodes = pre ? unitListNodes(cur, pre.units) : [];
         const hosted = isIslandItem(w) ? undefined : unit.coord.parts.flatMap((p) => p.hostedVerbs ?? []).find((h) => h.verb.raw === w.raw);
-        const verb = isIslandItem(w) ? island(cur, w.island) : hosted ? group([cur.take(w), cur.take(hosted.hosted.bound)]) : cur.take(w);
+        const verb = isIslandItem(w) ? island(cur, w.island) : hosted ? group([cur.take(w), group([cur.take(hosted.hosted.bound), cur.pairOn(hosted.hosted.bound)])]) : cur.take(w);
         return preNodes.length > 0 ? group([...preNodes, verb]) : verb;
       }, undefined, (part) => unitListNodes(cur, (part as VpCoord["parts"][number]).sharedUnits ?? []));
     case "adjectiveCoord":
@@ -178,8 +202,9 @@ function unitNodes(cur: Cursor, unit: Unit): GlossNode[] {
     case ROLE.adverb:
       return one(hUnit(cur, unit.unit));
     case "linker":
-    case "writingSpan":
       return one(cur.take(unit.word));
+    case "writingSpan":
+      return one(group([cur.take(unit.word), cur.pairOn(unit.word)]));
     case "hook": {
       const hook = group([...unit.modifiers.map((m) => cur.take(m)), cur.take(unit.word)]);
       // `uom` + its stance zone: `[contrary-to | th-WANT-these-days]` (contrary-to.md#contrary-to-stance).
@@ -205,41 +230,39 @@ function unitNodes(cur: Cursor, unit: Unit): GlossNode[] {
   }
 }
 
-function isHookUnit(unit: Unit | undefined): unit is Extract<Unit, { kind: "hook" }> {
+function isHookUnit(unit: Unit | undefined): unit is HookUnit {
   return unit?.kind === "hook";
 }
 
-/** What the last emitted node stands for, so a following pair on its left lands inside the right bracket. */
-type NodeKind = "plain" | "landmark";
+/** Whether a hook names the unit before it with its landmark (`NAME[a | on | b]`, proper-names.md#titled-phrases). */
+function titles(units: readonly Unit[], k: number): boolean {
+  const unit = units[k];
+  return k > 0 && isHookUnit(unit) && unit.word.ending === ENDING.named && units[k + 1] !== undefined;
+}
+
+/** Whether a hook and the `/b/` phrase right after it stand in one bracket. */
+function isPair(units: readonly Unit[], k: number): boolean {
+  const unit = units[k];
+  const next = units[k + 1];
+  return isHookUnit(unit) && (unit.job === "extraNoun" || unit.job === "genitive" || unit.job === "resume") && next?.kind === "np" && next.coord.level === ROLE.extraNoun;
+}
 
 /**
- * A hook + `/b/` pair that describes what is on its left goes inside that bracket: a noun's own (`[z-dog | g-big | [used-by | bl-speaker]]`),
- * or, after a landmark (a hook pair or a hosted host), inside the landmark's `/b/` (`[in | [bl-village | [near | bl-speaker]]]`).
- * Right after another pair (`after`), it goes inside that pair's landmark, however deep the pair sits: a chain nests, each
- * hook on the nearest noun before it (`[z-dog | [used-by | [bl-Azozon | [used-by | bl-Alazun]]]]`, social-ties.md#genitive);
- * `after` is also the `/ɡ/` word of the noun before it whose hosted list or landmark the hook describes ({@link sharedHostNode}).
+ * Keeps each hook pair that describes what is on its left for the bracket of that noun or list (`describes`): a noun's
+ * own (`[z-dog | g-big | [used-by | bl-speaker]]`), a landmark's (`[in | [bl-village | [near | bl-speaker]]]`), so that
+ * a chain nests, each hook on the nearest noun before it (`[z-dog | [used-by | [bl-Azozon | [used-by | bl-Alazun]]]]`,
+ * social-ties.md#genitive). A pair after a titled phrase stands beside the name, whose bracket is closed.
  */
-function attachLeft(out: GlossNode[], kinds: NodeKind[], pair: GlossNode, after?: GlossNode): void {
-  const last = out.pop()!;
-  const kind = kinds.pop()!;
-  const within = (node: GlossNode): GlossNode =>
-    node.t === "group" && !node.label ? { ...node, kids: [...node.kids, pair] } : { t: "group", kids: [node, pair] };
-  // The pair before is found by identity: another bracket of its shape is a word's own landmark, not a link of the chain.
-  const nest = (node: GlossNode): GlossNode | undefined => {
-    if (node.t !== "group") return undefined;
-    const end = node.kids.at(-1)!;
-    const kid = node === after ? within(end) : nest(end);
-    return kid && { ...node, kids: [...node.kids.slice(0, -1), kid] };
-  };
-  const nested = after && nest(last);
-  if (nested) out.push(nested);
-  else if (kind === "landmark" && last.t === "group" && !last.label && last.kids.length > 1) {
-    const landmark = last.kids[last.kids.length - 1]!;
-    out.push({ ...last, kids: [...last.kids.slice(0, -1), within(landmark)] });
-  } else {
-    out.push(within(last));
-  }
-  kinds.push(kind);
+function keepPairs(cur: Cursor, units: Unit[]): void {
+  units.forEach((unit, k) => {
+    if (!isHookUnit(unit) || !unit.onLeft || !unit.describes || !isPair(units, k) || titles(units, k) || titles(units, k - 2)) return;
+    cur.keep(unit.describes.at, () => group([...unitNodes(cur, unit), ...unitNodes(cur, units[k + 1]!)]));
+  });
+}
+
+/** Puts a pair in the bracket of the node before it: last in the bracket, or beside a single word or a labeled group. */
+function withPair(node: GlossNode, pair: GlossNode): GlossNode {
+  return node.t === "group" && !node.label ? { ...node, kids: [...node.kids, pair] } : { t: "group", kids: [node, pair] };
 }
 
 /**
@@ -277,35 +300,9 @@ function subjectAndPredicate(cur: Cursor, clause: Clause): GlossNode[] | undefin
   return [subject, predicate].filter((n): n is GlossNode => n !== undefined);
 }
 
-/**
- * The bracket of a noun's `/ɡ/` word whose hosted list the hook after the noun is SHARED on ({@link sharedHookJoin}):
- * `[g-like | [bl-dog | bl-cat | b-and]]`, the noun's last word, or the clause's predicate (`first`); or of the `/ɡ/`
- * word whose one landmark an extra-noun hook describes: `[g-IDENTITY | [bl-cat | [in | bl-house]]]`. Undefined when the
- * hook is on the noun itself or on a role's list.
- */
-function sharedHostNode(before: Unit | undefined, hook: Extract<Unit, { kind: "hook" }>, node: GlossNode | undefined, first: boolean): GlossNode | undefined {
-  if (before?.kind !== "np" || !node) return undefined;
-  const join = sharedHookJoin(before, hook.job);
-  if (join ? before.coord.parts.some((part) => part.join === join) : hook.job !== "extraNoun" || !endsInLandmark(before)) return undefined;
-  return first || node.t !== "group" ? node : node.kids.at(-1);
-}
-
-/** Whether a noun phrase ends in the one landmark that a `/ɡ/` word of it hosts. */
-function endsInLandmark(np: Extract<Unit, { kind: "np" }>): boolean {
-  let last: LexWord | undefined;
-  let landmark: LexWord | undefined;
-  visitUnit(np, {
-    word: (word) => void (last = word),
-    exit: (node) => {
-      if (node.kind === "adjectivePackage" && node.pkg.hosted) landmark = last;
-    },
-  });
-  return !!last && last === landmark;
-}
-
 /** Clause units, then the sentence a stand-in opens. */
 function clauseNodes(cur: Cursor, clause: Clause): GlossNode[] {
-  const out = unitListNodes(cur, clause.units, subjectAndPredicate(cur, clause));
+  const out = unitListNodes(cur, clause.units, () => subjectAndPredicate(cur, clause));
   if (clause.dependent) {
     const orodo = cur.take(clause.dependent.orodo);
     if (orodo) out.push(orodo);
@@ -315,18 +312,13 @@ function clauseNodes(cur: Cursor, clause: Clause): GlossNode[] {
 }
 
 /** One unit list, with hook packages: extra noun `[in | bl-house]`, from–to `[from | bl-_9 | toward | bl-_17]`, named hook `NAME[a | on | b]`. */
-function unitListNodes(cur: Cursor, units: Unit[], first?: GlossNode[]): GlossNode[] {
+function unitListNodes(cur: Cursor, units: Unit[], split?: () => GlossNode[] | undefined): GlossNode[] {
+  keepPairs(cur, units);
+  const first = split?.();
   const out: GlossNode[] = [];
   const nodes = units.map((u, k) => (k === 0 && first ? first : unitNodes(cur, u)));
-  const kinds: NodeKind[] = [];
-  const push = (node: GlossNode, kind: NodeKind = "plain"): void => {
-    out.push(node);
-    kinds.push(kind);
-  };
   // Where each unit's nodes start in `out`; a stance join's fence starts where its first item did.
   const starts: number[] = [];
-  // The hook pair just emitted, and the index of the unit right after it.
-  let chain: { pair: GlossNode; next: number } | undefined;
   for (let k = 0; k < units.length; k++) {
     const unit = units[k]!;
     const here = nodes[k]!;
@@ -336,21 +328,17 @@ function unitListNodes(cur: Cursor, units: Unit[], first?: GlossNode[]): GlossNo
       // The stance join node: `[[th-because | bl-rain] | th-not]` (verb-and-stance-joins.md#stance-join-reach).
       starts[k] = starts[k - items]!;
       const fence = group([...out.splice(starts[k]!), ...here]);
-      kinds.splice(starts[k]!);
-      if (fence) push(fence);
+      if (fence) out.push(fence);
       continue;
     }
-    if (isHookUnit(unit) && unit.word.ending === ENDING.named && out.length > 0 && nodes[k + 1]?.length) {
+    if (titles(units, k) && out.length > 0 && nodes[k + 1]!.length) {
       const prev = out.pop()!;
-      kinds.pop();
       for (const n of here) if (n.t === "leaf") n.named = true;
-      push({ t: "group", label: "NAME", kids: [prev, ...here, ...nodes[k + 1]!] });
+      out.push({ t: "group", label: "NAME", kids: [prev, ...here, ...nodes[k + 1]!] });
       k += 1;
       continue;
     }
-    const next = units[k + 1];
-    const pairs = unit.kind === "hook" && (unit.job === "extraNoun" || unit.job === "genitive" || unit.job === "resume");
-    if (isHookUnit(unit) && pairs && next?.kind === "np" && next.coord.level === ROLE.extraNoun) {
+    if (isHookUnit(unit) && isPair(units, k)) {
       const last = out.at(-1);
       // The end of a from–to joins the `ul` pair's bracket: `[from | bl-_9 | toward | bl-_17]`.
       if (unit.fromTo && last?.t === "group" && !last.label) {
@@ -358,18 +346,13 @@ function unitListNodes(cur: Cursor, units: Unit[], first?: GlossNode[]): GlossNo
         k += 1;
         continue;
       }
-      const node = group([...here, ...nodes[k + 1]!]);
-      if (node) {
-        if (unit.onLeft && out.length > 0) attachLeft(out, kinds, node, chain?.next === k ? chain.pair : sharedHostNode(units[k - 1], unit, out.at(-1), k === 1 && !!first));
-        else push(node, "landmark");
-        chain = { pair: node, next: k + 2 };
-      }
+      // Nothing is left of a pair that stands in the bracket of what it describes.
+      const pair = group([...here, ...nodes[k + 1]!]);
+      if (pair) out.push(unit.onLeft && last ? withPair(out.pop()!, pair) : pair);
       k += 1;
       continue;
     }
-    // An `/h/` or `/ɡ/` host with its hosted `/b/` is a landmark for a pair that follows.
-    const hosted = (unit.kind === ROLE.adverb && unit.unit.hosted) || (unit.kind === "predicate" && unit.adj.hosted);
-    here.forEach((node, i) => push(node, hosted && i === here.length - 1 ? "landmark" : "plain"));
+    out.push(...here);
   }
   return out;
 }

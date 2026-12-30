@@ -1,0 +1,111 @@
+/** Parser tests: what a hook's `/b/` pair describes, on the hook unit (`describes`, hook-host.ts). */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { visitResult, vpUnitLists } from "./ast-walk.js";
+import { loadDefaultTables } from "./default-tables.js";
+import { markClauseHookHosts } from "./hook-host.js";
+import { parse } from "./index.js";
+import { wordsInTree } from "./tree-words.js";
+import type { ParseResult, Unit } from "./types.js";
+
+const tables = loadDefaultTables();
+
+/** Each hook unit of a parse with the word it describes, a list by its join word: `om list dal`, `el -` for the clause's. */
+function hosts(result: ParseResult): string[] {
+  const words = new Map(wordsInTree(result.utterances).map(({ word }) => [word.at, word.raw]));
+  const out: string[] = [];
+  const see = (units: readonly Unit[]): void => {
+    for (const unit of units) if (unit.kind === "hook") out.push(`${unit.word.raw} ${unit.describes ? `${unit.describes.kind} ${words.get(unit.describes.at)}` : "-"}`);
+  };
+  visitResult(result, {
+    enter: (node) => {
+      if (node.kind === "clause") see(node.clause.units);
+      if (node.kind === "island") see(node.island.units);
+      if (node.kind === "vp") vpUnitLists(node.coord).forEach(see);
+    },
+  });
+  return out;
+}
+
+function check(rows: readonly (readonly [string, ...string[]])[]): void {
+  const got = rows.map(([text]) => [text, ...hosts(parse(text, tables))]);
+  assert.deepEqual(got, rows);
+}
+
+describe("what a hook describes", () => {
+  it("social-ties.md#genitive: a genitive is on the nearest noun before it, past the words on that noun", () => {
+    check([
+      ["zodozel om blahelan vowurol.", "om noun zodozel"],
+      ["zodozel gelazem om blahelan vowurol.", "om noun zodozel"],
+      ["zodozel zwal om blahelan vowurol.", "om noun zodozel"],
+      ["zodozel gegunum blazozon om blahelan vowurol.", "om noun zodozel"],
+      ["zazozon vowurol el blohahal gelazem om blahelan.", "el -", "om noun blohahal"],
+      ["zazozon vowurol el blohahal om blahelan om blalazun.", "el -", "om noun blohahal", "om noun blahelan"],
+      ["zazozon vowurol hewem blalazun gegunum blazozon om blahelan.", "om noun blalazun"],
+      ["zexual blohahal om blazozon vowurol.", "om noun blohahal"],
+      ["zazozon vowurol vayebel val dodozel om blahelan.", "om noun dodozel"],
+      ["xodozel gelazem om blazozon zalen vezuvel.", "om noun xodozel"],
+    ]);
+  });
+
+  it("list-structure.md#a-word-for-the-whole-list: past a list's join word a genitive is the list's, whatever word stands between", () => {
+    check([
+      ["zodozel zogozel zal om blahelan vowurol.", "om list zal"],
+      ["zodozel zogozel zal gegunum blazozon om blahelan vowurol.", "om list zal"],
+      ["zodozel zogozel zol garolem om blahelan vowurol.", "om list zol"],
+      ["zodozel zogozel zol hagamum om blahelan vowurol.", "om list zol"],
+      ["zodozel zogozel zol hagamum blazozon om blahelan vowurol.", "om list zol"],
+      ["zazozon zalazun zoel gelazem hradol om blahelan.", "om list zoel"],
+      ["zodozel zogozel zal zwal om blahelan vowurol.", "om list zal"],
+      ["zexual blohahal godozel om blazozon vowurol.", "om list zexual"],
+      ["zuan godozel om blazozon vowurol.", "om list zuan"],
+      ["zazozon vowurol vayebel val dodozel dogozel dal om blahelan.", "om list dal"],
+      ["zodozel zogozel zal gelazem zebezel zol garolem om blahelan.", "om list zol"],
+    ]);
+  });
+
+  it("list-structure.md#a-word-for-the-whole-list: after a list that a word hosts, a genitive is that list's", () => {
+    check([
+      ["zodozel gewem blodozel blogozel bal om blazozon vowurol.", "om list bal"],
+      ["zodozel zogozel zal gewem blebezel bledavol bal om blahelan vowurol.", "om list bal"],
+      ["zazozon vowurol hewem blalazun blodozel bal gelazem om blahelan.", "om list bal"],
+      ["zazozon gewem blual godozel om blahelan.", "om list blual"],
+    ]);
+  });
+
+  it("extra-noun-hooks.md: another hook describes the landmark or the list right before it, or the clause", () => {
+    check([
+      ["zazozon vowurol el blohahal.", "el -"],
+      ["zodozel gorel blogozel al blohahal vowurol.", "al noun blogozel"],
+      ["zazozon vowurol vayebel val dodozel gewem blogozel el blohahal.", "el noun blogozel"],
+      ["zodozel zogozel zal el blohahal vowurol.", "el list zal"],
+      ["zodozel zogozel zal gelazem el blohahal vowurol.", "el -"],
+      ["zazozon vowurol el blodozel blogozel bal el blohahal.", "el -", "el list bal"],
+      ["zazozon vowurol vayebel val dodozel dogozel dal el blohahal.", "el list dal"],
+      ["zazozon vowurol ul bl_9 oel bl_17.", "ul -", "oel -"],
+    ]);
+  });
+
+  it("in-clause-hooks.md: a hook between two phrases is a list's right after the join of a list in a role", () => {
+    check([
+      ["zodozel zogozel zal ul zebezel vowurol.", "ul list zal"],
+      ["zazozon vowurol vayebel val dodozel dogozel dal ul debezel.", "ul list dal"],
+      ["zodozel ul zebezel vowurol.", "ul -"],
+    ]);
+  });
+
+  it("works the record out again for a clause whose words moved", () => {
+    const { clause } = parse("zodozel zogozel zal om blahelan vowurol.", tables).utterances[0]!.bodies[0]!;
+    const [list, hook] = clause.units;
+    assert.ok(list?.kind === "np" && hook?.kind === "hook");
+    const { items, join } = list.coord.parts[0]!;
+    assert.deepEqual(hook.describes, { kind: "list", at: join!.at });
+    join!.at = 40;
+    markClauseHookHosts(clause);
+    assert.deepEqual(hook.describes, { kind: "list", at: 40 });
+    list.coord.parts = [{ items: items.slice(0, 1), shared: [] }];
+    markClauseHookHosts(clause);
+    assert.deepEqual(hook.describes, { kind: "noun", at: 0 });
+  });
+});
