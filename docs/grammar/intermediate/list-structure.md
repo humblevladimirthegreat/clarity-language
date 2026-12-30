@@ -267,7 +267,7 @@ After nouns, any other `/h/` is an ordinary adverb on the verb, as `hahunom` is 
 ### Respectively (`wubam`) {#respectively}
 <!-- Agent summary: two `a`{data-form=parser.JOIN_SERIES.and} lists of people or things in one clause don't say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals). *Respectively* = `wubam` right before the `a`{data-form=parser.JOIN_SERIES.and} join word (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) of either list: the lists pair by position (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.` = `zazozon zalazun wubam zal dogozel dodozel dal vayebel.` = Azozon saw the cat, Alazun the dog; swap the two objects and the pairs swap). `wubam` on both lists means the same (`zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.`). With a list of adjectives, `wubam` goes on the adjective list. Partner = another `a`{data-form=parser.JOIN_SERIES.and} list in the same clause with the same number of items. The one `/w/` slot of a join = right before its join word, setting how it pairs or resolves; two words fill it, each with its host's limits: `wubam` (an `a`{data-form=parser.JOIN_SERIES.and} join on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) and the unpicked `wohevem` (the tie `zoem`, or a hooked join on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}); no other `/w/` word goes there. The lists can differ in role: adjectives (`zazozon zalazun zal gelazem gamezem wubam gal.`) or verbs (`zazozon zalazun zal vowurol veruvol wubam val.`) pair with the subject list. Without `wubam`, a `/ɡ/` right after a noun join is SHARED; with `wubam` + `gal` the adjectives are a list of their own. Inside such a list a plain `/ɡ/` after an item's hosted `/b/` = the next item (`zazozon zalazun zal gewem blagayul guzemel wubam gal.` = Azozon is like the guard, Alazun is sleepy); with no closing `gal` the row is not a list (`zazozon zalazun zal gewem blagayul guzemel.` = both are like the sleepy guard). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #respectively | rows 743aebd85b79 | prose 9159913e018d | confirmed by agent 2026-12-28, prose unchanged
+stamp: #respectively | rows c7bc9d8f3d14 | prose 9159913e018d | confirmed by agent 2026-12-30, prose unchanged
 rows: 6 (src/grammar/joins/structure.ts)
 form wubam = respectively | job respectively | set overlay.pairing
 form wohevem = UNPICKED | job unpicked | set overlay.unpicked
@@ -319,11 +319,15 @@ row respectivePartner | partner | allowed | rejects respectivePartner
   reject: zazozon zalazun zahelan zal dogozel dodozel wubam dal vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #respectively | rows 4971c6d4024d | prose 9159913e018d | confirmed by agent 2026-12-28, prose unchanged
-rows: 1 (src/grammar/restrictors/core.ts)
+stamp: #respectively | rows 1e899a3dcf42 | prose 9159913e018d | confirmed by agent 2026-12-30, prose unchanged
+rows: 2 (src/grammar/restrictors/core.ts)
 row reserved.joinDetail | word | open | rejects joinDetail
   note: *Respectively something* has no reading.
   reject: zazozon zalazun zal gelazem gamezem wubam gar.
+row reserved.joinDetail.hookedRestrictor | word | open | rejects joinDetail
+  note: A degree word or an occasion word on a hooked join on `/h/` has no reading; it goes before a plain restrictor (`welazem hual`).
+  accept: zazozon vowurol wohevem hexam blohahal.
+  reject: zazozon vowurol welazem hexam blohahal.
 -->
 
 Two *and*-lists of people or things in one clause do not say who goes with what. `zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each of them saw both animals. When English says *respectively* (the first item goes with the first, the second with the second), put **`wubam`** right before the join word of one of the two lists. (cue: same root as `ubal` *socks*: socks sort into matched pairs, and `wubam` matches each item to its partner)
