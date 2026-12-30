@@ -424,7 +424,7 @@ export const WARNINGS = [
     runs: (name) => name === "page-readers",
     text:
       "page-readers: `--write` exits 1 on a problem it cannot write, such as a new file that names a grammar path and is not on `WHOLE_SITE` in " +
-      "`scripts/page-readers.ts`, and `verify` then fails on it too. Before a scoped verify, chain the quick checks with `&&` and no pipe, since a " +
+      "`scripts/page-readers.ts`, and `verify` then fails on it too. Before any verify, scoped or full, chain the quick checks with `&&` and no pipe, since a " +
       "pipe or a `;` hides the exit code: `npm run -s page-readers -- --write && npm run -s lint:fallbacks && npm run -s lint:meta-docs -- <changed files> " +
       "&& npm run -s verify -- --changed` (in a unit worktree leave `page-readers -- --write` to the merge).",
   },

@@ -255,11 +255,12 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     for (const command of ["npm run engine-diff -- --diff", "npm run -s engine-diff -- --save"]) assert.deepEqual(due(command).keys, ["warning:engine-diff"], command);
   });
 
-  it("warns a page-readers run to chain the quick checks in front of the scoped verify", () => {
+  it("warns a page-readers run to chain the quick checks in front of any verify, scoped or full", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "page-readers");
     const [name] = runNames("npm run -s page-readers -- --write | tail -3; npm run -s verify -- --changed");
     assert.ok(warning.runs(name));
     assert.ok(!warning.runs("verify"));
+    assert.match(warning.text, /Before any verify, scoped or full, chain/);
     assert.match(warning.text, /`npm run -s page-readers -- --write && npm run -s lint:fallbacks && npm run -s lint:meta-docs -- <changed files> && npm run -s verify -- --changed`/);
   });
 
