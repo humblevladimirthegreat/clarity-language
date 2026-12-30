@@ -9,7 +9,7 @@ import { pageSections } from "../src/lint/learning-order.js";
 import type { SectionsOf } from "../src/grammar/teaching.js";
 import type { ConstructionRow, GrammarFile } from "../src/grammar/types.js";
 import { NO_CITE } from "../src/grammar/render.js";
-import { ArgError, badgeDrift, confirmAll, driftLines, lostBlocks, pageName, pagesNamed, parseArgs, partCites, run, unmetWitnesses } from "./grammar-rows.ts";
+import { ArgError, badgeDrift, checkPasses, confirmAll, driftLines, lostBlocks, pageName, pagesNamed, parseArgs, partCites, run, unmetWitnesses } from "./grammar-rows.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -136,6 +136,20 @@ describe("grammar-rows arguments", () => {
 
   it("takes a stage page's path from the repo root or from docs/grammar/", () => {
     assert.deepEqual(["docs/grammar/intermediate/word-reach.md", "intermediate/word-reach.md", "word-reach.md"].map(pageName), ["word-reach.md", "word-reach.md", "word-reach.md"]);
+  });
+});
+
+describe("grammar-rows --check --uncompared-ok", () => {
+  it("is refused without --check", () => {
+    assert.deepEqual(parseArgs(["--check", "--prose", "--uncompared-ok"]), { check: [], prose: [], uncomparedOk: true });
+    assert.throws(() => parseArgs(["--prose", "--uncompared-ok"]), new ArgError("--uncompared-ok goes with --check"));
+  });
+
+  it("passes with claims that wait for a reader, and still fails on every other finding", () => {
+    const waiting = { findings: 0, claims: 0, uncompared: 3, truths: 0 };
+    assert.equal(checkPasses(waiting), false);
+    assert.equal(checkPasses(waiting, true), true);
+    for (const wrong of ["findings", "claims", "truths"]) assert.equal(checkPasses({ ...waiting, [wrong]: 1 }, true), false);
   });
 });
 

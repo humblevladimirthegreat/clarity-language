@@ -381,8 +381,9 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "b0d2e4af5919",
+    "hash": "437a6a46219c",
     "reads": [
+      ".runner/project.json",
       "data/claim-stamps.csv",
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -442,7 +443,7 @@
     "tracked": true
   },
   "scripts/hooks/edit-advice.test.ts": {
-    "hash": "6ef4720a2482",
+    "hash": "57396d23ef52",
     "reads": [
       ".runner/project.json",
       "package.json",

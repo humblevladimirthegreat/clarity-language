@@ -186,8 +186,9 @@ export const WARNINGS = [
       "(read the golden's diff) and `npm run grammar-rows -- --render --write` (in a unit worktree leave this one to the merge). When it prints a " +
       "`confirm (N):` line, read those sections, then run that line. After each row edit, an edit of a row's note or a fix after a failed verify included, start " +
       "the next verify as `npm run -s grammar-rows -- --check --render --prose > tmp/scratch/grammar-rows.log && npm run -s page-readers && npm run -s verify -- --changed`, or with " +
-      "the full `npm run -s verify` in its place when the last cluster takes no scoped one (in a unit worktree " +
-      "without `--render` and `page-readers`, since stale blocks are expected there): the first two take seconds and fail on a cite with no teaching witness, a " +
+      "the full `npm run -s verify` in its place when the last cluster takes no scoped one. In a unit worktree, where stale blocks and " +
+      "claims no reader has compared are expected, pass `npm run -s grammar-rows -- --check --prose --uncompared-ok > tmp/scratch/grammar-rows.log` before each " +
+      "scoped check instead, in a call of its own. The first two take seconds and fail on a cite with no teaching witness, a " +
       "stale stamp, a sentence with no verdict or a stale read-by block, so read the log when the verify does not start; never pipe them, which hides the exit code. " +
       "A claim added or changed makes read-by blocks stale too: `npm run -s page-readers -- --write` and a commit fix them (in a unit worktree leave that to the merge). " +
       "When the edit only adds cites or verdicts, refresh the generated views in one Bash call joined with `&&`, not one a turn: the golden update, " +

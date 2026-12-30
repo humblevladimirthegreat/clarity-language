@@ -92,6 +92,10 @@ const cli = defineCli({
         "sentence of a claimed page (`claimedPages`) has a claim or a noise verdict, and that\n" +
         "each truth rule does, parses, and says something of every gap of its pattern (src/truth-check/row-check.ts)",
     },
+    "uncompared-ok": {
+      type: "boolean",
+      help: "with --check: list the claims and word groups that wait for a reader, but do not fail on them (for a leaf, whose claims are compared after it)",
+    },
     page: {
       type: "string",
       value: "PAGE",
@@ -309,6 +313,7 @@ export class ArgError extends Error {}
 
 export type Args = {
   check?: string[];
+  uncomparedOk?: true;
   page?: string;
   lint?: string[];
   render?: string[];
@@ -343,6 +348,8 @@ export function parseArgs(argv: string[]): Args {
   const { flags } = cli.read(argv);
   const args: Args = {};
   for (const name of ["check", "lint", "prose", "render", "confirm", "claims"] as const) if (flags[name]) args[name] = flags[name];
+  if (flags["uncompared-ok"]) args.uncomparedOk = true;
+  if (args.uncomparedOk && !args.check) throw new ArgError("--uncompared-ok goes with --check");
   if (flags.brief !== undefined) args.brief = flags.brief;
   if (flags.unclaimed) args.unclaimed = true;
   if (args.unclaimed && (!args.claims || args.brief !== undefined)) throw new ArgError("--unclaimed goes with --claims, and not with --brief");
@@ -424,7 +431,12 @@ function selectFiles(names: string[]): GrammarFile[] {
   return GRAMMAR_FILES.filter((f) => names.some((n) => named(f, n)));
 }
 
-function runCheck(names: string[]): boolean {
+/** Whether `--check` passes, by how many lines each of its lists has. `uncomparedOk` (`--uncompared-ok`) leaves out only the claims and word groups that wait for a reader. */
+export function checkPasses(counts: { findings: number; claims: number; uncompared: number; truths: number }, uncomparedOk = false): boolean {
+  return counts.findings === 0 && counts.claims === 0 && (uncomparedOk || counts.uncompared === 0) && counts.truths === 0;
+}
+
+function runCheck(names: string[], uncomparedOk?: boolean): boolean {
   const files = selectFiles(names);
   const tables = loadDefaultTables();
   // A grammar page by name, else a meta page (every-program.ts cites solver.md); undefined is `CheckDeps`'s "no such page", which the check reports as a finding on each cite to it.
@@ -442,7 +454,8 @@ function runCheck(names: string[]): boolean {
   printList("findings:", findings.map((f: Finding) => `${f.file} ${f.row} [${f.kind}] ${f.message}`));
   const ofClaims = claimFindings(files, GRAMMAR_SOURCES, readPage);
   const claims = claimsOf(files).length;
-  if (claims) console.log(`grammar-rows --check: ${claims} claim(s), ${ofClaims.reduce((n, { lines }) => n + lines.length, 0)} finding(s)`);
+  const claimsWrong = ofClaims.reduce((n, { lines }) => n + lines.length, 0);
+  if (claims) console.log(`grammar-rows --check: ${claims} claim(s), ${claimsWrong} finding(s)`);
   for (const { title, lines } of ofClaims) printList(title, lines);
   const unstamped = files.length === GRAMMAR_SOURCES.length ? stampLines(claimsOf(GRAMMAR_SOURCES)) : [];
   printList("claims and word groups to compare with what the pages say, by a reader that did not write them, then `npm run grammar-rows -- --confirm-claims PAGE#ID|group:ID`:", unstamped);
@@ -451,7 +464,7 @@ function runCheck(names: string[]): boolean {
   const truthsWrong = [...truthFindings(truths, parserOutcome(tables), readPage), ...lineFindings(own)];
   console.log(`grammar-rows --check: ${truths.length} truth rule(s), ${truthsWrong.length} finding(s)`);
   printList("truth rules that do not hold together, and solver lines with no rule and no reason (docs/meta/truth-check.md#truth-rules):", truthsWrong);
-  return findings.length === 0 && ofClaims.every(({ lines }) => lines.length === 0) && unstamped.length === 0 && truthsWrong.length === 0;
+  return checkPasses({ findings: findings.length, claims: claimsWrong, uncompared: unstamped.length, truths: truthsWrong.length }, uncomparedOk);
 }
 
 /**
@@ -1238,7 +1251,7 @@ export function run(argv: string[]): void {
 
 function runArgs(args: Args): void {
   let ok = true;
-  if (args.check) ok = runCheck(args.check) && ok;
+  if (args.check) ok = runCheck(args.check, args.uncomparedOk) && ok;
   if (args.page) ok = runPage(args.page) && ok;
   if (args.lint) ok = runLint(args.lint) && ok;
   if (args.statuses) ok = runStatuses() && ok;
