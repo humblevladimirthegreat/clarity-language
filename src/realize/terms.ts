@@ -492,7 +492,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
   // A genitive on the noun to its left (social-ties.md#genitive: `danal om bawan`), the same hook.
   // An extra-noun hook on the noun to its left (extra-noun-hooks.md: `bohahal em buwen`, `[b-house | [near | bl-speaker]]`).
   // Each after its noun, the side its row names (`afterHost`): `hookJob.genitive` for a genitive, `sentence.unit.hookUnit` for the others.
-  if (detail.key === "unit:hook" || detail.key === "hookJob:genitive" || (detail.key === "hookJob:extraNoun" && detail.values["onLeft"] === "true")) {
+  if (isHookPair(detail)) {
     onlyOnSide(detail.key === "hookJob:genitive" ? "hookJob.genitive" : "sentence.unit.hookUnit", "after", `a hook ${detail.key} on a noun`);
     return termHook(detail, tables, style);
   }
@@ -512,7 +512,7 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
 export function termHook(detail: MeaningDetail, tables: ClassifyTables, style: ListStyle): string {
   const ending = detail.values["ending"];
   const label = hookValueLabel(extraNounHookLabel, detail.values["series"], ending);
-  if (!label || !detail.hosted || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`term detail ${detail.key}`);
+  if (!label || !detail.hosted || detail.values["fromTo"] || detail.content || detail.frames?.length || detail.details?.length) throw noRule(`term detail ${detail.key}`);
   return unit([label, landmarkOf(detail.hosted, tables, style)]);
 }
 
@@ -592,32 +592,39 @@ export function roleTerm(term: MeaningTerm, pos: ClaimRole, ending: Ending | und
 }
 
 /**
- * A term and the genitive last on it (`hookJob:genitive`), which is written after every word on its noun or list, a tag
- * too (social-ties.md#genitive: `zodozel zwal om blahelan`); no `pair` where the last word on the term is another.
+ * A hook with its landmark right after the noun it describes (`adjective`'s hook rule): a genitive (`danal om bawan`), or
+ * an extra-noun hook on the noun or list to its left (`bohahal em buwen`).
  */
-function lastGenitive(term: MeaningTerm): { bare: MeaningTerm; pair?: MeaningDetail } {
-  const cut = (details: MeaningDetail[] | undefined): MeaningDetail[] | undefined => (details?.at(-1)?.key === "hookJob:genitive" ? details.slice(0, -1) : details);
+const isHookPair = (detail: MeaningDetail): boolean => detail.key === "unit:hook" || detail.key === "hookJob:genitive" || (detail.key === "hookJob:extraNoun" && detail.values["onLeft"] === "true");
+
+/**
+ * A term and the hook pairs last on it (`isHookPair`), which are written after every other word on its noun or list, a tag
+ * too (social-ties.md#genitive: `zodozel zwal om blahelan`; `bodozel bwol al blohahal`): a tag after a pair names the
+ * pair's landmark.
+ */
+function lastPairs(term: MeaningTerm): { bare: MeaningTerm; pairs: MeaningDetail[] } {
+  const own = term.kind === "list" ? (term.sharedDetails ?? []) : term.kind === "thing" ? term.details : [];
+  const pairs = own.slice(own.findLastIndex((detail) => !isHookPair(detail)) + 1);
+  if (!pairs.length || (term.kind !== "list" && term.kind !== "thing")) return { bare: term, pairs };
+  const cut = (details: MeaningDetail[]): MeaningDetail[] => details.slice(0, details.length - pairs.length);
   if (term.kind === "list") {
-    const pair = term.sharedDetails?.at(-1);
-    if (pair?.key !== "hookJob:genitive") return { bare: term };
     // The list's last part holds its SHARED words too.
-    return { bare: { ...term, sharedDetails: cut(term.sharedDetails)!, parts: term.parts.map((part, i) => (part.shared && i === term.parts.length - 1 ? { ...part, shared: cut(part.shared)! } : part)) }, pair };
+    return { bare: { ...term, sharedDetails: cut(own), parts: term.parts.map((part, i) => (part.shared && i === term.parts.length - 1 ? { ...part, shared: cut(part.shared) } : part)) }, pairs };
   }
-  const pair = term.kind === "thing" ? term.details.at(-1) : undefined;
-  return term.kind === "thing" && pair?.key === "hookJob:genitive" ? { bare: { ...term, details: cut(term.details)! }, pair } : { bare: term };
+  return { bare: { ...term, details: cut(own) }, pairs };
 }
 
-/** A role term's unit, its tag after it. */
+/** A role term's unit, its tag after it and before its hook pairs. */
 function roleUnit(term: MeaningTerm, pos: ClaimRole, ending: Ending | undefined, tables: ClassifyTables, style: ListStyle = STANDALONE): string {
   // A tag that names this term goes right after it, in the same role (tag-pronouns.md#naming-with-a-tag).
   const tag = style.tags?.get(term);
   if (tag) {
     style.tags!.delete(term);
-    const { bare, pair } = lastGenitive(term);
+    const { bare, pairs } = lastPairs(term);
     const phrase = roleTerm(bare, pos, ending, tables, style);
     // The tag is the last word of a noun's own unit (`[z-dog | g-big | z-tag.A]`); a list or an island is a unit it goes after.
     const own = term.kind === "thing" && phrase.startsWith("[") && phrase.endsWith("]") ? phrase.slice(1, -1) : phrase;
-    return `[${[own, `${frontText(pos)}-${tag}`, ...(pair ? [termHook(pair, tables, hostedStyle(style))] : [])].join(" | ")}]`;
+    return `[${[own, `${frontText(pos)}-${tag}`, ...pairs.map((pair) => attempt(pair.key, () => termHook(pair, tables, hostedStyle(style)), PLACEHOLDER))].join(" | ")}]`;
   }
   const gloss = roleWord(term, pos, ending, tables, style);
   // A list's frames are its join's; a blank writes its own mark.
@@ -664,7 +671,7 @@ export function verbWord(term: MeaningTerm, tables: ClassifyTables, style: ListS
   // replies.ts) by the claim's style, standalone first, then listed.
   if (term.kind === "list") return listGloss(term, ROLE.verb, undefined, listWriters((m) => verbTerm(m, tables, hostedStyle(style)), tables, style), term.members.length ? { ...style, standalone: true } : style);
   if (term.kind === "blank") return blankTerm(term, ROLE.verb, tables, style);
-  if (term.kind === "clause") return clauseVerb(term, tables);
+  if (term.kind === "clause") return clauseVerb(term, tables, style);
   if (term.kind === "quote") return quoteVerbWord(term, tables);
   if (term.kind !== "thing") throw noRule(`a ${term.kind} verb`);
   // A number as the action (special-values.md: `vrawal`), written by its number, not its spelling.

@@ -11264,7 +11264,7 @@
     "tracked": true
   },
   "src/realize/claim.test.ts": {
-    "hash": "b578d39fa4b4",
+    "hash": "f2c24f78c46b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11634,7 +11634,7 @@
     "tracked": true
   },
   "src/realize/residue-clause-lateral.test.ts": {
-    "hash": "7796d974f89f",
+    "hash": "6c91d953fec6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
