@@ -29,6 +29,20 @@ describe("test imports", () => {
     assert.deepEqual(scanImports('/* lazy */ const m = await import("./m.js");'), { specs: ["./m.js"], dynamic: false });
   });
 
+  it("follows a module that createRequire loads, and marks one it cannot tell", () => {
+    const head = 'import { createRequire } from "node:module";\n';
+    const scan = (code: string) => {
+      const { specs, dynamic } = scanImports(head + code);
+      return { specs: specs.filter((spec) => spec !== "node:module"), dynamic };
+    };
+    assert.deepEqual(scan('const main = () => createRequire(import.meta.url)("../lib/x.ts").MAIN;'), { specs: ["../lib/x.ts"], dynamic: false });
+    assert.deepEqual(scan('const ts = createRequire(import.meta.url)("typescript");'), { specs: ["typescript"], dynamic: false });
+    for (const code of ["createRequire(import.meta.url)(path);", 'const require = createRequire(import.meta.url);\nrequire("./x.cjs");', 'createRequire(join(root, "package.json"))("./x.cjs");']) assert.deepEqual(scan(code), { specs: [], dynamic: true }, code);
+    assert.deepEqual(scan('// createRequire(import.meta.url)("./gone.ts")\nconst s = "createRequire(import.meta.url)(path)";'), { specs: [], dynamic: false });
+    const texts: Record<string, string> = { "hooks/t.test.ts": 'import "./hook.mjs";', "hooks/hook.mjs": `${head}createRequire(import.meta.url)("../lib/x.ts");`, "lib/x.ts": 'import "./y.js";', "lib/y.ts": "" };
+    assert.deepEqual([...importGraph(["hooks/t.test.ts"], (path) => texts[path]!, (path) => path in texts).keys()], ["hooks/t.test.ts", "hooks/hook.mjs", "lib/x.ts", "lib/y.ts"]);
+  });
+
   it("resolves a relative specifier to the file tsx loads, and no package", () => {
     const files = new Set(["src/a.ts", "src/b.mjs", "src/dir/index.ts", "src/c.js"]);
     const exists = (path: string) => files.has(path);
@@ -50,7 +64,7 @@ describe("test imports", () => {
     assert.deepEqual(Object.fromEntries([...graph].map(([file, node]) => [file, node])), {
       "t.test.ts": { imports: ["ok.ts", "rows.json"], blind: [] },
       "ok.ts": { imports: ["lazy.ts"], blind: [] },
-      "lazy.ts": { imports: [], blind: ["an import() of a path that is not a string literal"] },
+      "lazy.ts": { imports: [], blind: ["an import() or a createRequire() call of a path that is not a string literal"] },
       "rows.json": { imports: [], blind: [] },
       "gone.test.ts": { imports: [], blind: ["an import of ./missing.js, which names no file", "an import of #alias, which names no file"] },
     });

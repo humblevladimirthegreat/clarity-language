@@ -5,11 +5,12 @@
  * The scan reads each file's static `import … from`, `export … from`, side-effect `import "…"` and string-literal
  * `import("…")` specifiers; `import type` and `export type` lines and a `typeof import("…")` type are left
  * out, since they are erased, and so is one a comment writes. Only relative
- * specifiers are followed: a package is never the parser. A `.js` specifier resolves to the `.ts` file beside it, as
+ * specifiers are followed: a package is never the parser. `createRequire(import.meta.url)("…")` loads a module as an
+ * import does, and is read as one. A `.js` specifier resolves to the `.ts` file beside it, as
  * tsx maps it. It loads no module, so it costs a read of each file the test files reach.
  *
  * The result cache (scripts/lib/test-cache.ts) reads the same scan, and needs to know where it is blind: an `import()`
- * whose path is not a string literal, and a specifier it cannot resolve to a file ({@link scanImports}, {@link scanGraph}).
+ * or a created `require` whose path is not a string literal, and a specifier it cannot resolve to a file ({@link scanImports}, {@link scanGraph}).
  */
 import { readFileSync, statSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -32,14 +33,41 @@ export function importSpecifiers(text: string): string[] {
 }
 
 /** The key a module's scan is cached under, from its blob hash; raise the number when {@link scanImports} reads a module another way. */
-export const scanKey = (hash: string): string => `2:${hash}`;
+export const scanKey = (hash: string): string => `3:${hash}`;
 
-/** One module's scan: its run-time specifiers, and whether it holds an `import()` of a path that is not a string literal. */
+/** One module's scan: its run-time specifiers, and whether it holds an `import()` or a created `require` of a path that is not a string literal. */
 export type ImportScan = { specs: string[]; dynamic: boolean };
 
-/** Where each import, export and `import()` of a module's code starts. TypeScript is loaded only here, since few modules need it. */
+/** A call that makes a `require` function; only a module that holds one is parsed for {@link createdRequires}. */
+const CREATE_REQUIRE = /\bcreateRequire\s*\(/;
+
+/** TypeScript, loaded only for a module that has to be parsed, since few do. */
+const typescript = () => createRequire(import.meta.url)("typescript") as typeof import("typescript");
+
+/**
+ * What a module loads through `createRequire(import.meta.url)(…)`: the string literals it is called with. `dynamic` when
+ * the scan cannot tell: another argument, a `require` made for another file, or one that is kept and not called at once.
+ */
+function createdRequires(text: string): ImportScan {
+  const ts = typescript();
+  const source = ts.createSourceFile("module.ts", text, ts.ScriptTarget.Latest, true);
+  const found: ImportScan = { specs: [], dynamic: false };
+  const visit = (node: import("typescript").Node): void => {
+    if (ts.isCallExpression(node) && /(?:^|\.)createRequire$/.test(node.expression.getText(source))) {
+      const call = node.parent;
+      const argument = ts.isCallExpression(call) && call.expression === node ? call.arguments[0] : undefined;
+      if (argument && ts.isStringLiteralLike(argument) && node.arguments[0]?.getText(source) === "import.meta.url") found.specs.push(argument.text);
+      else found.dynamic = true;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+}
+
+/** Where each import, export and `import()` of a module's code starts. */
 function importStarts(text: string): Set<number> {
-  const ts = createRequire(import.meta.url)("typescript") as typeof import("typescript");
+  const ts = typescript();
   const source = ts.createSourceFile("module.ts", text, ts.ScriptTarget.Latest);
   const starts = new Set<number>();
   const visit = (node: import("typescript").Node): void => {
@@ -50,7 +78,7 @@ function importStarts(text: string): Set<number> {
   return starts;
 }
 
-/** {@link importSpecifiers}, and whether the text holds an `import()` the scan cannot read. A match that may lie in a comment counts only where the parsed module has an import. */
+/** {@link importSpecifiers}, and whether the text holds an `import()` or a created `require` the scan cannot read. A match that may lie in a comment counts only where the parsed module has an import. */
 export function scanImports(text: string): ImportScan {
   let starts: Set<number> | undefined;
   const isCode = (match: RegExpExecArray): boolean => {
@@ -64,7 +92,8 @@ export function scanImports(text: string): ImportScan {
     const spec = match[2] ?? match[3];
     if (spec !== undefined) specs.push(spec);
   }
-  return { specs, dynamic: [...text.matchAll(DYNAMIC)].some(isCode) };
+  const required: ImportScan = CREATE_REQUIRE.test(text) ? createdRequires(text) : { specs: [], dynamic: false };
+  return { specs: [...specs, ...required.specs], dynamic: required.dynamic || [...text.matchAll(DYNAMIC)].some(isCode) };
 }
 
 /** A specifier that names a file, not a package: relative, absolute, a URL, or a package.json `imports` alias. */
@@ -94,7 +123,7 @@ export function importGraph(entries: readonly string[], read: (path: string) => 
 
 /**
  * One module of {@link scanGraph}: the repo files it imports; `blind`, why the scan cannot see all it loads (an
- * `import()` of a path that is not a string literal, or a file specifier that names no file). A bare specifier is a
+ * `import()` or a created `require` of a path that is not a string literal, or a file specifier that names no file). A bare specifier is a
  * package, which package-lock.json pins.
  */
 export type GraphNode = { imports: string[]; blind: string[] };
@@ -107,7 +136,7 @@ export function scanGraph(entries: readonly string[], scan: (path: string) => Im
     if (graph.has(file)) continue;
     const { specs, dynamic } = scan(file);
     const imports = new Set<string>();
-    const blind = dynamic ? ["an import() of a path that is not a string literal"] : [];
+    const blind = dynamic ? ["an import() or a createRequire() call of a path that is not a string literal"] : [];
     for (const spec of specs) {
       const path = resolveImport(file, spec, exists);
       if (path !== undefined) imports.add(path);
