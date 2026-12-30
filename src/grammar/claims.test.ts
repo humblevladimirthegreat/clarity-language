@@ -372,6 +372,16 @@ test("the group of country roots holds each root of the dictionary that a flag s
   assert.deepEqual([...WORD_GROUPS.countryRoot.pick.roots, ...unions].sort(), flagged.sort());
 });
 
+test("an `unanswered` slot of a claim that says what follows excuses a *no* only where it names it as the answer", () => {
+  const problem = (verdict: string, says?: "no"): string | undefined => {
+    const claim = { cite: cite("A."), given: "zazozon … vowurol.", follows: "zazozon vowurol.", fill: [{ group: "fixedStance" }], leftOut: ["missingLandmark", "asOfIntroduceBound", "asOfResumeUnbound"], unanswered: [{ overlayKind: ["plan"], why: "none of the sentence's", ...(says && { says }) }] } as unknown as TriedClaim;
+    return runProblem(claim, tryClaim(claim, options, { ...engine, solve: (text) => ({ verdict: text.startsWith("zazozon thago") ? verdict : "yes", left: [] }) }));
+  };
+  assert.equal(problem("unknown"), undefined);
+  assert.equal(problem("no", "no"), undefined);
+  for (const [said, says] of [["no"], ["unknown", "no"]] as const) assert.match(problem(said, says) ?? "", /which leaves no word out/);
+});
+
 test("a claim is sent with its texts alone, and with how its words read only where an `unanswered` slot asks", () => {
   const options = { tables: loadDefaultTables(), roots: namedRoots(GRAMMAR_FILES) };
   const own = { cite: { anchor: "topic.md#topic", quote: "A." }, given: "zazozon … vowurol.", follows: "zazozon vowurol.", fill: [{ group: "occasion", as: "adverb" }] } as unknown as SolvedClaim;

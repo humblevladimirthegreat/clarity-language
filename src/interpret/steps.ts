@@ -326,7 +326,7 @@ export function exceptions(target: Term): Detail[] {
 export type UniversalSet = { leftovers: readonly Term[] } & (
   | { row: 8; kind: Term }
   | { row: 88 }
-  | { row: 89; word: LexWord; root: string; part: typeof ROLE.subject | typeof ROLE.object; party: Term | undefined; label: Detail }
+  | { row: 89; word: LexWord; root: string; part: ClaimRole; party: Term | undefined; label: Detail }
   | { row: 92; join: LexWord; relation: string; landmark: Term; anchor: string }
 );
 /** One row's set. */
@@ -358,8 +358,8 @@ function universalRange(target: Term): UniversalSetOf<8 | 88> | undefined {
  * Closed `zual` bounded by a role compound in the kind's place (universals-domains.md#kind-domains): the event's
  * one-root stem, the role its members take (the compound's part), the other party, and the leftovers. With pair reach
  * `e` the part is `d` and the party the `bl-` word after it, the event's doer (*everyone we know*, `zual gwedanam
- * blayan`); with reach `u` (universals-domains.md#not-every, *whoever* / *whatever*) the part is `z` or `d` and there is
- * no `bl-` word. Undefined for any other list, compound or reach.
+ * blayan`); with reach `u` (universals-domains.md#not-every, *whoever* / *whatever*) the part is `z`, `d` or `b` and
+ * there is no `bl-` word. Undefined for any other list, compound or reach.
  */
 function universalDomain(target: Term): UniversalSetOf<89> | undefined {
   if (target.kind !== "list" || target.values["series"] !== SERIES.everythingBut || target.values["ending"] !== ENDING.concrete) return undefined;
@@ -373,7 +373,7 @@ function universalDomain(target: Term): UniversalSetOf<89> | undefined {
 
 /**
  * The event a role compound on `/ɡ/` puts someone in, and their part in it: *someone who walks* (`gwuzowurol`, reach `u`,
- * part `z` or `d`), or *known to Azozon* (`gwedanam blazozon`, reach `e`, part `d`, the `bl-` word the event's doer).
+ * part `z`, `d` or `b`), or *known to Azozon* (`gwedanam blazozon`, reach `e`, part `d`, the `bl-` word the event's doer).
  * Undefined for any other compound or reach.
  */
 export function roleEvent(compound: Detail): Pick<UniversalSetOf<89>, "word" | "root" | "part" | "party"> | undefined {
@@ -386,7 +386,7 @@ export function roleEvent(compound: Detail): Pick<UniversalSetOf<89>, "word" | "
   if (!root || root !== family.rightRoots[0] || (ending !== ENDING.concrete && ending !== ENDING.abstract)) return undefined;
   const party = compound.hosted;
   if (reach === VOWEL.front && part === ROLE.object && party) return { word, root, part, party };
-  if (reach === VOWEL.close && (part === ROLE.subject || part === ROLE.object) && !party) return { word, root, part, party: undefined };
+  if (reach === VOWEL.close && isClaimRole(part) && !party) return { word, root, part, party: undefined };
   return undefined;
 }
 

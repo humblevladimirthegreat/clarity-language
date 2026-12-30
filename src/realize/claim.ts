@@ -585,8 +585,32 @@ export function movedGlosses(view: MeaningReading, tables: ClassifyTables, style
   return [...new Set(movedBodies(filled).map((body) => toneMarked(slots, said, body, restMarks)))];
 }
 
+/**
+ * The reading with each hook between two phrases that a list holds (`zual godozel ul zazozon`, hooks.md#except-ul) as the
+ * claim's own, since it is written after the list's phrase, as every such hook is (details-range.ts).
+ */
+function hooksOut(view: MeaningReading): MeaningReading {
+  const isBetween = (detail: MeaningDetail): boolean => detail.key === "hookJob:clause";
+  const roles = Object.values(view.claim.roles);
+  const hooks = roles.flatMap((term) => (term?.kind === "list" ? (term.sharedDetails ?? []).filter(isBetween) : []));
+  if (!hooks.length) return view;
+  const moved = new Map<MeaningTerm, MeaningTerm>();
+  const without = <T extends MeaningTerm>(term: T): T => {
+    if (term.kind !== "list" || !term.sharedDetails?.some(isBetween)) return term;
+    const known = moved.get(term);
+    if (known) return known as T;
+    const rest = (details: readonly MeaningDetail[] = []): MeaningDetail[] => details.filter((detail) => !isBetween(detail));
+    const out = { ...term, sharedDetails: rest(term.sharedDetails), parts: term.parts.map((part) => (part.shared ? { ...part, shared: rest(part.shared) } : part)) };
+    moved.set(term, out);
+    return out;
+  };
+  const claim = { ...view.claim, roles: Object.fromEntries(Object.entries(view.claim.roles).map(([role, term]) => [role, without(term)])), details: [...view.claim.details, ...hooks] };
+  return { ...view, claim, frames: view.frames.map((frame) => (frame.hosted ? { ...frame, hosted: without(frame.hosted) } : frame)) };
+}
+
 /** {@link claimGloss}'s stages up to the tone marks: the frame slots, the link words, the body and its filled positions. */
-function claimLayout(view: MeaningReading, tables: ClassifyTables, style: ListStyle): { slots: FrameSlots; said: LinkWords; body: readonly string[]; restMarks: Map<string, string>; filled: readonly FilledPosition[] } {
+function claimLayout(read: MeaningReading, tables: ClassifyTables, style: ListStyle): { slots: FrameSlots; said: LinkWords; body: readonly string[]; restMarks: Map<string, string>; filled: readonly FilledPosition[] } {
+  let view = hooksOut(read);
   // The same word as a quality (can-and-cant.md#can-xa): a claim's one quality with *can* on it is written as the verb
   // with the vowel (`zazozon gozuyexal.` as `zazozon vozuyexal.`), the form the ability row prefers (`verbWord`).
   const can = view.claim.verb ? undefined : qualityCan(view.claim.predicate);

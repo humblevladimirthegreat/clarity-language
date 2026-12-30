@@ -22,7 +22,7 @@ export const grammar = {
       ],
       members: [
         // A carried channel or holder leaves it outside; a carried NOTIONAL comes before it, so it covers it (a world frame).
-        // The solver leaves the feeling word unencoded under either (`left noRow lexReading:sake`, as in its own clause).
+        // The solver leaves the feeling word unencoded under a carried NOTIONAL (`left noRow lexReading:sake`), and reads it as the speaker's under the other two.
         {
           id: "feeling",
           traits: { owner: "speaker" },
@@ -462,6 +462,19 @@ export const grammar = {
       shape: "word",
       slots: [{ roles: ["adjective"], set: "overlay.stimulus", root: "stimulus" }],
       reads: { class: "frame:sake", family: "sake", classKey: "overlay:stimulus:adjective", reach: "noun" },
+      solve: {
+        fn: "sakeRow",
+        table: {
+          row: 105,
+          title: "A sake word before `goyom`: how a noun that is not yours stands toward a sake, and whose stake it is",
+          keys: "`overlay:stimulus:adjective` as the only predicate, with one plain `lexReading:sake` on `/w/` right before it",
+          anchors: "`sakes.md#personal-possession`, `for-a-sake.md#attachment-sites`, `for-a-sake.md#whose-stake`",
+          program: "Row 48's term, `Who` the `bl-` party after `goyom`, else the turn's speaker, and the mark `stimulus(Who, Sake, Stance, Ending)` (row 100): the match compares `goyom` and not the word before it, and the mark says which sake it is. A noun of yours has the sake word itself as its adjective, so neither answers a question about the other (`zewal wawethal goyom.` and `zewal gawethal.`). `goyom` with no sake word before it, with two, or with one that has a degree, a feeling tail or another detail stays left",
+        },
+      },
+      noTruth: [
+        { why: "Whether a thing serves a sake is how the one whose sake it is takes it, which is not true or false of a small world." },
+      ],
       status: "allowed",
       cite: [
         { anchor: "sakes.md#personal-possession", quote: "`goyom` with no `/w/` sake word before it names no sake." },
@@ -569,15 +582,18 @@ export const grammar = {
     { cite: { anchor: "sakes.md#personal-possession", quote: "Every sake root works the same way before `goyom`:" }, works: "zobeval … goyom.", fill: [{ group: "sakeWord", as: "nextDescriber" }] },
     { cite: { anchor: "sakes.md#personal-possession", quote: "`goyom` with no `/w/` sake word before it names no sake." }, works: "… goyom.", fill: [{ group: "noun", as: "subject" }] },
     { cite: { anchor: "sakes.md#personal-possession", quote: "`goyom` with no `/w/` sake word before it names no sake." }, works: "zodozel … goyom.", fill: [{ group: "sakeWord", as: "nextDescriber" }] },
-    { cite: { anchor: "sakes.md#personal-possession", quote: "`goyom` with no `/w/` sake word before it names no sake." }, untestable: "That it names no sake: the solver has no reading of `goyom` yet." },
+    { cite: { anchor: "sakes.md#personal-possession", quote: "`goyom` with no `/w/` sake word before it names no sake." }, untestable: "That it names no sake: the solver has no reading of `goyom` with no sake word before it." },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, worksIn: "zobeval … gohamul.", soWorksIn: "zobeval … goyom.", fill: [{ group: "sakeWord", as: "nextDescriber" }] },
-    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, untestable: "Whose the noun is, and that the stance means the same there: the solver does not yet read a sake word before `goyom`." },
+    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, given: "zewal … goyom.", follows: "zewal … goyom.", fill: [{ group: "sakeWord", as: "nextDescriber" }] },
+    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, given: "zewal … goyom.", notFollows: "zewal gawethal.", answer: "unknown", yesFrom: "zewal gawethal.", fill: [{ group: "sakeWord", as: "nextDescriber" }] },
+    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, given: "zewal ….", notFollows: "zewal wawethal goyom.", answer: "unknown", yesFrom: "zewal wawethal goyom.", fill: [{ group: "sakeWord", as: "adjective" }] },
+    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, untestable: "That the stance means the same there: no question of the solver compares a noun of yours with one that isn't." },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, works: "zedudal wodetham ….", fill: [{ group: "word", as: "adjective" }], leftOut: ["numberResumeUnbound", "missingLandmark", "joinDetail", "asOfIntroduceBound", "asOfResumeUnbound", "unpickedStandIn"] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, works: "zedudal wodetham ….", fill: [[{ group: "relationRoot", as: "adjective" }, { roles: ["extraNoun"], bl: true, root: "ahela", endings: ["named"], plural: false }], [{ group: "ofRelation", as: "adjective" }, { roles: ["extraNoun"], bl: true, root: "ahela", endings: ["named"], plural: false }]] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, works: "zedudal … gohamul.", fill: [{ group: "sakeWord", as: "nextDescriber" }] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, works: "zedudal wodetham ….", fill: [{ group: "adjective", as: "adjective" }] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, given: "zedudal wodetham ….", follows: "zedudal ….", fill: [{ group: "adjective", as: "adjective" }] },
-    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, given: "zedudal wodetham ….", follows: "zedudal ….", fill: [{ group: "closedRoot", as: "adjective" }], unanswered: [{ overlayKind: ["clause_hinge"], why: "the solver does not yet read a hinge on a noun beside a sake word" }, { overlayKind: ["locative", "likeness", "exchange", "proxy", "of_relation"], why: "the solver does not yet read a relation word with no landmark beside a sake word" }, { overlayKind: ["identity"], why: "the solver does not yet read *the same one* beside a sake word" }, { overlayKind: ["stimulus"], why: "the sentence before this one is about `goyom`, and the solver does not yet read it" }], leftOut: ["missingLandmark", "asOfIntroduceBound", "asOfResumeUnbound", "unpickedStandIn"] },
+    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, given: "zedudal wodetham ….", follows: "zedudal ….", fill: [{ group: "closedRoot", as: "adjective" }], unanswered: [{ overlayKind: ["clause_hinge"], why: "the solver does not yet read a hinge on a noun beside a sake word" }, { overlayKind: ["locative", "likeness", "exchange", "proxy", "of_relation"], why: "the solver does not yet read a relation word with no landmark beside a sake word" }, { overlayKind: ["identity"], why: "the solver does not yet read *the same one* beside a sake word" }, { overlayKind: ["stimulus"], why: "the sentence before this one is about `goyom`, and the solver has no reading of it with no sake word before it" }], leftOut: ["missingLandmark", "asOfIntroduceBound", "asOfResumeUnbound", "unpickedStandIn"] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, untestable: "That a number (`gramol`), an ability word, a sake word with its tail (`gunathal`) or a feeling word has the property the sake word is about (`zedudal wodetham gramol`): the parser takes each of them there, and the solver does not yet read one on a noun beside a sake word." },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, given: "zedudal … gohamul.", notFollows: "zedudal … gelazem.", answer: "unknown", yesFrom: "zedudal … gelazem.", fill: [{ group: "sakeWord", as: "nextDescriber" }] },
     { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each." }, works: "zewal ….", fill: [[{ group: "sakeWord", as: "adjective" }, { group: "sakeWord", as: "adjective" }]] },

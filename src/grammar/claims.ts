@@ -238,9 +238,9 @@ function wrongAnswer(said: Answered, wanted: "yes" | "no" | "unknown"): string |
   return wanted === "unknown" && said.left.length > 0 ? `the solver says unknown, and left out ${said.left.join(", ")}` : undefined;
 }
 
-/** Whether the solver's answer says that a sentence follows, or is ruled out, where a claim says it is not: no reason excuses such a word. */
+/** Whether the solver's answer goes against what a claim says: only a slot that `says` *no* excuses such a word, and only where the claim says that a sentence follows. */
 const isAgainst = (said: Answered, claim: SolvedClaim): boolean =>
-  "notFollows" in claim && "verdict" in said && (said.verdict === "yes" || said.verdict === "both" || (said.verdict === "no" && claim.answer === "unknown"));
+  "verdict" in said && ("notFollows" in claim ? said.verdict === "yes" || said.verdict === "both" || (said.verdict === "no" && claim.answer === "unknown") : said.verdict === "no");
 
 /** What the solver's answers to one fill of a claim come to. */
 function solvedResult(claim: SolvedClaim, { text: fill, words }: TriedText, solve: NonNullable<Engine["solve"]>, options: PoolOptions): Result {
@@ -251,9 +251,10 @@ function solvedResult(claim: SolvedClaim, { text: fill, words }: TriedText, solv
   const unread = guarded && wrongAnswer(guarded, "yes");
   const why = wrong ?? (unread && `${unread} where \`yesFrom\` must give yes`);
   if (why === undefined) return { holds: true, widened: [said, guarded].some((answer) => answer && "verdict" in answer && answer.widened) };
-  const reason = isAgainst(said, claim) ? undefined : claim.unanswered?.find((slot) => {
+  const against = isAgainst(said, claim);
+  const reason = claim.unanswered?.find((slot) => {
     invariant(words, () => `${given}: the words of a claim with an \`unanswered\` came without their readings`);
-    return words.some((word) => matchesSlot(slot, word, options.tables));
+    return against === ("follows" in claim && slot.says === "no") && words.some((word) => matchesSlot(slot, word, options.tables));
   });
   return reason ? { leaves: "unanswered", by: reason.why } : { breaks: { fill, text: wrong === undefined ? guard![0] : given, why } };
 }

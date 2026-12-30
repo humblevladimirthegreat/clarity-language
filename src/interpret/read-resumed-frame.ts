@@ -1,10 +1,10 @@
 /**
  * A `/th/` resume of a hinge (resume-sense.md#how-english-approximates-r: "`thoher` after `thohem` is the same condition
  * again"): the frame the scope stage filed as a plain stance word (`slot:stance`) is the hinge again, with the same condition.
- * A time hinge's resume (`habar` after `habam`) is its claim's time detail again, the same way.
+ * A relation word's resume (`hewer` after `hewem`, `habar` after `habam`) is its detail again, with its noun, the same way.
  */
 import { classOf } from "./classes.js";
-import { firstResumed, frameOf, link, wordKey, type Here } from "./read-context.js";
+import { firstResumed, frameOf, link, wordKey, wordValues, type Here } from "./read-context.js";
 import type { Detail, Frame } from "./types.js";
 import type { Clause, LexWord } from "../parse/types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
@@ -46,13 +46,28 @@ export function resumedHinge(frame: Frame, word: LexWord, here: Here): void {
   Object.assign(frame, { family: hinge.family, construction: hinge.construction, key, anchor: hinge.anchor, values: hinge.values, hosted });
 }
 
+/** The kinds of a relation word's detail (relations.md, of-relations.md, locative-relations.md), a time hinge's among them. */
+const RELATIONS: ReadonlySet<string> = new Set(["likeness", "relation", "place", "time"]);
+
+/** Keeps a relation word's detail with the noun or the sentence it hosts, for the word's resume ({@link relationAgain}). */
+export function keepRelation(detail: Detail, here: Here): void {
+  const word = detail.words[0];
+  if (word && detail.hosted && RELATIONS.has(detail.kind)) here.ctx.relations.set(word, detail);
+}
+
 /**
- * A `/h/` content resume (`habar`) whose antecedent is a time hinge (`habam blerulal`) is that hinge again: the hinge's
- * own detail on the resume's word, with the hinge's one term for its time. Undefined for a resume of any other word.
+ * A relation word's resume on the same letter (`hewer` after `hewem blazozon`, `habar` after `habam blerulal`) is that
+ * relation again: "A relation word's resume includes the noun it had" (resume-sense.md#how-english-approximates-r). Its
+ * detail is the first one's on the resume's own word, with the one term for the noun. The `/w/` words before the first
+ * are other words, so they stay behind, as `welazem` does where `gugowur` resumes `welazem gugowul`. Undefined for any
+ * other word, a resume under another letter included (`gewer` after `hewem`: say-people-places.md).
  */
-export function resumedTimeHinge(word: LexWord, here: Here): Detail | undefined {
-  if (word.pos !== ROLE.adverb || word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return undefined;
+export function relationAgain(word: LexWord, here: Here): Detail | undefined {
+  if (word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return undefined;
   const first = firstResumed(word, here.ctx);
-  const hinge = first && here.ctx.timeHinges.get(first);
-  return hinge && { ...hinge, words: [word], resumes: first, values: { ...hinge.values, ending: ENDING.resume } };
+  const said = first && first.pos === word.pos ? here.ctx.relations.get(first) : undefined;
+  if (!first || !said) return undefined;
+  // A SHARED word's job and a collective's `-x` are of the place and the word they stand on.
+  const { role: _role, plural: _plural, ...values } = said.values;
+  return { kind: said.kind, construction: said.construction, key: said.key, anchor: said.anchor, words: [word], resumes: first, values: { ...values, ...wordValues(word) }, hosted: said.hosted! };
 }

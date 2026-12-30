@@ -12,7 +12,7 @@ import { accountReading, str, ownChannel, bareFrames, mayDenied, claimTerms, exi
 import { only, noteFrames, zoneParts } from "./translate-holder.js";
 import { talkRules, duringOf, duringRules } from "./translate-links.js";
 import { exceptAnchor, markRows } from "./translate-marks.js";
-import { bareCtx } from "./translate-members.js";
+import { bareCtx, toldApart } from "./translate-members.js";
 import { readingPair } from "./translate-pairs.js";
 import { phaseOf, lapsed, impliedStage } from "./translate-phase.js";
 import { hookedClaims } from "./translate-phrase-hooks.js";
@@ -246,7 +246,7 @@ function closeReading(tr: Translator, r: Checked, bare: boolean): void {
   const plain = alone && !claimTerms(reading.claim).some((t) => t.kind === "list" || t.kind === "clause" || t.kind === "quote" || t.kind === "blank");
   if (plain) tr.plainTerms.set(reading.id, tr.claim(existenceClaim(reading) ?? reading.claim, ctx));
   // A lone sake word after it is about that term, or about what a denial says did not happen (row 58).
-  const act = plain ? tr.plainTerms.get(reading.id) : alone ? sakeAbout(tr, reading.claim, ctx) : undefined;
+  const act = plain ? tr.plainTerms.get(reading.id) : alone && !toldApart(tr, reading.claim) ? sakeAbout(tr, reading.claim, ctx) : undefined;
   if (act) tr.sakeActs.set(reading.id, act);
   talkRules(tr, reading, talk, r.out);
   // What holds instead after a *no* is a case of T, which the *no* does not deny.

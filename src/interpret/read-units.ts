@@ -20,8 +20,8 @@ import { isThenNot, denyThenNot, clauseListValues, clauseGroups } from "./read-c
 import { type Here, unread, constructionFor, wordValues, frameOf, detailOf, wordKey, placeFrame, unpick, takesParty, valuedLink, resumedRelation, termValues, holderHostValues, framedMember, memberFrame, thing, hostOnHead } from "./read-context.js";
 import { noMeaning, readBy, readParts } from "./read-parts.js";
 import { recastOf } from "./read-recast.js";
-import { resumedHinge, resumedAbility, resumedTimeHinge } from "./read-resumed-frame.js";
-import { modifier, asideDetail, buildHeadTerm, hostedTerm, pronoun, resumedSnapshot, discourseTo, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, spanTerm, pointsBack, readCovarying } from "./read-terms.js";
+import { keepRelation, relationAgain, resumedHinge, resumedAbility } from "./read-resumed-frame.js";
+import { modifier, topicHook, asideDetail, buildHeadTerm, hostedTerm, pronoun, resumedSnapshot, discourseTo, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, spanTerm, pointsBack, readCovarying } from "./read-terms.js";
 import { DATED_STANCE_KEYS, linkerLink, readIsland, readClause } from "./read.js";
 import { throughAntecedent } from "./steps.js";
 import type { Frame, Detail, Link, StanceList, Term, Reading } from "./types.js";
@@ -227,14 +227,8 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
     return;
   }
   const kind = row.cls.startsWith("detail:") ? row.cls.slice(7) : word.reading === "number" ? (word.pos === ROLE.nextDescriber ? "degree" : "adverb") : "adverb";
-  // A resume of a time hinge (`habar`) is that hinge again, with its time; with a `bl-` word of its own it is read as one.
-  const again = unit.hosted ? undefined : resumedTimeHinge(word, here);
-  if (again) {
-    readParts(unit, { ...named, modifiers: grading(here, again), hosted: noMeaning(here) });
-    here.reading.claim.details.push(again);
-    return;
-  }
-  const detail = detailOf(key, word, kind, here.ctx.options.tables);
+  // A resumed relation word (`hewer`) has its noun again; with a `bl-` word of its own it is read as any other.
+  const detail = (unit.hosted ? undefined : relationAgain(word, here)) ?? detailOf(key, word, kind, here.ctx.options.tables);
   if (relation) {
     detail.values["gloss"] = relation.gloss;
     delete detail.values["root"];
@@ -253,7 +247,7 @@ function readH(unit: HUnit, here: Here, clause: Clause): void {
     // An as-of resume (`henar`, `thenar`) hosts the snapshot it takes.
     else resumedSnapshot(word, here, detail);
   }
-  if (kind === "time" && word.pos === ROLE.adverb && hosted) here.ctx.timeHinges.set(word, detail);
+  keepRelation(detail, here);
   here.reading.claim.details.push(detail);
 }
 
@@ -378,11 +372,14 @@ function sharedOccasions(verb: Term, here: Here, clause: Clause): Term {
  * Puts a hook's detail with the noun or list it describes, which the parse says (`describes`, hook-host.ts). A noun
  * takes it among its own details, as a hook inside a noun phrase is, and so does a kind (`zuan godozel om blazozon`),
  * one individual named as a person is (universals-domains.md#kind-reference). A list shares it, so that it is each
- * item's (`distribute`, list-structure.md#a-word-for-the-whole-list). The claim takes a hook that describes nothing in
- * the clause (a topic word stands before it), or a term that holds no details (a number).
+ * item's (`distribute`, list-structure.md#a-word-for-the-whole-list). A topic word, which stands before the clause,
+ * takes it as it does its adjectives (topicHook). The claim takes a hook that describes nothing, or a term that holds
+ * no details (a number).
  */
 function placeHook(unit: HookUnit, detail: Detail, here: Here, clause: Clause): void {
   const { describes } = unit;
+  const topic = here.ctx.result.utterances[here.utterance]?.bodies[here.body]?.linker;
+  if (topic && describes?.kind === "noun" && topic.at === describes.at) return topicHook(topic, detail, here);
   const word = describes && wordsUnder(clause.units).find((w) => w.at === describes.at);
   const term = word && (describes.kind === "list" ? here.ctx.lists.get(word) : here.ctx.terms.get(word));
   if (term?.kind === "list" && describes?.kind === "list") {

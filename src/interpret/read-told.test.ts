@@ -90,4 +90,25 @@ describe("the one told is who an instruction leaves out", () => {
     // A pointer to them in what they are told reads the same way.
     await answers("zazozon vezuyol balazun bahelan bam darl zwuber vehohel.", { "zazozon vezuyol balazun darl zalazun vehohel.": "yes" });
   });
+
+  it("whoever is told an *and* list is told each item of it (row 104)", async () => {
+    await answers("zazozon vezuyol balazun bahelan bam darl zalazun zahelan zam vehohel.", {
+      "zazozon vezuyol balazun darl zalazun vehohel.": "yes",
+      "zazozon vezuyol bahelan darl zahelan vehohel.": "yes",
+      "zazozon vezuyol balazun darl zazozor vehohel.": "unknown",
+      "zalazun vehohel.": "unknown",
+    });
+    await answers("zazozon vezuyol balazun bahelan bam dorl vehohel vowurol vam.", { "zazozon vezuyol bahelan dorl vowurol.": "yes", "zazozon vezuyol balazun dorl zahelan vowurol.": "unknown" });
+    // A clause join, with one told, with several told themselves, and with a list in one of its clauses.
+    await answers("zazozon vezuyol balazun darl zalazun vehohel xal zahelan vowurol.", { "zazozon vezuyol balazun darl zahelan vowurol.": "yes", "zazozon vezuyol balazun darl zahelan vehohel.": "unknown", "zahelan vowurol.": "unknown" });
+    for (const word of ["dorl", "durl"]) await answers(`zazozon vezuyol balazun bahelan bam ${word} vehohel xal vowurol.`, { [`zazozon vezuyol balazun ${word} vehohel.`]: "yes", [`zazozon vezuyol bahelan ${word} vowurol.`]: "yes", [`zazozon vezuyol balazun ${word} zahelan vowurol.`]: "unknown" });
+    await answers("zazozon vezuyol balazun darl zalazun zahelan zam vehohel xal zahelan vowurol.", { "zazozon vezuyol balazun darl zalazun vehohel.": "yes", "zazozon vezuyol balazun darl zahelan vowurol.": "yes", "zazozon vezuyol balazun darl zalazun vowurol.": "unknown" });
+  });
+
+  it("says nothing of one item of a denied telling, a question, a denial or a choice", async () => {
+    await answers("zazozon vezuyol vul balazun darl zalazun zahelan zam vehohel.", { "zazozon vezuyol balazun darl zalazun vehohel.": "unknown" });
+    await answers("zazozon vezuyol balazun derl zalazun zahelan zam vehohel.", { "zazozon vezuyol balazun derl zalazun vehohel.": "unknown", "zazozon vezuyol balazun darl zalazun vehohel.": "unknown" });
+    await answers("zazozon vezuyol balazun darl zalazun zahelan zam vehohel vul.", { "zazozon vezuyol balazun darl zalazun vehohel.": "unknown" });
+    await answers("zazozon vezuyol balazun bahelan bam darl zalazun vehohel xel zahelan vowurol.", { "zazozon vezuyol balazun darl zalazun vehohel.": "unknown" });
+  });
 });

@@ -26,12 +26,15 @@
  * - **Only the gist after a hinge** (`thahum blarm`, stand-in-vowels.md#stand-in): `gist`. A reading that carries it
  *   does not answer a question about the whole link, and one that does not carry it answers one about the gist.
  * - **Which of two words covers the other** (word-reach.md#earlier-covers-later): `looser(R, W)` or `tighter(R, W)` for a new noun
- *   and *always*, *never* or a say word ({@link orders}). A looser reading does not answer a question on the tighter one.
+ *   and a word that covers a claim, as *always*, a say word or PLAN does ({@link orders}). A looser reading does not answer a question on the tighter one.
  * - **What an action taken again involves** (`zalazun vazozor`, *does the same with Azozon*,
  *   resume-sense.md#resuming-in-a-different-role): `involving(E)`, so that *does too* does not say it.
  * - **A sake word on `/w/` before an adjective** (`zedudal wodetham gohamul`, *the tea is pleasantly hot*,
  *   for-a-sake.md#attachment-sites): `property(N, W, S, V, E)`, how the property W of the noun N stands toward the sake S.
  *   The sake is the speaker's, which the mark leaves unsaid, as row 48's question does.
+ * - **A feeling word's tail** (`thudathumum.`, how-you-feel.md#feeling-word, row 106): `urge(Who, V)`, `landmark(L)`,
+ *   `strength(D)` ({@link feelingMarks}), and how long the feeling lasts (feelings.md#feeling-duration) as `settled(feeling)`
+ *   or `passing(feeling)`, none for the middle `-m`.
  * - **Whose now** (as-of.md#as-of): `asof(H)` for the snapshot a clause or its stances are measured from, and `would(H)`
  *   for one on `/h/` that nobody claims. These two ask the other way round ({@link shifts}): a reading that carries one
  *   answers only a question that does. A plain claim under `would(H)` is in that snapshot's view too ({@link unclaimedNow}).
@@ -45,12 +48,13 @@ import { CLAIM_ROLES } from "./claim-roles.js";
 import { rowOf } from "./classes.js";
 import { throughAntecedent } from "./steps.js";
 import { plainWords } from "./match.js";
-import { ZONE_INTENTIONS, claimTerms, elsewhere, name, over, seamVowelOf, str, termDetails } from "./translate-helpers.js";
+import { ZONE_INTENTIONS, claimTerms, deniedClaim, elsewhere, name, over, seamVowelOf, str, termDetails } from "./translate-helpers.js";
 import { leftOpen } from "./translate-closed.js";
 import { exceptionsTo, resumedDetails } from "./translate-links.js";
-import { stageOf } from "./translate-phase.js";
+import { lapsed, stageOf } from "./translate-phase.js";
 import { recastActionsOf } from "./translate-recast.js";
-import { detailSake } from "./translate-sake.js";
+import { feelingMarks, isFeeling } from "./translate-feeling.js";
+import { detailSake, stimulusSake } from "./translate-sake.js";
 import { thingKind } from "./translate-numeric.js";
 import type { Ctx, Frames } from "./translate-types.js";
 import type { Translator } from "./translate.js";
@@ -197,7 +201,7 @@ const unclaimed = (d: Detail): boolean => d.key.endsWith(BOOKMARK) && d.words[0]
 export const POSSIBLE = "possible";
 
 /** Whether an adverb is *possibly* (`hogugem`, scope-islands.md#scope-islands), which says that the claim may be so and not that it is. */
-const possibly = (d: Detail): boolean => d.key === "unit:adverb" && d.values["root"] === CLOSED.questionMark && d.values["ending"] === ENDING.abstract;
+export const possibly = (d: Detail): boolean => d.key === "unit:adverb" && d.values["root"] === CLOSED.questionMark && d.values["ending"] === ENDING.abstract;
 
 /** A claim's details, and those that each verb of its list takes (`vowurol veruvol val hogugem`, list-structure.md#a-word-for-the-whole-list). */
 const wholeDetails = (claim: Claim): Detail[] => [...claim.details, ...(claim.verb?.kind === "list" ? (claim.verb.sharedDetails ?? []) : [])];
@@ -242,22 +246,32 @@ const stepsMark = (f: Frame): string | undefined =>
   ZONE_INTENTIONS[f.key] === "plan" && f.values["ending"] === ENDING.abstract && !(f.details ?? []).length ? "steps(plan)" : undefined;
 
 /**
- * A new noun beside *always*, *never* or a say word, where the one said first covers the other
- * (word-reach.md#earlier-covers-later). The two orders have one term, so a mark tells them apart, `looser(R, W)` or
+ * A new noun beside a word that covers a claim (*always*, *never*, a say word, PLAN, WANT, a decision, a prescription,
+ * *still*, *no longer* or *not yet*), where the one said first covers the other (word-reach.md#earlier-covers-later). The two orders have one term, so a mark tells them apart, `looser(R, W)` or
  * `tighter(R, W)`, R the noun's role and W the word: *always, a dog walks* may be another dog each time, so it does not say that one dog
- * always walks, and *you may walk by a lake* does not say that there is a lake you may walk by. Under *never* and a ban
- * it is the other way round: that one dog never walks leaves the others open.
+ * always walks, and *you may walk by a lake* does not say that there is a lake you may walk by. Under *never*, a ban,
+ * *no longer* and *not yet* it is the other way round: that one dog never walks leaves the others open. So it is where the
+ * act is denied (*he ought to give no gift* says more than *there is a gift he ought not to give*). *Already* asks for no
+ * more than the claim, whichever noun it is of, so it has no order. Nor has a channel, which says only how you know.
  */
 function orders(reading: Reading): string[] {
-  /** Whether a word denies what it covers; undefined for a word that is none of the three. */
+  /** Whether a word denies what it covers; undefined for a word that has no order here. */
   const denies = (f: Frame): boolean | undefined => {
     if (f.family === "say") return seamVowelOf(f, "answer") === VOWEL.close;
+    if (ZONE_INTENTIONS[f.key]) return false;
+    if (f.key === "lexReading:sake") return seamVowelOf(f, "stanceVowel") === VOWEL.front ? false : undefined;
+    const stage = f.family === "phase" ? stageOf(f) : undefined;
+    if (stage) return stage === "already" ? undefined : lapsed(stage);
     if (f.key !== "lexReading:restrictor" || f.values["ending"] !== ENDING.concrete) return undefined;
     return f.values["series"] === SERIES.everythingBut ? false : f.values["series"] === SERIES.and && !f.occasions?.length ? true : undefined;
   };
+  const denied = deniedClaim(reading.claim);
+  // `vur` is *something else*, which denies no act.
+  const noAct = !!denied && denied.list.values["ending"] !== ENDING.resume;
   return reading.frames.flatMap((word) => {
-    const bars = denies(word);
-    if (bars === undefined) return [];
+    const own = denies(word);
+    if (own === undefined) return [];
+    const bars = own !== noAct;
     return reading.frames.flatMap((f) => {
       if (f.key !== "slot:newMember" || !f.hosted) return [];
       const before = over(reading, f, word);
@@ -322,6 +336,13 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     const { root, ending } = f.values;
     return [`property(${byKind(noun)},${str(plainWords(d))},${name(root!)},${seamVowelOf(f, "stanceVowel")!},${name(ending!)})`];
   }));
+  // On a noun that is not yours, whose sake it serves and how (row 105): the match reads `goyom` and no word before it.
+  const stimuli = reading.claim.predicate.flatMap((t) => termDetails(t).flatMap((d) => {
+    const s = stimulusSake(d);
+    if (!s) return [];
+    const { root, ending } = s.frame.values;
+    return [`stimulus(${s.party ? byKind(s.party) : tr.speaker(reading)},${name(root!)},${seamVowelOf(s.frame, "stanceVowel")!},${name(ending!)})`];
+  }));
   return [
     ...(ctx.deny ? [] : [...leftOpen(tr, reading), ...wholeContents(tr, reading)]).map(closedMark),
     ctx.deny || !hingeGist(reading) ? undefined : GIST,
@@ -345,6 +366,9 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     ...asOfMarks(reading.claim, text),
     ...again.map((r) => `involving(${byKind(r.of)})`),
     ...properties,
+    ...stimuli,
+    ...feelingMarks(tr, reading, frames, ctx, source),
+    frames.motive && isFeeling(frames.motive) ? gradeOf(frames.motive, "feeling") : undefined,
     ...people,
   ].filter((m) => m !== undefined);
 }

@@ -10,6 +10,7 @@ import { Unrealized } from "./gaps.js";
 import { detailsAt, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { isSameRole, rangeDetail } from "./details-range.js";
+import { isHingeResume, resumedGloss } from "./details-hinge.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { frontLeaf, type LeafFront } from "../forms/leaf-front.js";
 import { builtLeaf } from "./built.js";
@@ -22,7 +23,7 @@ export type RelationWriters = { degree: (detail: MeaningDetail) => string; landm
 /**
  * A relation word under `pos` (`h`, `g`): its degree words and `pos-GLOSS` as one unit, then its landmark when it hosts
  * one (relations.md: "the `bl-` word right after it"); with no landmark, the word alone (`[z-Azozon | z-Alazun | z-and]
- * | h-like`, relations.md#likeness).
+ * | h-like`, relations.md#likeness). A resumed one (`h-←like`) has its noun again with no word for it.
  */
 export function relationWord(detail: MeaningDetail, pos: LeafFront, writers: RelationWriters): string {
   const gloss = detail.values["gloss"];
@@ -33,8 +34,8 @@ export function relationWord(detail: MeaningDetail, pos: LeafFront, writers: Rel
     return writers.degree(d);
   });
   // A collective `-x` on the relation word (`gorelx`, collectives.md#adjectives-g) is written back after its gloss.
-  const word = unit([...degrees, detail.values["built"] ? builtLeaf(detail.values, pos, gloss) : frontLeaf(pos, `${gloss}${detail.values["plural"] ? "-x" : ""}`)]);
-  return detail.hosted ? unit([word, writers.landmark(detail.hosted)]) : word;
+  const word = unit([...degrees, detail.values["built"] ? builtLeaf(detail.values, pos, gloss) : frontLeaf(pos, `${resumedGloss(detail, gloss)}${detail.values["plural"] ? "-x" : ""}`)]);
+  return detail.hosted && !isHingeResume(detail) ? unit([word, writers.landmark(detail.hosted)]) : word;
 }
 
 /**

@@ -304,7 +304,9 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
   it("reach `u` with no `bl-` word is *whoever* / *whatever*: the member alone on the compound's part (universals-domains.md#not-every)", async () => {
     assert.deepEqual(members(tr("zual gwuzowurol vezuvel.").program), ["ezuve(z(X)) :- holds(owuro(z(X)))"]);
     assert.deepEqual(members(tr("zual gwudayebel vowurol.").program), ["owuro(z(X)) :- holds(ayebe(d(X)))"]);
+    assert.deepEqual(members(tr("zual gwubezuyol vezuvel.").program), ["ezuve(z(X)) :- holds(ezuyo(b(X)))"]);
     assert.equal(await ask(["zazozon vowurol.", "zual gwuzowurol vezuvel."], "zazozon vezuvel."), "yes");
+    assert.equal(await ask(["vezuyol balazun.", "zual gwubezuyol vezuvel."], "zalazun vezuvel."), "yes");
   });
 
   it("under a say word each member the event names gets the say, and a say word first adds the set's whole term", async () => {
@@ -330,7 +332,6 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
       "zual gwedanam blayan zul vezuvel.",
       "zual gwedanam vezuvel.",
       "zual gwudanam blayan vezuvel.",
-      "zual gwubezuyol vezuvel.",
       "zual gwedanam blayan vezuvel thohem bluzemel.",
     ]) {
       assert.deepEqual(left(text), ["noRow joinSeries:everythingBut"], text);
@@ -485,5 +486,25 @@ describe("translate: which of an *every* phrase and a new noun covers the other 
     const [each, one] = ["dual zodozel vayebel.", "zodozel dual vayebel."];
     assert.deepEqual([await askNew([each], one), await askNew([one], each)], ["unknown", "yes"]);
     assert.equal(await askNew(["zodozel gamayam dual vayebel."], one), "yes");
+  });
+
+  it("whoever is in the act is in the set it names, whoever else is in it (universals-domains.md#not-every)", async () => {
+    const seen = ["zual gwudayebel vezuvel.", "zazozon dalazun vayebel."];
+    assert.deepEqual([await ask(seen, "zalazun vezuvel."), await ask(seen, "zazozon vezuvel."), await ask(seen, "zahelan vezuvel.")], ["yes", "unknown", "unknown"]);
+    assert.equal(await ask([seen[0]!, "zazozon dalazun vayebel vul."], "zalazun vezuvel."), "unknown");
+    const told = ["zual gwubezuyol vezuvel.", "zazozon balazun vezuyol."];
+    assert.deepEqual([await ask(told, "zalazun vezuvel."), await ask(told, "zazozon vezuvel.")], ["yes", "unknown"]);
+    assert.equal(await ask(["zual gwedanam blazozon vezuvel.", "zazozon dalazun vanam hadurom."], "zalazun vezuvel."), "yes");
+  });
+
+  it("a list of names has the word of a role compound, one by one (list-structure.md#a-word-for-the-whole-list)", async () => {
+    const both = "zalazun zazozon zam gwuzowurol.";
+    const walk = ["zalazun vowurol.", "zazozon vowurol."];
+    assert.deepEqual([await ask(walk, both), await ask(walk.slice(1), both), await ask([walk[0]!, "zazozon vowurol vul."], both), await ask([walk[0]!, "zazozon gwuzowurol gul."], both)], ["yes", "unknown", "unknown", "no"]);
+    // A closed list says that nobody else is one, which no act says.
+    assert.equal(await ask(walk, "zalazun zazozon zal gwuzowurol."), "unknown");
+    assert.deepEqual([await ask([both], "zalazun vowurol."), await ask([both], "zazozon gwuzowurol."), await ask([both], "zahelan gwuzowurol.")], ["yes", "yes", "unknown"]);
+    assert.equal(await ask(["zazozon balazun vezuyol.", "zazozon bahelan vezuyol."], "zalazun zahelan zam gwubezuyol."), "yes");
+    assert.deepEqual(left(both), []);
   });
 });

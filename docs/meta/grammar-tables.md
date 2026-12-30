@@ -274,7 +274,7 @@ A sentence may say what a form leaves open (*says nothing about who does it*) or
 - **No other answer passes:** not *beyond*, not a refusal, not the other of the two answers. An *unknown* fails too when the solver left out part of what `given` says, since that part might have said more. The act word of a question or a command is no such part, since the sentence claims nothing; where two act words stand together it is.
 - **Ask what a reader might wrongly take from the sentence.** A wish is no act, so `zazozon ….` never follows from one, and asking it would show nothing about who sits. Asking whether Azozon wishes for *his own* sitting does.
 - **`widen: true`** asks the solver with its `widen` switch on, in any claim with `given`: a compound, or a numeric prefix that keeps the kind, is then also the kind its last root names (`dolamaxezuyol` is `dezuyol`). A claim that holds without it fails, and the printed reading says that the switch is on.
-- `unanswered` leaves out a word that the solver can't answer for, and never one whose answer goes against the sentence.
+- `unanswered` leaves out a word that the solver can't answer for, and never one whose answer goes against the sentence. A *no* to what the sentence says follows goes against it, unless the slot has `says: "no"`: the sentence does not speak of that word, and `why` says so (`huvur` is *no longer, for now*, and no resume).
 - The gap may stand in `notFollows` alone, as when `zeyen vowurol.` leaves open whether anyone named walks.
 
 ### Word groups

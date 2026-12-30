@@ -73,6 +73,11 @@ Parts, in order: Part 1, Quotes and hooks in the reader; Part 2, Sakes, *should*
 
 **Files:** `src/interpret/translate-marks.ts`, `src/grammar/pronouns/resume.ts`, `src/interpret/read-told.ts`, `src/interpret/read-values.test.ts`, `src/interpret/translate.ts`, `src/interpret/translate-body.ts`, `src/interpret/steps.ts`
 
+## Dropped
+
+- "two sentences with a *should* have no row in the solver", the first sentence alone (`zuwen vowurol thobathel.`): fixed by 1fdca44a2, which has its test in `src/interpret/translate-sake.test.ts` (said, it answers *yes* to the same question). The second, a *yes* with a body or a short reply, is open.
+- "after `zazozon thelon vowurol. zalazun thelor vehohel.` the solver answers *no*": the answers are right, and the claims now say so (b0142bf19). `thelor` and `huvur` are grades of *not yet* and *no longer*, a meaning of their own on `-r` and no resume (`resume-sense.md#how-english-approximates-r`), so they deny what is said of Alazun. The claims name that *no* (`says: "no"`), and any other *no* to what a claim says follows now fails it. `zayam vowurol.` asked after itself is *unknown* by row 95 (`src/interpret/translate-soft-we.ts`): said, it claims the walk of the speaker alone, and asked, it asks about both.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason

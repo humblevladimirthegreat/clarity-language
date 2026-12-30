@@ -8,6 +8,7 @@ import { Unrealized } from "./gaps.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { detailsAt, hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
+import { isHingeResume, resumedGloss } from "./details-hinge.js";
 import { joinRelationGloss } from "../interpret/read.js";
 import { frontLeaf } from "../forms/leaf-front.js";
 import { builtLeaf } from "./built.js";
@@ -32,11 +33,12 @@ export function relationDetail(detail: MeaningDetail, out: PlacedDetails, contex
   if (!gloss) throw noRule(`${detail.key} with no gloss`);
   if (detail.details?.length) throw noRule(`${detail.key} with its own detail`);
   // A label reach on the word is written back after its gloss (`h-in-exchange-for-th-episode`, label-seams.md#reach-vowels).
-  const word = detail.values["built"] ? builtLeaf(detail.values, ROLE.adverb, gloss) : frontLeaf(ROLE.adverb, gloss);
+  const word = detail.values["built"] ? builtLeaf(detail.values, ROLE.adverb, gloss) : frontLeaf(ROLE.adverb, resumedGloss(detail, gloss));
   // A join-relation with no `/b/` word leaves the extra thing unstated (join-relations.md: `zazozon han vowurol.`):
-  // its `/h/` word alone. So does a hosted relation after a joined subject, whose model is the other members
+  // its `/h/` word alone. So does a resume, which has its noun again
+  // (resume-sense.md#how-english-approximates-r), and a hosted relation after a joined subject, whose model is the other members
   // (relations.md#likeness: "Every hosted relation except a hinge follows this rule."; the reader's role `distribute`).
-  if ((detail.key === "lexReading:joinRelation" || detail.values["role"] === "distribute") && !detail.hosted && !detail.content && !detail.frames?.length) {
+  if (isHingeResume(detail) || ((detail.key === "lexReading:joinRelation" || detail.values["role"] === "distribute") && !detail.hosted && !detail.content && !detail.frames?.length)) {
     place.push(word);
     return true;
   }

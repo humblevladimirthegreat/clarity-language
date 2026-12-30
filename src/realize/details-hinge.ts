@@ -30,10 +30,13 @@ export const hingePair = (word: string, landmark: string | undefined): string =>
  */
 export const isHingeResume = (detail: MeaningDetail): boolean => detail.values["ending"] === ENDING.resume;
 
+/** A relation word's gloss, with the arrow where the word is a resume. */
+export const resumedGloss = (detail: MeaningDetail, gloss: string): string => `${isHingeResume(detail) ? "←" : ""}${gloss}`;
+
 /** A hinge word's label on `pos`; a resumed one with the arrow (as-of.md#as-of: `henar` → `h-←as-of.ledger`). */
 export function hingeLabel(detail: MeaningDetail, pos: LeafFront): string {
   const { gloss = "" } = detail.values;
-  return frontLeaf(pos, `${isHingeResume(detail) ? "←" : ""}${gloss}`);
+  return frontLeaf(pos, resumedGloss(detail, gloss));
 }
 
 /**

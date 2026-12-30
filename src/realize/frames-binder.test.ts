@@ -30,6 +30,13 @@ describe("realizer: binder frames", () => {
       // An everything join's shared hook after the join, its landmark on its new member's ending (of-relations.md).
       "zual ul blanaham vowurol.",
       "zual ul blazozon vowurol.",
+      // A hook between two phrases that the list holds, after the list's phrase (hooks.md#except-ul).
+      "zual ul zazozon vowurol.",
+      "zual godozel ul zazozon vowurol.",
+      "zazozon zalazun zal ul zahelan vowurol.",
+      // A topic word's hook, after the word and its adjectives (topic.md#topic).
+      "xodozel om blazozon zalen vezuvel.",
+      "xodozel gadamul om blazozon vowurol.",
       // A one-vowel join's -r list with items brings in a new member, as an and-list does (joins.md#everything-ua).
       "zazozon dur vayebel.",
       // A tone mark on a two-vowel join, which the join word writes, and on its shared adjective, in front of it

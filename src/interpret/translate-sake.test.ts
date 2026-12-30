@@ -36,6 +36,47 @@ describe("translate: the sake row (sakes.md#met, for-a-sake.md#whose-stake)", ()
   });
 });
 
+describe("translate: a sake word before `goyom` (row 105, sakes.md#personal-possession, for-a-sake.md#attachment-sites)", () => {
+  it("is the sake row's term on a noun that is not yours, and the sake word, its stance, its ending and whose stake it is are asked for", async () => {
+    const text = "zedudal wodetham goyom blazozon.";
+    const t = translate(logOf(text), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(sake\(nm\("t:0\.0",z\),azozo,ode,open,abstract\)\) :- on\("t:0\.0"\)\.$/m);
+    const answers: [string, string][] = [
+      [text, "yes"],
+      ["zedudal wodethum goyom blazozon.", "unknown"],
+      ["zedudal wodethal goyom blazozon.", "unknown"],
+      ["zedudal wobatham goyom blazozon.", "unknown"],
+      ["zedudal wodetham goyom blalazun.", "unknown"],
+      ["zewal wodetham goyom blazozon.", "unknown"],
+      ["zedudal wodetham gohamul.", "unknown"],
+    ];
+    for (const [asked, right] of answers) assert.equal(await ask([text], asked), right, asked);
+  });
+
+  it("with no `bl-` it is the speaker's stake, so another person's question is about another stake", async () => {
+    assert.equal(await own(["zewal wawethal goyom."], "zewal wawethal goyom."), "yes");
+    assert.equal(await own(["zewal wawethal goyom blazozon."], "zewal wawethal goyom."), "unknown");
+    const log = buildLog([{ speaker: "a", at: 0, text: "zewal wawethal goyom." }, { speaker: "b", at: 1, text: "zahelan vozuyel." }], tables);
+    assert.equal((await follows(log, readQuestion(log, "zewal wawethal goyom.", tables, { speaker: "b" })[0]!, { lexicon: tables, asker: { turn: 1 } })).verdict, "unknown");
+  });
+
+  it("neither the noun that is yours nor the one that isn't answers for the other", async () => {
+    const [mine, other] = ["zazozon gawethal blalazun.", "zazozon wawethal goyom blalazun."];
+    assert.equal(await ask([mine], mine), "yes");
+    assert.equal(await ask([mine], other), "unknown");
+    assert.equal(await ask([other], mine), "unknown");
+    assert.equal(await ask([mine, other], mine), "yes");
+    assert.equal(await ask([mine, other], other), "yes");
+  });
+
+  it("`goyom` alone names no sake and stays left, as with two sake words, a degree or a denial", () => {
+    for (const text of ["zewal goyom.", "zewal wawethal wuwathal goyom.", "zewal welazem wawethal goyom.", "zewal wawethal goyom vul."]) {
+      assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["overlay:stimulus:adjective"], text);
+    }
+  });
+});
+
 describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-preference, holder.md#holder-plans-and-motives)", () => {
   it("alone: the act holds, with sake(T, Who, Sake, Stance, Ending) the speaker's, or the `bl-` party's", async () => {
     for (const [text, who, vowel] of [["zazozon vezuyol thawethom.", 'sp\\("a"\\)', "back"], ["zazozon vezuyol thawethom blalazun.", "alazu", "back"], ["zazozon vezuyol thawetham.", 'sp\\("a"\\)', "open"]] as const) {
@@ -187,9 +228,36 @@ describe("translate: a prescription on a clause (row 77, ought-for-a-sake.md#pre
     assert.equal(await own(["zuwen vanuvel thawethem."], "zuwenx vanuvel thawethem."), "unknown");
   });
 
-  it("beside MAY, or with no claim, stays left", () => {
-    for (const text of ["zazozon thomam vezuyol thawethem.", "thawethem."]) {
+  it("covers a denial of the act wherever it stands: *ought not to walk* (say-tense.md#must-should, joins.md#negation-u)", async () => {
+    for (const said of ["zazozon thawethem vowurol vul.", "zazozon vowurol vul thawethem.", "thawethem zazozon vowurol vul."]) {
+      const t = translate(logOf(said), { lexicon: tables });
+      assert.deepEqual(t.left, [], said);
+      assert.match(t.program, /^holds\(sake\(neg\(owuro\(z\(azozo\)\)\),sp\("a"\),awe,front,abstract\)\) :- on\("t:0\.0"\)\.$/m, said);
+      const answers: [string, string][] = [
+        ["zazozon thawethem vowurol vul.", "yes"],
+        ["zazozon vowurol vul thawethel.", "yes"],
+        // It says nothing of the act, and no page says that it rules out the *should* of the act.
+        ["zazozon vowurol.", "unknown"],
+        ["zazozon vowurol vul.", "unknown"],
+        ["zazozon vowurol thawethem.", "unknown"],
+        ["zazozon thobathem vowurol vul.", "unknown"],
+        ["zazozon thawethem veruvol vul.", "unknown"],
+      ];
+      for (const [asked, right] of answers) assert.equal(await own([said], asked), right, `${said} ? ${asked}`);
+    }
+    assert.equal(await own(["zazozon vowurol thawethem."], "zazozon thawethem vowurol vul."), "unknown");
+  });
+
+  it("a *no* to *ought he not to?* denies the *should*, and says nothing of the act", async () => {
+    const texts = ["yel zazozon thawethem blazozon vowurol vul. yuol."];
+    assert.equal(await ask(texts, "zazozon thawethem blazozon vowurol vul."), "no");
+    assert.equal(await ask(texts, "zazozon vowurol."), "unknown");
+  });
+
+  it("beside MAY, or with no claim, stays left, as does a *should* that is denied itself", () => {
+    for (const text of ["zazozon thomam vezuyol thawethem.", "thawethem.", "zazozon thawethem vowurol vur."]) {
       assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);
     }
+    assert.deepEqual(translate(logOf("zazozon vowurol thawethem thul."), { lexicon: tables }).left.map((l) => l.key), ["joinSeries:not"]);
   });
 });

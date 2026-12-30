@@ -23,11 +23,11 @@ Page shape read by code:
 Sections named by data:
 - #body-sensation: 7 grammar row cites (src/grammar/)
 - #feeling-label: 8 grammar row cites (src/grammar/)
-- #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 16 grammar row cites (src/grammar/)
+- #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 17 grammar row cites (src/grammar/)
 - #urges: 12 grammar row cites (src/grammar/)
 - #urge-landmark: 1 construction home, 15 grammar row cites (src/grammar/)
 - #feeling-about-a-thing: 12 grammar row cites (src/grammar/)
-- #feeling-no-object: 7 grammar row cites (src/grammar/)
+- #feeling-no-object: 8 grammar row cites (src/grammar/)
 - #predicted-feeling: 6 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- how-you-feel.md
 -->
@@ -107,11 +107,13 @@ One root, `uremel` *relief*, gives two labels that differ in the last letter: `g
 ### A feeling word {#feeling-word}
 <!-- Agent summary: feeling word = sake word (which already says the need, and whether it is met) + urge vowel + last `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; alone on `/th/` = whole sentence about you. `thudathum` + `u`{data-form=form.vowelSeries.close} + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = `thudathumum`. Contrast: `thudathum.` (a need of mine is unmet) vs `thudathumum.` (… and I want to get away). The sake word's ending sits mid-word and keeps its meaning; last ending = how long the feeling lasts, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} *lingering* (stays a while, then passes). Can't tell which need → `uda`; naming it changes nothing else (`thunathumum`). In a command it still says how the speaker feels; the command asks only for the act (`yol vowurol thudathumum.`). How much you can tell → body, then label, then feeling word with `uda`, then named sake, stopping where what you can tell stops. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #feeling-word | rows 2d850da83aa4 | prose 972c915252a7 | confirmed by agent 2026-12-29, prose unchanged
+stamp: #feeling-word | rows 9ccb0917a048 | prose 972c915252a7 | confirmed by agent 2026-12-30, prose unchanged
 rows: 1 (src/grammar/feelings/core.ts)
 form emotion | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.emotion | word | allowed
   slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
+  solve: fn feelingMarks
+  solve: fn loneWrap
   also cites: notional.md#follow-up-endings-notional, how-you-feel.md#urges, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-no-object, how-you-feel.md#predicted-feeling, feelings.md#emotion-compose, feelings.md#feeling-duration, feelings.md#feeling-strength, feelings.md#feeling-suggests
   exception to: shortReplyNoSentence
   accept: thudathumum.

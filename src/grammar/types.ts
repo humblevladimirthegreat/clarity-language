@@ -1454,8 +1454,11 @@ export type WordPick = GroupPick | WordSlot;
 /** What goes in a frame's gap: one word, or two or more in a row. */
 export type Fill = WordPick | readonly [WordPick, WordPick, ...WordPick[]];
 
-/** Words of a claim's fills that the parser takes and the solver can't answer for, with the reason. */
-export type Unanswered = WordSlot & { why: string };
+/**
+ * Words of a claim's fills that the parser takes and the solver can't answer for, with the reason. `says` tells that the
+ * solver answers *no* to what the claim says follows, and rightly, since the sentence does not speak of these words.
+ */
+export type Unanswered = WordSlot & { why: string; says?: "no" };
 
 /**
  * What a `refused` claim gives as `by` when no rejection id names the refusal, since one word of the text is at fault:

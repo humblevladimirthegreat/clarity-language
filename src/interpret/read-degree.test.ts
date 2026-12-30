@@ -104,6 +104,9 @@ describe("reader: a degree word or a special number before a restrictor", () => 
     assert.deepEqual(occasionFrames("zazozon werulal wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | occasions werulal"], unread: 0 });
     // An aside in the run is no occasion, and ends none.
     assert.deepEqual(occasionFrames("zazozon werulal w(zalazun vezuyol) wal guzemel.").frames, ["lexReading:restrictor:nextDescriber | wal | occasions werulal"]);
+    // A quote is one too, as on `/h/`.
+    assert.deepEqual(occasionFrames("zalazun w[azozon] wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | occasions w[azozon]"], unread: 0 });
+    assert.deepEqual(occasionFrames("zalazun w[azozon] werulal wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | occasions w[azozon] werulal"], unread: 0 });
     assert.deepEqual(occasionFrames("zazozon werulal wanurul wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | occasions werulal wanurul"], unread: 0 });
     assert.deepEqual(occasionFrames("zazozon welazem werulal wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | occasions werulal"], unread: 0 });
     assert.deepEqual(occasionFrames("zazozon werulal welazem wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | degree slot:nextDescriber welazem"], unread: 0 });

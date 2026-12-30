@@ -77,9 +77,26 @@ export function tieHeads(tr: Translator, claim: Claim, scale: Detail, ctx: Ctx, 
   return heads;
 }
 
+/**
+ * The `/h/` words after the join of a claim's verb list, which every verb takes (verb-and-stance-joins.md#vp-clause-forms:
+ * "SHARED, which means every verb takes it"), a denied one too. Undefined where a word there does another job, or says
+ * more than a detail of the claim holds: a frame over the clause (`hual`, `havem`), or a sentence that is claimed too
+ * (`herom blarl`).
+ */
+export function sharedAdverbs(verb: Term | undefined): Detail[] | undefined {
+  const shared = verb?.kind === "list" ? (verb.sharedDetails ?? []) : [];
+  return shared.every((d) => d.words[0]?.pos === ROLE.adverb && EACH_VERB.has(d.values["role"] ?? "") && !d.frames?.length && d.hosted?.kind !== "clause") ? shared : undefined;
+}
+
+/** The jobs of a SHARED word that make it each item's: after an *and* list, and after any other that ranks nothing. */
+const EACH_VERB: ReadonlySet<string> = new Set(["distribute", "ordinary"]);
+
 /** The claim with each list term replaced by the item paired with it (R4c-4: one item of each of two denial lists). */
-export function substitutedAll(tr: Translator, claim: Claim, pairs: [Term, Term][], ctx: Ctx): { text: string; claim: Claim } {
+export function substitutedAll(tr: Translator, said: Claim, pairs: [Term, Term][], ctx: Ctx): { text: string; claim: Claim } {
   const subst: Subst = new Map(ctx.subst);
+  const adverbs = pairs.some(([list]) => list === said.verb) ? sharedAdverbs(said.verb) : undefined;
+  const claim = adverbs?.length ? { ...said, details: [...said.details, ...adverbs] } : said;
+  tr.use(...(adverbs ?? []));
   let out = claim;
   for (const [list, each] of pairs) {
     const item = list === claim.verb ? listedAction(each) : each;

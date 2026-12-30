@@ -14,6 +14,32 @@ export const grammar = {
       shape: "word",
       summary: "emotion tail (urge vowel + duration ending)",
       slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "emotion" }],
+      solve: [
+        {
+          fn: "feelingMarks",
+          table: {
+            row: 106,
+            title: "A feeling word: its sake word, and the urge as a mark",
+            keys: "`lexReading:sake` on `/th/` (frame:sake) with an urge vowel and a last ending, on a clause or alone",
+            anchors: "`how-you-feel.md#feeling-word`, `how-you-feel.md#feeling-no-object`, `how-you-feel.md#urge-landmark`, `feelings.md#emotion-compose`, `feelings.md#feeling-duration`, `feelings.md#feeling-strength`, `feelings.md#feeling-whose-stake`",
+            program: "Row 58's terms for the sake word in it, `E` the ending mid-word: `sake(T, Who, S, V, E)` beside a claim, `met(Who, S, V, E)` alone, where it is about no act before it. What the tail adds is row 100's `mark(Id, M) :- on(Id).`, so `thudathumum.` answers `thudathum.` and not the other way round: `urge(F, U)`, `F` who has the feeling (the speaker, or the holder of a seam word in the sentence) and `U` the urge vowel; `landmark(L)` for the `bl-` word after a directed urge; `strength(D)` for the degree word before it; `settled(feeling)` for a last `-l` and `passing(feeling)` for `-r`, none for the middle `-m`. After an urge that is not directed the `bl-` word is `Who`, whose stake it is. In a question on a clause it stays the asker's, as row 58's does. A holder carried from an earlier sentence leaves the term outside the view. Under a carried NOTIONAL, beside a stated one or another sake word, on `/ɡ/` or `/w/`, and after a bare *yes* or *no*, it stays left",
+          },
+        },
+        {
+          fn: "loneWrap",
+          table: {
+            row: 107,
+            title: "A lone feeling word under a holder or MAY",
+            keys: "`lexReading:sake` with an urge vowel, alone, beside `xFamily:holder` on a channel or after `overlay:may:stance`",
+            anchors: "`holder.md#what-the-holder-covers`, `how-you-feel.md#predicted-feeling`",
+            program: "Under a holder `holds(view(H, met(H, S, V, E))) :- on(Id).`, the stake and the feeling the holder's, and with MAY too `view(H, may(met(H, S, V, E)))` (`thomam thuwathumuem theyomalazun.`). With MAY alone `{ holds(met(Who, S, V, E)) } :- on(Id).`, since the need is only what may be, and the mark `urge(F, U)` stands with no choice: you do feel it (`thomam thobathumum.`). MAY goes to the notes, so its follow-up ending adds nothing. A holder on MAY, a channel of your own, and either word beside a plain sake word stay left",
+          },
+        },
+      ],
+      truth: [
+        { says: "{A} {P} thawethamam.", line: 106, truth: { does: "P", who: "A" }, cite: { anchor: "how-you-feel.md#feeling-no-object", quote: "When the feeling is about something that happens, put the feeling word on the clause that says it." } },
+      ],
+      noTruth: [{ line: 107, why: "what someone needs and feels is no fact of a small world, and the sentence says nothing else" }],
       status: "allowed",
       cite: [
         { anchor: "how-you-feel.md#feeling-word", quote: "Take a [sake word](sakes.md#word-shape), which already says which need is involved and whether it is met, and add two things to its end: one vowel for the **urge**, what the feeling pulls you to do, and a last `-m`." },
@@ -195,7 +221,8 @@ export const grammar = {
     { cite: { anchor: "how-you-feel.md#feeling-word", quote: "Alone on `/th/` it's a whole sentence about you, the same way a lone sake word marked as met, in [thanks](thanks-and-sorry.md#saying-thanks), says that your own sake is met." }, worksIn: "zuwen vudurol ….", soWorksIn: "….", fill: [{ group: "feelingWord", as: "stance" }, { group: "sakeWord", as: "stance", only: [{ said: "a lone sake word marked as met", stanceVowel: ["open"] }] }] },
     { cite: { anchor: "how-you-feel.md#feeling-word", quote: "Alone on `/th/` it's a whole sentence about you, the same way a lone sake word marked as met, in [thanks](thanks-and-sorry.md#saying-thanks), says that your own sake is met." }, given: "….", follows: "… bluwen.", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "a lone sake word marked as met", stanceVowel: ["open"] }] }] },
     { cite: { anchor: "how-you-feel.md#feeling-word", quote: "Alone on `/th/` it's a whole sentence about you, the same way a lone sake word marked as met, in [thanks](thanks-and-sorry.md#saying-thanks), says that your own sake is met." }, given: "….", notFollows: "thawethul.", answer: "unknown", yesFrom: "thawethul.", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "a lone sake word marked as met", stanceVowel: ["open"] }] }] },
-    { cite: { anchor: "how-you-feel.md#feeling-word", quote: "Alone on `/th/` it's a whole sentence about you, the same way a lone sake word marked as met, in [thanks](thanks-and-sorry.md#saying-thanks), says that your own sake is met." }, untestable: "Whose feeling a lone word speaks of: the solver has no reading of a lone feeling word yet." },
+    { cite: { anchor: "how-you-feel.md#feeling-word", quote: "Alone on `/th/` it's a whole sentence about you, the same way a lone sake word marked as met, in [thanks](thanks-and-sorry.md#saying-thanks), says that your own sake is met." }, given: "….", notFollows: "… blazozon.", answer: "unknown", yesFrom: "… blazozon.", fill: [{ group: "feelingWord", as: "stance" }], unanswered: [{ stanceVowel: ["back"], why: "the solver does not yet read a lone motive word, with a feeling or without one" }] },
+    { cite: { anchor: "how-you-feel.md#feeling-word", quote: "Alone on `/th/` it's a whole sentence about you, the same way a lone sake word marked as met, in [thanks](thanks-and-sorry.md#saying-thanks), says that your own sake is met." }, given: "…am.", follows: "… bluwen.", fill: [{ group: "sakeWord", as: "stance" }], leftOut: ["emotionTail"], unanswered: [{ stanceVowel: ["back"], why: "the solver does not yet read a lone motive word, with a feeling or without one" }] },
     { cite: { anchor: "how-you-feel.md#urges", quote: "An unmet sake works the same way, here with `o`{data-form=form.vowelSeries.back} and then with `u`{data-form=form.vowelSeries.close}:" }, worksIn: "zuwen vudurol ….", soWorksIn: "….", fill: [{ group: "feelingWord", as: "stance", only: [{ said: "An unmet sake", stanceVowel: ["close"] }] }] },
     { cite: { anchor: "how-you-feel.md#urges", quote: "An unmet sake works the same way, here with `o`{data-form=form.vowelSeries.back} and then with `u`{data-form=form.vowelSeries.close}:" }, worksIn: "zuwen vudurol ….", soWorksIn: "….", fill: [{ group: "sakeWord", as: "stance", only: [{ said: "An unmet sake", stanceVowel: ["close"] }] }] },
     { cite: { anchor: "how-you-feel.md#feeling-no-object", quote: "A feeling word alone on `/th/`, with no noun and no event beside it, is still a whole sentence." }, works: "….", fill: [{ group: "feelingWord", as: "stance" }] },

@@ -18,6 +18,7 @@ import { speakerId, turnPersons } from "./log.js";
 import { match, type TermSite } from "./match.js";
 import { personTerms } from "./read-reply.js";
 import { carriedOf } from "./reply-record.js";
+import { isCompared } from "./translate-marks.js";
 import { answerable, termDetails, claimTerms, isEmptyClaim, negativeBody, statementAct } from "./translate-helpers.js";
 import { droppedParts } from "./translate-dropped.js";
 import { askersSakes, prescriptionOf, prescriptionRow } from "./translate-sake.js";
@@ -179,6 +180,61 @@ export function sayAgain(tr: Translator, reading: Reading, polar: Link, to: Read
   tr.left.push(...droppedParts(tr, again));
   tr.notes.push({ reading: reading.id, frame: { ...polar, construction: polar.key } });
   return true;
+}
+
+/**
+ * A *yes* or *no* before a body, where the body's own row does not read it: one to a question about a word on its claim
+ * (`yel zazozon vowurol thobathel. yaol zazozor vowurol.`, *should he walk? yes, he walks*), or before a prescription.
+ * The word answers the question, and "the body is your own claim" (polar-inventory.md#yes-no-and-not-that), so the
+ * reading claims both, as the two sentences `yaol. zazozor vowurol.` do. Returns whether it took the reading, which it
+ * leaves to the body's row when the word answers nothing by itself, or with a mark, which would be the body's too (one of
+ * an order names the word it is of, {@link isCompared}).
+ */
+export function answerBeside(tr: Translator, reading: Reading): boolean {
+  const { id, links } = reading;
+  const polar = links.filter((l) => l.key === "edge:polar");
+  if (!polar.length) return false;
+  const rest = links.filter((l) => l.key !== "edge:polar");
+  const ought = !!prescriptionOf({ ...reading, links: rest });
+  if (!ought && (tr.used.has(polar[0]!) || onlyRemarks(tr, reading))) return false;
+  const [lines, left, notes, used, visited] = [tr.lines.length, tr.left.length, tr.notes.length, tr.used, tr.visited];
+  const alone: Reading = { ...reading, claim: { roles: {}, predicate: [], details: [] }, frames: [], links: polar, order: [], unordered: [], unread: [] };
+  delete alone.stanceLists;
+  tr.used = new Set(tr.options.blanks ?? []);
+  tr.visited = [alone];
+  tr.rowed(alone);
+  const accounting = tr.accounting.get(id);
+  const [, , ...rules] = tr.lines.splice(lines);
+  const written = tr.readings.at(-1) === id;
+  if (written) tr.readings.pop();
+  const marks = [...(tr.marks.get(id) ?? [])];
+  // The body's own come after: a later sentence is about the body, and a wrap of the answer would be the body's too.
+  const [wrapped] = [tr.wraps, tr.marks, tr.plainTerms, tr.sakeActs].map((of) => of.delete(id));
+  [tr.used, tr.visited] = [used, visited];
+  if (!written || !accounting || wrapped || !marks.every(isCompared)) {
+    tr.left.length = left;
+    tr.notes.length = notes;
+    return false;
+  }
+  reading.links = rest;
+  try {
+    tr.rowed(reading);
+  } finally {
+    reading.links = links;
+  }
+  const body = tr.accounting.get(id);
+  if (tr.readings.at(-1) !== id || !body) return true;
+  tr.lines.push(...rules);
+  if (marks.length) tr.marks.set(id, new Set([...marks, ...(tr.marks.get(id) ?? [])]));
+  tr.accounting.set(id, { parts: [...accounting.parts, ...body.parts], used: new Set([...accounting.used, ...body.used]) });
+  return true;
+}
+
+/** Whether a short reply adds only how its speaker takes the answer (`yaol tholezem.`, *yes, luckily*): it then says nothing of the event, and what a remark on a *should* is about, no page says. */
+function onlyRemarks(tr: Translator, reading: Reading): boolean {
+  const from = carriedOf(reading)?.from;
+  const to = from === undefined ? undefined : tr.byId.get(from);
+  return !!to && addsNothing(tr, reading, to);
 }
 
 /**

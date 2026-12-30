@@ -449,7 +449,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     shares: [],
     pointBacks: new Map((info?.pointBacks ?? []).map((p) => [p.hook, p.landmark])),
     hookHosts: new Map(),
-    timeHinges: new Map(),
+    relations: new Map(),
   };
   for (const record of info?.shared ?? []) ctx.shared.set(record.join, [...(ctx.shared.get(record.join) ?? []), record]);
   const goodbyeAt = new Set((info?.goodbyes ?? []).map((g) => `${g.utteranceIndex}.${g.bodyIndex}`));

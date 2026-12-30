@@ -117,14 +117,15 @@ function buildMember(tr: Translator, e: EveryHinge, id: string, members: Members
   for (const side of sidesOf(e)) {
     const claim = withMembers(side, members);
     const subst: Subst = new Map([...e.ctx.subst, ...side.words.map(([word, set]): [Term, { text: string; term: Term }] => [word, { text: members.get(set)![0], term: members.get(set)![1] }])]);
-    tr.slots.set(side.slot(id), { reading: side.site.id, claim });
-    poolClaim(tr, side.site, tr.claim(claim, { ...e.ctx, reading: side.site, asserted: false, subst, out: [] }), claim, 1);
+    const text = tr.claim(claim, { ...e.ctx, reading: side.site, asserted: false, subst, out: [] });
+    tr.slots.set(side.slot(id), { reading: side.site.id, claim, text });
+    poolClaim(tr, side.site, text, claim, 1);
   }
   if (e.items) {
     const claim = conditionOf(e, members);
     const subst: Subst = new Map([...e.ctx.subst, ...[...e.listTerms].map(([list, { text }]): [Term, { text: string }] => [list, { text: filled(text) }])]);
     const text = tr.claim(e.cond, { ...e.ctx, reading: e.condSite, asserted: false, subst, out: [] });
-    tr.slots.set(condSlot(id), { reading: e.condSite.id, claim });
+    tr.slots.set(condSlot(id), { reading: e.condSite.id, claim, text });
     poolClaim(tr, e.condSite, text, claim, 1);
     if (e.sets.length > 1) tr.groups.set(condSlot(id), text);
   }

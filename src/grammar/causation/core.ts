@@ -52,6 +52,7 @@ export const grammar = {
       ],
       truth: [
         { says: "{A} {P} thohem blarl {B} {Q}.", line: 5, truth: { if: { does: "Q", who: "B" }, then: { does: "P", who: "A" } }, cite: { anchor: "because-and-iff.md#choosing-a-hinge", quote: "With `thohem`, Alazun's sleep is enough for the walk, and you don't say whether Alazun sleeps:" } },
+        { says: "{A} {P} thohem blarl {B} {Q} vul.", line: 5, truth: { if: { not: { does: "Q", who: "B" } }, then: { does: "P", who: "A" } }, cite: { anchor: "because-and-iff.md#choosing-a-hinge", quote: "With `thohem`, Alazun's sleep is enough for the walk, and you don't say whether Alazun sleeps:" } },
         { says: "zual {K} {P} thohem blarl {K:z:r} {Q}.", line: 22, truth: { every: "X", of: "K", holds: { if: { does: "Q", who: "X" }, then: { does: "P", who: "X" } } }, cite: { anchor: "universals-domains.md#not-every", quote: "In the sentence after a `blarl` on a general claim, a resume of the kind means the same member, one at a time: `zual gogozel vezuvel thohem blarl zogozer guzemel.` is *every cat sleeps if it is sleepy*, each cat with its own sleepiness." } },
       ],
       status: "allowed",

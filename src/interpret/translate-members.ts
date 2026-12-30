@@ -22,18 +22,23 @@
  * verb list, and the second clause of a hinge, a channel or a speech-act verb. Inside a holder's view both terms are the
  * holder's, `holds(view(H, M)) :- holds(view(H, T)), on(Id).` (holder.md#what-the-holder-covers: "The rest of the
  * clause … is the holder's"), written by `memberRules` (translate-body.ts).
+ *
+ * Row 104, what someone is told: each item of an *and* list in it is told too ({@link toldRows}).
  */
 import { stemOf } from "./read-context.js";
 import { H_RELATION_KEYS } from "./read-units.js";
-import { memberList, type ListTerm } from "./steps.js";
+import { asMember, claimMemberLists, memberList, throughAntecedent, type ListTerm } from "./steps.js";
+import { told } from "./read-told.js";
 import { pool as poolClaim } from "./translate-conditions.js";
-import { claimTerms, plainView } from "./translate-helpers.js";
+import { readingFrames } from "./translate-frames.js";
+import { bareFrames, claimTerms, plainView, replaceTerm, statementAct } from "./translate-helpers.js";
+import { clauseJob, joinedSentence } from "./translate-links.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
-import type { Ctx } from "./translate-types.js";
-import type { Head, Translator, UniversalTemplate } from "./translate.js";
+import type { Ctx, Frames } from "./translate-types.js";
+import type { Head, Ranked, Translator, UniversalTemplate } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
 import { isClaimRole, type ClaimRole } from "./claim-roles.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { memberSpelling, memberText } from "../forms/set-jobs.js";
 import { senseParts } from "../forms/word-codes.js";
@@ -47,8 +52,8 @@ const MEMBER_KEYS: ReadonlySet<string> = new Set(["lexReading:sameRole", "overla
  * the word with its A, which says the order from B's side too ({@link converseWord}).
  */
 export type MemberClaim = { claim: Claim; word?: { detail: Detail; a: Term }; member?: { term: Term; part: string } };
-/** What row 76 writes: the derived claims, and the SHARED detail the step reads. */
-export type MemberClaims = { claims: MemberClaim[]; used: Detail[] };
+/** What row 76, or row 104 (`row`), writes: the derived claims, and the SHARED detail or the lists the step reads. */
+export type MemberClaims = { claims: MemberClaim[]; used: object[]; row?: 104 };
 
 /** A detail without its `distribute` role, hosting `model`: the relation of one member to one other. */
 function toModel(d: Detail, model: Term): Detail {
@@ -229,13 +234,107 @@ export function memberClaimRows(tr: Translator, reading: Reading, found: MemberC
       const claim = more.length ? { ...said, details: [...said.details, ...more] } : said;
       const text = tr.claim(claim, { ...ctx, subst });
       if (text === source) continue;
-      tr.fromRow(plain, 76, view ? { when: "view", values: { H: view.holder, M: held(text), T: held(source) } } : { when: "plain", values: { M: text, T: source }, wrap: (t) => tr.w(ctx, t) });
+      tr.fromRow(plain, found.row ?? 76, view ? { when: "view", values: { H: view.holder, M: held(text), T: held(source) } } : { when: "plain", values: { M: text, T: source }, wrap: (t) => tr.w(ctx, t) });
       if (set) tr.templates.push({ ...set, ctx: { ...ctx, subst }, claim, sign: 1 });
       else poolClaim(tr, reading, text, more.length ? { ...matched, details: [...matched.details, ...more] } : matched, 1);
-      if (!more.length) marginRows(tr, reading, text, claim, { ...ctx, subst }, matched);
+      if (more.length) continue;
+      marginRows(tr, reading, text, claim, { ...ctx, subst }, matched);
+      toldRows(tr, reading, text, claim, { ...ctx, subst }, { one: matched, set });
     }
   }
   tr.write(...found.used);
+}
+
+type ClauseTerm = Extract<Term, { kind: "clause" }>;
+
+/**
+ * What a claim says someone is told (stand-in-vowels.md#stand-in: "The outer sentence has one plain `/b/`, the person
+ * told"): a statement, an instruction or something to avoid in its `/d/`. A question is asked as a whole, and what
+ * nobody is told may be doubted or denied as a whole.
+ */
+function toldContent(claim: Claim): ClauseTerm | undefined {
+  const { object } = claim.roles;
+  return object?.kind === "clause" && !object.named && !object.details?.length && object.content !== SERIES.orExactlyOne && told(claim) ? object : undefined;
+}
+
+/** The clauses an *and* list or a sequence of clauses claims, one inside another too; an *or* list or a denial among them is no clause of its own. */
+function joinedClauses(list: Term): Reading[] {
+  if (list.kind === "clause") return [list.reading];
+  const job = list.kind === "list" ? clauseJob(list) : undefined;
+  return list.kind === "list" && (job === "and" || job === "seq" || job === "thenNot") ? list.members.flatMap(joinedClauses) : [];
+}
+
+/**
+ * The sentences `content` says as one: each clause of its clause join, each verb of its verb list, or each member of its
+ * list. A list that `outer` holds too is who the content is about one by one already (`dorl vehohel`, each of them
+ * themselves), and beside a list no row reads by its members nothing is said of one alone.
+ */
+function contentItems(tr: Translator, content: Reading, outer: Claim, ctx: Ctx): { items: Reading[]; used: object[] } | undefined {
+  const { claim } = content;
+  if (content.frames.some((f) => f.key !== "slot:newMember" && !statementAct(f))) return undefined;
+  if (claim.clauses) return { items: joinedClauses(claim.clauses), used: [] };
+  const said = (c: Claim): Reading => ({ ...content, claim: c });
+  const swapped = (c: Claim, l: ListTerm, j: number): Claim => claimTerms(c, false).filter((t) => throughAntecedent(t) === l).reduce((d, t) => replaceTerm(d, t, asMember(l.members[j]!, l)), replaceTerm(c, l, asMember(l.members[j]!, l)));
+  const verbs = tr.verbJoin(content, claim, readingFrames(content), { ...ctx, reading: content, asserted: false });
+  if (verbs) {
+    const pair = verbs.paired && content.links.find((l) => l.kind === "pairing")?.partners?.find((t): t is ListTerm => t.kind === "list" && t !== claim.verb);
+    // A verb of the list that only may be so (`vowurol hogugem vehohel val`) is not told outright.
+    const heads = pair ? verbs.heads : verbs.heads.filter((h) => !h.unasked);
+    return { items: heads.map((h, k) => said(pair ? swapped(h.claim, pair, k) : h.claim)), used: [] };
+  }
+  const shared = new Set(claimTerms(outer, false).map(throughAntecedent));
+  const lists = new Map([...claimMemberLists(claim, content)].filter(([l]) => !shared.has(l)) as [ListTerm, object | undefined][]);
+  if (!lists.size || claimTerms(claim, false).map(throughAntecedent).some((t) => t.kind === "list" && !lists.has(t as ListTerm) && !shared.has(t))) return undefined;
+  const [[first, group]] = [...lists] as [[ListTerm, object | undefined]];
+  const paired = group ? [...lists].flatMap(([l, g]) => (g === group ? [l] : [])) : [first];
+  return { items: first.members.map((_, j) => said(paired.reduce((c, l) => swapped(c, l, j), claim))), used: [...paired, ...content.links.filter((l) => l.kind === "pairing")] };
+}
+
+/** `claim` with another sentence told in the place of its own. */
+const telling = (claim: Claim, content: ClauseTerm, reading: Reading): Claim => ({ ...claim, roles: { ...claim.roles, object: { ...content, reading } } });
+
+/**
+ * Row 104: a list says of each member what it says of the list (joins.md#and-lists-a), so whoever is told a sentence with
+ * an *and* list in it is told it of each member, each verb and each joined clause: `holds(M) :- holds(T), on(Id).`, as
+ * row 76 writes a derived claim. `source` is the term of `claim`, one told or a list of them, and `one` the claim a
+ * question is matched against. An item with a list of its own gives that list's items in its turn.
+ */
+export function toldRows(tr: Translator, reading: Reading, source: string, claim: Claim, ctx: Ctx, { one, set }: { one?: Claim | undefined; set?: MemberClaimOf["set"] } = {}): void {
+  if (ctx.deny || (ctx.wrap && !plainView(ctx.wrap))) return;
+  const content = toldContent(claim);
+  const found = content && contentItems(tr, content.reading, claim, ctx);
+  if (!content || !found?.items.length) return;
+  const matched = one && toldContent(one);
+  const asked = matched && contentItems(tr, matched.reading, one, ctx);
+  const claims = found.items.map((item) => ({ claim: telling(claim, content, item) }));
+  memberClaimRows(tr, reading, { claims, used: found.used, row: 104 }, source, { ...ctx }, { one: asked?.items.map((item) => ({ claim: telling(one!, matched!, item) })), set });
+}
+
+/**
+ * What someone is told as clauses joined by *and* that no one term holds: a clause has a list of its own, so the join is
+ * no group ({@link joinedSentence}), or is about each of the several told themselves, whom a group would take together.
+ * A sequence is none of these, since the clauses said apart would lose its order.
+ */
+export function toldApart(tr: Translator, claim: Claim): { content: ClauseTerm; list: ListTerm } | undefined {
+  const content = toldContent(claim);
+  const list = content?.reading.claim.clauses;
+  if (!content || list?.kind !== "list" || clauseJob(list) !== "and" || content.reading.frames.some((f) => !statementAct(f))) return undefined;
+  const clauses = list.members.flatMap((m) => (m.kind === "clause" ? [m.reading] : []));
+  if (clauses.length < list.members.length || clauses.some((r) => tr.unrowed(r) || r.frames.some((f) => f.key !== "slot:newMember"))) return undefined;
+  const several = claimTerms(claim, false).map(throughAntecedent).filter(memberList);
+  const ofEach = clauses.some((r) => claimTerms(r.claim, false).some((t) => several.some((l) => l === throughAntecedent(t))));
+  return ofEach || !joinedSentence(tr, content.reading) ? { content, list } : undefined;
+}
+
+/** Row 104 on what is {@link toldApart}: a claim of its own for each clause, as a verb list gives one for each verb (row 43). */
+export function toldEach(tr: Translator, reading: Reading, claim: Claim, frames: Frames, ctx: Ctx): Ranked | undefined {
+  const apart = bareFrames(frames, ctx) ? toldApart(tr, claim) : undefined;
+  if (!apart) return undefined;
+  const { content, list } = apart;
+  tr.use(...reading.links.filter((l) => l.kind === "standIn" && l.to === content.reading.id), ...content.reading.frames);
+  tr.write(list);
+  tr.visited.push(content.reading);
+  return { heads: joinedClauses(list).map((item) => telling(claim, content, item)).map((c) => ({ text: tr.claim(c, ctx), claim: c })), verbs: true };
 }
 
 /**
@@ -246,6 +345,7 @@ export function memberClaimRows(tr: Translator, reading: Reading, found: MemberC
  */
 export function memberRows(tr: Translator, reading: Reading, source: string, claim: Claim, ctx: Ctx, at: { one?: Claim; lists?: readonly Term[]; set?: MemberClaimOf["set"] } = {}): void {
   if (ctx.deny || (ctx.wrap && !plainView(ctx.wrap))) return;
+  toldRows(tr, reading, source, claim, reading === ctx.reading ? ctx : { ...ctx, reading, asserted: false }, at);
   const claims = sharedClaims(claim);
   if (!claims?.length) return;
   const names = ({ claim: c }: MemberClaim): boolean => !at.lists || claimTerms(c, false).some((t) => at.lists!.includes(t));

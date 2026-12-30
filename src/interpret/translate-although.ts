@@ -18,7 +18,7 @@ import type { Claim, Frame, Reading } from "./types.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
 import { claimTerms, heldBack, isOrList, linkHedge, termFrames } from "./translate-helpers.js";
 import { conditionText, joinedClauses } from "./translate-condition-items.js";
-import { condition, heldOff, holdLink, namedObstacle, nounCondition, pool, secondClause } from "./translate-conditions.js";
+import { condition, heldOff, holdLink, namedObstacle, nounCondition, pool, secondClause, splitDenial } from "./translate-conditions.js";
 import { readingPair } from "./translate-pairs.js";
 import type { Translator } from "./translate.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
@@ -71,14 +71,17 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   // *Even if*: the outcome and the marker, the condition not claimed; under a holder it has no row yet.
   const even = evenIf(reading, frames);
   if (frame.values["gloss"] !== "although" || !althoughAlone(reading, frames) || (even && (frames.holder || wrap)) || (linkHedge(frame) && (even || frames.may)) || (wrap && (!frames.holder || wrap.kind !== "view" || wrap.say || wrap.may))) return bad;
-  if (heads.length !== 1 || heads[0]!.sign < 0 || heads[0]!.body?.length || body.length || ctx.deny || ctx.choice || ctx.gate || reading.stanceLists?.length) return bad;
+  if (heads.length !== 1 || heads[0]!.body?.length || body.length || ctx.deny || ctx.choice || ctx.gate || reading.stanceLists?.length) return bad;
   const noun = nounCondition(tr, frame);
   const named = noun ? undefined : namedObstacle(frame);
-  const cond = noun || named ? undefined : condition(tr, reading, frame);
+  const { cond, denial } = splitDenial(noun || named ? undefined : condition(tr, reading, frame));
   if (!noun && !named && (!cond || !(cond.claim.clauses ? joinedClauses(tr, cond, true) : !tr.unrowed(cond)) || cond.stanceLists?.length || cond.frames.some((f) => f.key !== "slot:newMember") || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t)))) return bad;
-  const condText = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : conditionText(tr, cond!, { ...ctx, reading: cond!, asserted: false }));
-  if (/\bX\b/.test(condText)) return bad;
+  const own = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : conditionText(tr, cond!, { ...ctx, reading: cond!, asserted: false }));
+  if (/\bX\b/.test(own)) return bad;
+  // *Unless* (`blurl`, under *even if*) and a denied obstacle each say it must not hold; both together, that it must.
+  const condText = heldOff(frame) !== !!denial ? `neg(${own})` : own;
   const h = heads[0]!;
+  const out = h.sign < 0 ? `neg(${h.text})` : h.text;
   const w = (t: string): string => tr.w(ctx, t);
   const may = expectationMay(frames);
   tr.use(frame);
@@ -86,19 +89,20 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
     if (cond) condition(tr, reading, frames.hinge!);
     tr.use(frames.hinge);
   }
-  if (!named) pool(tr, cond ?? reading, condText, noun?.claim ?? cond!.claim, 1);
+  if (denial) tr.write(denial.list);
+  if (!named) pool(tr, cond ?? reading, own, noun?.claim ?? cond!.claim, denial && !even ? -1 : 1);
   pool(tr, reading, h.text, h.claim, h.sign);
-  const marker = `although(${heldOff(frame) ? `neg(${condText})` : condText},${h.text})`;
+  const marker = `although(${condText},${out})`;
   if (frames.may && !may) {
     // MAY earlier than `thezem` covers the event, the obstacle and the marker, one choice together, as R4b-5's MAY
     // earlier than *because* does.
-    for (const t of named ? [h.text, marker] : [h.text, condText, marker]) tr.rule(ctx, `may(${t})`, []);
+    for (const t of named ? [out, marker] : [out, condText, marker]) tr.rule(ctx, `may(${t})`, []);
     tr.rule(ctx, `maybe(${ctx.id})`, [], "gate");
     ctx.gate = `maybe(${ctx.id})`;
   }
-  tr.rule(ctx, w(h.text), []);
+  tr.rule(ctx, w(out), []);
   if (!named && !even) tr.rule(ctx, w(condText), []);
-  if (cond && !even) secondClause(tr, cond, condText, ctx);
+  if (cond && !even) secondClause(tr, cond, own, ctx, denial);
   if (may) {
     // MAY right before `thezem` hedges only the marker, as R4b-5's MAY right before *because* hedges only the link.
     tr.rule(ctx, `may(${marker})`, []);

@@ -12,6 +12,7 @@ import { itemRules } from "./translate-condition-items.js";
 import { clauseList, duringRules, excepted, resumedDetails, talkRules } from "./translate-links.js";
 import { dropAsides } from "./translate-aside.js";
 import { builtKind, prefixedKind } from "./translate-numeric.js";
+import { feelingMarks, loneWrap } from "./translate-feeling.js";
 import { motiveRow, prescriptionRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
 import { bidRow } from "./translate-bid.js";
@@ -19,7 +20,7 @@ import { climateOf } from "./translate-climate.js";
 import { soResult } from "./translate-result.js";
 import { marginRows } from "./translate-margin.js";
 import { softWeRows } from "./translate-soft-we.js";
-import { memberClaimsOf } from "./translate-members.js";
+import { memberClaimsOf, toldRows } from "./translate-members.js";
 import { hookedClaims } from "./translate-phrase-hooks.js";
 import { recastActionOf, recastUnderwayOf } from "./translate-recast.js";
 import { reciprocalOf } from "./translate-reciprocal.js";
@@ -61,12 +62,14 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   dropAsides,
   duringRules,
   excepted,
+  feelingMarks,
   fill,
   groundsOf,
   hinge,
   hookedClaims,
   hits,
   itemRules,
+  loneWrap,
   marginRows,
   markRows,
   softWeRows,
@@ -87,6 +90,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   sentenceTerm,
   soResult,
   talkRules,
+  toldRows,
   underWaySection,
   wrapOf,
   zoneOf,

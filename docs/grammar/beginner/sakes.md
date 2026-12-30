@@ -377,7 +377,7 @@ Without mid-word `th`{data-form=form.wordMark.reachSeam}, the root keeps its eve
 <a id="stimulus"></a>
 <!-- Agent summary: A sake word on `/ɡ/` also says the noun is yours (no separate word for *my*): `zanal guwatham.` Noun not yours → follow it with `goyom` (*as stimulus*: the thing you react to) and put the same met or unmet word on `/w/` immediately before `goyom`: `zanal wuwatham goyom.`, `zabowam wunathur goyom.` Who owns something with no sake named, or someone else's thing: `gegunum` + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zanal gegunum blazozon.` = the book is Azozon's), never a sake word alone on `/ɡ/`. Any sake root and either stance vowel can go before `goyom`. The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself). `goyom` with no `/w/` sake word names no sake; noun `zoyol` = emphasis. An event takes its sake word on `/th/`, yours or not. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #personal-possession | rows f3cd54edd70a | prose 1389c5e90ce6 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #personal-possession | rows 9f406f2131ea | prose 1389c5e90ce6 | confirmed by agent 2026-12-30, prose unchanged
 rows: 2 (src/grammar/sakes/core.ts)
 form wunam = autonomy | job autonomy | set overlay.sake
 form wuwam = competence | job competence | set overlay.sake
@@ -398,6 +398,7 @@ row overlay.sake.nextDescriber | word | allowed | each member of overlay.sake
 row overlay.stimulus.adjective | word | allowed
   slot: g root stimulus {overlay.stimulus}
   reads: frame:sake | family sake | reach noun | key overlay:stimulus:adjective
+  solve: fn sakeRow
   accept: zewal goyom.
   teach: zanal wuwatham goyom.
 -->
