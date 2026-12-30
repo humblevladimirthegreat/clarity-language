@@ -239110,5 +239110,226 @@
       "id": "rulings-nouns-and-describing-words",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-30T03:16:15.720Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "cells": {
+          "opus/session": 1.47
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.47
+      }
+    },
+    "seq": 11882,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:16:15.793Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:16:15.763Z",
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "4a0b6a26d87aad2506b57f10847af0e0b8d5f439",
+      "step": "rebase",
+      "tip": "50075b8b70cee28fe1b49e98a7e194b509d69e78"
+    },
+    "seq": 11883,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:16:16.027Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:16:15.997Z",
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "4a0b6a26d87aad2506b57f10847af0e0b8d5f439",
+      "step": "rebase",
+      "tip": "027f2e4ebf272ca907092bf1889decbb28835e53"
+    },
+    "seq": 11884,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:16:17.854Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:16:17.812Z",
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "4a0b6a26d87aad2506b57f10847af0e0b8d5f439",
+      "step": "verify",
+      "tip": "eb3eef29b5883afdde2c6917362ec447ba857fa8"
+    },
+    "seq": 11885,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:28:15.027Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 11886,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:28:15.155Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:28:15.131Z",
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "4a0b6a26d87aad2506b57f10847af0e0b8d5f439",
+      "step": "merge",
+      "tip": "eb3eef29b5883afdde2c6917362ec447ba857fa8"
+    },
+    "seq": 11887,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:28:15.479Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:28:15.452Z",
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "9e700c4466e5388cb14ed6f054b968a14563a0cd",
+      "step": "fold",
+      "tip": "eb3eef29b5883afdde2c6917362ec447ba857fa8"
+    },
+    "seq": 11888,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:28:16.705Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:28:16.681Z",
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "9e700c4466e5388cb14ed6f054b968a14563a0cd",
+      "step": "cleanup",
+      "tip": "eb3eef29b5883afdde2c6917362ec447ba857fa8"
+    },
+    "seq": 11889,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:28:17.393Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 9,
+        "files_changed": 27,
+        "lines": {
+          "backlog": {
+            "added": 119,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 134,
+            "moved": 1,
+            "removed": 68
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 3,
+            "moved": 0,
+            "removed": 3
+          },
+          "meta": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 5,
+            "moved": 0,
+            "removed": 5
+          },
+          "test": {
+            "added": 49,
+            "moved": 0,
+            "removed": 10
+          }
+        },
+        "lines_added": 312,
+        "lines_modified": 75,
+        "lines_removed": 88
+      },
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 11890,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
   }
 ]
