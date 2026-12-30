@@ -24,7 +24,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #resume-r: 3 construction homes, 4 interpreter classes, 8 discourse slot cells, 30 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
-- #role-pointers: 7 construction homes, 2 rejections, 2 interpreter classes, 8 discourse slot cells, 64 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
+- #role-pointers: 7 construction homes, 2 rejections, 2 interpreter classes, 8 discourse slot cells, 67 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 - #themself: 1 construction home, 1 rejection, 9 grammar row cites (src/grammar/)
 - #the-other-one: 1 construction home, 6 grammar row cites (src/grammar/)
 - #whoever-it-was: 1 construction home, 15 grammar row cites (src/grammar/)

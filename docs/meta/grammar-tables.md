@@ -242,6 +242,8 @@ A form in backticks is read as what it is (`src/forms/named-forms.ts`), and a wo
 
 A word the word grammar has no shape for has no parts, so it holds a role letter at its front, an ending at its end, and any other part between.
 
+A form that a sentence names only to leave it out (*with no `/z/` word*) needs a claim that tries it too, which shows the case the condition sets aside.
+
 **The tags come from the page.** A claim's quote holds the form tags of its sentence, since `npm run claims` reads no page. Write a quote without them, then run `npm run grammar-rows -- --tag-claims`, which copies them from the page. `--check` fails on a quote whose tags are not the page's.
 
 ### A word that is none
