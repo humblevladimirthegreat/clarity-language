@@ -14796,3 +14796,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /outline -- --prose/` or `phase-owner: bash /tmp\/scratch\/sections?\.(?:py|mjs|ts)/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-319 Give a leaf at most two unrelated solver or reader items
+
+- **Tier:** unattended
+- **Applied:** 2026-12-30, `73b6c8e5d`, `tips-from_solver-follow-ups-2026-12-29.md` #5 (sketch 5)
+- **Cause:** in `solver-follow-ups-2026-12-29` P2 three of four first leaves stopped with most of their items open (C3 finished 1 of 4, C4 1 of 6, C6 2 of 4), each past 200k of context, so a second wave ran after the first, while the leaf cap of 8 had room for smaller leaves at once; `outline --cluster` counts files, not unrelated faults (high confidence on the cause, medium-low on the amounts)
+- **Change:** `.runner/agents/phase-owner.md`, `.claude/agents/phase-owner.md` (a leaf gets at most two unrelated solver or reader items, and one when it adds a table row)
+- **Expected:** about 400k weighted tokens and 25 critical-path minutes per run that hands many solver or reader faults to leaves
+- **Watch:** phase owners that hand solver or reader items to leaves: how many unrelated items each brief holds, and whether leaves still stop with items open for a second wave
+- **Harm:** many small leaves that each read the same solver files, or that wait on each other for memory, so the wave costs more than fewer larger leaves would
+- **Probe:** `phase-owner: bash /unit-worktree -- add/`
+- **Status:** trial
+- **Runs:**
