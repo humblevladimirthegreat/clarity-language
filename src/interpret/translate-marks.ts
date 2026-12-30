@@ -32,6 +32,9 @@
  * - **A sake word on `/w/` before an adjective** (`zedudal wodetham gohamul`, *the tea is pleasantly hot*,
  *   for-a-sake.md#attachment-sites): `property(N, W, S, V, E)`, how the property W of the noun N stands toward the sake S.
  *   The sake is the speaker's, which the mark leaves unsaid, as row 48's question does.
+ * - **A feeling word's tail** (`thudathumum.`, how-you-feel.md#feeling-word, row 106): `urge(Who, V)`, `landmark(L)`,
+ *   `strength(D)` ({@link feelingMarks}), and how long the feeling lasts (feelings.md#feeling-duration) as `settled(feeling)`
+ *   or `passing(feeling)`, none for the middle `-m`.
  * - **Whose now** (as-of.md#as-of): `asof(H)` for the snapshot a clause or its stances are measured from, and `would(H)`
  *   for one on `/h/` that nobody claims. These two ask the other way round ({@link shifts}): a reading that carries one
  *   answers only a question that does. A plain claim under `would(H)` is in that snapshot's view too ({@link unclaimedNow}).
@@ -50,6 +53,7 @@ import { leftOpen } from "./translate-closed.js";
 import { exceptionsTo, resumedDetails } from "./translate-links.js";
 import { lapsed, stageOf } from "./translate-phase.js";
 import { recastActionsOf } from "./translate-recast.js";
+import { feelingMarks, isFeeling } from "./translate-feeling.js";
 import { detailSake, stimulusSake } from "./translate-sake.js";
 import { thingKind } from "./translate-numeric.js";
 import type { Ctx, Frames } from "./translate-types.js";
@@ -358,6 +362,8 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     ...again.map((r) => `involving(${byKind(r.of)})`),
     ...properties,
     ...stimuli,
+    ...feelingMarks(tr, reading, frames, ctx, source),
+    frames.motive && isFeeling(frames.motive) ? gradeOf(frames.motive, "feeling") : undefined,
     ...people,
   ].filter((m) => m !== undefined);
 }

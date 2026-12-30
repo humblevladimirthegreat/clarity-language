@@ -12,6 +12,7 @@ import { itemRules } from "./translate-condition-items.js";
 import { clauseList, duringRules, excepted, resumedDetails, talkRules } from "./translate-links.js";
 import { dropAsides } from "./translate-aside.js";
 import { builtKind, prefixedKind } from "./translate-numeric.js";
+import { feelingMarks, loneWrap } from "./translate-feeling.js";
 import { motiveRow, prescriptionRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
 import { bidRow } from "./translate-bid.js";
@@ -61,12 +62,14 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   dropAsides,
   duringRules,
   excepted,
+  feelingMarks,
   fill,
   groundsOf,
   hinge,
   hookedClaims,
   hits,
   itemRules,
+  loneWrap,
   marginRows,
   markRows,
   softWeRows,
