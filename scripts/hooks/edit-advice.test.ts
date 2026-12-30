@@ -91,12 +91,13 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(warning.text, /`UPDATE_GOLDEN=1 npm test -- src\/grammar\/expand-rows\.test\.ts`/);
     assert.match(warning.text, /`npm run grammar-rows -- --render --write`/);
     assert.match(warning.text, /`confirm \(N\):` line/);
-    assert.match(warning.text, /`npm run -s grammar-rows -- --check --render --prose > tmp\/scratch\/grammar-rows\.log && npm run -s verify -- --changed`/);
+    assert.match(warning.text, /`npm run -s grammar-rows -- --check --render --prose > tmp\/scratch\/grammar-rows\.log && npm run -s page-readers && npm run -s verify -- --changed`/);
+    assert.match(warning.text, /A claim added or changed makes read-by blocks stale too: `npm run -s page-readers -- --write` and a commit fix them \(in a unit worktree leave that to the merge\)/);
     assert.match(warning.text, /an edit of a row's note or a fix after a failed verify included, start the next verify as/);
     assert.match(warning.text, /or with the full `npm run -s verify` in its place when the last cluster takes no scoped one/);
-    assert.match(warning.text, /in a unit worktree without `--render`/);
+    assert.match(warning.text, /in a unit worktree without `--render` and `page-readers`/);
     assert.match(warning.text, /only adds cites or verdicts, refresh the generated views in one Bash call joined with `&&`/);
-    assert.match(warning.text, /`npm run -s page-readers -- --write` \(in a unit worktree leave the last two to the merge\)/);
+    assert.match(warning.text, /`npm run -s grammar-rows -- --render --write` and that `--write` \(in a unit worktree the golden alone\)/);
     assert.match(warning.text, /grep the old id over `src scripts data docs\/meta docs\/grammar` after the edits/);
     assert.match(warning.text, /`npm test -- src\/lint\/grammar-literals\.test\.ts src\/grammar\/render-reserved\.test\.ts`/);
     assert.match(warning.text, /a `same` or `differ` pair of a row, write one side of each pair to a file/);
