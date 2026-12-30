@@ -159,7 +159,7 @@ Moving a word doesn't stress it either. Keep the default order anyway, because l
 ### Adjectives (`/ɡ/`) {#adjectives-ɡ}
 <!-- Agent summary: adjective (property of a noun) = `/ɡ/`, right after the noun it describes; several may stack after one noun. Position picks the noun: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel dogozel gonumul vayebel.` = a dog sees an angry cat. Event root in `/ɡ/` → the noun is in the middle of the event (`gowurol` on a dog = a walking dog). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjectives-ɡ | rows ebcfaccf0424 | prose f333627868a8 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #adjectives-ɡ | rows 553ebeee73db | prose f333627868a8 | confirmed by agent 2026-12-30, prose unchanged
 rows: 4 (src/grammar/clause/modifiers.ts)
 row sentence.npPackage.adjectivePackage | placement | allowed
   template: [clause] noun:z|d|b adjectives:g+
@@ -189,7 +189,7 @@ row sentence.hUnitRule.adjectivePackage | placement | allowed
   reads: detail:adjective | key slot:adj
   also cites: longer-chains.md#complex-chaining, stance-bars.md#who-sets-the-bar
   accept: zazozon vezuvel hewem blodozel gadamul.
-  teach: zazozon vezuvel hewem blodozel gadamul. ; zazozon vowurol thezem blozulul gelazem. ; zazozon vowurol herom blovuvam g_1962. ; zazozon vowurol herom blamalom grogel. ; zazozon thubom blwozeluyolx guzemel zol gozuyel.
+  teach: zazozon vezuvel hewem blodozel gadamul. ; zazozon vowurol thezem blozulul gelazem. ; zazozon vowurol herom blovuvam g_1962. ; zazozon vowurol herom blamalom grogel. ; zazozon thubom blwozeluyolx guzemel zol gozuyel. ; hewem blodozel gelazem gadamul gul
 -->
 
 An **adjective** names a property of a noun, such as *angry*. Mark it with `/ɡ/` and put it right after the noun it describes: for *an angry dog*, say the dog first and *angry* after it.
