@@ -55,8 +55,8 @@ clause.md#role-letters,aa95bc3ff292,agent,2026-12-30,That one rule is behind eac
 clause.md#which-covers-which,39ee134f8407,agent,2026-12-27,"A name doesn't bring anyone new in, so it takes no part: `za"
 clause.md#who-acts-and-the-action,5fa587a53645,agent,2026-12-25,"The letter goes in front of the citation, and the two are wr"
 collectives.md#addressing-several-people,a3bfd0c80e59,agent,2026-12-27,"If you have called no one, `awanx` is everyone else in the c"
+collectives.md#adjectives-g,2b8f6d9266d8,agent,2026-12-30,"With `-x`, a pile can be heavy when no single box is."
 collectives.md#adjectives-g,5d30478e4799,agent,2026-12-27,"For *red books*, put `-x` on the noun and leave the color wo"
-collectives.md#adjectives-g,965ba50c2f57,agent,2026-12-27,"With `-x`, a pile can be heavy when no single box is."
 collectives.md#adjectives-g,e478664e38f4,agent,2026-12-27,`-x` on `gorel` ([identity](/predication#identity)) works th
 collectives.md#associate-set-resolution,61fb412adee0,agent,2026-12-25,**Compare with:** a [topic word](topic.md#topic-groups) take
 collectives.md#associate-set-resolution,9beb7a7a5f8c,agent,2026-12-27,"A linker's resume takes none either: after `xahom`, write `x"
@@ -348,8 +348,8 @@ in-clause-hooks.md#parallel-chains,ebe228f660ec,agent,2026-12-27,"In Ageben, C n
 intention.md#endings-how-much-of-the-plan-is-worked-out,cbc493c5018d,agent,2026-12-29,The ending on PLAN says how fully you have planned it: `-l` 
 intention.md#plan,1d31948137ba,agent,2026-12-28,"Except in a name, don't put the map root on `/h/`, as if *pl"
 intention.md#plan,31b7feadede3,agent,2026-12-27,"Take `thagom` out, and the same words report the walk as hap"
-join-limits.md#allowed-joins-by-pos,10b28159b508,agent,2026-12-28,On a `/v/` join it follows any ending and means one shared a
 join-limits.md#allowed-joins-by-pos,939113b4cd07,agent,2026-12-28,A `/th/` join takes no `-n`.
+join-limits.md#allowed-joins-by-pos,b336e44700e0,agent,2026-12-30,On a `/v/` join it follows any ending and means one shared a
 join-relations.md#join-relations,16b55e650182,agent,2026-12-29,An adjective right after the join word is [SHARED](list-stru
 join-relations.md#join-relations,81891d330bf2,agent,2026-12-25,The adverbs work the same way: `zazozon han vowurol.` is *Az
 join-relations.md#join-relations,c6629e1601fa,agent,2026-12-27,"For an unnamed member or none at all, use a [standalone](/jo"
@@ -535,8 +535,8 @@ place-name-roots.md#place-name-roots,67a04fcf390f,agent,2026-12-28,The endings a
 plurality.md#associative,9254ed3f50c2,agent,2026-12-25,An abstract word works the same way with `-mx`:
 plurality.md#associative,e5a1c593ace4,agent,2026-12-27,"With `-x` added, they introduce an **indefinite group**: a s"
 plurality.md#person-role-x,2293044de3bb,agent,2026-12-27,"In Ageben you put `-x` on the speaker and listener roots, `u"
+plurality.md#person-role-x,470aa5f771e1,agent,2026-12-30,"English *you and yours* looks like a case for `awanx`, but `"
 plurality.md#person-role-x,96d214d5346e,agent,2026-12-27,"If they aren't, use `uwenx`, which leaves the listener out i"
-plurality.md#person-role-x,af6c259aeec5,agent,2026-12-27,"English *you and yours* looks like a case for `awanx`, but `"
 polar-inventory.md#answer-command,92e0e11a7b76,agent,2026-12-27,"After a polar word plus a body, continue with `/x/`, and wri"
 polar-inventory.md#check-backs,531905cfc605,agent,2026-12-25,Every polar word works as a check-back the same way: finish 
 polar-inventory.md#check-backs,d69f43a218a3,agent,2026-12-25,Soft `yem` asks more gently (`yom vowurol zayan. yem yael.` 

@@ -8121,7 +8121,7 @@
     "tracked": true
   },
   "src/interpret/solve-rounds.test.ts": {
-    "hash": "3de5854b6f69",
+    "hash": "372758a93290",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8432,7 +8432,7 @@
     "tracked": true
   },
   "src/interpret/translate-groups.test.ts": {
-    "hash": "0942a8a3ca79",
+    "hash": "2f69f62d3597",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -5,7 +5,7 @@ import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
 import { thing } from "./read-context.js";
 import { match } from "./match.js";
-import { type EventPart, type ListTerm, eventPart, memberList, unnamedMember } from "./steps.js";
+import { type EventPart, type ListTerm, collective, eventPart, memberList, unnamedMember } from "./steps.js";
 import { isNamed, roleLists, ways } from "./translate-closed.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { bareFrames, claimTerms, placeOf, replaceTerm, str } from "./translate-helpers.js";
@@ -25,8 +25,8 @@ const nobodyIn = (claim: Claim): ListTerm | undefined =>
 
 /**
  * A claim of *nobody* or *nothing*: the claim of each person the log speaks of, denied, `holds(neg(T[X])) :- any(X),
- * on(Id).`, and of a verb each act of it. True when written, why it has no row beside a frame or another list no rule
- * reads, or undefined for a claim with no such list.
+ * on(Id).`, and of a verb each act of it, denied of the whole list where they do nothing together (`valx`). True when
+ * written, why it has no row beside a frame or another list no rule reads, or undefined for a claim with no such list.
  */
 export function nobody(tr: Translator, reading: Reading, claim: Claim, frames: Frames, ctx: Ctx): true | Why | undefined {
   const list = nobodyIn(claim);
@@ -34,7 +34,9 @@ export function nobody(tr: Translator, reading: Reading, claim: Claim, frames: F
   const others = claimTerms(claim, false).filter((t): t is ListTerm => t.kind === "list" && t !== list);
   if (!bareFrames(frames, ctx) || ctx.choice || ctx.gate || !others.every(memberList) || (!claim.verb && !claim.predicate.length) || others.some((t) => t === claim.verb || claim.predicate.includes(t))) return noJoinRow("joinSeries:and");
   tr.write(list, ...others);
-  for (const { subst } of ways(roleLists(tr, claim, ctx).filter((l) => l.list !== list))) {
+  // What a list does not do together, it does not do as one: each of its members may do it with someone else.
+  const apiece = collective(claim) ? [] : roleLists(tr, claim, ctx).filter((l) => l.list !== list);
+  for (const { subst } of ways(apiece)) {
     const rest = subst.reduce((c, [l, { term }]) => replaceTerm(c, l, term), claim);
     const at: Ctx = { ...ctx, subst: new Map([...ctx.subst, ...subst]) };
     if (list === claim.verb) {

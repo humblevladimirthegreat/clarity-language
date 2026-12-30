@@ -3,7 +3,7 @@
 import { memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
-import { type ListTerm, compoundHeads, listedAction } from "./steps.js";
+import { type ListTerm, collective, compoundHeads, listedAction } from "./steps.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { placeOf, replaceTerm } from "./translate-helpers.js";
 import { rootName } from "./translate-numeric.js";
@@ -116,9 +116,14 @@ const closing = (t: ListTerm): boolean => {
   return last.members.length > 0 && last.values?.["ending"] === ENDING.concrete && last.values["series"] === SERIES.and && !t.bound;
 };
 
+/** A verb as one shared act, as `-x` on it says. */
+const shared = (verb: Term): Term =>
+  verb.kind === "thing" ? { ...verb, head: { ...verb.head, plural: true } } : verb.kind === "list" ? { ...verb, values: { ...verb.values, plural: "x" } } : verb;
+
 /**
  * Each other verb of the log, denied of a closed verb list's subject, a listed root's other sense too; a kind of a listed verb, or one it is a kind of, is
- * no other. An act a claim leaves unnamed is another when the list names nothing but what that act is not.
+ * no other. An act a claim leaves unnamed is another when the list names nothing but what that act is not. Under a
+ * list on `-x` only the shared act of each other verb is denied, so a solo stays open (join-limits.md#allowed-joins-by-pos).
  */
 export function closedVerbs(tr: Translator): void {
   const kinds = (t: Term): string[] => (t.kind === "thing" ? [t.root, ...(tr.options.lexicon ? compoundHeads(t, tr.options.lexicon) : [])].map((r) => rootName(t.head, r)) : []);
@@ -131,9 +136,10 @@ export function closedVerbs(tr: Translator): void {
     // The act the log does not name is one more verb, so a question's first mention still fits the statement's.
     const unnamed: Term[] = first.kind === "thing" ? [{ ...first, root: ELSE_ACT, details: [] }] : [];
     const unsaid = tr.unnamed.filter((u) => u.list === u.claim.verb && listed.every((k) => u.others.includes(k))).map((u) => u.list);
+    const together = collective(like ? { ...claim, verb: like } : claim);
     for (const verb of [...others, ...unnamed, ...unsaid]) {
       if (kinds(verb).some((k) => listed.includes(k))) continue;
-      const other = replaceTerm(claim, claim.verb!, verb);
+      const other = replaceTerm(claim, claim.verb!, together ? shared(verb) : verb);
       const text = tr.claim(other, at);
       if (unless) {
         tr.rule(at, `other(${ctx.id})`, [unless, { atom: `not holds(${tr.w(ctx, `neg(${text})`)})` }], "some");
