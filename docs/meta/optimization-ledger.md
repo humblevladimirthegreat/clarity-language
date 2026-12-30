@@ -14809,3 +14809,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /unit-worktree -- add/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-320 Name the argument map's tests in the interpret-tests warning
+
+- **Tier:** unattended
+- **Applied:** 2026-12-30, `e6e3bd58c`, `tips-from_solver-follow-ups-2026-12-29.md` #6 (sketch 7)
+- **Cause:** in `solver-follow-ups-2026-12-29` C4 let `sayAgain` answer a *should* that is only stated; its scoped check passed, leaving 185 test files out, and only P2's full `verify` (6.6 minutes) failed, on `src/argument/ending.test.ts`, so the long checks ran twice, though the 13 test files of `src/argument/` take 4 seconds together (high confidence)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `interpret-tests` warning's test command also takes `src/argument/*.test.ts`, and says why), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 8.5 critical-path minutes and 170k weighted tokens per run whose solver change breaks a test of the argument map
+- **Watch:** owners and workers that edit `src/interpret/` or `src/truth-check/`: whether they run the `src/argument/` tests before their first scoped check, and whether a full `verify` still fails on one
+- **Harm:** a longer test run that finds nothing, or a worker that takes a failure in `src/argument/` that is not its own for its fault
+- **Probe:** `worker: edit src/interpret/*.ts` or `phase-owner: edit src/interpret/*.ts`
+- **Status:** trial
+- **Runs:**
