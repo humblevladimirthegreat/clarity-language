@@ -14933,3 +14933,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- [^;|]*--check[^;|]*&&[^;|]*verify/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-322 Warn against a type check in front of each probe
+
+- **Tier:** unattended
+- **Applied:** 2026-12-30, `b4a1f403d`, `tips-from_rulings-hooks-and-places.md` #4 (sketch 2)
+- **Cause:** in `rulings-hooks-and-places` about 11 rounds of P2 to P4 ran `npm run -s typecheck && node scripts/reading.mjs probe …` or the like, 47 to 131 s each, with the owner waiting for the types before an answer that takes seconds, though `reading.mjs` runs without the type check (low confidence on the amount)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `claims-typecheck` warning also fires on a Bash call that runs both `typecheck` and `reading.mjs probe`, and says to run the probe alone each round), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 8 critical-path minutes per run that probes the solver over many rounds
+- **Watch:** phase owners that get the `claims-typecheck` warning at a probe: whether their later probes run without the type check, and whether it still runs once before each cluster's commit
+- **Harm:** a type error that a commit or a verify meets because no type check ran before it, or a round lost to a wrong probe answer that a type check would have explained
+- **Probe:** `phase-owner: bash /typecheck[^;]*&& node scripts\/reading\.mjs probe/`
+- **Status:** trial
+- **Runs:**
