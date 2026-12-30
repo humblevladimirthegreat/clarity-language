@@ -5,6 +5,9 @@ Uzozen sees me.	me	link:pronouns.md#special-pronouns	*me* is the speaker
 Uzozen sees me.	me	no-gap	*me* once had no suggestion
 You walk.	You	first:job	a row whose first cue is *you* comes first
 Uzozen walks by the station.	by	link:clause.md#who-acts-and-the-action	the many-jobs *by* table still leads
+Uzozen sees them.	them	link:pronouns.md#resume-r	*them* points back, as *him* does
+Uzozen sees her.	her	link:pronouns.md#resume-r	*her* points back
+Uzozen sees Azozon or Alazun.	or	link:joins.md#unspecified-member-r-phrase	*or* is a list word, as *and* is
 # Possessives
 My cat runs.	My	has:possessive-pronoun	*my* names the possessive job
 # Numbers

@@ -257,7 +257,7 @@ function ownerAt(terms: readonly TaggedTerm[], i: number, question = false): "sp
   if (question && LISTENER_WORDS.has(terms[j]!.normal)) return "speaker";
   return stanceOwner(terms[j]!);
 }
-const RESUMED_WORDS = new Set(["he", "him", "his", "she", "her", "hers", "they", "them", "their", "theirs", "hor", "thom"]);
+const RESUMED_WORDS = new Set(["he", "him", "his", "she", "her", "hers", "they", "them", "their", "theirs"]);
 
 /**
  * The person a holder word names, as the noun after its seam ([holder](holder.md#naming-a-holder)): a name
