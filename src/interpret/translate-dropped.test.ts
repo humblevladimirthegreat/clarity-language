@@ -75,4 +75,13 @@ describe("translate: a part the program does not hold is reported, and its readi
     const asked = await ask("zalazun vowurol.", "zalazun gaham blazahol vowurol.");
     assert.deepEqual([asked.verdict, asked.left.map((l) => [l.reading, l.reason])], ["unknown", [["?t:0.0", "dropped"]]]);
   });
+
+  it("leaves out a reading whose opening or point-back hook is graded, and names the word: no page says what the graded hook claims (in-clause-hooks.md#hook-w)", async () => {
+    const left = (...texts: string[]): string[] => tr(...texts).left.flatMap((l) => (l.reason === "unused" ? (l.unused ?? []) : []));
+    assert.deepEqual(left("zazozon vowurol el blohahal.", "zogozel vezuvel wal ar."), ['grade lexReading:restrictor:nextDescriber "wal"']);
+    assert.deepEqual(left("zazozon vowurol.", "wur al wamezem er zalazun vowurol."), ['grade lexReading:restrictor:nextDescriber "wur"', 'grade slot:nextDescriber "wamezem"']);
+    // *Never there* is no *there*: the plain hook answers, the graded one does not.
+    const sleeps = async (hook: string): Promise<string> => (await follows(logOf("zazozon vowurol el blohahal.", `zogozel vezuvel ${hook}.`), readText("zogozel vezuvel.", tables)[0]!, { lexicon: tables })).verdict;
+    assert.deepEqual([await sleeps("ar"), await sleeps("wal ar")], ["yes", "unknown"]);
+  });
 });

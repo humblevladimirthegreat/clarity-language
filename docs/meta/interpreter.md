@@ -65,9 +65,18 @@ No word of an accepted text may vanish with nothing to show it. Three comparison
 
 To clear a `dropped` word, give it a place in the reader: a frame, a detail, a term or a link. Never exempt it. To clear a `doubled` one, find which of its two places the grammar gives it, and take out the other; the header of `coverage.ts` says which places count as one. When no grammar page says what the word means where it stands, that is a decision for the page first.
 
+### Every part of a unit has a reader
+<a id="every-part"></a>
+
+The parser keeps what stands on a word as fields of its unit (`Hosted`, `AdjectivePackage`, `HUnit` and the others of `src/parse/types.ts`), and one unit stands in several places: an `/h/` word in the clause, after a join, as a bar. Each place reads its unit with `readParts` (`src/interpret/read-parts.ts`), whose table names every field of the type. A field added to a unit fails the type check in each place until that place names it, in one of three ways:
+
+- **A reader of its own:** the function that turns the part into a detail, a frame, a term or a link.
+- **`readBy("…")`:** other code of this place reads it, and the string says which. `coverage` still reports the part when nothing did.
+- **`noMeaning(here)`:** no page gives the part a meaning there. Each of its words gets an `unread` entry of reason `noRow`, so a consumer refuses the sentence rather than answer another one.
+
 ## Links
 
-A carried frame appears on a later reading as a link to the reading that set it, not as a copied frame. A link whose word's meaning the solver acts on carries that word's `values`, as a frame does, so the solver tests no spelling.
+A carried frame appears on a later reading as a link to the reading that set it, not as a copied frame. A link whose word's meaning the solver acts on carries that word's `values`, as a frame does, so the solver tests no spelling. A `/w/` word before a hook that is a link (`wal ar`) is a detail or a frame of the link (`gradeLink`, `src/interpret/read-units.ts`); no page says what the graded hook claims, so no row of the solver takes the word, and the reading is left out of the program (`linkGrades`, `src/interpret/translate-steps.ts`).
 
 ## Discourse slots
 

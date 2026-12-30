@@ -100,6 +100,10 @@ function lastMain(reading: Reading, host?: LexWord): Reading[] {
   return next?.kind === "clause" ? [reading, ...lastMain(next.reading, host)] : [reading];
 }
 
+/** Whether a frame is a word's own, or holds it as one of the `/w/` words that grade the frame's word (`war thubom`). */
+const holdsWord = (frame: Frame, word: LexWord): boolean =>
+  frame.words.includes(word) || [...(frame.inner ?? []), ...(frame.details ?? [])].some((held) => held.words.includes(word));
+
 /**
  * The reading under `top` whose own frames or claim hold `word`, through dependents, islands and clause-join members. A
  * hook's detail holds its landmark too, so a hook's blank (`el blar`) is found where its hook is.
@@ -111,7 +115,7 @@ function holderOf(top: Reading, word: LexWord): Reading | undefined {
     if (seen.has(reading)) return undefined;
     seen.add(reading);
     const { claim } = reading;
-    if (reading.frames.some((f) => f.words.includes(word)) || claim.details.some((d) => d.words.includes(word) || inTerm(d.hosted))) return reading;
+    if (reading.frames.some((f) => holdsWord(f, word)) || claim.details.some((d) => d.words.includes(word) || inTerm(d.hosted))) return reading;
     if (inTerm(claim.verb) || Object.values(claim.roles).some(inTerm) || claim.predicate.some(inTerm)) return reading;
     for (const nested of nestedOf(reading)) {
       const found = visit(nested);
@@ -208,7 +212,8 @@ function partsOf(reply: Reading, keep: (role: Pos | undefined) => boolean): Part
  * since its filler takes its place; a binder frame goes with the noun it binds.
  */
 function merge(base: Parts, reply: Parts, blanks: readonly LexWord[]): Parts {
-  const claim: Claim = { roles: { ...base.claim.roles }, predicate: base.claim.predicate, details: [] };
+  const { clauses } = base.claim;
+  const claim: Claim = { roles: { ...base.claim.roles }, predicate: base.claim.predicate, details: [], ...(clauses ? { clauses } : {}) };
   const replaced = new Set<Term>();
   const verb = reply.claim.verb ?? base.claim.verb;
   if (verb) claim.verb = verb;
@@ -287,7 +292,7 @@ function recordPeople(reply: Reading, base: Reading): void {
 /**
  * Rebuild one reply's reading on the reading of the sentence before (`base`), filling `blanks` where they sit. `keep`
  * is the frame of the `/th/` word a lone `/w/` reply grades: it carries, from `base` or, after a chain of replies,
- * from the sentence that said it. `host` is the word a lone `/w/` reply grades, which picks the clause-join member.
+ * from the sentence that said it, but where the blank sits in a nested reading, which keeps it. `host` is the word a lone `/w/` reply grades, which picks the clause-join member.
  */
 function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: readonly LexWord[], keep?: Frame, host?: LexWord): void {
   recordPeople(reply, base);
@@ -312,7 +317,8 @@ function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: read
     const above = chain.flatMap((reading) => own(reading, carry).frames);
     parts = merge({ ...own(main, carry), frames: above }, own(reply), []);
   }
-  reply.frames = keep && !parts.frames.includes(keep) ? [...parts.frames, keep] : parts.frames;
+  const nested = holder !== undefined && holder !== base;
+  reply.frames = keep && !nested && !parts.frames.includes(keep) ? [...parts.frames, keep] : parts.frames;
   reply.order = parts.order;
   reply.unordered = parts.unordered;
   reply.claim = parts.claim;
@@ -581,12 +587,12 @@ function findDetail(value: unknown, test: (detail: Detail) => boolean, seen = ne
 /**
  * D6: put a `/w/` reply's words (`w`) on their host in the rebuilt reading, as `/w/` words said before it are: the
  * detail that holds the blank they answer (the blank's frame or detail goes), the predicate adjective, or the host word's
- * detail. A degree word replaces the host's degree word, and a restrictor its restrictor. With no such detail in the
- * rebuilt clause, they cover it, as any added frame does.
+ * detail, or `stance`, the frame of the `/th/` word they grade ({@link thFrame}) with the text's blanks. A degree word replaces the host's
+ * degree word, and a restrictor its restrictor. With no such detail in the rebuilt clause, they cover it, as any added
+ * frame does.
  */
-function placeW(reply: Reading, host: WReplyHost, w: WParts, blanks: readonly LexWord[]): void {
-  const th = host.kind === "word" && host.word.pos === ROLE.stance ? reply.frames.find((f) => f.words[0] === host.word) : undefined;
-  if (th) return gradeFrame(reply, th, w);
+function placeW(reply: Reading, host: WReplyHost, w: WParts, blanks: readonly LexWord[], stance: { frame: Frame; gaps: readonly LexWord[] } | undefined): void {
+  if (stance) return gradeFrame(reply, stance.frame, w, stance.gaps);
   const holds = (list: readonly { words: LexWord[] }[] | undefined): boolean => !!list?.some((x) => x.words.some((word) => blanks.includes(word)));
   const target =
     host.kind === "blank"
@@ -619,14 +625,16 @@ function placeW(reply: Reading, host: WReplyHost, w: WParts, blanks: readonly Le
 
 /**
  * D6: put a `/w/` reply's words on the `/th/` word's frame it grades, as on a call's frame: its details on the frame's
- * details, its frames inside it. A degree word replaces the frame's degree word, and a restrictor its restrictor. The
- * frame is the earlier reading's own, so the reply gets a copy, with the order pairs that name it moved to the copy.
+ * details, its frames inside it. They take the place of a `/w/` blank there (one of `gaps`); a degree word replaces the
+ * frame's degree word, and a restrictor its restrictor. The frame is the earlier reading's own, so the reply gets a
+ * copy, wherever the frame sits, with the order pairs that name it moved to the copy.
  */
-function gradeFrame(reply: Reading, frame: Frame, w: WParts): void {
+function gradeFrame(reply: Reading, frame: Frame, w: WParts, gaps: readonly LexWord[]): void {
   const degree = w.details.some((d) => d.kind === "degree");
   const restricts = w.frames.some(isRestrictor);
-  const details = [...(frame.details ?? []).filter((d) => !(degree && d.kind === "degree")), ...w.details];
-  const inner = [...(frame.inner ?? []).filter((f) => !(restricts && isRestrictor(f))), ...w.frames];
+  const kept = (x: { words: LexWord[] }): boolean => !x.words.some((word) => gaps.includes(word));
+  const details = [...(frame.details ?? []).filter((d) => kept(d) && !(degree && d.kind === "degree")), ...w.details];
+  const inner = [...(frame.inner ?? []).filter((f) => kept(f) && !(restricts && isRestrictor(f))), ...w.frames];
   const graded: Frame = { ...frame };
   delete graded.details;
   delete graded.inner;
@@ -634,15 +642,20 @@ function gradeFrame(reply: Reading, frame: Frame, w: WParts): void {
   if (inner.length) graded.inner = inner;
   const to = (f: Frame): Frame => (f === frame ? graded : f);
   reply.frames = reply.frames.map(to);
+  reply.claim = swap(reply.claim, new Map([[frame, graded]]));
   reply.order = reply.order.map((o) => (o.over === frame || o.under === frame ? { ...o, over: to(o.over), under: to(o.under) } : o));
   reply.unordered = reply.unordered.map(([a, b]) => (a === frame || b === frame ? [to(a), to(b)] : [a, b]));
 }
 
-/** D6: the frame of the `/th/` word a lone `/w/` reply grades, in the reading that said it. */
-function thFrame(readings: readonly Reading[], host: WReplyHost | undefined): Frame | undefined {
-  if (host?.kind !== "word" || host.word.pos !== ROLE.stance) return undefined;
-  for (const reading of readings) {
-    const frame = holderOf(reading, host.word)?.frames.find((f) => f.words[0] === host.word);
+/**
+ * D6: the frame of the `/th/` word a lone `/w/` reply grades: its host's, or the one that holds the `/w/` blank it
+ * answers (`yel war thubom …`). It is the frame as `base` left it, or where the replies before have none, as said.
+ */
+function thFrame(base: Reading, readings: readonly Reading[], host: WReplyHost | undefined, blanks: readonly LexWord[]): Frame | undefined {
+  const word = host?.kind === "word" ? host.word : host?.kind === "blank" ? blanks[0] : undefined;
+  if (!word) return undefined;
+  for (const reading of [base, ...readings]) {
+    const frame = holderOf(reading, word)?.frames.find((f) => f.words[0]?.pos === ROLE.stance && holdsWord(f, word));
     if (frame) return frame;
   }
   return undefined;
@@ -743,6 +756,7 @@ function mergedUnits(units: readonly Unit[], main: Reading, blanks: readonly Lex
 export function rebuildReplies(result: ParseResult, readings: readonly Reading[], text: string, tables: ClassifyTables | undefined, skip: ReadonlySet<ReadingId> = new Set()): void {
   const info = result.resolve;
   const context: VerblessContext = { shared: info?.shared ?? [], goodbyes: info?.goodbyes ?? [] };
+  const gaps = (info?.asks ?? []).flatMap((ask) => ask.gaps);
   const byId = new Map(readings.map((reading) => [reading.id, reading]));
   result.utterances.forEach((utterance, ui) => {
     utterance.bodies.forEach((body, bi) => {
@@ -793,9 +807,10 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       if (body.wReply && !host) return;
       const w = host ? takeW(reply, new Set(body.wReply)) : undefined;
       const word = host && host.kind === "word" ? host.word : undefined;
-      rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), blanks, thFrame(readings, host || undefined), word);
+      const stance = thFrame(base, readings, host || undefined, blanks);
+      rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), blanks, stance, word);
       if (sake) reply.links = reply.links.filter((l) => l.kind !== "sakeAct");
-      if (host && w) placeW(reply, host, w, blanks);
+      if (host && w) placeW(reply, host, w, blanks, stance && { frame: stance, gaps });
       const graded: SaidUnit[] = body.wReply && host ? [{ words: body.wReply, ...(blanks.length ? { how: "filled", into: [...blanks] } : { how: "added", into: word ? [word] : [] }) }] : [];
       const units = [...graded, ...mergedUnits(body.clause.units, lastMain(base, word).at(-1)!, blanks, false)];
       recordReply(reply, base.id, words, { reading: said, units }, underNo(result, ui, bi, reply, said));

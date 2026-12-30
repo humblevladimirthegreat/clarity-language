@@ -76,6 +76,10 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 
 **Files:** `src/interpret/read.ts`, `src/interpret/read-terms.ts`, `src/interpret/coverage.ts`, `src/parse/types.ts`, `docs/meta/interpreter.md`, and the tests beside them
 
+## Dropped
+
+- *"the reader reports as `dropped` a number after a join that fills a hinge's or a bar's `/b/`: `zuwen thagom blazurom blual grabal vudurul.` leaves `grabal`"* (the fourth item): fixed by `dd2a984b4`, which reads the count and the adjectives after a hosted list's join as SHARED. Its sentence is a test all the same, and the same loss after a join on `-r` (`zodozel gewem blar gragel.`) was the fifth item's cause and is built with it.
+
 ## Definition of Done
 
 - Every idea is built, or listed under `## Dropped` with its reason

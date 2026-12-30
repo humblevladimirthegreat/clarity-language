@@ -378,8 +378,8 @@ function gradeHost(build: Build, blanks: Ctx["blanks"], src: Clause, main: Claus
       : host.kind === "predicate"
         ? (main.units.flatMap((unit) => (unit.kind === "predicate" ? [unit.adj] : []))[0] ?? main.predicateAdj)
         : asked && nodesWhere(src, (node): node is Graded => isGraded(node) && node.modifiers.includes(asked))[0];
-  // A `/w/` word before a `/th/` word has no place in a clause, so that reply keeps the splice.
-  const graded = host.kind === "word" && host.word.pos === ROLE.stance ? undefined : target;
+  // The clause leaves out a `/th/` word, so a reply that grades one, or fills the `/w/` blank on one, keeps the splice.
+  const graded = target?.word.pos === ROLE.stance ? undefined : target;
   if (!graded) return false;
   const kinds = new Set<string>(said.map(gradeKind).filter((k) => k === "degree" || k === "restrictor"));
   const modifiers = [...graded.modifiers.filter((word) => word !== asked && !kinds.has(gradeKind(word))), ...said];

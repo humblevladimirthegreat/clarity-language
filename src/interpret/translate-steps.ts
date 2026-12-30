@@ -10,7 +10,7 @@ import { readingPair } from "./translate-pairs.js";
 import { type RuleFill, type FillValues, filledHeads } from "./translate-rows.js";
 import type { Frames, Why, MayOver, Literal, Part } from "./translate-types.js";
 import type { Head, HeadShape } from "./translate.js";
-import type { Reading, Link, Frame } from "./types.js";
+import type { Detail, Reading, Link, Frame } from "./types.js";
 import { hedgedFrames } from "./value.js";
 
 // ── Reading steps ───────────────────────────────────────────────────────────
@@ -163,8 +163,18 @@ export function rowHead(row: number, i: number, values: FillValues): string {
 }
 
 /**
+ * What grades a hook that is a link (`wamezem al` at the front, `wal ar`; read-units.ts `gradeLink`): a page allows the
+ * words and none says what the graded hook claims (in-clause-hooks.md#hook-w), so no row takes them. An aside there is
+ * said on its own, and a tone mark holds no word.
+ */
+function linkGrades(link: Link): (Detail | Frame)[] {
+  if (link.kind !== "discourse" && link.kind !== "hookResume") return [];
+  return [...(link.details ?? []).filter((d) => d.kind !== "aside"), ...(link.frames ?? []).filter((f) => f.words.length > 0)];
+}
+
+/**
  * The accounting guard's inventory of one reading: its frames (with the frames held inside them and a stance list's
- * own), the words that take something back of a frame, its links, the SHARED details of its lists, its blanks, and (`members`, the reading itself rather than a
+ * own), the words that take something back of a frame, its links with what grades them, the SHARED details of its lists, its blanks, and (`members`, the reading itself rather than a
  * condition or a clause it holds) each list the matcher reads members of, but a verb's place list, which a claim may
  * keep whole ({@link verbPlaceList}).
  */
@@ -181,7 +191,10 @@ export function readingParts(reading: Reading, members = true): Part[] {
   for (const { hedge } of hedgedFrames(reading)) add("hedge", hedge, hedge.key, hedge.words);
   reading.frames.forEach(frame);
   for (const list of reading.stanceLists ?? []) list.inner?.forEach(frame);
-  for (const l of reading.links) add("link", l, l.key, l.words);
+  for (const l of reading.links) {
+    add("link", l, l.key, l.words);
+    for (const grade of linkGrades(l)) add("grade", grade, grade.key, grade.words);
+  }
   for (const t of claimTerms(reading.claim)) {
     if (t.kind === "list") for (const d of t.sharedDetails ?? []) add("shared", d, d.key, d.words);
     if (t.kind === "blank") add("blank", t, "blank", [t.word]);

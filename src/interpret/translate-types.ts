@@ -53,7 +53,7 @@ export const leftWhole = (left: LeftOut): boolean => left.reason !== "dropped";
  * A part of a reading a row must use, or the reading is left out (the accounting guard): a frame (with the frames held
  * inside it), a link, a SHARED detail after a join, a blank, and a list the matcher reads members of (`claimMemberLists`).
  */
-export type Part = { kind: "frame" | "hedge" | "link" | "shared" | "blank" | "list"; of: object; reading: ReadingId; key: string; text: string };
+export type Part = { kind: "frame" | "hedge" | "link" | "grade" | "shared" | "blank" | "list"; of: object; reading: ReadingId; key: string; text: string };
 
 /**
  * A frame the program does not encode but a reply may mention (R1-9: standalone `thul` leaves the claim untouched), a

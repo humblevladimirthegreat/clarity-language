@@ -66,6 +66,7 @@ export function fragmentGloss(pos: LeafFront, fragment: readonly MeaningFragment
 
 /** A cite's words under `pos`: its sentence, or the words that are no sentence (`fragmentGloss`). */
 function quoteGloss(term: Extract<MeaningTerm, { kind: "quote" }>, pos: LeafFront, tables: ClassifyTables): string {
+  if (term.details?.length) throw new Unrealized("noRule", "a cite with a word on it");
   const write = (reading: MeaningReading): string => claimGloss(reading, tables);
   return term.fragment ? fragmentGloss(pos, term.fragment, write, tables, citeValues.get(term)) : citeGloss(pos, term.readings, write, citeValues.get(term));
 }

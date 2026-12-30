@@ -18,9 +18,10 @@ import { linkerEnglish } from "../parse/linkers.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { senseLabel } from "../parse/morph-gloss-labels.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
-import type { BodyCarry, CarryKind, Clause, LeftEdge, LexWord, ParseResult, Series, TurnWordMods, Unit } from "../parse/types.js";
+import type { AdjectivePackage, BodyCarry, CarryKind, Clause, LeftEdge, LexWord, OdoDependent, ParseResult, Series, TurnWordMods, Unit } from "../parse/types.js";
 import { reportMisplaced } from "./coverage.js";
 import { rowOf } from "./classes.js";
+import { readBy, readParts } from "./read-parts.js";
 import { rebuildReplies } from "./read-reply.js";
 import { replyReader } from "./reply-clause.js";
 import { carriedOf } from "./reply-record.js";
@@ -35,7 +36,7 @@ import { placeTones } from "./tones.js";
 import type { Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { denyThenNot, isDenyingLinker } from "./read-clauses.js";
 import { modifier, discourseTo, adjDetail, prevTo, shareEvents, topicDetails } from "./read-terms.js";
-import { readUnits, isActFrame } from "./read-units.js";
+import { gradeLink, readUnits, isActFrame } from "./read-units.js";
 /** The inventory job lookups the realizer goes back from a job with (src/interpret/inventory-jobs.ts). */
 export { hookJobGloss, joinRelationGloss } from "./inventory-jobs.js";
 
@@ -80,10 +81,16 @@ export function readIsland(clause: Clause, outer: Here, path = `i${firstAt(claus
   const reading = emptyReading(`${outer.reading.id}/${path}`, outer.utterance, outer.body, clause, outer.ctx);
   const clauseFrames = copyScope(reading, outer.ctx.scopes.get(clause), outer.ctx);
   const here: Here = { ...outer, reading };
-  for (const coord of titledPhrases(clause.units)) here.ctx.titled.add(coord);
-  readUnits(clause.units, here, clause);
-  alwaysNotAsNever(here, clauseFrames);
-  overTermDenials(reading, clauseFrames);
+  readParts(clause, {
+    units: (units) => {
+      for (const coord of titledPhrases(units)) here.ctx.titled.add(coord);
+      readUnits(units, here, clause);
+      alwaysNotAsNever(here, clauseFrames);
+      overTermDenials(reading, clauseFrames);
+    },
+    dependent: readBy("readDependent, from its stand-in's word"),
+    predicateAdj: readBy("itemTerm (read-terms.ts)"),
+  });
   return reading;
 }
 
@@ -207,7 +214,7 @@ function detailLists(reading: Reading): Detail[][] {
     f.inner?.forEach(frame);
   };
   const term = (t: Term | undefined): void => {
-    if (!t || seen.has(t) || t.kind === "clause" || t.kind === "quote") return;
+    if (!t || seen.has(t) || t.kind === "clause") return;
     seen.add(t);
     if (t.kind === "list") {
       t.members.forEach(term);
@@ -237,37 +244,52 @@ function earlierMembers(reading: Reading, ctx: Ctx): void {
   }
 }
 
+/** A dependent no stand-in names in a role: an `/h/` stand-in or `Odo` slot; kept as a detail with its reading. */
+function unnamedDependent(dependent: OdoDependent, clause: Clause, here: Here): void {
+  const { claim, links } = here.reading;
+  const detail: Detail = {
+    kind: "dependent",
+    construction: "slot:dependent",
+    key: "slot:dependent",
+    anchor: rowOf("slot:dependent").anchor,
+    words: [],
+    values: {},
+  };
+  readParts(dependent, {
+    clause: () => {
+      const reading = readDependent(clause, here)!;
+      detail.content = [reading];
+      links.push(valuedLink("standIn", "slot:dependent", [dependent.orodo], here.ctx.options.tables, { to: reading.id }));
+    },
+    orodo: (orodo) => {
+      detail.words = [orodo];
+      // A verb stand-in (`vaorn`, stand-in-roles.md#speech-act-verbs) is the verb, or the verb a hook hosts (`ul varn`),
+      // and the next clause is its content: the dependent nests on that verb's term, one place for the word.
+      const verb = [claim.verb, ...claim.details.map((d) => d.hosted)].map((t) => verbHeaded(t, orodo)).find((t) => t);
+      if (verb) verb.details.push(detail);
+      else claim.details.push(detail);
+    },
+  });
+}
+
 export function readClause(clause: Clause, utterance: number, body: number, id: ReadingId, ctx: Ctx): Reading {
   const reading = emptyReading(id, utterance, body, clause, ctx);
   const clauseFrames = copyScope(reading, ctx.scopes.get(clause), ctx);
   const here: Here = { ctx, reading, utterance, body };
-  for (const coord of titledPhrases(clause.units)) ctx.titled.add(coord);
-  readUnits(clause.units, here, clause);
-  alwaysNotAsNever(here, clauseFrames);
-  overTermDenials(reading, clauseFrames);
-  earlierMembers(reading, ctx);
-  stackedHinge(reading);
-  groundsBinders(reading);
-  if (clause.dependent && !ctx.dependents.has(clause.dependent.clause)) {
-    // A dependent no stand-in names in a role: an `/h/` stand-in or `Odo` slot; kept as a detail with its reading.
-    const dependent = readDependent(clause, here)!;
-    const detail: Detail = {
-      kind: "dependent",
-      construction: "slot:dependent",
-      key: "slot:dependent",
-      anchor: rowOf("slot:dependent").anchor,
-      words: [clause.dependent.orodo],
-      values: {},
-      content: [dependent],
-    };
-    // A verb stand-in (`vaorn`, stand-in-roles.md#speech-act-verbs) is the verb, or the verb a hook hosts (`ul varn`),
-    // and the next clause is its content: the dependent nests on that verb's term, one place for the word.
-    const { orodo } = clause.dependent;
-    const verb = [reading.claim.verb, ...reading.claim.details.map((d) => d.hosted)].map((t) => verbHeaded(t, orodo)).find((t) => t);
-    if (verb) verb.details.push(detail);
-    else reading.claim.details.push(detail);
-    reading.links.push(valuedLink("standIn", "slot:dependent", [clause.dependent.orodo], here.ctx.options.tables, { to: dependent.id }));
-  }
+  readParts(clause, {
+    units: (units) => {
+      for (const coord of titledPhrases(units)) ctx.titled.add(coord);
+      readUnits(units, here, clause);
+      alwaysNotAsNever(here, clauseFrames);
+      overTermDenials(reading, clauseFrames);
+      earlierMembers(reading, ctx);
+      stackedHinge(reading);
+      groundsBinders(reading);
+    },
+    // A dependent a stand-in names in a role was read there.
+    dependent: (dependent) => (ctx.dependents.has(dependent.clause) ? undefined : unnamedDependent(dependent, clause, here)),
+    predicateAdj: readBy("itemTerm (read-terms.ts)"),
+  });
   verbBeforePeriod(here);
   return reading;
 }
@@ -311,8 +333,9 @@ function edgeDetails(left: LeftEdge, here: Here, clause: Clause): void {
       const frame = here.reading.frames.find((f) => f.words[0] === word);
       if (!mod || !frame) return;
       const box = detailOf(wordKey(word), word, "frame", here.ctx.options.tables);
-      for (const w of mod.w ?? []) modifier(w, here, box);
-      const details = [...mod.glAdjs, ...mod.adjs].map((adj) => adjDetail(adj, here, clause));
+      const details: Detail[] = [];
+      const describe = (adjs: AdjectivePackage[]): void => void details.push(...adjs.map((adj) => adjDetail(adj, here, clause)));
+      readParts(mod, { w: (words) => words.forEach((w) => modifier(w, here, box)), glAdjs: describe, adjs: describe });
       frame.details = [...(frame.details ?? []), ...details, ...(box.details ?? [])];
       if (box.frames?.length) frame.inner = [...(frame.inner ?? []), ...box.frames];
     });
@@ -356,12 +379,32 @@ export function sakeActLink(reading: Reading, here: Here): void {
   }
 }
 
+/** The links of a turn's edge: its polar words, and one per opening hook, in text order (each covers the next, discourse-hooks.md#discourse-placements). */
 function edgeLinks(left: LeftEdge, here: Here): void {
-  for (const word of left.polars) here.reading.links.push(valuedLink("polar", "edge:polar", [word], here.ctx.options.tables, prevTo(here)));
-  // One link per opening hook, in text order; each covers the next (discourse-hooks.md#discourse-placements).
-  for (const hook of [left.hook, ...(left.moreHooks ?? [])]) {
-    if (hook) here.reading.links.push(valuedLink("discourse", "edge:hook", [hook], here.ctx.options.tables, discourseTo(hook, here)));
-  }
+  const { tables } = here.ctx.options;
+  const { links } = here.reading;
+  const details = readBy("edgeDetails, on the word's frame");
+  const act = readBy("the scope stage, as the act's frame");
+  const hooks: Link[] = [];
+  const open = (hook: LexWord): void => void hooks.push(valuedLink("discourse", "edge:hook", [hook], tables, discourseTo(hook, here)));
+  readParts(left, {
+    vocatives: details,
+    vocativeAdjs: details,
+    interjections: details,
+    interjectionMods: details,
+    leadForce: act,
+    force: act,
+    impliedForce: act,
+    polars: (words) => words.forEach((word) => links.push(valuedLink("polar", "edge:polar", [word], tables, prevTo(here)))),
+    hook: open,
+    moreHooks: (more) => more.forEach(open),
+    // One list for all the opening hooks: each word grades the first hook after it (`wur al wamezem er …`).
+    hookModifiers: (words) => {
+      const graded = (word: LexWord): Link | undefined => hooks.find((hook) => (hook.words[0]!.at ?? 0) > (word.at ?? 0));
+      for (const hook of hooks) gradeLink(hook, words.filter((word) => graded(word) === hook), here);
+    },
+  });
+  links.push(...hooks);
 }
 
 /**
@@ -436,13 +479,27 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       // The reply's own reading stays in its record (`Said`, reply-record.ts), so it gets what the turn's edge and its `/w/` words add.
       const asSaid: Here | undefined = whole && { ...here, reading: said };
       if (!body) copyScope(reading, ctx.bodiless.get(ui), ctx);
-      if (body?.wReply) readWReply(body.wReply, asSaid ?? here);
       edgeDetails(utterance.left, here, reading.source.clause);
       if (asSaid) edgeDetails(utterance.left, asSaid, said.source.clause);
       if (bi === 0) edgeLinks(utterance.left, here);
+      const opens: LexWord[] = [];
       // A join right after a linker or a topic word opens the sentence as one on its own does, so it links back too.
-      const opens = [body?.linker, body?.joinAfterLinker].filter((word): word is LexWord => !!word);
-      for (const word of opens) reading.links.push(linkerLink(word, here));
+      const opening = (word: LexWord): void => {
+        opens.push(word);
+        reading.links.push(linkerLink(word, here));
+      };
+      if (body) {
+        readParts(body, {
+          clause: readBy("readClause, above"),
+          wReply: (words) => readWReply(words, asSaid ?? here),
+          linker: opening,
+          joinAfterLinker: opening,
+          topicAdjs: readBy("topicDetails, for the topic word's link and its pronoun"),
+          topicMarker: (word) => reading.links.push(topicLink(word)),
+          fragment: readBy("the resolve stage, which says what a citation answers or greets"),
+          punct: readBy("the replies, which only an ended sentence is"),
+        });
+      }
       // A linker after a rest keeps the act of the sentence before (sentence-linkers.md#past-a-period): the force frame
       // this later sentence holds is that act's, said once, so it carries `values.carried` = `linker`.
       if (bi > 0 && body?.linker) for (const f of new Set([...reading.frames, ...said.frames])) if (f.key === "edge:force") f.values["carried"] = "linker";
@@ -450,7 +507,6 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       const denies = opens.find(isDenyingLinker);
       if (denies) denyThenNot(reading, denies, here, true);
       if (asSaid && denies) denyThenNot(said, denies, asSaid, true);
-      if (body?.topicMarker) reading.links.push(topicLink(body.topicMarker));
       sakeActLink(reading, here);
       if (!firstOf.has(ui)) firstOf.set(ui, reading);
       out.push(reading);
@@ -832,6 +888,8 @@ export function allReadings(readings: Reading[]): Reading[] {
     frame.content?.forEach(visit);
     visitTerm(frame.hosted);
     frame.inner?.forEach(visitFrame);
+    // An aside right before the frame's word is its detail (read-units.ts `frameDetails`).
+    frame.details?.forEach(visitDetail);
   };
   const visit = (reading: Reading): void => {
     if (seen.has(reading)) return;
@@ -841,6 +899,8 @@ export function allReadings(readings: Reading[]): Reading[] {
     const claim = reading.claim;
     [claim.verb, ...Object.values(claim.roles), ...claim.predicate, claim.clauses].forEach(visitTerm);
     claim.details.forEach(visitDetail);
+    // What stands on a hook that is a link is the link's detail.
+    for (const link of reading.links) link.details?.forEach(visitDetail);
   };
   readings.forEach(visit);
   return out;

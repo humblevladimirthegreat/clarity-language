@@ -5,7 +5,7 @@
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isNounFirstMention, qualityCan, type MeaningDetail, type MeaningLink, type MeaningReading, type MeaningTerm } from "./meaning.js";
-import { adverb, degreeLeaf, landmarkOf, marked, ownFrames, predicateTerm, restrictorOnHook, roleTerm, toneMark, verbTerm } from "./terms.js";
+import { adverb, degreeLeaf, landmarkOf, marked, ownFrames, predicateTerm, restrictorOnHook, roleTerm, toneMark, unit, verbTerm } from "./terms.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { placeDetails, type DetailWriters } from "./details.js";
 import type { ListStyle } from "./lists.js";
@@ -168,25 +168,36 @@ function linkRealizers(): Readonly<Partial<Record<LinkKind, LinkRealizer>>> {
   return (linkTable ??= tableOf(LINK_ENTRIES));
 }
 
+/** The `/w/` words right before a hook or an asked `har`, as its details and frames hold them: degree words, then restrictors. */
+const graders = (on: Pick<MeaningDetail, "key" | "details" | "frames">, tables: ClassifyTables): string[] => [
+  ...(on.details ?? []).map((d) => degreeLeaf(d, on.key, tables)),
+  ...ownFrames(on.frames).map((f) => restrictorOnHook(f, tables)),
+];
+
+/** The links that are a hook, whose details and frames are the `/w/` words right before it (in-clause-hooks.md#hook-w). */
+const HOOK_LINKS: ReadonlySet<LinkKind> = new Set(["discourse", "hookResume"]);
+
 /**
  * One link by its kind's realizer, a tone mark on its word written in front of that word (tone-marks.md#showing-your-tone:
- * `!!y-sure`). False when the kind has no rule; a toned link that writes no one word is a gap.
+ * `!!y-sure`), and the `/w/` words that grade a hook before it (`[w-very | additionally]`). False when the kind has no
+ * rule; a link with either that writes no one word is a gap.
  */
 function writeLink(link: MeaningLink, words: Parameters<LinkRealizer>[1], tables: ClassifyTables): boolean {
   const realize = linkRealizers()[link.kind];
   if (!realize) return false;
-  if (!link.frames?.length) return realize(link, words, tables);
+  const grades = HOOK_LINKS.has(link.kind) ? { details: link.details ?? [], frames: ownFrames(link.frames) } : { details: [], frames: [] };
+  if (!link.frames?.length && !grades.details.length) return realize(link, words, tables);
   const lists = Object.values(words);
   const before = lists.map((list) => list.length);
   if (!realize(link, words, tables)) return false;
   attempt(
     link.key,
     () => {
-      if (ownFrames(link.frames).length) throw noRule(`a ${link.kind} link with a frame that is no tone mark`);
+      if (ownFrames(link.frames).length > grades.frames.length) throw noRule(`a ${link.kind} link with a frame that is no tone mark`);
       const grown = lists.filter((list, at) => list.length !== before[at]);
       const list = grown[0];
-      if (grown.length !== 1 || !list || list.length !== before[lists.indexOf(list)]! + 1) throw noRule(`a tone mark on a ${link.kind} link that writes no one word`);
-      list[list.length - 1] = marked(link.frames, list[list.length - 1]!);
+      if (grown.length !== 1 || !list || list.length !== before[lists.indexOf(list)]! + 1) throw noRule(`a tone mark or a \`/w/\` word on a ${link.kind} link that writes no one word`);
+      list[list.length - 1] = unit([...graders({ key: link.key, ...grades }, tables), marked(link.frames, list[list.length - 1]!)]);
     },
     undefined,
   );
@@ -294,7 +305,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     detail.hosted?.kind === "blank" || detail.values["ask"] === "fillAsk" || askedNumber(detail) || !!detail.details?.some((degree) => degree.hosted?.kind === "blank");
   // The *when?* blank (`yel har zahelan vowurol`, fill-ask-jobs.md#when) sits in the occasion place as a blank `/h/` word.
   const adverbOrBlank = (detail: MeaningDetail): string =>
-    detail.key === "unit:adverb" && detail.hosted?.kind === "blank" ? blankTerm(detail.hosted, ROLE.adverb, tables) : askedNumber(detail) ? askedHNumberLeaf(detail) : adverb(detail, tables);
+    detail.key === "unit:adverb" && detail.hosted?.kind === "blank" ? unit([...graders(detail, tables), blankTerm(detail.hosted, ROLE.adverb, tables)]) : askedNumber(detail) ? askedHNumberLeaf(detail) : adverb(detail, tables);
   const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, adverbOrBlank, writers);
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   // A forecast channel writes its grounds clause after its offset (grounds-offset.ts).

@@ -17,7 +17,7 @@ import { isGenitiveHookWord } from "./hook-jobs.js";
 import { closedDerived } from "../closed-roots.js";
 import { pronounRoot } from "./pronoun-parts.js";
 import { isAsOfOverlay, isStandIn, type ClassifyTables } from "./classify.js";
-import { clauseScopes, hingeSense, hostedListJoin, hostedShared, isAside, isBareEdge, turnEnded } from "./scope.js";
+import { clauseScopes, hingeSense, hostedShared, hostedSharedJoin, isAside, isBareEdge, turnEnded } from "./scope.js";
 import { carriedFrames } from "./carry.js";
 import { crosses } from "./boundaries.js";
 import { type EndEvent, endsAt, type SlotId, SLOT_IDS, slotEnd, slotRow } from "./discourse-slots.js";
@@ -993,10 +993,10 @@ export function resolveVisitor(ctx: Ctx): Visitor {
         ctx.shared.push({ join: node.join, role: classifySharedRole(node.join, node.item, ctx.inventory), shared: node.item });
       }
       // A list a hinge or a relation hosts (`herom blual gazurom`) reads as it does in a role, so the count and the plain
-      // adjectives after its join are its shared words, read by its series as a role phrase's are (`hostedShared`, scope.ts).
+      // adjectives after its join are its shared words, read by its series as a role phrase's are (`hostedSharedJoin`, scope.ts).
       if (node.kind === "hUnit" || node.kind === "adjectivePackage") {
         const hosted = node.kind === "hUnit" ? node.unit.hosted : node.pkg.hosted;
-        const join = hostedListJoin(hosted);
+        const join = hostedSharedJoin(hosted);
         if (hosted && join) for (const item of hostedShared(hosted)) ctx.shared.push({ join, role: classifySharedRole(join, item, ctx.inventory), shared: item });
       }
       if (node.kind === "utterance") {
