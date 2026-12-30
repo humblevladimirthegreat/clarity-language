@@ -8332,7 +8332,7 @@
     "tracked": true
   },
   "src/interpret/translate-answers.test.ts": {
-    "hash": "5f54eeefd5a5",
+    "hash": "22254088d4ff",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

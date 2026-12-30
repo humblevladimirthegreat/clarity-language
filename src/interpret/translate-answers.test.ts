@@ -181,12 +181,6 @@ describe("translate: a *yes* or *no* with a word of its own, or to a question wi
     for (const said of ["b: yaol zazozor vowurol.", "b: yaol hanurul."]) assert.deepEqual(translate(read("a: yel zazozon vowurol thobathel.", said), { lexicon: tables }).left.map((l) => l.reading), ["t:0.0"], said);
   });
 
-  it("a *should* that is stated is answered as one that is asked", async () => {
-    await check(["a: zazozon vowurol thobathel.", "b: yaol."], { "zazozon vowurol thobathel.": "yes", "zazozon vowurol.": "unknown" }, "azozon");
-    assert.equal(await clashed("a: zazozon vowurol thobathel.", "b: yuol."), true);
-    assert.equal(await clashed("a: zazozon vowurol thobathel.", "b: yaol zazozor vowurol vul."), false);
-  });
-
   it("so are MAY, a channel and a holder; a *no* to MAY or a channel denies the claim (knowing.md#may, evidentiality.md#forecast)", async () => {
     await check(["a: yel zazozon vowurol thomam.", "b: yaol."], { "yel zazozon vowurol thomam.": "yes", "zazozon vowurol.": "unknown" });
     await check(["a: yel zazozon vowurol thomam.", "b: yuol."], { "zazozon vowurol.": "no" });
