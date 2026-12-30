@@ -97,3 +97,15 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run verify -- --changed`
 
 **Audit:** moved to review: its `areas` name `engine` and `tooling` and leave out `language`, which owns `src/forms/` and `docs/meta/procedures/retie.md`: the story takes the guesses of `LiteralReader` out of `src/forms/retie-source.ts` and changes what the retie respells, a major change by `backlog.md#areas`. Its kind rules and its effort hold.
+
+## Open decisions
+
+1. **What the count of review lines measures.** The Done item asks that a dry run of the trade of `concrete` and `named` list fewer than the 2,817 lines of 2026-12-26. Tests hold 169 of today's 4,059 lines, so marks in tests leave at least 3,890. The count grew with the records under `docs/backlog/` and `docs/plans/`, which hold 3,043 lines (2,094 then).
+   - (a) Count the lines in tests alone: fewer than the 104 of 2026-12-26 (169 today). The records' lines stay in the list.
+   - (b) Keep the number, and have the retie leave out finished stories, ideas and run state. The list falls to about 1,130 lines, and those records keep the spelling of their day. It goes against `retie.md#skipped`, which says that proposals and plans are retied.
+   - (c) Drop the item.
+
+   **Class:** blocking, Scope.
+   **Recommendation (medium):** (a). It measures what this story changes, and a trade's reader gets no unmarked guess from a test. (b) makes the list shorter for that reader too, but an idea or a run state read after a trade would then teach spellings that no longer exist, so it deserves a story of its own.
+
+   **User decision (2026-12-30):** (a). It measures what this story changes, and a trade's reader gets no unmarked guess from a test. (b) makes the list shorter for that reader too, but an idea or a run state read after a trade would then teach spellings that no longer exist, so it deserves a story of its own.
