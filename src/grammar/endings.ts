@@ -567,7 +567,7 @@ export const grammar = {
     },
     {
       // The same rule where the letters give no word: `-rl` / `-rm` on a role pointer, a say word, a free hook or a
-      // hooked join, whose rules in the word grammar end in one letter. On a number's root it is `numeric.ending`.
+      // hooked join, whose rules in the word grammar end in one letter. On a number's root it is `numeric.twoEndings`.
       id: "reserved.pinnedLetters",
       shape: "word",
       noWord: true,

@@ -543,6 +543,11 @@ export type FailurePattern = {
   /** The tokens right before the failed token, in text order, the last one nearest it. */
   before?: FailureToken[];
   /**
+   * The parse may stop on a word that describes the one `at` names (`yel welazem yemem`): the pattern passes over a run
+   * of these types from the failed token on, and reads `at` on the token after it. `before` still counts from the failed token.
+   */
+  past?: string[];
+  /**
    * The island braces over the whole stream, apart from where the parse stopped, as the first brace fault in text
    * order: `below`, a `}` with no `{` open; `open`, a sentence end or the text's end with a `{` still open.
    */

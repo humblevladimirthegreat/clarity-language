@@ -253,6 +253,7 @@ export function failureString(f: FailurePattern): string {
   const token = (t: FailureToken) => `${t.not ? "!" : ""}${t.tokens?.join("|") ?? "any"}${t.many ? "…" : ""}`;
   const parts: string[] = [];
   if (f.at) parts.push(`at ${f.at.join("|")}`);
+  if (f.past) parts.push(`past ${f.past.join("|")}`);
   if (f.before?.length) parts.push(`after ${f.before.map(token).join(", ")}`);
   if (f.depth) parts.push(`depth ${f.depth}`);
   return parts.join(" ");

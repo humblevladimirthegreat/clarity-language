@@ -697,7 +697,7 @@ const TOKEN_NAMES: readonly string[] = allTokens.map((token) => token.name);
  * failed token, the tokens before it, or the brace depth, and the depth stands alone, since it reads the whole stream.
  */
 function checkFailure(row: ConstructionRow, field: (message: string) => void): void {
-  const { at, before, depth } = row.onFailure!;
+  const { at, before, past, depth } = row.onFailure!;
   const names = (what: string, list: readonly string[] | undefined) => {
     if (list?.length === 0) field(`onFailure ${what} names no token; omit it`);
     for (const name of list ?? []) if (!TOKEN_NAMES.includes(name)) field(`onFailure ${what} token ${name} is not a token type (tokens.ts)`);
@@ -706,6 +706,8 @@ function checkFailure(row: ConstructionRow, field: (message: string) => void): v
   if (depth !== undefined && (at !== undefined || before !== undefined)) field("onFailure depth reads the whole stream: no at or before beside it");
   if (depth !== undefined && depth !== "below" && depth !== "open") field(`onFailure depth ${depth} is not below or open`);
   names("at", at);
+  names("past", past);
+  if (past !== undefined && at === undefined) field("onFailure past leads to the token at names: it needs an at");
   if (before?.length === 0) field("onFailure before names no token; omit it");
   (before ?? []).forEach((token, i) => names(`before ${i + 1}`, token.tokens));
   if (!row.rejection) field("onFailure goes on a row with a rejection: the reader raises it");

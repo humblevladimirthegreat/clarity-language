@@ -62,20 +62,44 @@ export function enforcePointer(bind: AnaphorBind, tables: ClassifyTables, anapho
   // No `a` pointer on `g` or `w`: the rows `pointerOtherState` and `pointerOtherExtent` (roles/parts.ts).
   enforceWordRow("pointerOtherState", word, tables, bind);
   enforceWordRow("pointerOtherExtent", word, tables, bind);
-  if (bind.noKind) throw new ConstructionError("pointerNewSpecial", word.raw);
   enforceBindRow("pointerUnbound", bind, tables);
-  if (word.ending === ENDING.concrete && bind.antecedent && namesTalkRole(bind.antecedent, anaphors)) throw new ConstructionError("pointerNewSpecial", word.raw);
+  if (word.ending === ENDING.concrete && namesNoKind(bind, anaphors)) throw new ConstructionError("pointerNewSpecial", word.raw);
+}
+
+/** Whether what a pointer reaches, through whatever says it again, is a lone *something* or a role in the talk: neither is a kind to copy. */
+function namesNoKind(bind: AnaphorBind, anaphors: readonly AnaphorBind[]): boolean {
+  if (!bind.antecedent) return false;
+  return bind.unnamed || bindingsBehind(bind.antecedent, anaphors).some((earlier) => earlier.unnamed) || namedBy(bind.antecedent, anaphors).some(namesTalkRole);
 }
 
 /**
- * Whether a word names a role in the talk and no kind: a special pronoun, soft *we*, a resume of one, or the generic pronoun. A
- * common noun on such a pronoun's root (`duwel` *a microphone*) is a kind like any other, and so is a resume of it.
+ * The bindings between a word and the one that first named what it stands for, nearest first. A resume, a pointer, a tag
+ * and a topic pronoun stand for what their antecedent does; a new one (`-l`), a share (`-m`), a part that no word fills
+ * and a name's associates do not.
  */
-function namesTalkRole(word: LexWord, anaphors: readonly AnaphorBind[]): boolean {
+function bindingsBehind(word: LexWord, anaphors: readonly AnaphorBind[]): AnaphorBind[] {
+  if (word.ending === ENDING.concrete || word.ending === ENDING.abstract) return [];
+  const bind = anaphors.find((one) => one.pronoun === word);
+  if (!bind?.antecedent || bind.antecedent === word || bind.namesPart || bind.kind === "group") return [];
+  return [bind, ...antecedentsOf(bind).flatMap((said) => bindingsBehind(said, anaphors))];
+}
+
+/** The word or words that first named what a word stands for ({@link bindingsBehind}): the word itself where it points back to none. */
+export function namedBy(word: LexWord, anaphors: readonly AnaphorBind[]): LexWord[] {
+  const [bind] = bindingsBehind(word, anaphors);
+  return bind ? antecedentsOf(bind).flatMap((said) => namedBy(said, anaphors)) : [word];
+}
+
+/** What a binding points at: both of a tag pair's, else its one antecedent. */
+const antecedentsOf = (bind: AnaphorBind): LexWord[] => bind.antecedents ?? (bind.antecedent ? [bind.antecedent] : []);
+
+/**
+ * Whether a word names a role in the talk and no kind: a special pronoun, soft *we*, or the generic pronoun. A common
+ * noun on such a pronoun's root (`duwel` *a microphone*) is a kind like any other.
+ */
+function namesTalkRole(word: LexWord): boolean {
   if (isGenericPronoun(word) || isSoftWe(word)) return true;
   if (word.family.kind !== "content" || !word.family.roots.some((root) => rolePronounRoots().has(root))) return false;
-  if (word.ending === ENDING.concrete || word.ending === ENDING.abstract) return false;
-  const said = word.ending === ENDING.resume ? anaphors.find((bind) => bind.pronoun === word)?.antecedent : undefined;
-  return !said || said === word || namesTalkRole(said, anaphors);
+  return word.ending !== ENDING.concrete && word.ending !== ENDING.abstract;
 }
 

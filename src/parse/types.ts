@@ -665,8 +665,8 @@ export type AnaphorBind = {
   pointerVowel?: PointerVowel;
   /** A self pointer (`o`) that would name its own slot (`zwuzor` in `/z/`): never a sentence. */
   ownSlot?: true;
-  /** A new-one pointer (`-l`) that reaches a lone *something* (`zar`), which names no kind to copy: never a sentence (pronouns.md#a-new-one). */
-  noKind?: true;
+  /** A role pointer whose antecedent is a lone *something* (`zar`), which names no kind: a new one (`-l`) can't copy it (pronouns.md#a-new-one). */
+  unnamed?: true;
   /** A tag assigned after a `zual` / `zuam` / `zul` fence: bound, naming each member in turn (universals-domains.md#bound-tags). */
   each?: true;
   /** A recall of a tag that expired with a bound reach and has no earlier holder: never a sentence (universals-domains.md#bound-tags). */

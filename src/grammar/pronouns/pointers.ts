@@ -492,8 +492,8 @@ export const grammar = {
         { anchor: "pronouns.md#a-new-one", saidBy: "pointer.new#vowels-and-every" },
       ],
       accept: [],
-      // A lone `zar`: `bindPointer` (resolve-pointers.ts) marks the binding `noKind`.
-      reject: ["zuwen vowurol. zwuzel veruvol.", "zeyen vowurol. zwuzel veruvol.", "zar vowurol. zwuzel vezuvel.", "zazozon dar vayebel. zalazun dwudel vayebel."],
+      // A lone `zar`: `pinPointer` (resolve-pointers.ts) marks the binding `unnamed`. A word that says either again counts as it does.
+      reject: ["zuwen vowurol. zwuzel veruvol.", "zeyen vowurol. zwuzel veruvol.", "zar vowurol. zwuzel vezuvel.", "zar vowurol. zwuzer vezuvel. zwuzel vehohel.", "zuwen vowurol. zwuzer vezuvel. zwuzel vehohel.", "zazozon dar vayebel. zalazun dwudel vayebel."],
     },
     {
       id: "reserved.pointerShareSelf",

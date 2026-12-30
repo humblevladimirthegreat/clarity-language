@@ -703,6 +703,7 @@ describe("grammar row fields", () => {
     assert.deepEqual(failing({ at: ["Wobble"] }), ["onFailure at token Wobble is not a token type (tokens.ts)"]);
     assert.deepEqual(failing({ depth: "open", at: ["Period"] }), ["onFailure depth reads the whole stream: no at or before beside it"]);
     assert.deepEqual(failing({ before: [] }), ["onFailure before names no token; omit it"]);
+    assert.deepEqual(failing({ past: ["W"], before: [{}] }), ["onFailure past leads to the token at names: it needs an at"]);
     assert.deepEqual(failing({ at: ["Period"] }, { predicate: "diagnoseParseError" }), ["onFailure goes on a row with no predicate: the reader reads the pattern, not the code"]);
   });
 

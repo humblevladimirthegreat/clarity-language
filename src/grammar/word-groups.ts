@@ -164,7 +164,7 @@ export const WORD_GROUPS = {
   // Roots joined by `x`, with no number body, part consonant or `th`, and none on `-ln`, which calls for one bearer of a name.
   compound: { phrases: ["compound", "compounds", "`x` compound", "`x` compounds"], places: ["subject", "object", "extraNoun", "hosted", "verb", "adjective", "joiner", "bare"], pick: { family: ["x"], reading: ["ordinary"], stanceVowel: 0, notEndings: ["nameInstance"] }, except: [{ seam: "th" }, { body: {} }, { part: ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "stance", "nextDescriber", "act", "joiner"] }] },
   // What may follow a number body and its `x`, such as `ezuyol` in `zragexezuyol`: a content root and one ending. It leaves out a
-  // pinned resume (`-rl`, `-rm`), an ending that no numeric prefix takes (`numeric.ending`).
+  // pinned resume (`-rl`, `-rm`), an ending that no numeric prefix takes (`numeric.twoEndings`).
   numericStem: { phrases: ["stem of a numeric prefix", "stems of a numeric prefix"], places: ["bare"], pick: { family: ["content"], reading: ["ordinary"], notSet: "closed.pronoun", notEndings: ["nameInstance"], pinned: false } },
   nameInstance: { phrases: ["`-ln` word", "`-ln` words"], places: ["subject", "object", "extraNoun", "hosted", "joiner", "act", "bare"], pick: { family: ["content", "x"], reading: ["ordinary"], endings: ["nameInstance"] } },
   // Any that is well formed on its own; most need someone an earlier sentence names, so a claim's frame names one first.

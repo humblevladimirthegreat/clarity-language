@@ -15,9 +15,10 @@ import { rolePronounRoots, isTopicPronoun, isGenericPronoun, isQuantifierFence }
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
+import { namedBy } from "./enforce-binding.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { hasVowel } from "../forms/vowel-parts.js";
-import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ParseResult, Series, TurnWordMods, Unit } from "./types.js";
+import type { AnaphorBind, Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ParseResult, Series, TurnWordMods, Unit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense, hostedListJoin, hostedShared, isAside, isAskingAct, restrictorOccasions, unitBefore } from "./scope.js";
 import { unitWord } from "./slot-match.js";
@@ -297,18 +298,19 @@ export function enforceSayHost(unit: HUnit): void {
 /**
  * `v` on **-m**, bare or with `bluwen` after it, is the speaker saying so, so a statement has no reading for it when the
  * speaker has a part in the act: the speaker's say over their own act is that part (`hwazem`). Under a question it asks
- * the listener (*May I sit?*).
+ * the listener (*May I sit?*). A word that says the speaker again (`zuwer`, `zwuzer` after `zuwen`) counts as `zuwen` does.
  */
 export function enforceSaySpeaker(result: ParseResult): void {
+  const anaphors = result.resolve?.anaphors ?? [];
   for (const utterance of result.utterances) {
     if (isAskingAct(actWord(utterance.left))) continue;
     for (const { clause } of utterance.bodies) {
-      if (!clause.units.some(isSpeakerParticipant)) continue;
+      if (!clause.units.some((unit) => isSpeakerParticipant(unit, anaphors))) continue;
       for (const unit of clause.units) {
         if (unit.kind !== ROLE.adverb) continue;
         const { word, hosted } = unit.unit;
         // *We* in `bluwenx` or `blayan` names someone else beside the speaker, so only `bluwen` alone is the speaker's own say.
-        if (hosted && !(namesSpeaker(hosted.bound) && !hosted.bound.plural)) continue;
+        if (hosted && !(!hosted.bound.plural && namedBy(hosted.bound, anaphors).every((named) => namesSpeaker(named) && !named.plural))) continue;
         if (word.family.kind === "say" && word.family.part === ROLE.verb && word.ending === ENDING.abstract) {
           throw new ConstructionError("saySpeaker", hosted ? `${word.raw} ${hosted.bound.raw}` : word.raw);
         }
@@ -331,9 +333,10 @@ function namesYouAndMe(word: LexWord): boolean {
  * A `/z/` `/d/` `/b/` phrase that gives the speaker a part in the act. A `bl-` phrase is a hook's extra noun, such as an
  * owner (`dodozel om bluwen`), and no part of it.
  */
-function isSpeakerParticipant(unit: Unit): boolean {
+function isSpeakerParticipant(unit: Unit, anaphors: readonly AnaphorBind[]): boolean {
   if (unit.kind !== "np") return false;
-  return unit.coord.parts.some((part) => part.items.some((item) => item.kind === "package" && !item.package.head.bl && (namesSpeaker(item.package.head) || namesYouAndMe(item.package.head))));
+  const heads = unit.coord.parts.flatMap((part) => part.items.flatMap((item) => (item.kind === "package" && !item.package.head.bl ? [item.package.head] : [])));
+  return heads.some((head) => namedBy(head, anaphors).some((named) => namesSpeaker(named) || namesYouAndMe(named)));
 }
 
 /**
