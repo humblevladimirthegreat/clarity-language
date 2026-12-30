@@ -154,7 +154,8 @@ export const grammar = {
     {
       // A bare `v` say word on `-m` in a statement whose speaker is a participant. No slot field says *the say family's
       // `v` part*, and no scope or position says *a statement with the speaker in the clause*, so the rule stays code
-      // (enforceSaySpeaker, src/parse/enforce-structure.ts). Under ask (`yem`) the say word asks the listener.
+      // (enforceSaySpeaker, src/parse/enforce-structure.ts). Under ask (`yem`) the say word asks the listener. A word that
+      // says the speaker again (`zuwer`, `zwuzer`) is the speaker (`namedBy`, src/parse/enforce-binding.ts).
       id: "saySpeaker",
       shape: "predicate",
       rejection: "saySpeaker",
@@ -177,7 +178,7 @@ export const grammar = {
         { anchor: "permission-consent.md#permission", says: "Ask permission under ask, where the speaker may be in the clause: `yem zuwen vehohel hwuvam.`; grant with `yael`.", name: "ask-permission-under" },
       ],
       accept: [{ text: "zazozon vowurol hwuvam.", teach: true }, { text: "zuwen vowurol hwuzom.", teach: true }, { text: "zuwen vowurol hwuvol.", teach: true }, { text: "yem zuwen vehohel hwuvam.", teach: true }, "zuwen vowurol hwuvom blalazun.", "zuwen vowurol hwuvor.", { text: "zazozon dodozel om bluwen vayebel hwuvam.", teach: true }, "zazozon vowurol hwuvam bluwen."],
-      reject: ["zuwen vowurol hwuvam.", "zuwen vowurol hwuvam bluwen.", "zazozon vezuyol buwen hwuvam."],
+      reject: ["zuwen vowurol hwuvam.", "zuwen vowurol hwuvam bluwen.", "zazozon vezuyol buwen hwuvam.", "zuwen vezuvel. zuwer vowurol hwuvam.", "zuwen vezuvel. zwuzer vowurol hwuvam."],
     },
     {
       // A `bl-` word after a participant's say (`z`, `d`, `b`) without pair reach `e`. No slot field says *the say

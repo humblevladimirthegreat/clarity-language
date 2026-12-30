@@ -43,11 +43,17 @@ export type HostedTerms = ReadonlyMap<MeaningTerm, ClaimRole | "landmark">;
  * (joins.md#new-member-in-a-statement): the claim's details; each role's noun or list; the verb, predicate and
  * clause-join terms; each stance list; then the frames. From each it goes on to the details of what a detail hosts, in
  * turn, so a hook is found wherever it hangs. It visits a term once, so the first place that hosts a term is the one
- * that counts, and a frame that hosts a role's own term is no place. A binder frame writes no word of its own, so it
- * hosts nothing here.
+ * that counts, and a frame that hosts a role's own term is no place. A binder frame writes no word of its own, nor does
+ * a cite's `quote` frame, so neither hosts anything here.
  */
 export function hostedTerms(view: MeaningReading): HostedTerms {
+  return placedTerms(view).hosted;
+}
+
+/** {@link hostedTerms}'s walk: the hosted terms, and each cite a word of the reading writes, a list's item among them. */
+export function placedTerms(view: MeaningReading): { hosted: HostedTerms; cites: ReadonlySet<MeaningTerm> } {
   const out = new Map<MeaningTerm, ClaimRole | "landmark">();
+  const cites = new Set<MeaningTerm>();
   const seen = new Set<MeaningTerm>();
   const host = (term: MeaningTerm | undefined, by: ClaimRole | "landmark"): void => {
     if (!term || seen.has(term)) return;
@@ -60,7 +66,9 @@ export function hostedTerms(view: MeaningReading): HostedTerms {
     if (term.kind === "list") {
       for (const detail of [...(term.sharedDetails ?? []), ...term.parts.flatMap((part) => [...(part.shared ?? []), ...(part.details ?? [])]), ...(term.bound ? [term.bound] : [])]) detailOf(detail, by);
       for (const member of term.members) walk(member, by);
-    } else if (term.kind !== "quote") {
+    } else if (term.kind === "quote") {
+      cites.add(term);
+    } else {
       for (const detail of term.details ?? []) detailOf(detail, by);
     }
     if (term.kind !== "clause") for (const frame of term.frames ?? []) frameOf(frame, by);
@@ -71,7 +79,7 @@ export function hostedTerms(view: MeaningReading): HostedTerms {
     for (const frame of detail.frames ?? []) frameOf(frame, by);
   };
   const frameOf = (frame: MeaningFrame, by: ClaimRole | "landmark"): void => {
-    if (frame.family === "binder") return;
+    if (frame.family === "binder" || frame.family === "quote") return;
     host(frame.hosted, by);
     host(frame.party, by);
     for (const detail of frame.details ?? []) detailOf(detail, by);
@@ -83,7 +91,7 @@ export function hostedTerms(view: MeaningReading): HostedTerms {
   for (const term of [claim.verb, ...claim.predicate, claim.clauses]) walk(term, "landmark");
   for (const list of view.stanceLists ?? []) for (const detail of list.details ?? []) detailOf(detail, "landmark");
   for (const frame of view.frames) frameOf(frame, "landmark");
-  return out;
+  return { hosted: out, cites };
 }
 
 /** The thing a new-member frame hosts when another word hosts it (a hook's landmark), not a role's own noun. */

@@ -9,7 +9,7 @@ import { VOWEL } from "../grammar/jobs.generated.js";
 import { isClear } from "./owed.js";
 import { needsOf, played } from "./look-ahead.js";
 import { isMet, opposed, takesWord, wantedKey, type Ground, type Wanted } from "./relevance.js";
-import { MOST_CALLS, search, type Searched, type SearchAsking, type Unmet } from "./search.js";
+import { MOST_CALLS, search, searching, type Searched, type SearchAsking, type Unmet } from "./search.js";
 import { clausesOf, learned, stateKey, truthOf, waysIn, type Clause, type Fact, type TrialCopy } from "./trial-copy.js";
 
 /** Steps to try, and those to take instead when the application refuses one of them: their first may be refused, the rest can't be. */
@@ -520,22 +520,26 @@ const idsOf = (ways: readonly (readonly Ground[])[]): string => ways.map((way) =
 export async function searchForked(asking: UnknownAsking): Promise<Found> {
   const limit = asking.limit ?? MOST_CALLS;
   const forks = new Forks(asking);
+  const upTo = searching(asking);
   let tried = "";
   // To know that no sure way is as long as the limit takes trying them all, so a short plan that deals with what isn't known is looked for first.
   if (!asking.copy.closed || [...asking.copy.facts.values()].some((of) => [...of.values()].some((f) => f.so === "unknown")))
     for (let calls = 1; calls < limit; calls++) {
-      let short = await search({ ...asking, limit: calls });
+      let short = await upTo(calls);
       const most = short.kind === "untold" && short.ways.length ? Math.min(limit, short.ways[0]!.length + MOST_MORE) : calls;
-      if (most > calls) short = await search({ ...asking, limit: most });
-      if (short.kind === "plans") return short;
+      if (most > calls) short = await upTo(most);
+      if (short.kind === "plans") return short.whole();
       if (short.kind === "none" && short.within === undefined) break;
       if (short.kind !== "untold") continue;
       const [best] = await forks.over(asking.copy, short.ways, limit, MOST_FORKS);
-      if (best) return forkedAs(best, short.unmet, short);
+      if (best) {
+        const whole = await short.whole();
+        return forkedAs(best, whole.unmet, whole);
+      }
       tried = idsOf(short.ways);
       break;
     }
-  const found = await search(asking);
+  const found = await (await upTo(limit)).whole();
   const { looked, turned, states, outdone, leftOut } = found;
   let best: Forked | undefined;
   let unmet: Unmet[] = [];

@@ -8,7 +8,7 @@ import { isNounFirstMention, qualityCan, type MeaningDetail, type MeaningLink, t
 import { adverb, degreeLeaf, landmarkOf, marked, ownFrames, predicateTerm, restrictorOnHook, roleTerm, toneMark, unit, verbTerm } from "./terms.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { placeDetails, type DetailWriters } from "./details.js";
-import type { ListStyle } from "./lists.js";
+import { hostedStyle, type ListStyle } from "./lists.js";
 import { assignedTags } from "./tags.js";
 import { actOrder, isActKey, isStatementAct } from "./acts.js";
 import { holderHosts, placeStanceWords, stanceListGloss } from "./frames-stance.js";
@@ -205,7 +205,7 @@ function writeLink(link: MeaningLink, words: Parameters<LinkRealizer>[1], tables
 }
 
 /** Opening and closing words from the links: discourse and point-back hooks, polar words, tags and *respectively*. */
-function linkWords(view: MeaningReading, tables: ClassifyTables, style: ListStyle): LinkWords {
+function linkWords(view: MeaningReading, tables: ClassifyTables, named: ReturnType<typeof assignedTags>, style: ListStyle): LinkWords {
   // Each link kind's entry (link-*.ts) writes its words into these, or writes none when reading the realized sentence
   // makes the link again.
   const front: string[] = [];
@@ -213,8 +213,8 @@ function linkWords(view: MeaningReading, tables: ClassifyTables, style: ListStyl
   const polar: string[] = [];
   const linkers: string[] = [];
   // An assigning tag is its word right after the term it names (tag-pronouns.md#naming-with-a-tag).
-  const { tags, rest } = assignedTags(view.links);
-  if (tags.size) style = { ...style, tags };
+  // {@link claimLayout} puts them in the style, before any word that hosts a term is written.
+  const { tags, rest } = named;
   const words = { front, resumes, polar, linkers };
   const links = rest.filter((link) => !writeLink(link, words, tables));
   for (const link of links) skip(link.key, noRule(`a ${link.kind} link`));
@@ -280,17 +280,27 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const rank = ranks(view, framed);
   const inFrameOrder = roles.filter((r) => rank.has(r)).sort((a, b) => rank.get(a)! - rank.get(b)!);
   const placed = roles.map((r) => (rank.has(r) ? inFrameOrder.shift()! : r));
+  // A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs) keeps it for after the body, the
+  // claim's own verb or the one an in-clause hook puts beside it (`zalazun vehohel ul varn zazozon vowurol.`).
+  let holdsSentence = false;
+  const verbWords = (term: MeaningTerm): string => {
+    const kept = standIns.trailing.length;
+    const words = standIns.verb(term, tables);
+    holdsSentence ||= standIns.trailing.length > kept;
+    return words ?? verbTerm(term, tables, style);
+  };
+  const hosted = hostedStyle(style);
   const writers: DetailWriters = {
     phrase: (term, part, ending) => {
       const standIn = standIns.phrase(term, part);
       if (standIn !== undefined) return standIn;
       if (part === ROLE.subject || part === ROLE.object || part === ROLE.extraNoun) return roleTerm(term, part, ending, tables, style);
-      if (part === ROLE.verb) return verbTerm(term, tables, style);
+      if (part === ROLE.verb) return verbWords(term);
       if (part === ROLE.adjective) return predicateTerm(term, tables, style);
       if (part === HOSTED) return landmarkOf(term, tables, style, ending);
       throw noRule(`a hook hosting a /${frontText(part)}/ phrase`);
     },
-    degree: (detail) => degreeLeaf(detail, "a claim", tables),
+    degree: (detail) => degreeLeaf(detail, "a claim", tables, hosted),
     endingOf: (term) => hostedEndings.get(term),
     restrictor: (frame) => restrictorOnHook(frame, tables),
     clause: (reading) => claimGloss(reading, tables),
@@ -305,7 +315,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
     detail.hosted?.kind === "blank" || detail.values["ask"] === "fillAsk" || askedNumber(detail) || !!detail.details?.some((degree) => degree.hosted?.kind === "blank");
   // The *when?* blank (`yel har zahelan vowurol`, fill-ask-jobs.md#when) sits in the occasion place as a blank `/h/` word.
   const adverbOrBlank = (detail: MeaningDetail): string =>
-    detail.key === "unit:adverb" && detail.hosted?.kind === "blank" ? unit([...graders(detail, tables), blankTerm(detail.hosted, ROLE.adverb, tables)]) : askedNumber(detail) ? askedHNumberLeaf(detail) : adverb(detail, tables);
+    detail.key === "unit:adverb" && detail.hosted?.kind === "blank" ? unit([...graders(detail, tables), blankTerm(detail.hosted, ROLE.adverb, tables)]) : askedNumber(detail) ? askedHNumberLeaf(detail) : adverb(detail, tables, style);
   const placeAll = (some: readonly MeaningDetail[]) => placeDetails(some, adverbOrBlank, writers);
   // A restrictor writes its occasions right before it (frames-occasion.ts).
   // A forecast channel writes its grounds clause after its offset (grounds-offset.ts).
@@ -396,19 +406,11 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const barePieces = bare.flatMap(piece);
   const backRoles = placed.filter((_, i) => roles[i] === ROLE.extraNoun);
   const backGroups = backRoles.map(piece);
-  // A verb that takes the following sentence as its content (stand-in-roles.md#speech-act-verbs) keeps it for after the body.
-  let holdsSentence = false;
-  const verbWords = (term: MeaningTerm): string => {
-    const kept = standIns.trailing.length;
-    const words = standIns.verb(term, tables);
-    holdsSentence ||= standIns.trailing.length > kept;
-    return words ?? verbTerm(term, tables, style);
-  };
   // A bare restrictor whose occasions are the list's shared words ends the list's bracket (frames-occasion.ts).
   const withShared = (words: string): string => {
     if (shared === undefined && !sharedAdverbs.size && !slots.listRestrictors.length) return words;
     if ((shared !== undefined && !claim.roles[shared]) || !words.endsWith("]")) throw noRule(`a verbShared link on a /${frontText(shared ?? ROLE.adverb)}/ part the verb list does not take`);
-    const adverbs = [...sharedAdverbs].map((detail) => attempt(detail.key, () => adverb(detail, tables), PLACEHOLDER));
+    const adverbs = [...sharedAdverbs].map((detail) => attempt(detail.key, () => adverb(detail, tables, style), PLACEHOLDER));
     return `${words.slice(0, -1)} | ${[...(shared === undefined ? [] : piece(shared)), ...adverbs, ...slots.listRestrictors].join(" | ")}]`;
   };
   const verb = claim.verb ? withAttached(ROLE.verb, carrying(claim.verb, withShared(verbWords(claim.verb)))) : [];
@@ -589,17 +591,20 @@ function claimLayout(view: MeaningReading, tables: ClassifyTables, style: ListSt
   // with the vowel (`zazozon gozuyexal.` as `zazozon vozuyexal.`), the form the ability row prefers (`verbWord`).
   const can = view.claim.verb ? undefined : qualityCan(view.claim.predicate);
   if (can) view = { ...view, claim: { ...view.claim, verb: can, predicate: [] } };
+  // The tags and the fill-ask hold for every word of the claim, so the style has them before the first word is written.
+  const named = assignedTags(view.links);
+  if (named.tags.size) style = { ...style, tags: named.tags };
+  // A join on -r in a fill-ask question is the member asked for (fill-ask-roles.md#fill-ask-vowels-and-how-many-items-you-list).
+  if (view.frames.some((frame) => frame.key === "edge:force" && frame.values["ask"] === "fillAsk")) style = { ...style, fillAsk: true };
   const listClauses: ClauseTerm[] = [];
   // The stand-in words are made after the links, whose list style writes their clauses, so the stance list, written
   // first, finds none: a clause it holds is written as no stand-in word, or a gap.
   let standIns: StandInWords | undefined;
-  const slots = frameSlots(view, tables, listClauses, hostedWriters(() => (view.claim.clauses ? undefined : standIns), tables));
+  const slots = frameSlots(view, tables, listClauses, hostedWriters(() => (view.claim.clauses ? undefined : standIns), tables, style));
   // A list's shared hook writes its landmark on the ending its new-member frame records (`zual ul banaham`), which the
   // clause frames fill in below.
   style = { ...style, hostedEndings: slots.hostedEndings };
-  // A join on -r in a fill-ask question is the member asked for (fill-ask-roles.md#fill-ask-vowels-and-how-many-items-you-list).
-  if (view.frames.some((frame) => frame.key === "edge:force" && frame.values["ask"] === "fillAsk")) style = { ...style, fillAsk: true };
-  const said = linkWords(view, tables, style);
+  const said = linkWords(view, tables, named, style);
   // The stand-in words, made before the clause frames so a hooked restrictor's clause landmark
   // (hooked-joins.md#hooked-joins-clause) and a zone's grounds (contrary-to.md#channel-zone) are one, and before the
   // stance words so a channel's grounds (evidentiality.md#evidence-clause) is one. A clause join's members write no

@@ -581,15 +581,18 @@ export const grammar = {
           { name: "adjectives", slot: { roles: ["adjective"] }, min: 1 },
         ],
       },
+      // A `/ɡ/` join closes these adjectives into one list on the `bl-` noun (`HostedJoinG`, src/parse/mark-context.ts), as after a hook. After a
+      // `/ɡ/` relation word the join closes that word's own row (`sentence.adjectiveCoordPart.adjectiveJoinClose`).
       reads: { class: "detail:adjective", classKey: "slot:adj" },
       status: "allowed",
       cite: [
         { anchor: "clause.md#adjectives-ɡ", quote: "Mark it with `/ɡ/` and put it right after the noun it describes: for *an angry dog*, say the dog first and *angry* after it." },
         { anchor: "longer-chains.md#complex-chaining", quote: "The same holds after an `/h/` or `/th/` host: an adjective after its `/b/` describes that extra noun." },
+        { anchor: "longer-chains.md#complex-chaining", quote: "After an `/h/` or `/th/` host, a `/ɡ/` [join word](/joins#right-close) right after the extra noun's adjectives closes them into one list about that noun: `hewem blodozel gelazem gadamul gul` is *like a dog that is neither big nor tired*." },
         { anchor: "stance-bars.md#who-sets-the-bar", quote: "An adjective after that `/b/` describes it, as after any [host](/longer-chains#complex-chaining), so it narrows the population." },
       ],
       agentText: [
-        { anchor: "longer-chains.md#complex-chaining", says: "Same after an `/h/` or `/th/` host (`zazozon vezuvel hewem blodozel gadamul.` = sleeps like a tired dog); a label or rank on the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun likewise (`zazozon vowurol herom blovuvam g_1962.` = during the year 1962; `zazozon vowurol herom blamalom grogel.` = during March)." },
+        { anchor: "longer-chains.md#complex-chaining", says: "Same after an `/h/` or `/th/` host (`zazozon vezuvel hewem blodozel gadamul.` = sleeps like a tired dog); a label or rank on the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun likewise (`zazozon vowurol herom blovuvam g_1962.` = during the year 1962; `zazozon vowurol herom blamalom grogel.` = during March). A `/ɡ/` join after those adjectives closes them into one list on that noun (`hewem blodozel gelazem gadamul gul` = like a dog neither big nor tired)." },
         { anchor: "stance-bars.md#who-sets-the-bar", says: "An adjective after that `/b/` describes it and narrows the population (`zazozon thubom blwozeluyolx guzemel zol gozuyel.`)." },
       ],
       noTeaching: {
@@ -602,6 +605,10 @@ export const grammar = {
         { text: "zazozon vowurol herom blovuvam g_1962.", teach: true },
         { text: "zazozon vowurol herom blamalom grogel.", teach: true },
         { text: "zazozon thubom blwozeluyolx guzemel zol gozuyel.", teach: true },
+        { text: "hewem blodozel gelazem gadamul gul", teach: true },
+        "zazozon vowurol hewem blodozel gelazem gamahum gal.",
+        "zazozon vowurol thahum blodozel gelazem gamahum gal bwol.",
+        "zazozon vowurol hewem blodozel gelazem gamahum gal hedam blogozel blohahal bal hal.",
       ],
       reject: [],
     },
@@ -660,6 +667,11 @@ export const grammar = {
     { cite: { anchor: "spans-as-words.md#gl-spans", quote: "A cite goes before the noun the same way, and so does a noun aside (`gl(…)`)." }, works: "gl[azozon] … vowurol.", fill: [{ group: "noun", as: "subject" }] },
     { cite: { anchor: "spans-as-words.md#gl-spans", quote: "A cite goes before the noun the same way, and so does a noun aside (`gl(…)`)." }, works: "gl[…] zodozel vowurol.", fill: [{ group: "noun", as: "bare" }] },
     { cite: { anchor: "spans-as-words.md#gl-spans", quote: "A cite goes before the noun the same way, and so does a noun aside (`gl(…)`)." }, works: "gl(…) zodozel gamezem vowurol.", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "longer-chains.md#complex-chaining", quote: "After an `/h/` or `/th/` host, a `/ɡ/` [join word](/joins#right-close) right after the extra noun's adjectives closes them into one list about that noun: `hewem blodozel gelazem gadamul gul` is *like a dog that is neither big nor tired*." }, works: "zazozon vowurol hewem … gelazem gadamul gul.", fill: [{ group: "noun", as: "hosted" }] },
+    { cite: { anchor: "longer-chains.md#complex-chaining", quote: "After an `/h/` or `/th/` host, a `/ɡ/` [join word](/joins#right-close) right after the extra noun's adjectives closes them into one list about that noun: `hewem blodozel gelazem gadamul gul` is *like a dog that is neither big nor tired*." }, works: "zazozon vowurol thezem blodozel … gadamul gul.", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "longer-chains.md#complex-chaining", quote: "After an `/h/` or `/th/` host, a `/ɡ/` [join word](/joins#right-close) right after the extra noun's adjectives closes them into one list about that noun: `hewem blodozel gelazem gadamul gul` is *like a dog that is neither big nor tired*." }, works: "zazozon vowurol hewem blodozel gelazem … gul.", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "longer-chains.md#complex-chaining", quote: "After an `/h/` or `/th/` host, a `/ɡ/` [join word](/joins#right-close) right after the extra noun's adjectives closes them into one list about that noun: `hewem blodozel gelazem gadamul gul` is *like a dog that is neither big nor tired*." }, given: "zazozon vowurol hewem blodozel gelazem … gal.", follows: "zazozon vowurol hewem blodozel ….", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "longer-chains.md#complex-chaining", quote: "After an `/h/` or `/th/` host, a `/ɡ/` [join word](/joins#right-close) right after the extra noun's adjectives closes them into one list about that noun: `hewem blodozel gelazem gadamul gul` is *like a dog that is neither big nor tired*." }, untestable: "That `gul` there says neither: the solver has no reading of a *not* join yet, so it answers nothing. The parser's own test of the list is in src/parse/morph-gloss.test.ts." },
     { cite: { anchor: "longer-chains.md#complex-chaining", quote: "In this phrase the second `gorel` is about Azozon, and the guard has only the first one:" }, works: "zagayul gorel blazozon … blebayol", fill: [{ roles: ["adjective"], notGl: true, root: "ore", endings: ["concrete"], plural: false }] },
     { cite: { anchor: "longer-chains.md#complex-chaining", quote: "In this phrase the second `gorel` is about Azozon, and the guard has only the first one:" }, given: "zagayul … blazozon gorel blebayol vowurol.", follows: "zagayul … blazozon vowurol.", fill: [{ roles: ["adjective"], notGl: true, root: "ore", endings: ["concrete"], plural: false }] },
     { cite: { anchor: "longer-chains.md#complex-chaining", quote: "In this phrase the second `gorel` is about Azozon, and the guard has only the first one:" }, untestable: "That the second `gorel` says Azozon is the officer, and not that the guard is: the solver leaves out a relation word that stands after a `bl-` word, so its answer would show nothing." },

@@ -38,12 +38,12 @@ export function wordsAt(slots: FrameSlots, position: string | undefined): string
  * joinRelationWord writes a hooked relation; any other as an adverb.
  */
 function occasionWord(detail: MeaningDetail, slots: FrameSlots): string {
-  if (!detail.hosted) return adverb(detail, slots.tables);
+  if (!detail.hosted) return adverb(detail, slots.tables, slots.writers.style);
   const gloss = detail.values["gloss"];
   if (detail.key !== "unit:adverb" || !gloss || detail.values["root"] || detail.content || detail.frames?.length || detail.details?.length) {
     throw noRule(`a hooked occasion ${detail.key} that is not one plain word`);
   }
-  return unit([frontLeaf(ROLE.adverb, gloss), landmarkOf(detail.hosted, slots.tables)]);
+  return unit([frontLeaf(ROLE.adverb, gloss), landmarkOf(detail.hosted, slots.tables, slots.writers.style)]);
 }
 
 /**
@@ -86,7 +86,7 @@ function restrictorPieces(frame: MeaningFrame, pos: typeof ROLE.adverb | typeof 
     slots.listRestrictors.push(leaf);
     return [];
   }
-  const pieces = occasions.map((detail) => (pos === ROLE.nextDescriber ? degreeLeaf(detail, frame.key, slots.tables) : occasionWord(detail, slots)));
+  const pieces = occasions.map((detail) => (pos === ROLE.nextDescriber ? degreeLeaf(detail, frame.key, slots.tables, slots.writers.style) : occasionWord(detail, slots)));
   if (!landmark) return [...pieces, leaf];
   return [...pieces, unit([leaf, hostedLandmark(landmark, slots.writers, slots.tables)])];
 }

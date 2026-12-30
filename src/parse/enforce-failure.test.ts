@@ -52,10 +52,15 @@ describe("enforce-failure: the failed-parse reader", () => {
     const many = onFailure("checkBackBody", { before: [{ tokens: ["Force"] }, { tokens: ["Polar"], many: true }] });
     const braces = [onFailure("islandStrayClose", { depth: "below" }), onFailure("islandUnclosed", { depth: "open" })];
     const wTurn = onFailure("turnMidSentence", { at: ["WBeforeOther"], before: [{}] });
+    const past = onFailure("callAfterAct", { at: ["Vocative", "Interjection"], past: ["W", "GGlTurn"], before: [{ tokens: ["Force"] }] });
     const cases: [ConstructionRow[], string, string | undefined][] = [
       // at: the token the parse stopped on.
       [[wAt], "zodozel welazem vowurol.", "wNoHost: welazem"],
       [[wAt], "zazozon globulol.", undefined],
+      // past: the words that describe that token, where the parse stopped on the first of them.
+      [[past], "yel welazem glelazem yazozon zahelan vowurol.", "callAfterAct: yel welazem glelazem yazozon"],
+      [[past], "yel yazozon zahelan vowurol.", "callAfterAct: yel yazozon"],
+      [[past], "yel welazem zazozon vowurol.", undefined],
       // before: the tokens right before it, one of the types or, with not, none of them.
       [[turnNot], "zodozel yel vowurol.", "turnMidSentence: zodozel yel"],
       [[turnNot], "yel yaol zazozon vowurol.", undefined],

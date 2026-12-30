@@ -278,6 +278,49 @@ const LINES: [string, string][] = [
   // A tag in a hosted list names the item before it, past its adjectives; one in `bl-` is an item (locative-relations.md).
   ["zohel gedam blwol blwel bal", "z-door | [g-between | [bl-tag.O | bl-tag.E | b-and]]"],
   ["zohel gedam blurahal gelazem bwol blurahal bwel bal", "z-door | [g-between | [[bl-room | g-big | b-tag.O] | [bl-room | b-tag.E] | b-and]]"],
+  // After a lone landmark and its adjectives a tag names that landmark, and after a hosted list's join the group (tag-pronouns.md#naming-with-a-tag).
+  ["zohel gorel blohahal bwol vowurol.", "[z-door | [g-IDENTITY | [bl-house | b-tag.O]]] | v-walk"],
+  ["zazozon vowurol hewem blodozel gelazem bwol.", "z-Azozon | v-walk | [h-like | [bl-dog | g-big | b-tag.O]]"],
+  ["zazozon vowurol thahum bl_3 bwol.", "z-Azozon | v-walk | [th-because | [bl-_3 | b-tag.O]]"],
+  ["gedam blodozel blogozel bal bwol zazozon vowurol.", "[g-between | [[bl-dog | bl-cat | b-and] | b-tag.O]] | z-Azozon | v-walk"],
+  ["zohel gedam blodozel blogozel bal gelazem bwol vowurol.", "[z-door | [g-between | [[bl-dog | bl-cat | b-and | g-big] | b-tag.O]]] | v-walk"],
+  // The tag ends the landmark's phrase, so an adjective after it describes the noun outside.
+  ["zohel gorel blohahal bwol gelazem vowurol.", "[z-door | [g-IDENTITY | [bl-house | b-tag.O]] | g-big] | v-walk"],
+  // It names the outermost phrase that ends there: a landmark's adjective may have a landmark, and a `/b/` phrase or a hook's landmark takes its own tag.
+  ["zazozon vowurol hewem blodozel gorel blogozel bwol.", "z-Azozon | v-walk | [h-like | [bl-dog | [g-IDENTITY | bl-cat] | b-tag.O]]"],
+  ["bohahal gorel blodozel bwol zazozon vowurol.", "[b-house | [g-IDENTITY | bl-dog] | b-tag.O] | z-Azozon | v-walk"],
+  ["al blohahal gorel blodozel bwal zazozon vowurol.", "[in | [bl-house | [g-IDENTITY | bl-dog] | b-tag.A]] | z-Azozon | v-walk"],
+  // A hook right after the tag stays with what the tag names, as after a hook's landmark (extra-noun-hooks.md).
+  ["zazozon vowurol al blodozel bwal el blohahal.", "z-Azozon | v-walk | [in | [bl-dog | b-tag.A | [at | bl-house]]]"],
+  ["zazozon vezuyol bodozel bwol al blohahal.", "z-Azozon | v-tell | [b-dog | b-tag.O | [in | bl-house]]"],
+  ["zazozon vowurol hewem blodozel al blohahal.", "z-Azozon | v-walk | [h-like | [bl-dog | [in | bl-house]]]"],
+  ["zazozon vowurol hewem blodozel bwol al blohahal bwal.", "z-Azozon | v-walk | [h-like | [bl-dog | b-tag.O | [in | [bl-house | b-tag.A]]]]"],
+  ["zodozel gorel blohahal bwol al blezahol bwel vowurol.", "[z-dog | [g-IDENTITY | [bl-house | b-tag.O | [in | [bl-station | b-tag.E]]]]] | v-walk"],
+  ["zazozon vowurol al blodozel blogozel bal bwal el blohahal.", "z-Azozon | v-walk | [in | [[bl-dog | bl-cat | b-and] | b-tag.A | [at | bl-house]]]"],
+  ["zazozon vowurol hedam blodozel blogozel bal bwol el blohahal.", "z-Azozon | v-walk | [h-between | [[bl-dog | bl-cat | b-and] | b-tag.O | [at | bl-house]]]"],
+  // A `/ɡ/` join closes the adjectives on an `/h/` or `/th/` word's landmark into one list, as after a hook (longer-chains.md#complex-chaining).
+  ["zazozon vowurol al blodozel gelazem gamahum gal.", "z-Azozon | v-walk | [in | [bl-dog | [g-big | g-challenge | g-and]]]"],
+  ["zazozon vowurol hewem blodozel gelazem gamahum gal.", "z-Azozon | v-walk | [h-like | [bl-dog | [g-big | g-challenge | g-and]]]"],
+  ["zazozon vowurol hewem blodozel gelazem gal.", "z-Azozon | v-walk | [h-like | [bl-dog | [g-big | g-and]]]"],
+  ["zazozon vowurol hewem blodozel gelazem gamahum gul.", "z-Azozon | v-walk | [h-like | [bl-dog | [g-big | g-challenge | g-not]]]"],
+  ["zazozon vowurol thahum blodozel gelazem gamahum gal.", "z-Azozon | v-walk | [th-because | [bl-dog | [g-big | g-challenge | g-and]]]"],
+  ["zazozon vowurol hewem blodozel gelazem gal gol.", "z-Azozon | v-walk | [h-like | [bl-dog | [[g-big | g-and] | g-rank/more]]]"],
+  ["zazozon vowurol hewem blodozel gelazem gal gamahum.", "z-Azozon | v-walk | [h-like | [bl-dog | [g-big | g-and] | g-challenge]]"],
+  ["zazozon vowurol hewem blodozel gewem blogozel gelazem gal.", "z-Azozon | v-walk | [h-like | [bl-dog | [[g-like | [bl-cat | g-big]] | g-and]]]"],
+  // A tag or a genitive after the join is the landmark's, and a list of adverbs, a bar's fence or a verb list goes on.
+  ["zazozon vowurol hewem blodozel gelazem gamahum gal bwol.", "z-Azozon | v-walk | [h-like | [bl-dog | [g-big | g-challenge | g-and] | b-tag.O]]"],
+  ["zazozon vowurol hewem blodozel gelazem gamahum gal om blazozon.", "z-Azozon | v-walk | [h-like | [bl-dog | [g-big | g-challenge | g-and] | [used-by | bl-Azozon]]]"],
+  ["zazozon vowurol hewem blodozel gelazem gamahum gal hedam blogozel blohahal bal hal.", "z-Azozon | v-walk | [h-like | [bl-dog | [g-big | g-challenge | g-and]]] | [h-between | [bl-cat | bl-house | b-and]] | h-only-when"],
+  ["zodozel zogozel zol hewem blazozon gelazem gamahum gal vowurol.", "[z-dog | z-cat | z-rank/more | [h-like | [bl-Azozon | [g-big | g-challenge | g-and]]]] | v-walk"],
+  ["zazozon vowurol hewem blodozel gelazem gal vayebel val.", "z-Azozon | [v-walk | [[h-like | [bl-dog | [g-big | g-and]]] | v-see] | v-and]"],
+  // After a `/ɡ/` relation word the join closes that word's own row; with no adjective, or after a join word, it stands alone.
+  ["zohel gewem blodozel gelazem gamahum gal vowurol.", "[z-door | [[g-like | [bl-dog | g-big | g-challenge]] | g-and]] | v-walk"],
+  ["zazozon vowurol hewem blodozel gal.", "z-Azozon | v-walk | [h-like | bl-dog] | g-none"],
+  ["zazozon vowurol hewem blual gelazem gal.", "z-Azozon | v-walk | [h-like | [bl-everything | g-big]] | g-none"],
+  ["zazozon gelazem gamahum gal hewem blodozel vowurol.", "[z-Azozon | [g-big | g-challenge | g-and]] | [h-like | bl-dog] | v-walk"],
+  // Inside a list, a bar and before a `gl-` adjective's noun, the tag stays with its landmark.
+  ["zodozel gorel blazozon bwol zogozel zam vowurol.", "[[z-dog | [g-IDENTITY | [bl-Azozon | b-tag.O]]] | z-cat | z-and.open] | v-walk"],
+  ["glorel blazozon bwol zodozel vowurol.", "[[gl-IDENTITY | [bl-Azozon | b-tag.O]] | z-dog] | v-walk"],
   // Right after a hosted list's join it is each item's (list-structure.md#a-word-for-the-whole-list).
   ["zodozel gewem blodozel blogozel bal om blazozon vowurol", "[z-dog | [g-like | [bl-dog | bl-cat | b-and | [used-by | bl-Azozon]]]] | v-walk"],
   // A hook past a list's join word stands in the list's bracket, whatever word is between (social-ties.md#genitive).

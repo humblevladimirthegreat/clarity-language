@@ -26,9 +26,9 @@ export type HookUnit = Extract<Unit, { kind: "hook" }>;
 const noun = (word: LexWord): Described => ({ kind: "noun", word });
 const list = (word: LexWord): Described => ({ kind: "list", word });
 
-/** The join word of the list that ends a hosted slot: one its last `/ɡ/` word hosts, or the slot's own. */
+/** The join word of the list that ends a hosted slot: one its last `/ɡ/` word hosts, unless a join or a tag closes them, or the slot's own. */
 function hostedList(hosted: Hosted | undefined): LexWord | undefined {
-  return hosted && (hostedList(hosted.adjs?.at(-1)?.hosted) ?? hostedListJoin(hosted));
+  return hosted && ((hosted.adjCoord || hosted.tag ? undefined : hostedList(hosted.adjs?.at(-1)?.hosted)) ?? hostedListJoin(hosted));
 }
 
 /** What a genitive after a hosted slot describes: the list that ends it, or its one noun. */
@@ -109,7 +109,7 @@ function endOf(unit: Unit): { end: Described | undefined; last: LexWord | undefi
       if (part?.tag && part.join) end = list(part.join);
       const hosted = node.kind === "adjectivePackage" ? node.pkg.hosted : node.kind === "hUnit" ? node.unit.hosted : undefined;
       const join = hostedListJoin(hosted);
-      if (hosted && last && (last === join || last === hosted.amount)) end = join ? list(join) : noun(hosted.bound);
+      if (hosted && last && (last === join || last === hosted.amount || last === hosted.tag)) end = join ? list(join) : noun(hosted.bound);
     },
   });
   return { end, last };

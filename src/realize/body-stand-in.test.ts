@@ -10,6 +10,9 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { HOSTED } from "../forms/leaf-front.js";
+import { readTurn } from "../round-trip/corpus.js";
+import { project } from "./meaning.js";
+import { realize } from "./realize.js";
 
 const inner = { id: "r1/d" } as unknown as MeaningReading;
 const view = { id: "r1", links: [{ kind: "standIn", key: "standIn:1", to: "r1/d", values: { gloss: "that" } }] } as unknown as MeaningReading;
@@ -63,5 +66,28 @@ describe("standInWords", () => {
     assert.equal(words.phrase(clause, ROLE.subject), undefined);
     assert.equal(words.phrase({ kind: "thing" } as unknown as MeaningTerm, ROLE.extraNoun), undefined);
     assert.throws(() => words.skipUnwritten(), Unrealized);
+  });
+});
+
+describe("a speech-act verb after an in-clause hook (stand-in-roles.md#speech-act-verbs)", () => {
+  const defaults = loadDefaultTables();
+  const realized = (text: string): string[] =>
+    project(readTurn(text, defaults), defaults).map((view) => {
+      const out = realize(view, defaults);
+      return "ageben" in out ? out.ageben : out.gap.detail;
+    });
+  it("writes the verb after its hook and the verb's sentence after the body", () => {
+    const texts = [
+      "zalazun vehohel ul varn zazozon vowurol.",
+      "zalazun vehohel om vuorn zazozon vowurol.",
+      // The person told, and an adverb, before the first verb.
+      "zalazun bahelan vehohel ul varn zazozon vowurol.",
+      "zalazun hogugem vehohel ul varn zazozon vowurol.",
+      // The hook on -n names the two verbs, and the sentence follows the name.
+      "zalazun vehohel un varn zazozon vowurol.",
+      // With no sentence.
+      "zalazun vehohel ul varn.",
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
 });

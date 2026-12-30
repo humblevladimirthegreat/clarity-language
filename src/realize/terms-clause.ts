@@ -1,15 +1,18 @@
 /**
  * A scope island as a list member (scope-islands.md#scope-islands: `zazozon { zalazun zal } zam vowurol.`,
  * `[z-Azozon | SCOPE[z-Alazun | z-and] | z-and.open]`; `zodozel gerulol { gamezem gul } gal vowurol.`, its `/ɡ/` stack
- * `SCOPE[g-small | g-not]`): the one phrase it holds, under `SCOPE[…]`. An island with a binder, a verb, a frame or a
- * link as a term has no rule yet.
+ * `SCOPE[g-small | g-not]`): the one phrase it holds, under `SCOPE[…]`, after its `/h/` binders when it has any
+ * (`{ hogugem zazozon } zalazun zal vowurol.`, `[SCOPE[h-possibility | z-Azozon] | z-Alazun | z-and]`), as an island
+ * beside the verb is (`islandGloss`). An island with a verb or a link as a term, or with a frame and no `/h/` binder, has
+ * no rule yet.
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { bracketInside } from "./brackets.js";
+import { islandGloss } from "./details-island.js";
 import { termEntry } from "./entries.js";
 import type { ListStyle } from "./lists.js";
 import type { MeaningReading, MeaningTerm } from "./meaning.js";
-import { noRule, predicateTerm, roleTerm } from "./terms.js";
+import { adverb, noRule, predicateTerm, roleTerm } from "./terms.js";
 import type { Ending } from "./words.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
@@ -18,7 +21,7 @@ export function scoped(gloss: string): string {
   return `SCOPE[${bracketInside(gloss) ?? gloss}]`;
 }
 
-/** The island's one plain claim: no frames, links, verb, details or clauses. */
+/** The island's one plain claim: no frames, links, verb, `/h/` binders or clauses. */
 function plainIsland(reading: MeaningReading): MeaningReading["claim"] {
   const { claim } = reading;
   if (reading.frames.length || reading.links.length || reading.stanceLists?.length || claim.verb || claim.details.length || claim.clauses) {
@@ -32,10 +35,13 @@ function clauseRoleWord(term: Extract<MeaningTerm, { kind: "clause" }>, pos: Cla
   // A clause a stand-in word hosts (a CLUES bar's grounds, stance-bars.md) is that word, its clause after the body.
   const standIn = style.clause?.(term);
   if (standIn !== undefined) return standIn;
-  const claim = plainIsland(term.reading);
-  const roles = Object.entries(claim.roles);
-  const [entry, ...more] = roles;
+  const { claim } = term.reading;
+  const [entry, ...more] = Object.entries(claim.roles);
   if (!entry || more.length || entry[0] !== pos || claim.predicate.length) throw noRule("a clause term that is not one phrase in its own role");
+  if (claim.details.length) {
+    return islandGloss(term.reading, { adverb: (detail) => adverb(detail, tables, style), phrase: (phrase, role, own) => roleTerm(phrase, role, own, tables, style) });
+  }
+  plainIsland(term.reading);
   return scoped(roleTerm(entry[1]!, pos, ending, tables, style));
 }
 

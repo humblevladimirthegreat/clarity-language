@@ -489,16 +489,31 @@ function buildAsOfPair(cst: CstNode): { word: LexWord; bound?: LexWord | undefin
   };
 }
 
-/** The hosted `/b/` slot a host rule parsed (its `/b/`, join, amount and landmark adjectives), or `undefined` with no `/b/`. */
+/** The joined list the adjectives on a landmark form, or `undefined` when no `/ɡ/` join closes them (longer-chains.md#complex-chaining). */
+function buildLandmarkCoord(cst: CstNode, adjs: readonly AdjectivePackage[]): AdjectiveCoord | undefined {
+  const joins = childNodes(cst, "adjectiveJoinClose");
+  if (joins.length === 0) return undefined;
+  const placed: { at: number; token: GToken }[] = [
+    ...adjNodes(cst).map((node, i) => ({ at: firstOffset(node), token: { kind: "adj" as const, adj: adjs[i]! } })),
+    ...joins.map((node) => ({ at: firstOffset(node), token: { kind: "join" as const, join: lexWordFromToken(childToken(node, "JoinG")!), shared: [] } })),
+  ];
+  return adjectiveCoordFromTokens(placed.sort((a, b) => a.at - b.at).map(({ token }) => token));
+}
+
+/** The hosted `/b/` slot a host rule parsed (its `/b/`, join, amount, landmark adjectives and tag), or `undefined` with no `/b/`. */
 function buildHosted(cst: CstNode, bound: IToken | undefined, amount: IToken | undefined, grounds?: IToken): Hosted | undefined {
   if (!bound) return undefined;
   const adjs = adjNodes(cst).map(buildAdjectivePackage);
   const boundJoin = buildBoundJoin(cst);
+  const tag = childToken(cst, "tag") ?? childToken(cst, "groupTag");
+  const adjCoord = buildLandmarkCoord(cst, adjs);
   return {
     bound: lexWordFromToken(bound),
     ...(boundJoin ? { boundJoin } : {}),
     ...(amount ? { amount: lexWordFromToken(amount) } : {}),
     ...(adjs.length > 0 ? { adjs } : {}),
+    ...(adjCoord ? { adjCoord } : {}),
+    ...(tag ? { tag: lexWordFromToken(tag) } : {}),
     ...(grounds ? { grounds: lexWordFromToken(grounds) } : {}),
   };
 }

@@ -66,6 +66,16 @@ export type ListStyle = {
 };
 
 /**
+ * The style of a phrase that a word on another term hosts (a `/ɡ/` word's landmark, a stance word's source): the claim's
+ * own (its tags, its stand-in word, its fill-ask), without what says where the outer term stands. Every writer that hosts a
+ * phrase passes it on, so a tag on a hosted item, a lone landmark or a hosted list is written by the one rule for a
+ * term (`roleUnit`, terms.ts).
+ */
+export function hostedStyle({ landmark: _landmark, beforeG: _beforeG, adjsBefore: _adjsBefore, item: _item, ...own }: ListStyle): ListStyle {
+  return { ...own, standalone: true };
+}
+
+/**
  * A join word's label under `pos` by the glosser's own `fenceJoinLabel` (glosses.md#round-trip), so the realizer
  * writes what the glosser writes; `ctx` says which of its readings applies (`standaloneJoin`, `fillAsk`,
  * `kindReference`). A series no join has is a gap.
@@ -222,7 +232,7 @@ function sharedSide(detail: MeaningDetail): "beforeHost" | "afterHost" {
 
 /**
  * A list term's gloss unit: `[members | join | shared words]`. `ending` is the first member's, from the list's
- * new-member frame; a later unnamed member has no ending in the view, a `missingValue` gap.
+ * new-member frame; a later unnamed member is written on its own ending, a `missingValue` gap when the view has none.
  */
 export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: LeafFront, ending: Ending | undefined, writers: ListWriters, style: ListStyle): string {
   const { member, tables } = writers;
@@ -251,7 +261,8 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: Lea
   }
   // A hooked join's landmark rides right after the join that holds the hook.
   const hooked = joins.findIndex((values) => values?.["hook"] !== undefined);
-  // Only the first unnamed member's ending is in the view; a later one gets none, and its writer says so.
+  // The new-member frame's ending is its first member's; an unnamed member after it, or after a cite (`d[azozon] dodozem
+  // der`), is written on its own.
   let first = true;
   const outside: string[] = [];
   // Each later fence closes the ones before it, so they are one unit inside it (`[[z-everything | g-cat] | z-not]`).
@@ -277,7 +288,7 @@ export function listGloss(term: Extract<MeaningTerm, { kind: "list" }>, pos: Lea
     const members = part.members.map((m) => {
       const needs = m.kind === "thing" && !m.named;
       const own = needs && first ? ending : undefined;
-      if (needs) first = false;
+      first = false;
       const written = member(m, own);
       return style.landmark ? hostedUnit(written) : written;
     });

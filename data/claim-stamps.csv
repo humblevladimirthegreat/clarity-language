@@ -420,6 +420,7 @@ locative-relations.md#locative-relations,91e96dff3f8e,agent,2026-12-29,"A hook a
 locative-relations.md#locative-relations,934ee890eb7e,agent,2026-12-27,Each of the three roots has an `/h/` form for the verb and a
 locative-relations.md#locative-relations,98296aa81cc7,agent,2026-12-29,"A tag in `bl-` is a landmark of its own, so it can stand any"
 locative-relations.md#locative-relations,ac63656fc408,agent,2026-12-27,A join (`bal`) or a [plural](/plurality) fills that landmark
+locative-relations.md#locative-relations,c436bbbf41a8,agent,2026-12-30,"After the list's join word, a tag without `bl-` names the la"
 locative-relations.md#locative-relations,d44e636b43b9,agent,2026-12-25,"Like any [adverb](/clause#adverbs-h), it may go anywhere in "
 locative-relations.md#locative-relations,e9dbfe95b489,agent,2026-12-29,A [tag](/tag-pronouns#naming-with-a-tag) without `bl-` names
 locative-relations.md#locative-relations,fc48e2d2a158,agent,2026-12-28,"A join with no items before it is the whole landmark, so it "
@@ -427,6 +428,7 @@ locative-relations.md#path-and-far-side,67dfe5aa7dda,agent,2026-12-25,"Each is a
 longer-chains.md#complex-chaining,15da1b935b86,agent,2026-12-27,"Right before `thahum` (*because*) or `thezem` (*although*), "
 longer-chains.md#complex-chaining,50170e46ac36,agent,2026-12-27,"In this phrase the second `gorel` is about Azozon, and the g"
 longer-chains.md#complex-chaining,7f8ad56bf5ff,agent,2026-12-28,"Each plain word counts as one unit, and so does a host with "
+longer-chains.md#complex-chaining,945e3e842b6e,agent,2026-12-30,"After an `/h/` or `/th/` host, a `/ɡ/` [join word](/joins#ri"
 measures-and-percent.md#measure-phrases,974f196c664c,agent,2026-12-27,"The amount itself hosts nothing, so no `bl-` word comes afte"
 measures-and-percent.md#measure-phrases,f2f0cf4eb240,agent,2026-12-25,"To say how much of a unit you mean (*two meters*, *three hou"
 measures-and-percent.md#percent-and-percentage-points,606f9e03bfbd,agent,2026-12-27,"At this stage, only a `ra` or `ru` number takes `yo` or `yu`"
@@ -811,8 +813,10 @@ tag-pronouns.md#naming-with-a-tag,1e0156dad128,agent,2026-12-27,"After a phrase 
 tag-pronouns.md#naming-with-a-tag,2247006207aa,agent,2026-12-27,"A share is a part, not a set, so `-m` takes no `-x`."
 tag-pronouns.md#naming-with-a-tag,22ce5f524100,agent,2026-12-27,"A bare `zwan` never brings anyone in: like `zwar`, it is not"
 tag-pronouns.md#naming-with-a-tag,2de0962ff7b9,agent,2026-12-27,"Tags fill `/z/`, `/d/`, and `/b/` only."
+tag-pronouns.md#naming-with-a-tag,31ca21f23e97,agent,2026-12-30,"With `-r` or `-n` in the same place, the tag brings back who"
 tag-pronouns.md#naming-with-a-tag,4b1c46d8b73a,agent,2026-12-27,"A tag takes `-x` as a noun does, on every ending but `-m`."
 tag-pronouns.md#naming-with-a-tag,53e861d5a988,agent,2026-12-27,"With no phrase before it, a tag with `-l` brings in someone "
+tag-pronouns.md#naming-with-a-tag,a03ac77da03b,agent,2026-12-30,A plain `/b/` tag with `-l` right after the landmark and its
 tag-pronouns.md#naming-with-a-tag,aa28bb4aadfe,agent,2026-12-27,"A tag after a `zual`, `zuam`, or `zul` fence is different: i"
 tag-pronouns.md#naming-with-a-tag,b3451a6f7ffc,agent,2026-12-27,"A role pointer has a consonant after `wu` (`zwuzer`), and a "
 tag-pronouns.md#naming-with-a-tag,cf3c86770d23,agent,2026-12-27,"With no phrase before it, `zwalx` brings in a group as a pla"

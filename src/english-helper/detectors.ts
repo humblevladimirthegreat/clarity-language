@@ -116,7 +116,7 @@ export const DEFAULT_HOLDER_CHANNEL = "CLUES";
 /** A listed compound reached from its parts, and a live `x` compound built from them. */
 export const COMPOUND_LINKS = { listed: "compounds.md#dictionary-compounds", live: "compound-families.md#ordinary-compound-order" } as const;
 
-const THIRD_PERSON = new Set(["he", "she", "it", "they", "him", "hor", "thom", "his", "its", "their", "theirs", "hers"]);
+const THIRD_PERSON = new Set(["he", "she", "it", "they", "him", "her", "them", "his", "its", "their", "theirs", "hers"]);
 
 /**
  * A word built from a relation and a noun (*anti-war*, *pro-choice*, *transoceanic*, *homeward*, *water-powered*):
@@ -152,9 +152,11 @@ export const WORD_DETECTORS: readonly WordDetector[] = [
   { id: "wh", label: (t) => `question word *${t.normal}*`, links: [], test: (t) => t.cls === "question" && t.normal in WH_LINKS },
   { id: "copula", label: (t) => `*${t.normal}* (is a / is the same as)`, links: ["predication.md#classification", "predication.md#identity"], test: (t, next) => t.tags.includes("Copula") && next?.cls !== "verb" },
   { id: "existence", label: () => "*there is* (`vuzuvem`: *There is a dog* → `zodozel vuzuvem.`)", links: ["predication.md#existence"], test: (t, next) => t.normal === "there" && !!next?.tags.includes("Copula") },
-  { id: "number", label: (t) => `number *${t.normal}*`, links: ["numbers.md#counts"], test: (t) => t.cls === "number" && !t.percent },
+  { id: "number", label: (t) => `number *${t.normal}*`, links: ["numbers.md#counts"], test: (t) => t.cls === "number" && !t.percent && !t.points },
   { id: "percent", label: (t) => `percent *${t.normal}*`, links: ["measures-and-percent.md#percent-and-percentage-points", "numbers.md#counts"], test: (t) => t.cls === "number" && !!t.percent },
-  { id: "and-or", label: (t) => `*${t.normal}* (a list)`, links: ["joins.md#and-lists-a", "joins.md#unspecified-member-r-phrase"], test: (t) => t.cls === "conjunction" && (t.normal === "and" || t.normal === "er") },
+  { id: "points", label: (t) => `*${t.normal}*, as a number`, links: ["measures-and-percent.md#percent-and-percentage-points"], test: (t) => !!t.points },
+  { id: "points-change", label: (t) => `changed by *${t.normal}*`, links: ["measures-and-percent.md#percent-and-percentage-points", "measures-and-percent.md#measure-phrases"], test: (t) => !!t.points },
+  { id: "and-or", label: (t) => `*${t.normal}* (a list)`, links: ["joins.md#and-lists-a", "joins.md#unspecified-member-r-phrase"], test: (t) => t.cls === "conjunction" && (t.normal === "and" || t.normal === "or") },
   { id: "negation", label: (t) => `negation *${t.normal}*`, links: ["joins.md#negation-u"], test: (t) => t.cls === "negative" },
   { id: "we", label: () => "*we* (who is in the group?)", links: ["pronouns.md#special-pronouns", "plurality.md#person-role-x"], test: (t) => t.normal === "we" || t.normal === "us" || t.normal === "our" },
   { id: "third-person", label: (t) => `*${t.normal}* (point back)`, links: ["pronouns.md#resume-r"], test: (t) => THIRD_PERSON.has(t.normal) },
@@ -275,7 +277,7 @@ export const BOUNDABLE_RESTRICTORS = new Set(["never", "always", "sometimes"]);
 const TIME_HOOK_WORDS = new Set(["since", "until", "till", "during", "throughout", "around", "at"]);
 
 /** Words a hook can point back to with **-r** (*on it*, *through there*). */
-const RESUME_TARGETS = new Set(["it", "thom", "there"]);
+const RESUME_TARGETS = new Set(["it", "them", "there"]);
 /** Prepositions that close a *from … to* unit. */
 const GOAL_WORDS = new Set(["to", "toward", "towards", "till", "until"]);
 
@@ -415,7 +417,7 @@ export const SPEAKER_ONLY_LINKS: readonly string[] = ["feelings.md#speaker-attit
 const SPEAKER_WORDS = new Set(["i", "me", "my", "mine", "myself"]);
 const GROUP_WORDS = new Set(["we", "us", "our", "ours", "ourselves"]);
 const OTHER_PRONOUNS = new Set([
-  "you", "your", "yours", "he", "him", "his", "she", "her", "hers", "hor", "it", "its", "they", "them", "their", "theirs", "thom",
+  "you", "your", "yours", "he", "him", "his", "she", "her", "hers", "it", "its", "they", "them", "their", "theirs",
   "someone", "somebody", "everyone", "everybody", "anyone", "anybody", "nobody", "who",
 ]);
 export function stanceOwner(word: { normal: string; cls: string }): "speaker" | "other" | "we" | undefined {

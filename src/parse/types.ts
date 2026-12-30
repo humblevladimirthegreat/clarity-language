@@ -361,6 +361,16 @@ export type Hosted = {
   amount?: LexWord;
   /** Plain adjectives after the hosted pair describe the landmark, not the host's noun; after a list's join, each of its items. */
   adjs?: AdjectivePackage[];
+  /**
+   * Present when a `/ɡ/` join closes the adjectives on the lone landmark of an `/h/` or `/th/` word (`hewem blodozel gelazem gamahum gal`):
+   * order and fences, as on a noun package; `adjs` holds them flat (longer-chains.md#complex-chaining).
+   */
+  adjCoord?: AdjectiveCoord;
+  /**
+   * A plain tag **-l** after the landmark and its adjectives (`gorel blohahal bwol`): it names the landmark, or, with a
+   * `boundJoin`, the whole group (tag-pronouns.md#naming-with-a-tag). A tag on one item of the list is that item's.
+   */
+  tag?: LexWord;
   /** `barl` after an evidential's offset: the next sentence is the grounds (evidentiality.md#evidence-clause). */
   grounds?: LexWord;
   /** A stance join sits between the host and its `barl` (`thoyem thul barl`), closing the stance words before it: the join's {@link HUnit.closes} holds this host's position. */
@@ -665,8 +675,8 @@ export type AnaphorBind = {
   pointerVowel?: PointerVowel;
   /** A self pointer (`o`) that would name its own slot (`zwuzor` in `/z/`): never a sentence. */
   ownSlot?: true;
-  /** A new-one pointer (`-l`) that reaches a lone *something* (`zar`), which names no kind to copy: never a sentence (pronouns.md#a-new-one). */
-  noKind?: true;
+  /** A role pointer whose antecedent is a lone *something* (`zar`), which names no kind: a new one (`-l`) can't copy it (pronouns.md#a-new-one). */
+  unnamed?: true;
   /** A tag assigned after a `zual` / `zuam` / `zul` fence: bound, naming each member in turn (universals-domains.md#bound-tags). */
   each?: true;
   /** A recall of a tag that expired with a bound reach and has no earlier holder: never a sentence (universals-domains.md#bound-tags). */

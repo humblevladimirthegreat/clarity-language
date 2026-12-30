@@ -170,6 +170,7 @@ export function fillerWord(filler: Filler): LexWord {
 
 function pinPointer(ctx: Ctx, bind: AnaphorBind, pronoun: LexWord, part: RolePart, filler: Filler | undefined, host: LexWord): void {
   bind.antecedent = filler ? fillerWord(filler) : host;
+  if (filler?.unnamed) bind.unnamed = true;
   // With no filler the pointer is bound to the predicate and names its part of that event; a `g` pointer names the
   // state of the participant it is bound to; `v` names the event itself (role-parts.md#content-of-the-event).
   if (part === ROLE.adjective || (!filler && part !== ROLE.verb)) bind.namesPart = true;
@@ -370,10 +371,5 @@ export function bindPointer(ctx: Ctx, pronoun: LexWord): void {
   }
   if (!anchor) return;
   if (pointerVowel !== VOWEL.close && !filler) return;
-  // A new one (**-l**) copies a kind, and *something* names none (pronouns.md#a-new-one).
-  if (filler?.unnamed && pronoun.ending === ENDING.concrete) {
-    bind.noKind = true;
-    return;
-  }
   pinPointer(ctx, bind, pronoun, part, filler, anchor.predicate);
 }

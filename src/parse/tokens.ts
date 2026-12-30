@@ -51,6 +51,11 @@ export const JoinD = wordToken("JoinD");
 export const JoinB = wordToken("JoinB");
 /** A `/ɡ/` join word, which closes a list of adjectives. */
 export const JoinG = wordToken("JoinG");
+/**
+ * A `/ɡ/` join word that closes the adjectives on the lone landmark of an `/h/` or `/th/` word (`hewem blodozel gelazem gamahum gal`,
+ * longer-chains.md#complex-chaining). Set by `markContext`. After a `/ɡ/` relation word the join closes that word's own row, so it stays a {@link JoinG}.
+ */
+export const HostedJoinG = wordToken("HostedJoinG");
 /** A `/w/` join word. */
 export const JoinW = wordToken("JoinW");
 /** An `/h/` or `/th/` join word. Only a stance `/th/` join stands alone (`thul`); a bare `/h/` join only closes a list. */
@@ -250,6 +255,13 @@ export const HostedBJoined = wordToken("HostedBJoined", [HostedB]);
  * `hedam bledavol blezahol bal gelazem`). A `/ɡ/` join that closes those adjectives makes them a list of their own.
  */
 export const HostedBShared = wordToken("HostedBShared", [HostedB]);
+/**
+ * A lone hosted `/b/`, a noun or a number, that a {@link HostedTag} names, past its amount and its adjectives (tag-pronouns.md#naming-with-a-tag:
+ * `gorel blohahal bwol`). The tag ends the landmark's phrase, so an adjective after it describes no landmark.
+ */
+export const HostedBTagged = wordToken("HostedBTagged", [HostedB]);
+/** The first item of a hosted list whose group a {@link HostedTag} names after the list's join (`gedam blodozel blogozel bal bwol`; see {@link HostedBTagged}). */
+export const HostedBJoinedTagged = wordToken("HostedBJoinedTagged", [HostedB]);
 /** A stand-in right after an `/h/` or `/th/` word (or a factor, scale or zone): it fills that word's `/b/` slot. Set by `markContext`. */
 export const HostedOdo = wordToken("HostedOdo");
 /**
@@ -287,9 +299,10 @@ export const TagD = wordToken("TagD");
 /** A `/b/` tag that names the phrase before it or a new referent (see {@link TagZ}). */
 export const TagB = wordToken("TagB");
 /**
- * A plain `/b/` tag right after an item of a list that fills a hosted `/b/` slot, past the item's adjectives: it names
- * that item (`gedam blurahal bwol blurahal bwel bal`, tag-pronouns.md#naming-with-a-tag). Set by `markContext`. A `bl-`
- * tag there is an item of its own, so `markContext` makes it a {@link B}.
+ * A plain `/b/` tag that names a landmark (tag-pronouns.md#naming-with-a-tag): right after an item of a list that fills a hosted
+ * `/b/` slot, past the item's adjectives (`gedam blurahal bwol blurahal bwel bal`); right after a lone landmark
+ * ({@link HostedBTagged}); or after that list's join, for the group ({@link HostedBJoinedTagged}). Set by `markContext`. A
+ * `bl-` tag there is an item of its own, so `markContext` makes it a {@link B}.
  */
 export const HostedTag = wordToken("HostedTag");
 /** A word with no role letter (a citation form): it names, filling no slot, so it stands only as a sentence of its own (word-endings.md#citation-forms). */
@@ -376,6 +389,7 @@ export const allTokens = [
   JoinD,
   JoinB,
   JoinG,
+  HostedJoinG,
   JoinW,
   JoinH,
   JoinHPlain,
@@ -423,6 +437,8 @@ export const allTokens = [
   HostedBNoun,
   HostedBJoined,
   HostedBShared,
+  HostedBTagged,
+  HostedBJoinedTagged,
   HostedOdo,
   LateOdo,
   Amount,

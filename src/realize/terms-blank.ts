@@ -51,5 +51,5 @@ export function blankTerm(term: Extract<MeaningTerm, { kind: "blank" }>, pos: Le
     if (bound?.kind !== "bound" || !bound.hosted || bound.details?.length || bound.frames?.length || bound.content) throw noRule("a hooked blank with no landmark");
     landmark.push(landmarkOf(bound.hosted, tables, style));
   }
-  return unit([head, ...landmark, ...adjectives(details, tables)]);
+  return unit([head, ...landmark, ...adjectives(details, tables, false, style)]);
 }

@@ -144,7 +144,7 @@ export function stanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, wri
 function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writers: HostedWriters, holder?: MeaningFrame, grounds?: ClauseTerm, asked = false): string {
   if (frame.family === "sake") {
     if (holder) throw new Unrealized("noRule", "a holder on a sake word");
-    return sakeWordGloss(frame, tables);
+    return sakeWordGloss(frame, tables, writers.style);
   }
   // A word before a holder seam word is on the holder's frame, the two being one word (read-units.ts `readH`).
   const word = gradedWord(holder?.details ? { ...frame, details: [...(frame.details ?? []), ...holder.details] } : frame, stanceLeaf(ungraded(frame), tables, holder, asked), tables);

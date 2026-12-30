@@ -44,4 +44,23 @@ describe("realizer: spans among a noun's words, predicates that host a party, li
       assert.deepEqual(realized(text), [text], text);
     }
   });
+  it("writes a scope island with an /h/ binder as an item of a list of nouns, and as the verb of a verb list's item (scope-islands.md#scope-islands)", () => {
+    const texts = [
+      "{ hogugem zazozon } zalazun zal vowurol.",
+      "zazozon { hogugem zalazun } zahelan zal vowurol.",
+      "zazozon dalazun { hogugem dahelan } dal vayebel.",
+      // The island's noun on the ending its own new-member frame records, and a list as its phrase.
+      "{ hogugem zodozel } zogozel zal vowurol.",
+      "{ hogugem zazozon zalazun zal } zahelan zam vowurol.",
+      "zazozon vowurol dahelan { hogugem vayebel } val.",
+      "zazozon dahelan { hogugem vayebel } vowurol val.",
+      "zazozon vowurol dahelan { vayebel vehohel val } vam.",
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
+    // An island that is the whole item reads as the item without its braces does, so it is written without them.
+    assert.deepEqual(realized("zazozon { hogugem vayebel } vowurol val."), ["zazozon hogugem vayebel vowurol val."]);
+  });
+  it("leaves a gap for an island with a tag inside it, never the island without the tag", () => {
+    assert.match(realized("{ hogugem zazozon zwal } zalazun zal vowurol.").join(), /an island with a verb, a \/ɡ\/ stack or a link/);
+  });
 });

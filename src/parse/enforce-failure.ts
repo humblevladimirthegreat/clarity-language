@@ -44,16 +44,19 @@ function braceFault(tokens: readonly IToken[]): { depth: "below" | "open"; token
 }
 
 /**
- * The tokens a pattern matches, or none: the failed token (index `at`, -1 where the parser named none) is of a type
- * `at` names, and the tokens before it take `before`'s places, read back from the nearest; a `many` place takes the
- * longest run it can, one token at least.
+ * The tokens a pattern matches, or none: the failed token (index `at`, -1 where the parser named none), or the one after
+ * a run of `past`'s types that starts there, is of a type `at` names, and the tokens before the failed one take
+ * `before`'s places, read back from the nearest; a `many` place takes the longest run it can, one token at least.
  */
 function matchTokens(id: string, pattern: FailurePattern, tokens: readonly IToken[], at: number): IToken[] | undefined {
   if (pattern.depth !== undefined) {
     const fault = braceFault(tokens);
     return fault?.depth === pattern.depth ? (fault.token ? [fault.token] : []) : undefined;
   }
-  const failed = tokens[at];
+  let named = at;
+  const past = typesOf(id, pattern.past ?? []);
+  while (tokens[named] && past.some((type) => tokenMatcher(tokens[named]!, type))) named += 1;
+  const failed = tokens[named];
   if (!failed) return undefined;
   if (pattern.at && !typesOf(id, pattern.at).some((type) => tokenMatcher(failed, type))) return undefined;
   let from = at;
@@ -62,7 +65,7 @@ function matchTokens(id: string, pattern: FailurePattern, tokens: readonly IToke
     from -= 1;
     while (place.many && tokens[from - 1] && takes(id, place, tokens[from - 1]!)) from -= 1;
   }
-  return tokens.slice(from, at + 1);
+  return tokens.slice(from, named + 1);
 }
 
 /** The first of `rows` whose `onFailure` matches, in the order given. A row with no pattern or rejection is a build error. */

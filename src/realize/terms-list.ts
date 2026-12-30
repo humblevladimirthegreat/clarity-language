@@ -4,7 +4,7 @@
  */
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { type MemberWriter, type ListStyle, type ListWriters, listGloss } from "./lists.js";
+import { hostedStyle, type MemberWriter, type ListStyle, type ListWriters, listGloss } from "./lists.js";
 import { termEntry } from "./entries.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { hookWord, type DetailWriters } from "./details.js";
@@ -47,19 +47,19 @@ export function listWriters(member: MemberWriter, tables: ClassifyTables, style:
       // A likeness word as the quality a rank join places its members on (`zazozon zalazun zol hewem bladozal`), written
       // as the likeness relation word before a verb is (details-likeness.ts), its model the `bl-` word right after it.
       if (detail.key === "overlay:likeness:adverb") {
-        return relationWord(detail, ROLE.adverb, { degree: (d) => plainWord(d, ROLE.nextDescriber, d.values["root"], tables), landmark: (term) => landmarkOf(term, tables, style) });
+        return relationWord(detail, ROLE.adverb, { degree: (d) => plainWord(d, ROLE.nextDescriber, d.values["root"], tables, hostedStyle(style)), landmark: (term) => landmarkOf(term, tables, style) });
       }
       // A say word in that place (`bahelan balazun baol hwubar`) is written from the say frame the reader keeps on it,
       // as the say word that covers a clause is (frames-say.ts).
-      if (detail.key === "wordFamily:say") return sharedSay(detail, tables);
+      if (detail.key === "wordFamily:say") return sharedSay(detail, tables, style);
       // A hinge on the clause after a verb join (dependents.md#time-hinges: `vowurol vul halam blarl`, *not walk after
       // that*; dependents.md#hinges: `vul hahom blarl`) is written as the claim's own hinge is, its condition the `bl-`
       // word right after it: a hosted clause the turn's stand-in word (`style.clause`), its clause after the body.
-      if (isTimeHinge(detail)) return timeHingeGloss(detail, [ROLE.adverb], (term) => landmarkOf(term, tables, style), (d) => plainWord(d, ROLE.nextDescriber, d.values["root"], tables));
+      if (isTimeHinge(detail)) return timeHingeGloss(detail, [ROLE.adverb], (term) => landmarkOf(term, tables, style), (d) => plainWord(d, ROLE.nextDescriber, d.values["root"], tables, hostedStyle(style)));
       if (detail.frames?.some((frame) => frame.family === "hinge")) return sharedHinge(detail, tables, style);
       const factors = (detail.details ?? []).filter((d) => d.kind === "amount" && d.key === "lexReading:number");
       const word = factors.length ? { ...detail, details: detail.details!.filter((d) => !factors.includes(d)) } : detail;
-      return [plainWord(word, detail.key === "unit:adverb" ? ROLE.adverb : ROLE.adjective, detail.values["root"], tables), ...factors.map(hNumberLeaf)].join(" | ");
+      return [plainWord(word, detail.key === "unit:adverb" ? ROLE.adverb : ROLE.adjective, detail.values["root"], tables, hostedStyle(style)), ...factors.map(hNumberLeaf)].join(" | ");
     },
     landmark: (term) => landmarkOf(term, tables, style),
   };
@@ -80,7 +80,7 @@ function sharedHook(detail: MeaningDetail, tables: ClassifyTables, style: ListSt
       if (part !== ROLE.extraNoun) throw noRule(`a shared hook hosting a /${frontText(part)}/ phrase`);
       return roleTerm(term, part, own, tables, style);
     },
-    degree: (degree) => plainWord(degree, ROLE.nextDescriber, degree.values["root"], tables),
+    degree: (degree) => plainWord(degree, ROLE.nextDescriber, degree.values["root"], tables, hostedStyle(style)),
     endingOf: (term) => style.hostedEndings?.get(term),
   };
   return unit([hookWord(detail, extraNounHookLabel, writers), landmarkOf(hosted, tables, style, style.hostedEndings?.get(hosted))]);
@@ -90,12 +90,12 @@ function sharedHook(detail: MeaningDetail, tables: ClassifyTables, style: ListSt
  * A SHARED say word (permission-consent.md#say-words): its one `say` frame, written by `sayGloss`. A say word with
  * anything else on it has no rule here.
  */
-function sharedSay(detail: MeaningDetail, tables: ClassifyTables): string {
+function sharedSay(detail: MeaningDetail, tables: ClassifyTables, style: ListStyle): string {
   const frames = detail.frames ?? [];
   if (frames.length !== 1 || frames[0]!.family !== "say" || detail.hosted || detail.details?.length || detail.content) {
     throw noRule("a shared say word with parts of its own");
   }
-  return sayGloss(frames[0]!, tables);
+  return sayGloss(frames[0]!, tables, hostedStyle(style));
 }
 
 /**
@@ -112,7 +112,7 @@ function sharedHinge(detail: MeaningDetail, tables: ClassifyTables, style: ListS
     if (letter !== HOSTED) throw noRule(`a shared hinge's condition on /${frontText(letter)}/`);
     return landmarkOf(term, tables, style);
   };
-  const writers: HostedWriters = { clause: landmark, cite: landmark, opaque: landmark };
+  const writers: HostedWriters = { clause: landmark, cite: landmark, opaque: landmark, style: hostedStyle(style) };
   return hingeGloss(frames[0]!, tables, writers);
 }
 

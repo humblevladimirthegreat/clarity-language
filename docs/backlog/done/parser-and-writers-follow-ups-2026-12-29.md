@@ -67,6 +67,10 @@ Parts, in order: Part 1, The parser and the gloss; Part 2, The realizer; Part 3,
 
 **Files:** `src/english-helper/analyze.ts`, `src/english-helper/tag.ts`
 
+## Dropped
+
+- *After the single landmark of an `/h/` or `/ɡ/` relation word, adjectives closed by a `/ɡ/` join leave the join alone*: the `/ɡ/` half is sent on to `joined-adjectives-after-a-relation-word.md`, for the user's ruling. *Complex chaining* gives the adjectives to the landmark, *respectively* makes the same adjective the list's next item, and no page says what a plain `gal` closes there; `gul` after such a row now denies the whole label. The `/h/` half is fixed here.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason

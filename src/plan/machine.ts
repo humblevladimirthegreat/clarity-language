@@ -6,10 +6,10 @@
  */
 import { assertNever, invariant } from "../assert.js";
 import { sitesOf, termAt } from "../generic-ui/sites.js";
-import { partWords, readingPart, termPart, walkOwnText, type Part } from "../interpret/list-walk.js";
+import { partWords, readingPart, termPart, termWords, walkOwnText, type Part } from "../interpret/list-walk.js";
 import type { ClaimRole } from "../interpret/host.js";
 import { roleEvent } from "../interpret/steps.js";
-import type { Reading, ReadingId, Term } from "../interpret/types.js";
+import type { Claim, Detail, Reading, ReadingId, Term } from "../interpret/types.js";
 import type { LexWord } from "../parse/types.js";
 import type { PlanSentence, PlanStep } from "./read-plan.js";
 import type { PlanTree } from "./tree.js";
@@ -84,29 +84,68 @@ export const END = { pick: "end", done: "done", undone: "not-done" } as const;
 const to = (id: StateId, actions: MachineAction[] = []): Move => ({ target: `#${id}`, ...(actions.length ? { actions } : {}) });
 const record = (sentence: ReadingId, why: Undone["why"], at: string): MachineAction => ({ type: "undone", params: { sentence, why, at } });
 
-/** The words under some terms, those of their own details included. */
-function wordsUnder(terms: readonly (Term | undefined)[]): Set<LexWord> {
+/** The words under some parts, those of their own details included. */
+function wordsUnder(parts: Part[]): Set<LexWord> {
   const words = new Set<LexWord>();
-  walkOwnText(terms.flatMap((t) => (t ? [termPart(t, undefined)] : [])), (p) => partWords(p).forEach((w) => words.add(w)));
+  walkOwnText(parts, (p) => partWords(p).forEach((w) => words.add(w)));
   return words;
 }
 
 /** The words that the other steps of a sentence have in a role, or as a place, that this step says anew. */
 function replacedIn({ claim }: Reading, steps: readonly PlanStep[]): Set<LexWord> {
   const sites = sitesOf(claim);
-  return wordsUnder(steps.flatMap(({ reading: other }) => sites.map((site) => termAt(other.claim, site)))).difference(wordsUnder(sites.map((site) => termAt(claim, site))));
+  const saidIn = (of: Claim): Part[] => sites.flatMap((site) => termAt(of, site) ?? []).map((term) => termPart(term, undefined));
+  return wordsUnder(steps.flatMap(({ reading: other }) => saidIn(other.claim))).difference(wordsUnder(saidIn(claim)));
 }
 
+/** How a noun after a hook or a describer stands in its sentence: all the words from that hook on, and the noun it describes, if any. */
+type Hosted = { words: ReadonlySet<LexWord>; of?: LexWord };
+
+/** Each such noun of a sentence, by its word. */
+function hostedIn(sentence: Reading): Map<LexWord, Hosted> {
+  const hosted = new Map<LexWord, Hosted>();
+  const add = (details: readonly Detail[], of?: LexWord): void => {
+    for (const detail of details) {
+      if (!detail.hosted || detail.hosted.kind === "clause") continue;
+      const words = wordsUnder([{ kind: "detail", detail }]);
+      for (const word of termWords(detail.hosted)) if (!hosted.has(word)) hosted.set(word, { words, ...(of ? { of } : {}) });
+    }
+  };
+  walkOwnText([readingPart(sentence)], (p) => {
+    if (p.kind === "reading") add(p.reading.claim.details);
+    if (p.kind === "term" && "details" in p.term) add(p.term.details ?? [], partWords(p)[0]);
+  });
+  return hosted;
+}
+
+/** What {@link wordsOf} needs to know of the sentence around a step or a condition: its {@link hostedIn}, and the words the step says anew. */
+type Around = { hosted: ReadonlyMap<LexWord, Hosted>; replaced?: ReadonlySet<LexWord> };
+
 /**
- * The words of a part of a reading as the plan has them, in text order, with the tags given in it. A joined step also has
- * the frames of the nouns that the steps before it brought in; those whose words are in `replaced` are left out.
+ * The words of a part of a reading as the plan has them, in text order, with the tags given in it and the stand-ins of
+ * its clauses (`blarl`). A joined step also has the frames of the nouns that the steps before it brought in, and a frame
+ * has the noun without its hook, so the hook is added. Left out are the nouns whose words are in `replaced`, and those
+ * that describe a noun this part doesn't have.
  */
-function wordsOf(part: Part, reading: Reading, replaced?: ReadonlySet<LexWord>): string {
+function wordsOf(part: Part, reading: Reading, { hosted, replaced }: Around): string {
   const words = new Set<LexWord>();
+  const add = (more: Iterable<LexWord>): void => {
+    for (const w of more) words.add(w);
+  };
+  const links = [...reading.links];
   walkOwnText([part], (p) => {
-    if (p.kind === "frame" && p.frame.words.some((w) => replaced?.has(w))) return false;
-    partWords(p).forEach((w) => words.add(w));
-    if (p.kind === "term") reading.links.filter((l) => l.kind === "tag" && l.tagged === p.term).forEach((l) => l.words.forEach((w) => words.add(w)));
+    if (p.kind === "reading") {
+      if (p.reading !== reading) links.push(...p.reading.links);
+      p.reading.links.filter((l) => l.kind === "standIn").forEach((l) => add(l.words));
+    }
+    if (p.kind === "frame") {
+      if (p.frame.words.some((w) => replaced?.has(w))) return false;
+      const hosts = p.frame.words.flatMap((w) => hosted.get(w) ?? []);
+      if (hosts.some(({ of }) => of && !words.has(of))) return false;
+      hosts.forEach((h) => add(h.words));
+    }
+    add(partWords(p));
+    if (p.kind === "term") links.filter((l) => l.kind === "tag" && l.tagged === p.term).forEach((l) => add(l.words));
   });
   return [...words].sort((a, b) => a.at! - b.at!).map((w) => w.raw).join(" ");
 }
@@ -124,17 +163,19 @@ function commandStates(sentence: PlanSentence, exits: Exits): Record<StateId, Ma
   const { id: own, tree, steps } = sentence;
   invariant(tree, `${own} is no command`);
   const start = (node: PlanTree): StateId => startOf(own, node);
+  const hosted = hostedIn(sentence.reading);
+  const termIn = (term: Term, reading: Reading): string => wordsOf(termPart(term, undefined), reading, { hosted });
 
   const stepState = (step: PlanStep, id: StateId, { ok, refused }: Exits): MachineState => {
     const { reading, wait } = step;
     if (wait) {
-      const landmark = (t: Term | undefined): string => (t ? wordsOf(termPart(t, undefined), reading) : "");
+      const landmark = (t: Term | undefined): string => (t ? termIn(t, reading) : "");
       const meta: StateMeta = { kind: "wait", sentence: own, reading: reading.id, until: landmark(wait.until.hosted), ...(wait.by ? { by: landmark(wait.by.hosted) } : {}) };
       const deadline = wait.by ? { [`by:${id}`]: [refused(id, "deadline")] } : {};
       return wait.event ? { id, meta, on: { [`happened:${id}`]: [to(ok)] }, after: deadline } : { id, meta, after: { [`until:${id}`]: [to(ok)], ...deadline } };
     }
-    const roles = Object.fromEntries(Object.entries(reading.claim.roles).flatMap(([role, term]) => (term ? [[role, wordsOf(termPart(term, undefined), reading)]] : [])));
-    const meta: StateMeta = { kind: "call", sentence: own, reading: reading.id, verb: step.verb, prohibition: step.prohibition, roles, words: wordsOf(readingPart(reading), reading, replacedIn(reading, steps)) };
+    const roles = Object.fromEntries(Object.entries(reading.claim.roles).flatMap(([role, term]) => (term ? [[role, termIn(term, reading)]] : [])));
+    const meta: StateMeta = { kind: "call", sentence: own, reading: reading.id, verb: step.verb, prohibition: step.prohibition, roles, words: wordsOf(readingPart(reading), reading, { hosted, replaced: replacedIn(reading, steps) }) };
     return { id, meta, on: { [`done:${id}`]: [to(ok)], [`refused:${id}`]: [refused(id, "refused")] } };
   };
 
@@ -150,7 +191,7 @@ function commandStates(sentence: PlanSentence, exits: Exits): Record<StateId, Ma
         // A condition is last in its sentence, so *can't tell* has no backup to go to: the talk goes on, as the loop does.
         invariant(last, `${id}: a condition with a step after it`);
         const { condition, sense, yes } = node;
-        const meta: StateMeta = { kind: "condition", sentence: own, condition: condition.id, sense, words: wordsOf(readingPart(condition), condition) };
+        const meta: StateMeta = { kind: "condition", sentence: own, condition: condition.id, sense, words: wordsOf(readingPart(condition), condition, { hosted }) };
         into[id] = { id, meta, on: { [`yes:${id}`]: [to(start(yes))], [`no:${id}`]: [to(ok)], [`cannot-tell:${id}`]: [to(ok, [record(own, "cannot-tell", id)])], [`refused:${id}`]: [refused(id, "refused")] } };
         return add(yes, exits, into, last);
       }
@@ -159,12 +200,12 @@ function commandStates(sentence: PlanSentence, exits: Exits): Record<StateId, Ma
         const next = `${id}/next`;
         // Only a lookup finds what someone holds, as a condition's does its verdict (evaluate.ts#fixMembers).
         const lookedUp = every && list.kind === "list" && (list.sharedDetails ?? []).some((d) => roleEvent(d)?.party);
-        const members = !every && list.kind === "list" ? { members: list.members.map((m) => wordsOf(termPart(m, undefined), sentence.reading)) } : {};
+        const members = !every && list.kind === "list" ? { members: list.members.map((m) => termIn(m, sentence.reading)) } : {};
         const states: Record<StateId, MachineState> = {
           [next]: { id: next, always: [{ ...to(start(node.body), [{ type: "nextMember", params: { set: id } }]), guard: { type: "moreMembers", params: { set: id } } }, to(ok)] },
         };
         add(node.body, { ok: next, refused }, states, last);
-        into[id] = { id, meta: { kind: "each", sentence: own, role, words: wordsOf(termPart(list, undefined), sentence.reading), ...members }, entry: [{ type: "fixSet", params: { set: id } }], ...(every && !lookedUp ? {} : { on: { [`refused:${id}`]: [refused(id, "refused")] } }), initial: next, states };
+        into[id] = { id, meta: { kind: "each", sentence: own, role, words: termIn(list, sentence.reading), ...members }, entry: [{ type: "fixSet", params: { set: id } }], ...(every && !lookedUp ? {} : { on: { [`refused:${id}`]: [refused(id, "refused")] } }), initial: next, states };
         return;
       }
       case "join": {
@@ -228,7 +269,7 @@ export function planMachine(sentences: readonly PlanSentence[], id: string): Pla
     }
     const follows = sentences[i + 1]?.after;
     const skip: Move[] = follows ? [{ ...past(follows, i + 1), guard: { type: "stops", params: { sentence: follows } } }] : [];
-    const meta: StateMeta = { kind: "hole", sentence: own, tags: sentence.tags.map((t) => t.tag), words: wordsOf(readingPart(sentence.reading), sentence.reading) };
+    const meta: StateMeta = { kind: "hole", sentence: own, tags: sentence.tags.map((t) => t.tag), words: wordsOf(readingPart(sentence.reading), sentence.reading, { hosted: hostedIn(sentence.reading) }) };
     states[own] = { id: own, meta, on: { [`answered:${own}`]: [...skip, to(enter(i + 1))] } };
   });
   states[END.pick] = { id: END.pick, always: [{ ...to(END.undone), guard: { type: "anyUndone" } }, to(END.done)] };

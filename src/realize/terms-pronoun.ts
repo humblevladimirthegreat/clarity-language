@@ -8,6 +8,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { builtLeaf, ROLE_PART } from "./built.js";
 import { Unrealized } from "./gaps.js";
 import { termEntry } from "./entries.js";
+import type { ListStyle } from "./lists.js";
 import type { MeaningTerm } from "./meaning.js";
 import { tagLabel } from "./tags.js";
 import { pronounWordLeaf } from "./terms-special.js";
@@ -19,8 +20,8 @@ import { frontLeaf, leafLabel, type LeafFront } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** A pronoun term: its head word, then its adjectives. */
-function pronounRoleWord(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: ClaimRole, ending: Ending | undefined, tables: ClassifyTables): string {
-  return unit([withPlural(pronounLeaf(term, pos, ending, tables), term.values), ...adjectives(term.details, tables)]);
+function pronounRoleWord(term: Extract<MeaningTerm, { kind: "pronoun" }>, pos: ClaimRole, ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {
+  return unit([withPlural(pronounLeaf(term, pos, ending, tables), term.values), ...adjectives(term.details, tables, false, style)]);
 }
 
 export const PRONOUN_TERMS = termEntry(["pronoun"], pronounRoleWord);

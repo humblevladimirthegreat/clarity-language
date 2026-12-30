@@ -113,7 +113,7 @@ test("a claim that a word is none fails on a text that parses, and on one refuse
   assert.match(faultProblem("zazozon …."), /by accepted/);
   const joins = { fill: [{ group: "joinWord", as: "joiner", only: [{ root: "orExactlyOne", endings: ["concrete"], plural: false }] }] } satisfies Partial<TriedClaim>;
   assert.match(faultProblem("zazozon vowurol. … zalazun vezuyol.", joins), /1 of 1 tried break it: 1 by choiceJoinOpens/);
-  assert.match(faultProblem("yel welazem yemem …."), /by no rejection id/);
+  assert.match(faultProblem("zazozon al xahom …."), /by no rejection id/);
   // A rejection id is no name for a word that is none.
   assert.match(faultProblem("zazozon g~+m ….", { by: "choiceJoinOpens" }), /by no rejection id/);
 });

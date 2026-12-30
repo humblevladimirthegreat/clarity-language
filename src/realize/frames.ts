@@ -9,7 +9,8 @@ import type { Ending } from "./words.js";
 import { Unrealized } from "./gaps.js";
 import type { EarlyFrame } from "./frames-order.js";
 import { tableOf } from "./entries.js";
-import { landmarkOf, roleTerm } from "./terms.js";
+import { landmarkOf, roleTerm, STANDALONE } from "./terms.js";
+import { hostedStyle, type ListStyle } from "./lists.js";
 import type { StandInWords } from "./body-stand-in.js";
 import { FRAME_ENTRIES } from "./tables.generated.js";
 import { ROLE } from "../grammar/jobs.generated.js";
@@ -85,18 +86,22 @@ export type HostedWriters = {
   cite: (term: Extract<MeaningTerm, { kind: "quote" }>, letter: LeafFront) => string;
   /** An opaque span (`bl-OPAQUE["koala"]`). */
   opaque: (term: Extract<MeaningTerm, { kind: "literal" }>, letter: LeafFront) => string;
+  /** The claim's style (`hostedStyle`), which writes any other hosted phrase, its tag among its words. */
+  style: ListStyle;
 };
 
 /**
  * The turn's writers of hosted content: a clause as its stand-in word or a point-back (body-stand-in.ts), from the
  * stand-in words `standIns` gives, none before they are made or in a clause join, whose members write no clause after
- * the body; a cite or opaque span as its term (terms-quote.ts, terms-literal.ts), a landmark on `bl`.
+ * the body; a cite or opaque span as its term (terms-quote.ts, terms-literal.ts), a landmark on `bl`; any other phrase in
+ * the claim's style, `own`.
  */
-export function hostedWriters(standIns: () => StandInWords | undefined, tables: ClassifyTables): HostedWriters {
+export function hostedWriters(standIns: () => StandInWords | undefined, tables: ClassifyTables, own: ListStyle = STANDALONE): HostedWriters {
+  const style = hostedStyle(own);
   const span = (term: MeaningTerm, letter: LeafFront): string => {
-    if (letter === HOSTED) return landmarkOf(term, tables);
+    if (letter === HOSTED) return landmarkOf(term, tables, style);
     if (letter !== ROLE.subject && letter !== ROLE.object && letter !== ROLE.extraNoun) throw new Unrealized("noRule", `a span on /${frontText(letter)}/`);
-    return roleTerm(term, letter, undefined, tables);
+    return roleTerm(term, letter, undefined, tables, style);
   };
   return {
     clause: (term, letter) => {
@@ -106,6 +111,7 @@ export function hostedWriters(standIns: () => StandInWords | undefined, tables: 
     },
     cite: span,
     opaque: span,
+    style,
   };
 }
 
@@ -116,7 +122,7 @@ export function hostedWriters(standIns: () => StandInWords | undefined, tables: 
 export function hostedLandmark(term: MeaningTerm, writers: HostedWriters, tables: ClassifyTables): string {
   if (term.kind === "quote") return writers.cite(term, HOSTED);
   if (term.kind === "literal") return writers.opaque(term, HOSTED);
-  return writers.clause(term, HOSTED) ?? landmarkOf(term, tables);
+  return writers.clause(term, HOSTED) ?? landmarkOf(term, tables, writers.style);
 }
 
 /**

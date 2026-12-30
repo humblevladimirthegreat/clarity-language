@@ -108,7 +108,8 @@ export const grammar = {
       id: "callAfterAct",
       shape: "predicate",
       rejection: "callAfterAct",
-      onFailure: { at: ["Vocative", "Interjection"], before: [{ tokens: ["Force"] }] },
+      // A word that describes the call or the reaction stands before it, and the parse stops there (`yel welazem yemem`).
+      onFailure: { at: ["Vocative", "Interjection"], past: ["W", "GGlTurn"], before: [{ tokens: ["Force"] }] },
       slots: [{ kind: "act" }, { roles: ["act"] }],
       status: "allowed",
       message: "a call, a reaction, a /y/ span and a /y/ number come before the act word, and the body comes right after it (`yalazun yol vowurol.`)",
@@ -121,7 +122,7 @@ export const grammar = {
         { anchor: "speech-moves.md#speech-act-statement-question-command", saidBy: "sentence.leftEdge.Force#act-word-vowel" },
       ],
       accept: [{ text: "yalazun yol vowurol.", teach: true }, { text: "yalazun yemel yol vowurol.", teach: true }, "yrobal yel zahelan vowurol.", "y[odoze] yol vowurol."],
-      reject: ["yol yalazun vowurol.", "yel yemel zahelan vowurol.", "yol y[odoze] vowurol.", "yel y<wow> zahelan vowurol.", "yel yrobal zahelan vowurol.", "yel yol yazozon zahelan vowurol."],
+      reject: ["yol yalazun vowurol.", "yel yemel zahelan vowurol.", "yol y[odoze] vowurol.", "yel y<wow> zahelan vowurol.", "yel yrobal zahelan vowurol.", "yel yol yazozon zahelan vowurol.", "yel welazem yemem zahelan vowurol.", "yel glelazem yazozon zahelan vowurol.", "yel welazem glelazem yazozon zahelan vowurol."],
     },
 
     // ---- calls (turn-word-rules.ts `turnWord`; scope.ts `edgeFrames`) ----

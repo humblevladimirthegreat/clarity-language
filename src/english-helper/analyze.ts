@@ -6,6 +6,7 @@
  * Data comes in as a `HelperData` (load.ts builds it from the docs and the lexicon CSVs), so
  * the analyzer itself reads no files.
  */
+import { invariant } from "../assert.js";
 import type { EnglishEntry } from "../find/english.js";
 import { searchEnglish } from "../find/english.js";
 import type { Band } from "../lint/learning-order.js";
@@ -223,6 +224,9 @@ function classRole(terms: readonly TaggedTerm[], i: number, outer: readonly Tagg
 /** The sense of the root behind *there is*: existence ([predication.md](predication.md#existence)). */
 const EXIST_SENSE = "exist";
 
+/** The sense of the unit root of a change in percentage points ([percentage points](measures-and-percent.md#percent-and-percentage-points)). */
+const POINT_SENSE = "percentage-point";
+
 /** A copula right after *there* (*there is*, *there are*, *there was*): existence, not *is a*. */
 function existenceCopula(terms: readonly TaggedTerm[], i: number): boolean {
   return terms[i]!.tags.includes("Copula") && terms[i - 1]?.normal === "there";
@@ -253,7 +257,7 @@ function ownerAt(terms: readonly TaggedTerm[], i: number, question = false): "sp
   if (question && LISTENER_WORDS.has(terms[j]!.normal)) return "speaker";
   return stanceOwner(terms[j]!);
 }
-const RESUMED_WORDS = new Set(["he", "him", "his", "she", "her", "hers", "they", "them", "their", "theirs", "hor", "thom"]);
+const RESUMED_WORDS = new Set(["he", "him", "his", "she", "her", "hers", "they", "them", "their", "theirs"]);
 
 /**
  * The person a holder word names, as the noun after its seam ([holder](holder.md#naming-a-holder)): a name
@@ -647,24 +651,47 @@ function addExamples(data: HelperData, suggestions: Suggestion[], words: readonl
   }
 }
 
-/** A number's digits as a row writes them, a percent with its sign (`30`, `2.5%`); undefined for one below zero or too long to write in digits. */
+/** The signs a number is written with, each the sign of its spoken syllable; percentage points first, since its sign starts with the other. */
+const PERCENT_JOBS = ["percentagePoints", "percent"] as const;
+
+/** A number's digits as a row writes them, a percent or percentage points with its sign (`30`, `2.5%`, `5%*`); undefined for one below zero or too long to write in digits. */
 function writtenDigits(t: TaggedTerm): string | undefined {
   const digits = t.value === undefined ? "" : String(t.value);
-  return /^\d+(?:\.\d+)?$/.test(digits) ? `${digits}${t.percent ? "%" : ""}` : undefined;
+  return /^\d+(?:\.\d+)?$/.test(digits) ? `${digits}${t.points ? memberText("form.writtenPercent", "percentagePoints") : t.percent ? memberText("form.writtenPercent", "percent") : ""}` : undefined;
 }
 
-/** Written digits as syllables, the percent sign as its own ([percent](measures-and-percent.md#percent-and-percentage-points)). */
-const spokenDigits = (written: string): string => `${digitsToSyllables(written)}${written.endsWith("%") ? memberText("form.numberWord", "percent") : ""}`;
+/** Written digits as syllables, the sign as its own ([percent](measures-and-percent.md#percent-and-percentage-points)). */
+function spokenDigits(written: string): string {
+  const job = PERCENT_JOBS.find((j) => written.endsWith(memberText("form.writtenPercent", j)));
+  return `${digitsToSyllables(written)}${job ? memberText("form.numberWord", job) : ""}`;
+}
 
 /**
- * A lone count, rank or percent spelled as a `/ɡ/` number word ([counts](numbers.md#counts)): *three* → `gragel`,
- * *third* → `grogel`, *3%* → `grageyol`.
+ * A count, rank, percent or number of percentage points spelled as a `/ɡ/` number word ([counts](numbers.md#counts)): *three* → `gragel`,
+ * *third* → `grogel`, *3%* → `grageyol`, *2 percentage points* → `gradoyul`.
  */
 function numberWord(data: HelperData, t: TaggedTerm): string | undefined {
   const digits = writtenDigits(t);
-  if (digits === undefined || (!t.percent && !Number.isInteger(t.value))) return undefined;
+  if (digits === undefined || (!t.percent && !t.points && !Number.isInteger(t.value))) return undefined;
   const word = onEnding(`${memberText("form.roleLetter", ROLE.adjective)}${markerToSpeech(t.ordinal ? "#" : "+")}${spokenDigits(digits)}`, ENDING.concrete);
   return !data.wordParses || data.wordParses(word) ? word : undefined;
+}
+
+/** The unit noun of a change in percentage points, on the extra noun a measure phrase takes. */
+function pointUnit(data: HelperData): RootSuggestion {
+  const unit = lookupLexicon(data.lexicon, [POINT_SENSE]).find((s) => s.tier === "root");
+  invariant(unit, `no root has the sense ${POINT_SENSE}`);
+  return asRootSuggestion(data, unit, ROLE.extraNoun);
+}
+
+/**
+ * How many points something changed by, a measure phrase in `/b/`
+ * ([percentage points](measures-and-percent.md#percent-and-percentage-points)): *two percentage points* → `bodurum gradol`.
+ */
+function pointsPhrase(data: HelperData, t: TaggedTerm): string | undefined {
+  const { word } = pointUnit(data);
+  const amount = numberWord(data, { ...t, points: false });
+  return word && amount ? `${word} ${amount}` : undefined;
 }
 
 /** The divider on `/h/` for a stretch of `units` (`hrubal` one, `hrudol` two). */
@@ -674,8 +701,9 @@ function dividerWord(data: HelperData, units: number): string | undefined {
   return !data.wordParses || data.wordParses(word) ? word : undefined;
 }
 
-/** A detector hit whose form is the number itself, a count, a rank or a percent. */
-const isNumberHit = (d: DetectorHit): boolean => d.id === "number" || d.id === "percent";
+/** The speller of a detector hit whose form is the number itself (a count, a rank, a percent, percentage points) or its measure phrase. */
+const NUMBER_SPELLERS: Readonly<Record<string, typeof numberWord>> = { number: numberWord, percent: numberWord, points: numberWord, "points-change": pointsPhrase };
+const isNumberHit = (d: DetectorHit): boolean => d.id in NUMBER_SPELLERS;
 
 const spelled = (form: string | undefined) => (form ? { form } : {});
 
@@ -981,7 +1009,7 @@ export function analyzeEnglish(data: HelperData, text: string, options: AnalyzeO
         // A cue run through a number (*five or more*) still names the number's own section.
         const runNumbers = one
           ? []
-          : run.flatMap((r) => (r.cls === "number" ? detectWord(r).flatMap((d) => (isNumberHit(d) ? (filterDetector(data, d, stage) ?? []) : [])).map((d) => ({ ...d, ...spelled(numberWord(data, r)) })) : []));
+          : run.flatMap((r) => (r.cls === "number" ? detectWord(r).flatMap((d) => (isNumberHit(d) ? (filterDetector(data, d, stage) ?? []) : [])).map((d) => ({ ...d, ...spelled(NUMBER_SPELLERS[d.id]!(data, r)) })) : []));
         const detectors = one ? detectWord(t, terms[end]).flatMap((d) => filterDetector(data, d, stage) ?? []) : runNumbers;
         // *Every night*, *every other week*, *three times a month*: the word before the time, with the time in `/b/`.
         const times = one ? detectTimeCount(terms, i) : undefined;
@@ -990,9 +1018,9 @@ export function analyzeEnglish(data: HelperData, text: string, options: AnalyzeO
           const word = times.units === undefined ? everyRestrictor() : dividerWord(data, times.units);
           detectors.unshift({ ...timed, ...spelled(word && `${word} + /b/`) });
         }
-        // A number next to another (*twenty one*) is one amount the words alone do not spell.
-        const count = one && t.cls === "number" && terms[i - 1]?.cls !== "number" && terms[end]?.cls !== "number" ? numberWord(data, t) : undefined;
-        for (const d of detectors) if (isNumberHit(d) && count) d.form = count;
+        // The tagger joins an amount's words, so a number still next to another is a piece the word alone does not spell (*one and a half*).
+        const whole = one && t.cls === "number" && terms[i - 1]?.cls !== "number" && terms[end]?.cls !== "number";
+        if (whole) for (const d of detectors) if (isNumberHit(d)) Object.assign(d, spelled(NUMBER_SPELLERS[d.id]!(data, t)));
         const role = roleOf(i);
         for (const d of detectors) {
           const initials = d.id === "initials" && role ? initialsWord(data, t, role) : undefined;
@@ -1006,7 +1034,9 @@ export function analyzeEnglish(data: HelperData, text: string, options: AnalyzeO
             ? lookupLexicon(data.lexicon, [EXIST_SENSE]).map((s) => asRootSuggestion(data, s, ROLE.verb))
             : one && CONTENT.has(t.cls)
               ? rootSuggestions(data, t, role)
-              : [];
+              : one && t.points
+                ? [pointUnit(data)]
+                : [];
         // A doer noun with a root of its own (*flower*) is not an *-er* participle or a role compound.
         const prev = terms[i - 1];
         const prevSlot = slots[slots.length - 1];

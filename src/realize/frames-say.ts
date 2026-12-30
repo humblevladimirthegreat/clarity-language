@@ -10,6 +10,7 @@ import type { MeaningFrame, MeaningReading } from "./meaning.js";
 import { gradedWord, ungraded } from "./frame-degrees.js";
 import { landmarkOf, ownFrames, unit } from "./terms.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
+import type { ListStyle } from "./lists.js";
 import { coversLater } from "./frames-order.js";
 import type { FrameSlots } from "./frames.js";
 import { frameEntry } from "./entries.js";
@@ -43,13 +44,13 @@ function sayWord(frame: MeaningFrame, tables: ClassifyTables): string {
  * no ending of its own) is left unwritten; a named one who has the say, or the party a pair-reach say is given toward,
  * is its `bl-` word right after it.
  */
-export function sayGloss(frame: MeaningFrame, tables: ClassifyTables): string {
+export function sayGloss(frame: MeaningFrame, tables: ClassifyTables, style: ListStyle): string {
   const word = gradedWord(frame, sayWord(frame, tables), tables);
   if (frame.party && frame.hosted) throw noRule("a say word with both a party and a hosted phrase");
   // The party left unwritten is the row's `implied` one (`word.family.say`), with no ending of its own.
   const implied = preferOf(SAY_ROW).implied;
   const named = implied !== undefined && frame.party?.kind === implied && !("values" in frame.party && frame.party.values) ? undefined : (frame.party ?? frame.hosted);
-  return named ? unit([word, landmarkOf(named, tables)]) : word;
+  return named ? unit([word, landmarkOf(named, tables, style)]) : word;
 }
 
 /**
@@ -99,7 +100,7 @@ export function placeSays(slots: FrameSlots): string[] {
   const { view, tables } = slots;
   const late: string[] = [];
   for (const index of sayOrder(view, slots.says)) {
-    const word = attempt(view.frames[index]!.key, () => (checkPlace(view, index), sayGloss(view.frames[index]!, tables)), PLACEHOLDER);
+    const word = attempt(view.frames[index]!.key, () => (checkPlace(view, index), sayGloss(view.frames[index]!, tables, slots.writers.style)), PLACEHOLDER);
     if (word !== PLACEHOLDER && (coversLater(view, index) || coversVerb(view, index))) slots.early.push({ index, pieces: [word] });
     else late.push(word);
   }

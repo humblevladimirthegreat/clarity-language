@@ -7,7 +7,7 @@ import { termEntry } from "./entries.js";
 import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { unit, cited, withPlural, thingLeaf, adjectives, plainWord, landmarkOf } from "./terms.js";
 import { hostSide } from "./rows.js";
-import { type ListStyle, hookFront } from "./lists.js";
+import { hostedStyle, type ListStyle, hookFront } from "./lists.js";
 import { relationWord } from "./details-likeness.js";
 import type { Ending } from "./words.js";
 import { beforeNounSpan, isBeforeNounSpan } from "./details-g-span.js";
@@ -97,20 +97,21 @@ export function isFractionPredicate(term: MeaningTerm): boolean {
 }
 
 /** A thing term: its head word, cited or under `pos`, then its adjectives; a fraction may follow a plain noun on **-l**. */
-function thingRoleWord(term: Extract<MeaningTerm, { kind: "thing" }>, pos: ClaimRole, ending: Ending | undefined, tables: ClassifyTables, style?: ListStyle): string {
+function thingRoleWord(term: Extract<MeaningTerm, { kind: "thing" }>, pos: ClaimRole, ending: Ending | undefined, tables: ClassifyTables, style: ListStyle): string {
   // A `/ɡl/` span goes before the noun it describes (spans-as-words.md#gl-spans: `gl(gerulol) zodozel`, `[gl-ASIDE[g-red] | z-dog]`).
-  if (term.values["reading"] === "kind") return kindItself(term, pos, tables);
+  if (term.values["reading"] === "kind") return kindItself(term, pos, tables, style);
+  const hosted = hostedStyle(style);
   const { relations, before, after } = nounSides(term, style);
   return unit([
     ...before.map((d) =>
       relations.includes(d)
-        ? relationWord(d, LEFT_BOUND, { degree: (w) => plainWord(w, ROLE.nextDescriber, w.values["root"], tables), landmark: (t) => landmarkOf(t, tables) })
+        ? relationWord(d, LEFT_BOUND, { degree: (w) => plainWord(w, ROLE.nextDescriber, w.values["root"], tables, hosted), landmark: (t) => landmarkOf(t, tables, hosted) })
         : isBeforeNounSpan(d)
           ? beforeNounSpan(d, tables)
-          : plainWord(d, LEFT_BOUND, d.values["root"], tables),
+          : plainWord(d, LEFT_BOUND, d.values["root"], tables, hosted),
     ),
     cited(withPlural(thingLeaf(term, pos, ending, tables), term.values), term.values),
-    ...adjectives(after, tables, isPlainNoun(term, ending)),
+    ...adjectives(after, tables, isPlainNoun(term, ending), style),
   ]);
 }
 
@@ -119,9 +120,9 @@ function thingRoleWord(term: Extract<MeaningTerm, { kind: "thing" }>, pos: Claim
  * said, `zuan` under the role's letter and the kind as its `/ɡ/` word (`[z-the-kind | g-dodo]`), then the kind
  * word's own describing words.
  */
-function kindItself(term: Extract<MeaningTerm, { kind: "thing" }>, pos: ClaimRole, tables: ClassifyTables): string {
+function kindItself(term: Extract<MeaningTerm, { kind: "thing" }>, pos: ClaimRole, tables: ClassifyTables, style: ListStyle): string {
   const kind = withPlural(thingLeaf({ ...term, named: false }, ROLE.adjective, undefined, tables), term.values);
-  return unit([`${hookFront(pos, term.values["hook"], tables)}-the-kind`, kind, ...adjectives(term.details, tables)]);
+  return unit([`${hookFront(pos, term.values["hook"], tables)}-the-kind`, kind, ...adjectives(term.details, tables, false, style)]);
 }
 
 export const THING_TERMS = termEntry(["thing"], thingRoleWord);

@@ -61,11 +61,13 @@ export type TaggedTerm = {
   shape?: "ing" | "ed" | "or";
   /** An *-ing* noun or adjective: the verb under it (*lying* → *lie*), when that is a known verb. */
   verb?: string;
-  /** Numbers: what this word alone counts (*three*, *3* → 3; *third* → 3 with `ordinal`). */
+  /** Numbers: the whole amount (*three*, *3* → 3; *twenty five* → 25; *third* → 3 with `ordinal`). */
   value?: number;
   ordinal?: boolean;
   /** A number written as a percent (*30%*, *thirty percent*): `value` is the figure before the sign, 30. */
   percent?: boolean;
+  /** A number of percentage points (*five percentage points*): `value` is the number of points. */
+  points?: boolean;
 };
 
 /** What the clause's verbs say as a whole: tense, aspect, modals, negation, and question. */
@@ -92,7 +94,7 @@ const NEGATIVES = new Set(["not", "never", "no", "nobody", "nothing", "nowhere",
 const MODALS = new Set(["can", "could", "may", "might", "must", "shall", "should", "will", "would", "ought"]);
 /** Prepositions the library tags as adjectives (*aboard the train*, *underneath the table*). */
 const PREPOSITIONS = new Set(["aboard", "underneath", "beneath"]);
-const POSSESSIVE_PRONOUNS = new Set(["my", "your", "his", "hor", "its", "our", "their", "mine", "yours", "hers", "ours", "theirs"]);
+const POSSESSIVE_PRONOUNS = new Set(["my", "your", "his", "her", "its", "our", "their", "mine", "yours", "hers", "ours", "theirs"]);
 
 const model = (nlp.world() as { model: unknown }).model as { one: { lexicon: Record<string, string> }; two: { switches: Record<string, string> } };
 
@@ -123,7 +125,7 @@ export function doerVerb(noun: string): string | undefined {
   return candidates.find(isVerb);
 }
 
-type JsonTerm = { text: string; normal: string; root?: string; tags: string[]; pre?: string; post?: string };
+type JsonTerm = { id: string; text: string; normal: string; root?: string; tags: string[]; pre?: string; post?: string };
 
 function classOf(t: JsonTerm): WordClass {
   const has = (tag: string) => t.tags.includes(tag);
@@ -252,16 +254,50 @@ function nounAfterAmount(terms: TaggedTerm[]): void {
   });
 }
 
-/** A lone number and the *percent* or *per cent* after it are one word, as *30%* is; a number of several words (*fifty-five percent*) stays apart. */
+/**
+ * An amount of several number words is one word with the value of the whole (*twenty five*, *a hundred and five*).
+ * The library says which words make one amount, so *two, three* stays two. A fraction (*two thirds*, *one and a half*)
+ * stays apart: its rows are matched word by word. `json` runs parallel to `terms`.
+ */
+function joinAmounts(clause: Doc, terms: TaggedTerm[], json: readonly JsonTerm[]): void {
+  const options = { terms: { id: true } } as Parameters<Doc["json"]>[0];
+  const amounts = clause.numbers().json(options) as { terms: { id: string }[]; number: { num: number | null } }[];
+  // Last amount first, so a splice leaves the places before it as they are.
+  for (const { terms: words, number } of amounts.reverse()) {
+    const start = json.findIndex((t) => t.id === words[0]?.id);
+    const run = terms.slice(start, start + words.length);
+    if (start < 0 || run.length < 2 || typeof number.num !== "number") continue;
+    if (run.some((t) => t.cls !== "number" || t.forced || t.tags.includes("Fraction"))) continue;
+    const [first, last] = [run[0]!, run[run.length - 1]!];
+    const text = run.map((t, k) => (k ? (json[start + k - 1]!.post === "-" ? "-" : " ") : "") + t.text).join("");
+    const normal = run.map((t) => t.normal).join(" ");
+    const amount: TaggedTerm = { text, normal, lemma: normal, cls: "number", tags: last.tags, value: number.num };
+    if (first.initial) amount.initial = true;
+    if (last.ordinal) amount.ordinal = true;
+    terms.splice(start, run.length, amount);
+  }
+}
+
+/** How many words after a number say its unit, a percent (*percent*, *per cent*) or percentage points. */
+function percentUnit(next: readonly TaggedTerm[]): { unit: "percent" | "points"; words: number } | undefined {
+  const [a, b] = next.map((t) => t.normal);
+  if ((a === "percentage" || a === "percent") && (b === "point" || b === "points")) return { unit: "points", words: 2 };
+  if (a === "percent") return { unit: "percent", words: 1 };
+  return a === "per" && b === "cent" ? { unit: "percent", words: 2 } : undefined;
+}
+
+/** An amount and the *percent*, *per cent* or *percentage points* after it are one word, as *30%* is. */
 function joinPercents(terms: TaggedTerm[]): void {
   for (let i = 0; i < terms.length; i++) {
     const term = terms[i]!;
     if (term.cls !== "number" || term.value === undefined || term.ordinal || terms[i - 1]?.cls === "number") continue;
-    const words = terms[i + 1]?.normal === "percent" ? 1 : terms[i + 1]?.normal === "per" && terms[i + 2]?.normal === "cent" ? 2 : 0;
-    if (!words) continue;
-    const normal = `${term.value}%`;
-    const text = [term, ...terms.splice(i + 1, words)].map((t) => t.text).join(" ");
-    Object.assign(term, { text, normal, lemma: normal, percent: true });
+    const found = percentUnit(terms.slice(i + 1, i + 3));
+    if (!found) continue;
+    const text = [term, ...terms.splice(i + 1, found.words)].map((t) => t.text).join(" ");
+    const points = found.unit === "points";
+    const normal = points ? `${term.value} percentage points` : `${term.value}%`;
+    Object.assign(term, { text, normal, lemma: normal, ...(points ? { points } : { percent: true }) });
+    if (points) delete term.percent;
   }
 }
 
@@ -294,10 +330,11 @@ export function tagEnglish(input: string): TaggedSentence[] {
     const clauses = sentence.clauses().map((view: unknown) => {
       const clause = view as Doc;
       // `root` is a term option compute("root") adds; the typings predate it.
-      const options = { terms: { normal: true, root: true } } as Parameters<Doc["json"]>[0];
+      const options = { terms: { normal: true, root: true, id: true } } as Parameters<Doc["json"]>[0];
       const json = (clause.json(options) as { terms: JsonTerm[] }[])[0]?.terms ?? [];
       const initialClause = c++ === 0;
-      const terms = json.filter((t) => t.normal || t.tags.includes("Negative")).map((t, i) => toTerm(t, input, initialClause && i === 0));
+      const words = json.filter((t) => t.normal || t.tags.includes("Negative"));
+      const terms = words.map((t, i) => toTerm(t, input, initialClause && i === 0));
       for (const term of terms) {
         const f = forcedQueue[0];
         if (f && term.normal === f.word) {
@@ -307,6 +344,7 @@ export function tagEnglish(input: string): TaggedSentence[] {
         // An expanded contraction leaves an empty term tagged Negative: *couldn't* → *could* + *not*.
         if (!term.normal && term.tags.includes("Negative")) Object.assign(term, { text: "not", normal: "not", lemma: "not", cls: "negative" });
       }
+      joinAmounts(clause, terms, words);
       joinPercents(terms);
       verbBeforeTo(terms);
       nounAfterAmount(terms);

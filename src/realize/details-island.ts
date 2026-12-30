@@ -2,7 +2,7 @@
  * Scope islands for the realizer (scope-islands.md#scope-islands): `{ … }` around a binder and the one phrase it
  * reaches, written before the verb as an adverb is, its binder first ("prefer first in the island").
  */
-import type { MeaningDetail, MeaningReading } from "./meaning.js";
+import type { MeaningDetail, MeaningReading, MeaningTerm } from "./meaning.js";
 import { detailsAt, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { Unrealized } from "./gaps.js";
@@ -11,14 +11,18 @@ import { newMemberOf } from "./frames-binder.js";
 import type { Ending } from "./words.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 
+/** What writes an island's words: its binders, and its phrase in a role. */
+type IslandWriters = Pick<DetailContext, "adverb"> & { phrase: (term: MeaningTerm, role: ClaimRole, ending: Ending | undefined) => string };
+
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
 /**
  * An island's gloss (scope-islands.md#scope-islands: `SCOPE[h-possibility | [z-dog | g-red]]`): its `/h/` binders
  * first, then its one noun phrase, on the ending its new-member frame records. An island with no `/h/` binder, a verb,
- * a `/ɡ/` stack, or any other frame or link has no rule yet.
+ * a `/ɡ/` stack, or any other frame or link has no rule yet. An island that is a list's item is written so too
+ * (terms-clause.ts), by the list's own writers.
  */
-export function islandGloss(reading: MeaningReading, context: DetailContext): string {
+export function islandGloss(reading: MeaningReading, context: IslandWriters): string {
   const { claim } = reading;
   if (reading.links.length || reading.stanceLists?.length || claim.verb || claim.predicate.length || claim.clauses) throw noRule("an island with a verb, a /ɡ/ stack or a link");
   const roles = CLAIM_ROLES.filter((r) => claim.roles[r]);

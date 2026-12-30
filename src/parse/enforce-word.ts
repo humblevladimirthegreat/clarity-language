@@ -14,7 +14,7 @@ import { joinHook } from "./series.js";
 import { isUnitWord } from "./stock-units.js";
 import { hostedListCloses, hostedListSlip } from "./mark-context.js";
 import { unlessRejected } from "./try-parse.js";
-import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, HostedBShared, HostedTag, TagB, W, GPlain, GOnItem } from "./tokens.js";
+import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, HostedBShared, HostedBJoinedTagged, HostedTag, TagB, W, GPlain, GOnItem } from "./tokens.js";
 import type { LexWord, RolePart, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 
@@ -215,7 +215,7 @@ export function enforceLocks(tokens: IToken[], tables: ClassifyTables): void {
     closedLandmarkList = false;
     if (isAny(token, [HostedB, HostedOdo, LateOdo])) {
       if (isAny(token, [HostedB])) enforceUnitAmountHost(tokens, i);
-      const joined = isAny(token, [HostedBJoined, HostedBShared]);
+      const joined = isAny(token, [HostedBJoined, HostedBShared, HostedBJoinedTagged]);
       if (joined) enforceListCloses(tokens, i + 1);
       // The parse marks a list at its second `bl-` word; it is one only if a `/b/` join closes it.
       list = joined && hostedListCloses(tokens, i + 1);

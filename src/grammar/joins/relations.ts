@@ -241,7 +241,8 @@ export const grammar = {
       reject: [{ text: "zalazun hedam bledavol blezahol gewem blazozon bal vehohel.", rejection: "hostedItemRelation" }],
       differ: [["zazozon hewem blodozel gelazem blogozel bal vowurol.", "zazozon hewem blodozel blogozel gelazem bal vowurol."]],
     },
-    // A plain `/b/` tag on an item (`HostedTag`, src/parse/mark-context.ts); a `bl-` tag is an item (`isBlTagAt`).
+    // A plain `/b/` tag on an item (`HostedTag`, src/parse/mark-context.ts); a `bl-` tag is an item (`isBlTagAt`). One after the
+    // list's join is the group's (`sentence.npCoordPart.groupTag`), and one on a lone landmark is `sentence.npPackage.tag`.
     {
       id: "sentence.boundJoinTail.tag",
       shape: "placement",
@@ -259,9 +260,10 @@ export const grammar = {
       cite: [
         { anchor: "locative-relations.md#locative-relations", quote: "A [tag](/tag-pronouns#naming-with-a-tag) without `bl-` names the landmark before it, after that landmark's adjectives:" },
         { anchor: "locative-relations.md#locative-relations", quote: "A tag in `bl-` is a landmark of its own, so it can stand anywhere in the list: `hedam blezahol blwol bal` is *between a station and O*." },
+        { anchor: "locative-relations.md#locative-relations", quote: "After the list's join word, a tag without `bl-` names the landmarks as one group: `hedam bledavol blezahol bal bwal` is *between a train and a station, call them A*." },
       ],
       agentText: [
-        { anchor: "locative-relations.md#locative-relations", says: "Tag in the list: no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} → names the landmark before it, past its adjectives (`hedam blezahol gelazem bwal blezahol bwol bal`); in `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} → a landmark of its own, anywhere in the list (`hedam blezahol blwol bal` = between a station and O).", name: "tag-in-list" },
+        { anchor: "locative-relations.md#locative-relations", says: "Tag in the list: no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} → names the landmark before it, past its adjectives (`hedam blezahol gelazem bwal blezahol bwol bal`), and after the list's join the group (`hedam bledavol blezahol bal bwal`); in `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} → a landmark of its own, anywhere in the list (`hedam blezahol blwol bal` = between a station and O).", name: "tag-in-list" },
       ],
       accept: [
         { text: "zalazun vehohel hedam blezahol gelazem bwal blezahol bwol bal.", teach: true },
@@ -270,6 +272,7 @@ export const grammar = {
         "zohel gedam blwol blwel bal.",
         "zohel gedam blurahal bwol blurahal bwel bal.",
         "zazozon vowurol al blurahal bwol blurahal bwel bal.",
+        { text: "hedam bledavol blezahol bal bwal", teach: true },
       ],
       reject: [
         { text: "zohel gedam blurahal bwolx blurahal bwel bal.", rejection: "tagPlural" },

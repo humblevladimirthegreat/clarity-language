@@ -62,6 +62,36 @@ describe("realizer: a lone noun and its /ɡ/ predicate", () => {
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
+  it("writes a tag on an item of the list another word hosts: a /ɡ/ word, a hook on a noun, a likeness, a hinge, a stance word, and on the whole phrase it hosts (tag-pronouns.md#naming-with-a-tag)", () => {
+    const texts = [
+      "zohel gedam blurahal bwol blurahal bwel bal.",
+      "zohel gedam blurahal blurahal bwel bal.",
+      "zohel gedam blurahal bwol blurahal bwel bal vowurol.",
+      "zodozel gorel blogozel bwol blohahal bal.",
+      "zodozel om blahelan bwol blalazun bal vowurol.",
+      "zazozon hewem blodozel bwol blogozel bal vowurol.",
+      "zazozon vowurol thahum blodozel bwol blogozel bal.",
+      // A lone landmark, and a whole hosted list.
+      "zohel gorel blohahal bwol vowurol.",
+      "zazozon gedam blodozel blogozel bal bwol vowurol.",
+      "zazozon vowurol thahum blodozel bwol.",
+      "zazozon vowurol hwuvum blalazun bwol.",
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
+  });
+  it("writes a tag after its term's adjectives and before the hook pairs that describe the term (tag-pronouns.md#naming-with-a-tag)", () => {
+    const texts = [
+      "zazozon vezuyol bodozel bwol al blohahal.",
+      "zazozon vezuyol bodozel gonumul bwol al blohahal.",
+      "zazozon vowurol al blodozel bwal el blohahal.",
+      "zazozon vezuyol bodozel bogozel bal bwal el blohahal.",
+      "zazozon vowurol al blodozel blogozel bal bwal el blohahal.",
+      // A tag after the pair names the pair's landmark.
+      "zazozon vezuyol bodozel al blohahal bwol.",
+      "zazozon vowurol al blodozel bwal el blohahal bwol.",
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
+  });
   it("writes a fraction predicate right after the subject, before a verb, and after a plain count predicate (measures-and-percent.md#fractions)", () => {
     const texts = ["zodozelx gragel oel grazal grugel vehohel.", "zodozelx gragel oel grazal grabal grugel.", "zodozel grabal grugel vehohel."];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
