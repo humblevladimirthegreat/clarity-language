@@ -51,7 +51,7 @@ import { type ClosedVerb, closedVerbs, everyone, turnPerson } from "./translate-
 import { type Filler, fillers, nobody, noteFiller, onlyFiller, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
 import { answeredTurns, withDoer } from "./translate-answers.js";
 import { personTerms } from "./read-reply.js";
-import { deniedMemberRows, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, ofOneAlone, relatesMembers } from "./translate-members.js";
+import { deniedMemberRows, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, ofOneAlone, relatesMembers, toldEach, toldRows } from "./translate-members.js";
 import { gradeOf, POSSIBLE, timeRules } from "./translate-marks.js";
 import { bringsClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastHeads, recastListed } from "./translate-recast.js";
@@ -966,7 +966,7 @@ export class Translator {
     if (soft && "reason" in soft) return soft;
     // The heads: the claim, or each denied item (row 2); a rank or tie list claims its rank terms (R1-8, R4c-1, R4c-2).
     // R4c-5: a verb join's SHARED part goes into each verb's term; R4c-6, R4c-7: a likeness or a collective word on the members.
-    const ranked: Ranked | undefined = denial ? undefined : this.ranked(reading, claim, frames, ctx) ?? this.verbJoin(reading, claim, frames, ctx) ?? this.asOne(claim, frames, ctx);
+    const ranked: Ranked | undefined = denial ? undefined : this.ranked(reading, claim, frames, ctx) ?? this.verbJoin(reading, claim, frames, ctx) ?? toldEach(this, reading, claim, frames, ctx) ?? this.asOne(claim, frames, ctx);
     const heads: Head[] = second
       ? denial!.members.flatMap((a) => second.members.map((b) => ({ ...substitutedAll(this, claim, [[denial!, a], [second, b]], { ...ctx, asserted: false }), sign: -1 as const })))
       : denial
@@ -981,6 +981,8 @@ export class Translator {
     // Row 76: a same-role word's B, and each pair of members under a relation with no model, hold where the claim's term does.
     const more = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : memberClaimsOf(claim);
     if (more) memberClaimRows(this, reading, more, heads[0]!.text, ctx);
+    // Row 104: what someone is told, item by item.
+    if (!denial && !ranked && !frames.universal) toldRows(this, reading, heads[0]!.text, claim, ctx);
     // Row 78: *each other* on a joined subject, each ordered pair of members (collectives.md#reciprocal).
     const pairs = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : reciprocalOf(claim);
     if (pairs) reciprocalRows(this, reading, pairs, heads[0]!.text, ctx);

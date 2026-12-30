@@ -14,6 +14,23 @@ export const grammar = {
       taughtAt: "stand-in-vowels.md#stand-in",
       slots: [{ roles: ["subject", "object", "extraNoun"], set: "parser.STAND_IN_CONSTRUCTIONS", root: "rankMore", endings: ["standInLocked", "standInOpen"] }],
       reads: { class: "link", classKey: "lexReading:standIn" },
+      solve: {
+        fn: "toldRows",
+        rules: [
+          { when: "plain", head: "holds(M)", body: ["holds(T)", "on(Id)"], kind: "holds" },
+          { when: "view", head: "holds(view(H, M))", body: ["holds(view(H, T))", "on(Id)"], kind: "holds" },
+        ],
+        table: {
+          row: 104,
+          title: "What someone is told: each item of an *and* list in it is told too",
+          keys: "`lexReading:standIn` (link) in `/d/` beside a `/b/`, on `darl` / `darm`, `dorl` / `dorm` and `durl` / `durm`, steps `claimMemberLists`",
+          anchors: "`stand-in-vowels.md#stand-in`, `joins.md#and-lists-a`, `verb-and-stance-joins.md#vp-clause-forms`",
+          program: "A derived claim M holds wherever the claim's own term T does, as row 76's do, so nothing is read from a telling that is denied. M is T with one item of the content in its place: a member of the content's one list (or of each list *respectively* pairs, by index), a verb of its verb list, or a clause of its `xal` / `xam` join or its sequence (`zazozon vezuyol balazun darl zalazun zahelan zam vehohel.`: `ezuyo(z(azozo),d(cl(ehohe(z(alazu)))),b(alazu))`), and an item with a list of its own gives that list's items in its turn. Of several told, each member's claim (row 11) has its own M. A list the content points back at (`balazun bahelan bam dorl vehohel`) is who is told, one by one, so it gives no M. A clause join that is no group (row 64), since a clause holds a list or points at the several told, has no T: each clause is a claim of its own, as each verb of a verb list is (row 43). Nothing is written for a question (`derl`), for a content with nobody told, for a list inside a denied content, or for an item of an *or* list or a denial",
+        },
+      },
+      truth: [
+        { says: "{A} vezuyol {B:b} darl {A} {B} zam {P}.", truth: { all: [{ fact: "tells", who: "A", to: "B", claim: { does: "P", who: "A" } }, { fact: "tells", who: "A", to: "B", claim: { does: "P", who: "B" } }] }, cite: { anchor: "stand-in-vowels.md#stand-in", quote: "The outer sentence has one plain `/b/`, the person told." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "dependents.md#dependent-clauses", quote: "In the main sentence, a **stand-in** holds its place: here **`darl`**, the direct-object letter `d`, then `a`, then `-rl`." },

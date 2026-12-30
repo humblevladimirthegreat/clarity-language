@@ -14,7 +14,7 @@ const instructs = (word: LexWord): boolean =>
  * The one told, as a pointer to them (`zwuber`) names them: the outer sentence's plain `/b/`, the list where several are
  * told, and the one noun a join on it closes (`balazun bul`, *not Alazun*). A sentence or quoted words are no one.
  */
-function told(claim: Claim): Term | undefined {
+export function told(claim: Claim): Term | undefined {
   const to = claim.roles.extraNoun;
   if (!to || to.kind === "clause" || to.kind === "quote") return undefined;
   return to.kind === "list" && to.members.length === 1 ? to.members[0] : to;

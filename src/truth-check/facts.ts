@@ -61,6 +61,7 @@ export const FACTS = {
 
   // What is said and asked (src/grammar/hooks/discourse.ts, src/grammar/dependents/stand-in-vowels.ts, src/grammar/fill-ask.ts)
   says: { of: ["who", "claim"], act: true, says: "the person says that it is so" },
+  tells: { of: ["who", "to", "claim"], act: true, says: "the person tells the other so" },
   knowsWhether: { of: ["who", "claim"], act: true, says: "the person knows whether it is so" },
   knowsWho: { of: ["who", "claim"], act: true, says: "the person knows who it is that makes the claim so" },
   states: { of: ["who", "claim"], act: true, says: "the person makes the statement that it is so" },
