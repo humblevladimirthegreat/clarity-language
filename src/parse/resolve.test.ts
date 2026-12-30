@@ -579,6 +579,11 @@ describe("resolve — yes/no vs fill-ask (questions.md)", () => {
     assert.deepEqual(asksOf("zazozon vanam darl zar vowurol."), [{ kind: "none", gaps: [] }]);
   });
 
+  it("ends a derl dependent with its sentence, so a word of the next one is no blank of it", () => {
+    assert.deepEqual(asksOf("zazozon vanam derl zar vowurol. zalazun vozuyel har."), [{ kind: "none", gaps: [], inner: ["zar"] }]);
+    assert.deepEqual(asksOf("zazozon vanam derl zar vowurol. zar vozuyel."), [{ kind: "none", gaps: [], inner: ["zar"] }]);
+  });
+
   it("gives a digitless number blank in a derl dependent to the dependent, as zar (fill-ask-roles.md#blank-in-dependent)", () => {
     assert.deepEqual(asksOf("yel zawan vanam derl drar zazozon vayebel."), [{ kind: "yesNo", gaps: [], inner: ["drar"] }]);
     assert.deepEqual(asksOf("yel zawan vanam derl dogozelx grar zazozon vayebel."), [{ kind: "yesNo", gaps: [], inner: ["grar"] }]);
