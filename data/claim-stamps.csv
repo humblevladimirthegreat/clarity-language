@@ -298,7 +298,7 @@ holder.md#what-the-holder-covers,05f9e9224ebe,agent,2026-12-27,"Any other `/th/`
 holder.md#what-the-holder-covers,5cd1f420c5fb,agent,2026-12-27,A clause joined on with an `/x/` [clause join](/joins#clause
 hook-compounds.md#hook-compounds,8ccaa84b51bd,agent,2026-12-27,"`anal` *book* has a three-letter root, so *from a book* is a"
 hook-compounds.md#hook-compounds,96c5924df095,agent,2026-12-29,"The left word keeps its own ending inside the fused verb, so"
-hook-compounds.md#hook-compounds,c003914ecd6c,agent,2026-12-27,"The left word is the citation, with no role letter, because "
+hook-compounds.md#hook-compounds,c45dc1eb7b02,agent,2026-12-30,"The left word is the citation, with no role letter, because "
 hook-compounds.md#hook-compounds,ddc835aaf41f,agent,2026-12-27,There's no `x` in the middle of the word.
 hook-compounds.md#hook-compounds,e49440f15535,agent,2026-12-25,The dictionary lists the fused word the same way (`owurolul`
 hooked-joins.md#hooked-joins,cbd72b7ae0bf,agent,2026-12-27,A [SHARED](/list-structure#a-word-for-the-whole-list) `/É¡/` 
@@ -407,8 +407,8 @@ list-structure.md#a-word-for-the-whole-list,9b4d915415e6,agent,2026-12-25,"A `/É
 list-structure.md#a-word-for-the-whole-list,9efa18259deb,agent,2026-12-29,"After an `a` join it's a property, of each item or (with `-x"
 list-structure.md#a-word-for-the-whole-list,a8680eab5822,agent,2026-12-28,"After nouns, any other `/h/` is an ordinary adverb on the ve"
 list-structure.md#a-word-for-the-whole-list,ee30334db191,agent,2026-12-27,"An `om` after that SHARED pair belongs to every item, as it "
+list-structure.md#respectively,0ee3cf26aee5,agent,2026-12-30,"`wubam` goes nowhere else, and no other `/w/` word goes befo"
 list-structure.md#respectively,63def4b389b9,agent,2026-12-25,A list of adjectives or verbs pairs with the subject list th
-list-structure.md#respectively,98a6ec8becc1,agent,2026-12-28,"`wubam` goes nowhere else, and no other `/w/` word goes befo"
 list-verbs.md#list-verbs,139de5a2df83,agent,2026-12-27,"The four single vowels are the four join vowels, and the cue"
 list-verbs.md#list-verbs,4c1a4d569b9b,agent,2026-12-27,"A list verb's stem is only its join vowel, so `-r` can't poi"
 list-verbs.md#list-verbs,629f96823fa9,agent,2026-12-27,"List verbs are ordinary content verbs, with one difference: "
@@ -416,7 +416,7 @@ list-verbs.md#list-verbs,a717f3b67ff8,agent,2026-12-27,"Ageben makes each of the
 list-verbs.md#list-verbs,d8adfa6dbe8a,agent,2026-12-29,After `ven` the peanuts are the only pick.
 locative-relations.md#locative-relations,508ffe444d9b,agent,2026-12-28,An adjective in the list goes right after the landmark it de
 locative-relations.md#locative-relations,89efec1166ac,agent,2026-12-28,Only an adjective such as `gelazem` goes on a later landmark
-locative-relations.md#locative-relations,91e96dff3f8e,agent,2026-12-29,"A hook and a relation root take their landmark the same way,"
+locative-relations.md#locative-relations,8da86260f581,agent,2026-12-30,"A hook and a relation root take their landmark the same way,"
 locative-relations.md#locative-relations,934ee890eb7e,agent,2026-12-27,Each of the three roots has an `/h/` form for the verb and a
 locative-relations.md#locative-relations,98296aa81cc7,agent,2026-12-29,"A tag in `bl-` is a landmark of its own, so it can stand any"
 locative-relations.md#locative-relations,ac63656fc408,agent,2026-12-27,A join (`bal`) or a [plural](/plurality) fills that landmark
@@ -853,7 +853,7 @@ universals-domains.md#bound-tags,551b087a0dbd,agent,2026-12-27,It also holds thr
 universals-domains.md#bound-tags,7c897329cb8a,agent,2026-12-27,"*If*, *only if*, and *iff* are [condition hinges](/causation"
 universals-domains.md#bound-tags,8320104d6d3d,agent,2026-12-27,"After *Every farmer owns a donkey*, a second sentence *He is"
 universals-domains.md#bound-tags,e5056731cc91,agent,2026-12-27,"`zual gogozel zwal` is *every cat, each one A*, and a `zwar`"
-universals-domains.md#kind-reference,732e578ccb1d,agent,2026-12-29,"Because the kind is one individual, its verb and adjectives "
+universals-domains.md#kind-reference,72872842150e,agent,2026-12-30,"Because the kind is one individual, its verb and adjectives "
 universals-domains.md#universals-domains-generics,96ff8c0b4aea,agent,2026-12-27,"When they all act together, put [collective `-x`](/plurality"
 universals-domains.md#universals-domains-generics,a4184ed7c3dc,agent,2026-12-27,"The kind word after the `ua` join takes no `-x`, because *ev"
 universals-domains.md#universals-domains-generics,a8efc6a6b04c,agent,2026-12-27,"For English *every cat*, write the *everything* join `zual` "
