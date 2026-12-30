@@ -241272,5 +241272,528 @@
       "id": "forms-trade-vowel-gaps",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-30T06:24:32.852Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-trade-vowel-gaps",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 11989,
+    "subject": {
+      "id": "forms-trade-vowel-gaps",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:24:34.473Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T06:24:34.453Z",
+      "id": "ageben-marked-in-tests",
+      "kind": "taken-up"
+    },
+    "seq": 11990,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:24:36.306Z",
+    "by": "runner",
+    "command": {
+      "id": "ageben-marked-in-tests",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11991,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:24:36.356Z",
+    "by": "runner",
+    "command": {
+      "id": "ageben-marked-in-tests",
+      "kind": "run-started"
+    },
+    "seq": 11992,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:24:38.077Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "ageben-marked-in-tests",
+      "kind": "moved"
+    },
+    "seq": 11993,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:36:29.231Z",
+    "by": "runner",
+    "command": {
+      "id": "ageben-marked-in-tests",
+      "kind": "phase-started"
+    },
+    "seq": 11994,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:36:30.595Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.55
+      },
+      "id": "ageben-marked-in-tests",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "cells": {
+          "opus/session": 2.55
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.55
+      }
+    },
+    "seq": 11995,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:36:30.666Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-30T06:36:30.604Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). It measures what this story changes, and a trade's reader gets no unmarked guess from a test. (b) makes the list shorter for that reader too, but an idea or a run state read after a trade would then teach spellings that no longer exist, so it deserves a story of its own.",
+            "text": "**What the count of review lines measures.** The Done item asks that a dry run of the trade of `concrete` and `named` list fewer than the 2,817 lines of 2026-12-26. Tests hold 169 of today's 4,059 lines, so marks in tests leave at least 3,890. The count grew with the records under `docs/backlog/` and `docs/plans/`, which hold 3,043 lines (2,094 then).\n   - (a) Count the lines in tests alone: fewer than the 104 of 2026-12-26 (169 today). The records' lines stay in the list.\n   - (b) Keep the number, and have the retie leave out finished stories, ideas and run state. The list falls to about 1,130 lines, and those records keep the spelling of their day. It goes against `retie.md#skipped`, which says that proposals and plans are retied.\n   - (c) Drop the item.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). It measures what this story changes, and a trade's reader gets no unmarked guess from a test. (b) makes the list shorter for that reader too, but an idea or a run state read after a trade would then teach spellings that no longer exist, so it deserves a story of its own."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "ageben-marked-in-tests",
+        "kind": "story"
+      }
+    },
+    "seq": 11996,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:36:31.924Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T06:36:31.906Z",
+      "id": "family-member-by-slot",
+      "kind": "taken-up"
+    },
+    "seq": 11997,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:36:34.021Z",
+    "by": "runner",
+    "command": {
+      "id": "family-member-by-slot",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11998,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:36:34.065Z",
+    "by": "runner",
+    "command": {
+      "id": "family-member-by-slot",
+      "kind": "run-started"
+    },
+    "seq": 11999,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:36:35.308Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "family-member-by-slot",
+      "kind": "moved"
+    },
+    "seq": 12000,
+    "subject": {
+      "id": "family-member-by-slot",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:38:24.170Z",
+    "by": "runner",
+    "command": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "phase-started"
+    },
+    "seq": 12001,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:38:25.422Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.08
+      },
+      "finished": "1",
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "cells": {
+          "opus/session": 7.08
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.08
+      }
+    },
+    "seq": 12002,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:38:25.656Z",
+    "by": "runner",
+    "command": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "finishing"
+    },
+    "seq": 12003,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:38:25.714Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T06:38:25.692Z",
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "81c8b79ef83f8255b937f61bb749c6db1b6e76ad",
+      "step": "retro",
+      "tip": "45f724da0fa636f8950f627b0a9360eedc1e6462"
+    },
+    "seq": 12004,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:48:41.512Z",
+    "by": "runner",
+    "command": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "cells": {
+          "opus/session": 1.82
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.82
+      }
+    },
+    "seq": 12005,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:48:41.550Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T06:48:41.532Z",
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "81c8b79ef83f8255b937f61bb749c6db1b6e76ad",
+      "step": "rebase",
+      "tip": "08113e02a9ccba49cb1f37c44305407d45d53ce5"
+    },
+    "seq": 12006,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:48:41.677Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T06:48:41.657Z",
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "81c8b79ef83f8255b937f61bb749c6db1b6e76ad",
+      "step": "rebase",
+      "tip": "3dda8e70395d2b1426be8427189bdeccf58b4331"
+    },
+    "seq": 12007,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:48:42.915Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T06:48:42.898Z",
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "81c8b79ef83f8255b937f61bb749c6db1b6e76ad",
+      "step": "verify",
+      "tip": "62358d552c32ecc9d00440fae4d7a0082b1c0917"
+    },
+    "seq": 12008,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:53:23.999Z",
+    "by": "runner",
+    "command": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 9
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 12009,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:53:24.073Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T06:53:24.051Z",
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "81c8b79ef83f8255b937f61bb749c6db1b6e76ad",
+      "step": "merge",
+      "tip": "62358d552c32ecc9d00440fae4d7a0082b1c0917"
+    },
+    "seq": 12010,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:53:24.314Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T06:53:24.292Z",
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "312dc0e84972535e76cd9b42082340eff77da5cf",
+      "step": "fold",
+      "tip": "62358d552c32ecc9d00440fae4d7a0082b1c0917"
+    },
+    "seq": 12011,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:53:24.917Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T06:53:24.894Z",
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "312dc0e84972535e76cd9b42082340eff77da5cf",
+      "step": "cleanup",
+      "tip": "62358d552c32ecc9d00440fae4d7a0082b1c0917"
+    },
+    "seq": 12012,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T06:53:25.415Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 43,
+        "lines": {
+          "backlog": {
+            "added": 142,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 99,
+            "moved": 1,
+            "removed": 17
+          },
+          "data": {
+            "added": 31,
+            "moved": 0,
+            "removed": 31
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 17,
+            "moved": 0,
+            "removed": 17
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 2,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 3,
+            "moved": 0,
+            "removed": 2
+          }
+        },
+        "lines_added": 294,
+        "lines_modified": 55,
+        "lines_removed": 70
+      },
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12013,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
   }
 ]
