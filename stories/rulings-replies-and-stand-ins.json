@@ -8,6 +8,21 @@
     "by": "ui",
     "value": 7
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "rulings-hooks-and-places",
+        "phases": 4,
+        "size": 2
+      },
+      "at": "2026-12-30T13:31:42.186Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "same kind of ruling story as rulings-hooks-and-places (pending claims settled one by one across parser, solver, rows and pages, the same Definition of Done), which ran 4 phases against size 2; this one has a longer probe table and a should carried into short replies",
+      "to": 4
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

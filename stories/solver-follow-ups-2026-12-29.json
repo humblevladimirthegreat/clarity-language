@@ -73,7 +73,6 @@
       "1",
       "2"
     ],
-    "place": "optimizing",
     "sessions": [
       "a13e63bfbbdedebee"
     ],
@@ -149,6 +148,20 @@
         "shared": true,
         "step": "rebase",
         "usd": 0.55
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "id": "runner-5",
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
       }
     ],
     "status": "done",
