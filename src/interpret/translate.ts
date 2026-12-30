@@ -49,7 +49,7 @@ import { formerBarOf } from "./translate-climate.js";
 import { bareClaimsOf, marginRows } from "./translate-margin.js";
 import { type ClosedVerb, closedVerbs, everyone, turnPerson } from "./translate-closed.js";
 import { type Filler, fillers, nobody, noteFiller, onlyFiller, shutOut, unnamed, type Unnamed } from "./translate-unnamed.js";
-import { answeredTurns, withDoer } from "./translate-answers.js";
+import { answerBeside, answeredTurns, withDoer } from "./translate-answers.js";
 import { personTerms } from "./read-reply.js";
 import { deniedMemberRows, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, ofOneAlone, relatesMembers, toldEach, toldRows } from "./translate-members.js";
 import { gradeOf, POSSIBLE, timeRules } from "./translate-marks.js";
@@ -928,6 +928,7 @@ export class Translator {
     }
     const beyond = unreadException(this, reading);
     if (beyond) return this.leave(reading, beyond);
+    if (answerBeside(this, reading)) return;
     framedReading(this, reading, acts, talk);
   }
 

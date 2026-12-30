@@ -155,6 +155,34 @@ describe("translate: a *yes* or *no* with a word of its own, or to a question wi
     await check(["a: yel zazozon vowurol thobathel.", "b: yuol."], { "zazozon vowurol thobathel.": "no", "zazozon vowurol.": "unknown" }, "azozon");
   });
 
+  it("a *yes* or *no* before a body answers the *should*, and the body is a claim of its own (polar-inventory.md#yes-no-and-not-that)", async () => {
+    const should = "a: yel zazozon vowurol thobathel.";
+    await check([should, "b: yaol zazozor vowurol."], { "zazozon vowurol.": "yes", "zazozon vowurol thobathel.": "yes" }, "azozon");
+    await check([should, "b: yaol zalazun vehohel."], { "zalazun vehohel.": "yes", "zazozon vowurol.": "unknown", "zalazun vehohel thobathel.": "unknown" }, "azozon");
+    await check([should, "b: yaol zazozor vowurol vul."], { "zazozon vowurol.": "no", "zazozon vowurol thobathel.": "yes" }, "azozon");
+    await check([should, "b: yuol zazozor vowurol vul."], { "zazozon vowurol.": "no", "zazozon vowurol thobathel.": "no" }, "azozon");
+    // A short reply says the sentence again without the asker's `/th/` words (fill-ask-jobs.md#short-replies).
+    await check([should, "b: yaol hanurul."], { "zazozon hanurul vowurol.": "yes", "zazozon vowurol thobathel.": "yes", "zazozon hanurul vowurol thobathel.": "unknown" }, "azozon");
+    await check(["a: yel zazozon dodozel vayebel thobathel.", "b: yaol dalazun."], { "zazozon dalazun vayebel.": "yes", "zazozon dodozel vayebel.": "unknown", "zazozon dodozel vayebel thobathel.": "yes", "zazozon dalazun vayebel thobathel.": "unknown" }, "azozon");
+    // A remark on the answer, or *maybe*, says nothing of the walk.
+    for (const word of ["tholezem", "thomam"]) await check([should, `b: yaol ${word}.`], { "zazozon vowurol.": "unknown" }, "azozon");
+  });
+
+  it("so does one before a body after MAY or *never*, and one before a *should*; every part is read", async () => {
+    await check(["a: yel zazozon vowurol thomam.", "b: yaol zazozor vowurol."], { "zazozon vowurol.": "yes" });
+    await check(["a: yel zazozon vowurol thomam.", "b: yaol zalazun vehohel."], { "yel zazozon vowurol thomam.": "yes", "zazozon vowurol.": "unknown", "zalazun vehohel.": "yes" });
+    await check(["a: yel zazozon vowurol hal.", "b: yaol zalazun vehohel."], { "zazozon vowurol hal.": "yes", "zalazun vehohel.": "yes" });
+    await check(["a: yel zazozon vowurol.", "b: yaol thawethem blazozon."], { "zazozon vowurol.": "yes", "zazozon vowurol thawethem blazozon.": "yes" });
+    await check(["a: yel zazozon vowurol.", "b: yuol zazozor vowurol thawethem blazozon."], { "zazozon vowurol.": "no", "zazozon vowurol thawethem blazozon.": "yes" });
+    for (const said of ["b: yaol zazozor vowurol.", "b: yaol hanurul."]) assert.deepEqual(translate(read("a: yel zazozon vowurol thobathel.", said), { lexicon: tables }).left.map((l) => l.reading), ["t:0.0"], said);
+  });
+
+  it("a *should* that is stated is answered as one that is asked", async () => {
+    await check(["a: zazozon vowurol thobathel.", "b: yaol."], { "zazozon vowurol thobathel.": "yes", "zazozon vowurol.": "unknown" }, "azozon");
+    assert.equal(await clashed("a: zazozon vowurol thobathel.", "b: yuol."), true);
+    assert.equal(await clashed("a: zazozon vowurol thobathel.", "b: yaol zazozor vowurol vul."), false);
+  });
+
   it("so are MAY, a channel and a holder; a *no* to MAY or a channel denies the claim (knowing.md#may, evidentiality.md#forecast)", async () => {
     await check(["a: yel zazozon vowurol thomam.", "b: yaol."], { "yel zazozon vowurol thomam.": "yes", "zazozon vowurol.": "unknown" });
     await check(["a: yel zazozon vowurol thomam.", "b: yuol."], { "zazozon vowurol.": "no" });
