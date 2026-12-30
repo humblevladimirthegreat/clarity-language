@@ -42,7 +42,7 @@ Sections named by data:
 - #quasi-with-a-number-of-parts: 3 grammar row cites (src/grammar/)
 - #scalar-digit-morphs-n-n: 10 grammar row cites (src/grammar/)
 - #null-anti-null-by-pos-0-0: 13 grammar row cites (src/grammar/)
-- #longer-part-count: 45 grammar row cites (src/grammar/)
+- #longer-part-count: 46 grammar row cites (src/grammar/)
 - #part-count-with-exponent: 8 grammar row cites (src/grammar/)
 - #thousands-of-a-kind: 28 grammar row cites (src/grammar/)
 - #portion-of-a-kind: 12 grammar row cites (src/grammar/)
