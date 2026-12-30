@@ -243985,5 +243985,759 @@
       "id": "pair-truth-by-reach",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-30T11:15:00.588Z",
+    "by": "runner",
+    "command": {
+      "id": "pair-truth-by-reach",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 11
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12119,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:15:02.179Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T11:15:02.162Z",
+      "id": "rulings-hooks-and-places",
+      "kind": "taken-up"
+    },
+    "seq": 12120,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:15:03.974Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-places",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12121,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:15:04.020Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-places",
+      "kind": "run-started"
+    },
+    "seq": 12122,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:15:05.454Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "rulings-hooks-and-places",
+      "kind": "moved"
+    },
+    "seq": 12123,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:26:11.834Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-places",
+      "kind": "phase-started"
+    },
+    "seq": 12124,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:26:13.638Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "rulings-hooks-and-places",
+      "kind": "moved"
+    },
+    "seq": 12125,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:26:13.675Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-places",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 11
+        },
+        "cells": {
+          "opus/session": 4.77
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.77
+      }
+    },
+    "seq": 12126,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:26:23.100Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.77
+      },
+      "finished": "1",
+      "id": "rulings-hooks-and-places",
+      "kind": "phase-ended",
+      "next": "2"
+    },
+    "seq": 12127,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:26:24.752Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "rulings-hooks-and-places",
+      "kind": "moved"
+    },
+    "seq": 12128,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:09:37.410Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-places",
+      "kind": "phase-started"
+    },
+    "seq": 12129,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:09:39.215Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "rulings-hooks-and-places",
+      "kind": "moved"
+    },
+    "seq": 12130,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:09:39.251Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-places",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "cells": {
+          "opus/session": 7.43
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 7.43
+      }
+    },
+    "seq": 12131,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:09:47.352Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 7.43
+      },
+      "finished": "2",
+      "id": "rulings-hooks-and-places",
+      "kind": "phase-ended",
+      "next": "3"
+    },
+    "seq": 12132,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:09:49.057Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "rulings-hooks-and-places",
+      "kind": "moved"
+    },
+    "seq": 12133,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:31:15.040Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-30T12:31:14.928Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "ageben-marked-in-tests",
+        "kind": "story"
+      },
+      "text": "(a). It measures what this story changes, and a trade's reader gets no unmarked guess from a test. (b) makes the list shorter for that reader too, but an idea or a run state read after a trade would then teach spellings that no longer exist, so it deserves a story of its own."
+    },
+    "seq": 12134,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:35:46.881Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "phase-started"
+    },
+    "seq": 12135,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:35:48.485Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 41.51
+      },
+      "finished": "2",
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 11
+        },
+        "cells": {
+          "opus/session": 41.51
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 41.51
+      }
+    },
+    "seq": 12136,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:35:48.744Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "finishing"
+    },
+    "seq": 12137,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:35:48.805Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T12:35:48.772Z",
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "82e2e35e5b4085edc313d9cc4aa3ffd3e039c913",
+      "step": "retro",
+      "tip": "582c9b87d330454dff0223723c5635dfd6008515"
+    },
+    "seq": 12138,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:48:57.997Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "cells": {
+          "opus/session": 4.65
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 4.65
+      }
+    },
+    "seq": 12139,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:48:58.045Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T12:48:58.026Z",
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "82e2e35e5b4085edc313d9cc4aa3ffd3e039c913",
+      "step": "rebase",
+      "tip": "d427917f616dc7ac1bc5b56f8c1ff461ac27b7fd"
+    },
+    "seq": 12140,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:48:58.186Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T12:48:58.167Z",
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "82e2e35e5b4085edc313d9cc4aa3ffd3e039c913",
+      "step": "rebase",
+      "tip": "32b23816abdd70c71193585a5988873779163025"
+    },
+    "seq": 12141,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:49:25.955Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-places",
+      "kind": "phase-started"
+    },
+    "seq": 12142,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:49:27.463Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "rulings-hooks-and-places",
+      "kind": "moved"
+    },
+    "seq": 12143,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:49:27.489Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-places",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "cells": {
+          "opus/session": 6.27,
+          "sonnet/session": 0.23
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 6.5
+      }
+    },
+    "seq": 12144,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:49:34.441Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 6.5
+      },
+      "finished": "3",
+      "id": "rulings-hooks-and-places",
+      "kind": "phase-ended",
+      "next": "4"
+    },
+    "seq": 12145,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:49:34.730Z",
+    "by": "runner",
+    "command": {
+      "event": "rebase-started",
+      "id": "rulings-hooks-and-places",
+      "kind": "moved"
+    },
+    "seq": 12146,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:49:36.572Z",
+    "by": "runner",
+    "command": {
+      "event": "rebased",
+      "id": "rulings-hooks-and-places",
+      "kind": "moved"
+    },
+    "seq": 12147,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:49:38.223Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-places",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 12148,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:49:39.723Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "rulings-hooks-and-places",
+      "kind": "moved"
+    },
+    "seq": 12149,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:51:00.058Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "session-added",
+      "session": "a13e63bfbbdedebee"
+    },
+    "seq": 12150,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T12:51:00.110Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T12:51:00.090Z",
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "82e2e35e5b4085edc313d9cc4aa3ffd3e039c913",
+      "step": "verify",
+      "tip": "42432743d78066be0c807f548289157970ca8a16"
+    },
+    "seq": 12151,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T13:00:34.919Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 12
+        },
+        "cells": {
+          "opus/session": 0.55
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.55
+      }
+    },
+    "seq": 12152,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T13:00:35.012Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T13:00:34.986Z",
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "82e2e35e5b4085edc313d9cc4aa3ffd3e039c913",
+      "step": "merge",
+      "tip": "42432743d78066be0c807f548289157970ca8a16"
+    },
+    "seq": 12153,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T13:00:35.413Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T13:00:35.390Z",
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "eb2de6e31b49156c4b9eb8ffbcf49bf1c87f194e",
+      "step": "fold",
+      "tip": "42432743d78066be0c807f548289157970ca8a16"
+    },
+    "seq": 12154,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T13:00:36.186Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T13:00:36.165Z",
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "eb2de6e31b49156c4b9eb8ffbcf49bf1c87f194e",
+      "step": "cleanup",
+      "tip": "42432743d78066be0c807f548289157970ca8a16"
+    },
+    "seq": 12155,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T13:00:36.751Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 24,
+        "files_changed": 95,
+        "lines": {
+          "backlog": {
+            "added": 198,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 1133,
+            "moved": 11,
+            "removed": 314
+          },
+          "data": {
+            "added": 18,
+            "moved": 0,
+            "removed": 17
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 25,
+            "moved": 0,
+            "removed": 21
+          },
+          "meta": {
+            "added": 6,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 30,
+            "moved": 0,
+            "removed": 19
+          },
+          "test": {
+            "added": 622,
+            "moved": 0,
+            "removed": 21
+          }
+        },
+        "lines_added": 2032,
+        "lines_modified": 356,
+        "lines_removed": 395
+      },
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12156,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
   }
 ]
