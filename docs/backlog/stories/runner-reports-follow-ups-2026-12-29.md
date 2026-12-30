@@ -62,3 +62,15 @@ Parts, in order: Part 1, The token report, the retro pack and the cluster sizes;
 - the runner's own check (`npm run check`, in the worktree of its clone) passes
 - `npm test` passes
 - `npm run verify -- --changed`
+
+## Open decisions
+
+1. **How this story gets a runner that can build it.** Eleven of its twelve items are open, and ten of those change the runner's own repository. The twelfth is already fixed and is dropped. The version installed here (`eeeef65`) gives a story no worktree of that repository and can't land a change there, and a phase owner may not push. The runner's `main` (`87a1fef`) does both. `runner-machinery-follow-ups-2026-12-29` is parked on the same question, and one update serves both stories. No code is changed yet, and the work map is on the run branch.
+   - (a) Update first, then go on with this story in place. You do three things, in this order. First, `npm run update`: the runner starts no new story, and updates once the stories under way have merged; a parked one does not hold it back. Second, once the update is in, add `"target": "runner"` to the frontmatter of both stories on `main` and commit. Third, answer this decision and the other story's. The next owner then makes the runner's worktree by hand, at the place and on the branch the handoff names, since the updated runner makes it only for a story it takes up anew. The runner lands both parts. This story is parked now, so its priority can stay, whatever the first step of the other story's option (a) says.
+   - (b) Update first, then start this story over. The first two steps are those of (a). Then, in place of an answer here, `npm run backlog -- abort runner-reports-follow-ups-2026-12-29 "waits for the updated runner"`, which keeps its priority. The updated runner takes it up anew and makes the worktree itself. The work map stays only under the tag that the abort sets, so phase 1 maps again.
+   - (c) Build it with the version installed now, in a worktree of the clone made by hand. You push the runner's part yourself at the end, as for `runner-changes-anywhere`, which costs one more park, and nothing rehearses the changed runner.
+
+   **Class:** blocking, Process.
+   **Recommendation (medium):** (a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push to its repository: I did not test the login. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it, where *Everything up-to-date* means that it may.
+
+   **User decision (2026-12-30):** (a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push to its repository: I did not test the login. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it, where *Everything up-to-date* means that it may.
