@@ -24,7 +24,7 @@ import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
 import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberRange, phraseHookOf, sameLiteral, sameNumberKind, sameNumberWord, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
-import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, firstPlace, isExistenceVerb, throughAntecedent, universalInstance, unnamedMember, type ListTerm, type StepLexicon } from "./steps.js";
+import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, firstPlace, isExistenceVerb, throughAntecedent, pickedMember, universalInstance, unnamedMember, type ListTerm, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
 import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
@@ -298,7 +298,7 @@ function detailMatch(query: Detail, target: Detail, state: State, at: string): b
   // Row 61: what can or can't be so (`wodaxam guzemel`, `guzemexam`) does not say the adjective, nor the plain adjective
   // what can be; an ability asked for is the ability stated. A verbless claim's wrap states its predicate's.
   if (ability(query) !== ability(target) && !state.wrapped.has(query) && !state.wrapped.has(target)) return false;
-  if (query.hosted && !(target.hosted && termMatch(query.hosted, target.hosted, state, `${at}/hosted`))) return false;
+  if (query.hosted && !(target.hosted && sidesFit(query, target) && termMatch(query.hosted, target.hosted, state, `${at}/hosted`))) return false;
   return detailsSubset(query.details ?? [], target.details ?? [], state, at);
 }
 
@@ -455,6 +455,21 @@ function groupOf(term: Term): "one" | "some" | "around" | undefined {
   return term.word.ending === ENDING.resume ? "one" : earlier;
 }
 
+/** How many things the landmark of *between* is (`hedam bledavolx`, locative-relations.md#locative-relations); undefined for any other word, and for a landmark that is no word for a kind. */
+const sidesOf = (d: Detail): "one" | "several" | undefined => {
+  const group = d.hosted && d.words[0]?.overlay?.job === "between" ? groupOf(d.hosted) : undefined;
+  return group && (group === "one" ? "one" : "several");
+};
+
+/** Whether *between* has its two sides in one landmark, a plural or a counted one: whoever is between trains is not between one of them. */
+export const betweenSeveral = (d: Detail): boolean => sidesOf(d) === "several";
+
+/** Whether two landmarks of *between* are both one thing or both several. */
+const sidesFit = (query: Detail, target: Detail): boolean => {
+  const [asked, said] = [sidesOf(query), sidesOf(target)];
+  return asked === undefined || said === undefined || asked === said;
+};
+
 /** Whether the target speaks of as many as the query asks about: *some cats* is not said by *a cat*, and *a cat* is by *some cats*. A count the query says or asks (`zogozelx grar`, *how many cats?*) decides alone. */
 function groupFits(query: Term, target: Term): boolean {
   if ([...termDetails(query), ...termDetails(throughAntecedent(query))].some((d) => detailNumber(d))) return true;
@@ -584,13 +599,16 @@ function boundFits(query: Detail, target: Term, state: State, at: string): boole
   return !query.hosted || (!!bound.hosted && termMatch(query.hosted, bound.hosted, state, `${at}/hosted`));
 }
 
+/** The joins whose `-r` with a bound says the same join without it: *someone at the house* is someone, and *someone else* there is someone else. Whoever ranks first at the house need not rank first of all. */
+const UNBOUND_TOO: ReadonlySet<Series | undefined> = new Set([SERIES.and, SERIES.not, SERIES.orExactlyOne]);
+
 /**
  * Whether two lists speak of one bound set: a query's bound is the target's too ({@link boundFits}), and a target's own is
- * asked for, but on *someone* (`zexar blohahal`, *someone at the house*), who is someone with no bound as well.
+ * asked for, but on a join that says no less without it ({@link UNBOUND_TOO}).
  */
 function sameBound(query: Extract<Term, { kind: "list" }>, target: Extract<Term, { kind: "list" }>, state: State, at: string): boolean {
   if (query.bound) return boundFits(query.bound, target, state, at);
-  return !target.bound || (target.values["ending"] === ENDING.resume && !target.members.length);
+  return !target.bound || (target.values["ending"] === ENDING.resume && !target.members.length && UNBOUND_TOO.has(target.values["series"] as Series | undefined));
 }
 
 /**
@@ -728,8 +746,8 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
 function leftUnnamed(query: Extract<Term, { kind: "list" }>, target: Term, state: State): boolean {
   // Nobody named is *some others* (`zurx`), which asks for more than one.
   if (!unnamedMember(query) || query.values["plural"] || target.kind === "blank") return false;
-  // *Something else* is something too; a list's own members are claims of their own.
-  if (target.kind === "list") return !query.members.length && unnamedMember(target);
+  // *Something else* is something too, and so is whatever ranks highest; a list's own members are claims of their own.
+  if (target.kind === "list") return !query.members.length && (unnamedMember(target) || pickedMember(target));
   const { lexicon } = state.options;
   const heads = (t: Extract<Term, { kind: "thing" }>): string[] => [t.root, ...(lexicon ? compoundHeads(t, lexicon) : [])].map((r) => sensedRoot(t.head, r));
   return query.members.every((m) => {

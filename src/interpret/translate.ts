@@ -22,9 +22,9 @@ import { memberJob, memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { LexWord, Pos } from "../parse/types.js";
 import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
-import { plainWords, verbContent, type TermSite } from "./match.js";
+import { betweenSeveral, plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
-import { asMember, claimMemberLists, collective, contentKind, eventPart, listedAction, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
+import { asMember, claimMemberLists, collective, contentKind, eventPart, listedAction, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember, pickedMember } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { detailNumber, hedgeOf, isNamedLiteral, isNameInstance, marginOf, wordValue, type NumberValue } from "./value.js";
@@ -438,9 +438,10 @@ export class Translator {
         // Someone in a hook's bound (`zexar blohahal`, hooked-joins.md#hooked-joins) is the list's own term, whose bound
         // the matcher compares; a join that speaks of everyone in the bound is dropped. An *I* as the landmark (`doxar
         // bluwen`) is the turn's speaker, all its link with no `to` says (here-there.md#deixis).
-        if (boundMember(t)) {
+        // So is whatever ranks highest (`zor`), whose join the matcher compares too: the bound's word says it, else its own.
+        if (boundMember(t) || pickedMember(t)) {
           this.write(t);
-          this.witness(ctx, `detail(${text},${this.detail(t.bound!, ctx)})`, "detail");
+          this.witness(ctx, `detail(${text},${t.bound ? this.detail(t.bound, ctx) : `dt(${str(`joinSeries:${t.values["series"]}`)},${str(t.join!.raw)})`})`, "detail");
         }
         const landmark = t.bound?.hosted;
         if (landmark) this.resume(landmark, ctx);
@@ -635,8 +636,10 @@ export class Translator {
     const staged = stage && wrapText({ kind: "phase", name: stage }, plain);
     const words = able ? wrapText({ kind: "ability", vowel: seamVowelOf(able, "stanceVowel")! }, plain) : staged ? (gradeOf(detail.frames![0]!, staged) ?? staged) : plain;
     const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
+    // Between several things (`hedam bledavolx`) the landmark is the group as one, as an adjective's on `-x` is.
+    const landmark = hosted && betweenSeveral(detail) ? `joint(${hosted})` : hosted;
     const nested = detail.details?.length ? `w(${detail.details.map((d) => this.detail(d, ctx)).join(",")})` : undefined;
-    const rest = hosted || nested ? `,${hosted ?? "none"},${nested ?? "w"}` : "";
+    const rest = landmark || nested ? `,${landmark ?? "none"},${nested ?? "w"}` : "";
     return `dt(${str(detail.key)},${words}${rest})`;
   }
 

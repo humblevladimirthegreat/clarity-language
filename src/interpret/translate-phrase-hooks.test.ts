@@ -48,7 +48,22 @@ describe("a hook between two phrases", () => {
     await check("zuvayal al zazozon vowurol.", { "zuvayal am zazozon vowurol.": "yes", "zuvayal ol zazozon vowurol.": "unknown" });
     await check("zuvayal am zazozon vowurol.", { "zuvayal al zazozon vowurol.": "unknown" });
     await check("zazozon el zalazun vowurol.", { "zazozon em zalazun vowurol.": "unknown" });
-    await check("zazozon em zalazun vowurol.", { "zazozon vowurol.": "no", "zazozon el zalazun vowurol.": "yes" });
+    await check("zazozon em zalazun vowurol.", { "zazozon vowurol.": "no", "zazozon el zalazun vowurol.": "unknown", "zazozon em zalazun vowurol.": "yes" });
+    await check("zuvayal em zazozon vowurol.", { "zuvayal el zazozon vowurol.": "unknown", "zuvayal vowurol.": "no" });
+  });
+
+  it("goes with the first phrase, so a later hook says nothing of the one before it (in-clause-hooks.md#parallel-chains)", async () => {
+    await check("zuvayal am zazozon al zalazun vowurol.", { "zazozon al zalazun vowurol.": "unknown", "zazozon am zalazun vowurol.": "unknown", "zuvayal al zalazun vowurol.": "yes", "zuvayal am zazozon vowurol.": "yes", "zuvayal am zazozon al zalazun vowurol.": "yes" });
+    await check("zuvayal am zazozon ol zalazun vowurol.", { "zazozon ol zalazun vowurol.": "unknown", "zuvayal ol zalazun vowurol.": "yes" });
+    // Nor does a range or a same-role word after it (same-role-words.md#same-role-words).
+    await check("zuvayal am zazozon uel zalazun vowurol.", { "zazozon uel zalazun vowurol.": "unknown", "zuvayal uel zalazun vowurol.": "yes", "zazozon vowurol.": "yes" });
+    await check("zuvayal am zazozon alam zalazun vowurol.", { "zazozon alam zalazun vowurol.": "unknown", "zuvayal alam zalazun vowurol.": "yes" });
+    await check("zuvayal el zazozon al zalazun vowurol.", { "zazozon al zalazun vowurol.": "unknown", "zuvayal el zazozon vowurol.": "yes", "zuvayal el zalazun vowurol.": "unknown" });
+    // Two sentences that say the same of each say nothing of the hook, and more said of either still says it.
+    await check("zuvayal vowurol. zazozon vowurol.", { "zuvayal am zazozon vowurol.": "unknown", "zazozon vowurol.": "yes" });
+    await check("zodozel am zogozel gadamul vowurol el blohahal.", { "zodozel am zogozel vowurol.": "yes", "zogozel am zodozel vowurol.": "unknown", "zuvayal am zar vowurol.": "unknown" });
+    // The noun a phrase replaces is no thing the sentence brings in, in a mark as in the denial.
+    await check("zazozon el zalazun dodozel el dogozel vayebel.", { "zazozon el zalazun dodozel el dogozel vayebel.": "yes", "zalazun dodozel el dogozel vayebel.": "yes" });
   });
 
   it("is reported where its denial has no row", () => {

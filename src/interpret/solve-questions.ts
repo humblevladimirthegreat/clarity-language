@@ -18,6 +18,7 @@ import { inRange } from "./value.js";
 import { howOften } from "./value.js";
 import { type Translation, type LeftOut, type TermSource, leftWhole, unwrapText, type Wrap, sayOf } from "./translate-types.js";
 import { ofOneAlone } from "./translate-members.js";
+import { PAIR_MARKS } from "./translate-phrase-hooks.js";
 import { translate } from "./translate.js";
 import type { Reading, Claim, Term, Detail } from "./types.js";
 import { detailNumber, wordValue } from "./value.js";
@@ -456,7 +457,7 @@ function atomHits(model: Model, p: Ready, atom: string, wrap: Wrap | undefined):
   // The question's own claim for the term, where a statement wrote the same text first.
   const source = p.translation.asked.get(term) ?? p.translation.terms.get(term);
   if (source) return sign(claimHits(model, p, source, asWrap, term));
-  if (term.startsWith("then(")) return sign(stepHits(model, p, term, asWrap));
+  if (isPair(term)) return sign(pairHits(model, p, term, asWrap));
   const possible = mayOf(term);
   if (possible !== undefined) return sign(possibleHits(model, p, term, possible, wrap));
   return sign(shapeHits(model, p, term, asWrap));
@@ -583,21 +584,28 @@ function questionWrap(wrap: Wrap | undefined, qid: string | undefined, held: str
   return who === undefined ? wrap : { ...wrap, who };
 }
 
+/** Whether a term of the goal names two of its claims: a `then` step (row 50), or a mark of a hook's pair (row 99). */
+const isPair = (term: string): boolean => {
+  const { name } = splitAtom(term);
+  return name === "then" || PAIR_MARKS.has(name);
+};
+
 /**
  * Row 50 (clause-sequence.md#clause-sequence): a `then(E1, E2)` of the goal is held by a `then` whose two claims the
- * step's members fit. The members are atoms of the goal themselves; the order alone never answers *no*.
+ * step's members fit, and row 99's mark of a hook's two phrases by the same mark. The members are atoms of the goal
+ * themselves; the order or the hook alone never answers *no*.
  */
-function stepHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined): Hits {
-  const [q1, q2] = splitAtom(asked).args;
+function pairHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined): Hits {
+  const { name, args: [q1, q2] } = splitAtom(asked);
   const fit = (q: string | undefined, t: string | undefined): SolveSwitch[] | undefined => {
-    const from = q === undefined ? undefined : p.translation.terms.get(q);
+    const from = q === undefined ? undefined : (p.translation.asked.get(q) ?? p.translation.terms.get(q));
     const to = t === undefined ? undefined : p.translation.terms.get(t);
     return from && to && fitsQuestion(from.claim, to.claim, p.ctx.options, { querySite: p.translation.site(from.reading), targetSite: p.translation.site(to.reading), groups: true });
   };
   const step: Hits = { yes: [], by: [], no: [], switches: [] };
   for (const held of model.holds) {
     const atom = wrap ? unwrapText(wrap, held) : held;
-    if (!atom?.startsWith("then(")) continue;
+    if (!atom?.startsWith(`${name}(`)) continue;
     const [e1, e2] = splitAtom(atom).args;
     const a = fit(q1, e1);
     const b = fit(q2, e2);

@@ -8110,7 +8110,7 @@
     "tracked": true
   },
   "src/interpret/solve-places.test.ts": {
-    "hash": "26b5e8fbbbb8",
+    "hash": "71b01d6b8c59",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8487,7 +8487,7 @@
     "tracked": true
   },
   "src/interpret/translate-hooked-join.test.ts": {
-    "hash": "30708fb1a5a6",
+    "hash": "1ed237008c76",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8583,7 +8583,7 @@
     "tracked": true
   },
   "src/interpret/translate-phrase-hooks.test.ts": {
-    "hash": "c19119d1559c",
+    "hash": "40d2f9f8c966",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

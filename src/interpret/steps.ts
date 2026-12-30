@@ -186,6 +186,14 @@ export function unnamedMember(term: Term): term is ListTerm {
   return unnamed(term) && !term.bound;
 }
 
+/**
+ * Whatever ranks highest (`zor`, joins.md#unspecified-member-r-phrase), alone or in a hook's bound (`zexor blohahal`,
+ * *whoever ranks highest at the house*): a join on `-r` with no items, whose own term the matcher compares by its join.
+ */
+export function pickedMember(term: Term): term is ListTerm {
+  return term.kind === "list" && term.values["ending"] === ENDING.resume && term.values["series"] === SERIES.rankMore && !term.members.length && term.parts.length === 1 && !term.sharedDetails?.length && !term.values["plural"];
+}
+
 /** An {@link unnamedMember} in a hook's bound: `zexar blohahal`, *someone at the house* (hooked-joins.md#hooked-joins). */
 export function boundMember(term: Term): term is ListTerm {
   return unnamed(term) && !!term.bound;

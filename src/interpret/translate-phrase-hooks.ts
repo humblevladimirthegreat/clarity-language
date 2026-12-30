@@ -20,8 +20,14 @@ import type { Translator } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
 import { phraseHookOf } from "./value.js";
 
+/** What a hook says beside its claim about B, by name; `first`, the claim about A that a mark of the pair names too, `denied` where B replaces A. */
+export type HookMark = { name: string; first?: Claim; denied?: boolean };
+
 /** A claim a hooked sentence makes, or with `denied` one it denies; `marks`, what its hooks say beside it ({@link marksOf}). */
-export type HookedClaim = { claim: Claim; denied?: true; marks?: readonly string[] };
+export type HookedClaim = { claim: Claim; denied?: true; marks?: readonly HookMark[] };
+
+/** The marks of a pair, `name(Ta, Tb)`: which phrase the hook goes with, which the claims about A and B alone do not say. */
+export const PAIR_MARKS: ReadonlySet<string> = new Set(["hooked", "instead", "several"]);
 
 const replaces = (d: Detail): boolean => phraseHookOf(d) === "instead";
 
@@ -29,14 +35,16 @@ const replaces = (d: Detail): boolean => phraseHookOf(d) === "instead";
 export const bringsClaims = (d: Detail): boolean => replaces(d) || ["add", "reword"].includes(phraseHookOf(d) ?? "");
 
 /**
- * What a hook says of its B beside the claim, as marks a question with the hook asks too. Closed `al` and `ol` say that B
- * is the whole of it, and open `em` that B is one of several replacements (hooks.md#closed-open); `ol` and `om` say that A
- * and B are the same (hooks.md#rather-ol). `am` and `el` say no more than their claims.
+ * What a hook says of its B beside the claim, as marks a question with the hook asks too. Each says which A its B goes
+ * with ({@link PAIR_MARKS}), so in a chain no later hook is said of the B before it (in-clause-hooks.md#parallel-chains):
+ * closed `el` that B alone takes A's place, open `em` that B is one of several replacements (hooks.md#closed-open), and
+ * the others that B stands beside A. Closed `al` and `ol` say too that B is the whole of it; `ol` and `om` say that A and
+ * B are the same (hooks.md#rather-ol).
  */
 function marksOf(hook: Detail): string[] {
   const closed = hook.values["ending"] === ENDING.concrete;
-  if (replaces(hook)) return closed ? [] : ["several"];
-  return [...(closed ? ["whole"] : []), ...(phraseHookOf(hook) === "reword" ? ["same"] : [])];
+  if (replaces(hook)) return [closed ? "instead" : "several"];
+  return ["hooked", ...(closed ? ["whole"] : []), ...(phraseHookOf(hook) === "reword" ? ["same"] : [])];
 }
 
 const at = (word: LexWord | undefined): number => word?.at ?? 0;
@@ -138,24 +146,35 @@ export function hookedClaims(tr: Translator, reading: Reading, frames: Frames, c
   const used = places.map((p) => ({ ...p, hooks: p.hooks.filter((h) => replaces(h) || adds) })).filter((p) => p.hooks.length);
   if (!used.length) return undefined;
   const bare = without(reading.claim, new Set(used.flatMap((p) => p.hooks)));
-  // An exception to A is none to a phrase added beside it (in-clause-hooks.md#parallel-chains).
-  const excepts = (p: Place): Detail[] => bare.details.filter((d) => phraseHookOf(d) === "except" && d.values["part"] === p.hooks[0]!.values["part"]);
-  type Way = { put: (claim: Claim) => Claim; hook?: Detail };
+  // What else a chain says goes with its first A (in-clause-hooks.md#parallel-chains, same-role-words.md#same-role-words):
+  // an exception to A, a range from it or who it comes after is none of a phrase added beside it.
+  const withA = (p: Place): Detail[] => bare.details.filter((d) => d.values["part"] === p.hooks[0]!.values["part"] && (phraseHookOf(d) === "except" || d.key === "hookJob:span" || d.values["role"] === "member"));
+  /** A phrase said in a place: the claim with it there, its hook, and the claim about the A it goes with. */
+  type Way = { put: (claim: Claim) => Claim; hook?: Detail; first?: (claim: Claim) => Claim | undefined };
+  const replacedIn = (p: Place, hook: Detail) => (c: Claim): Claim | undefined => p.alone?.(withoutMembers(withoutLaterMeasures(c, hook), hook.values["part"]));
   const said = used.map((p): Way[] => {
     const instead = p.hooks.filter(replaces);
-    const own: Way[] = instead.length ? instead.map((hook) => ({ put: (c) => p.put(c, hook.hosted!), hook })) : [{ put: (c) => c }];
-    const drop = new Set(excepts(p));
-    return [...own, ...p.hooks.filter((h) => !instead.includes(h)).map((hook): Way => ({ put: (c) => p.put(without(c, drop), hook.hosted!), hook }))];
+    const own: Way[] = instead.length ? instead.map((hook) => ({ put: (c) => p.put(c, hook.hosted!), hook, first: replacedIn(p, hook) })) : [{ put: (c) => c }];
+    const drop = new Set(withA(p));
+    return [...own, ...p.hooks.filter((h) => !instead.includes(h)).map((hook): Way => ({ put: (c) => p.put(without(c, drop), hook.hosted!), hook, first: (c) => c }))];
   });
+  const marksIn = ({ hook, first }: Way, claim: Claim): HookMark[] => {
+    const a = first?.(claim);
+    return hook && alone ? marksOf(hook).map((name) => ({ name, ...(a && PAIR_MARKS.has(name) ? { first: a, denied: replaces(hook) } : {}) })) : [];
+  };
+  // A later place's phrase stands in a mark's claim about A as well.
   const all = (ways: readonly Way[][]) =>
-    ways.reduce<{ claim: Claim; marks: string[] }[]>((claims, way) => claims.flatMap(({ claim, marks }) => way.map(({ put, hook }) => ({ claim: put(claim), marks: [...marks, ...(hook && alone ? marksOf(hook) : [])] }))), [{ claim: bare, marks: [] }]);
+    ways.reduce<{ claim: Claim; marks: HookMark[] }[]>(
+      (claims, way) => claims.flatMap(({ claim, marks }) => way.map((w) => ({ claim: w.put(claim), marks: [...marks.map((m) => (m.first ? { ...m, first: w.put(m.first) } : m)), ...marksIn(w, claim)] }))),
+      [{ claim: bare, marks: [] }],
+    );
   used.flatMap((p) => p.hooks.filter((h) => !replaces(h))).forEach((h, i) => tr.beside.set(h.hosted!, `h${i + 1}`));
   const out: HookedClaim[] = all(said);
   used.forEach((p, i) => {
     // The hook replaces A alone, and a same-role word before or after it "still relates its phrase to A"
     // (same-role-words.md#same-role-words), so what the word says of its B is no part of what is denied of A.
     const replacing = p.hooks.find(replaces);
-    const denied = replacing ? alone && p.alone && all(said.map((ways, j) => (i === j ? [{ put: (c) => p.alone!(withoutMembers(withoutLaterMeasures(c, replacing), replacing.values["part"])) }] : ways))).map(({ claim }) => eachMember(tr, claim)) : [];
+    const denied = replacing ? alone && p.alone && all(said.map((ways, j) => (i === j ? [{ put: (c) => replacedIn(p, replacing)(c)! }] : ways))).map(({ claim }) => eachMember(tr, claim)) : [];
     // A denial left out leaves the hook dropped, though its B is said.
     if (!denied || !denied.every((c) => c !== undefined)) return;
     for (const claim of denied.flat()) out.push({ claim, denied: true });

@@ -7,7 +7,7 @@
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import type { LexWord } from "../parse/types.js";
 import { claimTerms, raws, termDetails } from "./translate-helpers.js";
-import type { ListTerm } from "./steps.js";
+import { pickedMember, type ListTerm } from "./steps.js";
 import type { Translator } from "./translate.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
@@ -54,7 +54,7 @@ function unreadJoins(tr: Translator, list: ListTerm): LexWord[] {
     const denied = !last.members.length && last.values?.["series"] === SERIES.not && list.parts.length === 2;
     return denied && DENIED_WHOLE.has(list.parts[0]!.values?.["series"]) ? [] : joins;
   }
-  return RANKS.has(list.values["series"]) && list.values["ending"] !== ENDING.concrete ? joins : [];
+  return RANKS.has(list.values["series"]) && list.values["ending"] !== ENDING.concrete && !pickedMember(list) ? joins : [];
 }
 
 /** Each part of a written reading that the program does not hold, as a `left` line of reason `dropped`. */

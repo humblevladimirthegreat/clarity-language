@@ -95,6 +95,15 @@ describe("solve: a verb's landmark list (hooks.md#extra-noun, row 11)", () => {
     assert.equal(await verdict(["zalazun vehohel hedam bledavol blezahol bal."], "zalazun vehohel hedam bledavol."), "unknown");
   });
 
+  it("*between* takes a plural as its two sides, which one of them is not (locative-relations.md#locative-relations)", async () => {
+    const trains = ["zalazun vehohel hedam bledavolx."];
+    for (const [asked, right] of [["bledavol", "unknown"], ["bledavolx", "yes"], ["blar", "yes"]] as const) assert.equal(await verdict(trains, `zalazun vehohel hedam ${asked}.`), right, asked);
+    assert.equal(await verdict(["zalazun vehohel hedam bledavol gragel."], "zalazun vehohel hedam bledavolx."), "yes");
+    assert.equal(await verdict(["zalazun hedam bledavol vehohel vul."], "zalazun vehohel hedam bledavolx."), "unknown");
+    // A place taken at each train is taken at one.
+    assert.equal(await verdict(["zalazun vehohel hohom bledavolx."], "zalazun vehohel hohom bledavol."), "yes");
+  });
+
   it("a denial and because keep the list whole; beside a joined doer, only the doers are taken one by one", async () => {
     const denied = "zazozon vowurol vul el blohahal blezahol blal.";
     assert.equal(await verdict([denied], both), "no");
