@@ -22,7 +22,7 @@ export const grammar = {
       ],
       members: [
         // A carried channel or holder leaves it outside; a carried NOTIONAL comes before it, so it covers it (a world frame).
-        // The solver leaves the feeling word unencoded under either (`left noRow lexReading:sake`, as in its own clause).
+        // The solver leaves the feeling word unencoded under a carried NOTIONAL (`left noRow lexReading:sake`), and reads it as the speaker's under the other two.
         {
           id: "feeling",
           traits: { owner: "speaker" },

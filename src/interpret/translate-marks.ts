@@ -48,7 +48,7 @@ import { CLAIM_ROLES } from "./claim-roles.js";
 import { rowOf } from "./classes.js";
 import { throughAntecedent } from "./steps.js";
 import { plainWords } from "./match.js";
-import { ZONE_INTENTIONS, claimTerms, elsewhere, name, over, seamVowelOf, str, termDetails } from "./translate-helpers.js";
+import { ZONE_INTENTIONS, claimTerms, deniedClaim, elsewhere, name, over, seamVowelOf, str, termDetails } from "./translate-helpers.js";
 import { leftOpen } from "./translate-closed.js";
 import { exceptionsTo, resumedDetails } from "./translate-links.js";
 import { lapsed, stageOf } from "./translate-phase.js";
@@ -250,7 +250,8 @@ const stepsMark = (f: Frame): string | undefined =>
  * *still*, *no longer* or *not yet*), where the one said first covers the other (word-reach.md#earlier-covers-later). The two orders have one term, so a mark tells them apart, `looser(R, W)` or
  * `tighter(R, W)`, R the noun's role and W the word: *always, a dog walks* may be another dog each time, so it does not say that one dog
  * always walks, and *you may walk by a lake* does not say that there is a lake you may walk by. Under *never*, a ban,
- * *no longer* and *not yet* it is the other way round: that one dog never walks leaves the others open. *Already* asks for no
+ * *no longer* and *not yet* it is the other way round: that one dog never walks leaves the others open. So it is where the
+ * act is denied (*he ought to give no gift* says more than *there is a gift he ought not to give*). *Already* asks for no
  * more than the claim, whichever noun it is of, so it has no order. Nor has a channel, which says only how you know.
  */
 function orders(reading: Reading): string[] {
@@ -264,9 +265,13 @@ function orders(reading: Reading): string[] {
     if (f.key !== "lexReading:restrictor" || f.values["ending"] !== ENDING.concrete) return undefined;
     return f.values["series"] === SERIES.everythingBut ? false : f.values["series"] === SERIES.and && !f.occasions?.length ? true : undefined;
   };
+  const denied = deniedClaim(reading.claim);
+  // `vur` is *something else*, which denies no act.
+  const noAct = !!denied && denied.list.values["ending"] !== ENDING.resume;
   return reading.frames.flatMap((word) => {
-    const bars = denies(word);
-    if (bars === undefined) return [];
+    const own = denies(word);
+    if (own === undefined) return [];
+    const bars = own !== noAct;
     return reading.frames.flatMap((f) => {
       if (f.key !== "slot:newMember" || !f.hosted) return [];
       const before = over(reading, f, word);

@@ -254,8 +254,8 @@ describe("translate: a prescription on a clause (row 77, ought-for-a-sake.md#pre
     assert.equal(await ask(texts, "zazozon vowurol."), "unknown");
   });
 
-  it("beside MAY, or with no claim, stays left, as does a *should* that is denied itself, or a denied act after a new noun", () => {
-    for (const text of ["zazozon thomam vezuyol thawethem.", "thawethem.", "zahelan dewal thawethem vabuyol vul.", "zazozon thawethem vowurol vur."]) {
+  it("beside MAY, or with no claim, stays left, as does a *should* that is denied itself", () => {
+    for (const text of ["zazozon thomam vezuyol thawethem.", "thawethem.", "zazozon thawethem vowurol vur."]) {
       assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);
     }
     assert.deepEqual(translate(logOf("zazozon vowurol thawethem thul."), { lexicon: tables }).left.map((l) => l.key), ["joinSeries:not"]);

@@ -236,6 +236,12 @@ describe("marks: which of a new noun and another word covers the other (word-rea
     await oneWay("thelom zodozel vowurol.", "zodozel thelom vowurol.");
   });
 
+  it("a denied act turns the order round: a gift you ought not to give leaves the others open", async () => {
+    await oneWay("zahelan thobathem dewal vabuyol vul.", "zahelan dewal thobathem vabuyol vul.");
+    await oneWay("zahelan hwuvam dewal vabuyol vul.", "zahelan dewal hwuvam vabuyol vul.");
+    await oneWay("zahelan dewal hwuvum vabuyol vul.", "zahelan hwuvum dewal vabuyol vul.");
+  });
+
   it("*already* and a channel have no order", async () => {
     await check("havem zodozel vowurol.", { "zodozel havem vowurol.": "yes" });
     await check("theyom zodozel vowurol.", { "zodozel theyom vowurol.": "yes" });

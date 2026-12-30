@@ -134,9 +134,6 @@ export function prescriptionOf(reading: Reading): Frame | undefined {
   // `vur` is *something else*, which denies no act.
   const denied = deniedClaim(claim);
   if (!claim.verb || claim.clauses || isEmptyClaim(claim) || (denied ? denied.list.values["ending"] === ENDING.resume : claimTerms(claim).some((t) => t.kind === "list"))) return undefined;
-  // *A gift he ought not to give* is not *he ought to give no gift*, and the order's mark has the two the wrong way round.
-  // works around: src/interpret/translate-marks.ts#orders: takes a denied act under a word as an act that is not denied
-  if (denied && reading.frames.some((n) => n !== f && over(reading, n, f))) return undefined;
   return f;
 }
 

@@ -24,7 +24,7 @@ Sections named by data:
 - #evidence-strength: 14 overlay rows, 10 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
 - #hand-depth: 2 rejections, 1 pair-table rule, 30 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #source: 9 grammar row cites (src/grammar/)
-- #forecast: 18 grammar row cites (src/grammar/)
+- #forecast: 19 grammar row cites (src/grammar/)
 - #evidence-clause: 1 rejection, 1 interpreter class, 4 pair-table rules, 49 grammar row cites (src/grammar/)
 - #carry-forward: 1 construction home, 1 rejection, 1 interpreter class, 3 pair-table rules, 14 boundary cells, 13 discourse slot cells, 38 grammar row cites (src/grammar/)
 - #deduction: 25 grammar row cites (src/grammar/)
