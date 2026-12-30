@@ -1,4 +1,4 @@
-// A count of zero, which the solver reads as *no K* (solver-form.ts).
+// A count of zero, which the solver reads as *no K*, and a list inside a list (solver-form.ts).
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
@@ -45,4 +45,52 @@ describe("solver form: a count of zero", () => {
 
 it("absolutely no cats is not one sentence with no cat for equal, since the page sets them apart", () => {
   assert.equal(sameReadings("zogozelx gramowal vuzuvem.", "zul gogozel vuzuvem.", tables).verdict, "different");
+});
+
+describe("solver form: a list inside a list", () => {
+  it("an island in a verb list is an item of it, and only the outer join closes the list (scope-islands.md#scope-islands)", async () => {
+    const both = { "zazozon vowurol.": "yes", "zazozon vehohel.": "yes" };
+    for (const list of ["vowurol { vehohel val }", "{ vehohel val } vowurol", "vehohel val vowurol"]) {
+      await check(`zazozon ${list} vam.`, { ...both, "zazozon veruvol.": "unknown" });
+      await check(`zazozon ${list} val.`, { ...both, "zazozon veruvol.": "no" });
+      assert.deepEqual(left(`zazozon ${list} vam.`), [], list);
+    }
+    await check("zazozon vowurol { vehohel veruvol val } vam.", { ...both, "zazozon veruvol.": "yes", "zazozon vezuvel.": "unknown" });
+    await check("zazozon vowurol { vehohel vul } vam.", { "zazozon vowurol.": "yes", "zazozon vehohel.": "no", "zazozon veruvol.": "unknown" });
+    await check("zazozon vowurol vul { vehohel val } val.", { "zazozon vowurol.": "no", "zazozon vehohel.": "yes", "zazozon veruvol.": "no" });
+    await check("zazozon zalazun zal vowurol { vehohel val } vam hadurom.", { "zalazun hadurom vehohel.": "yes", "zahelan hadurom vowurol.": "no" });
+    await check("zazozon { zalazun zal } zam vowurol.", { "zazozon vowurol.": "yes", "zalazun vowurol.": "yes", "zahelan vowurol.": "unknown" });
+    // An open join around the closed group alone has no row.
+    for (const said of ["zazozon zal zam vowurol.", "{ zazozon zal } zam vowurol."]) assert.deepEqual(left(said), ["dropped joinSeries:and"], said);
+  });
+
+  it("an *or* inside the island or around it says no verb by itself", async () => {
+    await check("zazozon vowurol { vehohel veruvol vel } val.", { "zazozon vowurol.": "yes", "zazozon vehohel.": "unknown", "zazozon veruvol.": "unknown", "zazozon vezuvel.": "no" });
+    const either = "zazozon vowurol { vehohel veruvol val } vel.";
+    await check(either, { "zazozon vowurol.": "unknown", "zazozon vehohel.": "unknown", "zazozon veruvol.": "unknown" });
+    await check(`${either} zazozon vowurol vul.`, { "zazozon vehohel.": "yes", "zazozon veruvol.": "yes" });
+    // *Just sits* as one of the options has no row yet.
+    assert.deepEqual(left("zazozon vowurol { vehohel val } vel."), ["noRow joinSeries:orExactlyOne"]);
+  });
+
+  it("a question with the island in it asks each verb", async () => {
+    await check("zazozon vowurol. zazozon vehohel.", { "zazozon vowurol { vehohel val } vam.": "yes", "zazozon vowurol { vehohel val } val.": "unknown" });
+    await check("zazozon vowurol. zazozon vehohel vul.", { "zazozon vowurol { vehohel val } vam.": "no", "zazozon vowurol { vehohel vul } vam.": "yes" });
+    await check("zazozon vowurol.", { "zazozon vowurol { vehohel val } vam.": "unknown" });
+  });
+
+  it("someone told a verb list with an island is told each verb, and a told list alone is no island", async () => {
+    const told = (what: string) => `zazozon vezuyol balazun darl zalazun ${what}.`;
+    await check(told("vowurol { vehohel val } vam"), { [told("vowurol")]: "yes", [told("vehohel")]: "yes", [told("veruvol")]: "unknown" });
+    await check(told("vowurol { hogugem vehohel } vam"), { [told("vowurol")]: "yes", [told("vehohel")]: "unknown" });
+    await check("zazozon vezuyol balazun darl zalazun zal.", { "zazozon vezuyol balazun darl zalazun zal.": "yes" });
+  });
+
+  it("a verb that *possibly* covers in the list only may be so (scope-islands.md#scope-islands)", async () => {
+    for (const said of ["zazozon vowurol { hogugem vehohel } val.", "zazozon vowurol hogugem vehohel val."]) await check(said, { "zazozon vowurol.": "yes", "zazozon vehohel.": "unknown", "zazozon veruvol.": "no", [said]: "yes" });
+    await check("zazozon vowurol { hogugem vehohel veruvol val } val.", { "zazozon vehohel.": "unknown", "zazozon veruvol.": "yes" });
+    await check("zazozon vowurol. zazozon vehohel.", { "zazozon vowurol { hogugem vehohel } vam.": "unknown" });
+    // Beside a list of names no row holds one verb so.
+    await check("zazozon zalazun zal vowurol { hogugem vehohel } vam.", { "zalazun vehohel.": "unknown" });
+  });
 });

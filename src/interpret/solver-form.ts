@@ -8,10 +8,16 @@
  * (universals-domains.md#universals-domains-generics). Read as a count, they would bring the cats in. Where *no cat* has no
  * place (a count of zero inside a list), the word stays as it was read, and {@link unsolved} has the translator leave the
  * sentence out rather than claim it.
+ *
+ * **A list inside a list.** An island in a list that holds a list and nothing else (`vowurol { vehohel val } vam`) is that
+ * list, one item of the join around it (scope-islands.md#scope-islands), as a list the first join closes is one
+ * (`vehohel val vowurol vam`, list-structure.md#fence-nesting). An *and* list in an *and* list claims each of its items as
+ * the outer list does, and its join reaches only its own items, so the two are one list that the outer join closes.
  */
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { LexWord } from "../parse/types.js";
 import { rowOf } from "./classes.js";
+import { type ListTerm, collective } from "./steps.js";
 import { claimTerms } from "./translate-helpers.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { detailNumber, numberRange, wordStem, wordValue } from "./value.js";
@@ -31,7 +37,7 @@ function countsNone(detail: Detail): boolean {
 const noneOf = (t: Term): Detail | undefined => (t.kind === "thing" && !t.named ? t.details.find(countsNone) : undefined);
 
 /** *No K* (`zul gogozel`), in place of a kind with a count of zero. */
-function noKind(thing: Thing, count: Detail): Extract<Term, { kind: "list" }> {
+function noKind(thing: Thing, count: Detail): ListTerm {
   const { plural: _plural, ...head } = thing.head;
   const word: LexWord = { ...head, pos: ROLE.adjective };
   const kind: Detail = { kind: "adjective", construction: "slot:adj", key: "slot:adj", anchor: rowOf("slot:adj").anchor, words: [word], values: { ending: thing.head.ending!, root: thing.root, role: "kind" } };
@@ -58,9 +64,64 @@ function zeroCounts(reading: Reading): void {
   }
 }
 
+/** The list in `role` that an item of a list there is when it is an island with nothing else in it. A sentence a stand-in brings (`darl`) is no island. */
+function islandList(item: Term, role: Role, outer: Reading): ListTerm | undefined {
+  if (item.kind !== "clause" || item.details?.length || outer.links.some((l) => l.to === item.reading.id)) return undefined;
+  const { claim, frames, links, unread, stanceLists } = item.reading;
+  if (claim.clauses || claim.details.length || claimTerms(claim, false).length !== 1 || frames.length || links.length || unread.length || stanceLists?.length) return undefined;
+  const list = termIn(claim, role);
+  return list?.kind === "list" ? list : undefined;
+}
+
+type Role = "verb" | "subject" | "object" | "extraNoun";
+const termIn = (claim: Claim, role: Role): Term | undefined => (role === "verb" ? claim.verb : claim.roles[role]);
+
+/** Whether `values` are those of an *and* join that says no more than *each of these*: not in turn, not as one act, not one of them. */
+const plainAnd = (values: Record<string, string> | undefined): boolean =>
+  values?.["series"] === SERIES.and && (values["ending"] === ENDING.concrete || values["ending"] === ENDING.abstract) && !values["plural"];
+
+/** Whether a list is an *and* list with nothing said of it as a group. */
+const plainGroup = (list: ListTerm): boolean => plainAnd(list.values) && !list.frames?.length && !list.bound && !list.shared.length && !list.sharedDetails?.length;
+
+/**
+ * Whether a clause tells a group of several in a list from its members: it pairs the list's items by position, has them
+ * act together, or relates each of them to the others.
+ */
+const countsGroups = (reading: Reading, list: ListTerm): boolean =>
+  reading.links.some((l) => l.kind === "pairing") || collective(reading.claim) || !!list.sharedDetails?.some((d) => d.key !== "unit:adverb") || reading.claim.details.some((d) => !!d.values["role"]);
+
+/** Rewrites each list of a claim's role that has a list inside it, as this file's head says. */
+function listsInLists(reading: Reading): void {
+  for (const role of ["verb", "subject", "object", "extraNoun"] as const) {
+    const list = termIn(reading.claim, role);
+    if (list?.kind !== "list") continue;
+    const item = (m: Term): Term => islandList(m, role, reading) ?? m;
+    list.members = list.members.map(item);
+    list.parts = list.parts.map((p) => ({ ...p, members: p.members.map(item) }));
+    joinedAsOne(reading, list);
+  }
+}
+
+/**
+ * Rewrites an *and* list with *and* lists inside it as one list, where every list in it is one. A join around one group
+ * and nothing else (`zazozon zal zam`) stays: no page says whether it opens the list that the group's join closed.
+ */
+function joinedAsOne(reading: Reading, list: ListTerm): void {
+  const last = list.parts.at(-1);
+  if (!last || !plainAnd(list.values) || last.members.length + (list.parts.length > 1 ? 1 : 0) < 2) return;
+  const groups = [...list.parts.slice(0, -1).map((p) => p.members.length), ...list.members.flatMap((m) => (m.kind === "list" ? [m.members.length] : []))];
+  if (!groups.length || (groups.some((n) => n > 1) && countsGroups(reading, list))) return;
+  if (list.parts.some((p) => !plainAnd(p.values) || p.details?.length || (p !== last && (p.shared?.length || !p.members.length)))) return;
+  if (list.members.some((m) => m.kind === "list" && !(plainGroup(m) && m.parts.length === 1 && m.members.length && !m.members.some((x) => x.kind === "list")))) return;
+  const members = list.members.flatMap((m) => (m.kind === "list" ? m.members : [m]));
+  list.members = members;
+  list.parts = [{ ...last, members }];
+}
+
 /** Rewrites a reading of the normal pass's own making in place, as this file's head says. */
 export function solverForm(reading: Reading): void {
   zeroCounts(reading);
+  listsInLists(reading);
 }
 
 /** The detail of a claim that {@link solverForm} found no other construction for, and that the claim must not be said without. */

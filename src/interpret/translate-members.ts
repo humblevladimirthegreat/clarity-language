@@ -278,7 +278,9 @@ function contentItems(tr: Translator, content: Reading, outer: Claim, ctx: Ctx):
   const verbs = tr.verbJoin(content, claim, readingFrames(content), { ...ctx, reading: content, asserted: false });
   if (verbs) {
     const pair = verbs.paired && content.links.find((l) => l.kind === "pairing")?.partners?.find((t): t is ListTerm => t.kind === "list" && t !== claim.verb);
-    return { items: verbs.heads.map((h, k) => said(pair ? swapped(h.claim, pair, k) : h.claim)), used: [] };
+    // A verb of the list that only may be so (`vowurol hogugem vehohel val`) is not told outright.
+    const heads = pair ? verbs.heads : verbs.heads.filter((h) => !h.unasked);
+    return { items: heads.map((h, k) => said(pair ? swapped(h.claim, pair, k) : h.claim)), used: [] };
   }
   const shared = new Set(claimTerms(outer, false).map(throughAntecedent));
   const lists = new Map([...claimMemberLists(claim, content)].filter(([l]) => !shared.has(l)) as [ListTerm, object | undefined][]);

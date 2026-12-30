@@ -197,7 +197,7 @@ const unclaimed = (d: Detail): boolean => d.key.endsWith(BOOKMARK) && d.words[0]
 export const POSSIBLE = "possible";
 
 /** Whether an adverb is *possibly* (`hogugem`, scope-islands.md#scope-islands), which says that the claim may be so and not that it is. */
-const possibly = (d: Detail): boolean => d.key === "unit:adverb" && d.values["root"] === CLOSED.questionMark && d.values["ending"] === ENDING.abstract;
+export const possibly = (d: Detail): boolean => d.key === "unit:adverb" && d.values["root"] === CLOSED.questionMark && d.values["ending"] === ENDING.abstract;
 
 /** A claim's details, and those that each verb of its list takes (`vowurol veruvol val hogugem`, list-structure.md#a-word-for-the-whole-list). */
 const wholeDetails = (claim: Claim): Detail[] => [...claim.details, ...(claim.verb?.kind === "list" ? (claim.verb.sharedDetails ?? []) : [])];

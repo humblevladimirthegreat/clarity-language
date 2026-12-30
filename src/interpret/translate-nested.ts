@@ -30,7 +30,8 @@ const allAnd = (list: ListTerm): boolean => list.parts.every((p) => p.values?.["
 
 /**
  * The list as the row for clause lists reads it, each part a list that holds the parts before it; undefined when a join has
- * no row there. A closed list of one that is not the outermost says *just X*, which no group says, so it has no row.
+ * no row there. A closed list of one inside an *or* list or a denial says *just X*, which no group says, so it has no row.
+ * Beside another item of an *and* list it claims X, and only the outer join closes the list.
  */
 function nestedNode(reading: Reading, whole: ListTerm, list: ListTerm): ListNode | undefined {
   if (list.bound || list.shared.length || list.sharedDetails?.length || !list.parts.length) return undefined;
@@ -46,7 +47,7 @@ function nestedNode(reading: Reading, whole: ListTerm, list: ListTerm): ListNode
     const job = clauseJob(own);
     const members = [...(node ? [node] : []), ...part.members.map(leaf)];
     if (!job || job === "seq" || job === "thenNot" || !members.length || !members.every((m): m is ClauseNode => !!m)) return undefined;
-    if (members.some(justOne)) return undefined;
+    if ((job !== "and" || members.length < 2) && members.some(justOne)) return undefined;
     node = { kind: "list", list: own, job, members };
   }
   return node;

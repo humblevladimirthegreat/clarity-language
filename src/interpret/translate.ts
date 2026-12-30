@@ -52,7 +52,7 @@ import { type Filler, fillers, nobody, noteFiller, onlyFiller, shutOut, unnamed,
 import { answerBeside, answeredTurns, withDoer } from "./translate-answers.js";
 import { personTerms } from "./read-reply.js";
 import { deniedMemberRows, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, ofOneAlone, relatesMembers, toldEach, toldRows } from "./translate-members.js";
-import { gradeOf, POSSIBLE, timeRules } from "./translate-marks.js";
+import { gradeOf, POSSIBLE, possibly, timeRules } from "./translate-marks.js";
 import { bringsClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastHeads, recastListed } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
@@ -1163,6 +1163,9 @@ export class Translator {
     // *Exists* beside another verb is what it is alone, the new noun itself (predication.md#existence).
     const items = v.members.map(own).map((c) => (c ? (existenceClaim({ ...reading, claim: c }) ?? c) : c));
     if (!items.every((c): c is Claim => c !== undefined)) return undefined;
+    // *Possibly* on one verb says that this one may be so and not that it is (scope-islands.md#scope-islands), so its claim
+    // is held in the word's view and kept from a question that asks it plainly. Beside another list no row holds it so.
+    const unsure = (m: Term): boolean => m.kind === "clause" && m.reading.claim.details.some(possibly);
     // A first mention as verb k's own object is `nm(Id, Rk)`, its role and the verb's place, so two verbs' never share one.
     const mention = (): void => {
       v.members.forEach((m, k) => {
@@ -1172,19 +1175,23 @@ export class Translator {
           const t = f.hosted!;
           this.newMembers.add(t);
           const role = CLAIM_ROLES.find((x) => r.claim.roles[x] && throughAntecedent(r.claim.roles[x]!) === t);
-          if (role && ctx.asserted === true && t.kind === "thing" && !t.named) this.firstMention(t, `${memberText("form.roleLetter", role)}${k + 1}`, ctx);
+          if (role && !unsure(m) && ctx.asserted === true && t.kind === "thing" && !t.named) this.firstMention(t, `${memberText("form.roleLetter", role)}${k + 1}`, ctx);
         }
         this.use(...r.frames);
         if (!this.visited.includes(r)) this.visited.push(r);
       });
     };
     const pairing = v.join ? reading.links.find((l) => l.kind === "pairing" && l.words.includes(v.join!)) : undefined;
+    if (v.members.some(unsure) && (pairing || others.length || memberClaimsOf(each))) return undefined;
     if (!pairing) {
       // Row 11 per verb: a role list is read by `members()` on each verb's claim.
       const lists = claimMemberLists(each, reading);
       if (others.some((t) => !lists.has(t))) return undefined;
       mention();
-      const heads = items.map((c) => ({ text: this.claim(c, ctx), claim: c }));
+      const heads = items.map((c, k) => {
+        const text = this.claim(c, ctx);
+        return unsure(v.members[k]!) ? { text: wrapText({ kind: "view", holder: POSSIBLE }, text), claim: c, unasked: true as const } : { text, claim: c };
+      });
       this.write(v);
       this.use(...shared, ...links);
       return { heads, verbs: true };
