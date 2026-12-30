@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 
 import { invariant } from "../assert.js";
+import { stripFormTags } from "../forms/form-tag.js";
 import { parseCsv, serializeCsv } from "../csv.js";
 import { normalizeQuote } from "./cites.js";
 import { bySentence, type FiledClaim } from "./claims.js";
@@ -27,7 +28,7 @@ const SAYS = 60;
 export function comparedNow(claims: readonly FiledClaim[], groups: Record<string, { phrases: readonly string[] }> = WORD_GROUPS): Compared[] {
   const sentences = bySentence(claims).map((own): Compared => {
     const { anchor, quote } = own[0]!.claim.cite;
-    return { of: anchor, hash: hash([normalizeQuote(quote), own.map(({ claim: { cite: _, ...said } }) => said)]), says: quote.replace(/\s+/g, " ").slice(0, SAYS), claims: own };
+    return { of: anchor, hash: hash([normalizeQuote(quote), own.map(({ claim: { cite: _, ...said } }) => said)]), says: stripFormTags(quote).replace(/\s+/g, " ").slice(0, SAYS), claims: own };
   });
   return [...Object.entries(groups).map(([id, group]): Compared => ({ of: `group:${id}`, hash: hash(group), says: group.phrases.join(", ").slice(0, SAYS), claims: [] })), ...sentences];
 }

@@ -190,7 +190,7 @@ test("a gap that names an ending puts the fill's word on it, so a claim can say 
   assert.throws(() => filled("…-rest vehohel.", "zowal"), /…-rest names no ending by its job \(/);
   assert.throws(() => filled("…-resume vehohel.", "om blazozon"), /puts an ending on one word, and the gap holds "om blazozon"/);
   // Every closed root in both places: the solver is asked of each word and its resume.
-  const claim = (given: `${string}…${string}`): SolvedClaim => ({ cite: cite("Every closed root resumes on `-r`, as `zowar` does."), given, follows: "… vehohel.", fill: [{ group: "closedRoot", as: "subject" }], unanswered: [{ endings: ["resume"], why: "no earlier word" }] });
+  const claim = (given: `${string}…${string}`): SolvedClaim => ({ cite: cite("Every closed root resumes on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, as `zowar` does."), given, follows: "… vehohel.", fill: [{ group: "closedRoot", as: "subject" }], unanswered: [{ endings: ["resume"], why: "no earlier word" }] });
   const resumes = (text: string, sentence: string): Answered => ({ verdict: text.split(" ")[2] === sentence.split(" ")[0]!.replace(new RegExp(`${endingPattern([ENDING.concrete, ENDING.abstract, ENDING.named, ENDING.nameInstance])}(?=x?$)`), onEnding("", ENDING.resume)) ? "yes" : "unknown", left: [] });
   const held: SolvedClaim = { ...claim("… vowurol. …-resume vehohel."), leftOut: ["topicOfTopic"] };
   const ran = tryClaim(held, options, { ...engine, solve: resumes });
@@ -255,12 +255,9 @@ test("a sentence's forms are tried or in a frame, and what it says of a group ha
   assert.deepEqual(one("`zazozon` takes `al` and `el`.", hook), []);
   assert.match(one("`zalazun` takes `al`.", hook)[0]!, /names `zalazun`/);
   assert.deepEqual(one("`A al B` is a pattern.", hook), []);
-  // An ending written after a hyphen or a `…` is held only by a word that ends in it.
-  for (const mark of ["-", "…"]) {
-    assert.deepEqual(one(`\`${mark}zon\` goes there.`, hook), []);
-    assert.match(one(`\`${mark}thom\` goes there.`, hook)[0]!, /names `.thom`/);
-    assert.match(one(`\`${mark}zozo\` goes there.`, hook)[0]!, /names `.zozo`/);
-  }
+  // The end of a word after a `…` is one or more of its last parts, never letters of its root.
+  assert.deepEqual(one("`…n` goes there.", hook), []);
+  for (const end of ["thom", "zon", "zozo"]) assert.match(one(`\`…${end}\` goes there.`, hook)[0]!, new RegExp(`names \`…${end}\``));
   assert.deepEqual(one("It takes any noun.", nouns("hosted")), []);
   assert.match(one("It takes *any other* noun.", hook)[0]!, /says "any other noun", and no fill of its claims is of the group noun/);
   assert.match(one("It takes every blue word.", hook)[0]!, /says "every blue word\.", which names no group/);
@@ -277,19 +274,20 @@ test("a sentence's forms are tried or in a frame, and what it says of a group ha
     assert.deepEqual(framed(`\`${form}\` goes there.`, held), []);
     assert.match(framed(`\`${form}\` goes there.`, other)[0]!, new RegExp(`names \`${form}\``));
   }
-  // `xROOT` stands for any root after a number body, and the body is named as spoken too: a word with another body holds neither.
-  for (const [form, held, others] of [
-    ["+exROOT", "zrawaxolamal", ["zragexezuyol", "zrabawaxazulam", "zruwaxazulam", "zrawamxazulam", "zrawal"]],
-    ["_xROOT", "zrexubewal", ["zrebaxubewal", "zruexubewal", "zraxehahal"]],
-    ["rawa", "zrawaxazulam", ["zrabawaxazulam", "zrawagexezuyol", "zruwaxazulam"]],
+  // `xROOT` stands for any root after a number body, and a spoken body is named by its members, one after the other.
+  for (const [form, held, others, tag] of [
+    ["+exROOT", "zrawaxolamal", ["zragexezuyol", "zrabawaxazulam", "zruwaxazulam", "zrawamxazulam", "zrawal"], ""],
+    ["_xROOT", "zrexubewal", ["zrebaxubewal", "zruexubewal", "zraxehahal"], ""],
+    ["rawa", "zrawaxazulam", ["zrabawaxazulam", "zruwaxazulam"], "{data-form=form.numberMarker.plus+form.numberWord.exponentUp}"],
   ] as const) {
-    assert.deepEqual(framed(`\`${form}\` goes there.`, `… ${held} vowurol.`), []);
-    for (const other of others) assert.ok(framed(`\`${form}\` goes there.`, `… ${other} vowurol.`)[0]?.startsWith(`names \`${form}\``), `${other} holds ${form}`);
+    assert.deepEqual(framed(`\`${form}\`${tag} goes there.`, `… ${held} vowurol.`), []);
+    for (const other of others) assert.ok(framed(`\`${form}\`${tag} goes there.`, `… ${other} vowurol.`)[0]?.startsWith(`names \`${form}\``), `${other} holds ${form}`);
   }
   // `bl` and `gl` are parts of a word, as `th` is.
-  for (const [form, held] of [["bl", "… hewem bl@<Ann> vezuvel."], ["gl", "… glodozel vowurol."]] as const) {
-    assert.deepEqual(framed(`\`${form}\` goes there.`, held), []);
-    assert.match(framed(`\`${form}\` goes there.`, "… vowurol.")[0]!, new RegExp(`names \`${form}\``));
+  for (const [form, held, role] of [["bl", "… hewem bl@<Ann> vezuvel.", "extraNoun"], ["gl", "… glodozel vowurol.", "adjective"]] as const) {
+    const quote = `\`${form}\`{data-form=form.roleLetter.${role}+form.wordMark.hosted} goes there.`;
+    assert.deepEqual(framed(quote, held), []);
+    assert.match(framed(quote, "… vowurol.")[0]!, new RegExp(`names \`${form}\``));
   }
 });
 
@@ -310,10 +308,10 @@ test("a limit is in the sentence, and leaves a word out", () => {
   const limited = (quote: string, only: Extract<TriedClaim["fill"][number], { group: "noun" }>["only"]): string[] =>
     sentenceProblems([{ cite: cite(quote), works: "… vowurol.", fill: [{ group: "noun", as: "subject", only: only! }] }], options);
   const named = { said: "on `-n`", endings: ["named"] } as const;
-  assert.deepEqual(limited("Any noun on `-n` goes first.", [{ ...named, endings: ["named"] }]), []);
+  assert.deepEqual(limited("Any noun on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} goes first.", [{ ...named, endings: ["named"] }]), []);
   assert.match(limited("Any noun goes first.", [{ ...named, endings: ["named"] }])[0]!, /the sentence does not say "on `-n`"/);
   assert.match(limited("Any noun goes first.", [{ endings: ["named"] }])[0]!, /neither quotes the words that say so nor leaves only forms the sentence names/);
-  assert.match(limited("Any noun on `-n` goes first.", [{ said: "goes first", notEndings: ["resume"] }])[0]!, /which leaves no word out/);
+  assert.match(limited("Any noun on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} goes first.", [{ said: "goes first", notEndings: ["resume"] }])[0]!, /which leaves no word out/);
   // Forms the sentence names need no quote.
   assert.deepEqual(limited("`zodozel` goes first.", [{ roots: ["odoze"], endings: ["concrete"], plural: false }]), []);
   // A slot stands for one word of the frame, never a group with no name.
@@ -383,4 +381,12 @@ test("a claim is sent with its texts alone, and with how its words read only whe
   const asks = textsOf({ ...own, unanswered: [{ root: "elaze", why: "no row" }] }, options).flat();
   assert.deepEqual(asks.map(({ text }) => text), bare.map(({ text }) => text));
   for (const { text, words } of asks) assert.equal(words?.map(({ raw }) => raw).join(" "), text);
+});
+
+test("a sentence's part with no form tag fails, and a role letter is not found inside a root", () => {
+  const says = (quote: string, works: `${string}…${string}`): string[] => sentenceProblems([{ cite: cite(quote), works, fill: [{ group: "verb" }] }], options);
+  assert.match(says("A word on `h` says how.", "zahelan ….")[0]!, /names `h` with no form tag.*--tag-claims/);
+  const tagged = "A word on `h`{data-form=form.roleLetter.adverb} says how.";
+  assert.match(says(tagged, "zahelan ….")[0]!, /names `h`, which no frame holds and no word tried is/);
+  assert.deepEqual(says(tagged, "zahelan … hual."), []);
 });

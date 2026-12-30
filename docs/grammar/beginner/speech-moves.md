@@ -27,7 +27,7 @@ Sections named by data:
 - #turn-y: 2 rejections, 14 grammar row cites (src/grammar/)
 - #vocative: 5 construction homes, 1 rejection, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 51 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #interjections-reactions: 4 construction homes, 1 interpreter class, 1 frame key, 19 grammar row cites (src/grammar/)
-- #speech-act-statement-question-command: 8 construction homes, 1 rejection, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 31 grammar row cites (src/grammar/)
+- #speech-act-statement-question-command: 8 construction homes, 1 rejection, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 33 grammar row cites (src/grammar/)
 - #turn-edge: 1 rejection, 13 grammar row cites (src/grammar/)
 - #act-word-order: 14 grammar row cites (src/grammar/)
 - #continue-x: 2 construction homes, 16 grammar row cites (src/grammar/)

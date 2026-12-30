@@ -26,7 +26,7 @@ import { comparedNow, toCompare, unknownTargets } from "../src/grammar/claim-sta
 import { namedRoots } from "../src/grammar/claim-words.js";
 import { claimsOf, parserOutcome } from "../src/grammar/claims.js";
 import { briefFiles, COMPARED_FILE, readBriefed, writeBrief, type Briefed } from "./lib/claims-brief.ts";
-import { claimFindings, confirmClaims, lacksClaim, needsClaim, readingsWith, readStamps, sentenceLines, sentencesOf, stampLines } from "./lib/grammar-rows-claims.ts";
+import { claimFindings, confirmClaims, lacksClaim, needsClaim, readingsWith, readStamps, sentenceLines, sentencesOf, stampLines, tagClaims } from "./lib/grammar-rows-claims.ts";
 import { lineFindings, truthFindings } from "../src/truth-check/row-check.js";
 import { truthRules } from "../src/truth-check/rules.js";
 import { expandFiles, expandRows } from "../src/grammar/expand.js";
@@ -156,6 +156,10 @@ const cli = defineCli({
     unclaimed: {
       type: "boolean",
       help: "with --claims: list only the rule sentences with neither a claim nor a noise verdict, and try no claim, so it takes seconds",
+    },
+    "tag-claims": {
+      type: "boolean",
+      help: "give the quote of each claim the form tags its page has on the same spans, which `npm run claims` reads a part by;\nrewrites grammar files only, and `--check` fails on a quote whose tags are not its page's",
     },
     "confirm-claims": {
       type: "string",
@@ -327,6 +331,7 @@ export type Args = {
   from?: string;
   rulings?: true;
   confirm?: string[];
+  tagClaims?: boolean;
   confirmClaims?: string[];
   bareConfirms?: true;
   impact?: string[];
@@ -356,6 +361,7 @@ export function parseArgs(argv: string[]): Args {
   if (flags.from !== undefined) args.from = flags.from;
   if (args.from && !args.adoptExamples && !args.addVerdicts) throw new ArgError("--from goes with --adopt-examples or --add-verdicts");
   if (args.addVerdicts && !args.from) throw new ArgError("--add-verdicts needs --from TSV");
+  if (flags["tag-claims"]) args.tagClaims = true;
   if (flags["confirm-claims"]) args.confirmClaims = flags["confirm-claims"];
   if (args.brief !== undefined && !args.claims === !args.confirmClaims) throw new ArgError("--brief goes with --claims or with --confirm-claims");
   if (args.brief !== undefined && args.confirmClaims?.length) throw new ArgError("--confirm-claims takes names or --brief, not both");
@@ -369,7 +375,7 @@ export function parseArgs(argv: string[]): Args {
   if (flags.rulings) args.rulings = true;
   if (args.write && !args.render) throw new ArgError("--write goes with --render");
   // The render reads the grammar files as they were loaded, so it runs after the move, in a run of its own.
-  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.claims, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.homes, args.rulings, args.confirm, args.confirmClaims, args.bareConfirms, args.impact];
+  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.claims, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.homes, args.rulings, args.confirm, args.tagClaims, args.confirmClaims, args.bareConfirms, args.impact];
   if (modes.every((m) => m === undefined)) args.check = [];
   return args;
 }
@@ -1244,6 +1250,7 @@ function runArgs(args: Args): void {
   if (args.formTriggers) ok = runFormTriggers(args.formTriggers) && ok;
   if (args.teaching) ok = runTeaching(args.teaching) && ok;
   if (args.confirm) ok = runConfirm(args.confirm) && ok;
+  if (args.tagClaims) tagClaims(GRAMMAR_SOURCES, readGrammarPage);
   if (args.confirmClaims) confirmClaims(claimsOf(GRAMMAR_SOURCES), args.brief === undefined ? args.confirmClaims : { briefed: briefedIn(args.brief) }, stampWriter(process.env), new Date().toISOString().slice(0, 10), readingsWith(GRAMMAR_FILES, loadDefaultTables()));
   if (args.bareConfirms) ok = runBareConfirms() && ok;
   if (args.render) ok = runRender(args.render, args.write === true) && ok;

@@ -1,76 +1,33 @@
 // What keeps the claims of a sentence as wide as the sentence (grammar-tables.md#claims), checked on the words their
-// fills find and never on a page: every form the sentence names is tried or in a frame, a sentence that says *any*,
+// fills find and never on a page: every form the sentence names is tried or in a frame (named-forms.ts), a sentence that says *any*,
 // *every*, *all*, *each*, *no* or *other* of a group has a fill of that group (word-groups.ts), and what narrows a group
 // is in the sentence: its words quoted, or its forms named in backticks. `sentenceProblems` gives all of it.
-import { claimOptions, fillTries, framesOf, isTried, picksOf, spelledFrame, wordsIn, wordsOnEndings, type TriedClaim } from "./claims.js";
-import { frameWord, isGroupPick, wordsFor, type KindOptions, type PoolOptions } from "./claim-words.js";
+import { claimOptions, filled, fillTries, framesOf, isTried, picksOf, spelledFrame, wordsIn, wordsOnEndings, type TriedClaim } from "./claims.js";
+import { isGroupPick, wordsFor, type KindOptions, type PoolOptions } from "./claim-words.js";
 import { normalizeQuote } from "./cites.js";
-import { memberJobs } from "../forms/set-jobs.js";
-import { endingPattern } from "../forms/word-endings.js";
-import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
-import type { LexWord } from "../parse/types.js";
+import { formsNamed, holdsForm, isNamed, type NamedForm } from "../forms/named-forms.js";
 import type { Claim, GroupId, GroupPick, WordGroup, WordPick } from "./types.js";
 import { NO_GROUP, NO_GROUP_NOUNS, WORD_GROUPS } from "./word-groups.js";
 
-/** The forms a sentence names in backticks, by word, a sound between slashes (`/z/`) by its letter; a span of marks alone names none, nor does the capital that stands for any item of a pattern (`A xel B`), since Ageben has no capitals. */
-function formsNamed(sentence: string): string[] {
-  const spans = [...sentence.replace(/\{data-form=[^}]*\}/g, "").matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
-  const forms = spans.flatMap(wordsIn).map((form) => form.replace(/^\/(.+)\/$/, (_, sound: string) => sound.replace("ɡ", "g")));
-  return [...new Set(forms)].filter((form) => /[\p{Ll}\d]/u.test(form));
+/** The words of the claims' frames, and once those are not enough, of what their fills make of them: the words tried, on the endings the gaps name, and in the word a gap stands inside (`x…`). */
+function* wordsTried(tried: readonly TriedClaim[], options: PoolOptions): Generator<string> {
+  yield* new Set(tried.flatMap(framesOf).map(spelledFrame).flatMap(wordsIn).filter((word) => !word.includes("…")));
+  for (const claim of tried) {
+    const around = framesOf(claim).flatMap(wordsIn).filter((word) => /[^…]…|…[^…-]/.test(word));
+    for (const { text } of claim.fill.flatMap((fill) => fillTries(fill, claimOptions(claim, options)))) yield* [...text.split(" "), ...wordsOnEndings(claim, text), ...around.flatMap((word) => wordsIn(filled(word, text)))];
+  }
 }
 
-/** Part of a word written alone: a vowel run (`ua`), or a letter, `bl` or `gl` with or without one (`x`, `mo`, `the`). */
-const PART = /^(?:th|bl|gl|[^aeiou])?[aeiou]*$/;
-
-/** A word less its role letter, which stands before a vowel or before the `r` of a number body (`rawaxazulam` of `zrawaxazulam`). */
-const bareOf = (word: string): string => word.replace(/^(?:bl|gl|th|[^aeiou])(?=r?[aeiou])/, "");
-
-/** What a word has after its root: an ending or none, then a plural or none. */
-let afterRoot: RegExp | undefined;
-const endingAfterRoot = (): RegExp => (afterRoot ??= new RegExp(`^${endingPattern(memberJobs("parser.WORD_ENDING_CONSTRUCTIONS"))}?x?$`));
-
-/** Whether a word is one a form names: the word itself, or the form is its citation or its root, with or without its ending. */
-const isNamed = (word: string, form: string): boolean => word === form || bareOf(word) === form || (!PART.test(form) && bareOf(word).startsWith(form) && endingAfterRoot().test(bareOf(word).slice(form.length)));
-
-/** Whether a word tried or in a frame holds a form the sentence names: it is the word ({@link isNamed}), its part before a hyphen, its end after a hyphen or a `…` (`-thom`, `…thom`), a {@link PART} anywhere in it, or what a seam joins to more. */
-function holds(word: string, form: string): boolean {
-  if (form.startsWith("-") || form.startsWith("…")) return word.endsWith(form.slice(1));
-  if (form.endsWith("-")) return word.startsWith(form.slice(0, -1));
-  if (PART.test(form)) return word.includes(form);
-  return isNamed(word, form) || (bareOf(word).startsWith(form) && /^(?:x|th)[aeiou].*$/.test(bareOf(word).slice(form.length)));
-}
-
-/** How a group's percent and percentage points are written. */
-const WRITTEN_PERCENT = { yo: "%", yu: "%*" } as const;
-
-/** A word's number as written (`+25%` in `zradozayoxunugem`), a free number's or a numeric prefix's; a free one's with its role letter too (`#2` and `w#2` in `wrodol`), a prefix's with `xROOT` for its root too (`+exROOT` in `zrawaxolamal`), unless the seam is `mx`, which writes another number. */
-function writtenNumbers(word: LexWord | undefined): string[] {
-  const family = word?.family;
-  const stem = family?.kind === "number" ? family.stem : family?.kind === "x" ? family.numberStem : undefined;
-  if (!stem) return [];
-  const number = `${stem.marker}${stem.groups.length ? stem.groups.map(({ percent, ...group }) => formatNumberGroup(group) + (percent ? WRITTEN_PERCENT[percent] : "")).join(",") : (stem.digitlessExp ?? "")}`;
-  if (family?.kind === "x") return family.approx ? [number] : [number, `${number}xROOT`];
-  const [role] = family?.kind === "number" ? (/^(?:bl|gl|th|[^aeiou\W\d_])/.exec(word!.raw) ?? []) : [];
-  return role ? [number, role + number] : [number];
-}
-
-/** Whether a number as written is one a form names: the same, the start a `-` leaves open (`-0e-`), or a pattern whose `±` is either sign and whose capital is any number (`±0eK`, `w#N`). */
-function writesForm(number: string, form: string): boolean {
-  if (number === form || (form.endsWith("-") && number.startsWith(form))) return true;
-  const pattern = form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("±", "[+-]").replace(/[A-Z]/g, "-?\\d+");
-  return /[±A-Z]/.test(form) && new RegExp(`^${pattern}$`).test(number);
-}
-
-/** The forms no word tried and no frame of the claims holds. */
-function unheldForms(tried: readonly TriedClaim[], options: PoolOptions): string[] {
-  const written = [...new Set(tried.flatMap(framesOf).map(spelledFrame).flatMap(wordsIn))];
-  const numbers = (words: readonly (LexWord | undefined)[]) => new Set(words.flatMap(writtenNumbers));
-  const lacks = (words: readonly string[], read: ReadonlySet<string>) => (form: string) => !words.some((word) => holds(word, form)) && ![...read].some((number) => writesForm(number, form));
-  let missing = formsNamed(tried[0]!.cite.quote).filter(lacks(written, new Set()));
-  if (missing.length) missing = missing.filter(lacks([], numbers(written.map((text) => frameWord(text, options.tables)))));
-  if (missing.length) {
-    const fills = tried.flatMap((claim) => claim.fill.flatMap((fill) => fillTries(fill, claimOptions(claim, options))).map((t) => ({ ...t, onEndings: wordsOnEndings(claim, t.text) })));
-    missing = missing.filter(lacks([...new Set(fills.flatMap((t) => [...t.text.split(" "), ...t.onEndings]))], numbers(fills.flatMap((t) => t.words))));
+/** The forms the claims' sentence names that no word tried and no frame holds. */
+function unheldForms(tried: readonly TriedClaim[], options: PoolOptions): NamedForm[] {
+  const written = new Set(tried.flatMap(framesOf).flatMap(wordsIn));
+  let missing = formsNamed(tried[0]!.cite.quote).filter(({ is, text }) => is !== "untagged" && !written.has(text));
+  const seen = new Set<string>();
+  for (const word of wordsTried(tried, options)) {
+    if (missing.length === 0) break;
+    if (seen.has(word)) continue;
+    seen.add(word);
+    missing = missing.filter((form) => !holdsForm(word, form, options.tables.wordParser));
   }
   return missing;
 }
@@ -134,7 +91,7 @@ function limitProblems(pick: GroupPick, quote: string, options: KindOptions): st
   const { only = [], ...whole } = pick;
   const problems: string[] = [];
   const forms = formsNamed(quote);
-  const named = ({ text, word }: { text: string; word: LexWord }) => forms.some((form) => isNamed(text, form) || writtenNumbers(word).some((number) => writesForm(number, form)));
+  const named = ({ text }: { text: string }) => forms.some((form) => isNamed(text, form, options.tables.wordParser));
   for (const limit of only) {
     const says = (what: string) => problems.push(`limits the group ${pick.group} to ${JSON.stringify(limit)}, ${what}`);
     if (limit.said !== undefined && !normalizeQuote(quote).includes(normalizeQuote(limit.said))) says(`and the sentence does not say "${limit.said}"`);
@@ -163,8 +120,11 @@ export function sentenceProblems(claims: readonly Claim[], options: PoolOptions)
   const tried = claims.filter(isTried);
   if (tried.length === 0) return [];
   const quote = tried[0]!.cite.quote;
+  const listed = (forms: readonly NamedForm[]) => forms.map(({ text }) => `\`${text}\``).join(", ");
   const missing = unheldForms(tried, options);
-  const problems = missing.length ? [`names ${missing.map((form) => `\`${form}\``).join(", ")}, which no frame holds and no word tried is`] : [];
+  const untagged = formsNamed(quote).filter(({ is }) => is === "untagged");
+  const problems = missing.length ? [`names ${listed(missing)}, which no frame holds and no word tried is`] : [];
+  if (untagged.length) problems.push(`names ${listed(untagged)} with no form tag, so nothing says which part of a word it is: copy the page's tags with npm run grammar-rows -- --tag-claims`);
   const picks = tried.flatMap((claim) => claim.fill.flatMap(picksOf));
   const filled = new Set(picks.filter(isGroupPick).map(({ group }) => group));
   for (const { text, groups } of groupPhrases(quote)) {

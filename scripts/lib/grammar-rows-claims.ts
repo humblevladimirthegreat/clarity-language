@@ -1,17 +1,21 @@
 // The claim modes of `npm run grammar-rows` (docs/meta/grammar-tables.md#claims): `--claims`, the sentences with a claim
 // and those with none, each claim in plain English; `--confirm-claims`, which stamps a sentence or a word group once
-// someone has compared it; and what `--check` says of the claims' quotes, the stamps and the claimed pages.
+// someone has compared it; `--tag-claims`, which gives their quotes the form tags of the pages; and what `--check` says of the claims' quotes, the stamps and the claimed pages.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { stripFormTags } from "../../src/forms/form-tag.js";
+import { taggedQuote, withClaimQuotes } from "../../src/forms/quote-tags.js";
 import { claimReading } from "../../src/grammar/claim-reading.js";
 import { comparedNow, confirmed, parseStamps, stampState, stampsText, type ClaimStamp, type Compared } from "../../src/grammar/claim-stamps.js";
 import { namedRoots } from "../../src/grammar/claim-words.js";
 import { claimsOf, isTried, parserOutcome, tryClaim, type FiledClaim } from "../../src/grammar/claims.js";
+import { splitAnchor } from "../../src/grammar/cites.js";
 import { expandFiles } from "../../src/grammar/expand.js";
 import type { StampBy } from "../../src/grammar/stamp.js";
-import type { GrammarFile } from "../../src/grammar/types.js";
+import type { Cite, GrammarFile } from "../../src/grammar/types.js";
 import { claimSentences, quoteProblem, quotes, type PageSentence } from "../../src/lint/claim-sentences.js";
+import { pageSections } from "../../src/lint/learning-order.js";
 import { proseVerdicts, rowCites, type RowCite } from "../../src/lint/grammar-absolutes.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { REPO_ROOT } from "../../src/repo-paths.js";
@@ -79,6 +83,27 @@ export function sentenceLines(sentence: Omit<ListedSentence, "likeness" | "rule"
   ].join("\n");
 }
 
+/** A claim's quote with the form tags its section gives the same spans; as it is when the section does not hold it, which {@link quoteProblem} reports. */
+function tagsOf({ anchor, quote }: Cite, readPage: (page: string) => string | undefined): string {
+  const { page, id } = splitAnchor(anchor);
+  const markdown = readPage(page);
+  const section = markdown === undefined ? undefined : pageSections(page, markdown).anchors.get(id);
+  return (section && taggedQuote(markdown!.slice(section.offset, section.end), quote)) ?? quote;
+}
+
+/** `--tag-claims`: gives the quote of each claim the form tags of its page, and says how many it changed. */
+export function tagClaims(files: readonly GrammarFile[], readPage: (page: string) => string | undefined): void {
+  let changed = 0;
+  for (const { file } of files.filter(({ claims }) => claims?.length)) {
+    const path = join(REPO_ROOT, file);
+    const text = readFileSync(path, "utf8");
+    const out = withClaimQuotes(file, text, (anchor, quote) => tagsOf({ anchor, quote }, readPage));
+    if (out.changed) writeFileSync(path, out.source);
+    changed += out.changed;
+  }
+  console.log(`grammar-rows --tag-claims: ${changed} quote(s) changed`);
+}
+
 /** Something `--check` fails on: what it is and how to mend it, and a line for each case. */
 export type ClaimFindings = { title: string; lines: string[] };
 
@@ -92,6 +117,7 @@ export function claimFindings(files: readonly GrammarFile[], sources: readonly G
     const problem = quoteProblem(claim.cite, readPage);
     return problem ? [`${file} ${problem}`] : [];
   });
+  const tagLines = claimsOf(files).flatMap(({ file, claim: { cite } }) => (tagsOf(cite, readPage) === cite.quote ? [] : [`${file} ${cite.anchor}: "${cite.quote}"`]));
   const pages = files.flatMap(({ file, claimedPages = [] }) => claimedPages.map((page) => ({ file, page })));
   const sentences = pages.length ? sentencesOf(sources, claimsOf(sources)) : undefined;
   const unclaimed = pages.flatMap(({ file, page }) => {
@@ -102,6 +128,7 @@ export function claimFindings(files: readonly GrammarFile[], sources: readonly G
   });
   return [
     { title: "claims whose quote is wrong (quote whole sentences of the section, and check that the claim still says what they do):", lines: quoteLines },
+    { title: "claims whose quote has not the form tags of its page (write them with `npm run grammar-rows -- --tag-claims`):", lines: tagLines },
     { title: "rule sentences of a claimed page with no claim (write one in the file whose rows cite the section, or give a `noise` verdict when it states no rule: docs/meta/grammar-tables.md#claimed-pages):", lines: unclaimed },
   ];
 }
@@ -129,7 +156,7 @@ export function confirmedAsBriefed(now: readonly Compared[], stamps: readonly Cl
 export function confirmClaims(claims: readonly FiledClaim[], targets: readonly string[] | { briefed: readonly Briefed[] }, by: StampBy, date: string, read: (claim: FiledClaim) => string): void {
   const now = comparedNow(claims);
   const { stamps, confirmed: fresh, changed } = "briefed" in targets ? confirmedAsBriefed(now, readStamps(), targets.briefed, by, date) : { ...confirmed(now, readStamps(), targets, by, date), changed: [] };
-  const shown = ({ of, says, claims: own }: Compared): string => [`${of}: ${own.length ? own[0]!.claim.cite.quote : says}`, ...own.map((filed) => `    - ${read(filed)}`)].join("\n");
+  const shown = ({ of, says, claims: own }: Compared): string => [`${of}: ${own.length ? stripFormTags(own[0]!.claim.cite.quote) : says}`, ...own.map((filed) => `    - ${read(filed)}`)].join("\n");
   for (const compared of fresh) console.log(shown(compared));
   writeFileSync(join(REPO_ROOT, STAMPS_FILE), stampsText(stamps));
   for (const { of, says } of changed) console.log(`not stamped, changed since the brief: ${of}: "${says}…"`);

@@ -3,7 +3,7 @@
 // `family.numberStem`; written forms).
 import type { NumberBody } from "../grammar/types.js";
 import { NUMBER_SYLLABLES } from "../tts/numbers.js";
-import type { LexWord, NumberStem } from "../parse/types.js";
+import type { LexWord, MorphWord, NumberStem } from "../parse/types.js";
 import { type FormInventory } from "./inventory.js";
 import { markerJob, spokenMarker } from "./number-marker.js";
 
@@ -11,7 +11,7 @@ import { markerJob, spokenMarker } from "./number-marker.js";
 export const BODY_FIELDS = new Set(["markers", "digits", "tails", "notTails", "groups", "decimal", "percent", "percentPoints", "percentGroups", "percentNotLast", "value", "plain", "special", "groupCount", "sign", "exponent", "digit"]);
 
 /** The number body a word carries: a number word's stem, or a numeric prefix's body before its `x` (`zruowaxobewom`). */
-export function bodyStem(word: LexWord): NumberStem | undefined {
+export function bodyStem(word: MorphWord): NumberStem | undefined {
   const family = word.family;
   if (family.kind === "number") return family.stem;
   return family.kind === "x" && family.xFamily === "numeric" ? family.numberStem : undefined;
