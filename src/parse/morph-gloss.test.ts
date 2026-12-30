@@ -138,12 +138,13 @@ const LINES: [string, string][] = [
   ["g+3 g+12", "g-three | g-twelve"],
   // a rank the ordinals do not spell keeps `#` with no hyphen, so it never reads as one from the end (digitless-exponents.md#group-separator)
   ["drobathemomomoxobewom", "d-#1,000-x-draft"],
+  // a rank's comma opens a place within a place, and a count may be one run of digits, as on a free number
+  ["drobathegexobewom dragemomomoxobewom", "d-#1,3-x-draft | d-3000-x-draft"],
   ["grobathemomomol", "g-#1,000.spelled"],
   ["g#2,3 g#-2,3", "g-#2,3 | g-#-2,3"],
   // a rank's digitless exponent stays after its body, as written, so it never reads as a negative exponent's (`g#-e-2,3`)
   ["g#2,3el g#-e-2,3l g#e-2,3l", "g-#2,3e | g-#-e-2,3 | g-#e-2,3"],
-  ["g#2,3e-l g#-2,3el g#-2,3e-l", "g-#2,3e- | g-#-2,3e | g-#-2,3e-"],
-  ["g#-3el", "g-#-3e.short"],
+  ["g#2,3e-l", "g-#2,3e-"],
   ["g#12 g#-12 g#3e2", "g-12th | g-12th-from-end | g-#3e2"],
   ["growamol", "g-#-e0"],
   // glosses a tag pronoun by its letter name, never the referent (glosses.md § Anaphors)

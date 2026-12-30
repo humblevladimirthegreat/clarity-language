@@ -42,7 +42,7 @@ Sections named by data:
 - #quasi-with-a-number-of-parts: 3 grammar row cites (src/grammar/)
 - #scalar-digit-morphs-n-n: 10 grammar row cites (src/grammar/)
 - #null-anti-null-by-pos-0-0: 13 grammar row cites (src/grammar/)
-- #longer-part-count: 42 grammar row cites (src/grammar/)
+- #longer-part-count: 45 grammar row cites (src/grammar/)
 - #part-count-with-exponent: 8 grammar row cites (src/grammar/)
 - #thousands-of-a-kind: 28 grammar row cites (src/grammar/)
 - #portion-of-a-kind: 12 grammar row cites (src/grammar/)
@@ -50,7 +50,7 @@ Sections named by data:
 - #zero-exponent-derivation: 1 grammar row cite (src/grammar/)
 - #zero-exp-prefix-by-pos: 13 grammar row cites (src/grammar/)
 - #rank-annihilated-morph-0e: 1 grammar row cite (src/grammar/)
-- #ordinal-digit-morphs-n: 13 grammar row cites (src/grammar/)
+- #ordinal-digit-morphs-n: 12 grammar row cites (src/grammar/)
 - #rank-from-the-end: 6 grammar row cites (src/grammar/)
 - #label-code-sense: 19 grammar row cites (src/grammar/)
 - #label-below-zero: 7 grammar row cites (src/grammar/)
@@ -404,10 +404,10 @@ With an `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} before the `x`{
 **Related form:** a stronger wipe of the kind is total null `+0exROOT`. *Annihilate* with no root is the free number verb `vramowal`.
 
 #### A longer count of parts {#longer-part-count}
-<!-- Agent summary: Example of the prefix rule: any free number body may stand before `x`{data-form=form.wordMark.compoundSeam}, however many digits; for a count the word = the kind with that many parts, not a count of things. Several digits: `+12xROOT` = `ra`{data-form=form.numberMarker.plus} + `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two} (`zrabadoxezuyol` a twelve-part dialogue). Decimal point `ye`{data-form=form.numberWord.decimalPoint} after the digits to its left: `+2.5xROOT` (`zradoyezaxonom` a story in two and a half parts). A thousand or more: groups with `the`{data-form=form.numberWord.groupSeparator} where English writes the comma, each group after the first three digits: `+3,000xROOT` (`zragethemomomoxobeval` a 3,000-piece puzzle). Always spelled out. Pair: `zazozon dezuyolx grabadol vayebel.` twelve dialogues / `zazozon drabadoxezuyol vayebel.` a twelve-part dialogue. Minus = still the privative, with several digits, a decimal or groups: `-12xROOT` (`zazozon drubadoxezuyol vayebel.` a dialogue without a twelve-part structure); free `-12` after a noun is a fraction. -->
+<!-- Agent summary: Example of the prefix rule: any free number body may stand before `x`{data-form=form.wordMark.compoundSeam}, however many digits; for a count the word = the kind with that many parts, not a count of things. Several digits: `+12xROOT` = `ra`{data-form=form.numberMarker.plus} + `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two} (`zrabadoxezuyol` a twelve-part dialogue). Decimal point `ye`{data-form=form.numberWord.decimalPoint} after the digits to its left: `+2.5xROOT` (`zradoyezaxonom` a story in two and a half parts). A thousand or more: may take groups as a free number may, `the`{data-form=form.numberWord.groupSeparator} where English writes the comma, in a count each group after the first three digits: `+3,000xROOT` (`zragethemomomoxobeval` a 3,000-piece puzzle). On a rank a comma opens a place within a place, as on a free rank, so a thousandth is one run of digits: `#1000xROOT` (`drobamomomoxobeval` a thousandth puzzle). Always spelled out. Pair: `zazozon dezuyolx grabadol vayebel.` twelve dialogues / `zazozon drabadoxezuyol vayebel.` a twelve-part dialogue. Minus = still the privative, with several digits, a decimal or groups: `-12xROOT` (`zazozon drubadoxezuyol vayebel.` a dialogue without a twelve-part structure); free `-12` after a noun is a fraction. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #longer-part-count | rows 58cd4d8fe7da | prose 956faa0486ca | confirmed by agent 2026-12-17, prose unchanged
-rows: 4 (src/grammar/numeric-prefixes.ts)
+stamp: #longer-part-count | rows eb66d2758d25 | prose c60c35cb8209 | confirmed by agent 2026-12-30, prose changed
+rows: 5 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsLong | word | allowed
   slot: family x body(markers ra, digits 2.., tails none)
   reads: label | key xFamily:numeric
@@ -424,6 +424,10 @@ row numeric.body.groups | word | allowed
   accept: zragethemomomoxezuyol vayebel.
   teach: zalazun dragethemomomoxobeval vayebel.
   reject: zragethegexezuyol vayebel. (thousandsGroup)
+row numeric.body.rankGroups | word | allowed
+  slot: family x body(markers ro, groups)
+  reads: label | key xFamily:numeric
+  accept: zrobathegexobewom vayebel.
 row numeric.body.privativeLong | word | allowed
   slot: family x body(markers ru, digits 2.., tails none) ; family x body(markers ru, digit 1.., exponent value 1..)
   reads: label | key xFamily:numeric
@@ -460,7 +464,7 @@ A decimal point in the body is `ye`{data-form=form.numberWord.decimalPoint} afte
 >
 > "Alazun writes a story in two and a half parts."
 
-A body of a thousand or more is said in groups, with `the`{data-form=form.numberWord.groupSeparator} where English writes the comma, and each group after the first has three digits. This is the [group separator](/digitless-exponents#group-separator) of a free number. So `+3,000` is `ra`{data-form=form.numberMarker.plus} `ge`{data-form=form.digit.three}, then `the`{data-form=form.numberWord.groupSeparator}, then `mo`{data-form=form.digit.zero} `mo`{data-form=form.digit.zero} `mo`{data-form=form.digit.zero}:
+A body of a thousand or more may be said in groups, as a free number may, with `the`{data-form=form.numberWord.groupSeparator} where English writes the comma. In a count, each group after the first has three digits. This is the [group separator](/digitless-exponents#group-separator) of a free number. So `+3,000` is `ra`{data-form=form.numberMarker.plus} `ge`{data-form=form.digit.three}, then `the`{data-form=form.numberWord.groupSeparator}, then `mo`{data-form=form.digit.zero} `mo`{data-form=form.digit.zero} `mo`{data-form=form.digit.zero}:
 
 > `zalazun dragethemomomoxobeval vayebel.`
 >
@@ -468,9 +472,11 @@ A body of a thousand or more is said in groups, with `the`{data-form=form.number
 >
 > "Alazun sees a 3,000-piece puzzle."
 
-> `zalazun drobathemomomoxobeval vayebel.`
+On a rank, each comma opens a place within the place before it, as it does on a free rank, so a thousandth is one run of digits. So `#1000` is `ro`{data-form=form.numberMarker.rank} `ba`{data-form=form.digit.one} `mo`{data-form=form.digit.zero} `mo`{data-form=form.digit.zero} `mo`{data-form=form.digit.zero}:
+
+> `zalazun drobamomomoxobeval vayebel.`
 >
-> z-Alazun | d-#1,000-x-puzzle | v-see
+> z-Alazun | d-1000th-x-puzzle | v-see
 >
 > "Alazun sees a thousandth puzzle."
 
@@ -489,6 +495,7 @@ As a free number after a noun, `-12` is a [fraction](/measures-and-percent#fract
 | **`+12xROOT`** | a part count with several digits | `zrabadoxezuyol`: *a twelve-part dialogue* |
 | **`+2.5xROOT`** | a part count with a decimal point | `zradoyezaxonom`: *a story in two and a half parts* |
 | **`+3,000xROOT`** | a part count in groups of three digits | `zragethemomomoxobeval`: *a 3,000-piece puzzle* |
+| **`#1000xROOT`** | a rank past 999, in one run of digits | `drobamomomoxobeval`: *a thousandth puzzle* |
 | **`-12xROOT`** | the privative of a longer count | `zrubadoxezuyol`: *a dialogue without a twelve-part structure* |
 
 #### A part count with an exponent {#part-count-with-exponent}
@@ -685,8 +692,8 @@ The role letters work as on the other rank prefixes: `/z/` is a disqualified kin
 <a id="ordinal-digit-morphs"></a>
 <!-- Agent summary: `#NxROOT` (spoken `ro`{data-form=form.numberMarker.rank} + digit) = which rank the kind holds, not which item is Nth; the body reads as a free rank, with the kind in the place of the item. `zalazun drobaxobewom varuyol.` a first draft (kind) / `zalazun dobewom grobal varuyol.` the first draft in the series (free `g#N` after the noun) / `zalazun drabaxobewom varuyol.` a single draft (`+1` = parts). `#1xROOT` first-class, `#2xROOT` secondary, `#3xROOT` tertiary, `#4xROOT` to `#9xROOT` Nth-order, `#0xROOT` zeroth-order. A rank past the ninth takes more digits, same Nth-order sense: `#12` = `zrobadoxobewom` a twelfth draft. A stage between `#e-` first form and `#e` final form; `#0e` = rank annihilated. Lacks N parts → `-N`. Digits that are a code, not a rank → the label marker `_`. Any role letter, as on a free rank (free `v#1` take 1st place, `y#1` First!): `zrodoxobewom`, `vrobaxamahum`, `grodoxumunom`, `hromoxaborom`, `wrogexezuyol gezuyol`, `yrobaxobewom`. `_N` = which code. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ordinal-digit-morphs-n | rows 069395d9e0e0 | prose 35ecd242603f | confirmed by agent 2026-12-24, prose unchanged
-rows: 3 (src/grammar/numeric-prefixes.ts)
+stamp: #ordinal-digit-morphs-n | rows 51c073c329a5 | prose 05b49d9431fe | confirmed by agent 2026-12-30, prose changed
+rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rank | word | allowed
   slot: family x body(markers ro, digits 1, tails none)
   reads: label | key xFamily:numeric
@@ -695,14 +702,9 @@ row numeric.body.rank | word | allowed
 row numeric.body.rankLong | word | allowed
   slot: family x body(markers ro, digits 2.., tails none)
   reads: label | key xFamily:numeric
-  accept: zrobadoxobewom vayebel.
-  teach: zrobadoxobewom
-row numeric.body.rankGroups | word | allowed
-  slot: family x body(markers ro, groups)
-  reads: label | key xFamily:numeric
   also cites: numeric-derivation.md#longer-part-count
-  accept: zrobathemomomoxobewom vayebel.
-  teach: zalazun drobathemomomoxobewom varuyol. ; zalazun drobathemomomoxobeval vayebel.
+  accept: zrobadoxobewom vayebel.
+  teach: zrobadoxobewom ; zalazun drobamomomoxobewom varuyol. ; zalazun drobamomomoxobeval vayebel.
 -->
 
 English *first draft*, *secondary adventure*, *third-order problem* can name which rank the kind holds, not which item is Nth in a list. Write a one-digit rank body before the `x`{data-form=form.wordMark.compoundSeam}: shorthand **`#NxROOT`**, spoken `ro`{data-form=form.numberMarker.rank} + digit, spelled as in `drobaxobewom`.
@@ -741,9 +743,9 @@ The body reads as a free [rank](/numbers#ordinals) does, first, second, third, w
 
 A rank past the ninth takes more digits, said one after another as in a free rank, and has the same *Nth-order* sense: `zrobadoxobewom`, with `#12`, is *a twelfth draft*.
 
-> `zalazun drobathemomomoxobewom varuyol.`
+> `zalazun drobamomomoxobewom varuyol.`
 >
-> z-Alazun | d-#1,000-x-draft | v-write
+> z-Alazun | d-1000th-x-draft | v-write
 >
 > "Alazun writes a thousandth draft."
 

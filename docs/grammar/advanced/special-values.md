@@ -29,7 +29,7 @@ Sections named by data:
 - #special-number-as-discourse: 1 rejection, 10 grammar row cites (src/grammar/)
 - #zero-exponent: 1 construction home, 36 grammar row cites (src/grammar/)
 - #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
-- #ordinal-rank-annihilated-0e: 1 rejection, 10 grammar row cites (src/grammar/)
+- #ordinal-rank-annihilated-0e: 1 rejection, 11 grammar row cites (src/grammar/)
 - #hyperbole: 1 construction home, 11 grammar row cites (src/grammar/)
 - #scalar-ra-ru: 3 grammar row cites (src/grammar/)
 - #the-umpteenth-place-toward-the-end-or-the-start: 24 grammar row cites (src/grammar/)
@@ -59,7 +59,7 @@ In writing, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} stands for spoken `wa
 <a id="special-numeric-values"></a>
 <!-- Agent summary: No mantissa + digitless `wa`{data-form=form.numberWord.exponentUp}/`wu`{data-form=form.numberWord.exponentDown} = special value; marker × exponent gives six: `grawal` +∞, `gruwal` −∞, `growal` last place, `grawul` arbitrarily small but finite (a hair over zero), `gruwul` just short (a hair under; *almost* against a target), `growul` start place (onset first; numbered 1st = `grobal`). Not words: `gruewal` (`rue`{data-form=form.numberMarker.negativeLabel} takes no exponent or letter), `groewal` (a date, `roe`{data-form=form.numberMarker.labelRank}, takes no digitless exponent), `h_#22,7e3` (nor an exponent with digits). `wa`{data-form=form.numberWord.exponentUp} far / `wu`{data-form=form.numberWord.exponentDown} near, stated once here for all three classes: landmark far / near end, zero × exponent total / seed scale, hyperbole huge / tiny or late / early. Same on `/z/` `/d/` `/b/`. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact (default); `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on `wa`{data-form=form.numberWord.exponentUp} → arbitrarily large but finite / near last place; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on `wu`{data-form=form.numberWord.exponentDown} → soft small / *nearly* / near first place; unsure whether you mean the extreme itself → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing.md#when-unsure); `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (same marker + exponent polarity). Time offset after a channel word: `blruwul` *just*, `blrawul` *about to*, `blrawum` *soon*, `blruwum` *recently*. `/v/` `/h/`: `vrawal` / `vruwal` increase / decrease without bound, `vrawul` / `vruwul` nudge up / down; `hrawal` unboundedly many times; `hrawul` *barely* vs `hruwul` *almost* (margin by a hair; *barely X* says X, *almost X* says not X), `hrawum` / `hruwum` = felt effort; `vrowal` come in last, `hrowal` for the last time, `hrowul` for the first time (onset; counted first = `hrobal`). `/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*. Before a restrictor, measured against it: `wruwul hual` *almost always* = not always (whether any one time counts is left open), `wruwul hal` *almost never* = not never, `wrawul har` *hardly ever* = a hair over *sometimes*, so not never. `/th/`: `thruwul` *virtually* (claim a hair short of exact; `hruwul` = event fell short), `thruwum` *more or less*. `/y/` cheers: `yrawal`, `yruwal` *Down without end!* (a drop with no floor), `yrowal` *Finally!*, `yrowul` onset, `yruwul` *So close!*, `yrawul` *Just made it!*, each with a soft `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} form; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = a call to the one named by the value (`yrawan`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = an earlier cheer's value again (`yrawar`, after a number to resume). `/x/`: `xrowal` *Finally:*, `xrowul` *Starting with:*, `xruwul` *just before that:* (the one amount landmark under `/x/`: `xrawal`, `xruwal`, `xrawul` are not words, an unbounded or hair-over amount places no point); numbered *firstly* = `xrobal`; marker with no number: `xral` = a corroborating point (backs up an earlier one), `xrul` = an independent point (a new line of support) (`xral zazozon veruvol.` = Corroborating: Azozon runs.); extra items → hook `al`; digitful exponent on `#` under `/x/` counts outline levels (taught on the later generations page, named in words, no link). Pretend *as if* is not these: mood `eyu`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-values | rows bdb93f5cb93b | prose 48b881630724 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #special-values | rows bdb93f5cb93b | prose 48b881630724 | confirmed by agent 2026-12-30, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.reserved.negativeLabelSpecial | word | closed | rejects specialValueMarker
   slot: family x body(markers rue, special) ; family x body(markers rue, tails wa|wu) ; family x body(markers rue, exponent)
@@ -69,7 +69,7 @@ row numeric.reserved.negativeLabelSpecial | word | closed | rejects specialValue
   reject: zruewaxobewom vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-values | rows 78a400491df6 | prose 48b881630724 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #special-values | rows e084cc9af85e | prose 48b881630724 | confirmed by agent 2026-12-30, prose unchanged
 rows: 5 (src/grammar/numbers/special-values.ts)
 form exp.landmark | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.landmark | word | allowed
@@ -79,8 +79,8 @@ row number.exp.landmark | word | allowed
   teach: zogozelx grawal vuzuvem. ; yruwal. ; yrawan. ; yrawal. yrawar. ; growal
   reject: zazozon grawayol vayebel.
 row number.reserved.fromEndSpecial | word | open | rejects specialValueMarker
-  slot: family number body(markers ruo, digits 0, special)
-  note: Counting from the end flips which landmark the form points at, so no reading is guessable.
+  slot: family number body(markers ruo, special) ; family number body(markers ruo, tails mowa|mowu|bawa|bawu|wa|wu)
+  note: Counting from the end flips which landmark the form points at, so no reading is guessable, and digits before the empty exponent only exaggerate that place.
   advice: Count from the end with digits (`gruogel`), or use the special value on `ra`, `ru` or `ro` (`growal`).
   also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
   accept: zazozon gruogel vayebel.
@@ -561,10 +561,10 @@ With `ru`{data-form=form.numberMarker.minus}, `yrumowal` is *Residue stands!* In
 #### Ordinal rank annihilated (`#0e`)
 <a id="rank-annihilated"></a>
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ordinal-rank-annihilated-0e | rows 78f5f44b2a80 | prose 8e206bc7126e | confirmed by agent 2026-12-22, prose unchanged
+stamp: #ordinal-rank-annihilated-0e | rows 3c046bd31883 | prose 8e206bc7126e | confirmed by agent 2026-12-30, prose unchanged
 rows: 1 (src/grammar/numbers/special-values.ts)
 row number.reserved.discourseZeroAmount | word | closed | rejects discourseZeroAmount
-  slot: x family number body(markers ra|ru, tails mowa|mowu)
+  slot: x family number body(markers ra|ru, tails mowa|mowu) ; x family number body(markers ro, tails mowu)
   decision: D-96
   advice: Mark a struck point with `xromowal`, or number the point (`xrobal`).
   also cites: special-values.md#zero-exponent

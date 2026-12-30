@@ -57,7 +57,7 @@ const codeField = (text: string): NumberGroup =>
  * A number's stem rebuilt from the view (`values.number`, `numberBody` in read-context.ts: the marker symbol, `_#` for
  * a calendar date, the groups, then a digitless exponent; and `values.marker` when the view keeps it). A trailing `e` /
  * `e-` after one plain mantissa folds into the exponent as the parser folds it (word.peggy `foldDigitlessTail`): with
- * `+`, `-` or `#` (a hyperbole, `+3e`) or on `0` or `1`; else it stays after the groups (`#-3e`). A lone exponent is
+ * `+`, `-` or `#` (a hyperbole, `+3e`) or on `0` or `1`; else it stays after the groups (`#2,3e`). A lone exponent is
  * digitless (`+e3`, magnitude).
  */
 export function numberStem(body: string | undefined, marker?: string): NumberStem {
