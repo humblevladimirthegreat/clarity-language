@@ -12,6 +12,9 @@
  *
  * `holds(sake(nm("t:0.0",z),sp("A"),uwa,open,abstract)) :- on("t:0.0").` A sake word in a list (`zanal godethur guwathal gal.`),
  * beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left.
+ *
+ * Row 105 (sakes.md#personal-possession): on a noun that is not yours the sake word goes on `/w/` right before `goyom`,
+ * with the same term and a mark that names the sake ({@link stimulusSake}).
  */
 import { pool } from "./translate-conditions.js";
 import { accountReading, claimTerms, deniedClaim, isEmptyClaim, name, over, plainView, str, termFrames, seamVowelOf } from "./translate-helpers.js";
@@ -28,7 +31,9 @@ import { memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { Ending } from "../parse/types.js";
 
-export type SakeClaim = { thing: Term; detail: Detail; frame: Frame };
+/** A noun's sake word: the detail it is, or that it stands before, its sake frame, and the `bl-` party whose stake it is. */
+export type NounSake = { detail: Detail; frame: Frame; party?: Term };
+export type SakeClaim = NounSake & { thing: Term };
 
 /** The values a plain sake word carries: no feeling tail (`horizon`, `locus`). */
 const SAKE_VALUES: ReadonlySet<string> = new Set(["root", "pos", "stanceVowel", "ending"]);
@@ -36,11 +41,30 @@ const SAKE_VALUES: ReadonlySet<string> = new Set(["root", "pos", "stanceVowel", 
 /** The values of a plain sake word: its sake, its stance vowel and its ending, with no feeling tail. */
 const plainSake = (f: Frame): boolean => Object.keys(f.values).every((k) => SAKE_VALUES.has(k)) && !!f.values["root"] && !!f.values["stanceVowel"] && !!f.values["ending"];
 
+/** Whether a frame is a plain sake word on `/w/`, with no frame or detail of its own. */
+const plainBefore = (f: Frame): boolean =>
+  f.key === "lexReading:sake" && f.values["pos"] === ROLE.nextDescriber && plainSake(f) && !f.content?.length && !f.hosted && !f.inner?.length && !f.details?.length;
+
 /** The `/w/` sake word right before an adjective (`wodetham gohamul`), the detail's one frame; undefined for any other detail. */
 export function detailSake(d: Detail): Frame | undefined {
   const f = d.frames?.length === 1 ? d.frames[0]! : undefined;
-  if (f?.key !== "lexReading:sake" || f.values["pos"] !== ROLE.nextDescriber || d.key !== "slot:adj") return undefined;
-  return plainSake(f) && !f.content?.length && !f.hosted && !f.inner?.length && !f.details?.length ? f : undefined;
+  return f && d.key === "slot:adj" && plainBefore(f) ? f : undefined;
+}
+
+/** The `/w/` sake word right before `goyom` *as stimulus* (`wawethal goyom`), on a noun that is not yours, with the party after `goyom`; undefined with none, with two, or for any other detail. */
+export function stimulusSake(d: Detail): NounSake | undefined {
+  const own = d.frames?.find((f) => f.key === d.key);
+  const [frame, ...more] = d.frames?.filter((f) => f !== own) ?? [];
+  if (d.key !== "overlay:stimulus:adjective" || !own || !frame || more.length || !plainBefore(frame) || frame.party) return undefined;
+  if (own.content?.length || own.hosted || own.inner?.length || own.details?.length) return undefined;
+  return { detail: d, frame, ...(own.party && { party: own.party }) };
+}
+
+/** The sake word on `/ɡ/` that a noun's detail is (`gawethal`), the noun yours; undefined for any other detail. */
+function ownSake(d: Detail): NounSake | undefined {
+  const frame = d.frames?.length === 1 ? d.frames[0]! : undefined;
+  if (d.key !== "lexReading:sake:adjective" || frame?.key !== d.key || frame.content?.length || frame.hosted || frame.inner?.length || !plainSake(frame)) return undefined;
+  return { detail: d, frame, ...(frame.party && { party: frame.party }) };
 }
 
 /**
@@ -54,7 +78,7 @@ export function propertySakes(reading: Reading): boolean {
   return plain && !reading.stanceLists?.length && !claimTerms(reading.claim, false).some((t) => t.kind === "list");
 }
 
-/** The verbless claim the sake row takes: one thing in `/z/` and one sake word on `/ɡ/`, or undefined. */
+/** The verbless claim the sake row takes: one thing in `/z/` and one sake word, on `/ɡ/` or right before `goyom`, or undefined. */
 export function sakeOf(reading: Reading): SakeClaim | undefined {
   const { claim } = reading;
   const thing = claim.roles.subject;
@@ -64,11 +88,9 @@ export function sakeOf(reading: Reading): SakeClaim | undefined {
   if (reading.stanceLists?.length || reading.frames.some((f) => f.key !== "slot:newMember")) return undefined;
   if (thing.details.some((d) => d.frames?.length || d.content?.length || d.hosted)) return undefined;
   const [detail, ...rest] = pred.details;
-  const frame = detail?.frames?.length === 1 ? detail.frames[0] : undefined;
-  if (!detail || rest.length || detail.key !== "lexReading:sake:adjective" || detail.content?.length || detail.details?.length || detail.hosted) return undefined;
-  if (!frame || frame.key !== detail.key || frame.content?.length || frame.hosted || frame.inner?.length) return undefined;
-  if (!plainSake(frame)) return undefined;
-  return { thing, detail, frame };
+  if (!detail || rest.length || detail.content?.length || detail.details?.length || detail.hosted) return undefined;
+  const sake = ownSake(detail) ?? stimulusSake(detail);
+  return sake && { thing, ...sake };
 }
 
 /** The sake row's rules for a reading {@link sakeOf} took. */
@@ -79,11 +101,13 @@ export function sakeRow(tr: Translator, reading: Reading, s: SakeClaim): void {
   for (const f of reading.frames) if (f.key === "slot:newMember" && f.hosted) tr.newMembers.add(f.hosted);
   const { root, ending } = s.frame.values;
   const thing = tr.term(s.thing, memberText("form.roleLetter", ROLE.subject), ctx);
-  const who = s.frame.party ? tr.term(s.frame.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(reading);
+  const who = s.party ? tr.term(s.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(reading);
   const text = `sake(${thing},${who},${name(root!)},${seamVowelOf(s.frame, "stanceVowel")!},${name(ending as Ending)})`;
   tr.rule(ctx, text, []);
   pool(tr, reading, text, reading.claim, 1);
-  tr.use(s.detail, s.frame, ...reading.frames);
+  // Before `goyom` the sake word is no part of the detail's own word, so a mark says which sake it is (row 105).
+  markRows(tr, reading, readingFrames(reading), ctx);
+  tr.use(s.detail, s.frame, ...(s.detail.frames ?? []), ...reading.frames);
   const parts = readingParts(reading);
   if (!accountReading(tr, reading, parts)) return;
   tr.readings.push(reading.id);
@@ -96,8 +120,8 @@ const ACT_LINKS: ReadonlySet<Link["kind"]> = new Set(["anaphor", "speaker", "lis
 /**
  * Row 77 (ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake): prescription
  * `the` on a clause alone, the act that ought to happen for a sake. The sake frame it takes, or undefined: a reading
- * with no frame but the one prescription word (and the first mentions it brings), on a claim with no list, clause or
- * blank of its own.
+ * with no frame but the one prescription word (and the first mentions it brings), on a claim with no clause or blank of
+ * its own, and no list but the one that denies it.
  */
 export function prescriptionOf(reading: Reading): Frame | undefined {
   const { claim } = reading;
@@ -106,14 +130,21 @@ export function prescriptionOf(reading: Reading): Frame | undefined {
   if (!f || f.key !== "lexReading:sake" || seamVowelOf(f, "stanceVowel") !== VOWEL.front || !f.values["root"] || !f.values["ending"]) return undefined;
   if (!Object.keys(f.values).every((k) => SAKE_VALUES.has(k)) || f.content?.length || f.hosted || f.inner?.length) return undefined;
   if (reading.unread.length || reading.stanceLists?.length || reading.links.some((l) => !ACT_LINKS.has(l.kind))) return undefined;
-  if (!claim.verb || claim.clauses || isEmptyClaim(claim) || claimTerms(claim).some((t) => t.kind === "list")) return undefined;
+  // `vur` is *something else*, which denies no act.
+  const denied = deniedClaim(claim);
+  if (!claim.verb || claim.clauses || isEmptyClaim(claim) || (denied ? denied.list.values["ending"] === ENDING.resume : claimTerms(claim).some((t) => t.kind === "list"))) return undefined;
+  // *A gift he ought not to give* is not *he ought to give no gift*, and the order's mark has the two the wrong way round.
+  // works around: src/interpret/translate-marks.ts#orders: takes a denied act under a word as an act that is not denied
+  if (denied && reading.frames.some((n) => n !== f && over(reading, n, f))) return undefined;
   return f;
 }
 
 /**
  * Row 77's rules: `holds(sake(T, Who, Sake, front, Ending)) :- on(Id).` and no `holds(T)`, since with `e` the act ought to
  * happen and is not said to; row 58's term, `Who` the `bl-` party after the sake word, else the turn's speaker. The act
- * is not asserted, so a first mention in it is written as its kind, as under a say word. For a *yes* or *no* to a
+ * is not asserted, so a first mention in it is written as its kind, as under a say word. With the act denied (*ought not
+ * to*), `T` is `neg(T)` ({@link sakeAbout}) in either order, since `vul` denies its list alone and the *should* covers
+ * it (joins.md#negation-u, say-tense.md#must-should). For a *yes* or *no* to a
  * question that asks it (translate-answers.ts `sayAgain`), `asked` is the question, whose speaker's stake it is ("a sake
  * word with no `/b/` is about *your* sake"), and `sign` below 0 denies the *should*.
  */
@@ -123,7 +154,7 @@ export function prescriptionRow(tr: Translator, reading: Reading, f: Frame, aske
   const ctx: Ctx = { reading, id, subst: new Map(), asserted: false, out };
   const { root, ending } = f.values;
   const who = f.party ? tr.term(f.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(asked);
-  const text = `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${seamVowelOf(f, "stanceVowel")!},${name(ending as Ending)})`;
+  const text = `sake(${sakeAbout(tr, reading.claim, ctx)!},${who},${name(root!)},${seamVowelOf(f, "stanceVowel")!},${name(ending as Ending)})`;
   // No pool: the claim the term holds is the act's, which this reading does not claim (row 58 pools none either).
   tr.rule(ctx, sign < 0 ? `neg(${text})` : text, []);
   tr.use(...reading.frames);

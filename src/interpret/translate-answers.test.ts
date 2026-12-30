@@ -174,6 +174,10 @@ describe("translate: a *yes* or *no* with a word of its own, or to a question wi
     await check(["a: yel zazozon vowurol hal.", "b: yaol zalazun vehohel."], { "zazozon vowurol hal.": "yes", "zalazun vehohel.": "yes" });
     await check(["a: yel zazozon vowurol.", "b: yaol thawethem blazozon."], { "zazozon vowurol.": "yes", "zazozon vowurol thawethem blazozon.": "yes" });
     await check(["a: yel zazozon vowurol.", "b: yuol zazozor vowurol thawethem blazozon."], { "zazozon vowurol.": "no", "zazozon vowurol thawethem blazozon.": "yes" });
+    // A *should* alone after your own *no* is about the *no* (fill-ask-jobs.md#short-replies).
+    const [ought, oughtNot] = ["zazozon vowurol thawethem blazozon.", "zazozon thawethem blazozon vowurol vul."];
+    await check(["a: yel zazozon vowurol.", "b: yuol thawethem blazozon."], { "zazozon vowurol.": "no", [oughtNot]: "yes", [ought]: "unknown" });
+    await check(["a: yel zazozon vowurol vul.", "b: yuol thawethem blazozon."], { "zazozon vowurol.": "yes", [ought]: "yes", [oughtNot]: "unknown" });
     for (const said of ["b: yaol zazozor vowurol.", "b: yaol hanurul."]) assert.deepEqual(translate(read("a: yel zazozon vowurol thobathel.", said), { lexicon: tables }).left.map((l) => l.reading), ["t:0.0"], said);
   });
 
