@@ -34,7 +34,7 @@ Sections named by data:
 - #a-number-with-no-digits: 27 grammar row cites (src/grammar/)
 - #how-many: 20 grammar row cites (src/grammar/)
 - #how-big: 19 grammar row cites (src/grammar/)
-- #exponents: 2 construction homes, 1 rejection, 46 grammar row cites (src/grammar/)
+- #exponents: 2 construction homes, 1 rejection, 51 grammar row cites (src/grammar/)
 - #bare-oom: 1 construction home, 22 grammar row cites (src/grammar/)
 - #group-separator: 1 rejection, 35 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
@@ -194,9 +194,9 @@ Do not confuse that blank with `har`, which has no number marker. `har` is a [re
 > "When does the dog run?"
 
 ### Exponents {#exponents}
-<!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa`{data-form=form.numberWord.exponentUp} (positive) / `wu`{data-form=form.numberWord.exponentDown} (negative) + exponent digits, then `ya`{data-form=form.numberWord.exponentEnd} if mantissa digits follow, then the mantissa; writing: mantissa, then `e`{data-form=form.writtenExponent.exponentUp} for `wa`{data-form=form.numberWord.exponentUp} / `e-`{data-form=form.writtenExponent.exponentDown} for `wu`{data-form=form.numberWord.exponentDown}: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya`{data-form=form.numberWord.exponentEnd} (*e9* = `wa`{data-form=form.numberWord.exponentUp} + `na`{data-form=form.digit.nine}). `ye`{data-form=form.numberWord.decimalPoint} = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo`{data-form=form.numberWord.percent} = percent closer (*25%*); `yu`{data-form=form.numberWord.percentagePoints} = percentage-point closer (*+2 pp*). No exponent = always read at the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3). No zero in front of an exponent's other digits: `g+5e-6`, not `g+5e-06`. An exponent, by default → engineering notation, usually a multiple of 3 (`27e6`). -->
+<!-- Agent summary: exponent = a power of ten inside the digit group, before the mantissa (the ordinary digits): one word for a large or tiny amount, no separate *times ten to the …* phrase. Speech: `wa`{data-form=form.numberWord.exponentUp} (positive) / `wu`{data-form=form.numberWord.exponentDown} (negative) + exponent digits, then `ya`{data-form=form.numberWord.exponentEnd} if mantissa digits follow, then the mantissa; writing: mantissa, then `e`{data-form=form.writtenExponent.exponentUp} for `wa`{data-form=form.numberWord.exponentUp} / `e-`{data-form=form.writtenExponent.exponentDown} for `wu`{data-form=form.numberWord.exponentDown}: `g+27e12` = `grawabadoyadorel`, `g+5e-6` = `grawuvoyazal`. Exponent only → no `ya`{data-form=form.numberWord.exponentEnd} (*e9* = `wa`{data-form=form.numberWord.exponentUp} + `na`{data-form=form.digit.nine}). `ye`{data-form=form.numberWord.decimalPoint} = decimal point, after the digits left of the point (`g+5.2` = `grazayedol`; `g+5.2e-4` = `grawuhuyazayedol`), or first in the number (`g+.5` = `grayezal`, the same number as `g+0.5`); a `_` code may hold the point too (`zazozon darowel g_101.9vm vebal.` the station on 101.9 FM; a version stays separate fields). `yo`{data-form=form.numberWord.percent} = percent closer (*25%*); `yu`{data-form=form.numberWord.percentagePoints} = percentage-point closer (*+2 pp*). No exponent = always read at the ones place (`gragel` = 3); `Ne0` = the same number with the ones place written out (`g+3e0` = 3). No zero in front of an exponent's other digits: `g+5e-6`, not `g+5e-06`. An exponent, by default → engineering notation, usually a multiple of 3 (`27e6`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #exponents | rows 89f43e1c9112 | prose e16251db3132 | confirmed by agent 2026-12-30, prose changed
+stamp: #exponents | rows a8f9de39e4d0 | prose 79cc4bc61a64 | confirmed by agent 2026-12-30, prose changed
 rows: 5 (src/grammar/numbers/exponents.ts)
 form exponent / decimal | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exponent | word | allowed
@@ -209,7 +209,7 @@ row number.decimal | word | allowed
   slot: root decimal {parser.NUMBER_FEATURE_CONSTRUCTIONS}
   also cites: measures-and-percent.md#percent-and-percentage-points
   accept: bozerom g+0.5
-  teach: bozerom g+0.5 ; g+5.2
+  teach: bozerom g+0.5 ; g+5.2 ; g+.5
 row number.reserved.exponentZeroInFront | word | closed | rejects exponentZeroInFront
   slot: family number|x body(exponent zero in front)
   decision: D-106
@@ -260,7 +260,7 @@ Learn the six as two sets. The two `w`{data-form=form.letter.labialGlide} syllab
 
 - `wa`{data-form=form.numberWord.exponentUp} and `wu`{data-form=form.numberWord.exponentDown}: the exponent comes before that group's mantissa digits. A tiny amount takes `wu`{data-form=form.numberWord.exponentDown}: `g+5e-6` is said `grawuvoyazal`.
 - `ya`{data-form=form.numberWord.exponentEnd}: if a mantissa follows, say `ya`{data-form=form.numberWord.exponentEnd} after the last exponent digit, then the mantissa. Example: `27e12` is `wa`{data-form=form.numberWord.exponentUp} + `ba`{data-form=form.digit.one} + `do`{data-form=form.digit.two} + `ya`{data-form=form.numberWord.exponentEnd} + `do`{data-form=form.digit.two} + `re`{data-form=form.digit.seven}. With an exponent only and no mantissa, say `wa`{data-form=form.numberWord.exponentUp} / `wu`{data-form=form.numberWord.exponentDown} and the exponent digits, with no `ya`{data-form=form.numberWord.exponentEnd}. Example: *e9* is `wa`{data-form=form.numberWord.exponentUp} + `na`{data-form=form.digit.nine}.
-- `ye`{data-form=form.numberWord.decimalPoint}: for a decimal point, say `ye`{data-form=form.numberWord.decimalPoint} after the digit(s) left of the point; digits after `ye`{data-form=form.numberWord.decimalPoint} are the fractional part. With an exponent too, `g+5.2e-4` is said `grawuhuyazayedol`.
+- `ye`{data-form=form.numberWord.decimalPoint}: for a decimal point, say `ye`{data-form=form.numberWord.decimalPoint} after the digit(s) left of the point; digits after `ye`{data-form=form.numberWord.decimalPoint} are the fractional part. With an exponent too, `g+5.2e-4` is said `grawuhuyazayedol`. A number may start at its point, as English *.5* does: `g+.5` is said `grayezal` and means `g+0.5`.
 - `yo`{data-form=form.numberWord.percent} and `yu`{data-form=form.numberWord.percentagePoints}: each closes its figure, `yo`{data-form=form.numberWord.percent} a percent such as *25%* and `yu`{data-form=form.numberWord.percentagePoints} a count of percentage points such as *+2 pp*.
 
 > `g+5.2`

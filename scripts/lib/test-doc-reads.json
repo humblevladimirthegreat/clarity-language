@@ -9703,7 +9703,7 @@
     "tracked": true
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "7d2790617e86",
+    "hash": "9a96a7de76ab",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
