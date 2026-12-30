@@ -14575,3 +14575,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: edit src/interpret/*.ts` or `phase-owner: edit src/grammar/check*.ts` or `phase-owner: bash /truth-check\.test\.ts/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-315 Let a leaf's row check pass with claims no reader has compared
+
+- **Tier:** unattended
+- **Applied:** 2026-12-30, `44ca69f92`, `tips-from_parser-and-writers-follow-ups-2026-12-29.md` #5 (sketch 6)
+- **Cause:** the `grammar-row-edit` warning gave a leaf a row check that exits 1 on every new claim no reader has compared, which is always so in a leaf, joined to the scoped check with `&&`, so the command could not pass; in `parser-and-writers-follow-ups-2026-12-29` P2 the leaves C2 (calls 59 to 61, 5.7 minutes) and C2b (calls 50 and 51, 3.8 minutes) each ran a whole scoped check that failed on a fault the row check finds in under a minute (high confidence)
+- **Change:** `scripts/grammar-rows.ts` (`--uncompared-ok`: with `--check`, claims and word groups that wait for a reader are listed but do not fail the run), `scripts/grammar-rows.test.ts`, `scripts/hooks/edit-advice.mjs` (the `grammar-row-edit` warning gives a unit worktree the row check with that flag, before each scoped check, in a call of its own), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 7 critical-path minutes and 100k weighted tokens per run whose leaves change grammar rows
+- **Watch:** leaves that edit `src/grammar/`: whether they run `grammar-rows -- --check --prose --uncompared-ok` before each scoped check, and whether a scoped check still fails on a fault that row check finds
+- **Harm:** an owner that runs the check with the flag outside a unit worktree and lands claims no reader compared, or a leaf that takes its pass for the scoped check's
+- **Probe:** `worker: bash /grammar-rows -- --check/` or `worker: edit src/grammar/**/*.ts`
+- **Status:** trial
+- **Runs:**
