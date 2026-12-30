@@ -7959,7 +7959,7 @@
     "tracked": true
   },
   "src/interpret/read-told.test.ts": {
-    "hash": "e02dee947824",
+    "hash": "f6922c01bf14",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8091,7 +8091,7 @@
     "tracked": true
   },
   "src/interpret/solve-fill.test.ts": {
-    "hash": "9965e03e4b8b",
+    "hash": "8f1fa4fb8a28",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8103,7 +8103,7 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "a27ff4960674",
+    "hash": "ef7602a21da6",
     "reads": [
       "tsconfig.json"
     ],
@@ -8253,7 +8253,7 @@
     "tracked": true
   },
   "src/interpret/steps.test.ts": {
-    "hash": "54c8f121446c",
+    "hash": "265e3871c464",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8321,7 +8321,7 @@
     "tracked": true
   },
   "src/interpret/translate-although.test.ts": {
-    "hash": "f1cf3cd1a3c6",
+    "hash": "dcb1d2b84690",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8332,7 +8332,7 @@
     "tracked": true
   },
   "src/interpret/translate-answers.test.ts": {
-    "hash": "6129676bc5ec",
+    "hash": "f7d349d6ce7f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8421,7 +8421,7 @@
     "tracked": true
   },
   "src/interpret/translate-condition-items.test.ts": {
-    "hash": "61a86a2c7959",
+    "hash": "b79d594f89b8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8711,7 +8711,7 @@
     "tracked": true
   },
   "src/interpret/translate-universals.test.ts": {
-    "hash": "6f6a6c07baab",
+    "hash": "9af0131323af",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
