@@ -112,7 +112,7 @@ To say more than one thing about the *same* A (*including B but except C*, or tw
 >
 > "The family, including Azozon and maybe more, except Alazun."
 
-English *including B except C* can also be read as *including (B except C)*, with C taken out of B. In Ageben, C never applies to B alone: here `ul zalazun` takes Alazun out of the family.
+English *including B except C* can also be read as *including (B except C)*, with C taken out of B. In Ageben, C never applies to B alone: here `ul zalazun` takes Alazun out of the family. The same goes after `el` *instead of*: `zuvayal el zazozon ul zalazun` is Azozon instead of the family without Alazun.
 
 | Chain | English |
 |-------|---------|

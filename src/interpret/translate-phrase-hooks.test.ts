@@ -59,6 +59,9 @@ describe("a hook between two phrases", () => {
     await check("zuvayal am zazozon uel zalazun vowurol.", { "zazozon uel zalazun vowurol.": "unknown", "zuvayal uel zalazun vowurol.": "yes", "zazozon vowurol.": "yes" });
     await check("zuvayal am zazozon alam zalazun vowurol.", { "zazozon alam zalazun vowurol.": "unknown", "zuvayal alam zalazun vowurol.": "yes" });
     await check("zuvayal el zazozon al zalazun vowurol.", { "zazozon al zalazun vowurol.": "unknown", "zuvayal el zazozon vowurol.": "yes", "zuvayal el zalazun vowurol.": "unknown" });
+    // So after *instead*: who is left out is left out of the family, and nothing is left out of Azozon.
+    await check("zuvayal el zazozon ul zalazun vowurol.", { "zazozon vowurol.": "yes", "zazozon ul zalazun vowurol.": "unknown", "zalazun vowurol.": "unknown", "zuvayal ul zalazun vowurol.": "no", "zuvayal el zazozon ul zalazun vowurol.": "yes" });
+    await check("zazozon vowurol el vozuyel ul vezuvel.", { "zazozon vozuyel.": "yes" });
     // Two sentences that say the same of each say nothing of the hook, and more said of either still says it.
     await check("zuvayal vowurol. zazozon vowurol.", { "zuvayal am zazozon vowurol.": "unknown", "zazozon vowurol.": "yes" });
     await check("zodozel am zogozel gadamul vowurol el blohahal.", { "zodozel am zogozel vowurol.": "yes", "zogozel am zodozel vowurol.": "unknown", "zuvayal am zar vowurol.": "unknown" });

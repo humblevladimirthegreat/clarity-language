@@ -8583,7 +8583,7 @@
     "tracked": true
   },
   "src/interpret/translate-phrase-hooks.test.ts": {
-    "hash": "40d2f9f8c966",
+    "hash": "76f87732d2e3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -147,15 +147,17 @@ export function hookedClaims(tr: Translator, reading: Reading, frames: Frames, c
   if (!used.length) return undefined;
   const bare = without(reading.claim, new Set(used.flatMap((p) => p.hooks)));
   // What else a chain says goes with its first A (in-clause-hooks.md#parallel-chains, same-role-words.md#same-role-words):
-  // an exception to A, a range from it or who it comes after is none of a phrase added beside it.
+  // an exception to A, a range from it or who it comes after is none of a phrase added beside it. A phrase in A's place
+  // keeps the same-role word alone, which the denied claim about A does not say ({@link withoutMembers}).
   const withA = (p: Place): Detail[] => bare.details.filter((d) => d.values["part"] === p.hooks[0]!.values["part"] && (phraseHookOf(d) === "except" || d.key === "hookJob:span" || d.values["role"] === "member"));
   /** A phrase said in a place: the claim with it there, its hook, and the claim about the A it goes with. */
   type Way = { put: (claim: Claim) => Claim; hook?: Detail; first?: (claim: Claim) => Claim | undefined };
   const replacedIn = (p: Place, hook: Detail) => (c: Claim): Claim | undefined => p.alone?.(withoutMembers(withoutLaterMeasures(c, hook), hook.values["part"]));
   const said = used.map((p): Way[] => {
     const instead = p.hooks.filter(replaces);
-    const own: Way[] = instead.length ? instead.map((hook) => ({ put: (c) => p.put(c, hook.hosted!), hook, first: replacedIn(p, hook) })) : [{ put: (c) => c }];
     const drop = new Set(withA(p));
+    const hooksOfA = new Set([...drop].filter((d) => d.values["role"] !== "member"));
+    const own: Way[] = instead.length ? instead.map((hook) => ({ put: (c) => p.put(without(c, hooksOfA), hook.hosted!), hook, first: replacedIn(p, hook) })) : [{ put: (c) => c }];
     return [...own, ...p.hooks.filter((h) => !instead.includes(h)).map((hook): Way => ({ put: (c) => p.put(without(c, drop), hook.hosted!), hook, first: (c) => c }))];
   });
   const marksIn = ({ hook, first }: Way, claim: Claim): HookMark[] => {
