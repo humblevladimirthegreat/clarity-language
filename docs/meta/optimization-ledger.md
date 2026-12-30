@@ -7140,7 +7140,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that run `page-readers -- --write`: whether each later scoped verify starts behind the quick checks with `&&` and no pipe, and whether a scoped verify still fails on `page readers`, `lint fallbacks` or `lint meta docs` alone
 - **Harm:** quick checks run before verifies whose cluster touches nothing they read, or a leaf in a unit worktree that runs `page-readers -- --write` because the warning names it
 - **Probe:** `phase-owner: bash /page-readers -- --write[\s\S]*verify -- --changed/`
-- **Status:** kept
+- **Status:** superseded by OPT-307
 - **Runs:**
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
@@ -13891,5 +13891,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `claims -- --only`: whether, after a parser or solver change, the parser's whole pass runs before the first scoped check and the solver's before the full `verify`, and whether either check still fails on a claim not tried
 - **Harm:** whole passes run in every round of a change, or for a change that touches neither the parser nor the solver, with the owner waiting on them
 - **Probe:** `phase-owner: bash /claims -- [^;&|]*--only/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-307 Chain the quick checks before a full verify too
+
+- **Tier:** unattended
+- **Applied:** 2026-12-29, `0dd494279`, `tips-from_forms-trade-retie-gaps-12.md` #1 (sketch 2)
+- **Cause:** replaces OPT-139, whose warning it widens: the `page-readers` warning named only a scoped verify, so in `forms-trade-retie-gaps-12` P1 the owner got it at call 46 and went on to a full `verify` (call 47, 572 s), which failed on `lint meta docs` alone; about 88k weighted tokens and 1.3 critical-path minutes (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `page-readers` warning: *Before any verify, scoped or full*), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 80k weighted tokens and 1 critical-path minute per run whose full `verify` would fail on a quick check
+- **Watch:** phase owners that run `page-readers -- --write`: whether `lint:fallbacks` and `lint:meta-docs` pass before each later verify, scoped or full, and whether a verify still fails on one of the three quick checks alone
+- **Harm:** quick checks run before verifies whose cluster touches nothing they read, or an owner that runs a scoped verify just before a full one because the chain ends in `verify -- --changed`
+- **Probe:** `phase-owner: bash /page-readers -- --write/`
 - **Status:** trial
 - **Runs:**
