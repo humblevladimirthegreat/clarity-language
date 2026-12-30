@@ -138,9 +138,9 @@ The anchor can be `uwe` *speaker*, `awa` *listener*, a name, or a role pointer o
 | [Their left](/viewpoint#a-side-of-a-facing-person) | `zazozon vowurol. zalazun vehohel hewuhothazozor.` | *Azozon walks. Alazun sits on their left.* | I |
 | [Up](/viewpoint#gravity) | `yol vowurol habuhol.` | *Walk up.* | I |
 | [Under](/viewpoint#viewpoint-vs-landmark) | `zodozel vezuvel hoduhol bledalol.` | *The dog sleeps under the tree.* | I |
-| [Above](/viewpoint#viewpoint-vs-landmark) | `zebezel vehohel gabuhol blodozel.` | *A bird sits above the dog.* | I |
+| [Above](/viewpoint#viewpoint-vs-landmark) | `zebezel vehohel habuhol blodozel.` | *A bird sits above the dog.* | I |
 | [Left of a landmark](/viewpoint#viewpoint-vs-landmark) | `zanal gewuhothazozon bledalol.` | *The book is left of the tree, from Azozon's view.* | I |
-| [Behind](/viewpoint#landmark-facing) | `zodozel vehohel gazuhothel blohahal.` | *The dog sits behind the house.* | I |
+| [Behind](/viewpoint#landmark-facing) | `zodozel vehohel hazuhothel blohahal.` | *The dog sits behind the house.* | I |
 
 <PageBreak />
 

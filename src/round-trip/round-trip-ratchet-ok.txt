@@ -2439,34 +2439,34 @@ very-and-slightly.md be443e9c18 zodozel wamezem gonumul vowurol.
 very-and-slightly.md dc205f4b4e zodozel waburom gonumul vowurol.
 very-and-slightly.md e507c495d4 zazozon wamezem gonumul vowurol.
 viewpoint.md 076aca95ef yol vowurol hazuhothawan.
+viewpoint.md 12a99e0f70 zodozel vehohel hewuhol blohahal.
 viewpoint.md 198ae2f083 zazozon vowurol herahom blamahul habuhol.
+viewpoint.md 2053d44483 zebezel vehohel habuhol blamahul.
 viewpoint.md 22d99bf6e4 zalazun vehohel hewuhothazozon. zahelan vehohel hahothazozo…
 viewpoint.md 2ec217943f zanal gewuhothazozon bledalol.
 viewpoint.md 3415dc815d zalazun vehohel hewuhothodozel.
-viewpoint.md 3cffb7cf4c zebezel vehohel gabuhol blamahul.
 viewpoint.md 448598ab2e zazozon vowurol herahom blamahul hoduhol.
-viewpoint.md 4704cd5032 zodozel vehohel gazuhothel blohahal.
 viewpoint.md 47ae64b2ff yol vowurol hunuhothawan.
 viewpoint.md 53d5f976ab yol vowurol habuhol.
 viewpoint.md 6b969473bd yol vowurol habuhothazozon.
 viewpoint.md 72aa225e8b yol vowurol hewuhothuwen.
 viewpoint.md 789517a31d yol vowurol honuhothawan.
 viewpoint.md 8742e7e5ab zazozon vowurol. zalazun vehohel hewuhothazozor.
+viewpoint.md 8c2ae62763 zodozel vehohel hewuhothazozon blohahal.
 viewpoint.md 8e9ddfae15 zanal gewuhothazozon.
 viewpoint.md 9215d3795a yol vowurol hewuhothazozon.
 viewpoint.md 92e261e483 yol vowurol hahothazozon.
 viewpoint.md 9898418041 yol vowurol hoduhol.
-viewpoint.md 993199cadd zodozel vehohel gewuhol blohahal.
-viewpoint.md af42e211f4 zodozel vehohel gewuhothel blohahal.
 viewpoint.md b3fe72c615 zodozel vezuvel hoduhol bledalol.
 viewpoint.md b9b0b0b69f zazozon vowurol honuhothel blohel.
 viewpoint.md bb99580a54 yol vowurol zawan hewuhothawan.
-viewpoint.md c0f1afa6a2 zodozel vehohel gewuhothazozon blohahal.
+viewpoint.md bd37744402 zebezel vehohel habuhol blodozel.
 viewpoint.md ca364e6399 zanal gewuhol bledalol.
 viewpoint.md d10386d7b3 yol vowurol honuhol.
+viewpoint.md d91e05b531 zodozel vehohel hewuhothel blohahal.
 viewpoint.md dca87ab56d yol vowurol hewuhol.
+viewpoint.md df2a4577b8 zodozel vehohel hazuhothel blohahal.
 viewpoint.md e0828d9c4d yabuhol.
-viewpoint.md f1b558bce6 zebezel vehohel gabuhol blodozel.
 want-and-decide.md 039b9377ab zayan theyomayan thalom vowurol.
 want-and-decide.md 0c1eb31a0f zuwen thoger vozuyel.
 want-and-decide.md 2154a877c8 zalazun thalom vozuyel.

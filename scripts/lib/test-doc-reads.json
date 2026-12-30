@@ -4634,7 +4634,7 @@
     "tracked": true
   },
   "src/forms/vowel-trade.test.ts": {
-    "hash": "1213e73eb89a",
+    "hash": "197989d6e781",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -9645,7 +9645,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "2d789b5a0ee7",
+    "hash": "2c311220a88c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

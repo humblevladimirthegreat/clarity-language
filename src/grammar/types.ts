@@ -280,7 +280,7 @@ export type Slot = {
   /**
    * The unit is of one of these kinds ({@link UNIT_KINDS}; `unitRole` gives its phrase role), read where the site hands
    * over a unit: `{ unit: ["predicate"] }` is a `/ɡ/` predicate, not a `/ɡ/` join. A word handed over with no unit never
-   * matches. The slot's word fields read the unit's own word (a predicate's `/ɡ/`, a hook, an `/h/` word, a linker).
+   * matches. The slot's word fields read the unit's own word (a predicate's `/ɡ/`, a hook, an `/h/` word, a linker), or the head of one noun phrase.
    */
   unit?: UnitKind[];
   /** The unit, a `/ɡ/` predicate or an `/h/` word, hosts a `/b/` (`true`: `gegunum blahelan`) or hosts none (`false`); any other unit never matches. */

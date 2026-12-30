@@ -169,7 +169,7 @@ On `/h/`, a restrictor limits the whole sentence instead of the label:
 
 #### This pair (`the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}) {#reach-relative}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #reach-relative | rows d00208cf0298 | prose ecaf0062d72a | confirmed by agent 2026-12-28, prose unchanged
+stamp: #reach-relative | rows 2a4c406eda7e | prose ecaf0062d72a | confirmed by agent 2026-12-30, prose unchanged
 rows: 3 (src/grammar/predication/reach.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.front | word | allowed

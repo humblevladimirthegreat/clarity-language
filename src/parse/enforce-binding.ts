@@ -1,5 +1,5 @@
 /** Binding checks on what resolve bound: tags, pointers and resumes. */
-import type { ClassifyTables } from "./classify.js";
+import { isSoftWe, type ClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
 import { enforceWordRow } from "./enforce-rows.js";
@@ -15,7 +15,7 @@ import { ENDING } from "../grammar/jobs.generated.js";
  */
 export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables, cite = false): void {
   for (const bind of anaphors) {
-    if (bind.kind === "pointer") enforcePointer(bind, tables);
+    if (bind.kind === "pointer") enforcePointer(bind, tables, anaphors);
     enforceBindRow("tagBoundRebind", bind, tables);
     // A place recast on `/h/`: the row `recastPlaceOnH` (pronouns/resume.ts).
     enforceRecastPlace(bind, tables);
@@ -50,7 +50,7 @@ function resumeOnCode(resume: LexWord, antecedent: LexWord): LexWord {
  * Role pointers (pronouns.md#role-pointers): nouns only, never their own slot, never unbound; the new-one and share
  * endings have their own limits.
  */
-export function enforcePointer(bind: AnaphorBind, tables: ClassifyTables): void {
+export function enforcePointer(bind: AnaphorBind, tables: ClassifyTables, anaphors: readonly AnaphorBind[] = []): void {
   const word = bind.pronoun;
   // The letters a pointer fills: the row `pointerSlot` (pronouns/pointers.ts).
   enforceWordRow("pointerSlot", word, tables, bind);
@@ -64,9 +64,18 @@ export function enforcePointer(bind: AnaphorBind, tables: ClassifyTables): void 
   enforceWordRow("pointerOtherExtent", word, tables, bind);
   if (bind.noKind) throw new ConstructionError("pointerNewSpecial", word.raw);
   enforceBindRow("pointerUnbound", bind, tables);
-  if (word.ending === ENDING.concrete && bind.antecedent?.family.kind === "content") {
-    const special = bind.antecedent.family.roots.some((root) => rolePronounRoots().has(root)) || isGenericPronoun(bind.antecedent);
-    if (special) throw new ConstructionError("pointerNewSpecial", word.raw);
-  }
+  if (word.ending === ENDING.concrete && bind.antecedent && namesTalkRole(bind.antecedent, anaphors)) throw new ConstructionError("pointerNewSpecial", word.raw);
+}
+
+/**
+ * Whether a word names a role in the talk and no kind: a special pronoun, soft *we*, a resume of one, or the generic pronoun. A
+ * common noun on such a pronoun's root (`duwel` *a microphone*) is a kind like any other, and so is a resume of it.
+ */
+function namesTalkRole(word: LexWord, anaphors: readonly AnaphorBind[]): boolean {
+  if (isGenericPronoun(word) || isSoftWe(word)) return true;
+  if (word.family.kind !== "content" || !word.family.roots.some((root) => rolePronounRoots().has(root))) return false;
+  if (word.ending === ENDING.concrete || word.ending === ENDING.abstract) return false;
+  const said = word.ending === ENDING.resume ? anaphors.find((bind) => bind.pronoun === word)?.antecedent : undefined;
+  return !said || said === word || namesTalkRole(said, anaphors);
 }
 

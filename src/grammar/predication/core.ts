@@ -85,25 +85,29 @@ export const grammar = {
       differ: [["zodozel gonumul gelazem.", "zodozel gelazem gonumul."]],
     },
     {
-      // A `/ɡ/` word right after the verb: a `predicate` unit (not a hosted adjective) right after the `vp`, or after
-      // the `vp` and a point-back hook of job `resume`, with no `np` unit right after it.
+      // A `/ɡ/` word right after the verb: a `predicate` unit or a list of them right after the `vp`, or after the `vp`
+      // and a point-back hook of job `resume`, whatever comes after it (an object noun, its own `bl-` word) but a stand-in,
+      // which a `/ɡ/` word right before it describes.
       id: "predicateAfterVerb",
       shape: "partner",
       rejection: "predicateAfterVerb",
       at: ["afterVerb"],
-      slots: [{ unit: ["predicate"], hosts: false }],
-      partner: { side: "after", need: "required", adjacent: true, slot: { unit: ["np"] } },
+      slots: [{ unit: ["predicate"] }, { unit: ["adjectiveCoord"] }],
+      partner: { side: "after", need: "required", adjacent: true, slot: { unit: ["np"], endings: ["standInLocked", "standInOpen", "standInNamed", "standInBack"] } },
       atOnly: { afterVerb: { skip: [{ kind: "hook", job: ["resume"] }] } },
       status: "closed",
       decision: "D-33",
-      advice: "Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`.",
-      message: "a /ɡ/ word right after the verb has no reading (no depictive or resultative); say the state in its own sentence, with `herom blarl`, or with the adjective as a verb under `thewom`",
-      cite: [{ anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." }],
+      advice: "To describe the noun after it, use `gl-` (`zazozon vayebel glonumul dodozel.`). Say a state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`; a side word that places the act goes on `/h/` (`habuhol blodozel`).",
+      message: "a /ɡ/ word right after the verb has no reading (no depictive or resultative); to describe the noun after it, use gl- (`glonumul dodozel`); say a state in its own sentence, with `herom blarl`, or with the adjective as a verb under `thewom`",
+      cite: [
+        { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." },
+        { anchor: "stand-in-roles.md#sentence-as-subject", quote: "Here `zarl` is the subject, and the `/ɡ/` word comes before it, as before any [stand-in](/dependents#dependent-clauses) on `/z/`, `/d/` or `/b/`, or right after it, as after any noun: `zarl gamahum zazozon vowurol.` says the same thing." },
+      ],
       agentText: [
         { anchor: "predication.md#property-is-adj", says: "A `/ɡ/` word right after the verb has no reading (no *left tired*), since `/ɡ/` binds left, to a noun (clause.md#role-letters): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`)." },
       ],
-      accept: [{ text: "zalazun gadamul. zalazur vudurul.", teach: true }, "zalazun vudurul gadamul blazozon."],
-      reject: ["zalazun vudurul gadamul.", "zodozel vudurul gadamul.", "zalazun vudurul or gadamul."],
+      accept: [{ text: "zalazun gadamul. zalazur vudurul.", teach: true }, "zazozon vayebel glonumul dodozel.", "zebezel vehohel habuhol blodozel.", "zazozon vayebel gamahum darl zalazun vowurol."],
+      reject: ["zalazun vudurul gadamul.", "zodozel vudurul gadamul.", "zalazun vudurul or gadamul.", "zazozon vayebel gonumul dodozel.", "vowurol gonumul zodozel.", "zalazun vudurul gadamul blazozon.", "vowurol gelazem guzemel gal zodozel."],
     },
 
     // ---- existence: `vuzuvem` (construction-trace.ts) ----
@@ -252,12 +256,12 @@ export const grammar = {
         { anchor: "label-reach.md#identity-endings", says: "`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon).", name: "leave-match-open" },
         { anchor: "label-reach.md#identity-endings", says: "Ordinary noun `zorel` = a coin; identity = `gorel` / `gorem` + a following `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} label, kept next to each other.", name: "ordinary-noun-coin" },
         { anchor: "viewpoint.md#viewpoint-vs-landmark", says: "Bare compass word + `/b/` = the region on that side of the landmark: `zanal gewuhol bledalol.` = west of the tree.", name: "bare-compass-word" },
-        { anchor: "viewpoint.md#viewpoint-vs-landmark", says: "Gravity + `/b/`: bare `oduho` = under (`zodozel vezuvel hoduhol bledalol.`), bare `abuho` = above / over (`zebezel vehohel gabuhol blodozel.`).", name: "gravity-bare-under" },
+        { anchor: "viewpoint.md#viewpoint-vs-landmark", says: "Gravity + `/b/`: bare `oduho` = under (`zodozel vezuvel hoduhol bledalol.`), bare `abuho` = above / over (`zebezel vehohel habuhol blodozel.`).", name: "gravity-bare-under" },
       ],
       noTeaching: {
         "clause.md#extra-nouns": "clause.md#extra-nouns names /ɡ/ as a host letter, but no /ɡ/ relation word is taught by then (gewem comes at relations.md#likeness), so no example here can show a bl- word after a /ɡ/ host.",
       },
-      accept: [{ text: "zanal gewuhol bledalol.", teach: true }, { text: "zebezel vehohel gabuhol blodozel.", teach: true }, { text: "zalazun gorel blazozon.", teach: true }, { text: "zazozon gorel blebayol.", teach: true }, { text: "zalazun gorem blazozon.", teach: true }, { text: "zazozon gegunum blalazun vowurol.", teach: true }, { text: "zalazun gamayam blazozon.", teach: true }, { text: "zazozon dalazun gegobom blazozon vayebel.", teach: true }, { text: "zalazun gabolem blazozon.", teach: true }, "zazozon gawem blalazun."],
+      accept: [{ text: "zanal gewuhol bledalol.", teach: true }, { text: "zalazun gorel blazozon.", teach: true }, { text: "zazozon gorel blebayol.", teach: true }, { text: "zalazun gorem blazozon.", teach: true }, { text: "zazozon gegunum blalazun vowurol.", teach: true }, { text: "zalazun gamayam blazozon.", teach: true }, { text: "zazozon dalazun gegobom blazozon vayebel.", teach: true }, { text: "zalazun gabolem blazozon.", teach: true }, "zazozon gawem blalazun."],
       reject: [],
       differ: [["zalazun gegobom blazozon.", "zazozon gegobom blalazun."]],
     },
@@ -338,8 +342,8 @@ export const grammar = {
   claims: [
     { cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." }, refused: "zalazun vudurul ….", by: "predicateAfterVerb", fill: [{ group: "adjective", as: "adjective" }] },
     { cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." }, refused: "zalazun … gadamul.", by: "predicateAfterVerb", fill: [{ group: "verb" }] },
-    { cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." }, refused: "zazozon vayebel … dodozel.", by: "predicateAfterVerb", fill: [{ group: "adjective", as: "adjective" }], pending: "the parser takes a plain `/ɡ/` word right after the verb when a noun follows it, and reads it as said of the subject" },
-    { cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." }, refused: "zalazun vudurul … blazozon.", by: "predicateAfterVerb", fill: [{ group: "adjective", as: "adjective" }], pending: "the parser takes a `/ɡ/` word right after the verb when a `bl-` word completes it" },
+    { cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." }, refused: "zazozon vayebel … dodozel.", by: "predicateAfterVerb", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "predication.md#property-is-adj", quote: "In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`." }, refused: "zalazun vudurul … blazozon.", by: "predicateAfterVerb", fill: [{ group: "adjective", as: "adjective" }] },
     { cite: { anchor: "predication.md#classification", quote: "It's the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*." }, works: "zazozon ….", fill: [{ group: "adjective", as: "adjective" }] },
     { cite: { anchor: "predication.md#classification", quote: "It's the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*." }, works: "… godozel.", fill: [{ group: "noun", as: "subject" }] },
     { cite: { anchor: "predication.md#classification", quote: "It's the same pattern as a quality, again with no word for *is*: the `/ɡ/` word is what English puts after *is a*." }, untestable: "That it is what English puts after *is a*: no tool reads the English." },

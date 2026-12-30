@@ -55,10 +55,12 @@
 
   // A hosted `/b/` (`bl-`) is a complement: a content word, pronoun, pointer, tag, number, span,
   // stand-in (`blarl`), or a join, which is the whole complement when it has no items (`blar`, `blal`) and may take
-  // `bl-` after hosted items too. A named join (`blan`) and a hook compound take none (clause.md#extra-nouns).
+  // `bl-` after hosted items too. A named join (`blan`) and a hook compound take none (clause.md#extra-nouns), nor does
+  // a role compound with an ability tail, which goes on `/ɡ/` only (can-and-cant.md#can-be-role-ability).
   function blBodyOk(body) {
     const f = body.family;
     if (f.kind === "hookCompound") return false;
+    if (f.kind === "x" && f.xFamily === "role" && f.stanceVowel) return false;
     return f.kind !== "joinMarker" || ["resume", "concrete", "abstract", "standInLocked", "standInOpen", "standInNamed", "standInBack"].includes(body.ending);
   }
 

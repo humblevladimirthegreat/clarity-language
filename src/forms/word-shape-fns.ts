@@ -187,10 +187,12 @@ export const WORD_SHAPE_FNS: Readonly<Record<string, WordShapeFn>> = {
     },
   },
   blBodyOk: {
-    why: "hosted `bl-` takes no hook compound, and a join only with the endings it lists: a filter by the body row and its ending",
+    why: "hosted `bl-` takes no hook compound, no role compound with an ability tail, and a join only with the endings it lists: a filter by the body row and its ending",
     test: (text, _at, parts) => {
       const body = partValue<Body>("PrefixedBody", text, parts, "body");
       if (!body || body.family.kind === "hookCompound") return false;
+      // An ability is a property of somebody, so its role compound goes on `/ɡ/` only, as `bodyPosOk` says of a plain letter.
+      if (body.family.kind === "x" && body.family.xFamily === "role" && body.family.stanceVowel) return false;
       return body.family.kind !== "joinMarker" || BL_JOIN_ENDINGS.includes(body.ending ?? "");
     },
   },

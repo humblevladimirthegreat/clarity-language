@@ -37,14 +37,15 @@ English *is* does two jobs that look alike. You can say someone is a kind or rol
 <a id="classification-property"></a>
 <!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* needs a join word after the two (lists, later). A `/ɡ/` word right after the verb has no reading (no *left tired*), since `/ɡ/` binds left, to a noun (clause.md#role-letters): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`gazabanam` = Japanese). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #property-is-adj | rows ac2739fc9e71 | prose 3ba88a8299e0 | first stamp by agent 2026-12-12
+stamp: #property-is-adj | rows 9fee8efab9e1 | prose 42b1c5ff7b0f | confirmed by agent 2026-12-30, prose unchanged
 rows: 1 (src/grammar/predication/core.ts)
 row predicateAfterVerb | partner | closed | rejects predicateAfterVerb
-  slot: unit predicate !hosts
-  partner: after unit np [required, adjacent]
+  slot: unit predicate ; unit adjectiveCoord
+  partner: after unit np -rl|rm|rn|rth [required, adjacent]
   at: afterVerb (skip hook job resume)
   decision: D-33
-  advice: Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`.
+  advice: To describe the noun after it, use `gl-` (`zazozon vayebel glonumul dodozel.`). Say a state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`; a side word that places the act goes on `/h/` (`habuhol blodozel`).
+  also cites: stand-in-roles.md#sentence-as-subject
   accept: zalazun gadamul. zalazur vudurul.
   teach: zalazun gadamul. zalazur vudurul.
   reject: zalazun vudurul gadamul.
@@ -76,7 +77,7 @@ The same holds when a noun has two `/ɡ/` words and a period. Only the last one 
 
 Here *angry* only says which dog you mean. To say that a dog is both angry and big, the two words need a join word after them, which comes with lists later.
 
-English can also put the quality after the verb, as in *Alazun left tired*. In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`. A `/ɡ/` word binds left, to a noun ([attachment](clause.md#role-letters)), and a verb isn't a noun. Give the state its own sentence instead:
+English can also put the quality after the verb, as in *Alazun left tired*. In Ageben a `/ɡ/` word right after the verb has no reading, so `gadamul` can't follow `vudurul`. A `/ɡ/` word binds left, to a noun ([attachment](clause.md#role-letters)), and a verb isn't a noun. A noun after the `/ɡ/` word changes nothing: *sees an angry dog* is `vayebel dodozel gonumul`, with the quality after its noun. Give the state its own sentence instead:
 
 > `zalazun gadamul. zalazur vudurul.`
 >
