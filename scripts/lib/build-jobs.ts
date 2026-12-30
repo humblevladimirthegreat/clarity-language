@@ -156,9 +156,25 @@ export async function runBuildJobs<J extends { label: string; after?: string }, 
   return [...others, ...tests].flat();
 }
 
-/** How many jobs `BUILD_JOBS_AT_ONCE` lets run side by side: every one when it is unset or empty. */
-export function jobsAtOnce(value: string | undefined): number {
-  if (!value) return Infinity;
+/**
+ * The most memory a build with nothing cached holds with every job but `test` side by side, in MB, with room to spare:
+ * 16.8 to 17.0 GB on 2026-12-27.
+ */
+export const WHOLE_BUILD_MB = 17_500;
+
+/** The memory in MB at which the memory guard stops a job, on a machine with `totalMb`: `limitsFrom` of .runner/node_modules/story-runner/src/lib/mem-guard.mjs, which the runner does not export. */
+export function guardLimitMb(env: Readonly<Record<string, string | undefined>>, totalMb: number): number {
+  if (env["MEM_GUARD"] === "0") return Infinity;
+  return Number(env["MEM_GUARD_MAX_MB"]) > 0 ? Number(env["MEM_GUARD_MAX_MB"]) : Math.round(totalMb * 0.6);
+}
+
+/**
+ * How many jobs the build runs side by side: as many as `BUILD_JOBS_AT_ONCE` says, and when it is unset or empty, every
+ * one where the memory guard's limit `limitMb` leaves room for that, else one. Three at once passed the limit of a
+ * machine of 16 GB (9.4 GB).
+ */
+export function jobsAtOnce(value: string | undefined, limitMb: number): number {
+  if (!value) return limitMb < WHOLE_BUILD_MB ? 1 : Infinity;
   invariant(/^[1-9]\d*$/.test(value), () => `BUILD_JOBS_AT_ONCE=${value}: give a whole number of 1 or more`);
   return Number(value);
 }

@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { BUILD_JOBS, commandLine, jobsAtOnce, runBuildJobs, scopedJob, SEED_PRELOAD, seededJob, type BuildJob } from "./build-jobs.ts";
+import { BUILD_JOBS, commandLine, guardLimitMb, jobsAtOnce, runBuildJobs, scopedJob, SEED_PRELOAD, seededJob, type BuildJob } from "./build-jobs.ts";
 import { readImportGraph } from "./test-imports.ts";
 
 // The imports of each entry the job table names.
@@ -117,9 +117,18 @@ describe("runBuildJobs", () => {
     assert.deepEqual(await done, ["a", "b", "c", "d", "test"], "results in the table's order");
   });
 
-  it("reads BUILD_JOBS_AT_ONCE, every job when unset, and refuses what is no count", () => {
-    assert.deepEqual([undefined, "", "3"].map(jobsAtOnce), [Infinity, Infinity, 3]);
-    for (const value of ["0", "-1", "two", "1.5"]) assert.throws(() => jobsAtOnce(value), /BUILD_JOBS_AT_ONCE=.*a whole number of 1 or more/);
+  it("reads BUILD_JOBS_AT_ONCE, and refuses what is no count", () => {
+    for (const limit of [9_400, 19_000]) assert.equal(jobsAtOnce("3", limit), 3);
+    for (const value of ["0", "-1", "two", "1.5"]) assert.throws(() => jobsAtOnce(value, 19_000), /BUILD_JOBS_AT_ONCE=.*a whole number of 1 or more/);
+  });
+
+  it("runs one job at a time where the memory guard would stop a whole build, and every one where it would not", () => {
+    const unset = (env: Record<string, string>, totalMb: number) => ["", undefined].map((value) => jobsAtOnce(value, guardLimitMb(env, totalMb)));
+    assert.deepEqual(unset({}, 15_700), [1, 1], "a machine of 16 GB");
+    assert.deepEqual(unset({}, 31_912), [Infinity, Infinity], "a machine of 32 GB");
+    assert.deepEqual(unset({ MEM_GUARD_MAX_MB: "9400" }, 31_912), [1, 1]);
+    assert.deepEqual(unset({ MEM_GUARD_MAX_MB: "20000" }, 15_700), [Infinity, Infinity]);
+    assert.deepEqual(unset({ MEM_GUARD: "0" }, 15_700), [Infinity, Infinity], "no guard to stop it");
   });
 
   it("runs the others alone when the test job is left out", async () => {

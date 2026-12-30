@@ -20,12 +20,13 @@
 // heavy lock (.runner/node_modules/story-runner/src/lib/heavy-lock.mjs), and SIGINT / SIGTERM stop its jobs too.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { totalmem } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { buildFooter, exitNote } from "./lib/build-output.ts";
-import { BUILD_JOBS, jobsAtOnce, runBuildJobs, splitParts } from "./lib/build-jobs.ts";
+import { BUILD_JOBS, guardLimitMb, jobsAtOnce, runBuildJobs, splitParts } from "./lib/build-jobs.ts";
 import { openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
 import { fullRunRefusal } from "../.runner/node_modules/story-runner/src/exports/plain.mjs";
 import { guardJob, holdHeavyLock } from "../.runner/node_modules/story-runner/src/exports/plain-locks.mjs";
@@ -46,8 +47,8 @@ const cli = defineCli({
     "                      the passes (npm run verify -- --baseline sets it)\n" +
     "  TEST_SHARDS=N       test shard count (default 4)\n" +
     "  BUILD_JOBS_AT_ONCE=N\n" +
-    "                      run at most N jobs side by side (default: all; the test job always runs alone, last): set it when\n" +
-    "                      the memory guard stops the build, whose limit is 60% of the machine's memory (try 3 on 16 GB)\n\n" +
+    "                      run at most N jobs side by side; the test job always runs alone, last (default: all, or 1 where the\n" +
+    "                      memory guard's limit, 60% of the machine's memory or MEM_GUARD_MAX_MB, is under what all hold)\n\n" +
     "stdout carries the status lines, warnings, build ok / build FAILED, and on failure a Failures footer, last: each\n" +
     "failing job's issue lines with file:line (the fix and the rule's docs/meta/ anchor where the check states them).\n" +
     "Read it instead of rerunning. Full output: tmp/logs/build-last.log (npm run verify reads it).\n\n" +
@@ -65,7 +66,8 @@ const cli = defineCli({
   },
 });
 cli.parse(process.argv.slice(2));
-const atOnce = jobsAtOnce(process.env.BUILD_JOBS_AT_ONCE);
+const limitMb = guardLimitMb(process.env, totalmem() / 1024 / 1024);
+const atOnce = jobsAtOnce(process.env.BUILD_JOBS_AT_ONCE, limitMb);
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const bin = (name) => join(root, "node_modules", ".bin", name);
@@ -158,6 +160,11 @@ await holdHeavyLock(root);
 
 const t0 = performance.now();
 
+if (atOnce !== Infinity) {
+  const line = `jobs side by side: ${atOnce} (${process.env.BUILD_JOBS_AT_ONCE ? "BUILD_JOBS_AT_ONCE" : `the memory guard stops a build at ${limitMb} MB`})`;
+  log.push(line);
+  console.log(line);
+}
 sweepScratch();
 // Under the lock: a build that waits holds no folder. Before any job: each inherits TMPDIR (scripts/lib/test-tmpdir.ts).
 holdRunTmp(root);
