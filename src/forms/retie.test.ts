@@ -330,9 +330,10 @@ describe("a name's English under a trade of concrete and named", () => {
   it("moves a name that only English writes on a root, shouted or plural too, and no payload, unknown root, English name or the language's own", () => {
     const text = (name: string) => `${name} walks. Two ${name}s, ${name.toUpperCase()}.`;
     const roots = new Set(["azozo", "onure", "owe", "agebe", "ohelebora"]);
-    const [owen, ageben] = ["owe", "agebe"].map((root) => `${root.charAt(0).toUpperCase()}${root.slice(1)}${NAMED}`);
-    const english = `${text(NAME)} ${owen} and ${ageben} see z<${before("Onuren")}> and ${before("Alazun")}.`;
-    const names = writtenNameMoves(english, formsRetieContext(ENDINGS, new Set([owen!.toLowerCase()])), roots);
+    // `Ageben` keeps its letters on any tree, so it is no name on the traded one either.
+    const owen = `Owe${NAMED}`;
+    const english = `${text(NAME)} ${owen} and Ageben see z<${before("Onuren")}> and ${before("Alazun")}.`;
+    const names = writtenNameMoves(english, formsRetieContext(ENDINGS, new Set([owen.toLowerCase()])), roots);
     assert.deepEqual([...names], [[NAME, MOVED]]);
     assert.equal(followNamesInPage(text(NAME), names).text, text(MOVED));
     assert.deepEqual(writtenNameMoves(english, formsRetieContext(MAP, new Set()), roots), new Map());
