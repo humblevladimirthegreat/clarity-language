@@ -257,8 +257,9 @@ export const WARNINGS = [
       "its classification key (`docs/meta/interpreter.md`, classification table). Before the cluster's first scoped check, run " +
       "`npm run -s unassigned-rows -- --write` (a phase owner only: a leaf runs no `--write`), then " +
       "`npm test -- src/parse/construction-registry.test.ts src/interpret/predicate-fns.test.ts src/grammar/word-shapes.test.ts`: they show in " +
-      "seconds what the scoped check would fail on after minutes. After a change to what the parser refuses or accepts, also run `npm run claims` " +
-      "whole (about 2 minutes) before that check, not only with `--only`, and `npm run claims -- --solver` whole in the background, read before the full `verify`.",
+      "seconds what the scoped check would fail on after minutes. After a change to what the parser refuses or accepts, also run the claims " +
+      "whole, not only with `--only`: `npm run claims > tmp/scratch/claims-parser.txt 2>&1` (about 2 minutes) in a call of its own with `run_in_background`, " +
+      "started before the next cluster's work, its log read before that check, and `npm run claims -- --solver` whole in the background too, read before the full `verify`.",
   },
   {
     id: "browser-entries",

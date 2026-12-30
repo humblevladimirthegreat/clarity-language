@@ -178,7 +178,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
   it("warns a parser edit to run the claims whole, not only named sections, before the first scoped check", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "parser-with-grammar");
     assert.ok(warning.applies("src/parse/sentence-build.ts"));
-    assert.match(warning.text, /what the parser refuses or accepts, also run `npm run claims` whole \([^)]*\) before that check, not only with `--only`, and `npm run claims -- --solver` whole in the background, read before the full `verify`/);
+    assert.match(warning.text, /what the parser refuses or accepts, also run the claims whole, not only with `--only`: `npm run claims > tmp\/scratch\/claims-parser\.txt 2>&1` \([^)]*\) in a call of its own with `run_in_background`, started before the next cluster's work, its log read before that check, and `npm run claims -- --solver` whole in the background too, read before the full `verify`/);
   });
 
   it("warns an engine-diff run to start a sweep diff beside it, not after it", () => {
