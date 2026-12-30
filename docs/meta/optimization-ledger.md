@@ -13658,7 +13658,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `claims -- --solver`: whether the rounds before the engine code is final name their sections with `--only`, whether one whole run follows them, and how long the owner waits on the claims with nothing beside them
 - **Harm:** a phase that ran only `--only` rounds and whose full `verify` then failed on a claim it had not tried
 - **Probe:** `phase-owner: bash /claims -- --solver/`
-- **Status:** trial
+- **Status:** superseded by OPT-306
 - **Runs:**
   - runner-changes-anywhere 2026-12-29: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-29 2026-12-29: not exercised, no `claims -- --solver` ran; the match is text in a story body
@@ -13716,3 +13716,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - hook-host-from-the-parse 2026-12-29: helped, P2 got the warning and passed the word test (call 49, 0 failures) before the commit of C1 and C2 (call 53), and ran no whole batch; the full `verify` passed
+
+### OPT-306 Ask for the whole claims after a parser or solver change
+
+- **Tier:** unattended
+- **Applied:** 2026-12-29, `bceb6dfd4`, `tips-from_rulings-nouns-and-describing-words.md` #2 (sketch 2)
+- **Cause:** replaces OPT-302, whose flag `--only` it keeps: a new parser refusal was tried on the claims of a few sections only, and a long check found the rest: in `rulings-nouns-and-describing-words` P1 (call 62) ran eight sections, and the scoped check (call 73, 8.4 minutes) failed on claims of `stand-in-vowels.ts`; P2 ran the solver's claims only with `--only` (calls 55, 56 and 71), and its full `verify` failed on a claim of `topic.md#topic-pronoun` (high confidence on the cause, medium on the amount)
+- **Change:** `scripts/claims.ts` (the last line of an `--only` run says to run the whole pass after a change to the parser, or with `--solver` to the parser or the solver: the parser's before the first scoped check, the solver's before the full `verify`), `scripts/lib/claims-shard.test.ts`, `scripts/hooks/edit-advice.mjs` (the `parser-with-grammar` warning asks for both whole passes after a change to what the parser refuses or accepts), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 9 critical-path minutes and 120k weighted tokens per run that changes what the parser refuses or accepts
+- **Watch:** phase owners that run `claims -- --only`: whether, after a parser or solver change, the parser's whole pass runs before the first scoped check and the solver's before the full `verify`, and whether either check still fails on a claim not tried
+- **Harm:** whole passes run in every round of a change, or for a change that touches neither the parser nor the solver, with the owner waiting on them
+- **Probe:** `phase-owner: bash /claims -- [^;&|]*--only/`
+- **Status:** trial
+- **Runs:**
