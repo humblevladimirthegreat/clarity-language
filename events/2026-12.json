@@ -242654,5 +242654,331 @@
       "id": "claim-forms-by-member",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-30T08:10:48.163Z",
+    "by": "runner",
+    "command": {
+      "id": "claim-forms-by-member",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12055,
+    "subject": {
+      "id": "claim-forms-by-member",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:10:49.685Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T08:10:49.667Z",
+      "id": "marker-holds-on-its-row",
+      "kind": "taken-up"
+    },
+    "seq": 12056,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:10:51.376Z",
+    "by": "runner",
+    "command": {
+      "id": "marker-holds-on-its-row",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12057,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:10:51.415Z",
+    "by": "runner",
+    "command": {
+      "id": "marker-holds-on-its-row",
+      "kind": "run-started"
+    },
+    "seq": 12058,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:10:52.698Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "marker-holds-on-its-row",
+      "kind": "moved"
+    },
+    "seq": 12059,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:45:50.467Z",
+    "by": "runner",
+    "command": {
+      "id": "marker-holds-on-its-row",
+      "kind": "phase-started"
+    },
+    "seq": 12060,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:45:52.054Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.64
+      },
+      "finished": "1",
+      "id": "marker-holds-on-its-row",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/session": 3.64
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.64
+      }
+    },
+    "seq": 12061,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:45:52.327Z",
+    "by": "runner",
+    "command": {
+      "id": "marker-holds-on-its-row",
+      "kind": "finishing"
+    },
+    "seq": 12062,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:45:52.381Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T08:45:52.361Z",
+      "id": "marker-holds-on-its-row",
+      "kind": "step-begun",
+      "main": "29c96fc776cb36ed5c53835c43ea11c2122e381d",
+      "step": "retro",
+      "tip": "317583bd8e7714a4721d0755ad2f15f8bd473626"
+    },
+    "seq": 12063,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:50:22.583Z",
+    "by": "runner",
+    "command": {
+      "id": "marker-holds-on-its-row",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/session": 1.38
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.38
+      }
+    },
+    "seq": 12064,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:50:22.629Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T08:50:22.610Z",
+      "id": "marker-holds-on-its-row",
+      "kind": "step-begun",
+      "main": "29c96fc776cb36ed5c53835c43ea11c2122e381d",
+      "step": "rebase",
+      "tip": "095eb625d3a7257c8b4907fce45d3379f79d3a8f"
+    },
+    "seq": 12065,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:50:22.798Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T08:50:22.779Z",
+      "id": "marker-holds-on-its-row",
+      "kind": "step-begun",
+      "main": "29c96fc776cb36ed5c53835c43ea11c2122e381d",
+      "step": "merge",
+      "tip": "26241aeb5c3f743d287176b6158510b604137c31"
+    },
+    "seq": 12066,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:50:23.050Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T08:50:23.031Z",
+      "id": "marker-holds-on-its-row",
+      "kind": "step-begun",
+      "main": "b84348aa3deee1074cba79362ece06d62d2b250c",
+      "step": "fold",
+      "tip": "26241aeb5c3f743d287176b6158510b604137c31"
+    },
+    "seq": 12067,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:50:23.762Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T08:50:23.741Z",
+      "id": "marker-holds-on-its-row",
+      "kind": "step-begun",
+      "main": "b84348aa3deee1074cba79362ece06d62d2b250c",
+      "step": "cleanup",
+      "tip": "26241aeb5c3f743d287176b6158510b604137c31"
+    },
+    "seq": 12068,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T08:50:24.404Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 30,
+        "lines": {
+          "backlog": {
+            "added": 116,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 143,
+            "moved": 24,
+            "removed": 54
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 7,
+            "moved": 0,
+            "removed": 7
+          },
+          "meta": {
+            "added": 2,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 9,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 42,
+            "moved": 0,
+            "removed": 5
+          }
+        },
+        "lines_added": 319,
+        "lines_modified": 43,
+        "lines_removed": 68
+      },
+      "id": "marker-holds-on-its-row",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12069,
+    "subject": {
+      "id": "marker-holds-on-its-row",
+      "kind": "story"
+    }
   }
 ]
