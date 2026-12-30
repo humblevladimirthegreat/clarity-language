@@ -5,6 +5,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { stripFormTags } from "../../src/forms/form-tag.js";
 import { defaultFormInventory, formOfJob, membersByJob } from "../../src/forms/inventory.js";
 import type { Compared } from "../../src/grammar/claim-stamps.js";
 import { anyRoots, matchesSlot, placeSlot, SPELLED_GROUPS, wordsFor, type PoolOptions, type PoolWord, type SpelledGroup } from "../../src/grammar/claim-words.js";
@@ -180,7 +181,7 @@ function groupsFile(ids: readonly string[], options: PoolOptions, pages: readonl
 }
 
 function sentencesFile(sentences: readonly Compared[], read: (claim: FiledClaim) => string): BriefFile {
-  const lines = sentences.map(({ of, claims }, i) => `${i + 1}. ${sentenceLines({ anchor: of, text: claims[0]!.claim.cite.quote, claims, rows: [] }, read)}`);
+  const lines = sentences.map(({ of, claims }, i) => `${i + 1}. ${sentenceLines({ anchor: of, text: stripFormTags(claims[0]!.claim.cite.quote), claims, rows: [] }, read)}`);
   return { name: "sentences.md", text: `${["# Sentences and their claims", ...lines].join("\n\n")}\n`, holds: `${sentences.length} sentence(s)` };
 }
 

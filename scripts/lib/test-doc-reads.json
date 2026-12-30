@@ -4454,8 +4454,23 @@
     ],
     "tracked": true
   },
+  "src/forms/named-forms.test.ts": {
+    "hash": "dd803cfa6814",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/forms/number-body.test.ts": {
     "hash": "bcf344246349",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/forms/quote-tags.test.ts": {
+    "hash": "6e4739258fc6",
     "reads": [
       "tsconfig.json"
     ],
@@ -7333,7 +7348,7 @@
     "tracked": true
   },
   "src/grammar/claims.test.ts": {
-    "hash": "3cea0ff69692",
+    "hash": "a3943d16a60c",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",

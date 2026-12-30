@@ -218,7 +218,7 @@ A frame is Ageben text with one gap, `…`, which may stand inside a word: `x…
 
 - its quote is not one or more whole sentences of the section, so an exception added to the sentence breaks it (a claim quotes no table row)
 - a fill finds no word to try
-- its sentence names a form that no frame holds and no word tried is, over all the claims of the sentence; a written number (`+25%`), with its role letter or without, is named by a spoken word that holds it, where `±` stands for either sign and a capital letter for any digits (`w#N` by `wrodol`), and `xROOT` after a number body for any root (`+exROOT` by `zrawaxolamal`)
+- its sentence names a [form](#claims-forms) that no frame holds and no word tried is, over all the claims of the sentence, or a part of a word with no form tag
 - its sentence says *any*, *every*, *all*, *each*, *no* or *other* of a [group](#claims-groups), and no claim of the sentence has a fill of that group
 - something narrows its fill that neither the sentence nor a rule says ([words left out](#claims-left-out))
 - nobody has [compared](#claims-stamps) it with its sentence as the two stand
@@ -226,6 +226,23 @@ A frame is Ageben text with one gap, `…`, which may stand inside a word: `x…
 When a draft fails, first ask whether a reader of the sentence would try the words that break it. If they would, the claim is false, and [the sentence or the parser](#settling) is what changes, whatever rule refuses them.
 
 **`pending`.** A false claim whose fix is wording changes the sentence, and any row message that says the same. One whose fix would change what the parser accepts or how a form reads keeps its claim, with `pending` and the reason, until the user rules which side changes ([settling a difference](#settling)). When only some words of a group break a claim, a second claim beside the pending one guards those that hold. A pending claim that comes true fails until its mark is taken off.
+
+### The forms a sentence names
+<a id="claims-forms"></a>
+
+A form in backticks is read as what it is (`src/forms/named-forms.ts`), and a word holds it when the parser reads it there, not when the letters stand somewhere in it:
+
+| The page writes | It is | A word holds it when |
+|-----------------|-------|----------------------|
+| `-r`, `x`, `bl-` with a form tag | the member the tag names, or several in a row | a part of the word in that member's place is spelled so: `h` as the adverb letter by `hual`, not by `zahelan` |
+| `/h/` | the role letter it writes, with no tag | the word stands under that letter |
+| `+25%`, `w#2` | a written number, in any role or in the one it writes | its number is the same, spoken or written |
+| `w#N`, `±0eK`, `_NxROOT` | a pattern: a capital is any digits, `±` either sign, `xROOT` any root after a numeric prefix | the pattern with the word's own digits is its number |
+| `zowar`, `azozo` | a word, or a word's root or citation | it is that word, or has that root |
+
+A word the word grammar has no shape for has no parts, so it holds a role letter at its front, an ending at its end, and any other part between.
+
+**The tags come from the page.** A claim's quote holds the form tags of its sentence, since `npm run claims` reads no page. Write a quote without them, then run `npm run grammar-rows -- --tag-claims`, which copies them from the page. `--check` fails on a quote whose tags are not the page's.
 
 ### A word that is none
 <a id="claims-no-word"></a>
