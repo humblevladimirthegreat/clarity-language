@@ -165,6 +165,8 @@ test("each person of a list does each act, and whoever a closed list shuts out d
     assert.deepEqual(only(both, "zahelan vowurol.", "zazozon vezuvel."), [people === "zal" ? "no" : "unknown", acts === "val" ? "no" : "unknown"]);
   }
   assert.deepEqual(only(sentence("zazozon zal vowurol vozuyel val.", "{A} zal {P}.", "{A} {P} {Q} val."), "zalazun vowurol.", "zalazun vozuyel.", "zazozon vezuvel.", "zalazun vezuvel."), ["no", "no", "no", "unknown"]);
+  // *Nobody just walks* says of no other act that someone does it.
+  assert.deepEqual(only(sentence("zal vowurol val.", "zal {P}.", "{A} {P} val."), "zazozon vowurol.", "zazozon vozuyel."), ["no", "unknown"]);
 });
 
 test("*instead* replaces every item of an and-list, and a denial or *not yet* beside it is said of B alone", () => {

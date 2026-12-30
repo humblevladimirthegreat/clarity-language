@@ -252,6 +252,8 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   const speakerStates = gap === "A" && "fact" in ownTruth && ownTruth.fact === "states" && inner.row === HOOK_ROW && putsSpeaker(inner.rule.truth);
   const outerTruth = ownAct ? { all: ownTruth.event } : speakerStates ? { all: [ownTruth, ownTruth.claim] } : framedAfter(outer, gap, phrase, back?.truth ?? ownTruth);
   const outerCovers = (truth: Truth, deniesEach = deniesTwo): Said => ({ truth: outerTruth, seats: { ...seats, ...(back ? { [OTHER[gap as "A"]]: filling(back.also) } : {}), [gap]: filling(truth, deniesEach) } });
+  /** The inner phrase's stance covers the whole of the outer rule's truth. */
+  const stanceCovers: Said = { truth: ownTruth, seats: { ...seats, [gap]: { truth: inner.rule.truth, seats: innerSeats, hole: HOLE[sort], deniesEach: false, over: [ownTruth] } } };
   const chained = chainNotYet(outer, gap, inner, phrase, seats, innerSeats);
   if (chained) return { said, readings: [chained], settled: true };
   // "When the sentence denies the act, or says *not yet*, it says so of B alone and leaves A open" (`hooks.md#instead-el`).
@@ -294,11 +296,11 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
     // whole claim" (`verb-and-stance-joins.md#vp-clause-forms`): so it covers the whole list it stands in, with whoever a
     // closed list of people shuts out ("nobody else does any of them", `joins.md#join-endings`), and the *not yet* after it,
     // with whom that is said of.
-    return { said, readings: [{ truth: inner.rule.truth, seats: { ...innerSeats, P: { truth: outer.rule.truth, seats: { ...seats, [gap]: innerSeats.P }, hole: "A", deniesEach: false }, A: seats.A! } }], settled: true };
+    return { said, readings: [stanceCovers], settled: true };
   }
   // "A *because* clause stays last, so the words before it cover it" (`because-and-iff.md#choosing-a-hinge`): a stance on the outcome covers the reason too.
   if (sort === "act" && VERB_AND_STANCE.test(phrase.words) && outer.rule.says.startsWith(`{A} {${gap}} `) && BECAUSE.test(outer.rule.says)) {
-    return { said, readings: [{ truth: inner.rule.truth, seats: { ...innerSeats, P: { truth: outer.rule.truth, seats: { ...seats, [gap]: innerSeats.P }, hole: "A", deniesEach: false }, A: seats.A! } }], settled: true };
+    return { said, readings: [stanceCovers], settled: true };
   }
   // A denied or closed list of one item is that item and no other (`joins.md#standalone-phrase`).
   const listed = place === "first" || (place === "only" && itemsOf(phrase, gap) > 1);
@@ -307,7 +309,7 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
     // Of a list of people and one of acts, "each of them does each act" (`verb-and-stance-joins.md#vp-clause-forms`), and
     // whoever a closed one shuts out does none of the acts: "nobody else does any of them" (`joins.md#join-endings`).
     if (!place && outer.row === AND_ROW && inner.row === AND_ROW) {
-      return { said, readings: [{ truth: outerTruth, seats: { ...seats, [gap]: { ...filling(inner.rule.truth, true), denied: bareOf(inner, sort) } } }], settled: true };
+      return { said, readings: [{ truth: outerTruth, seats: { ...seats, [gap]: { ...filling(inner.rule.truth), ...noneOf(phrase, sort) } } }], settled: true };
     }
     // Beside *instead* a denial of who acts may be of each act, the one replaced and the one in its place, or of the
     // replacing: no page says which.
@@ -395,6 +397,12 @@ function chainNotYet(outer: FiledRule, gap: Gap, inner: FiledRule, phrase: RuleP
   const both = (a: Member, b: Member): Phrase => ({ truth: BOTH.person, seats: { T: 0, K: 0, A: a, B: b }, hole: HOLE.person, deniesEach: true });
   const ofB = truth.all.filter((part) => !JSON.stringify(part).includes('"A"'));
   return { truth: { all: [...ofB, { open: DOES }] }, seats: { ...seats, A: head!, B: rest.reduce<Member>(both, first!) } };
+}
+
+/** What is said of whoever, or whatever, a closed list around a phrase shuts out: that it goes with none of the members the phrase names. */
+function noneOf({ words }: RulePhrase, sort: PhraseSort): Pick<Phrase, "shut"> {
+  const named = gapsOf(words).filter((name) => sortOf(name) === sort);
+  return named.length ? { shut: { all: named.map((name): Truth => ({ not: sort === "act" ? { does: name as "P", who: "A" } : { does: "P", who: name as "A" } })) } } : {};
 }
 
 /** An inner rule's truth, its list closing nothing but itself. */

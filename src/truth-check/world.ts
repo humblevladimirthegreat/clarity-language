@@ -27,10 +27,13 @@ export const IS_KIND = "kind";
  * A gap filled with a phrase of another rule's sentence (pairs.ts): its truth with one gap, the `hole`, left for what the
  * sentence around it gives. An act phrase leaves the person who acts (`A`), a person phrase the act (`P`). With `deniesEach`, a
  * denial around the phrase is said of each member the phrase names, and not of the phrase as a whole. `denied` is what a
- * denial of the phrase denies, where that is not the whole of its truth. `bound` is what the variables around it stand for,
- * where its truth names them. `made` is one the count makes itself, of what is said around a phrase of the sentence.
+ * denial of the phrase denies, where that is not the whole of its truth. `shut` is what is said of whoever, or whatever, a
+ * closed list around the phrase shuts out, where that is not that the whole phrase does not hold. `over` is each part of the
+ * truth around the phrase that the phrase covers: such a part is read inside the phrase's truth, of each member the truth
+ * names. `bound` is what the variables around it stand for, where its truth names them. `made` is one the count makes itself,
+ * of what is said around a phrase of the sentence.
  */
-export type Phrase = { truth: Truth; seats: Seats; hole: "A" | "P"; deniesEach: boolean; denied?: Truth; bound?: Bound; made?: true };
+export type Phrase = { truth: Truth; seats: Seats; hole: "A" | "P"; deniesEach: boolean; denied?: Truth; shut?: Truth; over?: readonly Truth[]; bound?: Bound; made?: true };
 
 /** What each gap of a pattern stands for: a member of the world, or a phrase. `{T}` and `{K}` have one member each. */
 export type Seats = Partial<Record<Gap, number | typeof IS_KIND | Phrase>>;
@@ -202,6 +205,11 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
   };
   const inWay = (part: Truth, to: number): Holds => ground(part, seats, { plain: here.plain, way: to }, facts, bound);
   const each = (parts: readonly Truth[]): Holds[] => parts.map((part) => inWay(part, here.way));
+  const covering = (["A", "B", "P", "Q"] as const).filter((gap) => {
+    const at = seats[gap];
+    return typeof at === "object" && at.over?.includes(truth);
+  });
+  if (covering.length) return ofPhrase(covering)!;
   if ("does" in truth) {
     const at = time(truth.when ?? "plain");
     if (truth.to === undefined) return does(seat(truth.who), seat(truth.does), at);
@@ -233,6 +241,9 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
   if ("not" in truth) {
     const denied = truth.not;
     if ("does" in denied) {
+      // `X` and `Y` are here whoever and whatever a closed list shuts out: a rule's `every` with a `but`.
+      const shutOut = denied.who === "X" ? seat(denied.does) : denied.does === "Y" ? seat(denied.who) : undefined;
+      if (typeof shutOut === "object" && shutOut.shut) return ground(shutOut.shut, { ...shutOut.seats, [shutOut.hole]: seat(denied.who === "X" ? "X" : "Y") }, { plain: time(denied.when ?? "plain"), way: here.way }, facts);
       const [named, said, at] = [seat(denied.who), seat(denied.does), time(denied.when ?? "plain")];
       const [who, act] = [named, said].map((one) => (typeof one === "object" && one.denied ? { ...one, truth: one.denied } : one)) as [typeof named, typeof said];
       if (typeof who === "object" && who.deniesEach) return does(who, { truth: DOES_NOT, seats: { P: act }, hole: "A", deniesEach: false }, at);
