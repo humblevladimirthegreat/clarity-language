@@ -31,9 +31,9 @@ None yet.
 
 ## Clusters left
 
-1. C1, about 50k by `outline --cluster`: `src/parse/hook-jobs.ts` (whole, 291 lines), `src/parse/types.ts:512-535`, `src/parse/scope.ts:527-582`, `src/parse/gloss-structure.ts:44-150`, `:160-243`, `:280-375`, `src/interpret/read-units.ts:378-410`, `:463-566`, `:642-659`, `src/interpret/reply-clause.ts:504-546`. Tests: `src/parse/morph-gloss.test.ts` (its table of genitive glosses is at 262-337), `src/interpret/read.test.ts`, `src/interpret/read-reply.test.ts` (whose replies, 183-197), a new `src/parse/hook-jobs.test.ts` for the record. The design is under **Facts**.
-2. C2: `src/realize/terms-list.ts:28-95`, `src/realize/lists.ts:185-215`, `src/realize/variants-genitive.test.ts` (its list at 30-40 takes the three sentences), `src/interpret/translate.ts` (`ranked`, and lines 1072 and 1252-1256) only where a sentence of D3 does not follow, `src/interpret/solve-taught-sentences.test.ts`.
-3. C3: `src/grammar/relations/core.ts:355-475`, `src/grammar/joins/structure.ts:268` and `:278` (the notes on a SHARED hook), `docs/grammar/beginner/social-ties.md:89` on (`#genitive`), `docs/meta/glosses.md` (*Phrase brackets*, only if a bracket rule there changes), the ledger, the landing.
+1. C1 (D1, D2, D3), about 50k by `outline --cluster`: `src/parse/hook-jobs.ts` (whole, 291 lines), `src/parse/types.ts:512-535`, `src/parse/scope.ts:527-582`, `src/parse/gloss-structure.ts:44-150`, `:160-243`, `:280-375`, `src/interpret/read-units.ts:378-410`, `:463-566`, `:642-659`, `src/interpret/reply-clause.ts:504-546`. Tests: `src/parse/morph-gloss.test.ts` (its table of genitive glosses is at 262-337), `src/interpret/read.test.ts`, `src/interpret/read-reply.test.ts` (whose replies, 183-197), a new `src/parse/hook-jobs.test.ts` for the record. The design is under **Facts**.
+2. C2 (D1, D2, D3, D6): `src/realize/terms-list.ts:28-95`, `src/realize/lists.ts:185-215`, `src/realize/variants-genitive.test.ts` (its list at 30-40 takes the three sentences), `src/interpret/translate.ts` (`ranked`, and lines 1072 and 1252-1256) only where a sentence of D3 does not follow, `src/interpret/solve-taught-sentences.test.ts`.
+3. C3 (D4, D5, D6, D7, D8, D9): `src/grammar/relations/core.ts:355-475`, `src/grammar/joins/structure.ts:268` and `:278` (the notes on a SHARED hook), `docs/grammar/beginner/social-ties.md:89` on (`#genitive`), `docs/meta/glosses.md` (*Phrase brackets*, only if a bracket rule there changes), the ledger, the landing.
 
 ## Open files
 
