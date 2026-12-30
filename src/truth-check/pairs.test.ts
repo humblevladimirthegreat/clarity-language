@@ -51,6 +51,7 @@ test("a pair's truth is the outer rule's with the inner rule's in the gap", () =
   // An inner list closes itself alone, and a kind comes with no time.
   assert.deepEqual(right(sentence("zazozon zalazun zal zahelan zam vowurol.", "{A} {B} zal {P}.", "{A} {B} zam {P}."), "zahelan vowurol."), ["yes"]);
   assert.equal(pairs("{A} {K}.", "{A} {P} hal.").noTruth, 1);
+  assert.equal(pairs("{A} {K}.", "{A} {P} hual.").noTruth, 0, "what is so at every time tells none apart");
 });
 
 test("a phrase of people fills a rank, and an act done to one person", () => {

@@ -22,7 +22,7 @@ export type Pairs = {
   sentences: PairSentence[];
   /** How many pairs were left out because the words would not keep together (`putIn`). */
   regrouped: number;
-  /** How many pairs say that someone is of the kind at a time, do an act phrase to someone, say to whom nobody or not everybody did it, or point back at whoever a denial or a choice names: neither a small world nor a page gives them a truth. */
+  /** How many pairs say that someone is of the kind at one time and not another, do an act phrase to someone, say to whom nobody or not everybody did it, or point back at whoever a denial or a choice names: neither a small world nor a page gives them a truth. */
   noTruth: number;
 };
 
@@ -100,9 +100,9 @@ function putIn(outer: FiledRule, own: RulePhrase | undefined, gap: Gap, inner: R
   return second || inner.hook ? undefined : put(filled);
 }
 
-/** Whether a truth says that whoever does the act is of the kind, whether it names a time, and whether it says to whom an act is done. */
+/** Whether a truth says that whoever does the act is of the kind, whether it tells one time from another, and whether it says to whom an act is done. What is so at every time tells none apart. */
 const saysKind = (truth: Truth): boolean => JSON.stringify(truth).includes('"isA":"K","who":"A"');
-const saysTime = (truth: Truth): boolean => JSON.stringify(truth).includes('"when":');
+const saysTime = (truth: Truth): boolean => !("every" in truth && truth.of === "times" && !truth.but && "does" in truth.holds) && JSON.stringify(truth).includes('"when":');
 const DENIES = /"not"|"oneOf"/;
 const saysTo = (truth: Truth): boolean => /"does":"[PQ]"[^{}]*"to":/.test(JSON.stringify(truth));
 
