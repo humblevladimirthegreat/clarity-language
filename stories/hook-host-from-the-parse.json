@@ -81,7 +81,6 @@
       "2",
       "3"
     ],
-    "place": "optimizing",
     "spent": [
       {
         "after": {
@@ -155,6 +154,20 @@
         "shared": true,
         "step": "retro",
         "usd": 1.81
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "id": "runner-5",
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
       }
     ],
     "status": "done",

@@ -238642,5 +238642,473 @@
       "id": "hook-host-from-the-parse",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-30T02:17:01.769Z",
+    "by": "runner",
+    "command": {
+      "id": "hook-host-from-the-parse",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 11860,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:17:02.873Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T02:17:02.855Z",
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "taken-up"
+    },
+    "seq": 11861,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:17:04.214Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11862,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:17:04.260Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "run-started"
+    },
+    "seq": 11863,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:17:05.276Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "moved"
+    },
+    "seq": 11864,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:54:33.266Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "phase-started"
+    },
+    "seq": 11865,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:54:35.523Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 4.37
+      },
+      "finished": "3",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "cells": {
+          "opus/session": 4.26,
+          "sonnet/session": 0.1
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 4.37
+      }
+    },
+    "seq": 11866,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:54:35.998Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "finishing"
+    },
+    "seq": 11867,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:54:36.131Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T02:54:36.068Z",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "step-begun",
+      "main": "7d551b604ee95e089bb9ee951e5e23a022a8f5ad",
+      "step": "retro",
+      "tip": "ffb8f7648a776be9b0838353634162ae10488401"
+    },
+    "seq": 11868,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:02:35.501Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "phase-started"
+    },
+    "seq": 11869,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:02:36.968Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.64
+      },
+      "finished": "1",
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "cells": {
+          "opus/session": 3.64
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.64
+      }
+    },
+    "seq": 11870,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:02:37.227Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "finishing"
+    },
+    "seq": 11871,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:02:37.275Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:02:37.256Z",
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "7d551b604ee95e089bb9ee951e5e23a022a8f5ad",
+      "step": "retro",
+      "tip": "7b3ed5153026f549c856c7e1ad0a69037941ba9b"
+    },
+    "seq": 11872,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:03:16.721Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "cells": {
+          "opus/session": 2.7
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.7
+      }
+    },
+    "seq": 11873,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:03:16.763Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:03:16.746Z",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "step-begun",
+      "main": "7d551b604ee95e089bb9ee951e5e23a022a8f5ad",
+      "step": "rebase",
+      "tip": "5865519a4a77767865859b67b8d61618bf89d7ee"
+    },
+    "seq": 11874,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:03:16.894Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:03:16.877Z",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "step-begun",
+      "main": "7d551b604ee95e089bb9ee951e5e23a022a8f5ad",
+      "step": "rebase",
+      "tip": "333a9a283fda340904fc0bcb6987c764d09b54dd"
+    },
+    "seq": 11875,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:03:18.898Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:03:18.880Z",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "step-begun",
+      "main": "7d551b604ee95e089bb9ee951e5e23a022a8f5ad",
+      "step": "verify",
+      "tip": "2dfb8342ab2af224d5874b193fe458ed3cfb0def"
+    },
+    "seq": 11876,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:14:25.128Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 11877,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:14:25.214Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:14:25.189Z",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "step-begun",
+      "main": "7d551b604ee95e089bb9ee951e5e23a022a8f5ad",
+      "step": "merge",
+      "tip": "2dfb8342ab2af224d5874b193fe458ed3cfb0def"
+    },
+    "seq": 11878,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:14:25.669Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:14:25.647Z",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "step-begun",
+      "main": "4a0b6a26d87aad2506b57f10847af0e0b8d5f439",
+      "step": "fold",
+      "tip": "2dfb8342ab2af224d5874b193fe458ed3cfb0def"
+    },
+    "seq": 11879,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:14:26.367Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T03:14:26.347Z",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "step-begun",
+      "main": "4a0b6a26d87aad2506b57f10847af0e0b8d5f439",
+      "step": "cleanup",
+      "tip": "2dfb8342ab2af224d5874b193fe458ed3cfb0def"
+    },
+    "seq": 11880,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T03:14:27.006Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 17,
+        "files_changed": 71,
+        "lines": {
+          "backlog": {
+            "added": 134,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 228,
+            "moved": 0,
+            "removed": 121
+          },
+          "data": {
+            "added": 21,
+            "moved": 0,
+            "removed": 16
+          },
+          "generated": {
+            "added": 4,
+            "moved": 0,
+            "removed": 3
+          },
+          "grammar": {
+            "added": 79,
+            "moved": 0,
+            "removed": 60
+          },
+          "meta": {
+            "added": 8,
+            "moved": 0,
+            "removed": 7
+          },
+          "other": {
+            "added": 16,
+            "moved": 0,
+            "removed": 13
+          },
+          "test": {
+            "added": 92,
+            "moved": 0,
+            "removed": 33
+          }
+        },
+        "lines_added": 582,
+        "lines_modified": 216,
+        "lines_removed": 253
+      },
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 11881,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
   }
 ]
