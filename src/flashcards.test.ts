@@ -36,7 +36,7 @@ import { BANDS } from "./lint/learning-order.js";
 import { morphGlossLine } from "./parse/morph-gloss.js";
 import { memberText } from "./forms/set-jobs.js";
 import { asSpelling } from "./forms/spelling.js";
-import { onEnding } from "./forms/word-endings.js";
+import { endsOn, onEnding } from "./forms/word-endings.js";
 import { ENDING, SERIES } from "./grammar/jobs.generated.js";
 
 const ending = (job: keyof typeof ENDING) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job);
@@ -321,7 +321,7 @@ describe("set notes", () => {
   it("makes one cloze set note per kind with three or more word notes at one checkpoint", () => {
     const groups = new Map<string, string[]>();
     for (const n of notes.overlays) {
-      if (SCALE_ENDING_KINDS.has(n.fields.kind) && !n.fields.form.endsWith("m")) continue;
+      if (SCALE_ENDING_KINDS.has(n.fields.kind) && !endsOn(n.fields.form, [ENDING.abstract])) continue;
       const key = setNoteKey(n.fields.kind, cpOf(n.tags).split("::")[2]!);
       groups.set(key, [...(groups.get(key) ?? []), n.fields.form]);
     }

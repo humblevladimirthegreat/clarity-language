@@ -553,6 +553,41 @@ export function nameMoves(changes: readonly FormsRetieChange[], ctx: FormsRetieC
   return names;
 }
 
+/** Foreign text, whose names stay as written: a payload in code (`<…>`, `&lt;…&gt;`) and in a morph line (`OPAQUE["…"]`). */
+const FOREIGN_RE = /<[^<>\n]*>|&lt;[^\n]*?&gt;|OPAQUE\["[^"\n]*"\]/g;
+
+/** The names in English that a text writes on a root or a compound's stem of `stems`, on the old `named` ending: capitalized or shouted, with an English plural or not. Each word as written, where it starts, with the name it writes. */
+export function namesWritten(text: string, named: string, stems: { has(stem: string): boolean }): { word: string; name: string; stem: string; index: number }[] {
+  const readable = text.replace(FOREIGN_RE, (payload) => " ".repeat(payload.length));
+  return [...readable.matchAll(/(?<![A-Za-z])[A-Z](?:[a-z]+|[A-Z]+)(?![A-Za-z])/g)].flatMap(({ 0: word, index }) => {
+    const lower = word.toLowerCase();
+    for (const plural of ["", "s", "es"]) {
+      const single = lower.slice(0, lower.length - plural.length);
+      const stem = single.slice(0, -named.length);
+      if (!lower.endsWith(plural) || !single.endsWith(named) || !stems.has(stem)) continue;
+      const name = capitalized(single);
+      return NOT_NAMES.has(name) ? [] : [{ word, name, stem, index }];
+    }
+    return [];
+  });
+}
+
+/**
+ * The names that `text` writes in English alone, old to new (*Uzozen walks.* gives `Uzozen` → `Uzozel`), which no Ageben
+ * word need spell for `nameMoves` to find: a root, or a dictionary compound's stem, of `stems` on the old `named` ending.
+ * One that is also a common English word or name (*Owen*) is left, since nothing tells the two apart.
+ */
+export function writtenNameMoves(text: string, ctx: FormsRetieContext, stems: { has(stem: string): boolean }): Map<string, string> {
+  const kept = spellingUnder("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named, ctx.source.inventory);
+  const { from, to } = ctx.moved.get(`parser.WORD_ENDING_CONSTRUCTIONS.${ENDING.named}`) ?? { from: kept, to: kept };
+  const moves = new Map<string, string>();
+  for (const { name, stem } of namesWritten(text, from, stems)) {
+    const moved = capitalized((ctx.inventory.stems?.get(stem) ?? stem) + to);
+    if (moved !== name && !ctx.english.has(name.toLowerCase())) moves.set(name, moved);
+  }
+  return moves;
+}
+
 /**
  * A page, or a Markdown string, with each name in `names` moved: in its prose, translations, word banks, morph lines and
  * agent summaries, and in its code too, where a capitalized name is a gloss label (`z-←Azozon`) or English, since native

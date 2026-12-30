@@ -19,8 +19,9 @@ import { ENDING } from "../../src/grammar/jobs.generated.js";
 import { endingMoves, endingsAlone, respellPageEndings } from "../../src/forms/bare-endings.js";
 import { onEnding } from "../../src/forms/word-endings.js";
 import { RETIE_DATA_FILES, respellDataCsv } from "../../src/forms/retie-data.js";
-import { followNamesInPage, formsRetieContext, listOldNameLabels, mapProblems, nameMoves, respellMarkdownForms, type FormsRetieChange, type FormsRetieContext, type FormsRetieLevel, type FormsRetieLine, type FormsRetieResult } from "../../src/forms/retie.js";
+import { followNamesInPage, formsRetieContext, listOldNameLabels, mapProblems, nameMoves, namesWritten, respellMarkdownForms, writtenNameMoves, type FormsRetieChange, type FormsRetieContext, type FormsRetieLevel, type FormsRetieLine, type FormsRetieResult } from "../../src/forms/retie.js";
 import { quotesOf } from "../../src/forms/moved-text.js";
+import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { isTestFile, respellSourceForms, respellTextForms } from "../../src/forms/retie-source.js";
 import { WitnessRecord } from "../../src/forms/witness.js";
 import { headingIdRenames } from "../../src/retie/anchors.js";
@@ -199,9 +200,10 @@ function readableText(file: string, text: string): string {
  * The old words a respelling leaves standing that no line of the dry run names. The run's own word respellings are the
  * dictionary, with a name's gloss label by `named`, the move of its ending (`z-←Azozon`), whether or not any word spells
  * the name. Words are compared by their place in the line, so one that another word moved onto is not a leftover. An
- * ending of `endings`, old to new, that stands with no word (`-l`, `"l"`, after a template's gap) is compared so too.
+ * ending of `endings`, old to new, that stands with no word (`-l`, `"l"`, after a template's gap) is compared so too. A
+ * name in English on the old ending counts when its root or compound's stem is in `stems`, the lexicon's.
  */
-export function formsLeftovers(texts: readonly FormsWalkText[], english: ReadonlySet<string>, named?: { from: string; to: string }, endings: ReadonlyMap<string, string> = new Map()): FormsLeftovers {
+export function formsLeftovers(texts: readonly FormsWalkText[], english: ReadonlySet<string>, named?: { from: string; to: string }, endings: ReadonlyMap<string, string> = new Map(), stems: { has(stem: string): boolean } = new Set()): FormsLeftovers {
   const moves = new Map(texts.flatMap(({ changes }) => changes.map(({ from, to }) => [from.toLowerCase(), to.toLowerCase()] as const)).filter(([from, to]) => from !== to && /^[a-z]{2,}$/.test(from)));
   const wordsOf = (line: string): string[] => line.toLowerCase().match(/[a-z]+/g) ?? [];
   const found: FormsLeftovers = { changed: [], whole: [], english: [], endings: [] };
@@ -220,6 +222,8 @@ export function formsLeftovers(texts: readonly FormsWalkText[], english: Readonl
       const stood = now.filter((word, k) => moves.has(word) && (was.length === now.length ? was[k] === word : !was.some((from) => moves.get(from) === word)));
       const labels = named ? oldNameLabels(line, named.from, named.to, NOT_NAMES).map(({ label }) => label.toLowerCase()) : [];
       stood.push(...labels.filter((label) => !stood.includes(label)));
+      const names = named ? namesWritten(line, named.from, stems).map(({ word }) => word.toLowerCase()) : [];
+      stood.push(...names.filter((name) => !stood.includes(name)));
       if (stood.length === 0) continue;
       const foreign = stood.filter((word) => labels.includes(word) || !english.has(word));
       const group = foreign.length === 0 ? found.english : old[at] === line ? found.whole : found.changed;
@@ -264,6 +268,7 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
   };
   const ctx = formsRetieContext(map, await commonEnglish());
   for (const problem of mapProblems(map, ctx)) block(`map  ${problem}`);
+  const stems = nameStems();
 
   const written: { file: string; text: string }[] = [];
   const texts: FormsWalkText[] = [];
@@ -298,8 +303,17 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
     const result = respellMarkdownForms(fixtures.has(file) ? page : respellPageEndings(page, ctx, own.changes, own.lines), ctx, wordsSeen);
     return { file, raw, page, result: { ...result, changes: [...own.changes, ...result.changes], lines: [...own.lines, ...result.lines] } };
   });
-  // A name's English moves with the name's word, whichever page spells it.
-  const names = nameMoves(pages.flatMap(({ result }) => result.changes), ctx);
+  // Source files the walk reads, the inventories, the tools that hold both spellings and what a generator writes left out.
+  const sources = inputs.sourceFiles
+    .filter((file) => !GENERATED_RE.test(file) && !FORMS_SOURCE_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`)))
+    .map((file) => ({ file, original: readFileSync(file, "utf8") }))
+    .filter(({ original }) => !FORMS_RETIE_SKIP_RE.test(original));
+  const textFiles = inputs.textFiles.map((file) => ({ file, original: readFileSync(file, "utf8") }));
+  // A name's English moves with the name's word, whichever page spells it, and a name that only English writes by its root.
+  const names = new Map([
+    ...[...pages.map(({ raw }) => raw), ...[...sources, ...textFiles].map(({ original }) => original)].flatMap((text) => [...writtenNameMoves(text, ctx, stems)]),
+    ...nameMoves(pages.flatMap(({ result }) => result.changes), ctx),
+  ]);
   for (const { file, raw, page, result } of pages) {
     report(file, page, result);
     // The names in its English and its gloss labels (a fixture's are its `=` lines and comments).
@@ -358,10 +372,8 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
   const passOf = (file: string): number => (isRow(file) ? 0 : isTestFile(file) ? 2 : 1);
   for (const pass of [0, 1, 2]) {
     const message = quotesOf(messages);
-    for (const file of inputs.sourceFiles) {
-      if (passOf(file) !== pass || GENERATED_RE.test(file) || FORMS_SOURCE_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`))) continue;
-      const original = readFileSync(file, "utf8");
-      if (FORMS_RETIE_SKIP_RE.test(original)) continue;
+    for (const { file, original } of sources) {
+      if (passOf(file) !== pass) continue;
       const result = respellSourceForms(original, file, ctx, names, { page, message, witnesses: witnesses.moves });
       messages.push(...result.messages);
       if (pass === 0) witnesses.addAll(result.witnesses);
@@ -370,14 +382,19 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
       if (result.text !== original) written.push({ file, text: result.text });
     }
   }
-  for (const file of inputs.textFiles) {
-    const original = readFileSync(file, "utf8");
+  for (const { file, original } of textFiles) {
     const result = respellTextForms(original, ctx, names);
     report(file, original, result);
     keep(file, original, result.text, original, result);
     if (result.text !== original) written.push({ file, text: result.text });
   }
   return { texts, english: ctx.english, endings: endingMoves(ctx), written, respellings: total, idMoves, reviews, warnings, blocking };
+}
+
+/** What a name is spelled on: the lexicon's roots, and its dictionary compounds' stems as the data still spells them. */
+function nameStems(): { has(stem: string): boolean } {
+  const { published, compounds } = loadDefaultTables();
+  return { has: (stem) => published.has(stem) || compounds.has(stem) };
 }
 
 /** Runs the closed-form retie; throws (exit 1) on `--write` with a blocking line and no `--force`, or a map already applied. */
@@ -409,7 +426,7 @@ export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieI
   if (options.leftovers) {
     const quiet = (): void => {};
     const { texts, english, endings } = await walkForms(map, inputs, { log: quiet, warn: quiet, error: console.error });
-    reportLeftovers(formsLeftovers(texts, english, namedMove(map), endings));
+    reportLeftovers(formsLeftovers(texts, english, namedMove(map), endings, nameStems()));
     return;
   }
   const walk = await walkForms(map, inputs, console);

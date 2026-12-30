@@ -270,6 +270,13 @@ describe("respellSourceForms by the kind of literal", () => {
     moves("src/x.ts", [[field, field]]);
   });
 
+  it("moves a bare ending in JSON's English, and the spelling a candidate's trade takes from a moved member", () => {
+    const candidate = (one: string, other: string): string =>
+      `{ "why": "One of a name on -${one} is new.", "set": { "nameInstance": "${CONCRETE}" }, "trade": { "parser.WORD_ENDING_CONSTRUCTIONS": { "nameInstance": "${one}", "abstract": "${other}", "resume": "b" } } }`;
+    const { text, lines } = respellSourceForms(candidate(CONCRETE, NAMED), "data/x.json", ctx, NAMES);
+    assert.deepEqual([text, lines], [candidate(NAMED, CONCRETE), []]);
+  });
+
   it("moves a name in JSON, and leaves a key and a function's name", () => {
     moves("src/x.json", [['{ "application": "«azozon»", "functions": { "burn": { "tool": "eval" } } }', '{ "application": "«azozol»", "functions": { "burn": { "tool": "eval" } } }']]);
     moves("lib/reading-order.json", [['{ "text": "Whose: «Azozon»\'s" }', '{ "text": "Whose: «Azozol»\'s" }']]);

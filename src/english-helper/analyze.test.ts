@@ -8,6 +8,8 @@ import { CLOSED } from "../closed-roots.js";
 import { holderHost } from "./detectors.js";
 import { onEnding } from "../forms/word-endings.js";
 import { ENDING } from "../grammar/jobs.generated.js";
+import { lintStaleNames } from "../lint/stale-names.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { lookupLexicon } from "./lexicon.js";
 import { loadHelperData } from "./load.js";
 import { WORDNET_INDEX_VERSION, type WordnetIndex } from "./wordnet-index.js";
@@ -24,6 +26,10 @@ function slots(text: string, stage?: "beginner" | "intermediate" | "advanced") {
 }
 
 describe("cases.tsv", () => {
+  it("names nobody on a root the lexicon has not, which the helper reads as any proper name and no retie moves", () => {
+    assert.deepEqual(lintStaleNames(readFileSync(new URL("./cases.tsv", import.meta.url), "utf8"), loadDefaultTables()), []);
+  });
+
   it("holds every pinned behavior", () => {
     const cases = parseCases(readFileSync(new URL("./cases.tsv", import.meta.url), "utf8"));
     assert.ok(cases.length > 0);

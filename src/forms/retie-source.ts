@@ -311,6 +311,13 @@ class LiteralReader {
     return parent.parent.properties.some((one) => ts.isPropertyAssignment(one) && one !== parent && ts.isStringLiteralLike(one.initializer) && this.readings.get(one.initializer)?.kind === "ageben" && whole(one.initializer.text).includes(whole(value)));
   }
 
+  /** The set whose member a JSON string spells anew, as a candidate of the design search trades it (`"parser.WORD_ENDING_CONSTRUCTIONS": { "nameInstance": "l" }`). */
+  tradedSet(literal: SourceLiteral): string | undefined {
+    const member = this.nodes.get(literal.index)?.parent;
+    const set = member && ts.isPropertyAssignment(member) ? member.parent.parent : undefined;
+    return this.file.endsWith(".json") && set && ts.isPropertyAssignment(set) && ts.isStringLiteralLike(set.name) && /^[a-z]+\.[A-Za-z_]+$/.test(set.name.text) ? set.name.text : undefined;
+  }
+
   /** Whether a literal is the title of a suite or a test (`it("marks a join -l as no blank", …)`) of a file that holds Ageben, where `-l` is an ending and no option of a command. */
   isTitle(literal: SourceLiteral): boolean {
     const node = this.nodes.get(literal.index);
@@ -486,6 +493,15 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
     if (rejects.has(place)) continue;
     const { literal, value } = place;
 
+    // A candidate's trade takes another member's spelling, so it follows that member.
+    const set = reader.tradedSet(literal);
+    const traded = set === undefined ? undefined : [...ctx.moved].find(([ref, { from }]) => ref.startsWith(`${set}.`) && from === value)?.[1].to;
+    if (traded !== undefined) {
+      place.value = traded;
+      place.local.push({ from: value, to: traded, index: 0 });
+      place.settled = true;
+      continue;
+    }
     const ending = endingMoves(ctx).get(value);
     if (ending !== undefined && value.length === 1) {
       if (!reader.endingBeside(literal, value)) continue;
@@ -587,9 +603,9 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
     if (isMessage) {
       place.value = respellBareEndings(place.value, ctx, place.local);
       if (place.value !== value) messages.push({ before: value, after: place.value });
-    } else if (/\S\s+\S/.test(value) && !literal.regex && !fileName.endsWith(".json") && field?.name !== "summary" && !isTitle && !(isTest && isMarkdown(text))) {
-      // A bare ending in any other text of several words: English that the code says, or a title.
-      if (!isProductFile(fileName)) listAt(place, listTextEndings(place.value, ctx));
+    } else if (/\S\s+\S/.test(value) && !literal.regex && field?.name !== "summary" && !isTitle && !(isTest && isMarkdown(text))) {
+      // A bare ending in any other text of several words: English that the code or its data says, or a title.
+      if (!isProductFile(fileName) && !fileName.endsWith(".json")) listAt(place, listTextEndings(place.value, ctx));
       else if (!isGrammar || isTest || OWN_TEXT_FIELDS.has(field?.name ?? "")) { // fallback: a literal that is no field's value
         const own: FormsRetieChange[] = [];
         place.value = respellTextEndings(place.value, ctx, own);

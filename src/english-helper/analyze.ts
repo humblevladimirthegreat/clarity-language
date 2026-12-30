@@ -856,7 +856,7 @@ function partyWord(slots: readonly Slot[], n: number): string | undefined {
  * Spell each label-reach job on the content word it labels: the nearest one before the cue in
  * the sentence (*lied this once*, *angry, but it's the situation*), else the nearest after
  * (*becoming a liar*). `slots` are the whole sentence's, so a cue in a later clause reaches back.
- * A pair reach adds its party, the noun after the cue (*except with Olazun*).
+ * A pair reach adds its party, the noun after the cue (*except with Alazun*).
  */
 function spellReaches(data: HelperData, slots: readonly Slot[]): void {
   slots.forEach((slot, n) => {

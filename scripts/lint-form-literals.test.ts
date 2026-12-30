@@ -79,6 +79,15 @@ describe("lint-form-literals on a list of word endings", () => {
     assert.deepEqual(lists("/\\.jsonl$/.test(file) || /done\\n$/.test(out) || /[^a-z]$/.test(text) || /(barStandIn)$/.test(name);"), []);
   });
 
+  it("finds an ending that `endsWith` looks for, in a test too, and passes any other text", () => {
+    const [concrete, instance] = [ENDING.concrete, ENDING.nameInstance].map((job) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job));
+    const code = `words.find((w) => w.endsWith("${concrete}"));`;
+    assert.deepEqual([lists(code), endingFindings("src/x.test.ts", code, spellings).map((f) => f.value)], [[concrete], [concrete]]);
+    assert.deepEqual(lists(`word?.endsWith('${instance}x');`), [`${instance}x`]);
+    assert.deepEqual(lists(`word.endsWith("x") || word.endsWith("ing") || word.endsWith("") || word.startsWith("${concrete}") || word.endsWith(onEnding("", ENDING.concrete));`), []);
+    assert.deepEqual(lists(`file.endsWith("${concrete}"); // form: a file's own suffix`), []);
+  });
+
   it("says how to name the endings", () => {
     assert.match(report(endingFindings("src/x.ts", "/[lr]$/.test(form);", spellings))[0]!, /^src\/x\.ts:1: form-literal: `\[lr\]` names word endings by their letters; name them by job/);
   });

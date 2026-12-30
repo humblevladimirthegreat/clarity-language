@@ -111,6 +111,13 @@ describe("retie-forms", () => {
     assert.deepEqual(formsLeftovers([glosses], new Set(["onuren"]), { from: "n", to: "l" }).whole, ["docs/b.md:1  onuren  A resume is `z-←Onuren`."]);
   });
 
+  it("lists a name in English on the old named ending, and none that moved, has a review line, stands in a payload or is the language's", () => {
+    const text = "Uzozen walks.\nTwo Uzozens, UZOZEN.\nz<Uzozen>\nAgeben\nOlazun walks.\nUzozen named\nOwen walks.\nSeven walks.";
+    const page = { file: `${REPO_ROOT}/src/a.tsv`, before: text, after: text.replace("Olazun", "Olazul"), changes: [], named: new Set([6]) };
+    const { changed, whole, english } = formsLeftovers([page], new Set(["owen"]), { from: "n", to: "l" }, new Map(), new Set(["uzoze", "agebe", "olazu", "owe"]));
+    assert.deepEqual([changed, whole, english], [[], ["src/a.tsv:1  uzozen  Uzozen walks.", "src/a.tsv:2  uzozens uzozen  Two Uzozens, UZOZEN."], ["src/a.tsv:7  owen  Owen walks."]]);
+  });
+
   it("lists an ending that stands alone, and none that moved, is tagged, is a command's option, or has a review line", () => {
     const [concrete, named] = [onEnding("", ENDING.concrete), onEnding("", ENDING.named)];
     const leftovers = (file: string, before: string, after = before, listed: number[] = []): string[] =>

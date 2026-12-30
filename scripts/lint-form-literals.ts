@@ -9,7 +9,7 @@
 // A regular expression that lists the letters of word endings (`/[lr]$/`, `(?:ln|l)`) tests an ending by its letter. Such a
 // list is a finding in every file of `src/` and `scripts/`, the engine folders or not, with the same marker: a class or a
 // group of two or more, in a literal or in the text given to `RegExp`. So is one ending alone that a pattern wants at the
-// end (`/ln$/`, `/x.*l(?=x?$)/`).
+// end (`/ln$/`, `/x.*l(?=x?$)/`), and one that `endsWith` looks for (`word.endsWith("l")`).
 // A regular expression of the engine folders or the truth check that spells a closed word (`/ (?:xul|vuorn) /`) is a
 // finding too, with the same marker: a word the word grammar reads as no root's, or as an overlay's sense form after its
 // role letter. A member is a part of such a word, so the literal check above does not see one, nor does it read a pattern.
@@ -18,7 +18,7 @@
 // put in is known by its name in the code (`oldRoot`, `root.form`), so minutes (`${min}m`) are none. An ending that a gap
 // chooses (`${named ? "n" : "l"}`) is one after whatever stands before it. A Vue component's template is read for these
 // too: the values of its bound attributes, its `{{ … }}`, and the letters right after a `{{ root }}`.
-// Tests are read for these two alone, since a trade leaves such a test green while it tries another ending than it means;
+// Tests are read for the endings alone, since a trade leaves such a test green while it tries another ending than it means;
 // there a hole of any name counts (`${dog}l`). The tests that hold both spellings of a trade (HOLDS_BOTH) are not read.
 // The word grammar (`src/forms/word.peggy`, docs/meta/form-tables.md#word-grammar) is read as a grammar: a literal or
 // class of its rules that holds a letter, outside a generated block, is a finding unless its line carries
@@ -225,12 +225,12 @@ function chosenEnding(node: ts.Expression, spellings: ReturnType<typeof endingSp
 
 /**
  * The letters of word endings one source file writes: the regular expressions, in a literal or in the text given to
- * `RegExp`, that list them or end in one, and the template literals that put one right after a root, a stem, a form or a
+ * `RegExp`, that list them or end in one, the text given to `endsWith` that is one, and the template literals that put one right after a root, a stem, a form or a
  * name, or in a test after a hole of any name, or that hold a gap which chooses one.
  */
 export function endingFindings(file: string, source: string, spellings: ReturnType<typeof endingSpellings>): Finding[] {
   const text = codeText(file, source);
-  if (endingList(text, spellings) === undefined && endingAtEnd(text, spellings) === undefined && !/\$\{[^`]*\}[a-z]|\$\{[^`]*\?/.test(text)) return [];
+  if (endingList(text, spellings) === undefined && endingAtEnd(text, spellings) === undefined && !/\.endsWith\(\s*["'`]|\$\{[^`]*\}[a-z]|\$\{[^`]*\?/.test(text)) return [];
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const lines = text.split("\n");
   const out: Finding[] = [];
@@ -246,6 +246,10 @@ export function endingFindings(file: string, source: string, spellings: ReturnTy
     else if (inRegExp && (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node))) check(node, node.text);
     if (ts.isTemplateSpan(node) && (isTest(file) || holdsStem(node.expression))) add(node.literal, openingEnding(node.literal.text, spellings), "written");
     if (ts.isTemplateSpan(node)) add(node.expression, chosenEnding(node.expression, spellings), "written");
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === "endsWith") {
+      const wanted = node.arguments[0];
+      if (wanted && ts.isStringLiteralLike(wanted) && openingEnding(wanted.text, spellings) === wanted.text) add(wanted, wanted.text, "endings");
+    }
     const isRegExp = (ts.isNewExpression(node) || ts.isCallExpression(node)) && ts.isIdentifier(node.expression) && node.expression.text === "RegExp";
     ts.forEachChild(node, (child) => visit(child, inRegExp || isRegExp));
   };
