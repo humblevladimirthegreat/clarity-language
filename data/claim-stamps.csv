@@ -648,8 +648,8 @@ restrictors.md#time-after-restrictor,35c56dbe76ff,agent,2026-12-27,"In a command
 restrictors.md#time-after-restrictor,395c6f3f0bac,agent,2026-12-27,"The time is what the restrictor counts over, so `hual blazur"
 restrictors.md#time-after-restrictor,d9c74ecf6037,agent,2026-12-27,The closed `-l` on `hual` leaves no room for exceptions here
 resume-sense.md#how-english-approximates-r,5dc2e1656a3c,agent,2026-12-27,"The noun roles `/z/`, `/d/` and `/b/` count as one kind, and"
-resume-sense.md#how-english-approximates-r,84939051ec03,agent,2026-12-30,Every other closed root resumes with `-r` like any content r
 resume-sense.md#how-english-approximates-r,a5fd8e3249e7,agent,2026-12-27,"Like every resume on plain `-r`, it takes the most recent wo"
+resume-sense.md#how-english-approximates-r,f8a5c4fa23b0,agent,2026-12-30,Every other closed root resumes with `-r` like any content r
 resume-sense.md#resume-sense,2a7e128c7f11,agent,2026-12-27,Only a content word or a compound takes `-rl` / `-rm`; a nam
 resume-sense.md#resume-sense,754d60656f3d,agent,2026-12-27,"So after a name, a pin on its stem with no earlier word of i"
 resume-sense.md#resume-sense,be1ba25727fa,agent,2026-12-27,"Unless an earlier word with its stem is a name, a pinned res"
@@ -889,7 +889,7 @@ word-endings.md#abstract-m,705153b37e26,agent,2026-12-27,"`oveme`, the face root
 word-endings.md#abstract-m,73e13b9b0614,agent,2026-12-27,A root with no published abstract has no `-m` word at all.
 word-endings.md#greeting,f0e7443cd311,agent,2026-12-25,"Since the greeting doesn't name the other person, it works t"
 word-reach.md#boxes,ec8c84c1d631,agent,2026-12-28,What stops at the braces is the binder inside them: in `zazo
-word-reach.md#earlier-covers-later,10a6d26406fc,agent,2026-12-29,So swapping two such words changes what you say.
+word-reach.md#earlier-covers-later,2dbe7d9e2a21,agent,2026-12-30,So swapping two such words changes what you say.
 word-reach.md#past-the-period,97fe6740585e,agent,2026-12-27,"In `yalazun. zawan vowurol.` *Alazun! You walk.*, the second"
 word-reach.md#reach-sizes,323219f3ed41,agent,2026-12-27,"Here `blarl` points to the next sentence, so the *every* phr"
 word-reach.md#reach-sizes,52bb45a60c06,agent,2026-12-28,"In the same way a `u` list join works on its list, `/w/` on "
