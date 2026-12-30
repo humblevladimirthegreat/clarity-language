@@ -81,7 +81,7 @@ import type { AnaphorBind, LexWord, NpLevel, ParseResult, Unit } from "./types.j
 import type { AsideContext } from "./resolve.js";
 import { enforceAt, enforceMainClause, enforceWordRow } from "./enforce-rows.js";
 import { failureRow } from "./enforce-failure.js";
-import { enforceErrorBound, enforceWord, enforceUnpicked, enforceUnpickedJoinAt, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
+import { enforceErrorBound, enforceHookedRestrictorModifier, enforceWord, enforceUnpicked, enforceUnpickedJoinAt, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
 import { isDirectiveAct, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
 
@@ -193,6 +193,7 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
     // A join-relation is a `/ɡ/` or `/h/` word; on `/w/` it has no reading (join-relations.md#join-relations).
     enforceWordRow("reserved.wJoinRelation", payload, tables);
     enforceUnpicked(payload, tokens, i, tables);
+    enforceHookedRestrictorModifier(payload, tokens, i);
     enforceErrorBound(payload, tokens, i, tables);
   });
   enforceSameRoleEndings(tokens, tables);

@@ -416,20 +416,27 @@ export function hookCompoundGloss(
   }
   const published = tables.published.get(parts.leftRoot);
   if (!published) throw new Error(`hook compound ${parts.stem}: left root ${parts.leftRoot} has no lexicon row`);
-  const bank = parts.leftEnding === ENDING.abstract ? published.posEnglish.abstract : published.posEnglish.concrete;
-  const packed = pos && bank ? bank[pos] : undefined;
-  const leftSense =
-    packed ||
-    (parts.leftEnding === ENDING.abstract
-      ? published.abstract || published.concrete
-      : published.concrete || published.abstract);
-  if (!leftSense) throw new Error(`lexicon row ${parts.leftRoot} has no English`);
+  const abstract = parts.leftEnding === ENDING.abstract;
+  const packed = pos ? published.posEnglish[abstract ? "abstract" : "concrete"][pos] : undefined;
+  const leftSense = packed || (abstract ? published.abstract : published.concrete);
+  if (!leftSense) throw new Error(`lexicon row ${parts.leftRoot} has no ${abstract ? "abstract" : "concrete"} English for hook compound ${parts.stem}`);
   return { concrete: `${leftSense}-${derivedHookGloss(parts.hook)}` };
+}
+
+/**
+ * Whether a hook compound's left word is one the dictionary has (hook-compounds.md#hook-compounds): a listed compound's is,
+ * and on any other the left root needs an abstract sense for `-m`, as `owurom` has none and `vowuromul` is no word.
+ */
+function hasLeftWord(parts: HookCompoundParts, tables: ClassifyTables): boolean {
+  if (parts.leftEnding !== ENDING.abstract || tables.compounds.has(hookCompoundCode(parts))) return true;
+  const row = tables.published.get(parts.leftRoot);
+  return !!row && (!!row.abstract || Object.keys(row.posEnglish.abstract).length > 0);
 }
 
 function classifyHookCompound(word: MorphWord, tables: ClassifyTables): LexWord | undefined {
   const parts = readHookCompound(word, (root) => tables.published.has(root), tables.inventory);
   if (!parts) return undefined;
+  if (!hasLeftWord(parts, tables)) return { ...word, reading: "unknown" };
   const listed = tables.compounds.get(hookCompoundCode(parts));
   const gloss = hookCompoundGloss(parts, word.pos, tables);
   return {
@@ -764,7 +771,7 @@ function hookPrefixOnHookCompound(word: MorphWord, tables: ClassifyTables): Morp
   if (family.kind !== "x" || family.xFamily !== "hookPrefix" || family.reachVowel || family.rightRoots?.length !== 1) return undefined;
   const stem: MorphWord = { ...word, family: { kind: "content", roots: family.rightRoots } };
   const parts = readHookCompound(stem, (root) => tables.published.has(root), tables.inventory);
-  if (!parts) return undefined;
+  if (!parts || !hasLeftWord(parts, tables)) return undefined;
   return { ...word, ending: hookCompoundEnding(parts.hook), family: { ...family, rightRoots: [parts.leftRoot], stemHook: { leftEnding: parts.leftEnding, hook: parts.hook } } };
 }
 

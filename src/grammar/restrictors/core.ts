@@ -393,6 +393,18 @@ export const grammar = {
         "zazozon zalazun zal vowurol veruvol wubam van.",
       ],
     },
+    {
+      // Any `/w/` word but the unpicked `wohevem` before a hooked join on `/h/` (`enforceHookedRestrictorModifier`,
+      // enforce-word.ts), though a degree word grades a plain restrictor there.
+      id: "reserved.joinDetail.hookedRestrictor",
+      shape: "word",
+      rejection: "joinDetail",
+      status: "open",
+      note: "A degree word or an occasion word on a hooked join on `/h/` has no reading; it goes before a plain restrictor (`welazem hual`).",
+      site: "list-structure.md#respectively",
+      accept: ["zazozon vowurol wohevem hexam blohahal.", "zazozon vowurol welazem hual."],
+      reject: ["zazozon vowurol welazem hexam blohahal.", "zazozon vowurol wruwul hexual blohahal.", "zazozon vowurol wal hexual blohahal."],
+    },
   ],
   prose: {
     judged: ["restrictors.md"],

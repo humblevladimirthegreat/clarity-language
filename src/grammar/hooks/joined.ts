@@ -75,6 +75,36 @@ export const grammar = {
       reject: ["zazozon vabamuel.", "zazozon vabaluel."],
     },
     {
+      // A five-letter root with no abstract sense has no word on `-m` to fuse a hook onto (`hasLeftWord`, classify.ts). The
+      // letters cannot tell it from a root the dictionary does not list, so the note holds for both.
+      id: "reserved.hookCompound.noAbstractSense",
+      feature: "a five-letter root with no abstract sense + -m + an extra-noun hook",
+      status: "open",
+      note: "The left word of a hook compound is one the dictionary has, and it has no word on `-m` for this root.",
+      site: "hook-compounds.md#hook-compounds",
+      cite: [
+        { anchor: "hook-compounds.md#hook-compounds", quote: "The left word is the citation, with no role letter, because the same stem can take `/z/` or `/ɡ/` as well as `/v/`." },
+      ],
+      advice: "Fuse the hook onto the root's `-l` word (`vowurolul`).",
+      wordShape: {
+        parts: [
+          { optional: { name: "PoS", set: "form.roleLetter" } },
+          { name: "V", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] },
+          { name: "onset", set: "form.letter", notJobs: ["openVowel", "frontVowel", "backVowel", "closeVowel", "dentalFricative", "postalveolarFricative"] },
+          { name: "V", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] },
+          { name: "onset", set: "form.letter", notJobs: ["openVowel", "frontVowel", "backVowel", "closeVowel", "dentalFricative", "postalveolarFricative"] },
+          { name: "V", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["abstract"] },
+          { name: "HOOK", set: "parser.EXTRA_NOUN_HOOKS" },
+          { optional: { name: "plural", set: "form.pluralMark" } },
+        ],
+      },
+      wordShapeMiss: true,
+      noWord: true,
+      accept: [{ text: "zazozon dezahol vowurolul.", teach: true }],
+      reject: ["zazozon dezahol vowuromul.", "owuromul."],
+    },
+    {
       id: "reserved.hookPrefix.noHookVowels",
       feature: "a vowel pair that is no hook before x or mx",
       status: "open",
@@ -741,7 +771,7 @@ export const grammar = {
     { cite: { anchor: "hook-compounds.md#hook-compounds", quote: "The left word is the citation, with no role letter, because the same stem can take `/z/` or `/ɡ/` as well as `/v/`." }, works: "zazozon dezahol vowurol….", fill: [{ group: "gridHook" }] },
     { cite: { anchor: "hook-compounds.md#hook-compounds", quote: "The left word is the citation, with no role letter, because the same stem can take `/z/` or `/ɡ/` as well as `/v/`." }, works: "zowurol… vezuvel.", fill: [{ group: "gridHook" }] },
     { cite: { anchor: "hook-compounds.md#hook-compounds", quote: "The left word is the citation, with no role letter, because the same stem can take `/z/` or `/ɡ/` as well as `/v/`." }, works: "zazozon gowurol….", fill: [{ group: "gridHook" }] },
-    { cite: { anchor: "hook-compounds.md#hook-compounds", quote: "The left word is the citation, with no role letter, because the same stem can take `/z/` or `/ɡ/` as well as `/v/`." }, refused: "zazozon dezahol vowurom….", by: "notInDictionary", fill: [{ group: "gridHook" }], pending: "The dictionary has no `owurom`, since *walk* has no abstract, but the parser fuses a hook onto it (`vowuromul`)." },
+    { cite: { anchor: "hook-compounds.md#hook-compounds", quote: "The left word is the citation, with no role letter, because the same stem can take `/z/` or `/ɡ/` as well as `/v/`." }, refused: "zazozon dezahol vowurom….", by: "notInDictionary", fill: [{ group: "gridHook" }] },
     { cite: { anchor: "hook-compounds.md#hook-compounds", quote: "The left word is the citation, with no role letter, because the same stem can take `/z/` or `/ɡ/` as well as `/v/`." }, refused: "zvowurol… vezuvel.", by: "noWord", fill: [{ group: "gridHook" }] },
     { cite: { anchor: "hook-compounds.md#hook-compounds", quote: "The left word is the citation, with no role letter, because the same stem can take `/z/` or `/ɡ/` as well as `/v/`." }, refused: "zazozon gvowurol….", by: "noWord", fill: [{ group: "gridHook" }] },
     { cite: { anchor: "hook-compounds.md#hook-compounds", quote: "The left word is the citation, with no role letter, because the same stem can take `/z/` or `/ɡ/` as well as `/v/`." }, refused: "zazozon dezahol vvowurol….", by: "noWord", fill: [{ group: "gridHook" }] },
