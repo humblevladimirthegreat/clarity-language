@@ -47,6 +47,7 @@ import {
   JoinB,
   JoinD,
   JoinG,
+  HostedJoinG,
   JoinH,
   JoinTh,
   JoinV,
@@ -159,7 +160,7 @@ function barTypeAt(tokens: IToken[], at: number, inventory: FormInventory): Toke
     // An item hook (`em bamun`) rides on the item before it.
     if (tok.tokenType === B && tokens[before - 1] && tokenIs(tokens[before - 1]!, Hook)) before -= 1;
     else if (isStanceWord(tok)) afterBar = true;
-    else if (!tokenIs(tok, W, G, HostedB, HostedOdo)) break;
+    else if (!tokenIs(tok, W, G, HostedB, HostedJoinG, HostedOdo)) break;
   }
   const prev = tokens[before];
   const level = prev && NP_SLOTS.find((slot) => tokenIs(prev, NP_JOIN[slot], ...Object.values(NP_HEAD[slot])));
@@ -180,7 +181,7 @@ function barTypeAt(tokens: IToken[], at: number, inventory: FormInventory): Toke
     }
     const payload = tok.payload as LexWord | undefined;
     const number = payload?.family?.kind === "number";
-    const landmarkAdj = bound && tokenIs(tok, GPlain);
+    const landmarkAdj = bound && tokenIs(tok, GPlain, HostedJoinG);
     if (!(isStanceWord(tok) || tokenIs(tok, W, B, HostedB, HostedTag, JoinB, GOnItem, Odo, HostedOdo, LateOdo, Amount) || (tokenIs(tok, G) && number) || landmarkAdj)) return undefined;
     if (tokenIs(tok, HostedB)) bound = true;
   }
@@ -304,15 +305,24 @@ function taggedLandmarkEnd(tokens: IToken[], at: number): number {
   const joined = tokens[at]!.tokenType === HostedBJoinedTagged;
   let next = joined ? skipHostedItems(tokens, at + 1) + 1 : at + 1;
   if (tokens[next]?.tokenType === Amount) next += 1;
-  for (let adj = skipW(tokens, next); tokens[adj] && tokenIs(tokens[adj]!, GPlain); adj = skipW(tokens, next)) next = skipHosted(tokens, adj + 1);
-  return next;
+  return skipLandmarkAdjs(tokens, next);
+}
+
+/** Past the plain adjectives on a landmark, each with its hosted `/b/`, and the joins that close them ({@link HostedJoinG}), from `next`. */
+function skipLandmarkAdjs(tokens: IToken[], next: number): number {
+  for (;;) {
+    const adj = skipW(tokens, next);
+    if (tokens[adj] && tokenIs(tokens[adj]!, GPlain)) next = skipHosted(tokens, adj + 1);
+    else if (tokens[next]?.tokenType === HostedJoinG) next += 1;
+    else return next;
+  }
 }
 
 /** The landmark a tag later on names ({@link namedLandmark}), by whether a list fills its slot. */
 function taggedLandmarkTypeAt(tokens: IToken[], at: number): TokenType | undefined {
   const token = tokens[at]!;
   if (!tokenIs(token, HostedB)) return undefined;
-  for (let tag = at + 1; tokens[tag] && tokenIs(tokens[tag]!, HostedB, HostedTag, Amount, JoinB, B, WritingSpanB, G, W); tag += 1) {
+  for (let tag = at + 1; tokens[tag] && tokenIs(tokens[tag]!, HostedB, HostedTag, Amount, JoinB, B, WritingSpanB, G, HostedJoinG, W); tag += 1) {
     if (tokens[tag]!.tokenType === HostedTag && namedLandmark(tokens.slice(0, tag)) === at) return token.tokenType === HostedBJoined ? HostedBJoinedTagged : HostedBTagged;
   }
   return undefined;
@@ -349,9 +359,9 @@ function isLandmarkTag(token: IToken): boolean {
 }
 
 /**
- * The landmark whose phrase ends right before a tag, or -1: the outermost one, with its amount and its plain adjectives,
- * as a tag after a noun and its adjectives names that noun, not a landmark in them (`hewem blodozel gorel blogozel bwol`: the
- * dog). None in a `/b/` phrase or a hook's landmark, whose own tag it is (`al blohahal gorel blodozel bwal`: the house),
+ * The landmark whose phrase ends right before a tag, or -1: the outermost one, with its amount, its plain adjectives and
+ * the joins that close them, as a tag after a noun and its adjectives names that noun, not a landmark in them
+ * (`hewem blodozel gorel blogozel bwol`: the dog). None in a `/b/` phrase or a hook's landmark, whose own tag it is (`al blohahal gorel blodozel bwal`: the house),
  * nor after a verb's or a hooked join's `bl-` word, nor inside a hosted list, where a tag names an item.
  */
 function namedLandmark(before: IToken[]): number {
@@ -359,7 +369,8 @@ function namedLandmark(before: IToken[]): number {
   let landmark = -1;
   let described = false;
   for (let i = before.length - 1; before[i]; ) {
-    let slot = before[i]!.tokenType === Amount ? i - 1 : i;
+    while (before[i]?.tokenType === HostedJoinG) i -= 1;
+    let slot = before[i]?.tokenType === Amount ? i - 1 : i;
     if (before[slot]?.tokenType === JoinB) slot = hostedListStart(before, slot - 1);
     const hosted = !!before[slot] && tokenIs(before[slot]!, HostedB);
     const host = before[hosted ? slot - 1 : i];
@@ -371,6 +382,19 @@ function namedLandmark(before: IToken[]): number {
     i = skipWPairsBack(before, (hosted ? slot - 1 : i) - 1);
   }
   return landmark;
+}
+
+/**
+ * Whether a `/ɡ/` join closes the adjectives of the landmark before it into one list ({@link HostedJoinG}), as it does after
+ * a hook: the lone landmark of an `/h/` or `/th/` word, with at least one adjective. A `/ɡ/` relation word stands in a row
+ * of adjectives itself, which the join closes, and a list, a number or a join word there takes no list of adjectives.
+ */
+function closesLandmarkAdjs(token: IToken, before: IToken[]): boolean {
+  if (token.tokenType !== JoinG) return false;
+  const at = namedLandmark(before);
+  const landmark = before[at];
+  if (landmark?.tokenType !== HostedBNoun || (landmark.payload as LexWord | undefined)?.family.kind === "joinMarker") return false;
+  return tokenIs(before[at - 1]!, H, HScale, HZone) && before.slice(at + 1).some((word) => tokenIs(word, GPlain));
 }
 
 /** The index of the last token at or before `i` that no `/w/` run holds, an as-of or likeness word's `/b/` with it (the reverse of {@link skipW}). */
@@ -424,7 +448,7 @@ function skipW(tokens: IToken[], next: number): number {
 
 /**
  * An `/h/` or `/th/` word by its run ({@link HList}): the adverbs after it, each with its hosted `/b/`, the plain
- * adjectives that describe that `/b/`, and the `/w/` words before it, up to the first word that is none of these. An
+ * adjectives that describe that `/b/` with their joins, and the `/w/` words before it, up to the first word that is none of these. An
  * `/h/` join there closes the run as a list.
  */
 function hListTypeAt(tokens: IToken[], at: number): TokenType | undefined {
@@ -435,9 +459,7 @@ function hListTypeAt(tokens: IToken[], at: number): TokenType | undefined {
     // A noun `/b/` or a list takes the plain adjectives after it, each with its own hosted `/b/` (longer-chains.md#complex-chaining).
     const landmark = !!tokens[next + 1] && tokenIs(tokens[next + 1]!, HostedBNoun, HostedBJoined);
     next = skipHosted(tokens, next + 1);
-    if (landmark) {
-      for (let adj = skipW(tokens, next); tokens[adj] && tokenIs(tokens[adj]!, GPlain); adj = skipW(tokens, next)) next = skipHosted(tokens, adj + 1);
-    }
+    if (landmark) next = skipLandmarkAdjs(tokens, next);
     const head = skipW(tokens, next);
     if (tokens[head] && (tokens[head]!.tokenType === HPlain || tokens[head]!.tokenType === HTh)) {
       next = head;
@@ -464,7 +486,7 @@ function gListTypeAt(tokens: IToken[], at: number): TokenType | undefined {
       next = head;
       continue;
     }
-    if (tokens[head]?.tokenType !== JoinG) return GAdj;
+    if (!tokens[head] || !tokenIs(tokens[head]!, JoinG, HostedJoinG)) return GAdj;
     return head > next && tokenIs(tokens[head - 1]!, WPairing) ? GInRespList : GInList;
   }
 }
@@ -685,6 +707,7 @@ function hostedType(token: IToken, before: IToken[], after: IToken[], inventory:
   if (tokenIs(token, G) && isItemAdj(token) && hostedListStart(before, before.length - 1) >= 0 && hostedListCloses(after, 0)) return GOnItem;
   if (isItemTag(token) && !isItemTag(host) && hostedListStart(before, before.length - 1) >= 0) return HostedTag;
   if (isLandmarkTag(token) && namedLandmark(before) >= 0) return HostedTag;
+  if (closesLandmarkAdjs(token, before)) return HostedJoinG;
   // The word after an item's adjective is the list's next item, or a number that nothing here counts.
   if (host.tokenType === GOnItem || (tokenIs(host, GPlain) && isHookListItem(token, before, after))) return undefined;
   if (isStanceWord(token) && isZoneHook(host)) return HZone;
@@ -721,7 +744,7 @@ function hostedType(token: IToken, before: IToken[], after: IToken[], inventory:
  */
 const VP_ITEM_MATERIAL = [
   D, B, WritingSpanD, WritingSpanB, TagD, TagB, HostedTag, JoinD, JoinB, ItemHook, HookHosting, Bar, HScale, BScale, Factor,
-  H, JoinH, HostedB, Amount, G, W,
+  H, JoinH, HostedB, Amount, G, HostedJoinG, W,
 ];
 
 /**

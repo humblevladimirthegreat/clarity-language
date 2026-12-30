@@ -362,6 +362,11 @@ export type Hosted = {
   /** Plain adjectives after the hosted pair describe the landmark, not the host's noun; after a list's join, each of its items. */
   adjs?: AdjectivePackage[];
   /**
+   * Present when a `/ɡ/` join closes the adjectives on the lone landmark of an `/h/` or `/th/` word (`hewem blodozel gelazem gamahum gal`):
+   * order and fences, as on a noun package; `adjs` holds them flat (longer-chains.md#complex-chaining).
+   */
+  adjCoord?: AdjectiveCoord;
+  /**
    * A plain tag **-l** after the landmark and its adjectives (`gorel blohahal bwol`): it names the landmark, or, with a
    * `boundJoin`, the whole group (tag-pronouns.md#naming-with-a-tag). A tag on one item of the list is that item's.
    */

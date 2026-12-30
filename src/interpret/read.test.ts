@@ -376,6 +376,29 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     }
   });
 
+  it("a join after a landmark's adjectives makes them one detail of the landmark's term, as after a hook (longer-chains.md#complex-chaining)", () => {
+    const adjectives = (text: string) => {
+      const { claim, frames } = readText(text, tables)[0]!;
+      const landmark = [...claim.details, ...frames].find((d) => d.hosted)?.hosted;
+      assert.ok(landmark?.kind === "thing", text);
+      return (landmark.details ?? []).map((d) => [d.key, d.hosted?.kind === "list" ? [d.hosted.join?.raw, d.hosted.members.length] : undefined]);
+    };
+    for (const text of ["zazozon vowurol al blodozel gelazem gamahum gal.", "zazozon vowurol hewem blodozel gelazem gamahum gal.", "zazozon vowurol thahum blodozel gelazem gamahum gal bwol."]) {
+      assert.deepEqual(adjectives(text), [["unit:adjectiveCoord", ["gal", 2]]], text);
+    }
+  });
+
+  it("a hook after such a tag is a detail of the landmark's term, a list's shared one (extra-noun-hooks.md)", () => {
+    const keys = (details: Detail[] | undefined) => (details ?? []).map((d) => d.key);
+    for (const text of ["zazozon vowurol hewem blodozel bwol al blohahal bwal.", "zazozon vowurol thahum blodozel gelazem bwol al blohahal.", "zazozon vowurol hedam blodozel blogozel bal bwol al blohahal."]) {
+      const { claim, frames } = readText(text, tables)[0]!;
+      const landmark = [...claim.details, ...frames].find((d) => d.hosted)?.hosted;
+      const own = landmark?.kind === "list" ? landmark.sharedDetails : landmark?.kind === "thing" ? landmark.details : undefined;
+      assert.ok(keys(own).includes("hookJob:extraNoun"), text);
+      assert.ok(!keys(claim.details).includes("hookJob:extraNoun"), text);
+    }
+  });
+
   it("a measure phrase brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
     const [measure] = placedAll("z-cost | [b-percentage-point | g-two] | v-rise");
     assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.words[0]?.pos}`), [`slot:newMember ${ROLE.subject}`]);

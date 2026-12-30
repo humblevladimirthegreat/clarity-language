@@ -105,12 +105,12 @@ function hUnit(cur: Cursor, unit: HUnit): GlossNode | undefined {
  * stand in the list's own bracket, as a role's do. A tag after a lone landmark stands in that landmark's bracket, and one
  * after a list beside the list it names, a hook pair after it with it: `[[bl-dog | bl-cat | b-and] | b-tag.O]`.
  */
-function hostedSlot(cur: Cursor, { bound, boundJoin: join, amount, grounds, adjs = [], tag }: Hosted): GlossNode | undefined {
+function hostedSlot(cur: Cursor, { bound, boundJoin: join, amount, grounds, adjs = [], adjCoord, tag }: Hosted): GlossNode | undefined {
   const item = (word: LexWord, own: AdjectivePackage[] = [], tag?: LexWord) =>
     group([cur.take(word), ...own.map((adj) => adjectivePackage(cur, adj)), cur.take(tag)]);
   const closing = join ? join.join : bound;
   const items = join ? [item(bound, join.firstAdjs, join.firstTag), ...join.members.map((m) => item(m.word, m.adjs, m.tag)), cur.take(join.join)] : [cur.take(bound)];
-  const described = [cur.take(amount), ...adjs.map((adj) => adjectivePackage(cur, adj))];
+  const described = [cur.take(amount), ...(adjCoord ? adjectiveCoordNodes(cur, adjCoord) : adjs.map((adj) => adjectivePackage(cur, adj)))];
   if (tag) return join ? group([group([...items, ...described]), cur.take(tag), cur.pairOn(closing)]) : group([...items, ...described, cur.take(tag), cur.pairOn(closing)]);
   const shared = [...described, cur.pairOn(closing)];
   const ground = cur.take(grounds);

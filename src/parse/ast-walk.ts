@@ -337,7 +337,8 @@ function visitHosted(hosted: Hosted | undefined, v: Visitor): void {
   if (hosted.boundJoin) v.word?.(hosted.boundJoin.join, "boundJoinClose");
   if (hosted.amount) v.word?.(hosted.amount, "boundAmount");
   if (hosted.grounds) v.word?.(hosted.grounds, "boundGrounds");
-  for (const adj of hosted.adjs ?? []) visitAdjectivePackage(adj, v);
+  if (hosted.adjCoord) visitAdjectiveCoord(hosted.adjCoord, v);
+  else for (const adj of hosted.adjs ?? []) visitAdjectivePackage(adj, v);
   if (hosted.tag) v.word?.(hosted.tag, taggedGroup(hosted) ? "groupTag" : "tag");
 }
 

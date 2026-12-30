@@ -10,6 +10,7 @@ import {
   HostedBShared,
   HostedBTagged,
   HostedBJoinedTagged,
+  HostedJoinG,
   HostedTag,
   HostedOdo,
   LateOdo,
@@ -99,6 +100,11 @@ export function defineModifierRules(p: GrammarParser): void {
   p.adjectiveJoinCloseRespectively = p.RULE("adjectiveJoinCloseRespectively", () => {
     p.CONSUME(WLeaf.Pairing.JoinG, { LABEL: "W" });
     p.CONSUME(JoinG);
+  });
+
+  /** The join of a landmark's adjectives ({@link landmarkAdjs}). */
+  p.adjectiveJoinCloseHosted = p.RULE("adjectiveJoinCloseHosted", () => {
+    p.CONSUME(HostedJoinG, { LABEL: "JoinG" });
   });
 
   p.adverbCoord = p.RULE("adverbCoord", () => {
@@ -279,7 +285,7 @@ function hUnitRuleOf(p: GrammarParser, name: string, variant: "any" | "open" | "
         ALT: () => {
           p.consume(1, HTh, { LABEL: "H" });
           p.option(1, () => {
-            landmarkHosted(p, 10, "closed", true);
+            landmarkHosted(p, 10, "closed", { joins: true, grounds: true });
           });
         },
       });
@@ -287,7 +293,7 @@ function hUnitRuleOf(p: GrammarParser, name: string, variant: "any" | "open" | "
         ALT: () => {
           p.consume(5, HPlain, { LABEL: "H" });
           p.option(5, () => {
-            landmarkHosted(p, 30, "closed");
+            landmarkHosted(p, 30, "closed", { joins: true });
           });
         },
       });
@@ -296,7 +302,7 @@ function hUnitRuleOf(p: GrammarParser, name: string, variant: "any" | "open" | "
       alts.push({
         ALT: () => {
           p.consume(6, H, { LABEL: "H" });
-          landmarkHosted(p, 60, "open");
+          landmarkHosted(p, 60, "open", { joins: true });
         },
       });
     }
@@ -311,7 +317,7 @@ function barRule(p: GrammarParser, name: string, bar: TokenType) {
       p.CONSUME(WBefore.Bar, { LABEL: "W" });
     });
     p.CONSUME(bar, { LABEL: "H" });
-    p.OPTION(() => landmarkHosted(p, 10, "any"));
+    p.OPTION(() => landmarkHosted(p, 10, "any", { joins: true }));
   });
 }
 
@@ -333,9 +339,10 @@ export function closedTail(p: GrammarParser, k: number): void {
  * A host's `/b/`: an `open` one is a noun with no join, or a list whose join shares an adjective ({@link HostedBShared}),
  * which the plain adjectives after it describe (so a plain adjective after the host would be one more of them); a
  * `closed` one is a list whose join shares none, a number, or a landmark that a tag names ({@link taggedHosted}). With `grounds`
- * (a `/th/` host), `barl` may follow a number: a channel's offset, then the grounds (evidentiality.md#evidence-clause).
+ * (a `/th/` host), `barl` may follow a number: a channel's offset, then the grounds (evidentiality.md#evidence-clause). With
+ * `joins` (an `/h/` or `/th/` host), `/ɡ/` joins may close the landmark's adjectives ({@link landmarkAdjs}).
  */
-export function landmarkHosted(p: GrammarParser, k: number, shape: "open" | "closed" | "any", grounds = false): void {
+export function landmarkHosted(p: GrammarParser, k: number, shape: "open" | "closed" | "any", { joins = false, grounds = false }: { joins?: boolean; grounds?: boolean } = {}): void {
   const open = () => {
     p.or(k + 1, [
       {
@@ -352,14 +359,14 @@ export function landmarkHosted(p: GrammarParser, k: number, shape: "open" | "clo
         },
       },
     ]);
-    trailingAdjs(p, k + 1);
+    landmarkAdjs(p, k + 1, joins);
   };
   if (shape === "open") {
     open();
     return;
   }
   const alts = [
-    ...taggedHosted(p, k + 10),
+    ...taggedHosted(p, k + 10, joins),
     {
       ALT: () => {
         joinedHosted(p, k + 3);
@@ -381,13 +388,13 @@ export function landmarkHosted(p: GrammarParser, k: number, shape: "open" | "clo
  * A hosted `/b/` that a tag names, past its amount and its adjectives (tag-pronouns.md#naming-with-a-tag): a lone landmark
  * ({@link HostedBTagged}), or a list whose group the tag after its join names. It is closed: the tag ends the landmark's phrase.
  */
-export function taggedHosted(p: GrammarParser, k: number): { ALT: () => void }[] {
+export function taggedHosted(p: GrammarParser, k: number, joins = false): { ALT: () => void }[] {
   return [
     {
       ALT: () => {
         p.consume(k, HostedBTagged, { LABEL: "B" });
         closedTail(p, k);
-        trailingAdjs(p, k + 1);
+        landmarkAdjs(p, k + 1, joins);
         p.consume(k + 1, HostedTag, { LABEL: "tag" });
       },
     },
@@ -418,6 +425,20 @@ export function trailingAdjs(p: GrammarParser, k: number): void {
   p.option(k + 1, () => p.subrule(k, p.trailingAdjRun, { LABEL: "adjectivePackage" }));
 }
 
+/**
+ * The adjectives on a landmark, and with `joins` each `/ɡ/` join that closes them ({@link HostedJoinG}) with the adjectives after
+ * it, as they stand after a noun (longer-chains.md#complex-chaining): `hewem blodozel gelazem gamahum gal`. The join's token type
+ * is not that of a `/ɡ/` list after the unit, so the two never compete.
+ */
+function landmarkAdjs(p: GrammarParser, k: number, joins: boolean): void {
+  trailingAdjs(p, k);
+  if (!joins) return;
+  p.many(k, () => {
+    p.subrule(k, p.adjectiveJoinCloseHosted, { LABEL: "adjectiveJoinClose" });
+    trailingAdjs(p, k + 1);
+  });
+}
+
 function hookUnitRule(p: GrammarParser, name: string, shape: "plain" | "open" | "closed") {
   return p.RULE(name, () => {
     p.MANY(() => {
@@ -443,15 +464,15 @@ function zoneRule(p: GrammarParser, name: string, shape: "any" | "open" | "close
   });
 }
 
-/** A host's `/b/` (see {@link landmarkHosted}), or a stand-in it hosts (closed); optional unless `open`. */
+/** An `/h/` or `/th/` host's `/b/` (see {@link landmarkHosted}), or a stand-in it hosts (closed); optional unless `open`. */
 export function hostedOrStandIn(p: GrammarParser, shape: "any" | "open" | "closed", grounds: boolean): void {
   if (shape === "open") {
-    landmarkHosted(p, 10, "open");
+    landmarkHosted(p, 10, "open", { joins: true });
     return;
   }
   p.OPTION(() => {
     p.OR([
-      { ALT: () => landmarkHosted(p, 20, shape, grounds) },
+      { ALT: () => landmarkHosted(p, 20, shape, { joins: true, grounds }) },
       { ALT: () => p.CONSUME(HostedOdo, { LABEL: "Odo" }) },
     ]);
   });

@@ -634,6 +634,8 @@ describe("invalid forms", () => {
       ["zohel gorel blwel bwol vowurol.", "tagPronoun", "blwel bwol"],
       ["zohel gorel blohahal bwolx vowurol.", "tagPlural", "blohahal bwolx"],
       ["zohel gedam blodozel blogozel bal bwolx vowurol.", "tagPlural", "bal bwolx"],
+      ["zazozon vowurol hewem blodozel gelazem gal bwolx.", "tagPlural", "blodozel bwolx"],
+      ["zazozon vowurol hewem blodozel gelazem gamahum wazem gal.", "joinDetail", "wazem gal"],
       ["zazozon gwezeduyol balazun.", "missingLandmark", "gwezeduyol balazun"],
       ["zazozon vowurol veruvol thomam val.", "verbJoinApart", "thomam"],
       ["zazozon vowurol hadurom val.", "verbJoinApart", "hadurom"],

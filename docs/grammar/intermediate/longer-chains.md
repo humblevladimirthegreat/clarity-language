@@ -87,6 +87,8 @@ For a `/th/` host, take `thezem`, which with a `bl-`{data-form=form.roleLetter.e
 >
 > "Azozon walks despite a big thunderstorm."
 
+After an `/h/` or `/th/` host, a `/ɡ/` [join word](/joins#right-close) right after the extra noun's adjectives closes them into one list about that noun: `hewem blodozel gelazem gadamul gul` is *like a dog that is neither big nor tired*.
+
 A label or a rank on the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun goes in the same spot. *During 1962* with the noun *year* kept puts the year's label after `blovuvam`, and a month takes its rank after `blamalom`:
 
 > `zazozon vowurol herom blovuvam g_1962.`

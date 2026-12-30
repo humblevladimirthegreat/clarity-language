@@ -215,7 +215,7 @@ function traceRuleOf(name: string): string {
   if (/^verbJoinClose(EndClosed|More)$/.test(name)) return "verbJoinClose";
   if (/^gSingle(Open|Closed)$/.test(name) || /^adjectiveCoordPart(Plain|Lead|Join)$/.test(name)) return "adjectiveCoordPart";
   if (/^adjectiveCoord(Plain|Join)?Lead$/.test(name)) return "adjectiveCoord";
-  if (name === "adjectiveJoinCloseRespectively") return "adjectiveJoinClose";
+  if (/^adjectiveJoinClose(Respectively|Hosted)$/.test(name)) return "adjectiveJoinClose";
   if (/^asOfWPair[A-Z]/.test(name)) return "asOfWPair";
   if (/^likenessWPair[A-Z]/.test(name)) return "likenessWPair";
   if (/^((adjectivePackage|gLone|gShared)(Open|Closed)|gListItem|gRespItem|gOnItem|glPackage(Z|D|B|Turn|Citation))$/.test(name)) return "adjectivePackage";
@@ -249,14 +249,17 @@ const GL_PACKAGE = /^glPackage(Z|D|B|Turn|Citation)$/;
 /** Child keys of a noun list's part that are one lesson at every slot (`npCoordPart.itemHook`). */
 const SLOTLESS_PART_KEYS = new Set(["itemHook", "itemHookBound", "groupTag"]);
 
-/** The rules of a word that hosts a `/b/`. A tag on its landmark is one lesson with a tag on a phrase or a list of any slot. */
+/**
+ * The rules of a word that hosts a `/b/`. A tag on its landmark is one lesson with a tag on a phrase or a list of any slot, and
+ * the join of its landmark's adjectives with that of any adjectives.
+ */
 const HOST_RULES = new Set(["hUnitRule", "adjectivePackage"]);
-const HOST_TAG_RULES: Record<string, string> = { tag: "npPackage", groupTag: "npCoordPart" };
+const HOST_KEY_RULES: Record<string, string> = { tag: "npPackage", groupTag: "npCoordPart", adjectiveJoinClose: "adjectiveCoordPart" };
 
 /** The registry id of a CST child key under a rule. */
 function traceId(rule: string, key: string): string {
   const name = traceRule(rule);
-  if (HOST_RULES.has(name) && Object.hasOwn(HOST_TAG_RULES, key)) return `sentence.${HOST_TAG_RULES[key]}.${key}`;
+  if (HOST_RULES.has(name) && Object.hasOwn(HOST_KEY_RULES, key)) return `sentence.${HOST_KEY_RULES[key]}.${key}`;
   return `sentence.${/^(subject|object|extraNoun)CoordPart$/.test(name) && SLOTLESS_PART_KEYS.has(key) ? "npCoordPart" : name}.${key}`;
 }
 
@@ -430,6 +433,12 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, sites: TraceS
       }
     } else if (key === "standaloneJoin" && elements.every((element) => isCstNode(element) && closes.has(element))) {
       out.add(traceId(rule, "adjectiveJoinClose"));
+    } else if (key === "adjectiveJoinClose" && HOST_RULES.has(traceRule(rule))) {
+      // On **-r** the join of a landmark's adjectives is a standalone one, as after a noun ({@link closingGJoins}).
+      for (const element of elements) {
+        const join = isCstNode(element) ? tokenWord(element.children["JoinG"]?.[0]) : undefined;
+        out.add(join?.ending === ENDING.resume ? "sentence.adjectiveCoordPart.standaloneJoin" : traceId(rule, key));
+      }
     } else if (key === "turnWord") {
       for (const element of elements) out.add(traceId(rule, isCstNode(element) ? nodeRule(element) : key));
     } else if (!(key === "G" && GL_PACKAGE.test(rule))) out.add(traceId(rule, key));

@@ -142,6 +142,7 @@ export class AgebenSentenceParser extends CstParser {
   public gSingleClosed!: ParserRule;
   public adjectiveJoinClose!: ParserRule;
   public adjectiveJoinCloseRespectively!: ParserRule;
+  public adjectiveJoinCloseHosted!: ParserRule;
   public adverbCoord!: ParserRule;
   public adverbCoordPart!: ParserRule;
   public hSingle!: ParserRule;

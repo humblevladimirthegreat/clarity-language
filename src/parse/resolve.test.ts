@@ -340,6 +340,7 @@ describe("resolve — tag pronouns (tag-pronouns.md#naming-with-a-tag)", () => {
       ["zazozon vowurol hewem blodozel gorel blogozel bwol. zwor gelazem.", ["bwol→blodozel", "zwor→blodozel"]],
       ["zohel gedam blodozel bwel blogozel bal bwol vowurol. zwor gelazem. zwer gelazem.", ["bwel→blodozel", "bwol→bal", "zwor→bal", "zwer→blodozel"]],
       ["zohel gorel blual gogozel bwol vowurol.", ["bwol→blual"]],
+      ["zazozon vowurol hewem blodozel gelazem gamahum gal bwol. zwor gelazem.", ["bwol→blodozel", "zwor→blodozel"]],
       // A recall right after a landmark is the clause's own word.
       ["zahelan zwal vowurol. zohel gorel blohahal bwar vowurol.", ["zwal→zahelan", "bwar→zahelan"]],
       ["zahelan vowurol beyel bwon. zohel gorel blohahal bwon vowurol.", ["bwon→beyel", "bwon→beyel"]],

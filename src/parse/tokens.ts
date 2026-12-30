@@ -51,6 +51,11 @@ export const JoinD = wordToken("JoinD");
 export const JoinB = wordToken("JoinB");
 /** A `/ɡ/` join word, which closes a list of adjectives. */
 export const JoinG = wordToken("JoinG");
+/**
+ * A `/ɡ/` join word that closes the adjectives on the lone landmark of an `/h/` or `/th/` word (`hewem blodozel gelazem gamahum gal`,
+ * longer-chains.md#complex-chaining). Set by `markContext`. After a `/ɡ/` relation word the join closes that word's own row, so it stays a {@link JoinG}.
+ */
+export const HostedJoinG = wordToken("HostedJoinG");
 /** A `/w/` join word. */
 export const JoinW = wordToken("JoinW");
 /** An `/h/` or `/th/` join word. Only a stance `/th/` join stands alone (`thul`); a bare `/h/` join only closes a list. */
@@ -384,6 +389,7 @@ export const allTokens = [
   JoinD,
   JoinB,
   JoinG,
+  HostedJoinG,
   JoinW,
   JoinH,
   JoinHPlain,

@@ -71,6 +71,10 @@ describe("what a hook describes", () => {
       ["zodozel zogozel zal gewem blebezel bledavol bal om blahelan vowurol.", "om list bal"],
       ["zazozon vowurol hewem blalazun blodozel bal gelazem om blahelan.", "om list bal"],
       ["zazozon gewem blual godozel om blahelan.", "om list blual"],
+      // A tag closes the landmark's adjectives, so a list one of them hosts ends before it.
+      ["zazozon vowurol hewem blalazun gewem blebezel bledavol bal om blahelan.", "om list bal"],
+      ["zazozon vowurol hewem blalazun gewem blebezel bledavol bal bwol om blahelan.", "om noun blalazun"],
+      ["zazozon vowurol hewem blalazun gewem blebezel bledavol bal gal om blahelan.", "om noun blalazun"],
     ]);
   });
 
@@ -82,6 +86,17 @@ describe("what a hook describes", () => {
       ["zodozel zogozel zal el blohahal vowurol.", "el list zal"],
       ["zodozel zogozel zal gelazem el blohahal vowurol.", "el -"],
       ["zazozon vowurol el blodozel blogozel bal el blohahal.", "el -", "el list bal"],
+      // A tag stands for the landmark or the list it names, which a hook right after the tag describes (tag-pronouns.md#naming-with-a-tag).
+      ["zazozon vowurol al blodozel bwal el blohahal.", "al -", "el noun blodozel"],
+      ["zazozon vowurol hewem blodozel bwol al blohahal bwal.", "al noun blodozel"],
+      ["zazozon vowurol thahum blodozel gelazem bwol al blohahal.", "al noun blodozel"],
+      ["zodozel gorel blohahal bwol al blezahol bwel vowurol.", "al noun blohahal"],
+      ["zazozon vowurol hewem blodozel gelazem gal bwol al blohahal.", "al noun blodozel"],
+      ["zazozon vowurol hewem blodozel gelazem gal al blohahal.", "al -"],
+      ["zodozel zogozel zol hewem blazozon bwol al blohahal vowurol.", "al noun blazozon"],
+      ["zazozon vowurol hedam blodozel blogozel bal bwol el blohahal.", "el list bal"],
+      ["zodozel gedam blodozel blogozel bal bwol el blohahal vowurol.", "el list bal"],
+      ["zazozon vowurol bodozel gorel blogozel bwol al blohahal.", "al noun bodozel"],
       ["zazozon vowurol vayebel val dodozel dogozel dal el blohahal.", "el list dal"],
       ["zazozon vowurol ul bl_9 oel bl_17.", "ul -", "oel -"],
     ]);

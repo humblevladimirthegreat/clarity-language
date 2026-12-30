@@ -544,6 +544,8 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
   };
   let term: Term | undefined;
   const own: Detail[] = [];
+  const lists: Detail[] = [];
+  const inList = joinedAdjs(hosted);
   let named: Link | undefined;
   readParts(hosted, {
     grounds: frame
@@ -566,7 +568,8 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
     },
     boundJoin: (list) => (term = itemList(list)),
     amount: (word) => (listed ? undefined : own.push(detailOf("slot:hosted", word, "amount", here.ctx.options.tables))),
-    adjs: (adjs) => (listed ? undefined : own.push(...adjs.map((adj) => adjDetail(adj, here, clause)))),
+    adjs: (adjs) => (listed ? undefined : own.push(...adjs.filter((adj) => !inList.has(adj)).map((adj) => adjDetail(adj, here, clause)))),
+    adjCoord: (coord) => lists.push(coordDetail(coord, here, clause)),
     tag: (word) => (named = tagLink(word, here)),
     afterJoin: readBy("the stance list of the join before it (readStanceList)"),
   });
@@ -577,7 +580,7 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
     // Whoever the join leaves unnamed can be pointed back to, as from a role (pronouns.md#role-pointers).
     if (unnamed && !here.ctx.terms.has(join)) here.ctx.terms.set(join, term);
   }
-  if (term) addDetails(term, unitAmounts(own));
+  if (term) addDetails(term, [...unitAmounts(own), ...lists]);
   // A tag after the landmark names it, a list's as one group (tag-pronouns.md#naming-with-a-tag).
   if (named && term) named.tagged = term;
   return term;
@@ -662,11 +665,23 @@ export function adjDetail(pkg: AdjectivePackage, here: Here, clause: Clause): De
   return detail;
 }
 
+/**
+ * The adjectives inside a noun's or a landmark's joined list (joins.md#right-close), which is read as its list, joins and fences
+ * included ({@link coordDetail}); `adjs` repeats them flat, so only the ones outside it are read one by one.
+ */
+function joinedAdjs({ adjCoord }: { adjCoord?: AdjectiveCoord }): ReadonlySet<AdjectivePackage> {
+  return adjCoord ? adjectivePackagesOf(adjCoord) : new Set<AdjectivePackage>();
+}
+
+/** A joined list of adjectives as one detail of the noun it describes. */
+function coordDetail(coord: AdjectiveCoord, here: Here, clause: Clause): Detail {
+  const anchor = rowOf("unit:adjectiveCoord").anchor;
+  return { kind: "adjective", construction: "unit:adjectiveCoord", key: "unit:adjectiveCoord", anchor, words: [], values: {}, hosted: gTerm(coord, here, clause) };
+}
+
 /** What a noun package's adjectives say of its head, a joined list of them as one detail; `predicate`: those the clause says of it instead. */
 function packageDetails(pkg: NpPackage, here: Here, clause: Clause, predicate: readonly AdjectivePackage[] = []): Detail[] {
-  // A joined adjective list (joins.md#right-close) is read as its list, joins and fences included; `adjs` repeats its
-  // adjectives flat, so only the ones outside it are read one by one.
-  const inList = pkg.adjCoord ? adjectivePackagesOf(pkg.adjCoord) : new Set<AdjectivePackage>();
+  const inList = joinedAdjs(pkg);
   const read = (adjs: AdjectivePackage[]): Detail[] => adjs.map((adj) => adjDetail(adj, here, clause));
   const words: Detail[] = [];
   const lists: Detail[] = [];
@@ -674,10 +689,7 @@ function packageDetails(pkg: NpPackage, here: Here, clause: Clause, predicate: r
     head: readBy("the caller's term"),
     glAdjs: (adjs) => words.push(...read(adjs)),
     adjs: (adjs) => words.push(...read(adjs.filter((adj) => !inList.has(adj) && !predicate.includes(adj)))),
-    adjCoord: (coord) => {
-      const anchor = rowOf("unit:adjectiveCoord").anchor;
-      lists.push({ kind: "adjective", construction: "unit:adjectiveCoord", key: "unit:adjectiveCoord", anchor, words: [], values: {}, hosted: gTerm(coord, here, clause) });
-    },
+    adjCoord: (coord) => lists.push(coordDetail(coord, here, clause)),
     tag: readBy("itemTerm"),
   });
   return [...unpickStandIn(unitAmounts(words), pkg.head, here), ...lists];
