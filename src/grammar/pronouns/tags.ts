@@ -59,6 +59,8 @@ export const grammar = {
     // A tag right after the phrase it names, in one package (`package-rules.ts`, `LABEL: "tag"`; the `Tag` and
     // `NounTagged` variants, np-rules.ts); the reader links it `slot:tag` (read-terms.ts).
     {
+      // A landmark is such a phrase: a plain `/b/` tag on `-l` right after one (`HostedBTagged`, src/parse/mark-context.ts)
+      // names it, unless a `/b/` phrase or a hook's landmark ends there too, whose own tag it is. A `-n` there recalls.
       id: "sentence.npPackage.tag",
       shape: "placement",
       summary: "tag -l, or a pseudonym -n, naming the noun before it",
@@ -90,11 +92,13 @@ export const grammar = {
       cite: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "You assign it the way you assign `-l`, right after a person phrase in the same role (`zeyel`, or a kin or role noun), so `zeyel zwan` is *a person, call her A*." },
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A plain `/b/` tag with `-l` right after the landmark and its adjectives names it: `hewem blodozel bwol` is *like a dog, call it O*." },
+        { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "With `-r` or `-n` in the same place, the tag brings back whoever already has it." },
         // A pseudonym on a thing is odd for what the word means, which no lexical class tells apart, so the form parses.
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "On a company, a town, or a dog, `zwan` is odd: `zodozel zwan` treats the dog as someone with a name to keep back." },
       ],
       agentText: [
-        { anchor: "tag-pronouns.md#naming-with-a-tag", says: "`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} right after a same-role phrase (noun + `/ɡ/` describers, name, resume, role pointer) assigns: `zodozel zwal`; a resume too (`dodozer dwol`).", name: "right-after-same" },
+        { anchor: "tag-pronouns.md#naming-with-a-tag", says: "`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} right after a same-role phrase (noun + `/ɡ/` describers, name, resume, role pointer) assigns: `zodozel zwal`; a resume too (`dodozer dwol`); a plain `/b/` one right after a landmark and its adjectives names the landmark (`hewem blodozel bwol`), where `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} and `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} recall.", name: "right-after-same" },
         { anchor: "tag-pronouns.md#naming-with-a-tag", says: "`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = pseudonym: one real person, name kept back; for people; on a thing it is odd, the thing treated as someone with a name to keep back (`zodozel zwan`), so company, town, dog → `zwal`.", name: "pseudonym-one-real" },
         { anchor: "tag-pronouns.md#naming-with-a-tag", says: "Assigned like `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, after a person phrase (`zeyel zwan` = a person, call her A); bare `zwan` only recalls, like `zwar` (no assignment earlier = not a sentence); `zwar` recalls a pseudonym too; `zwan` is never a name.", name: "assigned-like-after" },
       ],
@@ -107,8 +111,16 @@ export const grammar = {
         "zodozel guzemel zwal vowurol.",
         "zodozel vowurol. zogozel dodozer dwol vayebel.",
         "zodozel vowurol. zwuzer zwal veruvol.",
+        { text: "hewem blodozel bwol", teach: true },
+        "zohel gorel blohahal bwol vowurol. zwor gelazem.",
+        "zazozon vowurol thahum blodozel gelazem bwol.",
+        "zahelan zwal vowurol. zohel gorel blohahal bwar vowurol.",
       ],
-      reject: [],
+      reject: [
+        { text: "zohel gorel blwel bwol vowurol.", rejection: "tagPronoun" },
+        { text: "zohel gorel blohahal bwolx vowurol.", rejection: "tagPlural" },
+      ],
+      differ: [["zazozon vezuyol hewem blodozel bwol.", "zazozon vezuyol bwol hewem blodozel."]],
     },
     // A tag after an ordinary list's join word names the whole group (`np-rules.ts`, `groupTag`, the `Tagged` end);
     // a new tag listed first is an item of its own.
@@ -130,13 +142,14 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag with `-l` right after a phrase in the same role names that phrase." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "After an ordinary list's join word, a tag names the whole group: `zodozel zogozel zam zwal` is *a dog and a cat, call them A*." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag that brings in someone new goes first when it's listed with something else, because after an item it would name that item: `zwal zodozel zam` is *A and a dog*." },
+        { anchor: "locative-relations.md#locative-relations", quote: "After the list's join word, a tag without `bl-` names the landmarks as one group: `hedam bledavol blezahol bal bwal` is *between a train and a station, call them A*." },
         { anchor: "universals-domains.md#bound-tags", quote: "After an ordinary list, a tag still names the whole group (`zodozel zogozel zam zwal` is *a dog and a cat, call them A*), and *all of them together* stays [collective `-x`](/plurality) on the verb." },
       ],
       agentText: [
         { anchor: "tag-pronouns.md#naming-with-a-tag", says: "Lists: inside a join fence a tag names the item right before it (`zodozel zwal zogozel zwol zam`); after an ordinary list's join word, the whole group (`zodozel zogozel zam zwal`); after a `zual`, `zuam`, or `zul` fence, each member in turn, lasting to the end of its sentence and the sentences its stand-ins point to; a new tag in a list goes first (`zwal zodozel zam`)." },
         { anchor: "universals-domains.md#bound-tags", saidBy: "tagConstantBound#after-ordinary-list (src/grammar/joins/universals.ts)" },
       ],
-      accept: ["zodozel zogozel zam zwal vowurol.", "zwal zodozel zam vowurol.", "zodozel zwal zogozel zwol zam vowurol.", { text: "zodozel zogozel zam zwal", teach: true }],
+      accept: ["zodozel zogozel zam zwal vowurol.", "zwal zodozel zam vowurol.", "zodozel zwal zogozel zwol zam vowurol.", { text: "zodozel zogozel zam zwal", teach: true }, { text: "hedam bledavol blezahol bal bwal", teach: true }, "gedam blodozel blogozel bal bwol zazozon vowurol."],
       reject: [],
     },
     // A recall binds to the latest assignment of its tag (resolve.ts, `ctx.tags`); a bare `-n` recalls as `-r` does.
@@ -404,6 +417,10 @@ export const grammar = {
   },
   claimedPages: ["tag-pronouns.md"],
   claims: [
+    { cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A plain `/b/` tag with `-l` right after the landmark and its adjectives names it: `hewem blodozel bwol` is *like a dog, call it O*." }, works: "zazozon vowurol hewem … bwol.", fill: [{ group: "noun", as: "hosted" }] },
+    { cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A plain `/b/` tag with `-l` right after the landmark and its adjectives names it: `hewem blodozel bwol` is *like a dog, call it O*." }, works: "zazozon vowurol hewem blodozel … bwol.", fill: [{ group: "adjective", as: "adjective" }] },
+    { cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A plain `/b/` tag with `-l` right after the landmark and its adjectives names it: `hewem blodozel bwol` is *like a dog, call it O*." }, given: "zazozon vowurol hewem blodozel bwol. zwor ….", follows: "zodozel ….", fill: [{ group: "verb" }] },
+    { cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "With `-r` or `-n` in the same place, the tag brings back whoever already has it." }, refused: "zazozon vowurol hewem blodozel ….", by: "tagUnbound", fill: [{ group: "tag", as: "extraNoun", only: [{ said: "With `-r` or `-n` in the same place", endings: ["resume", "named"] }] }] },
     { cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A role pointer has a consonant after `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} (`zwuzer`), and a tag has only vowels between `w`{data-form=form.wordMark.roleMarker} and its ending (`zwur`)." }, works: "zazozon zwal zalazun zwol zahelan zwel zodozel zwul zal vowurol. … vehohel.", fill: [{ group: "tag", as: "subject" }] },
     { cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A role pointer has a consonant after `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} (`zwuzer`), and a tag has only vowels between `w`{data-form=form.wordMark.roleMarker} and its ending (`zwur`)." }, works: "zazozon zwal zalazun zwol zahelan zwel zodozel zwul zal vowurol. zahelan … vayebel.", fill: [{ group: "tag", as: "object" }] },
     { cite: { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A role pointer has a consonant after `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} (`zwuzer`), and a tag has only vowels between `w`{data-form=form.wordMark.roleMarker} and its ending (`zwur`)." }, works: "zazozon zwal zalazun zwol zahelan zwel zodozel zwul zal vowurol. zahelan vezuyol ….", fill: [{ group: "tag", as: "extraNoun" }] },

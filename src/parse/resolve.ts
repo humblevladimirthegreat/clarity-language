@@ -11,7 +11,7 @@ import { defaultFormInventory, type FormInventory } from "../forms/inventory.js"
 import { wholeStem, roleLetterWord } from "../forms/word-reads.js";
 import { frontSpelling, HOSTED } from "../forms/leaf-front.js";
 import { actWord, isDigitless, joinHook } from "./series.js";
-import { isGreeting, isSharedAdjectivePackage, joinParts, taggedItems, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
+import { isGreeting, isSharedAdjectivePackage, joinParts, taggedGroup, taggedItems, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
 import { isGenitiveHookWord } from "./hook-jobs.js";
 import { closedDerived } from "../closed-roots.js";
@@ -127,9 +127,9 @@ export type Ctx = {
   packageHead?: LexWord;
   /** The sentence body being read. */
   body?: BodyClause;
-  /** A tag on an item of a list that fills a hosted `/b/` slot, and that item. */
+  /** A tag on a landmark, a lone one or an item of a list that fills a hosted `/b/` slot, and that landmark. */
   itemTags: Map<LexWord, LexWord>;
-  /** A tag after a closed fence, and the group it names. */
+  /** A tag after a closed fence, a role's or a hosted list's, and the group it names. */
   groupTags: Map<LexWord, GroupTag>;
   /** The live bound-tag reach, if any (universals-domains.md#bound-tags). */
   reach?: BoundReach | undefined;
@@ -930,8 +930,12 @@ export function resolveVisitor(ctx: Ctx): Visitor {
     },
     enter(node) {
       if (node.kind === "npPackage") ctx.packageHead = node.pkg.head;
-      if (node.kind === "hUnit") for (const { word, tag } of taggedItems(node.unit.hosted)) ctx.itemTags.set(tag, word);
-      if (node.kind === "adjectivePackage") for (const { word, tag } of taggedItems(node.pkg.hosted)) ctx.itemTags.set(tag, word);
+      if (node.kind === "hUnit" || node.kind === "adjectivePackage") {
+        const hosted = node.kind === "hUnit" ? node.unit.hosted : node.pkg.hosted;
+        for (const { word, tag } of taggedItems(hosted)) ctx.itemTags.set(tag, word);
+        const group = taggedGroup(hosted);
+        if (group) ctx.groupTags.set(group.tag, group);
+      }
       if (node.kind === "np") {
         const heads: LexWord[] = [];
         for (const part of node.coord.parts) {

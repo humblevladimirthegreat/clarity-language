@@ -19,6 +19,8 @@ import {
   HostedBNumber,
   HostedBJoined,
   HostedBShared,
+  HostedBTagged,
+  HostedBJoinedTagged,
   HostedTag,
   HostedOdo,
   LateOdo,
@@ -179,7 +181,7 @@ function barTypeAt(tokens: IToken[], at: number, inventory: FormInventory): Toke
     const payload = tok.payload as LexWord | undefined;
     const number = payload?.family?.kind === "number";
     const landmarkAdj = bound && tokenIs(tok, GPlain);
-    if (!(isStanceWord(tok) || tokenIs(tok, W, B, HostedB, JoinB, GOnItem, Odo, HostedOdo, LateOdo, Amount) || (tokenIs(tok, G) && number) || landmarkAdj)) return undefined;
+    if (!(isStanceWord(tok) || tokenIs(tok, W, B, HostedB, HostedTag, JoinB, GOnItem, Odo, HostedOdo, LateOdo, Amount) || (tokenIs(tok, G) && number) || landmarkAdj)) return undefined;
     if (tokenIs(tok, HostedB)) bound = true;
   }
   return undefined;
@@ -263,6 +265,7 @@ export const CONTEXT_PASSES: readonly ContextPass[] = [
       return out;
     },
   },
+  { name: "taggedLandmark", run: eachToken(taggedLandmarkTypeAt) },
   { name: "bar", run: eachToken(barTypeAt) },
   { name: "itemHook", run: eachToken((tokens, i) => (isItemHookAt(tokens, i) ? ItemHook : undefined)) },
   // Before `verbEnd`: a verb after a stand-in starts the next sentence, so it joins no verb list of the main clause.
@@ -285,14 +288,34 @@ export const CONTEXT_PASSES: readonly ContextPass[] = [
   { name: "hostedShared", run: eachToken(hostedSharedTypeAt) },
 ];
 
-/** Past a host's hosted `/b/` (the list that fills it) and its amount, from `next`. */
+/** Past a host's hosted `/b/` (the list that fills it) and its amount, from `next`; a landmark that a tag names ends at that tag. */
 function skipHosted(tokens: IToken[], next: number): number {
+  if (tokens[next] && tokenIs(tokens[next]!, HostedBTagged, HostedBJoinedTagged)) return taggedLandmarkEnd(tokens, next) + 1;
   if (tokens[next] && tokenIs(tokens[next]!, HostedBJoined, HostedBShared)) {
     next = skipHostedItems(tokens, next + 1);
     if (tokens[next]?.tokenType === JoinB) next += 1;
   } else if (tokens[next] && tokenIs(tokens[next]!, HostedB)) next += 1;
   if (tokens[next]?.tokenType === Amount) next += 1;
   return next;
+}
+
+/** The place of the tag that names the landmark at `at` ({@link HostedBTagged}): past its list, its amount and its adjectives. */
+function taggedLandmarkEnd(tokens: IToken[], at: number): number {
+  const joined = tokens[at]!.tokenType === HostedBJoinedTagged;
+  let next = joined ? skipHostedItems(tokens, at + 1) + 1 : at + 1;
+  if (tokens[next]?.tokenType === Amount) next += 1;
+  for (let adj = skipW(tokens, next); tokens[adj] && tokenIs(tokens[adj]!, GPlain); adj = skipW(tokens, next)) next = skipHosted(tokens, adj + 1);
+  return next;
+}
+
+/** The landmark a tag later on names ({@link namedLandmark}), by whether a list fills its slot. */
+function taggedLandmarkTypeAt(tokens: IToken[], at: number): TokenType | undefined {
+  const token = tokens[at]!;
+  if (!tokenIs(token, HostedB)) return undefined;
+  for (let tag = at + 1; tokens[tag] && tokenIs(tokens[tag]!, HostedB, HostedTag, Amount, JoinB, B, WritingSpanB, G, W); tag += 1) {
+    if (tokens[tag]!.tokenType === HostedTag && namedLandmark(tokens.slice(0, tag)) === at) return token.tokenType === HostedBJoined ? HostedBJoinedTagged : HostedBTagged;
+  }
+  return undefined;
 }
 
 /** A hosted list right before a plain adjective that no `/ɡ/` join closes into a list of its own ({@link HostedBShared}). */
@@ -318,6 +341,45 @@ function skipItemTail(tokens: IToken[], next: number): number {
 /** A plain `/b/` tag, which names the item before it (tag-pronouns.md#naming-with-a-tag); a `bl-` one is an item. */
 function isItemTag(token: IToken | undefined): boolean {
   return !!token && tokenIs(token, TagB, HostedTag) && !(token.payload as LexWord | undefined)?.bl;
+}
+
+/** A plain `/b/` tag **-l**, which names a lone landmark or a hosted list's group; one on **-n** there recalls a pseudonym, as **-r** recalls a tag. */
+function isLandmarkTag(token: IToken): boolean {
+  return isItemTag(token) && (token.payload as LexWord | undefined)?.ending === ENDING.concrete;
+}
+
+/**
+ * The landmark whose phrase ends right before a tag, or -1: the outermost one, with its amount and its plain adjectives,
+ * as a tag after a noun and its adjectives names that noun, not a landmark in them (`hewem blodozel gorel blogozel bwol`: the
+ * dog). None in a `/b/` phrase or a hook's landmark, whose own tag it is (`al blohahal gorel blodozel bwal`: the house),
+ * nor after a verb's or a hooked join's `bl-` word, nor inside a hosted list, where a tag names an item.
+ */
+function namedLandmark(before: IToken[]): number {
+  if (hostedListStart(before, before.length - 1) >= 0) return -1;
+  let landmark = -1;
+  let described = false;
+  for (let i = before.length - 1; before[i]; ) {
+    let slot = before[i]!.tokenType === Amount ? i - 1 : i;
+    if (before[slot]?.tokenType === JoinB) slot = hostedListStart(before, slot - 1);
+    const hosted = !!before[slot] && tokenIs(before[slot]!, HostedB);
+    const host = before[hosted ? slot - 1 : i];
+    if (!host || (hosted && !tokenIs(host, G, H, HScale, HZone))) return landmark;
+    // A number takes no adjective: the ones after it describe the host's own noun.
+    if (hosted && !(described && tokenIs(before[slot]!, HostedBNumber))) landmark = slot;
+    if (!tokenIs(host, GPlain)) return !hosted && tokenIs(host, B, OdoB, WritingSpanB, JoinB) ? -1 : landmark;
+    described = true;
+    i = skipWPairsBack(before, (hosted ? slot - 1 : i) - 1);
+  }
+  return landmark;
+}
+
+/** The index of the last token at or before `i` that no `/w/` run holds, an as-of or likeness word's `/b/` with it (the reverse of {@link skipW}). */
+function skipWPairsBack(tokens: IToken[], i: number): number {
+  for (;;) {
+    const pair = tokens[i]?.tokenType === B && !!tokens[i - 1] && tokenIs(tokens[i - 1]!, WAsOf, WLikeness);
+    if (!pair && !(tokens[i] && tokenIs(tokens[i]!, W))) return i;
+    i -= pair ? 2 : 1;
+  }
 }
 
 /** A `bl-` tag that is not right after a hook. */
@@ -513,7 +575,7 @@ function glTypeAt(tokens: IToken[], at: number): TokenType | undefined {
   if (!tokenIs(tokens[at]!, GGl)) return undefined;
   let next = at + 1;
   while (tokens[next] && tokenIs(tokens[next]!, W, GPlain, GGl, HostedB, Amount)) {
-    next = tokens[next]!.tokenType === HostedBJoined ? skipHosted(tokens, next) : next + 1;
+    next = tokenIs(tokens[next]!, HostedBJoined, HostedBTagged, HostedBJoinedTagged) ? skipHosted(tokens, next) : next + 1;
   }
   const head = tokens[next];
   const target = (head && GL_TARGET_HEADS.find(([, types]) => tokenIs(head, ...types))?.[0]) ?? "Other";
@@ -607,7 +669,7 @@ function isSameRolePairAt(tokens: IToken[], at: number): boolean {
 function isItemHookAt(tokens: IToken[], at: number): boolean {
   if (!tokenIs(tokens[at]!, Hook) || tokens[at + 1]?.tokenType !== B) return false;
   let item = at - 1;
-  while (item >= 0 && tokenIs(tokens[item]!, GPlain, HostedB, Amount, W)) item -= 1;
+  while (item >= 0 && tokenIs(tokens[item]!, GPlain, HostedB, HostedTag, Amount, W)) item -= 1;
   const head = tokens[item];
   const level = head && NP_SLOTS.find((slot) => tokenIs(head, ...Object.values(NP_HEAD[slot])));
   if (!level || tokenIs(tokens[at - 1]!, W)) return false;
@@ -622,6 +684,7 @@ function hostedType(token: IToken, before: IToken[], after: IToken[], inventory:
   if (!host) return undefined;
   if (tokenIs(token, G) && isItemAdj(token) && hostedListStart(before, before.length - 1) >= 0 && hostedListCloses(after, 0)) return GOnItem;
   if (isItemTag(token) && !isItemTag(host) && hostedListStart(before, before.length - 1) >= 0) return HostedTag;
+  if (isLandmarkTag(token) && namedLandmark(before) >= 0) return HostedTag;
   // The word after an item's adjective is the list's next item, or a number that nothing here counts.
   if (host.tokenType === GOnItem || (tokenIs(host, GPlain) && isHookListItem(token, before, after))) return undefined;
   if (isStanceWord(token) && isZoneHook(host)) return HZone;

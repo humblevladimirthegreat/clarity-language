@@ -333,6 +333,20 @@ describe("resolve — tag pronouns (tag-pronouns.md#naming-with-a-tag)", () => {
     assert.deepEqual(tags("zazozon vowurol al blurahal bwol blogozel bwel bal. zwer gelazem."), ["bwol→blurahal", "bwel→blogozel", "zwer→blogozel"]);
   });
 
+  it("names a lone landmark or a hosted list's group, which a later recall stands for in any role", () => {
+    const cases: [string, string[]][] = [
+      ["zohel gorel blohahal bwol vowurol. zwor gelazem.", ["bwol→blohahal", "zwor→blohahal"]],
+      ["zazozon vowurol thahum blodozel gelazem bwol. zahelan dwor vayebel.", ["bwol→blodozel", "dwor→blodozel"]],
+      ["zazozon vowurol hewem blodozel gorel blogozel bwol. zwor gelazem.", ["bwol→blodozel", "zwor→blodozel"]],
+      ["zohel gedam blodozel bwel blogozel bal bwol vowurol. zwor gelazem. zwer gelazem.", ["bwel→blodozel", "bwol→bal", "zwor→bal", "zwer→blodozel"]],
+      ["zohel gorel blual gogozel bwol vowurol.", ["bwol→blual"]],
+      // A recall right after a landmark is the clause's own word.
+      ["zahelan zwal vowurol. zohel gorel blohahal bwar vowurol.", ["zwal→zahelan", "bwar→zahelan"]],
+      ["zahelan vowurol beyel bwon. zohel gorel blohahal bwon vowurol.", ["bwon→beyel", "bwon→beyel"]],
+    ];
+    for (const [text, expected] of cases) assert.deepEqual(tags(text), expected, text);
+  });
+
   it("binds each member after a `zual` / `zuam` / `zul` fence, to the end of the sentence and through its stand-ins (universals-domains.md#bound-tags)", () => {
     const bound = resolveOf("zual gogozel zwal vezuvel thohem blarl zwar guzemel.").anaphors.filter((a) => a.kind === "tag");
     assert.deepEqual(bound.map((a) => `${a.pronoun.raw}→${a.antecedent?.raw}${a.each ? " each" : ""}`), ["zwal→zual each", "zwar→zual"]);

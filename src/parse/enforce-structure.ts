@@ -2,7 +2,7 @@
 import { listHolds } from "../forms/job-lists.js";
 import { writtenBeside } from "../forms/word-reads.js";
 import { pronounRoot } from "./pronoun-parts.js";
-import { joinParts, isKindReference, isSharedAdjectivePackage, isSharedHUnit, isScaleShared, taggedItems, verbsOf, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
+import { joinParts, isKindReference, isSharedAdjectivePackage, isSharedHUnit, isScaleShared, taggedGroup, taggedItems, verbsOf, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceHosted, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
@@ -863,8 +863,12 @@ export function enforceTagHost(node: AstNode): void {
     for (const part of node.coord.parts) if (part.tag && part.join) enforceTagCount(part.tag, `${part.join.raw} ${part.tag.raw}`);
     return;
   }
-  if (node.kind === "hUnit") for (const { word, tag } of taggedItems(node.unit.hosted)) enforceTagged(word, tag);
-  if (node.kind === "adjectivePackage") for (const { word, tag } of taggedItems(node.pkg.hosted)) enforceTagged(word, tag);
+  if (node.kind === "hUnit" || node.kind === "adjectivePackage") {
+    const hosted = node.kind === "hUnit" ? node.unit.hosted : node.pkg.hosted;
+    for (const { word, tag } of taggedItems(hosted)) enforceTagged(word, tag);
+    const group = taggedGroup(hosted);
+    if (group) enforceTagCount(group.tag, `${group.join.raw} ${group.tag.raw}`);
+  }
   if (node.kind === "npPackage" && node.pkg.tag) enforceTagged(node.pkg.head, node.pkg.tag);
 }
 

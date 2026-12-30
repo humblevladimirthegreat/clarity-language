@@ -302,14 +302,28 @@ export function visitUnit(unit: Unit, v: Visitor): void {
   }
 }
 
-/** The items of a list that fills a hosted `/b/` slot, each with the tag that names it. */
-export function taggedItems(hosted: Hosted | undefined): { word: LexWord; tag: LexWord }[] {
-  const join = hosted?.boundJoin;
-  if (!join) return [];
-  return [{ word: hosted.bound, tag: join.firstTag }, ...join.members].flatMap(({ word, tag }) => (tag ? [{ word, tag }] : []));
+/** The join of the list a hosted `/b/` slot holds: the one that closes its items, or a join word that stands there alone (`gorel blual`). */
+function hostedListJoin(hosted: Hosted): LexWord | undefined {
+  const { bound, boundJoin } = hosted;
+  return boundJoin?.join ?? (bound.family.kind === "joinMarker" && !bound.family.hook ? bound : undefined);
 }
 
-/** A host's hosted `/b/` slot: the `/b/`, a join filling it, a measure amount, then the landmark's adjectives. */
+/** The group a tag names after a hosted list (`gedam blodozel blogozel bal bwol`): the tag, the list's join, and its items. */
+export function taggedGroup(hosted: Hosted | undefined): { tag: LexWord; join: LexWord; words: LexWord[] } | undefined {
+  const join = hosted?.tag && hostedListJoin(hosted);
+  if (!join) return undefined;
+  return { tag: hosted!.tag!, join, words: hosted!.boundJoin ? [hosted!.bound, ...hosted!.boundJoin.members.map((member) => member.word)] : [] };
+}
+
+/** The words of a hosted `/b/` slot that a tag names, each with its tag: a lone landmark, or the items of a list. */
+export function taggedItems(hosted: Hosted | undefined): { word: LexWord; tag: LexWord }[] {
+  if (!hosted) return [];
+  const { bound, boundJoin } = hosted;
+  const own = boundJoin ? boundJoin.firstTag : taggedGroup(hosted) ? undefined : hosted.tag;
+  return [{ word: bound, tag: own }, ...(boundJoin?.members ?? [])].flatMap(({ word, tag }) => (tag ? [{ word, tag }] : []));
+}
+
+/** A host's hosted `/b/` slot: the `/b/`, a join filling it, a measure amount, then the landmark's adjectives and its tag. */
 function visitHosted(hosted: Hosted | undefined, v: Visitor): void {
   if (!hosted) return;
   v.word?.(hosted.bound, "bound");
@@ -324,6 +338,7 @@ function visitHosted(hosted: Hosted | undefined, v: Visitor): void {
   if (hosted.amount) v.word?.(hosted.amount, "boundAmount");
   if (hosted.grounds) v.word?.(hosted.grounds, "boundGrounds");
   for (const adj of hosted.adjs ?? []) visitAdjectivePackage(adj, v);
+  if (hosted.tag) v.word?.(hosted.tag, taggedGroup(hosted) ? "groupTag" : "tag");
 }
 
 /** Walks a `/ɡ/` package: its modifiers, any as-of and likeness words, the head, then its hosted `/b/` slot. */

@@ -8,6 +8,9 @@ import {
   HostedBNumber,
   HostedBJoined,
   HostedBShared,
+  HostedBTagged,
+  HostedBJoinedTagged,
+  HostedTag,
   HostedOdo,
   LateOdo,
   HList,
@@ -315,7 +318,7 @@ function barRule(p: GrammarParser, name: string, bar: TokenType) {
 /**
  * What follows a host's hosted `/b/` (clause.md § Complex chaining): a join filling the slot, a measure amount, then
  * plain adjectives that describe the landmark. The adjectives are part of the host's rule, so nothing has to look
- * back to find the host. Each helper takes `k`, the base of its DSL indices (it uses `k` to `k + 9`).
+ * back to find the host. Each helper takes `k`, the base of its DSL indices (it uses `k` to `k + 16`).
  *
  * `closedTail`: the amount after a number or after the join that fills the slot.
  */
@@ -329,7 +332,7 @@ export function closedTail(p: GrammarParser, k: number): void {
 /**
  * A host's `/b/`: an `open` one is a noun with no join, or a list whose join shares an adjective ({@link HostedBShared}),
  * which the plain adjectives after it describe (so a plain adjective after the host would be one more of them); a
- * `closed` one is a list whose join shares none, or a number. With `grounds`
+ * `closed` one is a list whose join shares none, a number, or a landmark that a tag names ({@link taggedHosted}). With `grounds`
  * (a `/th/` host), `barl` may follow a number: a channel's offset, then the grounds (evidentiality.md#evidence-clause).
  */
 export function landmarkHosted(p: GrammarParser, k: number, shape: "open" | "closed" | "any", grounds = false): void {
@@ -356,6 +359,7 @@ export function landmarkHosted(p: GrammarParser, k: number, shape: "open" | "clo
     return;
   }
   const alts = [
+    ...taggedHosted(p, k + 10),
     {
       ALT: () => {
         joinedHosted(p, k + 3);
@@ -371,6 +375,32 @@ export function landmarkHosted(p: GrammarParser, k: number, shape: "open" | "clo
     },
   ];
   p.or(k, shape === "any" ? [...alts, { ALT: open }] : alts);
+}
+
+/**
+ * A hosted `/b/` that a tag names, past its amount and its adjectives (tag-pronouns.md#naming-with-a-tag): a lone landmark
+ * ({@link HostedBTagged}), or a list whose group the tag after its join names. It is closed: the tag ends the landmark's phrase.
+ */
+export function taggedHosted(p: GrammarParser, k: number): { ALT: () => void }[] {
+  return [
+    {
+      ALT: () => {
+        p.consume(k, HostedBTagged, { LABEL: "B" });
+        closedTail(p, k);
+        trailingAdjs(p, k + 1);
+        p.consume(k + 1, HostedTag, { LABEL: "tag" });
+      },
+    },
+    {
+      ALT: () => {
+        p.consume(k + 2, HostedBJoinedTagged, { LABEL: "B" });
+        p.subrule(k + 2, p.boundJoinTail);
+        closedTail(p, k + 4);
+        trailingAdjs(p, k + 5);
+        p.consume(k + 3, HostedTag, { LABEL: "groupTag" });
+      },
+    },
+  ];
 }
 
 /** A hosted `/b/` that heads a list filling the slot (`hedam bledavol blezahol bal`), then the amount. */

@@ -544,6 +544,7 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
   };
   let term: Term | undefined;
   const own: Detail[] = [];
+  let named: Link | undefined;
   readParts(hosted, {
     grounds: frame
       ? (word) => {
@@ -566,6 +567,7 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
     boundJoin: (list) => (term = itemList(list)),
     amount: (word) => (listed ? undefined : own.push(detailOf("slot:hosted", word, "amount", here.ctx.options.tables))),
     adjs: (adjs) => (listed ? undefined : own.push(...adjs.map((adj) => adjDetail(adj, here, clause)))),
+    tag: (word) => (named = tagLink(word, here)),
     afterJoin: readBy("the stance list of the join before it (readStanceList)"),
   });
   if (join) {
@@ -576,6 +578,8 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
     if (unnamed && !here.ctx.terms.has(join)) here.ctx.terms.set(join, term);
   }
   if (term) addDetails(term, unitAmounts(own));
+  // A tag after the landmark names it, a list's as one group (tag-pronouns.md#naming-with-a-tag).
+  if (named && term) named.tagged = term;
   return term;
 }
 
@@ -860,7 +864,7 @@ function boundOf(join: LexWord | undefined, landmark: LexWord | undefined, here:
 }
 
 /**
- * A tag on **-l** or **-n** after a phrase in the same role assigns it (tag-pronouns.md#naming-with-a-tag): its link keeps
+ * A tag on **-l** or **-n** after a phrase in the same role, or a plain one on **-l** after a landmark, assigns it (tag-pronouns.md#naming-with-a-tag): its link keeps
  * the tag vowels in `values.tag` and the ending in `values.ending`, since they say which tag names what, and how.
  */
 function tagLink(word: LexWord, here: Here): Link {

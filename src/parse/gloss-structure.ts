@@ -102,14 +102,17 @@ function hUnit(cur: Cursor, unit: HUnit): GlossNode | undefined {
 /**
  * One hosted `/b/` slot: a single noun, or a join's members, each with its own adjectives and tag, plus its join word;
  * then its amount, its grounds and the adjectives after it. A list's join shares its count and its adjectives, so they
- * stand in the list's own bracket, as a role's do.
+ * stand in the list's own bracket, as a role's do. A tag after a lone landmark stands in that landmark's bracket, and one
+ * after a list beside the list it names, a hook pair after it with it: `[[bl-dog | bl-cat | b-and] | b-tag.O]`.
  */
-function hostedSlot(cur: Cursor, { bound, boundJoin: join, amount, grounds, adjs = [] }: Hosted): GlossNode | undefined {
+function hostedSlot(cur: Cursor, { bound, boundJoin: join, amount, grounds, adjs = [], tag }: Hosted): GlossNode | undefined {
   const item = (word: LexWord, own: AdjectivePackage[] = [], tag?: LexWord) =>
     group([cur.take(word), ...own.map((adj) => adjectivePackage(cur, adj)), cur.take(tag)]);
   const closing = join ? join.join : bound;
   const items = join ? [item(bound, join.firstAdjs, join.firstTag), ...join.members.map((m) => item(m.word, m.adjs, m.tag)), cur.take(join.join)] : [cur.take(bound)];
-  const shared = [cur.take(amount), ...adjs.map((adj) => adjectivePackage(cur, adj)), cur.pairOn(closing)];
+  const described = [cur.take(amount), ...adjs.map((adj) => adjectivePackage(cur, adj))];
+  if (tag) return join ? group([group([...items, ...described]), cur.take(tag), cur.pairOn(closing)]) : group([...items, ...described, cur.take(tag), cur.pairOn(closing)]);
+  const shared = [...described, cur.pairOn(closing)];
   const ground = cur.take(grounds);
   return ground ? group([group([...items, shared[0]]), ground, ...shared.slice(1)]) : group([...items, ...shared]);
 }

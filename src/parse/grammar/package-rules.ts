@@ -25,7 +25,7 @@ import { NP_HEAD, wOf, wTargetOfHead, type ParserRule } from "../sentence-shapes
 import type { NpLevel } from "../types.js";
 import { ROLE } from "../../grammar/jobs.generated.js";
 import type { GrammarParser } from "../sentence-grammar.js";
-import { closedTail, hostedOrStandIn, joinedHosted, landmarkHosted, trailingAdjs } from "./modifier-rules.js";
+import { closedTail, hostedOrStandIn, joinedHosted, landmarkHosted, taggedHosted, trailingAdjs } from "./modifier-rules.js";
 
 /**
  * Defines the package rules on the sentence parser: as-of and likeness `/w/` pairs, the `/ɡ/` package variants by
@@ -202,6 +202,7 @@ function adjectivePackageRule(p: GrammarParser, name: string, head: TokenType, s
     } else if (shape === "item") {
       p.OPTION2(() => {
         p.OR([
+          ...taggedHosted(p, 40),
           { ALT: () => joinedHosted(p, 20) },
           {
             ALT: () => {

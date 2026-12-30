@@ -367,6 +367,15 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     assert.deepEqual(reading.links.filter((l) => l.key === "slot:tag").map((l) => list.members.indexOf(l.tagged!)), [0, 1]);
   });
 
+  it("a tag after a landmark names the landmark's term, a list's as one (tag-pronouns.md#naming-with-a-tag)", () => {
+    for (const text of ["zazozon vowurol hewem blodozel gelazem bwol.", "zazozon vowurol hedam blurahal blogozel bal bwol.", "zazozon vowurol hewem blual gragel gazurom bwol."]) {
+      const reading = readText(text, tables)[0]!;
+      const landmark = reading.claim.details[0]?.hosted;
+      assert.ok(landmark, text);
+      assert.deepEqual(reading.links.filter((l) => l.key === "slot:tag").map((l) => l.tagged === landmark), [true], text);
+    }
+  });
+
   it("a measure phrase brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
     const [measure] = placedAll("z-cost | [b-percentage-point | g-two] | v-rise");
     assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.words[0]?.pos}`), [`slot:newMember ${ROLE.subject}`]);

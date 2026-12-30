@@ -361,6 +361,11 @@ export type Hosted = {
   amount?: LexWord;
   /** Plain adjectives after the hosted pair describe the landmark, not the host's noun; after a list's join, each of its items. */
   adjs?: AdjectivePackage[];
+  /**
+   * A plain tag **-l** after the landmark and its adjectives (`gorel blohahal bwol`): it names the landmark, or, with a
+   * `boundJoin`, the whole group (tag-pronouns.md#naming-with-a-tag). A tag on one item of the list is that item's.
+   */
+  tag?: LexWord;
   /** `barl` after an evidential's offset: the next sentence is the grounds (evidentiality.md#evidence-clause). */
   grounds?: LexWord;
   /** A stance join sits between the host and its `barl` (`thoyem thul barl`), closing the stance words before it: the join's {@link HUnit.closes} holds this host's position. */

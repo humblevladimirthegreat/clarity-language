@@ -489,16 +489,18 @@ function buildAsOfPair(cst: CstNode): { word: LexWord; bound?: LexWord | undefin
   };
 }
 
-/** The hosted `/b/` slot a host rule parsed (its `/b/`, join, amount and landmark adjectives), or `undefined` with no `/b/`. */
+/** The hosted `/b/` slot a host rule parsed (its `/b/`, join, amount, landmark adjectives and tag), or `undefined` with no `/b/`. */
 function buildHosted(cst: CstNode, bound: IToken | undefined, amount: IToken | undefined, grounds?: IToken): Hosted | undefined {
   if (!bound) return undefined;
   const adjs = adjNodes(cst).map(buildAdjectivePackage);
   const boundJoin = buildBoundJoin(cst);
+  const tag = childToken(cst, "tag") ?? childToken(cst, "groupTag");
   return {
     bound: lexWordFromToken(bound),
     ...(boundJoin ? { boundJoin } : {}),
     ...(amount ? { amount: lexWordFromToken(amount) } : {}),
     ...(adjs.length > 0 ? { adjs } : {}),
+    ...(tag ? { tag: lexWordFromToken(tag) } : {}),
     ...(grounds ? { grounds: lexWordFromToken(grounds) } : {}),
   };
 }

@@ -249,9 +249,14 @@ const GL_PACKAGE = /^glPackage(Z|D|B|Turn|Citation)$/;
 /** Child keys of a noun list's part that are one lesson at every slot (`npCoordPart.itemHook`). */
 const SLOTLESS_PART_KEYS = new Set(["itemHook", "itemHookBound", "groupTag"]);
 
+/** The rules of a word that hosts a `/b/`. A tag on its landmark is one lesson with a tag on a phrase or a list of any slot. */
+const HOST_RULES = new Set(["hUnitRule", "adjectivePackage"]);
+const HOST_TAG_RULES: Record<string, string> = { tag: "npPackage", groupTag: "npCoordPart" };
+
 /** The registry id of a CST child key under a rule. */
 function traceId(rule: string, key: string): string {
   const name = traceRule(rule);
+  if (HOST_RULES.has(name) && Object.hasOwn(HOST_TAG_RULES, key)) return `sentence.${HOST_TAG_RULES[key]}.${key}`;
   return `sentence.${/^(subject|object|extraNoun)CoordPart$/.test(name) && SLOTLESS_PART_KEYS.has(key) ? "npCoordPart" : name}.${key}`;
 }
 
