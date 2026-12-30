@@ -226,6 +226,18 @@ export const WARNINGS = [
       "does not exist, in seconds, where a type check can take 40 s. Run `npm run -s typecheck` once, before the cluster's commit.",
   },
   {
+    id: "claims-whole",
+    command: (command) =>
+      commandsIn(command).some((c) => {
+        const run = npmCall(c);
+        return run?.script === "claims" && !run.args.some((a) => /^--(?:only|every-word|help)(?:=|$)|^-h$/.test(a));
+      }),
+    text:
+      "claims-whole: while the claims still change, try the sections you changed with `npm run claims -- --only PAGE#ID…`, then the same with " +
+      "`--solver` (seconds, where a whole run takes minutes). Run both whole once the claims and the engine code are final, each to a log in a call " +
+      "of its own with `run_in_background`, beside the tests, docs and lints, and read both logs before the full `verify`.",
+  },
+  {
     id: "grammar-sets",
     applies: (path) => path === "src/closed-roots.ts",
     text:

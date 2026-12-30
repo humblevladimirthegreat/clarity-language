@@ -503,6 +503,30 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(text, /Run `npm run -s typecheck` once, before the cluster's commit/);
   });
 
+  it("warns once a whole run of the claims to try the changed sections first and run it in the background", () => {
+    const key = "warning:claims-whole";
+    const warned = (command: string, delivered = new Set<string>()): boolean => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys.includes(key) : false;
+    };
+    for (const command of ["npm run claims", "npm run -s claims > tmp/scratch/claims.log 2>&1; npm run -s claims -- --solver 2>&1 | tail -30", "npm run claims -- --solver --jobs 4"]) {
+      assert.ok(warned(command), command);
+      assert.ok(!warned(command, new Set([key])), command);
+    }
+    for (const command of [
+      "npm run claims -- --only topic.md#topic",
+      "npm run -s claims -- --solver --only topic.md#topic",
+      "npm run claims -- --every-word",
+      "npm run claims -- --help",
+      "echo 'npm run claims'",
+      "npm run grammar-rows -- --claims clause.md",
+    ])
+      assert.ok(!warned(command), command);
+    const { text } = WARNINGS.find((rule: { id: string }) => rule.id === "claims-whole");
+    assert.match(text, /`npm run claims -- --only PAGE#ID…`, then the same with `--solver`/);
+    assert.match(text, /a call of its own with `run_in_background`/);
+  });
+
   it("warns once a search of a grammar page for an `id=` anchor to print the section with `outline -- --prose`", () => {
     const key = "warning:grammar-anchor";
     const warned = (command: string, delivered = new Set<string>()): boolean => {
