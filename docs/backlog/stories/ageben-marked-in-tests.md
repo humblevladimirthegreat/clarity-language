@@ -53,7 +53,9 @@ Marks Ageben where a test writes it, so that the retie respells what is marked a
 
 **Cases so far:** the stories the idea lists, from `forms-trade-source-text` C4 to `forms-trade-retie-gaps-11` C3.
 
-**Cases still open:** those the next trial finds. The fourteenth run (`forms-tree-trade-trial-12`, 2026-12-29) had no failing gap, as the thirteenth: it found 70 older lines that no test fails on, 62 of them names in the English of the helper's tests. The open stories of the series are `forms-trade-retie-gaps-12` and `forms-tree-trade-trial-13`, whose steps are the ones decision 3 makes a pass of. This story cancels neither.
+**Cases still open:** those the next trial finds. The fourteenth run (`forms-tree-trade-trial-12`, 2026-12-29) had no failing gap, as the thirteenth: it found 70 older lines that no test fails on, 62 of them names in the English of the helper's tests. The open stories of the series are `forms-trade-retie-gaps-12` and `forms-tree-trade-trial-13`, whose steps are the ones decision 3 makes a pass of. The pass takes the place of the trials: `forms-tree-trade-trial-13` has no priority (the user's word, 2026-12-29).
+
+**A second trade.** All fourteen runs traded the same pair, `concrete` and `named` of the word endings. A trade of `openBack` (`ao`) and `openFront` (`ae`) of `form.vowelSeries` on 2026-12-29 changed no engine case, but failed 3 build jobs, with 13 tests, on gaps that no trade of the endings can show, one of them a wrong table on a lesson page. They are in `forms-trade-vowel-gaps`. So the pass makes both trades (the user's word, 2026-12-29). Until that story lands, its gaps are what the pass finds on the vowel pair: name them in the handoff, and mark none as the trade's own.
 
 ## Decisions settled
 
@@ -78,7 +80,7 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
    **Class:** autonomous, Code shape. **Confidence:** medium.
    **Pick:** (a). The mark does not reach rows, patterns in engine code or a test's `/ln$/`, and the pass does. It adds a check and takes none away.
 
-**The change.** The guesses of `LiteralReader` move into a tool that adds the marks once. Its output is one commit of its own, so that it can be made again after a rebase. The retie then respells marked text only, and a lint names each literal in a test that reads as Ageben and has no mark. The full check gets its pass, and `full-check.md` its lines.
+**The change.** The guesses of `LiteralReader` move into a tool that adds the marks once. Its output is one commit of its own, so that it can be made again after a rebase. The retie then respells marked text only, and a lint names each literal in a test that reads as Ageben and has no mark. The full check gets its pass, which trades the two endings and, apart from them, the two vowels, and `full-check.md` its lines.
 
 **Files:** `src/forms/retie-source.ts`, `src/forms/test-spelling.ts`, `docs/meta/procedures/retie.md`, `docs/meta/full-check.md`, `docs/meta/testing.md`, and the tests that hold Ageben, by the tool
 
@@ -87,7 +89,7 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - Every idea is built, or listed under `## Dropped` with its reason
 - `LiteralReader` guesses nothing about a literal in a test, and the retie respells marked text alone
 - A lint fails on a test literal that reads as Ageben with no mark, with a test for each case in tests the idea lists
-- `npm run full-check` has a pass that makes a trade, runs the retie and the tests, and names the failures that are not the trade's own
+- `npm run full-check` has a pass that makes two trades, each on a scratch tree of its own: `concrete` and `named` of `parser.WORD_ENDING_CONSTRUCTIONS`, and `openBack` and `openFront` of `form.vowelSeries`. For each it runs the retie, the tests and the build's lints of the grammar pages, and names the failures that are not the trade's own
 - A dry run of the retie on the trade of `concrete` and `named` lists fewer lines to review than the 2,817 of 2026-12-26
 - `npm run engine-diff -- --diff` shows no changed parse, reading or answer
 - `npm run round-trip -- --check`
