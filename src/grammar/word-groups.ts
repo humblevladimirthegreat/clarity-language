@@ -101,10 +101,12 @@ export const WORD_GROUPS = {
   holderWord: { phrases: ["holder word", "holder words"], places: ["stance"], pick: { seam: "x", holderKind: ["evidential", "may"] } },
   heldChannel: { phrases: ["channel with a name joined on"], places: ["stance"], pick: { seam: "x", holderKind: ["evidential"] } },
   timeHinge: { phrases: ["time hinge", "time hinges"], places: ["adverb", "adjective"], pick: { set: "overlay.clauseHinge", roots: ["until", "by", "before", "after", "while"] } },
+  // Every root of the fixed set, a sake (`una`) and the topic pronoun's (`ale`) among them. As a noun `ale` never resumes: a claim
+  // leaves `zaler` out by `topicOfTopic` (topic.md#topic-pronoun).
   closedRoot: {
     phrases: ["closed root", "closed roots"],
     places: ["adverb", "adjective", "stance", "nextDescriber", "subject", "object", "extraNoun", "hosted", "verb", "joiner", "act"],
-    pick: { roots: ["owa", "ewo", "aba", "aho", "ahu", "ala", "aru", "ebe", "ena", "ero", "ewu", "eze", "ohe", "ova", "uno", "uvahu", "oge", "abe", "ana", "eba", "evu", "eyo", "ubo", "uge", "eha", "ela", "ore", "ewe", "avuna", "eda", "egalo", "eraho", "eva", "oho", "uzuru", "oma", "eme", "eyu", "ada", "aha", "ehugo", "obo", "ozowu", "ulo", "uva", "ave", "awu", "elo", "uvu", "ago", "ane", "ara", "oyo", "alo", "oda", "uba", "ego", "oheve", "uwe", "awa", "aya", "eye", "ugohu", "ugoro", "evewo", "aveda"] },
+    pick: { roots: ["owa", "ewo", "aba", "aho", "ahu", "ala", "aru", "ebe", "ena", "ero", "ewu", "eze", "ohe", "ova", "uno", "uvahu", "oge", "abe", "ana", "eba", "evu", "eyo", "ubo", "uge", "eha", "ela", "ore", "ewe", "avuna", "eda", "egalo", "eraho", "eva", "oho", "uzuru", "oma", "eme", "eyu", "ada", "aha", "ehugo", "obo", "ozowu", "ulo", "uva", "ave", "awu", "elo", "uvu", "ago", "ane", "ara", "oyo", "alo", "oda", "uba", "ego", "oheve", "uwe", "awa", "aya", "eye", "ugohu", "ugoro", "evewo", "aveda", "una", "ewa", "uwa", "oba", "ode", "uro", "awe", "owe", "uda", "ale"] },
   },
   hinge: { phrases: ["hinge", "hinges"], places: ["stance", "adverb", "adjective", "nextDescriber"], pick: { set: "overlay.clauseHinge" } },
   closedHinge: { phrases: ["closed hinge", "closed hinges"], places: ["stance", "adverb", "adjective"], pick: { set: "overlay.clauseHinge", roots: ["iffEnough", "iffNeeded", "soThatOnly", "whileOnly"] } },

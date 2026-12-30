@@ -90,7 +90,8 @@ test("a closed group gives every word or root it holds and what it leaves out of
   assert.ok(jobs(relations.left).includes("about") && jobs(relations.left).includes("memory"));
   const closed = words("closedRoot");
   assert.ok(jobs(closed.held).includes("mention") && jobs(closed.held).includes("byTheWay") && jobs(closed.held).includes("allOfUs"));
-  assert.ok(jobs(closed.left).includes("autonomy") && jobs(closed.left).includes("topic"));
+  assert.ok(jobs(closed.held).includes("autonomy") && jobs(closed.held).includes("topic"));
+  assert.deepEqual(closed.left, []);
   const feelings = words("openFeeling");
   assert.deepEqual(shown(feelings.held), [...WORD_GROUPS.openFeeling.pick.roots].sort());
   assert.match(feelings.left.join(), /not known/);
