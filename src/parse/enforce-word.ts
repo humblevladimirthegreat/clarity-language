@@ -334,6 +334,17 @@ export function enforceUnpicked(word: LexWord, tokens: IToken[], i: number, tabl
 }
 
 /**
+ * Right before a hooked join on `/h/` (`hexam`) no `/w/` word goes but the unpicked marker (list-structure.md#respectively),
+ * though a degree word grades a plain restrictor there (`welazem hual`). The hooked joins of the other letters are join
+ * words of a list, whose `/w/` slot `enforceRespectively` reads.
+ */
+export function enforceHookedRestrictorModifier(word: LexWord, tokens: IToken[], i: number): void {
+  if (word.pos !== ROLE.nextDescriber || word.overlay?.kind === "unpicked") return;
+  const next = tokenWord(tokens[i + 1]);
+  if (next?.pos === ROLE.adverb && joinHook(next)) throw new ConstructionError("joinDetail", `${word.raw} ${next.raw}`);
+}
+
+/**
  * The plus-or-minus bound `w+-N` (`wruabal`) goes right before the number word it bounds, a `ra` or `ru` number with
  * digits on `/ɡ/` or `/h/`, and a bound in points (`yu`) before a figure in percent or points
  * (stacked-markers.md#stacked-markers). Run on every `/w/` number: each row picks out the bound itself.

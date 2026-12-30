@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { bodyKeepsKind, keepsKind, samePrefix } from "./numeric-kind.js";
+import { bodyKeepsKind, keepsKind, prefixFits } from "./numeric-kind.js";
 import { readText } from "./read.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 
@@ -66,17 +66,18 @@ describe("numeric-kind: which bodies keep the kind (numeric-derivation.md#numeri
     );
   });
 
-  it("two terms agree on the prefix only with the same body and seam, or with none", () => {
+  it("a prefix says what is asked with the same body and seam, or none, and an exact one says *about* too", () => {
     const pairs = [
       ["zragexezuyol", "zragexezuyol"],
       ["zragexezuyol", "zrazaxezuyol"],
       ["zragexezuyol", "zragemxezuyol"],
+      ["zragemxezuyol", "zragexezuyol"],
       ["zragexezuyol", "zezuyol"],
       ["zezuyol", "zezuyol"],
     ];
     assert.deepEqual(
-      pairs.map(([a, b]) => samePrefix(subject(`${a} vayebel.`), subject(`${b} vayebel.`))),
-      [true, false, false, false, true],
+      pairs.map(([a, b]) => prefixFits(subject(`${a} vayebel.`), subject(`${b} vayebel.`))),
+      [true, false, false, true, false, true],
     );
   });
 });

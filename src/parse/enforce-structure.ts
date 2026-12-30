@@ -130,6 +130,14 @@ function enforceHostedShared(hosted: Hosted | undefined, tables: ClassifyTables)
   if (hosted && join) enforceShared(join, hostedShared(hosted), tables);
 }
 
+/** The words a unit says of the clause's subject: its adjective or each adjective of its list, or its verbs and their joins. */
+function predicateWords(unit: Unit): LexWord[] {
+  if (unit.kind === "predicate") return [unit.adj.word];
+  if (unit.kind === "adjectiveCoord") return unit.coord.parts.flatMap((part) => [...part.items.flatMap((item) => (item.kind === "adj" ? [item.adj.word] : [])), ...part.shared.map((item) => item.word)]);
+  if (unit.kind === "vp") return [...verbsOf(unit.coord), ...unit.coord.parts.flatMap((part) => (part.join ? [part.join] : []))];
+  return [];
+}
+
 /**
  * The kind itself (`zuan` + the kind on shared `/ɡ/`) is one individual, so in a clause it is the subject of, its verb
  * and its adjectives (the predicate `/ɡ/` words) take no collective `-x` (universals-domains.md#kind-reference).
@@ -139,8 +147,7 @@ export function enforceKindSingular(clause: Clause): void {
   if (subject?.kind !== "np" || subject.coord.parts.length !== 1 || !isKindReference(subject.coord.parts[0]!)) return;
   const kind = `${subject.coord.parts[0]!.join!.raw} ${subject.coord.parts[0]!.shared[0]!.word.raw}`;
   for (const unit of clause.units) {
-    const words = unit.kind === "predicate" ? [unit.adj.word] : unit.kind === "vp" ? [...verbsOf(unit.coord), ...unit.coord.parts.flatMap((part) => (part.join ? [part.join] : []))] : [];
-    const plural = words.find((word) => word.plural);
+    const plural = predicateWords(unit).find((word) => word.plural);
     if (plural) throw new ConstructionError("pluralKindReference", `${kind} ${plural.raw}`);
   }
 }

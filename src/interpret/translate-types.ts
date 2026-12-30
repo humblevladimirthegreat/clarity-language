@@ -4,6 +4,7 @@ import { match, type TermSite } from "./match.js";
 import { splitAtom } from "./atom-text.js";
 import type { ListTerm, StepLexicon } from "./steps.js";
 import type { ConditionItems } from "./translate-condition-items.js";
+import type { HookMark } from "./translate-phrase-hooks.js";
 import { fillRule, intentionTerm, rowRules, sceneTerm, viewTerm } from "./translate-rows.js";
 import type { LexWord } from "../parse/types.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
@@ -239,7 +240,7 @@ export type Subst = Map<Term, { text: string; term?: Term }>;
  * and an adjective on a named thing goes into the view (`Translator.namedAdjectives`). A nested term resets it to false.
  */
 /** `says`: the clause's say words after the first, each wrapping the same claim with its own `say` term (permission-consent.md#say-reach). */
-export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; /** The new nouns that cover the reading's universal (`frontNouns`). */ front?: ReadonlyMap<Term, boolean>; /** The new nouns the sentence claims though its wrap claims nothing (`claimedBefore`). */ claimed?: ReadonlySet<Term>; /** What the say goes against, as marks (`contraryToSay`). */ contrary?: string[]; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: readonly HingeSet[]; /** What a hook between phrases says beside the claim (row 99). */ marks?: readonly string[] | undefined; /** Which member of a listed outcome a hinge is written for, from 1 (`listedOutcomes`). */ part?: number; /** The key of a list of the claim's own among a clause list's other lists ({@link listKey}). */ keyOf?: (list: ListTerm) => string };
+export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; /** The new nouns that cover the reading's universal (`frontNouns`). */ front?: ReadonlyMap<Term, boolean>; /** The new nouns the sentence claims though its wrap claims nothing (`claimedBefore`). */ claimed?: ReadonlySet<Term>; /** What the say goes against, as marks (`contraryToSay`). */ contrary?: string[]; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: readonly HingeSet[]; /** What a hook between phrases says beside the claim (row 99). */ marks?: readonly HookMark[] | undefined; /** Which member of a listed outcome a hinge is written for, from 1 (`listedOutcomes`). */ part?: number; /** The key of a list of the claim's own among a clause list's other lists ({@link listKey}). */ keyOf?: (list: ListTerm) => string };
 /** The key of a claim's *or* list or whole-list denial in its item slots and markers: the reading's id, or its own beside a clause list's other lists. */
 export const listKey = (ctx: Ctx, list: ListTerm): string => ctx.keyOf?.(list) ?? ctx.id;
 /**

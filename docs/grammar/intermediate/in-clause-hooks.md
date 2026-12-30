@@ -44,7 +44,7 @@ Inside a clause, a hook ties B to A, or names a landmark. The first section coll
 ### Four hooks between phrases, closed and open {#in-clause}
 <!-- Agent summary: same-role hooks (`A HOOK B`, both phrases in one role) with both endings: `al` including B / `am` including B, and maybe more; `ol` or rather B / `om` or rather B, and maybe more; `el` B in place of A / `em` B instead of A, B one of several possible replacements; `ul` except B / `um` except B, and maybe more. Hook with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = the whole `A HOOK B` phrase is a name (`dedudal en dogudal`); otherwise `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; the two sides keep their usual endings. Near miss: *no dog* / *not X* = prefixed join (`zodozel zul`); hook `ul`, no role letter, always takes a B out of A. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #in-clause | rows 350156c4f637 | prose 9c383209d46b | confirmed by agent 2026-12-26, prose unchanged
+stamp: #in-clause | rows 6b074309ec9b | prose 9c383209d46b | confirmed by agent 2026-12-30, prose unchanged
 rows: 1 (src/grammar/hooks/in-clause.ts)
 row hookJob.clause | word | allowed
   slot: hook job clause
@@ -112,7 +112,7 @@ To say more than one thing about the *same* A (*including B but except C*, or tw
 >
 > "The family, including Azozon and maybe more, except Alazun."
 
-English *including B except C* can also be read as *including (B except C)*, with C taken out of B. In Ageben, C never applies to B alone: here `ul zalazun` takes Alazun out of the family.
+English *including B except C* can also be read as *including (B except C)*, with C taken out of B. In Ageben, C never applies to B alone: here `ul zalazun` takes Alazun out of the family. The same goes after `el` *instead of*: `zuvayal el zazozon ul zalazun` is Azozon instead of the family without Alazun.
 
 | Chain | English |
 |-------|---------|

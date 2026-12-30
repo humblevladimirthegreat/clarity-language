@@ -76,6 +76,25 @@ describe("translate: a closed `zual` bounded by a hook's landmark (row 92, hooke
     assert.equal(await ask(["zexal blohahal vowurol."], "zexam blohahal vowurol."), "yes");
   });
 
+  it("someone at the house is someone, and whoever ranks highest there need not rank highest of all (hooked-joins.md#hooked-joins-endings)", async () => {
+    assert.equal(await ask(["zexar blohahal vezuvel."], "zar vezuvel."), "yes");
+    assert.equal(await ask(["zexor blohahal vezuvel."], "zor vezuvel."), "unknown");
+    assert.equal(await ask(["zexor blohahal vezuvel."], "zexor blohahal vezuvel."), "yes");
+    // Whatever ranks highest is something, and its join is no part left out.
+    assert.equal(await ask(["zor vezuvel."], "zar vezuvel."), "yes");
+    assert.equal(await ask(["zar vezuvel."], "zor vezuvel."), "unknown");
+    assert.deepEqual(left("zexor blohahal vezuvel.", "zor vezuvel."), []);
+  });
+
+  it("any one of those at the house is someone, and not any one at all (hooked-joins.md#hooked-joins-endings)", async () => {
+    const there = ["zexer blohahal vezuvel."];
+    assert.equal(await ask(there, "zer vezuvel."), "unknown");
+    assert.equal(await ask(there, "zar vezuvel."), "yes");
+    assert.equal(await ask(there, "zexer blohahal vezuvel."), "yes");
+    assert.equal(await ask(["zar vezuvel."], "zer vezuvel."), "unknown");
+    assert.deepEqual(left(...there, "zer vezuvel."), []);
+  });
+
   it("an open hooked join, a SHARED kind after the landmark and items before the join have no row yet", () => {
     for (const text of ["zexuam blohahal vezuvel.", "zexual blohahal gogozel vezuvel."]) assert.deepEqual(left(text), ["noRow joinSeries:everythingBut"], text);
   });

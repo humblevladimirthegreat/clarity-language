@@ -25,7 +25,7 @@
 import { assertNever } from "../assert.js";
 import type { Log } from "./log.js";
 import { match, throughAntecedent, type Binding, type TermSite } from "./match.js";
-import { isPerson, type StepLexicon } from "./steps.js";
+import { boundMember, isPerson, pickedMember, unnamedMember, type StepLexicon } from "./steps.js";
 import { type AskedTurn, type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
 import { unquote, Model, call, negOf, tooLarge, inWorlds, consequences, oneWorld } from "./solve-clingo.js";
@@ -110,9 +110,9 @@ export function openReadings(program: string): Set<string> {
 /**
  * `fired` ids of generic rules that are not readings: a requirement's permission (R2-8), an act against a ban (R2-9), a
  * ban's denied permission (permission-consent.md#permission), a place below the top's denied top (D22), the act an
- * ability is of (row 61), what *always* and *never* say of a stage (row 72), who an act puts at a place (row 92).
+ * ability is of (row 61), what *always* and *never* say of a stage (row 72), who an act puts at a place, and who is near for being at it (row 92).
  */
-const GENERIC_IDS = new Set(["requires", "against", "bans", "place", "able", "stage", "placed"]);
+const GENERIC_IDS = new Set(["requires", "against", "bans", "place", "able", "stage", "placed", "looser"]);
 
 /** Walk from conclusions back through `fired` and `used` to the readings that produced them. */
 export function explain(model: Model, start: readonly string[], ctx: Context): { because: string[]; switches: SolveSwitch[] } {
@@ -409,8 +409,11 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
   const rank = (ids: string[]): number => Math.min(...ids.map((id) => order.indexOf(id)), Infinity);
   // A list bound whole, whose members each fill the blank too (an *and* list's claim beside its members'), gives way to them.
   const spelled = new Set([...found.values()].map((f) => f.filler.term.join("\u0000")));
+  // Someone nobody names (`zar`, `zor`) is there, which is all `…er` asks, and is no answer to *who?*.
+  const existence = !!blanks[0]?.existence;
+  const thereIsOne = (t: Term): boolean => unnamedMember(t) || boundMember(t) || pickedMember(t);
   const listed = (terms: Term[]): boolean =>
-    terms.some((t, i) => t.kind === "list" && t.members.every((m) => spelled.has(terms.map((x, j) => (j === i ? fillerText(m) : fillerText(x))).join("\u0000"))));
+    terms.some((t, i) => t.kind === "list" && !(existence && thereIsOne(t)) && t.members.every((m) => spelled.has(terms.map((x, j) => (j === i ? fillerText(m) : fillerText(x))).join("\u0000"))));
   const at = (terms: Term[]): number => {
     if (!terms[0]) return 0;
     const t = throughAntecedent(terms[0]);
@@ -430,7 +433,7 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
   if (closed && !fillers.length) switches.add("closedWorld");
   if (may) switches.add("couldBe");
   const used = (["widen", "defaults", "closedWorld", "couldBe"] as const).filter((s) => switches.has(s));
-  if (blanks[0]?.existence) return out(fillers.length ? "yes" : closed ? "no" : "unknown", { because, switches: used, left });
+  if (existence) return out(fillers.length ? "yes" : closed ? "no" : "unknown", { because, switches: used, left });
   return out(fillers.length ? "filled" : closed ? "nobody" : "unknown", { fillers: fillers.map(({ pos: _, ...f }) => f), because, switches: used, left });
 }
 

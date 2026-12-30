@@ -161,6 +161,10 @@ describe("classify", () => {
       // No hook compound on a left piece that is not a dictionary root; an unlisted left root still fuses a productive one.
       [onEnding(`z${vcv}lo`, ENDING.concrete), 'ordinary "bronze"'],
       ["veruvolul", 'ordinary "run-leave" hook eruvolul+ul unlisted'],
+      // The left word is one the dictionary has, so on `-m` the root needs an abstract sense: *walk* has none.
+      ["vowuromul", "unknown"],
+      ["guoxowuromul", "unknown"],
+      ["vohahamul", 'ordinary "home-leave" hook ohahamul+ul unlisted'],
       // An ordinary compound glosses both roots.
       [onEnding(`z${rootOf("sushi")}x${rootOf("coffee")}`, ENDING.named), 'ordinary "sushi · coffee"'],
     ];

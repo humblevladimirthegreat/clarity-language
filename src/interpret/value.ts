@@ -145,7 +145,7 @@ export function compareValues(a: NumberValue, b: NumberValue): number | undefine
 }
 
 /** Fuzzy `-m` on a number word: *about* that amount (measures-and-percent.md#measure-phrases). */
-function approx(word: LexWord): boolean {
+export function approx(word: LexWord): boolean {
   return word.ending === ENDING.abstract;
 }
 
@@ -229,6 +229,17 @@ export function sameNumberWord(a: LexWord, b: LexWord): boolean {
   if (va && vb) return sameValue(va, vb);
   if (va || vb) return false;
   return JSON.stringify(wordStem(a)) === JSON.stringify(wordStem(b));
+}
+
+/**
+ * Whether a number asked for is the one said, or that one *about* (open `-m`, measures-and-percent.md#measure-phrases):
+ * *three* says *about three*, and never the other way round. A rank or a code has no *about*.
+ */
+export function numberFits(query: LexWord, target: LexWord): boolean {
+  if (sameNumberWord(query, target)) return true;
+  if (!approx(query) || target.ending !== ENDING.concrete) return false;
+  const [asked, said] = [wordValue(query), wordValue(target)];
+  return asked?.kind === "scalar" && !!said && sameValue(asked, said);
 }
 
 /**

@@ -95,6 +95,15 @@ describe("solve: a verb's landmark list (hooks.md#extra-noun, row 11)", () => {
     assert.equal(await verdict(["zalazun vehohel hedam bledavol blezahol bal."], "zalazun vehohel hedam bledavol."), "unknown");
   });
 
+  it("*between* takes a plural as its two sides, which one of them is not (locative-relations.md#locative-relations)", async () => {
+    const trains = ["zalazun vehohel hedam bledavolx."];
+    for (const [asked, right] of [["bledavol", "unknown"], ["bledavolx", "yes"], ["blar", "yes"]] as const) assert.equal(await verdict(trains, `zalazun vehohel hedam ${asked}.`), right, asked);
+    assert.equal(await verdict(["zalazun vehohel hedam bledavol gragel."], "zalazun vehohel hedam bledavolx."), "yes");
+    assert.equal(await verdict(["zalazun hedam bledavol vehohel vul."], "zalazun vehohel hedam bledavolx."), "unknown");
+    // A place taken at each train is taken at one.
+    assert.equal(await verdict(["zalazun vehohel hohom bledavolx."], "zalazun vehohel hohom bledavol."), "yes");
+  });
+
   it("a denial and because keep the list whole; beside a joined doer, only the doers are taken one by one", async () => {
     const denied = "zazozon vowurol vul el blohahal blezahol blal.";
     assert.equal(await verdict([denied], both), "no");
@@ -103,5 +112,46 @@ describe("solve: a verb's landmark list (hooks.md#extra-noun, row 11)", () => {
     const two = "zazozon zahelan zal vowurol el blohahal blezahol blal.";
     assert.equal(await verdict([two], "zahelan vowurol."), "yes");
     assert.equal(await verdict([two], "zazozon vowurol el blezahol."), "unknown");
+  });
+});
+
+describe("solve: an exact form says its looser twin, and never the other way round (locative-relations.md#locative-relations)", () => {
+  const pairs: readonly (readonly [string, string])[] = [
+    ["zazozon el blohahal vowurol.", "zazozon em blohahal vowurol."],
+    ["zazozon el blohahal.", "zazozon em blohahal."],
+    ["zazozon vowurol uol blohahal.", "zazozon vowurol uom blohahal."],
+    ["zazozon guoxuvuvul.", "zazozon guomxuvuvul."],
+    ["zazozon dezahol vowurolul.", "zazozon dezahol vowurolum."],
+    ["zexar blohahal vezuvel.", "zemxar blohahal vezuvel."],
+    ["zogozel gragel oel grazal vowurol.", "zogozel gragel oem grazal vowurol."],
+    ["zogozel gragel oel grazal vowurol.", "zogozel gragel oel grazam vowurol."],
+    ["zogozel gragel vowurol.", "zogozel gragem vowurol."],
+    ["zazozon vowurol bozerom grazal.", "zazozon vowurol bozerom grazam."],
+    ["zazozon vayebel dragexezuyol.", "zazozon vayebel dragemxezuyol."],
+    ["zazozon vayebel dramoxaram.", "zazozon vayebel dramomxaram."],
+  ];
+
+  it("a hook, a range and a number", async () => {
+    for (const [exact, loose] of pairs) {
+      assert.equal(await verdict([exact], loose), "yes", loose);
+      assert.equal(await verdict([loose], exact), "unknown", exact);
+    }
+  });
+
+  it("after a denial the pair turns round: whoever does not walk near the house does not walk at it", async () => {
+    assert.equal(await verdict(["zazozon vowurol vul em blohahal."], "zazozon vowurol el blohahal."), "no");
+    assert.equal(await verdict(["zazozon vowurol vul el blohahal."], "zazozon vowurol em blohahal."), "unknown");
+    assert.equal(await verdict(["zazozon vayebel vul dogozel gragem."], "zazozon vayebel dogozel gragel."), "no");
+  });
+
+  it("whoever is at the house is one of those near it, and who ranks highest at it need not near it", async () => {
+    assert.equal(await verdict(["zemxual blohahal vezuvel.", "zazozon el blohahal."], "zazozon vezuvel."), "yes");
+    assert.equal(await verdict(["zemxual blohahal vezuvel.", "zazozon vowurol el blohahal."], "zazozon vezuvel."), "yes");
+    assert.equal(await verdict(["zexual blohahal vezuvel.", "zazozon em blohahal."], "zazozon vezuvel."), "unknown");
+    assert.equal(await verdict(["zexor blohahal vezuvel."], "zemxor blohahal vezuvel."), "unknown");
+  });
+
+  it("a hook between two phrases is no pair of the kind: *one of several* does not follow from *instead*", async () => {
+    assert.equal(await verdict(["zazozon el zalazun vowurol."], "zazozon em zalazun vowurol."), "unknown");
   });
 });

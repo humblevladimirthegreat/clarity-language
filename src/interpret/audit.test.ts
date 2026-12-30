@@ -217,7 +217,8 @@ describe("audit: numbers and measures", () => {
   const said = passage("zalazun dragel vayebel. zazozon drager vayebel.");
   it("A17 number-markers.md#number-endings: a written number equals the spoken one; *about three* is not *three* (number-markers.md:85)", () => {
     assert.deepEqual(found(said, "yel zalazun d+3 vayebel."), ["0:A [] {}"]);
-    assert.deepEqual(found(said, "yel zalazun dragem vayebel."), []);
+    assert.deepEqual(found(passage("zalazun dragem vayebel."), "yel zalazun dragel vayebel."), []);
+    assert.deepEqual(found(said, "yel zalazun dragem vayebel."), ["0:A [] {}"]);
   });
   it("A17 number-markers.md#number-endings: a number resume has the value it resumes (number-markers.md:85)", () => {
     assert.deepEqual(found(said, "y-question | z-Azozon | d-three | v-see"), ["1:A [] {}"]);

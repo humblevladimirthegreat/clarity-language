@@ -3,7 +3,8 @@ import type { LexWord, NumberStem } from "../parse/types.js";
 import { firstPlace } from "./steps.js";
 import { isExistenceVerb, listedAction, type ListTerm, oneOf, throughAntecedent, unnamedMember } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { boundRange, hedgedFrames, hedgeOf, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
+import { approx, boundRange, hedgedFrames, hedgeOf, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
+import { exactHook } from "./looser.js";
 import { type Conditional, type Ctx, type Frames, type LeftOut, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
@@ -25,7 +26,7 @@ export const RESERVED = new Set([
   "sake", "then", "px", "ap", "although", "evenif", "kind", "k", "stops", "nolonger", "withdrawn", "lifted", "live", "stated", "cand",
   "beats", "beaten", "ban", "ask", "later", "able", "abl", "unable", "aim", "bid", "narrowed", "limit", "involving", "sameevent", "unnamed", "part", "filled", "residue", "former", "already", "still", "notyet", "sa",
   "all", "but", "set", "almost", "barely", "sometimes",
-  "mark", "asof", "would", "looser", "tighter", "replaced", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "addressed", "mention", "apart", "dated", "stopped", "ended", "restated", "outdated", "lapsed", "denied", "turn", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere", "corrected", "placed", "underway", "joint", "hedged", "by", "source", "at", "steps", "met", "both", "urge", "landmark", "strength", "feeling",
+  "mark", "asof", "would", "looser", "tighter", "replaced", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "addressed", "mention", "apart", "dated", "stopped", "ended", "restated", "outdated", "lapsed", "denied", "turn", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere", "corrected", "placed", "underway", "joint", "hedged", "hooked", "instead", "several", "by", "source", "at", "steps", "met", "both", "urge", "landmark", "strength", "feeling",
 ]);
 
 /** Rows 67 and 68: the RESIDUE and FORMER words on `/h/`, by key, each with the name of its term. */
@@ -113,6 +114,21 @@ export function detailRange(detail: Detail): { values: [string, NumberValue][]; 
     return value ? [[valueTerm(end), value]] : [];
   });
   return { values, range: stated.range, text: `rng(${valueTerm(first)},${valueTerm(second)},${name(stated.range.hook)})` };
+}
+
+/**
+ * What a noun is counted as: `v(3)`, or `ap(v(3))` for *about three* (measures-and-percent.md#measure-phrases), and for
+ * a range its two ends and its hook. After it, each count that says as much (looser.ts): *three* is *about three*, and
+ * never the other way round.
+ */
+export function looserCounts(detail: Detail, number: LexWord): [said: string, ...exact: string[]] {
+  const amount = (word: LexWord): string[] => (approx(word) && wordValue(word)?.kind === "scalar" ? [`ap(${valueTerm(word)})`, valueTerm(word)] : [valueTerm(word)]);
+  const stated = numberRange(detail);
+  if (!stated) return (detailRange(detail) ? [detailRange(detail)!.text] : amount(number)) as [string, ...string[]];
+  const exact = exactHook(stated.range.hook);
+  const hooks = [stated.range.hook, ...(exact === undefined ? [] : [exact])];
+  const [first, second] = stated.ends.map(amount) as [string[], string[]];
+  return first.flatMap((a) => second.flatMap((b) => hooks.map((hook) => `rng(${a},${b},${name(hook)})`))) as [string, ...string[]];
 }
 
 // ── Helpers ─────────────────────────────────────────────────────────────────

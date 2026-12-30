@@ -231,7 +231,7 @@ Two English forms close to *every* are said another way. Free-choice *any cat wi
 ### The kind itself (`zuan`) {#kind-reference}
 <!-- Agent summary: the kind itself = `zuan` + the kind after it on `/ɡ/` (`zuan gedozel gedozem.` = the dodo is extinct; `zar duan gamowol vebuyom.`): neither one member nor every member, one individual (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} as on a person's name). Verb and adjectives stay singular; kind word takes no `-x`{data-form=form.pluralMark.plural}; a further `/ɡ/` = property claim, never *there is …*. One member could have the property (sleepy) → `zual` / `zuam` (`zuam guwozul guzemel.`); no one member could (rare, extinct, invented) → `zuan` (`zuan guwozul guyazum.`). Table: `zual gogozel` every cat, no exceptions; `zuam gogozel` cats in general; `zuan gogozel` the cat as a species; `zual gogozel` + collective `-x`{data-form=form.pluralMark.plural} on the verb = all the cats together; `zual gogozel zul` = not every cat. A cause or condition on a `zuan` clause is about the kind, not each member. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #kind-reference | rows f8058a3a7df3 | prose 53598e2e90e2 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #kind-reference | rows 2434f85b6ee1 | prose 53598e2e90e2 | confirmed by agent 2026-12-30, prose unchanged
 rows: 2 (src/grammar/joins/universals.ts)
 form ua
 row reading.kind | partner | allowed

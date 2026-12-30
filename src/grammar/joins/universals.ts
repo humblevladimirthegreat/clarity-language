@@ -180,7 +180,7 @@ export const grammar = {
         { anchor: "universals-domains.md#kind-reference", name: "no-rare-extinct", picks: [{ form: "`zual` / `zuam` (`zuam guwozul guzemel.`)", when: "one member could have the property (sleepy)" }, { form: "`zuan` (`zuan guwozul guyazum.`)", when: "no one member could (rare, extinct, invented)" }] },
       ],
     },
-    // Collective `-x` on the verb or a predicate `/ɡ/` word of a clause whose subject is the kind itself
+    // Collective `-x` on the verb or a predicate `/ɡ/` word, joined or not, of a clause whose subject is the kind itself
     // (`enforceKindSingular`, enforce-structure.ts): the subject, the verb and the predicate are units of one clause,
     // which no partner or placement field relates, so the predicate names the code. `-x` on another role's word stays.
     {
@@ -195,8 +195,8 @@ export const grammar = {
       agentText: [
         { anchor: "universals-domains.md#kind-reference", says: "Verb and adjectives stay singular; kind word takes no `-x`{data-form=form.pluralMark.plural}; a further `/ɡ/` = property claim, never *there is …*." },
       ],
-      accept: ["zuan gogozel vezuvel.", "zuan gogozel gedozem.", "zar duan gamowol vebuyomx.", "zuan gogozel vezuvel dodozelx.", "zual gogozel vezuvelx."],
-      reject: ["zuan gogozel vezuvelx.", "zuan gogozel gedozemx.", "zuan gogozel gedozemx vezuvel.", "zuan gogozel gedozem gubulelx.", "zuan gogozel vezuvel vayebel valx."],
+      accept: ["zuan gogozel vezuvel.", "zuan gogozel gedozem.", "zuan gogozel gerulol guzemel gal.", "zar duan gamowol vebuyomx.", "zuan gogozel vezuvel dodozelx.", "zual gogozel vezuvelx."],
+      reject: ["zuan gogozel vezuvelx.", "zuan gogozel gedozemx.", "zuan gogozel gerulolx guzemel gal.", "zuan gogozel gedozemx vezuvel.", "zuan gogozel gedozem gubulelx.", "zuan gogozel vezuvel vayebel valx."],
     },
     // ---- bound tags (universals-domains.md#bound-tags) ----
     // A tag right after a quantifier fence (`ua` not on `-n`, or `u`) binds each member in turn (resolve.ts, traced
@@ -510,7 +510,7 @@ export const grammar = {
     { cite: { anchor: "universals-domains.md#kind-reference", quote: "Because the kind is one individual, its verb and adjectives stay singular, and the kind word takes no `-x`{data-form=form.pluralMark.plural}." }, refused: "zuan gogozel ….", by: "pluralKindReference", fill: [{ group: "adjective", as: "adjective", only: [{ said: "adjectives stay singular", plural: true }] }] },
     { cite: { anchor: "universals-domains.md#kind-reference", quote: "Because the kind is one individual, its verb and adjectives stay singular, and the kind word takes no `-x`{data-form=form.pluralMark.plural}." }, refused: "zuan gogozel … vezuvel.", by: "pluralKindReference", fill: [{ group: "adjective", as: "adjective", only: [{ said: "adjectives stay singular", plural: true }] }] },
     { cite: { anchor: "universals-domains.md#kind-reference", quote: "Because the kind is one individual, its verb and adjectives stay singular, and the kind word takes no `-x`{data-form=form.pluralMark.plural}." }, refused: "zazozon duan gogozel … vayebel.", by: "pluralKindReference", fill: [{ group: "adjective", as: "adjective", only: [{ said: "adjectives stay singular", plural: true }] }] },
-    { cite: { anchor: "universals-domains.md#kind-reference", quote: "Because the kind is one individual, its verb and adjectives stay singular, and the kind word takes no `-x`{data-form=form.pluralMark.plural}." }, refused: "zuan gogozel … guzemel gal.", by: "pluralKindReference", fill: [{ group: "adjective", as: "adjective", only: [{ said: "adjectives stay singular", plural: true }] }], pending: "the parser takes `-x` on two adjectives joined after the kind, though it refuses it on one" },
+    { cite: { anchor: "universals-domains.md#kind-reference", quote: "Because the kind is one individual, its verb and adjectives stay singular, and the kind word takes no `-x`{data-form=form.pluralMark.plural}." }, refused: "zuan gogozel … guzemel gal.", by: "pluralKindReference", fill: [{ group: "adjective", as: "adjective", only: [{ said: "adjectives stay singular", plural: true }] }] },
     { cite: { anchor: "universals-domains.md#kind-reference", quote: "Because the kind is one individual, its verb and adjectives stay singular, and the kind word takes no `-x`{data-form=form.pluralMark.plural}." }, works: "zuan gogozel ….", fill: [{ group: "adjective", as: "adjective", only: [{ said: "stay singular", plural: false }] }] },
     { cite: { anchor: "universals-domains.md#kind-reference", quote: "Because the kind is one individual, its verb and adjectives stay singular, and the kind word takes no `-x`{data-form=form.pluralMark.plural}." }, works: "zuan gogozel … vezuvel.", fill: [{ group: "adjective", as: "adjective", only: [{ said: "stay singular", plural: false }] }] },
     { cite: { anchor: "universals-domains.md#kind-reference", quote: "Because the kind is one individual, its verb and adjectives stay singular, and the kind word takes no `-x`{data-form=form.pluralMark.plural}." }, refused: "zuan … vezuvel.", by: "pluralKindAfterUniversal", fill: [{ group: "adjective", as: "adjective", only: [{ said: "the kind word takes no `-x`", plural: true }] }] },

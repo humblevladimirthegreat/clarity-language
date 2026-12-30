@@ -22,9 +22,9 @@ import { memberJob, memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { LexWord, Pos } from "../parse/types.js";
 import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
-import { plainWords, verbContent, type TermSite } from "./match.js";
+import { betweenSeveral, plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
-import { asMember, claimMemberLists, collective, contentKind, eventPart, listedAction, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember } from "./steps.js";
+import { asMember, claimMemberLists, collective, contentKind, eventPart, listedAction, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember, pickedMember } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { detailNumber, hedgeOf, isNamedLiteral, isNameInstance, marginOf, wordValue, type NumberValue } from "./value.js";
@@ -34,7 +34,7 @@ import { dropAsides } from "./translate-aside.js";
 import { fillStandIns } from "./translate-next-sentence.js";
 import { askedWe, isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
 import { unsolved } from "./solver-form.js";
-import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
+import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, joinOf, looserCounts, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { answerAgain, clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { reportedQuestion, zoneOf } from "./translate-say.js";
@@ -75,7 +75,7 @@ import { nestedLists } from "./translate-nested.js";
 import { noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { rateRows } from "./translate-period.js";
 import { findLabels, plainLabel, type SoughtLabel, deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst, takenAsThere, ofOne } from "./translate-body.js";
-import { PLACED_TITLE, placedSection } from "./translate-at-place.js";
+import { LOOSER_TITLE, looserSection, PLACED_TITLE, placedSection } from "./translate-at-place.js";
 import { frontNoun } from "./translate-cover.js";
 import { caseLines, templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
 import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
@@ -202,6 +202,10 @@ export class Translator {
   readonly closedVerbs: ClosedVerb[] = [];
   /** The places row 92's rules read, each as its detail is written: an act done at one puts its doer there ({@link placedSection}). */
   readonly places = new Set<string>();
+  /** The looser place details row 92's rules read, each to its exact twin's ({@link looserSection}). */
+  readonly looser = new Map<string, string>();
+  /** The counts said to be *about* so many, each to those that say as much ({@link looserCounts}). */
+  readonly aboutCounts = new Map<string, string[]>();
   /** The closed lists whose rules shut out the others, and whoever a claim leaves unnamed (translate-unnamed.ts). */
   readonly closed = new Set<Term>();
   readonly unnamed: Unnamed[] = [];
@@ -438,9 +442,10 @@ export class Translator {
         // Someone in a hook's bound (`zexar blohahal`, hooked-joins.md#hooked-joins) is the list's own term, whose bound
         // the matcher compares; a join that speaks of everyone in the bound is dropped. An *I* as the landmark (`doxar
         // bluwen`) is the turn's speaker, all its link with no `to` says (here-there.md#deixis).
-        if (boundMember(t)) {
+        // So is whatever ranks highest (`zor`) or any one (`zer`), whose join the matcher compares too: the bound's word says it, else its own.
+        if (boundMember(t) || pickedMember(t)) {
           this.write(t);
-          this.witness(ctx, `detail(${text},${this.detail(t.bound!, ctx)})`, "detail");
+          this.witness(ctx, `detail(${text},${t.bound ? this.detail(t.bound, ctx) : `dt(${str(`joinSeries:${t.values["series"]}`)},${str(t.join!.raw)})`})`, "detail");
         }
         const landmark = t.bound?.hosted;
         if (landmark) this.resume(landmark, ctx);
@@ -563,8 +568,12 @@ export class Translator {
         if (range) {
           this.ranges.set(range.text, range.range);
           range.values.forEach(([end, value]) => this.values.set(end, value));
-          this.witness(ctx, `count(${text},${range.text})`, "count");
-        } else if (wordValue(number)) this.witness(ctx, `count(${text},${this.value(number)})`, "count");
+        } else if (wordValue(number)) this.value(number);
+        if (range || wordValue(number)) {
+          const [said, ...exact] = looserCounts(detail, number);
+          if (exact.length) this.aboutCounts.set(said, exact);
+          this.witness(ctx, `count(${text},${said})`, "count");
+        }
         continue;
       }
       this.witness(ctx, `detail(${text},${this.detail(detail, ctx)})`, "detail");
@@ -635,8 +644,10 @@ export class Translator {
     const staged = stage && wrapText({ kind: "phase", name: stage }, plain);
     const words = able ? wrapText({ kind: "ability", vowel: seamVowelOf(able, "stanceVowel")! }, plain) : staged ? (gradeOf(detail.frames![0]!, staged) ?? staged) : plain;
     const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
+    // Between several things (`hedam bledavolx`) the landmark is the group as one, as an adjective's on `-x` is.
+    const landmark = hosted && betweenSeveral(detail) ? `joint(${hosted})` : hosted;
     const nested = detail.details?.length ? `w(${detail.details.map((d) => this.detail(d, ctx)).join(",")})` : undefined;
-    const rest = hosted || nested ? `,${hosted ?? "none"},${nested ?? "w"}` : "";
+    const rest = landmark || nested ? `,${landmark ?? "none"},${nested ?? "w"}` : "";
     return `dt(${str(detail.key)},${words}${rest})`;
   }
 
@@ -1402,6 +1413,8 @@ export class Translator {
       ...section(ABILITY_TITLE, abilitySection(this)),
       ...section(STAGE_TITLE, stageSection(this)),
       ...section(PLACED_TITLE, placedSection(this)),
+      ...section(LOOSER_TITLE, looserSection(this)),
+      ...section("Counts that say *about* so many.", [...this.aboutCounts].flatMap(([about, said]) => said.flatMap((exact) => [`count(X,${about}) :- count(X,${exact}).`, `fired(I,count(X,${about})) :- fired(I,count(X,${exact})).`]))),
       ...section(UNDER_WAY_TITLE, underWay),
       ...section("Switches.", switches),
       "",

@@ -640,14 +640,14 @@ export function gradesRestrictor(word: LexWord, inventory: FormInventory): boole
 
 /**
  * A `/w/` word on a lexicon root that an `/h/` restrictor does not host: an occasion word, which goes before a `/w/`
- * restrictor only (restrictors.md#on-the-following-adjective-w). A degree word grades the restrictor, and a special number
- * (`wruwul`) is no lexicon root.
+ * restrictor only (restrictors.md#on-the-following-adjective-w). A degree word grades the restrictor, a special number
+ * (`wruwul`) is no lexicon root, and the unpicked marker leaves open the ending of a hooked join (`wohevem hexam`).
  */
 function isOccasionBeforeH(token: IToken, head: IToken, inventory: FormInventory): boolean {
   const word = token.payload as LexWord | undefined;
   const restrictor = head.payload as LexWord | undefined;
   if (restrictor?.pos !== ROLE.adverb || restrictor.reading !== "restrictor") return false;
-  return tokenIs(token, W) && word?.family.kind === "content" && degreeJob(word, inventory) === undefined;
+  return tokenIs(token, W) && word?.family.kind === "content" && word.overlay?.kind !== "unpicked" && degreeJob(word, inventory) === undefined;
 }
 
 /**

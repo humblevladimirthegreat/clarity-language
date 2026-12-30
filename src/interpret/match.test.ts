@@ -250,8 +250,9 @@ describe("match: switches", () => {
     const spoken = readRaw("zogozel gragel.");
     assert.deepEqual(match(readRaw("zogozel g+3.").claim, spoken.claim)?.switches, []);
     assert.equal(match(readRaw("zogozel gradol.").claim, spoken.claim), undefined);
-    // An *about* amount is not the exact one.
-    assert.equal(match(readRaw("zogozel gragem.").claim, spoken.claim), undefined);
+    // Three are about three, and *about three* need not be three (looser.ts).
+    assert.deepEqual(match(readRaw("zogozel gragem.").claim, spoken.claim)?.switches, []);
+    assert.equal(match(spoken.claim, readRaw("zogozel gragem.").claim), undefined);
   });
 
   it("open-ranges.md#rays, ranges.md#number-ranges: under infer a ray or a range fits a stated value of its unit and kind that lies in it", () => {
@@ -292,7 +293,9 @@ describe("match: switches", () => {
     // A five-part dialogue is not a three-part one, with or without widen; the same body matches as said.
     for (const on of [false, true]) assert.equal(widen("zazozon drazaxezuyol vayebel.", three, on), undefined);
     assert.deepEqual(widen(three, three, false), []);
-    assert.equal(widen("zazozon dragemxezuyol vayebel.", three, true), undefined);
+    // Three parts are about three, and never the other way round.
+    assert.deepEqual(widen("zazozon dragemxezuyol vayebel.", three, false), []);
+    assert.equal(widen(three, "zazozon dragemxezuyol vayebel.", true), undefined);
     // A part count keeps the kind: a three-part dialogue is a dialogue, but only under widen.
     assert.equal(widen("zazozon dezuyol vayebel.", three, false), undefined);
     assert.deepEqual(widen("zazozon dezuyol vayebel.", three, true), ["widen"]);

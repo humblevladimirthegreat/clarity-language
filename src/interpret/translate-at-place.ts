@@ -16,14 +16,14 @@ import { hookParts } from "../forms/hook-members.js";
 import { memberText } from "../forms/set-jobs.js";
 import { ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import { invariant } from "../assert.js";
+import { hookMembersOf } from "./looser.js";
 
 export const PLACED_TITLE = "Who an act puts at a place that bounds an *everyone* (row 92).";
+export const LOOSER_TITLE = "Who is near for being at it, where a looser hook bounds an *everyone* (row 92).";
 
 /** Whether a hook's detail names the place an act is done at: *in*, *on* or *at* its landmark, or the zone round it. */
 export function isPlaceHook(detail: Detail): boolean {
-  const family = detail.words[0]?.family;
-  // A hooked join holds the hook of its bound in its own word.
-  const members = family?.kind === "hook" ? family.members : family?.kind === "joinMarker" ? family.hook : undefined;
+  const members = hookMembersOf(detail.words[0]);
   if (detail.key !== "hookJob:extraNoun" || !members) return false;
   const { column } = hookParts(members);
   return column === VOWEL.open || column === VOWEL.openFront || column === VOWEL.front;
@@ -36,6 +36,14 @@ const leavesDone = (d: Detail): boolean => isPlaceHook(d) || d.key === "lexReadi
 function doneThere(claim: Claim): boolean {
   const { verb, roles, details } = claim;
   return verb?.kind === "thing" && !verb.frames?.length && !!roles.subject && roles.subject.kind !== "list" && details.some(isPlaceHook) && details.every(leavesDone);
+}
+
+/** The section: whoever stands in the exact relation to a landmark stands in the looser one a bound reads ({@link Translator.looser}). */
+export function looserSection(tr: Translator): string[] {
+  return [...tr.looser].flatMap(([near, at]) => {
+    const [head, body] = [near, at].map((d) => `be(Z,w(${d}))`);
+    return [`holds(${head}) :- holds(${body}).`, `fired(looser,${head}) :- holds(${body}).`, `used(looser,${head},${body}) :- holds(${body}).`];
+  });
 }
 
 /** The section: a `placed(T, B)` fact for each act of the log at a place {@link Translator.places} holds, and their one rule with its trace. */

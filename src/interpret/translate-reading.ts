@@ -15,7 +15,7 @@ import { exceptAnchor, markRows } from "./translate-marks.js";
 import { bareCtx, toldApart } from "./translate-members.js";
 import { readingPair } from "./translate-pairs.js";
 import { phaseOf, lapsed, impliedStage } from "./translate-phase.js";
-import { hookedClaims } from "./translate-phrase-hooks.js";
+import { hookedClaims, type HookMark } from "./translate-phrase-hooks.js";
 import { askersSakes, everyTimeOf, motiveOf, sakeAbout, usualOf, withoutUsual, motiveRow, askersSakeParts } from "./translate-sake.js";
 import { sayNoLonger, sayData, wrapOf, alsoSays, groundsOf, channelFacts } from "./translate-say.js";
 import { ownActOf, ownActRow, standaloneJoin } from "./translate-speech-acts.js";
@@ -166,8 +166,14 @@ function claimReading(tr: Translator, r: Checked): void {
     done = tr.body(reading, withoutUsual(frames, usual), ctx, r.mayOver);
     // Rules 6 and 7: each further say word wraps the same claim with its own say term, as a lone say word does.
     for (const say of ctx.says ?? []) if (done === true) done = tr.body(reading, frames, { ...ctx, wrap: say }, r.mayOver);
-    const mark = (marks: readonly string[] | undefined): void => {
-      for (const m of new Set(marks)) tr.rule(ctx, tr.w(ctx, `${m}(${tr.claim(reading.claim, ctx)})`), []);
+    const mark = (marks: readonly HookMark[] = []): void => {
+      const written = marks.map(({ name, first, denied }) => {
+        // A denied claim brings in no new noun, so A's is its kind, as in the denial beside it.
+        const a = first && tr.claim(first, denied ? { ...ctx, subst: new Map(), asserted: false } : ctx);
+        if (a) poolClaim(tr, reading, a, first, 1);
+        return `${name}(${a ? `${a},` : ""}${tr.claim(reading.claim, ctx)})`;
+      });
+      for (const m of new Set(written)) tr.rule(ctx, tr.w(ctx, m), []);
     };
     if (done === true) mark(ctx.marks);
     if (r.hooked.length) {
