@@ -92,6 +92,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(warning.text, /`npm run grammar-rows -- --render --write`/);
     assert.match(warning.text, /`confirm \(N\):` line/);
     assert.match(warning.text, /`npm run -s grammar-rows -- --check --render --prose > tmp\/scratch\/grammar-rows\.log && npm run -s page-readers && npm run -s verify -- --changed`/);
+    assert.match(warning.text, /lists claims or word groups to compare, start their reader and stamp them before any verify: a scoped check fails on them too/);
     assert.match(warning.text, /A claim added or changed makes read-by blocks stale too: `npm run -s page-readers -- --write` and a commit fix them \(in a unit worktree leave that to the merge\)/);
     assert.match(warning.text, /an edit of a row's note or a fix after a failed verify included, start the next verify as/);
     assert.match(warning.text, /or with the full `npm run -s verify` in its place when the last cluster takes no scoped one/);
