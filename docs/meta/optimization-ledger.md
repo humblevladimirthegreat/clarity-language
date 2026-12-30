@@ -14084,7 +14084,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** leaves that write claims: whether they still run `verify -- --last` or search the log with a `grep -v` for uncompared claims after a scoped check
 - **Harm:** a leaf that reads the one line as a failure of its own and tries to stamp its claims, or a real finding hidden by the fold
 - **Probe:** `worker: bash /verify -- --last[^\n]*grep -v/`
-- **Status:** trial
+- **Status:** regressed
 - **Runs:**
   - runner-state-table 2026-12-27: not exercised, probe matched nothing
   - claims-advanced 2026-12-27: no effect, six leaves still ran `verify -- --last` or searched the log, C6 with a `grep -v` (call 49), now mostly for stale blocks and stamps (finding 2)
@@ -14120,7 +14120,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
   - parser-and-writers-follow-ups-2026-12-29 2026-12-30: no effect, C2 (calls 54 and 76) and C2b (call 53) still ran `verify -- --last` through a `grep -v`, mostly to drop stamp lines; C3b's check did fold its 3 uncompared claims into one line
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
-  - solver-follow-ups-2026-12-29 2026-12-30: no effect, C5 (call 54) still ran `verify -- --last` through a `grep -v`, C4c (call 62) ran `--last`, and C4b (call 64) and C3b (call 70) searched the log
+  - solver-follow-ups-2026-12-29 2026-12-30: no effect, C5 (call 54) still ran `verify -- --last` through a `grep -v`, C4c (call 62) ran `--last`, and C4b (call 64) and C3b (call 70) searched the log; third exercised run in a row with no effect, but the revert of `1544ebb1c` conflicts in `scripts/verify.test.ts` and `scripts/lib/test-doc-reads.json`, so the fix stays
 
 ### OPT-282 List the sentences with no claim without trying any
 
