@@ -243475,5 +243475,515 @@
       "id": "parser-and-writers-follow-ups-2026-12-29",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-30T09:46:43.212Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-and-writers-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 11
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12094,
+    "subject": {
+      "id": "parser-and-writers-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T09:46:44.762Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T09:46:44.744Z",
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "taken-up"
+    },
+    "seq": 12095,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T09:46:46.378Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12096,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T09:46:46.423Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "run-started"
+    },
+    "seq": 12097,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T09:46:47.755Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "moved"
+    },
+    "seq": 12098,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:36:29.442Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "phase-started"
+    },
+    "seq": 12099,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:36:31.245Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "moved"
+    },
+    "seq": 12100,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:36:31.274Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 11
+        },
+        "cells": {
+          "opus/session": 7.19,
+          "sonnet/session": 0.09
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.28
+      }
+    },
+    "seq": 12101,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:36:38.508Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.28
+      },
+      "finished": "1",
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "phase-ended",
+      "next": "2"
+    },
+    "seq": 12102,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:36:40.333Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "moved"
+    },
+    "seq": 12103,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:37:43.211Z",
+    "by": "runner",
+    "command": {
+      "id": "pair-truth-by-reach",
+      "kind": "phase-started"
+    },
+    "seq": 12104,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:37:45.000Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 10.72
+      },
+      "finished": "2",
+      "id": "pair-truth-by-reach",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/session": 10.72
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 10.72
+      }
+    },
+    "seq": 12105,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:37:45.288Z",
+    "by": "runner",
+    "command": {
+      "id": "pair-truth-by-reach",
+      "kind": "finishing"
+    },
+    "seq": 12106,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:37:45.346Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T10:37:45.318Z",
+      "id": "pair-truth-by-reach",
+      "kind": "step-begun",
+      "main": "0b5a902af761f9f5816b7cb50668370e75049bb3",
+      "step": "retro",
+      "tip": "66267bc8296fefe71227e77431d571e034eca1ae"
+    },
+    "seq": 12107,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:47:57.543Z",
+    "by": "runner",
+    "command": {
+      "id": "pair-truth-by-reach",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 11
+        },
+        "cells": {
+          "opus/session": 2.66
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.66
+      }
+    },
+    "seq": 12108,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:47:57.611Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T10:47:57.582Z",
+      "id": "pair-truth-by-reach",
+      "kind": "step-begun",
+      "main": "0b5a902af761f9f5816b7cb50668370e75049bb3",
+      "step": "rebase",
+      "tip": "d9056bc02e27b11f5817e40d722703cf7c9f561d"
+    },
+    "seq": 12109,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:47:57.842Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T10:47:57.807Z",
+      "id": "pair-truth-by-reach",
+      "kind": "step-begun",
+      "main": "0b5a902af761f9f5816b7cb50668370e75049bb3",
+      "step": "rebase",
+      "tip": "4f064dd809e8b6f18bd72d11e31a980b5910574b"
+    },
+    "seq": 12110,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:50:44.650Z",
+    "by": "runner",
+    "command": {
+      "id": "pair-truth-by-reach",
+      "kind": "session-added",
+      "session": "a6c1241fa9c02ad3b"
+    },
+    "seq": 12111,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T10:50:44.721Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T10:50:44.691Z",
+      "id": "pair-truth-by-reach",
+      "kind": "step-begun",
+      "main": "0b5a902af761f9f5816b7cb50668370e75049bb3",
+      "step": "verify",
+      "tip": "72c4618c270257d39a7fd43dad9ec88f9f93d8c2"
+    },
+    "seq": 12112,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:04:56.542Z",
+    "by": "runner",
+    "command": {
+      "id": "pair-truth-by-reach",
+      "kind": "session-added",
+      "session": "af1d554dc87a9aec6"
+    },
+    "seq": 12113,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:10:35.815Z",
+    "by": "runner",
+    "command": {
+      "id": "pair-truth-by-reach",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 11
+        },
+        "cells": {
+          "opus/session": 0.76
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.76
+      }
+    },
+    "seq": 12114,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:10:35.930Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T11:10:35.900Z",
+      "id": "pair-truth-by-reach",
+      "kind": "step-begun",
+      "main": "0b5a902af761f9f5816b7cb50668370e75049bb3",
+      "step": "merge",
+      "tip": "72c4618c270257d39a7fd43dad9ec88f9f93d8c2"
+    },
+    "seq": 12115,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:10:36.482Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T11:10:36.447Z",
+      "id": "pair-truth-by-reach",
+      "kind": "step-begun",
+      "main": "1ab6df4c1e6fbec5b562b098689308e484802108",
+      "step": "fold",
+      "tip": "72c4618c270257d39a7fd43dad9ec88f9f93d8c2"
+    },
+    "seq": 12116,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:10:37.531Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T11:10:37.504Z",
+      "id": "pair-truth-by-reach",
+      "kind": "step-begun",
+      "main": "1ab6df4c1e6fbec5b562b098689308e484802108",
+      "step": "cleanup",
+      "tip": "72c4618c270257d39a7fd43dad9ec88f9f93d8c2"
+    },
+    "seq": 12117,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T11:10:38.685Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 18,
+        "files_changed": 30,
+        "lines": {
+          "backlog": {
+            "added": 146,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 431,
+            "moved": 11,
+            "removed": 293
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 17,
+            "moved": 0,
+            "removed": 16
+          },
+          "meta": {
+            "added": 6,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 24,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 103,
+            "moved": 1,
+            "removed": 8
+          }
+        },
+        "lines_added": 727,
+        "lines_modified": 122,
+        "lines_removed": 323
+      },
+      "id": "pair-truth-by-reach",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12118,
+    "subject": {
+      "id": "pair-truth-by-reach",
+      "kind": "story"
+    }
   }
 ]
