@@ -115,6 +115,25 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
     assert.deepEqual(await who(said.slice(2), "yel zar gwuzarul vowurol."), { verdict: "unknown", terms: [] });
   });
 
+  it("a pointer back at the blank fits only whoever fills it (pronouns.md#themself)", async () => {
+    const who = async (extra: string[], question: string) => (await filled([], question, {}, extra)).terms.map((t) => t.join(" "));
+    const self = "yel zar dwuzor vayebel.";
+    assert.deepEqual(await who(["zazozon dwuzor vayebel."], self), ["zazozon"]);
+    assert.deepEqual(await who(["zazozon dazozon vayebel.", "zuwen dwuzor vayebel."], self), ["zazozon", "zuwen"]);
+    assert.deepEqual(await who(["zazozon dalazun vayebel.", "zodozel dodozel vayebel."], self), []);
+    assert.deepEqual(await who(["zazozon dalazun vayebel.", "zahelan dwuzor vayebel."], self), ["zahelan"]);
+    assert.deepEqual(await who(["zodozel dwuzor vayebel."], self), ["zodozel"]);
+    assert.equal((await filled([], "yel zer dwuzor vayebel.", {}, ["zazozon dalazun vayebel."])).verdict, "unknown");
+    assert.equal((await filled([], "yel zer dwuzor vayebel.", {}, ["zazozon dwuzor vayebel."])).verdict, "yes");
+    // The pointer in another role, of a listed blank, and beside a second blank.
+    assert.deepEqual(await who(["zazozon vezuyol bwuzor.", "zalazun vezuyol bahelan."], "yel zar vezuyol bwuzor."), ["zazozon"]);
+    assert.deepEqual(await who(["zazozon dwuzor vayebel.", "zahelan dwuzor vayebel."], "yel zalazun zahelan zar dwuzor vayebel."), ["zahelan"]);
+    assert.deepEqual(await who(["zazozon dwuzor bahelan vezuyol.", "zalazun dahelan bahelan vezuyol."], "yel zar dwuzor bar vezuyol."), ["zazozon bahelan"]);
+    // Whoever knows who sees whom may not know who sees themself.
+    const knows = async (said: string, asked: string) => (await follows(log("fill", [], [`zazozon vanam derl ${said}`]), q(`yel zazozon vanam derl ${asked}`), base)).verdict;
+    assert.deepEqual([await knows("zar dwuzor vayebel.", "zar dwuzor vayebel."), await knows("zar dar vayebel.", "zar dwuzor vayebel."), await knows("zar dwuzor vayebel.", "zar dar vayebel.")], ["yes", "unknown", "unknown"]);
+  });
+
   it("why binds a cause's condition, never a met if (R4c-13)", async () => {
     const why = await fill(log("fill", ["f9"]), q("yel thahum blar zazozon vowurol."), base);
     assert.deepEqual([why.verdict, why.fillers], ["filled", [{ at: ["bl"], term: ["zalazun vezuvel"], because: ["t:0.0"] }]]);

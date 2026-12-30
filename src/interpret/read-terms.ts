@@ -919,7 +919,12 @@ function listTerm(parts: Part[], here: Here, bound?: Detail, shared: Detail[] = 
   const join = [...joins].reverse().find((j) => j !== undefined);
   const members = parts.flatMap((p) => p.members);
   // A fill-ask join with no items is the blank itself (questions.md#fill-ask; `ask:fillAsk`).
-  if (join && members.length === 0 && here.ctx.blanks.has(join)) return { kind: "blank", word: join, values: wordValues(join), details: [...(bound ? [bound] : []), ...shared] };
+  if (join && members.length === 0 && here.ctx.blanks.has(join)) {
+    const blank: Term = { kind: "blank", word: join, values: wordValues(join), details: [...(bound ? [bound] : []), ...shared] };
+    // *Who sees themself?* points back at whoever the blank asks for (pronouns.md#themself).
+    if (!here.ctx.terms.has(join)) here.ctx.terms.set(join, blank);
+    return blank;
+  }
   // Each fence's join says what that fence does (joins.md#right-close), so each part keeps its join's values.
   for (const part of parts) if (part.join) part.values = wordValues(part.join);
   for (const part of parts) for (const marker of part.details ?? []) unpickOn(part, marker);

@@ -360,6 +360,11 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
     if (!b.listed) continue;
     const list = b.term as Extract<Term, { kind: "list" }>;
     const blank: Term = { kind: "blank", word: list.join! };
+    // What points back at whoever the list asks for points at the open blank (*which of the two sees themself?*).
+    for (const r of CLAIM_ROLES) {
+      const t = asked.roles[r];
+      if (t?.kind === "pronoun" && throughAntecedent(t) === list) asked.roles[r] = { ...t, antecedent: blank };
+    }
     asked.roles[claimRoleOfCode(b.at)] = blank;
     open.set(b, blank);
   }

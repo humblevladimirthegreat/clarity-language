@@ -398,6 +398,8 @@ export class Translator {
     const t = throughAntecedent(term);
     const sub = ctx.subst.get(t);
     if (sub) return sub.text;
+    // *Who sees themself?* is not *who sees whom?*: the pointer is the blank's own filler, never a second blank.
+    if (t.kind === "blank" && term !== t) return `same(${this.newTerm(t, place, ctx)},${placeOf(ctx.reading.claim, t)})`;
     const text = this.consts.get(t) ?? this.newTerm(t, place + (this.beside.get(t) ?? ""), ctx);
     // What a resume is said to be (`zahelar godozel om blazozon.`) is its own detail, a property of the thing it means.
     if (term !== t && t.kind === "thing" && termDetails(term).length) this.namedAdjectives({ ...t, details: termDetails(term) }, text, ctx, t);

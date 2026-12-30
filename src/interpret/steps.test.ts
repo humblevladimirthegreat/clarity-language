@@ -122,6 +122,8 @@ describe("steps: infer", () => {
     const who = setOf("zazozon zual gwuzowurol vezuvel.");
     assert.ok(who?.row === 89 && who.root === "owuro" && who.part === "subject" && !who.party);
     assert.equal(who.leftovers.length, 1);
+    const told = setOf("zual gwubezuyol vezuvel.");
+    assert.ok(told?.row === 89 && told.part === "extraNoun" && !told.party);
   });
 
   it("hooked-joins.md#hooked-joins: a hook gives its relation and its landmark, a point-back hook its relation on -l", () => {

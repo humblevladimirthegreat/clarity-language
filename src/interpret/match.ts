@@ -111,6 +111,9 @@ export type MatchOptions = {
 /** One blank in the query and the target term it binds to. `at` names the place: `verb`, `z`, `d`, `b`, `predicate.<i>`, nested with `/`. */
 export type BlankBinding = { at: string; blank: Term; term: Term };
 
+/** A {@link BlankBinding} in the making; `back`: what a pronoun that points back at the blank fits, which must be whoever the blank binds. */
+type BlankFit = BlankBinding & { back?: true };
+
 /** How a target fits a query: the term each query blank binds, and what the match went through to fit. */
 export type Binding = {
   /** Each blank in the query, with the target term it binds. */
@@ -139,7 +142,7 @@ export type Binding = {
 
 type State = {
   options: MatchOptions;
-  blanks: BlankBinding[];
+  blanks: BlankFit[];
   switches: Switch[];
   /** Target lists whose members a query term may match (`infer`), each with its pairing group, if any. */
   memberLists: Map<Term, object | undefined>;
@@ -474,6 +477,8 @@ function termMatch(queryTerm: Term, targetTerm: Term, state: State, at: string):
   if (queryTerm.kind === "blank") return blankMatch(queryTerm, targetTerm, state, at);
   if (state.options.groups && !groupFits(queryTerm, targetTerm)) return false;
   const query = throughAntecedent(queryTerm);
+  // *Who sees themself?* (`zar dwuzor vayebel`): the blank says what it asks for, and the pointer only that it is the same one.
+  if (query.kind === "blank") return bindFit({ at, blank: query, term: targetTerm, back: true }, state);
   const target = throughAntecedent(targetTerm);
   if (!kindFits(query, target)) return false;
   const { referent, querySite = {}, targetSite = {} } = state.options;
@@ -519,10 +524,7 @@ function blankMatch(blank: Extract<Term, { kind: "blank" }>, targetTerm: Term, s
   const own = blank.details ?? [];
   const standIn = state.standIns.has(blank);
   const skip = (d: Detail): boolean => d.kind === "aside" || (!standIn && state.moved.has(d)) || (shapesQuestion(d) && !state.asked.has(d));
-  const bind = (): true => {
-    if (!standIn) state.blanks.push({ at, blank, term: targetTerm });
-    return true;
-  };
+  const bind = (): boolean => standIn || bindFit({ at, blank, term: targetTerm }, state);
   if (own.every(skip)) return bind();
   const target = throughAntecedent(targetTerm);
   const denied = target.kind === "list" && target.values["series"] === SERIES.not && target.members.length > 0;
@@ -537,6 +539,24 @@ function blankMatch(blank: Extract<Term, { kind: "blank" }>, targetTerm: Term, s
   if (inList || !joinable) return inList;
   for (const detail of own) if (!skip(detail) && !holds((d) => d !== detail)) leaveUnsaid({ blank, term: targetTerm, detail }, state);
   return bind();
+}
+
+/** Bind a blank, or what points back at it, to a target term: a pointer and its blank have one individual between them. */
+function bindFit(fit: BlankFit, state: State): boolean {
+  const { targetSite } = state.options;
+  if (state.blanks.some((b) => b.blank === fit.blank && !!b.back !== !!fit.back && !oneIndividual(b.term, fit.term, targetSite))) return false;
+  state.blanks.push(fit);
+  return true;
+}
+
+/** Whether two terms of one text are the same individual by what they say: one term, one name or title, or one person of a turn. */
+function oneIndividual(a: Term, b: Term, site: TermSite | undefined): boolean {
+  const [x, y] = [throughAntecedent(a), throughAntecedent(b)];
+  if (x === y) return true;
+  if (isNameInstance(x) || isNameInstance(y)) return false;
+  if (x.kind === "literal" && y.kind === "literal") return sameLiteral(x, y);
+  const who = personText(x, site);
+  return who !== undefined && who === personText(y, site);
 }
 
 /** Leave a blank's detail to the caller, unless the match is undone ({@link tryIn}). */
@@ -1017,7 +1037,8 @@ export function match(query: Claim, target: Claim, options: MatchOptions = {}): 
   const state: State = { options, blanks: [], switches: [], memberLists: new Map(), pairChoice: new Map(), undo: [], islands: [], listFrames: [], events: [], inUniversal: false, asked: new Set(), moved: new Set(), standIns: new Set(), joinable: false, reported: false, unsaid: [], wrapped: new Set() };
   if (!claimMatch(query, target, state, "", options.targetSite?.reading)) return undefined;
   const used = new Set(state.switches);
-  return { blanks: state.blanks, switches: SWITCH_ORDER.filter((s) => used.has(s)), ...(state.islands.length ? { islands: [...new Set(state.islands)] } : {}),
+  const blanks = state.blanks.flatMap(({ back, ...bound }) => (back ? [] : [bound]));
+  return { blanks, switches: SWITCH_ORDER.filter((s) => used.has(s)), ...(state.islands.length ? { islands: [...new Set(state.islands)] } : {}),
     ...(state.listFrames.length ? { listFrames: [...state.listFrames] } : {}),
     ...(state.unsaid.length ? { unsaid: [...state.unsaid] } : {}),
   };

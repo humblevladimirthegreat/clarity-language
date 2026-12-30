@@ -304,7 +304,9 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
   it("reach `u` with no `bl-` word is *whoever* / *whatever*: the member alone on the compound's part (universals-domains.md#not-every)", async () => {
     assert.deepEqual(members(tr("zual gwuzowurol vezuvel.").program), ["ezuve(z(X)) :- holds(owuro(z(X)))"]);
     assert.deepEqual(members(tr("zual gwudayebel vowurol.").program), ["owuro(z(X)) :- holds(ayebe(d(X)))"]);
+    assert.deepEqual(members(tr("zual gwubezuyol vezuvel.").program), ["ezuve(z(X)) :- holds(ezuyo(b(X)))"]);
     assert.equal(await ask(["zazozon vowurol.", "zual gwuzowurol vezuvel."], "zazozon vezuvel."), "yes");
+    assert.equal(await ask(["vezuyol balazun.", "zual gwubezuyol vezuvel."], "zalazun vezuvel."), "yes");
   });
 
   it("under a say word each member the event names gets the say, and a say word first adds the set's whole term", async () => {
@@ -330,7 +332,6 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
       "zual gwedanam blayan zul vezuvel.",
       "zual gwedanam vezuvel.",
       "zual gwudanam blayan vezuvel.",
-      "zual gwubezuyol vezuvel.",
       "zual gwedanam blayan vezuvel thohem bluzemel.",
     ]) {
       assert.deepEqual(left(text), ["noRow joinSeries:everythingBut"], text);
