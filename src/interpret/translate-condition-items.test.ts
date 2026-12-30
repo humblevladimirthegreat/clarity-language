@@ -180,4 +180,25 @@ describe("translate: a pair of tags in the condition of a hinge over two sets (r
     await check([said("thahum blarl", "zazozon abam zalazun vowurol vul.")], { "yel zazozon vowurol.": "no", "yel zalazun vowurol.": "no" });
     await check(["zalazun gebayol.", "zual gebayol vowurol thahum blarl zebayor vozuyel vul."], { "yel zalazun vowurol.": "yes", "yel zalazun vozuyel.": "no", "yel zahelan vozuyel.": "unknown" });
   });
+
+  it("one act is enough for the word of a role compound as a condition (role-parts.md#reach)", async () => {
+    const sits = "yel zahelan vehohel.";
+    const walker = "zahelan vehohel thohem blarl. zalazun gwuzowurol.";
+    await check([B_WALKS, walker], { [sits]: "yes" });
+    await check([A_WALKS, walker], { [sits]: "unknown" });
+    await check(["zalazun vowurol vul.", walker], { [sits]: "unknown" });
+    await check(["zalazun thomam vowurol.", walker], { [sits]: "unknown" });
+    // A denied act leaves the label open, and so the condition that denies it.
+    const no = "zahelan vehohel thohem blarl. zalazun gwuzowurol gul.";
+    await check([no], { [sits]: "unknown" });
+    await check(["zalazun vowurol vul.", no], { [sits]: "unknown" });
+    await check(["zalazun gwuzowurol gul.", no], { [sits]: "yes" });
+    await check(["zazozon balazun vezuyol.", "zahelan vehohel thohem blarl. zalazun gwubezuyol."], { [sits]: "yes" });
+    await check(["zazozon balazun vezuyol.", "zahelan vehohel thohem blarl. zazozon gwubezuyol."], { [sits]: "unknown" });
+    const both = "zahelan vehohel thohem blarl. zalazun zazozon zam gwuzowurol.";
+    await check([A_WALKS, B_WALKS, both], { [sits]: "yes" });
+    await check([B_WALKS, both], { [sits]: "unknown" });
+    // A new noun's own adjective meets one that says it is so.
+    await check(["zodozel gadamul vowurol.", "zahelan vehohel thohem blarl. zodozer gadamul."], { [sits]: "yes" });
+  });
 });

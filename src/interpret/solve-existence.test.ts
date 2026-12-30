@@ -136,9 +136,31 @@ describe("solve: existence with vuzuvem (predication.md#existence)", () => {
     }
     assert.deepEqual(await answer("xodozel gadamul zalazun vowurol. zalen veruvol.", "zodozel gadamul veruvol."), ["yes"]);
     assert.deepEqual(await answer("zodozel vezuvel.", "xodozel gadamul zalen vezuvel."), ["unknown"]);
-    // On a return the solver has no row for them, as on a resumed noun, and says so.
-    const [topic, noun] = [await answer("zodozel vowurol. zodozer vezuvel.", "xodozer gadamul zalen vezuvel."), await answer("zodozel vowurol. zodozer vezuvel.", "zodozer gadamul vezuvel.")];
-    assert.deepEqual([topic, noun], [["yes", "dropped slot:adj"], ["yes", "dropped slot:adj"]]);
+    // On a return the solver has no row for them, and says so.
+    assert.deepEqual(await answer("zodozel vowurol. zodozer vezuvel.", "xodozer gadamul zalen vezuvel."), ["yes", "dropped slot:adj"]);
+  });
+
+  it("a question asks a new adjective on a resumed noun or a name beside its claim (joins.md#negation-u)", async () => {
+    const check = async (text: string, answers: Record<string, string>) => {
+      const log = said([text]);
+      for (const [question, verdict] of Object.entries(answers)) {
+        const got = await follows(log, readQuestion(log, question, tables, { speaker: "a" })[0]!, base);
+        assert.deepEqual([got.verdict, ...got.left], [verdict], `${text} ${question}`);
+      }
+    };
+    const [asked, denied] = ["zodozer gadamul vezuvel.", "zodozer gadamul vezuvel vul."];
+    await check("zodozel vezuvel. zodozer gadamul.", { [asked]: "yes", [denied]: "no", "zodozer gonumul vezuvel.": "unknown" });
+    await check("zodozel vezuvel.", { [asked]: "unknown", [denied]: "no" });
+    await check("zodozel vowurol. zodozer gadamul.", { [asked]: "unknown", [denied]: "unknown" });
+    await check("zodozel vezuvel. zodozer gadamul gul.", { [asked]: "no" });
+    await check("zodozel vowurol. zodozer vezuvel vul. zodozer gadamul.", { [asked]: "no", [denied]: "yes" });
+    await check("zodozel vowurol. zodozer vezuvel vul. zodozer gadamul gul.", { [denied]: "no" });
+    // The adjective a new noun came with, and one a denied sentence gives, say it too.
+    await check("zodozel gadamul vowurol. zodozer vezuvel.", { [asked]: "yes", "zodozer gadamul.": "yes", "zodozer gadamul gul.": "no" });
+    await check("zodozel vowurol. zodozer gadamul vezuvel vul.", { "zodozer gadamul.": "yes", [asked]: "no" });
+    // One dog has to be both.
+    await check("zodozel gadamul. zodozel vezuvel.", { [asked]: "unknown" });
+    await check("zalazun vezuvel. zalazun gadamul.", { "zalazun gadamul vezuvel.": "yes", "zalazun gonumul vezuvel.": "unknown" });
   });
 
   it("at a place, exists says what is there says, both ways and denied (predication.md#existence)", async () => {

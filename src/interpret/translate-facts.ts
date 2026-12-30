@@ -2,7 +2,7 @@
 // the conditional pairs, the universal templates and hinge members they read, and the `head` and number order lines.
 import { ELSE, elseTerm, isNamed } from "./translate-closed.js";
 import { match } from "./match.js";
-import { collective, compoundHeads } from "./steps.js";
+import { compoundHeads } from "./steps.js";
 import { itemSlot } from "./translate-condition-items.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { name, plainView, replaceTerm } from "./translate-helpers.js";
@@ -10,6 +10,7 @@ import { pairFits, pairSlots, setMembers, siteTable, type Sites } from "./transl
 import { leftOutOf } from "./translate-links.js";
 import { prefixHeads, rootName } from "./translate-numeric.js";
 import { wrapText, type Conditional, type Ctx, type Literal, type Subst, type TermSource } from "./translate-types.js";
+import { actOfLabel, saysAct } from "./translate-body.js";
 import type { Translator } from "./translate.js";
 import { compareValues, inRange } from "./value.js";
 
@@ -47,7 +48,7 @@ export function templateClaims(tr: Translator): void {
  * A group's slot (row 62) fits its own `grp` term and nothing else, both ways, since no claim says a group, and so does
  * the condition of a pair that its items give (row 98). A pair's
  * slots meet the claims that name it ({@link pairFits}). A slot is held by a claim of as many as it speaks of, and ruled
- * out by any denial (`groups` of `match()`).
+ * out by any denial (`groups` of `match()`). A label's slot is held by its act too ({@link actOfLabel}), which no denied act rules out.
  */
 export function fitLines(tr: Translator): string[] {
   const fits: string[] = [];
@@ -56,8 +57,9 @@ export function fitLines(tr: Translator): string[] {
   const at = siteTable(tr);
   for (const [slot, s] of tr.slots) {
     if (pairs.has(slot)) continue;
+    const act = actOfLabel(s.claim);
     for (const [text, p] of pool) {
-      if (!(s.apiece && collective(p.claim)) && match(s.claim, p.claim, { ...at(s.reading, p.reading), groups: true })) fits.push(`fits(${slot},${text}).`);
+      if (match(s.claim, p.claim, { ...at(s.reading, p.reading), groups: true }) || (act && saysAct(act, p.claim, at(s.reading, p.reading)))) fits.push(`fits(${slot},${text}).`);
       if (match(p.claim, s.claim, at(p.reading, s.reading))) fits.push(`fits(${text},${slot}).`);
     }
   }

@@ -4,7 +4,8 @@ import { although } from "./translate-although.js";
 import { only } from "./translate-holder.js";
 import type { Claim, Frame, Reading, Term } from "./types.js";
 import { claimHolds, walkOwnText } from "./list-walk.js";
-import { listKey, wrapText, type Conditional, type Ctx, type Frames, type HingeSet, type Literal, type MayOver, type Why } from "./translate-types.js";
+import { listKey, wrapText, type Conditional, type Ctx, type Frames, type HingeSet, type Literal, type MayOver, type Translation, type Why } from "./translate-types.js";
+import { CLAIM_ROLES } from "./claim-roles.js";
 import { readingFrames } from "./translate-frames.js";
 import { CONDITIONAL, accountReading, becauseDenied, claimTerms, denied, deniedClaim, held, heldBack, hingeDenied, isOrList, linkHedge, name, orRow, plainView, str, termFrames, type NounHinge } from "./translate-helpers.js";
 import { pooled } from "./translate-links.js";
@@ -925,9 +926,19 @@ export function listItems(tr: Translator, reading: Reading, claim: Claim, list: 
   });
 }
 
+/** A question's claim without the adjectives it asks on their own ({@link Translation.apart}). */
+export function askedAlone({ apart }: Pick<Translation, "apart">, claim: Claim): Claim {
+  const roles = { ...claim.roles };
+  for (const role of CLAIM_ROLES) {
+    const t = roles[role];
+    if (t?.kind === "thing" && t.details.some((d) => apart.has(d))) roles[role] = { ...t, details: t.details.filter((d) => !apart.has(d)) };
+  }
+  return { ...claim, roles };
+}
+
 export function pool(tr: Translator, reading: Reading, text: string, claim: Claim, sign: number): void {
   if (/\b[XY]\d*\b/.test(text.replace(/"(?:[^"\\]|\\.)*"/g, ""))) return;
-  if (tr.top !== undefined && tr.top === tr.options.asked && !tr.asked.has(text)) tr.asked.set(text, { reading: reading.id, claim: pooled(tr, claim, reading) });
+  if (tr.top !== undefined && tr.top === tr.options.asked && !tr.asked.has(text)) tr.asked.set(text, { reading: reading.id, claim: askedAlone(tr, pooled(tr, claim, reading)) });
   const first = tr.terms.get(text);
   if (!first) tr.terms.set(text, { reading: reading.id, claim: pooled(tr, claim, reading) });
   else if (![first, ...(first.also ?? [])].some((source) => source.reading === reading.id)) (first.also ??= []).push({ reading: reading.id, claim: pooled(tr, claim, reading) });

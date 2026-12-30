@@ -115,6 +115,33 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
     assert.deepEqual(await who(said.slice(2), "yel zar gwuzarul vowurol."), { verdict: "unknown", terms: [] });
   });
 
+  it("*who walks?* asked with a role compound names whoever does it (role-parts.md#reach)", async () => {
+    const who = async (said: string[], question: string) => {
+      const a = await fill(buildLog(said.map((text, at) => ({ speaker: "a", at, text })), tables), q(question), base);
+      return [a.verdict, ...a.fillers.flatMap((f) => f.term), ...a.left];
+    };
+    const said = ["zalazun vowurol.", "zahelan gwuzowurol.", "zazozon vowurol vul.", "balazun gwuzowurol gul."];
+    assert.deepEqual(await who(said, "yel zar gwuzowurol."), ["filled", "zalazun", "zahelan"]);
+    assert.deepEqual(await who(said.slice(2), "yel zar gwuzowurol."), ["unknown"]);
+    assert.deepEqual(await who([...said, "zalazun vezuvel."], "yel zar gwuzowurol vezuvel."), ["filled", "zalazun"]);
+    assert.deepEqual(await who(["zazozon balazun vezuyol."], "yel zar gwubezuyol."), ["filled", "balazun"]);
+    assert.deepEqual(await who(["zavonalx vagebelx."], "yel zar gwuzagebel."), ["unknown"]);
+  });
+
+  it("*who sees the big dog?* names someone once the dog is said to be big", async () => {
+    const who = async (said: string[], question: string) => {
+      const l = buildLog(said.map((text, at) => ({ speaker: "a", at, text })), tables);
+      const a = await fill(l, readQuestion(l, question, tables)[0]!, base);
+      return [a.verdict, ...a.fillers.flatMap((f) => f.term), ...a.because];
+    };
+    const asked = "yel zar dodozer gelazem vayebel.";
+    assert.deepEqual(await who(["zodozel vowurol.", "zalazun dodozer vayebel.", "zodozer gelazem."], asked), ["filled", "zalazun", "t:0.1", "t:0.2"]);
+    assert.deepEqual(await who(["zodozel gelazem vowurol.", "zalazun dodozer vayebel."], asked), ["filled", "zalazun", "t:0.0", "t:0.1"]);
+    assert.deepEqual(await who(["zodozel vowurol.", "zalazun dodozer vayebel."], asked), ["unknown"]);
+    assert.deepEqual(await who(["zodozel vowurol.", "zalazun dodozer vayebel.", "zodozer gelazem gul."], asked), ["unknown"]);
+    assert.deepEqual(await who(["zalazun gadamul.", "zahelan dalazun vayebel."], "yel zar dalazun gadamul vayebel."), ["filled", "zahelan", "t:0.0", "t:0.1"]);
+  });
+
   it("a pointer back at the blank fits only whoever fills it (pronouns.md#themself)", async () => {
     const who = async (extra: string[], question: string) => (await filled([], question, {}, extra)).terms.map((t) => t.join(" "));
     const self = "yel zar dwuzor vayebel.";

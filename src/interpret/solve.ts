@@ -32,7 +32,8 @@ import { unquote, Model, call, negOf, tooLarge, inWorlds, consequences, oneWorld
 import { splitAtom } from "./atom-text.js";
 import { marked, sourcesOf } from "./solve-marks.js";
 import { namesElse } from "./translate-closed.js";
-import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
+import { apartHeld, questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
+import { askedAlone } from "./translate-conditions.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { CLAIM_ROLES, claimRoleOfCode } from "./claim-roles.js";
@@ -354,7 +355,7 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
   if (!run.ok) return out("refused", { left, english: run.why });
   const model = new Model(run.atoms);
   // The question with each listed blank as one open blank; its bindings are kept only among the listed items.
-  const asked: Claim = { ...p.claim!, roles: { ...p.claim!.roles } };
+  const asked: Claim = askedAlone(p.translation, { ...p.claim!, roles: { ...p.claim!.roles } });
   const open = new Map<FillBlank, Term>();
   for (const b of blanks) {
     if (!b.listed) continue;
@@ -401,6 +402,9 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
       binding.switches.forEach((s) => s === "widen" && switches.add("widen"));
     }
   }
+  // *Who sees the big dog?* names no one until the dog is said to be big.
+  const beside = apartHeld(model, p);
+  if (!beside) found.clear();
   const order = p.translation.readings;
   const rank = (ids: string[]): number => Math.min(...ids.map((id) => order.indexOf(id)), Infinity);
   // A list bound whole, whose members each fill the blank too (an *and* list's claim beside its members'), gives way to them.
@@ -415,7 +419,7 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
   const fillers: (Filler & { pos: number })[] = [];
   for (const { filler, start, terms } of found.values()) {
     if (listed(terms)) continue;
-    const why = explain(model, start, p.ctx);
+    const why = explain(model, [...start, ...(beside ?? [])], p.ctx);
     why.switches.forEach((s) => switches.add(s));
     fillers.push({ ...filler, because: why.because, pos: at(terms) });
   }

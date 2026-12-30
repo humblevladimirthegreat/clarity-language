@@ -4,18 +4,24 @@ import { isPlaceHook } from "./translate-at-place.js";
 import { closedLists } from "./translate-closed.js";
 import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { notOnly } from "./translate-unnamed.js";
-import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, over, placeOf } from "./translate-helpers.js";
+import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, over, placeOf, str, termDetails } from "./translate-helpers.js";
 import { leftOutOf, openlyExcepted, resumedDetails } from "./translate-links.js";
 import { noteKind, thingKind } from "./translate-numeric.js";
+import { detailAbility } from "./translate-ability.js";
+import { detailPhase, lapsed } from "./translate-phase.js";
+import { thing } from "./read-context.js";
 import { cancelled, filledRules, type RuleFill } from "./translate-rows.js";
 import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { boundedAlways, periodRows, periodsOf } from "./translate-period.js";
 import { zoneOf } from "./translate-say.js";
 import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
-import { listKey, type Ctx, type Frames, type HingeSet, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
+import { listKey, type Ctx, type Frames, type HingeSet, type Why, type MayOver, type Literal, type TermSource, wrapText, sayOf } from "./translate-types.js";
 import type { Translator, BesideSet, Denials, Every, Join, SetVariable, Zone, Head, HeadShape, Ranked } from "./translate.js";
-import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
+import type { Claim, Reading, ReadingId, Frame, Term, Detail } from "./types.js";
+import { match, type MatchOptions } from "./match.js";
+import { splitAtom } from "./atom-text.js";
+import { siteTable } from "./translate-hinge-members.js";
 import { detailNumber, isNameInstance, phraseHookOf, wordValue } from "./value.js";
 import { assertNever, invariant } from "../assert.js";
 import { hookMemberOfParts, hookParts } from "../forms/hook-members.js";
@@ -58,14 +64,22 @@ export function deniedLists(tr: Translator, claim: Claim, ctx: Ctx, frames: Fram
  * What a question's new nouns bring in where it denies its claim. A question takes such a noun to be there
  * (universals-domains.md#universals-domains-generics), so *does some police officer not walk?* is *no* once the talk leaves
  * none, and the noun keeps its facts as a witness, where a statement's denied claim has a mere kind. A question that
- * denies existence (`vuzuvem vul`) asks just whether there is one.
+ * denies existence (`vuzuvem vul`) asks just whether there is one. What the sentence calls a name or a resumed noun is so
+ * in a statement too: a denial "reaches only the items in its list and the rest of the sentence stands"
+ * (joins.md#negation-u).
  */
 export function takenAsThere(tr: Translator, reading: Reading, claim: Claim, ctx: Ctx): void {
   const verbs = claim.verb?.kind === "list" ? claim.verb.members : [claim.verb];
-  if (tr.options.asked !== reading.id || ctx.asserted !== true || ctx.choice || verbs.some(isExistenceVerb)) return;
+  if (!ctx.asserted || ctx.choice) return;
+  const asks = tr.options.asked === reading.id;
+  const brings = asks && ctx.asserted === true && !verbs.some(isExistenceVerb);
   for (const role of CLAIM_ROLES) {
     const term = claim.roles[role];
-    if (term?.kind === "thing" && !term.named && tr.newMembers.has(term)) tr.firstMention(term, memberText("form.roleLetter", role), ctx);
+    if (!term) continue;
+    const t = throughAntecedent(term);
+    const known = t.kind === "thing" && !isNameInstance(t) && (t.named || (term !== t && (tr.consts.has(t) || (asks && !tr.newMembers.has(t)))));
+    if (known) tr.term(term, memberText("form.roleLetter", role), ctx);
+    else if (brings && term.kind === "thing" && !term.named && tr.newMembers.has(term)) tr.firstMention(term, memberText("form.roleLetter", role), ctx);
   }
 }
 
@@ -341,6 +355,17 @@ export function labelAct(tr: Translator, reading: Reading, claim: Claim, said: s
   poolClaim(tr, reading, act, eventClaim(event, one.roles.subject, one.details), 1);
 }
 
+/**
+ * The label a plain `/ɡ/` adjective says on its own, with the adjective as its own detail as a verbless claim has it
+ * (`zazozon gadamul.`); undefined for one that is graded, hosted or in a list, that is not yet or no longer so (row 72:
+ * `welom`, `wuvum`), or that the thing only can or can't be (row 61: `guzemexul`).
+ */
+export function plainLabel(d: Detail): Extract<Term, { kind: "thing" }> | undefined {
+  if (d.key !== "slot:adj" || d.hosted || d.details?.length || d.values["role"] || d.words.length !== 1 || lapsed(detailPhase(d)) || detailAbility(d)) return undefined;
+  const label = thing(d.words[0]!);
+  return label.kind === "thing" ? { ...label, details: [d] } : undefined;
+}
+
 /** The event of a verbless claim whose one label is a role compound of reach `u` (`zalazun gwuzowurol.`); undefined for any other claim. */
 function labelEvent(claim: Claim): ReturnType<typeof roleEvent> {
   const [label] = claim.predicate;
@@ -350,21 +375,83 @@ function labelEvent(claim: Claim): ReturnType<typeof roleEvent> {
   return event?.party ? undefined : event;
 }
 
+/** A label the program has to find: the claim that says it, the term it is said with, and the reading and `on(Id)` that need it. A slot meets the act itself ({@link actOfLabel}). */
+export type SoughtLabel = { by: "question" | "slot" | "set"; id: string; reading: ReadingId; claim: Claim; label: Extract<Term, { kind: "thing" }> };
+
+/** The act that is enough for a label's claim (row 89), which a claim of it meets the label's slot by; undefined for any other claim. */
+export function actOfLabel(claim: Claim): Claim | undefined {
+  const event = labelEvent(claim);
+  return event && claim.roles.subject && eventClaim(event, claim.roles.subject, claim.details);
+}
+
 /**
- * Row 89's rule for a label that is asked about (`yel zalazun gwuzowurol.`): "one act is enough for it"
- * (role-parts.md#reach), so any claim of the act gives the label. A denied act leaves it open, since another may do.
+ * Whether a claim of the log is `act`, said with more or not. What a pile does together (`vagebelx`) makes no single
+ * box one that does it (collectives.md#adjectives-g).
  */
-export function askedLabel(tr: Translator, reading: Reading, heads: readonly Head[], ctx: Ctx): void {
-  if (reading.id !== tr.options.asked || ctx.wrap) return;
-  for (const [k, h] of heads.entries()) {
-    const event = labelEvent(h.claim);
-    const who = h.claim.roles.subject;
-    if (!event || !who) continue;
-    const slot = `act(${ctx.id},${k + 1})`;
-    const act = eventClaim(event, who, h.claim.details);
-    // What a pile does together (`vagebelx`) makes no single box one that does it (collectives.md#adjectives-g).
-    tr.slots.set(slot, { reading: reading.id, claim: act, ...(collective(act) ? {} : { apiece: true as const }) });
-    for (const r of filledRules(89, { when: "asked", values: { "L[X]": h.text, "act(Id)": slot } })) tr.witness({ ...ctx, choice: false, gate: undefined }, r.head, "holds", r.body);
+export const saysAct = (act: Claim, said: Claim, options: MatchOptions): boolean => (collective(act) || !collective(said)) && !!match(act, said, { ...options, groups: true });
+
+/** The labels of the asked reading, of whoever a blank stands for too (`yel zar gwuzowurol.`), and of each slot: a condition, an outcome, an item. */
+function soughtLabels(tr: Translator): SoughtLabel[] {
+  const out: SoughtLabel[] = [];
+  const add = (by: "question" | "slot", id: string, { reading, claim }: TermSource, labels: readonly (Term | undefined)[]): void => {
+    for (const label of labels) if (label?.kind === "thing" && label.head.pos === ROLE.adjective && label.details.length === 1 && !label.frames?.length) out.push({ by, id, reading, claim, label });
+  };
+  for (const s of tr.asked.values()) {
+    const blanks = CLAIM_ROLES.flatMap((r) => (s.claim.roles[r]?.kind === "blank" ? termDetails(s.claim.roles[r]!).map((d) => plainLabel(ofOne(d))) : []));
+    add("question", str(tr.options.asked!), s, [...(s.claim.verb ? [] : s.claim.predicate), ...blanks]);
+  }
+  for (const [slot, s] of tr.slots) if (!s.claim.verb) add("slot", splitAtom(slot).args[0]!, s, s.claim.predicate);
+  return out;
+}
+
+/**
+ * What says a label the program has to find, as rules of the reading that needs it: a new noun's own adjective, which is
+ * its `detail` (*a tired dog walks*, then *is the dog tired?*), and row 89's act for the word of a role compound, since
+ * "one act is enough for it" (role-parts.md#reach). A denied act says nothing, as another may do, so a closed list of who
+ * does it leaves open who else has the label. A set named by the compound reads the act itself, whoever else it names.
+ */
+export function findLabels(tr: Translator): void {
+  const at = siteTable(tr);
+  const terms = [...tr.terms];
+  const done = new Set<string>();
+  for (const { id, reading, claim, label, by: place } of [...tr.setLabels, ...soughtLabels(tr)]) {
+    const ctx: Ctx = { reading: tr.byId.get(reading)!, id, subst: new Map(), asserted: false, out: tr.lines };
+    const textOf = (one: Claim, who: Term, text: string): string => tr.claim(one, { ...ctx, subst: new Map([[who, { text }]]) });
+    const write = (one: Claim, head: string, from: Literal[], by: TermSource): void => {
+      const key = [id, head, ...from.map((l) => l.atom)].join(" ");
+      if (done.has(key)) return;
+      done.add(key);
+      if (place === "question") tr.witness(ctx, head, "holds", from);
+      else tr.rule(ctx, head, from);
+      poolClaim(tr, tr.byId.get(by.reading)!, head, one, 1);
+    };
+    const labelled = (who: Term, details: Detail[] = []): Claim => ({ roles: { subject: who }, predicate: [label], details });
+    const kind = thingKind(tr, label);
+    for (const [text, noun] of place === "set" ? [] : tr.individuals) {
+      if (noun.kind !== "thing" || noun.named || tr.consts.get(noun) !== text || text.startsWith(`nm(${id},`)) continue;
+      const own = noun.details.find((d) => {
+        const plain = plainLabel(d);
+        return plain && thingKind(tr, plain) === kind;
+      });
+      const by = own && tr.terms.get(`isa(${text},${thingKind(tr, noun)})`);
+      if (!by) continue;
+      const said = `detail(${text},${tr.detail(own, ctx)})`;
+      write(labelled(noun), textOf(labelled(noun), noun, text), [{ atom: said, premise: said }], by);
+    }
+    const event = place === "slot" ? undefined : roleEvent(label.details[0]!);
+    if (!event) continue;
+    const act = eventClaim(event, undefined, claim.details);
+    const letter = memberText("form.roleLetter", event.part);
+    for (const [text, by] of terms) {
+      const who = by.claim.roles[event.part];
+      const arg = who && saysAct(act, by.claim, at(reading, by.reading)) && splitAtom(text).args.find((a) => a.startsWith(`${letter}(`));
+      if (!arg) continue;
+      const one = place === "set" ? eventClaim(event, who) : labelled(who, claim.details);
+      const said = textOf(one, who, splitAtom(arg).args[0]!);
+      if (said === text) continue;
+      const rules = filledRules(89, place === "set" ? { when: "act", values: { "C[X]": said, "A[X]": text } } : { when: "sought", values: { "L[X]": said, "A[X]": text } });
+      for (const r of rules) write(one, r.head, r.body, by);
+    }
   }
 }
 
@@ -375,8 +462,9 @@ export function askedLabel(tr: Translator, reading: Reading, heads: readonly Hea
  */
 function domainLabel(tr: Translator, domain: UniversalSetOf<89>, list: Term, ctx: Ctx): string {
   const { role: _role, ...values } = domain.label.values;
-  const kind: Term = { kind: "thing", head: domain.word, root: domain.root, named: false, values, details: [{ ...domain.label, values }] };
-  return tr.claim({ roles: { subject: list }, predicate: [kind], details: [] }, { ...ctx, asserted: false });
+  const label = { kind: "thing" as const, head: domain.word, root: domain.root, named: false, values, details: [{ ...domain.label, values }] };
+  tr.setLabels.push({ by: "set", id: ctx.id, reading: ctx.reading.id, claim: { roles: {}, predicate: [label], details: [] }, label });
+  return tr.claim({ roles: { subject: list }, predicate: [label], details: [] }, { ...ctx, asserted: false });
 }
 
 /**
@@ -655,4 +743,10 @@ export function memberRules(tr: Translator, reading: Reading, claim: Claim, fram
 export function open(tr: Translator, ctx: Ctx, head: string, body: Literal[], when?: "alwaysOpen"): void {
   const how: RuleFill = { values: { "T[X]": head }, lead: body, leadFor: ["holds(isa(X, K))"], wrap: (t) => tr.w(ctx, cancelled(t)) };
   tr.fromRow(ctx, when ? 15 : 10, { ...how, when });
+}
+
+/** A SHARED detail as one member's own: without the `distribute` role that puts it on the list. */
+export function ofOne(d: Detail): Detail {
+  const { role: _role, ...values } = d.values;
+  return { ...d, values };
 }

@@ -284,7 +284,8 @@ export function hits(model: Model, p: Ready, could = false): GoalHits {
   ].map((part) => ({ ...part, hits: marked(model, p.translation, p.qid, part.hits, could) }));
   // A part that some reading states as a rule is held of whoever it is about.
   const atoms = asked.flatMap(({ asked: text, hits: h }) => (text && !h.by.length ? [{ asked: text, hits: h }] : []));
-  for (const noun of new Set(atoms.flatMap((a) => ownNounsIn(a.asked, p.qid)))) {
+  // So is a resumed noun with a new adjective: *does the tired dog sleep?* asks for one dog that is both.
+  for (const noun of new Set([...atoms.flatMap((a) => ownNounsIn(a.asked, p.qid)), ...[...p.translation.apart.values()].flatMap((a) => a.noun ?? [])])) {
     const shared = atoms.filter((a) => a.asked.includes(noun));
     if (shared.length > 1) keepOne(p.translation, shared, noun);
   }
@@ -292,6 +293,13 @@ export function hits(model: Model, p: Ready, could = false): GoalHits {
   const held = parts.length > 0 && parts.every(isHeld);
   const all = (pick: (h: Hits) => string[]): string[] => [...new Set(parts.flatMap(pick))];
   return { held, yes: held ? all((h) => h.yes) : [], by: held ? all((h) => h.by) : [], no: all((h) => h.no), switches: [...new Set(parts.flatMap((h) => h.switches))], through: allThrough(parts), parts };
+}
+
+/** What says each adjective a fill question asks on its own ({@link Translation.apart}); undefined where one is not held. */
+export function apartHeld(model: Model, p: Ready): string[] | undefined {
+  const wrap = p.qid ? p.translation.wraps.get(p.qid) : undefined;
+  const each = [...p.translation.apart.values()].map(({ atom }) => atomHits(model, p, atom, wrap));
+  return each.every(isHeld) ? each.flatMap((h) => [...h.yes, ...h.by]) : undefined;
 }
 
 /** The facts behind the held atoms of several parts. */

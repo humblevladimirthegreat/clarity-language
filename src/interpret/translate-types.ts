@@ -76,9 +76,9 @@ export type Talk = { used: Link[]; answer?: { to: Reading; sign: 1 | -1; /** The
  * whose claim no line of the program writes (an item of a whole-list denial, row 4) has the claim's term as `text`, and so
  * has a hinge's (`caseLines`, translate-facts.ts).
  * `also`: the claims of later readings that give the same term, since a term leaves out what its details add
- * (`sourcesOf`, solve-marks.ts, gives those that hold). `apiece`: a slot that no act done together holds (`askedLabel`).
+ * (`sourcesOf`, solve-marks.ts, gives those that hold).
  */
-export type TermSource = { reading: ReadingId; claim: Claim; text?: string; also?: TermSource[]; apiece?: true };
+export type TermSource = { reading: ReadingId; claim: Claim; text?: string; also?: TermSource[] };
 
 /**
  * What a group (b) reading's claim is wrapped in (docs/meta/solver.md): a holder's view, `view(H, T)`, or a say word,
@@ -187,6 +187,12 @@ export type Translation = {
    * reading that wrote a text, so a question's term a statement wrote first has the statement's claim there.
    */
   asked: Map<string, TermSource>;
+  /**
+   * The adjectives the asked reading puts on a named or a resumed thing, each with the atom that asks it: a question
+   * asks them beside its claim, whose own fit leaves them out ({@link askedAlone}). `noun`: the term of a resumed noun,
+   * of which every part of the question speaks as one thing.
+   */
+  apart: Map<Detail, { atom: string; noun?: string }>;
   /**
    * Each `corrected(T)` a *no* wrote, whose speaker said what holds instead (translate-answers.ts): T as it was asked,
    * and `by`, the reading that says what holds. It rules out T itself, and nothing narrower.
