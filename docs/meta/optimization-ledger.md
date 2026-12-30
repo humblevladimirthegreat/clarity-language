@@ -14166,3 +14166,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-trade-vowel-gaps 2026-12-30: not exercised, probe matched nothing
+
+### OPT-309 Check the read-by blocks in the command before a verify
+
+- **Tier:** unattended
+- **Applied:** 2026-12-30, `d5df6d08f`, `tips-from_claims-follow-ups-2026-12-29.md` #2 (sketch 2)
+- **Cause:** the `grammar-row-edit` warning's command before a verify left out the read-by blocks, and named `page-readers -- --write` only for an edit that only adds cites or verdicts: in `claims-follow-ups-2026-12-29` P1 the owner ran that command (call 59), which passed, and the full `verify` (call 61, 4.6 minutes) failed on stale read-by blocks alone, which changed claims had made stale; the second one (call 62) then waited 5.6 minutes for the heavy slot (high confidence)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `grammar-row-edit` warning: `npm run -s page-readers` in the command before the next verify, and that a changed claim makes the blocks stale), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 9.8 critical-path minutes and 40k weighted tokens per run whose full `verify` would fail on stale read-by blocks alone
+- **Watch:** phase owners that edit `src/grammar/` or run `grammar-rows -- --check --render`: whether `page-readers` runs before each later verify, and whether a verify still fails on stale read-by blocks alone
+- **Harm:** a leaf in a unit worktree that writes or checks the blocks there, or a verify held back by a stale block that the merge would have written
+- **Probe:** `phase-owner: edit src/grammar/**/*.ts` or `phase-owner: bash /grammar-rows -- --check --render/`
+- **Status:** trial
+- **Runs:**
