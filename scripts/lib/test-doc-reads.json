@@ -7875,7 +7875,7 @@
     "tracked": true
   },
   "src/interpret/read-degree.test.ts": {
-    "hash": "003f789d9f6b",
+    "hash": "1b91b2a4fad1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7970,7 +7970,7 @@
     "tracked": true
   },
   "src/interpret/read-values.test.ts": {
-    "hash": "b2c69fc4e710",
+    "hash": "c093c652ba61",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8184,7 +8184,7 @@
     "tracked": true
   },
   "src/interpret/solve-taught-sentences.test.ts": {
-    "hash": "bef84be78d42",
+    "hash": "7dc9db3230d3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9645,7 +9645,7 @@
     "tracked": true
   },
   "src/parse/hook-host.test.ts": {
-    "hash": "bf13022e5907",
+    "hash": "0b6c45e71f73",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -11358,7 +11358,7 @@
     "tracked": true
   },
   "src/realize/frames-binder.test.ts": {
-    "hash": "7098f6a2377c",
+    "hash": "5c10c635899d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -107,6 +107,11 @@ describe("what a hook describes", () => {
       ["zodozel zogozel zal ul zebezel vowurol.", "ul list zal"],
       ["zazozon vowurol vayebel val dodozel dogozel dal ul debezel.", "ul list dal"],
       ["zodozel ul zebezel vowurol.", "ul -"],
+      // *Every dog except Azozon*: an *except* after a closed set's one kind is the set's; another hook there, or an open set, is not.
+      ["zual godozel ul zazozon vowurol.", "ul list zual"],
+      ["zual godozel al zazozon vowurol.", "al -"],
+      ["zuam godozel ul zazozon vowurol.", "ul -"],
+      ["zazozon zalazun zal gelazem ul zahelan vowurol.", "ul -"],
     ]);
   });
 

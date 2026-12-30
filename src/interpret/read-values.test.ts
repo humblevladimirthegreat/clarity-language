@@ -73,6 +73,7 @@ describe("reader (C15): values the realizer reads", () => {
       return [...Object.values(claim.roles), ...claim.details.flatMap((d) => d.hosted ?? [])].flatMap((term) => [
         ...(term.kind === "thing" && owns(term.details) ? [term.head.raw] : []),
         ...(term.kind === "list" && owns(term.sharedDetails) ? [`shared ${term.join?.raw}`] : []),
+        ...(term.kind === "pronoun" && term.antecedent?.kind === "thing" && owns(term.antecedent.details) ? [`topic ${term.antecedent.head.raw}`] : []),
       ]).concat(owns(claim.details) ? ["claim"] : []);
     };
     const rows: [string, string[]][] = [
@@ -84,7 +85,7 @@ describe("reader (C15): values the realizer reads", () => {
       ["zodozel zwal om blahelan vowurol.", ["zodozel"]],
       ["zuan godozel om blazozon vowurol.", ["godozel"]],
       ["zazozon vowurol hewem blalazun gegunum blazozon om blahelan.", ["blalazun"]],
-      ["xodozel om blazozon zalen vezuvel.", ["claim"]],
+      ["xodozel om blazozon zalen vezuvel.", ["topic xodozel"]],
     ];
     assert.deepEqual(rows.map(([text]) => [text, owner(text)]), rows);
   });

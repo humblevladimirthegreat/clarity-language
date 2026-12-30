@@ -439,13 +439,24 @@ export function gradesRestrictorHere(word: LexWord, here: Here): boolean {
  * only when it rains): the unbroken run of plain `/w/` words that ends right before it (`before`, its position less one),
  * in text order, as an `/h/` restrictor's are the `/h/` words before it (restrictors.md#listed-occasions-open: "one simple
  * content word with the restrictor's role letter"). A degree word ends the run, and stays the adjective's; an aside, a
- * remark apart from the sentence (spans.md#asides-th), is passed over. The details
- * stay on the adjective; the frame points at them, as an `/h/` restrictor's do at the claim's (`Frame.occasions`).
+ * remark apart from the sentence (spans.md#asides-th), is passed over. A quote is an occasion too (`w[azozon] wal`), as
+ * it is on `/h/`: a detail in place of the adjective's frame it is alone. The details stay on the adjective; the frame points at them, as an `/h/` restrictor's do at the claim's (`Frame.occasions`).
  */
-function wOccasions(details: readonly Detail[], before: number, here: Here): Detail[] {
+function wOccasions(into: Detail, before: number, here: Here): Detail[] {
   const occasions: Detail[] = [];
+  const isAt = (at: number) => ({ words }: { words: LexWord[] }): boolean => words.length === 1 && words[0]!.at === at;
   for (let at = before; ; at--) {
-    const d = details.find((one) => one.words.length === 1 && one.words[0]!.at === at);
+    const quote = into.frames?.find((f) => f.key === "unit:writingSpan" && isAt(at)(f));
+    if (quote) {
+      into.frames = into.frames!.filter((f) => f !== quote);
+      if (!into.frames.length) delete into.frames;
+      const word = quote.words[0]!;
+      const said: Detail = { ...detailOf(quote.key, word, "degree", here.ctx.options.tables), ...(quote.content && { content: quote.content }) };
+      into.details = [...(into.details ?? []), said];
+      occasions.unshift(said);
+      continue;
+    }
+    const d = into.details?.find(isAt(at));
     if (d?.kind === "aside") continue;
     const plain = d && d.kind === "degree" && d.key === "slot:nextDescriber" && !d.details?.length && !d.frames?.length && !d.hosted && !d.content;
     if (!plain || gradesRestrictorHere(d.words[0]!, here)) return occasions;
@@ -476,7 +487,7 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
       if (!into.details.length) delete into.details;
       frame.details = [...(frame.details ?? []), degree];
     } else if (frame.key === "lexReading:restrictor:nextDescriber" && before !== undefined) {
-      const occasions = wOccasions(into.details ?? [], before, here);
+      const occasions = wOccasions(into, before, here);
       if (occasions.length) frame.occasions = occasions;
     }
     into.frames = [...(into.frames ?? []), frame];
@@ -706,13 +717,30 @@ export function topicDetails(word: LexWord, here: Here): Detail[] {
   const body = ctx.result.utterances[here.utterance]?.bodies[here.body];
   if (known || !body?.topicAdjs || body.linker !== word) return known ?? [];
   const details = packageDetails({ glAdjs: [], head: word, ...body.topicAdjs }, here, body.clause);
-  ctx.topicDetails.set(word, details);
+  describeTopic(word, details, here);
+  return details;
+}
+
+/** Puts what describes a topic word on the topic's term, for every pronoun and link that names it. */
+function describeTopic(word: LexWord, details: Detail[], { ctx }: Here): void {
+  ctx.topicDetails.set(word, [...(ctx.topicDetails.get(word) ?? []), ...details]);
   const noun = topicNoun(word, ctx)!;
   const named = personTopicTerm(noun, ctx) ?? thing(noun);
-  const term: Term = noun === word ? named : { kind: "pronoun", word, antecedent: named, values: termValues(word) };
+  const term: Term = ctx.terms.get(word) ?? (noun === word ? named : { kind: "pronoun", word, antecedent: named, values: termValues(word) });
   addDetails(term, details);
   ctx.terms.set(word, term);
-  return details;
+}
+
+/**
+ * A hook right after a topic word (topic.md#topic: `xodozel om blazozon`, *now, about Azozon's dog*) describes the topic
+ * as its adjectives do, on the topic's term and on the word's link.
+ */
+export function topicHook(word: LexWord, detail: Detail, here: Here): void {
+  // The adjectives stand before the hook, so they are read first.
+  topicDetails(word, here);
+  describeTopic(word, [detail], here);
+  const link = here.reading.links.find((l) => l.kind === "linker" && l.words[0] === word);
+  if (link) link.details = [...(link.details ?? []), detail];
 }
 
 function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {

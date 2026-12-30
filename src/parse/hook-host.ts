@@ -9,14 +9,16 @@
  *   list-structure.md#a-word-for-the-whole-list).
  * - Any other hook with a landmark describes the word right before it: a landmark (extra-noun-hooks.md), or a list whose
  *   join that is. After any other word it is the clause's.
- * - A hook between two phrases (job `clause`) is a list's only right after the join of a list that fills a role.
+ * - A hook between two phrases (job `clause`) is a list's only right after the join of a list that fills a role. An
+ *   *except* after a closed set's one kind is the set's too, as it is right after the join (`zual godozel ul zazozon`).
  */
 import { clauseUnitLists, visitUnit } from "./ast-walk.js";
 import { assertNever } from "../assert.js";
 import { hostedListJoin } from "./scope.js";
 import type { HookJob } from "./hook-jobs.js";
 import type { BodyClause, Clause, Hosted, LexWord, NpCoord, NpItem, NpPackage, Unit } from "./types.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
+import { hookParts } from "../forms/hook-members.js";
 
 /** A noun by its head, or a list by its join word. */
 type Described = { kind: "noun" | "list"; word: LexWord };
@@ -124,18 +126,28 @@ function extraNounHost(before: Unit, onLeft: boolean): Described | undefined {
 /** The hook jobs whose hook hosts the phrase after it. */
 const HOSTS_NEXT: ReadonlySet<HookJob | undefined> = new Set<HookJob>(["clause", "extraNoun", "genitive", "plainLandmark", "span"]);
 
-/** The list a hook between two phrases is on: the one that fills a role and whose join word is right before the hook. */
-function betweenHost(units: readonly Unit[], index: number): Described | undefined {
+/** Whether a hook between two phrases takes someone out of what stands before it (hooks.md#except-ul). */
+function isExcept({ family }: LexWord): boolean {
+  if (family.kind !== "hook") return false;
+  const { column, ending } = hookParts(family.members);
+  return column === VOWEL.close && ending === ENDING.concrete;
+}
+
+/** The list the hook `hook` between two phrases is on: the one that fills a role and whose join word, or a closed set's kind before an *except*, is right before it. */
+function betweenHost(units: readonly Unit[], index: number, hook: LexWord): Described | undefined {
   const before = units[index - 1];
   if (before?.kind === "vp") {
     const shared = before.coord.parts.at(-1)?.sharedUnits ?? [];
-    return betweenHost(shared, shared.length);
+    return betweenHost(shared, shared.length, hook);
   }
   const host = units[index - 2];
   if (before?.kind !== "np" || (host?.kind === "hook" && HOSTS_NEXT.has(host.job))) return undefined;
   const { end, last } = endOf(before);
-  const { join } = before.coord.parts.at(-1)!;
-  return join && last === join ? end : undefined;
+  const { join, shared } = before.coord.parts.at(-1)!;
+  if (!join || last === join) return join && end;
+  const { family, ending } = join;
+  const set = family.kind === "joinMarker" && family.series === SERIES.everythingBut && ending === ENDING.concrete && before.coord.parts.length === 1;
+  return set && isExcept(hook) && shared.length === 1 && shared[0]!.word.pos === ROLE.adjective && shared[0]!.word === last ? list(join) : undefined;
 }
 
 function hookHost(unit: HookUnit, units: readonly Unit[], index: number, topic: BodyClause | undefined): Described | undefined {
@@ -147,7 +159,7 @@ function hookHost(unit: HookUnit, units: readonly Unit[], index: number, topic: 
     case "extraNoun":
       return before && extraNounHost(before, !!unit.onLeft);
     case "clause":
-      return betweenHost(units, index);
+      return betweenHost(units, index, unit.word);
     case "discourse":
     case "stray":
     case "plainLandmark":

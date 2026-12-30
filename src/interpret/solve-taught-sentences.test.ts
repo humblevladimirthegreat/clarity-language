@@ -60,6 +60,18 @@ describe("solve: sets and their exceptions (joins.md#everything-ua, hooks.md#exc
     await answers(["zual ul zazozon zalazun zal vowurol."], { "zalazun vowurol.": "unknown", "zahelan vowurol.": "yes" });
   });
 
+  it("an exception after the set's kind leaves them out too", async () => {
+    await answers(["zual godozel ul zazozon vowurol. zalazun godozel. zazozon godozel."], { "zalazun vowurol.": "yes", "zazozon vowurol.": "unknown", "zazozon zual godozel vowurol.": "yes" });
+    await answers(["zual godozel ul zazozon zalazun zal vowurol. zahelan godozel. zalazun godozel."], { "zahelan vowurol.": "yes", "zalazun vowurol.": "unknown" });
+    await answers(["zahelan dual godozel ul dazozon vayebel. zalazun godozel."], { "zahelan dalazun vayebel.": "yes", "zahelan dazozon vayebel.": "unknown" });
+  });
+
+  it("a hook right after a topic word is on the topic, as its adjectives are (topic.md#topic)", async () => {
+    await answers(["xodozel om blazozon zalen vezuvel."], { "zodozel om blazozon vezuvel.": "yes", "zodozel vezuvel.": "yes", "zodozel om blahelan vezuvel.": "unknown" });
+    await answers(["xodozel gadamul om blazozon zalen vezuvel. zalen vowurol."], { "zodozel gadamul om blazozon vowurol.": "yes", "zodozel gadamul vezuvel.": "yes" });
+    await answers(["xodozel el blohahal zalen vezuvel."], { "zodozel el blohahal vezuvel.": "yes" });
+  });
+
   it("an open exception inside the phrase has no row, since others may be excepted too", () => {
     assert.deepEqual(translate(logOf(["zual um zazozon vowurol."]), { lexicon: tables }).left.map((l) => l.key), ["joinSeries:everythingBut"]);
   });
