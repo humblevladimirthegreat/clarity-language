@@ -1068,9 +1068,16 @@ export type RuleKind = "holds" | "choice" | "clash" | "gate" | "marker" | "fact"
 
 /**
  * One rule template, in the logic language with placeholders. `trace` is the id of the rule's `fired` / `used`
- * twins (`widen`, `place`), which are built from it and from the head and body, so no template states them.
+ * twins (`widen`, `place`), which are built from it and from the head and body, so no template states them. `heldBy`
+ * goes on a marker with a wrapper inside it, and on every such one (`markerProblem`, check.ts): what holds it.
  */
-export type SolverRule = { head: string; body: string[]; kind: RuleKind; trace?: string };
+export type SolverRule = { head: string; body: string[]; kind: RuleKind; trace?: string; heldBy?: HeldBy };
+
+/**
+ * What holds a marker over a part of the times (solver.md#translation-table): the marker that says at least as much, over a
+ * part of its term (`always(T)` holds `always(except(T, O))`), or `nothing`, with the reason why no marker does.
+ */
+export type HeldBy = string | { nothing: string };
 
 /**
  * A rule a kept function writes, as its row states it: a {@link SolverRule}, and `when`, the key the function picks

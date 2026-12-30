@@ -3,7 +3,8 @@
  * sentences say so, and one thing for each noun in every part of the question.
  */
 import { CLAIM_ROLES } from "./claim-roles.js";
-import { type Model, splitAtom } from "./solve-clingo.js";
+import { type Model } from "./solve-clingo.js";
+import { splitAtom } from "./atom-text.js";
 import { ELSE } from "./translate-closed.js";
 import type { Translation } from "./translate-types.js";
 import type { Claim, ReadingId } from "./types.js";

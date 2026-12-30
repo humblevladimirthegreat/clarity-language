@@ -13,7 +13,7 @@ import type { PublishedRow } from "../lexicon-search.js";
 import { invariant } from "../assert.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
-import { splitAtom } from "./solve-clingo.js";
+import { splitAtom } from "./atom-text.js";
 import { throughAntecedent } from "./steps.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { name } from "./translate-helpers.js";

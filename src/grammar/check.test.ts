@@ -13,7 +13,7 @@ import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "./index.js";
 import { pageSections } from "../lint/learning-order.js";
 import { grammar as holder } from "./knowing/holder.js";
 import { grammar as knowingCore } from "./knowing/core.js";
-import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, Partner, SetName, TranslationRow, WordShape } from "./types.js";
+import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, HeldBy, Partner, SetName, TranslationRow, WordShape } from "./types.js";
 
 const tables = loadDefaultTables();
 
@@ -148,6 +148,18 @@ describe("grammar row check", () => {
     };
     const { findings } = check({ ...base, solve });
     assert.deepEqual(findings.map((f) => f.message.split("`")[1]), ["T[q]", "c(Id,Y)", "every"]);
+  });
+
+  it("holds a marker with a wrapper to say what holds it, or that nothing does (solver.md#translation-table)", () => {
+    const marks = (head: string, heldBy?: HeldBy, kind: "always" | "never" | "holds" = "always") =>
+      check({ ...base, solve: { fn: "Translator.body", rules: [{ head, body: ["on(Id)"], kind, ...(heldBy === undefined ? {} : { heldBy }) }] } }).findings.map((f) => `${f.kind}: ${f.message}`);
+    for (const [head, heldBy] of [["always(T)"], ["always(T[X])"], ["always(except(T, O))", "always(T)"], ["always(except(each(T, D), O))", "always(each(T, D))"], ["always(sake(T, S))", { nothing: "It says why." }]] as const) assert.deepEqual(marks(head, heldBy), [], head);
+    assert.match(marks("always(except(T, O))").join(), /^field: `always\(except\(T, O\)\)` has a wrapper and does not say what holds it/);
+    assert.match(marks("never(within(T, O))", undefined, "never").join(), /does not say what holds it/);
+    assert.match(marks("always(M)").join(), /hides its wrapper behind `M`/);
+    assert.match(marks("always(sake(T, S))", { nothing: " " }).join(), /does not say why/);
+    for (const wrong of ["always(except(T, O))", "always(P)", "holds(T)", "T"]) assert.match(marks("always(except(T, O))", wrong).join(), /over a part of `except\(T,O\)`/, wrong);
+    for (const [head, kind] of [["always(T)", "always"], ["holds(may(T))", "holds"]] as const) assert.match(marks(head, "always(T)", kind).join(), /and no wrapper/);
   });
 
   it("leaves logic variables and the listed placeholders alone", () => {

@@ -7,7 +7,8 @@
 import { invariant } from "../../../src/assert.js";
 import { inventoryMovedBy } from "../../../src/forms/moved-inventory.js";
 import { membersByJob, type FormInventory } from "../../../src/forms/inventory.js";
-import { call, splitAtom, unquote } from "../../../src/interpret/solve-clingo.js";
+import { call, unquote } from "../../../src/interpret/solve-clingo.js";
+import { splitAtom } from "../../../src/interpret/atom-text.js";
 import { candidateMoves, movedMembers } from "./build.js";
 import type { Candidate, Design } from "./cost.js";
 import { familySets, familySpace, searchedSets, splitLetters, type Cell, type SetSpace, type SpaceOptions } from "./form-space.js";

@@ -39,12 +39,12 @@ English *for the sake of …* says what an act is for. Ageben says it with one s
 <a id="sake-preference"></a>
 <!-- Agent summary: Motive (*doing it for a sake*: why the act is happening, a description and not a *should*) = a `/th/` word on the clause: sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + `o`{data-form=form.vowelSeries.back} + ending: `zuwen vezuyol thawethom.` (I talk to feel connected). Ending = time horizon, the one *how long the effect lasts* scale of met and unmet, a gloss of the ending traits (knowing#ending-traits): `…thol` pinned, lasting (serves the sake over time), `…thom` open, *for a while* (a stretch: this week, this project; the one to say when unsure, knowing#when-unsure), `…thor` displaced, immediate (right away): `zuwen vezuyol thawethol.` vs `zuwen vezuyol thawethor.` Neither end is better. Usual reason → add `hual` after the motive word (about the reason alone); `hual` before it covers the act too: `zuwen vezuyol hual thawethom.` = I always talk, to feel connected. The reason is yours: on someone else's act the word names what the act serves for you, `zazozon vezuyol thawethom.` ≈ Azozon talks, and to me it is about feeling connected; no form says a reason belongs to whoever is acting. vs prescription `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}: `zazozon vezuyol thawethem.` = the act ought to serve the sake, not that it is happening. On `/ɡ/` after a noun, `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} = your noun's purpose: `zewal gawethom.` (my gift is for relatedness). *For* an event you aim at → so that (`thovam`), not a sake; *for* the other side of a swap → exchange (`heham`); acting *for* someone → proxy (`hanem`); a reason held to keep a cost off → a *so that … not* dependent. The situation prompts the reason → a because hinge, the situation as `/b/`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #motive-tho-time-horizon | rows e4a2dc547166 | prose 0c666833a071 | confirmed by agent 2026-12-29, prose changed
+stamp: #motive-tho-time-horizon | rows 0e625481d373 | prose 0c666833a071 | confirmed by agent 2026-12-30, prose unchanged
 rows: 4 (src/grammar/sakes/stances.ts)
 form stance.back / ending.back.concrete / ending.back.abstract / ending.back.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.back | word | allowed
   slot: root stance.back {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  solve: fn motiveRow | always(sake(T, Who, S, back, E)) :- on(Id).
+  solve: fn motiveRow | always(sake(T, Who, S, back, E)) :- on(Id). % held by nothing
   accept: zuwen vezuyol thawethom.
   teach: zuwen vezuyol thawethom. ; zazozon vezuyol thawethom. ; zewal gawethom.
 row sake.ending.back.concrete | word | allowed

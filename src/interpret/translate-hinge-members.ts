@@ -3,7 +3,7 @@ import { invariant } from "../assert.js";
 import type { LexWord } from "../parse/types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { type TermSite, match } from "./match.js";
-import { splitAtom } from "./solve-clingo.js";
+import { splitAtom } from "./atom-text.js";
 import { conditionWith, itemSlot } from "./translate-condition-items.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { claimTerms, replaceTerm } from "./translate-helpers.js";

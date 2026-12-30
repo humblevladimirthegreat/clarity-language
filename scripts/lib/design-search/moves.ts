@@ -7,7 +7,8 @@
 import { invariant } from "../../../src/assert.js";
 import { inventoryMovedBy } from "../../../src/forms/moved-inventory.js";
 import { membersByJob } from "../../../src/forms/inventory.js";
-import { call, MAX_PROGRAM_BYTES, splitAtom, unquote } from "../../../src/interpret/solve-clingo.js";
+import { call, MAX_PROGRAM_BYTES, unquote } from "../../../src/interpret/solve-clingo.js";
+import { splitAtom } from "../../../src/interpret/atom-text.js";
 import { movedMembers } from "./build.js";
 import { applyCandidate, candidateRobustness, designCost, letterSheetForms, namedSets, RANKED_TERMS, syllables, treeDesign, type Candidate, type Cost, type Design, type RankedTerm } from "./cost.js";
 import { departures, departuresUnder, familyDimensions, keyOf, ruleVariants, valueId, type Paradigm } from "./dimensions.js";

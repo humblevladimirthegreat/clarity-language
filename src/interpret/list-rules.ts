@@ -1,7 +1,8 @@
 // The rules a list or a group writes into the program, read back as parts (docs/meta/solver-jobs.md): an *and* list's
 // member rule with its members, and an *or* list's or a group's rules over its numbered items. A question's list is
 // matched by these (solve-questions.ts), since the terms themselves are keyed by the reading's id.
-import { splitAtom, unquote } from "./solve-clingo.js";
+import { unquote } from "./solve-clingo.js";
+import { splitAtom } from "./atom-text.js";
 
 /** A rule's body atoms, without the reading's own switch. */
 export const bodyOf = (rule: string): string[] => {

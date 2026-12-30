@@ -314,8 +314,9 @@ function preferString(p: Preference): string {
   return parts.join(" | ");
 }
 
-/** A rule template as one line: `head :- body.`, or `head.` with no body; `% trace ID` after a rule with a trace id. */
-export const ruleString = (r: SolverRule): string => `${r.body.length ? `${r.head} :- ${r.body.join(", ")}.` : `${r.head}.`}${r.trace ? ` % trace ${r.trace}` : ""}`;
+/** A rule template as one line: `head :- body.`, or `head.` with no body; `% trace ID` after a rule with a trace id, `% held by MARKER` after a marker with a wrapper. */
+export const ruleString = (r: SolverRule): string =>
+  `${r.body.length ? `${r.head} :- ${r.body.join(", ")}.` : `${r.head}.`}${r.trace ? ` % trace ${r.trace}` : ""}${r.heldBy ? ` % held by ${typeof r.heldBy === "string" ? r.heldBy : "nothing"}` : ""}`;
 
 /** One solver field as one line: its function, or what it takes, whether it writes a rule, its rules and what it withdraws. */
 export function solveString(s: SolverField): string {

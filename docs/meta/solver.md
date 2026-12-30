@@ -133,6 +133,8 @@ The generic rules are in every program's text. Clingo gets it without those that
 
 `T[X]` is a universal's template with its member as `X`: Clingo cannot substitute into a stored term, so the template is emitted per reading as a rule over `X`.
 
+**What holds a marker over some of the times.** The row that writes a marker with a wrapper inside it (`always(except(T, O))`, *always except when it rains*) states the marker that says at least as much, `heldBy: "always(T)"`, or `{ nothing: "<why>" }` where none does. A question that asks for the one is answered *yes* by a sentence that states the other (`narrowed`, `src/interpret/solve-questions.ts`), and a holder may have a holder of its own. This works only for what a question asks itself, not inside a condition. A row that says neither fails the build (`markerProblem`, `src/grammar/check.ts`). A marker that code writes with no row (`always(against(T, Z))`, `always(cause(C, O))`) is held only by itself.
+
 **A hinge over two sets** (row 22: *A holds O if A carries O*, for every A and O) gets slots only for the pairs that a claim of the log names in the condition or the outcome (`everyHingeMembers`, `src/interpret/translate-hinge-members.ts`). Slots for every pair of individuals would grow with the square of the log. A condition over an *and* list (row 98) is met item by item, so a pair of tags there (*if A and O walk*) is met by one claim of each member, and a claim that names one member builds its pairs with every member of the other set.
 
 The rows are the `solve` and `table` fields of the [grammar rows](grammar-tables.md), and `npm run solve-rows` prints them.

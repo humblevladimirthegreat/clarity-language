@@ -6,7 +6,8 @@
  */
 import { invariant } from "../assert.js";
 import type { Log } from "./log.js";
-import { consequences, splitAtom, tooLarge, unquote } from "./solve-clingo.js";
+import { consequences, tooLarge, unquote } from "./solve-clingo.js";
+import { splitAtom } from "./atom-text.js";
 import { fitsQuestion, normalQuestion, prepare } from "./solve-questions.js";
 import type { SolveOptions } from "./solve.js";
 import type { LeftOut } from "./translate-types.js";

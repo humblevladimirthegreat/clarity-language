@@ -125,7 +125,7 @@ export const grammar = {
       // The motive alone is row 58's (`word.reading.sake`, sakes/core.ts); `hual` after it is the usual reason.
       solve: {
         fn: "motiveRow",
-        rules: [{ head: "always(sake(T, Who, S, back, E))", body: ["on(Id)"], kind: "always" }],
+        rules: [{ head: "always(sake(T, Who, S, back, E))", body: ["on(Id)"], kind: "always", heldBy: { nothing: "*I always talk* says how often I do, and nothing of why." } }],
         table: {
           row: 86,
           title: "A usual motive: `hual` beside the motive word",
