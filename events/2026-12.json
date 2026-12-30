@@ -237738,5 +237738,909 @@
       "id": "reader-reads-every-part",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-30T00:41:39.117Z",
+    "by": "runner",
+    "command": {
+      "id": "reader-reads-every-part",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 11813,
+    "subject": {
+      "id": "reader-reads-every-part",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:41:41.282Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T00:41:41.226Z",
+      "id": "hook-host-from-the-parse",
+      "kind": "taken-up"
+    },
+    "seq": 11814,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:41:45.747Z",
+    "by": "runner",
+    "command": {
+      "id": "hook-host-from-the-parse",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 11815,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:41:45.883Z",
+    "by": "runner",
+    "command": {
+      "id": "hook-host-from-the-parse",
+      "kind": "run-started"
+    },
+    "seq": 11816,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:41:50.516Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "hook-host-from-the-parse",
+      "kind": "moved"
+    },
+    "seq": 11817,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:52:16.739Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "phase-started"
+    },
+    "seq": 11818,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:52:18.297Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "moved"
+    },
+    "seq": 11819,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T00:52:18.341Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "cells": {
+          "opus/session": 6.56,
+          "sonnet/session": 0.07
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.63
+      }
+    },
+    "seq": 11820,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:00:43.389Z",
+    "by": "runner",
+    "command": {
+      "id": "hook-host-from-the-parse",
+      "kind": "phase-started"
+    },
+    "seq": 11821,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:00:45.625Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "hook-host-from-the-parse",
+      "kind": "moved"
+    },
+    "seq": 11822,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:00:45.665Z",
+    "by": "runner",
+    "command": {
+      "id": "hook-host-from-the-parse",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "cells": {
+          "opus/session": 4.27
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.27
+      }
+    },
+    "seq": 11823,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:00:59.055Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.27
+      },
+      "finished": "1",
+      "id": "hook-host-from-the-parse",
+      "kind": "phase-ended",
+      "next": "2"
+    },
+    "seq": 11824,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:01:01.121Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "hook-host-from-the-parse",
+      "kind": "moved"
+    },
+    "seq": 11825,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:02:16.763Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.63
+      },
+      "finished": "1",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "phase-ended",
+      "next": "2"
+    },
+    "seq": 11826,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:02:17.058Z",
+    "by": "runner",
+    "command": {
+      "event": "rebase-started",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "moved"
+    },
+    "seq": 11827,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:02:19.207Z",
+    "by": "runner",
+    "command": {
+      "event": "rebased",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "moved"
+    },
+    "seq": 11828,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:02:20.829Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 11829,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:02:22.325Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "moved"
+    },
+    "seq": 11830,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:14:29.704Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-trade-retie-gaps-12",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 11831,
+    "subject": {
+      "id": "forms-trade-retie-gaps-12",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:14:30.494Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-tree-trade-trial-13",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 11832,
+    "subject": {
+      "id": "forms-tree-trade-trial-13",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:14:39.159Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "checks-follow-ups-2026-12-29",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 11833,
+    "subject": {
+      "id": "checks-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:14:40.148Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "claims-follow-ups-2026-12-29",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 11834,
+    "subject": {
+      "id": "claims-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:14:40.580Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "parser-and-writers-follow-ups-2026-12-29",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 11835,
+    "subject": {
+      "id": "parser-and-writers-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:14:41.011Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-machinery-follow-ups-2026-12-29",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 11836,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:14:42.049Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-reports-follow-ups-2026-12-29",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 11837,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:14:42.840Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "solver-follow-ups-2026-12-29",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 11838,
+    "subject": {
+      "id": "solver-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:15:27.382Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "separate-runner.md",
+        "kind": "epic"
+      },
+      "value": null
+    },
+    "seq": 11839,
+    "subject": {
+      "id": "separate-runner.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-30T01:47:57.662Z",
+    "by": "runner",
+    "command": {
+      "id": "hook-host-from-the-parse",
+      "kind": "phase-started"
+    },
+    "seq": 11840,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:48:01.530Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "hook-host-from-the-parse",
+      "kind": "moved"
+    },
+    "seq": 11841,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:48:01.616Z",
+    "by": "runner",
+    "command": {
+      "id": "hook-host-from-the-parse",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "cells": {
+          "opus/session": 5.33
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.33
+      }
+    },
+    "seq": 11842,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:48:17.775Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.33
+      },
+      "finished": "2",
+      "id": "hook-host-from-the-parse",
+      "kind": "phase-ended",
+      "next": "3"
+    },
+    "seq": 11843,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T01:48:19.860Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "hook-host-from-the-parse",
+      "kind": "moved"
+    },
+    "seq": 11844,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:03:52.899Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "phase-started"
+    },
+    "seq": 11845,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:03:54.669Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "moved"
+    },
+    "seq": 11846,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:03:54.706Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 7
+        },
+        "cells": {
+          "opus/session": 6.24,
+          "sonnet/session": 0.41
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 6.65
+      }
+    },
+    "seq": 11847,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:08:49.632Z",
+    "by": "runner",
+    "command": {
+      "id": "hook-host-from-the-parse",
+      "kind": "phase-started"
+    },
+    "seq": 11848,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:08:50.872Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 2.86
+      },
+      "finished": "3",
+      "id": "hook-host-from-the-parse",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "cells": {
+          "opus/session": 2.68,
+          "sonnet/session": 0.17
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 2.86
+      }
+    },
+    "seq": 11849,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:08:51.112Z",
+    "by": "runner",
+    "command": {
+      "id": "hook-host-from-the-parse",
+      "kind": "finishing"
+    },
+    "seq": 11850,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:08:51.185Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T02:08:51.167Z",
+      "id": "hook-host-from-the-parse",
+      "kind": "step-begun",
+      "main": "5e88d93505c8616b5ebba48bd90146653a585cbc",
+      "step": "retro",
+      "tip": "9cdebc254ec8829e8d597564c953550e6b4a4365"
+    },
+    "seq": 11851,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:13:48.443Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.65
+      },
+      "finished": "2",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "phase-ended",
+      "next": "3"
+    },
+    "seq": 11852,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:13:49.660Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "moved"
+    },
+    "seq": 11853,
+    "subject": {
+      "id": "rulings-nouns-and-describing-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:14:42.478Z",
+    "by": "runner",
+    "command": {
+      "id": "hook-host-from-the-parse",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 8
+        },
+        "cells": {
+          "opus/session": 1.81
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.81
+      }
+    },
+    "seq": 11854,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:14:42.519Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T02:14:42.502Z",
+      "id": "hook-host-from-the-parse",
+      "kind": "step-begun",
+      "main": "5e88d93505c8616b5ebba48bd90146653a585cbc",
+      "step": "rebase",
+      "tip": "41f1ae894a8e340eac4f864b351fe728632dcf39"
+    },
+    "seq": 11855,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:14:42.667Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T02:14:42.649Z",
+      "id": "hook-host-from-the-parse",
+      "kind": "step-begun",
+      "main": "5e88d93505c8616b5ebba48bd90146653a585cbc",
+      "step": "merge",
+      "tip": "3e5aaca03ac3252208139a42dbd0bb66a9a0f5a0"
+    },
+    "seq": 11856,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:14:42.924Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T02:14:42.904Z",
+      "id": "hook-host-from-the-parse",
+      "kind": "step-begun",
+      "main": "787fbe2a30f5a2562450d9cd90ad46c7189e2e71",
+      "step": "fold",
+      "tip": "3e5aaca03ac3252208139a42dbd0bb66a9a0f5a0"
+    },
+    "seq": 11857,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:14:43.958Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-30T02:14:43.939Z",
+      "id": "hook-host-from-the-parse",
+      "kind": "step-begun",
+      "main": "787fbe2a30f5a2562450d9cd90ad46c7189e2e71",
+      "step": "cleanup",
+      "tip": "3e5aaca03ac3252208139a42dbd0bb66a9a0f5a0"
+    },
+    "seq": 11858,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-30T02:14:44.635Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 11,
+        "files_changed": 27,
+        "lines": {
+          "backlog": {
+            "added": 142,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 366,
+            "moved": 1,
+            "removed": 213
+          },
+          "data": {
+            "added": 2,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 12,
+            "moved": 0,
+            "removed": 4
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 17,
+            "moved": 0,
+            "removed": 5
+          },
+          "test": {
+            "added": 176,
+            "moved": 0,
+            "removed": 4
+          }
+        },
+        "lines_added": 715,
+        "lines_modified": 90,
+        "lines_removed": 226
+      },
+      "id": "hook-host-from-the-parse",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 11859,
+    "subject": {
+      "id": "hook-host-from-the-parse",
+      "kind": "story"
+    }
   }
 ]
