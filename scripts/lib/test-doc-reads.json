@@ -4064,7 +4064,7 @@
     "tracked": true
   },
   "src/find/query.test.ts": {
-    "hash": "a224ea73c4a4",
+    "hash": "b2bb9bf5ce3f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4075,7 +4075,7 @@
     "tracked": true
   },
   "src/find/rewrite.test.ts": {
-    "hash": "0c963f013f72",
+    "hash": "a3338cb6e4dc",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4140,7 +4140,7 @@
     "tracked": true
   },
   "src/flashcards.test.ts": {
-    "hash": "994edade19e8",
+    "hash": "4d2e52661fad",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -4493,7 +4493,7 @@
     "tracked": true
   },
   "src/forms/retie-data.test.ts": {
-    "hash": "de4640621998",
+    "hash": "8b018bb9892f",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -4619,7 +4619,7 @@
     "tracked": true
   },
   "src/forms/test-spelling.test.ts": {
-    "hash": "c44a545c5d69",
+    "hash": "825c563f7ff9",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -11300,14 +11300,14 @@
     "tracked": true
   },
   "src/realize/details-place.test.ts": {
-    "hash": "2d246d761058",
+    "hash": "236729b03c2f",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/realize/details-range.test.ts": {
-    "hash": "9c14a3f72599",
+    "hash": "5d8b39d0b0a2",
     "reads": [
       "tsconfig.json"
     ],

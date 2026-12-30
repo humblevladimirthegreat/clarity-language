@@ -3,6 +3,7 @@
  * same have one hash, and a respelled root changes none, since the hash names each root by its row's `concrete` sense.
  * Browser-safe: Web Crypto makes the digest, so a hash is a promise.
  */
+import { hookColumnOfText } from "../forms/hook-members.js";
 import { canonicalViews } from "../interpret/equal.js";
 import { normalize } from "../interpret/normalize.js";
 import type { Reading } from "../interpret/types.js";
@@ -10,7 +11,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { project, type MeaningReading, type MeaningRoot } from "../realize/meaning.js";
 
 /** The version of what a hash is made from: the canonical form, and the `concrete` senses that name the roots in it. */
-export const HASH_VERSION = 4;
+export const HASH_VERSION = 5;
 
 /** `<version>.<SHA-256 in hex>`. */
 export type Hash = string;
@@ -32,8 +33,10 @@ function bySense(spelling: string, tables: ClassifyTables): string {
 
 /**
  * Names by its sense each root the views still spell: a name, and the root of a detail, a frame or a link. A thing's
- * stem has its senses already, and a closed word's stem goes, since its `series` and `ending` say it by job. A quoted Ageben word keeps its spelling, which is what the sentence is about. Changes the
- * views, so they must be the caller's own.
+ * stem has its senses already, and a closed word's stem goes, since its `series` and `ending` say it by job. A hook's
+ * `series`, which a reading writes as its vowels, is named by their job, so a trade of the vowels changes no hash. A
+ * quoted Ageben word keeps its spelling, which is what the sentence is about. Changes the views, so they must be the
+ * caller's own.
  */
 function nameRoots(views: readonly MeaningReading[], tables: ClassifyTables): void {
   const seen = new Set<unknown>();
@@ -43,6 +46,8 @@ function nameRoots(views: readonly MeaningReading[], tables: ClassifyTables): vo
     const part = value as { kind?: unknown; name?: unknown; stem?: MeaningRoot[][]; values?: Record<string, string> };
     if (part.kind === "thing" && part.values?.["series"] !== undefined && part.stem?.flat().every((root) => "spelling" in root)) delete part.stem;
     if (part.kind === "thing" && typeof part.name === "string") part.name = bySense(part.name, tables);
+    const column = hookColumnOfText(part.values?.["series"] ?? ""); // fallback: a part with no series
+    if (column !== undefined) part.values!["series"] = column;
     for (const key of ROOT_VALUES) {
       const spelling = part.values?.[key];
       if (spelling !== undefined) part.values![key] = bySense(spelling, tables);

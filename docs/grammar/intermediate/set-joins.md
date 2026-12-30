@@ -151,7 +151,7 @@ Both tables are built from six vowel groups and four endings, and that's the way
 
 **Set: single-item**
 
-<!-- generated: join-arity series=a|e|ua|ue|ae|u items=1 -->
+<!-- generated: join-arity series=and|orExactlyOne|everythingBut|anythingBut|andOr|not items=1 -->
 | Ageben | Use | English |
 |--------|-----|---------|
 | `zal` | closed add of one | *just X* / *only X* |
@@ -206,7 +206,7 @@ With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, the join stands fo
 
 **Set: standalone**
 
-<!-- generated: join-arity series=a|e|ua|ue|ae|u items=0 -->
+<!-- generated: join-arity series=and|orExactlyOne|everythingBut|anythingBut|andOr|not items=0 -->
 | Ageben | Use | English |
 |--------|-----|---------|
 | `zal` | closed empty add | *nothing* / *nobody* |

@@ -25,6 +25,9 @@ const tables = loadDefaultTables();
 /** Two hooks, by job: the tests swap one for the other. */
 const [AT, FOR] = [memberText("parser.HOOK_EXTRA_NOUN", "at"), memberText("parser.HOOK_EXTRA_NOUN", "for")];
 
+/** The stacked vowels of `yael` and of `yaol`, by the join series they are, for the maps that name one: an urge's are the same two. */
+const [AND_OR, IN_ORDER] = [memberText("parser.JOIN_SERIES", "andOr"), memberText("parser.JOIN_SERIES", "inOrder")];
+
 function lex(raw: string) {
   return classify(parseWord(raw), tables);
 }
@@ -72,7 +75,7 @@ describe("spliceWord", () => {
     const rows: [string, string | FieldMaps, "changed" | "same", string][] = [
       ["zol", swap, "changed", "zel"],
       ["zel", swap, "changed", "zol"],
-      ["yael", "series=ae:ao", "changed", "yaol"],
+      ["yael", `series=${AND_OR}:${IN_ORDER}`, "changed", "yaol"],
       ["yel", "series=e:o", "changed", "yol"],
       [FOR, `form=${FOR}:${AT}`, "changed", AT],
       ["al", "series=a:o", "same", "al"],
@@ -92,7 +95,7 @@ describe("spliceWord", () => {
       ["zexual", "series=ua:ue", "changed", "zexuel"],
       ["zemxuam", "form=em:om", "changed", "zomxuam"],
       ["doxar", `form=${FOR}:${AT}`, "changed", "dexar"],
-      ["wuwathuraer", "locus=ae:ao", "changed", "wuwathuraor"],
+      ["wuwathuraer", `locus=${AND_OR}:${IN_ORDER}`, "changed", "wuwathuraor"],
       ["wuwathuraer", "stance=u:a", "changed", "wuwatharaer"],
       [sake, "stance=e:o", "same", sake],
     ];

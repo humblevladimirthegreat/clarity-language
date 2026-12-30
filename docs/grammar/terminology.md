@@ -95,12 +95,12 @@ The English names for the vowels of set and rank joins ([joins](/joins)):
 |------|-------|--------|
 | additive | `a`{data-form=parser.JOIN_SERIES.and} | *and* (inventory) |
 | rank | `o`{data-form=parser.JOIN_SERIES.rankMore} | earlier outranks later |
-| route | **ao** | ordered path: first item is the start, not the top |
+| route | `ao`{data-form=parser.JOIN_SERIES.inOrder} | ordered path: first item is the start, not the top |
 | negation | `u`{data-form=parser.JOIN_SERIES.not} | *not* / *none of* / standalone *no* |
 | counteradditive | `ua`{data-form=parser.JOIN_SERIES.everythingBut} | *everything but* |
-| counterrank | **uo** | rank reversal |
+| counterrank | `uo`{data-form=parser.JOIN_SERIES.rankLess} | rank reversal |
 | choice | `e`{data-form=parser.JOIN_SERIES.orExactlyOne} | exclusive *or* |
-| cochoice | **ae** | inclusive *and/or* |
+| cochoice | `ae`{data-form=parser.JOIN_SERIES.andOr} | inclusive *and/or* |
 | corank | `oe`{data-form=parser.JOIN_SERIES.equalRank} | equal rank / tie |
 | counterchoice | `ue`{data-form=parser.JOIN_SERIES.anythingBut} | *anything but* |
 

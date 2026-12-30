@@ -8,20 +8,22 @@
  * parts: `stem` as the pages' words are (a hook compound's is a word, `owurolul`; a dictionary compound's moves with its
  * join, `Inventory.stems`), and an extra-noun hook in `right` through its set's moves. Its `join` names an ending by its
  * job, which no map moves. The notes of a row (`definition`, `mnemonic`, a closed word's `cue`) name an ending bare
- * (*-l makes it the only door*, *set join a+n as verb*), which moves as the endings do, on a row the edit moved too. Each CSV is edited line by line: a changed row's
+ * (*-l makes it the only door*, *set join a+n as verb*), which moves as the endings do, on a row the edit moved too; a cue names a vowel bare as well
+ * (`` `ao` ≈ add ``), which moves with the set its kind of word is made of. Each CSV is edited line by line: a changed row's
  * line is written again from its fields, every other byte is kept.
  *
  * A closed word or an overlay row that is itself a member the map moves is left alone: the inventory edit the map was
  * made from spelled it, and a trade of two members, respelled again, would move both back.
  */
 import { camelKind } from "../../scripts/grammar-sets.ts";
+import type { ClosedWordKind } from "../closed-words.js";
 import { escapeCsvField, parseCsvLine } from "../csv.js";
 import { isCompoundJoin, joinText } from "../lexicon-compounds.js";
 import { overlayPrefix } from "../parse/classify.js";
 import { isTreeRoot } from "../parse/default-tables.js";
 import { respellLoneWords } from "./lone-words.js";
 import { HOOK_SET, otherSplits } from "./moved-stems.js";
-import { respellNote } from "./bare-endings.js";
+import { respellNote, type NoteVowels } from "./bare-endings.js";
 import { respellWords, type FormsRetieContext, type FormsRetieLevel, type FormsRetieLine } from "./retie.js";
 
 /** The data files this module respells, by their name under `data/`. */
@@ -90,9 +92,13 @@ function editedRow(source: "closed" | "overlay", row: Record<string, string>, ct
   return ctx.moved.has(`${source}.${camelKind(row["kind"]!)}.${row["job"]!}`);
 }
 
-/** `data/closed-words.csv`: each `form` respelled as a whole word, a row the edit moved left alone, and the bare endings its `cue` names. */
+/** The closed-word kinds made of a join series, whose cues name its vowels; any other kind's cue names a hook's, of the vowel series. */
+const SERIES_KINDS: ReadonlySet<string> = new Set<ClosedWordKind>(["polar", "stance", "turn"]);
+const cueVowels = (kind: string): NoteVowels => (SERIES_KINDS.has(kind) ? "parser.JOIN_SERIES" : "form.vowelSeries");
+
+/** `data/closed-words.csv`: each `form` respelled as a whole word, a row the edit moved left alone, and the bare endings and vowels its `cue` names, which its page states word for word. */
 export function respellClosedWordsCsv(text: string, ctx: FormsRetieContext): DataRetieResult {
-  return respellCsv(text, "closed-words.csv", ["form", "kind", "job", "cue"], (row, lines) => ({ ...row, cue: respellNote(row["cue"]!, ctx), form: editedRow("closed", row, ctx) ? row["form"]! : respellCell(row["form"]!, ctx, lines) }));
+  return respellCsv(text, "closed-words.csv", ["form", "kind", "job", "cue"], (row, lines) => ({ ...row, cue: respellNote(row["cue"]!, ctx, cueVowels(row["kind"]!)), form: editedRow("closed", row, ctx) ? row["form"]! : respellCell(row["form"]!, ctx, lines) }));
 }
 
 /** `data/lexicon-overlays.csv`: each `sense_form` respelled as the word its PoS letter writes (`havel` → `haven`), less the letter; a row the edit moved is left alone, but for its notes. */

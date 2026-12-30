@@ -30,6 +30,11 @@ describe("a test's text on a tree with the concrete and the named ending traded"
     for (const text of ["azozo", "anamurewe", "z-swan | v-walk", "the land and the level"]) assert.equal(writtenOn(tree, text), text);
   });
 
+  it("spells the vowels of a hook prefix, a hook and a join alone in a text, when two stacked vowels are traded", () => {
+    const vowels = treeTraded(same, ["form.vowelSeries", "openBack", "openFront"]);
+    assert.deepEqual(["daoxarayel", "gaemxohalal", "aol", "zael", "zwaozazozol"].map((text) => writtenOn(vowels, text)), ["daexarayel", "gaomxohalal", "ael", "zaol", "zwaezazozol"]);
+  });
+
   it("throws for a word that no rule spells, naming it", () => {
     // A holder's stem with no role letter, and a wrong form whose shape would spell a root on the traded tree.
     assert.throws(() => writtenOn(tree, "eyonazozo"), /^Error: written: "eyonazozo": `eyonazozo`: a bare stem, .*onEnding/);
