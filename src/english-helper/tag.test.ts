@@ -121,8 +121,29 @@ describe("percents", () => {
     assert.deepEqual(numbers("30 cats"), [["30", "30", 30, false]]);
   });
 
-  it("leaves a number of several words apart from its percent", () => {
-    assert.deepEqual(numbers("fifty-five percent of cats").map(([text]) => text), ["fifty", "five"]);
+  it("reads an amount of several words as one word, alone and with its percent", () => {
+    assert.deepEqual(numbers("Fifty-five percent of cats"), [["Fifty-five percent", "55%", 55, true]]);
+    assert.deepEqual(numbers("fifty five per cent of cats"), [["fifty five per cent", "55%", 55, true]]);
+    assert.deepEqual(numbers("a hundred and five percent of cats"), [["a hundred and five percent", "105%", 105, true]]);
+    assert.deepEqual(numbers("twenty-five cats"), [["twenty-five", "twenty five", 25, false]]);
+  });
+
+  it("keeps separate amounts, and the words of a fraction, apart", () => {
+    assert.deepEqual(numbers("two, three cats").map(([, , value]) => value), [2, 3]);
+    assert.deepEqual(numbers("two and twenty five cats").map(([, , value]) => value), [2, 25]);
+    assert.deepEqual(numbers("two thirds of the cats").map(([text]) => text), ["two", "thirds"]);
+  });
+
+  it("marks an amount of several words that ends in a rank as a rank", () => {
+    const rank = terms("the twenty-first dog").find((t) => t.cls === "number")!;
+    assert.deepEqual([rank.value, rank.ordinal], [21, true]);
+  });
+
+  it("reads percentage points as one word that is no percent", () => {
+    for (const text of ["five percentage points", "5 percentage points"]) {
+      const [points, ...rest] = terms(text);
+      assert.deepEqual([points!.text, points!.value, points!.points, points!.percent, rest], [text, 5, true, undefined, []]);
+    }
   });
 });
 

@@ -108,6 +108,8 @@ We bought bread and milk, among other things.	among other things	link:joins.md#j
 # Number cues: a written number in a cue matches any number, and the row is respelled with it
 Seven or more birds sing.	Seven or more	link:open-ranges.md#rays	*5 or more* matches *seven or more*
 Seven or more birds sing.	Seven or more	form:grarel	the ray is respelled with the input's number, on `g` before its noun
+Twenty five or more came.	Twenty five or more	form:zradozal	the ray is respelled with the whole amount
+Twenty-five or fewer cats sit.	Twenty-five	form:gradozal	an amount of several words is spelled whole
 Uzozen reads less than four books.	less than four	form:gruwal	*less than* reaches the ray on −∞, on `g` before its noun
 Uzozen sees at least two cats.	at least two	link:say-amounts.md#quantity-words	*at least 5* matches *at least two*
 Uzozen sees the 3rd through last cars.	3rd through last	form:grogel	a rank cue matches another rank
@@ -125,6 +127,11 @@ Uzozen sees at least two cats.	at least two	form:{parser.HOOK_EXTRA_NOUN.toward}
 2.5% of the cats sleep.	2.5% of the cats	form:g+2.5%	a percent keeps its decimal
 Thirty percent of the cats sleep.	Thirty percent of the cats	form:g+30%	*thirty percent* is one number word, as *30%* is
 30% or more of the cats sleep.	30% or more	form:zragemoyol	a percent matches a row with a written count
+Fifty-five percent of the cats sleep.	Fifty-five percent of the cats	form:g+55%	an amount of several words is one number before its percent
+A hundred and five percent of the cats sleep.	A hundred and five percent of the cats	form:g+105%	*and* inside an amount is part of it
+The cost rose five percentage points.	five percentage points	form:grazayul	percentage points take their own syllable, never the plain count
+The cost rose five percentage points.	five percentage points	sense:percentage-point	the unit's root is still offered
+The cost rose five percentage points.	five percentage points	link:measures-and-percent.md#measure-phrases	a change in points is a measure phrase
 Uzozen's second child runs.	second child	form:growabal	birth order is an ordinary rank before the kin number
 Uzozen's fourth child runs.	fourth child	form:growabal	a birth-order row leaves the kin number alone
 Uzozen's aunt runs.	aunt	form:growubayadol	*aunt* has a kin row

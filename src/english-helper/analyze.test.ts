@@ -131,15 +131,30 @@ describe("analyzeEnglish on the real docs and lexicon", () => {
     ]);
   });
 
-  it("spells no number word for one of several number words", () => {
-    const many = slots("Azozon sees twenty one books.").flatMap((s) => s.suggestions);
-    assert.ok(!many.some((s) => s.kind === "detector" && s.form));
+  const numberForms = (text: string) =>
+    slots(text).flatMap((s) => s.suggestions.flatMap((one) => (one.kind === "detector" && ["number", "percent", "points", "points-change"].includes(one.id) ? [one.form] : [])));
+
+  it("spells an amount of several words whole, and no piece of a fraction", () => {
+    assert.deepEqual(numberForms("Azozon sees twenty one books."), [concrete("gradoba")]);
+    assert.ok(numberForms("Azozon sees one and a half books.").every((form) => form === undefined));
+  });
+
+  it("spells percentage points as points and as a change, never as a plain count or a percent", () => {
+    const unit = lookupLexicon(data.lexicon, ["percentage-point"])[0]!.form;
+    for (const text of ["The cost rose five percentage points.", "The cost rose 5 percentage points."]) {
+      assert.deepEqual(numberForms(text), [concrete("grazayu"), `${abstract(`b${unit}`)} ${concrete("graza")}`], text);
+    }
+  });
+
+  it("respells a row with the whole amount", () => {
+    const phrases = (text: string) => slots(text).flatMap((s) => s.suggestions.flatMap((one) => (one.kind === "job" && one.cue === "5 or more" ? [one.phrase ?? one.form] : [])));
+    const firstWords = ["Five or more came.", "Twenty five or more came."].map((text) => phrases(text).map((p) => p.split(" ")[0]));
+    assert.deepEqual(firstWords, [[concrete("zraza")], [concrete("zradoza")]]);
   });
 
   it("spells no plain count for a percent, alone or in a row", () => {
     for (const text of ["30% of the cats sleep.", "Thirty percent of the cats sleep.", "30% or more came.", "Uzozen sees 30%."]) {
-      const forms = slots(text).flatMap((s) => s.suggestions.flatMap((one) => (one.kind === "detector" && (one.id === "number" || one.id === "percent") ? [one.form] : [])));
-      assert.deepEqual(forms, [concrete("gragemoyo")], text);
+      assert.deepEqual(numberForms(text), [concrete("gragemoyo")], text);
     }
   });
 
