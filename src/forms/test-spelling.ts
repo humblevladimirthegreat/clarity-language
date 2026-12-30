@@ -95,14 +95,15 @@ function endsAfter({ ends, byTrades }: TreeSpelling, trades: readonly JobTrade[]
 }
 
 /**
- * Words that show what the endings, the act words, the hooks and the join series are made of, as `sets` spells them: a
- * short text (a hook compound alone, a word in backticks) need not show it.
+ * Words that show what the endings, the act words, the hooks, the join series and the vowel series are made of, as `sets`
+ * spells them: a short text (a hook compound alone, a hook prefix, a word in backticks) need not show it.
  */
 function sampleWords(sets: SpellingInventory["sets"]): string[] {
   const { concrete, named } = sets["parser.WORD_ENDING_CONSTRUCTIONS"]!;
   const whole = ["closed.turn", "closed.discourseHook", "closed.pointBackHook", "parser.HOOK_EXTRA_NOUN", "parser.HOOK_IN_CLAUSE"].flatMap((set) => Object.values(sets[set]!));
-  const subject = sets["form.roleLetter"]!["subject"]!;
-  return [...whole, `${subject}azozo${named}`, `${subject}azozo${concrete}`, ...Object.values(sets["parser.JOIN_SERIES"]!).map((series) => `${subject}${series}${concrete}`)];
+  const { subject, nextDescriber } = sets["form.roleLetter"]!;
+  const reached = Object.values(sets["form.vowelSeries"]!).map((vowels) => `${subject}${nextDescriber}${vowels}${subject}azozo${concrete}`);
+  return [...whole, `${subject}azozo${named}`, `${subject}azozo${concrete}`, ...Object.values(sets["parser.JOIN_SERIES"]!).map((series) => `${subject}${series}${concrete}`), ...reached];
 }
 
 /**

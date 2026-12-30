@@ -16,7 +16,8 @@ const context = (): DetailContext => ({
 });
 const detail = (kind: string, key: string, values: Record<string, string> = {}, hosted?: MeaningTerm): MeaningDetail => ({ kind, key, values, hosted });
 import { placeDetail } from "./details-place.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { ROLE, VOWEL } from "../grammar/jobs.generated.js";
+import { hookVowelsText } from "../forms/hook-members.js";
 import { frontLeaf } from "../forms/leaf-front.js";
 
 describe("placeDetail", () => {
@@ -28,28 +29,28 @@ describe("placeDetail", () => {
   it("buffers an extra-noun hook, keeping a from-to pair in one bracket", () => {
     const placed = out();
     const ctx = context();
-    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "u", ending: "concrete" }, HOSTED), placed, ctx), true);
-    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "oe", ending: "concrete", fromTo: "1" }, HOSTED), placed, ctx), true);
+    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: hookVowelsText(VOWEL.close), ending: "concrete" }, HOSTED), placed, ctx), true);
+    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: hookVowelsText(VOWEL.backFront), ending: "concrete", fromTo: "1" }, HOSTED), placed, ctx), true);
     assert.deepEqual(ctx.extraNouns, [["[from | bl-x | toward | bl-x]"]]);
     assert.deepEqual(placed.before, []);
   });
   it("attaches a titled hook on -n to the unit its titleLeft names (proper-names.md#titled-phrases)", () => {
     const placed = out();
-    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "ao", ending: "named", titleLeft: "object" }, HOSTED), placed, context()), true);
+    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: hookVowelsText(VOWEL.openBack), ending: "named", titleLeft: "object" }, HOSTED), placed, context()), true);
     assert.deepEqual([[...placed.attached], [...placed.named]], [[[ROLE.object, ["using", "bl-x"]]], [ROLE.object]]);
   });
   it("writes a titled hook on -n with nothing before it as its own label, buffered as any extra noun", () => {
     const placed = out();
     const ctx = context();
-    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "ao", ending: "named" }, HOSTED), placed, ctx), true);
+    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: hookVowelsText(VOWEL.openBack), ending: "named" }, HOSTED), placed, ctx), true);
     assert.deepEqual([ctx.extraNouns, placed.attached.size], [[["[using.named | bl-x]"]], 0]);
   });
   it("puts a hook on the left on the last extra noun's landmark, and throws with no extra noun before it", () => {
     const ctx = context();
-    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "ae", ending: "concrete" }, HOSTED), out(), ctx), true);
-    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: "oe", ending: "concrete", onLeft: "true" }, HOSTED), out(), ctx), true);
+    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: hookVowelsText(VOWEL.openFront), ending: "concrete" }, HOSTED), out(), ctx), true);
+    assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: hookVowelsText(VOWEL.backFront), ending: "concrete", onLeft: "true" }, HOSTED), out(), ctx), true);
     assert.deepEqual(ctx.extraNouns, [["[on | [bl-x | [toward | bl-x]]]"]]);
-    assert.throws(() => placeDetail(detail("place", "hookJob:extraNoun", { series: "oe", ending: "concrete", onLeft: "true" }, HOSTED), out(), context()), /no extra noun before it/);
+    assert.throws(() => placeDetail(detail("place", "hookJob:extraNoun", { series: hookVowelsText(VOWEL.backFront), ending: "concrete", onLeft: "true" }, HOSTED), out(), context()), /no extra noun before it/);
   });
   // code-layout.md#fail-loudly: a same-role word keeps its ending's suffix, and one on an ending with none is a gap.
   it("suffixes a same-role hook by its ending, and throws on an unexpected ending", () => {

@@ -10,7 +10,7 @@
  *   sense:<sense>       a root with this English sense is suggested
  *   form:<word>         this closed word (a number word, a pronoun) is spelled
  *   shape:<form>        a grammar row's whole form, as the prompt shows it (`om + /b/`): closed words and notation only
- *   reach:<seam>:<sense> a label-reach job spells its seam (`thao`) on a root with this sense
+ *   reach:<seam>:<sense> a label-reach job spells its seam (`{form.wordMark.reachSeam+form.vowelSeries.openBack}`) on a root with this sense
  *   sake:<role>-<stance><ending> a sake row spells a word of this shape (`g-thar`, `w-thur`; `none` for no word)
  *   no-gap              the word gets a suggestion, or is skipped as clause grammar
  *   block:<word>        the prompt's closed-forms section spells this closed word (empty slot)

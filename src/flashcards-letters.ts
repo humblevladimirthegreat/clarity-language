@@ -6,7 +6,7 @@
  * size vowel given up in a full cell) is not explained wrongly: each such letter gets a filler line.
  */
 import { ENDING, VOWEL } from "./grammar/jobs.generated.js";
-import { isSingleVowel, type SingleVowelJob } from "./forms/vowel-parts.js";
+import { isSingleVowel, type SingleVowelJob, VOWEL_PARTS } from "./forms/vowel-parts.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -20,7 +20,7 @@ import { onlyPage, roleLetterTable, rootTailTables } from "./page-contracts.js";
 import { GRAMMAR_DIR } from "./repo-paths.js";
 import { KIND_LETTERS, PLACE_KIND, SHAPE_VOWELS, SIZE_VOWELS, UNSIZED_KINDS, type Kind, type Size } from "./root-tails.js";
 import { defaultFormInventory } from "./forms/inventory.js";
-import { firstMemberText, type JobSet, type MemberJob, memberSpelling, memberText } from "./forms/set-jobs.js";
+import { firstMemberText, type JobSet, type MemberJob, memberPart, memberSpelling, memberText } from "./forms/set-jobs.js";
 import type { Ending } from "./parse/types.js";
 import { HOOK_MEMBER_SETS } from "./forms/hook-members.js";
 
@@ -149,14 +149,14 @@ export function compoundLetters(row: Pick<CompoundRow, "left" | "join" | "right"
 // ── Word pieces ──
 
 /** Act vowels on `/y/` (speech-moves.md#speech-act-beginner): one vowel is the act. */
-const ACT_VOWELS: Readonly<Record<string, string>> = { a: "statement", o: "command", e: "question", u: "prohibition" };
+const ACT_VOWELS: Readonly<Record<SingleVowelJob, string>> = { [VOWEL.open]: "statement", [VOWEL.back]: "command", [VOWEL.front]: "question", [VOWEL.close]: "prohibition" };
 /** Polar words stack two vowels (polar-inventory.md): the first names the family, the second what you answer. */
-const POLAR_FAMILY: Readonly<Record<string, string>> = { u: "not", a: "add", o: "pass" };
-const POLAR_ANSWERS: Readonly<Record<string, string>> = { o: "the claim or the order", e: "this option", a: "the question's own premise" };
+const POLAR_FAMILY: Readonly<Partial<Record<SingleVowelJob, string>>> = { [VOWEL.close]: "not", [VOWEL.open]: "add", [VOWEL.back]: "pass" };
+const POLAR_ANSWERS: Readonly<Partial<Record<SingleVowelJob, string>>> = { [VOWEL.back]: "the claim or the order", [VOWEL.front]: "this option", [VOWEL.open]: "the question's own premise" };
 /** Endings on `/y/` words (firm-soft.md, polar-inventory.md#polar-endings). */
 const ACT_ENDINGS: Readonly<Record<string, string>> = { [ENDING.concrete]: "firm", [ENDING.abstract]: "soft", [ENDING.resume]: "for now" };
 /** Join vowels (joins.md#join-type-vowel-series): how much list is left. */
-const JOIN_VOWELS: Readonly<Record<string, string>> = { a: "*and* (grows)", o: "rank (stays)", e: "choice (one)", u: "*not* (gone)" };
+const JOIN_VOWELS: Readonly<Record<SingleVowelJob, string>> = { [VOWEL.open]: "*and* (grows)", [VOWEL.back]: "rank (stays)", [VOWEL.front]: "choice (one)", [VOWEL.close]: "*not* (gone)" };
 /** A hook member's vowels: its code without the ending it is spelled with. */
 function hookVowels<S extends JobSet>(set: S, member: MemberJob<S>, ending: Ending): string {
   const code = memberText(set, member);
@@ -222,16 +222,20 @@ function vowelGloss(table: Readonly<Record<string, string>>, key: string, what: 
   return gloss;
 }
 
-/** Vowel lines of a `/y/` word or a join word, by its series' letters. */
-function seriesLines(series: string, pos: string | undefined): LetterLine[] {
-  if (pos === "y" && series.length === 1) return [{ letters: series, text: `act: ${vowelGloss(ACT_VOWELS, series, "act")}` }];
-  if (pos === "y" && series.length === 2) {
-    return [
-      { letters: series[0]!, text: `family: ${vowelGloss(POLAR_FAMILY, series[0]!, "polar family")}` },
-      { letters: series[1]!, text: `answering: ${vowelGloss(POLAR_ANSWERS, series[1]!, "polar answering")}` },
-    ];
-  }
-  return [...series].map((v) => ({ letters: v, text: `join: ${vowelGloss(JOIN_VOWELS, v, "join")}` }));
+/** Vowel lines of a `/y/` word or a join word: a letter each, and what the vowel it stands for says, by its job. */
+function seriesLines(series: MemberJob<"parser.JOIN_SERIES">, pos: string | undefined): LetterLine[] {
+  const column = memberPart("parser.JOIN_SERIES", series, "form.vowelSeries");
+  invariant(column !== undefined, () => `the join series ${series} is made of no member of form.vowelSeries`);
+  const letters = [...memberText("parser.JOIN_SERIES", series)];
+  const vowels = VOWEL_PARTS[column].map((vowel, i) => ({ vowel, letters: letters[i]! }));
+  invariant(vowels.length === letters.length, () => `the join series ${series} has ${letters.length} letters for ${vowels.length} vowels`);
+  if (pos !== "y") return vowels.map(({ vowel, letters }) => ({ letters, text: `join: ${vowelGloss(JOIN_VOWELS, vowel, "join")}` }));
+  const [first, second] = vowels;
+  if (second === undefined) return [{ letters: first!.letters, text: `act: ${vowelGloss(ACT_VOWELS, first!.vowel, "act")}` }];
+  return [
+    { letters: first!.letters, text: `family: ${vowelGloss(POLAR_FAMILY, first!.vowel, "polar family")}` },
+    { letters: second.letters, text: `answering: ${vowelGloss(POLAR_ANSWERS, second.vowel, "polar answering")}` },
+  ];
 }
 
 /**
@@ -255,7 +259,7 @@ export function wordLetters(word: string, published: ReadonlyMap<string, Publish
   const { family } = parsed;
   let stanceEnding = false;
   if (family.kind === "content" && family.roots.length === 1) hostLines(family.roots[0]!);
-  else if (family.kind === "joinMarker") lines.push(...seriesLines(memberText("parser.JOIN_SERIES", family.series), pos));
+  else if (family.kind === "joinMarker") lines.push(...seriesLines(family.series, pos));
   else if (family.kind === "hook" && !pos && parsed.ending && HOOK_ENDINGS[parsed.ending]) {
     const vowels = firstMemberText(HOOK_MEMBER_SETS, family.members).slice(0, -memberText("parser.WORD_ENDING_CONSTRUCTIONS", parsed.ending).length);
     if (context.pointBack && parsed.ending === ENDING.resume) {

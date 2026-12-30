@@ -174,7 +174,7 @@ describe("parse field keys", () => {
     const text = "zazozon zol vowurol al bluwen. yaol.";
     assert.deepEqual(raws(text, "family=joinMarker,series=o"), ["zol"]);
     assert.deepEqual(raws(text, `family=hook,form=${IN}|${USED_BY}`), [IN]);
-    assert.deepEqual(raws(text, "family=joinMarker,role=y,series=ao"), ["yaol"]);
+    assert.deepEqual(raws(text, `family=joinMarker,role=y,series=${memberText("parser.JOIN_SERIES", "inOrder")}`), ["yaol"]);
   });
 
   it("matches hook form on a prefix", () => {
@@ -253,7 +253,7 @@ describe("parse field keys", () => {
   it("matches hooked-join form and a feeling urge", () => {
     assert.deepEqual(raws("zexual blohahal", `family=joinMarker,form=${AT}`), ["zexual"]);
     const locus = { word: classify(parseWord("wuwathuraer"), tables), unit: "", position: 0 };
-    assert.ok(matchesTerm(locus, parseTerm("xFamily=sake,locus=ae")));
+    assert.ok(matchesTerm(locus, parseTerm(`xFamily=sake,locus=${memberText("form.vowelSeries", "openFront")}`)));
   });
 
   it("matches an in-clause hook's job", () => {

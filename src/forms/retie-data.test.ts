@@ -79,6 +79,24 @@ describe("respellClosedWordsCsv", () => {
   });
 });
 
+describe("a cue that names a vowel bare", () => {
+  const [IN_ORDER, AND_OR] = [memberText("parser.JOIN_SERIES", "inOrder"), memberText("parser.JOIN_SERIES", "andOr")];
+  const trade = (set: string): FormsMap["sets"][number] => ({ set, madeOf: { kind: "none" }, moved: [{ job: set === "parser.JOIN_SERIES" ? "inOrder" : "openBack", from: IN_ORDER, to: AND_OR }, { job: set === "parser.JOIN_SERIES" ? "andOr" : "openFront", from: AND_OR, to: IN_ORDER }], added: [], removed: [] });
+  const cues = (sets: string[]): string[] => {
+    const csv = ["form,english,kind,anchor,cue,job", `awan,*in fact*,discourse-hook,discourse-hooks.md#stacked-discourse,\`${IN_ORDER}\` ≈ a hook's,goFurther`, `uwen,*yes*,polar,questions.md#polar-particle,\`${AND_OR}\` ≈ a join's; ${AND_OR} in no span,yes`, ""].join("\n");
+    const ctx = formsRetieContext({ ...MAP, sets: sets.map(trade) }, new Set());
+    return respellClosedWordsCsv(csv, ctx).text.split("\n").slice(1, 3).map((line) => line.split(",")[4]!);
+  };
+
+  it("moves it with the set its kind of word is made of: a hook's with the vowel series, an answer word's with the join series", () => {
+    const [hook, moved] = [`\`${IN_ORDER}\` ≈ a hook's`, `\`${AND_OR}\` ≈ a hook's`];
+    const [join, joinMoved] = [`\`${AND_OR}\` ≈ a join's; ${AND_OR} in no span`, `\`${IN_ORDER}\` ≈ a join's; ${AND_OR} in no span`];
+    assert.deepEqual(cues(["form.vowelSeries", "parser.JOIN_SERIES"]), [moved, joinMoved]);
+    assert.deepEqual(cues(["parser.JOIN_SERIES"]), [hook, joinMoved]);
+    assert.deepEqual(cues(["form.vowelSeries"]), [moved, join]);
+  });
+});
+
 describe("respellOverlaysCsv", () => {
   const result = respellOverlaysCsv(OVERLAYS, CTX);
 

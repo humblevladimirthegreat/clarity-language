@@ -142,11 +142,18 @@ function lineSpans(text: string): { start: number; end: number }[] {
   });
 }
 
-/** The bare endings of a dictionary row's note, and the parts of a join written as its series and its ending (`set join a+n as verb`), as the map moves each. */
-export function respellNote(text: string, ctx: FormsRetieContext): string {
+/** The set whose vowels a note names alone in a code span (`` `ao` ≈ add ``): the join series, or the vowel series a hook's column is of. */
+export type NoteVowels = "parser.JOIN_SERIES" | "form.vowelSeries";
+
+/**
+ * The bare endings of a dictionary row's note, the parts of a join written as its series and its ending (`set join a+n as verb`),
+ * and with `vowels`, each member of that set alone in a code span, as the map moves each.
+ */
+export function respellNote(text: string, ctx: FormsRetieContext, vowels?: NoteVowels): string {
   const [endings, series] = [endingMoves(ctx), movesOf(SERIES, ctx)];
   const [isSeries, isEnding] = [new Set(Object.values(setForms(SERIES, ctx.source.inventory))), endingSpellings(ctx)];
-  return respellBareEndings(text, ctx, []).replace(/(?<![A-Za-z+-])([a-z]+)\+([a-z]+)(?![A-Za-z+-])/g, (whole, join: string, ending: string) =>
+  const alone = vowels === undefined ? new Map<string, string>() : movesOf(vowels, ctx);
+  return respellBareEndings(text, ctx, []).replace(/(?<=`)[a-z]+(?=`)/g, (span) => alone.get(span) ?? span).replace(/(?<![A-Za-z+-])([a-z]+)\+([a-z]+)(?![A-Za-z+-])/g, (whole, join: string, ending: string) =>
     isSeries.has(join) && isEnding.has(ending) ? `${series.get(join) ?? join}+${endings.get(ending) ?? ending}` : whole, // fallback: a part the map leaves keeps its spelling
   );
 }

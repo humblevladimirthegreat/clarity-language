@@ -244,14 +244,16 @@ describe("buildNotes", () => {
   it("explains every closed word's pieces from its parse", () => {
     const parts = (form: string) => { const f = notes.closed.find((n) => n.key === form)!.fields; return f.root + f.parts; };
     const letter = (code: string, text: string) => `<div class="letter"><code>${code}</code><span>${text}</span></div>`;
+    // The two vowels of `yaol`, and the pair of `aer`, as the tree spells them.
+    const claim = memberText("parser.JOIN_SERIES", "inOrder");
     assert.deepEqual(["yaol", "yom", "uwen", "xezel"].map(parts), [
-      letter("y", "role: turn") + letter("a", "family: add") + letter("o", "answering: the claim or the order") + letter(ending("concrete"), "firm"),
+      letter("y", "role: turn") + letter(claim[0]!, "family: add") + letter(claim[1]!, "answering: the claim or the order") + letter(ending("concrete"), "firm"),
       letter("y", "role: turn") + letter("o", "act: command") + letter("m", "soft"),
       letter("uwe", "root: <i>microphone</i>") + letter("u", "(differentiates similar words)") + letter("w", "kind: tools and things you use") + letter("e", "job: one whole thing") + letter(ending("named"), `these pronouns end in <code>-${ending("named")}</code>, like a name`),
       letter("eze", "root: <i>zebra</i>") + letter("x", "role: continue") + letter("e", "(differentiates similar words)") + letter("z", "kind: creatures") + letter("e", "job: one whole thing") + letter(ending("concrete"), "firm: the link holds"),
     ]);
     assert.ok(parts("uwenx").endsWith(letter(ending("named"), `these pronouns end in <code>-${ending("named")}</code>, like a name`) + letter("x", "the set built on the word")), parts("uwenx"));
-    assert.equal(parts("aer"), letter("ae", "hook: on") + letter("r", "points back to the landmark already named"));
+    assert.equal(parts("aer"), letter(memberText("form.vowelSeries", "openFront"), "hook: on") + letter("r", "points back to the landmark already named"));
     for (const n of notes.closed) {
       const pieces = [...n.fields.parts.matchAll(/<div class="letter"><code>([^<]+)<\/code>/g)].map((m) => m[1]!);
       assert.ok(pieces.some((p) => n.key.endsWith(p)), `${n.key}: its ending is explained (${pieces.join(" ")})`);

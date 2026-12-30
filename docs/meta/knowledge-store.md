@@ -68,7 +68,7 @@ A **pack** is a folder, `data/packs/<name>/`. `loadPack` (`src/knowledge/pack.ts
 
 An entry's **hash** (`hashOf`, `src/knowledge/hash.ts`) is a digest of what the entry says, not of its words. It digests the canonical form that [equal readings](interpreter.md#equal-readings) are compared by, so two entries have one hash exactly when `sameReadings` calls them `same`.
 
-- **A respelled root changes no hash.** The hash names each root by its row's `concrete` sense, as morph gloss does.
+- **A respelled root changes no hash.** The hash names each root by its row's `concrete` sense, as morph gloss does. Nor does a respelled hook or join, which it names by its job.
 - **A quoted Ageben word keeps its spelling**, since the sentence is about that spelling. Its gloss holds the spelling too.
 - **An `unsettled` pair has two hashes.** The hash covers the order of two frames that no rule orders.
 - **It covers the reading alone**: not the `@ id`, the English, the sidecar or a tool's binding.
