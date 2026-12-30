@@ -9,6 +9,7 @@ import { passThrough } from "../interpret/host.js";
 import { firstPlace } from "../interpret/steps.js";
 import { statementKind } from "../interpret/kinds.js";
 import type { Log } from "../interpret/log.js";
+import { plainLog, plainNames } from "../interpret/plain-names.js";
 import { positive } from "../interpret/solve-questions.js";
 import { commitment, standingOf } from "../interpret/standing.js";
 import { throughAntecedent } from "../interpret/steps.js";
@@ -106,10 +107,12 @@ export function about(condition: Reading, terms: ReadonlyMap<string, Term>, each
   return lost ? undefined : { ...condition, claim: { ...claim, roles, details } };
 }
 
-/** What the log says of a condition last: that it is so, that it is not, or nothing plain. */
+/** What the log says of a condition last: that it is so, that it is not, or nothing plain. A span is a value's exact text, so a name with `@` is that value too. */
 function saidOf(condition: Reading, log: Log, speaker: string): "so" | "not" | undefined {
-  const { claim, negated } = positive(condition.claim);
-  for (const m of ask({ ...condition, claim }, log, {}, { asker: speaker }).reverse()) {
+  const plain = plainNames([...log.readings, condition]);
+  const asked = plain(condition);
+  const { claim, negated } = positive(asked.claim);
+  for (const m of ask({ ...asked, claim }, plainLog(log, plain), {}, { asker: speaker }).reverse()) {
     const { value } = commitment(standingOf(m.path));
     if (value === "no" || m.switches.length) continue;
     return (value === "yes") === negated ? "not" : "so";

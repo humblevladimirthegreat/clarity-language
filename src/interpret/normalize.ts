@@ -123,12 +123,28 @@ export type Renamed = { reading: Reading; partOf: <T extends object>(part: T) =>
  * same object in both, as a pronoun of another reading that resumes it needs. The copy is normal.
  */
 export function renamed(reading: Reading, name: (id: ReadingId) => ReadingId): Renamed {
-  const holders = new Map<object, object[]>();
+  const partOf = copyChanged([reading], (part) => idsOf(part).some((id) => name(id) !== id), (out) => {
+    NORMAL.add(out);
+    if (isLink(out)) out.to = name(out.to!);
+    if (isReading(out)) {
+      out.id = name(out.id);
+      if (out.people) out.people = new Map([...out.people].map(([term, id]) => [term, name(id)]));
+    }
+  });
+  return { reading: partOf(reading), partOf };
+}
+
+/**
+ * What gives each part of `roots` as it is once `change` has changed the ones `picks` names: such a part and every part
+ * that holds one, near or far, is copied once, so two that shared a part share its copy, and any other part is the same
+ * object as before. `change` gets each copy with its own parts in place, and the part it is a copy of.
+ */
+export function copyChanged(roots: readonly object[], picks: (part: object) => boolean, change: (copy: object, of: object) => void): <T>(part: T) => T {
+  const holders = new Map<object, object[]>(roots.map((root) => [root, []]));
   const found: object[] = [];
-  const walk = [reading as object];
-  holders.set(reading, []);
+  const walk = [...holders.keys()];
   for (let at = walk.pop(); at; at = walk.pop()) {
-    if (idsOf(at).some((id) => name(id) !== id)) found.push(at);
+    if (picks(at)) found.push(at);
     for (const part of partsIn(at)) {
       const known = holders.get(part);
       if (known) known.push(at);
@@ -151,18 +167,13 @@ export function renamed(reading: Reading, name: (id: ReadingId) => ReadingId): R
     if (known) return known as T;
     const out: object = Array.isArray(value) ? [] : value instanceof Map ? new Map() : {};
     copies.set(value, out);
-    NORMAL.add(out);
     if (Array.isArray(value)) (out as unknown[]).push(...value.map((item) => partOf(item as unknown)));
     else if (value instanceof Map) for (const [key, item] of value) (out as Map<unknown, unknown>).set(partOf(key as unknown), partOf(item as unknown));
     else for (const [key, item] of Object.entries(value)) (out as Record<string, unknown>)[key] = SHARED.has(key) ? item : partOf(item as unknown);
-    if (isLink(out)) out.to = name(out.to!);
-    if (isReading(out)) {
-      out.id = name(out.id);
-      if (out.people) out.people = new Map([...out.people].map(([term, id]) => [term, name(id)]));
-    }
+    change(out, value);
     return out as T;
   };
-  return { reading: partOf(reading), partOf };
+  return partOf;
 }
 
 /** The ids an object holds itself. */

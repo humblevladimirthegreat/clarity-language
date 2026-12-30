@@ -7,6 +7,7 @@
 import { assertNever, invariant } from "../../assert.js";
 import { appendTurn, emptyLog, type Log, type LogEntry, type Turn } from "../../interpret/log.js";
 import { isDirected } from "../../interpret/kinds.js";
+import { plainLog, plainNames } from "../../interpret/plain-names.js";
 import { allReadings } from "../../interpret/read.js";
 import { sayStands, type SayEntry, type SayStanding, type SayTest, type SayVerdict } from "../../interpret/solve-browser.js";
 import { claimMemberLists, throughAntecedent, universalInstance, universalSet } from "../../interpret/steps.js";
@@ -67,7 +68,10 @@ export type PermissionResult = {
 const unreadOf = (entry: LogEntry): string[] =>
   allReadings(entry.readings).flatMap((r) => [...r.unread.map((u) => u.construction), ...r.unordered.map(([a, b]) => `${a.key} / ${b.key}`)]);
 
-/** The turns as a log, leaving out each turn that does not parse or that the reader leaves beyond. */
+/**
+ * The turns as a log, leaving out each turn that does not parse or that the reader leaves beyond. A file named with `@`
+ * (`d@<README>`) is the one its path names, so a rule covers a call however it spells the file (plain-names.ts).
+ */
 export function readTurns(turns: readonly Turn[], tables: ClassifyTables): { log: Log; unread: Unread[] } {
   let log = emptyLog();
   const unread: Unread[] = [];
@@ -82,7 +86,7 @@ export function readTurns(turns: readonly Turn[], tables: ClassifyTables): { log
     if (why.length) unread.push({ ...turn, outcome: "beyond", why });
     else log = next;
   }
-  return { log, unread };
+  return { log: plainLog(log), unread };
 }
 
 /** The facts' speaker: a speaker of its own, so that no caller's carried frame reaches a fact. */
@@ -242,7 +246,8 @@ export async function checkPermission(turns: readonly Turn[], call: ToolCall | C
   // The facts go to the solver alone: never a record, never unread, and holding no say word.
   const { log, facts, folder } = withFacts(read.log, asking.facts, turns[turns.length - 1]?.at ?? 0, tables);
   const unheld = "basis" in asked ? asked.reason : folder === undefined ? undefined : `the folder ${JSON.stringify(folder)} cannot be written as an opaque span`;
-  const s = await sayStands(log, reading, { lexicon: tables });
+  // A command may name a role with a span of its own, which is read as the log's are.
+  const s = await sayStands(log, plainNames([reading])(reading), { lexicon: tables });
   const ofFact = (id: string): boolean => facts.has(id.split("/")[0]!);
   const factLeft = s.left.find((l) => leftWhole(l) && ofFact(l.reading));
   if (factLeft) throw new Error(`the solver leaves a fact out: ${named(factLeft)}`);

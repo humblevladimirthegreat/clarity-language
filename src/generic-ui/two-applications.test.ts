@@ -133,6 +133,12 @@ describe("two applications: narrowing by the records", () => {
     await own.say("zuwen vuorn zalazun ganozal.", SEND);
     assert.deepEqual(own.calls, [sent("ovonan")]);
     for (const passedOn of ["zazozon vuorn zalazun ganozal.", "zazozon vezuyol darl zalazun ganozal gul."]) assert.deepEqual(asks(await posts(needs("zwer ganozal.")).say(passedOn, SEND)), TIED, passedOn);
+    // A span is the text sent, so what is said of it by name is said of it.
+    for (const said of ["z<two> ganozal gul.", "z@<two> ganozal gul."]) {
+      const text = posts(needs("zwol ganozal."));
+      await text.say(said, "yol d<two> vobohal balazun.");
+      assert.deepEqual(text.calls, [sent("ovonan", "two")], said);
+    }
   });
 
   it("a query in the application of the act that uses its result comes first", async () => {
