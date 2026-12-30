@@ -30,6 +30,7 @@ import { ConstructionError } from "../parse/enforce.js";
 import { corpusParse, plainParse } from "../parse/corpus-parse.js";
 import { unknownWordsWith } from "../parse/unknown-words.js";
 import { sameReadings } from "../interpret/equal.js";
+import { markerProblem } from "../interpret/marker-holders.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections } from "../lint/learning-order.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "./index.js";
@@ -977,6 +978,8 @@ export function badPlaceholders(template: string): string[] {
 
 function checkRule(row: string, rule: SolverRule, add: Add): void {
   checkTemplates(row, [rule.head, ...rule.body], add);
+  const problem = markerProblem(rule);
+  if (problem) add(row, "field", problem);
 }
 
 function checkTemplates(row: string, templates: readonly string[], add: Add): void {

@@ -29,7 +29,7 @@ None yet.
 
 ## Clusters left
 
-- C1 (D1, D2, D3, D4, D5, D6, D7, D8): the field and its check, the reader, the rows, the page. Files: `src/grammar/types.ts`, `src/grammar/check.ts`, `src/grammar/check-markers.ts` (new), `src/grammar/check.test.ts`, `src/grammar/render.ts`, `src/grammar/restrictors/core.ts`, `src/grammar/sakes/stances.ts`, `src/interpret/marker-holders.ts` (new), `src/interpret/marker-holders.test.ts` (new), `src/interpret/solve-questions.ts`, `src/interpret/translate-period.ts`, `docs/meta/solver.md`, and the generated row blocks of `docs/grammar/beginner/restrictors.md`, `docs/grammar/advanced/hooked-joins.md` and the sake pages.
+- C1 (D1, D2, D3, D4, D5, D6, D7, D8): the field and its check, the reader, the rows, the page. Files: `src/grammar/types.ts`, `src/grammar/check.ts`, `src/grammar/check.test.ts`, `src/grammar/render.ts`, `src/grammar/restrictors/core.ts`, `src/grammar/sakes/stances.ts`, `src/interpret/marker-holders.ts` (new), `src/interpret/marker-holders.test.ts` (new), `src/interpret/solve-questions.ts`, `src/interpret/translate-period.ts`, `docs/meta/solver.md`, and the generated row blocks of `docs/grammar/beginner/restrictors.md`, `docs/grammar/advanced/hooked-joins.md` and the sake pages.
 
 ## Open files
 

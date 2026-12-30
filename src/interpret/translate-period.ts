@@ -47,8 +47,8 @@ export function periodRows(tr: Translator, reading: Reading, ctx: Ctx, h: Head, 
       tr.fromRow(ctx, 15, { when: "never", values: { T: text }, wrap });
       tr.fromRow(ctx, 15, { when: "neverMark", values: { T: text }, wrap });
     } else {
-      const values = { T, E, M: O ? `except(${E},${O})` : E };
-      tr.fromRow(ctx, 103, { when: `${says}Each`, values });
+      const values = { T, D, E, ...(O && { O }), M: O ? `except(${E},${O})` : E };
+      tr.fromRow(ctx, 103, { when: O ? "alwaysEachListed" : `${says}Each`, values });
       tr.fromRow(ctx, 103, { when: `${says}EachClash`, values });
       if (!ctx.wrap) tr.fromRow(ctx, 103, { when: `${says}EachFits`, values });
     }

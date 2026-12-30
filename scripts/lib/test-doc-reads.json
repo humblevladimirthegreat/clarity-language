@@ -7310,7 +7310,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "2d2876ab0454",
+    "hash": "188d921776bf",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7778,6 +7778,13 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/marker-holders.test.ts": {
+    "hash": "e101a9846d9e",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true

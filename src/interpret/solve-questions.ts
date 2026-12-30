@@ -6,6 +6,7 @@ import { normalize, renamed, type Renamed } from "./normalize.js";
 import { solverForm } from "./solver-form.js";
 import { allReadings, readTogether } from "./read.js";
 import { Model, negOf, splitAtom, tooLarge, inWorlds, consequences, call } from "./solve-clingo.js";
+import { markerHolder } from "./marker-holders.js";
 import { marked, sourcesOf, statedBy } from "./solve-marks.js";
 import { sameSaid } from "./translate-answers.js";
 import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain, clashPremises } from "./solve.js";
@@ -715,10 +716,11 @@ function brought(goal: Goal): Set<string> {
   return out;
 }
 
-/** The marker rule that says at least what a marker over a part of the times does: `always(T)` for `always(except(T, O))`, `always(within(T, O))`, `always(each(T, D))` or `always(may(T))`. */
+/** The marker rule that says at least what a marker over a part of the times does, as the marker's row states it ({@link markerHolder}). */
 function narrowed(rule: string): string | undefined {
-  const part = /^(always)\(((?:except|may)\(.*\))\) :- (.*)$/.exec(rule) ?? /^(always|never)\(((?:within|each)\(.*\))\) :- (.*)$/.exec(rule);
-  return part ? `${part[1]}(${splitAtom(part[2]!).args[0]}) :- ${part[3]}` : undefined;
+  const end = rule.indexOf(" :- ");
+  const holder = end < 0 ? undefined : markerHolder(rule.slice(0, end));
+  return holder && `${holder}${rule.slice(end)}`;
 }
 
 /** Whether a rule of the goal only says who is in the set another one speaks of: row 89's label rule, which claims nothing of them. */
