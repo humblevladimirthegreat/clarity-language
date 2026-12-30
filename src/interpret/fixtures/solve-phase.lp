@@ -134,6 +134,8 @@ holds(neg(owuro(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w))))) :- on("t:0.3
 fired("t:0.3",neg(owuro(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w))))) :- on("t:0.3").
 holds(nolonger(owuro(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w))))) :- on("t:0.3").
 fired("t:0.3",nolonger(owuro(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w))))) :- on("t:0.3").
+mark("t:0.3",tighter(bl,"huvum")) :- on("t:0.3").
+fired("t:0.3",mark("t:0.3",tighter(bl,"huvum"))) :- on("t:0.3").
 % t:0.4
 on("t:0.4").
 holds(isa(nm("t:0.4",d),ogoze)) :- on("t:0.4").

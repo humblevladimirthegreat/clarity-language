@@ -7349,7 +7349,7 @@
     "tracked": true
   },
   "src/grammar/claims.test.ts": {
-    "hash": "3157cb3f1d7d",
+    "hash": "04344a378bcc",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -8498,7 +8498,7 @@
     "tracked": true
   },
   "src/interpret/translate-marks.test.ts": {
-    "hash": "88204b03366d",
+    "hash": "5b49945d313a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

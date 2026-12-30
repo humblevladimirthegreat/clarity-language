@@ -224,6 +224,23 @@ describe("marks: which of a new noun and another word covers the other (word-rea
     await oneWay("zazozon vowurol hwuvum ael blohahal.", "zazozon vowurol ael blohahal hwuvum.");
   });
 
+  it("a plan, a want, a decision, a prescription and *still* before the noun may be about any one", async () => {
+    for (const word of ["thagom", "thalom", "thogem", "thobathem"]) {
+      await oneWay(`zazozon vowurol ael blohahal ${word}.`, `zazozon ${word} vowurol ael blohahal.`);
+    }
+    await oneWay("zodozel hawum vowurol.", "hawum zodozel vowurol.");
+  });
+
+  it("*no longer* and *not yet* before the noun take in every one", async () => {
+    await oneWay("huvum zodozel vowurol.", "zodozel huvum vowurol.");
+    await oneWay("thelom zodozel vowurol.", "zodozel thelom vowurol.");
+  });
+
+  it("*already* and a channel have no order", async () => {
+    await check("havem zodozel vowurol.", { "zodozel havem vowurol.": "yes" });
+    await check("theyom zodozel vowurol.", { "zodozel theyom vowurol.": "yes" });
+  });
+
   it("each of two say words is asked about by itself", async () => {
     await check("zagebel vowurol hwovum hwuvam.", { "zagebel vowurol hwuvam.": "yes", "hwuvam zagebel vowurol.": "yes", "zagebel vowurol hwovum.": "yes", "hwovum zagebel vowurol.": "unknown" });
   });

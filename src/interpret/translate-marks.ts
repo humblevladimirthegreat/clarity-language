@@ -26,7 +26,7 @@
  * - **Only the gist after a hinge** (`thahum blarm`, stand-in-vowels.md#stand-in): `gist`. A reading that carries it
  *   does not answer a question about the whole link, and one that does not carry it answers one about the gist.
  * - **Which of two words covers the other** (word-reach.md#earlier-covers-later): `looser(R, W)` or `tighter(R, W)` for a new noun
- *   and *always*, *never* or a say word ({@link orders}). A looser reading does not answer a question on the tighter one.
+ *   and a word that covers a claim, as *always*, a say word or PLAN does ({@link orders}). A looser reading does not answer a question on the tighter one.
  * - **What an action taken again involves** (`zalazun vazozor`, *does the same with Azozon*,
  *   resume-sense.md#resuming-in-a-different-role): `involving(E)`, so that *does too* does not say it.
  * - **A sake word on `/w/` before an adjective** (`zedudal wodetham gohamul`, *the tea is pleasantly hot*,
@@ -48,7 +48,7 @@ import { plainWords } from "./match.js";
 import { ZONE_INTENTIONS, claimTerms, elsewhere, name, over, seamVowelOf, str, termDetails } from "./translate-helpers.js";
 import { leftOpen } from "./translate-closed.js";
 import { exceptionsTo, resumedDetails } from "./translate-links.js";
-import { stageOf } from "./translate-phase.js";
+import { lapsed, stageOf } from "./translate-phase.js";
 import { recastActionsOf } from "./translate-recast.js";
 import { detailSake } from "./translate-sake.js";
 import { thingKind } from "./translate-numeric.js";
@@ -242,16 +242,21 @@ const stepsMark = (f: Frame): string | undefined =>
   ZONE_INTENTIONS[f.key] === "plan" && f.values["ending"] === ENDING.abstract && !(f.details ?? []).length ? "steps(plan)" : undefined;
 
 /**
- * A new noun beside *always*, *never* or a say word, where the one said first covers the other
- * (word-reach.md#earlier-covers-later). The two orders have one term, so a mark tells them apart, `looser(R, W)` or
+ * A new noun beside a word that covers a claim (*always*, *never*, a say word, PLAN, WANT, a decision, a prescription,
+ * *still*, *no longer* or *not yet*), where the one said first covers the other (word-reach.md#earlier-covers-later). The two orders have one term, so a mark tells them apart, `looser(R, W)` or
  * `tighter(R, W)`, R the noun's role and W the word: *always, a dog walks* may be another dog each time, so it does not say that one dog
- * always walks, and *you may walk by a lake* does not say that there is a lake you may walk by. Under *never* and a ban
- * it is the other way round: that one dog never walks leaves the others open.
+ * always walks, and *you may walk by a lake* does not say that there is a lake you may walk by. Under *never*, a ban,
+ * *no longer* and *not yet* it is the other way round: that one dog never walks leaves the others open. *Already* asks for no
+ * more than the claim, whichever noun it is of, so it has no order. Nor has a channel, which says only how you know.
  */
 function orders(reading: Reading): string[] {
-  /** Whether a word denies what it covers; undefined for a word that is none of the three. */
+  /** Whether a word denies what it covers; undefined for a word that has no order here. */
   const denies = (f: Frame): boolean | undefined => {
     if (f.family === "say") return seamVowelOf(f, "answer") === VOWEL.close;
+    if (ZONE_INTENTIONS[f.key]) return false;
+    if (f.key === "lexReading:sake") return seamVowelOf(f, "stanceVowel") === VOWEL.front ? false : undefined;
+    const stage = f.family === "phase" ? stageOf(f) : undefined;
+    if (stage) return stage === "already" ? undefined : lapsed(stage);
     if (f.key !== "lexReading:restrictor" || f.values["ending"] !== ENDING.concrete) return undefined;
     return f.values["series"] === SERIES.everythingBut ? false : f.values["series"] === SERIES.and && !f.occasions?.length ? true : undefined;
   };
