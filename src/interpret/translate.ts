@@ -438,7 +438,7 @@ export class Translator {
         // Someone in a hook's bound (`zexar blohahal`, hooked-joins.md#hooked-joins) is the list's own term, whose bound
         // the matcher compares; a join that speaks of everyone in the bound is dropped. An *I* as the landmark (`doxar
         // bluwen`) is the turn's speaker, all its link with no `to` says (here-there.md#deixis).
-        // So is whatever ranks highest (`zor`), whose join the matcher compares too: the bound's word says it, else its own.
+        // So is whatever ranks highest (`zor`) or any one (`zer`), whose join the matcher compares too: the bound's word says it, else its own.
         if (boundMember(t) || pickedMember(t)) {
           this.write(t);
           this.witness(ctx, `detail(${text},${t.bound ? this.detail(t.bound, ctx) : `dt(${str(`joinSeries:${t.values["series"]}`)},${str(t.join!.raw)})`})`, "detail");

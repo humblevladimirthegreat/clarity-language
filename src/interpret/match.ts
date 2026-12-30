@@ -599,8 +599,8 @@ function boundFits(query: Detail, target: Term, state: State, at: string): boole
   return !query.hosted || (!!bound.hosted && termMatch(query.hosted, bound.hosted, state, `${at}/hosted`));
 }
 
-/** The joins whose `-r` with a bound says the same join without it: *someone at the house* is someone, and *someone else* there is someone else. Whoever ranks first at the house need not rank first of all. */
-const UNBOUND_TOO: ReadonlySet<Series | undefined> = new Set([SERIES.and, SERIES.not, SERIES.orExactlyOne]);
+/** The joins whose `-r` with a bound says the same join without it: *someone at the house* is someone, and *someone else* there is someone else. Whoever ranks first at the house need not rank first of all, nor is any one of those there any one of all (hooked-joins.md#hooked-joins-endings). */
+const UNBOUND_TOO: ReadonlySet<Series | undefined> = new Set([SERIES.and, SERIES.not]);
 
 /**
  * Whether two lists speak of one bound set: a query's bound is the target's too ({@link boundFits}), and a target's own is
@@ -746,7 +746,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
 function leftUnnamed(query: Extract<Term, { kind: "list" }>, target: Term, state: State): boolean {
   // Nobody named is *some others* (`zurx`), which asks for more than one.
   if (!unnamedMember(query) || query.values["plural"] || target.kind === "blank") return false;
-  // *Something else* is something too, and so is whatever ranks highest; a list's own members are claims of their own.
+  // *Something else* is something too, and so is whatever ranks highest or any one you pick; a list's own members are claims of their own.
   if (target.kind === "list") return !query.members.length && (unnamedMember(target) || pickedMember(target));
   const { lexicon } = state.options;
   const heads = (t: Extract<Term, { kind: "thing" }>): string[] => [t.root, ...(lexicon ? compoundHeads(t, lexicon) : [])].map((r) => sensedRoot(t.head, r));

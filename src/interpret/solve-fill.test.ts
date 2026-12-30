@@ -93,6 +93,15 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
     assert.equal((await filled(["f1"], "yel ger zazozon.", { closedWorld: true })).verdict, "no");
   });
 
+  it("someone nobody names answers …er, and no who", async () => {
+    const asked = async (said: string, question: string) => (await fill(log("fill", [], [said]), q(question), base)).verdict;
+    for (const someone of ["zar", "zor", "zer", "zexar blohahal", "zexer blohahal"]) {
+      assert.equal(await asked(`${someone} vezuvel.`, "yel zer vezuvel."), "yes", someone);
+      assert.equal(await asked(`${someone} vezuvel.`, "yel zar vezuvel."), "unknown", someone);
+    }
+    for (const nobody of ["zal", "zexal blohahal"]) assert.equal(await asked(`${nobody} vezuvel.`, "yel zer vezuvel."), "unknown", nobody);
+  });
+
   it("cautious by default; possible fills from some world", async () => {
     assert.equal((await filled(["f10"], "yel zar vudurul.")).verdict, "unknown");
     assert.deepEqual((await filled(["f10"], "yel zar vudurul.", { possible: true })).terms, [["zalazun"]]);
