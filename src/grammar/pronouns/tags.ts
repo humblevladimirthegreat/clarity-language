@@ -120,7 +120,7 @@ export const grammar = {
         { text: "zohel gorel blwel bwol vowurol.", rejection: "tagPronoun" },
         { text: "zohel gorel blohahal bwolx vowurol.", rejection: "tagPlural" },
       ],
-      differ: [["zazozon vezuyol hewem blodozel bwol.", "zazozon vezuyol bwol hewem blodozel."]],
+      differ: [["zazozon vezuyol hewem blalazun bwol. zwor vowurol.", "zazozon vezuyol bwol hewem blalazun. zwor vowurol."]],
     },
     // A tag after an ordinary list's join word names the whole group (`np-rules.ts`, `groupTag`, the `Tagged` end);
     // a new tag listed first is an item of its own.
