@@ -15040,7 +15040,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-323 A coverage test holds the English helper, with no recall baseline
 
 - **Tier:** user-applied
-- **Applied:** 2026-12-31, `COMMIT`, the user's goal of that day
+- **Applied:** 2026-12-31, `b33044d01`, the user's goal of that day
 - **Cause:** the recall `--check` took 6 to 12 minutes and held a dozen shares of the helper's prompt near a stored baseline, which docs edits unrelated to the helper moved, so a run spent several attempts on it or gave up, and it was paused
 - **Change:** `src/english-helper/coverage.test.ts` in `npm test` holds that the prompt shows every word a checkpoint answer uses; the baseline files, `--check`, `--write-baseline` and `--wait` are gone, `scripts/english-helper-recall.ts` is a report of under a minute, and the `english-helper-recall` advice in `scripts/hooks/edit-advice.mjs` says so
 - **Expected:** no run waits on a recall check or refreshes a baseline

@@ -26,8 +26,8 @@ describe("the English helper's reference", () => {
     assert.deepEqual(
       uncovered,
       [],
-      "a checkpoint asks for a word the reference never shows, so a reader of the helper's prompt can't write it. The reference takes every cheat sheet row and " +
-        "every doc example (docs/meta/procedures/english-helper.md#reference): show the word in an example of the section that teaches it, or in its cheat sheet row",
+      "show each word below in an example of the section that teaches it, or in its cheat sheet row: a checkpoint asks for it, and nothing else shows it. " +
+        "The English helper's prompt takes its words from those (docs/meta/procedures/english-helper.md#regression-net)",
     );
   });
 
