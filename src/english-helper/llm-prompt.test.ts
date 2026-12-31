@@ -24,7 +24,7 @@ describe("the writing rules", () => {
     assert.ok(glosses.length > 20);
     for (const gloss of glosses) {
       const spelled = spellGloss(gloss, tables, index, sources.data);
-      assert.ok("ageben" in spelled && !spelled.relabeled.length && !spelled.attached && spelled.differs !== "words", `${gloss}: ${JSON.stringify(spelled)}`);
+      assert.ok("ageben" in spelled && !spelled.relabeled.length && !spelled.warning && spelled.differs !== "words", `${gloss}: ${JSON.stringify(spelled)}`);
     }
   });
 });

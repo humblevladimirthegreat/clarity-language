@@ -27,7 +27,7 @@ describe("spelling a written gloss", () => {
   it("spells an exact gloss, and says nothing changed", () => {
     const out = spelled("z-dog | v-walk . z-←dog | v-run");
     assert.equal(out.gloss, "z-dog | v-walk . z-←dog | v-run");
-    assert.deepEqual([out.relabeled, out.differs, out.attached], [[], undefined, undefined]);
+    assert.deepEqual([out.relabeled, out.differs, out.warning], [[], undefined, undefined]);
   });
 
   it("spells one with its brackets missing, wrong or unpaired, by its order", () => {
@@ -37,10 +37,20 @@ describe("spelling a written gloss", () => {
 
   it("says when the order attaches a word to a noun the brackets keep it from", () => {
     const wrong = spelled("[z-dog | [used-by | bl-speaker]] | g-big");
-    assert.match(wrong.attached!, /`g-big` comes right after `bl-speaker`/);
-    assert.equal(spelled("[z-dog | g-big | [used-by | bl-speaker]]").attached, undefined);
+    assert.match(wrong.warning!, /`g-big` comes right after `bl-speaker`/);
+    assert.equal(spelled("[z-dog | g-big | [used-by | bl-speaker]]").warning, undefined);
     // A difference in grouping that attaches nothing elsewhere is no warning.
-    assert.equal(spelled("z-Azozon | [d-dog | [near | bl-speaker]] | v-see").attached, undefined);
+    assert.equal(spelled("z-Azozon | [d-dog | [near | bl-speaker]] | v-see").warning, undefined);
+  });
+
+  it("says so when the brackets do not pair too", () => {
+    assert.match(spelled("z-dog | [used-by | bl-speaker]] | g-big").warning!, /`g-big` comes right after `bl-speaker`/);
+    assert.match(spelled("[z-dog | [used-by | bl-speaker] | g-big").warning!, /`g-big` comes right after `bl-speaker`/);
+  });
+
+  it("says when a word reads as another where it stands, but not when it names the same one again", () => {
+    assert.match(spelled("y-question | z-Azozon | d-something | v-see").warning!, /`d-something` reads as `d-wh` in this place/);
+    assert.equal(spelled("z-←person | v-walk . z-←person | v-run").warning, undefined);
   });
 
   it("takes an English word that can mean one label for it, and offers the labels when it may mean several", () => {

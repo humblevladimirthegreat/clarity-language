@@ -275,9 +275,9 @@ export function replyGlosses(reply: string, count: number): (string | undefined)
   return Array.from({ length: count }, (_, k) => lines.filter((l) => count === 1 || l.k === k + 1).at(-1)?.gloss);
 }
 
-/** The message that sends a gloss back when it does not spell, or its order attaches a word to the wrong noun. */
+/** The message that sends a gloss back when it does not spell, or may not say what its writer meant (`Spelled.warning`). */
 export function retryText(gloss: string, error: string): string {
-  return `Your last reply was \`GLOSS: ${gloss}\`. The program says: ${error}.\nFix it, and reply again in the same format.`;
+  return `Your last reply was \`GLOSS: ${gloss}\`. The program says: ${error}.\nFix it (or, if it only says how a part reads and you mean that, keep it), and reply again in the same format.`;
 }
 
 /** The whole prompt for `inputs`. */

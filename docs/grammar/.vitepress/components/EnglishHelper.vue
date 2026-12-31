@@ -399,7 +399,7 @@ onBeforeUnmount(() => {
           <template v-else>
             <code>{{ line.spelled ? line.spelled.ageben : line.written }}</code>
             <span v-for="r in line.spelled?.relabeled ?? []" :key="r.from" class="note">Took <code>{{ r.from }}</code> as <code>{{ r.to }}</code>.</span>
-            <span v-if="line.spelled?.attached" class="warn">{{ line.spelled.attached }}.</span>
+            <span v-if="line.spelled?.warning" class="warn">{{ line.spelled.warning }}.</span>
           </template>
         </li>
       </ul>

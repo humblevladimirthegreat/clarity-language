@@ -27,8 +27,11 @@ export type Spelled =
       /** The gloss the Ageben has. */
       gloss: string;
       relabeled: Relabeled[];
-      /** A word that its place in the line attaches to a `bl-` noun the writer bracketed it apart from, said for the writer. */
-      attached?: string;
+      /**
+       * What the line may say against the writer's meaning, said for the writer: a word its place attaches to a `bl-`
+       * noun the writer bracketed it apart from, or a word that reads as another one there.
+       */
+      warning?: string;
       /** The Ageben's gloss differs from what was written in more than its relabeled words: `words`, or only the `groups`. */
       differs?: "words" | "groups";
     }
@@ -87,32 +90,49 @@ function resolveLeaf(leaf: string, tables: ClassifyTables, index: GlossIndex, da
   return meant.length === 1 ? { to: meant[0]! } : { hints: meant.slice(0, 6) };
 }
 
-/** For each leaf in order, the `bl-` noun that heads the group it is in, if any. */
+/** The line without the brackets that pair with none: a model often closes a group it never opened, or the other way round. */
+function paired(line: string): string {
+  const open: number[] = [];
+  const lone = new Set<number>();
+  let quoted = false;
+  for (let k = 0; k < line.length; k++) {
+    if (line[k] === '"') quoted = !quoted;
+    if (quoted) continue;
+    if (line[k] === "[") open.push(k);
+    if (line[k] === "]" && open.pop() === undefined) lone.add(k);
+  }
+  for (const k of open) lone.add(k);
+  return tidy(line.split("").filter((_, k) => !lone.has(k)).join(""));
+}
+
+/** For each leaf in order, the `bl-` noun before it in its group or in one around it, if any. */
 function hosts(nodes: readonly Node[], host?: string): (string | undefined)[] {
   let head = host;
-  return nodes.flatMap((n, k) => {
+  return nodes.flatMap((n) => {
     if (n.t === "group") return hosts(n.kids, head);
     if (n.t !== "leaf") return [];
-    if (k === 0) head = splitLeaf(n.text).front === HOSTED ? n.text : undefined;
-    return [k === 0 ? undefined : head];
+    if (splitLeaf(n.text).front !== HOSTED) return [head];
+    head = n.text;
+    return [undefined];
   });
 }
 
 /** What the line attaches to a `bl-` noun against the writer's own brackets: the classic slip of a claim put last (`… | [used-by | bl-speaker] | g-big`). */
 function attachedAgainst(written: string, gloss: string): string | undefined {
-  let mine: (string | undefined)[];
-  try {
-    mine = hosts(new GlossReader(written).seq(false));
-  } catch (error) {
-    // Brackets that do not pair say nothing about what the writer meant to group.
-    if (!(error instanceof GlossBracketError)) throw error;
-    return undefined;
-  }
+  const mine = hosts(new GlossReader(paired(written)).seq(false));
   const real = hosts(new GlossReader(gloss).seq(false));
   const leaves = leavesOf(new GlossReader(gloss).seq(false));
   const k = mine.length === real.length && written.includes("[") ? real.findIndex((host, i) => host !== undefined && mine[i] === undefined) : -1;
   if (k < 0) return undefined;
   return `\`${leaves[k]}\` comes right after \`${real[k]}\`, so it describes that noun; to say it of another word, put it right after that word, before the relation`;
+}
+
+/** The words that read as others where they stand (*something* in a question: `wh`). `←person` read as `←←person`, the same one again, is no change. */
+function shiftedWords(want: readonly string[], gloss: string): string | undefined {
+  const got = leavesOf(new GlossReader(withoutGroups(gloss)).seq(false));
+  if (got.length !== want.length) return `the line reads as \`${gloss}\``;
+  const shifts = want.flatMap((leaf, k) => (leaf.replace(/←+/, "←") === got[k]!.replace(/←+/, "←") ? [] : [`\`${leaf}\` reads as \`${got[k]}\` in this place`]));
+  return shifts.length ? shifts.join(", and ") : undefined;
 }
 
 /** The label under the fronts that do take it, for a label written on one that does not (`h-last` for `g-last`). */
@@ -145,7 +165,7 @@ export function spellReport(written: string, s: Spelled): string[] {
     `gloss: ${written}`,
     `  spelled: ${s.ageben}`,
     ...s.relabeled.map((r) => `  took \`${r.from}\` as \`${r.to}\``),
-    ...(s.attached ? [`  check: ${s.attached}`] : []),
+    ...(s.warning ? [`  check: ${s.warning}`] : []),
     ...(s.differs === "words" ? [`  reads as: ${s.gloss}`] : []),
   ];
 }
@@ -202,8 +222,8 @@ export function spellGloss(line: string, tables: ClassifyTables, index: GlossInd
   const ageben = /[.?!]$/.test(best.ageben) ? best.ageben : `${best.ageben}.`;
   const asWritten = normalizeMorphLine(withLabels(written, labels));
   const differs = normalizeMorphLine(best.gloss) === asWritten ? undefined : best.same === want.length ? "groups" : "words";
-  const attached = differs === "groups" ? attachedAgainst(asWritten, best.gloss) : undefined;
-  return { ageben, gloss: best.gloss, relabeled, ...(differs ? { differs } : {}), ...(attached ? { attached } : {}) };
+  const warning = differs === "groups" ? attachedAgainst(asWritten, best.gloss) : differs === "words" ? shiftedWords(want, best.gloss) : undefined;
+  return { ageben, gloss: best.gloss, relabeled, ...(differs ? { differs } : {}), ...(warning ? { warning } : {}) };
 }
 
 /** The line with each leaf of `labels` renamed. */

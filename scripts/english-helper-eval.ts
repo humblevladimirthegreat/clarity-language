@@ -10,7 +10,7 @@
  * the first reads it from the provider's cache. The judge gets the same reference to read glosses by.
  *
  * Each finished item is a row in `tmp/state/english-helper-eval/results.jsonl` (gitignored; paid results, never
- * cleaned), keyed by everything it was made from; a rerun with the same prompts pays for nothing twice.
+ * cleaned), keyed by its prompts and models; a rerun spells the stored replies again and pays only for what changed.
  */
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -112,6 +112,8 @@ type Row = {
   english: string;
   answers: string[];
   written: string[];
+  /** What the first reply was sent back for, if it was. */
+  complaint?: string;
   ageben: string;
   gloss: string;
   /** The reply spelled on the first try. */
@@ -159,28 +161,33 @@ async function run(item: TestItem): Promise<Row> {
   const system = found ? "You translate English into a constructed language, by the instructions in the message." : reference;
   const task = found ? buildHelperPrompt(inputs, held, { vocabulary: "found" }) : taskText(inputs, held);
   const key = createHash("sha256").update([writer.model.id, judge.model.id, system, task, ...item.answers, JUDGE_SYSTEM].join("\0")).digest("hex").slice(0, 20);
+  // The speller is not in the key: a stored reply is spelled again, and only what now comes out different is paid for.
   const stored = previous.get(key);
-  if (stored) return stored;
 
   let cost = 0;
   const written: string[] = [];
   let spelled: ReturnType<typeof spellGloss> = { error: "no GLOSS line in the reply" };
   let kept: ReturnType<typeof spellGloss> | undefined;
-  let prompt = task;
+  let complaint: string | undefined;
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const reply = await call(() => writer.complete({ system, prompt }));
-    cost += reply.cost ?? 0;
-    const line = replyGlosses(reply.text, 1)[0];
-    written.push(line ?? reply.text.slice(-300));
-    spelled = line === undefined ? { error: "no GLOSS line in the reply" } : spellGloss(line, tables, index, sources.data);
-    const complaint = "error" in spelled ? spelled.error : spelled.attached;
-    if (!complaint) break;
+    let line = attempt === 1 ? stored?.written[0] : stored?.complaint === complaint ? stored?.written[1] : undefined;
+    if (line === undefined) {
+      const prompt = complaint === undefined ? task : `${task}\n\n${retryText(written[0]!, complaint)}`;
+      const reply = await call(() => writer.complete({ system, prompt }));
+      cost += reply.cost ?? 0;
+      line = replyGlosses(reply.text, 1)[0] ?? `(no GLOSS line) ${reply.text.slice(-300)}`;
+    }
+    written.push(line);
+    spelled = line.startsWith("(no GLOSS line)") ? { error: "no GLOSS line in the reply" } : spellGloss(line, tables, index, sources.data);
+    const said = "error" in spelled ? spelled.error : spelled.warning;
+    if (!said) break;
     if (!("error" in spelled)) kept = spelled;
-    prompt = `${task}\n\n${retryText(line ?? "", complaint)}`;
+    if (attempt === 1) complaint = said;
   }
   // A line that spelled with a warning still stands when its rewrite does not spell.
   if ("error" in spelled && kept) spelled = kept;
-  const row = { key, set: item.set, source: item.source, band: item.band, english: item.english, answers: item.answers, written, first: written.length === 1, promptChars: system.length + task.length };
+  const row = { key, set: item.set, source: item.source, band: item.band, english: item.english, answers: item.answers, written, first: written.length === 1, promptChars: system.length + task.length, ...(complaint === undefined ? {} : { complaint }) };
+  if (stored && written.every((line, k) => line === stored.written[k]) && written.length === stored.written.length && stored.gloss === ("error" in spelled ? written.at(-1) : spelled.gloss)) return stored;
   if ("error" in spelled) return store({ ...row, ageben: "", gloss: written.at(-1)!, outcome: "no-parse", why: spelled.error, cost });
   const { ageben, gloss } = spelled;
   if (answers.has(normalize(ageben))) return store({ ...row, ageben, gloss, outcome: "exact", why: "", cost });

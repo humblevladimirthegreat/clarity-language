@@ -17,7 +17,7 @@ Editors only. Not linked from grammar pages. This note explains how the English 
 Run **`node scripts/english-helper.mjs '<english>'`** for per-clause root and grammar-section suggestions; `--help` gives its flags. Force a word's reading with `saw/n` (`/v`, `/adj`, `/adv`). To get a whole sentence from a model:
 
 1. `--llm-prompt` prints a prompt. The model answers with a **gloss** (`GLOSS: z-dog | v-walk`), not with Ageben.
-2. `--verify '<gloss>'` spells the gloss, then checks the Ageben as it checks any draft. It says when it took a word for another, and when the order attaches a word to a noun the gloss's brackets keep it from. An Ageben draft works too.
+2. `--verify '<gloss>'` spells the gloss, then checks the Ageben as it checks any draft. It says when it took a word for another, when a word reads as another where it stands, and when the order attaches a word to a noun the gloss's brackets keep it from. An Ageben draft works too.
 
 The Inspect page does the same: **Copy Helper Prompt**, then paste the answer in the draft box.
 

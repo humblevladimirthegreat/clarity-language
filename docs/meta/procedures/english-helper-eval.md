@@ -15,7 +15,7 @@ For whoever runs a paid eval of the English helper. How the helper works, and wh
 - **Tune on one seed, confirm on another.** `--seed 2 --skip 1` samples sentences the first sample did not hold. Numbers on the seed you tuned on flatter the change.
 - **Leave the writer at its default.** The `fast` tier is not smart enough for this work: its misses are its own, and say little about the prompt.
 - **Read the misses, not only the number.** `tmp/state/english-helper-eval/report.md` gives each miss with the judge's reason. On 60 sentences, a difference of two or three points is noise.
-- **Nothing is paid for twice.** Each result is stored under everything it was made from (the prompt, both models, the judge's instructions), so a rerun pays only for the sentences whose prompt changed.
+- **Nothing is paid for twice.** Each result is stored under its prompt, both models and the judge's instructions. A rerun spells the stored replies again, so it pays only for a sentence whose prompt changed, or whose gloss or warning a speller change made different.
 - **The two sets answer two questions.** A checkpoint miss is the prompt's or the speller's: the grammar has the form, and the reference shows it. A wild miss may also be a word the lexicon lacks or a form no page teaches. Log those as gaps.
 
 The reference goes in the system prompt, so after the first call the provider reads it from its cache, at a tenth of the price. The judge gets the same reference, so it knows what Ageben leaves unmarked (tense, gender, number) and how it says *he* or *my*.
