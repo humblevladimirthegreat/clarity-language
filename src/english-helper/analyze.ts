@@ -19,7 +19,6 @@ import { COUNT_SLOT, grammarPath, matchCues, PERCENT_SLOT, RANK_SLOT, resolveLin
 import type { CompoundRow } from "../lexicon-compounds.js";
 import { BOUNDABLE_JOINS, BOUNDABLE_RESTRICTORS, COMPOUND_LINKS, DEFAULT_HOLDER_CHANNEL, FEELING_LINKS, HOLDER_CHANNELS, HOLDER_FEELING, HOLDER_LINKS, holderHost, stanceOwner, detectClause, detectClauseOpener, detectHook, detectTimeCount, detectWord, everyRestrictor, extraNounHook, ROLE_LINKS, ROUTE_LINKS, ROUTE_QUALIFIERS, SAKE_ENDINGS, SPEAKER_ONLY_LINKS, SAME_ROLE_HOOKS, shownRole, type DetectorHit } from "./detectors.js";
 import { lookupLexicon, rootsByForm, sideEnding, type LexiconIndex, type LexiconSuggestion } from "./lexicon.js";
-import type { ParadigmBlock } from "./paradigms.js";
 import { doerVerb, tagEnglish, type ClauseFeatures, type TaggedTerm, type WordClass } from "./tag.js";
 import { lookupRoute, lookupWordnet, senseSuggestions, type RouteClass, type WordnetIndex, type WordnetPos } from "./wordnet-index.js";
 import { defaultFormInventory } from "../forms/inventory.js";
@@ -31,8 +30,6 @@ export const TIERS = ["root", "alias", "compound", "overlay", "grammar", "synony
 export type Tier = (typeof TIERS)[number];
 
 export type SectionInfo = { title: string; band?: Band };
-/** A section's agent summary, and the `form` and `family` lines of its row blocks (src/lint/section-rules.ts). */
-export type SectionSummary = { summary: string; forms: readonly string[] };
 
 /** Everything the analyzer reads: the lexicon, the grammar cues and doc data that load.ts gathers, so the analyzer reads no files. */
 export type HelperData = {
@@ -50,14 +47,6 @@ export type HelperData = {
   wordnet?: WordnetIndex;
   /** Listed compounds by `left+head` root, for two English words whose roots make one (*bed room*). */
   compoundParts?: ReadonlyMap<string, CompoundRow>;
-  /** The cheat sheet tables the prompt's closed-forms section shows (llm-prompt.ts). */
-  paradigms?: readonly ParadigmBlock[];
-  /** `page.md#id` → `page.md#slug`, for each id that is not its section's slug; the blocks' links are slugs. */
-  canonical?: ReadonlyMap<string, string>;
-  /** Page → its sections as `[slug, first line, end line]` (1-based, end exclusive): which sections enclose a doc example. */
-  sectionLines?: ReadonlyMap<string, readonly (readonly [string, number, number])[]>;
-  /** `page.md#id` → its section's summary and form lines, for each id of a heading with a summary: the prompt's section rules. */
-  summaries?: ReadonlyMap<string, SectionSummary>;
 };
 
 /** A lexicon suggestion for one English word, with the role letter and word the tagged word class implies. */

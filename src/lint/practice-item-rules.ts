@@ -8,8 +8,8 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { normalizeAgeben } from "../parse/morph-gloss-blocks.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import type { LexWord } from "../parse/types.js";
+import { familyRoots } from "../parse/word-roots.js";
 import { sameReadings, sameText } from "../interpret/equal.js";
-import { assertNever } from "../assert.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { WordParseError } from "../forms/word.js";
@@ -209,29 +209,6 @@ function contentRoots(text: string, tables: ClassifyTables): string[] {
   };
   visit(parseWithTables(text.normalize("NFC").trim(), tables).utterances);
   return roots.sort();
-}
-
-/** The content roots a word spells: a plain stem, the host and right roots of an x-family word, a hook compound's left word. */
-function familyRoots(family: LexWord["family"] | undefined): string[] {
-  switch (family?.kind) {
-    case "content":
-      return family.roots;
-    case "x":
-      return [...family.leftRoots, ...(family.rightRoots ?? [])];
-    case "hookCompound":
-      return [family.leftRoot];
-    case "number":
-    case "hook":
-    case "joinMarker":
-    case "writingSpan":
-    case "foreign":
-    case "tag":
-    case "say":
-    case undefined:
-      return [];
-    default:
-      return assertNever(family, "word family");
-  }
 }
 
 function sameMultiset(a: readonly string[], b: readonly string[]): boolean {

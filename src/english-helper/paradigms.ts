@@ -1,22 +1,17 @@
 /**
- * Paradigm blocks: the cheat sheet tables (docs/grammar/cheat-sheets/), read as small tables of
- * closed forms that belong together, so the prompt can show a whole paradigm whenever the analysis
- * links one of its rows' sections (docs/meta/procedures/english-helper.md). Pure: the caller reads
- * the sheets and resolves anchors. The cue index skips these pages (cues.ts `SKIP_PAGES`); a block
- * is shown whole, never matched as a cue.
+ * The Markdown tables the helper and the design search read: the cells of a table line, the grammar links in it, a
+ * Stage cell's band, and the cheat sheets' tables as blocks of closed forms that belong together, for the design
+ * search's cost (scripts/lib/design-search/cost.ts). Pure: the caller reads the pages and resolves anchors.
  */
 import { BANDS, type Band } from "../lint/learning-order.js";
 import { stripFormTags } from "../forms/form-tag.js";
 
 /**
  * One table row: the sections it links (`page.md#slug`, canonical), its band (from the Stage
- * column, the lowest band a span names), and its rendered lines: every cell (`line`, absent in the
- * helper payload), or only its forms and English (`lean`, empty when no form is left).
+ * column, the lowest band a span names), and its rendered lines: every cell (`line`),
+ * or only its forms and English (`lean`, empty when no form is left).
  */
-export type ParadigmRow = { links: string[]; line?: string; lean: string; band?: Band };
-export type ParadigmStyle = "line" | "lean";
-/** Under a cap: drop the largest block until the rest fit, or take blocks nearest first (a linked row's table, then its page, then its sheet), smallest first within each. */
-export type CapFill = "drop-largest" | "nearest";
+export type ParadigmRow = { links: string[]; line: string; lean: string; band?: Band };
 
 /** One cheat sheet table, under the heading it sits in. */
 export type ParadigmBlock = {
@@ -26,17 +21,6 @@ export type ParadigmBlock = {
   heading: string;
   rows: ParadigmRow[];
 };
-
-/**
- * How far a linked section reaches into the blocks:
- * - `rows`: only the rows that link the section
- * - `table`: every row of a table with a row that links the section
- * - `page`: every table with a row that links any section of the section's page
- * - `sheet`: every table on a sheet with a row that links the section
- * - `all`: every table (a ceiling, not a choice)
- */
-export const REACHES = ["rows", "table", "page", "sheet", "all"] as const;
-export type Reach = (typeof REACHES)[number];
 
 /** Split a table line into its cells, on pipes outside code spans (`a|b` in backticks stays one cell). */
 export function tableCells(line: string): string[] {
@@ -72,13 +56,13 @@ export function siteLink(href: string): string | undefined {
 }
 
 /** A Stage cell (`B`, `I`, `A`, or a span such as `B / I`) → the lowest band it names. */
-function stageBand(cell: string | undefined): Band | undefined {
+export function stageBand(cell: string | undefined): Band | undefined {
   const letter = /[BIA]/.exec(cell ?? "")?.[0];
   return BANDS.find((b) => b[0]!.toUpperCase() === letter);
 }
 
 /** A cell as prompt text: links keep their text, emphasis marks and HTML go. */
-function plainCell(cell: string): string {
+export function plainCell(cell: string): string {
   return cell
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/<[^>]+>/g, "")
@@ -127,79 +111,4 @@ export function parseParadigmBlocks(
     if (rows.length) blocks.push({ sheet, heading, rows });
   }
   return blocks;
-}
-
-const pageOf = (link: string) => link.split("#")[0]!;
-
-/**
- * The block lines a set of linked sections brings in at a reach, each line once, grouped under
- * its block's heading. `links` are canonical `page.md#slug` sections.
- */
-export function paradigmLines(
-  blocks: readonly ParadigmBlock[],
-  links: Iterable<string>,
-  reach: Reach,
-  style: ParadigmStyle = "line",
-  cap = Infinity,
-  fill: CapFill = "drop-largest",
-): string[] {
-  const linked = new Set(links);
-  const pages = new Set([...linked].map(pageOf));
-  const rowHit = (row: ParadigmRow) => row.links.some((l) => linked.has(l));
-  const sheets = new Set(blocks.filter((b) => b.rows.some(rowHit)).map((b) => b.sheet));
-  const groups: string[][] = [];
-  const tier = new Map<string[], number>();
-  const seen = new Set<string>();
-  const nearest = [...blocks].sort((a, b) => tierOf(a) - tierOf(b));
-  function tierOf(block: ParadigmBlock): number {
-    if (block.rows.some(rowHit)) return 0;
-    if (block.rows.some((r) => r.links.some((l) => pages.has(pageOf(l))))) return 1;
-    return sheets.has(block.sheet) ? 2 : 3;
-  }
-  for (const block of fill === "nearest" ? nearest : blocks) {
-    let rows: ParadigmRow[];
-    switch (reach) {
-      case "rows":
-        rows = block.rows.filter(rowHit);
-        break;
-      case "table":
-        rows = block.rows.some(rowHit) ? block.rows : [];
-        break;
-      case "page":
-        rows = block.rows.some((r) => r.links.some((l) => pages.has(pageOf(l)))) ? block.rows : [];
-        break;
-      case "sheet":
-        rows = sheets.has(block.sheet) ? block.rows : [];
-        break;
-      case "all":
-        rows = block.rows;
-        break;
-    }
-    const fresh = rows.map((r) => r[style]).filter((line): line is string => !!line && !seen.has(line));
-    if (!fresh.length) continue;
-    const group = [`### ${block.heading}`, ...fresh];
-    groups.push(group);
-    tier.set(group, tierOf(block));
-    for (const line of fresh) seen.add(line);
-  }
-  const size = (g: readonly string[]) => g.reduce((a, l) => a + l.length + 1, 0);
-  if (fill === "nearest") {
-    const kept = new Set<string[]>();
-    let used = 0;
-    for (const g of [...groups].sort((a, b) => tier.get(a)! - tier.get(b)! || size(a) - size(b))) {
-      if (used + size(g) > cap) continue;
-      kept.add(g);
-      used += size(g);
-    }
-    return groups.filter((g) => kept.has(g)).flat();
-  }
-  // Over the cap, the largest block goes first: a small paradigm is more likely the one the sentence needs.
-  let total = groups.reduce((a, g) => a + size(g), 0);
-  const dropped = new Set<string[]>();
-  for (const g of [...groups].sort((a, b) => size(b) - size(a))) {
-    if (total <= cap) break;
-    dropped.add(g);
-    total -= size(g);
-  }
-  return groups.filter((g) => !dropped.has(g)).flat();
 }

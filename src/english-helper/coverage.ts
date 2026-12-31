@@ -1,131 +1,129 @@
 /**
- * Self-containment of an English helper prompt against a reference translation: whether each
- * word of the reference is in the prompt verbatim (`word`), can be built from what the prompt
- * shows (`pattern`), or is missing. Pure, for the recall script (scripts/english-helper-recall.ts).
- *
- * `pattern`: an ordinary content word on `-l` or `-m` whose roots the prompt shows (a root line, a
- * spelled suggestion, or a word in an example), since the writing rules teach the role letter and
- * those two endings; an `x` word also needs a shown word of the same `x` family. Any other word
- * (a closed row, a name, a hook, a number) needs a shown word of the same family and ending, so
- * only its role letter differs.
+ * What the English helper's reference shows a writer of glosses: whether a sentence's labels are all in it. A label
+ * is covered when the reference shows it (`label`), or shows one that differs in a single part and shows that part too
+ * (`shape`: `role-agent-learn` by `role-agent-teach` and `learn`). `moreWords` closes what the tables leave open with the doc
+ * examples themselves, so a form the grammar teaches by an example is always in the reference; the checkpoint answers,
+ * which it never reads, then measure whether that is enough (coverage.test.ts).
  */
-import { assertNever } from "../assert.js";
-import type { ClassifyTables } from "../parse/classify.js";
-import { parseWithTables } from "../parse/parse-core.js";
-import { isParseRejection, tryParseWord } from "../parse/try-parse.js";
-import type { MorphWordFamily, ParseResult } from "../parse/types.js";
-import type { Analysis, Suggestion } from "./analyze.js";
-import { ENDING } from "../grammar/jobs.generated.js";
+import { leafLabel } from "../forms/leaf-front.js";
+import { memberJobs } from "../forms/set-jobs.js";
+import type { Band } from "../lint/bands.js";
+import { GlossReader, type Node } from "../parse/gloss-tree.js";
+import type { ExamplePair } from "../parse/llm-prompt.js";
+import { stems, type ReferenceRow, type TranslationReference } from "./reference.js";
 
-export type Coverage = "word" | "pattern" | "missing";
+export type Coverage = "label" | "shape" | "missing";
 
-/** A word of a parse tree: its spelling, ending, family, and the lexicon's reading. */
-export type TreeWord = { raw: string; pos?: string; ending?: string; family: MorphWordFamily; reading?: string; rootGloss?: { concrete?: string; abstract?: string }; overlay?: { gloss?: string } };
-
-/** Every word of a parse tree, in written order. */
-export function treeWords(tree: unknown): TreeWord[] {
-  const out = new Map<number | string, TreeWord>();
-  const walk = (node: unknown) => {
-    if (Array.isArray(node)) return node.forEach(walk);
-    if (!node || typeof node !== "object") return;
-    const word = node as TreeWord & { at?: number };
-    if (typeof word.raw === "string" && word.family && typeof word.family === "object") out.set(word.at ?? word.raw, word);
-    for (const value of Object.values(node)) if (value && typeof value === "object") walk(value);
-  };
-  walk(tree);
-  return [...out.entries()].sort((a, b) => (typeof a[0] === "number" && typeof b[0] === "number" ? a[0] - b[0] : 0)).map(([, w]) => w);
+/** The labels of a gloss line's words: no front, plural mark or resume arrow, and a labeled bracket's own label (`CITE`). */
+export function lineLabels(gloss: string): string[] {
+  const walk = (nodes: readonly Node[]): string[] =>
+    nodes.flatMap((n) => {
+      if (n.t === "leaf") return n.text.startsWith('"') ? [] : [leafLabel(n.text.replace(/^\?/, "")).replace(/^←/, "").replace(/(?<=[^-])-x$/, "")];
+      return n.t === "group" ? [...(n.label ? [n.label] : []), ...walk(n.kids)] : [];
+    });
+  return walk(new GlossReader(gloss).seq(false));
 }
 
-/** The roots a word builds on. */
-export function familyRoots(family: MorphWordFamily): string[] {
-  if (family.kind === "content") return family.roots;
-  if (family.kind === "x") return [...family.leftRoots, ...(family.rightRoots ?? [])];
-  if (family.kind === "hookCompound") return [family.leftRoot];
-  return [];
+/** The labels a text's backtick spans show; a span that is not a gloss (notation) shows none. */
+function spanLabels(text: string): string[] {
+  return [...text.matchAll(/`([^`]+)`/g)].flatMap((m) => (/^[a-z]+$|\s\|\s|-/.test(m[1]!) && balanced(m[1]!) ? lineLabels(m[1]!) : []));
 }
+const balanced = (span: string): boolean => {
+  let depth = 0;
+  for (const ch of span) if ((depth += ch === "[" ? 1 : ch === "]" ? -1 : 0) < 0) return false;
+  return depth === 0;
+};
 
-const TRIM = /^[^a-z0-9θɡ+#_~@=^-]+|[^a-z0-9θɡ+#_~@=^-]+$/g;
+/** A name of the cast, which a gloss writes as it is. */
+const PROPER = /^[A-Z][a-z]+$/;
 
-/** What a prompt shows: the Ageben words it spells, and the roots those words and its root lines carry. */
-export type PromptShows = { words: Set<string>; roots: Set<string>; families: Map<string, Set<string>>; xFamilies: Set<string> };
+const SPLIT = /(?<=[-.←_])|(?=[-.←_])/;
+const SAKES: readonly string[] = memberJobs("overlay.sake");
 
-const familyKey = (family: MorphWordFamily) => JSON.stringify(family);
+/** What a reference shows. Grows as `moreWords` adds examples. */
+export class ShownLabels {
+  private labels = new Set<string>();
+  private parts = new Set<string>();
+  /** Each shown label with its open words as `*`. */
+  private shapes = new Set<string>();
+  /** Each shown label with one run of its parts left open: the frame the run stands in. */
+  private frames = new Set<string>();
+  /** Words that stand for one another inside a longer label: every root's senses, and the sakes. */
+  private open: ReadonlySet<string>;
 
-/**
- * Ageben words in a prompt: every backtick span and every `AGEBEN:` line, split on spaces.
- * Roots also come from the analysis's own suggestions, since a root line names its root bare.
- */
-export function promptShows(prompt: string, analyses: readonly Analysis[]): PromptShows {
-  const words = new Set<string>();
-  for (const m of prompt.matchAll(/`([^`\n]+)`/g)) for (const w of m[1]!.split(/\s+/)) words.add(w.replace(TRIM, ""));
-  for (const m of prompt.matchAll(/^AGEBEN: (.+)$/gm)) for (const w of m[1]!.split(/\s+/)) words.add(w.replace(TRIM, ""));
-  words.delete("");
-  const roots = new Set<string>();
-  const families = new Map<string, Set<string>>();
-  const xFamilies = new Set<string>();
-  for (const w of words) {
-    // A backtick span is not always Ageben: a word the word grammar rejects shows nothing.
-    const parsed = tryParseWord(w);
-    if (!parsed) continue;
-    for (const r of familyRoots(parsed.family)) roots.add(r);
-    if (parsed.family.kind === "x") xFamilies.add(parsed.family.xFamily);
-    const key = familyKey(parsed.family);
-    if (!families.has(key)) families.set(key, new Set());
-    families.get(key)!.add(parsed.ending ?? "");
+  constructor(vocabulary: readonly string[], closed: readonly string[]) {
+    for (const label of vocabulary) this.labels.add(label);
+    this.open = new Set([...vocabulary, ...SAKES]);
+    for (const label of closed) this.add(label);
   }
-  for (const analysis of analyses) {
-    for (const s of analysis.clauses.flatMap((c) => c.slots.flatMap((slot) => slot.suggestions))) for (const r of suggestionRoots(s)) roots.add(r);
+
+  add(label: string): void {
+    this.labels.add(label);
+    const parts = this.partsOf(label);
+    for (const part of parts) this.parts.add(part);
+    this.shapes.add(parts.join(""));
+    for (const { frame } of runs(parts)) this.frames.add(frame);
   }
-  return { words, roots, families, xFamilies };
+
+  /** A label's parts and the marks between them: a word of the open sort, a name, a number and a letter code each as `*`, since any other could stand there. */
+  private partsOf(label: string): string[] {
+    const parts = label.split(SPLIT);
+    const out: string[] = [];
+    for (let k = 0; k < parts.length; ) {
+      let end = parts.length - (k === 0 ? 1 : 0);
+      while (end > k && !this.open.has(parts.slice(k, end).join(""))) end--;
+      if (end > k) {
+        out.push("*");
+        k = end;
+        continue;
+      }
+      const part = parts[k]!;
+      out.push(PROPER.test(part) || (parts[k - 1] === "_" && /^[a-zθɡ]+$/.test(part)) ? "*" : part.replace(/[\d,]+(?:st|nd|rd|th)?$/, "#"));
+      k++;
+    }
+    return out;
+  }
+
+  /** A shape is shown when a shown label has it, or is one run of parts away and that run is itself shown. */
+  cover(label: string): Coverage {
+    if (this.labels.has(label) || PROPER.test(label)) return "label";
+    const parts = this.partsOf(label);
+    if (this.shapes.has(parts.join(""))) return "shape";
+    const known = (run: string[]) => this.labels.has(run.join("")) || (run.length === 1 && this.parts.has(run[0]!));
+    return runs(parts).some(({ frame, run }) => this.frames.has(frame) && known(run)) ? "shape" : "missing";
+  }
 }
 
-function suggestionRoots(s: Suggestion): string[] {
-  switch (s.kind) {
-    case "lexicon":
-      return [s.form];
-    case "role":
-      return [s.root, ...(s.modifier ? [s.modifier.root] : [])];
-    case "live":
-      return s.parts.map((p) => p.form);
-    case "class":
-      return [s.animal?.form, s.qualifier?.form].filter((f): f is string => !!f);
-    case "job":
-    case "entry":
-    case "detector":
-      return [];
-    default:
-      return assertNever(s, "suggestion kind");
-  }
-}
-
-/** Reference answers, parsed with their constructions: the trees, and the answers the parser rejects with its message. */
-export type ParsedAnswers = { parsed: { answer: string; tree: ParseResult }[]; rejected: { answer: string; error: string }[] };
-
-/** Parses each reference answer; a rejection is listed for the caller to report, and any other throw (a bug) propagates. */
-export function parseAnswers(answers: readonly string[], tables: ClassifyTables): ParsedAnswers {
-  const out: ParsedAnswers = { parsed: [], rejected: [] };
-  for (const answer of answers) {
-    try {
-      out.parsed.push({ answer, tree: parseWithTables(answer, tables, { constructions: true }) });
-    } catch (error) {
-      if (!isParseRejection(error)) throw error;
-      out.rejected.push({ answer, error: error.message });
+/** Each way to leave one run of a label's parts open, but never the whole label. */
+function runs(parts: readonly string[]): { frame: string; run: string[] }[] {
+  const out: { frame: string; run: string[] }[] = [];
+  for (let start = 0; start < parts.length; start++) {
+    for (let end = start + 1; end <= parts.length; end++) {
+      if (end - start === parts.length || MARK.test(parts[start]!) || MARK.test(parts[end - 1]!)) continue;
+      out.push({ frame: [...parts.slice(0, start), "…", ...parts.slice(end)].join(""), run: parts.slice(start, end) });
     }
   }
   return out;
 }
+const MARK = /^[-.←_]$/;
 
-export function coverWord(word: TreeWord, shows: PromptShows): Coverage {
-  if (shows.words.has(word.raw)) return "word";
-  const roots = familyRoots(word.family);
-  const ordinary = word.reading === "ordinary" && (word.ending === ENDING.concrete || word.ending === ENDING.abstract);
-  if (
-    ordinary &&
-    roots.length > 0 &&
-    roots.every((r) => shows.roots.has(r)) &&
-    (word.family.kind !== "x" || shows.xFamilies.has(word.family.xFamily))
-  )
-    return "pattern";
-  if (shows.families.get(familyKey(word.family))?.has(word.ending ?? "")) return "pattern";
-  return "missing";
+/** What the reference shows, the added examples included. */
+export function shownLabels(reference: Pick<TranslationReference, "closed" | "vocabulary"> & { more?: readonly ReferenceRow[] }): ShownLabels {
+  const rows = [...reference.closed.flatMap((t) => t.rows), ...(reference.more ?? [])];
+  return new ShownLabels(
+    reference.vocabulary.flatMap((v) => v.labels),
+    rows.flatMap((r) => spanLabels(r.text)),
+  );
+}
+
+/** Doc examples, in reading order, that show a word or shape the tables do not: one row each, the first that shows it. */
+export function moreWords(reference: Pick<TranslationReference, "closed" | "vocabulary">, examples: readonly ExamplePair[], bandOf: (pair: ExamplePair) => Band | undefined): ReferenceRow[] {
+  const shown = shownLabels(reference);
+  return examples.flatMap((pair) => {
+    const labels = lineLabels(pair.gloss);
+    if (labels.every((label) => shown.cover(label) !== "missing")) return [];
+    for (const label of labels) shown.add(label);
+    const band = bandOf(pair);
+    return [{ text: `\`${pair.gloss}\` — *${pair.sentence}*`, cues: [...new Set(stems(pair.sentence))], ...(band ? { band } : {}) }];
+  });
 }

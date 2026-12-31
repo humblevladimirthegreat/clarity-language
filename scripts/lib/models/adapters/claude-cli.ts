@@ -3,7 +3,9 @@
  * MCP, or project files, and reports its cost and tokens.
  */
 import { spawn } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { tmpPath } from "../../../../src/tmp-paths.ts";
 import type { CompleteResult, ModelProvider } from "../provider.js";
 
@@ -12,9 +14,27 @@ type Tokens = { input: number; output: number };
 /** A call's reply; `usage` is the CLI's raw `usage` object (with its `cache_creation` TTL split) and `turns` its `num_turns`. */
 type CallResult = { text: string; structured?: unknown; models: string[]; cost: number; tokens: Tokens; usage?: unknown; turns?: number | undefined };
 
+/** Linux takes at most 128 KiB in one argument, so a longer system prompt goes in a file. */
+const ARG_BYTES = 100_000;
+
+/** The flags that give a call its system prompt: itself, or a file named by its hash, so calls that share it share the file. */
+function systemArgs(system: string): string[] {
+  if (Buffer.byteLength(system) <= ARG_BYTES) return ["--system-prompt", system];
+  const dir = tmpPath("cache", "claude-cli-system");
+  const file = join(dir, `${createHash("sha256").update(system).digest("hex").slice(0, 16)}.txt`);
+  if (!existsSync(file)) {
+    mkdirSync(dir, { recursive: true });
+    // Written whole under another name first: a call beside this one never reads half of it.
+    const draft = `${file}.${process.pid}`;
+    writeFileSync(draft, system);
+    renameSync(draft, file);
+  }
+  return ["--system-prompt-file", file];
+}
+
 /** The flags that isolate a `claude -p` call: no tools, settings, MCP, or session file. */
 function isolatedArgs(model: string, system: string): string[] {
-  return ["-p", "--model", model, "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence", "--system-prompt", system];
+  return ["-p", "--model", model, "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence", ...systemArgs(system)];
 }
 
 /** One isolated `claude -p` call from `cwd`, which should be an empty directory. */

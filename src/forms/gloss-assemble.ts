@@ -14,11 +14,19 @@ const WRITTEN_BRACKET: Record<string, [string, string]> = {
   OPAQUE: ["<", ">"],
 };
 
-type Piece = { alts: string[] } | { mark: string } | { tone: string };
+/** One step of an assembled line: a word's candidate spellings, a sentence mark or a tone. */
+export type Piece = { alts: string[] } | { mark: string } | { tone: string };
 
 /** A gloss no Ageben line spells: a leaf no form glosses as, or no choice of forms that reads back as the gloss. */
 export class GlossSpellError extends Error {
   override name = "GlossSpellError";
+  /** The leaf no form glosses as, when that is what stopped it. */
+  constructor(
+    message: string,
+    readonly leaf?: string,
+  ) {
+    super(message);
+  }
 }
 
 /** Turns gloss tree nodes into pieces: each word's candidate forms in order, with sentence marks and tones; a leaf no form glosses as throws. */
@@ -36,7 +44,7 @@ export function assemble(nodes: Node[], index: GlossIndex, tables: ClassifyTable
     if (node.t === "leaf") {
       const quoted = unquote(node.text);
       const alts = quoted !== undefined ? [quoted] : leafCandidates(node.text, index, named);
-      if (alts.length === 0) throw new GlossSpellError(`no Ageben form glosses as ${node.text}`);
+      if (alts.length === 0) throw new GlossSpellError(`no Ageben form glosses as ${node.text}`, node.text);
       out.push({ alts });
       continue;
     }
@@ -108,6 +116,19 @@ function render(pieces: Piece[], choice: number[]): string {
 function closeLastSentence(line: string, pieces: Piece[]): string {
   const last = pieces.at(-1);
   return last && !("mark" in last) && pieces.some((piece) => "mark" in piece) ? `${line}.` : line;
+}
+
+/** Every line the pieces can spell, one choice of alternatives each, the first alternatives first; at most `limit`. */
+export function* spelledLines(pieces: Piece[], limit = 256): Generator<string> {
+  const slots = pieces.filter((p): p is { alts: string[] } => "alts" in p);
+  const choice = slots.map(() => 0);
+  for (let tries = 0; tries < limit; tries++) {
+    yield closeLastSentence(render(pieces, choice), pieces);
+    let k = choice.length - 1;
+    while (k >= 0 && choice[k] === slots[k]!.alts.length - 1) choice[k--] = 0;
+    if (k < 0) return;
+    choice[k]! += 1;
+  }
 }
 
 /** Pick one alternative per piece so the whole line re-glosses to `target`. */

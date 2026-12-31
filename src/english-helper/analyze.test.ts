@@ -34,7 +34,7 @@ describe("cases.tsv", () => {
     const cases = parseCases(readFileSync(new URL("./cases.tsv", import.meta.url), "utf8"));
     assert.ok(cases.length > 0);
     const failures = cases.flatMap((c) => {
-      const why = checkCase(analyzeEnglish(data, c.english), c, data);
+      const why = checkCase(analyzeEnglish(data, c.english), c);
       return why ? [`cases.tsv:${c.line} ${c.english} [${c.slot}] ${c.expect}: ${why}`] : [];
     });
     assert.deepEqual(failures, []);

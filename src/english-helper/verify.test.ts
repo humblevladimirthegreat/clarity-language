@@ -8,12 +8,14 @@ import { analyzeEnglish, type HelperData, type JobSuggestion, type RootSuggestio
 import { loadHelperData } from "./load.js";
 import { onEnding } from "../forms/word-endings.js";
 import { ENDING } from "../grammar/jobs.generated.js";
-import { readsOrNoParse, verifyDraft } from "./verify.js";
+import { verifyDraft } from "./verify.js";
 
 // test-shard-group: english-helper-data
 
 const tables = loadDefaultTables();
 const data = loadHelperData();
+const concrete = (stem: string) => onEnding(stem, ENDING.concrete);
+const abstract = (stem: string) => onEnding(stem, ENDING.abstract);
 
 const slotOf = (english: string, text: string): Slot =>
   analyzeEnglish(data, english)
@@ -72,21 +74,49 @@ describe("verifyDraft: a helper bug", () => {
   });
 });
 
-describe("readsOrNoParse", () => {
-  const context = loadPromptContext(tables);
+describe("verifyDraft: a draft beside its English", () => {
+  const { index } = loadPromptContext(tables);
 
-  it("gives a draft the reading refuses (no verb) a readError, not a prompt", () => {
-    const out = readsOrNoParse("zazozon", tables, context);
-    assert.ok("readError" in out, JSON.stringify(out).slice(0, 200));
+  it("passes a doc sentence and reports a broken one", () => {
+    const doc = index.find((p) => p.note == null && !p.ageben.includes("<"))!;
+    const ok = verifyDraft(doc.sentence, doc.ageben, tables);
+    assert.deepEqual([ok.error, ok.gloss], [undefined, doc.gloss]);
+    const broken = verifyDraft(doc.sentence, `${doc.ageben.replace(/\.$/, "")}q.`, tables);
+    assert.ok(broken.error);
   });
 
-  it("throws a TypeError from the reading instead of scoring it as a no-parse", () => {
-    const broken = new Proxy(tables, { get: () => { throw new TypeError("stub reading bug"); } });
-    assert.throws(() => readsOrNoParse("zazozon geyel.", broken, context), TypeError);
+  it("lines up each word's sense with the English word that suggested its root", () => {
+    const rootOf = (english: string, word: string, tier: string) =>
+      analyzeEnglish(data, english)
+        .clauses.flatMap((c) => c.slots)
+        .find((s) => s.text === word)!
+        .suggestions.find((s): s is RootSuggestion => s.kind === "lexicon" && s.tier === tier)!.form;
+    const cat = rootOf("The cat sleeps.", "cat", "root");
+    const sleep = rootOf("The cat sleeps.", "sleeps", "root");
+    const right = verifyDraft("The cat sleeps.", `${concrete(`z${cat}`)} ${concrete(`v${sleep}`)}.`, tables, data);
+    assert.deepEqual(right.words!.map((w) => [w.side, w.english, w.check]), [
+      ["concrete", "cat", undefined],
+      ["concrete", "sleeps", undefined],
+    ]);
+    const flipped = verifyDraft("The cat sleeps.", `${abstract(`z${cat}`)} ${concrete(`v${sleep}`)}.`, tables, data);
+    assert.equal(flipped.words![0]!.check, "other-side");
+    const lucky = rootOf("I am lucky.", "lucky", "alias");
+    // A one-word draft is a phrase: with a period, a lone verbless body is a short reply (fill-ask-jobs.md#short-replies).
+    const alias = verifyDraft("I am lucky.", concrete(`g${lucky}`), tables, data);
+    assert.equal(alias.words![0]!.check, "alias");
   });
 
-  it("gives a draft that reads its back-translation prompt", () => {
-    const out = readsOrNoParse("zazozon geyel.", tables, context);
-    assert.ok("prompt" in out && out.prompt.length > 0);
+  it("checks the ending when a live compound's part agrees but the word's own English named the other side", () => {
+    // *stop* also suggests a live compound built on *wheel*, whose parts carry no side.
+    const english = "Pressure is what makes the wheel stop.";
+    const wheel = analyzeEnglish(data, english)
+      .clauses.flatMap((c) => c.slots)
+      .find((s) => s.text === "wheel")!
+      .suggestions.find((s): s is RootSuggestion => s.kind === "lexicon" && s.tier === "root")!.form;
+    // One word with no end mark, a phrase: with a period it would be a short reply with nothing to answer.
+    assert.deepEqual(
+      [concrete, abstract].map((on) => verifyDraft(english, on(`z${wheel}`), tables, data).words![0]!.check),
+      [undefined, "other-side"],
+    );
   });
 });

@@ -123,7 +123,7 @@ export const claritishSheetTables: PageContract = {
 export const cheatSheetParadigms: PageContract = {
   pages: { kind: "cheat sheets" },
   part: "tables",
-  requires: "each table is a paradigm block whose rows hold code-span forms, italic English and section links, for the English helper",
+  requires: "each table's rows hold code-span forms, italic English and section links, for the English helper's reference and the design search's cost",
 };
 
 // ---------------------------------------------------------------- recipe pages
@@ -132,6 +132,13 @@ export const recipeTables: PageContract = {
   pages: { kind: "pages", pages: ["say-amounts.md", "say-people-places.md", "say-questions.md", "say-reasons.md", "say-tense.md"] },
   part: "tables",
   requires: "a recipe table has an Ageben column of code-span forms and an English or Reading column, italic English, for the design search's long recipes",
+};
+
+/** The pages the English helper's prompt takes its *ways to say it* from (src/english-helper/load.ts `loadReference`). */
+export const translationRecipes: PageContract = {
+  pages: { kind: "pages", pages: ["english.md", ...["amounts", "people-places", "questions", "reasons", "tense"].map((job) => `say-${job}.md`)] },
+  part: "tables",
+  requires: "a recipe row has its English in italics and its Ageben in code spans, for the English helper's prompt",
 };
 
 // ---------------------------------------------------------------- flashcard letters

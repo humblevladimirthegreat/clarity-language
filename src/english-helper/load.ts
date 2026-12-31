@@ -4,7 +4,7 @@
  * index, assembled with the lexicon CSVs by browser.ts `createHelperData`.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 
 import { loadGrammarEntries } from "../find/entries-cache.js";
 import { fillSelf } from "../learner-name.js";
@@ -13,13 +13,18 @@ import type { PracticeItem } from "../lint/practice-items.js";
 import { sectionRules } from "../lint/section-rules.js";
 import { listMarkdown } from "../markdown-files.js";
 import { tryParse } from "../parse/index.js";
+import { parseCompoundCsv, parsePublishedCsv } from "../lexicon-search.js";
+import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { cheatSheetParadigms, coversPage } from "../page-contracts.js";
+import type { ExamplePair } from "../parse/llm-prompt.js";
+import { cheatSheetParadigms, coversPage, translationRecipes } from "../page-contracts.js";
 import { dataPath, REPO_ROOT } from "../repo-paths.js";
-import type { HelperData, SectionInfo, SectionSummary } from "./analyze.js";
+import type { HelperData, SectionInfo } from "./analyze.js";
 import { createHelperData, wordParsesWith, type HelperPayload } from "./browser.js";
+import { moreWords } from "./coverage.js";
 import { buildCueIndex, grammarPath, teachingEntry } from "./cues.js";
 import { parseParadigmBlocks, type ParadigmBlock } from "./paradigms.js";
+import { referenceTables, vocabularyEntries, type TranslationReference } from "./reference.js";
 import { cueWords } from "./tag.js";
 import type { WordnetIndex } from "./wordnet-index.js";
 
@@ -40,6 +45,9 @@ export function loadSections(): Map<string, SectionInfo> {
   }
   return out;
 }
+
+/** A section's agent summary, and the `form` and `family` lines of its row blocks (src/lint/section-rules.ts). */
+export type SectionSummary = { summary: string; forms: readonly string[] };
 
 /**
  * `page.md#id` → the section's agent summary and its row blocks' `form` and `family` lines, for each id of each
@@ -108,6 +116,32 @@ export function loadParadigmBlocks(canonical: ReadonlyMap<string, string> = load
     .flatMap((page) => parseParadigmBlocks(page, readFileSync(join(GRAMMAR_DIR, page), "utf8"), (link) => canonical.get(link) ?? link, isForm));
 }
 
+/** Cheat sheets that teach letters and reading, not words: none of their rows helps a writer who works in glosses. */
+const SOUND_SHEETS = new Set(["vowels", "consonants", "sounds-spelling", "to-english", "word-shape-clause"]);
+
+/**
+ * The translation reference (reference.ts), read from the cheat sheets, the recipe pages and the lexicon, with the doc
+ * examples (`context.index`) for what no sheet shows.
+ */
+export function loadReference(tables: ClassifyTables, examples: readonly ExamplePair[]): TranslationReference {
+  const sections = loadSections();
+  const bandOf = (link: string) => sections.get(link)?.band;
+  const read = (page: string) => referenceTables(basename(page, ".md"), readFileSync(join(GRAMMAR_DIR, page), "utf8"), tables, bandOf);
+  const pages = grammarFiles().map((file) => grammarPath(relative(REPO_ROOT, file))).sort();
+  const published = parsePublishedCsv(readFileSync(dataPath("lexicon-published.csv"), "utf8"));
+  const compounds = parseCompoundCsv(readFileSync(dataPath("lexicon-compounds.csv"), "utf8"));
+  const closed = pages.filter((page) => coversPage(cheatSheetParadigms.pages, page) && !SOUND_SHEETS.has(basename(page, ".md"))).flatMap(read);
+  const recipes = pages.filter((page) => coversPage(translationRecipes.pages, page)).flatMap(read);
+  const vocabulary = vocabularyEntries([...published.map((r) => ({ stem: r.root, aliases: r.englishAliases ?? [] })), ...compounds.map((r) => ({ stem: r.stem }))], tables);
+  const lines = new Map(loadSectionLines());
+  const sectionBand = ({ source }: ExamplePair) => {
+    const [page = "", line] = source.split(":");
+    const section = lines.get(page)?.filter(([, start, end]) => Number(line) >= start && Number(line) < end).at(-1);
+    return section && bandOf(`${page}#${section[0]}`);
+  };
+  return { closed, recipes, vocabulary, more: moreWords({ closed, vocabulary }, examples, sectionBand) };
+}
+
 /** The committed WordNet reverse index (scripts/english-helper-wordnet.ts), when it exists. */
 export function loadWordnetIndex(): WordnetIndex | undefined {
   return existsSync(WORDNET_INDEX_PATH) ? (JSON.parse(readFileSync(WORDNET_INDEX_PATH, "utf8")) as WordnetIndex) : undefined;
@@ -129,19 +163,11 @@ export function helperPayload(): HelperPayload {
   const entries = loadGrammarEntries();
   const wordnet = loadWordnetIndex();
   const sections = loadSections();
-  const canonical = loadCanonicalAnchors();
-  // The prompt shows lean lines only, so the payload leaves out each row's full line.
-  const paradigms = loadParadigmBlocks(canonical).map((b) => ({ ...b, rows: b.rows.map(({ line: _line, ...row }) => row) }));
   return {
     // The cue index has already read `cues`; the entries answer one-word lookups, and `teach` leads a recipe row to its examples.
     entries: entries.filter(teachingEntry).map(({ cues: _cues, ...entry }) => entry),
     cues: [...buildCueIndex(entries, cueWords, sections)],
     sections: [...sections],
-    paradigms,
-    // Only the ids that land in another section's slug; any other link is already canonical.
-    canonical: [...canonical].filter(([id, slug]) => id !== slug),
-    sectionLines: loadSectionLines(),
-    summaries: [...loadSectionSummaries()],
     ...(wordnet ? { wordnet } : {}),
   };
 }

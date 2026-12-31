@@ -8,6 +8,11 @@ export type Node =
   | { t: "mark"; mark: string }
   | { t: "tone"; tone: string };
 
+/** A gloss line whose brackets do not pair, so it has no tree. */
+export class GlossBracketError extends Error {
+  override name = "GlossBracketError";
+}
+
 /** A labeled bracket's opening: its front with the hyphen, then its label; built on first use, from the fronts' codes. */
 let labelPattern: RegExp | undefined;
 const labelRe = (): RegExp => (labelPattern ??= new RegExp(String.raw`^(${frontPattern()}-)?((?:NAME\.)?(?:CITE|ASIDE|OPAQUE|SCOPE|NAME)(?:\.[a-z]+)*)\[`));
@@ -48,7 +53,7 @@ export class GlossReader {
     if (labeled || rest.startsWith("[")) {
       this.pos += labeled ? labeled[0].length : 1;
       const kids = this.seq(true);
-      if (this.src[this.pos] !== "]") throw new Error(`unclosed bracket in gloss: ${this.src}`);
+      if (this.src[this.pos] !== "]") throw new GlossBracketError(`unclosed bracket in gloss: ${this.src}`);
       this.pos += 1;
       let close = "";
       while (this.src[this.pos] === "#" || (this.src[this.pos] === "|" && this.src[this.pos + 1] !== " ")) {
@@ -75,7 +80,7 @@ export class GlossReader {
       end += 1;
     }
     // An empty leaf would never advance: a stray `]` (`d-[red | dog]`, a role letter on a bracket) is malformed.
-    if (end === this.pos) throw new Error(`unbalanced bracket in gloss: ${this.src}`);
+    if (end === this.pos) throw new GlossBracketError(`unbalanced bracket in gloss: ${this.src}`);
     const text = this.src.slice(this.pos, end);
     this.pos = end;
     return { t: "leaf", text };

@@ -3,7 +3,6 @@
  * rule that picks a partner is beside the function that makes each law's cases.
  */
 import { invariant } from "../assert.js";
-import { familyRoots } from "../english-helper/coverage.js";
 import { CORPUS_PARSER, parseExample } from "../find/examples.js";
 import type { FoundWord } from "../find/query.js";
 import { memberText } from "../forms/set-jobs.js";
@@ -14,6 +13,7 @@ import { canonicalText } from "../interpret/equal.js";
 import { checkedDenialOf, isStatement, questionOf } from "../interpret/self-answer.js";
 import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { familyRoots } from "../parse/word-roots.js";
 import { nameKey } from "../parse/resolve.js";
 import { unlessRejected } from "../parse/try-parse.js";
 import type { LawCase } from "./laws.js";

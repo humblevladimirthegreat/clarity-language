@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { loadParadigmBlocks } from "./load.js";
-import { paradigmLines, parseParadigmBlocks, siteLink, tableCells } from "./paradigms.js";
+import { parseParadigmBlocks, siteLink, tableCells } from "./paradigms.js";
 
 const SHEET = [
   "# Sheet",
@@ -59,27 +59,9 @@ describe("paradigm blocks", () => {
     ]);
   });
 
-  it("leaves notation out of the lean line, and a row with no form left out of the section", () => {
+  it("leaves notation out of the lean line", () => {
     const formsOnly = parseParadigmBlocks("cheat-sheets/test.md", SHEET, canonical, (span) => span.startsWith("z"));
     assert.deepEqual(formsOnly.map((b) => b.rows.map((r) => r.lean)), [["- `zol` — more … than", "- `zoel` — as … as"], ["- `zogozelx zodozelx zol gral.`"], [""]]);
-    assert.deepEqual(paradigmLines(formsOnly, ["hooks.md#hooks"], "rows", "lean"), []);
-  });
-
-  it("widens with the reach", () => {
-    const ranks = ["### Ranks", "- `o` / `zol` — more … than", "- `oe` / `zoel` — as … as"];
-    assert.deepEqual(
-      (["rows", "table", "page", "sheet"] as const).map((reach) => paradigmLines(blocks, ["comparatives.md#equatives"], reach, "lean")),
-      [["### Ranks", "- `oe` / `zoel` — as … as"], ranks, ranks, [...ranks, "### Ranks", "- `zogozelx zodozelx zol gral.`", "### Other", "- `a|b`"]],
-    );
-    assert.deepEqual(paradigmLines(blocks, [], "sheet"), []);
-  });
-
-  it("fills a cap nearest first", () => {
-    assert.deepEqual(paradigmLines(blocks, ["comparatives.md#equatives"], "sheet", "lean", 80, "nearest"), [
-      "### Ranks",
-      "- `o` / `zol` — more … than",
-      "- `oe` / `zoel` — as … as",
-    ]);
   });
 
   it("indexes every cheat sheet", () => {
