@@ -34,9 +34,10 @@ export type {
 } from "./analyze.js";
 export { featureLabels, leadNote, plainTitle, roleReading, suggestionChip, type SuggestionChip } from "./describe.js";
 export { BANDS, type Band } from "../lint/learning-order.js";
-export { promptForEnglish, replyGlosses } from "./llm-prompt.js";
+export { promptForEnglish } from "./llm-prompt.js";
 export type { TranslationReference } from "./reference.js";
-export { isGlossDraft, spellGloss, type Spelled } from "./spell.js";
+export { isGlossDraft, spellDraft, type Spelled } from "./spell.js";
+export { bareGlossIndex } from "../parse/gloss-inverse.js";
 
 /** The helper's grammar-page data, JSON-safe: what the docs say, read once at build time. */
 export type HelperPayload = {

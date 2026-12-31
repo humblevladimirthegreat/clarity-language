@@ -129,6 +129,15 @@ function glossedMessage(message: string, spelled: string, gloss: string[], table
     .replace(/[a-zθɡ+#_~@=^-]+/g, (w) => byWord.get(w) ?? w);
 }
 
+/** A draft box's text, line by line: a gloss spelled, with or without the `GLOSS:` a reply puts before it, and any other line as it is. */
+export function spellDraft(text: string, tables: ClassifyTables, index: () => GlossIndex, data: HelperData): { written: string; spelled?: Spelled }[] {
+  return text.split("\n").flatMap((line) => {
+    const written = line.replace(/^\W*(?:\d+\W+)?(?:\*\*)?GLOSS:(?:\*\*)?/, "").replace(/`/g, "").trim();
+    if (!written) return [];
+    return [isGlossDraft(written) ? { written, spelled: spellGloss(written, tables, index(), data) } : { written }];
+  });
+}
+
 /** What the speller did, as lines for a person: the Ageben, then what it changed or how it reads apart from what was written. */
 export function spellReport(written: string, s: Spelled): string[] {
   if ("error" in s) return [`gloss: ${written}`, `  not spelled: ${s.error}`];

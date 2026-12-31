@@ -1,8 +1,8 @@
 # English helper: do the section rules help?
 
-**Status:** IDEA (2026-12-07). Found by the paid check of plan `agent-summaries.md` (phase 3). Nothing to build yet: the helper keeps the section rules on by default, as that plan's decision 1 says.
+**Status:** REJECTED, 2026-12-31. The helper's prompt no longer has a *Section rules* section: it shows every closed word and root as a gloss, and code spells what the model writes, so there is nothing left to compare. Was an idea of 2026-12-07, found by the paid check of plan `agent-summaries.md` (phase 3).
 
-**Related:** [English helper quality](../../../meta/procedures/english-helper.md) ([batches](../../../meta/procedures/english-helper-eval.md#batches), [oracle ablations](../../../meta/procedures/english-helper-eval.md#oracle-ablations)), [agent summaries](../../../meta/grammar-docs.md#agent-summaries); code `scripts/english-helper-eval.ts` (`--variant summaries`, `--compare --variants`), `src/english-helper/llm-prompt.ts` (`summaryLines`, `SUMMARY_CAP`).
+**Related:** [English helper quality](../../../meta/procedures/english-helper.md#reference), [agent summaries](../../../meta/grammar-docs.md#agent-summaries).
 
 ## Problem
 

@@ -4,7 +4,7 @@ import { withBase } from 'vitepress'
 import publishedCsv from '@data/lexicon-published.csv?raw'
 import overlayCsv from '@data/lexicon-overlays.csv?raw'
 import compoundCsv from '@data/lexicon-compounds.csv?raw'
-import type { Analysis, Band, HelperData, HelperPayload, Slot, SuggestionChip } from '@english-helper-browser'
+import type { Analysis, Band, HelperData, HelperPayload, Slot, Spelled, SuggestionChip, TranslationReference } from '@english-helper-browser'
 import type { PromptContext } from '@parse-browser'
 import { useClassifyTables } from '../composables/useClassifyTables'
 import { useInspectorText } from '../composables/useInspectorText'
@@ -123,29 +123,34 @@ async function copy(form: string) {
 
 /** The helper prompt's doc examples are the inspector's (one shared chunk), started with the helper's own load so a click rarely waits. */
 const promptContext = shallowRef<PromptContext | null>(null)
+const reference = shallowRef<TranslationReference | null>(null)
 const promptCopied = ref(false)
 const promptError = ref('')
 let promptCopiedTimer = 0
 
-const canCopyPrompt = computed(() => Boolean(helper.value && data.value && promptContext.value && english.value.trim()))
+const canCopyPrompt = computed(() => Boolean(helper.value && data.value && tables.value && promptContext.value && reference.value && english.value.trim()))
 
 async function loadPromptContext() {
-  const { data: loaded } = await import('../lib/llm-context.data')
+  const [{ data: loaded }, { data: words }] = await Promise.all([import('../lib/llm-context.data'), import('../lib/translation-reference.data')])
+  reference.value = words
   promptContext.value = {
     index: loaded.index.map((pair) => ({ ...pair, source: '' })),
     labelGlosses: new Map(loaded.labelGlosses),
     readers: new Map(loaded.readers),
-    anchors: new Map(loaded.anchors),
   }
 }
 
 /** Same prompt as `english-helper.mjs --llm-prompt`: each non-empty line is one input. */
 async function copyPrompt() {
-  if (!helper.value || !data.value || !promptContext.value) return
+  if (!helper.value || !data.value || !tables.value || !promptContext.value || !reference.value) return
   promptError.value = ''
   const inputs = english.value.split('\n').map((line) => line.trim()).filter(Boolean)
   try {
-    const prompt = helper.value.promptForEnglish(inputs, data.value, promptContext.value, stage.value ? { stage: stage.value } : {})
+    const prompt = helper.value.promptForEnglish(
+      inputs,
+      { data: data.value, context: promptContext.value, reference: reference.value, tables: tables.value },
+      stage.value ? { stage: stage.value } : {},
+    )
     await navigator.clipboard.writeText(prompt)
     promptCopied.value = true
     window.clearTimeout(promptCopiedTimer)
@@ -161,10 +166,39 @@ watch([english, stage], () => {
   promptError.value = ''
 })
 
+/** The draft's lines: a gloss from the prompt's answer spelled as Ageben, and Ageben as it is. The first gloss builds the label index, a few seconds. */
+const draftLines = shallowRef<{ written: string; spelled?: Spelled }[]>([])
+const spelling = ref(false)
+let spellTimer = 0
+
+watch(draft, () => {
+  window.clearTimeout(spellTimer)
+  const gloss = Boolean(helper.value && draft.value.split('\n').some((line) => helper.value!.isGlossDraft(line.replace(/^.*GLOSS:/, ''))))
+  spelling.value = gloss
+  if (!gloss) draftLines.value = []
+  else spellTimer = window.setTimeout(spellDraft, ANALYZE_IDLE_MS)
+})
+
+function spellDraft() {
+  spelling.value = false
+  if (!helper.value || !data.value || !tables.value) return
+  const { bareGlossIndex } = helper.value
+  const forTables = tables.value
+  draftLines.value = helper.value.spellDraft(draft.value, forTables, () => bareGlossIndex(forTables), data.value)
+}
+
+/** The draft in Ageben, or nothing while one of its glosses does not spell. */
+const ageben = computed(() => {
+  if (spelling.value) return ''
+  if (!draftLines.value.length) return draft.value.trim()
+  const lines = draftLines.value.map(({ written, spelled }) => (!spelled ? written : 'ageben' in spelled ? spelled.ageben : undefined))
+  return lines.includes(undefined) ? '' : lines.join(' ')
+})
+
 async function sendToInspector() {
-  if (!draft.value.trim()) return
-  if (props.draftTo) return emit('draft', draft.value)
-  inspectorText.value = draft.value
+  if (!ageben.value) return
+  if (props.draftTo) return emit('draft', ageben.value)
+  inspectorText.value = ageben.value
   await nextTick()
   const input = document.getElementById('gloss-input')
   input?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -209,6 +243,7 @@ onBeforeUnmount(() => {
   window.clearTimeout(analyzeTimer)
   window.clearTimeout(copiedTimer)
   window.clearTimeout(promptCopiedTimer)
+  window.clearTimeout(spellTimer)
 })
 </script>
 
@@ -238,13 +273,13 @@ onBeforeUnmount(() => {
       <button
         type="button"
         class="prompt-button"
-        title="Copy a prompt that asks an LLM to write the Ageben: these suggestions, the writing rules and matching doc examples, one numbered line per English line"
+        title="Copy a prompt that asks an LLM to choose the words: it answers with a gloss, one word label per Ageben word, which the draft box spells. It is long: every word and pattern of the language"
         :disabled="!canCopyPrompt"
         @click="copyPrompt"
       >
         {{ promptCopied ? 'Copied' : 'Copy Helper Prompt' }}
       </button>
-      <span class="prompt-note">Paste the LLM's answer in the draft box below.</span>
+      <span class="prompt-note">Paste the LLM's answer in the draft box below, which spells it in Ageben.</span>
     </div>
     <p v-if="promptError" class="warn" role="status">{{ promptError }}</p>
     <p v-if="loadError" class="warn">Could not load the English helper. {{ loadError }}</p>
@@ -348,16 +383,27 @@ onBeforeUnmount(() => {
 
     <div class="draft">
       <label for="english-helper-draft">
-        <span class="draft-label">Your Ageben draft</span>
+        <span class="draft-label">Your draft, in Ageben or as a gloss</span>
         <textarea
           id="english-helper-draft"
           v-model="draft"
           rows="2"
           spellcheck="false"
-          placeholder="Write the sentence from the suggestions…"
+          placeholder="Write the sentence from the suggestions, or paste a gloss: z-dog | v-walk"
         />
       </label>
-      <button type="button" class="send" :title="draftTo ? `Put the draft in ${draftTo}` : 'Check the draft in the inspector above'" :disabled="!draft.trim()" @click="sendToInspector">
+      <p v-if="spelling" class="status" role="status">Spelling the gloss…</p>
+      <ul v-else-if="draftLines.some((line) => line.spelled)" class="spelled" aria-live="polite">
+        <li v-for="(line, i) in draftLines" :key="i">
+          <template v-if="line.spelled && 'error' in line.spelled"><code>{{ line.written }}</code> <span class="warn">{{ line.spelled.error }}.</span></template>
+          <template v-else>
+            <code>{{ line.spelled ? line.spelled.ageben : line.written }}</code>
+            <span v-for="r in line.spelled?.relabeled ?? []" :key="r.from" class="note">Took <code>{{ r.from }}</code> as <code>{{ r.to }}</code>.</span>
+            <span v-if="line.spelled?.attached" class="warn">{{ line.spelled.attached }}.</span>
+          </template>
+        </li>
+      </ul>
+      <button type="button" class="send" :title="draftTo ? `Put the draft in ${draftTo}` : 'Check the draft in the inspector above'" :disabled="!ageben" @click="sendToInspector">
         Send to {{ draftTo ?? 'inspector' }}
       </button>
     </div>
@@ -389,6 +435,17 @@ textarea:focus {
 
 #english-helper-draft {
   font-family: var(--vp-font-family-mono);
+}
+
+.spelled {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spelled .note,
+.spelled .warn {
+  margin-left: 0.5rem;
 }
 
 .levels {

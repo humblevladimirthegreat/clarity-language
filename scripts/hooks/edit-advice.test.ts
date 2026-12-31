@@ -357,9 +357,9 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(warning.text, /`node scripts\/lint-md-balance\.mjs`/);
   });
 
-  it("warns a recall run that a baseline write needs --unchecked while --check is deferred", () => {
+  it("tells a recall run what holds the helper: the coverage test", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "english-helper-recall");
-    assert.match(warning.text, /`--write-baseline --unchecked`/);
+    assert.match(warning.text, /coverage\.test\.ts/);
   });
 
   it("warns once an edit of a script directly under scripts/, by a heredoc script too, to run the CLI entry lint", () => {

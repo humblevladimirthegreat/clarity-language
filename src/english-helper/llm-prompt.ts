@@ -53,8 +53,8 @@ export const WRITING_RULES: readonly string[] = [
   "*He*, *she*, *they* or *it* for someone the English has not named: `←` before the noun for its kind, *the one you know*: `z-←person | v-walk`, `d-←book`. When you can't tell what *it* is, leave it out. In a second sentence, `←` before a word of the first one points back to it: `z-dog | v-walk . z-←dog | v-run`.",
   "*I*, *you* and *you and I* are `z-speaker`, `z-listener`, `z-interlocutors`; *we* without the listener is `z-speaker-x`.",
   "*My X*, *Azozon's X*: `used-by` after the noun and its adjectives: `[z-car | g-red | [used-by | bl-speaker]]`. A person tied to a person (kin, friend, boss) takes a tie word instead: `[z-woman | [g-#-e0 | bl-speaker]]` *my sister*.",
-  "A word right after a `bl-` noun describes that noun. So what you say about the subject goes before its relation, and with no verb it is the claim: `[z-dog | g-big | [used-by | bl-speaker]]` *my dog is big*, never `g-big` last.",
-  "A `th-` word is the speaker's own feeling, wish, plan or view. Someone else's feeling is a `g-` word: `z-Alazun | g-angry` *Alazun is angry*. Someone else's wish or plan names them on how you know it: `z-Azozon | th-REPORTED-Azozon | th-WANT-these-days | v-walk` *I hear Azozon wants to walk*.",
+  "A word right after a `bl-` noun describes that noun. So what you say about the subject goes before its relation, and with no verb it is the claim: `[z-dog | g-big | [used-by | bl-speaker]]` *my dog is big*, never `g-big` last. `used-by` goes before any other relation: `y-question | [z-dog | [used-by | bl-wh]] | [near | bl-speaker]` *whose dog is this?*",
+  "A `th-` word is the speaker's own feeling, wish, plan or view, so it needs no `z-speaker`: `th-MAY | v-rain` *I'm not sure, it may rain*. Someone else's feeling is a `g-` word: `z-Alazun | g-angry` *Alazun is angry*. Someone else's wish or plan names them on how you know it: `z-Azozon | th-REPORTED-Azozon | th-WANT-these-days | v-walk` *I hear Azozon wants to walk*.",
   "*This X*, *that X*: `z-dog | [near | bl-speaker]`, `z-dog | [near | bl-listener]`.",
   "Nobody named as acting (*the dog was seen*): leave out the subject and keep the object: `d-dog | v-see`.",
   "Separate sentences with ` . ` and leave out the last period. Names (Azozon, Alazun, Ahelan) are labels as they are.",
@@ -133,9 +133,12 @@ function rootsOf(s: Suggestion): string[] {
 function suggestionGloss(s: Suggestion, slot: Slot, tables: ClassifyTables): { glosses: string[]; fit: "exact" | "related" | "pattern" } {
   const spelled = (form: string | undefined, fit: "exact" | "related" | "pattern") => ({ glosses: form ? [spanGloss(form, tables, "extraNoun")].flatMap((g) => g ?? []) : [], fit });
   switch (s.kind) {
-    case "lexicon":
+    case "lexicon": {
       if (s.name) return spelled(s.word, "exact");
-      return { glosses: labelsOn(CLASS_FRONT[slot.cls] ?? ROLE.subject, s, tables), fit: s.tier === "root" || s.tier === "compound" ? "exact" : "related" };
+      const labels = labelsOn(CLASS_FRONT[slot.cls] ?? ROLE.subject, s, tables);
+      // A search word more often leads to a root's abstract sense (*stay*: rest, not in-bed), so that label comes first.
+      return s.tier === "root" || s.tier === "compound" ? { glosses: labels, fit: "exact" } : { glosses: labels.reverse(), fit: "related" };
+    }
     case "role":
     case "live":
       return spelled(s.form, "related");
@@ -163,12 +166,12 @@ export function wordLines(analysis: Analysis, tables: ClassifyTables, data: Help
       }
       // The analyzer looks a word up by its own class; a word with no root gets the leads of any class.
       if (!by.exact.size && !by.related.size && slot.cls in CLASS_FRONT) {
-        for (const s of rootsFor(slot.lemma, data).leads) for (const g of labelsOn(CLASS_FRONT[slot.cls]!, s, tables)) by.related.add(g);
+        for (const s of rootsFor(slot.lemma, data).leads) for (const g of labelsOn(CLASS_FRONT[slot.cls]!, s, tables).reverse()) by.related.add(g);
       }
       const list = (glosses: Iterable<string>, count: number) => [...glosses].slice(0, count).map((g) => `\`${g}\``).join(", ");
       const parts = [
         by.exact.size ? list(by.exact, WORDS_PER_SLOT) : "",
-        by.related.size ? `related, if the sense fits: ${list([...by.related].filter((g) => !by.exact.has(g)), WORDS_PER_SLOT)}` : "",
+        by.related.size ? `related, only if the sense fits: ${list([...by.related].filter((g) => !by.exact.has(g)), WORDS_PER_SLOT)}` : "",
         by.pattern.size ? `patterns: ${list(by.pattern, PATTERNS_PER_SLOT)}` : "",
       ].filter(Boolean);
       return parts.length ? [`- *${slot.text}*: ${parts.join("; ")}`] : slot.suggestions.length ? [] : [`- *${slot.text}*: no word of its own; say it another way`];

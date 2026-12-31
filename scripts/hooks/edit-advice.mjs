@@ -446,13 +446,10 @@ export const WARNINGS = [
     applies: (path) => path.startsWith("src/english-helper/") || path.startsWith("scripts/english-helper-"),
     runs: (name) => name === "english-helper-recall",
     text:
-      "english-helper-recall: `--check` is deferred until the epic `recall-check-in-runs.md` lands and fails at once, so skip it. " +
-      "While it is deferred, `--write-baseline` refuses at once too: write a baseline after a measured helper change with " +
-      "`--write-baseline --unchecked`. " +
-      "A scoring run takes 6 to 12 minutes, past a 270 s wait. Start it with `run_in_background`, never under a shorter `timeout`, " +
-      "and wait for a `--check` with `npm run -s english-helper-recall -- --wait` (Bash timeout 270000 ms), rerunning it when it times out; poll " +
-      "any other run's output in calls of at most 270 s. In a unit worktree, leave `--check` to the phase owner after the merge unless your " +
-      "prompt asks for it.",
+      "english-helper-recall: the report holds nothing to a baseline and fails nothing (about a minute), so read it only to improve the word leads. " +
+      "What must hold is in `npm test`: `src/english-helper/coverage.test.ts` fails when a checkpoint answer uses a word the prompt's reference never " +
+      "shows, and its message says where to show it. After a change to the prompt or the speller, `npm run english-helper-eval` measures it with a " +
+      "model; it is paid, so run it when your prompt or the user says so.",
   },
   {
     id: "page-readers",

@@ -7,8 +7,6 @@ export type LlmContextData = {
   index: Omit<ExamplePair, 'source'>[]
   labelGlosses: [string, string][]
   readers: [string, string][]
-  /** Construction ID → teaching anchor, for the English helper's Copy Helper Prompt. */
-  anchors: [string, string][]
 }
 
 declare const data: LlmContextData
@@ -21,7 +19,6 @@ export default {
       index: context.index.map(({ source: _source, ...pair }) => pair),
       labelGlosses: [...context.labelGlosses],
       readers: [...context.readers],
-      anchors: [...(context.anchors ?? [])],
     }
   },
 }

@@ -443,7 +443,7 @@
     "tracked": true
   },
   "scripts/hooks/edit-advice.test.ts": {
-    "hash": "40b819fc3eca",
+    "hash": "962ba0692e96",
     "reads": [
       ".runner/project.json",
       "package.json",
@@ -3799,7 +3799,7 @@
     "tracked": true
   },
   "src/english-helper/analyze.test.ts": {
-    "hash": "a9d2d495221b",
+    "hash": "4aca2958e3e9",
     "reads": [
       "data/",
       "docs/grammar/",
@@ -3810,7 +3810,7 @@
     "tracked": true
   },
   "src/english-helper/browser.test.ts": {
-    "hash": "e14f2ae21d7a",
+    "hash": "7393a51ec0c0",
     "reads": [
       "data/",
       "docs/grammar/",
@@ -3821,7 +3821,7 @@
     "tracked": true
   },
   "src/english-helper/coverage.test.ts": {
-    "hash": "70c086bb9b86",
+    "hash": "2b73608ccd3f",
     "reads": [
       "data/",
       "docs/grammar/",
@@ -3859,7 +3859,7 @@
     "tracked": true
   },
   "src/english-helper/llm-prompt.test.ts": {
-    "hash": "9dab0d29df00",
+    "hash": "b0396dc675ac",
     "reads": [
       "data/",
       "docs/grammar/",
@@ -3878,7 +3878,7 @@
     "tracked": true
   },
   "src/english-helper/paradigms.test.ts": {
-    "hash": "5b6d9757399d",
+    "hash": "4fdddea3bcdd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -3900,6 +3900,17 @@
     ],
     "tracked": true
   },
+  "src/english-helper/spell.test.ts": {
+    "hash": "3ed3c2186224",
+    "reads": [
+      "data/",
+      "docs/grammar/",
+      "package.json",
+      "src/",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/english-helper/tag.test.ts": {
     "hash": "0d9b1a4b4be9",
     "reads": [
@@ -3908,7 +3919,7 @@
     "tracked": true
   },
   "src/english-helper/verify.test.ts": {
-    "hash": "76911ef498f3",
+    "hash": "fd0b2146b6fe",
     "reads": [
       "data/",
       "docs/grammar/",

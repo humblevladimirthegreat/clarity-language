@@ -162,11 +162,6 @@ export function constructionReaders(tables: ClassifyTables): Map<string, string>
   return out;
 }
 
-/** Construction ID → the `page.md#id` that teaches it, for every construction. */
-export function constructionAnchors(tables: ClassifyTables): Map<string, string> {
-  return new Map([...constructionRegistry(tables.overlays.values())].map(([id, entry]) => [id, entry.anchor]));
-}
-
 function newestMtime(path: string): number {
   if (!existsSync(path)) return 0;
   const stat = statSync(path);
@@ -199,6 +194,5 @@ export function loadPromptContext(tables: ClassifyTables): PromptContext {
     index,
     labelGlosses: terminologyLabelGlosses(readFileSync(join(GRAMMAR_DIR, "terminology.md"), "utf8")),
     readers: constructionReaders(tables),
-    anchors: constructionAnchors(tables),
   };
 }

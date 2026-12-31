@@ -3413,7 +3413,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions and workers that run `english-helper-recall`: whether they start it in the background at once and wait with `--wait` or polls of at most 270 s, rather than under a short `timeout`; and whether a unit worktree runs `--check` its prompt did not ask for
 - **Harm:** a worker that ends its turn while its background recall run still runs, or a needed check skipped because the warning said to leave it to the owner
 - **Probe:** `bash /english-helper-recall/`
-- **Status:** trial
+- **Status:** superseded by OPT-323
 - **Runs:**
   - lean-tests-mock-clock 2026-12-12: not exercised, probe matched nothing
   - simplify-speech-spans-replies 2026-12-12: not exercised, probe matched nothing
@@ -15034,5 +15034,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that get the `claims-typecheck` warning at a probe: whether their later probes run without the type check, and whether it still runs once before each cluster's commit
 - **Harm:** a type error that a commit or a verify meets because no type check ran before it, or a round lost to a wrong probe answer that a type check would have explained
 - **Probe:** `phase-owner: bash /typecheck[^;]*&& node scripts\/reading\.mjs probe/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-323 A coverage test holds the English helper, with no recall baseline
+
+- **Tier:** user-applied
+- **Applied:** 2026-12-31, `COMMIT`, the user's goal of that day
+- **Cause:** the recall `--check` took 6 to 12 minutes and held a dozen shares of the helper's prompt near a stored baseline, which docs edits unrelated to the helper moved, so a run spent several attempts on it or gave up, and it was paused
+- **Change:** `src/english-helper/coverage.test.ts` in `npm test` holds that the prompt shows every word a checkpoint answer uses; the baseline files, `--check`, `--write-baseline` and `--wait` are gone, `scripts/english-helper-recall.ts` is a report of under a minute, and the `english-helper-recall` advice in `scripts/hooks/edit-advice.mjs` says so
+- **Expected:** no run waits on a recall check or refreshes a baseline
+- **Watch:** runs where `coverage.test.ts` fails: whether the fix is one example or cheat sheet row on the page that teaches the word, in one attempt
+- **Harm:** a word added to the helper's reference by hand, or an answer dropped from a checkpoint, to make the test pass
+- **Probe:** `bash /english-helper/` or `edit src/english-helper/**`
 - **Status:** trial
 - **Runs:**

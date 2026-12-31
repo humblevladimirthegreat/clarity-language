@@ -333,8 +333,6 @@ export type PromptContext = {
   labelGlosses: ReadonlyMap<string, string>;
   /** Construction ID → reader note (only constructions that have one). */
   readers: ReadonlyMap<string, string>;
-  /** Construction ID → teaching anchor (`page.md#id`), for the English helper prompt. */
-  anchors?: ReadonlyMap<string, string>;
   /** Feature weights over `index` ({@link featureWeights}), passed in to skip computing them per prompt. */
   weights?: Map<string, number>;
 };

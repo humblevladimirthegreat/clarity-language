@@ -45,7 +45,7 @@ const cli = defineCli({
     n: { type: "string", value: "N", default: "60", check: wholeNumber, help: "sentences to sample from each set, spread evenly over the levels" },
     seed: { type: "string", value: "S", default: "1", check: wholeNumber, help: "the sampling seed: tune on one, confirm on another" },
     skip: { type: "string", value: "S,…", help: "leave out the sentences the samples of these seeds (same --n) hold" },
-    model: { type: "string", value: "M", default: "fast", help: "the model that writes the gloss: a tier or an alias (npm run models)" },
+    model: { type: "string", value: "M", default: "standard", help: "the model that writes the gloss: a tier or an alias (npm run models); `fast` is too weak to tell a good prompt from a bad one" },
     judge: { type: "string", value: "M", default: "deep", help: "the model that judges it" },
     vocabulary: { type: "string", value: "V", default: "all", choices: ["all", "found"], help: "the words the prompt lists: all, or only those looked up for the sentence" },
     concurrency: { type: "string", value: "C", default: "6", check: wholeNumber, help: "sentences in flight at once" },
@@ -75,16 +75,23 @@ const index = bareGlossIndex(tables);
 const context = loadPromptContext(tables);
 const sources: PromptSources = { data: loadHelperData(), context, reference: loadReference(tables, context.index), tables };
 const reference = referenceText(sources.reference);
+const glossOf = (ageben: string) => unlessRejected(() => morphGlossLine(ageben, tables, { strict: true })) ?? "(does not parse)";
 
 // ---------------------------------------------------------------------------------------------
 // Sample
 
-/** Round-robin over the levels, each shuffled, so a small sample covers all three. */
+/** The reference shows a doc example for each word no cheat sheet has, and a few are a checkpoint's whole answer. */
+const standsInReference = (item: TestItem) => item.answers.some((a) => reference.includes(`\`${glossOf(a)}\``));
+
+/**
+ * Round-robin over the levels, each shuffled, so a small sample covers all three. A sentence whose answer could be
+ * copied from the reference is left out.
+ */
 function sample(pool: readonly TestItem[], seed: number): TestItem[] {
   const random = rng(seed);
-  const queues = [...BANDS, "none" as const].map((band) => shuffle(pool.filter((i) => i.band === band), random));
+  const queues = [...BANDS, "none" as const].map((band) => shuffle(pool.filter((i) => i.band === band), random).filter((i) => !standsInReference(i)));
   const out: TestItem[] = [];
-  while (out.length < Math.min(N, pool.length)) for (const queue of queues) if (queue.length && out.length < N) out.push(queue.shift()!);
+  while (out.length < Math.min(N, queues.flat().length + out.length)) for (const queue of queues) if (queue.length && out.length < N) out.push(queue.shift()!);
   return out;
 }
 const pools = [...(flags.set === "wild" ? [] : [checkpointItems()]), ...(flags.set === "checkpoint" ? [] : [wildItems()])];
@@ -115,8 +122,14 @@ type Row = {
   promptChars: number;
 };
 
+/** A model call that failed every try. */
+class CallFailedError extends Error {}
+const call = <T>(complete: () => Promise<T>): Promise<T> =>
+  withRetry(complete).catch((error: unknown) => {
+    throw new CallFailedError(String(error).slice(0, 300), { cause: error });
+  });
+
 const normalize = (ageben: string) => ageben.toLowerCase().replace(/([\[(<])\s+/g, "$1").replace(/\s+([\])>])/g, "$1").replace(/\s+/g, " ").trim().replace(/\s*\.$/, "");
-const glossOf = (ageben: string) => unlessRejected(() => morphGlossLine(ageben, tables, { strict: true })) ?? "(does not parse)";
 
 const VERDICT = {
   type: "object",
@@ -155,7 +168,7 @@ async function run(item: TestItem): Promise<Row> {
   let kept: ReturnType<typeof spellGloss> | undefined;
   let prompt = task;
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const reply = await withRetry(() => writer.complete({ system, prompt }));
+    const reply = await call(() => writer.complete({ system, prompt }));
     cost += reply.cost ?? 0;
     const line = replyGlosses(reply.text, 1)[0];
     written.push(line ?? reply.text.slice(-300));
@@ -172,7 +185,7 @@ async function run(item: TestItem): Promise<Row> {
   const { ageben, gloss } = spelled;
   if (answers.has(normalize(ageben))) return store({ ...row, ageben, gloss, outcome: "exact", why: "", cost });
   const accepted = item.answers.length ? ["", "Accepted answers, any of which is right (others may be too):", ...item.answers.map((a) => `- ${glossOf(a)}`)] : [];
-  const verdict = await withRetry(() =>
+  const verdict = await call(() =>
     judge.complete({ system: JUDGE_SYSTEM, prompt: [`English: "${item.english}"`, ...accepted, "", `Translation: ${gloss}`].join("\n"), schema: VERDICT }),
   );
   const { sentence, why } = verdict.structured as { sentence: "same" | "partly" | "wrong"; why: string };
@@ -210,8 +223,9 @@ async function work(queue: TestItem[]) {
     try {
       rows.push(await run(item));
     } catch (error) {
-      // fallback: a call that failed three times is reported with its sentence, and the rest of the paid run goes on
-      failed.push({ item, error: String(error).slice(0, 300) });
+      // The report lists the sentence, and the rest of the paid run goes on.
+      if (!(error instanceof CallFailedError)) throw error;
+      failed.push({ item, error: error.message });
     }
   }
 }

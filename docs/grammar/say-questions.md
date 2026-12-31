@@ -1,6 +1,7 @@
 <!-- read-by (generated: npm run page-readers -- --write; do not edit)
 Page shape read by code:
 - tables: a recipe table has an Ageben column of code-span forms and an English or Reading column, italic English, for the design search's long recipes (scripts/lib/design-search/gaps.ts)
+- tables: a recipe row has its English in italics and its Ageben in code spans, for the English helper's prompt (src/english-helper/load.ts)
 Inbound links: npm run page-refs -- say-questions.md
 -->
 
