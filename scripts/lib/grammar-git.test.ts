@@ -10,3 +10,9 @@ describe("revRefusal", () => {
     assert.deepEqual(result, { head: null, bad: "not a revision: BADREV" });
   });
 });
+
+describe("changedPages", () => {
+  it("names a page with an accent, an untracked one, and with includeDeleted a renamed page's old path, and no file that is no page", () => {
+    assert.deepEqual(replay(SCENES, "changed").result, ["docs/grammar/beginner/caf\u00e9.md", "docs/grammar/beginner/new.md", "docs/grammar/beginner/old.md", "docs/grammar/fresh.md"]);
+  });
+});

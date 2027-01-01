@@ -9,6 +9,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { readChanged } from "./lib/git-diff.ts";
 import { readUntracked } from "./lib/git-files.ts";
 import { git, type GitRun } from "./lib/git-run.ts";
 
@@ -47,15 +48,10 @@ const cli = defineCli({
 
 /** Files changed since this branch left origin/main (HEAD when there is no remote), committed or not, plus untracked ones; undefined when git fails. */
 export function changedFiles(run: GitRun = git): string[] | undefined {
-  const out = (...args: string[]) => {
-    const r = run(REPO_ROOT, ...args);
-    return r.ok ? r.out : undefined;
-  };
-  const base = out("merge-base", "HEAD", "origin/main") || "HEAD";
-  const diff = out("diff", "--name-only", base);
+  const fork = run(REPO_ROOT, "merge-base", "HEAD", "origin/main");
+  const changed = readChanged(REPO_ROOT, run, fork.ok && fork.out ? fork.out : "HEAD");
   const untracked = readUntracked(REPO_ROOT, run);
-  if (diff === undefined || !untracked.ok) return undefined;
-  return [...diff.split("\n").filter(Boolean), ...untracked.paths];
+  return changed.ok && untracked.ok ? [...changed.paths, ...untracked.paths] : undefined;
 }
 
 /**

@@ -17,6 +17,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
 import { normalizeReads, recorded, sourceHash, statedReads, type DocReads } from "./lib/doc-reads.ts";
+import { changedFiles } from "./lib/git-diff.ts";
 import { git } from "./lib/git-run.ts";
 import { readTree } from "./lib/test-cache.ts";
 import { testEnv, TEST_PATTERNS } from "./lib/test-files.ts";
@@ -44,12 +45,9 @@ function recordOne(test: string, dir: string): Promise<{ reads: string[]; script
 
 /** The paths changed since the fork from `ref`, in commits or in the working tree. */
 function changedSince(ref: string): string[] {
-  const ask = (...args: string[]): string => {
-    const r = git(REPO_ROOT, ...args);
-    if (!r.ok) throw new Error(`test-doc-reads: git ${args.join(" ")}: ${r.out}`);
-    return r.out.trim();
-  };
-  return ask("diff", "--name-only", ask("merge-base", ref, "HEAD")).split("\n");
+  const fork = git(REPO_ROOT, "merge-base", ref, "HEAD");
+  if (!fork.ok) throw new Error(`test-doc-reads: git merge-base ${ref} HEAD: ${fork.out}`);
+  return changedFiles(REPO_ROOT, git, fork.out);
 }
 
 const cli = defineCli({

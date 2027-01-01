@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { readRequired } from "../../src/fs-required.ts";
 import { type Passes, parsePasses } from "../../.runner/node_modules/story-runner/src/exports/passes.ts";
 import type { CheckResult } from "./full-check-run.ts";
+import { changedFiles } from "./git-diff.ts";
 import type { GitRun } from "./git-run.ts";
 import { changedPaths, statusEntries } from "./git-status.ts";
 import { STORE_GIT } from "./shared-store.ts";
@@ -30,7 +31,7 @@ function ask(git: GitRun, root: string, ...args: string[]): string {
 
 /** The paths of the checkout at `root` whose code differs from `commit`'s, in commits, in the work tree or untracked. */
 export function differsFrom(root: string, commit: string, git: GitRun = STORE_GIT): string[] {
-  const tracked = ask(git, root, "diff", "--name-only", "--no-renames", "-z", commit, "--").split("\0").filter(Boolean);
+  const tracked = changedFiles(root, git, commit);
   const untracked = changedPaths(statusEntries(root, git, "--untracked-files=all").filter(({ code }) => code === "??"));
   return [...new Set([...tracked, ...untracked])].filter((path) => !NO_CODE.some((entry) => (entry.endsWith("/") ? path.startsWith(entry) : path === entry))).sort();
 }

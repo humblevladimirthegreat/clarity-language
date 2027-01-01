@@ -22,6 +22,7 @@ import { directImporterIndex, readProject, readSiteAliases } from "./lib/deps.ts
 import { docTests, recorded, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { failedLogOf, keepFailedLog } from "./lib/failed-log.ts";
 import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
+import { changedFilesBetween } from "./lib/git-diff.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { changedPaths, statusEntries } from "./lib/git-status.ts";
 import { isSceneFile } from "./lib/git-scene.ts";
@@ -391,9 +392,7 @@ function gitExec(run: GitRun, ...args: string[]): { code: number; out: string } 
 function pathsSince(rev: string, run: GitRun = gitRaw): string[] {
   const base = gitExec(run, "merge-base", rev, "HEAD");
   if (base.code !== 0) throw new Error(`--since ${rev}: no merge base with HEAD: ${base.out.trim()}`);
-  const diff = gitExec(run, "diff", "--name-only", "--no-renames", "-z", base.out.trim(), "HEAD");
-  if (diff.code !== 0) throw new Error(`git diff failed: ${diff.out}`);
-  return diff.out.split("\0").filter(Boolean);
+  return changedFilesBetween(REPO_ROOT, run, base.out.trim(), "HEAD");
 }
 
 /** The paths a scoped check covers: the tree's own changes, untracked files included, and with `since` the commits' since it (`pathsSince`). */

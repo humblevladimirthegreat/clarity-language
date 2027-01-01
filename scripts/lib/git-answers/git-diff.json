@@ -1,0 +1,202 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "b0560bf77dadaac2",
+  "scenes": {
+    "names": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "b\n",
+          "café.md": "a\n",
+          "newer.md": "4\n",
+          "q\"uote.md": "a\n",
+          "same.md": "6\n",
+          "sp ace.md": "a\n",
+          "trail.md ": "b\n",
+          "untracked.md": "b\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD~1",
+            "HEAD",
+            "--"
+          ],
+          "ok": true,
+          "out": " lead.md\u0000café.md\u0000gone.md\u0000new.md\u0000old.md\u0000q\"uote.md\u0000sp ace.md\u0000trail.md \u0000",
+          "tree": "d0e1bf0a33e59036"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD~1",
+            "HEAD",
+            "--"
+          ],
+          "ok": true,
+          "out": " lead.md\u0000café.md\u0000gone.md\u0000new.md\u0000old.md\u0000q\"uote.md\u0000sp ace.md\u0000trail.md \u0000",
+          "tree": "d0e1bf0a33e59036"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            "--"
+          ],
+          "ok": true,
+          "out": " lead.md\u0000new.md\u0000newer.md\u0000trail.md \u0000",
+          "tree": "d0e1bf0a33e59036"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD~1",
+            "--"
+          ],
+          "ok": true,
+          "out": " lead.md\u0000café.md\u0000gone.md\u0000newer.md\u0000old.md\u0000q\"uote.md\u0000sp ace.md\u0000trail.md \u0000",
+          "tree": "d0e1bf0a33e59036"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            "--",
+            "new.md",
+            "same.md"
+          ],
+          "ok": true,
+          "out": "new.md\u0000",
+          "tree": "d0e1bf0a33e59036"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD~1",
+            "HEAD",
+            "--",
+            "old.md",
+            "same.md"
+          ],
+          "ok": true,
+          "out": "old.md\u0000",
+          "tree": "d0e1bf0a33e59036"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            "--",
+            "same.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "d0e1bf0a33e59036"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            "HEAD",
+            "--"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "d0e1bf0a33e59036"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "nosuch",
+            "--"
+          ],
+          "ok": false,
+          "out": "fatal: bad revision 'nosuch'",
+          "reason": "no-such-ref",
+          "tree": "d0e1bf0a33e59036"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "nosuch",
+            "--",
+            "same.md"
+          ],
+          "ok": false,
+          "out": "fatal: bad revision 'nosuch'",
+          "reason": "no-such-ref",
+          "tree": "d0e1bf0a33e59036"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            "nosuch",
+            "--"
+          ],
+          "ok": false,
+          "out": "fatal: bad revision 'nosuch'",
+          "reason": "no-such-ref",
+          "tree": "d0e1bf0a33e59036"
+        }
+      ]
+    }
+  }
+}

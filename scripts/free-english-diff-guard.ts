@@ -5,9 +5,9 @@
  * changed line is out of scope: a heading, a table row other than a word bank row, or an Ageben
  * code span whose rewrite changes the construction IDs (roots may differ). Free English lines
  * and new prose lines directly under an example block pass. Any other changed prose line is
- * listed for review against the subagent's strange-example report.
+ * listed for review against the subagent's strange-example report. A page deleted or moved fails too.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
@@ -17,6 +17,7 @@ import { tryParse } from "../src/parse/index.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { looksLikeMorphLine } from "../src/parse/morph-gloss-blocks.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
+import { changedFiles } from "./lib/git-diff.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { lineNumberAt } from "../src/retie/tokens.js";
 
@@ -24,14 +25,13 @@ const cli = defineCli({
   summary: "Diff guard for the free English page review: fail when a changed line of a grammar page is out of scope.",
   flags: { base: { type: "string", value: "REV", default: "HEAD", help: "The revision to compare against." } },
   args: [{ name: "PAGE", help: "A grammar page to check (default: every changed page).", optional: true, variadic: true, path: true }],
-  exits: { 1: "a changed line is out of scope" },
+  exits: { 1: "a changed line is out of scope, or a page is deleted or moved" },
 });
 const { flags, args } = cli.parse(process.argv.slice(2));
 const base = flags.base;
 const pages = args.PAGE.map((page) => relative(REPO_ROOT, page));
 
 /** The stdout of one git command in the repository; throws git's message when it fails. */
-const git = (...a: string[]) => gitOut(gitRaw, ...a);
 function gitOut(run: GitRun, ...a: string[]): string {
   const r = run(REPO_ROOT, ...a);
   if (!r.ok) throw new Error(`git ${a.join(" ")} failed: ${r.out}`);
@@ -48,12 +48,8 @@ const isGrammarPage = (file: string) => {
       dir === `${grammarDir}/advanced`)
   );
 };
-const changed = git("diff", "--name-only", base, "--", grammarDir)
-  .split("\n")
-  .filter(Boolean);
-const outside = git("diff", "--name-only", base)
-  .split("\n")
-  .filter((file) => file && !isGrammarPage(file));
+const changed = changedFiles(REPO_ROOT, gitRaw, base, grammarDir);
+const outside = changedFiles(REPO_ROOT, gitRaw, base).filter((file) => !isGrammarPage(file));
 const files = (pages.length ? pages : changed).filter((file) => isGrammarPage(file) && changed.includes(file));
 
 const tables = loadDefaultTables();
@@ -113,6 +109,11 @@ function underBlock(lines: string[], at: number, added: Set<number>): boolean {
 let errors = 0;
 let review = 0;
 for (const file of files) {
+  if (!existsSync(join(REPO_ROOT, file))) {
+    errors += 1;
+    console.log(`${file}\n  ERROR page deleted or moved`);
+    continue;
+  }
   const source = readFileSync(join(REPO_ROOT, file), "utf8");
   const lines = source.split("\n");
   const freeLines = new Set(extractFreeEnglish(source).map((free) => lineNumberAt(source, free.index) - 1));

@@ -1394,6 +1394,15 @@
     ],
     "tracked": true
   },
+  "scripts/lib/git-diff.test.ts": {
+    "hash": "8392b2dd1160",
+    "reads": [
+      "package.json",
+      "scripts/lib/git-answers/git-diff.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/git-files.test.ts": {
     "hash": "53f9e70d0114",
     "reads": [
@@ -1441,7 +1450,7 @@
     "tracked": true
   },
   "scripts/lib/grammar-git.test.ts": {
-    "hash": "da503316c8a9",
+    "hash": "001a06bae79a",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/grammar-git.json",
@@ -2919,7 +2928,7 @@
     "tracked": true
   },
   "scripts/lib/verify-reuse.test.ts": {
-    "hash": "a284cd84c797",
+    "hash": "a865ba133cb4",
     "reads": [
       ".runner/project.json",
       "package.json",
