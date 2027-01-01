@@ -15394,3 +15394,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- [^;&|]*--prose/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-329 Check the exceptions page before the next verify
+
+- **Tier:** unattended
+- **Applied:** 2027-01-01, `168f3c5b0`, `tips-from_rulings-stances-and-viewpoint.md` #6 (sketch 6)
+- **Cause:** in `rulings-stances-and-viewpoint` P1 a cluster gave a row an `exceptionTo`, which changes `docs/meta/grammar-exceptions.md`, and no warning named that page's `--write`; the full `verify` (call 83) failed on the stale page alone, and the runner's gate, with no passing run to reuse, ran its checks again before P2 could start (high confidence)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `grammar-row-edit` warning: the chain that starts the next verify runs `grammar-exceptions -- --check` after `page-readers`, and the text names the `--write` and the fields that make the page stale), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 9 critical-path minutes and 74k weighted tokens per run that adds or removes an exception of a row
+- **Watch:** phase owners that edit a row's exception fields: whether the chain or the `--write` runs before the next `verify`, and whether a `verify` still fails on the exceptions page
+- **Harm:** a chain that stops on the exceptions page in a unit worktree, or is refused for its length
+- **Probe:** `phase-owner: bash /grammar-exceptions -- --(?:check|write)/`
+- **Status:** trial
+- **Runs:**
