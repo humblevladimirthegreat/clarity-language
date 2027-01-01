@@ -1891,5 +1891,319 @@
       "id": "matcher-compares-verbs-first",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-01T02:54:19.944Z",
+    "by": "runner",
+    "command": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12271,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:54:27.103Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T02:54:27.087Z",
+      "id": "hygiene-dead-exports-3",
+      "kind": "taken-up"
+    },
+    "seq": 12272,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:54:28.276Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12273,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:54:28.317Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "run-started"
+    },
+    "seq": 12274,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:54:30.125Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "hygiene-dead-exports-3",
+      "kind": "moved"
+    },
+    "seq": 12275,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:09:14.657Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "phase-started"
+    },
+    "seq": 12276,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:09:16.874Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.95
+      },
+      "finished": "1",
+      "id": "hygiene-dead-exports-3",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 0.95
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.95
+      }
+    },
+    "seq": 12277,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:09:17.104Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "finishing"
+    },
+    "seq": 12278,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:09:17.149Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:09:17.128Z",
+      "id": "hygiene-dead-exports-3",
+      "kind": "step-begun",
+      "main": "51d8acdcf5ccd882881d898e79bd477bacc739ec",
+      "step": "retro",
+      "tip": "170dc479e25c622cbaa83927233fc58b3d160f11"
+    },
+    "seq": 12279,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:09:17.204Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 12280,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:09:17.235Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:09:17.219Z",
+      "id": "hygiene-dead-exports-3",
+      "kind": "step-begun",
+      "main": "51d8acdcf5ccd882881d898e79bd477bacc739ec",
+      "step": "rebase",
+      "tip": "170dc479e25c622cbaa83927233fc58b3d160f11"
+    },
+    "seq": 12281,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:09:17.375Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:09:17.358Z",
+      "id": "hygiene-dead-exports-3",
+      "kind": "step-begun",
+      "main": "51d8acdcf5ccd882881d898e79bd477bacc739ec",
+      "step": "merge",
+      "tip": "aa7ed6cf62db640df8aa88a1e1277b9128fb9abd"
+    },
+    "seq": 12282,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:09:17.522Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:09:17.505Z",
+      "id": "hygiene-dead-exports-3",
+      "kind": "step-begun",
+      "main": "629fe4f62015bd58c25f7491f18eac0251572330",
+      "step": "fold",
+      "tip": "aa7ed6cf62db640df8aa88a1e1277b9128fb9abd"
+    },
+    "seq": 12283,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:09:18.177Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:09:18.160Z",
+      "id": "hygiene-dead-exports-3",
+      "kind": "step-begun",
+      "main": "629fe4f62015bd58c25f7491f18eac0251572330",
+      "step": "cleanup",
+      "tip": "aa7ed6cf62db640df8aa88a1e1277b9128fb9abd"
+    },
+    "seq": 12284,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:09:18.549Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 7,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 10,
+            "moved": 0,
+            "removed": 99
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 10,
+        "lines_modified": 10,
+        "lines_removed": 99
+      },
+      "id": "hygiene-dead-exports-3",
+      "kind": "done"
+    },
+    "seq": 12285,
+    "subject": {
+      "id": "hygiene-dead-exports-3",
+      "kind": "story"
+    }
   }
 ]

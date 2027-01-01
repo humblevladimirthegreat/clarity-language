@@ -65,7 +65,6 @@
     "phases": [
       "1"
     ],
-    "place": "optimizing",
     "spent": [
       {
         "after": {
@@ -102,6 +101,20 @@
         "shared": true,
         "step": "retro",
         "usd": 1.02
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "id": "runner-3",
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
       }
     ],
     "status": "done",
