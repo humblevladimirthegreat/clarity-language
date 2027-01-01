@@ -41,6 +41,16 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(warning.text, /more than about 100 test files, add `--jobs 8` .* in the background/);
   });
 
+  it("warns once an edit of a test file under src/ to run the two lints of its literals before the next verify", () => {
+    const key = "warning:test-lints";
+    const due = (path: string, delivered = new Set<string>()): string[] => warningsFor({ root: repoRoot, edits: [path], runs: [] }, delivered).keys;
+    assert.ok(due("src/parse/parse.test.ts").includes(key));
+    assert.ok(!due("src/parse/parse.test.ts", new Set([key])).includes(key), "once");
+    for (const path of ["src/parse/index.ts", "scripts/hooks/edit-advice.test.ts"]) assert.ok(!due(path).includes(key), path);
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "test-lints");
+    assert.match(warning.text, /`npm run -s lint:form-literals && npm run -s lint:ageben-marks`/);
+  });
+
   it("warns once a write of a text fixture that no retie walks, by a heredoc too", () => {
     const key = "warning:unwalked-fixture";
     const due = (path: string, delivered = new Set<string>()): string[] => warningsFor({ root: repoRoot, edits: [path], runs: [] }, delivered).keys;

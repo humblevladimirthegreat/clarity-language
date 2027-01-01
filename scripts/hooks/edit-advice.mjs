@@ -161,6 +161,13 @@ export const WARNINGS = [
       "For more than about 100 test files, add `--jobs 8` (the default is 3) when the machine has the cores and the memory, and run it in the background.",
   },
   {
+    id: "test-lints",
+    applies: (path) => /^src\/.*\.test\.ts$/.test(path),
+    text:
+      "test-lints: before the next verify, run `npm run -s lint:form-literals && npm run -s lint:ageben-marks` (about 10 s): a full `verify` " +
+      "reports them only after all its tests. In a pattern, write each Ageben word out, not its letters.",
+  },
+  {
     id: "unwalked-fixture",
     applies: (path) => /^src\/(?!(?:interpret|spec|agent\/permissions)\/fixtures\/)(?:.*\/)?fixtures\/.*\.txt$/.test(path),
     text:
