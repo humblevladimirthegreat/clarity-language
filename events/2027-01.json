@@ -2896,5 +2896,651 @@
       "id": "hygiene-reword-tool-pages",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-01T03:57:29.842Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:57:29.821Z",
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "taken-up"
+    },
+    "seq": 12319,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:57:31.241Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12320,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:57:31.281Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "run-started"
+    },
+    "seq": 12321,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:57:33.113Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "moved"
+    },
+    "seq": 12322,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:59:29.960Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "phase-started"
+    },
+    "seq": 12323,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:59:32.395Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "moved"
+    },
+    "seq": 12324,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:59:32.432Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 7.16
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 7.16
+      }
+    },
+    "seq": 12325,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:59:42.546Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 7.16
+      },
+      "finished": "1",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "phase-ended",
+      "next": "2"
+    },
+    "seq": 12326,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:59:42.934Z",
+    "by": "runner",
+    "command": {
+      "event": "rebase-started",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "moved"
+    },
+    "seq": 12327,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T04:01:33.492Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "session-added",
+      "session": "a97f1ef3eed5174c1"
+    },
+    "seq": 12328,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T04:01:33.543Z",
+    "by": "runner",
+    "command": {
+      "event": "rebased",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "moved"
+    },
+    "seq": 12329,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T04:01:36.325Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 0.54
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0.54
+      }
+    },
+    "seq": 12330,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T04:01:38.692Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "moved"
+    },
+    "seq": 12331,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T04:34:04.352Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "phase-started"
+    },
+    "seq": 12332,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T04:34:06.761Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "moved"
+    },
+    "seq": 12333,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T04:34:06.794Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 6.73
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.73
+      }
+    },
+    "seq": 12334,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T04:40:52.016Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.73
+      },
+      "finished": "1",
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "phase-ended",
+      "next": "2"
+    },
+    "seq": 12335,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T04:40:54.175Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "moved"
+    },
+    "seq": 12336,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T04:43:19.248Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "phase-started"
+    },
+    "seq": 12337,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T04:43:22.122Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.36
+      },
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 5.31,
+          "sonnet/session": 0.05
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.36
+      }
+    },
+    "seq": 12338,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T04:43:22.189Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2027-01-01T04:43:22.130Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "high",
+            "n": 1,
+            "recommendation": "(a). The page says that the *should* is what such a question asks about, so a reply without it answers another question, and a learner who answers *At night* is heard to claim a walk.",
+            "text": "**Whether a *should* carries into a short reply.** After `yel zazozon vowurol thobathel.` (*Should Azozon walk, for my health?*), the reply `hanurul.` now says that he does walk at night, and `vul.` that he doesn't walk: claims nobody made. This is the story's decision 4. It touches *sakes, gratitude and oughts* (`purpose.md#sakes-gratitude-and-oughts`).\n   - (a) Yes, when the question asks about it: `hanurul.` is *he should walk at night*, and `vul.` is *he shouldn't*.\n   - (b) No, as today: the reply drops the *should* with the other `/th/` words, and says that he walks at night.\n\n   **Class:** blocking, Language goals.\n   **Recommendation (high):** (a). The page says that the *should* is what such a question asks about, so a reply without it answers another question, and a learner who answers *At night* is heard to claim a walk."
+          },
+          {
+            "confidence": "medium",
+            "n": 2,
+            "recommendation": "(a). The reply takes up the words of the question, and *I* and *you* in it already keep the people they pointed to (`fill-ask-jobs.md#short-replies`). That sentence speaks of person words and not of a sake with no holder said, so (b) is still defensible.",
+            "text": "**Whose sake a carried *should* serves.** It matters only if the *should* carries. `thobathel` with no `/b/` beside it is for the health of whoever says it. This is the story's decision 6.\n   - (a) The asker's, as in the question: `vul.` is *he shouldn't, for your health*.\n   - (b) The replier's, as a new `thobathel` would have it: `vul.` is *he shouldn't, for my health*.\n\n   **Class:** blocking, Language goals.\n   **Recommendation (medium):** (a). The reply takes up the words of the question, and *I* and *you* in it already keep the people they pointed to (`fill-ask-jobs.md#short-replies`). That sentence speaks of person words and not of a sake with no holder said, so (b) is still defensible."
+          },
+          {
+            "confidence": "high",
+            "n": 3,
+            "recommendation": "(a). `clause.md#extra-nouns` has the `bl-` word come right after its host, and `blarm gohevem` already says the same, so a learner loses no meaning and keeps one rule for `bl-` words.",
+            "text": "**Whether `glohevem` goes before a `bl-` stand-in.** The page and D-89 of `design-decisions.md` let `glohevem` stand right before any `-rm` stand-in, but the parser refuses `zazozon vowurol hewem glohevem blarm zalazun vehohel.`, since no `bl-` noun takes a `gl-` word before it. An agent settled that rule, so it is no answer of yours to D-89. This is a line of the story's decision 1.\n   - (a) The page and D-89 except a `bl-` stand-in, and the learner says `hewem blarm gohevem`, which parses.\n   - (b) The parser takes `hewem glohevem blarm` too, and the rule on `bl-` nouns gets this one exception.\n\n   **Class:** blocking, Contradiction.\n   **Recommendation (high):** (a). `clause.md#extra-nouns` has the `bl-` word come right after its host, and `blarm gohevem` already says the same, so a learner loses no meaning and keeps one rule for `bl-` words."
+          }
+        ],
+        "phase": "2"
+      },
+      "subject": {
+        "id": "rulings-replies-and-stand-ins",
+        "kind": "story"
+      }
+    },
+    "seq": 12339,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:08:39.092Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "phase-started"
+    },
+    "seq": 12340,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:08:41.024Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 7.69
+      },
+      "finished": "2",
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 7.69
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 7.69
+      }
+    },
+    "seq": 12341,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:08:41.250Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "finishing"
+    },
+    "seq": 12342,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:08:41.296Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T05:08:41.279Z",
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "step-begun",
+      "main": "593c96fdf185b6972d3ab30c6983cf68ec73086b",
+      "step": "retro",
+      "tip": "349bee392576a289175ce3b4ff72a966828737c7"
+    },
+    "seq": 12343,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:15:15.203Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 2.67
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 2.67
+      }
+    },
+    "seq": 12344,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:15:15.244Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T05:15:15.226Z",
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "step-begun",
+      "main": "593c96fdf185b6972d3ab30c6983cf68ec73086b",
+      "step": "rebase",
+      "tip": "59b4381910755af658123ed1346b8b2f64a7669d"
+    },
+    "seq": 12345,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:15:15.389Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T05:15:15.371Z",
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "step-begun",
+      "main": "593c96fdf185b6972d3ab30c6983cf68ec73086b",
+      "step": "merge",
+      "tip": "01ad506ca3bd4876540e4757f6cd0ab07b8b59a9"
+    },
+    "seq": 12346,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:15:15.721Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T05:15:15.692Z",
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "step-begun",
+      "main": "512e266c4dcb95d5eb7d67b08792ec17a645c041",
+      "step": "fold",
+      "tip": "01ad506ca3bd4876540e4757f6cd0ab07b8b59a9"
+    },
+    "seq": 12347,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:15:16.660Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T05:15:16.640Z",
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "step-begun",
+      "main": "512e266c4dcb95d5eb7d67b08792ec17a645c041",
+      "step": "cleanup",
+      "tip": "01ad506ca3bd4876540e4757f6cd0ab07b8b59a9"
+    },
+    "seq": 12348,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:15:17.121Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 14,
+        "files_changed": 64,
+        "lines": {
+          "backlog": {
+            "added": 189,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 265,
+            "moved": 0,
+            "removed": 105
+          },
+          "data": {
+            "added": 13,
+            "moved": 0,
+            "removed": 10
+          },
+          "generated": {
+            "added": 21,
+            "moved": 0,
+            "removed": 18
+          },
+          "grammar": {
+            "added": 49,
+            "moved": 0,
+            "removed": 25
+          },
+          "meta": {
+            "added": 7,
+            "moved": 0,
+            "removed": 4
+          },
+          "other": {
+            "added": 7,
+            "moved": 0,
+            "removed": 7
+          },
+          "test": {
+            "added": 101,
+            "moved": 0,
+            "removed": 29
+          }
+        },
+        "lines_added": 652,
+        "lines_modified": 174,
+        "lines_removed": 198
+      },
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12349,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
   }
 ]
