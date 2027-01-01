@@ -1,13 +1,167 @@
 {
   "created": "2026-12-29T21:34:53.906Z",
   "life": {
-    "status": "todo"
+    "changes": {
+      "commits": 10,
+      "files_changed": 46,
+      "lines": {
+        "backlog": {
+          "added": 899,
+          "moved": 5,
+          "removed": 1050
+        },
+        "code": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 1,
+          "moved": 0,
+          "removed": 1
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 900,
+      "lines_modified": 7,
+      "lines_removed": 1051
+    },
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 11.33
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "place": "optimizing",
+    "refill": {
+      "at": "2027-01-01",
+      "auto": 1,
+      "written": 5
+    },
+    "sessions": [
+      "aa2d19553f6c6d778"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/session": 11.33
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 11.33
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/session": 0.95
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "audit",
+        "usd": 0.95
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/session": 2.22
+        },
+        "exit": 0,
+        "id": "runner-3",
+        "shared": true,
+        "step": "retro",
+        "usd": 2.22
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 17
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2027-01-01T01:11:20.524Z"
   },
   "priority": {
     "at": "2026-12-29T21:34:53.906Z",
     "by": "ui",
     "value": 15
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2027-01-01T01:15:14.486Z",
+      "by": "agent",
+      "from": null,
+      "phase": "1",
+      "reason": "map forecast: four scouts side by side in their own contexts, then one synthesizer cluster in the owner's",
+      "to": 1
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
