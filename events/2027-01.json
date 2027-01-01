@@ -4134,5 +4134,392 @@
       "id": "backlog-only-scoped-check",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-01T06:02:27.471Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-only-scoped-check",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12380,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:02:31.207Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:02:31.183Z",
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "taken-up"
+    },
+    "seq": 12381,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:02:35.581Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12382,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:02:35.629Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "run-started"
+    },
+    "seq": 12383,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:02:38.701Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "moved"
+    },
+    "seq": 12384,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:07:58.649Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "phase-started"
+    },
+    "seq": 12385,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:08:03.102Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 8.38
+      },
+      "finished": "2",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 8.19,
+          "sonnet/session": 0.19
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 8.38
+      }
+    },
+    "seq": 12386,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:08:03.361Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "finishing"
+    },
+    "seq": 12387,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:08:03.413Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:08:03.388Z",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "step-begun",
+      "main": "45cf68cac4fc6b70da577cfbbbf1d0b525bb4286",
+      "step": "retro",
+      "tip": "56c58c434a7a330d2851fbdf7807b84172421ce9"
+    },
+    "seq": 12388,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:16:14.802Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/session": 2.63
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.63
+      }
+    },
+    "seq": 12389,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:16:14.844Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:16:14.827Z",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "step-begun",
+      "main": "45cf68cac4fc6b70da577cfbbbf1d0b525bb4286",
+      "step": "rebase",
+      "tip": "a2449eb6f402666acef7bc4ba92d8f9b3672df21"
+    },
+    "seq": 12390,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:16:14.977Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:16:14.960Z",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "step-begun",
+      "main": "45cf68cac4fc6b70da577cfbbbf1d0b525bb4286",
+      "step": "rebase",
+      "tip": "0f8f0a426ef1e30978a829ea31e2a477f7a82cd6"
+    },
+    "seq": 12391,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:16:18.057Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:16:18.038Z",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "step-begun",
+      "main": "45cf68cac4fc6b70da577cfbbbf1d0b525bb4286",
+      "step": "verify",
+      "tip": "251ebcc1ced39cc28b85651ae92e9d3a88a1b582"
+    },
+    "seq": 12392,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:17:20.315Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 12393,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:17:20.441Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:17:20.412Z",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "step-begun",
+      "main": "45cf68cac4fc6b70da577cfbbbf1d0b525bb4286",
+      "step": "merge",
+      "tip": "251ebcc1ced39cc28b85651ae92e9d3a88a1b582"
+    },
+    "seq": 12394,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:17:20.918Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:17:20.894Z",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "step-begun",
+      "main": "c9953df19fb10c7daef3e8c77a60491bde2e0786",
+      "step": "fold",
+      "tip": "251ebcc1ced39cc28b85651ae92e9d3a88a1b582"
+    },
+    "seq": 12395,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:17:21.852Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:17:21.818Z",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "step-begun",
+      "main": "c9953df19fb10c7daef3e8c77a60491bde2e0786",
+      "step": "cleanup",
+      "tip": "251ebcc1ced39cc28b85651ae92e9d3a88a1b582"
+    },
+    "seq": 12396,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:17:22.721Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 29,
+        "files_changed": 53,
+        "lines": {
+          "backlog": {
+            "added": 192,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 312,
+            "moved": 0,
+            "removed": 97
+          },
+          "data": {
+            "added": 12,
+            "moved": 0,
+            "removed": 7
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 42,
+            "moved": 0,
+            "removed": 22
+          },
+          "meta": {
+            "added": 10,
+            "moved": 0,
+            "removed": 10
+          },
+          "other": {
+            "added": 16,
+            "moved": 0,
+            "removed": 6
+          },
+          "test": {
+            "added": 87,
+            "moved": 0,
+            "removed": 16
+          }
+        },
+        "lines_added": 671,
+        "lines_modified": 150,
+        "lines_removed": 158
+      },
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12397,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
   }
 ]
