@@ -302,3 +302,5 @@ The doctor taught medicine.	medicine	sense:medical	the field, beside the pill
 My younger sister paints.	younger sister	link:say-people-places.md#kin-words	younger, not small
 The bank next door is open.	next door	link:say-people-places.md#leftover-senses	beside my house, not the linker *next*
 I bet the bus is late.	I bet	link:say-reasons.md#stance-adverbs	a strong hunch, not MAY
+The old bridge is open.	old	not:say-people-places.md#leftover-senses	*old* alone is age, not *former*
+The well behind the barn is dry.	well	has:grammar	the water well has its row too

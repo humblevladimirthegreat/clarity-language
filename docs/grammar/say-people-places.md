@@ -834,8 +834,9 @@ Some English words have a second or third sense that a published root already ha
 | *look for* / *search for* | `zazozon degewol venenom.` | searches for the key |
 | *leave* (a thing behind) | `zazozon vudurul huan blovewel.` | leaves without the phone |
 | *well* (skillfully) | `zazozon vozuyel halobam.` | sings with expertise |
+| *well* (for water) | `zowulalohohul` | a hole dug down to water |
 | *next door* | `zawahal em blohahal om bluwen` | a shop beside my house |
-| *old* / *former* (*Alazun's old boss*) | `zazozon huvum gegobom blalazun.` | is no longer Alazun's boss |
+| *former* / *old boss* / *old job* (no longer so) | `zazozon huvum gegobom blalazun.` | is no longer Alazun's boss |
 | *work* (have a job) | `zazozon varalomuyal.` | is in paid production |
 | *work* (put in effort) | `zazozon vuzubam.` | makes an effort |
 | *work* (a device: it functions) | `zovewel gelahum gul.` | is not broken down |
@@ -871,7 +872,7 @@ Some English words have a second or third sense that a published root already ha
 >
 > "Azozon has a dog."
 
-*Old* in *Alazun's old boss* isn't about age. It says the tie is over, so the sentence takes `huvum` *no longer*.
+*Former* isn't about age, and neither is *old* in *my old boss*. It says the tie is over, so the sentence takes `huvum` *no longer*.
 
 *Live* in a place is the root for *house* as a verb, in its abstract sense, *home*. Put the place after a hook such as `al` *in* or `em` *near*:
 

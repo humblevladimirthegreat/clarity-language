@@ -580,7 +580,7 @@ adozalowula,adoza,concrete,owula,pond,,duck specifying water is the pond; a pond
 unobalowula,unoba,concrete,owula,puddle,,boot specifying water is the puddle; a puddle is the shallow water you splash through in boots,
 obuvulowula,obuvu,concrete,owula,waterfall,,pour specifying water is the waterfall; a waterfall is water pouring down over a drop,
 adahalowula,adaha,concrete,owula,oasis,,desert specifying water is the oasis; an oasis is the spot of water in a desert,
-owulalohohu,owula,concrete,ohohu,well,,water specifying hole is the well; a well is the hole dug down to reach water,
+owulalohohu,owula,concrete,ohohu,water-well,,water specifying hole is the water well; a well is the hole dug down to reach water,
 amahulohohu,amahu,concrete,ohohu,cave,,mountain specifying hole is the cave; a cave is a hollow deep in a mountain,
 oraholohohu,oraho,concrete,ohohu,tunnel,,road specifying hole is the tunnel; a tunnel is the hole a road runs through,
 ahulamahu,ahu,concrete,amahu,cliff,,wall specifying mountain is the cliff; a cliff is a mountain side as steep as a wall,
