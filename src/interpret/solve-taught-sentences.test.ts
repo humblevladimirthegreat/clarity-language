@@ -211,3 +211,12 @@ describe("solve: someone who does it (role-parts.md#reach, *one act is enough fo
     await answers([ab("zalazun vowurol vul.")], { [ab("zalazun gwuzowurol.")]: "unknown" });
   });
 });
+
+describe("what a tag's share is (tag-pronouns.md#naming-with-a-tag)", () => {
+  it("is what A did, and not A", async () => {
+    const said = [ab("zazozon zwal dalazun vayebel. zahelan dwam vayebel.")];
+    await answers(said, { [ab("zahelan dazozon vayebel.")]: "unknown" });
+    await answers([ab("zazozon zwal dalazun vayebel. zahelan dwar vayebel.")], { [ab("zahelan dazozon vayebel.")]: "yes" });
+    await answers([ab("zazozon zwal dalazun vayebel. zwam guzemel.")], { [ab("zazozon guzemel.")]: "unknown" });
+  });
+});

@@ -265,6 +265,8 @@ export class Translator {
   readonly bounded = new Set<string>();
   /** Each `corrected(T)` a *no* writes, by its term: T as it was asked, and `by` the reading that says what holds instead. */
   readonly corrected: Translation["corrected"] = new Map();
+  /** {@link Translation.results}. */
+  readonly results = new Set<ReadingId>();
   /** The pairs a hinge over two sets is built for, by the arguments of its slots, `Id,M,N`: one `pair(Id, M, N)` fact each (row 22). */
   readonly pairs = new Map<string, HingePair>();
   /** R4d decision O-1: each plain claim's term (row 1, no frame, no list), by reading, for *therefore*'s `cause`. */
@@ -472,7 +474,7 @@ export class Translator {
         // With no event in the log it is the pronoun's own constant, below.
         const part = eventPart(t);
         if (part) {
-          const text = `${part.share ? "part" : "filled"}(${[str(part.event.id), memberText("form.roleLetter", part.part as Pos), ...(part.reach ? [memberText("form.vowelSeries", part.reach)] : [])].join(",")})`;
+          const text = `${part.share ? "part" : "filled"}(${[str(part.event.id), memberText("form.roleLetter", part.part as Pos), ...(part.reach ? [memberText("form.vowelSeries", part.reach)] : []), ...(part.tag ? [str(memberText("form.vowelSeries", part.tag))] : [])].join(",")})`;
           noteFiller(this, text, t, part);
           return text;
         }
@@ -1489,5 +1491,5 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
     dropped.restore();
     restore();
   }
-  return { program, readings: t.readings, terms: t.terms, asked: t.asked, apart: t.apart, corrected: t.corrected, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, marks: t.marks, oneOf: t.oneOf, individuals: t.individuals, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
+  return { program, readings: t.readings, terms: t.terms, asked: t.asked, apart: t.apart, corrected: t.corrected, results: t.results, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, marks: t.marks, oneOf: t.oneOf, individuals: t.individuals, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
 }

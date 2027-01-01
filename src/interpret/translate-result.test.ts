@@ -29,6 +29,23 @@ describe(ab("translate: row 79, the result hinge `hahom` (more-hinges.md#result-
     assert.equal(await ask([ab("zazozon welazem hadurom vowurol hahom blarl zalazun veruvol.")], ab("zalazun veruvol.")), "yes");
   });
 
+  it("the degree word says how the event led there, so the event led there without it, and only where its own sentence says so", async () => {
+    const tired = ab("zazozon welazem gadamul hahom blarl zalazun veruvol.");
+    for (const right of [tired, ab("zazozon gadamul hahom blarl zalazun veruvol.")]) assert.equal(await ask([tired], right), "yes", right);
+    // That he is very tired is said apart from what his being tired led to.
+    assert.equal(await ask([ab("zazozon welazem gadamul. zazozon gadamul hahom blarl zalazun veruvol.")], tired), "unknown");
+    assert.equal(await ask([ab("zazozon gadamul hahom blarl zalazun veruvol.")], tired), "unknown");
+  });
+
+  it("the event led there, however it went", async () => {
+    for (const said of [ab("zazozon vowurol welazem hadurom hahom blarl zalazun veruvol."), ab("zazozon welazem hadurom vowurol hahom blarl zalazun veruvol.")]) {
+      for (const right of [ab("zazozon vowurol hahom blarl zalazun veruvol."), ab("zazozon hadurom vowurol hahom blarl zalazun veruvol."), said]) assert.equal(await ask([said], right), "yes", right);
+    }
+    assert.equal(await ask([ab("zazozon vowurol hahom blarl zalazun veruvol.")], ab("zazozon hadurom vowurol hahom blarl zalazun veruvol.")), "unknown");
+    // *Because* names the reason as it was given: the haste may be the whole of it.
+    assert.equal(await ask([ab("zalazun veruvol thahum blarl zazozon hadurom vowurol.")], ab("zalazun veruvol thahum blarl zazozon vowurol.")), "unknown");
+  });
+
   it("a `bl-` noun names the result as its kind", () => {
     const t = translate(logOf(ab("zazozon welazem gadamul hahom blezuvel.")), { lexicon: tables });
     assert.deepEqual(t.left, []);

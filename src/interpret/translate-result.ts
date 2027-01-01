@@ -2,8 +2,9 @@
  * The hinges whose clause after `blarl` sits beside the event, each alone in the clause. Row 79
  * (more-hinges.md#result-hinge): the result hinge `hahom`, *so … that*. The result really happened: the event, the
  * result (the clause after `blarl`, or a `bl-` noun as its kind, as row 21 writes a condition) and the link
- * `cause(Event, Result)` are all claimed, row 10's terms with the event as the cause. A degree word on the event says
- * only that it led there by being *so much*, so it adds nothing to the link. Row 90 (dependents.md#so-that): `thovam`,
+ * `cause(Event, Result)` are all claimed, row 10's terms with the event as the cause. What else the sentence says of an
+ * event, a degree word too, only says how it led there ("it did so by being *so much*"), so the link answers a question
+ * that leaves it out (`Sides`, solve-questions.ts), and one that has it only when this sentence says it. Row 90 (dependents.md#so-that): `thovam`,
  * *so that*, your own aim for the event; the event and the marker `aim(Event, Outcome)` are claimed, and "it does not
  * claim the outcome happened"; after `blurl`, *so that … not*, the marker holds `neg(Outcome)`. Row 91 (dependents.md#hinges): `hezem`, *whereas*, "two facts side by side, no
  * expectation": both are claimed, with no marker. The hinge beside any other frame, a denial, an *or* list, a `bl-`
@@ -53,7 +54,10 @@ export function soResult(tr: Translator, reading: Reading, frames: Frames, heads
   tr.rule(ctx, h.text, []);
   if (side !== "aim") tr.rule(ctx, resultText, []);
   if (side !== "aim" && result) secondClause(tr, result, resultText, ctx);
-  if (side === "result") tr.rule(ctx, `cause(${h.text},${resultText})`, []);
+  if (side === "result") {
+    tr.results.add(reading.id);
+    tr.rule(ctx, `cause(${h.text},${resultText})`, []);
+  }
   if (side === "aim") tr.rule(ctx, `aim(${h.text},${heldOff(frame) ? `neg(${resultText})` : resultText})`, []);
   return true;
 }

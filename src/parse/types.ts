@@ -669,7 +669,7 @@ export type AnaphorBind = {
   /** The word that points back. */
   pronoun: LexWord;
   kind: AnaphorKind;
-  /** Role compound or role pointer part (roles.md#role-compounds). */
+  /** Role compound or role pointer part (roles.md#role-compounds), or the part a tag's share names (tag-pronouns.md#naming-with-a-tag). */
   part?: RolePart | undefined;
   /** Role pointer: which event it reads (pronouns.md#role-pointers). */
   pointerVowel?: PointerVowel;

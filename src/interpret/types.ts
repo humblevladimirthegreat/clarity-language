@@ -225,12 +225,13 @@ export type Term =
       /** Of a tag pair on `-r` or `-n` (`zwaor`, tag-pronouns.md#tag-pairs), the term of each tag it names, in its vowels' order. */
       antecedents?: Term[];
       /**
-       * A share, a role pointer on `-m` (pronouns.md#share): the participant's part in the event, a term of its own and
+       * A share, a role pointer or a tag on `-m` (pronouns.md#share, tag-pronouns.md#naming-with-a-tag): the participant's part in the event, a term of its own and
        * never the participant, so a share has no `antecedent`. `of` is the term read from the word the resolver's bind
        * names, the one whose part it is, and `event` the reading whose claim holds that word, absent when the word is
-       * outside the readings of this parse (an aside's share of a word outside it). `values.part` says which part.
+       * outside the readings of this parse (an aside's share of a word outside it). `values.part` says which part, and
+       * `alone` that others filled it too, whose shares are their own (`dwam` after *A and O walk*).
        */
-      share?: { of: Term; event?: Reading };
+      share?: { of: Term; event?: Reading; alone?: true };
       /**
        * The event of a role pointer that names a part of it (`values.names` `part`: pronouns.md#whoever-it-was,
        * role-parts.md#content-of-the-event): the reading whose claim holds the bound word, found as a share's is. The

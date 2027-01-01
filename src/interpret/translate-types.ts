@@ -199,6 +199,8 @@ export type Translation = {
    * and `by`, the reading that says what holds. It rules out T itself, and nothing narrower.
    */
   corrected: Map<string, TermSource & { by: ReadingId }>;
+  /** Row 79: each reading whose `cause(E, R)` is a result hinge's (`hahom`), a link of the two events themselves. */
+  results: ReadonlySet<ReadingId>;
   /** `c(Id)` (a hinge's condition), `o(Id)` (its outcome), `i(Id, K)` (an item of a whole-list denial) and their claims. */
   slots: Map<string, TermSource>;
   /** Readings the program left out, each with why, and each part missing from a reading that is in it (`dropped`). */

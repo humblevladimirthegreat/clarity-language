@@ -57,7 +57,7 @@ export function pronoun(word: LexWord, here: Here): Term {
   if (at && bound?.kind === "thing" && at.pos === ROLE.joiner) here.ctx.terms.set(at, bound);
   // A share names the participant's part in the event, "not the participant" (pronouns.md#share): the term the bind
   // names is whose part it is, never the share's antecedent. Its event is found once every reading is read (`shareEvents`).
-  const share = bind?.kind === "pointer" && word.ending === ENDING.abstract && bound ? { of: bound } : undefined;
+  const share = (bind?.kind === "pointer" || bind?.kind === "tag") && word.ending === ENDING.abstract && bound ? { of: bound } : undefined;
   const isNew = bind?.kind === "pointer" && word.ending === ENDING.concrete && word.pos !== ROLE.verb;
   const antecedent = share ? undefined : isNew && bound ? newOne(bound, word) : bound;
   // A tag pair recalls two at once (tag-pronouns.md#tag-pairs), and keeps the term of each.
@@ -97,7 +97,7 @@ export function pronoun(word: LexWord, here: Here): Term {
         ? { root: stemOf(word) }
         : {};
   // A tag pronoun's vowels are the tags it names (tag-pronouns.md#naming-with-a-tag; two stacked, #tag-pairs).
-  const tag: Record<string, string> = family.kind === "tag" ? { tag: vowelOfParts(family.vowels) } : {};
+  const tag: Record<string, string> = family.kind === "tag" ? { tag: vowelOfParts(family.vowels), ...(share && bind?.part ? { part: bind.part } : {}) } : {};
   // A resume of a degree word is that degree again, by its job (`resumedDegree`: `delazer` after `welazem`).
   const resumed = resumedDegree(word, here.ctx);
   const degree: Record<string, string> = resumed ? { degree: resumed } : {};
@@ -144,6 +144,9 @@ function termWords(term: Term | undefined): LexWord[] {
   return term.kind === "list" ? term.parts.flatMap((part) => (part.join ? [part.join] : [])) : [term.word];
 }
 
+/** Whether one tag word names someone the other doesn't: `zwaor` *A and O* beside `dwam` *A's part*. */
+const namesMore = (word: LexWord, than: LexWord): boolean => word.family.kind === "tag" && than.family.kind === "tag" && word.family.vowels.length > than.family.vowels.length;
+
 /**
  * Each share's event (pronouns.md#share: "the participant's *part* in the event"): the reading whose claim holds the
  * word the share's bind names, as its verb (an unsaid part, pronouns.md#whoever-it-was), in a role, or as a detail
@@ -152,18 +155,21 @@ function termWords(term: Term | undefined): LexWord[] {
  * that is no share gets the turn its bind names (role-parts.md#content-of-the-event: `y` *the turn that said it*): its
  * antecedent becomes a `clause` term holding the sentence reading that holds the turn's head word (its act word, verb or
  * first word), never the reading the pointer sits in, which is its `event` instead (`dwuyor` *this very turn*). An event
- * that `logged` knows as a reading of a log is that reading. Run once every reading is read, over all of them
- * (`allReadings`).
+ * that `logged` knows as a reading of a log is that reading. A tag's share (`dwam`, tag-pronouns.md#naming-with-a-tag)
+ * may be bound to one word of a list, or to a pair of tags (`zwaor`): there its part is its own, apart from the others'
+ * (`alone`). Run once every reading is read, over all of them (`allReadings`).
  */
 export function shareEvents(shares: readonly Term[], readings: readonly Reading[], logged?: (id: ReadingId) => Reading | undefined): void {
   if (!shares.length) return;
   const home = new Map<LexWord, Reading>();
   const turnOf = new Map<LexWord, Reading>();
+  const listed = new Map<LexWord, Reading>();
   const sentence = new Map(readings.map((reading) => [reading.id, reading]));
   for (const reading of readings) {
     const claim = reading.claim;
     const words = [claim.verb, ...Object.values(claim.roles)].flatMap(termWords).concat(claim.details.flatMap((d) => d.words));
     for (const word of words) if (!home.has(word)) home.set(word, reading);
+    for (const term of Object.values(claim.roles)) if (term.kind === "list") for (const word of term.members.flatMap(termWords)) if (!listed.has(word)) listed.set(word, reading);
     const top = sentence.get(reading.id.split("/")[0]!) ?? reading;
     for (const word of words.concat(reading.frames.flatMap((f) => f.words), reading.links.flatMap((l) => l.words))) {
       if (!turnOf.has(word)) turnOf.set(word, top);
@@ -173,7 +179,8 @@ export function shareEvents(shares: readonly Term[], readings: readonly Reading[
     const at = term.kind === "pronoun" ? term.bind?.antecedent : undefined;
     if (term.kind !== "pronoun" || !at) continue;
     if (term.share || term.bind?.part !== ROLE.act) {
-      const event = home.get(at);
+      const event = home.get(at) ?? (term.bind?.kind === "tag" ? listed.get(at) : undefined);
+      if (term.share && term.bind?.kind === "tag" && (!home.has(at) || namesMore(at, term.word))) term.share.alone = true;
       if (term.bind?.kind === "role" && !termWords(event?.claim.verb).includes(at)) continue;
       if (event) (term.share ?? term).event = logged?.(event.id) ?? event;
       continue;

@@ -35,6 +35,20 @@ export function sourcesOf(model: Model, translation: Sources, held: string, term
   return [first, ...first.also.filter(({ reading }) => by.has(reading))];
 }
 
+/**
+ * What the readings that state a held link (`cause(E, R)`) say of one of its sides: a term leaves out how strongly it is
+ * so, so *very tired* and *tired* are one term, and only the sentence with the link says which of them the link is of.
+ */
+export function sideSources(model: Model, translation: Sources, held: string, term: string): TermSource[] {
+  const first = translation.terms.get(term);
+  if (!first?.also) return first ? [first] : [];
+  const all = [first, ...first.also];
+  const by = [...statedBy(model, translation, held)];
+  const own = all.filter(({ reading }) => by.some((id) => reading === id || reading.startsWith(`${id}/`)));
+  // A side from another sentence (*therefore*'s, a stand-in's before a period) is as any sentence that states it says.
+  return own.length ? own : all;
+}
+
 /** Whether a mark concerns what an atom says: a person with their people (`with(R, P)`) and the people called (`addressed(R, P)`) only an atom about them, so of two joined claims the other asks nothing of it; any other mark every atom. */
 const concerns = (mark: string, atom: string): boolean => {
   const person = /^(?:with|addressed)\(\w+,(.*)\)$/.exec(mark)?.[1];

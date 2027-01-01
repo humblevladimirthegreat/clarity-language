@@ -255,6 +255,10 @@ describe("translate: a prescription on a clause (row 77, ought-for-a-sake.md#pre
     assert.equal(await ask(texts, ab("zazozon vowurol.")), "unknown");
   });
 
+  it("a sake met with nobody named is nobody else's (for-a-sake.md#whose-stake)", async () => {
+    assert.equal(await ask([ab("zewal gawethal.")], ab("zewal gawethal blazozon.")), "unknown");
+  });
+
   it("beside MAY, or with no claim, stays left, as does a *should* that is denied itself", () => {
     for (const text of [ab("zazozon thomam vezuyol thawethem."), ab("thawethem."), ab("zazozon thawethem vowurol vur.")]) {
       assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);

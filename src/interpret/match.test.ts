@@ -37,6 +37,23 @@ describe("match", () => {
     }
   });
 
+  it("tag-pronouns.md#naming-with-a-tag: a tag's share is A's part in the event, as the pointer's is, and never A", () => {
+    const last = (text: string): Claim => readText(text, tables).at(-1)!.claim;
+    const punch = ab("zazozon zwal dalazun vabuvul.");
+    const share = last(ab(`${punch} zahelan dwam vayebel.`));
+    for (const same of [ab(`${punch} zahelan dwam vayebel.`), ab(`${punch} zahelan dwuzem vayebel.`)]) assert.ok(match(share, last(same)), same);
+    for (const other of [ab(`${punch} zahelan dwar vayebel.`), ab(`${punch} zahelan dazozon vayebel.`), ab(`${punch} zahelan dwudem vayebel.`)]) {
+      assert.equal(match(share, last(other)), undefined, other);
+      assert.equal(match(last(other), share), undefined, other);
+    }
+    // Where a dog and a cat walk, A's part is one of two, and the pair's is both (tag-pronouns.md#tag-pairs).
+    const walk = ab("zodozel zwal zogozel zwol zam vowurol.");
+    const [one, both] = [last(ab(`${walk} zazozon dwam vayebel.`)), last(ab(`${walk} zazozon dwaom vayebel.`))];
+    assert.ok(match(one, one) && match(both, both));
+    assert.equal(match(one, both), undefined);
+    assert.equal(match(both, one), undefined);
+  });
+
   it("pronouns.md#whoever-it-was, role-parts.md#content-of-the-event: a pointer to a part of an event fits the same part of the same event, and neither the event nor the person", () => {
     const last = (text: string): Claim => readText(text, tables).at(-1)!.claim;
     const seen = last(ab("dugedel vayebel. zwuzur veruvol."));
