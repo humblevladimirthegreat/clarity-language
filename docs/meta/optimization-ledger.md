@@ -1015,6 +1015,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1318,6 +1319,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1604,6 +1606,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -1903,6 +1906,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2185,6 +2189,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-050 End npm test's failure footer with a count
 
@@ -2559,6 +2564,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -2893,6 +2899,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3184,6 +3191,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: helped, P1 timed single tests with `npm test -- --times` (calls 58 and 60 among others), and neither phase piped a spec reporter through `npm test`; P2 calls 28 and 34 ran test files under `node` or `tsx` and grepped their times
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3452,6 +3460,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: helped, P2 timed old against new with `test-times -- --compare` (calls 15, 22 and 29), with no old copy made by hand and none left in the tree
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -4022,6 +4031,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4284,6 +4294,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4545,6 +4556,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4807,6 +4819,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -5067,6 +5080,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-092 verify --changed fails on a clean tree
 
@@ -5352,6 +5366,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5645,6 +5660,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -5880,6 +5896,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-115 Compute a leaf fork's engine record when the leaves are forked
 
@@ -6306,6 +6323,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -6531,6 +6549,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -6901,6 +6920,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -7120,6 +7140,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -7582,6 +7603,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -7926,6 +7948,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -8201,6 +8224,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -8494,6 +8518,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -8681,6 +8706,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, C1 added no file, and its two scoped checks (calls 23 and 53) were of a scratch edit meant to fail on a test; no `--lints` run
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, the owners ran the lints by name before their scoped checks, and no scoped check failed on a lint; the one `--changed --lints` (P2 call 55, 6 s) was on a backlog-only commit
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -8755,7 +8781,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that see a test file over its budget in a full run: whether they run `test-times -- --alone` before they tune it or add a row to `test-cost-allow.tsv`, and whether they stop when it is within budget
 - **Harm:** a file that is slow on a quiet machine too, left with no fix and no row because one timing cleared it
 - **Probe:** `phase-owner: bash /test-cost-allow\.tsv|test-times .*--alone/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
@@ -8930,6 +8956,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, `hygiene -- --check test-cost` had already given each file's seconds alone; the one `--alone` run (P2 call 22) was of `scripts/plan.test.ts`, not a file of the story
+  - site-data-one-process 2027-01-01: helped, the owner ran `test-times -- --alone` on `site-data.test.ts` (call 20: 15.9 s against 5 s) before it added the row (call 30)
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -9130,6 +9157,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, both recordings (calls 21 and 22) passed, and the one full `verify` passed
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, trigger not met: the full `verify` that failed (P1 call 61) failed on a test no recording step had named
+  - site-data-one-process 2027-01-01: not exercised, trigger not met: the recording step (call 24) was followed by a full `verify` that passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -9316,6 +9344,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -9687,6 +9716,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -9888,6 +9918,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -10087,6 +10118,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -10240,6 +10272,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-182 Warn at a text fixture that no retie walks
 
@@ -10390,6 +10423,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -10540,6 +10574,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -10680,6 +10715,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -10691,7 +10727,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that time a slow test file alone: whether they tune it though its own timings show it cannot reach the budget, or add its row at once
 - **Harm:** a row added for a test file whose removable parts would have brought it within the budget
 - **Probe:** `phase-owner: bash /test-times .*--alone/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - prose-claims-trial 2026-12-24: not exercised, probe matched nothing
@@ -10819,6 +10855,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, the one file timed with `--alone` was neither tuned nor given a row
+  - site-data-one-process 2027-01-01: helped, `--alone` said to add a row when no removable part reaches the budget, and the owner added it with no tuning (call 30)
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -11117,6 +11154,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, trigger not met: no list of examples was sorted
   - claim-quotes-page-tables 2027-01-01: not exercised, the scratch scripts applied edits and broke two quotes on purpose; no long list was sorted
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, trigger not met: no list of examples was sorted; the probe matched other scratch scripts
+  - site-data-one-process 2027-01-01: not exercised, no list of examples was sorted; the matches are timing and comparison scripts
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -11248,6 +11286,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -11379,6 +11418,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -11710,6 +11750,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: harm, by its **Harm:** line: the warning came with call 16, which timed the row check twice, printed each exit code, and then only compared and read the saved output; the cost was only the warning's text, and the later checks (calls 21 and 22) were joined with `&&`
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -12011,6 +12052,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -12131,6 +12173,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -12266,6 +12309,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -12463,6 +12507,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -12623,6 +12668,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -12853,6 +12899,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -12984,6 +13031,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -13315,6 +13363,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -13413,6 +13462,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, trigger not met: the heap cap in `heap.sh` was the cap under test, and no process was tuned
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, trigger not met: the profiles were of slow tests, and no change was judged by a build
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
@@ -13507,6 +13557,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -13659,6 +13710,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, no build failed; the match is a grep of a passing build's log (call 31)
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -13745,6 +13797,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -13828,6 +13881,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -13964,6 +14018,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -14046,6 +14101,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, trigger not met: the whole builds (calls 31 and 32) were the full check and a test of what the next build skips, and no design was replaced
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -14194,6 +14250,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-264 Say in which order an action description's rules work
 
@@ -14264,6 +14321,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-265 Bound a stress run by the last run's pace
 
@@ -14334,6 +14392,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-266 Print one section of any page with outline --section
 
@@ -14404,6 +14463,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
 
@@ -14525,6 +14585,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, `TEST_SHARDS=1` was set only on runs of named files (calls 17, 30 and 32), and the warning rightly did not fire
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-272 Take a fixed fault's workaround out of the stories that cite it
 
@@ -14589,6 +14650,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-275 List the old words a forms retie leaves behind
 
@@ -14693,6 +14755,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-278 Try several planner goals at once, each with a time limit
 
@@ -14753,6 +14816,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-281 Count the claims not compared yet on one line of a check
 
@@ -14811,6 +14875,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-282 List the sentences with no claim without trying any
 
@@ -14869,6 +14934,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-283 Stamp the claims a reader's brief lists in one call
 
@@ -14956,6 +15022,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, nobody timed the claims; the match is page text that the edit script quotes (call 24)
 
 ### OPT-286 Name --unclaimed where grammar-rows --claims is described
 
@@ -15012,6 +15079,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-291 Name the stored-hashes test in the pinned-lines warning
 
@@ -15109,6 +15177,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-294 Warn when an exit line is added to a guarded log
 
@@ -15197,6 +15266,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-296 Warn to ask read-records about one test with --only
 
@@ -15244,6 +15314,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-297 Record what each build job reads as it runs
 
@@ -15289,6 +15360,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, no `build cache:` line named a job with no record; `docs:publish` ran in the `verify` and was skipped in the next build (call 32)
 
 ### OPT-299 Warn when code outside runner/ imports past its exports
 
@@ -15332,6 +15404,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-301 Warn to pass the claims before a brief's reader starts
 
@@ -15410,6 +15483,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-304 Try a brief's own claims before its reader, the whole runs in the background
 
@@ -15559,6 +15633,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-311 Check the read-by blocks before a full verify asks for the heavy slot
 
@@ -15587,6 +15662,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, `page-readers -- --write` found all 172 blocks up to date, and the full `verify` passed
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, trigger not met: no full `verify` failed on stale read-by blocks
+  - site-data-one-process 2027-01-01: not exercised, trigger not met: the one full `verify` passed
 
 ### OPT-312 Warn when the whole claims run while they still change
 
@@ -15635,6 +15711,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, `--tag-claims` changed 0 quotes, and no whole claims run followed
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-314 Name the truth check's import test in the interpret-tests warning
 
@@ -15680,6 +15757,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-316 Have the no-rejection-id test find its own sentence
 
@@ -15704,6 +15782,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-317 Say when a scoped check takes about as long as the full verify
 
@@ -15728,6 +15807,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, trigger not met: the last scoped check before the full `verify` (call 53) took under 2 minutes
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, trigger not met: the longest scoped check took 209 s and came after the full `verify`
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-318 Put the page sentences a cluster must quote in the handoff
 
@@ -15760,7 +15840,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that hand solver or reader items to leaves: how many unrelated items each brief holds, and whether leaves still stop with items open for a second wave
 - **Harm:** many small leaves that each read the same solver files, or that wait on each other for memory, so the wave costs more than fewer larger leaves would
 - **Probe:** `phase-owner: bash /unit-worktree -- add/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - optimization-refill-2026-12-29 2026-12-31: not exercised, the four leaves were scouts with no solver or reader items
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
@@ -15771,6 +15851,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, no leaves; the unit worktree held the old source for timing (call 33)
 
 ### OPT-320 Name the argument map's tests in the interpret-tests warning
 
@@ -15782,7 +15863,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** owners and workers that edit `src/interpret/` or `src/truth-check/`: whether they run the `src/argument/` tests before their first scoped check, and whether a full `verify` still fails on one
 - **Harm:** a longer test run that finds nothing, or a worker that takes a failure in `src/argument/` that is not its own for its fault
 - **Probe:** `worker: edit src/interpret/*.ts` or `phase-owner: edit src/interpret/*.ts`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, the `src/argument/` tests ran before the commit (call 23) because the story's Definition of Done names them, and none failed
@@ -15793,6 +15874,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-321 Say that claims nobody compared stop a scoped check too
 
@@ -15804,7 +15886,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners whose row check stops on claims or word groups to compare: whether they start the reader and stamp them before the next `verify`, and whether a scoped check still fails on such claims alone
 - **Harm:** a reader started on claims that still change, so that they go to a reader again
 - **Probe:** `phase-owner: bash /grammar-rows -- [^;|]*--check[^;|]*&&[^;|]*verify/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
@@ -15815,6 +15897,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-322 Warn against a type check in front of each probe
 
@@ -15826,7 +15909,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that get the `claims-typecheck` warning at a probe: whether their later probes run without the type check, and whether it still runs once before each cluster's commit
 - **Harm:** a type error that a commit or a verify meets because no type check ran before it, or a round lost to a wrong probe answer that a type check would have explained
 - **Probe:** `phase-owner: bash /typecheck[^;]*&& node scripts\/reading\.mjs probe/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
@@ -15837,6 +15920,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-323 A coverage test holds the English helper, with no recall baseline
 
@@ -15848,7 +15932,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** runs where `coverage.test.ts` fails: whether the fix is one example or cheat sheet row on the page that teaches the word, in one attempt
 - **Harm:** a word added to the helper's reference by hand, or an answer dropped from a checkpoint, to make the test pass
 - **Probe:** `bash /english-helper/` or `edit src/english-helper/**`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - optimization-refill-2026-12-29 2026-12-31: not exercised, `coverage.test.ts` did not fail; the matches are story text and S1's reads of the site's loaders
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
@@ -15859,6 +15943,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, `coverage.test.ts` did not fail; the matches name the `english-helper` loader
 
 ### OPT-324 Skip what the last refill's scouts ruled out
 
@@ -15879,6 +15964,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, no refill; the owner read its own story's evidence in `S1.md` (call 7)
 
 ### OPT-325 Warn against a shell function named as a git alias
 
@@ -15898,6 +15984,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-326 Run one trade of form-trades alone
 
@@ -15917,6 +16004,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-327 Say to record many tests at 8 jobs in the background
 
@@ -15936,6 +16024,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, at most 2 test files recorded at once
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, at most 5 test files recorded at once
+  - site-data-one-process 2027-01-01: not exercised, three test files recorded at once (call 24)
 
 ### OPT-328 Say when a sentence with no verdict takes a noise entry
 
@@ -15953,6 +16042,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, no row check stopped on a sentence with no verdict; the one failure was of a quote and a tag broken on purpose
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-329 Check the exceptions page before the next verify
 
@@ -15970,6 +16060,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-330 Probe the neighbouring questions before a change on a shared path
 
@@ -15987,6 +16078,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-331 Name the two literal lints when a test file is edited
 
@@ -16002,6 +16094,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - claim-quotes-page-tables 2027-01-01: helped, the warning came before call 21, which ran both lints ahead of `verify`; `lint:ageben-marks` gave 2 findings there, call 22 fixed them, and the one full `verify` passed (159 s)
   - hygiene-test-cost-plan-game 2027-01-01: helped, both phases ran the two lints before each `verify` that followed a test edit (P1 call 59; P2 calls 24, 47, 48 and 53), and no `verify` failed on either
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-332 Name the summary lint when a row's summary sentence is edited
 
@@ -16017,6 +16110,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
   - hygiene-test-cost-plan-game 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-333 Compare shard counts on one list, its results saved in the first run
 
@@ -16031,6 +16125,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another owner that ran more than one long test list at several shard counts
 - **Runs:**
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
+  - site-data-one-process 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-334 Name the passes file when the full check's list is edited
 
