@@ -4835,5 +4835,293 @@
       "id": "hygiene-split-grammar-types",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-01T06:40:28.125Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:40:28.105Z",
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "taken-up"
+    },
+    "seq": 12413,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:40:33.680Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12414,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:40:33.726Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "run-started"
+    },
+    "seq": 12415,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:40:35.697Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "moved"
+    },
+    "seq": 12416,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:55:33.114Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "phase-started"
+    },
+    "seq": 12417,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:55:35.678Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.08
+      },
+      "finished": "1",
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/session": 3.08
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.08
+      }
+    },
+    "seq": 12418,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:55:35.964Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "finishing"
+    },
+    "seq": 12419,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:55:36.022Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:55:35.997Z",
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "step-begun",
+      "main": "c9805d91585265c1cfc9e6ed623f6b1e19b8a7f1",
+      "step": "retro",
+      "tip": "992b259db48edb5d826dcf4914b38d604b73ff41"
+    },
+    "seq": 12420,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:55:36.092Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 12421,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:55:36.135Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:55:36.114Z",
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "step-begun",
+      "main": "c9805d91585265c1cfc9e6ed623f6b1e19b8a7f1",
+      "step": "rebase",
+      "tip": "992b259db48edb5d826dcf4914b38d604b73ff41"
+    },
+    "seq": 12422,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:55:36.334Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:55:36.312Z",
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "step-begun",
+      "main": "c9805d91585265c1cfc9e6ed623f6b1e19b8a7f1",
+      "step": "merge",
+      "tip": "e6d4608194a47fbcc23b9ebb111f4da023d41a9e"
+    },
+    "seq": 12423,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:55:36.541Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:55:36.516Z",
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "step-begun",
+      "main": "73c0b6d9b0dace3f869e0c7ccc880c13afb6f780",
+      "step": "fold",
+      "tip": "e6d4608194a47fbcc23b9ebb111f4da023d41a9e"
+    },
+    "seq": 12424,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:55:37.289Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:55:37.269Z",
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "step-begun",
+      "main": "73c0b6d9b0dace3f869e0c7ccc880c13afb6f780",
+      "step": "cleanup",
+      "tip": "e6d4608194a47fbcc23b9ebb111f4da023d41a9e"
+    },
+    "seq": 12425,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:55:37.769Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 22,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 144,
+            "moved": 0,
+            "removed": 55
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 372,
+            "moved": 0,
+            "removed": 11
+          },
+          "test": {
+            "added": 46,
+            "moved": 0,
+            "removed": 2
+          }
+        },
+        "lines_added": 562,
+        "lines_modified": 43,
+        "lines_removed": 68
+      },
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "done"
+    },
+    "seq": 12426,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
   }
 ]
