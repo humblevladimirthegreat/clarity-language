@@ -342,8 +342,13 @@ describe("parse — stand-in dependents", () => {
       assert.throws(() => parseText(text), ab(/varn balazun: .*`zazozon balazun varn zalazun vehohel\.`.*stand-in-roles\.md#speech-act-verbs/, "varn balazun"), text);
     }
     // A `/b/` stand-in there would take the sentence the verb takes: refused the same way, whichever stand-in it is.
-    for (const text of [ab("zazozon varn barl zalazun vehohel."), ab("zazozon vorn borm zalazun vehohel."), ab("zazozon varn barn zalazun vehohel.")]) {
-      assert.throws(() => parseText(text), ab(/v[ao]rn b[ao]r[lmn]: .*stand-in-roles\.md#speech-act-verbs/, "varn", "vorn"), text);
+    const standIns = [
+      [ab("zazozon varn barl zalazun vehohel."), ab("varn barl")],
+      [ab("zazozon vorn borm zalazun vehohel."), ab("vorn borm")],
+      [ab("zazozon varn barn zalazun vehohel."), ab("varn barn")],
+    ] as const;
+    for (const [text, said] of standIns) {
+      assert.throws(() => parseText(text), (e: Error) => e.message.includes(`${said}: `) && e.message.includes("stand-in-roles.md#speech-act-verbs"), text);
     }
     // `barth` takes no sentence after it, so it stands there as any `/b/` does where the verb takes none.
     assert.doesNotThrow(() => parseText(ab("zazozon varn barth.")));
