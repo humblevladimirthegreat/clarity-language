@@ -415,6 +415,13 @@ export const WARNINGS = [
       "passes its own tests and fails the full `verify`.",
   },
   {
+    id: "full-check-passes",
+    applies: (path) => path === "scripts/full-check.ts",
+    text:
+      "full-check-passes: a new check in `CHECKS` also needs its name, with `null`, in `scripts/lib/full-check-passes.json`, in the order of `CHECKS`: " +
+      "run `npm test -- scripts/lib/full-check-run.test.ts` (under a second) before the full `verify`, which fails without the entry.",
+  },
+  {
     id: "test-shards",
     applies: (path) => path === "scripts/lib/test-shards.ts" || path === "scripts/test.mjs",
     text:

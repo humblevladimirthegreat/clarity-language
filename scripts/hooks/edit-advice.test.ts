@@ -408,6 +408,17 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.deepEqual(warningsFor(call, new Set(["warning:cli-entry"]), command).keys, []);
   });
 
+  it("warns once an edit of the full check's list to give a new check its entry in the passes file", () => {
+    const key = "warning:full-check-passes";
+    const due = (path: string, delivered = new Set<string>()): string[] => warningsFor({ root: repoRoot, edits: [path], runs: [] }, delivered).keys;
+    assert.ok(due("scripts/full-check.ts").includes(key));
+    assert.ok(!due("scripts/full-check.ts", new Set([key])).includes(key), "once");
+    for (const path of ["scripts/verify.ts", "scripts/lib/full-check-output.ts"]) assert.ok(!due(path).includes(key), path);
+    const { text } = WARNINGS.find((rule: { id: string }) => rule.id === "full-check-passes");
+    assert.match(text, /with `null`, in `scripts\/lib\/full-check-passes\.json`/);
+    assert.match(text, /`npm test -- scripts\/lib\/full-check-run\.test\.ts`/);
+  });
+
   it("warns an edit of the test packer to predict its shards before a full run", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "test-shards");
     assert.ok(warning.applies("scripts/lib/test-shards.ts"));
