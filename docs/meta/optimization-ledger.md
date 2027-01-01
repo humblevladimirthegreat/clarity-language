@@ -1002,6 +1002,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1301,6 +1302,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, the worktrees were for trades of form members; no round-trip runs were compared
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1583,6 +1585,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -1878,6 +1881,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2156,6 +2160,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, no worker ran; the matched report line is about `READER_JOBS`, not about keys the baseline lacks
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-050 End npm test's failure footer with a count
 
@@ -2526,6 +2531,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -2856,6 +2862,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3143,6 +3150,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3407,6 +3415,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3973,6 +3982,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4231,6 +4241,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4488,6 +4499,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4746,6 +4758,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -5002,6 +5015,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-092 verify --changed fails on a clean tree
 
@@ -5283,6 +5297,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5572,6 +5587,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -5803,6 +5819,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-115 Compute a leaf fork's engine record when the leaves are forked
 
@@ -6225,6 +6242,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -6446,6 +6464,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -6812,6 +6831,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -7027,6 +7047,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -7485,6 +7506,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -7825,6 +7847,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, no scoped check failed after a full `verify`; the matched `cp` keeps the logs of the before-and-after checks
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -8096,6 +8119,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -8385,6 +8409,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, no grammar page edited; both matches only read `scripts/lint-md-balance.mjs`
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -8568,6 +8593,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, no cluster had a scoped check before its commit, and no full `verify` failed on a lint job
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, one scoped check (P1 call 86), which passed at once
   - backlog-only-scoped-check 2027-01-01: not exercised, the owner never ran `--changed --lints`; the matches are a commit message and a follow-up
+  - rulings-replies-and-stand-ins 2027-01-01: no effect, P1's scoped check (call 61, 499 s) ran with no `--lints` before it and failed only on `grammar rows` and `lint ageben`; P2b ran `--changed --lints` (call 117) only after a full `verify` had failed on a lint
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -8813,6 +8839,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -9009,6 +9036,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, trigger not met: no full `verify` failed on a test a recording step had named
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, no test failed while recording in 3 runs
   - backlog-only-scoped-check 2027-01-01: not exercised, trigger not met: no full `verify` failed on a test the recording step had named (the one full `verify` passed)
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, the two failed full `verify` runs failed on lints, not on a test that a recording had named
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -9191,6 +9219,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -9558,6 +9587,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -9608,7 +9638,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that edit a story or an epic: whether they run `scripts/backlog-data.test.ts` after the edit and before a scoped verify, and whether a verify still fails on that test
 - **Harm:** the test run after every small edit, or in a turn of its own at a high context, in runs where it finds nothing
 - **Probe:** `phase-owner: edit docs/backlog/stories/*.md` or `phase-owner: edit docs/backlog/epics/*.md`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
@@ -9755,6 +9785,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: helped, P1 (calls 26 and 29) and P2b (calls 111 and 112) ran `scripts/backlog-data.test.ts`, and no `verify` failed on it
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -9950,6 +9981,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -10099,6 +10131,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-182 Warn at a text fixture that no retie walks
 
@@ -10245,6 +10278,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -10391,6 +10425,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -10527,6 +10562,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -10662,6 +10698,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -10956,6 +10993,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, trigger not met: a script sorted the unmarked texts, and the owner printed samples
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, no list of over 100 examples was sorted
   - backlog-only-scoped-check 2027-01-01: not exercised, trigger not met: no list of examples was sorted
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, no owner was seen sorting a list of over 100 examples by hand; the probe matched other scratch scripts
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -11083,6 +11121,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -11210,6 +11249,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -11537,6 +11577,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: no effect, the warning came in P2 at 01:49, and call 62 still piped `npm test` into `tail` and went on with `&&`; `form-trades` started on a commit without the fixes and was stopped at once; call 65 redirected and joined with `&&`
   - rulings-stances-and-viewpoint 2027-01-01: no effect, the warning came at P1 call 40; call 76 still followed the row check with `;`, and a commit went in with that check failing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: no effect, after the warning P2b call 89 still followed `grammar-rows -- --check` with `;`: it exited 1, and the tests ran on, in a call of 121 s
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -11834,6 +11875,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -11950,6 +11992,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: helped, P1 call 30 found its sections with `--summaries --grep` and printed no page's summaries whole
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: no effect, P1 call 15 printed the summaries of six pages with no `--grep` (8k tokens, 57k of carry)
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -12081,6 +12124,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -12274,6 +12318,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -12430,6 +12475,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -12656,6 +12702,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -12783,6 +12830,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -13110,6 +13158,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -13204,6 +13253,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
@@ -13294,6 +13344,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -13442,6 +13493,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: no effect, the traded build's footer gave one `rerun:` line of every failing file; P2 cut it out of `build-last.log` by a pattern that found nothing (call 41), then listed the files with its own script (call 42); the third exercised run in a row with no effect, and the revert of `986de484a` conflicted in `scripts/lib/test-doc-reads.json`, so the fix stays
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -13524,6 +13576,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -13603,6 +13656,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, `--render --write` ran only inside the traded trees, with no row edit
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, no render named a cite and no `verify` failed on one
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, no row check or `verify` was seen failing on a cite; P1's scoped check failed on a teaching example that its page lacked
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -13735,6 +13789,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -13813,6 +13868,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -13824,7 +13880,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run the solver's long checks in one background call with `echo` or `tail` after a check: whether they read each check's summary line in its log before they go on, or take the notice's exit code for the check's
 - **Harm:** an owner that reads whole logs in place of their summary lines, or runs the long checks one after another to get an exit code for each
 - **Probe:** `phase-owner: bash /truth-check(?:[^;&|]|>&)*;\s*echo/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - host-sleep-and-the-runner 2026-12-27: not exercised, probe matched nothing
   - guess-test-taught-elsewhere 2026-12-27: not exercised, probe matched nothing
@@ -13884,6 +13940,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: helped, P2b's background chain ended with exit 1 (call 85), and the owner read the claims, the sweep and `engine-diff` each in its own log (calls 90, 94 and 95)
 
 ### OPT-261 Read engine-diff before the other long checks start
 
@@ -13955,6 +14012,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, trigger not met: `engine-diff` showed 0 differences
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, P2's `engine-diff` (call 80) showed nothing to take back
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, trigger not met: `engine-diff` led to no change taken back
 
 ### OPT-264 Say in which order an action description's rules work
 
@@ -14021,6 +14079,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-265 Bound a stress run by the last run's pace
 
@@ -14087,6 +14146,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-266 Print one section of any page with outline --section
 
@@ -14153,6 +14213,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, no repeated search for a linked section under `docs/meta/`
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, trigger not met: one search for one section (P2b call 87)
 
 ### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
 
@@ -14270,6 +14331,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-272 Take a fixed fault's workaround out of the stories that cite it
 
@@ -14330,6 +14392,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-275 List the old words a forms retie leaves behind
 
@@ -14430,6 +14493,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-278 Try several planner goals at once, each with a time limit
 
@@ -14486,6 +14550,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-281 Count the claims not compared yet on one line of a check
 
@@ -14540,6 +14605,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-282 List the sentences with no claim without trying any
 
@@ -14594,6 +14660,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: helped, P1 call 81 ran `--claims --unclaimed` in place of the whole list, for under 1k of result
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, `--claims` ran only with `--brief`, for a reader
 
 ### OPT-283 Stamp the claims a reader's brief lists in one call
 
@@ -14677,6 +14744,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-286 Name --unclaimed where grammar-rows --claims is described
 
@@ -14729,6 +14797,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-291 Name the stored-hashes test in the pinned-lines warning
 
@@ -14822,6 +14891,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-294 Warn when an exit line is added to a guarded log
 
@@ -14906,6 +14976,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-296 Warn to ask read-records about one test with --only
 
@@ -14949,6 +15020,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-297 Record what each build job reads as it runs
 
@@ -14990,6 +15062,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, no job named as running with no record was looked at
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-299 Warn when code outside runner/ imports past its exports
 
@@ -15029,6 +15102,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-301 Warn to pass the claims before a brief's reader starts
 
@@ -15103,6 +15177,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-304 Try a brief's own claims before its reader, the whole runs in the background
 
@@ -15248,6 +15323,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: helped, one warning in each phase; the next 3 rounds of claims in P1 and the next 2 in P2 ran without the type check, which ran before each commit
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: helped, after the warning P2b's later rounds of claims (calls 71 to 84) left the type check out; P1 still joined the two in calls 54 and 55
 
 ### OPT-311 Check the read-by blocks before a full verify asks for the heavy slot
 
@@ -15272,6 +15348,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, trigger not met: no full `verify` failed on stale read-by blocks
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, P1's full `verify` failed on the exceptions page, not on read-by blocks
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, trigger not met: no full `verify` failed on stale read-by blocks
 
 ### OPT-312 Warn when the whole claims run while they still change
 
@@ -15293,6 +15370,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: helped, warned at P1 call 60 and P2 call 79; both whole runs went to the background, and the rounds after them used `--only`
+  - rulings-replies-and-stand-ins 2027-01-01: helped, P1 and P2b ran whole claims in the background (calls 56, 72 and 85) and their later rounds with `--only`; P2a, which got no such warning, ran the solver's claims and the sweep in the foreground (calls 65 and 66, 7 minutes)
 
 ### OPT-313 Leave a claim's cite out of the key of its pass
 
@@ -15304,7 +15382,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** whether a whole claims run tries claims again where only their quotes or tags had changed
 - **Harm:** a claim that passes from the cache though its answer depends on its quote
 - **Probe:** `phase-owner: bash /grammar-rows -- --tag-claims/`
-- **Status:** deferred: a later retro finds a whole claims run that tried claims again where only their quotes or tags had changed
+- **Status:** dormant (was deferred: a later retro finds a whole claims run that tried claims again where only their quotes or tags had changed)
 - **Runs:**
   - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, probe matched nothing
@@ -15315,6 +15393,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-314 Name the truth check's import test in the interpret-tests warning
 
@@ -15335,6 +15414,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - matcher-compares-verbs-first 2026-12-31: not exercised, no import changed in `src/interpret/match.ts`, and the full `verify` passed
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: helped, P2 ran `truth-check.test.ts` in call 69, before the long checks, and its full `verify` passed
+  - rulings-replies-and-stand-ins 2027-01-01: helped, P1 (call 60), P2a (call 59) and P2b (calls 60, 74 and 89) named `truth-check.test.ts` in their tests before the full `verify`, and none failed on the import test
 
 ### OPT-315 Let a leaf's row check pass with claims no reader has compared
 
@@ -15355,6 +15435,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-316 Have the no-rejection-id test find its own sentence
 
@@ -15375,6 +15456,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-317 Say when a scoped check takes about as long as the full verify
 
@@ -15395,6 +15477,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, trigger not met: the long scoped checks (347 s and 528 s) were in the gate fix, after the full `verify`
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, the one scoped check took 135 s and came after the full `verify`
   - backlog-only-scoped-check 2027-01-01: not exercised, trigger not met: the longest scoped check took 81 s
+  - rulings-replies-and-stand-ins 2027-01-01: promote, trigger met: P1's scoped check of 499 s (call 61, 142 test files) was on C1, the only cluster the phase built, and its full `verify` (call 80) followed; the output was redirected and read at its end, which would have hidden a line printed before the tests; not applied, stays deferred: as in `rulings-hooks-and-places`, the sketch's confidence is low, under the envelope's medium, and a line printed by `scripts/verify.ts` is none of the envelope's kinds
 
 ### OPT-318 Put the page sentences a cluster must quote in the handoff
 
@@ -15406,7 +15489,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that hand off a cluster which must quote page sentences: whether the handoff holds the sentences, and whether the next owner still reads the sections whole to find them
 - **Harm:** a handoff filled with sentences the next phase does not use, or a next owner that quotes a sentence the page no longer has
 - **Probe:** `phase-owner: bash /outline -- --prose/` or `phase-owner: bash /tmp\/scratch\/sections?\.(?:py|mjs|ts)/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - rulings-hooks-and-places 2026-12-30: helped, P1's handoff held the page sentences of decision 3 for C5, which P4 built from it; P3 still printed a few thousand tokens of C2's sections (calls 24, 32 and 51)
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
@@ -15414,6 +15497,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: no effect, the handoff quoted one of C3's page sentences, and P2 call 14 printed four sections whole (28k of carry)
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: no effect, P1's handoff held the sentences of decisions 2 and 3 and of `D-89`, and P2a still printed the sections of both decisions (calls 22, 24, 34 and 36)
 
 ### OPT-319 Give a leaf at most two unrelated solver or reader items
 
@@ -15432,6 +15516,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-320 Name the argument map's tests in the interpret-tests warning
 
@@ -15450,6 +15535,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-321 Say that claims nobody compared stop a scoped check too
 
@@ -15468,6 +15554,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-322 Warn against a type check in front of each probe
 
@@ -15486,6 +15573,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-323 A coverage test holds the English helper, with no recall baseline
 
@@ -15504,6 +15592,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - ageben-marked-in-tests 2026-12-31: not exercised, `coverage.test.ts` did not fail
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-324 Skip what the last refill's scouts ruled out
 
@@ -15520,6 +15609,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-325 Warn against a shell function named as a git alias
 
@@ -15535,6 +15625,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-326 Run one trade of form-trades alone
 
@@ -15550,6 +15641,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-327 Say to record many tests at 8 jobs in the background
 
@@ -15565,6 +15657,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - rulings-stances-and-viewpoint 2027-01-01: not exercised, at most 5 test files recorded at once
   - backlog-only-scoped-check 2027-01-01: not exercised, one test file recorded
+  - rulings-replies-and-stand-ins 2027-01-01: not exercised, each recording was of one to four tests
 
 ### OPT-328 Say when a sentence with no verdict takes a noise entry
 
