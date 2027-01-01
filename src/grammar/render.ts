@@ -53,11 +53,8 @@ import type {
   Ending,
   FailurePattern,
   FailureToken,
-  DerivedFamilyRow,
   GrammarFile,
-  MemberEnglish,
   NumberBody,
-  PairException,
   Partner,
   Preference,
   Reads,
@@ -65,13 +62,15 @@ import type {
   ShapePart,
   Slot,
   SlotTemplate,
-  SolverField,
-  SolverRule,
   TemplateItem,
   UnitKind,
   WordRule,
   WordShape,
 } from "./types.js";
+import type {
+  DerivedFamilyRow, MemberEnglish, PairException, SolverField,
+  SolverRule
+} from "./solver-types.js";
 
 export const BLOCK_START = "<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)";
 export const BLOCK_END = "-->";

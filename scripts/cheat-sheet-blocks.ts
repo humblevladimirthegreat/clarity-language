@@ -55,7 +55,7 @@ import { DISCOURSE_SLOTS, END_EVENTS, type EndCell, type EndEvent, type SlotId }
 import { HOLDER, PROFILES, TEXT_ORDER, type FamilyProfile, type MemberProfile } from "../src/parse/scope-profiles.js";
 import type { FrameFamily, FrameMember } from "../src/parse/scope.js";
 import { JOIN_ARITY } from "../src/grammar/joins/arity.js";
-import type { ArityCell } from "../src/grammar/types.js";
+import type { ArityCell } from "../src/grammar/claim-types.js";
 import type { Ending } from "../src/parse/types.js";
 import { grammarFile, readData, REPO_ROOT } from "../src/repo-paths.js";
 import { generatedTable } from "../src/page-contracts.js";

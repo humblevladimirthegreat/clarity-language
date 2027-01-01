@@ -5,7 +5,7 @@ import { claimReading } from "./claim-reading.js";
 import { namedRoots } from "./claim-words.js";
 import { isTried, parserOutcome, tryClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
-import type { Claim } from "./types.js";
+import type { Claim } from "./claim-types.js";
 import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();

@@ -1,5 +1,5 @@
 // The hooks that sit between phrases in the clause, closed, open and named (in-clause-hooks.md#in-clause).
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const HOOK_IN_CLAUSE_FORMS = {
   name: "parser.HOOK_IN_CLAUSE",

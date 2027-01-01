@@ -1,5 +1,5 @@
 // The endings of an and-list join that *respectively* may sit on (list-structure.md#respectively).
-import type { JobList } from "../types.js";
+import type { JobList } from "../claim-types.js";
 
 export const RESPECTIVELY_ENDINGS_JOBS = {
   name: "parser.RESPECTIVELY_ENDINGS",

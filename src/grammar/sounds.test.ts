@@ -9,7 +9,7 @@ import { grammar } from "./sounds.js";
 import { soundRow, soundText } from "./summary-homes.js";
 import { templateProblem } from "./summary-templates.js";
 import { summaryTextProblems } from "./summary-text.js";
-import type { SoundRow, SummaryTexts } from "./types.js";
+import type { SoundRow, SummaryTexts } from "./claim-types.js";
 import { ab } from "../ageben-marks.js";
 
 const row = (id: string): SoundRow => soundRow(id, [grammar]);

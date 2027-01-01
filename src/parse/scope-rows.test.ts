@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { grammar as holder } from "../grammar/knowing/holder.js";
-import type { FamilyRow } from "../grammar/types.js";
+import type { FamilyRow } from "../grammar/solver-types.js";
 import { CLASSES } from "../interpret/classes.js";
 import { FRAME_KEYS, type FrameFamily } from "./scope.js";
 import { PROFILES } from "./scope-profiles.js";

@@ -58,7 +58,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { groupsOf, JOB_LISTS } from "../src/forms/job-lists.js";
 import { FORM_TABLES, formOf, formsOf, memberForm, type DataForms } from "../src/forms/tables.js";
 import { GRAMMAR_SETS } from "../src/grammar/sets.generated.js";
-import type { FormMember, FormTable, JobList } from "../src/grammar/types.js";
+import type { FormMember, FormTable, JobList } from "../src/grammar/claim-types.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
 import { readData } from "../src/repo-paths.js";
 import { tableSources, wholeErrors } from "./lib/whole-members.js";

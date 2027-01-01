@@ -9,7 +9,8 @@
 //
 // Pure, with no Node API.
 import { ROOT_TEXTS } from "./root-text.js";
-import type { ChoiceAdvice, GrammarFile, SoundRow } from "./types.js";
+import type { ChoiceAdvice, GrammarFile } from "./types.js";
+import type { SoundRow } from "./claim-types.js";
 
 export const HOME_KINDS = ["reader", "choose", "near", "sound", "root"] as const;
 export type HomeKind = (typeof HOME_KINDS)[number];

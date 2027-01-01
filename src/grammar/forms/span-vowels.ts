@@ -1,5 +1,5 @@
 // The stacked vowels of the range hooks (ranges.md#ranges), each a pair of the vowel series.
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const SPAN_VOWELS_FORMS = {
   name: "parser.SPAN_VOWELS",

@@ -11,7 +11,9 @@ import { stripFormTags } from "../forms/form-tag.js";
 import { sidebarPage } from "../lint/learning-order.js";
 import { MEMBER, sideString } from "./expand.js";
 import { adviceText, homeByName, HomeNameError, namesHome, type HomeKind } from "./summary-homes.js";
-import type { AgentText, ConstructionRow, GrammarFile, NoiseKind, OwnedText, PairException, TemplateKind } from "./types.js";
+import type { AgentText, ConstructionRow, GrammarFile, OwnedText, TemplateKind } from "./types.js";
+import type { PairException } from "./solver-types.js";
+import type { NoiseKind } from "./claim-types.js";
 
 /** Every stage page, by its file name: the pages whose agent summaries are rendered. */
 export const STAGE_PAGES: ReadonlySet<string> = new Set(bandLessons.flatMap((band) => band.items.map((item) => sidebarPage(item.link))));

@@ -1,7 +1,7 @@
 // The bare restrictors an `/h/` hooked join bounds, each made of a join series and an ending
 // (restrictors.md#restrictors). A restrictor's vowels are the join's, not a hook's, so none is named after the hook it
 // shares letters with.
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const TIME_JOINS_FORMS = {
   name: "parser.TIME_JOINS",

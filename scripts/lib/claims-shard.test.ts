@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { setImmediate } from "node:timers/promises";
 
 import { isSolved, type ClaimRun, type FiledClaim } from "../../src/grammar/claims.js";
-import type { Claim } from "../../src/grammar/types.js";
+import type { Claim } from "../../src/grammar/claim-types.ts";
 import { claimsNamed, flagClash, onlyNote, triesAll } from "../claims.ts";
 import { runClaims, type Answerer } from "./claims-run.ts";
 import { claimsInParts, dealByWeight, FEWEST_TO_FORK, partsFor, SPLIT, type PartRun, type SentClaim, type TryPart } from "./claims-shard.ts";

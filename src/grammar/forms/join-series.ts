@@ -1,6 +1,6 @@
 // The join series vowels, each with its job, which the `join.*` ids name (joins.md#join-type-vowel-series), and made of its member of the vowel series:
 // the part every other series set names.
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const JOIN_SERIES_FORMS = {
   name: "parser.JOIN_SERIES",

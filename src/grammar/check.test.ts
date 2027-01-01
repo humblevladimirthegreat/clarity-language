@@ -13,7 +13,8 @@ import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "./index.js";
 import { pageSections } from "../lint/learning-order.js";
 import { grammar as holder } from "./knowing/holder.js";
 import { grammar as knowingCore } from "./knowing/core.js";
-import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, HeldBy, Partner, SetName, TranslationRow, WordShape } from "./types.js";
+import type { ConstructionRow, GrammarFile, Partner, SetName, WordShape } from "./types.js";
+import type { EveryProgramRule, FamilyRow, HeldBy, TranslationRow } from "./solver-types.js";
 import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();

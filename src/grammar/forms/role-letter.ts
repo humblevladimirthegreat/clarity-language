@@ -1,5 +1,5 @@
 // The role letters as a part of the sets that list one form per role letter (clause.md#role-letters).
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const ROLE_LETTER_FORMS = {
   name: "form.roleLetter",

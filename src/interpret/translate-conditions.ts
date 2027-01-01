@@ -21,7 +21,7 @@ import { closedLists } from "./translate-closed.js";
 import { marginRows } from "./translate-margin.js";
 import { deniedMemberRows, memberRows } from "./translate-members.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
-import type { SolverRule } from "../grammar/types.js";
+import type { SolverRule } from "../grammar/solver-types.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
 
 /**

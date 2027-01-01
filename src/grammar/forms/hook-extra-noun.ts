@@ -1,7 +1,7 @@
 // The hooks of the extra-noun grid: point-back, extra-noun and stacked extra-noun hooks (hooks.md#extra-noun). Each is its
 // column's vowels and an ending. A closed hook (`closed.discourseHook`, `closed.pointBackHook`) is the same word, which its
 // data file spells.
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const HOOK_EXTRA_NOUN_FORMS = {
   name: "parser.HOOK_EXTRA_NOUN",

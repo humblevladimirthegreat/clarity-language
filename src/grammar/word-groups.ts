@@ -5,7 +5,7 @@
 //
 // A group holds only words that some sentence takes. Its words are read alone, so a group of open roots is told from a
 // closed word by its reading, and a pointer (`-r`) or a call for one bearer of a name (`-ln`) is no noun, verb or adjective.
-import type { WordGroup } from "./types.js";
+import type { WordGroup } from "./claim-types.js";
 
 export const WORD_GROUPS = {
   // ---- open words, by the job a sentence gives them ----

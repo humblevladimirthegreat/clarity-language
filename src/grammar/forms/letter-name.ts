@@ -1,6 +1,6 @@
 // The letter names a spoken code spells its letters with (letter-names.md#letter-names): each job is the letter's own
 // in `form.letter`, whose spelling the code holds.
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const LETTER_NAME_FORMS = {
   name: "form.letterName",

@@ -1,5 +1,5 @@
 // The point-back hooks that between two words of one role mark a range member instead (ranges.md#ranges).
-import type { JobList } from "../types.js";
+import type { JobList } from "../claim-types.js";
 
 export const RANGE_MEMBER_CONSTRUCTIONS_JOBS = {
   name: "parser.RANGE_MEMBER_CONSTRUCTIONS",

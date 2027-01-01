@@ -16,7 +16,8 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { unknownWordsWith } from "../parse/unknown-words.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
 import { frameWord, kindOf, kindsFor, matchesSlot, pickRoots, type KindOptions, type PoolOptions, type PoolWord } from "./claim-words.js";
-import type { Claim, Fill, GrammarFile, WordFault, WordPick } from "./types.js";
+import type { GrammarFile } from "./types.js";
+import type { Claim, Fill, WordFault, WordPick } from "./claim-types.js";
 
 /** A claim and the grammar file that holds it. */
 export type FiledClaim = { file: string; claim: Claim };

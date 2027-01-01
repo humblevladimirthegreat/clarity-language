@@ -1,4 +1,4 @@
-// The scope traits a family row and a member row state (`traits` on `FamilyRow` and `MemberRow`, types.ts): what
+// The scope traits a family row and a member row state (`traits` on `FamilyRow` and `MemberRow`, solver-types.ts): what
 // stretch a frame word is about (reach), how it orders with the other frame words (order), what part of the act it is
 // (layer), whose it is (owner), who reads it later (carry), and what a second one of it does (doubling). The values are
 // the glossary's (`clause.md#which-covers-which`). {@link deriveFamilyRow} derives the family profile's fields from them:
@@ -10,7 +10,8 @@
 // trait of the nested kinds (src/parse/boundaries.ts), and carry a trait of the discourse slots too
 // (src/parse/discourse-slots.ts), not a row field there.
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
-import type { AnchorCite, DerivedFamilyRow, FamilyRow, FrameFamily, FrameReach, MemberRow, Scope } from "./types.js";
+import type { AnchorCite, FrameFamily, FrameReach, Scope } from "./types.js";
+import type { DerivedFamilyRow, FamilyRow, MemberRow } from "./solver-types.js";
 
 /** What stretch the word is about, smallest first: a newer `onward` or `talk` value of the same kind ends the old one. */
 export const TRAIT_REACHES = ["word", "operand", "span", "clause", "onward", "sentence", "talk"] as const;

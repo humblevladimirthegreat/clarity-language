@@ -93,7 +93,7 @@ export function membersIn<L extends ListName, S extends ListedSet<L>>(list: L, s
 }
 
 /**
- * The member of `partSet` that the member `job` of `set` is made of (`parts`, src/grammar/types.ts): the vowels or the
+ * The member of `partSet` that the member `job` of `set` is made of (`parts`, src/grammar/claim-types.ts): the vowels or the
  * ending of a hook; undefined when it has no part of that set. Throws on a member with two, whose parts
  * `partsOfMember` (tables.ts) lists.
  */

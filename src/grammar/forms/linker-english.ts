@@ -1,6 +1,6 @@
 // The sentence linkers, each the root and the ending of its closed word, which follow its role letter
 // (sentence-linkers.md#sentence-linkers).
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const LINKER_ENGLISH_FORMS = {
   name: "parser.LINKER_ENGLISH",

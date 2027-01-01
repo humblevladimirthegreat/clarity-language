@@ -1,6 +1,6 @@
 // The join vowels that stand alone as a word, each with its reading (joins.md#join-type-vowel-series): join series
 // members, read standalone.
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const JOIN_JOB_STANDALONE_FORMS = {
   name: "parser.JOIN_JOB_STANDALONE",

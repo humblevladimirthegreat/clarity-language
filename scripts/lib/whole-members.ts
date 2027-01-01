@@ -8,7 +8,7 @@
 import { readRequired, listDirRequired } from "../../src/fs-required.js";
 import { invariant } from "../../src/assert.js";
 import { formsByJob, type DataForms } from "../../src/forms/tables.js";
-import type { FormMember, FormTable } from "../../src/grammar/types.js";
+import type { FormMember, FormTable } from "../../src/grammar/claim-types.js";
 
 /** The set whose members every spelling is a join of. */
 const ALPHABET = "form.letter";

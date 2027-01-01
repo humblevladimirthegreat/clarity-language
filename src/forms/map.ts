@@ -17,7 +17,7 @@ import ts from "typescript";
 import { camelKind, dataForms } from "../../scripts/grammar-sets.ts";
 import { parseClosedWordsCsv } from "../closed-words.js";
 import { listDirRequired, readRequired } from "../fs-required.js";
-import type { FormMember, FormTable } from "../grammar/types.js";
+import type { FormMember, FormTable } from "../grammar/claim-types.js";
 import { parseOverlayCsv, type OverlayRow } from "../lexicon-search.js";
 import { REPO_ROOT } from "../repo-paths.js";
 import { isTreeRoot } from "../parse/default-tables.js";
@@ -72,7 +72,7 @@ function checkedMember(value: unknown, path: string): FormMember {
   return member as FormMember;
 }
 
-/** The fields a job list may hold beside its name (`JobList`, src/grammar/types.ts). */
+/** The fields a job list may hold beside its name (`JobList`, src/grammar/claim-types.ts). */
 const LIST_KEYS: readonly string[] = ["name", "of", "jobs", "where"];
 
 /**

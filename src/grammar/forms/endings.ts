@@ -1,5 +1,5 @@
 // The endings a content root is glossed under when building the gloss index (glosses.md#round-trip).
-import type { JobList } from "../types.js";
+import type { JobList } from "../claim-types.js";
 
 export const ENDINGS_JOBS = {
   name: "parser.ENDINGS",

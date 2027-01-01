@@ -9,7 +9,8 @@ import { comparedNow, confirmed, toCompare, type ClaimStamp } from "../../src/gr
 import { SPELLED_GROUPS, namedRoots } from "../../src/grammar/claim-words.js";
 import { claimsOf, picksOf, type FiledClaim } from "../../src/grammar/claims.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../../src/grammar/index.js";
-import type { Claim, NumberBody, Slot } from "../../src/grammar/types.js";
+import type { NumberBody, Slot } from "../../src/grammar/types.js";
+import type { Claim } from "../../src/grammar/claim-types.js";
 import { WORD_GROUPS } from "../../src/grammar/word-groups.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { BODY_KEY, briefFiles, groupWords, readBriefed, SLOT_KEY, writeBrief } from "./claims-brief.ts";

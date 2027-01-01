@@ -13,7 +13,7 @@ import { memberText } from "../src/forms/set-jobs.ts";
 import { onEnding } from "../src/forms/word-endings.ts";
 import { ENDING } from "../src/grammar/jobs.generated.ts";
 import { GRAMMAR_SETS, membersOf } from "../src/grammar/sets.generated.ts";
-import type { FormTable, JobList } from "../src/grammar/types.ts";
+import type { FormTable, JobList } from "../src/grammar/claim-types.ts";
 import { camelKind, collectRejectionIds, copyErrors, collectSets, DATA_FORMS_OUTPUT, dataForms, dataRows, IDS_OUTPUT, inventorySet, jobErrors, JOBS_OUTPUT, kindSets, listSet, OUTPUT, renderDataForms, renderIds, renderJobs, renderSets, syncSets, tableSet, typeBase, WORD_GRAMMAR, withParserSets, writePasses } from "./grammar-sets.ts";
 import { readImportGraph } from "./lib/test-imports.ts";
 import { ab } from "../src/ageben-marks.js";

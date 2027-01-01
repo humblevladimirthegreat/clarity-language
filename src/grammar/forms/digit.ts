@@ -1,5 +1,5 @@
 // The digit syllables, zero to nine (numbers.md#counts): a part of the number words.
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const DIGIT_FORMS = {
   name: "form.digit",

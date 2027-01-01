@@ -1,5 +1,5 @@
 // The role letters that take the plural: the members of the `word.plural.*` ids (plurality.md#associative).
-import type { JobList } from "../types.js";
+import type { JobList } from "../claim-types.js";
 
 export const WORD_PLURAL_CONSTRUCTIONS_JOBS = {
   name: "parser.WORD_PLURAL_CONSTRUCTIONS",

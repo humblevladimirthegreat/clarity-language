@@ -33,7 +33,7 @@ import { WRITTEN_PERCENT_FORMS } from "../grammar/forms/written-percent.js";
 import { WRITTEN_EXPONENT_FORMS } from "../grammar/forms/written-exponent.js";
 import { CODE_BREAK_FORMS } from "../grammar/forms/code-break.js";
 import { DEGREE_WORDS_FORMS } from "../grammar/forms/degree-words.js";
-import type { FormMember, FormTable } from "../grammar/types.js";
+import type { FormMember, FormTable } from "../grammar/claim-types.js";
 import { partOf } from "./form-tag.js";
 
 /** The spellings of the data sets, by set name and then job (`closed.turn` → `command` → `yol`). */

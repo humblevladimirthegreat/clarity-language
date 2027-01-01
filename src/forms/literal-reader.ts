@@ -1,6 +1,6 @@
 /** The string literals of one source file, each read by itself and by what stands around it, for the closed-form retie (retie-source.ts) and for what finds unmarked Ageben in a test (unmarked.ts). */
 import ts from "typescript";
-import type { WordSlot, WordGroup } from "../grammar/types.js";
+import type { WordSlot, WordGroup } from "../grammar/claim-types.js";
 import { WORD_GROUPS } from "../grammar/word-groups.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { type SourceLiteral, isMarkdown } from "../retie/source.js";

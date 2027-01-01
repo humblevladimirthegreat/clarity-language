@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { claimsOf } from "../../src/grammar/claims.js";
-import type { Claim, GrammarFile } from "../../src/grammar/types.js";
+import type { GrammarFile } from "../../src/grammar/types.js";
+import type { Claim } from "../../src/grammar/claim-types.js";
 import { claimFindings, lacksClaim, needsClaim, sentenceLines, sentencesOf } from "./grammar-rows-claims.ts";
 import { ab } from "../../src/ageben-marks.js";
 

@@ -4,7 +4,8 @@
 // would then come back `unknown`.
 import { solvesOf } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
-import type { GrammarFile, SolverRule } from "../grammar/types.js";
+import type { GrammarFile } from "../grammar/types.js";
+import type { SolverRule } from "../grammar/solver-types.js";
 import { splitAtom } from "./atom-text.js";
 import { fill } from "./translate-rows.js";
 

@@ -7,7 +7,8 @@ import { onEnding } from "../forms/word-endings.js";
 import { ENDING } from "./jobs.generated.js";
 import { renderedSummaries, summaryTextProblems } from "./summary-text.js";
 import { templateProblem, templateSay, templateText } from "./summary-templates.js";
-import type { ConstructionRow, FamilyRow, GrammarFile, Slot } from "./types.js";
+import type { ConstructionRow, GrammarFile, Slot } from "./types.js";
+import type { FamilyRow } from "./solver-types.js";
 import { ab } from "../ageben-marks.js";
 
 const row = (over: Partial<ConstructionRow>): ConstructionRow => ({ id: "surprise", shape: "word", status: "allowed", accept: [], reject: [], ...over });

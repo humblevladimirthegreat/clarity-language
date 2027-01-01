@@ -8,7 +8,7 @@ import { loadDefaultTables } from "../parse/default-tables.ts";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { tryParseWord } from "../parse/try-parse.ts";
 import { FORM_TABLES, formOf, formsByJob, formsOf, memberForm, partsOfMember, writtenTwin } from "./tables.ts";
-import type { FormTable } from "../grammar/types.ts";
+import type { FormTable } from "../grammar/claim-types.ts";
 
 describe("form tables", () => {
   const data = { "closed.linker": { therefore: "xahom" }, "closed.turn": { command: "yol" } };

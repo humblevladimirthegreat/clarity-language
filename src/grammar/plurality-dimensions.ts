@@ -1,7 +1,7 @@
 // The dimensions of the plurality family's speaker and listener pronouns (plurality.md#clusivity), as a literal table:
 // the jobs of `closed.pronoun` show no suffix, so the design search reads which part marks whom from here
 // (docs/meta/design-search.md#dimensions).
-import type { DimensionTable } from "./types.js";
+import type { DimensionTable } from "./claim-types.js";
 
 export const dimensions = [
   {

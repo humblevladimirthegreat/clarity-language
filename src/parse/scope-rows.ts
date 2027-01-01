@@ -9,7 +9,8 @@
 import { expandFiles } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { deriveFamilyRow } from "../grammar/traits.js";
-import type { AnchorCite, FamilyRow, GrammarFile, MemberRow } from "../grammar/types.js";
+import type { AnchorCite, GrammarFile } from "../grammar/types.js";
+import type { FamilyRow, MemberRow } from "../grammar/solver-types.js";
 import type { FamilyProfile, MemberProfile } from "./scope-profiles.js";
 import type { FrameFamily, FrameKeyRow } from "./scope.js";
 import { checkSlot } from "./slot-match.js";

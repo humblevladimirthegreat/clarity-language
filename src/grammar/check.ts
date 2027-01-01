@@ -51,10 +51,8 @@ import {
   BIND_KINDS,
   BIND_STATES,
   COUNT_KEYS,
-  HEAD_OVER,
   HOSTED_JOBS,
   HOST_SLOTS,
-  PLACEHOLDERS,
   POSITIONS,
   SCOPES,
   UNIT_KINDS,
@@ -62,7 +60,6 @@ import {
   type AnaphorEntry,
   type ConstructionRow,
   type MemberFields,
-  type FamilyRow,
   type FrameFamily,
   type GrammarFile,
   type Partner,
@@ -70,11 +67,13 @@ import {
   type Reject,
   type RuleException,
   type Slot,
-  type SolverField,
-  type SolverRule,
-  type TranslationRow,
   type WordRule,
 } from "./types.js";
+import {
+  HEAD_OVER, PLACEHOLDERS, type FamilyRow, type SolverField,
+  type SolverRule,
+  type TranslationRow
+} from "./solver-types.js";
 import { BODY_POSITIONS, OPENING_POSITIONS } from "../realize/body-order.js";
 import type { GapKind } from "../realize/realize.js";
 import { type WordFailure, checkBody, checkShapeFields, checkShapeWitnesses, wordShapeCoverage, wordShapeOk } from "./check-word-shape.js";

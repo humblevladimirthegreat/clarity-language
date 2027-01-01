@@ -1,5 +1,5 @@
 // The hook forms: the members of the `hook.*` ids (hooks.md#hooks).
-import type { JobList } from "../types.js";
+import type { JobList } from "../claim-types.js";
 
 export const HOOK_FORM_CONSTRUCTIONS_JOBS = {
   name: "parser.HOOK_FORM_CONSTRUCTIONS",

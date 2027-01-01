@@ -5,7 +5,7 @@ import { inventoryMovedBy } from "../../../src/forms/moved-inventory.js";
 import { defaultFormInventory, type FormInventory } from "../../../src/forms/inventory.js";
 import { asSetForms } from "../../../src/forms/spelling.js";
 import { FORM_TABLES, formsByJob } from "../../../src/forms/tables.js";
-import type { FormTable } from "../../../src/grammar/types.js";
+import type { FormTable } from "../../../src/grammar/claim-types.js";
 import { firstSwap, rowDrivenSets } from "./fixture-design.js";
 import { landingEdits, type LandingEdit } from "./landing.js";
 

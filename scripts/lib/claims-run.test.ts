@@ -7,7 +7,8 @@ import { comparedNow, confirmed, stampState } from "../../src/grammar/claim-stam
 import { namedRoots } from "../../src/grammar/claim-words.js";
 import { parserOutcome, type ClaimRun, type Engine, type FiledClaim } from "../../src/grammar/claims.js";
 import { GRAMMAR_FILES } from "../../src/grammar/index.js";
-import type { Claim, GrammarFile } from "../../src/grammar/types.js";
+import type { GrammarFile } from "../../src/grammar/types.js";
+import type { Claim } from "../../src/grammar/claim-types.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { REPO_ROOT } from "../../src/repo-paths.js";

@@ -1,7 +1,7 @@
 // The number markers that a range end's kind is read from (ranges.md#ranges), by job: each the spoken marker of
 // `form.numberMarker` and its written twin of `form.writtenMarker`. The calendar date's `_#` is two written markers, so
 // `labelRank` names no twin, and the `+-` margin ends no range.
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const SPAN_ENDPOINT_KIND_FORMS = {
   name: "parser.SPAN_ENDPOINT_KIND",

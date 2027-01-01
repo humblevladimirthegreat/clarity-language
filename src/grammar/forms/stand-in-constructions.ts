@@ -1,5 +1,5 @@
 // The stand-in series, the four single vowels: the `standIn.*` ids (stand-in-vowels.md#stand-in-vowels).
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const STAND_IN_CONSTRUCTIONS_FORMS = {
   name: "parser.STAND_IN_CONSTRUCTIONS",

@@ -1,5 +1,5 @@
 // The clause joins that take sequence `-n` (clause-sequence.md#clause-sequence).
-import type { JobList } from "../types.js";
+import type { JobList } from "../claim-types.js";
 
 export const SEQUENCE_SERIES_JOBS = {
   name: "parser.SEQUENCE_SERIES",

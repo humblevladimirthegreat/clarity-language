@@ -350,7 +350,7 @@ export function movedInventory(
 
 /**
  * The sets some member of which is made of parts, with those members' jobs: a form table's stated ones (`parts`,
- * src/grammar/types.ts), and each closed word. An overlay's sense form is made of parts too, but the slots spell it in a
+ * src/grammar/claim-types.ts), and each closed word. An overlay's sense form is made of parts too, but the slots spell it in a
  * text (`theyom` as `theyol`), and `hostMoves` spells it as a holder's host (`theyomazozon` as `theyolazozon`).
  */
 const PART_SETS: ReadonlyMap<string, readonly string[]> = new Map([

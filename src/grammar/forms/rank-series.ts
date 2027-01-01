@@ -1,5 +1,5 @@
 // The series whose shared item ranks or equates (rank-joins.md#rank-joins).
-import type { JobList } from "../types.js";
+import type { JobList } from "../claim-types.js";
 
 export const RANK_SERIES_JOBS = {
   name: "parser.RANK_SERIES",

@@ -9,7 +9,7 @@ import { readRequired } from "../../fs-required.js";
 import { pageSections } from "../../lint/learning-order.js";
 import { REPO_ROOT } from "../../repo-paths.js";
 import { citeProblem } from "../cites.js";
-import type { ArityCell } from "../types.js";
+import type { ArityCell } from "../claim-types.js";
 import { onEnding } from "../../forms/word-endings.js";
 import { ENDING } from "../../grammar/jobs.generated.js";
 import { JOIN_ARITY } from "./arity.js";
