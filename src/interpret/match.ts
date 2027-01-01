@@ -479,13 +479,15 @@ function groupFits(query: Term, target: Term): boolean {
   return asked === undefined || said === undefined || asked === "one" || asked === said;
 }
 
+/** How many adjectives a kind itself has (`zuan` + kind, universals-domains.md#kind-reference); undefined for any other term. */
+const kindAdjectives = (t: Term): number | undefined => (t.kind === "thing" && t.values?.["reading"] === "kind" ? t.details.filter((d) => d.key === "slot:adj").length : undefined);
+
 /**
  * Whether two kinds themselves (`zuan` + kind, universals-domains.md#kind-reference) may be one: a kind with a further
  * adjective is another individual (*the big cat is extinct* is not said of the cat), so each has as many as the other.
  */
 function kindFits(query: Term, target: Term): boolean {
-  const adjectives = (t: Term): number | undefined => (t.kind === "thing" && t.values?.["reading"] === "kind" ? t.details.filter((d) => d.key === "slot:adj").length : undefined);
-  const [asked, said] = [adjectives(query), adjectives(target)];
+  const [asked, said] = [kindAdjectives(query), kindAdjectives(target)];
   return asked === undefined || said === undefined || asked === said;
 }
 
@@ -644,6 +646,9 @@ function sameEvent(query: Reading, target: Reading, state: State, at: string): b
   return fits;
 }
 
+/** Whether a term is the kind itself (`zuan` + kind, universals-domains.md#kind-reference). */
+const kindItself = (t: Term): boolean => t.kind === "thing" && t.values?.["reading"] === "kind";
+
 function structural(query: Term, target: Term, state: State, at: string): boolean {
   // R4a-7, R4a-8: a turn person fits whatever its site names it as (`zawan` after a call to Azozon is Azozon), and a
   // name fits a turn person the site names with that name; two turn terms with no site fall back to their kind.
@@ -660,7 +665,6 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       if (q || t) return q !== undefined && t !== undefined && numberFits(q, t);
       // One of a name (`-ln`, proper-names.md#name-instance--ln) is not the named one: each fits only its own ending.
       // The kind itself (`zuan` + kind, universals-domains.md#kind-reference) is not a name with its root.
-      const kindItself = (t: Term): boolean => t.kind === "thing" && t.values?.["reading"] === "kind";
       // A numeric prefix is part of the kind (numeric-derivation.md#numeric-derivation): a prefixed term fits only one
       // with the same body and seam, and a bare term only a bare one; `widen` lets a body that keeps the kind answer for
       // its root (`widened`). A reach, a part, a hook or an anchor makes a kind of its own too (`builtFits`).
@@ -1054,8 +1058,32 @@ function islandRole(letter: keyof Claim["roles"], query: Term, target: Claim, st
   return false;
 }
 
+/**
+ * The root a claim's verb fits by, or undefined where the verb may fit without an equal root: a number fits by its
+ * value, a query's existence verb may be left out ({@link withoutPresence}), and a blank, a list or a pointer has no root.
+ */
+function verbRoot(claim: Claim): string | undefined {
+  if (!claim.verb || isExistenceVerb(claim.verb)) return undefined;
+  const verb = throughAntecedent(claim.verb);
+  return verb.kind === "thing" && !termNumber(verb) ? verb.root : undefined;
+}
+
+/**
+ * Whether the two verbs alone rule out a match: most pairs of a long log differ in their verbs, so this is asked before
+ * a match is set up. Only without the switches and the host's referents, which let two roots fit.
+ */
+function verbsDiffer(query: Claim, target: Claim, options: MatchOptions): boolean {
+  if (options.switches || options.referent) return false;
+  const asked = verbRoot(query);
+  if (asked === undefined) return false;
+  if (!target.verb) return true;
+  const said = verbRoot(target);
+  return said !== undefined && said !== asked;
+}
+
 /** Does the query claim fit the target claim? The blanks it binds and the switches it went through, or undefined. */
 export function match(query: Claim, target: Claim, options: MatchOptions = {}): Binding | undefined {
+  if (verbsDiffer(query, target, options)) return undefined;
   const state: State = { options, blanks: [], switches: [], memberLists: new Map(), pairChoice: new Map(), undo: [], islands: [], listFrames: [], events: [], inUniversal: false, asked: new Set(), moved: new Set(), standIns: new Set(), joinable: false, reported: false, unsaid: [], wrapped: new Set() };
   if (!claimMatch(query, target, state, "", options.targetSite?.reading)) return undefined;
   const used = new Set(state.switches);
