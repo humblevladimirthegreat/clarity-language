@@ -10,6 +10,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { tellsOf } from "./tells.js";
 import { rulesOf } from "./trial-copy.js";
 import type { When } from "./unknowns.js";
+import { ab } from "../ageben-marks.js";
 
 before(warmSolver);
 
@@ -18,7 +19,7 @@ const HOLDS = "z-tag.A | d-tag.O | v-hold";
 const AT = "z-tag.A | [at | bl-tag.O]";
 const IN = "z-tag.A | [in | bl-tag.O]";
 const KNOWS = "z-tag.A | d-tag.O | v-knowledge";
-const BANS = LEAVE.map((line) => line.replace("hwuval.", "hwuvul."));
+const BANS = LEAVE.map((line) => line.replace(ab("hwuval."), ab("hwuvul.")));
 
 /** When a query can tell that something is so of some things, or that it isn't, by the gate's rules. `unseen`: what no application finds yet. */
 async function when(gloss: string, ids: readonly string[], policy: readonly string[], { so = true, unseen }: { so?: boolean; unseen?: string } = {}): Promise<When> {

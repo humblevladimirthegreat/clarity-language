@@ -12,6 +12,7 @@ import { FindUsageError, parseFindArgs, runPass } from "./pass.js";
 import { poolPass } from "./pool.js";
 import type { ScopeParser } from "./scope-diff.js";
 import { asSpelling } from "../forms/spelling.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const scratch = mkdtempSync(join(tmpdir(), "find-from-"));
@@ -20,7 +21,7 @@ const fixture = join(scratch, "from-old.md");
 writeFileSync(fixture, oldPage());
 
 /** Old join spellings the stub reads, each with its current same-length twin and old series letter. */
-const OLD_WORDS: Record<string, { twin: string; series: string }> = { [OLD_JOIN]: { twin: "bel", series: "i" } };
+const OLD_WORDS: Record<string, { twin: string; series: string }> = { [OLD_JOIN]: { twin: ab("bel"), series: "i" } };
 
 function isLexWord(node: object): node is LexWord {
   return "raw" in node && "family" in node && "reading" in node;
@@ -90,7 +91,7 @@ describe("--from arguments", () => {
 });
 
 describe("--from listing", () => {
-  const BROKEN = `zazozon zol vowurol ol bluwen ${OLD_JOIN}.`;
+  const BROKEN = ab(`zazozon zol vowurol ol bluwen ${OLD_JOIN}.`);
 
   it("lists exactly the examples that parse at REV and not now, with the current reason", () => {
     const record = runPass([fixture], parseFindArgs(["--from", "HEAD"]), tables, stub);
@@ -133,12 +134,12 @@ describe("--from with --map", () => {
     assert.deepEqual(
       record.replacements.map((r) => [r.line, r.from, r.to]),
       [
-        [3, OLD_JOIN, "bel"],
-        [11, OLD_JOIN, "bel"],
+        [3, OLD_JOIN, ab("bel")],
+        [11, OLD_JOIN, ab("bel")],
       ],
     );
     assert.deepEqual(record.parseErrors, []);
-    assert.equal(readFileSync(copy, "utf8"), before.replaceAll(`bluwen ${OLD_JOIN}.`, "bluwen bel."));
+    assert.equal(readFileSync(copy, "utf8"), before.replaceAll(ab(`bluwen ${OLD_JOIN}.`), ab("bluwen bel.")));
     const after = runPass([copy], parseFindArgs(["--from", "HEAD"]), tables, stub);
     assert.deepEqual(after.results, []);
   });

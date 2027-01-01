@@ -8,6 +8,7 @@ import { assumedConsent, openList, revisable, sketch } from "./check-frames.js";
 import { readSpec } from "./file.js";
 import { specRecords } from "./ir.js";
 import type { Check, Finding } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const tables = loadDefaultTables();
@@ -25,10 +26,10 @@ describe("frame checks", () => {
     // modifiable or final one. sketch: a sketch plan, not an itinerary or one with backups. assumedConsent: an assumed
     // yes from an affected person, not a said one, the doer's own or a convention.
     const table: [Check, string, Finding["check"], Finding["level"], string[], string][] = [
-      [openList, "open-list", "openList", "note", ["open1", "open2", "open3"], "an open list (-m): the cases listed may not be all; say what holds in the rest, or close the list (-l)"],
-      [revisable, "revisable", "revisable", "note", ["now1"], "a decision for now (thoger): isolate it behind an interface so it can change"],
-      [sketch, "sketch", "sketch", "note", ["sketch1"], "a sketch plan (thagor): the implementer designs the details and reports them"],
-      [assumedConsent, "assumed-consent", "assumedConsent", "warn", ["assumed1", "assumed2", "assumed3"], "consent is assumed (-r), not asked: confirm the affected person may be assumed to agree"],
+      [openList, "open-list", "openList", "note", ["open1", "open2", "open3"], ab("an open list (-m): the cases listed may not be all; say what holds in the rest, or close the list (-l)", "-m", "-l")],
+      [revisable, "revisable", "revisable", "note", ["now1"], ab("a decision for now (thoger): isolate it behind an interface so it can change", "thoger")],
+      [sketch, "sketch", "sketch", "note", ["sketch1"], ab("a sketch plan (thagor): the implementer designs the details and reports them", "thagor")],
+      [assumedConsent, "assumed-consent", "assumedConsent", "warn", ["assumed1", "assumed2", "assumed3"], ab("consent is assumed (-r), not asked: confirm the affected person may be assumed to agree", "-r")],
     ];
     for (const [check, fixture, name, level, ids, message] of table) {
       const want: Finding[] = ids.map((id) => ({ check: name, level, ids: [id], message: `${id}: ${message}` }));

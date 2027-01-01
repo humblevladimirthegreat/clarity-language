@@ -6,10 +6,11 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { dataPath } from "../repo-paths.js";
 import { analyzeEnglish, createHelperData, suggestionChip, type HelperPayload } from "./browser.js";
 import { helperPayload, loadHelperData } from "./load.js";
+import { ab } from "../ageben-marks.js";
 
 // test-shard-group: english-helper-data
 
-const SENTENCES = ["My sister could not come to the tea shop.", "The teacher saw/n a puppy by the living room.", "Azozon walks."];
+const SENTENCES = ["My sister could not come to the tea shop.", "The teacher saw/n a puppy by the living room.", ab("Azozon walks.", "Azozon")];
 
 describe("English helper in the browser", () => {
   const node = loadHelperData();

@@ -5,20 +5,21 @@ import { onEnding } from "../forms/word-endings.js";
 import { atString, BLOCK_END, BLOCK_START, countString, failureString, NO_CITE, pageBlocks, partnerString, placeBlocks, renderBlocks, slotString, solveString, stripBlocks, templateString, wordRuleLines, type Inventory } from "./render.js";
 import { ENDING } from "./jobs.generated.js";
 import type { BindCondition, ConstructionRow, GrammarFile } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const inventory: Inventory = {
   "overlay.joinRelation": [
-    { member: "an", form: "gan", english: "including", job: "include" },
-    { member: "an", form: "han", english: "including", job: "include" },
-    { member: "un", form: "gun", english: "against", job: "against" },
+    { member: ab("an"), form: ab("gan"), english: "including", job: "include" },
+    { member: ab("an"), form: ab("han"), english: "including", job: "include" },
+    { member: ab("un"), form: ab("gun"), english: "against", job: "against" },
   ],
 };
 
 const [INCLUDING, ALSO_INCLUDING] = inventory["overlay.joinRelation"]!;
-const HOSTED = "zugedal gan bluwedal.";
-const TAUGHT = "zugedal gan.";
-const NO_HOST = "zugedal gal bluwedal.";
-const LISTED = "zazozon han blalazun bal vowurol.";
+const HOSTED = ab("zugedal gan bluwedal.");
+const TAUGHT = ab("zugedal gan.");
+const NO_HOST = ab("zugedal gal bluwedal.");
+const LISTED = ab("zazozon han blalazun bal vowurol.");
 const CONCRETE = onEnding("-", ENDING.concrete);
 const NAMED = onEnding("-", ENDING.named);
 
@@ -154,8 +155,8 @@ describe("grammar block render", () => {
     assert.equal(slotString({ roles: ["stance"], seam: "x", holderKind: ["evidential"] }), "th holder on evidential +x");
     assert.equal(slotString({ roles: ["adverb"], family: ["say"], answer: ["open", "back"] }), "h family say answer a|o");
     assert.equal(slotString({ roles: ["joiner"], family: ["content"], notSet: "parser.LINKER_ENGLISH" }), "x !{parser.LINKER_ENGLISH} family content");
-    assert.equal(slotString({ roles: ["nextDescriber"], endings: ["resume"], body: { groupCount: { max: 0 }, tails: [] } }), "w -r body(tails none, groups ..0)");
-    assert.equal(slotString({ endings: ["abstract"], pointerVowel: ["back"] }), "-m pointer o");
+    assert.equal(slotString({ roles: ["nextDescriber"], endings: ["resume"], body: { groupCount: { max: 0 }, tails: [] } }), ab("w -r body(tails none, groups ..0)", "-r"));
+    assert.equal(slotString({ endings: ["abstract"], pointerVowel: ["back"] }), ab("-m pointer o", "-m"));
     assert.equal(slotString({ roles: ["adverb"], part: ["adjective", "nextDescriber"] }), "h part g|w");
     assert.equal(slotString({ endings: ["concrete"], tagVowels: 2 }), `${CONCRETE} 2 tags`);
     assert.equal(slotString({ tagVowels: 1 }), "1 tag");
@@ -242,14 +243,14 @@ describe("grammar block render", () => {
           status: "open",
           note: "no reading yet",
           noSpelling: true,
-          wordShape: { parts: [{ name: "PoS", set: "form.roleLetter", jobs: ["verb"] }, { name: "ending", glyph: ["l", "m"] }] },
+          wordShape: { parts: [{ name: "PoS", set: "form.roleLetter", jobs: ["verb"] }, { name: "ending", glyph: [ab("l"), ab("m")] }] },
           wordShapeMiss: true,
           accept: [],
           reject: [],
         },
       ],
       pairExceptions: [{ over: { anyOf: ["stance.may", "stance.channel"], seam: true }, under: "holder", rules: "data", cite: [{ anchor: "fixture.md#ends" }] }],
-      memberEnglish: [{ set: "parser.HOLDER_HOST_KINDS", member: "may", form: "thebam", english: "maybe" }],
+      memberEnglish: [{ set: "parser.HOLDER_HOST_KINDS", member: "may", form: ab("thebam"), english: "maybe" }],
     };
     const blocks = renderBlocks(shapes, inventory);
     assert.deepEqual(blocks.map((b) => [b.anchor, b.rows]), [
@@ -261,7 +262,7 @@ describe("grammar block render", () => {
       BLOCK_START,
       "rows: 2 (src/grammar/fixture.ts)",
       "form evidential | set parser.HOLDER_HOST_KINDS",
-      "form thebam = maybe | set parser.HOLDER_HOST_KINDS",
+      ab("form thebam = maybe | set parser.HOLDER_HOST_KINDS", "thebam"),
       "row set.fixture | word | unruled | each member of parser.HOLDER_HOST_KINDS",
       "  slot: th {parser.HOLDER_HOST_KINDS}",
       "  reads: detail:relation | attaches to the noun | to sentenceBefore",
@@ -303,7 +304,7 @@ describe("grammar block render", () => {
           advice: "Write the plain hook.",
           site: "fixture.md#ends",
           accept: [],
-          reject: ["aon zazozon vowurol."],
+          reject: [ab("aon zazozon vowurol.")],
         },
         {
           id: "notAt.fixture",
@@ -315,7 +316,7 @@ describe("grammar block render", () => {
           note: "no reading yet",
           site: "fixture.md#ends",
           accept: [],
-          reject: ["aon zazozon vowurol."],
+          reject: [ab("aon zazozon vowurol.")],
         },
       ],
     };
@@ -327,15 +328,15 @@ describe("grammar block render", () => {
       "  partner: both act [forbidden, not adjacent, skipping w, sides agree in letter] in clause",
       "  at: afterJoin (run max 1), afterLinker (run; when after b [forbidden, adjacent])",
       "  count: 0 to 1 of * perRole in unitList",
-      "  reads: link | to sentenceBefore | to by member al:topic",
+      ab("  reads: link | to sentenceBefore | to by member al:topic", "al"),
       "  note: no reading yet",
       "  advice: Write the plain hook.",
-      "  reject: aon zazozon vowurol.",
+      ab("  reject: aon zazozon vowurol.", "aon zazozon vowurol"),
       "row notAt.fixture | partner | open | rejects blNoHost",
       "  not at: afterJoin",
       "  count: 1 or more of h|th in island",
       "  note: no reading yet",
-      "  reject: aon zazozon vowurol.",
+      ab("  reject: aon zazozon vowurol.", "aon zazozon vowurol"),
     ]);
   });
 

@@ -3,14 +3,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { pairSentences, sentencesByHeading } from "./own-summaries.js";
+import { ab } from "../ageben-marks.js";
 
 const PAGE = [
   "# Fixture",
   "",
   "## Ends {#ends}",
-  "<!-- Agent summary: A period ends a sentence. Both `-l`{data-form=e.l} and `-m` close a word. Noun `zohel` = a door. Read the table. -->",
+  ab("<!-- Agent summary: A period ends a sentence. Both `-l`{data-form=e.l} and `-m` close a word. Noun `zohel` = a door. Read the table. -->", "-l", "-m"),
   "",
-  "Every sentence ends in a period. The word closes on `-l`.",
+  ab("Every sentence ends in a period. The word closes on `-l`.", "-l"),
   "",
   "## Other {#other}",
   "<!-- Agent summary: Only here. -->",
@@ -29,7 +30,7 @@ describe("pairSentences", () => {
   });
 
   it("reads a page's sentences by heading, tags kept", () => {
-    assert.deepEqual(sentencesByHeading(PAGE).get("ends")?.[1], "Both `-l`{data-form=e.l} and `-m` close a word.");
+    assert.deepEqual(sentencesByHeading(PAGE).get("ends")?.[1], ab("Both `-l`{data-form=e.l} and `-m` close a word.", "-m"));
     assert.deepEqual([...sentencesByHeading(PAGE).keys()], ["ends", "other"]);
   });
 });

@@ -4,9 +4,10 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { SentenceParseError } from "../parse/sentence-shapes.js";
 import { CURRENT_PARSER, isFindRejection, parseExample, type FindParser } from "./examples.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
-const SENTENCE = "zazozon vowurol bezahol.";
+const SENTENCE = ab("zazozon vowurol bezahol.");
 
 describe("parseExample", () => {
   it("reads a sentence the parser accepts", () => {

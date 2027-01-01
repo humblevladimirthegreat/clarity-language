@@ -22,6 +22,7 @@ import { ENDING, ROLE, SERIES } from "./grammar/jobs.generated.js";
 import { memberText } from "./forms/set-jobs.js";
 import { asSpelling } from "./forms/spelling.js";
 import { onEnding } from "./forms/word-endings.js";
+import { ab } from "./ageben-marks.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publishedPath = join(rootDir, "data", "lexicon-published.csv");
@@ -36,11 +37,11 @@ describe("tokenizeConcrete", () => {
 describe("splitPosPrefixedQuery", () => {
   it("strips a PoS letter before a vowel-initial sense-form, and leaves gloss queries and bare stems alone", () => {
     const cases: [string, ReturnType<typeof splitPosPrefixedQuery>][] = [
-      ["van", { pos: "v", stem: "an" }],
-      ["huhunum", { pos: "h", stem: "uhunum" }],
-      ["gan", { pos: "g", stem: "an" }],
+      [ab("van"), { pos: "v", stem: ab("an") }],
+      [ab("huhunum"), { pos: "h", stem: ab("uhunum") }],
+      [ab("gan"), { pos: "g", stem: ab("an") }],
       ["hearsay", { pos: null, stem: "hearsay" }],
-      ["an", { pos: null, stem: "an" }],
+      [ab("an"), { pos: null, stem: ab("an") }],
       ["uze", { pos: null, stem: "uze" }],
     ];
     assert.deepEqual(
@@ -125,7 +126,7 @@ describe("overlay csv", () => {
       [
         {
           job: "fixture",
-          senseForm: asSpelling("ewonol"),
+          senseForm: asSpelling(ab("ewonol")),
           pos: "h",
           emoji: "⛅",
           kind: "evidential",
@@ -138,7 +139,7 @@ describe("overlay csv", () => {
       [],
     );
     assert.deepEqual(errors, [
-      { row: 2, senseForm: asSpelling("ewonol"), pos: "h", emoji: "⛅", reason: "overlay ewonol (⛅) has no published lexicon row for that emoji" },
+      { row: 2, senseForm: asSpelling(ab("ewonol")), pos: "h", emoji: "⛅", reason: ab("overlay ewonol (⛅) has no published lexicon row for that emoji", "ewonol") },
     ]);
   });
 });
@@ -180,7 +181,7 @@ describe("searchLexicon", () => {
   /** The word a list verb and a join-relation share, without its role letter: `an`, the set join on `-n`. */
   const includes = onEnding(memberText("parser.JOIN_SERIES", SERIES.and), ENDING.named);
 
-  it("finds list verb overlay van without a published row", () => {
+  it(ab("finds list verb overlay van without a published row", "van"), () => {
     const results = searchLexicon(index, rows, `v${includes}`, { limit: 10, overlays, overlayIndex });
     const hit = results.find(
       (r) => r.overlayOnly && r.overlays[0]?.senseForm === includes && r.overlays[0]?.pos === "v",

@@ -6,8 +6,9 @@ import { memberText } from "../forms/set-jobs.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildCueIndex, COUNT_SLOT, matchCues, RANK_SLOT, type CueIndex } from "./cues.js";
 import { cueWords } from "./tag.js";
+import { ab } from "../ageben-marks.js";
 
-const page = `# Saying it
+const page = ab(`# Saying it
 
 ## One English word, many jobs {#many-jobs}
 
@@ -32,7 +33,7 @@ const page = `# Saying it
 | English | Ageben | Cue |
 |---------|--------|-----|
 | *dog* | \`odozel\` | 🐕 |
-`;
+`);
 
 const entries = collectEnglishEntries(page, "docs/grammar/english.md", loadDefaultTables());
 const index = buildCueIndex(entries, cueWords);
@@ -45,19 +46,19 @@ describe("buildCueIndex", () => {
         [
           "by",
           [
-            ["ael + /b/", "hooks.md#extra-noun", "tool (writes by a hammer)"],
-            ["om + /b/", "hooks.md#extra-noun", "place (by the station)"],
+            [ab("ael + /b/"), "hooks.md#extra-noun", "tool (writes by a hammer)"],
+            [ab("om + /b/", "om"), "hooks.md#extra-noun", "place (by the station)"],
           ],
         ],
-        ["next to", [["om + /b/", "hooks.md#deixis", "next to / beside (sits beside me)"]]],
-        ["beside", [["om + /b/", "hooks.md#deixis", "next to / beside (sits beside me)"]]],
+        ["next to", [[ab("om + /b/", "om"), "hooks.md#deixis", "next to / beside (sits beside me)"]]],
+        ["beside", [[ab("om + /b/", "om"), "hooks.md#deixis", "next to / beside (sits beside me)"]]],
       ],
     );
   });
 });
 
 describe("buildCueIndex with section titles", () => {
-  const hooks = `# Hooks
+  const hooks = ab(`# Hooks
 
 ### Including (\`am\` / \`al\`)
 <a id="including"></a>
@@ -69,17 +70,17 @@ describe("buildCueIndex with section titles", () => {
 |--------|-----|---------|-----|
 | **a** | add a member | *including*: A, including B | **a** ≈ add |
 | **u** | subtract | *except*: A except B | **u** ≈ undo |
-`;
+`);
   const sections = new Map([
-    ["hooks.md#including-am--al", { title: "Including (am / al)" }],
-    ["hooks.md#including", { title: "Including (am / al)" }],
-    ["hooks.md#except", { title: "Except (ul)" }],
+    [ab("hooks.md#including-am--al", "am", "al"), { title: ab("Including (am / al)", "am", "al") }],
+    ["hooks.md#including", { title: ab("Including (am / al)", "am", "al") }],
+    ["hooks.md#except", { title: ab("Except (ul)", "ul") }],
   ]);
   const named = buildCueIndex(collectEnglishEntries(hooks, "docs/grammar/hooks.md", loadDefaultTables()), cueWords, sections);
 
   it("links a recap row to the same-page section named for its cue, with that section's forms", () => {
-    assert.deepEqual([named.get("including")![0]!.link, named.get("including")![0]!.form], ["hooks.md#including", "am / al"]);
-    assert.deepEqual([named.get("except")![0]!.link, named.get("except")![0]!.form], ["hooks.md#except", "ul"]);
+    assert.deepEqual([named.get("including")![0]!.link, named.get("including")![0]!.form], ["hooks.md#including", ab("am / al", "am", "al")]);
+    assert.deepEqual([named.get("except")![0]!.link, named.get("except")![0]!.form], ["hooks.md#except", ab("ul")]);
   });
 });
 
@@ -100,7 +101,7 @@ describe("matchCues", () => {
 
   it("lets a longer cue match on its first word's lemma", () => {
     const led: CueIndex = new Map([["want to", []]]);
-    assert.deepEqual(matchCues(led, ["azozon", "wanted", "to", "walk"], ["azozon", "want", "to", "walk"]).map((m) => [m.start, m.end, m.key]), [[1, 3, "want to"]]);
+    assert.deepEqual(matchCues(led, [ab("azozon"), "wanted", "to", "walk"], [ab("azozon"), "want", "to", "walk"]).map((m) => [m.start, m.end, m.key]), [[1, 3, "want to"]]);
     assert.deepEqual(matchCues(led, ["to", "wanted"], ["to", "want"]), []);
   });
 });

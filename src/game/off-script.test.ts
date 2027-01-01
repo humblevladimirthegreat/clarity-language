@@ -9,6 +9,7 @@ import { gameLexicon } from "./lexicon.js";
 import { expandGloss, QUESTS } from "./quests.js";
 import type { Outcome, TurnResult, World } from "./types.js";
 import { entity } from "./world.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const data = buildGameData(tables);
@@ -32,10 +33,10 @@ const BOX_SEEN = `${IF} | z-dog | d-box | v-see`;
 /** Fifteen lines off the walkthroughs for each failure, a condition and a binder among each kind the game can act on. */
 const OFF_SCRIPT: Record<Exclude<Outcome, "ok">, string[]> = {
   parse: [
-    "=qqq zzz.", "=deborar deborar deborar.", "=yol.yol", "=zodozel", "=vowurol xan.", "=thohem.", "=zodozel zodozel zodozel vowurol vowurol.",
-    "=yol vohel xan.", "=yol vaxqol dubogal.", "=[zodozel", "=welazem.", "=zuwen howr vayebel.", "=yol vohel dubogal blarl zodozel vowurol.",
+    "=qqq zzz.", ab("=deborar deborar deborar."), ab("=yol.yol"), ab("=zodozel"), ab("=vowurol xan."), ab("=thohem."), ab("=zodozel zodozel zodozel vowurol vowurol."),
+    ab("=yol vohel xan."), ab("=yol vaxqol dubogal."), ab("=[zodozel"), ab("=welazem."), ab("=zuwen howr vayebel.", "zuwen", "vayebel"), ab("=yol vohel dubogal blarl zodozel vowurol."),
     // A condition with no *if* before it, alone and in a command (above), and a command with a binder said twice.
-    "=blarl zodozel vowurol.", "=yol velobal dual dual gebogal.",
+    ab("=blarl zodozel vowurol."), ab("=yol velobal dual dual gebogal."),
   ],
   beyond: [
     "z-speaker | d-dog | v-think", "y-command | v-think", "z-speaker | v-think", "z-speaker | v-sing", "y-command | v-sing",
@@ -92,12 +93,12 @@ const holder = (engine: Engine, id: string) => {
 
 describe("which one?", () => {
   it("the character commanded asks, and the short reply resumes the command with the one meant", async () => {
-    for (const reply of ["=deboral gerulol.", "=deborar gerulol.", "=gerulol."]) {
+    for (const reply of [ab("=deboral gerulol."), ab("=deborar gerulol."), ab("=gerulol.")]) {
       const engine = createEngine(tables, data);
       const results = await play(engine, ...BELLS, "y-{guard}", "y-command | v-carry | d-←bell", "=qqq zzz.", reply);
       assert.deepEqual(outcomes(results).slice(3), ["refused", "parse", "ok"], reply);
       assert.deepEqual(story(results[3]!), ["guard: Which one?"]);
-      assert.deepEqual(story(results[5]!), ["guard: Sure.", "narration: Alazun picks up the bell."], reply);
+      assert.deepEqual(story(results[5]!), ["guard: Sure.", ab("narration: Alazun picks up the bell.", "Alazun")], reply);
       assert.equal(holder(engine, "e1"), "guard", reply);
     }
   });
@@ -105,7 +106,7 @@ describe("which one?", () => {
   it("the narrator asks about the player's own act, whoever is listening, and takes the same answer", async () => {
     for (const calls of [[], ["y-{guard}"]]) {
       const engine = createEngine(tables, data);
-      const [asked, done] = (await play(engine, ...BELLS, ...calls, "z-speaker | d-←bell | v-carry", "=deboral gerulol.")).slice(-2);
+      const [asked, done] = (await play(engine, ...BELLS, ...calls, "z-speaker | d-←bell | v-carry", ab("=deboral gerulol."))).slice(-2);
       assert.deepEqual([asked!.outcome, story(asked!)], ["refused", ["refusal: Which one?"]]);
       assert.deepEqual([done!.outcome, story(done!), holder(engine, "e1")], ["ok", ["narration: You pick up the bell."], "player"]);
     }
@@ -114,7 +115,7 @@ describe("which one?", () => {
   it("a place that names several asks too, and another line drops the question", async () => {
     const engine = createEngine(tables, data);
     const chairs = ["z-speaker | [d-chair | g-red] | v-construct", "z-speaker | d-chair | v-construct"];
-    const results = await play(engine, ...chairs, "y-{guard}", "y-command | v-go | [at | bl-←chair]", "=behoher gerulol.", "z-speaker | v-go | [at | bl-←chair]", "y-command | v-open | d-box");
+    const results = await play(engine, ...chairs, "y-{guard}", "y-command | v-go | [at | bl-←chair]", ab("=behoher gerulol."), "z-speaker | v-go | [at | bl-←chair]", "y-command | v-open | d-box");
     assert.deepEqual(outcomes(results).slice(3), ["refused", "ok", "refused", "ok"]);
     assert.deepEqual(engine.log.entries.flatMap((e) => (e.referents?.roles.place ? [[e.referents.roles.subject, e.referents.roles.place]] : [])), [["guard", "e1"]]);
   });
@@ -122,13 +123,13 @@ describe("which one?", () => {
 
 describe("a line in its conversation", () => {
   it("a short reply is read after the sentence before it, and a call is no such sentence", async () => {
-    const results = await play(createEngine(tables, data), "y-{guard}", "=deboral gerulol.", "z-speaker | d-door | v-see", "=deboral.");
+    const results = await play(createEngine(tables, data), "y-{guard}", ab("=deboral gerulol."), "z-speaker | d-door | v-see", ab("=deboral."));
     assert.deepEqual(outcomes(results), ["ok", "parse", "ok", "ok"]);
     assert.deepEqual(story(results[3]!), ["narration: You see the bell."]);
   });
 
   it("the player's own claim is no evidence for a character's answer", async () => {
-    const results = await play(createEngine(tables, data), "y-{guard}", "=zodozel vowurol.", "=yel zodozer vowurol.", "z-dog | v-think", "y-question | z-←dog | v-think");
-    assert.deepEqual(results.slice(1).map(story), [["guard: No."], ["guard: No."], ["refusal: Alazun cannot say."], ["guard: I can't say."]]);
+    const results = await play(createEngine(tables, data), "y-{guard}", ab("=zodozel vowurol."), ab("=yel zodozer vowurol."), "z-dog | v-think", "y-question | z-←dog | v-think");
+    assert.deepEqual(results.slice(1).map(story), [["guard: No."], ["guard: No."], [ab("refusal: Alazun cannot say.", "Alazun")], ["guard: I can't say."]]);
   });
 });

@@ -9,6 +9,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -23,8 +24,8 @@ function realized(text: string): string[] {
 describe("realizer: a number word's plural -x (digit-strings.md#plural-labels)", () => {
   it("writes the plural label of a hosted number and of one in a role, and none on the bare one", () => {
     assert.deepEqual(
-      ["zazozon vowurol herom bl_90x.", "z_90x vowurol.", "z_90 vowurol."].flatMap(realized),
-      ["z-Azozon | v-walk | [h-while | bl-_90-x] → zazozon vowurol herom bl_90x.", "z-_90-x | v-walk → z_90x vowurol.", "z-_90 | v-walk → z_90 vowurol."],
+      [ab("zazozon vowurol herom bl_90x.", "zazozon vowurol herom"), ab("z_90x vowurol."), ab("z_90 vowurol.")].flatMap(realized),
+      [ab("z-Azozon | v-walk | [h-while | bl-_90-x] → zazozon vowurol herom bl_90x.", "Azozon", "zazozon vowurol herom"), ab("z-_90-x | v-walk → z_90x vowurol.", "vowurol"), ab("z-_90 | v-walk → z_90 vowurol.", "z_90 vowurol")],
     );
   });
 });

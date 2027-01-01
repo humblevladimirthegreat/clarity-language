@@ -12,6 +12,7 @@ import { after, describe, it } from "node:test";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { TripCache } from "../../src/round-trip/trip-cache.ts";
 import { diskFile, readTripCache, saveTripCache, tripFingerprint } from "./trip-cache-file.ts";
+import { ab } from "../../src/ageben-marks.js";
 
 const disk = diskFile(REPO_ROOT);
 /** The fingerprint with `path` one byte longer. */
@@ -49,20 +50,20 @@ describe("trip cache file", () => {
   after(() => rmSync(dir, { recursive: true, force: true }));
   const file = join(dir, "trips.json");
   const cache = new TripCache();
-  cache.turns.keep("zar", true);
+  cache.turns.keep(ab("zar"), true);
   cache.glosses.keep("qqq.", null);
 
   it("saves what a run used and loads it under the same fingerprint", () => {
     assert.equal(saveTripCache(file, "f1", cache), true);
     const loaded = readTripCache(file, "f1");
-    assert.equal(loaded.turns.find("zar"), true);
+    assert.equal(loaded.turns.find(ab("zar")), true);
     assert.equal(loaded.glosses.find("qqq."), null);
     assert.equal(loaded.changed, false);
     assert.equal(saveTripCache(file, "f1", loaded), false, "nothing new to save");
   });
 
   it("loads empty under another fingerprint, from a cut-off file or one of another shape, and with no file", () => {
-    assert.equal(readTripCache(file, "f2").turns.find("zar"), undefined);
+    assert.equal(readTripCache(file, "f2").turns.find(ab("zar")), undefined);
     writeFileSync(file, '{"version":1,"fingerprint":"f1","turns":{"za');
     assert.equal(readTripCache(file, "f1").turns.size, 0);
     writeFileSync(file, '{"version":1,"fingerprint":"f1","turns":{}}');

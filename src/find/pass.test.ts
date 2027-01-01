@@ -8,6 +8,7 @@ import { memberText } from "../forms/set-jobs.js";
 import { cli } from "./cli-args.js";
 import { FindUsageError, parseFindArgs, passFiles, runPass, scanFile } from "./pass.js";
 import { TERM_KEYS } from "./query.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const here = dirname(fileURLToPath(import.meta.url));
@@ -68,9 +69,9 @@ describe("parseFindArgs", () => {
     bad(["--construction", "x", "--delete", "1"], /take one --word or --seq query; this run has 0/);
     bad([...seq, "--order", "1,1"], /bad --order/);
     bad([...seq, "--order", "2,1,3"], /the query has 2 term/);
-    bad([...seq, "--insert-after", "3:ol"], /term 3 is past the hit: the --seq query has 2/);
+    bad([...seq, "--insert-after", ab("3:ol", "ol")], /term 3 is past the hit: the --seq query has 2/);
     bad(["--word", "role=v", "--delete", "2"], /term 2 is past the hit: a --word query has one term/);
-    bad(["--word", "role=v", "--insert-before", "el"], /bad --insert-before "el"/);
+    bad(["--word", "role=v", "--insert-before", ab("el")], ab(/bad --insert-before "el"/, "el"));
     bad(["--word", "role=v", "--delete", "0"], /--delete wants a 1-based term number/);
     bad(["--word", "role=v", "--write"], /--write needs --map or an edit flag/);
     bad(["--values", "role", "--replace", "x"], /do not take --map or the edit flags/);

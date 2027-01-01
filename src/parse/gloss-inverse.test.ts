@@ -19,6 +19,7 @@ import { normalizeAgeben } from "./morph-gloss-blocks.js";
 import { wordParserFor } from "../forms/word-grammar.js";
 import { withWordShapeRows } from "../forms/word-shape-rows.js";
 import { spellingMoves } from "../forms/spelling.js";
+import { ab } from "../ageben-marks.js";
 
 // test-shard-group: doc-example-index
 
@@ -69,11 +70,11 @@ function roundTrip(ageben: string): string {
 describe("glossToAgeben", () => {
   it("rebuilds each spec example exactly", () => {
     for (const ageben of [
-      "zazozon vuhuyol d@[onuren alazun].",
-      "zedudal zogudal zol { hewem blazozon } vowurol.",
-      "zazozon dalazun vayebel. zwudarx veruvol.",
-      "zogozelx gragel.",
-      "zazozon vuhuyol d[zazozor vowurol]. dedudal en dogudal.",
+      ab("zazozon vuhuyol d@[onuren alazun]."),
+      ab("zedudal zogudal zol { hewem blazozon } vowurol."),
+      ab("zazozon dalazun vayebel. zwudarx veruvol."),
+      ab("zogozelx gragel."),
+      ab("zazozon vuhuyol d[zazozor vowurol]. dedudal en dogudal."),
     ]) {
       assert.equal(canonical(roundTrip(ageben)), canonical(ageben), ageben);
     }
@@ -111,24 +112,24 @@ describe("glossToAgeben", () => {
   // Each row: a gloss no doc line spells, and the line the bare index spells it as, which glosses back to it.
   it("spells a gloss with no doc line to copy from, and the line glosses back to it", () => {
     const cases: [string, string][] = [
-      ["z-Alazun | d-three | v-see . z-Azozon | d-←three | v-see", "zalazun dragel vayebel. zazozon drager vayebel."],
-      ["[z-Azozon | z-Alazun | z-rank/more | g-amount] | v-walk", "zazozon zalazun zol gral vowurol"],
-      ["[z-tea | g-one-12th-of] | v-sit", "zedudal g-12 vehohel"],
-      ["x-Azozon | h-RESIDUE | h-←as-of.ledger | v-walk", "xazozon haram henar vowurol"],
-      ["[th-PATTERN | bl-later.about] | v-rain", "thubom blram verulal"],
-      ["h-role-agent-teach", "hwozeduyol"],
-      ["g-against-x-house-x-walk", "guoxohahaxowurol"],
-      ["z-book | g-_--e-", "zanal gruewul"],
-      ["z-Azozon | [d-dog | g-some-label] | v-see", "zazozon dodozel g_ vayebel"],
-      ["[z-Azozon | g-some-rank-from-end] | v-see", "zazozon gruol vayebel"],
-      ["z-minus-zero-e-minus-one-x-debt", "zruwubayamoxaram"],
-      ["z-minus-gazillion-x-disorder", "zrubawaxazulam"],
-      ["z-umpteenth-first-x-disorder", "zrobawuxazulam"],
-      ["z-three-gazillion-x-disorder", "zragewaxazulam"],
-      ["th-three-x-speech", "thragexezuyol"],
-      ["z-Alazun | v-←run-able", "zalazun veruvoxar"],
-      ["z-←loyalty.pinned | v-walk", "zodozerm vowurol"],
-      ["z-Ahelan-x-Azozon | v-walk", "zahelaxazozon vowurol"],
+      [ab("z-Alazun | d-three | v-see . z-Azozon | d-←three | v-see", "Alazun", "Azozon"), ab("zalazun dragel vayebel. zazozon drager vayebel.")],
+      [ab("[z-Azozon | z-Alazun | z-rank/more | g-amount] | v-walk", "Azozon", "Alazun"), ab("zazozon zalazun zol gral vowurol")],
+      ["[z-tea | g-one-12th-of] | v-sit", ab("zedudal g-12 vehohel")],
+      [ab("x-Azozon | h-RESIDUE | h-←as-of.ledger | v-walk", "Azozon"), ab("xazozon haram henar vowurol")],
+      ["[th-PATTERN | bl-later.about] | v-rain", ab("thubom blram verulal")],
+      ["h-role-agent-teach", ab("hwozeduyol")],
+      ["g-against-x-house-x-walk", ab("guoxohahaxowurol")],
+      ["z-book | g-_--e-", ab("zanal gruewul")],
+      [ab("z-Azozon | [d-dog | g-some-label] | v-see", "Azozon"), ab("zazozon dodozel g_ vayebel")],
+      [ab("[z-Azozon | g-some-rank-from-end] | v-see", "Azozon"), ab("zazozon gruol vayebel")],
+      ["z-minus-zero-e-minus-one-x-debt", ab("zruwubayamoxaram")],
+      ["z-minus-gazillion-x-disorder", ab("zrubawaxazulam")],
+      ["z-umpteenth-first-x-disorder", ab("zrobawuxazulam")],
+      ["z-three-gazillion-x-disorder", ab("zragewaxazulam")],
+      ["th-three-x-speech", ab("thragexezuyol")],
+      [ab("z-Alazun | v-←run-able", "Alazun"), ab("zalazun veruvoxar")],
+      ["z-←loyalty.pinned | v-walk", ab("zodozerm vowurol")],
+      [ab("z-Ahelan-x-Azozon | v-walk", "Ahelan", "Azozon"), ab("zahelaxazozon vowurol")],
     ];
     assert.deepEqual(
       cases.map(([gloss]) => {
@@ -144,9 +145,9 @@ describe("glossToAgeben", () => {
   });
 
   // A speech-act gloss is its `-rn` verb's alone: the list verb `vaon` and the join `vaol` are no confirming.
-  it("indexes a speech-act verb's gloss under its -rn word only", () => {
-    assert.deepEqual([...(bare.forms.get("v-confirm") ?? [])].map(builtText), ["vaorn"]);
-    assert.deepEqual([...(bare.forms.get("v-state") ?? [])].map(builtText), ["varn"]);
+  it(ab("indexes a speech-act verb's gloss under its -rn word only", "-rn"), () => {
+    assert.deepEqual([...(bare.forms.get("v-confirm") ?? [])].map(builtText), [ab("vaorn")]);
+    assert.deepEqual([...(bare.forms.get("v-state") ?? [])].map(builtText), [ab("varn")]);
   });
 
   it("rejects a stray bracket instead of looping (a role letter on a bracket)", () => {
@@ -156,13 +157,13 @@ describe("glossToAgeben", () => {
 
 describe("fillAskGloss", () => {
   it("glosses a join word as the blank it asks for, and nothing else as one", () => {
-    assert.deepEqual(["zar", "gur", "zodozel"].map((surface) => fillAskGloss([part("written", surface)], tables)), ["z-wh", "g-wh-else", "z-dog"]);
+    assert.deepEqual([ab("zar"), ab("gur"), ab("zodozel")].map((surface) => fillAskGloss([part("written", surface)], tables)), ["z-wh", "g-wh-else", "z-dog"]);
   });
 });
 
 describe("restrictorGloss", () => {
   it("glosses a restrictor by whether occasions come before it", () => {
-    const cases: [string, boolean][] = [["hal", true], ["hal", false], ["wual", false], ["hoexual", false], ["hamxual", false]];
+    const cases: [string, boolean][] = [[ab("hal"), true], [ab("hal"), false], [ab("wual"), false], [ab("hoexual"), false], [ab("hamxual"), false]];
     assert.deepEqual(
       cases.map(([surface, afterOccasions]) => restrictorGloss([part("written", surface)], tables, afterOccasions)),
       ["h-only-when", "h-never", "w-always", "h-toward-x-always", "h-amid-x-always"],
@@ -173,13 +174,13 @@ describe("restrictorGloss", () => {
 describe("bareGlossIndex: hooked joins filled on lookup", () => {
   it("finds what the eager index finds for a hooked join key under each front, with two hooks traded", () => {
     // `el` (at) and `uel` (through) traded, as a drill trades a set: the index keeps codes, each under its job's label.
-    const inventory = inventoryMovedBy(defaultFormInventory(), new Map([["parser.HOOK_EXTRA_NOUN", spellingMoves([["el", "uel"], ["uel", "el"]])]]), "el and uel traded");
+    const inventory = inventoryMovedBy(defaultFormInventory(), new Map([["parser.HOOK_EXTRA_NOUN", spellingMoves([[ab("el"), ab("uel")], [ab("uel"), ab("el")]])]]), ab("el and uel traded", "el", "uel"));
     const traded = createClassifyTablesFromRows([], parseOverlayCsv(readData("lexicon-overlays.csv")), [], inventory, wordParserFor(inventory));
     const lazy = bareGlossIndex(traded);
     const eager = buildGlossIndex(traded);
     const keyOf = (surface: string) => [...eager.forms].find(([, forms]) => [...forms].some((form) => builtText(form) === surface))?.[0];
     // A hooked join in codes under each front; `zarxal` (`z-in.there-x-…`) starts with the label `in` of `zaxal` too.
-    const keys = ["zexal", "dexal", "bexal", "blexal", "hexal", "zarxal"].map((surface) => keyOf(surface)!);
+    const keys = [ab("zexal"), ab("dexal"), ab("bexal"), ab("blexal"), ab("hexal"), ab("zarxal")].map((surface) => keyOf(surface)!);
     assert.equal(new Set(keys).size, keys.length);
     const forms = (index: GlossIndex) => [...keys, "z-through-x-no-such-join"].map((key) => [key, [...(index.forms.get(key) ?? [])]]);
     assert.deepEqual(forms(lazy), forms(eager));
@@ -193,14 +194,14 @@ describe("bareGlossIndex: shared across tables with the same code tables", () =>
   it("answers as an index built whole under each of two traded sets, each with its own pronouns", () => {
     const overlays = parseOverlayCsv(readData("lexicon-overlays.csv"));
     // The roots the pronouns begin with, whose rows give a resumed pronoun its sense.
-    const hosts = parsePublishedCsv(readData("lexicon-published.csv")).filter((row) => ["uwen", "awan"].some((form) => form.startsWith(row.root)));
+    const hosts = parsePublishedCsv(readData("lexicon-published.csv")).filter((row) => [ab("uwen"), ab("awan")].some((form) => form.startsWith(row.root)));
     const tradedTables = (set: string, a: string, b: string) => {
       const inventory = inventoryMovedBy(defaultFormInventory(), new Map([[set, spellingMoves([[a, b], [b, a]])]]), `${set}: ${a} and ${b} traded`);
       return createClassifyTablesFromRows(hosts, overlays, [], inventory, wordParserFor(inventory));
     };
     // Two drill sets: the pronouns `uwen` and `awan` traded, and the hooks `el` and `uel`; neither moves a code row.
-    const pronouns = tradedTables("closed.pronoun", "uwen", "awan");
-    const hooks = tradedTables("parser.HOOK_EXTRA_NOUN", "el", "uel");
+    const pronouns = tradedTables("closed.pronoun", ab("uwen"), ab("awan"));
+    const hooks = tradedTables("parser.HOOK_EXTRA_NOUN", ab("el"), ab("uel"));
     assert.equal(codeTables(pronouns), codeTables(hooks));
     // Each bare index walked or asked before the next is made, so a pronoun form one adds to a shared map would reach the other.
     const lazyPronouns = bareGlossIndex(pronouns);
@@ -270,6 +271,6 @@ describe("seriesGlossIndex", () => {
 
 describe("closedGloss", () => {
   it("gives a closed word the gloss the index files it under, and a content word none", () => {
-    assert.deepEqual(["yel", "yaol", "vaorn", "blarl", "zodozel"].map((surface) => closedGloss(textParts(surface), tables)), ["y-question", "y-yes", "v-confirm", "bl-that-clause", undefined]);
+    assert.deepEqual([ab("yel"), ab("yaol"), ab("vaorn"), ab("blarl"), ab("zodozel")].map((surface) => closedGloss(textParts(surface), tables)), ["y-question", "y-yes", "v-confirm", "bl-that-clause", undefined]);
   });
 });

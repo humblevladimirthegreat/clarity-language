@@ -8,6 +8,7 @@ import { ENDING } from "./grammar/jobs.generated.ts";
 import { fullNameCitation, matchNamedRow, respellEnglishName } from "./name-respell.ts";
 import { readFileSync } from "node:fs";
 import { dataPath } from "./repo-paths.ts";
+import { ab } from "./ageben-marks.js";
 
 /** The pinned CMU dictionary's lines for the words these tests read, so they need no download. */
 const cmu = parseCmuDict([
@@ -52,7 +53,7 @@ describe("respellEnglishName", () => {
 
   it("writes a full name as the given name, then each family name as an adjective", () => {
     const { fullName } = respell("Sam Owen", cmu);
-    assert.equal(fullName && fullNameCitation(fullName), "azamanan gowananan");
+    assert.equal(fullName && fullNameCitation(fullName), ab("azamanan gowananan"));
   });
 
   it("falls back to letters when CMU is missing", () => {

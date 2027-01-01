@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { baselineLine, buildCrashed, jobsNotRun, cleanTreeLine, compare, jobKeys, jobKeysUnder, keyLocations, maskRoot, onGenerateRow, splitFailedJobs, splitJobs, waitLines } from "./verify.ts";
+import { ab } from "../../src/ageben-marks.js";
 
 const BUILD = `✓ tsc (1.2s)
 docs/grammar/intermediate/try.md: 12 checked, 0 redundant-omitted / 12 with loose English; 14 morph gloss(es) compared to parser
@@ -167,12 +168,12 @@ describe("keyLocations", () => {
   it("lists every file:line behind one line-free key, once each", () => {
     const lines = [
       "Learning order: 1 construction(s) used before their home section",
-      "docs/grammar/beginner/phonology.md:64  `ugorol`  learning-order  word.ending.concrete  →  phonology.md#word-edges",
-      "docs/grammar/beginner/phonology.md:85  `ugorol`  learning-order  word.ending.concrete  →  phonology.md#word-edges",
-      "docs/grammar/beginner/phonology.md:85  `ugorol`  learning-order  word.ending.concrete  →  phonology.md#word-edges",
+      ab("docs/grammar/beginner/phonology.md:64  `ugorol`  learning-order  word.ending.concrete  →  phonology.md#word-edges"),
+      ab("docs/grammar/beginner/phonology.md:85  `ugorol`  learning-order  word.ending.concrete  →  phonology.md#word-edges"),
+      ab("docs/grammar/beginner/phonology.md:85  `ugorol`  learning-order  word.ending.concrete  →  phonology.md#word-edges"),
     ];
     const job = { label: "lint ageben", ok: false, lines };
-    const [key] = jobKeys(job).filter((k) => k.includes("ugorol"));
+    const [key] = jobKeys(job).filter((k) => k.includes(ab("ugorol")));
     assert.deepEqual(keyLocations([job]).get(key!), ["docs/grammar/beginner/phonology.md:64", "docs/grammar/beginner/phonology.md:85"]);
   });
 

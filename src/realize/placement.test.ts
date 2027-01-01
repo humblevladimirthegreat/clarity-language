@@ -11,6 +11,7 @@ import { PLACEMENT_FALLBACKS, STATEMENT_ORDER, VERB_FIRST_ORDER, type BodyPositi
 import { project } from "./meaning.js";
 import { movedBodies } from "./placement.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -41,19 +42,19 @@ describe("placement", () => {
   });
 
   it("writes an /h/ word after the verb when right after a rank join's list it would be the list's scale", () => {
-    assert.deepEqual(realized("zazozon hadurom zalazun zol vowurol."), ["zazozon zalazun zol vowurol hadurom."]);
+    assert.deepEqual(realized(ab("zazozon hadurom zalazun zol vowurol.")), [ab("zazozon zalazun zol vowurol hadurom.")]);
   });
 
-  it("writes each hook where its row allows: a titled -n hook first, a hook on a landmark in it, a /ɡ/ hook after a noun's number", () => {
-    assert.deepEqual(realized("aon blohahal zazozon vowurol."), ["aon blohahal zazozon vowurol."]);
-    assert.deepEqual(realized("zazozon ael bl_9 oel bl_17 vowurol."), ["zazozon vowurol ael bl_9 oel bl_17."]);
-    assert.deepEqual(realized("zazozon dogozelx grazal al grawal vayebel."), ["zazozon dogozelx grazal al grawal vayebel."]);
-    assert.deepEqual(realized("zazozon al blurahal g_3 al g_5 vowurol."), ["zazozon vowurol al blurahal g_3 al g_5."]);
+  it(ab("writes each hook where its row allows: a titled -n hook first, a hook on a landmark in it, a /ɡ/ hook after a noun's number", "-n"), () => {
+    assert.deepEqual(realized(ab("aon blohahal zazozon vowurol.")), [ab("aon blohahal zazozon vowurol.")]);
+    assert.deepEqual(realized(ab("zazozon ael bl_9 oel bl_17 vowurol.", "zazozon ael", "oel", "vowurol")), [ab("zazozon vowurol ael bl_9 oel bl_17.", "zazozon vowurol ael", "oel")]);
+    assert.deepEqual(realized(ab("zazozon dogozelx grazal al grawal vayebel.")), [ab("zazozon dogozelx grazal al grawal vayebel.")]);
+    assert.deepEqual(realized(ab("zazozon al blurahal g_3 al g_5 vowurol.")), [ab("zazozon vowurol al blurahal g_3 al g_5.")]);
   });
 
   it("writes a /ɡ/ predicate before the verb, and a point-back hook after the predicate", () => {
-    assert.deepEqual(realized("zalazun dodozel dogozel dol garolem gelazem vayebel."), ["zalazun dodozel dogozel dol garolem gelazem vayebel."]);
-    assert.deepEqual(realized("zazozon gadamul ar guzemel."), ["zazozon gadamul guzemel ar."]);
-    assert.deepEqual(realized("zazozon gadamul guzemel ar."), ["zazozon gadamul guzemel ar."]);
+    assert.deepEqual(realized(ab("zalazun dodozel dogozel dol garolem gelazem vayebel.")), [ab("zalazun dodozel dogozel dol garolem gelazem vayebel.")]);
+    assert.deepEqual(realized(ab("zazozon gadamul ar guzemel.")), [ab("zazozon gadamul guzemel ar.")]);
+    assert.deepEqual(realized(ab("zazozon gadamul guzemel ar.")), [ab("zazozon gadamul guzemel ar.")]);
   });
 });

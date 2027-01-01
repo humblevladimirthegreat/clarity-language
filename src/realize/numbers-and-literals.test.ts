@@ -15,6 +15,7 @@ import { readTurn } from "../round-trip/corpus.js";
 import { project, type MeaningDetail } from "./meaning.js";
 import { askedHNumberLeaf, hNumberLeaf } from "./numbers.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -28,50 +29,50 @@ function realized(text: string): string[] {
 
 /** Each text with what it realizes as: itself unless a second spelling is given. */
 const CASES: readonly (readonly [string, string?])[] = [
-  ["zazozon thruwul vehohel."],
-  ["zalazun th+70 vowurol."],
-  ["yel drar zazozon vayebel."],
-  ["yel el blror zalazun vehohel."],
-  ["xrowal zazozon vowurol."],
-  ["xrowul zazozon vowurol."],
-  ["zazozon vrawal."],
-  ["zazozon v[vezohul]."],
-  ["zahelan d@[onuren alazun] vozuyel."],
-  ["zazozon d<kimchi> vayebel."],
-  ["zalazun d^@<iPhone> vayebel."],
-  ["zalazun d~[zazozon vozuyel] varuyol."],
-  ["zazozon d[abezum#] vezuyol."],
-  ["zazozon h<allegro> vowurol."],
+  [ab("zazozon thruwul vehohel.")],
+  [ab("zalazun th+70 vowurol.")],
+  [ab("yel drar zazozon vayebel.")],
+  [ab("yel el blror zalazun vehohel.")],
+  [ab("xrowal zazozon vowurol.")],
+  [ab("xrowul zazozon vowurol.")],
+  [ab("zazozon vrawal.")],
+  [ab("zazozon v[vezohul].")],
+  [ab("zahelan d@[onuren alazun] vozuyel.")],
+  [ab("zazozon d<kimchi> vayebel.")],
+  [ab("zalazun d^@<iPhone> vayebel.")],
+  [ab("zalazun d~[zazozon vozuyel] varuyol.")],
+  [ab("zazozon d[abezum#] vezuyol.")],
+  [ab("zazozon h<allegro> vowurol.")],
   ["y<Wow>."],
-  ["y@[azozon alazun]."],
-  ["y~@[azozon alazun]."],
-  ["yrobal zahelan vrobal."],
-  ["yrowal."],
-  ["yrobal yel zahelan vrobal."],
-  ["zalazun ?d[azozon] vezuyol."],
-  ["zazozon glegon d[onuren] vegugum."],
+  [ab("y@[azozon alazun].", "azozon alazun")],
+  [ab("y~@[azozon alazun].", "azozon alazun")],
+  [ab("yrobal zahelan vrobal.")],
+  [ab("yrowal.")],
+  [ab("yrobal yel zahelan vrobal.")],
+  [ab("zalazun ?d[azozon] vezuyol.")],
+  [ab("zazozon glegon d[onuren] vegugum.")],
   // A statement act over a span is left out: it is never in a pair.
-  ["yal zalazun v[vezohul].", "zalazun v[vezohul]."],
+  [ab("yal zalazun v[vezohul]."), ab("zalazun v[vezohul].")],
   // An unnamed amount on -r in a statement.
-  ["yal dogozelx grar zazozon vayebel.", "zazozon dogozelx grar vayebel."],
+  [ab("yal dogozelx grar zazozon vayebel."), ab("zazozon dogozelx grar vayebel.")],
   // A digitless number on -r on `/h/` and `/th/`: some amount in a statement, the blank in a fill-ask (evidentiality.md#hand-depth).
-  ["zodozel hrar veruvol."],
-  ["zalazun thebam thror vudurul."],
-  ["yel zalazun thebam thror vudurul.", "yel zalazun vudurul thebam thror."],
+  [ab("zodozel hrar veruvol.")],
+  [ab("zalazun thebam thror vudurul.")],
+  [ab("yel zalazun thebam thror vudurul."), ab("yel zalazun vudurul thebam thror.")],
   // A fraction right after a plain noun or a count (measures-and-percent.md#fractions): with a range after it, and as
   // the predicate of a lone subject; after a name, a minus number.
-  ["zodozel grugel oel grazal vowurol."],
-  ["zazozon dogozelx gruzal oel grawal vayebel."],
-  ["zogozelx grugel."],
-  ["zodozel grazal grugel."],
-  ["zazozon grugel."],
+  [ab("zodozel grugel oel grazal vowurol.")],
+  [ab("zazozon dogozelx gruzal oel grawal vayebel.")],
+  [ab("zogozelx grugel.")],
+  [ab("zodozel grazal grugel.")],
+  [ab("zazozon grugel.")],
 ];
 
 describe("numbers and literal spans", () => {
   it("writes each sentence as it reads", () => {
     for (const [text, want = text] of CASES) assert.deepEqual(realized(text), [want], text);
   });
-  it("writes a digitless /h/ number on -r as the blank when asked, else as some amount", () => {
+  it(ab("writes a digitless /h/ number on -r as the blank when asked, else as some amount", "-r"), () => {
     const detail: MeaningDetail = { kind: "adverb", key: "lexReading:number", values: { number: "+", marker: "+", ending: "resume" } };
     assert.deepEqual([askedHNumberLeaf(detail), hNumberLeaf(detail)], ["h-how-many", "h-some-amount"]);
   });

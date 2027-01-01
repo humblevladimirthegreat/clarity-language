@@ -5,6 +5,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { collectExamples, type Example } from "./examples.js";
 import { matchQuery, parseFindArgs } from "./pass.js";
 import { diffScopeRecords, formatScopeDiff, frameMatches, scopeStrings, type ScopeRecord } from "./scope-diff.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -29,9 +30,9 @@ describe("frameMatches", () => {
 
 describe("scopeStrings", () => {
   it("names each frame by family, member, spelling and chunk position, whatever the reading's shape", () => {
-    const yel = { raw: "yel", at: 0 };
-    const tho = { raw: "thobatham", at: 7 };
-    const hal = { raw: "hal", at: 1 };
+    const yel = { raw: ab("yel"), at: 0 };
+    const tho = { raw: ab("thobatham"), at: 7 };
+    const hal = { raw: ab("hal"), at: 1 };
     const example = {
       words: [
         { word: yel, unit: "", position: 0 },
@@ -45,8 +46,8 @@ describe("scopeStrings", () => {
       ],
     } as unknown as Pick<Example, "words" | "allReadings">;
     assert.deepEqual(scopeStrings(example), {
-      pairs: ["over sake thobatham@3 > under force yel@0"],
-      unordered: [`unordered occasion ${hal.raw}@1 ~ stance/may thobatham@3`],
+      pairs: [ab("over sake thobatham@3 > under force yel@0", "thobatham", "yel")],
+      unordered: [ab(`unordered occasion ${hal.raw}@1 ~ stance/may thobatham@3`, "thobatham")],
     });
   });
 });
@@ -87,11 +88,11 @@ describe("scope queries", () => {
   });
 
   it("matches a clause whose order has the pair and highlights both words", () => {
-    const [example] = collectExamples("`yel zazozon vowurol thobatham.`", tables);
+    const [example] = collectExamples(ab("`yel zazozon vowurol thobatham.`"), tables);
     const hits = matchQuery(example!, { kind: "scope", over: "sake", under: "force" });
     assert.deepEqual(
       hits?.flat().map((i) => example!.words[i]!.word.raw).sort(),
-      ["thobatham", "yel"],
+      [ab("thobatham"), ab("yel")],
     );
     assert.equal(matchQuery(example!, { kind: "scope", over: "force", under: "sake" }), null);
     assert.equal(matchQuery(example!, { kind: "unordered" }), null);

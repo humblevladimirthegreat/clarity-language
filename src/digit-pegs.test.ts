@@ -10,6 +10,7 @@ import { onEnding } from "./forms/word-endings.js";
 import { ENDING } from "./grammar/jobs.generated.js";
 import { loadDefaultTables } from "./parse/default-tables.js";
 import { readData } from "./repo-paths.ts";
+import { ab } from "./ageben-marks.js";
 
 const bank = pegBank(parsePublishedCsv(readData("lexicon-published.csv")));
 
@@ -44,26 +45,26 @@ describe("digit pegs", () => {
     assert.deepEqual(chunkDigits("2381"), ["23", "81"]);
     assert.deepEqual(chunkDigits("555,123,4567"), ["55", "5", "12", "3", "45", "67"]);
     assert.ok(isDigitInput("555-1234"));
-    assert.ok(!isDigitInput("zudozol"));
+    assert.ok(!isDigitInput(ab("zudozol")));
     assert.ok(suggestPegs("71", bank)[0]!.pegs.some((peg) => peg.root === "orebo"));
   });
 
   it("reads a word's root whatever its role letter, ending or coda", () => {
-    for (const word of ["zodozel", "zodozem", "dodozel", "zodozelx", "zodozerl"]) {
+    for (const word of [ab("zodozel"), ab("zodozem"), ab("dodozel"), ab("zodozelx"), ab("zodozerl")]) {
       assert.deepEqual(digitsOf(word), [{ raw: word, roots: ["odoze"], digits: "25" }]);
     }
     assert.deepEqual(
-      digitsOf("zodozel dabodul veruvol").map((word) => ("digits" in word ? word.digits : "")),
+      digitsOf(ab("zodozel dabodul veruvol")).map((word) => ("digits" in word ? word.digits : "")),
       ["25", "12", "76"],
     );
   });
 
   it("counts a dictionary compound's join letter and reads x compounds left to right", () => {
-    assert.equal((digitsOf("zuzahalanal")[0] as { digits: string }).digits, `54${rootPayload(onEnding("", ENDING.concrete))}9`);
-    assert.equal((digitsOf("zodozexagebel")[0] as { digits: string }).digits, "2531");
+    assert.equal((digitsOf(ab("zuzahalanal"))[0] as { digits: string }).digits, `54${rootPayload(onEnding("", ENDING.concrete))}9`);
+    assert.equal((digitsOf(ab("zodozexagebel"))[0] as { digits: string }).digits, "2531");
   });
 
   it("refuses number words, grammar words and digitless roots", () => {
-    for (const word of ["gragel", "zom", "zoyayul"]) assert.ok("notPeg" in digitsOf(word)[0]!, word);
+    for (const word of [ab("gragel"), ab("zom"), ab("zoyayul")]) assert.ok("notPeg" in digitsOf(word)[0]!, word);
   });
 });

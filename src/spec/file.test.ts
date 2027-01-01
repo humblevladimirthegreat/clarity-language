@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { parseSpec, readSpec, sentenceOf } from "./file.js";
+import { ab } from "../ageben-marks.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const tables = loadDefaultTables();
@@ -19,14 +20,14 @@ describe("readSpec", () => {
       ["q1", "n1", "t1", "nr1", "r1", "d1", "w1", "s1", "f1", "tp1", "L45", "o1"],
     );
     assert.deepEqual(spec.sentences.map((s) => s.turn), [...spec.sentences.keys()]);
-    assert.equal(spec.sentences.find((s) => s.id === "L45")?.text, "zalazun veruvol.");
+    assert.equal(spec.sentences.find((s) => s.id === "L45")?.text, ab("zalazun veruvol."));
     assert.deepEqual(spec.rejected, []);
     assert.equal(spec.path, fixture);
   });
 
   it("pairs each English line with the sentence before it", () => {
-    assert.equal(spec.sentences[0]?.english, "What does Ahelan see?");
-    assert.equal(spec.sentences.find((s) => s.id === "L45")?.english, "Alazun runs.");
+    assert.equal(spec.sentences[0]?.english, ab("What does Ahelan see?", "Ahelan"));
+    assert.equal(spec.sentences.find((s) => s.id === "L45")?.english, ab("Alazun runs.", "Alazun"));
     assert.ok(spec.sentences.every((s) => s.english));
   });
 
@@ -38,33 +39,33 @@ describe("readSpec", () => {
 
 describe("parseSpec", () => {
   it("joins several English lines and skips comments and blanks", () => {
-    const spec = parseSpec("# a comment\n\n@ a\nzalazun veruvol.\n= Alazun\n= runs.\nzahelan vowurol.\n", "x.ab", tables);
+    const spec = parseSpec(ab("# a comment\n\n@ a\nzalazun veruvol.\n= Alazun\n= runs.\nzahelan vowurol.\n", "zalazun veruvol", "Alazun", "zahelan vowurol"), "x.ab", tables);
     assert.deepEqual(
       spec.sentences.map(({ id, line, english }) => ({ id, line, english })),
       [
-        { id: "a", line: 4, english: "Alazun runs." },
+        { id: "a", line: 4, english: ab("Alazun runs.", "Alazun") },
         { id: "L7", line: 7, english: undefined },
       ],
     );
   });
 
   it("keeps the speaker a `Name:` line sets", () => {
-    const spec = parseSpec("Ahelan: zalazun veruvol.\n", "x.ab", tables);
-    assert.equal(spec.sentences[0]?.text, "zalazun veruvol.");
-    assert.equal(spec.log.entries[0]?.speaker, "Ahelan");
+    const spec = parseSpec(ab("Ahelan: zalazun veruvol.\n"), "x.ab", tables);
+    assert.equal(spec.sentences[0]?.text, ab("zalazun veruvol."));
+    assert.equal(spec.log.entries[0]?.speaker, ab("Ahelan", "Ahelan"));
   });
 
   it("names the line of a `---`, `?` or stray English line, or a repeated id", () => {
-    assert.throws(() => parseSpec("zalazun veruvol.\n---\nzahelan vowurol.\n", "x.ab", tables), /^Error: x\.ab:2: /);
-    assert.throws(() => parseSpec("zalazun veruvol.\n? zalazun veruvol.\n", "x.ab", tables), /^Error: x\.ab:2: /);
-    assert.throws(() => parseSpec("= Alazun runs.\nzalazun veruvol.\n", "x.ab", tables), /^Error: x\.ab:1: /);
-    assert.throws(() => parseSpec("@ a\nzalazun veruvol.\n@ a\nzahelan vowurol.\n", "x.ab", tables), /^Error: x\.ab:4: .*line 2/);
+    assert.throws(() => parseSpec(ab("zalazun veruvol.\n---\nzahelan vowurol.\n"), "x.ab", tables), /^Error: x\.ab:2: /);
+    assert.throws(() => parseSpec(ab("zalazun veruvol.\n? zalazun veruvol.\n"), "x.ab", tables), /^Error: x\.ab:2: /);
+    assert.throws(() => parseSpec(ab("= Alazun runs.\nzalazun veruvol.\n", "Alazun", "zalazun veruvol"), "x.ab", tables), /^Error: x\.ab:1: /);
+    assert.throws(() => parseSpec(ab("@ a\nzalazun veruvol.\n@ a\nzahelan vowurol.\n", "zalazun veruvol", "zahelan vowurol"), "x.ab", tables), /^Error: x\.ab:4: .*line 2/);
   });
 
   it("lists a sentence the log rejects, with its id and line", () => {
-    const spec = parseSpec("zalazun veruvol.\n@ bad\nzalen veruvol.\n", "x.ab", tables);
+    const spec = parseSpec(ab("zalazun veruvol.\n@ bad\nzalen veruvol.\n", "zalazun veruvol", "zalen veruvol"), "x.ab", tables);
     assert.deepEqual(spec.rejected, [
-      { id: "bad", line: 3, error: "zalen: the topic pronoun needs a topic set by an /x/ word in the current talk — topic.md#topic-pronoun" },
+      { id: "bad", line: 3, error: ab("zalen: the topic pronoun needs a topic set by an /x/ word in the current talk — topic.md#topic-pronoun", "zalen") },
     ]);
     assert.deepEqual(
       spec.sentences.map((s) => s.id),

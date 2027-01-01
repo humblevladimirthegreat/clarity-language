@@ -9,6 +9,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -22,6 +23,6 @@ function realized(text: string): string[] {
 
 describe("realizer: a say word beside a denied verb list", () => {
   it("writes the say word first in the body, before the denial it covers (say-tense.md)", () => {
-    assert.deepEqual(realized("zazozon hwuvam vowurol vul."), ["hwuvam zazozon vowurol vul."]);
+    assert.deepEqual(realized(ab("zazozon hwuvam vowurol vul.")), [ab("hwuvam zazozon vowurol vul.")]);
   });
 });

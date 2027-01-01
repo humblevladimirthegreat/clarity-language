@@ -6,6 +6,7 @@ import { after, describe, it } from "node:test";
 
 import { commandNames, type Word } from "./command-names.ts";
 import { type CommandPlace, commandPlaces } from "./command-readers.ts";
+import { ab } from "../../src/ageben-marks.js";
 
 const root = mkdtempSync(join(tmpdir(), "command-readers-"));
 after(() => rmSync(root, { recursive: true, force: true }));
@@ -71,7 +72,7 @@ export const all = [
   reader(".", "-z"),
 ];
 `,
-  "scripts/lib/uses.ts": `${USES_GIT}
+  "scripts/lib/uses.ts": ab(`${USES_GIT}
 const firstWord = (text: string): string => text.split(" ")[0]!;
 const shout = (text: string): string => text.toUpperCase();
 const listed = (cwd: string): string => git(cwd, "stash", "list").out; // apart: git stash list
@@ -91,7 +92,7 @@ export function uses(cwd: string, steps: string[][]): unknown {
   for (const step of steps) if (!git(cwd, ...step).ok) return null; // whole: null
   return [head.slice(0, 7), name];
 }
-`,
+`, "var"),
   "scripts/tool.mjs": `import { execFileSync } from "node:child_process";
 export const users = execFileSync("ss", ["-xn"], { encoding: "utf8" }).split("\\n"); // apart: ss
 `,

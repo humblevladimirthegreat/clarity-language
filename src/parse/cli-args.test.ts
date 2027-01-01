@@ -2,18 +2,19 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 
 import { parseCliArgs } from "./cli-args.js";
+import { ab } from "../ageben-marks.js";
 
 it("parseCliArgs reads the flags and keeps the Ageben inputs", () => {
   assert.deepEqual(
     [
-      parseCliArgs(["--check-lexicon", "--rejections", "--constructions", "--at", "clause#adverbs-h", "zazozon vowurol.", "-"]),
-      parseCliArgs(["--llm-prompt", "--loose", "--examples", "3", "zal."]),
-      parseCliArgs(["--json", "--check-ambiguity", "zal."]),
+      parseCliArgs(["--check-lexicon", "--rejections", "--constructions", "--at", "clause#adverbs-h", ab("zazozon vowurol."), "-"]),
+      parseCliArgs(["--llm-prompt", "--loose", "--examples", "3", ab("zal.")]),
+      parseCliArgs(["--json", "--check-ambiguity", ab("zal.")]),
     ],
     [
-      { checkAmbiguity: false, constructions: true, checkLexicon: true, llmPrompt: false, loose: false, examples: undefined, json: false, rejections: true, at: "clause#adverbs-h", args: ["zazozon vowurol.", "-"] },
-      { checkAmbiguity: false, constructions: false, checkLexicon: false, llmPrompt: true, loose: true, examples: 3, json: false, rejections: false, at: undefined, args: ["zal."] },
-      { checkAmbiguity: true, constructions: false, checkLexicon: false, llmPrompt: false, loose: false, examples: undefined, json: true, rejections: false, at: undefined, args: ["zal."] },
+      { checkAmbiguity: false, constructions: true, checkLexicon: true, llmPrompt: false, loose: false, examples: undefined, json: false, rejections: true, at: "clause#adverbs-h", args: [ab("zazozon vowurol."), "-"] },
+      { checkAmbiguity: false, constructions: false, checkLexicon: false, llmPrompt: true, loose: true, examples: 3, json: false, rejections: false, at: undefined, args: [ab("zal.")] },
+      { checkAmbiguity: true, constructions: false, checkLexicon: false, llmPrompt: false, loose: false, examples: undefined, json: true, rejections: false, at: undefined, args: [ab("zal.")] },
     ],
   );
 });
@@ -21,7 +22,7 @@ it("parseCliArgs reads the flags and keeps the Ageben inputs", () => {
 it("parseCliArgs refuses --json or --rejections with --llm-prompt, --loose without it, --at with --json, and --examples that is no whole number", () => {
   const refusal = (raw: string[]): string => {
     try {
-      parseCliArgs([...raw, "zal."]);
+      parseCliArgs([...raw, ab("zal.")]);
     } catch (error) {
       return (error as Error).message;
     }

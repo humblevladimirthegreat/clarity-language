@@ -18,6 +18,7 @@ import {
   type Shape,
 } from "./root-tails.ts";
 import { endingPattern, SENSE_FORM_ENDINGS } from "./forms/word-endings.js";
+import { ab } from "./ageben-marks.js";
 
 const published = (emoji: string, concrete: string, root: string, kind = "", shape = "", size = ""): PublishedRow =>
   ({ emoji, concrete, root, kind, shape, size, abstract: "", mnemonic: "", englishByPos: "", posEnglish: emptyPosEnglish() });
@@ -252,7 +253,7 @@ describe("placeTailRoots", () => {
 
   it("keeps every root clear of the holder check", () => {
     // Every counting (`r`) onset's first three letters spell a host + `r`: the placer must skip each one.
-    const holderHosts = new Set<string>(["abar", "eber", "uzur"]);
+    const holderHosts = new Set<string>([ab("abar"), ab("eber"), ab("uzur")]);
     const rows = Array.from({ length: 40 }, () => ({ kind: "counting" as const, shape: "one" as const, cmu: "" }));
     const { roots, unmet } = placeTailRoots({ rows, shortRoots: new Set(), holderHosts, compounds: [], steps: 5_000 });
     assert.deepEqual(unmet, []);

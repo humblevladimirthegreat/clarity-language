@@ -5,6 +5,7 @@ import { describe, it } from 'node:test'
 import { markupText } from '../../../../src/highlight/markup.ts'
 import { TOKEN_INDEX_ATTR, tokenIndexFromElement } from '../components/selectionToTokens.js'
 import { installPronounHover } from './highlight-hover.js'
+import { ab } from '../../../../src/ageben-marks.js'
 
 /** The Inspect page's stream: each word a box of its own, its text the viewer's marked HTML. */
 function stream(): { document: Document; boxes: HTMLElement[] } {
@@ -14,9 +15,9 @@ function stream(): { document: Document; boxes: HTMLElement[] } {
   // The hover tests `event.target instanceof Element`, a browser global that Node lacks.
   Object.assign(globalThis, { Element: window.Element })
   const words = [
-    markupText('zazozon', [{ range: { start: 0, end: 7 }, className: 'ab-antecedent', data: { 'ab-id': 'gv1' } }]),
-    markupText('vowurol', []),
-    markupText('zwuzer', [{ range: { start: 0, end: 6 }, className: 'ab-pronoun', data: { sort: 'plain', to: 'gv1' } }]),
+    markupText(ab('zazozon'), [{ range: { start: 0, end: 7 }, className: 'ab-antecedent', data: { 'ab-id': 'gv1' } }]),
+    markupText(ab('vowurol'), []),
+    markupText(ab('zwuzer'), [{ range: { start: 0, end: 6 }, className: 'ab-pronoun', data: { sort: 'plain', to: 'gv1' } }]),
   ]
   document.body.innerHTML = `<p class="stream ab-marked">${words
     .map((html, i) => `<span class="tok" ${TOKEN_INDEX_ATTR}="${i}"><span>${html}</span></span>`)

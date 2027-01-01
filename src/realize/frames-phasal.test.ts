@@ -10,6 +10,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -25,11 +26,11 @@ describe("realizer: a phase word over a restrictor", () => {
   it("keeps a command's phase word before the verb when a restrictor follows it, late with none, and a statement's before the verb", () => {
     const cases: [string, string][] = [
       // speech-moves.md#act-word-order
-      ["yol huvum vowurol hual.", "yol huvum vowurol hual."],
-      ["yol huvum vowurol herulal hal.", "yol huvum vowurol herulal hal."],
+      [ab("yol huvum vowurol hual."), ab("yol huvum vowurol hual.")],
+      [ab("yol huvum vowurol herulal hal."), ab("yol huvum vowurol herulal hal.")],
       // Nothing follows the verb for the phase word to cover, so it keeps its `late` place, after the verb.
-      ["yol huvum vowurol.", "yol vowurol huvum."],
-      ["zahelan huvum vowurol hual.", "zahelan huvum vowurol hual."],
+      [ab("yol huvum vowurol."), ab("yol vowurol huvum.")],
+      [ab("zahelan huvum vowurol hual."), ab("zahelan huvum vowurol hual.")],
     ];
     for (const [text, out] of cases) assert.deepEqual(realized(text), [out], text);
   });

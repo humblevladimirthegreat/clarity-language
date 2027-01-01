@@ -16,6 +16,7 @@ import { expandGloss } from "./quests.js";
 import type { TurnResult } from "./types.js";
 import { HANDLERS, type Doing } from "./verbs.js";
 import { entity } from "./world.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const data = buildGameData(tables);
@@ -188,7 +189,7 @@ describe("a session longer than the log's window", () => {
     await play(engine, "z-speaker | d-box | v-open", "z-speaker | d-cookie | v-eat", "y-{guard}", "y-question | z-←book | [at | bl-wh]", "z-speaker | d-←magnify | v-carry");
     const before = engine.log.entries.length;
     // Each line answered with *yes* or *no* leaves turns the window cannot start on.
-    for (let i = 0; i < WINDOW / 4; i++) await play(engine, "y-question | z-speaker | v-sit", "=yel dugeder.", "z-speaker | d-←dog | v-see");
+    for (let i = 0; i < WINDOW / 4; i++) await play(engine, "y-question | z-speaker | v-sit", ab("=yel dugeder."), "z-speaker | d-←dog | v-see");
     assert.ok(engine.log.entries.length - before > WINDOW + 2);
     assert.ok(engine.log.entries.slice(0, before).every((e) => e.readings.length === 0), "all of them have left the window");
     assert.deepEqual(last(await play(engine, "y-question | z-speaker | d-←cookie | v-eat")), ["guard: Yes."]);

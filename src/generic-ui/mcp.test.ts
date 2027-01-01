@@ -3,9 +3,10 @@ import { describe, it } from "node:test";
 
 import { connectMcp } from "./mcp.js";
 import { refusal, stubServer, text, written, type StubResource, type StubSpec } from "./stub-server.js";
+import { ab } from "../ageben-marks.js";
 
 const BOOK: StubResource = { uri: "stub:book", name: "book", title: "The red book", ageben: { noun: "ana", traits: ["erulo"] } };
-const LION: StubResource = { uri: "stub:lion", name: "Alazun", ageben: { noun: "agayu", name: "alazun", text: "alazun" } };
+const LION: StubResource = { uri: "stub:lion", name: ab("Alazun", "Alazun"), ageben: { noun: "agayu", name: ab("alazun"), text: ab("alazun") } };
 
 const connected = async (spec: Partial<StubSpec>, timeout?: number) => {
   const server = stubServer({ tools: {}, ...spec });
@@ -33,7 +34,7 @@ describe("the MCP adapter: calls", () => {
       },
     });
     assert.deepEqual(await adapter.call("texts", {}, "string"), { ok: true, values: [{ value: "one" }, { value: "2" }] });
-    assert.deepEqual(await adapter.call("links", {}, "handle"), { ok: true, values: [{ value: "stub:book", label: "The red book" }, { value: "stub:lion", label: "Alazun", name: "alazun" }] });
+    assert.deepEqual(await adapter.call("links", {}, "handle"), { ok: true, values: [{ value: "stub:book", label: "The red book" }, { value: "stub:lion", label: ab("Alazun", "Alazun"), name: ab("alazun") }] });
     assert.deepEqual(await adapter.call("texts", {}, "number"), { ok: false, reason: 'it gave "one" where the binding says a number' });
     assert.deepEqual(await adapter.call("picture", {}, "string"), { ok: false, reason: "it gave a value of type image, which nothing here reads" });
   });
@@ -86,7 +87,7 @@ describe("the MCP adapter: lookups", () => {
     assert.deepEqual(await adapter.find({ noun: "ana", traits: [] }), [book]);
     assert.deepEqual(await adapter.find({ noun: "ana", traits: ["erulo"] }), [book]);
     assert.deepEqual(await adapter.find({ noun: "ana", traits: ["odoze"] }), []);
-    assert.deepEqual(await adapter.find({ name: "alazun" }), [{ value: "alazun", label: "Alazun", name: "alazun" }]);
+    assert.deepEqual(await adapter.find({ name: ab("alazun") }), [{ value: ab("alazun"), label: ab("Alazun", "Alazun"), name: ab("alazun") }]);
     assert.deepEqual(calls, []);
   });
 
@@ -101,9 +102,9 @@ describe("the MCP adapter: lookups", () => {
   });
 
   it("a server with no resources knows nothing by name, and one that describes a resource wrongly throws", async () => {
-    assert.deepEqual(await (await connected({})).adapter.find({ name: "alazun" }), []);
+    assert.deepEqual(await (await connected({})).adapter.find({ name: ab("alazun") }), []);
     const { adapter } = await connected({ resources: () => [{ uri: "stub:x", name: "x", ageben: { nuon: "ana" } as object }] });
-    await assert.rejects(adapter.find({ name: "alazun" }), /the resource stub:x describes itself wrongly/);
+    await assert.rejects(adapter.find({ name: ab("alazun") }), /the resource stub:x describes itself wrongly/);
   });
 });
 

@@ -8,6 +8,7 @@ import { compileTrigger, createScanner, tokenize, type Mark } from "./match.js";
 import { applyChanges, placeAtCommand, placeDropIn } from "./place.js";
 import { findNearMisses } from "./read-back.js";
 import { answerPaths, indexForms, outcomeFor, presetFor } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 // test-shard-group: claritish-editor-data
 
@@ -216,15 +217,15 @@ describe("editor data", () => {
     assert.deepEqual(flow.questions.map((q) => q.id), ["stance", "urge", "duration", "cause", "sake", "ending"]);
     const defaults = Object.fromEntries(flow.questions.map((q) => [q.id, q.choices[0]!.value]));
     const outcome = outcomeFor(flow, { ...defaults, stance: "unmet", urge: "move off" })!;
-    assert.equal(outcome.form, "thudathumum");
+    assert.equal(outcome.form, ab("thudathumum"));
   });
 
-  it("puts `thomam` before the feeling word for a cost that may come", () => {
+  it(ab("puts `thomam` before the feeling word for a cost that may come"), () => {
     const flow = data.flows["feeling"]!;
     assert.deepEqual(outcomeFor(flow, { stance: "unmet", urge: "move off", duration: "resume", cause: "it may", sake: "competence", ending: "abstract" }), {
-      form: "thomam thuwathumur",
+      form: ab("thomam thuwathumur"),
       gloss: ["could be", "competence", "unmet", "middle", "move off", "a wave that will pass"],
-      breakdown: [{ text: "thomam" }, { text: "thuwa", question: "sake" }, { text: "thu", question: "stance" }, { text: "m", question: "ending" }, { text: "u", question: "urge" }, { text: "r", question: "duration" }],
+      breakdown: [{ text: ab("thomam") }, { text: "thuwa", question: "sake" }, { text: "thu", question: "stance" }, { text: "m", question: "ending" }, { text: "u", question: "urge" }, { text: "r", question: "duration" }],
     });
   });
 
@@ -326,7 +327,7 @@ describe("lesson round-trip", () => {
     }
   });
 
-  it("feelings: every example drop-in, `thomam` included, comes from a card or a command", () => {
+  it(ab("feelings: every example drop-in, `thomam` included, comes from a card or a command"), () => {
     const forms = examples(sources.lessons.get("feelings")!).flatMap((line) => dropIns(line)).flatMap((span) => span.split(" "));
     assert.ok(forms.length > 0);
     for (const form of forms) assert.ok(insertable.has(form), form);
@@ -349,6 +350,6 @@ describe("lesson round-trip", () => {
 describe("lessonPractice — tags", () => {
   it("reads a tagged span in an answer as the untagged one", () => {
     const md = "**1.** *Thanks.* \n\n::: details Show answer\n`ahu`{data-form=none} `-r`{data-form=none}\n:::";
-    assert.equal(lessonPractice(md)[0]!.answer, "ahu -r");
+    assert.equal(lessonPractice(md)[0]!.answer, ab("ahu -r", "-r"));
   });
 });

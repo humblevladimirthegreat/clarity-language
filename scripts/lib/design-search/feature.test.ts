@@ -5,6 +5,7 @@ import type { Paradigm } from "./dimensions.js";
 import { featureCriteria, featureLines, holeMatches, jobRate, parseSpec, runFeature, sortRoutes, SpecError, specTuple, type FeatureSpec, type Route } from "./feature.js";
 import type { FrequencyRow } from "./frequency.js";
 import type { Hole } from "./holes.js";
+import { ab } from "../../../src/ageben-marks.js";
 
 const SPEC = `# a job the language already says
 job: Thank someone for what they did.
@@ -69,7 +70,7 @@ describe("the routes", () => {
     const first = report.routes[0]!;
     assert.equal(first.kind, "sayable");
     assert.deepEqual([first.terms.exceptions, first.terms.rules, first.terms.inventory], [0, 0, 0]);
-    assert.ok(first.lines.some((l) => /^"I am grateful\." -> `thawetham\.` \(3 syllables; \S+#/.test(l)), first.lines.join("\n"));
+    assert.ok(first.lines.some((l) => ab(/^"I am grateful\." -> `thawetham\.` \(3 syllables; \S+#/).test(l)), first.lines.join("\n"));
     const lines = featureLines(report);
     const criteria = featureCriteria();
     assert.ok(criteria.length >= 5 && criteria.every((c) => !c.includes("{#")));

@@ -10,6 +10,7 @@ import { gameLexicon } from "./lexicon.js";
 import { expandGloss } from "./quests.js";
 import { entity } from "./world.js";
 import type { Line, TurnResult } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const data = buildGameData(tables);
@@ -38,7 +39,7 @@ const states = (engine: Engine) => ({ box: entity(engine.world, "box").state, gu
 /** A turn's outcome and story, with the box's and the guard's state after it. */
 const after = (engine: Engine, result: TurnResult) => ({ outcome: result.outcome, story: story(result), ...states(engine) });
 const sure = "guard: Sure.";
-const opens = ["Alazun opens the box.", "A cookie is in the box."];
+const opens = [ab("Alazun opens the box.", "Alazun"), "A cookie is in the box."];
 const refusedPay = "refused: Pay whom? Name who gets the money with a plain extra noun after the verb.";
 
 describe("a command under a condition", () => {
@@ -51,7 +52,7 @@ describe("a command under a condition", () => {
   it("does nothing, and says so, when the condition does not hold", async () => {
     const engine = await called();
     const result = await engine.turn(spell("y-command | v-open | d-box | [th-if | bl-that-clause] | z-dog | v-sleep"));
-    assert.deepEqual(after(engine, result), { outcome: "ok", story: ["Alazun does nothing: the condition does not hold."], box: ["closed"], guard: [] });
+    assert.deepEqual(after(engine, result), { outcome: "ok", story: [ab("Alazun does nothing: the condition does not hold.", "Alazun")], box: ["closed"], guard: [] });
   });
 
   it("answers *I can't say* when the world cannot tell", async () => {
@@ -63,12 +64,12 @@ describe("a command under a condition", () => {
 });
 
 describe("clause joins", () => {
-  it("runs a three-step xan sequence in order, with one *Sure.*", async () => {
+  it(ab("runs a three-step xan sequence in order, with one *Sure.*", "xan"), async () => {
     const engine = await called();
     const result = await engine.turn(spell("y-command | [v-open | d-box | x-and-then | v-sit | x-and-then | v-sleep]"));
     assert.deepEqual(after(engine, result), {
       outcome: "ok",
-      story: [sure, ...opens, "Alazun sits down.", "Alazun falls asleep."],
+      story: [sure, ...opens, ab("Alazun sits down.", "Alazun"), ab("Alazun falls asleep.", "Alazun")],
       box: ["open"],
       guard: ["asleep"],
     });
@@ -77,7 +78,7 @@ describe("clause joins", () => {
   it("gives a call before the join to every step: the call is the sentence's, as its act word is", async () => {
     const engine = createEngine(tables, data);
     const result = await engine.turn(spell("y-{guard} | y-command | [v-open | d-box | x-and-then | v-sit]"));
-    assert.deepEqual(after(engine, result), { outcome: "ok", story: [sure, ...opens, "Alazun sits down."], box: ["open"], guard: ["sitting"] });
+    assert.deepEqual(after(engine, result), { outcome: "ok", story: [sure, ...opens, ab("Alazun sits down.", "Alazun")], box: ["open"], guard: ["sitting"] });
   });
 
   it("says *Sure.* once for each actor in a turn", () => {
@@ -95,18 +96,18 @@ describe("clause joins", () => {
     const result = await engine.turn(spell("y-command | [v-sit | x-and-then | v-pay | x-and-then | v-sleep]"));
     assert.deepEqual(after(engine, result), {
       outcome: "refused",
-      story: [sure, "Alazun sits down.", refusedPay, "guard: I didn't pay."],
+      story: [sure, ab("Alazun sits down.", "Alazun"), refusedPay, "guard: I didn't pay."],
       box: ["closed"],
       guard: ["sitting"],
     });
   });
 
-  it("runs a xen backup after a refusal", async () => {
+  it(ab("runs a xen backup after a refusal", "xen"), async () => {
     const engine = await called();
     const result = await engine.turn(spell("y-command | [v-pay | x-or-else | v-sit]"));
     assert.deepEqual(after(engine, result), {
       outcome: "ok",
-      story: [sure, refusedPay, "Alazun sits down.", "guard: I didn't pay."],
+      story: [sure, refusedPay, ab("Alazun sits down.", "Alazun"), "guard: I didn't pay."],
       box: ["closed"],
       guard: ["sitting"],
     });
@@ -128,7 +129,7 @@ const heldBy = (engine: Engine, id: string): string | undefined => {
 };
 
 describe("every and pointing back", () => {
-  const picksUp = "Alazun picks up the book.";
+  const picksUp = ab("Alazun picks up the book.", "Alazun");
 
   it("runs *carry every book* once per book in reach", async () => {
     const engine = await called();
@@ -151,7 +152,7 @@ describe("every and pointing back", () => {
     const engine = await called();
     const books = booksInHall(engine);
     const result = await engine.turn(spell("y-command | v-go | [at | [bl-everything | g-book]]"));
-    const goes = "Alazun goes to the book.";
+    const goes = ab("Alazun goes to the book.", "Alazun");
     const landmarks = engine.log.entries.flatMap((e) => (e.referents?.roles.subject === "guard" && e.referents.roles.place) || []);
     assert.deepEqual({ outcome: result.outcome, story: story(result), landmarks }, { outcome: "ok", story: [sure, goes, goes, goes], landmarks: books });
   });
@@ -173,7 +174,7 @@ describe("every and pointing back", () => {
     const result = await engine.turn(spell("y-command | [v-carry | d-book | x-and-then | v-give | d-←book | b-speaker]"));
     assert.deepEqual(
       { outcome: result.outcome, story: story(result), held: books.map((id) => heldBy(engine, id)) },
-      { outcome: "ok", story: [sure, picksUp, "Alazun gives the book to you."], held: [engine.world.player, undefined, undefined] },
+      { outcome: "ok", story: [sure, picksUp, ab("Alazun gives the book to you.", "Alazun")], held: [engine.world.player, undefined, undefined] },
     );
   });
 });
@@ -189,19 +190,19 @@ async function play(engine: Engine, ...lines: string[]): Promise<TurnResult> {
 }
 
 describe("standing orders", () => {
-  it("takes an order with *hual* and runs nothing then", async () => {
+  it(ab("takes an order with *hual* and runs nothing then", "hual"), async () => {
     const engine = await called();
     // *Always sit if you open the box*: given, nothing runs.
-    const result = await play(engine, "yol vehohel hual thohem blarl zagayul dubogal vohel.");
-    assert.deepEqual(after(engine, result), { outcome: "ok", story: ["Alazun takes it as a standing order."], box: ["closed"], guard: [] });
+    const result = await play(engine, ab("yol vehohel hual thohem blarl zagayul dubogal vohel."));
+    assert.deepEqual(after(engine, result), { outcome: "ok", story: [ab("Alazun takes it as a standing order.", "Alazun")], box: ["closed"], guard: [] });
   });
 
   it("fires on a later turn when the world changes, after the turn's own lines", async () => {
     const engine = await called();
-    const result = await play(engine, "yol vehohel hual thohem blarl zagayul dubogal vohel.", "yol vohel dubogal.");
+    const result = await play(engine, ab("yol vehohel hual thohem blarl zagayul dubogal vohel."), ab("yol vohel dubogal."));
     assert.deepEqual(after(engine, result), {
       outcome: "ok",
-      story: [sure, ...opens, "Alazun keeps the standing order to sit.", "Alazun sits down."],
+      story: [sure, ...opens, ab("Alazun keeps the standing order to sit.", "Alazun"), ab("Alazun sits down.", "Alazun")],
       box: ["open"],
       guard: ["sitting"],
     });
@@ -209,25 +210,25 @@ describe("standing orders", () => {
 
   it("does not fire once withdrawn by the prohibition", async () => {
     const engine = await called();
-    const result = await play(engine, "yol vehohel hual.", "yul vehohel.", "yol vohel dubogal.");
+    const result = await play(engine, ab("yol vehohel hual."), ab("yul vehohel."), ab("yol vohel dubogal."));
     assert.deepEqual(after(engine, result), { outcome: "ok", story: [sure, ...opens], box: ["open"], guard: [] });
   });
 
   it("does not fire once said again under *no longer*", async () => {
     const engine = await called();
-    const withdrawn = await play(engine, "yol vehohel hual.", "yol huvum vehohel.");
-    assert.deepEqual(story(withdrawn), ["Alazun drops the standing order."]);
-    const result = await play(engine, "yol vohel dubogal.");
+    const withdrawn = await play(engine, ab("yol vehohel hual."), ab("yol huvum vehohel."));
+    assert.deepEqual(story(withdrawn), [ab("Alazun drops the standing order.", "Alazun")]);
+    const result = await play(engine, ab("yol vohel dubogal."));
     assert.deepEqual(after(engine, result), { outcome: "ok", story: [sure, ...opens], box: ["open"], guard: [] });
   });
 
   it("shows a refused firing step's refusal and reply, and the turn stays ok", async () => {
     const engine = await called();
     // *Always open the box*: it opens after the first sitting, and is refused after the second.
-    const result = await play(engine, "yol vohel dubogal hual.", "yol vehohel.", "yol vehohel.");
+    const result = await play(engine, ab("yol vohel dubogal hual."), ab("yol vehohel."), ab("yol vehohel."));
     assert.deepEqual(after(engine, result), {
       outcome: "ok",
-      story: [sure, "Alazun sits down.", "Alazun keeps the standing order to open.", "refused: The box is already open.", "guard: I didn't open the box."],
+      story: [sure, ab("Alazun sits down.", "Alazun"), ab("Alazun keeps the standing order to open.", "Alazun"), "refused: The box is already open.", "guard: I didn't open the box."],
       box: ["open"],
       guard: ["sitting"],
     });

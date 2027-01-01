@@ -12,6 +12,7 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import type { IslandUnit, Unit } from "./types.js";
 import { ROLE } from "../grammar/jobs.generated.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -56,9 +57,9 @@ const counted = (id: NonNullable<ConstructionRow["rejection"]>, count: Count): C
 
 // `{ hogugem zodozel gerulol }`: /h/ + a /z/ phrase; `{ hogugem balazun }`: /h/ + a /b/ phrase;
 // `{ gamezem gul }`: a /ɡ/ join.
-const zIsland = () => islandOf("{ hogugem zodozel gerulol } dazozon vayebel.").units;
-const bIsland = () => islandOf("zazozon { hogugem balazun } vezuyol.").units;
-const gIsland = () => islandOf("zodozel gerulol { gamezem gul } gal vowurol.").units;
+const zIsland = () => islandOf(ab("{ hogugem zodozel gerulol } dazozon vayebel.")).units;
+const bIsland = () => islandOf(ab("zazozon { hogugem balazun } vezuyol.")).units;
+const gIsland = () => islandOf(ab("zodozel gerulol { gamezem gul } gal vowurol.")).units;
 
 describe("enforce-rows: the count dispatcher", () => {
   it("passes a one-role island through the island count rows, and refuses a scope it does not count over", () => {
@@ -102,16 +103,16 @@ describe("enforce-rows: the count dispatcher", () => {
       [onUnitList, "unitList", [], "emptyIsland emptyIsland"],
       // A slot counts the units it picks out: an island's units are the /h/ binder and one /z/ phrase.
       [npRun, "unitList", [...zIsland(), ...gIsland()], undefined],
-      [npRun, "unitList", [...zIsland(), ...bIsland()], "joinlessRun zodozel … balazun"],
+      [npRun, "unitList", [...zIsland(), ...bIsland()], ab("joinlessRun zodozel … balazun", "zodozel", "balazun")],
       // perRole: one count per phrase role, the first unit past max named with the first of its role.
       [perRole, "unitList", [...zIsland(), ...bIsland()], undefined],
-      [perRole, "unitList", [...bIsland(), ...zIsland(), ...bIsland()], "joinlessRun balazun … balazun"],
+      [perRole, "unitList", [...bIsland(), ...zIsland(), ...bIsland()], ab("joinlessRun balazun … balazun", "balazun")],
       // perWordRole: one count per letter of a unit's own word; a phrase has none and is not counted.
       [perWordRole, "clause", [...zIsland(), ...gIsland().filter((unit) => unit.kind !== ROLE.adverb)], undefined],
-      [perWordRole, "clause", [...zIsland(), ...bIsland()], "asOfPerHost hogugem … hogugem"],
+      [perWordRole, "clause", [...zIsland(), ...bIsland()], ab("asOfPerHost hogugem … hogugem", "hogugem")],
       // when: no /h/ word, the count does not apply; one with a single phrase is below min, named by the /h/ word's unit.
       [warrant, "sentence", phrases, undefined],
-      [warrant, "sentence", zIsland(), "hingeOffsetWarrant hogugem"],
+      [warrant, "sentence", zIsland(), ab("hingeOffsetWarrant hogugem", "hogugem")],
       [warrant, "sentence", [...zIsland(), ...phrases], undefined],
     ];
     assert.deepEqual(

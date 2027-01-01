@@ -15,12 +15,13 @@ import { approvalCode } from "../src/plan/approval.js";
 import { formatClock } from "../src/plan/clock.js";
 import { readLines } from "../src/plan/record.js";
 import { check, make, resumeRun, startRun, terminal, type Left, type Starter } from "./plan.js";
+import { ab } from "../src/ageben-marks.js";
 
 before(warmSolver);
 
-const PLAN = "yol dohel dwol vohel xan dwor vayebel.";
+const PLAN = ab("yol dohel dwol vohel xan dwor vayebel.");
 const GLOSS = "# a comment\n@ look.plan\ny-command | [[d-door | d-tag.O] | v-open | x-and-then | d-←tag.O | v-see]\n= Open a door, O, and then see O.\n";
-const POLICY = [{ speaker: "policy", at: 0, text: "zezuyon dual vohel hwuvul." }];
+const POLICY = [{ speaker: "policy", at: 0, text: ab("zezuyon dual vohel hwuvul.") }];
 
 it("a plan in Ageben and in morph gloss gets one report, which ends with the code; the policy counts", async () => {
   const [ageben, gloss] = [await check(PLAN, "wizard"), await check(GLOSS, "wizard")];
@@ -34,24 +35,24 @@ it("a plan in Ageben and in morph gloss gets one report, which ends with the cod
 
 it("a wait's clock time is counted from the moment of the check, in the person's time zone", async () => {
   const waits = async (zone: string) => {
-    const out = await check("yol vabahom harum blazurom grabal.", "wizard", [], { now: Date.UTC(2026, 11, 26, 17), zone });
+    const out = await check(ab("yol vabahom harum blazurom grabal."), "wizard", [], { now: Date.UTC(2026, 11, 26, 17), zone });
     assert.ok("lines" in out, JSON.stringify(out));
     return out.lines[0];
   };
-  assert.equal(await waits("America/New_York"), "Waits until «blazurom grabal»: Sun 27 Dec 2026, 00:00 (America/New_York).");
-  assert.equal(await waits("Asia/Tokyo"), "Waits until «blazurom grabal»: Mon 28 Dec 2026, 00:00 (Asia/Tokyo).");
+  assert.equal(await waits("America/New_York"), ab("Waits until «blazurom grabal»: Sun 27 Dec 2026, 00:00 (America/New_York).", "blazurom grabal"));
+  assert.equal(await waits("Asia/Tokyo"), ab("Waits until «blazurom grabal»: Mon 28 Dec 2026, 00:00 (Asia/Tokyo).", "blazurom grabal"));
 });
 
 it("a file of two plans is an error, not half a report", async () => {
-  await assert.rejects(check("@ a.plan\nyol vowurol.\n@ b.plan\nyol vowurol.", "wizard"), /more than one plan/);
+  await assert.rejects(check(ab("@ a.plan\nyol vowurol.\n@ b.plan\nyol vowurol.", "yol vowurol"), "wizard"), /more than one plan/);
 });
 
 const NOON = Date.parse("2026-12-26T12:00:00Z");
 const DAY = 24 * 60 * 60 * 1000;
 /** Carry a magnifier, and then give it to Alazun. */
-const GIFT = "yol dumewel dwol velobal. yol xan dwor vewal balazun.";
+const GIFT = ab("yol dumewel dwol velobal. yol xan dwor vewal balazun.");
 /** Wait until tomorrow, and then carry a magnifier. */
-const LATER = "yol vabahom harum blazurom grabal xan dumewel velobal.";
+const LATER = ab("yol vabahom harum blazurom grabal xan dumewel velobal.");
 
 describe("a run, over the files of its record", () => {
   let dir: string;
@@ -103,26 +104,26 @@ describe("a run, over the files of its record", () => {
     const run = runOf(GIFT);
     const step = await run.start({ env, replies: ["1", "1"] });
     assert.deepEqual([step.exit, step.asked, run.acts()], [4, [], []]);
-    assert.deepEqual(step.lines.slice(0, 4), ["The run is not over.", "  it waits for an answer: May I use carry of eguyen?", "    1  yes", "    2  no"]);
+    assert.deepEqual(step.lines.slice(0, 4), ["The run is not over.", ab("  it waits for an answer: May I use carry of eguyen?", "eguyen"), "    1  yes", "    2  no"]);
     const answered = await run.resume({ env, answer: "1" });
     assert.deepEqual([answered.exit, run.acts()], [1, []]);
     assert.match(answered.lines.join("\n"), /`--answer` is refused in a Claude Code session/);
   });
 
   it("a run with no approval asks for each step in English and in Ageben, and says at the end what is left undone", async () => {
-    const { exit, lines, told, asked } = await runOf(GIFT).start({ replies: ["what?", "1", "yuol."] });
+    const { exit, lines, told, asked } = await runOf(GIFT).start({ replies: ["what?", "1", ab("yuol.")] });
     assert.deepEqual([exit, asked.length], [3, 3]);
-    assert.equal(asked[0]![0], "May I use carry of eguyen?");
+    assert.equal(asked[0]![0], ab("May I use carry of eguyen?", "eguyen"));
     assert.match(asked[0]![1]!, /^ {2}«.*d<a magnifier>.*»$/);
     assert.deepEqual(asked[1], ["That is no answer to this:", ...asked[0]!]);
-    assert.ok(told.includes("eguyen carry (what: wizard:magnifier)"));
+    assert.ok(told.includes(ab("eguyen carry (what: wizard:magnifier)", "eguyen")));
     assert.equal(lines[0], "Not done, with 1 call that acts.");
-    assert.match(lines[1]!, /^ {2}sentence 2 «dwor vewal balazun»: refused: /);
+    assert.match(lines[1]!, ab(/^ {2}sentence 2 «dwor vewal balazun»: refused: /, "dwor vewal balazun"));
     assert.equal(lines.at(-2), "Results not confirmed: 1.");
   });
 
   it("an approved run writes its record, its world and its log to new files, and one run has one record", async () => {
-    const run = runOf(GIFT, { approved: true, policy: file("rules", "policy: zezuyon vohurol hwuval.\n") });
+    const run = runOf(GIFT, { approved: true, policy: file("rules", ab("policy: zezuyon vohurol hwuval.\n", "zezuyon vohurol hwuval")) });
     const done = await run.start();
     assert.equal(done.exit, 0);
     assert.deepEqual(done.lines.slice(0, 2), ["Done, with 2 calls that act.", "Results not confirmed: 0."]);
@@ -149,7 +150,7 @@ describe("a run, over the files of its record", () => {
       const first = await run.start();
       const [zone, go] = [Intl.DateTimeFormat().resolvedOptions().timeZone, `npm run plan -- resume ${relative(process.cwd(), run.record)}`];
       const when = formatClock(Date.parse(run.lines().flatMap((l) => (l.kind === "wait" ? [l.until!] : []))[0]!), zone);
-      assert.deepEqual([first.exit, first.lines], [4, ["The run is not over.", `  it waits until ${when}: «blazurom grabal»`, `To go on, from ${when}: ${go}`]]);
+      assert.deepEqual([first.exit, first.lines], [4, ["The run is not over.", ab(`  it waits until ${when}: «blazurom grabal»`, ": «blazurom grabal»"), `To go on, from ${when}: ${go}`]]);
       const whole = [run.text(), readdirSync(dir)];
       const early = await run.resume({ at: NOON + 60_000 });
       assert.deepEqual([early.exit, early.lines, early.told], [4, ["Nothing was done: it is too early.", ...first.lines.slice(1)], []]);
@@ -164,17 +165,17 @@ describe("a run, over the files of its record", () => {
       assert.match(first.lines.at(-1)!, /^To answer, with a number or in Ageben: npm run plan -- resume .*run\.jsonl --answer "…"$/);
       assert.equal((await run.resume()).lines[0], "Nothing was done: nobody has answered.");
       // Only who holds the magnifier can give it.
-      const last = await run.resume({ answer: "yaol." });
+      const last = await run.resume({ answer: ab("yaol.") });
       assert.deepEqual([last.exit, last.asked, run.acts()], [0, [], ["carry", "give"]]);
-      assert.deepEqual(last.told.slice(0, 4), ["May I use give of eguyen?", "  1  yes", "  2  no", "Your answer: yaol."]);
+      assert.deepEqual(last.told.slice(0, 4), [ab("May I use give of eguyen?", "eguyen"), "  1  yes", "  2  no", ab("Your answer: yaol.", "yaol")]);
     });
 
     it("an answer counts for the question the run stopped at alone, whatever is asked before it", async () => {
       // Wait until tomorrow, and then open a box; and beside that, carry a magnifier.
-      const run = runOf("yol vabahom harum blazurom grabal xan dubogal vohel xam dumewel velobal.");
-      assert.equal((await run.start()).asked[0]![0], "May I use carry of eguyen?");
+      const run = runOf(ab("yol vabahom harum blazurom grabal xan dubogal vohel xam dumewel velobal."));
+      assert.equal((await run.start()).asked[0]![0], ab("May I use carry of eguyen?", "eguyen"));
       const next = await run.resume({ answer: "1", at: NOON + 2 * DAY });
-      assert.deepEqual([run.acts(), next.asked.map((l) => l[0])], [["carry"], ["May I use open of eguyen?"]]);
+      assert.deepEqual([run.acts(), next.asked.map((l) => l[0])], [["carry"], [ab("May I use open of eguyen?", "eguyen")]]);
     });
 
     it("an answer is refused when no question is open", async () => {
@@ -185,7 +186,7 @@ describe("a run, over the files of its record", () => {
 
     it("a record that ends at a call stops the whole run for the person, a wait beside it too", async () => {
       // Wait until tomorrow; and beside that, carry a magnifier.
-      const run = runOf("yol vabahom harum blazurom grabal xam dumewel velobal.", { approved: true });
+      const run = runOf(ab("yol vabahom harum blazurom grabal xam dumewel velobal."), { approved: true });
       await run.start();
       writeFileSync(run.record, run.text().replace(/(?<="kind":"call".*\n)[^]*/, ""));
       const lost = await run.resume();
@@ -197,24 +198,24 @@ describe("a run, over the files of its record", () => {
 
     it("a wait for an event may be over at any time, so nothing says to come back later", async () => {
       // By tomorrow, wait until Alazun holds a magnifier.
-      const run = runOf("yol vabahom huvahum blazurom grabal harum blarl zalazun vohurol dumewel.", { approved: true, policy: file("rules", "policy: zezuyon vohurol hwuval.\n") });
+      const run = runOf(ab("yol vabahom huvahum blazurom grabal harum blarl zalazun vohurol dumewel."), { approved: true, policy: file("rules", ab("policy: zezuyon vohurol hwuval.\n", "zezuyon vohurol hwuval")) });
       const [first, next] = [await run.start(), await run.resume()];
       assert.match(first.lines.at(-1)!, /^To see whether it has happened, at any time: npm run plan -- resume /);
       assert.deepEqual([next.exit, next.lines[0]], [4, "Nothing was done: what it waits for has not happened."]);
     });
 
     it("the rules are read again: a new ban holds, and an answer it leaves no use for is said to be unused", async () => {
-      const policy = file("rules", "policy: zezuyon vohurol hwuval.\n");
+      const policy = file("rules", ab("policy: zezuyon vohurol hwuval.\n", "zezuyon vohurol hwuval"));
       const run = runOf(GIFT, { policy });
       await run.start();
-      writeFileSync(policy, "policy: zezuyon velobal hwuvul.\n");
+      writeFileSync(policy, ab("policy: zezuyon velobal hwuvul.\n", "zezuyon velobal hwuvul"));
       const banned = await run.resume({ answer: "1" });
       assert.deepEqual([banned.exit, run.acts()], [3, []]);
       assert.ok(banned.told.includes("Your answer was not used: that question is no longer asked."), banned.told.join("\n"));
     });
 
     it("is refused without what the run needs, and for a plan that is not the one approved", async () => {
-      const policy = file("rules", "policy: zezuyon vohurol hwuval.\n");
+      const policy = file("rules", ab("policy: zezuyon vohurol hwuval.\n", "zezuyon vohurol hwuval"));
       const run = runOf(LATER, { approved: true, policy });
       await run.start();
       const whole = run.text();
@@ -225,7 +226,7 @@ describe("a run, over the files of its record", () => {
       renameSync(join(dir, "run.world.json"), join(dir, "elsewhere"));
       assert.match(await refused(), /run\.world\.json is gone/);
       renameSync(join(dir, "elsewhere"), join(dir, "run.world.json"));
-      writeFileSync(run.record, whole.replace("velobal", "vohel"));
+      writeFileSync(run.record, whole.replace(ab("velobal"), ab("vohel")));
       assert.match(await refused(), /is not for the plan that the record holds/);
       writeFileSync(run.record, whole.slice(0, 20));
       assert.match(await refused(), /holds no whole line/);
@@ -245,7 +246,7 @@ describe("a run, over the files of its record", () => {
       // The person's own shell, whoever runs this test. The one reply is piped in.
       const { status, stdout, stderr } = spawnSync(process.execPath, ["--import", "tsx", "scripts/plan.ts", "resume", run.record], { encoding: "utf8", input: "1\n", env: { ...process.env, CLAUDECODE: "" } });
       assert.equal(status, 0, stderr);
-      assert.match(stdout, /^May I use give of eguyen\?$[^]*^Done, with 2 calls that act\.$/m);
+      assert.match(stdout, ab(/^May I use give of eguyen\?$[^]*^Done, with 2 calls that act\.$/m, "eguyen"));
       assert.deepEqual(run.acts(), ["carry", "give"]);
     });
   });
@@ -277,26 +278,26 @@ describe("a plan made for a goal", () => {
 
   it("is written as a file that is checked and run as it is", async () => {
     const out = join(dir, "gift.plan");
-    const made = await make("z-Alazun | d-magnify | v-hold", { app: "wizard", out });
+    const made = await make(ab("z-Alazun | d-magnify | v-hold", "Alazun"), { app: "wizard", out });
     assert.equal(made.exit, 0, made.lines.join("\n"));
     assert.match(made.lines.at(-1)!, /^Written to .*gift\.plan\. .*npm run plan -- check .*gift\.plan --app wizard$/);
     const file = readFileSync(out, "utf8");
     const lines = file.split("\n");
     assert.deepEqual(lines.slice(1, 3).map((l) => l.replace(/ \d+\.[0-9a-f]{64}$/, "")), ["# made from tool carry", "# made from tool give"]);
-    assert.deepEqual([lines[0], ...lines.slice(3)], ["# made for zalazun dumewel vohurol.", "yol dumewel velobal. yol xan dumewel vewal balazun.", "= Ezuyon carries the magnifier.", "= Ezuyon gives the magnifier to Alazun.", ""]);
+    assert.deepEqual([lines[0], ...lines.slice(3)], [ab("# made for zalazun dumewel vohurol.", "zalazun dumewel vohurol"), ab("yol dumewel velobal. yol xan dumewel vewal balazun."), ab("= Ezuyon carries the magnifier.", "Ezuyon"), ab("= Ezuyon gives the magnifier to Alazun.", "Ezuyon", "Alazun"), ""]);
     const checked = await check(file, "wizard");
     assert.ok("lines" in checked, JSON.stringify(checked));
-    assert.equal(checked.lines.at(-2), "At its end the run looks whether the goal is so, as far as the rules allow: «zalazun dumewel vohurol.»");
+    assert.equal(checked.lines.at(-2), ab("At its end the run looks whether the goal is so, as far as the rules allow: «zalazun dumewel vohurol.»", "zalazun dumewel vohurol"));
     const code = checked.lines.at(-1)!.replace("Approval code: ", "");
     const run = await startRun(file, { app: "wizard", record: join(dir, "run.jsonl"), approve: code, ...quiet });
-    assert.deepEqual([run.exit, ...run.lines.slice(0, 2)], [0, "Done, with 2 calls that act.", "Nobody can tell whether the goal is so: «zalazun dumewel vohurol.»"]);
+    assert.deepEqual([run.exit, ...run.lines.slice(0, 2)], [0, "Done, with 2 calls that act.", ab("Nobody can tell whether the goal is so: «zalazun dumewel vohurol.»", "zalazun dumewel vohurol")]);
 
     // A run whose goal isn't so at its end is not done, by its record as well.
     const [other, may, missed] = ["other.plan", "rules.txt", "missed.jsonl"].map((name) => join(dir, name)) as [string, string, string];
-    writeFileSync(may, "zezuyon vohurol hwuval.\n");
-    writeFileSync(other, `# made for z-Alazun | d-magnify | v-hold\n${PLAN}\n`);
+    writeFileSync(may, ab("zezuyon vohurol hwuval.\n"));
+    writeFileSync(other, ab(`# made for z-Alazun | d-magnify | v-hold\n${PLAN}\n`, "Alazun"));
     const not = await startRun(readFileSync(other, "utf8"), { app: "wizard", record: missed, policy: may, approve: await approvalCode(PLAN), ...quiet });
-    assert.deepEqual([not.exit, not.lines.slice(0, 2)], [3, ["Not done, with 2 calls that act.", "The goal is not so: «zalazun dumewel vohurol.»"]]);
+    assert.deepEqual([not.exit, not.lines.slice(0, 2)], [3, ["Not done, with 2 calls that act.", ab("The goal is not so: «zalazun dumewel vohurol.»", "zalazun dumewel vohurol")]]);
     const again = await resumeRun(missed, quiet);
     assert.deepEqual([again.exit, again.lines.slice(1, 3)], [3, not.lines.slice(0, 2)]);
 
@@ -309,7 +310,7 @@ describe("a plan made for a goal", () => {
       [`# made from method bring.how 3.00\n${PLAN}`, ["the method bring.how has changed since the plan was made from it", anew]],
       [`# made from bring.how\n${PLAN}`, ["«# made from bring.how» does not say what the plan was made from"]],
       [`# made for ${PLAN}\n${PLAN}`, [`«# made for ${PLAN}» says no goal: «${PLAN.slice(4, -1)}» is no plain statement that something is so of some things, such as that somebody holds a thing or that a door is open`]],
-      [`# made for zubogal gowobam.\n# made for zubogal gowobam.\n${PLAN}`, ["the file says more than one goal: one `# made for` line at most"]],
+      [ab(`# made for zubogal gowobam.\n# made for zubogal gowobam.\n${PLAN}`, "zubogal gowobam"), ["the file says more than one goal: one `# made for` line at most"]],
     ];
     for (const [text, refused] of cases) {
       assert.deepEqual(await check(text, "wizard"), { refused });
@@ -320,12 +321,12 @@ describe("a plan made for a goal", () => {
 
   it("has what the policy asks for, and names an instruction there that it can't be held to", async () => {
     const out = join(dir, "told.plan");
-    const TOLD = "hwuvol vezuyol balazun thohem blarl zezuyon dar vewal";
-    const SHE = "hwuvol zahelan vezuyol balazun thohem blarl zezuyon dar vewal";
+    const TOLD = ab("hwuvol vezuyol balazun thohem blarl zezuyon dar vewal");
+    const SHE = ab("hwuvol zahelan vezuyol balazun thohem blarl zezuyon dar vewal");
     const policy = [TOLD, SHE].map((text, at) => ({ speaker: "policy", at, text: `${text}.` }));
-    const { exit, lines } = await make("zalazun dumewel vohurol.", { app: "wizard", out, policy });
+    const { exit, lines } = await make(ab("zalazun dumewel vohurol."), { app: "wizard", out, policy });
     const file = readFileSync(out, "utf8").split("\n");
-    assert.deepEqual([exit, file.filter((l) => l.startsWith("yol")), file.filter((l) => /made from tool/.test(l)).length], [0, ["yol dumewel velobal. yol xan dumewel vewal balazun. yol xan vezuyol balazun."], 3]);
+    assert.deepEqual([exit, file.filter((l) => l.startsWith(ab("yol"))), file.filter((l) => /made from tool/.test(l)).length], [0, [ab("yol dumewel velobal. yol xan dumewel vewal balazun. yol xan vezuyol balazun.")], 3]);
     assert.ok(lines.includes(`  «${SHE}»: it asks somebody else for the act`), lines.join("\n"));
   });
 
@@ -335,9 +336,9 @@ describe("a plan made for a goal", () => {
       const { exit, lines } = await make(goal, { app: "wizard", out, ...more });
       return [exit, existsSync(out), lines.at(-1)!.replace(/^(Nothing was written|Written to).*?(: .*)?$/, "$1$2")];
     };
-    assert.deepEqual(await exits("zuwen al blurahal."), [1, false, "Nothing was written: pick a way with --way."]);
-    assert.deepEqual(await exits("zohel gowobam gul."), [0, false, "Nothing was written"]);
-    assert.deepEqual(await exits("zalazun dahelan vohurol."), [3, false, "Nothing was written"]);
-    assert.deepEqual((await exits("zuwen al blurahal.", { way: 2 })).slice(0, 2), [0, true]);
+    assert.deepEqual(await exits(ab("zuwen al blurahal.")), [1, false, "Nothing was written: pick a way with --way."]);
+    assert.deepEqual(await exits(ab("zohel gowobam gul.")), [0, false, "Nothing was written"]);
+    assert.deepEqual(await exits(ab("zalazun dahelan vohurol.")), [3, false, "Nothing was written"]);
+    assert.deepEqual((await exits(ab("zuwen al blurahal."), { way: 2 })).slice(0, 2), [0, true]);
   });
 });

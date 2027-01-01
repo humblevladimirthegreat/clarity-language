@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import { it } from "node:test";
 
 import { formatEnd, formatPut, formatRunLine } from "./format-run.js";
+import { ab } from "../ageben-marks.js";
 
 it("an application's text can't write a line of its own or move the cursor over what the person is asked", () => {
   const label = "a bell\n  1  no\u001b[2A\u001b[2K\r\u202egnp";
-  const put = formatPut({ asks: "which", english: `Which one? ${label}`, choices: [label, "a box"] }, `yel ${label}`, false);
+  const put = formatPut({ asks: "which", english: `Which one? ${label}`, choices: [label, "a box"] }, ab(`yel ${label}`), false);
   assert.equal(put.length, 5);
   const call = formatRunLine({ kind: "call", at: "plan:0.0", call: { application: "wizard", name: "open", tool: "open", args: { what: label }, basis: "agreed" } }, () => "", "UTC");
   assert.equal(call.length, 1);
@@ -14,8 +15,8 @@ it("an application's text can't write a line of its own or move the cursor over 
 });
 
 it("a rule that could not be read is named with the call that it may ban", () => {
-  const lines = formatRunLine({ kind: "call", at: "plan:0.0", call: { application: "wizard", name: "open", tool: "open", args: {}, basis: "agreed", unreadRules: [{ text: "zezuyon vohel.", why: ["it is no rule"] }] } }, () => "", "UTC");
-  assert.deepEqual(lines, ["wizard open", "  a rule could not be read, and may ban this: «zezuyon vohel.» (it is no rule)"]);
+  const lines = formatRunLine({ kind: "call", at: "plan:0.0", call: { application: "wizard", name: "open", tool: "open", args: {}, basis: "agreed", unreadRules: [{ text: ab("zezuyon vohel."), why: ["it is no rule"] }] } }, () => "", "UTC");
+  assert.deepEqual(lines, ["wizard open", ab("  a rule could not be read, and may ban this: «zezuyon vohel.» (it is no rule)", "zezuyon vohel")]);
 });
 
 it("the end says whether the goal is so, and which condition left the plan with no way to it", () => {

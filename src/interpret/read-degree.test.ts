@@ -10,6 +10,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { hedgedFrames } from "./value.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -30,15 +31,15 @@ function stimulus(text: string): string[] {
   assert.ok(detail, `${text}: a stimulus`);
   const words = (d: { words: { raw: string }[] }) => d.words.map((w) => w.raw).join(" ");
   return [
-    ...(detail.details ?? []).map((d) => `goyom: ${d.kind} ${d.key} ${words(d)}`),
+    ...(detail.details ?? []).map((d) => ab(`goyom: ${d.kind} ${d.key} ${words(d)}`)),
     ...(detail.frames ?? []).filter((f) => f.key === "lexReading:sake").map((f) => [f.key, words(f), ...(f.details ?? []).map((d) => `${d.kind} ${d.key} ${words(d)}`)].join(" | ")),
   ];
 }
 
 describe("reader: a degree word before a /th/ feeling word", () => {
   it("keeps the degree word as a slot:nextDescriber degree detail of the sake frame, alone and in a clause with a subject and a verb", () => {
-    for (const text of ["wamezem thawethumem.", "zazozon wamezem thawethumem vowurol."]) {
-      assert.deepEqual(sakeFrames(text), { frames: ["lexReading:sake | thawethumem | degree slot:nextDescriber wamezem"], unread: 0 }, text);
+    for (const text of [ab("wamezem thawethumem."), ab("zazozon wamezem thawethumem vowurol.")]) {
+      assert.deepEqual(sakeFrames(text), { frames: [ab("lexReading:sake | thawethumem | degree slot:nextDescriber wamezem", "thawethumem", "wamezem")], unread: 0 }, text);
     }
   });
 });
@@ -57,20 +58,20 @@ describe("reader: a degree word before any frame word", () => {
   };
 
   it("grades a hinge, a channel, MAY, an attitude, a phase word and a climate word alike", () => {
-    for (const degree of ["wuhuram", "welazem", "wemem"]) assert.deepEqual(framesOf(`zahelan vudurul ${degree} thahum blerulal.`), { frames: [`thahum | degree ${degree}`], hedged: [], unread: [] });
-    for (const word of ["thebam", "thomam", "theguyom", "haram"]) assert.deepEqual(framesOf(`zazozon vowurol wuhuram ${word}.`), { frames: [`${word} | degree wuhuram`], hedged: [], unread: [] });
-    assert.deepEqual(framesOf("zazozon wadowem thelom vowurol."), { frames: ["thelom | degree wadowem"], hedged: [], unread: [] });
+    for (const degree of [ab("wuhuram"), ab("welazem"), ab("wemem")]) assert.deepEqual(framesOf(ab(`zahelan vudurul ${degree} thahum blerulal.`)), { frames: [ab(`thahum | degree ${degree}`, "thahum")], hedged: [], unread: [] });
+    for (const word of [ab("thebam"), ab("thomam"), ab("theguyom"), ab("haram")]) assert.deepEqual(framesOf(ab(`zazozon vowurol wuhuram ${word}.`)), { frames: [ab(`${word} | degree wuhuram`, "wuhuram")], hedged: [], unread: [] });
+    assert.deepEqual(framesOf(ab("zazozon wadowem thelom vowurol.")), { frames: [ab("thelom | degree wadowem", "thelom", "wadowem")], hedged: [], unread: [] });
   });
 
   it("keeps a word that takes something back on its frame too, where `hedgedFrames` finds it", () => {
-    assert.deepEqual(framesOf("zahelan vudurul waburom thahum blerulal."), { frames: ["thahum | degree waburom"], hedged: ["waburom thahum"], unread: [] });
-    assert.deepEqual(framesOf("zazozon vowurol waburom thebam."), { frames: ["thebam | degree waburom"], hedged: ["waburom thebam"], unread: [] });
-    assert.deepEqual(framesOf("zazozon vowurol wruwul thebam."), { frames: ["thebam | degree wruwul"], hedged: ["wruwul thebam"], unread: [] });
-    assert.deepEqual(framesOf("zazozon vowurol waburom hual."), { frames: ["hual | degree waburom"], hedged: ["waburom hual"], unread: [] });
+    assert.deepEqual(framesOf(ab("zahelan vudurul waburom thahum blerulal.")), { frames: [ab("thahum | degree waburom", "thahum", "waburom")], hedged: [ab("waburom thahum")], unread: [] });
+    assert.deepEqual(framesOf(ab("zazozon vowurol waburom thebam.")), { frames: [ab("thebam | degree waburom", "thebam", "waburom")], hedged: [ab("waburom thebam")], unread: [] });
+    assert.deepEqual(framesOf(ab("zazozon vowurol wruwul thebam.")), { frames: [ab("thebam | degree wruwul", "thebam", "wruwul")], hedged: [ab("wruwul thebam")], unread: [] });
+    assert.deepEqual(framesOf(ab("zazozon vowurol waburom hual.")), { frames: [ab("hual | degree waburom", "hual", "waburom")], hedged: [ab("waburom hual")], unread: [] });
   });
 
   it("finds no hedge in *almost* on a restrictor, which has a reading of its own (special-values.md#special-number-as-verb-and-adverb)", () => {
-    assert.deepEqual(framesOf("zazozon vowurol wruwul hual."), { frames: ["hual | degree wruwul"], hedged: [], unread: [] });
+    assert.deepEqual(framesOf(ab("zazozon vowurol wruwul hual.")), { frames: [ab("hual | degree wruwul", "hual", "wruwul")], hedged: [], unread: [] });
   });
 });
 
@@ -94,35 +95,35 @@ describe("reader: a degree word or a special number before a restrictor", () => 
   }
 
   it("keeps it as a degree detail of an /h/ restrictor's occasion frame, its claim bare (very-and-slightly.md#grading-a-quality)", () => {
-    assert.deepEqual(occasionFrames("zazozon vowurol welazem hual."), { frames: ["lexReading:restrictor | hual | degree slot:nextDescriber welazem"], unread: 0 });
-    assert.deepEqual(occasionFrames("zazozon vowurol wruwul hual."), { frames: ["lexReading:restrictor | hual | degree lexReading:number wruwul"], unread: 0 });
+    assert.deepEqual(occasionFrames(ab("zazozon vowurol welazem hual.")), { frames: [ab("lexReading:restrictor | hual | degree slot:nextDescriber welazem", "hual", "welazem")], unread: 0 });
+    assert.deepEqual(occasionFrames(ab("zazozon vowurol wruwul hual.")), { frames: [ab("lexReading:restrictor | hual | degree lexReading:number wruwul", "hual", "wruwul")], unread: 0 });
   });
 
   it("grades a /w/ restrictor, not the adjective after it; /w/ occasion words before it are its occasions", () => {
-    assert.deepEqual(occasionFrames("zazozon wamezem wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | degree slot:nextDescriber wamezem"], unread: 0 });
+    assert.deepEqual(occasionFrames(ab("zazozon wamezem wal guzemel.")), { frames: [ab("lexReading:restrictor:nextDescriber | wal | degree slot:nextDescriber wamezem", "wal", "wamezem")], unread: 0 });
     // restrictors.md#on-the-following-adjective-w: the unbroken run of plain `/w/` words right before it, which a degree word ends.
-    assert.deepEqual(occasionFrames("zazozon werulal wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | occasions werulal"], unread: 0 });
+    assert.deepEqual(occasionFrames(ab("zazozon werulal wal guzemel.")), { frames: [ab("lexReading:restrictor:nextDescriber | wal | occasions werulal", "wal", "werulal")], unread: 0 });
     // An aside in the run is no occasion, and ends none.
-    assert.deepEqual(occasionFrames("zazozon werulal w(zalazun vezuyol) wal guzemel.").frames, ["lexReading:restrictor:nextDescriber | wal | occasions werulal"]);
+    assert.deepEqual(occasionFrames(ab("zazozon werulal w(zalazun vezuyol) wal guzemel.")).frames, [ab("lexReading:restrictor:nextDescriber | wal | occasions werulal", "wal", "werulal")]);
     // A quote is one too, as on `/h/`.
-    assert.deepEqual(occasionFrames("zalazun w[azozon] wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | occasions w[azozon]"], unread: 0 });
-    assert.deepEqual(occasionFrames("zalazun w[azozon] werulal wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | occasions w[azozon] werulal"], unread: 0 });
-    assert.deepEqual(occasionFrames("zazozon werulal wanurul wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | occasions werulal wanurul"], unread: 0 });
-    assert.deepEqual(occasionFrames("zazozon welazem werulal wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | occasions werulal"], unread: 0 });
-    assert.deepEqual(occasionFrames("zazozon werulal welazem wal guzemel."), { frames: ["lexReading:restrictor:nextDescriber | wal | degree slot:nextDescriber welazem"], unread: 0 });
+    assert.deepEqual(occasionFrames(ab("zalazun w[azozon] wal guzemel.")), { frames: [ab("lexReading:restrictor:nextDescriber | wal | occasions w[azozon]", "wal", "azozon")], unread: 0 });
+    assert.deepEqual(occasionFrames(ab("zalazun w[azozon] werulal wal guzemel.")), { frames: [ab("lexReading:restrictor:nextDescriber | wal | occasions w[azozon] werulal", "wal", "azozon", "werulal")], unread: 0 });
+    assert.deepEqual(occasionFrames(ab("zazozon werulal wanurul wal guzemel.")), { frames: [ab("lexReading:restrictor:nextDescriber | wal | occasions werulal wanurul", "wal", "werulal wanurul")], unread: 0 });
+    assert.deepEqual(occasionFrames(ab("zazozon welazem werulal wal guzemel.")), { frames: [ab("lexReading:restrictor:nextDescriber | wal | occasions werulal", "wal", "werulal")], unread: 0 });
+    assert.deepEqual(occasionFrames(ab("zazozon werulal welazem wal guzemel.")), { frames: [ab("lexReading:restrictor:nextDescriber | wal | degree slot:nextDescriber welazem", "wal", "welazem")], unread: 0 });
   });
 });
 
 describe("reader: a degree word before a /w/ feeling word", () => {
-  it("grades the feeling word, a slot:nextDescriber degree detail of its sake frame, not the stimulus goyom", () => {
-    assert.deepEqual(stimulus("zonal wamezem wawethumem goyom blalazun."), ["lexReading:sake | wawethumem | degree slot:nextDescriber wamezem"]);
-    assert.deepEqual(stimulus("zonal wawethumem goyom blalazun."), ["lexReading:sake | wawethumem"]);
+  it(ab("grades the feeling word, a slot:nextDescriber degree detail of its sake frame, not the stimulus goyom", "goyom"), () => {
+    assert.deepEqual(stimulus(ab("zonal wamezem wawethumem goyom blalazun.")), [ab("lexReading:sake | wawethumem | degree slot:nextDescriber wamezem", "wawethumem", "wamezem")]);
+    assert.deepEqual(stimulus(ab("zonal wawethumem goyom blalazun.")), [ab("lexReading:sake | wawethumem", "wawethumem")]);
   });
 
   it("before each of two feeling words, grades the one right after it", () => {
-    assert.deepEqual(stimulus("zonal wamezem wawethumem wohalal wudathumum goyom."), [
-      "lexReading:sake | wawethumem | degree slot:nextDescriber wamezem",
-      "lexReading:sake | wudathumum | degree slot:nextDescriber wohalal",
+    assert.deepEqual(stimulus(ab("zonal wamezem wawethumem wohalal wudathumum goyom.")), [
+      ab("lexReading:sake | wawethumem | degree slot:nextDescriber wamezem", "wawethumem", "wamezem"),
+      ab("lexReading:sake | wudathumum | degree slot:nextDescriber wohalal", "wudathumum", "wohalal"),
     ]);
   });
 });

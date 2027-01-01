@@ -24,6 +24,7 @@ import { firstOf, goalOf, manifest, worldOf, WORLDS } from "./test-goals.js";
 import { gameOf, hosted, LEAVE, ranIn } from "./test-planned.js";
 import { E, holds, rules, tables, walk, type Act, type Keeping } from "./test-walk.js";
 import type { World } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 before(warmSolver);
 
@@ -50,22 +51,22 @@ const guardHolds = (world: World): boolean => goalOf("guard holds bell").every((
 /** The same instruction as a sentence and as the walk keeps it, and the fewest calls to each goal under it. */
 const HELD: Record<string, { text: string; keeps: Keeping; goals: Record<string, number | "none"> }> = {
   "after an act": {
-    text: "hwuvol zezuyon vezuyol balazun thohem blarl zezuyon dar vewal.",
+    text: ab("hwuvol zezuyon vezuyol balazun thohem blarl zezuyon dar vewal."),
     keeps: after(isGiving, tells("guard")),
     goals: { "player holds bell": 1, "guard holds bell": 3, "door open, guard holds bell": 4, "guard holds bell, player in study": "none" },
   },
   "before an act": {
-    text: "hwuvol zezuyon vezuyol balazun habam blarl zezuyon dar vewal.",
+    text: ab("hwuvol zezuyon vezuyol balazun habam blarl zezuyon dar vewal."),
     keeps: first(isGiving, tells("guard")),
     goals: { "player holds bell": 1, "guard holds bell": 3 },
   },
   "after what an act brings about": {
-    text: "hwuvol zezuyon vehohel thohem blarl zalazun dar vohurol.",
+    text: ab("hwuvol zezuyon vehohel thohem blarl zalazun dar vohurol."),
     keeps: after((_, was, now) => !guardHolds(was) && guardHolds(now), ({ name }) => name === "sit"),
     goals: { "guard holds bell": 3, "player sits": 1 },
   },
   "never after an act": {
-    text: "hwuvul zezuyon dar vohel halam blarl zezuyon dar velobal.",
+    text: ab("hwuvul zezuyon dar vohel halam blarl zezuyon dar velobal."),
     keeps: { next: (carried, { name }) => (name === "open" && carried ? undefined : carried || Number(name === "carry")), isClear: () => true },
     goals: { "bell in study": 3, "door open, player holds bell": 2, "door open, guard holds bell": 3 },
   },
@@ -98,20 +99,20 @@ describe("a plan under a standing instruction, over everything in the sandbox", 
   const all = worldOf(SANDBOX.things);
 
   it("tries few states where the act that is asked for is one that the goal takes too, and each of many things would do", async () => {
-    const found = await searchUnder("hwuvol zezuyon dar velobal thohem blarl zezuyon var.", all, "guard holds magnifier");
+    const found = await searchUnder(ab("hwuvol zezuyon dar velobal thohem blarl zezuyon var."), all, "guard holds magnifier");
     assert.ok(found.kind === "plans", found.kind);
     assert.deepEqual(found.plans.map((plan) => plan.map((s) => s.tool.name)), [["carry", "give", "carry", "carry"]]);
     assert.ok(found.states < 30, `${found.states} states`);
   });
 
   it("takes a step that is there only to set the instruction off, where the goal's own act then does for it and nothing else would", async () => {
-    const found = await searchUnder("hwuvol zezuyon dar velobal thohem blarl zezuyon var.", worldOf(SANDBOX.things.filter((t) => ["guard", "table", "magnifier", "bell"].includes(t.id))), "guard holds magnifier");
+    const found = await searchUnder(ab("hwuvol zezuyon dar velobal thohem blarl zezuyon var."), worldOf(SANDBOX.things.filter((t) => ["guard", "table", "magnifier", "bell"].includes(t.id))), "guard holds magnifier");
     assert.ok(found.kind === "plans", found.kind);
     assert.deepEqual(found.plans.map((plan) => plan.map((s) => s.tool.name)), [["find", "carry", "give", "carry"]]);
   });
 
   it("tries few states where no way is short enough, since the act takes many steps", async () => {
-    const found = await searchUnder("hwuvol danal varuyol thohem blarl zezuyon dar vewal.", all, "guard holds magnifier");
+    const found = await searchUnder(ab("hwuvol danal varuyol thohem blarl zezuyon dar vewal."), all, "guard holds magnifier");
     assert.ok(found.kind === "held", found.kind);
     assert.deepEqual([found.by.map((h) => h.step.tool.name), found.within], [["give"], 8]);
     assert.ok(found.states < 200, `${found.states} states`);
@@ -128,26 +129,26 @@ function store(more = "", out?: string): NonNullable<PlannerAsking["store"]> {
 }
 const but = (id: string, change: Partial<ThingSpec>): Engine => gameOf(SANDBOX.things.map((t) => (t.id === id ? { ...t, ...change } : t)));
 
-const TELL = "hwuvol vezuyol balazun";
+const TELL = ab("hwuvol vezuyol balazun");
 /** The acts of a run in each world, in order; one that the tool refused has its words. */
 type Case = { goal: string; reached: string; policy: string; store: ReturnType<typeof store>; tools: string[]; worlds: [in_: () => Engine, acts: string[]][] };
 const RUNS: Record<string, Case> = {
-  "after its step": { goal: "zalazun dumewel vohurol.", reached: "guard holds magnifier", policy: `${TELL} thohem blarl zezuyon dar vewal.`, store: store(), tools: ["carry", "give", "tell"], worlds: [[() => gameOf(), ["take", "give", "talk"]]] },
-  "before its step": { goal: "zalazun dumewel vohurol.", reached: "guard holds magnifier", policy: `${TELL} habam blarl zezuyon dar velobal.`, store: store(), tools: ["carry", "give", "tell"], worlds: [[() => gameOf(), ["talk", "take", "give"]]] },
+  "after its step": { goal: ab("zalazun dumewel vohurol."), reached: "guard holds magnifier", policy: ab(`${TELL} thohem blarl zezuyon dar vewal.`), store: store(), tools: ["carry", "give", "tell"], worlds: [[() => gameOf(), ["take", "give", "talk"]]] },
+  "before its step": { goal: ab("zalazun dumewel vohurol."), reached: "guard holds magnifier", policy: ab(`${TELL} habam blarl zezuyon dar velobal.`), store: store(), tools: ["carry", "give", "tell"], worlds: [[() => gameOf(), ["talk", "take", "give"]]] },
   "after either way where it can't be told which was taken": {
-    goal: "zalazun dumewel vohurol.",
+    goal: ab("zalazun dumewel vohurol."),
     reached: "guard holds magnifier",
-    policy: `${TELL} thohem blarl zezuyon dar velobal.`,
-    store: store("zalazun dumewel vohurol thebam."),
+    policy: ab(`${TELL} thohem blarl zezuyon dar velobal.`),
+    store: store(ab("zalazun dumewel vohurol thebam.")),
     tools: ["carry", "give", "tell"],
     // Once he holds it, nothing tells any more which way was taken, and to talk to him does no harm.
     worlds: [[() => but("magnifier", { place: { heldBy: "guard" } }), ["talk"]], [() => gameOf(), ["take", "give", "talk"]]],
   },
   "in the one of two ways that asks for it": {
-    goal: "zuwen al blurahal.",
+    goal: ab("zuwen al blurahal."),
     reached: "player in study",
-    policy: `${TELL} thohem blarl zezuyon dar vohel.`,
-    store: store("zohel gowobam thomam.", "zohel gowobam gul."),
+    policy: ab(`${TELL} thohem blarl zezuyon dar vohel.`),
+    store: store(ab("zohel gowobam thomam."), ab("zohel gowobam gul.")),
     tools: ["open", "go", "tell"],
     worlds: [[() => but("door", { state: ["open"] }), ["open: A door is already open.", "go"]], [() => gameOf(), ["open", "talk", "go"]]],
   },
@@ -160,7 +161,7 @@ describe("a plan under a standing instruction, run in the game", () => {
       const functions = manifest.functions.filter((f) => f.query || tools.includes(f.name));
       const session = hosted(gameOf(), [policy], []);
       const was = JSON.stringify([records, session.host.policy]);
-      const planned = await makePlan({ goal, session, agent: "ezuyon", functions, rules: told, methods: methodsFor(records, { tools: functions, tables }), store: from.store, when: { now: Date.UTC(2026, 11, 26, 17), zone: "UTC" } });
+      const planned = await makePlan({ goal, session, agent: ab("ezuyon"), functions, rules: told, methods: methodsFor(records, { tools: functions, tables }), store: from.store, when: { now: Date.UTC(2026, 11, 26, 17), zone: "UTC" } });
       assert.equal(JSON.stringify([records, session.host.policy]), was, "the methods and the policy stay as they were");
       assert.ok(planned.kind === "searched" && planned.way, JSON.stringify(planned));
       for (const [start, acts] of worlds) {

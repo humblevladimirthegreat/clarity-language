@@ -5,6 +5,7 @@ import { parseCompoundCsv } from "../lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
 import { buildLexiconIndex, lookupLexicon, rootsByForm, splitSenses } from "./lexicon.js";
 import { ROLE } from "../grammar/jobs.generated.js";
+import { ab } from "../ageben-marks.js";
 
 const published = parsePublishedCsv(
   "emoji,concrete,root,kind,shape,size,onset,abstract,event,mnemonic,english_by_pos,english_aliases,core\n" +
@@ -12,7 +13,7 @@ const published = parsePublishedCsv(
     "🚶,walk,owoga,doing,order,,w,,concrete,m,,stroll,\n",
 );
 const compounds = parseCompoundCsv("stem,left,join,right,concrete,abstract,mnemonic,core\nowogalegevo,owoga,concrete,egevo,glad walk,,m,\n");
-const overlays = parseOverlayCsv("sense_form,pos,emoji,kind,gloss,definition,mnemonic,anchor,job\nahum,th,🗳️,sake,autonomy,d,m,sakes.md#word-shape,autonomy\n");
+const overlays = parseOverlayCsv(ab("sense_form,pos,emoji,kind,gloss,definition,mnemonic,anchor,job\nahum,th,🗳️,sake,autonomy,d,m,sakes.md#word-shape,autonomy\n", "ahum"));
 const index = buildLexiconIndex(published, compounds, overlays);
 
 describe("splitSenses", () => {
@@ -39,7 +40,7 @@ describe("buildLexiconIndex", () => {
       [
         { tier: "alias", form: "egevo", emoji: "😀", senses: { concrete: "grin", abstract: "delight" }, sense: "glad" },
         { tier: "compound", form: "owogalegevo", emoji: "", side: "concrete", sense: "glad walk" },
-        { tier: "overlay", form: "ahum", emoji: "🗳️", pos: "th", anchor: "sakes.md#word-shape", overlayKind: "sake", sense: "autonomy" },
+        { tier: "overlay", form: ab("ahum"), emoji: "🗳️", pos: "th", anchor: "sakes.md#word-shape", overlayKind: "sake", sense: "autonomy" },
       ],
     );
   });

@@ -16,6 +16,7 @@ import { wordParserFor } from "../forms/word-grammar.js";
 import { onEnding } from "../forms/word-endings.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { spellingMoves } from "../forms/spelling.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 /** Every root and closed form, plus the grammar docs' own words (numbers, sake words, holders). */
@@ -44,21 +45,21 @@ describe("scope order (clause.md#which-covers-which)", () => {
   });
 
   it("a standalone join and a stance frame pair by text order, both ways (verb-and-stance-joins.md#stance-join-reach)", () => {
-    const [before] = scopeOf("th-MAY | z-Azozon | v-walk | th-not");
+    const [before] = scopeOf(ab("th-MAY | z-Azozon | v-walk | th-not", "Azozon"));
     assert.deepEqual(orders(before!), ["stance>polarity clause.md#which-covers-which"]);
-    const [after] = scopeOf("th-not | z-Azozon | v-walk | th-MAY");
+    const [after] = scopeOf(ab("th-not | z-Azozon | v-walk | th-MAY", "Azozon"));
     assert.deepEqual(orders(after!), ["polarity>stance clause.md#which-covers-which"]);
   });
 
   it("a standalone /th/ join of another series is a stance frame (verb-and-stance-joins.md#standalone-stance-joins)", () => {
-    const [and] = scopeOf("z-Azozon | v-walk | th-and");
-    assert.deepEqual(and!.frames.map((f) => `${f.key} ${f.family} ${f.word.raw}`), ["joinSeries:and:standalone stance thal"]);
-    const [but] = scopeOf("z-Azozon | v-walk | th-everything-but");
+    const [and] = scopeOf(ab("z-Azozon | v-walk | th-and", "Azozon"));
+    assert.deepEqual(and!.frames.map((f) => `${f.key} ${f.family} ${f.word.raw}`), [ab("joinSeries:and:standalone stance thal", "thal")]);
+    const [but] = scopeOf(ab("z-Azozon | v-walk | th-everything-but", "Azozon"));
     assert.deepEqual(but!.frames.map((f) => f.key), ["joinSeries:everythingBut:standalone"]);
   });
 
-  it("an asked standalone -r join is a blank and makes no frame (verb-and-stance-joins.md#standalone-stance-joins)", () => {
-    const [scope] = scopeOf("y-question | th-why | z-Azozon | v-walk");
+  it(ab("an asked standalone -r join is a blank and makes no frame (verb-and-stance-joins.md#standalone-stance-joins)", "-r"), () => {
+    const [scope] = scopeOf(ab("y-question | th-why | z-Azozon | v-walk", "Azozon"));
     assert.deepEqual(scope!.frames.map((f) => f.key), ["edge:force"]);
   });
 
@@ -71,7 +72,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(stacked!.frames.map((f) => f.key), ["reading:bareQuestion", "edge:force"]);
     const [doubled] = scopeOf("y-question | y-question");
     assert.deepEqual(doubled!.frames.map((f) => `${f.key} ${f.member ?? ""}`), ["reading:bareQuestion repeat", "edge:force repeat"]);
-    const [asked] = scopeOf("y-question | z-Azozon | v-walk");
+    const [asked] = scopeOf(ab("y-question | z-Azozon | v-walk", "Azozon"));
     assert.deepEqual(asked!.frames.map((f) => f.key), ["edge:force"]);
     // Before a polar word the act word is a check-back's, whatever the act (polar-inventory.md#check-backs).
     const [checkBack] = scopeOf("y-question | y-yes");
@@ -80,35 +81,35 @@ describe("scope order (clause.md#which-covers-which)", () => {
 
   it("a standalone /th/ join and MAY pair by text order, both ways (the stance text-order rows)", () => {
     const words = (scope: ClauseScope) => scope.order.map((o) => `${o.over.word.raw}>${o.under.word.raw} ${o.anchors[0]}`);
-    const [before] = scopeOf("th-MAY | z-Azozon | v-walk | th-and");
-    assert.deepEqual(words(before!), ["thomam>thal clause.md#which-covers-which"]);
-    const [after] = scopeOf("th-and | z-Azozon | v-walk | th-MAY");
-    assert.deepEqual(words(after!), ["thal>thomam clause.md#which-covers-which"]);
+    const [before] = scopeOf(ab("th-MAY | z-Azozon | v-walk | th-and", "Azozon"));
+    assert.deepEqual(words(before!), [ab("thomam>thal clause.md#which-covers-which", "thomam", "thal")]);
+    const [after] = scopeOf(ab("th-and | z-Azozon | v-walk | th-MAY", "Azozon"));
+    assert.deepEqual(words(after!), [ab("thal>thomam clause.md#which-covers-which", "thal", "thomam")]);
   });
 
   it("a join right after a stance word is that word's list, not a frame", () => {
-    const [scope] = scopeOf("z-Azozon | v-walk | [th-MAY | th-not]");
+    const [scope] = scopeOf(ab("z-Azozon | v-walk | [th-MAY | th-not]", "Azozon"));
     assert.deepEqual(scope!.frames.map((f) => f.family), ["stance"]);
   });
 
   it("a sake word and an attitude stay outside the question (for-a-sake.md#whose-stake, feelings.md#speaker-attitude)", () => {
-    const [sake] = scopeOf("y-question | z-Azozon | v-walk | th-physical-met-for-a-while");
+    const [sake] = scopeOf(ab("y-question | z-Azozon | v-walk | th-physical-met-for-a-while", "Azozon"));
     assert.deepEqual(orders(sake!), ["sake>force for-a-sake.md#whose-stake"]);
-    const [attitude] = scopeOf("y-question | th-hope | z-Azozon | v-walk");
+    const [attitude] = scopeOf(ab("y-question | th-hope | z-Azozon | v-walk", "Azozon"));
     assert.deepEqual(orders(attitude!), ["attitude>force feelings.md#speaker-attitude"]);
   });
 
   it("a question or a statement covers a *should*, and a command leaves it a remark (ought-for-a-sake.md, for-a-sake.md#whose-stake)", () => {
     const ought = "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake";
-    for (const act of ["question", "statement"]) assert.deepEqual(orders(scopeOf(`y-${act} | z-Azozon | v-walk | th-physical-ought-invited`)[0]!), [`force>sake ${ought}`], act);
+    for (const act of ["question", "statement"]) assert.deepEqual(orders(scopeOf(ab(`y-${act} | z-Azozon | v-walk | th-physical-ought-invited`, "Azozon"))[0]!), [`force>sake ${ought}`], act);
     for (const act of ["command", "prohibition"]) assert.deepEqual(orders(scopeOf(`y-${act} | v-walk | th-physical-ought-unasked`)[0]!), ["sake>force for-a-sake.md#whose-stake"], act);
     // Beside a remark it keeps text order, where a met sake commutes.
-    assert.deepEqual(orders(scopeOf("th-luck | z-Azozon | v-walk | th-physical-ought-invited")[0]!), ["attitude>sake clause.md#which-covers-which"]);
-    assert.deepEqual(orders(scopeOf("th-luck | z-Azozon | v-walk | th-physical-met-for-a-while")[0]!), []);
+    assert.deepEqual(orders(scopeOf(ab("th-luck | z-Azozon | v-walk | th-physical-ought-invited", "Azozon"))[0]!), ["attitude>sake clause.md#which-covers-which"]);
+    assert.deepEqual(orders(scopeOf(ab("th-luck | z-Azozon | v-walk | th-physical-met-for-a-while", "Azozon"))[0]!), []);
   });
 
   it("force covers a stance; MAY covers the hinge kept last", () => {
-    const [scope] = scopeOf("y-question | th-MAY | z-Azozon | v-walk | [th-if | bl-that-clause] . z-Alazun | v-tell");
+    const [scope] = scopeOf(ab("y-question | th-MAY | z-Azozon | v-walk | [th-if | bl-that-clause] . z-Alazun | v-tell", "Azozon", "Alazun"));
     assert.deepEqual(orders(scope!), [
       "force>stance want-and-decide.md#whose-intention",
       "force>hinge causation.md#if",
@@ -123,47 +124,47 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(orders(each!), ["binder>stance clause.md#which-covers-which"]);
   });
 
-  it("a channel ending in -r (`thubor`) and a restrictor follow text order", () => {
-    const [whole] = scopeOf("th-PATTERN.weak | z-Azozon | h-always | v-walk");
+  it(ab("a channel ending in -r (`thubor`) and a restrictor follow text order", "-r"), () => {
+    const [whole] = scopeOf(ab("th-PATTERN.weak | z-Azozon | h-always | v-walk", "Azozon"));
     assert.deepEqual(orders(whole!), ["stance>occasion clause.md#which-covers-which"]);
   });
 
   it("FORMER covers a restrictor wherever it sits; RESIDUE follows text order", () => {
-    const [former] = scopeOf("z-Azozon | h-always | v-sing | h-FORMER");
+    const [former] = scopeOf(ab("z-Azozon | h-always | v-sing | h-FORMER", "Azozon"));
     assert.deepEqual(orders(former!), ["residue>occasion residue-and-former.md#former-climate"]);
     // Right before the restrictor FORMER ends its occasion run and keeps its frame (restrictors.md#only-when-never-hal).
-    const [before] = scopeOf("z-Azozon | h-FORMER | h-always | v-sing");
+    const [before] = scopeOf(ab("z-Azozon | h-FORMER | h-always | v-sing", "Azozon"));
     assert.deepEqual(orders(before!), ["residue>occasion residue-and-former.md#former-climate"]);
-    const [residue] = scopeOf("h-RESIDUE | z-Azozon | v-walk | h-always");
+    const [residue] = scopeOf(ab("h-RESIDUE | z-Azozon | v-walk | h-always", "Azozon"));
     assert.deepEqual(orders(residue!), ["residue>occasion clause.md#which-covers-which"]);
   });
 
   it("a number word or a bare join-relation is no occasion and ends the run (restrictors.md#only-when-never-hal)", () => {
     const occasions = (gloss: string) => scopeOf(gloss)[0]!.frames.filter((f) => f.key === "lexReading:restrictor").map((f) => (f.occasions ?? []).map((w) => w.raw).join(" "));
-    assert.deepEqual(["h-+-e-", "h---e-", "h-including", "h-rain | h---e-"].flatMap((before) => occasions(`z-Azozon | v-walk | ${before} | h-always`)), ["", "", "", ""]);
-    assert.deepEqual(occasions("z-Azozon | v-walk | h---e- | h-rain | h-only-when"), ["herulal"]);
+    assert.deepEqual(["h-+-e-", "h---e-", "h-including", "h-rain | h---e-"].flatMap((before) => occasions(ab(`z-Azozon | v-walk | ${before} | h-always`, "Azozon"))), ["", "", "", ""]);
+    assert.deepEqual(occasions(ab("z-Azozon | v-walk | h---e- | h-rain | h-only-when", "Azozon")), [ab("herulal")]);
   });
 
   it("a restrictor in a verb list's shared units takes the /h/ word the join shares as its occasion (restrictors.md#only-when-never-hal)", () => {
     const occasions = (scope: ClauseScope) => scope.frames.map((f) => `${f.key} ${f.word.raw}: ${(f.occasions ?? []).map((w) => w.raw).join(" ")}`);
-    const [shared] = scopeOf("z-Azozon | [v-walk | v-run | v-and | h-rain | h-only-when]");
+    const [shared] = scopeOf(ab("z-Azozon | [v-walk | v-run | v-and | h-rain | h-only-when]", "Azozon"));
     assert.deepEqual(occasions(shared!), [`lexReading:restrictor ${onEnding("ha", ENDING.concrete)}: ${onEnding("herula", ENDING.concrete)}`]);
   });
 
   it("MAY right before a /th/ word cites the phasal rule", () => {
-    const [scope] = scopeOf("z-Alazun | th-MAY | th-not-yet | v-departure");
+    const [scope] = scopeOf(ab("z-Alazun | th-MAY | th-not-yet | v-departure", "Alazun"));
     assert.deepEqual(scope!.order[0]!.anchors, ["clause.md#which-covers-which", "already-still-yet.md#stage-of-change"]);
   });
 
   it("a channel and MIRATIVE commute: no order recorded", () => {
-    const [scope] = scopeOf("th-CLUES | z-Azozon | v-walk | th-MIRATIVE");
+    const [scope] = scopeOf(ab("th-CLUES | z-Azozon | v-walk | th-MIRATIVE", "Azozon"));
     assert.equal(scope!.frames.length, 2);
     assert.deepEqual(scope!.order, []);
     assert.deepEqual(scope!.unordered, []);
   });
 
   it("a holder covers its own stance by word shape and a standalone join by rule", () => {
-    const [scope] = scopeOf("z-Alazun | th-REPORTED-Azozon | v-departure | th-not");
+    const [scope] = scopeOf(ab("z-Alazun | th-REPORTED-Azozon | v-departure | th-not", "Alazun", "Azozon"));
     assert.deepEqual(scope!.frames.map((f) => f.family), ["holder", "stance", "polarity"]);
     assert.deepEqual(
       scope!.order.map((o) => `${o.over.family}>${o.under.family} ${o.kind}`),
@@ -173,7 +174,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
   });
 
   it("a standalone join before the holder's stance is still the holder's (holder.md#what-the-holder-covers)", () => {
-    const [scope] = scopeOf("z-Azozon | v-walk | th-not | th-MEMORY-Azozon");
+    const [scope] = scopeOf(ab("z-Azozon | v-walk | th-not | th-MEMORY-Azozon", "Azozon"));
     assert.deepEqual(orders(scope!), [
       "holder>polarity holder.md#what-the-holder-covers",
       "stance>polarity holder.md#what-the-holder-covers",
@@ -184,13 +185,13 @@ describe("scope order (clause.md#which-covers-which)", () => {
 
   it("each of two stacked act words is a frame; the first, the real act, covers the second (more-turn-words.md#stacked-acts)", () => {
     const [scope] = scopeOf("y-command | y-question | v-punch | d-box | z-listener");
-    assert.deepEqual(scope!.frames.filter((f) => f.family === "force").map((f) => `${f.key} ${f.word.raw}`), ["edge:force yol", "edge:force yel"]);
+    assert.deepEqual(scope!.frames.filter((f) => f.family === "force").map((f) => `${f.key} ${f.word.raw}`), [ab("edge:force yol", "yol"), ab("edge:force yel", "yel")]);
     const acts = scope!.order.filter((o) => o.under.family === "force");
-    assert.deepEqual(acts.map((o) => `${o.over.word.raw}>${o.under.word.raw} ${o.anchors.join(" ")}`), ["yol>yel clause.md#which-covers-which more-turn-words.md#stacked-acts"]);
+    assert.deepEqual(acts.map((o) => `${o.over.word.raw}>${o.under.word.raw} ${o.anchors.join(" ")}`), [ab("yol>yel clause.md#which-covers-which more-turn-words.md#stacked-acts", "yol", "yel")]);
   });
 
   it("a doubled act word is two frames that commute (more-turn-words.md#doubled-act)", () => {
-    const [scope] = scopeOf("y-question | y-question | z-Azozon | v-walk | th-hope");
+    const [scope] = scopeOf(ab("y-question | y-question | z-Azozon | v-walk | th-hope", "Azozon"));
     assert.deepEqual(scope!.frames.map((f) => `${f.family} ${f.member ?? ""}`), ["force repeat", "force repeat", "attitude openAttitude"]);
     assert.deepEqual(orders(scope!), ["attitude>force feelings.md#speaker-attitude", "attitude>force feelings.md#speaker-attitude"]);
     assert.deepEqual(scope!.unordered, []);
@@ -205,43 +206,43 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.equal(one!.order[0]!.over.key, "slot:newMember");
   });
 
-  it("the kind itself (`zuan` + kind) binds nothing, as `zual` + kind does (universals-domains.md#kind-reference)", () => {
+  it(ab("the kind itself (`zuan` + kind) binds nothing, as `zual` + kind does (universals-domains.md#kind-reference)"), () => {
     const frames = (text: string) => (parse(text, tables).resolve?.scope ?? []).flatMap((scope) => scope.frames.map((f) => f.key));
-    assert.deepEqual(frames("zuan gedozel gedozem."), []);
-    assert.deepEqual(frames("zuan gogozel zwan gedozem."), []);
-    assert.deepEqual(frames("zual gogozel vezuvel."), ["joinSeries:everythingBut"]);
+    assert.deepEqual(frames(ab("zuan gedozel gedozem.")), []);
+    assert.deepEqual(frames(ab("zuan gogozel zwan gedozem.")), []);
+    assert.deepEqual(frames(ab("zual gogozel vezuvel.")), ["joinSeries:everythingBut"]);
   });
 
-  it("a join word on -l or -m a hinge or a relation hosts binds as its list does in a role (joins.md#everything-ua)", () => {
+  it(ab("a join word on -l or -m a hinge or a relation hosts binds as its list does in a role (joins.md#everything-ua)", "-l", "-m"), () => {
     const frames = (text: string) => (parse(text, tables).resolve?.scope ?? []).flatMap((scope) => scope.frames.map((f) => `${f.key} ${f.word.raw}`));
-    assert.deepEqual(frames("zazozon vowurol thahum blual."), ["overlay:clause_hinge:stance thahum", "joinSeries:everythingBut blual"]);
-    assert.deepEqual(frames("zazozon herom blual gazurom vowurol."), ["joinSeries:everythingBut blual"]);
-    assert.deepEqual(frames("zohahal gaen blual."), ["slot:newMember zohahal", "joinSeries:everythingBut blual"]);
-    assert.deepEqual(frames("zohahal gaen bluam."), ["slot:newMember zohahal", "joinSeries:everythingBut bluam"]);
-    assert.deepEqual(frames("zazozon herom bluam vowurol."), ["joinSeries:everythingBut bluam"]);
+    assert.deepEqual(frames(ab("zazozon vowurol thahum blual.")), [ab("overlay:clause_hinge:stance thahum", "thahum"), ab("joinSeries:everythingBut blual", "blual")]);
+    assert.deepEqual(frames(ab("zazozon herom blual gazurom vowurol.")), [ab("joinSeries:everythingBut blual", "blual")]);
+    assert.deepEqual(frames(ab("zohahal gaen blual.")), [ab("slot:newMember zohahal", "zohahal"), ab("joinSeries:everythingBut blual", "blual")]);
+    assert.deepEqual(frames(ab("zohahal gaen bluam.")), [ab("slot:newMember zohahal", "zohahal"), ab("joinSeries:everythingBut bluam", "bluam")]);
+    assert.deepEqual(frames(ab("zazozon herom bluam vowurol.")), [ab("joinSeries:everythingBut bluam", "bluam")]);
     // *No K* binds hosted as in a role; `blul` with no kind is a denial, and no binder.
-    assert.deepEqual(frames("zohahal gaen blul gazurom."), ["slot:newMember zohahal", "joinSeries:not:kind blul"]);
-    assert.deepEqual(frames("zohahal gaen blul."), ["slot:newMember zohahal"]);
+    assert.deepEqual(frames(ab("zohahal gaen blul gazurom.")), [ab("slot:newMember zohahal", "zohahal"), ab("joinSeries:not:kind blul", "blul")]);
+    assert.deepEqual(frames(ab("zohahal gaen blul.")), [ab("slot:newMember zohahal", "zohahal")]);
     // So does the join that closes a hosted item list, in a binder series and on any ending, as in a role.
-    assert.deepEqual(frames("zohahal gaen blazozon blual."), ["slot:newMember zohahal", "joinSeries:everythingBut blual"]);
-    assert.deepEqual(frames("zazozon herom blohahal blual vowurol."), ["joinSeries:everythingBut blual"]);
-    assert.deepEqual(frames("zazozon gewem blezahol buom."), ["joinSeries:rankLess buom"]);
-    assert.deepEqual(frames("zazozon hewem blalazun blahelan bal vowurol."), []);
+    assert.deepEqual(frames(ab("zohahal gaen blazozon blual.")), [ab("slot:newMember zohahal", "zohahal"), ab("joinSeries:everythingBut blual", "blual")]);
+    assert.deepEqual(frames(ab("zazozon herom blohahal blual vowurol.")), [ab("joinSeries:everythingBut blual", "blual")]);
+    assert.deepEqual(frames(ab("zazozon gewem blezahol buom.")), [ab("joinSeries:rankLess buom", "buom")]);
+    assert.deepEqual(frames(ab("zazozon hewem blalazun blahelan bal vowurol.")), []);
     // An `a`-series join binds nothing, here as in a role.
-    assert.deepEqual(frames("zazozon vowurol hewem blal."), []);
+    assert.deepEqual(frames(ab("zazozon vowurol hewem blal.")), []);
   });
 
   it("a count after a hosted join is the list's shared word, and no offset that asks a warrant (dated-channel.md#counting-from-now)", () => {
-    assert.doesNotThrow(() => parse("zazozon herom blual gragel vowurol.", tables));
-    assert.throws(() => parse("zazozon herom blugorum gragel vowurol.", tables), { rejection: "hingeOffsetWarrant" });
+    assert.doesNotThrow(() => parse(ab("zazozon herom blual gragel vowurol."), tables));
+    assert.throws(() => parse(ab("zazozon herom blugorum gragel vowurol."), tables), { rejection: "hingeOffsetWarrant" });
   });
 
   it("a named head brings in no new member; a plain `/b/` receiver and a hook's landmark do", () => {
-    assert.deepEqual(scopeOf("z-Azozon | v-walk"), []);
-    assert.deepEqual(scopeOf("[z-Azozon | z-dog | z-and] | v-walk"), []);
-    const [receiver] = scopeOf("z-Azozon | v-tell | b-dog");
+    assert.deepEqual(scopeOf(ab("z-Azozon | v-walk", "Azozon")), []);
+    assert.deepEqual(scopeOf(ab("[z-Azozon | z-dog | z-and] | v-walk", "Azozon")), []);
+    const [receiver] = scopeOf(ab("z-Azozon | v-tell | b-dog", "Azozon"));
     assert.deepEqual(receiver!.frames.map((f) => f.key), ["slot:newMember"]);
-    const [landmark] = scopeOf("z-Azozon | v-sleep | [in | bl-house] | th-MAY");
+    const [landmark] = scopeOf(ab("z-Azozon | v-sleep | [in | bl-house] | th-MAY", "Azozon"));
     assert.deepEqual(landmark!.frames.map((f) => f.key), ["slot:newMember", "overlay:may:stance"]);
     assert.deepEqual(orders(landmark!), ["binder>stance clause.md#which-covers-which"]);
   });
@@ -251,14 +252,14 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(both!.frames.map((f) => f.key), ["edge:force"]);
     assert.deepEqual(both!.unordered, []);
     const [landmark] = scopeOf("y-question | [in | bl-wh] | z-dog | v-sleep");
-    assert.deepEqual(landmark!.frames.map((f) => `${f.key} ${f.word.raw}`), ["edge:force yel", "slot:newMember zodozel"]);
+    assert.deepEqual(landmark!.frames.map((f) => `${f.key} ${f.word.raw}`), [ab("edge:force yel", "yel"), ab("slot:newMember zodozel", "zodozel")]);
   });
 
   it("a measure phrase gives an amount and brings in no new member; a counted noun does (measures-and-percent.md#units)", () => {
     // Only the subject *the cost* brings in a member; the unit with its amount does not.
     const [measure] = scopeOf("z-cost | [b-percentage-point | g-two] | v-rise");
     assert.deepEqual(measure!.frames.map((f) => `${f.key} ${f.word.pos}`), [`slot:newMember ${ROLE.subject}`]);
-    const [counted] = scopeOf("z-Azozon | v-tell | [b-dog | g-two]");
+    const [counted] = scopeOf(ab("z-Azozon | v-tell | [b-dog | g-two]", "Azozon"));
     assert.deepEqual(counted!.frames.map((f) => f.key), ["slot:newMember"]);
   });
 
@@ -270,12 +271,12 @@ describe("scope order (clause.md#which-covers-which)", () => {
     const glosses = [
       "z-something | v-walk",
       "[z-person | z-something] | v-walk",
-      "[z-Azozon | z-Alazun | z-something] | v-walk",
+      ab("[z-Azozon | z-Alazun | z-something] | v-walk", "Azozon", "Alazun"),
       "[z-dog | z-cat | z-and] | v-walk",
       "z-grace | v-walk",
       "z-peanut-x-butter | v-walk",
       "[z-cat-x | g-three] | v-walk",
-      "z-Azozon | [v-see | v-eat | v-and | d-bird]",
+      ab("z-Azozon | [v-see | v-eat | v-and | d-bird]", "Azozon"),
     ];
     for (const gloss of glosses) {
       const [scope] = scopeOf(gloss);
@@ -283,67 +284,67 @@ describe("scope order (clause.md#which-covers-which)", () => {
     }
   });
 
-  it("a join in `-r` brings in a new member whatever its one vowel (joins.md#unspecified-member-r-phrase)", () => {
+  it(ab("a join in `-r` brings in a new member whatever its one vowel (joins.md#unspecified-member-r-phrase)", "-r"), () => {
     const members = (text: string) =>
       (parse(text, tables).resolve?.scope ?? []).flatMap((scope) => scope.frames.filter((f) => f.key === "slot:newMember").map((f) => f.word.raw));
-    for (const join of ["dar", "der", "dor", "dur"]) assert.deepEqual(members(`zazozon ${join} vayebel.`), [join], join);
-    assert.deepEqual(members("zazozon dedudal dogudal der vayebel."), ["dedudal"]);
-    assert.deepEqual(members("zodozel zur vowurol."), ["zodozel"]);
+    for (const join of [ab("dar"), ab("der"), ab("dor"), ab("dur")]) assert.deepEqual(members(ab(`zazozon ${join} vayebel.`)), [join], join);
+    assert.deepEqual(members(ab("zazozon dedudal dogudal der vayebel.")), [ab("dedudal")]);
+    assert.deepEqual(members(ab("zodozel zur vowurol.")), [ab("zodozel")]);
   });
 
   it("a numeric-prefixed noun is a content word and brings in a new member (numeric-derivation.md#numeric-derivation)", () => {
-    for (const gloss of ["z-Azozon | d-three-x-speech | v-see", "z-Azozon | d-quasi-x-speech | v-see"]) {
+    for (const gloss of [ab("z-Azozon | d-three-x-speech | v-see", "Azozon"), ab("z-Azozon | d-quasi-x-speech | v-see", "Azozon")]) {
       const [scope] = scopeOf(gloss);
       assert.deepEqual(scope?.frames.map((f) => `${f.key} ${f.word.pos}`), [`slot:newMember ${ROLE.object}`], gloss);
     }
   });
 
   it("a call commutes with every frame in its clause (speech-moves.md#vocative)", () => {
-    const [scope] = scopeOf("y-Azozon | y-question | z-Azozon | v-walk | th-MAY");
+    const [scope] = scopeOf(ab("y-Azozon | y-question | z-Azozon | v-walk | th-MAY", "Azozon"));
     assert.deepEqual(scope!.frames.map((f) => f.family), ["call", "force", "stance"]);
     assert.deepEqual(orders(scope!), ["force>stance want-and-decide.md#whose-intention"]);
   });
 
   it("two say words commute: each is a say on the one act (permission-consent.md#say-reach)", () => {
-    const [scope] = scopeOf("z-Azozon | v-walk | h-role-event-ALLOW-said | h-episode-event-FORBID-said");
+    const [scope] = scopeOf(ab("z-Azozon | v-walk | h-role-event-ALLOW-said | h-episode-event-FORBID-said", "Azozon"));
     assert.deepEqual(scope!.frames.map((f) => f.family), ["say", "say"]);
     assert.deepEqual(orders(scope!), []);
   });
 
-  it("a greeting has a greeting frame; a one-name answer after `yal` has none (word-endings.md#greeting)", () => {
+  it(ab("a greeting has a greeting frame; a one-name answer after `yal` has none (word-endings.md#greeting)"), () => {
     // A greeting is a sentence its period ends; the gloss writes none for the last sentence.
     // A spelled line of two or more sentences already ends with its period (speech-moves.md#turn-y).
     const sentences = (gloss: string) => parse(glossToAgeben(gloss, tables, index).replace(/[^.]$/, "$&."), tables).resolve?.scope ?? [];
-    const [greeting] = sentences("Azozon");
+    const [greeting] = sentences(ab("Azozon", "Azozon"));
     assert.deepEqual(greeting!.frames.map((f) => f.key), ["reading:greeting"]);
-    assert.deepEqual(sentences("y-question | z-wh | v-walk . y-statement | Azozon").map((s) => s.frames.map((f) => f.key)), [["edge:force"], ["edge:force"]]);
+    assert.deepEqual(sentences(ab("y-question | z-wh | v-walk . y-statement | Azozon", "Azozon")).map((s) => s.frames.map((f) => f.key)), [["edge:force"], ["edge:force"]]);
   });
 
   it("a citation with no period after it is a label, not a greeting (word-endings.md#greeting)", () => {
     const frames = (text: string) => (parse(text, tables).resolve?.scope ?? []).flatMap((s) => s.frames.map((f) => f.key));
-    assert.deepEqual(frames("azozon."), ["reading:greeting"]);
-    assert.deepEqual(frames("azozon"), []);
-    assert.deepEqual(frames("alon golowon"), []);
+    assert.deepEqual(frames(ab("azozon.")), ["reading:greeting"]);
+    assert.deepEqual(frames(ab("azozon")), []);
+    assert.deepEqual(frames(ab("alon golowon")), []);
     // A text of two sentences ends its last with a period, so a name after a sentence greets (speech-moves.md#turn-y).
-    assert.throws(() => parse("zazozon vowurol. azozon", tables), /needs its period/);
-    assert.deepEqual(frames("zazozon vowurol. azozon."), ["reading:greeting"]);
+    assert.throws(() => parse(ab("zazozon vowurol. azozon"), tables), /needs its period/);
+    assert.deepEqual(frames(ab("zazozon vowurol. azozon.")), ["reading:greeting"]);
     // In a cite's words the cite's close ends the last sentence, so a quoted citation greets (`d[azozon]`).
-    assert.deepEqual((parse("azozon", tables, { cite: true }).resolve?.scope ?? []).flatMap((s) => s.frames.map((f) => f.key)), ["reading:greeting"]);
+    assert.deepEqual((parse(ab("azozon"), tables, { cite: true }).resolve?.scope ?? []).flatMap((s) => s.frames.map((f) => f.key)), ["reading:greeting"]);
     const out = new Set<string>();
-    addReadingConstructions(parse("azozon", tables), tables, out);
+    addReadingConstructions(parse(ab("azozon"), tables), tables, out);
     assert.equal(out.has("reading.greeting"), false);
-    addReadingConstructions(parse("azozon", tables, { cite: true }), tables, out, true);
+    addReadingConstructions(parse(ab("azozon"), tables, { cite: true }), tables, out, true);
     assert.equal(out.has("reading.greeting"), true);
   });
 
   it("a bid on one's own name greets; under `/y/` it calls (conversation-length.md#conversation-length)", () => {
     // A bid greets in a turn its period ends; the gloss writes none for the last sentence.
-    const [bid] = parse(`${glossToAgeben("Alazun-ask", tables, index)}.`, tables).resolve?.scope ?? [];
+    const [bid] = parse(`${glossToAgeben(ab("Alazun-ask", "Alazun"), tables, index)}.`, tables).resolve?.scope ?? [];
     assert.deepEqual(bid!.frames.map((f) => f.key), ["reading:greeting"]);
     // With no period after it, it is a label, as a citation is (word-endings.md#greeting); in a cite's words the close ends it.
-    assert.deepEqual(scopeOf("Alazun-ask"), []);
-    assert.deepEqual((parse(glossToAgeben("Alazun-ask", tables, index), tables, { cite: true }).resolve?.scope ?? []).flatMap((s) => s.frames.map((f) => f.key)), ["reading:greeting"]);
-    const [call] = scopeOf("y-Alazun-minutes");
+    assert.deepEqual(scopeOf(ab("Alazun-ask", "Alazun")), []);
+    assert.deepEqual((parse(glossToAgeben(ab("Alazun-ask", "Alazun"), tables, index), tables, { cite: true }).resolve?.scope ?? []).flatMap((s) => s.frames.map((f) => f.key)), ["reading:greeting"]);
+    const [call] = scopeOf(ab("y-Alazun-minutes", "Alazun"));
     assert.deepEqual(call!.frames.map((f) => f.key), ["edge:vocative"]);
   });
 
@@ -353,19 +354,19 @@ describe("scope order (clause.md#which-covers-which)", () => {
       addReadingConstructions(parse(`${glossToAgeben(gloss, tables, index)}.`, tables), tables, out);
       return out.has("reading.greeting");
     };
-    assert.equal(tagged("Azozon"), true);
-    assert.equal(tagged("y-statement | Azozon"), false);
+    assert.equal(tagged(ab("Azozon", "Azozon")), true);
+    assert.equal(tagged(ab("y-statement | Azozon", "Azozon")), false);
   });
 
   it("an island with two whole-clause frames of its own orders them in its own record (scope-islands.md#scope-islands)", () => {
     // The outer clause has no record of them.
-    const scopes = scopeOf("z-Azozon | SCOPE[h-possibility | h-already | [d-dog | g-red]] | v-see");
+    const scopes = scopeOf(ab("z-Azozon | SCOPE[h-possibility | h-already | [d-dog | g-red]] | v-see", "Azozon"));
     assert.deepEqual(scopes.map((s) => s.frames.map((f) => f.family)), [["phase", "binder"]]);
     assert.deepEqual(orders(scopes[0]!), ["phase>binder clause.md#which-covers-which"]);
   });
 
   it("a turn with no body has its own record, by utterance", () => {
-    const [scope] = scopeOf("y-Azozon | y-question");
+    const [scope] = scopeOf(ab("y-Azozon | y-question", "Azozon"));
     assert.equal(scope!.bodiless, true);
     assert.equal(scope!.utteranceIndex, 0);
     assert.deepEqual(scope!.frames.map((f) => f.family), ["call", "force"]);
@@ -373,7 +374,7 @@ describe("scope order (clause.md#which-covers-which)", () => {
   });
 
   it("a call frames only the bodies its own speaker says (sentence-linkers.md#past-a-period)", () => {
-    const text = `${glossToAgeben("y-Azozon | z-listener | v-walk", tables, index)}. ${glossToAgeben("z-Alazun | v-run", tables, index)}.`;
+    const text = `${glossToAgeben(ab("y-Azozon | z-listener | v-walk", "Azozon"), tables, index)}. ${glossToAgeben(ab("z-Alazun | v-run", "Alazun"), tables, index)}.`;
     const calls = (speakers?: readonly string[]): number[] =>
       (parse(text, tables, speakers ? { speakers } : {}).resolve?.scope ?? []).map((s) => s.frames.filter((f) => f.family === "call").length);
     assert.deepEqual(calls(), [1, 1]);

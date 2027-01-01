@@ -9,6 +9,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -20,11 +21,11 @@ function last(text: string): string {
 
 describe("the words that grade a hook", () => {
   it("are written right before it, each with its own hook", () => {
-    for (const said of ["welazem al zalazun vowurol.", "wur al wamezem er zalazun vowurol.", "zogozel vezuvel wal ar."]) assert.equal(last(`zazozon vowurol. ${said}`), said);
-    for (const said of ["zazozon vowurol wamezem uom thagom.", "zazozon vowurol wal uom thagom.", "yel wamezem har zahelan vowurol."]) assert.equal(last(said), said);
+    for (const said of [ab("welazem al zalazun vowurol."), ab("wur al wamezem er zalazun vowurol."), ab("zogozel vezuvel wal ar.")]) assert.equal(last(ab(`zazozon vowurol. ${said}`)), said);
+    for (const said of [ab("zazozon vowurol wamezem uom thagom."), ab("zazozon vowurol wal uom thagom."), ab("yel wamezem har zahelan vowurol.")]) assert.equal(last(said), said);
   });
 
   it("an asked restrictor there is a gap, never left out", () => {
-    assert.equal(last("yel wer hor zahelan vowurol."), "edge:force: a lexReading:restrictor:nextDescriber frame on a hook");
+    assert.equal(last(ab("yel wer hor zahelan vowurol.")), "edge:force: a lexReading:restrictor:nextDescriber frame on a hook");
   });
 });

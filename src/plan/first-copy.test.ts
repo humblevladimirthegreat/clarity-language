@@ -21,6 +21,7 @@ import { readPack } from "../knowledge/read-pack.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { firstCopy, type FirstAsking, type FirstCopy } from "./first-copy.js";
 import { rulesOf, type Fact } from "./trial-copy.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const lex = gameLexicon(tables);
@@ -42,7 +43,7 @@ const kinds = kindsOf(lex, [...SANDBOX.rooms, ...HELD.things].map((t) => lex.roo
 const noun = (role: string, sense: string): string => onEnding(`${role}${lex.root(sense)}`, ENDING.concrete);
 const verb = (sense: string): string => noun("v", sense);
 /** The host may ask who holds what, and where a thing is. */
-const LEAVE = ["hold", "point"].map((sense) => `zezuyon ${verb(sense)} hwuval.`);
+const LEAVE = ["hold", "point"].map((sense) => ab(`zezuyon ${verb(sense)} hwuval.`));
 
 type World = { engine: ReturnType<typeof createEngine>; first: (given?: Partial<Pick<FirstAsking, "things" | "closed">> & { policy?: string[]; log?: Log }) => Promise<FirstCopy>; wrong: (found: FirstCopy) => string[] };
 
@@ -53,13 +54,13 @@ function world(scene: SceneSpec = SANDBOX): World {
   return {
     engine,
     first: ({ policy = LEAVE, things = engine.known().map(({ id }) => ({ thing: thingOf(id) })), ...given } = {}) => {
-      const host = createUiHost({ applications: [app], tables, name: "ezuyon", policy: policy.map((text, at) => ({ speaker: "policy", at, text })) });
+      const host = createUiHost({ applications: [app], tables, name: ab("ezuyon"), policy: policy.map((text, at) => ({ speaker: "policy", at, text })) });
       return firstCopy({ host, functions: manifest.functions, session: createSession(host, tables), rules: rulesOf([manifest], tables), things, ...given });
     },
     wrong: ({ copy }) => differences(copy, engine.world, lex, kinds).filter((d) => !d.includes("the copy says unknown") && /\(([^)]*)\)/.exec(d)![1]!.split(", ").every((id) => copy.things.has(keyOf(id)))),
   };
 }
-const told = (...lines: string[]): Log => buildLog(lines.map((text, at) => ({ speaker: "ahelan", at, text })), tables);
+const told = (...lines: string[]): Log => buildLog(lines.map((text, at) => ({ speaker: ab("ahelan"), at, text })), tables);
 /** How a copy has it with *A | O | verb* or *A in O*, said in morph gloss as `kindsOf` has it. */
 const so = ({ copy }: FirstCopy, gloss: RegExp, ...ids: string[]): Fact["so"] => {
   const kind = kinds.find((k) => gloss.test(k.gloss));
@@ -127,26 +128,26 @@ describe("the first copy", () => {
     const none = await at.first({ policy: [] });
     assert.deepEqual([none.calls, none.copy.facts.size], [[], 0]);
     assert.ok(none.untold.length && none.untold.every((u) => /not allowed/.test(u.why)));
-    const banned = await at.first({ policy: [...LEAVE, `zezuyon dual ${noun("g", "bell")} ${verb("point")} hwovul.`], log: PACK });
+    const banned = await at.first({ policy: [...LEAVE, ab(`zezuyon dual ${noun("g", "bell")} ${verb("point")} hwovul.`)], log: PACK });
     assert.deepEqual(banned.untold.filter((u) => /forbidden/.test(u.why)).map((u) => u.inputs.map(shownAs)), [["bell"]]);
     assert.ok(banned.calls.some((c) => c.args["what"] === "wizard:magnifier") && !banned.calls.some((c) => c.args["what"] === "wizard:bell"));
   });
 
   it("tells nothing that the log both says and denies, and leaves out what is no plain fact", async () => {
     const door = noun("z", "door");
-    const [open, shut, heard] = [`${door} gowobam.`, `${door} gowobam gul.`, `thohem blarl ${door} gowobam.`];
+    const [open, shut, heard] = [ab(`${door} gowobam.`), ab(`${door} gowobam gul.`), ab(`thohem blarl ${door} gowobam.`)];
     const at = world();
     const things = [{ thing: thingOf("door") }];
     assert.equal(so(await at.first({ things, log: told(open) }), OPEN, "door"), "yes");
     const both = await at.first({ things, log: told(open, shut) });
     assert.deepEqual([so(both, OPEN, "door"), shown(both.doubted)], ["unknown", ["yes door", "no door"]]);
-    const other = await at.first({ things, log: told(`zohel gowobam ${heard}`.replace(`${door} gowobam.`, "zohel gowobam."), `${noun("z", "elephant")} gowobam.`) });
+    const other = await at.first({ things, log: told(ab(`zohel gowobam ${heard}`).replace(ab(`${door} gowobam.`), ab("zohel gowobam.")), ab(`${noun("z", "elephant")} gowobam.`)) });
     assert.deepEqual([so(other, OPEN, "door"), other.beyond.length], ["unknown", 2]);
   });
 
   it("can't tell what only may be so or was only heard, also where the log says all there is", async () => {
     const door = noun("z", "door");
-    const [open, shut, may, heard] = [`${door} gowobam.`, `${door} gowobam gul.`, `${door} gowobam thomam.`, `${door} gowobam thebam.`];
+    const [open, shut, may, heard] = [ab(`${door} gowobam.`), ab(`${door} gowobam gul.`), ab(`${door} gowobam thomam.`), ab(`${door} gowobam thebam.`)];
     const things = [{ thing: thingOf("door") }];
     for (const closed of [false, true])
       for (const [text, how] of [[may, "may"], [heard, "channel"]] as const) {
@@ -159,7 +160,7 @@ describe("the first copy", () => {
   });
 
   it("looks at what was only heard, where a query can", async () => {
-    const heard = `${noun("z", "guard")} ${noun("d", "magnify")} vohurol thebam.`;
+    const heard = ab(`${noun("z", "guard")} ${noun("d", "magnify")} vohurol thebam.`);
     const looked = await world().first({ things: [], log: told(heard) });
     assert.deepEqual([so(looked, HOLDS, "guard", "magnifier"), looked.unsure.map((u) => u.how)], ["no", ["channel"]]);
     const unasked = await world().first({ things: [], log: told(heard), policy: [] });

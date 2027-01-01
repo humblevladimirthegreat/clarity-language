@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { ab } from "../src/ageben-marks.js";
 
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -46,6 +47,6 @@ describe("the scope-profiles block", () => {
 describe("the overlays block", () => {
   it("spells a mention marker as the left-bound `gl-` word, and keeps the columns `columns=` names", () => {
     const rows = print("overlays", "kind=mention", "columns=Ageben").split("\n").slice(2, -1);
-    assert.deepEqual(rows.sort(), ["| `glegol` |", "| `glegon` |"].sort());
+    assert.deepEqual(rows.sort(), [ab("| `glegol` |"), ab("| `glegon` |")].sort());
   });
 });

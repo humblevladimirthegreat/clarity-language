@@ -12,6 +12,7 @@ import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
 import { termRealizers, type TermRealizer } from "./terms.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -44,8 +45,8 @@ describe("realizer: the fill-ask blank term entry", () => {
   });
 
   it("spells a fill-ask blank in a role as it reads, through this entry", () => {
-    const { out, kinds } = realized("yel zar vowurol.");
-    assert.deepEqual(out, ["yel zar vowurol."]);
+    const { out, kinds } = realized(ab("yel zar vowurol."));
+    assert.deepEqual(out, [ab("yel zar vowurol.")]);
     assert.ok(kinds.has("blank"));
   });
 });

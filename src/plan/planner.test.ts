@@ -25,6 +25,7 @@ import { formatPlanned, formatWhy } from "./format-planned.js";
 import { methodsFor, type Methods } from "./methods.js";
 import { makePlan, type Planned, type PlannerAsking } from "./planner.js";
 import { truthOf, rulesOf } from "./trial-copy.js";
+import { ab } from "../ageben-marks.js";
 
 before(warmSolver);
 
@@ -38,7 +39,7 @@ type Searched = Extract<Planned, { kind: "searched" }>;
 /** A plan for a goal on a new game; `calls` has each tool that was called. */
 async function made(goal: string, { policy = LEAVE, ...more }: Partial<PlannerAsking> & { policy?: readonly string[] } = {}): Promise<{ planned: Planned; calls: string[] }> {
   const calls: string[] = [];
-  const planned = await makePlan({ goal, session: hosted(gameOf(), policy, calls), agent: "ezuyon", functions: manifest.functions, rules, store: { log: PACK.log, application: manifest.application, closed: true }, when: { now: Date.UTC(2026, 11, 26, 17), zone: "UTC" }, ...more });
+  const planned = await makePlan({ goal, session: hosted(gameOf(), policy, calls), agent: ab("ezuyon"), functions: manifest.functions, rules, store: { log: PACK.log, application: manifest.application, closed: true }, when: { now: Date.UTC(2026, 11, 26, 17), zone: "UTC" }, ...more });
   return { planned, calls };
 }
 async function searched(goal: string, more: Parameters<typeof made>[1] = {}): Promise<Searched & { calls: string[] }> {
@@ -49,37 +50,37 @@ async function searched(goal: string, more: Parameters<typeof made>[1] = {}): Pr
 const linesOf = async (goal: string, more: Parameters<typeof made>[1] = {}): Promise<string[]> => formatPlanned(await searched(goal, more));
 
 /** Alazun holds a magnifier; I am in a room; Ahelan holds a book. */
-const [GIFT, AWAY, BOOK] = ["zalazun dumewel vohurol.", "zuwen al blurahal.", "zahelan danal vohurol."];
+const [GIFT, AWAY, BOOK] = [ab("zalazun dumewel vohurol."), ab("zuwen al blurahal."), ab("zahelan danal vohurol.")];
 
 describe("a plan for a goal", () => {
   it("looks up a thing that no adjective tells from another, and says so before the steps", async () => {
     // A second bell, all that Alazun holds. The plan is about that one, and nothing in its goal speaks of the first.
     const game = gameOf([...SANDBOX.things, { id: "bell2", thing: "bell", place: { heldBy: "guard" } }]);
-    const planned = await makePlan({ goal: "zeboral gwedohurol blalazun vuzuvem vul.", session: hosted(game, LEAVE, []), agent: "ezuyon", functions: manifest.functions, rules, store: { log: PACK.log, application: manifest.application, closed: true }, when: { now: 0, zone: "UTC" } });
-    assert.deepEqual(planned.kind === "searched" ? formatPlanned(planned).slice(0, 4) : planned, ["yel zalazun dar dwel vohurol. yol dwer verewul.", "", "     It looks up the bell: Alazun holds which one?", "  1  Ezuyon unmakes the bell."]);
+    const planned = await makePlan({ goal: ab("zeboral gwedohurol blalazun vuzuvem vul."), session: hosted(game, LEAVE, []), agent: ab("ezuyon"), functions: manifest.functions, rules, store: { log: PACK.log, application: manifest.application, closed: true }, when: { now: 0, zone: "UTC" } });
+    assert.deepEqual(planned.kind === "searched" ? formatPlanned(planned).slice(0, 4) : planned, [ab("yel zalazun dar dwel vohurol. yol dwer verewul."), "", ab("     It looks up the bell: Alazun holds which one?", "Alazun"), ab("  1  Ezuyon unmakes the bell.", "Ezuyon")]);
   });
 
   it("comes with its English, why each step is there, and the most calls", async () => {
     assert.deepEqual(await linesOf(GIFT), [
-      "yol dumewel velobal. yol xan dumewel vewal balazun.",
+      ab("yol dumewel velobal. yol xan dumewel vewal balazun."),
       "",
-      "  1  Ezuyon carries the magnifier.",
-      "       for step 2: Ezuyon gives the magnifier to Alazun only if Ezuyon holds the magnifier.",
-      "  2  Ezuyon gives the magnifier to Alazun.",
-      "       for the goal: Alazun holds the magnifier.",
+      ab("  1  Ezuyon carries the magnifier.", "Ezuyon"),
+      ab("       for step 2: Ezuyon gives the magnifier to Alazun only if Ezuyon holds the magnifier.", "Ezuyon", "Alazun"),
+      ab("  2  Ezuyon gives the magnifier to Alazun.", "Ezuyon", "Alazun"),
+      ab("       for the goal: Alazun holds the magnifier.", "Alazun"),
       "Order: 1, then 2.",
       "At most 2 calls.",
     ]);
   });
 
   it("names the tools that were looked at, with what each was for", async () => {
-    assert.deepEqual(formatWhy(await searched(GIFT)), ["Looked at 2 of 21 tools, each for what it can bring about:", "  give", "    Alazun holds the magnifier", "  carry", "    Ezuyon holds the magnifier"]);
-    const none = await searched("zalazun dahelan vohurol.");
-    assert.deepEqual(formatWhy(none).slice(-2), ["  give: Ezuyon gives Ahelan to Alazun only if Ezuyon holds Ahelan.", "  carry: Ezuyon carries Ahelan only if Ahelan is not an animal."]);
+    assert.deepEqual(formatWhy(await searched(GIFT)), ["Looked at 2 of 21 tools, each for what it can bring about:", "  give", ab("    Alazun holds the magnifier", "Alazun"), "  carry", ab("    Ezuyon holds the magnifier", "Ezuyon")]);
+    const none = await searched(ab("zalazun dahelan vohurol."));
+    assert.deepEqual(formatWhy(none).slice(-2), [ab("  give: Ezuyon gives Ahelan to Alazun only if Ezuyon holds Ahelan.", "Ezuyon", "Ahelan", "Alazun"), ab("  carry: Ezuyon carries Ahelan only if Ahelan is not an animal.", "Ezuyon", "Ahelan")]);
   });
 
   it("has no steps where the goal holds already", async () => {
-    assert.deepEqual(await linesOf("zohel gowobam gul."), ["The goal holds already, so there is nothing to do: the door is not open."]);
+    assert.deepEqual(await linesOf(ab("zohel gowobam gul.")), ["The goal holds already, so there is nothing to do: the door is not open."]);
   });
 
   it("may use things that only the store knows of yet, and then works", async () => {
@@ -99,81 +100,81 @@ describe("a plan for a goal", () => {
     assert.deepEqual([found.plans.map((p) => p.map((s) => s.tool.name).join()), way.number, way.plan.steps[1]!.step.tool.name], [["open,go", "open,walk", "open,run"], 3, "run"]);
     assert.deepEqual((await linesOf(AWAY)).slice(-4), [
       "3 ways are level, and nothing says which is best. Above is way 1; --way N gives another:",
-      "  1  Ezuyon opens the door; Ezuyon goes to the room",
-      "  2  Ezuyon opens the door; Ezuyon walks to the room",
-      "  3  Ezuyon opens the door; Ezuyon runs to the room",
+      ab("  1  Ezuyon opens the door; Ezuyon goes to the room", "Ezuyon"),
+      ab("  2  Ezuyon opens the door; Ezuyon walks to the room", "Ezuyon"),
+      ab("  3  Ezuyon opens the door; Ezuyon runs to the room", "Ezuyon"),
     ]);
     assert.deepEqual((await made(AWAY, { way: 4 })).planned, { kind: "refused", why: ["there is no way 4: they are 1 to 3"] });
   });
 });
 
 describe("a plan under standing instructions", () => {
-  const [TELL, GIVES] = ["hwuvol vezuyol balazun", "zezuyon dar vewal"];
+  const [TELL, GIVES] = [ab("hwuvol vezuyol balazun"), ab("zezuyon dar vewal")];
   const under = (...policy: string[]): Promise<string[]> => linesOf(GIFT, { policy: [...LEAVE, ...policy] });
-  const GIFT_LINES = ["yol dumewel velobal. yol xan dumewel vewal balazun.", "Order: 1, then 2.", "At most 2 calls."];
+  const GIFT_LINES = [ab("yol dumewel velobal. yol xan dumewel vewal balazun."), "Order: 1, then 2.", "At most 2 calls."];
   /** The answer without its steps. */
   const about = (lines: readonly string[]): string[] => lines.filter((l) => l && !/^ {2,}(\d|for )/.test(l));
 
   it("has the act that one asks for, before or after its step, and says which instruction it is for", async () => {
-    assert.deepEqual((await under(`${TELL} habam blarl ${GIVES}.`)).slice(0, 7), [
-      "yol vezuyol balazun xam dumewel velobal. yol xan dumewel vewal balazun.",
+    assert.deepEqual((await under(ab(`${TELL} habam blarl ${GIVES}.`))).slice(0, 7), [
+      ab("yol vezuyol balazun xam dumewel velobal. yol xan dumewel vewal balazun."),
       "",
-      "  1  Ezuyon talks to Alazun.",
-      `       for «${TELL} habam blarl ${GIVES}», which comes true at step 3.`,
-      "  2  Ezuyon carries the magnifier.",
-      "       for step 3: Ezuyon gives the magnifier to Alazun only if Ezuyon holds the magnifier.",
-      "  3  Ezuyon gives the magnifier to Alazun.",
+      ab("  1  Ezuyon talks to Alazun.", "Ezuyon", "Alazun"),
+      ab(`       for «${TELL} habam blarl ${GIVES}», which comes true at step 3.`, "habam blarl"),
+      ab("  2  Ezuyon carries the magnifier.", "Ezuyon"),
+      ab("       for step 3: Ezuyon gives the magnifier to Alazun only if Ezuyon holds the magnifier.", "Ezuyon", "Alazun"),
+      ab("  3  Ezuyon gives the magnifier to Alazun.", "Ezuyon", "Alazun"),
     ]);
-    const SLEEP = "hwuvol vezuvel thohem blarl zezuyon vezuyol balazun";
-    const both = await under(`${TELL} thohem blarl ${GIVES}.`, `${SLEEP}.`);
-    assert.deepEqual([both[0], both.slice(-2)], ["yol dumewel velobal. yol xan dumewel vewal balazun. yol xan vezuyol balazun.", ["Not set off by a step that is only there for another instruction:", `  «${SLEEP}», by step 3`]]);
+    const SLEEP = ab("hwuvol vezuvel thohem blarl zezuyon vezuyol balazun");
+    const both = await under(ab(`${TELL} thohem blarl ${GIVES}.`), `${SLEEP}.`);
+    assert.deepEqual([both[0], both.slice(-2)], [ab("yol dumewel velobal. yol xan dumewel vewal balazun. yol xan vezuyol balazun."), ["Not set off by a step that is only there for another instruction:", `  «${SLEEP}», by step 3`]]);
   });
 
   it("is held to what was said in the conversation as well, and to a withdrawal there", async () => {
-    const LINE = `${TELL} thohem blarl ${GIVES}.`;
+    const LINE = ab(`${TELL} thohem blarl ${GIVES}.`);
     const after = async (policy: readonly string[], said: string): Promise<string | undefined> => {
       const session = hosted(gameOf(), [...LEAVE, ...policy], []);
-      session.log = buildLog([{ speaker: "azozon", at: 0, text: said }], tables);
+      session.log = buildLog([{ speaker: ab("azozon"), at: 0, text: said }], tables);
       return (await linesOf(GIFT, { session }))[0];
     };
-    assert.deepEqual([await after([], LINE), await after([LINE], `huvum ${LINE}`)], ["yol dumewel velobal. yol xan dumewel vewal balazun. yol xan vezuyol balazun.", GIFT_LINES[0]]);
+    assert.deepEqual([await after([], LINE), await after([LINE], ab(`huvum ${LINE}`))], [ab("yol dumewel velobal. yol xan dumewel vewal balazun. yol xan vezuyol balazun."), GIFT_LINES[0]]);
   });
 
   it("writes where one names what to write on, and tells of one that nothing here makes come true", async () => {
-    const [WRITE, DANCE] = [`hwuvol dumewel varuyol thohem blarl ${GIVES}`, `${TELL} thohem blarl zezuyon vudurol`];
+    const [WRITE, DANCE] = [ab(`hwuvol dumewel varuyol thohem blarl ${GIVES}`), ab(`${TELL} thohem blarl zezuyon vudurol`)];
     assert.deepEqual(about(await under(`${WRITE}.`, `${DANCE}.`)), [
-      "yol dumewel velobal. yol xan dumewel vewal balazun. yol xan dumewel varuyol.",
+      ab("yol dumewel velobal. yol xan dumewel vewal balazun. yol xan dumewel varuyol."),
       "Order: 1, then 2, then 3.",
       "At most 3 calls.",
       "Standing instructions that nothing here can make come true:",
       `  «${DANCE}»`,
     ]);
     // Anything will do to write on, each time that anything is done.
-    assert.equal((await under("hwuvol zezuyon dar varuyol thohem blarl zezuyon var."))[0], "yol dumewel velobal. yol xan dumewel vewal balazun xan dumewel varuyol xam dumewel varuyol.");
+    assert.equal((await under(ab("hwuvol zezuyon dar varuyol thohem blarl zezuyon var.")))[0], ab("yol dumewel velobal. yol xan dumewel vewal balazun xan dumewel varuyol xam dumewel varuyol."));
   });
 
   it("goes for somebody far away too, without trying everything on the way", async () => {
-    const [text] = await under(`hwuvol vezuyol bahelan thohem blarl ${GIVES}.`);
-    assert.equal(text, "yol dumewel velobal xan dumewel vewal balazun xam dohel vohel. yol xan vavobol oel blurahal. yol xan vezuyol bahelan.");
+    const [text] = await under(ab(`hwuvol vezuyol bahelan thohem blarl ${GIVES}.`));
+    assert.equal(text, ab("yol dumewel velobal xan dumewel vewal balazun xam dohel vohel. yol xan vavobol oel blurahal. yol xan vezuyol bahelan."));
   });
 
   it("is as it would be where one was taken back, and names each that it isn't held to, with why", async () => {
-    assert.deepEqual(about(await under(`${TELL} thohem blarl ${GIVES}.`, `huvum ${TELL} thohem blarl ${GIVES}.`)), GIFT_LINES);
-    const SHE = `hwuvol zahelan vezuyol balazun thohem blarl ${GIVES}`;
-    assert.deepEqual(about(await under(`${SHE}.`, "hwuvol zezuyon varuyol thohem blarl zezuyon var.")), [
+    assert.deepEqual(about(await under(ab(`${TELL} thohem blarl ${GIVES}.`), ab(`huvum ${TELL} thohem blarl ${GIVES}.`))), GIFT_LINES);
+    const SHE = ab(`hwuvol zahelan vezuyol balazun thohem blarl ${GIVES}`);
+    assert.deepEqual(about(await under(`${SHE}.`, ab("hwuvol zezuyon varuyol thohem blarl zezuyon var."))), [
       ...GIFT_LINES,
       "Standing instructions that can't be read, so a plan may break them:",
       `  «${SHE}»: it asks somebody else for the act`,
       "The record of a run does already what these ask for:",
-      "  «hwuvol zezuyon varuyol thohem blarl zezuyon var»",
+      ab("  «hwuvol zezuyon varuyol thohem blarl zezuyon var»"),
     ]);
   });
 
   it("is none where the act is banned, and the answer names the instruction and the ban", async () => {
-    assert.deepEqual(about(await under(`${TELL} thohem blarl ${GIVES}.`, "zezuyon vezuyol balazun hwuvul.")), [
-      "No plan: every way to the goal would break a standing instruction. Alazun holds the magnifier.",
-      `  Ezuyon gives the magnifier to Alazun. «${TELL} thohem blarl ${GIVES}» asks for an act with it, which a rule bans:`,
-      "    Ezuyon talks to Alazun. Banned by «zezuyon vezuyol balazun hwuvul.»",
+    assert.deepEqual(about(await under(ab(`${TELL} thohem blarl ${GIVES}.`), ab("zezuyon vezuyol balazun hwuvul."))), [
+      ab("No plan: every way to the goal would break a standing instruction. Alazun holds the magnifier.", "Alazun"),
+      ab(`  Ezuyon gives the magnifier to Alazun. «${TELL} thohem blarl ${GIVES}» asks for an act with it, which a rule bans:`, "Ezuyon", "Alazun", "thohem blarl"),
+      ab("    Ezuyon talks to Alazun. Banned by «zezuyon vezuyol balazun hwuvul.»", "Ezuyon", "Alazun", "zezuyon vezuyol balazun hwuvul"),
     ]);
   });
 });
@@ -185,16 +186,16 @@ describe("a plan by a method", () => {
     assert.ok("text" in line);
     const methods = methodsOf(readActions(`@ enter.how\n${line.text}\n= If A opens O, and then goes to E or failing that walks to E, and then does not burn O, that makes A be in E.\n`, tables));
     assert.deepEqual((await linesOf(AWAY, { methods })), [
-      "yol dohel vohel. yol xan vavobol oel blurahal xen vowurol oel blurahal xun dohel vavulul.",
+      ab("yol dohel vohel. yol xan vavobol oel blurahal xen vowurol oel blurahal xun dohel vavulul."),
       "",
-      "  1  Ezuyon opens the door.",
-      "       for step 2: If Ezuyon is in O and U is a door in both O and the room, Ezuyon goes to the room only if U is open.",
-      "  2  Ezuyon goes to the room.",
-      "       for the goal: Ezuyon is in the room.",
-      "  3  If that can't be done: Ezuyon walks to the room.",
-      "  4  Not after that: Ezuyon burns the door.",
+      ab("  1  Ezuyon opens the door.", "Ezuyon"),
+      ab("       for step 2: If Ezuyon is in O and U is a door in both O and the room, Ezuyon goes to the room only if U is open.", "Ezuyon"),
+      ab("  2  Ezuyon goes to the room.", "Ezuyon"),
+      ab("       for the goal: Ezuyon is in the room.", "Ezuyon"),
+      ab("  3  If that can't be done: Ezuyon walks to the room.", "Ezuyon"),
+      ab("  4  Not after that: Ezuyon burns the door.", "Ezuyon"),
       "Order: 1, then (2, or else 3), then not 4.",
-      "Steps 1 and 2 follow enter.how: If Ezuyon opens the door, and then goes to the room or failing that walks to the room, and then does not burn the door, that makes Ezuyon be in the room.",
+      ab("Steps 1 and 2 follow enter.how: If Ezuyon opens the door, and then goes to the room or failing that walks to the room, and then does not burn the door, that makes Ezuyon be in the room.", "Ezuyon"),
       "At most 4 calls.",
     ]);
   });
@@ -202,12 +203,12 @@ describe("a plan by a method", () => {
   it("names the methods that can't be used where there is no plan", async () => {
     const lines = [
       "Methods that can't be used:",
-      "  get-file.how: no tool does its step 2, «zwar dwor vobohal bwer».",
+      ab("  get-file.how: no tool does its step 2, «zwar dwor vobohal bwer».", "zwar dwor vobohal bwer"),
       "  relay.how: somebody else does its step 2, and a plan has only what its own doer does.",
-      "  hand-over.how: no tool does its step 3, «zwar dwor vobohal bwer».",
+      ab("  hand-over.how: no tool does its step 3, «zwar dwor vobohal bwer».", "zwar dwor vobohal bwer"),
     ];
-    const cant = "Ezuyon carries Ahelan only if Ahelan is not an animal.";
-    assert.deepEqual((await linesOf("zalazun dahelan vohurol.", { methods: METHODS })).slice(3), [...lines, `  bring.how: ${cant}`, `  look-over.how: ${cant}`]);
+    const cant = ab("Ezuyon carries Ahelan only if Ahelan is not an animal.", "Ezuyon", "Ahelan");
+    assert.deepEqual((await linesOf(ab("zalazun dahelan vohurol."), { methods: METHODS })).slice(3), [...lines, `  bring.how: ${cant}`, `  look-over.how: ${cant}`]);
     // Where there is a plan, they are part of why it is this one.
     const planned = await searched(GIFT, { methods: METHODS });
     assert.deepEqual([formatPlanned(planned).some((l) => lines.includes(l)), formatWhy(planned).slice(5)], [false, lines]);
@@ -224,45 +225,45 @@ describe("a plan where something isn't known", () => {
     return { log: { ...log, entries, readings: entries.flatMap((e) => e.readings) } satisfies Log, application: manifest.application, closed: true };
   };
   const tools = (...names: string[]): PlannerAsking["functions"] => manifest.functions.filter((f) => f.query || names.includes(f.name));
-  const MINE = "zuwen dumewel vohurol.";
+  const MINE = ab("zuwen dumewel vohurol.");
   /** Alazun is said to hold the magnifier, by somebody who was told. */
-  const HEARD = store("zalazun dumewel vohurol thebam.");
+  const HEARD = store(ab("zalazun dumewel vohurol thebam."));
 
   it("looks at what was only heard before an act rests on it, or has done so already", async () => {
     assert.deepEqual(await linesOf(MINE, { store: HEARD, policy: [], functions: tools("carry") }), [
-      "yol dumewel velobal thohem blarl zalazun dumewel vohurol vul.",
+      ab("yol dumewel velobal thohem blarl zalazun dumewel vohurol vul."),
       "",
-      "  1  If Alazun does not hold the magnifier: Ezuyon carries the magnifier.",
-      "       for the goal: Ezuyon holds the magnifier.",
+      ab("  1  If Alazun does not hold the magnifier: Ezuyon carries the magnifier.", "Alazun", "Ezuyon"),
+      ab("       for the goal: Ezuyon holds the magnifier.", "Ezuyon"),
       "At most 1 call.",
       "What isn't known:",
-      "  whether Alazun holds the magnifier, which was only heard or worked out: it looks before each step that this decides",
+      ab("  whether Alazun holds the magnifier, which was only heard or worked out: it looks before each step that this decides", "Alazun"),
       "Where that leaves no way to the goal, it takes no step that rests on it, and the goal is not reached.",
     ]);
     // With leave to ask, the first copy has the answer.
-    assert.equal((await linesOf(MINE, { store: HEARD, functions: tools("carry") }))[0], "yol dumewel velobal.");
+    assert.equal((await linesOf(MINE, { store: HEARD, functions: tools("carry") }))[0], ab("yol dumewel velobal."));
   });
 
   it("keeps a standing instruction where it looks first, and counts one that only may come true as if it does", async () => {
-    const TELL = "hwuvol vezuyol balazun thohem blarl zezuyon dar velobal";
+    const TELL = ab("hwuvol vezuyol balazun thohem blarl zezuyon dar velobal");
     const looks = await linesOf(MINE, { store: HEARD, policy: [`${TELL}.`], functions: tools("carry", "tell") });
-    const IF = "thohem blarl zalazun dumewel vohurol vul.";
-    assert.deepEqual([looks[0], ...looks.slice(4, 6)], [`yol dumewel velobal ${IF} yol xan vezuyol balazun ${IF}`, "  2  If Alazun does not hold the magnifier: Ezuyon talks to Alazun.", `       for «${TELL}», which comes true at step 1.`]);
-    const KNOWS = "hwuvol vezuyol bodozel thohem blarl zezuyon dar vewal balazun xam zalazun danal vanam";
-    const maybe = await linesOf(GIFT, { store: store("zalazun danal vanam thomam.", "zalazun danal vanam."), policy: [...LEAVE, `${KNOWS}.`] });
-    assert.deepEqual(maybe.slice(6, 8), ["  3  Ezuyon talks to the dog.", `       for «${KNOWS}», which may come true at step 2: only the run can tell, so it counts as if it does.`]);
+    const IF = ab("thohem blarl zalazun dumewel vohurol vul.");
+    assert.deepEqual([looks[0], ...looks.slice(4, 6)], [ab(`yol dumewel velobal ${IF} yol xan vezuyol balazun ${IF}`), ab("  2  If Alazun does not hold the magnifier: Ezuyon talks to Alazun.", "Alazun", "Ezuyon"), `       for «${TELL}», which comes true at step 1.`]);
+    const KNOWS = ab("hwuvol vezuyol bodozel thohem blarl zezuyon dar vewal balazun xam zalazun danal vanam");
+    const maybe = await linesOf(GIFT, { store: store(ab("zalazun danal vanam thomam."), ab("zalazun danal vanam.")), policy: [...LEAVE, `${KNOWS}.`] });
+    assert.deepEqual(maybe.slice(6, 8), [ab("  3  Ezuyon talks to the dog.", "Ezuyon"), `       for «${KNOWS}», which may come true at step 2: only the run can tell, so it counts as if it does.`]);
   });
 
   it("tries what nothing can tell, with the other way as its backup", async () => {
-    assert.deepEqual(await linesOf(AWAY, { store: store("zohel gowobam thomam.", "zohel gowobam gul."), functions: tools("open", "go") }), [
-      "yol vavobol oel blurahal xen { dohel vohel xan vavobol oel blurahal }.",
+    assert.deepEqual(await linesOf(AWAY, { store: store(ab("zohel gowobam thomam."), ab("zohel gowobam gul.")), functions: tools("open", "go") }), [
+      ab("yol vavobol oel blurahal xen { dohel vohel xan vavobol oel blurahal }."),
       "",
-      "  1  Ezuyon goes to the room.",
-      "       for the goal: Ezuyon is in the room.",
-      "  2  If that can't be done: Ezuyon opens the door.",
-      "       for step 3: If Ezuyon is in O and U is a door in both O and the room, Ezuyon goes to the room only if U is open.",
-      "  3  And then: Ezuyon goes to the room.",
-      "       for the goal: Ezuyon is in the room.",
+      ab("  1  Ezuyon goes to the room.", "Ezuyon"),
+      ab("       for the goal: Ezuyon is in the room.", "Ezuyon"),
+      ab("  2  If that can't be done: Ezuyon opens the door.", "Ezuyon"),
+      ab("       for step 3: If Ezuyon is in O and U is a door in both O and the room, Ezuyon goes to the room only if U is open.", "Ezuyon"),
+      ab("  3  And then: Ezuyon goes to the room.", "Ezuyon"),
+      ab("       for the goal: Ezuyon is in the room.", "Ezuyon"),
       "Order: 1, or else (2, then 3).",
       "At most 3 calls.",
       "What isn't known:",
@@ -271,59 +272,59 @@ describe("a plan where something isn't known", () => {
   });
 
   it("asks what only the person can say, and uses the answer", async () => {
-    const asked = { store: store("zalazun danal vanam thomam.", "zalazun danal vanam."), functions: tools("tell") };
-    assert.deepEqual(await linesOf("zuwen danal vanam.", asked), [
-      "yel zar zwel danal vanam. yol d<book> vezuyol bwer.",
+    const asked = { store: store(ab("zalazun danal vanam thomam."), ab("zalazun danal vanam.")), functions: tools("tell") };
+    assert.deepEqual(await linesOf(ab("zuwen danal vanam."), asked), [
+      ab("yel zar zwel danal vanam. yol d<book> vezuyol bwer."),
       "",
       "     It asks you: which one knows the book?",
-      "  1  Ezuyon says «book» to the one you name.",
-      "       for the goal: Ezuyon knows the book.",
+      ab("  1  Ezuyon says «book» to the one you name.", "Ezuyon"),
+      ab("       for the goal: Ezuyon knows the book.", "Ezuyon"),
       "At most 1 call.",
       "What isn't known:",
-      "  whether Alazun knows the book, which only may be so: it asks you which one it is",
+      ab("  whether Alazun knows the book, which only may be so: it asks you which one it is", "Alazun"),
       "Where that leaves no way to the goal, it takes no step that rests on it, and the goal is not reached.",
     ]);
-    assert.deepEqual((await made("zuwen danal vanam.", { ...asked, way: 2 })).planned, { kind: "refused", why: ["there is no way 2: there is only one"] });
+    assert.deepEqual((await made(ab("zuwen danal vanam."), { ...asked, way: 2 })).planned, { kind: "refused", why: ["there is no way 2: there is only one"] });
   });
 
   it("is none where nothing here finds it out, and the answer names what isn't known", async () => {
     // Nobody may ask who holds what, and there is no other way to the goal.
-    const policy = LEAVE.map((line) => line.replace("hwuval.", "hwuvul."));
+    const policy = LEAVE.map((line) => line.replace(ab("hwuval."), ab("hwuvul.")));
     assert.deepEqual(await linesOf(MINE, { store: HEARD, policy, functions: tools("carry") }), [
-      "No plan: nobody can tell whether the goal can be reached. Ezuyon holds the magnifier.",
+      ab("No plan: nobody can tell whether the goal can be reached. Ezuyon holds the magnifier.", "Ezuyon"),
       "It could be, if these were known to hold:",
-      "  Ezuyon carries the magnifier only if no one holds the magnifier.",
+      ab("  Ezuyon carries the magnifier only if no one holds the magnifier.", "Ezuyon"),
       "What isn't known, and nothing here finds out:",
       "  whether someone holds the magnifier",
-      "  whether Alazun holds the magnifier, which was only heard or worked out",
+      ab("  whether Alazun holds the magnifier, which was only heard or worked out", "Alazun"),
     ]);
   });
 });
 
 describe("no plan", () => {
   it("of any length, or of so many calls, each with the needs that stay unmet", async () => {
-    assert.deepEqual(await linesOf("zalazun dahelan vohurol."), ["No plan of any length reaches the goal: Alazun holds Ahelan.", "These needs stay unmet:", "  Ezuyon carries Ahelan only if Ahelan is not an animal."]);
+    assert.deepEqual(await linesOf(ab("zalazun dahelan vohurol.")), [ab("No plan of any length reaches the goal: Alazun holds Ahelan.", "Alazun", "Ahelan"), "These needs stay unmet:", ab("  Ezuyon carries Ahelan only if Ahelan is not an animal.", "Ezuyon", "Ahelan")]);
     assert.deepEqual(await linesOf(BOOK, { limit: 3 }), [
-      "No plan of 3 calls or fewer reaches the goal: Ahelan holds the book.",
+      ab("No plan of 3 calls or fewer reaches the goal: Ahelan holds the book.", "Ahelan"),
       "These needs stay unmet:",
-      "  Ezuyon gives the book to Ahelan only if Ezuyon holds the book.",
-      "  Ezuyon gives the book to Ahelan only if Ezuyon sees Ahelan.",
+      ab("  Ezuyon gives the book to Ahelan only if Ezuyon holds the book.", "Ezuyon", "Ahelan"),
+      ab("  Ezuyon gives the book to Ahelan only if Ezuyon sees Ahelan.", "Ezuyon", "Ahelan"),
       "A longer plan may: --limit takes more calls than 3.",
     ]);
   });
 
   it("where a ban is in every way, which it names", async () => {
-    const ban = "zezuyon dual vewal hwuvul.";
-    assert.deepEqual(await linesOf(GIFT, { policy: [ban] }), ["No plan: every way to the goal takes a step that a rule bans. Alazun holds the magnifier.", `  Ezuyon gives the magnifier to Alazun. Banned by «${ban}»`]);
+    const ban = ab("zezuyon dual vewal hwuvul.");
+    assert.deepEqual(await linesOf(GIFT, { policy: [ban] }), [ab("No plan: every way to the goal takes a step that a rule bans. Alazun holds the magnifier.", "Alazun"), ab(`  Ezuyon gives the magnifier to Alazun. Banned by «${ban}»`, "Ezuyon", "Alazun")]);
   });
 
   it("where what a thing to be made will be like can't be told, and never *of any length*", async () => {
     // There is no clock, and a tool makes things; nothing says whether a clock can be made.
-    const lines = await linesOf("zuwen dolerol vohurol.");
-    assert.equal(lines[0], "No plan: nobody can tell whether the goal can be reached. Ezuyon holds a new alarm-clock.", lines.join("\n"));
-    assert.ok(lines.includes("  Ezuyon makes a new alarm-clock only if a new alarm-clock can be made."), lines.join("\n"));
+    const lines = await linesOf(ab("zuwen dolerol vohurol."));
+    assert.equal(lines[0], ab("No plan: nobody can tell whether the goal can be reached. Ezuyon holds a new alarm-clock.", "Ezuyon"), lines.join("\n"));
+    assert.ok(lines.includes(ab("  Ezuyon makes a new alarm-clock only if a new alarm-clock can be made.", "Ezuyon")), lines.join("\n"));
     // One more of what is there already is called what that is called.
-    assert.ok(formatWhy(await searched("zahelan deboral vohurol.")).includes("  make: Ezuyon makes a new magnifier only if a new magnifier can be made."));
+    assert.ok(formatWhy(await searched(ab("zahelan deboral vohurol."))).includes(ab("  make: Ezuyon makes a new magnifier only if a new magnifier can be made.", "Ezuyon")));
   });
 
   it("for a goal that is no plain statement, or about what nothing here is known as", async () => {
@@ -331,10 +332,10 @@ describe("no plan", () => {
       const { planned } = await made(goal);
       return planned.kind === "refused" ? planned.why.join("; ") : planned.kind;
     };
-    assert.match(await why("yol dumewel velobal."), /is no plain statement/);
+    assert.match(await why(ab("yol dumewel velobal.")), /is no plain statement/);
     assert.match(await why(`${GIFT} ${AWAY}`), /one sentence, and this is 2/);
-    assert.match(await why("alazun holds it"), /is no Ageben|no reading|no plain statement/);
-    assert.equal(await why("zuwen dabazon vohurol."), "nothing here is known as «dabazon»");
+    assert.match(await why(ab("alazun holds it", "alazun")), /is no Ageben|no reading|no plain statement/);
+    assert.equal(await why(ab("zuwen dabazon vohurol.")), ab("nothing here is known as «dabazon»", "dabazon"));
   });
 });
 

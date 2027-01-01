@@ -13,6 +13,7 @@ import { project } from "./meaning.js";
 import { realize } from "./realize.js";
 import { termRealizers, type TermRealizer } from "./terms.js";
 import { preferRows, withPreferRows } from "./rows.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -45,13 +46,13 @@ describe("realizer: the list term entry", () => {
   });
 
   it("spells a list term in a role as it reads, through this entry", () => {
-    const { out, kinds } = realized("zazozon zalazun zal vowurol.");
-    assert.deepEqual(out, ["zazozon zalazun zal vowurol."]);
+    const { out, kinds } = realized(ab("zazozon zalazun zal vowurol."));
+    assert.deepEqual(out, [ab("zazozon zalazun zal vowurol.")]);
     assert.ok(kinds.has("list"));
   });
 
   it("writes a scale word's `bl-` word on the side `reading.amountScale` names (rows.ts)", () => {
-    const text = "zogozelx zodozelx zol gral blragel vuzuvem.";
+    const text = ab("zogozelx zodozelx zol gral blragel vuzuvem.");
     assert.equal(realized(text).out.join(" "), text);
     const before = preferRows().map((row) => (row.id === "reading.amountScale" ? { ...row, prefer: { ...row.prefer, preferSlot: "beforeHost" as const } } : row));
     assert.deepEqual(withPreferRows(before, () => realized(text).out), [
@@ -60,31 +61,31 @@ describe("realizer: the list term entry", () => {
   });
 
   it("writes a likeness word after a rank join as the shared word, with its `bl-` model when it hosts one", () => {
-    for (const text of ["zazozon zalazun zol hewem vowurol.", "zazozon zalazun zoel hewem bladozal vowurol."]) {
+    for (const text of [ab("zazozon zalazun zol hewem vowurol."), ab("zazozon zalazun zoel hewem bladozal vowurol.")]) {
       assert.deepEqual(realized(text).out, [text]);
     }
   });
 
   it("writes a say word after a rank join as the shared word, from its say frame", () => {
-    const text = "zazozon vezuyol bahelan balazun baol hwubar.";
+    const text = ab("zazozon vezuyol bahelan balazun baol hwubar.");
     assert.deepEqual(realized(text).out, [text]);
   });
 
   it("writes a hinge after a verb join as the shared word, its clause as the turn's stand-in word", () => {
-    assert.deepEqual(realized("zazozon vowurol vul halam blarl zalazun vehohel.").out, ["zazozon vowurol vul halam blarl zalazun vehohel."]);
+    assert.deepEqual(realized(ab("zazozon vowurol vul halam blarl zalazun vehohel.")).out, [ab("zazozon vowurol vul halam blarl zalazun vehohel.")]);
     // A list of one verb has no other verb for an adverb before the subject to cover, so the adverb stays after it (body-front.test.ts).
-    const text = "zazozon welazem hadurom vowurol vul hahom blarl zalazun veruvol.";
+    const text = ab("zazozon welazem hadurom vowurol vul hahom blarl zalazun veruvol.");
     assert.deepEqual(realized(text).out, [text]);
   });
 
   it("keeps `bl-` on a landmark's `u` join, the other joins after `bl-` items plain (hooks.md#extra-noun)", () => {
-    for (const text of ["zazozon el blohahal blezahol blul.", "zazozon el blohahal blul.", "zazozon el blohahal blur.", "zazozon el blohahal blezahol bal.", "zazozon vowurol el blodozel blogozel bal el blohahal."]) {
+    for (const text of [ab("zazozon el blohahal blezahol blul."), ab("zazozon el blohahal blul."), ab("zazozon el blohahal blur."), ab("zazozon el blohahal blezahol bal."), ab("zazozon vowurol el blodozel blogozel bal el blohahal.")]) {
       assert.deepEqual(realized(text).out, [text], text);
     }
   });
 
   it("writes a predicate list with no items as its join alone on `/ɡ/`, not as a verb", () => {
-    for (const text of ["zodozel gar.", "zodozel gul."]) assert.deepEqual(realized(text).out, [text]);
-    assert.deepEqual(realized("yol gar zodozel. gelazem.").out, ["yol zodozel gar.", "gelazem."]);
+    for (const text of [ab("zodozel gar."), ab("zodozel gul.")]) assert.deepEqual(realized(text).out, [text]);
+    assert.deepEqual(realized(ab("yol gar zodozel. gelazem.")).out, [ab("yol zodozel gar."), ab("gelazem.")]);
   });
 });

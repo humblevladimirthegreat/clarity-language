@@ -4,12 +4,13 @@ import { describe, it } from "node:test";
 
 import type { Exchange } from "./exchange.js";
 import { readLink, writeLink } from "./link.js";
+import { ab } from "../ageben-marks.js";
 
 const exchange: Exchange = {
-  names: ["Alazun", "Bea"],
+  names: [ab("Alazun", "Alazun"), "Bea"],
   turns: [
-    { by: 0, text: "zohol gugobum thahum blarl zohor vagowum." },
-    { by: 1, text: "zohor vagowum vul.", target: { turn: 0, words: [4, 5] } },
+    { by: 0, text: ab("zohol gugobum thahum blarl zohor vagowum.") },
+    { by: 1, text: ab("zohor vagowum vul."), target: { turn: 0, words: [4, 5] } },
   ],
 };
 

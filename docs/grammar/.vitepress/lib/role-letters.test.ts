@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { parseRoleLetters, roleTitle } from './role-letters.ts'
+import { ab } from '../../../../src/ageben-marks.js'
 
 const TABLE = `### Role letters {#role-letters}
 
@@ -33,6 +34,6 @@ test('clause.md names every noun-role letter the map draws', () => {
 })
 
 test('a tagged span reads as the untagged one', () => {
-  const page = '### Role letters\n\n| Ageben | Use |\n|---|---|\n| `z`{data-form=none} | `doer`{data-form=none}: who acts |\n'
+  const page = ab('### Role letters\n\n| Ageben | Use |\n|---|---|\n| `z`{data-form=none} | `doer`{data-form=none}: who acts |\n')
   assert.deepEqual(parseRoleLetters(page), { z: { form: 'z', name: 'doer', use: 'doer: who acts' } })
 })

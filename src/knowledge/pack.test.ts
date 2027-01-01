@@ -10,6 +10,7 @@ import { refusalText } from "../plan/read-plan.js";
 import { entryById, liveEntries, loadPack, PackError, STORE_SPEAKER, type PackFiles } from "./pack.js";
 import { ruleMap } from "./rule-map.js";
 import { joinPacks, solverLog } from "./store.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const declaration = JSON.stringify({ name: "test", layer: "domain", roots: ["door"], closed: false });
@@ -25,7 +26,7 @@ const problems = (files: PackFiles): readonly string[] => {
 };
 
 const TOOL = "@ open.call\nth-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-open\n= Suppose A opens O.\n\n@ open.gives\nz-tag.O | g-openness | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-open\n";
-const BINDING = JSON.stringify({ application: "eguyen", functions: { open: { protocol: "game", tool: "open", params: { what: { from: "d", as: "handle" } } } } });
+const BINDING = JSON.stringify({ application: ab("eguyen"), functions: { open: { protocol: "game", tool: "open", params: { what: { from: "d", as: "handle" } } } } });
 
 describe("a knowledge pack", () => {
   it("reads one entry of each type from its readings, and gives one log", () => {
@@ -149,6 +150,6 @@ z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←ta
     const about = ["x.txt", "stray", "`d` has no gloss", "nosuchsense", "nosuchword", "no fact, rule or policy", "already the entry", "a method is CAUSE"];
     assert.equal(found.length, about.length, found.join("\n"));
     for (const what of about) assert.ok(found.some((p) => p.includes(what)), `${what} in ${found.join("\n")}`);
-    assert.ok(problems({ "t.gloss": TOOL, "t.binding.json": '{"application":"eguyen","functions":{}}' })[0]?.includes("no binding"));
+    assert.ok(problems({ "t.gloss": TOOL, "t.binding.json": ab('{"application":"eguyen","functions":{}}', "eguyen") })[0]?.includes("no binding"));
   });
 });

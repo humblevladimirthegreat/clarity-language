@@ -9,6 +9,7 @@ import { readText } from "../interpret/read.js";
 import { callsWith, planMachine, type MachineState, type PlanMachine, type StateId } from "./machine.js";
 import { readPlan } from "./read-plan.js";
 import { byName, everyWay, loopRun, machine, machineOf, plans, reasons, tables, walk } from "./test-walk.js";
+import { ab } from "../ageben-marks.js";
 
 /** Every state of a machine, at any depth, by its id. */
 function statesOf(m: PlanMachine): Map<StateId, MachineState> {
@@ -87,31 +88,31 @@ describe("each construct in the machine", () => {
 
   it("a joined step's words have what the steps before it brought in, but nothing that the step says anew", () => {
     // Said anew: the object with what describes it, a listed one, the one two steps back, and the place.
-    assert.deepEqual(wordsOf("yol dumewel velobal xan dumewel vewal balazun."), ["dumewel velobal", "dumewel vewal balazun"]);
-    assert.deepEqual(wordsOf("yol dumewel gwedohurol blagayul velobal xan deboral velobal."), ["dumewel gwedohurol blagayul velobal", "deboral velobal"]);
-    assert.deepEqual(wordsOf("yol dumewel deboral dal velobal xan dubogal vohel."), ["dumewel deboral dal velobal", "dubogal vohel"]);
-    assert.deepEqual(wordsOf("yol dumewel velobal xan dubogal vohel xan deboral velobal."), ["dumewel velobal", "dubogal vohel", "deboral velobal"]);
-    assert.deepEqual(wordsOf("yol vavobol oel blurahal xan vavobol oel blagayul."), ["vavobol oel blurahal", "vavobol oel blagayul"]);
+    assert.deepEqual(wordsOf(ab("yol dumewel velobal xan dumewel vewal balazun.")), [ab("dumewel velobal"), ab("dumewel vewal balazun")]);
+    assert.deepEqual(wordsOf(ab("yol dumewel gwedohurol blagayul velobal xan deboral velobal.")), [ab("dumewel gwedohurol blagayul velobal"), ab("deboral velobal")]);
+    assert.deepEqual(wordsOf(ab("yol dumewel deboral dal velobal xan dubogal vohel.")), [ab("dumewel deboral dal velobal"), ab("dubogal vohel")]);
+    assert.deepEqual(wordsOf(ab("yol dumewel velobal xan dubogal vohel xan deboral velobal.")), [ab("dumewel velobal"), ab("dubogal vohel"), ab("deboral velobal")]);
+    assert.deepEqual(wordsOf(ab("yol vavobol oel blurahal xan vavobol oel blagayul.")), [ab("vavobol oel blurahal"), ab("vavobol oel blagayul")]);
     // Shared: the object, the subject, and the place with its hook.
-    assert.deepEqual(wordsOf("yol dumewel velobal xan vewal balazun."), ["dumewel velobal", "dumewel vewal balazun"]);
-    assert.deepEqual(wordsOf("yol zagayul dumewel velobal xan deboral velobal."), ["zagayul dumewel velobal", "zagayul deboral velobal"]);
-    assert.deepEqual(wordsOf("yol dumewel velobal el blurahal xan deboral velobal."), ["dumewel velobal el blurahal", "el blurahal deboral velobal"]);
+    assert.deepEqual(wordsOf(ab("yol dumewel velobal xan vewal balazun.")), [ab("dumewel velobal"), ab("dumewel vewal balazun")]);
+    assert.deepEqual(wordsOf(ab("yol zagayul dumewel velobal xan deboral velobal.")), [ab("zagayul dumewel velobal"), ab("zagayul deboral velobal")]);
+    assert.deepEqual(wordsOf(ab("yol dumewel velobal el blurahal xan deboral velobal.")), [ab("dumewel velobal el blurahal"), ab("el blurahal deboral velobal")]);
   });
 
   it("a shared place keeps its hook in every later step, and no step has a place of another's", () => {
-    assert.deepEqual(wordsOf("yol dumewel velobal al blawahal el blurahal xan dubogal vohel xan deboral velobal.").slice(1), ["al blawahal el blurahal dubogal vohel", "al blawahal el blurahal deboral velobal"]);
-    assert.deepEqual(wordsOf("yol dumewel velobal el blurahal gwedohurol blagayul xan deboral velobal.")[1], "el blurahal gwedohurol blagayul deboral velobal");
-    assert.deepEqual(wordsOf("yol dumewel velobal xan deboral velobal el blurahal."), ["dumewel velobal", "deboral velobal el blurahal"]);
-    assert.deepEqual(wordsOf("yol dumewel velobal el blurahal xan deboral velobal al blawahal.")[1], "deboral velobal al blawahal");
+    assert.deepEqual(wordsOf(ab("yol dumewel velobal al blawahal el blurahal xan dubogal vohel xan deboral velobal.")).slice(1), [ab("al blawahal el blurahal dubogal vohel"), ab("al blawahal el blurahal deboral velobal")]);
+    assert.deepEqual(wordsOf(ab("yol dumewel velobal el blurahal gwedohurol blagayul xan deboral velobal."))[1], ab("el blurahal gwedohurol blagayul deboral velobal"));
+    assert.deepEqual(wordsOf(ab("yol dumewel velobal xan deboral velobal el blurahal.")), [ab("dumewel velobal"), ab("deboral velobal el blurahal")]);
+    assert.deepEqual(wordsOf(ab("yol dumewel velobal el blurahal xan deboral velobal al blawahal."))[1], ab("deboral velobal al blawahal"));
     // Where Alazun is, whom the second step says nothing of.
-    assert.deepEqual(wordsOf("yol dumewel vewal balazun el blurahal xan deboral velobal.")[1], "deboral velobal");
+    assert.deepEqual(wordsOf(ab("yol dumewel vewal balazun el blurahal xan deboral velobal."))[1], ab("deboral velobal"));
   });
 
   it("a step under a condition has the condition's stand-in, and the tags given in it", () => {
-    const [step, joined] = ["yol dumewel velobal thohem blarl zalazun dumewel vohurol vul.", "yol dumewel velobal el blurahal xan deboral velobal thohem blarl zalazun danal dwal vohurol."];
-    assert.deepEqual(wordsOf(step), ["yol dumewel velobal thohem blarl zalazun dumewel vohurol vul"]);
-    assert.deepEqual(wordsOf(joined)[1], "el blurahal deboral velobal thohem blarl zalazun danal dwal vohurol");
-    assert.deepEqual(wordsOf("yol dumewel velobal thohem blarl zalazun danal vohurol el blurahal xam zahelan vudurol.", "condition"), ["zalazun danal vohurol el blurahal", "danal el blurahal zahelan vudurol"]);
+    const [step, joined] = [ab("yol dumewel velobal thohem blarl zalazun dumewel vohurol vul."), ab("yol dumewel velobal el blurahal xan deboral velobal thohem blarl zalazun danal dwal vohurol.")];
+    assert.deepEqual(wordsOf(step), [ab("yol dumewel velobal thohem blarl zalazun dumewel vohurol vul")]);
+    assert.deepEqual(wordsOf(joined)[1], ab("el blurahal deboral velobal thohem blarl zalazun danal dwal vohurol"));
+    assert.deepEqual(wordsOf(ab("yol dumewel velobal thohem blarl zalazun danal vohurol el blurahal xam zahelan vudurol."), "condition"), [ab("zalazun danal vohurol el blurahal"), ab("danal el blurahal zahelan vudurol")]);
   });
 
   it("a backup is a move on failure, the next step a move on success", () => {

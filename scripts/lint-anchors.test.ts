@@ -14,6 +14,7 @@ import {
   pageIds,
 } from "./lint-anchors.ts";
 import { pageKeyFile } from "./lib/link-rewrite.ts";
+import { ab } from "../src/ageben-marks.js";
 
 describe("anchorLinks", () => {
   it("skips links in fenced code and inline code spans", () => {
@@ -41,8 +42,8 @@ describe("anchorLinks", () => {
 
 describe("pageIds", () => {
   it("publishes heading slugs, custom ids and <a id> tags", () => {
-    const ids = pageIds('## Rather (`ol`)\n### Two {#custom}\n<a id="tag"></a>');
-    assert.deepEqual([...ids].sort(), ["custom", "rather-ol", "tag"]);
+    const ids = pageIds(ab('## Rather (`ol`)\n### Two {#custom}\n<a id="tag"></a>'));
+    assert.deepEqual([...ids].sort(), ["custom", ab("rather-ol", "ol"), "tag"]);
   });
   it("adds GitHub slugs for pages outside the site", () => {
     assert.equal(githubSlug("Stage 4 — resolve (AST → discourse sidecar)"), "stage-4--resolve-ast--discourse-sidecar");

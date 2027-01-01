@@ -7,6 +7,7 @@ import { fixtureDesign } from "./fixture-design.js";
 import { familyDimensions, inferFromJobs } from "./dimensions.js";
 import { countedExceptions, exceptionsPass, predictedSpelling } from "./exceptions.js";
 import { treeRates } from "./frequency.js";
+import { ab } from "../../../src/ageben-marks.js";
 
 const tree = treeDesign();
 const dims = familyDimensions(tree);
@@ -20,11 +21,11 @@ describe("the exceptions pass", () => {
   });
 
   it("spells the cell a paradigm predicts, a dimension over two exponents included", () => {
-    const byJob = new Map([["after", "alam"], ["afterResume", "alar"], ["until", "arum"], ["untilResume", "arur"], ["before", "abam"], ["beforeResume", "alor"]]);
+    const byJob = new Map([["after", ab("alam")], ["afterResume", ab("alar")], ["until", ab("arum")], ["untilResume", ab("arur")], ["before", ab("abam")], ["beforeResume", ab("alor")]]);
     const [p] = inferFromJobs("fixture", "overlay.fixture", byJob).filter((x) => x.dimensions.length === 2);
     const design = fixtureDesign([], { "overlay.fixture": Object.fromEntries(byJob) });
-    assert.equal(predictedSpelling(p!, design, "beforeResume", "alor"), "abar");
-    assert.equal(predictedSpelling(p!, design, "after", "alam"), undefined);
+    assert.equal(predictedSpelling(p!, design, "beforeResume", ab("alor")), ab("abar"));
+    assert.equal(predictedSpelling(p!, design, "after", ab("alam")), undefined);
   });
 
   it("keeps a closed row's exception by its decision, and allows every other listed one", async () => {

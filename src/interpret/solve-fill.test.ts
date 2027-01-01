@@ -13,6 +13,7 @@ import { follows } from "./solve-questions.js";
 import type { Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { warmSolver } from "./solve-warm.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -46,70 +47,70 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
   };
 
   it("a person filler is spelled by its word, never by its kind", async () => {
-    assert.deepEqual((await filled([], "yel zar vowurol.", {}, ["zuwen vowurol.", "zawan vowurol."])).terms, [["zuwen"], ["zawan"]]);
+    assert.deepEqual((await filled([], ab("yel zar vowurol."), {}, [ab("zuwen vowurol."), ab("zawan vowurol.")])).terms, [[ab("zuwen")], [ab("zawan")]]);
   });
 
   it("a person word fills once for each one who said it, and the reply names them to the asker (here-there.md#deixis)", async () => {
-    const turns = [["azozon", "zuwen vowurol."], ["alazun", "zuwen vowurol."], ["azozon", "zuwen vowurol."], ["ahelan", "zazozon zalazun zal vehohel."]] as const;
+    const turns = [[ab("azozon"), ab("zuwen vowurol.")], [ab("alazun"), ab("zuwen vowurol.")], [ab("azozon"), ab("zuwen vowurol.")], [ab("ahelan"), ab("zazozon zalazun zal vehohel.")]] as const;
     const said = buildLog(turns.map(([speaker, text], at) => ({ speaker, at, text })), tables);
-    const a = await fill(said, readQuestion(said, "yel zar vowurol.", tables)[0]!, base);
-    assert.deepEqual(a.fillers.map((f) => [f.term, f.because]), [[["zuwen"], ["t:0.0", "t:0.2"]], [["zuwen"], ["t:0.1"]]]);
+    const a = await fill(said, readQuestion(said, ab("yel zar vowurol."), tables)[0]!, base);
+    assert.deepEqual(a.fillers.map((f) => [f.term, f.because]), [[[ab("zuwen")], ["t:0.0", "t:0.2"]], [[ab("zuwen")], ["t:0.1"]]]);
     const reply = (asker: string) => fillAnswerReply(a, tables, { log: said, asker })?.english;
-    assert.deepEqual([reply("azozon"), reply("alazun"), reply("ahelan")], ["you and Alazun.", "Azozon and you.", "Azozon and Alazun."]);
+    assert.deepEqual([reply(ab("azozon")), reply(ab("alazun")), reply(ab("ahelan"))], [ab("you and Alazun.", "Alazun"), ab("Azozon and you.", "Azozon"), ab("Azozon and Alazun.", "Azozon", "Alazun")]);
   });
 
   it("an open blank lists every filler, each with its reading; none is unknown, or nobody under closedWorld", async () => {
-    assert.deepEqual(await filled(["f1", "f2"], "yel zar vowurol."), { verdict: "filled", terms: [["zazozon"], ["zalazun"]], because: [["t:0.0"], ["t:0.1"]] });
-    assert.equal((await filled(["f1"], "yel zar vezuvel.")).verdict, "unknown");
-    const closed = await fill(log("fill", ["f1"]), q("yel zar vezuvel."), { ...base, closedWorld: true });
+    assert.deepEqual(await filled(["f1", "f2"], ab("yel zar vowurol.")), { verdict: "filled", terms: [[ab("zazozon")], [ab("zalazun")]], because: [["t:0.0"], ["t:0.1"]] });
+    assert.equal((await filled(["f1"], ab("yel zar vezuvel."))).verdict, "unknown");
+    const closed = await fill(log("fill", ["f1"]), q(ab("yel zar vezuvel.")), { ...base, closedWorld: true });
     assert.deepEqual([closed.verdict, closed.switches], ["nobody", ["closedWorld"]]);
   });
 
-  it("a listed blank fills only from its items; zarx and membership list every member", async () => {
-    assert.deepEqual((await filled(["f1", "f2"], "yel zalazun zahelan zar vowurol.")).terms, [["zalazun"]]);
-    assert.deepEqual((await filled(["f6"], "yel zar vowurol.")).terms, [["zazozon"], ["zalazun"]]);
-    assert.deepEqual(await filled(["f6"], "yel zarx vowurol."), { verdict: "filled", terms: [["zazozon"], ["zalazun"]], because: [["t:0.0"], ["t:0.0"]] });
+  it(ab("a listed blank fills only from its items; zarx and membership list every member", "zarx"), async () => {
+    assert.deepEqual((await filled(["f1", "f2"], ab("yel zalazun zahelan zar vowurol."))).terms, [[ab("zalazun")]]);
+    assert.deepEqual((await filled(["f6"], ab("yel zar vowurol."))).terms, [[ab("zazozon")], [ab("zalazun")]]);
+    assert.deepEqual(await filled(["f6"], ab("yel zarx vowurol.")), { verdict: "filled", terms: [[ab("zazozon")], [ab("zalazun")]], because: [["t:0.0"], ["t:0.0"]] });
   });
 
   it("fill-all gives tuples in the blanks' order", async () => {
-    const a = await fill(log("fill", ["f7", "f8"]), q("yel zar dar vayebel."), base);
-    assert.deepEqual([a.verdict, a.fillers.map((f) => [f.at, f.term])], ["filled", [[["z", "d"], ["zazozon", "dodozel"]], [["z", "d"], ["zalazun", "dogozel"]]]]);
+    const a = await fill(log("fill", ["f7", "f8"]), q(ab("yel zar dar vayebel.")), base);
+    assert.deepEqual([a.verdict, a.fillers.map((f) => [f.at, f.term])], ["filled", [[["z", "d"], [ab("zazozon"), ab("dodozel")]], [["z", "d"], [ab("zalazun"), ab("dogozel")]]]]);
   });
 
   it("fillers ask cannot reach: a closed universal to its instance, a met hinge", async () => {
-    assert.deepEqual(await filled(["f3", "f4"], "yel zar vezuvel."), { verdict: "filled", terms: [["zazozon"]], because: [["t:0.0", "t:0.1"]] });
-    assert.deepEqual(await filled(["f1", "f5"], "yel zar vehohel."), { verdict: "filled", terms: [["zalazun"]], because: [["t:0.0", "t:0.1"]] });
+    assert.deepEqual(await filled(["f3", "f4"], ab("yel zar vezuvel.")), { verdict: "filled", terms: [[ab("zazozon")]], because: [["t:0.0", "t:0.1"]] });
+    assert.deepEqual(await filled(["f1", "f5"], ab("yel zar vehohel.")), { verdict: "filled", terms: [[ab("zalazun")]], because: [["t:0.0", "t:0.1"]] });
   });
 
   it("…er asks whether any binding exists: yes with its readings, else unknown, no under closedWorld", async () => {
-    const yes = await fill(log("fill", ["f1"]), q("yel zer vowurol."), base);
+    const yes = await fill(log("fill", ["f1"]), q(ab("yel zer vowurol.")), base);
     assert.deepEqual([yes.verdict, yes.fillers, yes.because], ["yes", [], ["t:0.0"]]);
-    assert.equal((await filled(["f1"], "yel zer vezuvel.")).verdict, "unknown");
-    assert.equal((await filled(["f1"], "yel zer vezuvel.", { closedWorld: true })).verdict, "no");
+    assert.equal((await filled(["f1"], ab("yel zer vezuvel."))).verdict, "unknown");
+    assert.equal((await filled(["f1"], ab("yel zer vezuvel."), { closedWorld: true })).verdict, "no");
     // R4c-11 on a predicate blank: ger asks whether it is like anything, existence over isa.
-    const like = await fill(log("fill", ["f4"]), q("yel ger zazozon."), base);
+    const like = await fill(log("fill", ["f4"]), q(ab("yel ger zazozon.")), base);
     assert.deepEqual([like.verdict, like.fillers, like.because], ["yes", [], ["t:0.0"]]);
-    assert.equal((await filled(["f1"], "yel ger zazozon.")).verdict, "unknown");
-    assert.equal((await filled(["f1"], "yel ger zazozon.", { closedWorld: true })).verdict, "no");
+    assert.equal((await filled(["f1"], ab("yel ger zazozon."))).verdict, "unknown");
+    assert.equal((await filled(["f1"], ab("yel ger zazozon."), { closedWorld: true })).verdict, "no");
   });
 
   it("someone nobody names answers …er, and no who", async () => {
     const asked = async (said: string, question: string) => (await fill(log("fill", [], [said]), q(question), base)).verdict;
-    for (const someone of ["zar", "zor", "zer", "zexar blohahal", "zexer blohahal"]) {
-      assert.equal(await asked(`${someone} vezuvel.`, "yel zer vezuvel."), "yes", someone);
-      assert.equal(await asked(`${someone} vezuvel.`, "yel zar vezuvel."), "unknown", someone);
+    for (const someone of [ab("zar"), ab("zor"), ab("zer"), ab("zexar blohahal"), ab("zexer blohahal")]) {
+      assert.equal(await asked(ab(`${someone} vezuvel.`), ab("yel zer vezuvel.")), "yes", someone);
+      assert.equal(await asked(ab(`${someone} vezuvel.`), ab("yel zar vezuvel.")), "unknown", someone);
     }
-    for (const nobody of ["zal", "zexal blohahal"]) assert.equal(await asked(`${nobody} vezuvel.`, "yel zer vezuvel."), "unknown", nobody);
+    for (const nobody of [ab("zal"), ab("zexal blohahal")]) assert.equal(await asked(ab(`${nobody} vezuvel.`), ab("yel zer vezuvel.")), "unknown", nobody);
   });
 
   it("cautious by default; possible fills from some world", async () => {
-    assert.equal((await filled(["f10"], "yel zar vudurul.")).verdict, "unknown");
-    assert.deepEqual((await filled(["f10"], "yel zar vudurul.", { possible: true })).terms, [["zalazun"]]);
+    assert.equal((await filled(["f10"], ab("yel zar vudurul."))).verdict, "unknown");
+    assert.deepEqual((await filled(["f10"], ab("yel zar vudurul."), { possible: true })).terms, [[ab("zalazun")]]);
   });
 
-  it("gar asks what kind, from isa only (R4c-12)", async () => {
-    assert.deepEqual(await filled(["f4"], "yel gar zazozon."), { verdict: "filled", terms: [["gogozel"]], because: [["t:0.0"]] });
-    assert.equal((await filled(["f1"], "yel gar zazozon.")).verdict, "unknown");
+  it(ab("gar asks what kind, from isa only (R4c-12)", "gar"), async () => {
+    assert.deepEqual(await filled(["f4"], ab("yel gar zazozon.")), { verdict: "filled", terms: [[ab("gogozel")]], because: [["t:0.0"]] });
+    assert.equal((await filled(["f1"], ab("yel gar zazozon."))).verdict, "unknown");
   });
 
   it("a blank's own adjective holds of the filler, by the claim that fills it or by another one (interpreter.md#matching)", async () => {
@@ -117,11 +118,11 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
       const { verdict, fillers } = await fill(log("fill", [], extra), q(question), base);
       return { verdict, terms: fillers?.map((x) => x.term[0]) ?? [] };
     };
-    const said = ["zalazun gwuzarul.", "zalazun vowurol.", "zazozon vowurol.", "zahelan gwuzarul gul.", "zahelan vowurol."];
-    assert.deepEqual(await who(said, "yel zar gwuzarul."), { verdict: "filled", terms: ["zalazun"] });
+    const said = [ab("zalazun gwuzarul."), ab("zalazun vowurol."), ab("zazozon vowurol."), ab("zahelan gwuzarul gul."), ab("zahelan vowurol.")];
+    assert.deepEqual(await who(said, ab("yel zar gwuzarul.")), { verdict: "filled", terms: [ab("zalazun")] });
     // *Which distributor walks?*: one claim says who walks, another who is one.
-    assert.deepEqual(await who(said, "yel zar gwuzarul vowurol."), { verdict: "filled", terms: ["zalazun"] });
-    assert.deepEqual(await who(said.slice(2), "yel zar gwuzarul vowurol."), { verdict: "unknown", terms: [] });
+    assert.deepEqual(await who(said, ab("yel zar gwuzarul vowurol.")), { verdict: "filled", terms: [ab("zalazun")] });
+    assert.deepEqual(await who(said.slice(2), ab("yel zar gwuzarul vowurol.")), { verdict: "unknown", terms: [] });
   });
 
   it("*who walks?* asked with a role compound names whoever does it (role-parts.md#reach)", async () => {
@@ -129,12 +130,12 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
       const a = await fill(buildLog(said.map((text, at) => ({ speaker: "a", at, text })), tables), q(question), base);
       return [a.verdict, ...a.fillers.flatMap((f) => f.term), ...a.left];
     };
-    const said = ["zalazun vowurol.", "zahelan gwuzowurol.", "zazozon vowurol vul.", "balazun gwuzowurol gul."];
-    assert.deepEqual(await who(said, "yel zar gwuzowurol."), ["filled", "zalazun", "zahelan"]);
-    assert.deepEqual(await who(said.slice(2), "yel zar gwuzowurol."), ["unknown"]);
-    assert.deepEqual(await who([...said, "zalazun vezuvel."], "yel zar gwuzowurol vezuvel."), ["filled", "zalazun"]);
-    assert.deepEqual(await who(["zazozon balazun vezuyol."], "yel zar gwubezuyol."), ["filled", "balazun"]);
-    assert.deepEqual(await who(["zavonalx vagebelx."], "yel zar gwuzagebel."), ["unknown"]);
+    const said = [ab("zalazun vowurol."), ab("zahelan gwuzowurol."), ab("zazozon vowurol vul."), ab("balazun gwuzowurol gul.")];
+    assert.deepEqual(await who(said, ab("yel zar gwuzowurol.")), ["filled", ab("zalazun"), ab("zahelan")]);
+    assert.deepEqual(await who(said.slice(2), ab("yel zar gwuzowurol.")), ["unknown"]);
+    assert.deepEqual(await who([...said, ab("zalazun vezuvel.")], ab("yel zar gwuzowurol vezuvel.")), ["filled", ab("zalazun")]);
+    assert.deepEqual(await who([ab("zazozon balazun vezuyol.")], ab("yel zar gwubezuyol.")), ["filled", ab("balazun")]);
+    assert.deepEqual(await who([ab("zavonalx vagebelx.")], ab("yel zar gwuzagebel.")), ["unknown"]);
   });
 
   it("*who sees the big dog?* names someone once the dog is said to be big", async () => {
@@ -143,48 +144,48 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
       const a = await fill(l, readQuestion(l, question, tables)[0]!, base);
       return [a.verdict, ...a.fillers.flatMap((f) => f.term), ...a.because];
     };
-    const asked = "yel zar dodozer gelazem vayebel.";
-    assert.deepEqual(await who(["zodozel vowurol.", "zalazun dodozer vayebel.", "zodozer gelazem."], asked), ["filled", "zalazun", "t:0.1", "t:0.2"]);
-    assert.deepEqual(await who(["zodozel gelazem vowurol.", "zalazun dodozer vayebel."], asked), ["filled", "zalazun", "t:0.0", "t:0.1"]);
-    assert.deepEqual(await who(["zodozel vowurol.", "zalazun dodozer vayebel."], asked), ["unknown"]);
-    assert.deepEqual(await who(["zodozel vowurol.", "zalazun dodozer vayebel.", "zodozer gelazem gul."], asked), ["unknown"]);
-    assert.deepEqual(await who(["zalazun gadamul.", "zahelan dalazun vayebel."], "yel zar dalazun gadamul vayebel."), ["filled", "zahelan", "t:0.0", "t:0.1"]);
+    const asked = ab("yel zar dodozer gelazem vayebel.");
+    assert.deepEqual(await who([ab("zodozel vowurol."), ab("zalazun dodozer vayebel."), ab("zodozer gelazem.")], asked), ["filled", ab("zalazun"), "t:0.1", "t:0.2"]);
+    assert.deepEqual(await who([ab("zodozel gelazem vowurol."), ab("zalazun dodozer vayebel.")], asked), ["filled", ab("zalazun"), "t:0.0", "t:0.1"]);
+    assert.deepEqual(await who([ab("zodozel vowurol."), ab("zalazun dodozer vayebel.")], asked), ["unknown"]);
+    assert.deepEqual(await who([ab("zodozel vowurol."), ab("zalazun dodozer vayebel."), ab("zodozer gelazem gul.")], asked), ["unknown"]);
+    assert.deepEqual(await who([ab("zalazun gadamul."), ab("zahelan dalazun vayebel.")], ab("yel zar dalazun gadamul vayebel.")), ["filled", ab("zahelan"), "t:0.0", "t:0.1"]);
   });
 
   it("a pointer back at the blank fits only whoever fills it (pronouns.md#themself)", async () => {
     const who = async (extra: string[], question: string) => (await filled([], question, {}, extra)).terms.map((t) => t.join(" "));
-    const self = "yel zar dwuzor vayebel.";
-    assert.deepEqual(await who(["zazozon dwuzor vayebel."], self), ["zazozon"]);
-    assert.deepEqual(await who(["zazozon dazozon vayebel.", "zuwen dwuzor vayebel."], self), ["zazozon", "zuwen"]);
-    assert.deepEqual(await who(["zazozon dalazun vayebel.", "zodozel dodozel vayebel."], self), []);
-    assert.deepEqual(await who(["zazozon dalazun vayebel.", "zahelan dwuzor vayebel."], self), ["zahelan"]);
-    assert.deepEqual(await who(["zodozel dwuzor vayebel."], self), ["zodozel"]);
-    assert.equal((await filled([], "yel zer dwuzor vayebel.", {}, ["zazozon dalazun vayebel."])).verdict, "unknown");
-    assert.equal((await filled([], "yel zer dwuzor vayebel.", {}, ["zazozon dwuzor vayebel."])).verdict, "yes");
+    const self = ab("yel zar dwuzor vayebel.");
+    assert.deepEqual(await who([ab("zazozon dwuzor vayebel.")], self), [ab("zazozon")]);
+    assert.deepEqual(await who([ab("zazozon dazozon vayebel."), ab("zuwen dwuzor vayebel.")], self), [ab("zazozon"), ab("zuwen")]);
+    assert.deepEqual(await who([ab("zazozon dalazun vayebel."), ab("zodozel dodozel vayebel.")], self), []);
+    assert.deepEqual(await who([ab("zazozon dalazun vayebel."), ab("zahelan dwuzor vayebel.")], self), [ab("zahelan")]);
+    assert.deepEqual(await who([ab("zodozel dwuzor vayebel.")], self), [ab("zodozel")]);
+    assert.equal((await filled([], ab("yel zer dwuzor vayebel."), {}, [ab("zazozon dalazun vayebel.")])).verdict, "unknown");
+    assert.equal((await filled([], ab("yel zer dwuzor vayebel."), {}, [ab("zazozon dwuzor vayebel.")])).verdict, "yes");
     // The pointer in another role, of a listed blank, and beside a second blank.
-    assert.deepEqual(await who(["zazozon vezuyol bwuzor.", "zalazun vezuyol bahelan."], "yel zar vezuyol bwuzor."), ["zazozon"]);
-    assert.deepEqual(await who(["zazozon dwuzor vayebel.", "zahelan dwuzor vayebel."], "yel zalazun zahelan zar dwuzor vayebel."), ["zahelan"]);
-    assert.deepEqual(await who(["zazozon dwuzor bahelan vezuyol.", "zalazun dahelan bahelan vezuyol."], "yel zar dwuzor bar vezuyol."), ["zazozon bahelan"]);
+    assert.deepEqual(await who([ab("zazozon vezuyol bwuzor."), ab("zalazun vezuyol bahelan.")], ab("yel zar vezuyol bwuzor.")), [ab("zazozon")]);
+    assert.deepEqual(await who([ab("zazozon dwuzor vayebel."), ab("zahelan dwuzor vayebel.")], ab("yel zalazun zahelan zar dwuzor vayebel.")), [ab("zahelan")]);
+    assert.deepEqual(await who([ab("zazozon dwuzor bahelan vezuyol."), ab("zalazun dahelan bahelan vezuyol.")], ab("yel zar dwuzor bar vezuyol.")), [ab("zazozon bahelan")]);
     // Whoever knows who sees whom may not know who sees themself.
-    const knows = async (said: string, asked: string) => (await follows(log("fill", [], [`zazozon vanam derl ${said}`]), q(`yel zazozon vanam derl ${asked}`), base)).verdict;
-    assert.deepEqual([await knows("zar dwuzor vayebel.", "zar dwuzor vayebel."), await knows("zar dar vayebel.", "zar dwuzor vayebel."), await knows("zar dwuzor vayebel.", "zar dar vayebel.")], ["yes", "unknown", "unknown"]);
+    const knows = async (said: string, asked: string) => (await follows(log("fill", [], [ab(`zazozon vanam derl ${said}`)]), q(ab(`yel zazozon vanam derl ${asked}`)), base)).verdict;
+    assert.deepEqual([await knows(ab("zar dwuzor vayebel."), ab("zar dwuzor vayebel.")), await knows(ab("zar dar vayebel."), ab("zar dwuzor vayebel.")), await knows(ab("zar dwuzor vayebel."), ab("zar dar vayebel."))], ["yes", "unknown", "unknown"]);
   });
 
   it("why binds a cause's condition, never a met if (R4c-13)", async () => {
-    const why = await fill(log("fill", ["f9"]), q("yel thahum blar zazozon vowurol."), base);
-    assert.deepEqual([why.verdict, why.fillers], ["filled", [{ at: ["bl"], term: ["zalazun vezuvel"], because: ["t:0.0"] }]]);
-    assert.equal((await filled(["f1", "f5"], "yel thahum blar zalazun vehohel.")).verdict, "unknown");
+    const why = await fill(log("fill", ["f9"]), q(ab("yel thahum blar zazozon vowurol.")), base);
+    assert.deepEqual([why.verdict, why.fillers], ["filled", [{ at: ["bl"], term: [ab("zalazun vezuvel")], because: ["t:0.0"] }]]);
+    assert.equal((await filled(["f1", "f5"], ab("yel thahum blar zalazun vehohel."))).verdict, "unknown");
   });
 
   it("follows and couldBe still answer a fill question beyond; a blank no fill row reads is beyond", async () => {
-    assert.equal((await follows(log("fill", ["f1"]), q("yel zar vowurol."), base)).verdict, "beyond");
-    assert.equal((await filled(["f1"], "yel zur vowurol.")).verdict, "beyond");
-    assert.equal((await filled(["f1"], "yel zazozon zar vowurol.")).verdict, "beyond");
+    assert.equal((await follows(log("fill", ["f1"]), q(ab("yel zar vowurol.")), base)).verdict, "beyond");
+    assert.equal((await filled(["f1"], ab("yel zur vowurol."))).verdict, "beyond");
+    assert.equal((await filled(["f1"], ab("yel zazozon zar vowurol."))).verdict, "beyond");
     // R4c decision 7 and R4c-13: …ur, a blank beside why, and other condition words with blar wait for their rows.
-    assert.equal((await filled(["f4"], "yel gur zazozon.")).verdict, "beyond");
-    assert.equal((await filled(["f9"], "yel thahum blar zar vowurol.")).verdict, "beyond");
-    assert.equal((await filled(["f9"], "yel thovam blar zazozon vowurol.")).verdict, "beyond");
-    assert.equal((await filled(["f1"], "yel el blar zazozon vowurol.")).verdict, "beyond");
-    assert.equal((await filled(["f1"], "yel hewem blar zazozon vowurol.")).verdict, "beyond");
+    assert.equal((await filled(["f4"], ab("yel gur zazozon."))).verdict, "beyond");
+    assert.equal((await filled(["f9"], ab("yel thahum blar zar vowurol."))).verdict, "beyond");
+    assert.equal((await filled(["f9"], ab("yel thovam blar zazozon vowurol."))).verdict, "beyond");
+    assert.equal((await filled(["f1"], ab("yel el blar zazozon vowurol."))).verdict, "beyond");
+    assert.equal((await filled(["f1"], ab("yel hewem blar zazozon vowurol."))).verdict, "beyond");
   });
 });

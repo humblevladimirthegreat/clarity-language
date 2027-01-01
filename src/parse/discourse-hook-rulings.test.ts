@@ -10,6 +10,7 @@ import { ConstructionError } from "./enforce.js";
 import { hookJobsByPosition } from "./hook-jobs.js";
 import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -28,25 +29,25 @@ function hookJobs(text: string): string[] {
 }
 
 describe("discourse-hook rulings", () => {
-  it("rejects a hook on -n in a discourse slot, a hook that ends a clause, and a resume hook + /b/ after a linker or join", () => {
+  it(ab("rejects a hook on -n in a discourse slot, a hook that ends a clause, and a resume hook + /b/ after a linker or join", "-n"), () => {
     const cases: [string, string | undefined][] = [
       // A hook on -n at the front, after a clause join, and after a linker.
-      ...["an", "un", "aon"].flatMap((hook): [string, string][] =>
-        [`${hook} zalazun vezuvel.`, `zazozon vowurol xam ${hook} zalazun vezuvel.`, `xahom ${hook} zalazun vezuvel.`].map((text) => [text, "discourseHookCall"]),
+      ...[ab("an"), ab("un"), ab("aon")].flatMap((hook): [string, string][] =>
+        [ab(`${hook} zalazun vezuvel.`), ab(`zazozon vowurol xam ${hook} zalazun vezuvel.`), ab(`xahom ${hook} zalazun vezuvel.`)].map((text) => [text, "discourseHookCall"]),
       ),
       // A hook that ends a clause, before a clause join or at the end of the sentence.
-      ["zazozon vowurol al xam zalazun vezuvel.", "hookBeforeJoin"],
-      ["zazozon vowurol el xal zalazun vezuvel.", "hookBeforeJoin"],
-      ["zazozon vowurol al.", "hookBeforeJoin"],
-      ["zazozon vowurol bazozon al.", "hookBeforeJoin"],
+      [ab("zazozon vowurol al xam zalazun vezuvel."), "hookBeforeJoin"],
+      [ab("zazozon vowurol el xal zalazun vezuvel."), "hookBeforeJoin"],
+      [ab("zazozon vowurol al."), "hookBeforeJoin"],
+      [ab("zazozon vowurol bazozon al."), "hookBeforeJoin"],
       // A point-back `-r` and an extra-noun hook there still parse.
-      ["zazozon vowurol aor xam zalazun vezuvel.", undefined],
-      ["zazozon vowurol al blazozon xam zalazun vezuvel.", undefined],
-      ["zazozon vowurol bazozon ar.", undefined],
+      [ab("zazozon vowurol aor xam zalazun vezuvel."), undefined],
+      [ab("zazozon vowurol al blazozon xam zalazun vezuvel."), undefined],
+      [ab("zazozon vowurol bazozon ar."), undefined],
       // A resume hook + /b/ right after a linker or a clause join has its front job, so it takes no noun there.
-      ["xodozel ur blazozon zalazun vezuvel.", "hookResumeNoun"],
-      ["zazozon vowurol xam ur blazozon zalazun vezuvel.", "hookResumeNoun"],
-      ["zazozon vowurol xan ur blazozon zalazun vezuvel.", "hookResumeNoun"],
+      [ab("xodozel ur blazozon zalazun vezuvel."), "hookResumeNoun"],
+      [ab("zazozon vowurol xam ur blazozon zalazun vezuvel."), "hookResumeNoun"],
+      [ab("zazozon vowurol xan ur blazozon zalazun vezuvel."), "hookResumeNoun"],
     ];
     assert.deepEqual(
       cases.map(([text]) => [text, rejectionOf(text)]),
@@ -56,11 +57,11 @@ describe("discourse-hook rulings", () => {
 
   it("gives a hook right after a linker or a clause join the discourse job, a second one too, and a hook + /b/ there its front job", () => {
     const cases: [string, string[]][] = [
-      ["zazozon vowurol. xahom al zalazun vezuvel.", ["discourse"]],
-      ["zazozon vowurol. xahom al blazozon zalazun vezuvel.", ["extraNoun"]],
-      ["zazozon vowurol xam ur zalazun vezuvel.", ["discourse"]],
-      ["zazozon vowurol xam al el zalazun vezuvel.", ["discourse", "discourse"]],
-      ["zazozon vowurol. al el zalazun vowurol.", ["discourse", "discourse"]],
+      [ab("zazozon vowurol. xahom al zalazun vezuvel."), ["discourse"]],
+      [ab("zazozon vowurol. xahom al blazozon zalazun vezuvel."), ["extraNoun"]],
+      [ab("zazozon vowurol xam ur zalazun vezuvel."), ["discourse"]],
+      [ab("zazozon vowurol xam al el zalazun vezuvel."), ["discourse", "discourse"]],
+      [ab("zazozon vowurol. al el zalazun vowurol."), ["discourse", "discourse"]],
     ];
     assert.deepEqual(
       cases.map(([text]) => [text, hookJobs(text)]),

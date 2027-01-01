@@ -9,6 +9,7 @@ import { loadHelperData } from "./load.js";
 import { onEnding } from "../forms/word-endings.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { verifyDraft } from "./verify.js";
+import { ab } from "../ageben-marks.js";
 
 // test-shard-group: english-helper-data
 
@@ -25,10 +26,10 @@ const wordOf = (english: string, text: string) => slotOf(english, text).suggesti
 const jobOf = (english: string, text: string, link: string) => slotOf(english, text).suggestions.find((s): s is JobSuggestion => s.kind === "job" && s.link === link)!;
 
 describe("verifyDraft: someone else's stance", () => {
-  const english = "Alazun wants to walk.";
+  const english = ab("Alazun wants to walk.", "Alazun");
   const held = jobOf(english, "wants to", "want-and-decide.md#whose-intention").phrase!.split(" / ")[0]!;
   const want = held.split(" ").pop()!;
-  const subject = wordOf(english, "Alazun");
+  const subject = wordOf(english, ab("Alazun", "Alazun"));
   const walk = wordOf(english, "walk");
 
   it("flags a bare WANT when someone else owns it", () => {
@@ -44,31 +45,31 @@ describe("verifyDraft: someone else's stance", () => {
   });
 
   it("flags a bare feeling when someone else has it", () => {
-    const upset = "Alazun is upset.";
+    const upset = ab("Alazun is upset.", "Alazun");
     const feeling = jobOf(upset, "upset", "say-reasons.md#sake-words").form;
-    const draft = `${wordOf(upset, "Alazun")} ${feeling}.`;
+    const draft = `${wordOf(upset, ab("Alazun", "Alazun"))} ${feeling}.`;
     assert.deepEqual(verifyDraft(upset, draft, tables, data).missingHolder, [feeling.split(" ")[0]]);
   });
 });
 
 describe("verifyDraft: a helper bug", () => {
   it("throws a helper's TypeError instead of reporting it as the draft's parse error", () => {
-    const english = "Alazun wants to walk.";
+    const english = ab("Alazun wants to walk.", "Alazun");
     const broken = { ...data, lexicon: { values: () => { throw new TypeError("stub helper bug"); } } } as unknown as HelperData;
-    const draft = `${wordOf(english, "Alazun")} ${wordOf(english, "walk")}.`;
+    const draft = `${wordOf(english, ab("Alazun", "Alazun"))} ${wordOf(english, "walk")}.`;
     assert.throws(() => verifyDraft(english, draft, tables, broken, analyzeEnglish(data, english)), TypeError);
   });
 
   it("still reports a draft the parser rejects as its error", () => {
-    const out = verifyDraft("Alazun walks.", "xqq", tables);
-    assert.deepEqual({ ...out, error: out.error!.length > 0 }, { english: "Alazun walks.", ageben: "xqq", error: true, unknown: [] });
+    const out = verifyDraft(ab("Alazun walks.", "Alazun"), "xqq", tables);
+    assert.deepEqual({ ...out, error: out.error!.length > 0 }, { english: ab("Alazun walks.", "Alazun"), ageben: "xqq", error: true, unknown: [] });
   });
 
   it("reports a word the parse takes but the gloss cannot read as the draft's error", () => {
-    assert.deepEqual(verifyDraft("Azozon walks.", "zazozon vowurom.", tables), {
-      english: "Azozon walks.",
-      ageben: "zazozon vowurom.",
-      error: "unknown word: vowurom",
+    assert.deepEqual(verifyDraft(ab("Azozon walks.", "Azozon"), ab("zazozon vowurom."), tables), {
+      english: ab("Azozon walks.", "Azozon"),
+      ageben: ab("zazozon vowurom."),
+      error: ab("unknown word: vowurom", "vowurom"),
       unknown: [],
     });
   });

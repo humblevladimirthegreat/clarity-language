@@ -10,6 +10,7 @@ import { soundRow, soundText } from "./summary-homes.js";
 import { templateProblem } from "./summary-templates.js";
 import { summaryTextProblems } from "./summary-text.js";
 import type { SoundRow, SummaryTexts } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const row = (id: string): SoundRow => soundRow(id, [grammar]);
 const lettersOf = (text: string): string[] => [...stripFormTags(text).matchAll(/`([a-z]+)`/g)].map((m) => m[1]!);
@@ -30,10 +31,10 @@ describe("the sound rows of the alphabet", () => {
 });
 
 describe("a sound row's words", () => {
-  const full: SoundRow = { id: "sound.x", of: "pitch", when: "whisper", rule: "no pitch", each: [{ form: "`a`", says: "low" }, { form: "`u`", says: "high" }], so: "trust the vowels", examples: ["`yaol`"], cite: { anchor: "fixture.md#ends", quote: "q" } };
+  const full: SoundRow = { id: "sound.x", of: "pitch", when: "whisper", rule: "no pitch", each: [{ form: "`a`", says: "low" }, { form: "`u`", says: "high" }], so: "trust the vowels", examples: [ab("`yaol`")], cite: { anchor: "fixture.md#ends", quote: "q" } };
 
   it("give the case, the rule, each form, what follows and the examples", () => {
-    assert.equal(soundText(full), "Whisper → no pitch: `a` low, `u` high; trust the vowels (`yaol`).");
+    assert.equal(soundText(full), ab("Whisper → no pitch: `a` low, `u` high; trust the vowels (`yaol`)."));
     assert.equal(soundText({ id: "sound.x", of: "pitch", rule: "`y` is a consonant", cite: full.cite }), "`y` is a consonant.");
   });
 

@@ -10,6 +10,7 @@ import { approvalCode } from "../src/plan/approval.js";
 import { readLines, type RecordLine } from "../src/plan/record.js";
 import { turnsOf } from "../src/agent/permissions/cli.js";
 import { check, resumeRun, startRun, type Left, type Starter } from "./plan.js";
+import { ab } from "../src/ageben-marks.js";
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), "plan-files-")));
 /** The one folder that the server is given; the records and the rules are beside it. */
@@ -26,13 +27,13 @@ before(() => {
 after(() => rmSync(root, { recursive: true, force: true }));
 
 /** What, call it O, does notes hold? Then read O. */
-const LOOKED_UP = "yel dar dwol z<notes> vovonal. yol xan dwor vanalayebel.";
+const LOOKED_UP = ab("yel dar dwol z<notes> vovonal. yol xan dwor vanalayebel.");
 /** Read notes/tomorrow.txt, or failing that notes/today.txt. */
-const BACKUP = "yol d<notes/tomorrow.txt> vanalayebel xen d<notes/today.txt> vanalayebel.";
+const BACKUP = ab("yol d<notes/tomorrow.txt> vanalayebel xen d<notes/today.txt> vanalayebel.");
 /** Read every file that drafts holds. */
-const EVERY = "yol dual gavonal gwedovonal bl<drafts> vanalayebel.";
-const READ = (path: string): string => `yol d<${path}> vanalayebel.`;
-const MAY_LIST = "zezuyon vovonal hwuval.";
+const EVERY = ab("yol dual gavonal gwedovonal bl<drafts> vanalayebel.");
+const READ = (path: string): string => ab(`yol d<${path}> vanalayebel.`);
+const MAY_LIST = ab("zezuyon vovonal hwuval.");
 const FILES = { app: "files", folder };
 
 const starter = (): Starter & { told: string[]; asked: string[][] } => {
@@ -77,27 +78,27 @@ describe("a plan over a folder of files", () => {
     assert.deepEqual([r.exit, read(r.had)], [0, [["drafts/one.txt", "One."], ["drafts/two.txt", "Two."]]], r.lines.join("\n"));
     const silent = await ran(EVERY);
     assert.deepEqual([silent.exit, of(silent.had, "call")], [3, []]);
-    assert.match(silent.lines.join("\n"), /not allowed: zezuyon vovonal/);
+    assert.match(silent.lines.join("\n"), ab(/not allowed: zezuyon vovonal/, "zezuyon vovonal"));
   });
 
   it("is rehearsed by the paths that it writes out, a banned one with its rule", async () => {
-    const out = await check(BACKUP, "files", turnsOf("zezuyon d<notes/today.txt> vanalayebel hwuvul.\n"), { folder });
+    const out = await check(BACKUP, "files", turnsOf(ab("zezuyon d<notes/today.txt> vanalayebel hwuvul.\n")), { folder });
     assert.ok("lines" in out, JSON.stringify(out));
-    assert.deepEqual(out.lines.filter((l) => /ovonan|allowed|banned|only when/.test(l)).map((l) => l.trim()), [
-      "1  ovonan read (path: notes/tomorrow.txt)",
+    assert.deepEqual(out.lines.filter((l) => ab(/ovonan|allowed|banned|only when/, "ovonan").test(l)).map((l) => l.trim()), [
+      ab("1  ovonan read (path: notes/tomorrow.txt)", "ovonan"),
       "allowed if you approve",
-      "2  ovonan read (path: notes/today.txt)",
+      ab("2  ovonan read (path: notes/today.txt)", "ovonan"),
       "only when step 1 can't be done",
-      "banned by «zezuyon d<notes/today.txt> vanalayebel hwuvul.»",
+      ab("banned by «zezuyon d<notes/today.txt> vanalayebel hwuvul.»", "zezuyon d<notes/today.txt> vanalayebel hwuvul"),
     ]);
   });
 
   it("is rehearsed with no file read, and the files of a folder nobody may list are not known", async () => {
     const known = await check(EVERY, "files", turnsOf(`${MAY_LIST}\n`), { folder });
     assert.ok("lines" in known, JSON.stringify(known));
-    assert.ok(known.lines.includes("At most 2 calls.") && known.lines.includes("Looked up with your permission: ovonan list_directory."), known.lines.join("\n"));
+    assert.ok(known.lines.includes("At most 2 calls.") && known.lines.includes(ab("Looked up with your permission: ovonan list_directory.", "ovonan")), known.lines.join("\n"));
     const unknown = await check(EVERY, "files", [], { folder });
-    assert.ok("lines" in unknown && /not known until it runs: not allowed: zezuyon vovonal\.[^]*how many isn't known now/.test(unknown.lines.join("\n")), JSON.stringify(unknown));
+    assert.ok("lines" in unknown && ab(/not known until it runs: not allowed: zezuyon vovonal\.[^]*how many isn't known now/, "zezuyon vovonal").test(unknown.lines.join("\n")), JSON.stringify(unknown));
   });
 
   it("every result is not confirmed, since the server says nothing that could confirm one, and the log claims none", async () => {
@@ -113,15 +114,15 @@ describe("a plan over a folder of files", () => {
 
 describe("a ban on a file or on its folder", () => {
   const paths = ["notes/today.txt", join(folder, "notes/today.txt"), "drafts/../notes/today.txt", "links/notes/today.txt"];
-  const never = (what: string): string => `zezuyon ${what} vanalayebel hwuvul.`;
-  const bans = [never("d<notes/today.txt>"), never(`d<${paths[1]}>`), never("dual gwedovonal bl<notes>"), never("dual gwedovonal bl<notes/>"), never(`dual gwedovonal bl<${join(folder, "notes")}>`)];
+  const never = (what: string): string => ab(`zezuyon ${what} vanalayebel hwuvul.`);
+  const bans = [never("d<notes/today.txt>"), never(`d<${paths[1]}>`), never(ab("dual gwedovonal bl<notes>")), never(ab("dual gwedovonal bl<notes/>")), never(ab(`dual gwedovonal bl<${join(folder, "notes")}>`))];
 
   it("stops the read of an approved plan, in each spelling of the path", async () => {
     for (const ban of bans)
       for (const path of paths) {
         const r = await ran(READ(path), ban);
         assert.deepEqual([r.exit, of(r.had, "call")], [3, []], `${ban} ${path}`);
-        assert.match(r.lines.join("\n"), /forbidden: zezuyon /);
+        assert.match(r.lines.join("\n"), ab(/forbidden: zezuyon /, "zezuyon"));
       }
   });
 
@@ -130,7 +131,7 @@ describe("a ban on a file or on its folder", () => {
     for (const plan of [LOOKED_UP, EVERY.replace("drafts", "notes")]) {
       const r = await ran(plan, MAY_LIST, bans[1]!);
       assert.deepEqual([r.exit, read(r.had)], [3, []], plan);
-      assert.match(r.lines.join("\n"), /forbidden: zezuyon /);
+      assert.match(r.lines.join("\n"), ab(/forbidden: zezuyon /, "zezuyon"));
     }
   });
 });

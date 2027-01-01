@@ -6,6 +6,7 @@ import type { Turn } from "../../interpret/log.js";
 import { warmSolver } from "../../interpret/solve-warm.js";
 import { loadDefaultTables } from "../../parse/default-tables.js";
 import { askState, type StateAnswer } from "./readback.js";
+import { ab } from "../../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -16,12 +17,12 @@ const tables = loadDefaultTables();
 const turns = (...lines: [string, string][]): Turn[] => lines.map(([speaker, text], at) => ({ speaker, at, text }));
 
 const policy = turns(
-  ["policy", "zazozon d<src/a.ts> varuyol hwuval."],
-  ["policy", "zalazun d<src/a.ts> varuyol hwuvul."],
-  ["policy", "zazozon d<src/b.ts> varuyol hwuval."],
-  ["ahelan", "yazozon zawan d<src/b.ts> varuyol hwuvum."],
-  ["policy", "zazozon d<ls> vebuyoluyugol hwuval."],
-  ["policy", "zalazun d<ls> vebuyoluyugol hwuval."],
+  ["policy", ab("zazozon d<src/a.ts> varuyol hwuval.")],
+  ["policy", ab("zalazun d<src/a.ts> varuyol hwuvul.")],
+  ["policy", ab("zazozon d<src/b.ts> varuyol hwuval.")],
+  [ab("ahelan"), ab("yazozon zawan d<src/b.ts> varuyol hwuvum.")],
+  ["policy", ab("zazozon d<ls> vebuyoluyugol hwuval.")],
+  ["policy", ab("zalazun d<ls> vebuyoluyugol hwuval.")],
 );
 
 /** The answer's kind, its yes / no answer or fill answers, and its reply's Ageben. */
@@ -34,45 +35,45 @@ const asked = async (question: string) => brief(await askState(policy, question,
 
 describe("askState: a yes / no question is a permission check", () => {
   it("yes on a grant, no on a ban, cannot say on silence", async () => {
-    assert.deepEqual(await asked("yel zazozon varuyol d<src/a.ts> hwuval."), { kind: "yesNo", answer: "yes", reply: "yaol." });
-    assert.deepEqual(await asked("yel zalazun varuyol d<src/a.ts> hwuval."), { kind: "yesNo", answer: "no", reply: "yuol." });
-    assert.equal((await asked("yel zalazun varuyol d<src/a.ts> hwuvul.")).answer, "yes");
-    assert.equal((await asked("yel zazozon varuyol d<src/c.ts> hwuval.")).answer, "cannotSay");
+    assert.deepEqual(await asked(ab("yel zazozon varuyol d<src/a.ts> hwuval.")), { kind: "yesNo", answer: "yes", reply: ab("yaol.") });
+    assert.deepEqual(await asked(ab("yel zalazun varuyol d<src/a.ts> hwuval.")), { kind: "yesNo", answer: "no", reply: ab("yuol.") });
+    assert.equal((await asked(ab("yel zalazun varuyol d<src/a.ts> hwuvul."))).answer, "yes");
+    assert.equal((await asked(ab("yel zazozon varuyol d<src/c.ts> hwuval."))).answer, "cannotSay");
   });
   it("the check's precedence decides: a person's ban beats the policy's grant", async () => {
-    assert.equal((await asked("yel zazozon varuyol d<src/b.ts> hwuval.")).answer, "no");
+    assert.equal((await asked(ab("yel zazozon varuyol d<src/b.ts> hwuval."))).answer, "no");
   });
 });
 
 describe("askState: a fill question lists the acts that stand as asked", () => {
   it("who may run ls", async () => {
-    assert.deepEqual(await asked("yel zar vebuyoluyugol d<ls> hwuval."), { kind: "fill", answers: ["azozon ls", "alazun ls"], reply: "zazozon zalazun zal" });
+    assert.deepEqual(await asked(ab("yel zar vebuyoluyugol d<ls> hwuval.")), { kind: "fill", answers: [ab("azozon ls", "azozon"), ab("alazun ls", "alazun")], reply: ab("zazozon zalazun zal") });
     // The question, and a rule, may name the command.
-    assert.deepEqual((await asked("yel zar vebuyoluyugol d@<ls> hwuval.")).answers, ["azozon ls", "alazun ls"]);
+    assert.deepEqual((await asked(ab("yel zar vebuyoluyugol d@<ls> hwuval."))).answers, [ab("azozon ls", "azozon"), ab("alazun ls", "alazun")]);
   });
-  it("what may Azozon write: the banned file drops out", async () => {
-    assert.deepEqual(await asked("yel zazozon varuyol dar hwuval."), { kind: "fill", answers: ["azozon src/a.ts"], reply: "d<src/a.ts>" });
+  it(ab("what may Azozon write: the banned file drops out", "Azozon"), async () => {
+    assert.deepEqual(await asked(ab("yel zazozon varuyol dar hwuval.")), { kind: "fill", answers: [ab("azozon src/a.ts", "azozon")], reply: "d<src/a.ts>" });
   });
   it("nobody fills it: cannot say", async () => {
-    assert.equal((await asked("yel zar vobohal d<ls> hwuval.")).kind, "fill");
-    assert.deepEqual((await asked("yel zar vobohal d<ls> hwuval.")).answers, []);
+    assert.equal((await asked(ab("yel zar vobohal d<ls> hwuval."))).kind, "fill");
+    assert.deepEqual((await asked(ab("yel zar vobohal d<ls> hwuval."))).answers, []);
   });
 });
 
 describe("askState: a why question gives the records and the test", () => {
   it("the records that decided, by reading id, and the test that set the others aside", async () => {
-    const a = await askState(policy, "yel thahum blar zazozon varuyol d<src/b.ts> hwuval.", { tables });
+    const a = await askState(policy, ab("yel thahum blar zazozon varuyol d<src/b.ts> hwuval."), { tables });
     assert.equal(a.kind, "why");
     if (a.kind !== "why") return;
-    assert.deepEqual([a.result.verdict, a.result.test, a.result.records.map((r) => [r.speaker, r.text])], ["deny", "ban", [["ahelan", "yazozon zawan d<src/b.ts> varuyol hwuvum."]]]);
+    assert.deepEqual([a.result.verdict, a.result.test, a.result.records.map((r) => [r.speaker, r.text])], ["deny", "ban", [[ab("ahelan"), ab("yazozon zawan d<src/b.ts> varuyol hwuvum.")]]]);
     assert.deepEqual([a.reply.shape, a.reply.because], ["why", a.result.records.map((r) => r.reading)]);
   });
 });
 
 describe("askState: what it cannot ask", () => {
   it("a statement, a question with no say word, and a verb that is no action class", async () => {
-    assert.equal((await asked("zazozon varuyol d<src/a.ts> hwuval.")).kind, "unasked");
-    assert.equal((await asked("yel zazozon varuyol d<src/a.ts>.")).kind, "unasked");
-    assert.equal((await asked("yel zazozon vowurol hwuval.")).kind, "unasked");
+    assert.equal((await asked(ab("zazozon varuyol d<src/a.ts> hwuval."))).kind, "unasked");
+    assert.equal((await asked(ab("yel zazozon varuyol d<src/a.ts>."))).kind, "unasked");
+    assert.equal((await asked(ab("yel zazozon vowurol hwuval."))).kind, "unasked");
   });
 });

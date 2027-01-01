@@ -30,6 +30,7 @@ import {
   type SlotRow,
   SLOTS,
 } from "./discourse-slots.js";
+import { ab } from "../ageben-marks.js";
 
 const CARRY = "evidentiality.md#carry-forward";
 const NOTIONAL = "notional.md#notional-as-if-framing";
@@ -91,7 +92,7 @@ const WRITTEN: readonly SlotRow[] = [
     id: "resume",
     what: "the latest word with each stem (a sense-pinned resume, the latest of that sense)",
     setBy: "a word with the stem, its own kind first, then any",
-    readBy: { what: "a whole-stem resume on `-r` (`zazozor`, `zodozer`)", links: ["anaphor anaphor:content"] },
+    readBy: { what: ab("a whole-stem resume on `-r` (`zazozor`, `zodozer`)", "-r"), links: ["anaphor anaphor:content"] },
     endedBy: { newValue: ends(RESUME_STEM), statementWord: keeps(RESUME_STEM), byTheWay: keeps(RESUME_STEM), next: keeps(RESUME_STEM), goodbye: ends(RESUME_STEM) },
     kept: { verdict: "shared", anchor: RESUME_STEM },
     quote: { verdict: "blocks", anchor: RESUME_STEM },
@@ -102,7 +103,7 @@ const WRITTEN: readonly SlotRow[] = [
     id: "rolePointer",
     what: "who filled each part (doer, the one it happens to, the one told) in the latest sentence with someone in it",
     setBy: "a sentence with someone in that part",
-    readBy: { what: "a role pointer (`zwuzer`, `zwudar`, `zwuzur`)", links: ["anaphor anaphor:pointer"] },
+    readBy: { what: ab("a role pointer (`zwuzer`, `zwudar`, `zwuzur`)"), links: ["anaphor anaphor:pointer"] },
     endedBy: { newValue: ends(POINTERS), statementWord: keeps(POINTERS), byTheWay: keeps(POINTERS), next: keeps(POINTERS), goodbye: ends(POINTERS) },
     kept: { verdict: "shared", anchor: POINTERS },
     quote: { verdict: "blocks", anchor: POINTERS },
@@ -112,8 +113,8 @@ const WRITTEN: readonly SlotRow[] = [
   {
     id: "tag",
     what: "the one each tag letter was given to",
-    setBy: "a tag on `-l` or `-n` that assigns it (`zodozel zwal`, `zwal`, `zeyel zwan`)",
-    readBy: { what: "a tag recall on `-r`, `-m` or `-n` (`zwar`); the same link reads a bound tag, which lasts only its sentence", links: ["anaphor anaphor:tag"] },
+    setBy: ab("a tag on `-l` or `-n` that assigns it (`zodozel zwal`, `zwal`, `zeyel zwan`)", "-l", "-n"),
+    readBy: { what: ab("a tag recall on `-r`, `-m` or `-n` (`zwar`); the same link reads a bound tag, which lasts only its sentence", "-r", "-m", "-n"), links: ["anaphor anaphor:tag"] },
     endedBy: { newValue: ends(TAG), statementWord: keeps(TAG), byTheWay: keeps(TAG), next: keeps(TAG), goodbye: ends(TAG) },
     kept: { verdict: "shared", anchor: TAG },
     quote: { verdict: "blocks", anchor: TAG },
@@ -124,7 +125,7 @@ const WRITTEN: readonly SlotRow[] = [
     id: "standInBack",
     what: "the latest content per act vowel",
     setBy: "a sentence, by its act vowel (none states), or a dependent a stand-in of that vowel fills",
-    readBy: { what: "a stand-in on `-rth`", links: ["standInBack lexReading:standInBack"] },
+    readBy: { what: ab("a stand-in on `-rth`", "-rth"), links: ["standInBack lexReading:standInBack"] },
     endedBy: { newValue: ends(BACK), statementWord: keeps(BACK), byTheWay: keeps(BACK), next: keeps(BACK), goodbye: goodbyeEndsAfter(BACK) },
     kept: { verdict: "shared", anchor: BACK },
     quote: { verdict: "blocks", anchor: BACK },
@@ -133,9 +134,9 @@ const WRITTEN: readonly SlotRow[] = [
   },
   {
     id: "hookResume",
-    what: "the latest landmark, whatever named it (a stacked `-r` hook looks first for the latest an extra-noun hook with its vowels named; a hooked join on `/h/` takes the latest time landmark)",
+    what: ab("the latest landmark, whatever named it (a stacked `-r` hook looks first for the latest an extra-noun hook with its vowels named; a hooked join on `/h/` takes the latest time landmark)", "-r"),
     setBy: "an extra-noun hook with a landmark, a word that hosts a `bl-` word, or a hooked join with its landmark",
-    readBy: { what: "an extra-noun hook on `-r` (`er`, `aor`), and a hooked join with `r` (`zerxual`, `hurxal`)", links: ["hookResume hookJob:resume", "anaphor anaphor:landmark"] },
+    readBy: { what: ab("an extra-noun hook on `-r` (`er`, `aor`), and a hooked join with `r` (`zerxual`, `hurxal`)", "-r"), links: ["hookResume hookJob:resume", "anaphor anaphor:landmark"] },
     endedBy: { newValue: ends(RESUME), statementWord: keeps(RESUME), byTheWay: keeps(RESUME), next: keeps(RESUME), goodbye: goodbyeEndsAfter(RESUME) },
     kept: { verdict: "shared", anchor: RESUME },
     quote: { verdict: "blocks", anchor: RESUME },
@@ -145,8 +146,8 @@ const WRITTEN: readonly SlotRow[] = [
   {
     id: "asOfResume",
     what: "the latest as-of pair of each letter (`/h/`, `/ɡ/`, `/w/`, `/th/`), ledger or bookmark, with its `/b/` snapshot",
-    setBy: "an as-of word on `-m` and its snapshot (`henam bl_#22,7`, `hunom …`)",
-    readBy: { what: "an as-of word on `-r` of the same letter (`henar`, `hunor`)", links: ["anaphor anaphor:asOf"] },
+    setBy: ab("an as-of word on `-m` and its snapshot (`henam bl_#22,7`, `hunom …`)", "-m"),
+    readBy: { what: ab("an as-of word on `-r` of the same letter (`henar`, `hunor`)", "-r"), links: ["anaphor anaphor:asOf"] },
     endedBy: { newValue: ends(AS_OF), statementWord: keeps(AS_OF), byTheWay: keeps(AS_OF), next: keeps(AS_OF), goodbye: goodbyeEndsAfter(AS_OF) },
     kept: { verdict: "shared", anchor: AS_OF },
     quote: { verdict: "blocks", anchor: AS_OF },
@@ -198,8 +199,8 @@ const WRITTEN: readonly SlotRow[] = [
   {
     id: "listener",
     what: "who *you* is: the one the speaker last called; with no call and two people talking, the other one",
-    setBy: "a call (`/y/` + a name or title in `-n`)",
-    readBy: { what: "singular `awa` (*you*, `zawan`) in any role", links: ["listener slot:listener"] },
+    setBy: ab("a call (`/y/` + a name or title in `-n`)", "-n"),
+    readBy: { what: ab("singular `awa` (*you*, `zawan`) in any role"), links: ["listener slot:listener"] },
     endedBy: {
       newValue: ends(VOCATIVE),
       statementWord: keeps(VOCATIVE),
@@ -215,8 +216,8 @@ const WRITTEN: readonly SlotRow[] = [
   {
     id: "addressees",
     what: "who *you all* is: everyone the speaker's calls named; with no call, everyone else in the conversation",
-    setBy: "a call (`/y/` + a name or title in `-n`), which adds the people it names; a new call never ends the value",
-    readBy: { what: "plural `awanx` (*you all*, `zawanx`) in any role", links: ["addressees slot:addressees"] },
+    setBy: ab("a call (`/y/` + a name or title in `-n`), which adds the people it names; a new call never ends the value", "-n"),
+    readBy: { what: ab("plural `awanx` (*you all*, `zawanx`) in any role"), links: ["addressees slot:addressees"] },
     endedBy: {
       newValue: keeps(SEVERAL),
       statementWord: keeps(SEVERAL),

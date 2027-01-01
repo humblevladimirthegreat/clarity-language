@@ -8,16 +8,17 @@ import { project } from "../src/realize/meaning.js";
 import { readTurn } from "../src/round-trip/corpus.js";
 import { runEngines } from "./engine-diff.js";
 import { sentenceKey } from "./lib/engine-diff-record.js";
+import { ab } from "../src/ageben-marks.js";
 
 describe("engine-diff run", { concurrency: false }, () => {
   it("records accept with the gloss, reject with the rejection id, and the reading", async () => {
-    const ok = "zazozon vehohel el bledohel.";
-    const bad = "zazozon vehohel el bledohel?";
+    const ok = ab("zazozon vehohel el bledohel.");
+    const bad = ab("zazozon vehohel el bledohel?");
     const run = await runEngines(["parse", "read"], [ok, bad]);
     assert.deepEqual(
       run.records.parse,
       new Map([
-        [sentenceKey(ok), "accept z-Azozon | v-sit | [at | bl-table]"],
+        [sentenceKey(ok), ab("accept z-Azozon | v-sit | [at | bl-table]", "Azozon")],
         [sentenceKey(bad), "reject sentenceEndMark"],
       ]),
     );
@@ -27,13 +28,13 @@ describe("engine-diff run", { concurrency: false }, () => {
   });
 
   it("records a round-trip text's realized spelling and gloss", async () => {
-    const text = "zazozon vehohel el bledohel.";
+    const text = ab("zazozon vehohel el bledohel.");
     const tables = loadDefaultTables();
     const meanings = project(readTurn(text, tables), tables);
     // Both at once: the two child processes of the run with 2 jobs build their engines while this one realizes.
     const runs = await Promise.all([2, 1].map((jobs) => runEngines(["realize"], [], jobs, () => [{ ageben: text, meanings }])));
     for (const run of runs) {
-      assert.deepEqual(run.records.realize, new Map([[sentenceKey(text), `realized ${text} = z-Azozon | v-sit | [at | bl-table]`]]));
+      assert.deepEqual(run.records.realize, new Map([[sentenceKey(text), ab(`realized ${text} = z-Azozon | v-sit | [at | bl-table]`, "Azozon")]]));
       assert.equal(run.texts.get(sentenceKey(text)), text);
     }
   });

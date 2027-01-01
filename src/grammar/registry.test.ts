@@ -5,6 +5,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { checkGrammarFiles } from "./check.js";
 import { CONSTRUCTIONS, constructionRegistry, constructionRegistryOf, registryOf } from "./registry.js";
 import type { ConstructionRow, GrammarFile, WordRule } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -76,12 +77,12 @@ describe("registry fields", () => {
   it("an overlay row's reader goes on its overlay entry, which takes its anchor and summary from the inventory row", () => {
     const files = [file([row({ id: "overlay.soThat.stance", reader: "the speaker's aim" })])];
     assert.equal(registryOf(files).constructions.size, 0);
-    const overlays = [{ job: "soThat", senseForm: "ovam", role: "stance", anchor: "dependents.md#hinges", kind: "clause_hinge", gloss: "so-that" }];
+    const overlays = [{ job: "soThat", senseForm: ab("ovam"), role: "stance", anchor: "dependents.md#hinges", kind: "clause_hinge", gloss: "so-that" }];
     assert.deepEqual(constructionRegistryOf(files, overlays).get("overlay.soThat.stance"), { anchor: "dependents.md#hinges", summary: "clause_hinge overlay so-that", reader: "the speaker's aim" });
   });
 
   it("the registry of the grammar files holds the rows' entries and one per overlay", () => {
-    const registry = constructionRegistry([{ job: "soThat", senseForm: "ovam", role: "adjective", anchor: "more-hinges.md#time-hinge-on-noun", kind: "clause_hinge", gloss: "so-that" }]);
+    const registry = constructionRegistry([{ job: "soThat", senseForm: ab("ovam"), role: "adjective", anchor: "more-hinges.md#time-hinge-on-noun", kind: "clause_hinge", gloss: "so-that" }]);
     assert.equal(registry.size, CONSTRUCTIONS.size + 1);
   });
 });
@@ -134,7 +135,7 @@ describe("registry field check", () => {
 
   it("fails a memberEntries key that is no member of the row's set, or on a row with no set", () => {
     assert.deepEqual(findings(file([setRow({ memberEntries: { yam: { summary: "x" } } })])), ["fixture.turn [registry] memberEntries yam is no member of the row's set closed.turn"]);
-    assert.deepEqual(findings(file([row({ memberEntries: { yal: { summary: "x" } } })])), ["fixture.row [registry] memberEntries yal is no member of the row's set (it has no eachMember set)"]);
+    assert.deepEqual(findings(file([row({ memberEntries: { [ab("yal")]: { summary: "x" } } })])), [ab("fixture.row [registry] memberEntries yal is no member of the row's set (it has no eachMember set)", "yal")]);
   });
 
   it("fails a taughtAt or a messageAt that names no section", () => {

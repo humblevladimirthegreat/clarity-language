@@ -19,6 +19,7 @@ import type { VowelJob } from "../forms/vowel-parts.js";
 import { Projector, project, type MeaningLink, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { type CorpusEntry, corpus } from "../round-trip/corpus.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
+import { ab } from "../ageben-marks.js";
 
 // test-shard-group: doc-example-index
 
@@ -102,8 +103,8 @@ function firstTerm(pick: (term: Term) => boolean): { entry: CorpusEntry; term: T
 function logLink(kind: LinkKind): { entry: CorpusEntry; link: Link } | undefined {
   if (kind !== "supposition") return undefined;
   const tables = loadDefaultTables();
-  const question = "yel zazozon theyum vowurol.";
-  const readings = readQuestion(buildLog([{ speaker: "A", at: 0, text: "zazozon theyum vowurol." }], tables), question, tables);
+  const question = ab("yel zazozon theyum vowurol.");
+  const readings = readQuestion(buildLog([{ speaker: "A", at: 0, text: ab("zazozon theyum vowurol.") }], tables), question, tables);
   const link = readings[0]?.links.find((candidate) => candidate.kind === kind);
   return link && { entry: { ageben: question, source: "log", readings, meanings: project(readings, tables) }, link };
 }
@@ -246,7 +247,7 @@ describe("meaning view", () => {
           const frame = term && "frames" in term ? term.frames?.[pair.frame] : undefined;
           assert.equal(frame?.family, "polarity", `${entry.source} ${entry.ageben}: termOrder ${pair.term}#${pair.frame}`);
           assert.ok(view.frames[pair.over], `${entry.source} ${entry.ageben}: termOrder over ${pair.over}`);
-          if (entry.ageben === "zazozon hwuvam vowurol vul." && view.frames[pair.over]!.key === "wordFamily:say" && pair.term === "verb") say++;
+          if (entry.ageben === ab("zazozon hwuvam vowurol vul.") && view.frames[pair.over]!.key === "wordFamily:say" && pair.term === "verb") say++;
         }
         for (const [a, b] of view.unordered) {
           const at = (index: number): number => reading.frames[index]!.words[0]?.at ?? Infinity;

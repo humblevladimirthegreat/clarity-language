@@ -13,6 +13,7 @@ import { firstSwap, rowDrivenSets } from "./fixture-design.js";
 import { searchedSets } from "./form-space.js";
 import { memberKeys, memberRate, treeRates } from "./frequency.js";
 import { movedSets } from "./oracle.js";
+import { ab } from "../../../src/ageben-marks.js";
 
 const base = treeDesign();
 const cost = designCost(base);
@@ -54,7 +55,7 @@ describe("design-search cost", () => {
     const hinge = ["causation", "dependents", "relations"].map((n) => cost.families.find((f) => f.name === n)!.parts.departures);
     assert.deepEqual(hinge, [6, 6, 6]);
     assert.ok(cost.whole.parts.departures < cost.families.reduce((n, f) => n + f.parts.departures, 0));
-    const swap = applyCandidate(base, { name: "swap", trade: { "overlay.phasal": { already: "aver", alreadyForNow: "avem" } } });
+    const swap = applyCandidate(base, { name: "swap", trade: { "overlay.phasal": { already: ab("aver"), alreadyForNow: ab("avem") } } });
     const after = designCost(swap, treeRates(), base);
     assert.equal(after.families.find((f) => f.name === "residue")!.parts.departures, 4);
     assert.equal(after.whole.terms.exceptions, cost.whole.terms.exceptions + 2);
@@ -116,16 +117,16 @@ describe("design-search cost", () => {
   });
 
   it("measures a spelling", () => {
-    assert.equal(syllables("zazozon"), 3);
-    assert.equal(syllables("glonumul"), 3);
+    assert.equal(syllables(ab("zazozon")), 3);
+    assert.equal(syllables(ab("glonumul")), 3);
     assert.equal(syllables("xl"), 1);
-    assert.ok(oneApart("al", "ol"));
-    assert.ok(oneApart("al", "ael"));
+    assert.ok(oneApart(ab("al"), ab("ol")));
+    assert.ok(oneApart(ab("al"), ab("ael")));
     assert.ok(oneApart("tha", "a"));
     assert.ok(!oneApart("tha", "zua"));
-    assert.ok(!oneApart("al", "al"));
-    assert.ok(!oneApart("al", "um"));
-    assert.equal(clusters("glonumul"), 1);
+    assert.ok(!oneApart(ab("al"), ab("al")));
+    assert.ok(!oneApart(ab("al"), ab("um")));
+    assert.equal(clusters(ab("glonumul")), 1);
     assert.equal(clusters("thala"), 0);
   });
 });

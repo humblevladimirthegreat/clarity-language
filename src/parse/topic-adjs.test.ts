@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "./default-tables.js";
 import { parse } from "./index.js";
 import { isParseRejection } from "./try-parse.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -19,21 +20,21 @@ function shape(text: string): string {
 describe("the adjectives on a topic word", () => {
   it("are the word's, and the clause is what is left", () => {
     for (const [text, expected] of [
-      ["xodozel gadamul zalen vezuvel.", "gadamul | np vp"],
-      ["xodozel welazem gadamul gonumul zalen vezuvel.", "gadamul gonumul | np vp"],
-      ["xodozel gadamul gonumul gal zalen vezuvel.", "gadamul gonumul joined | np vp"],
-      ["xodozel gewem blazozon zalen vezuvel.", "gewem | np vp"],
-      ["xodozel gradol dalazun vayebel.", "gradol | np vp"],
-      ["xodozel gadamul zalen vezuvel xam zalen veruvol.", "gadamul | np vp"],
-      ["zodozel vowurol. xodozer gadamul zalen vezuvel.", "gadamul | np vp"],
+      [ab("xodozel gadamul zalen vezuvel."), ab("gadamul | np vp", "gadamul")],
+      [ab("xodozel welazem gadamul gonumul zalen vezuvel."), ab("gadamul gonumul | np vp", "gadamul gonumul")],
+      [ab("xodozel gadamul gonumul gal zalen vezuvel."), ab("gadamul gonumul joined | np vp", "gadamul gonumul")],
+      [ab("xodozel gewem blazozon zalen vezuvel."), ab("gewem | np vp", "gewem")],
+      [ab("xodozel gradol dalazun vayebel."), ab("gradol | np vp", "gradol")],
+      [ab("xodozel gadamul zalen vezuvel xam zalen veruvol."), ab("gadamul | np vp", "gadamul")],
+      [ab("zodozel vowurol. xodozer gadamul zalen vezuvel."), ab("gadamul | np vp", "gadamul")],
       // What is left may have no verb, where it says something by itself.
-      ["xodozel gadamul zalen gelazem.", "gadamul | np predicate"],
-      ["xodozel gadamul zalen el blohahal.", "gadamul | np hook np"],
+      [ab("xodozel gadamul zalen gelazem."), ab("gadamul | np predicate", "gadamul")],
+      [ab("xodozel gadamul zalen el blohahal."), ab("gadamul | np hook np", "gadamul")],
     ] as const) assert.equal(shape(text), expected, text);
   });
 
   it("leave a hook after them the clause's first, which describes the topic word as with none", () => {
-    for (const text of ["xodozel om blazozon zalen vezuvel.", "xodozel gadamul om blazozon zalen vezuvel."]) {
+    for (const text of [ab("xodozel om blazozon zalen vezuvel."), ab("xodozel gadamul om blazozon zalen vezuvel.")]) {
       const hook = parse(text, tables).utterances[0]!.bodies[0]!.clause.units[0]!;
       assert.ok(hook.kind === "hook");
       assert.deepEqual([hook.job, hook.onLeft], ["genitive", true], text);
@@ -42,13 +43,13 @@ describe("the adjectives on a topic word", () => {
 
   it("are the sentence's own word where it says nothing without them", () => {
     for (const [text, expected] of [
-      ["xazozon gonumul zodozel.", " | predicate np"],
-      ["zazozon gamahum. xalazun gamahum.", " | predicate"],
+      [ab("xazozon gonumul zodozel."), " | predicate np"],
+      [ab("zazozon gamahum. xalazun gamahum."), " | predicate"],
     ] as const) assert.equal(shape(text), expected, text);
   });
 
-  it("are refused after a sentence linker, one resumed on -r too, which is no noun", () => {
-    for (const text of ["zazozon vowurol. xahom gonumul zalazun vowurol.", "zazozon vowurol. xahom zalazun vowurol. xahor gonumul zalazun vowurol."]) {
+  it(ab("are refused after a sentence linker, one resumed on -r too, which is no noun", "-r"), () => {
+    for (const text of [ab("zazozon vowurol. xahom gonumul zalazun vowurol."), ab("zazozon vowurol. xahom zalazun vowurol. xahor gonumul zalazun vowurol.")]) {
       assert.throws(() => parse(text, tables), (error) => isParseRejection(error) && (error as { rejection?: string }).rejection === "predicateBeforeNoun", text);
     }
   });

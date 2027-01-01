@@ -17,6 +17,7 @@ import { lineFindings, truthFindings } from "./row-check.js";
 import { FIRST_SEATS, fillPattern, questionSeats, type FiledRule, ruleProblems } from "./rules.js";
 import type { Truth, TruthRule } from "./truth.js";
 import { rightAnswer } from "./world.js";
+import { ab } from "../ageben-marks.js";
 
 before(warmSolver);
 
@@ -28,7 +29,7 @@ const BP: Truth = { does: "P", who: "B" };
 const PLAIN = filed("{A} {P}.", AP);
 
 test("the truth type refuses a member no world has", () => {
-  const good: TruthRule = { cite, says: "{A} zual {P}.", truth: { every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } } };
+  const good: TruthRule = { cite, says: ab("{A} zual {P}."), truth: { every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } } };
   const bad: Truth[] = [
     // @ts-expect-error a world has no third named person
     { does: "P", who: "C" },
@@ -51,12 +52,12 @@ test("the truth type refuses a member no world has", () => {
 test("the row check refuses a gap or a variable one side lacks, a pattern that does not parse, an empty truth and a part of a sentence", () => {
   const markdown = `# Clause\n\n### Who acts\n<a id="who-acts-and-the-action"></a>\n\nFirst. ${cite.quote}\n`;
   const findings = (...rules: FiledRule[]) => truthFindings(rules, parserOutcome(tables), () => markdown).map((line) => line.replace(/^x\.ts x /, ""));
-  assert.deepEqual(findings(filed("{A} {P}.", AP), filed("{A} {P}. el {B} {P}.", { all: [BP, { open: AP }] })), []);
-  assert.deepEqual(findings(filed("{A} {B} zal {P}.", AP)), ["`{A} {B} zal {P}.`: the truth says nothing of {B}"]);
+  assert.deepEqual(findings(filed("{A} {P}.", AP), filed(ab("{A} {P}. el {B} {P}."), { all: [BP, { open: AP }] })), []);
+  assert.deepEqual(findings(filed(ab("{A} {B} zal {P}."), AP)), [ab("`{A} {B} zal {P}.`: the truth says nothing of {B}")]);
   assert.deepEqual(findings(filed("{A} {P}.", { all: [AP, BP] })), ["`{A} {P}.`: the truth names B, a gap the pattern lacks"]);
   assert.match(findings(filed("{C} {P}.", { does: "P", who: "X" }))[0]!, /\{C\} is no gap/);
-  assert.match(findings(filed("zual {P}.", { does: "P", who: "X" }))[0]!, /names X outside/);
-  assert.match(findings(filed("{A} {P} zal zal.", AP))[0]!, /`zazozon vowurol zal zal\.` does not parse/);
+  assert.match(findings(filed(ab("zual {P}."), { does: "P", who: "X" }))[0]!, /names X outside/);
+  assert.match(findings(filed(ab("{A} {P} zal zal."), AP))[0]!, ab(/`zazozon vowurol zal zal\.` does not parse/));
   assert.match(findings(filed("{A} {P}.", { some: [AP, { not: AP }] }))[0]!, /holds in every world/);
   assert.match(findings({ ...filed("{A} {P}.", AP), rule: { cite: { ...cite, quote: "A period ends the statement" }, says: "{A} {P}.", truth: AP } })[0]!, /whole sentences/);
   assert.match(findings(filed("{A} {P}.", AP), filed("{A} {P}.", AP))[0]!, /a rule for the same pattern/);
@@ -91,7 +92,7 @@ test("the worlds hold what whoever asks takes for granted, unless the statement 
   const rule = { cite: { anchor: "clause.md#clause" as const, quote: "" }, says: "{K:z} {P}.", truth: someK };
   const problems = (truth: Truth, says = rule.says) => ruleProblems({ ...rule, says, granted: { cite: rule.cite, truth } }, () => undefined);
   assert.deepEqual([problems(granted), problems(BP), problems({ all: [] })], [[], ["what it takes for granted names B, a gap the pattern lacks"], ["what it takes for granted holds in every world"]]);
-  assert.deepEqual(problems(granted, "yal {K:z} {P}."), ["no question is asked of this pattern, so `granted` says nothing"]);
+  assert.deepEqual(problems(granted, ab("yal {K:z} {P}.")), ["no question is asked of this pattern, so `granted` says nothing"]);
 });
 
 test("the right answer counts the ways things may be, an earlier time, amounts, numbers and named facts", () => {
@@ -122,7 +123,7 @@ test("the right answer counts the ways things may be, an earlier time, amounts, 
 });
 
 test("a gap may give its word another role and ending", () => {
-  assert.equal(fillPattern("{K:z} {P}. {K:z:r} {Q} bl{A:}. gugalax{K:}.", FIRST_SEATS), "zebayol vowurol. zebayor vozuyel blazozon. gugalaxebayol.");
+  assert.equal(fillPattern("{K:z} {P}. {K:z:r} {Q} bl{A:}. gugalax{K:}.", FIRST_SEATS), ab("zebayol vowurol. zebayor vozuyel blazozon. gugalaxebayol."));
 });
 
 test("each line a row's solve gives has a rule or a reason, and a row says which line where it gives several", () => {
@@ -143,20 +144,20 @@ test("each line a row's solve gives has a rule or a reason, and a row says which
 
 test("a question asks of the members the statement names, and of one of each it does not", () => {
   const asked = (question: string, statement: string) => questionSeats(question, statement).map((seats) => fillPattern(question, seats));
-  assert.deepEqual(asked("{A} {P}.", "{A} {P}."), ["zazozon vowurol.", "zazozon vozuyel.", "zalazun vowurol.", "zalazun vozuyel."]);
-  assert.deepEqual(asked("{A} {B} zal {P}.", "{A} {K}."), ["zazozon zalazun zal vowurol.", "zalazun zazozon zal vowurol.", "zalazun zahelan zal vowurol."]);
-  assert.deepEqual(asked("zual {K} {P}.", "zual {P}."), ["zual gebayol vowurol.", "zual gebayol vozuyel."]);
+  assert.deepEqual(asked("{A} {P}.", "{A} {P}."), [ab("zazozon vowurol."), ab("zazozon vozuyel."), ab("zalazun vowurol."), ab("zalazun vozuyel.")]);
+  assert.deepEqual(asked(ab("{A} {B} zal {P}."), "{A} {K}."), [ab("zazozon zalazun zal vowurol."), ab("zalazun zazozon zal vowurol."), ab("zalazun zahelan zal vowurol.")]);
+  assert.deepEqual(asked(ab("zual {K} {P}."), ab("zual {P}.")), [ab("zual gebayol vowurol."), ab("zual gebayol vozuyel.")]);
   // A text of two sentences is said, never asked.
-  assert.deepEqual(casesOf(PLAIN, [filed("{A} {P}. el {B} {P}.", BP)]), []);
+  assert.deepEqual(casesOf(PLAIN, [filed(ab("{A} {P}. el {B} {P}."), BP)]), []);
 });
 
 test("a question asks what its rule says it asks, where that is not all the sentence claims", () => {
   const surprise: Truth = { fact: "unexpected", claim: AP };
-  const rule = (asks?: Truth): FiledRule => ({ ...PLAIN, rule: { cite, says: "{A} {P} themem.", truth: { all: [AP, surprise] }, ...(asks ? { asks: { cite, truth: asks } } : {}) } });
+  const rule = (asks?: Truth): FiledRule => ({ ...PLAIN, rule: { cite, says: ab("{A} {P} themem."), truth: { all: [AP, surprise] }, ...(asks ? { asks: { cite, truth: asks } } : {}) } });
   assert.deepEqual([rule(), rule(AP)].map((question) => casesOf(PLAIN, [question])[0]!.right.verdict), ["unknown", "yes"]);
   const problems = (asks: Truth) => ruleProblems(rule(asks).rule, () => undefined);
   assert.deepEqual([problems(AP), problems(BP), problems({ all: [] })], [[], ["what it asks names B, a gap the pattern lacks"], ["what it asks holds in every world"]]);
-  assert.deepEqual(ruleProblems({ ...rule(AP).rule, says: "yal {A} {P}." }, () => undefined), ["no question is asked of this pattern, so `asks` says nothing"]);
+  assert.deepEqual(ruleProblems({ ...rule(AP).rule, says: ab("yal {A} {P}.") }, () => undefined), ["no question is asked of this pattern, so `asks` says nothing"]);
 });
 
 test("no answer is a gap when a part is reported left out, and a difference when none is", () => {
@@ -169,14 +170,14 @@ test("no answer is a gap when a part is reported left out, and a difference when
 
 test("the solver agrees with a true rule, and a rule wrong on purpose is printed", async () => {
   const ask = askSolver(tables);
-  assert.deepEqual(await checkCases(casesOf(filed("{A} {P} vul.", { not: AP }), [PLAIN]), ask), { asked: 4, differences: [], gaps: [] });
-  const wrong = await checkCases(casesOf(filed("{A} {P} vul.", AP), [PLAIN]), ask);
+  assert.deepEqual(await checkCases(casesOf(filed(ab("{A} {P} vul."), { not: AP }), [PLAIN]), ask), { asked: 4, differences: [], gaps: [] });
+  const wrong = await checkCases(casesOf(filed(ab("{A} {P} vul."), AP), [PLAIN]), ask);
   assert.deepEqual(wrong.differences.map(foundText), [
     [
-      "zazozon vowurol vul. ? zazozon vowurol.",
+      ab("zazozon vowurol vul. ? zazozon vowurol."),
       "  the solver: no; the count: yes",
-      "  a world of the statement: zazozon vowurol",
-      "  rules: `{A} {P} vul.` (x), `{A} {P}.` (x)",
+      ab("  a world of the statement: zazozon vowurol", "zazozon vowurol"),
+      ab("  rules: `{A} {P} vul.` (x), `{A} {P}.` (x)"),
     ].join("\n"),
   ]);
   assert.deepEqual(wrong.gaps, []);
@@ -184,9 +185,9 @@ test("the solver agrees with a true rule, and a rule wrong on purpose is printed
 
 test("the speaker is none of the people a pattern names, and a compound's kind is stated", async () => {
   const ask = askSolver(tables);
-  assert.equal((await ask("zazozon zal vowurol.", "zuwen vowurol.")).verdict, "no");
-  assert.equal((await ask("zazozon vowurol.", "zuwen vowurol.")).verdict, "unknown");
-  assert.equal((await ask("zazozon gragexebayol.", "zazozon gebayol.")).verdict, "yes");
+  assert.equal((await ask(ab("zazozon zal vowurol."), ab("zuwen vowurol."))).verdict, "no");
+  assert.equal((await ask(ab("zazozon vowurol."), ab("zuwen vowurol."))).verdict, "unknown");
+  assert.equal((await ask(ab("zazozon gragexebayol."), ab("zazozon gebayol."))).verdict, "yes");
 });
 
 test("the checker is built from nothing of the solver but its two calls", () => {

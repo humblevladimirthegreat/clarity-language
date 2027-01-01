@@ -5,8 +5,9 @@ import { describe, it } from "node:test";
 
 import type { ConstructionRow, EveryProgramRule, GrammarFile, TranslationRow } from "../src/grammar/types.ts";
 import { listLines, tableEntries, wholeLines } from "./solve-rows.ts";
+import { ab } from "../src/ageben-marks.js";
 
-const one: TranslationRow = { row: 1, title: "Plain claim", keys: "`unit:vp`, `unit:np`", anchors: "`clause.md#who-acts-and-the-action`", program: "`holds(T) :- on(Id).` (`zazozon vowurol.`)" };
+const one: TranslationRow = { row: 1, title: "Plain claim", keys: "`unit:vp`, `unit:np`", anchors: "`clause.md#who-acts-and-the-action`", program: ab("`holds(T) :- on(Id).` (`zazozon vowurol.`)") };
 const two: TranslationRow = { row: 2, title: "Denial on a verb", keys: "`joinSeries:not` (frame:polarity, list reach)", anchors: "`joins.md#negation-u`", program: "`holds(neg(T[item])) :- on(Id).` for each item" };
 const three: TranslationRow = { row: 3, title: "A clash: a claim and its denial", keys: "(generic, over rows 1 and 2)", anchors: "`joins.md#negation-u`", program: "`clash(P) :- holds(P), holds(neg(P)).`" };
 const four: TranslationRow = { row: 4, title: "Whole-list denial (*not both*)", keys: "`joinSeries:not`", anchors: "[set joins](set-joins.md#and-or)", program: "Row 2" };

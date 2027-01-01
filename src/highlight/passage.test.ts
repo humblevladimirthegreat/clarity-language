@@ -7,6 +7,7 @@ import { describe, it } from "node:test";
 import { fragmentContext } from "../lint/template-trace.js";
 import { createClassifyTables } from "../parse/classify.js";
 import { clipAnnotations, highlight, markupText, passageMarks, textMarks, tokenMarks, type Annotation, type MarkElement } from "./index.js";
+import { ab } from "../ageben-marks.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = createClassifyTables(
@@ -39,7 +40,7 @@ function textContent(html: string): string {
 
 describe("structure highlighting markup", () => {
   it("keeps the text as it is, nests marks, and splits a mark that crosses another", () => {
-    const text = "d<a{b}> zazozon zalazun zal";
+    const text = ab("d<a{b}> zazozon zalazun zal");
     const marks: MarkElement[] = [
       { range: { start: 8, end: 27 }, className: "ab-fence", data: { series: "a" } },
       { range: { start: 16, end: 27 }, className: "inner" },
@@ -49,22 +50,22 @@ describe("structure highlighting markup", () => {
     assert.equal(textContent(html), text);
     assert.equal(
       html,
-      '<span class="cross">d&lt;a&#123;b&#125;&gt; <span class="ab-fence" data-series="a">zazozon</span></span>' +
-        '<span class="ab-fence" data-series="a"> <span class="inner">zalazun zal</span></span>',
+      ab('<span class="cross">d&lt;a&#123;b&#125;&gt; <span class="ab-fence" data-series="a">zazozon</span></span>', "zazozon") +
+        ab('<span class="ab-fence" data-series="a"> <span class="inner">zalazun zal</span></span>'),
     );
-    assert.throws(() => markupText("zal", [{ range: { start: 0, end: 4 }, className: "x" }]), /not inside/);
+    assert.throws(() => markupText(ab("zal"), [{ range: { start: 0, end: 4 }, className: "x" }]), /not inside/);
   });
 });
 
 describe("a passage of several spans", () => {
   it("reads the spans as one text, so a pronoun in one span points to its antecedent in another", () => {
-    const spans = ["zazozon zalazun zal vowurol.", "zwuzer vehohel."];
+    const spans = [ab("zazozon zalazun zal vowurol."), ab("zwuzer vehohel.")];
     const marks = passageMarks(spans, (text) => highlight(text, tables), ids());
     assert.deepEqual(
       marks.map((m, i) => show(spans[i]!, m)),
       [
-        ['ab-fence "zazozon zalazun zal" {"list":"role","series":"a","line":"closed","depth":"0"}', 'ab-antecedent "zazozon zalazun zal" {"ab-id":"p1"}'],
-        ['ab-pronoun "zwuzer" {"sort":"plain","to":"p1"}'],
+        [ab('ab-fence "zazozon zalazun zal" {"list":"role","series":"a","line":"closed","depth":"0"}', "zazozon zalazun zal"), ab('ab-antecedent "zazozon zalazun zal" {"ab-id":"p1"}', "zazozon zalazun zal")],
+        [ab('ab-pronoun "zwuzer" {"sort":"plain","to":"p1"}', "zwuzer")],
       ],
     );
   });
@@ -79,15 +80,15 @@ describe("a passage of several spans", () => {
   });
 
   it("reads a text's sentences alone when the whole reads to nothing, so one that does not parse loses only its own marks", () => {
-    const text = "zazozon zalazun zal vowurol. zal zal. zwuzer vehohel.";
+    const text = ab("zazozon zalazun zal vowurol. zal zal. zwuzer vehohel.");
     const ends = [...text.matchAll(/\./g)].map((m) => m.index + 1);
     const whole = highlight(text, tables);
     assert.deepEqual(whole, []);
     const marks = textMarks(text, whole, ends, (sentence) => highlight(sentence, tables), ids());
     assert.deepEqual(show(text, marks), [
-      'ab-fence "zazozon zalazun zal" {"list":"role","series":"a","line":"closed","depth":"0"}',
+      ab('ab-fence "zazozon zalazun zal" {"list":"role","series":"a","line":"closed","depth":"0"}', "zazozon zalazun zal"),
     ]);
-    const parsed = "zazozon zalazun zal vowurol. zwuzer vehohel.";
+    const parsed = ab("zazozon zalazun zal vowurol. zwuzer vehohel.");
     assert.deepEqual(
       textMarks(parsed, highlight(parsed, tables), [], () => assert.fail("the whole read"), ids()).map((m) => m.className),
       ["ab-fence", "ab-antecedent", "ab-pronoun"],
@@ -107,10 +108,10 @@ describe("a passage of several spans", () => {
   });
 
   it("draws a fragment's own marks and never its context", () => {
-    const context = fragmentContext("zalazun zal", tables);
+    const context = fragmentContext(ab("zalazun zal"), tables);
     assert.ok(context);
-    const own = { start: context.start, end: context.start + "zalazun zal".length };
-    assert.equal(context.text.slice(own.start, own.end), "zalazun zal");
+    const own = { start: context.start, end: context.start + ab("zalazun zal").length };
+    assert.equal(context.text.slice(own.start, own.end), ab("zalazun zal"));
     const topic: Annotation = { mark: "topic", words: [0, 0], range: { start: 0, end: 3 }, opening: "introduce", sentences: [] };
     const pronoun = (to: number): Annotation => ({ mark: "pronoun", words: [3, 3], range: { start: 12, end: 15 }, sort: "plain", to: [{ words: [0, 0], range: { start: to, end: to + 2 } }] });
     const fence: Annotation = { mark: "fence", list: "role", words: [1, 2], range: { start: 4, end: 11 }, join: 2, series: "a", open: false, depth: 0 };

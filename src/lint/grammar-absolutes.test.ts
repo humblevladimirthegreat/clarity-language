@@ -8,6 +8,7 @@ import type { ConstructionRow, GrammarFile } from "../grammar/types.ts";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, onPage, proseVerdicts, rowCites, verdictProblems } from "./grammar-absolutes.ts";
 import { splitSentences } from "./prose-sentences.ts";
+import { ab } from "../ageben-marks.js";
 
 const PAGE = [
   "---",
@@ -24,7 +25,7 @@ const PAGE = [
   "*Reach: the word after it · Order: takes no part · Yours, every time*",
   BADGE_END,
   "",
-  "> `zalazun vezuvel.` is always fine.",
+  ab("> `zalazun vezuvel.` is always fine."),
   "",
   "| never | in a table |",
   "",
@@ -43,7 +44,7 @@ const FILES: GrammarFile[] = [
   {
     file: "src/grammar/fixture.ts",
     constructions: [
-      row({ id: "ends", accept: ["zalazun vezuvel."], cite: { anchor: "fixture.md#ends", quote: "always ends in a period" } }),
+      row({ id: "ends", accept: [ab("zalazun vezuvel.")], cite: { anchor: "fixture.md#ends", quote: "always ends in a period" } }),
       row({ id: "bare", cite: { anchor: "fixture.md#ends", quote: "It never ends in" } }),
     ],
   },
@@ -76,7 +77,7 @@ describe("grammar-absolutes", () => {
 
   it("never ends a sentence inside italics, though it does after bold", () => {
     const texts = (raw: string) => splitSentences(raw).map((s) => s.text);
-    assert.deepEqual(texts("`yrumowul` *A trace remains!* (micro-residue). Rank: x."), ["`yrumowul` *A trace remains!* (micro-residue).", "Rank: x."]);
+    assert.deepEqual(texts(ab("`yrumowul` *A trace remains!* (micro-residue). Rank: x.")), [ab("`yrumowul` *A trace remains!* (micro-residue)."), "Rank: x."]);
     assert.deepEqual(texts("**Rule.** Next one."), ["**Rule.**", "Next one."]);
   });
 
@@ -142,15 +143,15 @@ describe("grammar-absolutes", () => {
       "# Fixture {#fixture}",
       "",
       "### Order {#order}",
-      "`vezuvel` must come before the object. The object comes after the verb. Use `ga`, e.g. `ga vel`, instead.",
-      "`before` alone is no trigger. By default `zalazun` leads.",
+      ab("`vezuvel` must come before the object. The object comes after the verb. Use `ga`, e.g. `ga vel`, instead."),
+      ab("`before` alone is no trigger. By default `zalazun` leads."),
     ].join("\n");
-    const cites = rowCites([{ file: "f.ts", constructions: [row({ id: "o", accept: ["zalazun vezuvel."], cite: { anchor: "fixture.md#order", quote: "must come before" } })] }]);
+    const cites = rowCites([{ file: "f.ts", constructions: [row({ id: "o", accept: [ab("zalazun vezuvel.")], cite: { anchor: "fixture.md#order", quote: "must come before" } })] }]);
     const got = formTriggers("fixture.md", page, cites).map((f) => [f.sentence, f.words, f.verdict]);
     assert.deepEqual(got, [
-      ["`vezuvel` must come before the object.", ["must", "before"], "backed"],
+      [ab("`vezuvel` must come before the object."), ["must", "before"], "backed"],
       ["Use `ga`, e.g. `ga vel`, instead.", ["instead"], "unquoted"],
-      ["By default `zalazun` leads.", ["default"], "unquoted"],
+      [ab("By default `zalazun` leads."), ["default"], "unquoted"],
     ]);
   });
 
@@ -169,18 +170,18 @@ describe("grammar-absolutes", () => {
 
   it("does not count a form that parses only as an unlisted compound as accepted", () => {
     const accepted = acceptedWith(loadDefaultTables());
-    assert.equal(accepted("zalazun theguyomazozon vudurul."), false);
-    assert.equal(accepted("zalazun vudurul."), true);
-    const cites = rowCites([{ file: "f.ts", constructions: [row({ id: "ends", reject: ["zalazun theguyomazozon vudurul."], cite: { anchor: "fixture.md#ends", quote: "always ends in a period" } })] }]);
+    assert.equal(accepted(ab("zalazun theguyomazozon vudurul.")), false);
+    assert.equal(accepted(ab("zalazun vudurul.")), true);
+    const cites = rowCites([{ file: "f.ts", constructions: [row({ id: "ends", reject: [ab("zalazun theguyomazozon vudurul.")], cite: { anchor: "fixture.md#ends", quote: "always ends in a period" } })] }]);
     assert.equal(grammarAbsolutes("fixture.md", PAGE, cites, { accepted })[0]!.verdict, "backed");
-    const accepting = rowCites([{ file: "f.ts", constructions: [row({ id: "ends", reject: ["zalazun vudurul."], cite: { anchor: "fixture.md#ends", quote: "always ends in a period" } })] }]);
+    const accepting = rowCites([{ file: "f.ts", constructions: [row({ id: "ends", reject: [ab("zalazun vudurul.")], cite: { anchor: "fixture.md#ends", quote: "always ends in a period" } })] }]);
     const [first] = grammarAbsolutes("fixture.md", PAGE, accepting, { accepted });
-    assert.deepEqual([first!.verdict, first!.rows], ["accepted", ["ends: `zalazun vudurul.` is accepted"]]);
+    assert.deepEqual([first!.verdict, first!.rows], ["accepted", [ab("ends: `zalazun vudurul.` is accepted")]]);
   });
 });
 
 describe("a fragment tag", () => {
   it("is no part of a sentence's text", () => {
-    assert.deepEqual(splitSentences("The `-m`{data-form=a.after} word. Next.").map((s) => s.text), ["The `-m` word.", "Next."]);
+    assert.deepEqual(splitSentences("The `-m`{data-form=a.after} word. Next.").map((s) => s.text), [ab("The `-m` word.", "-m"), "Next."]);
   });
 });

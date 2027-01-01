@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { loadManifest, ManifestError, type BindingFile } from "./manifest.js";
 import { bindingOf, fixture, manifestOf, tables } from "./test-apps.js";
+import { ab } from "../ageben-marks.js";
 
 const problems = (text: string, file: BindingFile): readonly string[] => {
   try {
@@ -25,14 +26,14 @@ describe("loadManifest", () => {
     assert.deepEqual(
       manifestOf("files").functions.map((f) => [f.application, f.name, f.root, f.query, f.binding.tool]),
       [
-        ["avonan", "burn", "avulu", false, "delete_file"],
-        ["avonan", "give", "ewa", true, "list_gifts"],
+        [ab("avonan"), "burn", "avulu", false, "delete_file"],
+        [ab("avonan"), "give", "ewa", true, "list_gifts"],
       ],
     );
   });
 
   it("takes the rules with the functions, and asks no binding for them", () => {
-    const { functions, rules } = loadManifest(`${files}\n@ hold.rule\nzwal dwol vohurol vul thewom thohem blarl zwel dwor vohurol.\n`, bindingOf("files"), tables);
+    const { functions, rules } = loadManifest(ab(`${files}\n@ hold.rule\nzwal dwol vohurol vul thewom thohem blarl zwel dwor vohurol.\n`, "zwal dwol vohurol vul thewom thohem blarl zwel dwor vohurol"), bindingOf("files"), tables);
     assert.deepEqual([functions.length, rules.map((r) => r.entry.label)], [2, ["hold.rule"]]);
   });
 
@@ -45,7 +46,7 @@ describe("loadManifest", () => {
   });
 
   it("refuses a description the convention does not read, naming its line", () => {
-    const [gap] = problems(`${files}\n@ burn.needs\nzwal dwol vavulul.\n`, bindingOf("files"));
+    const [gap] = problems(ab(`${files}\n@ burn.needs\nzwal dwol vavulul.\n`, "zwal dwol vavulul"), bindingOf("files"));
     assert.match(gap!, /^burn: burn\.needs: a need is /);
   });
 

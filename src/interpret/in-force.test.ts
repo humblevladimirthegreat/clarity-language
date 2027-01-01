@@ -8,6 +8,7 @@ import { createClassifyTables } from "../parse/classify.js";
 import { inForce, inForceReport, WITHDRAWALS, type InForceOptions, type Riders } from "./in-force.js";
 import { buildLog, type LogEntry } from "./log.js";
 import type { Reading } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = createClassifyTables(
@@ -36,69 +37,69 @@ describe("in force", () => {
   it("keeps each log's readings in force, less the ones a later turn withdraws", () => {
     const cases: [turns: string[], inForce: string[]][] = [
       // A grant is withdrawn by the same source's opposite answer.
-      [["zazozon vowurol hwuvam.", "zazozon vowurol hwuvum."], ["a: zazozon vowurol hwuvum."]],
-      [["zazozon vowurol hwuval.", "b: zazozon vowurol hwuvul."], ["b: zazozon vowurol hwuvul."]],
-      [["zazozon vowurol hwuvam blalazun.", "b: zazozon vowurol hwuvum blalazun."], ["b: zazozon vowurol hwuvum blalazun."]],
+      [[ab("zazozon vowurol hwuvam."), ab("zazozon vowurol hwuvum.")], [ab("a: zazozon vowurol hwuvum.")]],
+      [[ab("zazozon vowurol hwuval."), ab("b: zazozon vowurol hwuvul.")], [ab("b: zazozon vowurol hwuvul.")]],
+      [[ab("zazozon vowurol hwuvam blalazun."), ab("b: zazozon vowurol hwuvum blalazun.")], [ab("b: zazozon vowurol hwuvum blalazun.")]],
       // A grant is withdrawn by the same say under no longer, not by say over phase or paused.
-      [["zazozon vowurol hwuvam.", "zazozon huvum vowurol hwuvam."], ["a: zazozon huvum vowurol hwuvam."]],
-      [["zazozon vowurol hwuvam.", "zazozon huvul vowurol hwuvam."], ["a: zazozon huvul vowurol hwuvam."]],
-      [["zazozon vowurol hwuvam.", "zazozon vowurol hwuvam huvum."], ["a: zazozon vowurol hwuvam.", "a: zazozon vowurol hwuvam huvum."]],
-      [["zazozon vowurol hwuvam.", "zazozon huvur vowurol hwuvam."], ["a: zazozon vowurol hwuvam.", "a: zazozon huvur vowurol hwuvam."]],
+      [[ab("zazozon vowurol hwuvam."), ab("zazozon huvum vowurol hwuvam.")], [ab("a: zazozon huvum vowurol hwuvam.")]],
+      [[ab("zazozon vowurol hwuvam."), ab("zazozon huvul vowurol hwuvam.")], [ab("a: zazozon huvul vowurol hwuvam.")]],
+      [[ab("zazozon vowurol hwuvam."), ab("zazozon vowurol hwuvam huvum.")], [ab("a: zazozon vowurol hwuvam."), ab("a: zazozon vowurol hwuvam huvum.")]],
+      [[ab("zazozon vowurol hwuvam."), ab("zazozon huvur vowurol hwuvam.")], [ab("a: zazozon vowurol hwuvam."), ab("a: zazozon huvur vowurol hwuvam.")]],
       // A grant from another source is not withdrawn.
-      [["zazozon vowurol hwuvam.", "b: zazozon vowurol hwuvum."], ["a: zazozon vowurol hwuvam.", "b: zazozon vowurol hwuvum."]],
-      [["zazozon vowurol hwuvam.", "b: zazozon huvum vowurol hwuvam."], ["a: zazozon vowurol hwuvam.", "b: zazozon huvum vowurol hwuvam."]],
-      [["zazozon vowurol hwuvam blalazun.", "zazozon vowurol hwuvum blahelan."], ["a: zazozon vowurol hwuvam blalazun.", "a: zazozon vowurol hwuvum blahelan."]],
-      [["zazozon vowurol hwuval.", "zazozon vowurol hwuvum."], ["a: zazozon vowurol hwuval.", "a: zazozon vowurol hwuvum."]],
-      [["zazozon vowurol hwuvar.", "zazozon vowurol hwuvul."], ["a: zazozon vowurol hwuvar.", "a: zazozon vowurol hwuvul."]],
+      [[ab("zazozon vowurol hwuvam."), ab("b: zazozon vowurol hwuvum.")], [ab("a: zazozon vowurol hwuvam."), ab("b: zazozon vowurol hwuvum.")]],
+      [[ab("zazozon vowurol hwuvam."), ab("b: zazozon huvum vowurol hwuvam.")], [ab("a: zazozon vowurol hwuvam."), ab("b: zazozon huvum vowurol hwuvam.")]],
+      [[ab("zazozon vowurol hwuvam blalazun."), ab("zazozon vowurol hwuvum blahelan.")], [ab("a: zazozon vowurol hwuvam blalazun."), ab("a: zazozon vowurol hwuvum blahelan.")]],
+      [[ab("zazozon vowurol hwuval."), ab("zazozon vowurol hwuvum.")], [ab("a: zazozon vowurol hwuval."), ab("a: zazozon vowurol hwuvum.")]],
+      [[ab("zazozon vowurol hwuvar."), ab("zazozon vowurol hwuvul.")], [ab("a: zazozon vowurol hwuvar."), ab("a: zazozon vowurol hwuvul.")]],
       // A grant of another act is not withdrawn.
-      [["zazozon vowurol hwuvam.", "zazozon vezuvel hwuvum."], ["a: zazozon vowurol hwuvam.", "a: zazozon vezuvel hwuvum."]],
-      [["zazozon vowurol hwuvam.", "zalazun vowurol hwuvum."], ["a: zazozon vowurol hwuvam.", "a: zalazun vowurol hwuvum."]],
+      [[ab("zazozon vowurol hwuvam."), ab("zazozon vezuvel hwuvum.")], [ab("a: zazozon vowurol hwuvam."), ab("a: zazozon vezuvel hwuvum.")]],
+      [[ab("zazozon vowurol hwuvam."), ab("zalazun vowurol hwuvum.")], [ab("a: zazozon vowurol hwuvam."), ab("a: zalazun vowurol hwuvum.")]],
       // A command with a first-mention noun is withdrawn by a don't or no longer of the same act, not of another noun.
-      [["yol vohel dubogal.", "yul vohel dubogal."], ["a: yul vohel dubogal."]],
-      [["yol vohel dubogal.", "yol huvum vohel dubogal."], ["a: yol huvum vohel dubogal."]],
-      [["yol vohel dubogal.", "yul vohel dugedel."], ["a: yol vohel dubogal.", "a: yul vohel dugedel."]],
-      [["yol vohel dubogal.", "yul vohel."], ["a: yol vohel dubogal.", "a: yul vohel."]],
+      [[ab("yol vohel dubogal."), ab("yul vohel dubogal.")], [ab("a: yul vohel dubogal.")]],
+      [[ab("yol vohel dubogal."), ab("yol huvum vohel dubogal.")], [ab("a: yol huvum vohel dubogal.")]],
+      [[ab("yol vohel dubogal."), ab("yul vohel dugedel.")], [ab("a: yol vohel dubogal."), ab("a: yul vohel dugedel.")]],
+      [[ab("yol vohel dubogal."), ab("yul vohel.")], [ab("a: yol vohel dubogal."), ab("a: yul vohel.")]],
       // A say before an *if* or a *before* is about the whole thought: only a say with the same condition withdraws it.
-      [["hwuvol zazozon vowurol thohem blarl zalazun dumewel vewal.", "huvum hwuvol zazozon vowurol thohem blarl zalazun dumewel vewal."], ["a: huvum hwuvol zazozon vowurol thohem blarl zalazun dumewel vewal."]],
-      [["hwuvol zazozon vowurol thohem blarl zohel gowobam.", "hwuvul zazozon vowurol thohem blarl zohel gowobam."], ["a: hwuvul zazozon vowurol thohem blarl zohel gowobam."]],
-      [["hwuvol zazozon vowurol thohem blarl zohel gowobam.", "huvum hwuvol zazozon vowurol thohem blarl zohel gowobam gul."], ["a: hwuvol zazozon vowurol thohem blarl zohel gowobam.", "a: huvum hwuvol zazozon vowurol thohem blarl zohel gowobam gul."]],
-      [["hwuvol zazozon vowurol thohem blarl zohel gowobam.", "hwuvul zazozon vowurol."], ["a: hwuvol zazozon vowurol thohem blarl zohel gowobam.", "a: hwuvul zazozon vowurol."]],
-      [["hwuvol zazozon dumewel velobal thohem blarl zohel gowobam.", "huvum hwuvol zazozon danal velobal thohem blarl zohel gowobam."], ["a: hwuvol zazozon dumewel velobal thohem blarl zohel gowobam.", "a: huvum hwuvol zazozon danal velobal thohem blarl zohel gowobam."]],
-      [["hwuvol zazozon dumewel velobal habam blarl zohel gowobam.", "huvum hwuvol zazozon dumewel velobal habam blarl zohel gowobam."], ["a: huvum hwuvol zazozon dumewel velobal habam blarl zohel gowobam."]],
+      [[ab("hwuvol zazozon vowurol thohem blarl zalazun dumewel vewal."), ab("huvum hwuvol zazozon vowurol thohem blarl zalazun dumewel vewal.")], [ab("a: huvum hwuvol zazozon vowurol thohem blarl zalazun dumewel vewal.")]],
+      [[ab("hwuvol zazozon vowurol thohem blarl zohel gowobam."), ab("hwuvul zazozon vowurol thohem blarl zohel gowobam.")], [ab("a: hwuvul zazozon vowurol thohem blarl zohel gowobam.")]],
+      [[ab("hwuvol zazozon vowurol thohem blarl zohel gowobam."), ab("huvum hwuvol zazozon vowurol thohem blarl zohel gowobam gul.")], [ab("a: hwuvol zazozon vowurol thohem blarl zohel gowobam."), ab("a: huvum hwuvol zazozon vowurol thohem blarl zohel gowobam gul.")]],
+      [[ab("hwuvol zazozon vowurol thohem blarl zohel gowobam."), ab("hwuvul zazozon vowurol.")], [ab("a: hwuvol zazozon vowurol thohem blarl zohel gowobam."), ab("a: hwuvul zazozon vowurol.")]],
+      [[ab("hwuvol zazozon dumewel velobal thohem blarl zohel gowobam."), ab("huvum hwuvol zazozon danal velobal thohem blarl zohel gowobam.")], [ab("a: hwuvol zazozon dumewel velobal thohem blarl zohel gowobam."), ab("a: huvum hwuvol zazozon danal velobal thohem blarl zohel gowobam.")]],
+      [[ab("hwuvol zazozon dumewel velobal habam blarl zohel gowobam."), ab("huvum hwuvol zazozon dumewel velobal habam blarl zohel gowobam.")], [ab("a: huvum hwuvol zazozon dumewel velobal habam blarl zohel gowobam.")]],
       // A noun under a say word is part of the act, as in a command.
-      [["zazozon dumewel vewal hwuvum.", "zazozon dumewel vewal hwuvam."], ["a: zazozon dumewel vewal hwuvam."]],
+      [[ab("zazozon dumewel vewal hwuvum."), ab("zazozon dumewel vewal hwuvam.")], [ab("a: zazozon dumewel vewal hwuvam.")]],
       // A command is withdrawn by a later don't of the same act, not of another act.
-      [["yol vowurol.", "yul vowurol."], ["a: yul vowurol."]],
-      [["yol vowurol.", "yul vezuvel."], ["a: yol vowurol.", "a: yul vezuvel."]],
-      [["yol vowurol.", "yol vowurol."], ["a: yol vowurol.", "a: yol vowurol."]],
+      [[ab("yol vowurol."), ab("yul vowurol.")], [ab("a: yul vowurol.")]],
+      [[ab("yol vowurol."), ab("yul vezuvel.")], [ab("a: yol vowurol."), ab("a: yul vezuvel.")]],
+      [[ab("yol vowurol."), ab("yol vowurol.")], [ab("a: yol vowurol."), ab("a: yol vowurol.")]],
       // Decided by agent: only the speaker who gave the order takes it back.
-      [["yol vowurol.", "b: yul vowurol."], ["a: yol vowurol.", "b: yul vowurol."]],
+      [[ab("yol vowurol."), ab("b: yul vowurol.")], [ab("a: yol vowurol."), ab("b: yul vowurol.")]],
       // Of two act words the first is the act; the second, whichever it is, takes no part (more-turn-words.md#stacked-acts).
-      [["yol yal vohel dohel.", "yul yal vohel dohel."], ["a: yul yal vohel dohel."]],
-      [["yol yal vohel dohel.", "yul vohel dohel."], ["a: yul vohel dohel."]],
-      [["yol vohel dohel.", "yul yal vohel dohel."], ["a: yul yal vohel dohel."]],
-      [["yul yal vohel dohel.", "yol vohel dohel."], ["a: yol vohel dohel."]],
-      [["yol yel vohel dohel.", "yul vohel dohel."], ["a: yul vohel dohel."]],
-      [["yol yul vowurol.", "yul yol vowurol."], ["a: yul yol vowurol."]],
-      [["yol yal vowurol.", "yol huvum vowurol."], ["a: yol huvum vowurol."]],
-      [["yol vowurol.", "yol yal huvum vowurol."], ["a: yol yal huvum vowurol."]],
-      [["yol yal vohel dohel.", "yul yal vohel dugedel."], ["a: yol yal vohel dohel.", "a: yul yal vohel dugedel."]],
+      [[ab("yol yal vohel dohel."), ab("yul yal vohel dohel.")], [ab("a: yul yal vohel dohel.")]],
+      [[ab("yol yal vohel dohel."), ab("yul vohel dohel.")], [ab("a: yul vohel dohel.")]],
+      [[ab("yol vohel dohel."), ab("yul yal vohel dohel.")], [ab("a: yul yal vohel dohel.")]],
+      [[ab("yul yal vohel dohel."), ab("yol vohel dohel.")], [ab("a: yol vohel dohel.")]],
+      [[ab("yol yel vohel dohel."), ab("yul vohel dohel.")], [ab("a: yul vohel dohel.")]],
+      [[ab("yol yul vowurol."), ab("yul yol vowurol.")], [ab("a: yul yol vowurol.")]],
+      [[ab("yol yal vowurol."), ab("yol huvum vowurol.")], [ab("a: yol huvum vowurol.")]],
+      [[ab("yol vowurol."), ab("yol yal huvum vowurol.")], [ab("a: yol yal huvum vowurol.")]],
+      [[ab("yol yal vohel dohel."), ab("yul yal vohel dugedel.")], [ab("a: yol yal vohel dohel."), ab("a: yul yal vohel dugedel.")]],
       // A doubled act word is the same act (more-turn-words.md#doubled-act).
-      [["yol vowurol.", "yul yul vowurol."], ["a: yul yul vowurol."]],
-      [["yol yol vowurol.", "yul vowurol."], ["a: yul vowurol."]],
+      [[ab("yol vowurol."), ab("yul yul vowurol.")], [ab("a: yul yul vowurol.")]],
+      [[ab("yol yol vowurol."), ab("yul vowurol.")], [ab("a: yul vowurol.")]],
       // A first word that asks or states commands nothing: it withdraws nothing, and nothing withdraws it.
-      [["yul vowurol.", "yel yol vowurol."], ["a: yul vowurol.", "a: yel yol vowurol."]],
-      [["yol vowurol.", "yal yul vowurol."], ["a: yol vowurol.", "a: yal yul vowurol."]],
-      [["yal yol vowurol.", "yal huvum vowurol."], ["a: yal yol vowurol.", "a: yal huvum vowurol."]],
+      [[ab("yul vowurol."), ab("yel yol vowurol.")], [ab("a: yul vowurol."), ab("a: yel yol vowurol.")]],
+      [[ab("yol vowurol."), ab("yal yul vowurol.")], [ab("a: yol vowurol."), ab("a: yal yul vowurol.")]],
+      [[ab("yal yol vowurol."), ab("yal huvum vowurol.")], [ab("a: yal yol vowurol."), ab("a: yal huvum vowurol.")]],
       // Another speaker's don't is a new move, stacked or not.
-      [["yol vohel dohel.", "b: yul yal vohel dohel."], ["a: yol vohel dohel.", "b: yul yal vohel dohel."]],
+      [[ab("yol vohel dohel."), ab("b: yul yal vohel dohel.")], [ab("a: yol vohel dohel."), ab("b: yul yal vohel dohel.")]],
       // A command is withdrawn by the same command under no longer. Decided by agent: the reader orders the force edge
       // over `huvum`, so a command's no longer sits under its force frame.
-      [["yol vowurol.", "yol huvum vowurol."], ["a: yol huvum vowurol."]],
-      [["yol vowurol.", "yol huvum vezuvel."], ["a: yol vowurol.", "a: yol huvum vezuvel."]],
-      [["yol vowurol.", "yol huvur vowurol."], ["a: yol vowurol.", "a: yol huvur vowurol."]],
+      [[ab("yol vowurol."), ab("yol huvum vowurol.")], [ab("a: yol huvum vowurol.")]],
+      [[ab("yol vowurol."), ab("yol huvum vezuvel.")], [ab("a: yol vowurol."), ab("a: yol huvum vezuvel.")]],
+      [[ab("yol vowurol."), ab("yol huvur vowurol.")], [ab("a: yol vowurol."), ab("a: yol huvur vowurol.")]],
       // A withdrawal is withdrawn in turn.
-      [["yol vowurol.", "yul vowurol.", "yol vowurol."], ["a: yol vowurol."]],
+      [[ab("yol vowurol."), ab("yul vowurol."), ab("yol vowurol.")], [ab("a: yol vowurol.")]],
     ];
     assert.deepEqual(
       cases.map(([turns]) => [turns, standing(...turns)]),
@@ -107,7 +108,7 @@ describe("in force", () => {
   });
 
   it("a withdrawal is withdrawn in turn, and still withdraws what came before it", () => {
-    const log = buildLog(["zazozon vowurol hwuvam.", "zazozon vowurol hwuvum.", "zazozon vowurol hwuvam."].map((text, at) => ({ speaker: "a", at, text })), tables);
+    const log = buildLog([ab("zazozon vowurol hwuvam."), ab("zazozon vowurol hwuvum."), ab("zazozon vowurol hwuvam.")].map((text, at) => ({ speaker: "a", at, text })), tables);
     const report = inForceReport(log, saysOrOrders);
     assert.deepEqual(report.inForce, [log.entries[2]!.readings[0]]);
     assert.deepEqual(report.withdrawn.map((w) => [w.turn, w.byTurn, w.form]), [[0, 1, "opposite"], [1, 2, "opposite"]]);
@@ -142,37 +143,37 @@ describe("in force, with riders", () => {
   it("places each standing order, and withdraws it by the same act's don't or no longer", () => {
     const cases: [turns: string[], withRiders: boolean, report: Report][] = [
       // A standing order is in force and placed.
-      [["yol vowurol hual."], true, { inForce: ["yol vowurol hual."], withdrawn: [], unplaced: [] }],
+      [[ab("yol vowurol hual.")], true, { inForce: [ab("yol vowurol hual.")], withdrawn: [], unplaced: [] }],
       // A standing order is withdrawn by a later don't of the same act. Decided by agent: the occasions ride, so a
       // don't without them withdraws the order (open decision 1, option (a)).
-      [["yol vowurol hual.", "yul vowurol."], true, { inForce: ["yul vowurol."], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
-      [["yol vowurol herulal hal.", "yul vowurol."], true, { inForce: ["yul vowurol."], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
-      [["yol vowurol hual thohem blarl zazozon vehohel.", "yul vowurol."], true, { inForce: ["yul vowurol."], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
-      [["yol vowurol herom blarl zazozon vehohel.", "yul vowurol."], true, { inForce: ["yul vowurol."], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
+      [[ab("yol vowurol hual."), ab("yul vowurol.")], true, { inForce: [ab("yul vowurol.")], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
+      [[ab("yol vowurol herulal hal."), ab("yul vowurol.")], true, { inForce: [ab("yul vowurol.")], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
+      [[ab("yol vowurol hual thohem blarl zazozon vehohel."), ab("yul vowurol.")], true, { inForce: [ab("yul vowurol.")], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
+      [[ab("yol vowurol herom blarl zazozon vehohel."), ab("yul vowurol.")], true, { inForce: [ab("yul vowurol.")], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
       // A standing order is withdrawn by the same order under no longer. A withdrawal under no longer is itself a
       // target nothing withdraws, as for a say word.
-      [["yol vowurol hual.", "yol huvum vowurol hual."], true, { inForce: ["yol huvum vowurol hual."], withdrawn: [[0, 1, "noLonger"]], unplaced: ["yol huvum vowurol hual."] }],
-      [["yol vowurol hual.", "yol huvum vezuvel hual."], true, { inForce: ["yol vowurol hual.", "yol huvum vezuvel hual."], withdrawn: [], unplaced: ["yol huvum vezuvel hual."] }],
+      [[ab("yol vowurol hual."), ab("yol huvum vowurol hual.")], true, { inForce: [ab("yol huvum vowurol hual.")], withdrawn: [[0, 1, "noLonger"]], unplaced: [ab("yol huvum vowurol hual.")] }],
+      [[ab("yol vowurol hual."), ab("yol huvum vezuvel hual.")], true, { inForce: [ab("yol vowurol hual."), ab("yol huvum vezuvel hual.")], withdrawn: [], unplaced: [ab("yol huvum vezuvel hual.")] }],
       // A standing order with a first-mention noun is placed, and withdrawn by a don't or no longer of the same act.
-      [["yol vohel dubogal hual."], true, { inForce: ["yol vohel dubogal hual."], withdrawn: [], unplaced: [] }],
-      [["yol vohel dubogal hual.", "yul vohel dubogal."], true, { inForce: ["yul vohel dubogal."], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
-      [["yol vohel dubogal hual.", "yol huvum vohel dubogal."], true, { inForce: ["yol huvum vohel dubogal."], withdrawn: [[0, 1, "noLonger"]], unplaced: ["yol huvum vohel dubogal."] }],
-      [["yol vohel dubogal hual.", "yul vohel dugedel."], true, { inForce: ["yol vohel dubogal hual.", "yul vohel dugedel."], withdrawn: [], unplaced: [] }],
+      [[ab("yol vohel dubogal hual.")], true, { inForce: [ab("yol vohel dubogal hual.")], withdrawn: [], unplaced: [] }],
+      [[ab("yol vohel dubogal hual."), ab("yul vohel dubogal.")], true, { inForce: [ab("yul vohel dubogal.")], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
+      [[ab("yol vohel dubogal hual."), ab("yol huvum vohel dubogal.")], true, { inForce: [ab("yol huvum vohel dubogal.")], withdrawn: [[0, 1, "noLonger"]], unplaced: [ab("yol huvum vohel dubogal.")] }],
+      [[ab("yol vohel dubogal hual."), ab("yul vohel dugedel.")], true, { inForce: [ab("yol vohel dubogal hual."), ab("yul vohel dugedel.")], withdrawn: [], unplaced: [] }],
       // A standing order of another act is not withdrawn.
-      [["yol vowurol hual.", "yul vezuvel."], true, { inForce: ["yol vowurol hual.", "yul vezuvel."], withdrawn: [], unplaced: [] }],
-      [["yol vowurol herulal hal.", "yul vezuvel."], true, { inForce: ["yol vowurol herulal hal.", "yul vezuvel."], withdrawn: [], unplaced: [] }],
+      [[ab("yol vowurol hual."), ab("yul vezuvel.")], true, { inForce: [ab("yol vowurol hual."), ab("yul vezuvel.")], withdrawn: [], unplaced: [] }],
+      [[ab("yol vowurol herulal hal."), ab("yul vezuvel.")], true, { inForce: [ab("yol vowurol herulal hal."), ab("yul vezuvel.")], withdrawn: [], unplaced: [] }],
       // Without riders, the same logs are unplaced and nothing is withdrawn.
-      [["yol vowurol hual.", "yul vowurol."], false, { inForce: ["yol vowurol hual.", "yul vowurol."], withdrawn: [], unplaced: ["yol vowurol hual."] }],
-      [["yol vowurol hual.", "yol huvum vowurol hual."], false, { inForce: ["yol vowurol hual.", "yol huvum vowurol hual."], withdrawn: [], unplaced: ["yol vowurol hual.", "yol huvum vowurol hual."] }],
-      [["yol vowurol herulal hal.", "yul vowurol."], false, { inForce: ["yol vowurol herulal hal.", "yul vowurol."], withdrawn: [], unplaced: ["yol vowurol herulal hal."] }],
+      [[ab("yol vowurol hual."), ab("yul vowurol.")], false, { inForce: [ab("yol vowurol hual."), ab("yul vowurol.")], withdrawn: [], unplaced: [ab("yol vowurol hual.")] }],
+      [[ab("yol vowurol hual."), ab("yol huvum vowurol hual.")], false, { inForce: [ab("yol vowurol hual."), ab("yol huvum vowurol hual.")], withdrawn: [], unplaced: [ab("yol vowurol hual."), ab("yol huvum vowurol hual.")] }],
+      [[ab("yol vowurol herulal hal."), ab("yul vowurol.")], false, { inForce: [ab("yol vowurol herulal hal."), ab("yul vowurol.")], withdrawn: [], unplaced: [ab("yol vowurol herulal hal.")] }],
       // A command with two act words is placed; one whose first word asks or states is not, nor is a say word under one.
-      [["yol yal vowurol.", "yul yul vowurol."], false, { inForce: ["yul yul vowurol."], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
-      [["yel yol vowurol.", "yal yul vowurol."], false, { inForce: ["yel yol vowurol.", "yal yul vowurol."], withdrawn: [], unplaced: ["yel yol vowurol.", "yal yul vowurol."] }],
-      [["yul yal zazozon vowurol hwuval."], false, { inForce: ["yul yal zazozon vowurol hwuval."], withdrawn: [], unplaced: ["yul yal zazozon vowurol hwuval."] }],
+      [[ab("yol yal vowurol."), ab("yul yul vowurol.")], false, { inForce: [ab("yul yul vowurol.")], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
+      [[ab("yel yol vowurol."), ab("yal yul vowurol.")], false, { inForce: [ab("yel yol vowurol."), ab("yal yul vowurol.")], withdrawn: [], unplaced: [ab("yel yol vowurol."), ab("yal yul vowurol.")] }],
+      [[ab("yul yal zazozon vowurol hwuval.")], false, { inForce: [ab("yul yal zazozon vowurol hwuval.")], withdrawn: [], unplaced: [ab("yul yal zazozon vowurol hwuval.")] }],
       // A standing order with two act words is withdrawn as one with one is.
-      [["yol yal vowurol hual.", "yul yal vowurol."], true, { inForce: ["yul yal vowurol."], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
+      [[ab("yol yal vowurol hual."), ab("yul yal vowurol.")], true, { inForce: [ab("yul yal vowurol.")], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
       // A reading with other frames is in force and listed as unplaced.
-      [["yalazun yol vowurol.", "yalazun yul vowurol."], false, { inForce: ["yalazun yol vowurol.", "yalazun yul vowurol."], withdrawn: [], unplaced: ["yalazun yol vowurol.", "yalazun yul vowurol."] }],
+      [[ab("yalazun yol vowurol."), ab("yalazun yul vowurol.")], false, { inForce: [ab("yalazun yol vowurol."), ab("yalazun yul vowurol.")], withdrawn: [], unplaced: [ab("yalazun yol vowurol."), ab("yalazun yul vowurol.")] }],
     ];
     assert.deepEqual(
       cases.map(([turns, withRiders]) => [turns, withRiders, report(turns, withRiders ? { riders } : {})]),

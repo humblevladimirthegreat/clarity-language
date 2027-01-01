@@ -8,6 +8,7 @@ import { GRAMMAR_FILES } from "./index.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
 import { memberText, memberOfText } from "../forms/set-jobs.js";
 import type { ConstructionRow, GrammarFile } from "./types.js";
+import { ab } from "../ageben-marks.js";
 const cite = { anchor: "fixture.md#ends", quote: "q" };
 
 const setRow: ConstructionRow = {
@@ -18,10 +19,10 @@ const setRow: ConstructionRow = {
   reads: { class: "link", edge: "edge:hook", job: "fromMember", classKey: "edge:hook" },
   status: "allowed",
   cite,
-  accept: ["{member} zalazun vowurol.", "zazozon vowurol xam {member} zalazun vezuvel."],
-  reject: ["{member} {member}.", { text: "yael {member}.", rejection: "polarOrder" }],
-  same: [["{member} zalazun vowurol.", "{member} yal zalazun vowurol."]],
-  differ: [["{member} zalazun vowurol.", "zalazun vowurol."]],
+  accept: [ab("{member} zalazun vowurol.", "zalazun vowurol"), ab("zazozon vowurol xam {member} zalazun vezuvel.")],
+  reject: ["{member} {member}.", { text: ab("yael {member}."), rejection: "polarOrder" }],
+  same: [[ab("{member} zalazun vowurol.", "zalazun vowurol"), ab("{member} yal zalazun vowurol.", "yal zalazun vowurol")]],
+  differ: [[ab("{member} zalazun vowurol.", "zalazun vowurol"), ab("zalazun vowurol.")]],
 };
 
 /** The discourse hooks' jobs in the set's order: the member rows' keys (closed.discourseHook is keyed by job). */
@@ -55,10 +56,10 @@ describe("set rows", () => {
       reads: { ...setRow.reads!, job: "add" },
       status: "allowed",
       cite,
-      accept: ["al zalazun vowurol.", "zazozon vowurol xam al zalazun vezuvel."],
-      reject: ["al al.", { text: "yael al.", rejection: "polarOrder" }],
-      same: [["al zalazun vowurol.", "al yal zalazun vowurol."]],
-      differ: [["al zalazun vowurol.", "zalazun vowurol."]],
+      accept: [ab("al zalazun vowurol."), ab("zazozon vowurol xam al zalazun vezuvel.")],
+      reject: [ab("al al."), { text: ab("yael al."), rejection: "polarOrder" }],
+      same: [[ab("al zalazun vowurol."), ab("al yal zalazun vowurol.")]],
+      differ: [[ab("al zalazun vowurol."), ab("zalazun vowurol.")]],
     });
   });
 
@@ -104,7 +105,7 @@ describe("set rows", () => {
   });
 
   it("fails on a set row with no set to expand", () => {
-    assert.throws(() => expandRows([{ ...setRow, slots: [{ set: "closed.discourseHook", root: "al" }] }]), /no slot names a set/);
+    assert.throws(() => expandRows([{ ...setRow, slots: [{ set: "closed.discourseHook", root: ab("al") }] }]), /no slot names a set/);
     const slotless: ConstructionRow = { ...setRow };
     delete slotless.slots;
     assert.throws(() => expandRows([slotless]), /no slot names a set/);
@@ -118,14 +119,14 @@ describe("set row fields", () => {
 
   it("writes a pair that names {other} once for each member after the row's own, so each two members meet once", () => {
     const differ: [string, string][] = [
-      ["{member} zalazun vowurol.", "{other} zalazun vowurol."],
-      ["{member} zalazun vowurol.", "zalazun vowurol."],
+      [ab("{member} zalazun vowurol.", "zalazun vowurol"), ab("{other} zalazun vowurol.")],
+      [ab("{member} zalazun vowurol.", "zalazun vowurol"), ab("zalazun vowurol.")],
     ];
     const rows = expandRows([{ ...setRow, differ }]);
     // Each member's pairs: one with each member after it, then the row's own second pair.
     assert.deepEqual(
       rows.map((row) => row.differ),
-      members.map((m, i) => [...members.slice(i + 1).map((o) => [`${m} zalazun vowurol.`, `${o} zalazun vowurol.`]), [`${m} zalazun vowurol.`, "zalazun vowurol."]]),
+      members.map((m, i) => [...members.slice(i + 1).map((o) => [ab(`${m} zalazun vowurol.`), ab(`${o} zalazun vowurol.`)]), [ab(`${m} zalazun vowurol.`), ab("zalazun vowurol.")]]),
     );
   });
 
@@ -233,13 +234,13 @@ describe("shared tables", () => {
       slots: [{ roles: ["adverb"], set: "overlay.phasal" }],
       status: "allowed",
       cite: [cite],
-      accept: ["h{member} zalazun."],
+      accept: [ab("h{member} zalazun.")],
       reject: [],
-      members: { alreadyForNow: { cite: [{ anchor: "fixture.md#r", quote: "r" }], accept: ["zalazun haver."] }, alreadyLasting: { reader: "note" } },
+      members: { alreadyForNow: { cite: [{ anchor: "fixture.md#r", quote: "r" }], accept: [ab("zalazun haver.")] }, alreadyLasting: { reader: "note" } },
     };
     const rows = expandRows([group]);
     assert.deepEqual(rows.map((row) => row.id), ["overlay.alreadyForNow.adverb", "overlay.alreadyLasting.adverb"]);
-    assert.deepEqual(rows[0], { id: "overlay.alreadyForNow.adverb", shape: "word", slots: [{ roles: ["adverb"], set: "overlay.phasal", root: "alreadyForNow" }], status: "allowed", cite: [cite, { anchor: "fixture.md#r", quote: "r" }], accept: ["haver zalazun.", "zalazun haver."], reject: [] });
+    assert.deepEqual(rows[0], { id: "overlay.alreadyForNow.adverb", shape: "word", slots: [{ roles: ["adverb"], set: "overlay.phasal", root: "alreadyForNow" }], status: "allowed", cite: [cite, { anchor: "fixture.md#r", quote: "r" }], accept: [ab("haver zalazun."), ab("zalazun haver.")], reject: [] });
     assert.deepEqual([rows[1]!.reader, rows[1]!.cite], ["note", [cite]]);
     const { memberId: _memberId, ...noId } = group;
     assert.throws(() => expandRows([noId]), /needs a memberId/);

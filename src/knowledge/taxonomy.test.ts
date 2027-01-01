@@ -8,6 +8,7 @@ import { parseDataLine } from "../wordnet.js";
 import { entryById } from "./pack.js";
 import { packFiles, packFolder, readPack } from "./read-pack.js";
 import { packInputs, taxonomy, TAXONOMY_PACK, taxonomyInputs, WRONG_KINDS } from "./taxonomy.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -49,7 +50,7 @@ describe("a root's kind", () => {
     synset(3, "guard", 2),
     synset(10, "animal"),
     synset(11, "bird", 10),
-    synset(12, "wader", 11),
+    synset(12, ab("wader"), 11),
     synset(13, "ibis", 12),
     synset(14, "crane", 12),
     synset(15, "crane", 20),

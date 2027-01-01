@@ -5,6 +5,7 @@ import { backtestLines, candidateLines, checkLines, costLines, exampleQuery, fac
 import { RANKED_TERMS, type Cost, type Terms } from "./lib/design-search/cost.js";
 import type { Cell, SetSpace } from "./lib/design-search/form-space.js";
 import type { Hole } from "./lib/design-search/holes.js";
+import { ab } from "../src/ageben-marks.js";
 
 const terms: Terms = { exceptions: 3, rules: 5, inventory: 7, speaker: 9, listener: 2, singability: 1 };
 const parts = { listed: 3, traitDiffs: 0, unpredicted: 0, departures: 0, rows: 5, wordRules: 0, predicates: 0, closedWords: 1, pairings: 6 };
@@ -28,9 +29,9 @@ describe("design-search --cost lines", () => {
 
 describe("design-search --facts, --holes and --check lines", () => {
   it("prints each family's cells by state, each set with no cells, and each family not searchable", () => {
-    const cell = (spelling: string, state: Cell["state"]): Cell => ({ family: "hooks", set: "closed.fixture", position: "word", spelling, state, probe: `${spelling} zalazun.`, letter: "", vowels: spelling[0]!, ending: spelling.slice(1) });
+    const cell = (spelling: string, state: Cell["state"]): Cell => ({ family: "hooks", set: "closed.fixture", position: "word", spelling, state, probe: ab(`${spelling} zalazun.`), letter: "", vowels: spelling[0]!, ending: spelling.slice(1) });
     const spaces = new Map<string, SetSpace[]>([
-      ["hooks", [{ family: "hooks", set: "closed.fixture", cells: [cell("al", "live"), cell("un", "free")] }, { family: "hooks", set: "parser.TIME_HOOKS", cells: [], why: "no accept witness of its rows spells a member" }]],
+      ["hooks", [{ family: "hooks", set: "closed.fixture", cells: [cell(ab("al"), "live"), cell(ab("un"), "free")] }, { family: "hooks", set: "parser.TIME_HOOKS", cells: [], why: "no accept witness of its rows spells a member" }]],
       ["compounds", []],
     ]);
     const lines = factsLines(spaces, [{ family: "hooks", paradigms: [] }, { family: "compounds", paradigms: [], notSearchable: "its rows name no inventory set" }], "tmp/out/facts.lp");
@@ -45,8 +46,8 @@ describe("design-search --facts, --holes and --check lines", () => {
   });
 
   it("prints each hole under its paradigm with its reading, job, terms and rate", () => {
-    const hole: Hole = { family: "hooks", paradigm: "closed.fixture by ending", set: "closed.fixture", spelling: "un", position: "word", state: "free", reading: "from, named", job: "fromNamed", terms: { exceptions: 0, rules: 0, inventory: 0, speaker: 6 }, rate: 6 };
-    const open: Hole = { ...hole, spelling: "on", state: "open", row: "fixture.on", reading: "on, named", job: "onNamed" };
+    const hole: Hole = { family: "hooks", paradigm: "closed.fixture by ending", set: "closed.fixture", spelling: ab("un"), position: "word", state: "free", reading: "from, named", job: "fromNamed", terms: { exceptions: 0, rules: 0, inventory: 0, speaker: 6 }, rate: 6 };
+    const open: Hole = { ...hole, spelling: ab("on"), state: "open", row: "fixture.on", reading: "on, named", job: "onNamed" };
     assert.deepEqual(holesLines([hole, open]), [
       "2 holes",
       "hooks closed.fixture by ending:",
@@ -110,8 +111,8 @@ describe("design-search --moves lines", () => {
   });
 
   it("counts a member's doc examples by where its set sits", () => {
-    const hook = "al";
-    const queries = [exampleQuery("overlay.phasal", "afterLetter:h", "avem"), exampleQuery("parser.JOIN_SERIES", "middle:v", "ua"), exampleQuery("parser.HOOK_EXTRA_NOUN", "ending", hook), exampleQuery("closed.pronoun", "afterLetter:z", "uwen"), exampleQuery("closed.polar", "word", "yael")];
-    assert.deepEqual(queries, ["--word overlay=avem", "--word series=ua", `--word form=${hook}`, "--word raw=zuwen", "--word raw=yael"]);
+    const hook = ab("al");
+    const queries = [exampleQuery("overlay.phasal", "afterLetter:h", ab("avem")), exampleQuery("parser.JOIN_SERIES", "middle:v", "ua"), exampleQuery("parser.HOOK_EXTRA_NOUN", "ending", hook), exampleQuery("closed.pronoun", "afterLetter:z", ab("uwen")), exampleQuery("closed.polar", "word", ab("yael"))];
+    assert.deepEqual(queries, [ab("--word overlay=avem", "avem"), "--word series=ua", `--word form=${hook}`, ab("--word raw=zuwen", "zuwen"), ab("--word raw=yael", "yael")]);
   });
 });

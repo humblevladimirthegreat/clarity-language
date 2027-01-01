@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
 import { denial, REASON, releases } from "./deny-release.mjs";
+import { ab } from "../../src/ageben-marks.js";
 
 /** How Claude Code starts a hook: node loads the TypeScript of the installed runner only through it. */
 const LAUNCHER = join(import.meta.dirname, "../../.runner/hook.mjs");
@@ -42,7 +43,7 @@ describe("deny-release", () => {
   it("denies making, deleting or pushing a tag, and pushing to release", () => {
     for (const command of [
       "git tag v2026.12.07",
-      "git tag -a v2026.12.07 -m 'Release'",
+      ab("git tag -a v2026.12.07 -m 'Release'", "-m"),
       "git tag --annotate v1 --message x HEAD",
       "git tag -d v2026.12.07",
       "git -C /workspaces/clarity-language tag v1",

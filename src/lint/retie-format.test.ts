@@ -6,6 +6,7 @@ import { emptyPosEnglish } from "../lexicon-search.js";
 
 import { letterNameTable, respellLetterNames } from "../retie/letter-names.js";
 import { lintRetieFormat } from "./retie-format.js";
+import { ab } from "../ageben-marks.js";
 
 function tablesOf(roots: string[]): ClassifyTables {
   return createClassifyTablesFromRows(
@@ -32,7 +33,7 @@ describe("lintRetieFormat", () => {
   });
 
   it("leaves a pinned heading and a closed letter alone", () => {
-    const markdown = "### Gravity (`abaha`) {#gravity}\n\n### Always (`hual`)\n";
+    const markdown = ab("### Gravity (`abaha`) {#gravity}\n\n### Always (`hual`)\n");
     assert.deepEqual(lintRetieFormat(markdown, tables), []);
   });
 

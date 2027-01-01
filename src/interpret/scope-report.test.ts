@@ -8,14 +8,15 @@ import { describe, it } from "node:test";
 import { CURRENT_PARSER } from "../find/examples.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { countReport, diffReports, formatReport, scopeReport } from "./scope-report.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const example = (text: string) => {
   const readings = CURRENT_PARSER.read(CURRENT_PARSER.parse(text, tables, { constructions: true }), tables);
   return { file: "fixture.md", text, allReadings: CURRENT_PARSER.all(readings) };
 };
-const ORDER = "yol yel vabuvul dubogal zawan.";
-const NESTED = "henam blarl zalazun vezuyol";
+const ORDER = ab("yol yel vabuvul dubogal zawan.");
+const NESTED = ab("henam blarl zalazun vezuyol");
 
 describe("scope report", () => {
   const report = scopeReport([example(ORDER), example(NESTED)]);
@@ -46,13 +47,13 @@ describe("scope report", () => {
   });
 
   it("records the members of a dependent's clause join", () => {
-    const text = "zazozon vayebel derl zalazun vowurol xel zahelan veruvol.";
+    const text = ab("zazozon vayebel derl zalazun vowurol xel zahelan veruvol.");
     const ats = (scopeReport([example(text)])[`fixture.md: ${text}`]?.readings ?? []).map((r) => r.at);
     assert.deepEqual(ats, ["s0", "s0/d", "s0/d/m0", "s0/d/m1"]);
   });
 
   it("marks the seam word, so the pair rules count it as the seam word", () => {
-    const text = "zazozon vezuyol thawethom theyomazozon.";
+    const text = ab("zazozon vezuyol thawethom theyomazozon.");
     const one = scopeReport([example(text)]);
     assert.deepEqual(
       one[`fixture.md: ${text}`]?.readings.map((r) => r.families),

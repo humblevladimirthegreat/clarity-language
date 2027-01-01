@@ -11,6 +11,7 @@ import {
   resolveLink,
   SITE_ORIGIN,
 } from './llms-txt.ts'
+import { ab } from '../../src/ageben-marks.js'
 
 const G = `${SITE_ORIGIN}/grammar/`
 
@@ -55,7 +56,7 @@ describe('llms-txt', () => {
         '',
         `Say *bottle*, see [clause](${G}clause.html).`,
         '',
-        '`d<NaCl>`',
+        ab('`d<NaCl>`'),
         '```',
         '<Keep /> [x](/clause)',
         '```',
@@ -88,7 +89,7 @@ describe('llms-txt', () => {
       'rows: 1 (src/grammar/x.ts)',
       'form doer = the one who does it | set X',
       'row role.z | word | allowed',
-      '  accept: zaber.',
+      ab('  accept: zaber.', 'zaber'),
       'family roles',
       '  covers: role.z',
       ROW_BLOCK_END,

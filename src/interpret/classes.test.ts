@@ -9,6 +9,7 @@ import { FRAME_KEYS, pairRow, type FrameFamily } from "../parse/scope.js";
 import { frameKeyRows } from "../parse/scope-rows.js";
 import { CLASSES, classOf, constructionKey, rowOf } from "./classes.js";
 import { MEMBER_JOBS, rowClasses, rowIdKeys } from "./read-rows.js";
+import { ab } from "../ageben-marks.js";
 
 const overlays = [...loadDefaultTables().overlays.values()];
 const constructionRows = expandFiles(GRAMMAR_FILES, MEMBER_JOBS).flatMap((file) => file.constructions ?? []);
@@ -58,7 +59,7 @@ describe("classification table (docs/meta/grammar-tables.md#rows)", () => {
     assert.deepEqual(differ, [], "give each new construction row a `reads.classKey` or an `idKey` that CLASSES holds (src/grammar/)");
   });
 
-  it("maps a hook id to its row's class key, where the rows and the old mapping differed (the rows win), and the unpicked marker `wohevem` to a detail (knowing.md#when-unsure)", () => {
+  it(ab("maps a hook id to its row's class key, where the rows and the old mapping differed (the rows win), and the unpicked marker `wohevem` to a detail (knowing.md#when-unsure)"), () => {
     const ids: [string, string][] = [
       ["sentence.hookUnit.Hook", "hookJob:discourse"],
       ["sentence.hookUnit.W", "unit:hook"],

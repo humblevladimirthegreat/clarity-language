@@ -7,6 +7,7 @@ import type { RecastRule } from "./recast.js";
 import { memberText } from "../forms/set-jobs.js";
 import { asSpelling } from "../forms/spelling.js";
 import { ENDING } from "../grammar/jobs.generated.js";
+import { ab } from "../ageben-marks.js";
 
 // Made-up roots: only the word shape matters here.
 const fix = (wrong: string, right: string) => ruleFromFix(wrong, right, "why", "page.md#fix", "kind");
@@ -16,11 +17,11 @@ describe("ruleFromFix", () => {
     const rule = (kind: RecastRule["kind"], from: string, to: string): RecastRule => ({ kind, from, to, errorKind: "kind", source: "page.md#fix", why: "why" });
     const letters = (ending: "concrete" | "abstract"): string => memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending);
     const table: [string, string, ReturnType<typeof fix>][] = [
-      ["zababal vowowol el dababal.", "zababal vowowol el blababal.", rule("prefix", "d", "bl")],
-      ["ababal", "ababam", rule("ending", letters(ENDING.concrete), letters(ENDING.abstract))],
-      ["zababal yol vowowol.", "zababal yul vowowol.", rule("word", "yol", "yul")],
-      ["zababal vowowol yel.", "yel zababal vowowol.", rule("front", "y", "")],
-      ["zababal vowowol.", "zababal dububul vowowol.", undefined],
+      [ab("zababal vowowol el dababal."), ab("zababal vowowol el blababal."), rule("prefix", "d", "bl")],
+      [ab("ababal"), ab("ababam"), rule("ending", letters(ENDING.concrete), letters(ENDING.abstract))],
+      [ab("zababal yol vowowol."), ab("zababal yul vowowol."), rule("word", ab("yol"), ab("yul"))],
+      [ab("zababal vowowol yel."), ab("yel zababal vowowol."), rule("front", "y", "")],
+      [ab("zababal vowowol."), ab("zababal dububul vowowol."), undefined],
     ];
     for (const [wrong, right, want] of table) assert.deepEqual(fix(wrong, right), want, wrong);
   });

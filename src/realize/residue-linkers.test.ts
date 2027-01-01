@@ -11,6 +11,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realizeTurn } from "./realize-turn.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -23,21 +24,21 @@ function inTurn(text: string): string {
 
 const SAME = [
   // A linker resumed on -r (sentence-linkers.md#sentence-linkers), plain, not pinned to a sense.
-  "zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.",
-  "zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.",
+  ab("zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel."),
+  ab("zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol."),
   // A topic word in a later sentence, and a topic word's return (topic.md#topic).
-  "zazozon thebam vowurol. xalazun zalen vehohel.",
-  "xazozon zazozon vowurol. xavedam zodozel veruvol. xazozor zazozon vehohel.",
+  ab("zazozon thebam vowurol. xalazun zalen vehohel."),
+  ab("xazozon zazozon vowurol. xavedam zodozel veruvol. xazozor zazozon vehohel."),
   // Topic spans (spans.md#pos).
-  "x[odoze] zazozon vowurol.",
-  "x@[onuren alazun] dalen vozuyel.",
+  ab("x[odoze] zazozon vowurol."),
+  ab("x@[onuren alazun] dalen vozuyel."),
   // Asides on /th/ and /h/ (spans.md#pos).
-  "zazozon vowurol th(zemem gelazem).",
-  "zazozon vowurol h(zemem gelazem).",
+  ab("zazozon vowurol th(zemem gelazem)."),
+  ab("zazozon vowurol h(zemem gelazem)."),
   // A question act a linker carries to the later sentence (sentence-linkers.md#sentence-linkers): no act word there.
-  "yel zodozel vowurol. xezem zogozel veruvol.",
+  ab("yel zodozel vowurol. xezem zogozel veruvol."),
   // A clause join's later member keeps the earlier member's new-member frame (joins.md#everything-ua).
-  "zodozel vowurol xam zogozel veruvol.",
+  ab("zodozel vowurol xam zogozel veruvol."),
 ];
 
 describe("residue linkers, topics, asides and clause-join members", () => {

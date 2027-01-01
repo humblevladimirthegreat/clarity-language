@@ -7,6 +7,7 @@ import { buildLog } from "./log.js";
 import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
 import { warmSolver } from "./solve-warm.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -19,29 +20,29 @@ const check = async (said: string, answers: Record<string, string>): Promise<voi
 
 describe("match: a number that says more than itself", () => {
   it("a rank among some is not the rank alone", async () => {
-    await check("zahelan vozuyel hrobal blomurol.", { "zahelan vozuyel hrobal.": "unknown", "zahelan vozuyel hrobal blomurol.": "yes", "zahelan vozuyel.": "yes" });
-    await check("zahelan grodol bluzahal.", { "zahelan grodol.": "unknown", "zahelan grodol bluzahal.": "yes" });
+    await check(ab("zahelan vozuyel hrobal blomurol."), { [ab("zahelan vozuyel hrobal.")]: "unknown", [ab("zahelan vozuyel hrobal blomurol.")]: "yes", [ab("zahelan vozuyel.")]: "yes" });
+    await check(ab("zahelan grodol bluzahal."), { [ab("zahelan grodol.")]: "unknown", [ab("zahelan grodol bluzahal.")]: "yes" });
   });
 
-  it("a range says the ends its hook keeps, and neither on `-r`, one member not named (ranges.md#ranges)", async () => {
-    await check("zahelan vudurul h_9 oel h_17.", { "zahelan vudurul h_9.": "yes", "zahelan vudurul h_9 oel h_17.": "yes" });
-    await check("zahelan vudurul h_9 oer h_17.", { "zahelan vudurul h_9.": "unknown", "zahelan vudurul h_17.": "unknown", "zahelan vudurul h_9 oer h_17.": "yes", "zahelan vudurul.": "yes" });
-    await check("zahelan vudurul h_9 ual h_17.", { "zahelan vudurul h_9.": "unknown", "zahelan vudurul h_9 ual h_17.": "yes" });
-    await check("zazozon dogozelx gragel oel grazal vayebel.", { "zazozon dogozelx gragel vayebel.": "unknown", "zazozon dogozelx vayebel.": "yes" });
+  it(ab("a range says the ends its hook keeps, and neither on `-r`, one member not named (ranges.md#ranges)", "-r"), async () => {
+    await check(ab("zahelan vudurul h_9 oel h_17."), { [ab("zahelan vudurul h_9.")]: "yes", [ab("zahelan vudurul h_9 oel h_17.")]: "yes" });
+    await check(ab("zahelan vudurul h_9 oer h_17."), { [ab("zahelan vudurul h_9.")]: "unknown", [ab("zahelan vudurul h_17.")]: "unknown", [ab("zahelan vudurul h_9 oer h_17.")]: "yes", [ab("zahelan vudurul.")]: "yes" });
+    await check(ab("zahelan vudurul h_9 ual h_17."), { [ab("zahelan vudurul h_9.")]: "unknown", [ab("zahelan vudurul h_9 ual h_17.")]: "yes" });
+    await check(ab("zazozon dogozelx gragel oel grazal vayebel."), { [ab("zazozon dogozelx gragel vayebel.")]: "unknown", [ab("zazozon dogozelx vayebel.")]: "yes" });
   });
 
   it("a range between two phrases says its claim of each end its hook keeps (ranges.md#ranges)", async () => {
-    await check("zazozon oel zahelan vowurol.", { "zazozon vowurol.": "yes", "zahelan vowurol.": "yes", "zalazun vowurol.": "unknown" });
-    await check("zazozon uel zahelan vowurol.", { "zazozon vowurol.": "yes", "zahelan vowurol.": "unknown", "zahelan uel zazozon vowurol.": "unknown" });
-    for (const hook of ["uol", "ual", "oen", "oer"]) await check(`zazozon ${hook} zahelan vowurol.`, { "zazozon vowurol.": "unknown", "zahelan vowurol.": "unknown", "zar vowurol.": "yes" });
-    await check("z+3 uel z+5 vezuvel.", { "z+3 vezuvel.": "yes", "z+4 vezuvel.": "yes", "z+5 vezuvel.": "unknown", "z+6 vezuvel.": "unknown" });
-    await check("z+3 uor z+5 vezuvel.", { "z+4 vezuvel.": "unknown" });
+    await check(ab("zazozon oel zahelan vowurol."), { [ab("zazozon vowurol.")]: "yes", [ab("zahelan vowurol.")]: "yes", [ab("zalazun vowurol.")]: "unknown" });
+    await check(ab("zazozon uel zahelan vowurol."), { [ab("zazozon vowurol.")]: "yes", [ab("zahelan vowurol.")]: "unknown", [ab("zahelan uel zazozon vowurol.")]: "unknown" });
+    for (const hook of [ab("uol"), ab("ual"), ab("oen"), ab("oer")]) await check(ab(`zazozon ${hook} zahelan vowurol.`), { [ab("zazozon vowurol.")]: "unknown", [ab("zahelan vowurol.")]: "unknown", [ab("zar vowurol.")]: "yes" });
+    await check(ab("z+3 uel z+5 vezuvel."), { [ab("z+3 vezuvel.")]: "yes", [ab("z+4 vezuvel.")]: "yes", [ab("z+5 vezuvel.")]: "unknown", [ab("z+6 vezuvel.")]: "unknown" });
+    await check(ab("z+3 uor z+5 vezuvel."), { [ab("z+4 vezuvel.")]: "unknown" });
   });
 
-  it("`oel`, `uol` and `ual` say the same from either end (ranges.md#ranges)", async () => {
-    for (const hook of ["oel", "oem", "uol", "ual"]) await check(`zazozon ${hook} zahelan vowurol.`, { [`zahelan ${hook} zazozon vowurol.`]: "yes" });
-    await check("zrazal oel zrawal vezuvel.", { "zrawal oel zrazal vezuvel.": "yes" });
-    await check("zazozon al blurahal g_3 oel g_5 vowurol.", { "zazozon al blurahal g_5 oel g_3 vowurol.": "yes" });
-    await check("zodozel gragel oel grazal vowurol.", { "zodozel grazal oel gragel vowurol.": "yes" });
+  it(ab("`oel`, `uol` and `ual` say the same from either end (ranges.md#ranges)"), async () => {
+    for (const hook of [ab("oel"), ab("oem"), ab("uol"), ab("ual")]) await check(ab(`zazozon ${hook} zahelan vowurol.`), { [ab(`zahelan ${hook} zazozon vowurol.`)]: "yes" });
+    await check(ab("zrazal oel zrawal vezuvel."), { [ab("zrawal oel zrazal vezuvel.")]: "yes" });
+    await check(ab("zazozon al blurahal g_3 oel g_5 vowurol."), { [ab("zazozon al blurahal g_5 oel g_3 vowurol.")]: "yes" });
+    await check(ab("zodozel gragel oel grazal vowurol."), { [ab("zodozel grazal oel gragel vowurol.")]: "yes" });
   });
 });

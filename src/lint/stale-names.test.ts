@@ -7,6 +7,7 @@ import { createClassifyTablesFromRows } from "../parse/classify.js";
 import { emptyPosEnglish } from "../lexicon-search.js";
 
 import { lintStaleNames } from "./stale-names.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = createClassifyTablesFromRows(
   ["uzoze", "ame"].map((root) => ({
@@ -28,7 +29,7 @@ const names = (text: string) => lintStaleNames(text, tables).map((issue) => issu
 
 describe("lintStaleNames", () => {
   it("passes names of current roots, the language's name, English words and foreign names", () => {
-    assert.deepEqual(names('"Uzozen walks." Amen. Ageben. Even so. Hamlet, Sam, UZOZEN, *some Uzozens*'), []);
+    assert.deepEqual(names(ab('"Uzozen walks." Amen. Ageben. Even so. Hamlet, Sam, UZOZEN, *some Uzozens*', "Uzozen", "UZOZEN", "Uzozens")), []);
   });
 
   it("flags a name whose root is not in the lexicon, in prose, morph lines and code", () => {
@@ -42,6 +43,6 @@ describe("lintStaleNames", () => {
   });
 
   it("skips foreign payloads", () => {
-    assert.deepEqual(names(`\`z@<${STALE}>\` <code>z@&lt;${STALE}&gt;</code> b-NAME.OPAQUE["${STALE}"]`), []);
+    assert.deepEqual(names(ab(`\`z@<${STALE}>\` <code>z@&lt;${STALE}&gt;</code> b-NAME.OPAQUE["${STALE}"]`)), []);
   });
 });

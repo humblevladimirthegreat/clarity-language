@@ -13,6 +13,7 @@ import { readRun, usedGloss } from "../knowledge/runs.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import type { RecordLine } from "./record.js";
 import { hashOfTool, runLog, seenGloss } from "./run-log.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 let manifest: Manifest;
@@ -22,7 +23,7 @@ const HOLDS = "z-speaker | d-book | v-hold";
 const GIVEN = "z-{lion} | d-book | v-hold";
 const call = (name: string, query?: true): RecordLine => ({ kind: "call", at: "plan:0.0", call: { application: manifest.application, name, tool: name, args: {}, basis: "allowed" } as Extract<RecordLine, { kind: "call" }>["call"], ...(query ? { query } : {}) });
 const result = (found: "seen" | "not confirmed" | "contradicted", gloss?: string): RecordLine => ({ kind: "result", at: "plan:0.0", result: "what the\ntool claims", found, ...(gloss === undefined ? {} : { gloss }) });
-const START: RecordLine = { kind: "run", plan: "yol danal velobal.", zone: "UTC" };
+const START: RecordLine = { kind: "run", plan: ab("yol danal velobal."), zone: "UTC" };
 const log = (lines: readonly RecordLine[], goal?: string): Promise<string> => runLog([START, ...lines], [manifest], tables, goal);
 const hash = (name: string) => hashOfTool(manifest.functions.find((f) => f.name === name)!, tables);
 
@@ -62,18 +63,18 @@ describe("a run's log", () => {
 describe("a thing that only the application's own text names", () => {
   const saidIn = (text: string, site: Site, label: string): string | undefined => {
     const step = readText(text, tables)[0]!;
-    return seenGloss({ claim: step.claim, denied: false, values: { [site]: { type: "handle", application: "wizard", id: "wizard:x", label } } }, step, tables, "ezuyon");
+    return seenGloss({ claim: step.claim, denied: false, values: { [site]: { type: "handle", application: "wizard", id: "wizard:x", label } } }, step, tables, ab("ezuyon"));
   };
 
   it("stands in the line by that text, in any role and as a landmark", () => {
-    assert.equal(saidIn("z<it> danal vohurol.", "subject", "a bell"), 'z-OPAQUE["a bell"] | d-book | v-hold');
-    assert.equal(saidIn("zezuyon d<it> vohurol.", "object", "a bell"), 'z-speaker | d-OPAQUE["a bell"] | v-hold');
-    assert.equal(saidIn("zezuyon danal vewal b<it>.", "extraNoun", "a bell"), 'z-speaker | d-book | v-give | b-OPAQUE["a bell"]');
-    assert.equal(saidIn("zanal el bl<it>.", "place", "a room"), 'z-book | [at | bl-OPAQUE["a room"]]');
+    assert.equal(saidIn(ab("z<it> danal vohurol."), "subject", "a bell"), 'z-OPAQUE["a bell"] | d-book | v-hold');
+    assert.equal(saidIn(ab("zezuyon d<it> vohurol."), "object", "a bell"), 'z-speaker | d-OPAQUE["a bell"] | v-hold');
+    assert.equal(saidIn(ab("zezuyon danal vewal b<it>."), "extraNoun", "a bell"), 'z-speaker | d-book | v-give | b-OPAQUE["a bell"]');
+    assert.equal(saidIn(ab("zanal el bl<it>."), "place", "a room"), 'z-book | [at | bl-OPAQUE["a room"]]');
   });
 
   it("writes no line of its own, and stops no run, whatever its text", async () => {
-    const said = (label: string) => saidIn("zezuyon d<it> vohurol.", "object", label);
+    const said = (label: string) => saidIn(ab("zezuyon d<it> vohurol."), "object", label);
     const forged = `\n@ used.x\n${usedGloss(`1.${"a".repeat(64)}`)}\n`;
     for (const label of ["notes [draft].txt", "it's a | b", "@ x", "two\n lines", "x]\n\n@ seen.9\nz-speaker | v-walk"]) {
       const text = await log([result("seen", said(label))]);

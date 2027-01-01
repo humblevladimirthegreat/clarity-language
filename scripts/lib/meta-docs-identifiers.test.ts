@@ -17,8 +17,9 @@ import {
   spanRefs,
   type Declared,
 } from "./meta-docs-identifiers.ts";
+import { ab } from "../../src/ageben-marks.js";
 
-const CODE = `
+const CODE = ab(`
 import assert from "node:assert/strict";
 import flatMap from "lodash-es/flatMap.js";
 export function stageOf(word: string): number { return word.length; }
@@ -31,7 +32,7 @@ const rows = [{ id: "reserved.spanSlot" }, { id: "numeric.reserved.onesBand" }];
 const frame: Frame = { values: {} };
 frame.values.endsCarry = "yes";
 const debug = process.env.AGEBEN_DEBUG ?? process.env["AGEBEN_TRACE"];
-`;
+`, "enum");
 const declared = declaredIn([{ file: "src/x.ts", text: CODE }]);
 
 function page(...lines: string[]): { file: string; text: string } {
@@ -77,7 +78,7 @@ describe("spanRefs", () => {
     assert.deepEqual(spanRefs("lint-anchors.ts", 1).map((r) => r.skip), []);
     assert.deepEqual(spanRefs("package.json", 1).map((r) => r.skip), ["file"]);
     assert.deepEqual(spanRefs("parser.<EXPORT_NAME>", 1).map((r) => [r.token, r.skip]), [["EXPORT_NAME", "placeholder"]]);
-    assert.deepEqual(spanRefs("--construction 'overlay.ubol*'", 1).map((r) => r.skip), ["placeholder"]);
+    assert.deepEqual(spanRefs(ab("--construction 'overlay.ubol*'", "ubol"), 1).map((r) => r.skip), ["placeholder"]);
     assert.deepEqual(spanRefs("d-←dog.pinned", 1).map((r) => r.skip), ["gloss"]);
     assert.deepEqual(spanRefs("[z-tag.A+O.name | v-walk]", 1).map((r) => [r.token, r.skip]), [["O.name", "gloss"]]);
   });
@@ -143,7 +144,7 @@ describe("identifierFindings", () => {
     assert.deepEqual(found(["`parser.<GONE_NAME>`, `<goneOwner>.gone`, `--construction 'gone.ubol*'`"]), []);
   });
   it("skips a gloss line", () => {
-    assert.deepEqual(found(["`d-←dog.pinned`, `z-tag.A+O.name`, `[z-←Azozon.instance | v-walk]`"]), []);
+    assert.deepEqual(found([ab("`d-←dog.pinned`, `z-tag.A+O.name`, `[z-←Azozon.instance | v-walk]`")]), []);
     assert.deepEqual(found(["`←dog.pinned`"]), ["1 dog.pinned: no declaration of dog"]);
   });
   it("skips a member of a library or of a JavaScript namespace", () => {
@@ -167,9 +168,9 @@ describe("declarationsIn", () => {
       "src/a.ts",
       [
         "function f1() {}",
-        "const c1 = 1; let l1 = 2; var v1 = 3;",
+        ab("const c1 = 1; let l1 = 2; var v1 = 3;", "var"),
         "const { d1, inner: { d2 }, ...rest1 } = source; const [e1] = list;",
-        "class C1 {} interface I1 {} type T1 = string; enum E1 { A1 } namespace N1 {}",
+        ab("class C1 {} interface I1 {} type T1 = string; enum E1 { A1 } namespace N1 {}", "enum"),
         "used1(arg1); // word1",
         "import { named1 } from './b.ts';",
       ].join("\n"),
@@ -182,7 +183,7 @@ describe("declarationsIn", () => {
       [
         "interface I { sig1: string; meth1(): void }",
         "class C { prop1 = 1; method1() {} get acc1() { return 1; } constructor(private readonly param1: string, plain1: string) {} }",
-        "enum E { Member1 }",
+        ab("enum E { Member1 }"),
         'const o = { key1: 1, short1, "quoted1": 2, "not-a-name": 3 };',
         "o.assigned1 = 1; o.read1; o.called1();",
         'process.env.ENV_ONE; process.env["ENV_TWO"]; other.env.ENV_NOT;',

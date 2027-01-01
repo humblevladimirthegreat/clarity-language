@@ -16,6 +16,7 @@ import { ENDING } from "./grammar/jobs.generated.js";
 import { parseCompoundCsv } from "./lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv } from "./lexicon-search.js";
 import { readData } from "./repo-paths.js";
+import { ab } from "./ageben-marks.js";
 
 const lexicon: Lexicon = {
   published: parsePublishedCsv(readData("lexicon-published.csv")),
@@ -105,7 +106,7 @@ describe("draftCompounds", () => {
     assert.ok(results[1]!.errors.some((e) => e.startsWith("duplicate stem")));
   });
 
-  it("rejects -m on a left root with no abstract", () => {
+  it(ab("rejects -m on a left root with no abstract", "-m"), () => {
     const [result] = draftCompounds([draft({ left: "🌿", head: "🍕", join: "abstract" })], lexicon);
     assert.ok(result!.errors.some((e) => e.includes("has none")));
   });

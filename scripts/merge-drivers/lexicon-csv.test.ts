@@ -13,6 +13,7 @@ import { replay } from "../lib/git-replay.ts";
 import { BASE, csv, HEADER, row, SCENES } from "../lib/git-scenes/lexicon-csv.ts";
 import { keyColumns, mergeLexicon } from "./lexicon-csv.ts";
 import { runDriver, textMerge } from "./lib.ts";
+import { ab } from "../../src/ageben-marks.js";
 
 
 describe("lexicon-csv mergeLexicon", () => {
@@ -60,10 +61,10 @@ describe("lexicon-csv mergeLexicon", () => {
     const header = "sense_form,pos,emoji,kind,gloss,definition,mnemonic,anchor,job";
     assert.deepEqual(keyColumns(header.split(",")), [0, 1]);
     assert.deepEqual(keyColumns("stem,left,join,right,concrete,abstract,mnemonic,core".split(",")), [0]);
-    const base = [header, "unam,th,🗳️,sake,autonomy,,,,", "unam,w,🗳️,sake,autonomy,,,,", ""].join("\n");
-    const ours = base.replace("unam,th,🗳️,sake,autonomy", "unam,th,🗳️,sake,choice");
-    const theirs = base.replace("unam,w,🗳️,sake,autonomy", "unam,w,🗳️,sake,agency");
-    assert.deepEqual(mergeLexicon(base, ours, theirs), { text: ours.replace("unam,w,🗳️,sake,autonomy", "unam,w,🗳️,sake,agency"), conflict: false });
+    const base = [header, ab("unam,th,🗳️,sake,autonomy,,,,", "unam"), ab("unam,w,🗳️,sake,autonomy,,,,", "unam"), ""].join("\n");
+    const ours = base.replace(ab("unam,th,🗳️,sake,autonomy", "unam"), ab("unam,th,🗳️,sake,choice", "unam"));
+    const theirs = base.replace(ab("unam,w,🗳️,sake,autonomy", "unam"), ab("unam,w,🗳️,sake,agency", "unam"));
+    assert.deepEqual(mergeLexicon(base, ours, theirs), { text: ours.replace(ab("unam,w,🗳️,sake,autonomy", "unam"), ab("unam,w,🗳️,sake,agency", "unam")), conflict: false });
   });
 
   it("finds each real lexicon file's key and it is unique", () => {

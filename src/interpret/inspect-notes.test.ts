@@ -6,6 +6,7 @@ import { headingSlug, headingText } from "../lint/grammar-anchors.js";
 import { inspectText } from "../parse/inspect.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { FAMILY_TERMS, inspectNotes, notesForToken } from "./inspect-notes.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -33,7 +34,7 @@ describe("inspectNotes", () => {
   });
 
   it("knowing.md#may: one whole-clause frame gets a hover note and no sentence list", () => {
-    assert.deepEqual(notes("thomam zazozon vowurol."), {
+    assert.deepEqual(notes(ab("thomam zazozon vowurol.")), {
       frames: [
         {
           tokenIndex: 0,
@@ -54,7 +55,7 @@ describe("inspectNotes", () => {
   });
 
   it("mood-on-one-adjective.md#mood-on-one-adjective: an adjective-reach frame reaches only its adjective", () => {
-    const n = notes("zazozon womam gerulol vowurol.");
+    const n = notes(ab("zazozon womam gerulol vowurol."));
     assert.deepEqual(
       [notesForToken(n, 1).map((f) => [f.anchor, f.reach, f.reachLine]), n.sentences],
       [[["mood-on-one-adjective.md#mood-on-one-adjective", "adjective", "only the adjective right after it"]], []],
@@ -62,7 +63,7 @@ describe("inspectNotes", () => {
   });
 
   it("two whole-clause frames: the list says what covers what, copied from the reading's order", () => {
-    const n = notes("thomam thalom zodozel gerulol.");
+    const n = notes(ab("thomam thalom zodozel gerulol."));
     assert.deepEqual(
       n.frames.map((f) => [f.tokenIndex, f.family, f.covers, f.coveredBy]),
       [
@@ -89,7 +90,7 @@ describe("inspectNotes", () => {
   });
 
   it("evidentiality.md#carry-forward: a carried channel is listed on the later sentence", () => {
-    const n = notes("thugem zodozel gerulol. zodozel gerulol.");
+    const n = notes(ab("thugem zodozel gerulol. zodozel gerulol."));
     assert.deepEqual(n.sentences.find((s) => s.reading === "t:0.1")?.carried, [
       {
         tokenIndex: 0,
@@ -105,7 +106,7 @@ describe("inspectNotes", () => {
   });
 
   it("an unsettled pair is listed as not settled and never ordered", () => {
-    const result = inspectText("thomam thalom zodozel gerulol.", tables);
+    const result = inspectText(ab("thomam thalom zodozel gerulol."), tables);
     // No pair is unsettled in the pair table today, so the order is moved to `unordered` by hand, as equal.test.ts does.
     const parsed = result.parsed!;
     const order = parsed.resolve!.scope!;

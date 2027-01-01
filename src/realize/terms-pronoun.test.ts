@@ -12,6 +12,7 @@ import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
 import { termRealizers, type TermRealizer } from "./terms.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -44,7 +45,7 @@ describe("realizer: the pronoun term entry", () => {
   });
 
   it("spells a pronoun term in a role as it reads, through this entry", () => {
-    for (const text of ["zodozel vowurol. zodozer vehohel.","zazozon vowurol. zazozor vehohel."]) {
+    for (const text of [ab("zodozel vowurol. zodozer vehohel."),ab("zazozon vowurol. zazozor vehohel.")]) {
       const { out, kinds } = realized(text);
       assert.equal(out.join(" "), text, text);
       assert.ok(kinds.has("pronoun"), text);
@@ -54,25 +55,25 @@ describe("realizer: the pronoun term entry", () => {
   it("writes each pointer as it reads, each line after the lines realized before it", () => {
     for (const text of [
       // A house name's resume with no antecedent, by the name (glosses.md#house-cast).
-      "zazozor vehohel.",
-      "zazozorx vehohel.",
+      ab("zazozor vehohel."),
+      ab("zazozorx vehohel."),
       // A role pointer back to a cite, and a new one on -l after a literal span, as the pointer (spans-as-words.md#span-noun).
-      "zalazun d[azozon] vezuyol. zahelan dwuder varuyol.",
-      "zazozon d<kimchi> vayebel. zalazun dwudel vayebel.",
+      ab("zalazun d[azozon] vezuyol. zahelan dwuder varuyol."),
+      ab("zazozon d<kimchi> vayebel. zalazun dwudel vayebel."),
       // A new one after a name, as the pointer, since a name has no noun to copy (pronouns.md#a-new-one).
-      "zazozon vowurol. zwuzel veruvol.",
+      ab("zazozon vowurol. zwuzel veruvol."),
       // An unbound role compound, as the built word (roles.md#role-compounds).
-      "zwuzoguyor vowurol.",
+      ab("zwuzoguyor vowurol."),
       // A new one of a part the pointer names of its event, as the pointer (role-parts.md#content-of-the-event).
-      "zazozon vowurol. zahelan dwuhel vayebel.",
+      ab("zazozon vowurol. zahelan dwuhel vayebel."),
       // A role pointer as the pointer, with its reach (role-parts.md#reach) and an unsaid part (pronouns.md#whoever-it-was).
-      "zazozon vowurol. zwozer vehohel.",
-      "zazozon vowurol. zwuzer vehohel.",
-      "zazozon vowurol. zahelan dwozem vayebel.",
-      "dugedel vayebel. zwuzur veruvol.",
-      "dugedel vayebel. zwuzur veruvol. zwuzer vehohel.",
+      ab("zazozon vowurol. zwozer vehohel."),
+      ab("zazozon vowurol. zwuzer vehohel."),
+      ab("zazozon vowurol. zahelan dwozem vayebel."),
+      ab("dugedel vayebel. zwuzur veruvol."),
+      ab("dugedel vayebel. zwuzur veruvol. zwuzer vehohel."),
       // A role pointer whose antecedent is a resume, followed back to the noun it resumes.
-      "zazozon dodozel vayebel xan zazozor dodozel vowurol xan zazozor dwuder voboham.",
+      ab("zazozon dodozel vayebel xan zazozor dodozel vowurol xan zazozor dwuder voboham."),
     ]) {
       const context: Extract<ReturnType<typeof realize>, { ageben: string }>[] = [];
       for (const view of project(readTurn(text, tables), tables)) {

@@ -9,13 +9,14 @@ import { clashes } from "./solve.js";
 import { follows } from "./solve-questions.js";
 import { warmSolver } from "./solve-warm.js";
 import { translate } from "./translate.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
 
 const tables = loadDefaultTables();
 /** A log of turns, `a: …` or `b: …`, the speakers Azozon and Alazun. */
-const read = (...turns: string[]) => buildLog(turns.map((turn, at) => ({ speaker: turn.startsWith("a:") ? "azozon" : turn.startsWith("b:") ? "alazun" : "ahelan", at, text: turn.slice(3) })), tables);
+const read = (...turns: string[]) => buildLog(turns.map((turn, at) => ({ speaker: turn.startsWith("a:") ? ab("azozon") : turn.startsWith("b:") ? ab("alazun") : ab("ahelan"), at, text: turn.slice(3) })), tables);
 const check = async (turns: string[], answers: Record<string, string>, asker?: string): Promise<void> => {
   const log = read(...turns);
   for (const [asked, right] of Object.entries(answers)) assert.equal((await follows(log, readText(asked, tables)[0]!, { lexicon: tables, ...(asker ? { asker } : {}) })).verdict, right, `${turns.join(" / ")} ? ${asked}`);
@@ -24,192 +25,192 @@ const clashed = async (...turns: string[]): Promise<boolean> => (await clashes(r
 
 describe("translate: what holds instead after a *no* (row 34, polar-inventory.md#yes-no-and-not-that)", () => {
   it("a word more is what holds, and the *no* answers the claim as it was asked", async () => {
-    const turns = ["a: yel zazozon vowurol.", "b: yuol hanurul."];
-    await check(turns, { "zazozon vowurol.": "no", "zazozon hanurul vowurol.": "yes", "zazozon vowurol vul.": "yes", "zazozon dodozel vowurol.": "unknown", "zar vowurol.": "yes" });
+    const turns = [ab("a: yel zazozon vowurol."), ab("b: yuol hanurul.")];
+    await check(turns, { [ab("zazozon vowurol.")]: "no", [ab("zazozon hanurul vowurol.")]: "yes", [ab("zazozon vowurol vul.")]: "yes", [ab("zazozon dodozel vowurol.")]: "unknown", [ab("zar vowurol.")]: "yes" });
     assert.equal(await clashed(...turns), false);
   });
 
   it("so is a place, a noun, a degree word (fill-ask-jobs.md#short-replies), and a sentence said in full", async () => {
-    await check(["a: yel zazozon vowurol.", "b: yuol el blohahal."], { "zazozon vowurol.": "no", "zazozon el blohahal vowurol.": "yes" });
-    await check(["a: yel zazozon vudurul.", "b: yuol dodozel."], { "zazozon vudurul.": "no", "zazozon dodozel vudurul.": "yes" });
-    await check(["a: yel zodozel gelazem.", "b: yuol wamezem."], { "zodozel gelazem.": "no", "zodozel wamezem gelazem.": "yes" });
-    await check(["a: yel zazozon vowurol.", "b: yuol zazozon hanurul vowurol."], { "zazozon vowurol.": "no", "zazozon hanurul vowurol.": "yes" });
+    await check([ab("a: yel zazozon vowurol."), ab("b: yuol el blohahal.")], { [ab("zazozon vowurol.")]: "no", [ab("zazozon el blohahal vowurol.")]: "yes" });
+    await check([ab("a: yel zazozon vudurul."), ab("b: yuol dodozel.")], { [ab("zazozon vudurul.")]: "no", [ab("zazozon dodozel vudurul.")]: "yes" });
+    await check([ab("a: yel zodozel gelazem."), ab("b: yuol wamezem.")], { [ab("zodozel gelazem.")]: "no", [ab("zodozel wamezem gelazem.")]: "yes" });
+    await check([ab("a: yel zazozon vowurol."), ab("b: yuol zazozon hanurul vowurol.")], { [ab("zazozon vowurol.")]: "no", [ab("zazozon hanurul vowurol.")]: "yes" });
   });
 
   it("a reply after a bare *no* is read the same way, and another speaker's is not", async () => {
-    await check(["a: yel zazozon vowurol.", "b: yuol. hanurul."], { "zazozon vowurol.": "no", "zazozon hanurul vowurol.": "yes" });
-    assert.equal(await clashed("a: yel zazozon vowurol.", "b: yuol. hanurul."), false);
-    assert.equal(await clashed("a: yel zazozon vowurol.", "b: yuol.", "a: hanurul."), true);
+    await check([ab("a: yel zazozon vowurol."), ab("b: yuol. hanurul.")], { [ab("zazozon vowurol.")]: "no", [ab("zazozon hanurul vowurol.")]: "yes" });
+    assert.equal(await clashed(ab("a: yel zazozon vowurol."), ab("b: yuol. hanurul.")), false);
+    assert.equal(await clashed(ab("a: yel zazozon vowurol."), ab("b: yuol."), ab("a: hanurul.")), true);
   });
 
   it("a *yes* or *no* after a question word with no body answers what was said before it (questions.md#question)", async () => {
-    await check(["a: yel zazozon vowurol.", "b: yel.", "a: yuol."], { "zazozon vowurol.": "no" });
-    await check(["a: yel zazozon vowurol. yel yel. yem. yaol."], { "zazozon vowurol.": "yes" });
-    await check(["a: zazozon vowurol. yel. yel yaol.", "b: yuol."], { "zazozon vowurol.": "both" });
-    assert.equal(await clashed("a: zazozon vowurol. yel. yuol."), true);
-    await check(["a: yel. yuol."], { "zazozon vowurol.": "unknown" });
-    await check(["a: yel zar vowurol. yel. yuol."], { "zazozon vowurol.": "unknown" });
+    await check([ab("a: yel zazozon vowurol."), ab("b: yel."), ab("a: yuol.")], { [ab("zazozon vowurol.")]: "no" });
+    await check([ab("a: yel zazozon vowurol. yel yel. yem. yaol.")], { [ab("zazozon vowurol.")]: "yes" });
+    await check([ab("a: zazozon vowurol. yel. yel yaol."), ab("b: yuol.")], { [ab("zazozon vowurol.")]: "both" });
+    assert.equal(await clashed(ab("a: zazozon vowurol. yel. yuol.")), true);
+    await check([ab("a: yel. yuol.")], { [ab("zazozon vowurol.")]: "unknown" });
+    await check([ab("a: yel zar vowurol. yel. yuol.")], { [ab("zazozon vowurol.")]: "unknown" });
   });
 
   it("a *no* to a statement still clashes with it", async () => {
-    assert.equal(await clashed("a: zazozon vowurol.", "b: yuol hanurul."), true);
-    await check(["a: zazozon vowurol.", "b: yuol hanurul."], { "zazozon vowurol.": "both", "zazozon hanurul vowurol.": "yes" });
+    assert.equal(await clashed(ab("a: zazozon vowurol."), ab("b: yuol hanurul.")), true);
+    await check([ab("a: zazozon vowurol."), ab("b: yuol hanurul.")], { [ab("zazozon vowurol.")]: "both", [ab("zazozon hanurul vowurol.")]: "yes" });
   });
 });
 
 describe("translate: a `/th/` word after a *no* is about the *no*", () => {
   it("an attitude and a channel leave the claim denied", async () => {
-    for (const word of ["tholezem", "thebam", "thugem"]) {
-      for (const said of [`b: yuol ${word}.`, `b: yuol. ${word}.`]) {
-        await check(["a: yel zazozon vowurol.", said], { "zazozon vowurol.": "no" });
-        assert.equal(await clashed("a: yel zazozon vowurol.", said), false, said);
+    for (const word of [ab("tholezem"), ab("thebam"), ab("thugem")]) {
+      for (const said of [ab(`b: yuol ${word}.`), ab(`b: yuol. ${word}.`)]) {
+        await check([ab("a: yel zazozon vowurol."), said], { [ab("zazozon vowurol.")]: "no" });
+        assert.equal(await clashed(ab("a: yel zazozon vowurol."), said), false, said);
       }
     }
   });
 
   it("*because* gives the reason he doesn't", async () => {
-    const turns = ["a: yel zazozon vowurol.", "b: yuol thahum blerulal."];
-    await check(turns, { "zazozon vowurol.": "no", "zazozon vowurol vul thahum blerulal.": "yes", "zazozon vowurol thahum blerulal.": "no" });
+    const turns = [ab("a: yel zazozon vowurol."), ab("b: yuol thahum blerulal.")];
+    await check(turns, { [ab("zazozon vowurol.")]: "no", [ab("zazozon vowurol vul thahum blerulal.")]: "yes", [ab("zazozon vowurol thahum blerulal.")]: "no" });
     assert.equal(await clashed(...turns), false);
   });
 
   it("after a negative question the *no* says he does, with every part read", async () => {
-    const turns = ["a: yel zazozon vowurol vul.", "b: yuol tholezem."];
-    await check(turns, { "zazozon vowurol.": "yes" });
+    const turns = [ab("a: yel zazozon vowurol vul."), ab("b: yuol tholezem.")];
+    await check(turns, { [ab("zazozon vowurol.")]: "yes" });
     assert.deepEqual(translate(read(...turns), { lexicon: tables }).left.map((l) => l.key), ["edge:force"]);
   });
 
   it("a holder's view is of the *no*, and a word added after the reply finds it denied", async () => {
-    await check(["a: yel zazozon vowurol.", "b: yuol theyomalazun."], { "zazozon vowurol.": "no", "zazozon theyomalazun vowurol vul.": "yes", "zazozon theyomalazun vowurol.": "no" });
-    const turns = ["a: yel zazozon vowurol.", "b: yuol tholezem. hanurul."];
-    await check(turns, { "zazozon vowurol.": "no", "zazozon hanurul vowurol.": "no" });
+    await check([ab("a: yel zazozon vowurol."), ab("b: yuol theyomalazun.")], { [ab("zazozon vowurol.")]: "no", [ab("zazozon theyomalazun vowurol vul.")]: "yes", [ab("zazozon theyomalazun vowurol.")]: "no" });
+    const turns = [ab("a: yel zazozon vowurol."), ab("b: yuol tholezem. hanurul.")];
+    await check(turns, { [ab("zazozon vowurol.")]: "no", [ab("zazozon hanurul vowurol.")]: "no" });
     assert.equal(await clashed(...turns), false);
   });
 
   it("*not yet* says its own *not*, and *every* and *never* leave the answer open, as a bare *no* does", async () => {
-    await check(["a: yel zazozon vowurol.", "b: yuol thelom."], { "zazozon vowurol.": "no" });
-    await check(["a: yel zual vowurol.", "b: yuol tholezem."], { "zazozon vowurol.": "unknown" });
-    await check(["a: yel zazozon vowurol hal.", "b: yuol tholezem."], { "zazozon vowurol.": "unknown" });
+    await check([ab("a: yel zazozon vowurol."), ab("b: yuol thelom.")], { [ab("zazozon vowurol.")]: "no" });
+    await check([ab("a: yel zual vowurol."), ab("b: yuol tholezem.")], { [ab("zazozon vowurol.")]: "unknown" });
+    await check([ab("a: yel zazozon vowurol hal."), ab("b: yuol tholezem.")], { [ab("zazozon vowurol.")]: "unknown" });
   });
 
   it("a claim said in full after a *no* still clashes with it", async () => {
-    assert.equal(await clashed("a: yel zazozon vowurol.", "b: yuol zazozon tholezem vowurol."), true);
+    assert.equal(await clashed(ab("a: yel zazozon vowurol."), ab("b: yuol zazozon tholezem vowurol.")), true);
   });
 });
 
 describe("translate: an answer stays in the view its sentence is said in (row 34, word-reach.md#past-the-period)", () => {
   it("a *yes* claims nothing outright of what a view or an imagined scene covers", async () => {
-    for (const covered of ["theyum", "theyomalazun", "thebamalazun thugem"]) {
-      await check([`a: zazozon vowurol ${covered}. zazozon vowurol. yaol.`], { "zazozon vowurol.": "unknown" });
-      await check([`a: zazozon vowurol ${covered}. zazozon vowurol vul. yaol.`], { "zazozon vowurol.": "unknown" });
+    for (const covered of [ab("theyum"), ab("theyomalazun"), ab("thebamalazun thugem")]) {
+      await check([ab(`a: zazozon vowurol ${covered}. zazozon vowurol. yaol.`)], { [ab("zazozon vowurol.")]: "unknown" });
+      await check([ab(`a: zazozon vowurol ${covered}. zazozon vowurol vul. yaol.`)], { [ab("zazozon vowurol.")]: "unknown" });
     }
-    await check(["a: zazozon vowurol theyomalazun. zalazun vozuyel. yaol."], { "zalazun vozuyel.": "unknown", "zalazun vozuyel theyomalazun.": "yes" });
+    await check([ab("a: zazozon vowurol theyomalazun. zalazun vozuyel. yaol.")], { [ab("zalazun vozuyel.")]: "unknown", [ab("zalazun vozuyel theyomalazun.")]: "yes" });
   });
 
   it("a *no* denies it there, and a statement word or another speaker ends the view", async () => {
-    await check(["a: zazozon vowurol theyomalazun. zalazun vozuyel.", "b: yuol."], { "zalazun vozuyel.": "unknown", "zalazun vozuyel theyomalazun.": "both" });
-    await check(["a: zazozon vowurol theyomalazun. yal zazozon vowurol. yaol."], { "zazozon vowurol.": "yes" });
-    await check(["a: zazozon vowurol theyomalazun.", "b: zazozon vowurol. yaol."], { "zazozon vowurol.": "yes" });
+    await check([ab("a: zazozon vowurol theyomalazun. zalazun vozuyel."), ab("b: yuol.")], { [ab("zalazun vozuyel.")]: "unknown", [ab("zalazun vozuyel theyomalazun.")]: "both" });
+    await check([ab("a: zazozon vowurol theyomalazun. yal zazozon vowurol. yaol.")], { [ab("zazozon vowurol.")]: "yes" });
+    await check([ab("a: zazozon vowurol theyomalazun."), ab("b: zazozon vowurol. yaol.")], { [ab("zazozon vowurol.")]: "yes" });
   });
 });
 
 describe("translate: whose turn a person is", () => {
   it("a reply to a command is about the one it was for (speech-moves.md#speech-act)", async () => {
-    await check(["a: yom vowurol.", "b: thelom."], { "zalazun vowurol.": "no", "zazozon vowurol.": "unknown" });
-    await check(["a: yom vowurol.", "b: vul."], { "zalazun vowurol.": "no", "zazozon vowurol.": "unknown" });
-    await check(["a: yahelan yom vowurol.", "b: thelom."], { "zahelan vowurol.": "no", "zalazun vowurol.": "unknown", "zazozon vowurol.": "unknown" });
+    await check([ab("a: yom vowurol."), ab("b: thelom.")], { [ab("zalazun vowurol.")]: "no", [ab("zazozon vowurol.")]: "unknown" });
+    await check([ab("a: yom vowurol."), ab("b: vul.")], { [ab("zalazun vowurol.")]: "no", [ab("zazozon vowurol.")]: "unknown" });
+    await check([ab("a: yahelan yom vowurol."), ab("b: thelom.")], { [ab("zahelan vowurol.")]: "no", [ab("zalazun vowurol.")]: "unknown", [ab("zazozon vowurol.")]: "unknown" });
   });
 
   it("*you* with no one called is the other of two people, who answers (speech-moves.md#vocative)", async () => {
-    for (const reply of ["vul.", "yuol."]) await check(["a: yel zawan vowurol.", `b: ${reply}`], { "zalazun vowurol.": "no", "zazozon vowurol.": "unknown" });
-    await check(["a: yel zawan vowurol.", "b: yaol."], { "zalazun vowurol.": "yes", "zazozon vowurol.": "unknown" });
-    await check(["a: yahelan yel zawan vowurol.", "b: vul."], { "zahelan vowurol.": "no", "zalazun vowurol.": "unknown" });
-    await check(["c: vozuyel.", "a: yel zawan vowurol.", "b: vul."], { "zalazun vowurol.": "unknown", "zazozon vowurol.": "unknown" });
+    for (const reply of [ab("vul."), ab("yuol.")]) await check([ab("a: yel zawan vowurol."), `b: ${reply}`], { [ab("zalazun vowurol.")]: "no", [ab("zazozon vowurol.")]: "unknown" });
+    await check([ab("a: yel zawan vowurol."), ab("b: yaol.")], { [ab("zalazun vowurol.")]: "yes", [ab("zazozon vowurol.")]: "unknown" });
+    await check([ab("a: yahelan yel zawan vowurol."), ab("b: vul.")], { [ab("zahelan vowurol.")]: "no", [ab("zalazun vowurol.")]: "unknown" });
+    await check([ab("c: vozuyel.", "vozuyel"), ab("a: yel zawan vowurol."), ab("b: vul.")], { [ab("zalazun vowurol.")]: "unknown", [ab("zazozon vowurol.")]: "unknown" });
   });
 
   it("a pronoun that reaches another turn's *I* is that turn's speaker (here-there.md#deixis)", async () => {
-    for (const word of ["zwuzer", "zuwer"]) await check(["a: zuwen vowurol.", `b: ${word} vezuvel.`], { "zazozon vezuvel.": "yes", "zalazun vezuvel.": "unknown" });
+    for (const word of [ab("zwuzer"), ab("zuwer")]) await check([ab("a: zuwen vowurol."), ab(`b: ${word} vezuvel.`)], { [ab("zazozon vezuvel.")]: "yes", [ab("zalazun vezuvel.")]: "unknown" });
   });
 });
 
 describe("translate: a *yes* or *no* with a word of its own, or to a question with one", () => {
   it("*maybe* on the answer leaves it open (knowing.md#may), and a word more of the event does not", async () => {
-    await check(["a: yel zazozon vowurol.", "b: yaol thomam."], { "zazozon vowurol.": "unknown", "yel zazozon vowurol thomam.": "yes" });
-    await check(["a: yel zazozon vowurol.", "b: yuol thomam."], { "zazozon vowurol.": "unknown", "zazozon vowurol vul.": "unknown" });
-    await check(["a: yel zazozon vowurol.", "b: yaol th+87."], { "zazozon vowurol.": "unknown" });
-    await check(["a: yel zazozon vowurol.", "b: yaol thomam hanurul."], { "zazozon vowurol.": "yes" });
+    await check([ab("a: yel zazozon vowurol."), ab("b: yaol thomam.")], { [ab("zazozon vowurol.")]: "unknown", [ab("yel zazozon vowurol thomam.")]: "yes" });
+    await check([ab("a: yel zazozon vowurol."), ab("b: yuol thomam.")], { [ab("zazozon vowurol.")]: "unknown", [ab("zazozon vowurol vul.")]: "unknown" });
+    await check([ab("a: yel zazozon vowurol."), ab("b: yaol th+87.")], { [ab("zazozon vowurol.")]: "unknown" });
+    await check([ab("a: yel zazozon vowurol."), ab("b: yaol thomam hanurul.")], { [ab("zazozon vowurol.")]: "yes" });
   });
 
   it("the asker's own remarks are no part of what is answered (word-reach.md#boxes, for-a-sake.md#whose-stake)", async () => {
-    for (const asked of ["yel zazozon vowurol thobatham.", "yel theguyom vowurol zazozon.", "yel themem vowurol zazozon.", "yel zazozon vowurol uom thagom."]) {
-      await check([`a: ${asked}`, "b: yaol."], { "zazozon vowurol.": "yes" });
-      await check([`a: ${asked}`, "b: yuol."], { "zazozon vowurol.": "no" });
+    for (const asked of [ab("yel zazozon vowurol thobatham."), ab("yel theguyom vowurol zazozon."), ab("yel themem vowurol zazozon."), ab("yel zazozon vowurol uom thagom.")]) {
+      await check([`a: ${asked}`, ab("b: yaol.")], { [ab("zazozon vowurol.")]: "yes" });
+      await check([`a: ${asked}`, ab("b: yuol.")], { [ab("zazozon vowurol.")]: "no" });
     }
-    await check(["a: yel zazozon vowurol thobatham.", "b: yaol hanurul."], { "zazozon hanurul vowurol.": "yes" });
+    await check([ab("a: yel zazozon vowurol thobatham."), ab("b: yaol hanurul.")], { [ab("zazozon hanurul vowurol.")]: "yes" });
   });
 
   it("a *should* is what the question asks (ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake)", async () => {
-    await check(["a: yel zazozon vowurol thobathel.", "b: yaol."], { "zazozon vowurol thobathel.": "yes", "zazozon vowurol thobathem.": "yes", "zazozon vowurol.": "unknown" }, "azozon");
+    await check([ab("a: yel zazozon vowurol thobathel."), ab("b: yaol.")], { [ab("zazozon vowurol thobathel.")]: "yes", [ab("zazozon vowurol thobathem.")]: "yes", [ab("zazozon vowurol.")]: "unknown" }, ab("azozon"));
     // The sake is the asker's own, not the one's who answers.
-    await check(["a: yel zazozon vowurol thobathel.", "b: yaol."], { "zazozon vowurol thobathel.": "unknown" }, "alazun");
-    await check(["a: yel zazozon vowurol thobathel.", "b: yuol."], { "zazozon vowurol thobathel.": "no", "zazozon vowurol.": "unknown" }, "azozon");
+    await check([ab("a: yel zazozon vowurol thobathel."), ab("b: yaol.")], { [ab("zazozon vowurol thobathel.")]: "unknown" }, ab("alazun"));
+    await check([ab("a: yel zazozon vowurol thobathel."), ab("b: yuol.")], { [ab("zazozon vowurol thobathel.")]: "no", [ab("zazozon vowurol.")]: "unknown" }, ab("azozon"));
   });
 
   it("a *yes* or *no* before a body answers the *should*, and the body is a claim of its own (polar-inventory.md#yes-no-and-not-that)", async () => {
-    const should = "a: yel zazozon vowurol thobathel.";
-    await check([should, "b: yaol zazozor vowurol."], { "zazozon vowurol.": "yes", "zazozon vowurol thobathel.": "yes" }, "azozon");
-    await check([should, "b: yaol zalazun vehohel."], { "zalazun vehohel.": "yes", "zazozon vowurol.": "unknown", "zalazun vehohel thobathel.": "unknown" }, "azozon");
-    await check([should, "b: yaol zazozor vowurol vul."], { "zazozon vowurol.": "no", "zazozon vowurol thobathel.": "yes" }, "azozon");
-    await check([should, "b: yuol zazozor vowurol vul."], { "zazozon vowurol.": "no", "zazozon vowurol thobathel.": "no" }, "azozon");
+    const should = ab("a: yel zazozon vowurol thobathel.");
+    await check([should, ab("b: yaol zazozor vowurol.")], { [ab("zazozon vowurol.")]: "yes", [ab("zazozon vowurol thobathel.")]: "yes" }, ab("azozon"));
+    await check([should, ab("b: yaol zalazun vehohel.")], { [ab("zalazun vehohel.")]: "yes", [ab("zazozon vowurol.")]: "unknown", [ab("zalazun vehohel thobathel.")]: "unknown" }, ab("azozon"));
+    await check([should, ab("b: yaol zazozor vowurol vul.")], { [ab("zazozon vowurol.")]: "no", [ab("zazozon vowurol thobathel.")]: "yes" }, ab("azozon"));
+    await check([should, ab("b: yuol zazozor vowurol vul.")], { [ab("zazozon vowurol.")]: "no", [ab("zazozon vowurol thobathel.")]: "no" }, ab("azozon"));
     // A short reply says the sentence again without the asker's `/th/` words (fill-ask-jobs.md#short-replies).
-    await check([should, "b: yaol hanurul."], { "zazozon hanurul vowurol.": "yes", "zazozon vowurol thobathel.": "yes", "zazozon hanurul vowurol thobathel.": "unknown" }, "azozon");
-    await check(["a: yel zazozon dodozel vayebel thobathel.", "b: yaol dalazun."], { "zazozon dalazun vayebel.": "yes", "zazozon dodozel vayebel.": "unknown", "zazozon dodozel vayebel thobathel.": "yes", "zazozon dalazun vayebel thobathel.": "unknown" }, "azozon");
+    await check([should, ab("b: yaol hanurul.")], { [ab("zazozon hanurul vowurol.")]: "yes", [ab("zazozon vowurol thobathel.")]: "yes", [ab("zazozon hanurul vowurol thobathel.")]: "unknown" }, ab("azozon"));
+    await check([ab("a: yel zazozon dodozel vayebel thobathel."), ab("b: yaol dalazun.")], { [ab("zazozon dalazun vayebel.")]: "yes", [ab("zazozon dodozel vayebel.")]: "unknown", [ab("zazozon dodozel vayebel thobathel.")]: "yes", [ab("zazozon dalazun vayebel thobathel.")]: "unknown" }, ab("azozon"));
     // A remark on the answer, or *maybe*, says nothing of the walk.
-    for (const word of ["tholezem", "thomam"]) await check([should, `b: yaol ${word}.`], { "zazozon vowurol.": "unknown" }, "azozon");
+    for (const word of [ab("tholezem"), ab("thomam")]) await check([should, ab(`b: yaol ${word}.`)], { [ab("zazozon vowurol.")]: "unknown" }, ab("azozon"));
   });
 
   it("so does one before a body after MAY or *never*, and one before a *should*; every part is read", async () => {
-    await check(["a: yel zazozon vowurol thomam.", "b: yaol zazozor vowurol."], { "zazozon vowurol.": "yes" });
-    await check(["a: yel zazozon vowurol thomam.", "b: yaol zalazun vehohel."], { "yel zazozon vowurol thomam.": "yes", "zazozon vowurol.": "unknown", "zalazun vehohel.": "yes" });
-    await check(["a: yel zazozon vowurol hal.", "b: yaol zalazun vehohel."], { "zazozon vowurol hal.": "yes", "zalazun vehohel.": "yes" });
-    await check(["a: yel zazozon vowurol.", "b: yaol thawethem blazozon."], { "zazozon vowurol.": "yes", "zazozon vowurol thawethem blazozon.": "yes" });
-    await check(["a: yel zazozon vowurol.", "b: yuol zazozor vowurol thawethem blazozon."], { "zazozon vowurol.": "no", "zazozon vowurol thawethem blazozon.": "yes" });
+    await check([ab("a: yel zazozon vowurol thomam."), ab("b: yaol zazozor vowurol.")], { [ab("zazozon vowurol.")]: "yes" });
+    await check([ab("a: yel zazozon vowurol thomam."), ab("b: yaol zalazun vehohel.")], { [ab("yel zazozon vowurol thomam.")]: "yes", [ab("zazozon vowurol.")]: "unknown", [ab("zalazun vehohel.")]: "yes" });
+    await check([ab("a: yel zazozon vowurol hal."), ab("b: yaol zalazun vehohel.")], { [ab("zazozon vowurol hal.")]: "yes", [ab("zalazun vehohel.")]: "yes" });
+    await check([ab("a: yel zazozon vowurol."), ab("b: yaol thawethem blazozon.")], { [ab("zazozon vowurol.")]: "yes", [ab("zazozon vowurol thawethem blazozon.")]: "yes" });
+    await check([ab("a: yel zazozon vowurol."), ab("b: yuol zazozor vowurol thawethem blazozon.")], { [ab("zazozon vowurol.")]: "no", [ab("zazozon vowurol thawethem blazozon.")]: "yes" });
     // A *should* alone after your own *no* is about the *no* (fill-ask-jobs.md#short-replies).
-    const [ought, oughtNot] = ["zazozon vowurol thawethem blazozon.", "zazozon thawethem blazozon vowurol vul."];
-    await check(["a: yel zazozon vowurol.", "b: yuol thawethem blazozon."], { "zazozon vowurol.": "no", [oughtNot]: "yes", [ought]: "unknown" });
-    await check(["a: yel zazozon vowurol vul.", "b: yuol thawethem blazozon."], { "zazozon vowurol.": "yes", [ought]: "yes", [oughtNot]: "unknown" });
-    for (const said of ["b: yaol zazozor vowurol.", "b: yaol hanurul."]) assert.deepEqual(translate(read("a: yel zazozon vowurol thobathel.", said), { lexicon: tables }).left.map((l) => l.reading), ["t:0.0"], said);
+    const [ought, oughtNot] = [ab("zazozon vowurol thawethem blazozon."), ab("zazozon thawethem blazozon vowurol vul.")];
+    await check([ab("a: yel zazozon vowurol."), ab("b: yuol thawethem blazozon.")], { [ab("zazozon vowurol.")]: "no", [oughtNot]: "yes", [ought]: "unknown" });
+    await check([ab("a: yel zazozon vowurol vul."), ab("b: yuol thawethem blazozon.")], { [ab("zazozon vowurol.")]: "yes", [ought]: "yes", [oughtNot]: "unknown" });
+    for (const said of [ab("b: yaol zazozor vowurol."), ab("b: yaol hanurul.")]) assert.deepEqual(translate(read(ab("a: yel zazozon vowurol thobathel."), said), { lexicon: tables }).left.map((l) => l.reading), ["t:0.0"], said);
   });
 
   it("so are MAY, a channel and a holder; a *no* to MAY or a channel denies the claim (knowing.md#may, evidentiality.md#forecast)", async () => {
-    await check(["a: yel zazozon vowurol thomam.", "b: yaol."], { "yel zazozon vowurol thomam.": "yes", "zazozon vowurol.": "unknown" });
-    await check(["a: yel zazozon vowurol thomam.", "b: yuol."], { "zazozon vowurol.": "no" });
-    await check(["a: yel zazozon theyom vowurol.", "b: yaol."], { "zazozon theyom vowurol.": "yes", "zazozon vowurol.": "yes" });
-    await check(["a: yel zazozon theyom vowurol.", "b: yuol."], { "zazozon vowurol.": "no" });
-    await check(["a: yel zalazun vowurol theyomazozon.", "b: yaol."], { "zalazun vowurol theyomazozon.": "yes", "zalazun vowurol.": "unknown" });
+    await check([ab("a: yel zazozon vowurol thomam."), ab("b: yaol.")], { [ab("yel zazozon vowurol thomam.")]: "yes", [ab("zazozon vowurol.")]: "unknown" });
+    await check([ab("a: yel zazozon vowurol thomam."), ab("b: yuol.")], { [ab("zazozon vowurol.")]: "no" });
+    await check([ab("a: yel zazozon theyom vowurol."), ab("b: yaol.")], { [ab("zazozon theyom vowurol.")]: "yes", [ab("zazozon vowurol.")]: "yes" });
+    await check([ab("a: yel zazozon theyom vowurol."), ab("b: yuol.")], { [ab("zazozon vowurol.")]: "no" });
+    await check([ab("a: yel zalazun vowurol theyomazozon."), ab("b: yaol.")], { [ab("zalazun vowurol theyomazozon.")]: "yes", [ab("zalazun vowurol.")]: "unknown" });
   });
 
   it("an *I* in the sentence a *yes* says again stays the asker's", async () => {
-    await check(["a: yel zuwen theyom vowurol.", "b: yaol."], { "zazozon vowurol.": "yes", "zalazun vowurol.": "unknown" });
+    await check([ab("a: yel zuwen theyom vowurol."), ab("b: yaol.")], { [ab("zazozon vowurol.")]: "yes", [ab("zalazun vowurol.")]: "unknown" });
   });
 });
 
-describe("translate: *on the contrary* (`xugohul`, sentence-linkers.md#sentence-linkers)", () => {
+describe(ab("translate: *on the contrary* (`xugohul`, sentence-linkers.md#sentence-linkers)"), () => {
   it("takes back the statement before it and answers it with *no*, whoever said it", async () => {
-    await check(["c: zalazun vezuvel. xugohul zalazun veruvol."], { "zalazun vezuvel.": "no", "zalazun veruvol.": "yes" });
-    await check(["a: zahelan vezuvel.", "b: xugohul zahelan veruvol."], { "zahelan vezuvel.": "no", "zahelan veruvol.": "yes" });
-    assert.equal(await clashed("c: zalazun vezuvel. xugohul zalazun veruvol."), false);
+    await check([ab("c: zalazun vezuvel. xugohul zalazun veruvol.", "zalazun vezuvel. xugohul zalazun veruvol")], { [ab("zalazun vezuvel.")]: "no", [ab("zalazun veruvol.")]: "yes" });
+    await check([ab("a: zahelan vezuvel."), ab("b: xugohul zahelan veruvol.")], { [ab("zahelan vezuvel.")]: "no", [ab("zahelan veruvol.")]: "yes" });
+    assert.equal(await clashed(ab("c: zalazun vezuvel. xugohul zalazun veruvol.", "zalazun vezuvel. xugohul zalazun veruvol")), false);
   });
 
   it("leaves a denial as it is, takes back a hedged or a joined claim whole, and *but* takes back nothing", async () => {
-    await check(["c: zalazun vezuvel vul. xugohul zalazun veruvol."], { "zalazun vezuvel.": "no" });
-    await check(["a: yel zalazun vezuvel.", "b: yuol. xugohul zalazun veruvol."], { "zalazun vezuvel.": "no" });
-    await check(["c: zalazun vezuvel thomam. xugohul zalazun veruvol."], { "zalazun vezuvel.": "unknown" });
-    await check(["c: zalazun vezuvel xal zazozon vowurol. xugohul zalazun veruvol."], { "zalazun vezuvel.": "unknown", "zazozon vowurol.": "unknown" });
-    await check(["c: zual vezuvel vul. xugohul zual veruvol."], { "zalazun vezuvel.": "no", "zalazun veruvol.": "yes" });
-    await check(["c: zual vezuvel. xugohul zual veruvol."], { "zalazun vezuvel.": "unknown", "zalazun veruvol.": "yes" });
-    for (const remark of ["thul", "tholezem", "thawethom", "thobatham"]) await check([`c: zalazun vezuvel ${remark}. xugohul zalazun veruvol.`], { "zalazun vezuvel.": "no" });
-    await check(["c: zalazun vezuvel theguyom. xugohul zalazun veruvol."], { "zalazun vezuvel.": "unknown" });
-    await check(["c: zalazun vezuvel. xugohum zalazun veruvol."], { "zalazun vezuvel.": "yes" });
+    await check([ab("c: zalazun vezuvel vul. xugohul zalazun veruvol.", "zalazun vezuvel vul. xugohul zalazun veruvol")], { [ab("zalazun vezuvel.")]: "no" });
+    await check([ab("a: yel zalazun vezuvel."), ab("b: yuol. xugohul zalazun veruvol.")], { [ab("zalazun vezuvel.")]: "no" });
+    await check([ab("c: zalazun vezuvel thomam. xugohul zalazun veruvol.", "zalazun vezuvel thomam. xugohul zalazun veruvol")], { [ab("zalazun vezuvel.")]: "unknown" });
+    await check([ab("c: zalazun vezuvel xal zazozon vowurol. xugohul zalazun veruvol.", "zalazun vezuvel xal zazozon vowurol. xugohul zalazun veruvol")], { [ab("zalazun vezuvel.")]: "unknown", [ab("zazozon vowurol.")]: "unknown" });
+    await check([ab("c: zual vezuvel vul. xugohul zual veruvol.", "zual vezuvel vul. xugohul zual veruvol")], { [ab("zalazun vezuvel.")]: "no", [ab("zalazun veruvol.")]: "yes" });
+    await check([ab("c: zual vezuvel. xugohul zual veruvol.", "zual vezuvel. xugohul zual veruvol")], { [ab("zalazun vezuvel.")]: "unknown", [ab("zalazun veruvol.")]: "yes" });
+    for (const remark of [ab("thul"), ab("tholezem"), ab("thawethom"), ab("thobatham")]) await check([ab(`c: zalazun vezuvel ${remark}. xugohul zalazun veruvol.`, "zalazun vezuvel", ". xugohul zalazun veruvol.")], { [ab("zalazun vezuvel.")]: "no" });
+    await check([ab("c: zalazun vezuvel theguyom. xugohul zalazun veruvol.", "zalazun vezuvel theguyom. xugohul zalazun veruvol")], { [ab("zalazun vezuvel.")]: "unknown" });
+    await check([ab("c: zalazun vezuvel. xugohum zalazun veruvol.", "zalazun vezuvel. xugohum zalazun veruvol")], { [ab("zalazun vezuvel.")]: "yes" });
   });
 });

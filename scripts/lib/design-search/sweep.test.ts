@@ -9,16 +9,17 @@ import { splitForm } from "./form-space.js";
 import { bareWord } from "./letters.js";
 import { movedSets } from "./oracle.js";
 import { runSweep, sweepLine, sweepPlacements } from "./sweep.js";
+import { ab } from "../../../src/ageben-marks.js";
 
 const cite = { anchor: "fixture.md#ends", quote: "A sentence ends in a period." };
 const row = (fields: Partial<ConstructionRow>): ConstructionRow => ({ id: "fixture.row", shape: "word", status: "allowed", cite, accept: [], reject: [], ...fields });
 const set = { set: "closed.fixture" as "closed.turn" };
 const files = [
-  { file: "src/grammar/fixture/hooks.ts", constructions: [row({ id: "fixture.hook", slots: [set], accept: ["al zalazun."] })] },
-  { file: "src/grammar/partner/core.ts", constructions: [row({ id: "partner.row", partner: { side: "before", need: "required", adjacent: true, slot: set }, accept: ["zalazun el."] })] },
-  { file: "src/grammar/other/core.ts", constructions: [row({ id: "other.row", accept: ["al zalazun."] })] },
+  { file: "src/grammar/fixture/hooks.ts", constructions: [row({ id: "fixture.hook", slots: [set], accept: [ab("al zalazun.")] })] },
+  { file: "src/grammar/partner/core.ts", constructions: [row({ id: "partner.row", partner: { side: "before", need: "required", adjacent: true, slot: set }, accept: [ab("zalazun el.")] })] },
+  { file: "src/grammar/other/core.ts", constructions: [row({ id: "other.row", accept: [ab("al zalazun.")] })] },
 ] as GrammarFile[];
-const forms = { in: "al", amid: "am", at: "el", kept: "ul" };
+const forms = { in: ab("al"), amid: ab("am"), at: ab("el"), kept: ab("ul") };
 const design = fixtureDesign(files, { "closed.fixture": forms });
 const swap = new Map([["closed.fixture", new Map([[forms.in, forms.at], [forms.at, forms.in]])]]);
 
@@ -26,10 +27,10 @@ describe("the sweep", () => {
   it("puts each moved member's old spelling wherever a member of its set stands in a witness of a family naming the set", () => {
     const texts = sweepPlacements(design, swap).map((p) => `${p.row}: ${p.text} (${p.from} → ${p.to})`);
     assert.deepEqual(texts, [
-      `fixture.hook: ${forms.in} zalazun. (${forms.in} → ${forms.at})`,
-      `fixture.hook: ${forms.at} zalazun. (${forms.at} → ${forms.in})`,
-      `partner.row: zalazun ${forms.in}. (${forms.in} → ${forms.at})`,
-      `partner.row: zalazun ${forms.at}. (${forms.at} → ${forms.in})`,
+      ab(`fixture.hook: ${forms.in} zalazun. (${forms.in} → ${forms.at})`, "zalazun. ("),
+      ab(`fixture.hook: ${forms.at} zalazun. (${forms.at} → ${forms.in})`, "zalazun. ("),
+      ab(`partner.row: zalazun ${forms.in}. (${forms.in} → ${forms.at})`, "zalazun"),
+      ab(`partner.row: zalazun ${forms.at}. (${forms.at} → ${forms.in})`, "zalazun"),
     ]);
   });
 

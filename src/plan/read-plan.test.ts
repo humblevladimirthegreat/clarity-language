@@ -11,6 +11,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { rootOf } from "../realize/words.js";
 import { readPlanGloss, readPlanText } from "./read-gloss.js";
 import { PLAN_RULES, readPlan, refusalText, type PlanSentence } from "./read-plan.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const root = (sense: string): string => rootOf({ sense }, tables)!;
@@ -123,26 +124,26 @@ describe("what a plan is refused for", () => {
   it("a number or a unit that says no time is no end of a wait by itself", () => {
     const none = {
       "a count, a percent, a rank": ["bl+3", "bl+3%", "bl#3"],
-      "a label with no digits, a plural one, one with a letter": ["blrel", "blroel", "bl_90x", "bl_b12"],
+      "a label with no digits, a plural one, one with a letter": [ab("blrel"), ab("blroel"), "bl_90x", "bl_b12"],
       "no hour, minute or year": ["bl_24", "bl_9,75", "bl_930"],
       "no day of any year, and a year of two digits": ["bl_#32", "bl_#22,13", "bl_#31,2", "bl_#29,2,2027", "bl_#22,7,27"],
-      "a unit with a rank, a label, a percent or no digits": ["blugorum grogel", "blazurom g_3", "blamalom g#13", "blazurom g+30%", "blazurom g+"],
-      "part of a day, a range, and an amount too big": ["blazurom g+1.5", "blugorum w+-1 g+3", "blovuvam g+1e6"],
-      "a time with more said of it": ["blugorum gragel gonumul", "blugorum grabal gradol", "blomurol grogel", "blomurolx"],
+      "a unit with a rank, a label, a percent or no digits": [ab("blugorum grogel"), ab("blazurom g_3"), ab("blamalom g#13"), ab("blazurom g+30%"), ab("blazurom g+")],
+      "part of a day, a range, and an amount too big": [ab("blazurom g+1.5"), ab("blugorum w+-1 g+3"), ab("blovuvam g+1e6")],
+      "a time with more said of it": [ab("blugorum gragel gonumul"), ab("blugorum grabal gradol"), ab("blomurol grogel"), ab("blomurolx")],
     };
     for (const [name, times] of Object.entries(none))
       for (const time of times) {
-        const read = readPlanText(`yol vabahom harum ${time}.`, tables);
+        const read = readPlanText(ab(`yol vabahom harum ${time}.`), tables);
         assert.deepEqual("refusals" in read && read.refusals.map((r) => r.rule), ["deadline"], `${name}: ${time}`);
       }
   });
 
   it("a wait says nothing that nobody would read, and the refusal names it", () => {
     const beside = {
-      "yol vabahom harum bl_#22,7 h_15,30.": "h_15,30",
-      "yol vabahom harum bl_#22,7 harum bl_15,30.": "harum bl_15,30",
-      "yol vabahom harum blazurom grabal huvahum bl_#22,7 huvahum bl_#23,7.": "huvahum bl_#23,7",
-      "yol dalazun vabahom harum blazurom grabal.": "dalazun",
+      [ab("yol vabahom harum bl_#22,7 h_15,30.", "yol vabahom harum")]: "h_15,30",
+      [ab("yol vabahom harum bl_#22,7 harum bl_15,30.", "yol vabahom harum", "harum")]: ab("harum bl_15,30", "harum"),
+      [ab("yol vabahom harum blazurom grabal huvahum bl_#22,7 huvahum bl_#23,7.", "yol vabahom harum blazurom grabal huvahum", "huvahum")]: ab("huvahum bl_#23,7", "huvahum"),
+      [ab("yol dalazun vabahom harum blazurom grabal.")]: ab("dalazun"),
     };
     for (const [text, word] of Object.entries(beside)) {
       const read = readPlanText(text, tables);

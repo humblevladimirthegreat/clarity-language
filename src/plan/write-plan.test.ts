@@ -15,6 +15,7 @@ import type { Ground, Wanted } from "./relevance.js";
 import { rulesOf } from "./trial-copy.js";
 import type { Part } from "./unknowns.js";
 import { writeForked, type WrittenPlan } from "./write-plan.js";
+import { ab } from "../ageben-marks.js";
 
 before(warmSolver);
 
@@ -39,7 +40,7 @@ describe("a plan as it is written", () => {
     const at = await world([of("guard", HALL), of("magnifier", HALL), of("bell", HALL)]);
     const [plan] = await written(at, [at.wanted(HOLDS, ["guard", "magnifier"])]);
     assert.ok(plan?.kind === "written");
-    assert.equal(plan.text, "yol dumewel velobal. yol xan dumewel vewal balazun.");
+    assert.equal(plan.text, ab("yol dumewel velobal. yol xan dumewel vewal balazun."));
     assert.deepEqual(plan.steps.map(({ row }) => row.ahead.kind === "call" && [row.ahead.name, row.ahead.args]), [
       ["carry", { what: "wizard:magnifier" }],
       ["give", { what: "wizard:magnifier", to: "wizard:guard" }],
@@ -48,20 +49,20 @@ describe("a plan as it is written", () => {
 
   it("joins steps that need nothing of one another in either order", async () => {
     const at = await world([of("guard", HALL), of("magnifier", HALL), of("bell", HALL)]);
-    assert.deepEqual(textsOf(await written(at, [at.wanted(HOLDS, ["player", "bell"]), at.wanted(HOLDS, ["guard", "magnifier"])])), ["yol dumewel velobal xan dumewel vewal balazun xam deboral velobal."]);
+    assert.deepEqual(textsOf(await written(at, [at.wanted(HOLDS, ["player", "bell"]), at.wanted(HOLDS, ["guard", "magnifier"])])), [ab("yol dumewel velobal xan dumewel vewal balazun xam deboral velobal.")]);
   });
 
   it("gives a tool that takes a word the word", async () => {
     const at = await world([of("guard", { ...HALL, knows: ["book"] }), of("book", { ...HALL, state: ["hidden"] })]);
     const plans = await written(at, [at.wanted("z-tag.A | d-tag.O | v-knowledge", ["player", "book"])]);
-    assert.deepEqual(textsOf(plans), ["yol d<book> vezuyol balazun."]);
+    assert.deepEqual(textsOf(plans), [ab("yol d<book> vezuyol balazun.")]);
   });
 
   it("says which of two bells it means, and gives no plan where nothing tells them apart", async () => {
     const bells = (a: string[], b: string[]): ThingSpec[] => [of("bell", { ...HALL, props: a }), of("bell", { ...HALL, id: "bell2", props: b })];
     const goal = (at: Planned): Wanted[] => [at.wanted(HOLDS, ["player", "bell2"])];
     const colours = await world(bells(["red"], ["blue"]));
-    assert.deepEqual(textsOf(await written(colours, goal(colours))), ["yol deboral gobulol velobal."]);
+    assert.deepEqual(textsOf(await written(colours, goal(colours))), [ab("yol deboral gobulol velobal.")]);
     const both = await world([...bells(["red"], ["red", "blue"]), of("bell", { ...HALL, id: "bell3", props: ["blue"] })]);
     assert.deepEqual(textsOf(await written(both, goal(both))).map((t) => t.split(" ").length), [5]);
     const same = await world(bells(["red"], ["red"]));
@@ -76,27 +77,27 @@ describe("a plan as it is written", () => {
     const burned = async (more: ThingSpec[], ...policy: string[]): Promise<WrittenPlan[]> => { const at = await world([...things, ...more], ...policy); return written(at, [at.wanted(GONE, ["bell2"], false)]); };
     const [found] = await burned([]);
     assert.ok(found?.kind === "written");
-    assert.equal(found.text, "yel zalazun dar dwel vohurol. yol dwer verewul.");
+    assert.equal(found.text, ab("yel zalazun dar dwel vohurol. yol dwer verewul."));
     assert.deepEqual([found.asked?.finds, found.steps[0]!.row.ahead.kind], [found.steps[0]!.step.step.things[VOWEL.back], "later"]);
     const kinds = async (...from: Parameters<typeof burned>): Promise<string[]> => (await burned(...from)).map((p) => p.kind);
     assert.deepEqual(await kinds([], LEAVE.join(" ")), ["written"]);
     assert.deepEqual(await kinds([of("magnifier", { place: { heldBy: "guard" } })]), ["alike"], "the guard holds something else too");
-    assert.deepEqual(await kinds([], LEAVE[0]!.replace("hwuval.", "hwuvul.")), ["alike"]);
+    assert.deepEqual(await kinds([], LEAVE[0]!.replace(ab("hwuval."), ab("hwuvul."))), ["alike"]);
     const at = await world(things);
     assert.deepEqual((await written(at, [at.wanted(GONE, ["bell"], false)])).map((p) => p.kind), ["alike"], "nobody holds the other one");
   });
 
   it("asks the gate about each step, goes round a ban, and names one that is in every way", async () => {
     const things = [of("guard", HALL), of("magnifier", HALL), of("door", { state: ["open"] })];
-    const go = await world(things, "zezuyon vavobol hwuvul.");
+    const go = await world(things, ab("zezuyon vavobol hwuvul."));
     const there = await go.find([go.wanted("z-tag.A | [in | bl-tag.O]", ["player", "study"])]);
     assert.deepEqual(there.kind === "plans" && there.plans.map((p) => p.map((s) => s.tool.name).join()).sort(), ["run", "walk"]);
-    const give = await world(things, "zezuyon dual vewal hwuvul.");
+    const give = await world(things, ab("zezuyon dual vewal hwuvul."));
     const none = await give.find([give.wanted(HOLDS, ["guard", "magnifier"])]);
     assert.ok(none.kind === "banned");
-    assert.deepEqual([...new Set(none.bans.map((b) => `${b.step.tool.name}: ${b.ban}`))], ["give: zezuyon dual vewal hwuvul."]);
+    assert.deepEqual([...new Set(none.bans.map((b) => `${b.step.tool.name}: ${b.ban}`))], [ab("give: zezuyon dual vewal hwuvul.", "zezuyon dual vewal hwuvul")]);
     // A ban over one kind of thing holds for the thing itself.
-    const kind = await world(things, "zezuyon dual gumewel vewal hwuvul.");
+    const kind = await world(things, ab("zezuyon dual gumewel vewal hwuvul."));
     assert.equal((await kind.find([kind.wanted(HOLDS, ["guard", "magnifier"])])).kind, "banned");
   });
 });
@@ -116,7 +117,7 @@ describe("a plan that deals with what isn't known, as it is written", () => {
     const steps = await stepsTo(at, at.wanted(HOLDS, ["guard", "magnifier"]));
     const free = at.wanted(HOLDS, ["guard", "magnifier"], false);
     assert.deepEqual(await texts(at, [{ kind: "steps", if: [free, at.wanted(OPEN, ["door"])], steps }]), [
-      "yol dumewel velobal thohem blarl zalazun dumewel vohurol vul xam zohel gowobam. yol xan dumewel vewal balazun thohem blarl zalazun dumewel vohurol vul xam zohel gowobam.",
+      ab("yol dumewel velobal thohem blarl zalazun dumewel vohurol vul xam zohel gowobam. yol xan dumewel vewal balazun thohem blarl zalazun dumewel vohurol vul xam zohel gowobam."),
     ]);
   });
 
@@ -126,16 +127,16 @@ describe("a plan that deals with what isn't known, as it is written", () => {
     const [bell] = await stepsTo(at, at.wanted(HOLDS, ["player", "bell"]));
     const part = (steps: Ground[], backup: Ground[], after: Ground[] = []): Part[] => [{ kind: "steps", if: [], tried: { steps, backup }, steps: after }];
     assert.deepEqual(await texts(at, part([carry!, give!], [bell!]), part([bell!], [carry!, give!]), part([carry!], [bell!], [give!])), [
-      "yol deboral velobal xen { dumewel velobal xan dumewel vewal balazun }.",
-      "yol dumewel velobal xan dumewel vewal balazun xen deboral velobal.",
-      "yol dumewel velobal xen deboral velobal. yol xan dumewel vewal balazun.",
+      ab("yol deboral velobal xen { dumewel velobal xan dumewel vewal balazun }."),
+      ab("yol dumewel velobal xan dumewel vewal balazun xen deboral velobal."),
+      ab("yol dumewel velobal xen deboral velobal. yol xan dumewel vewal balazun."),
     ]);
   });
 
   it("points a condition back to a thing that the first question finds", async () => {
     const at = await world([of("guard", HALL), of("bell", HALL), of("bell", { id: "bell2", place: { heldBy: "guard" } })]);
     const steps = await stepsTo(at, at.wanted("z-tag.A | v-exist", ["bell2"], false));
-    assert.deepEqual(await texts(at, [{ kind: "steps", if: [at.wanted(HOLDS, ["guard", "bell2"])], steps }]), ["yel zalazun dar dwel vohurol. yol dwer verewul thohem blarl zalazun dwer vohurol."]);
+    assert.deepEqual(await texts(at, [{ kind: "steps", if: [at.wanted(HOLDS, ["guard", "bell2"])], steps }]), [ab("yel zalazun dar dwel vohurol. yol dwer verewul thohem blarl zalazun dwer vohurol.")]);
   });
 
   it("is not given where a condition is about a thing that nothing tells from another", async () => {

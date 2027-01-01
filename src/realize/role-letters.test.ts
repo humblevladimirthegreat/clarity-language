@@ -17,6 +17,7 @@ import { realizeViews } from "../round-trip/round-trip.js";
 import { project } from "./meaning.js";
 import { warmRealizer } from "../forms/lean-test-tables.js";
 import { spellingMoves } from "../forms/spelling.js";
+import { ab } from "../ageben-marks.js";
 
 // The sentence parser and the default gloss index, once per shard: setup, not the first test's time.
 before(warmRealizer);
@@ -41,11 +42,11 @@ describe("role letters written by the code table", () => {
   const tables = loadDefaultTables();
   const cases: [string, string, string[]][] = [
     // Content words, a pronoun, a hosted landmark, and a number on `bl-`.
-    ["z", "d", ["zazozon dohahal vayebel.", "zuwen dohahal vayebel.", "zazozon dohahal genam bl_#22,7 vayebel."]],
+    ["z", "d", [ab("zazozon dohahal vayebel."), ab("zuwen dohahal vayebel."), ab("zazozon dohahal genam bl_#22,7 vayebel.", "zazozon dohahal genam", "vayebel")]],
     // Overlays on `/h/` and `/θ/` (residue, evidential).
-    ["h", "th", ["zalazun haram vudurul.", "zalazun thubom blral vowurol."]],
+    ["h", "th", [ab("zalazun haram vudurul."), ab("zalazun thubom blral vowurol.")]],
     // A hosted `bl-` landmark and number word, and a digitless offset.
-    ["b", "d", ["zazozon henam bl_#22,7 vehohel al blohahal.", "zalazun thubom blral vowurol."]],
+    ["b", "d", [ab("zazozon henam bl_#22,7 vehohel al blohahal.", "zazozon henam", "vehohel al blohahal"), ab("zalazun thubom blral vowurol.")]],
   ];
   for (const [a, b, texts] of cases) {
     it(`writes each word with its traded letter when /${a}/ and /${b}/ trade`, () => {

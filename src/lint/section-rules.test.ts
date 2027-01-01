@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { BLOCK_START, BLOCK_END } from "../grammar/render.js";
 import { ROW_BLOCK_END, ROW_BLOCK_START, sectionRules } from "./section-rules.js";
+import { ab } from "../ageben-marks.js";
 
 const S = (text: string) => `<!-- Agent summary: ${text} -->`;
 
@@ -13,10 +14,10 @@ const page = [
   "",
   "### Ability {#ability}",
   '<a id="old-ability"></a>',
-  S("`xa` = can; default `xam`."),
+  S(ab("`xa` = can; default `xam`.")),
   ROW_BLOCK_START,
   "rows: 1 (src/grammar/can.ts)",
-  "form xam = can | job modal",
+  ab("form xam = can | job modal", "xam"),
   "row can.ability | word | allowed",
   "  slot: x root a",
   "family modal | seat body | order text | forms reading:can/clause",
@@ -24,11 +25,11 @@ const page = [
   "  composes with: may",
   ROW_BLOCK_END,
   "",
-  "Prose with `xam`.",
+  ab("Prose with `xam`."),
   "",
   "```text",
   "### not a heading",
-  "fenced `xom`",
+  ab("fenced `xom`"),
   "```",
   "",
   "#### Can be",
@@ -67,11 +68,11 @@ describe("sectionRules", () => {
 
   it("gives the summary line and body", () => {
     assert.equal(rules[0]!.summaryLine, 6);
-    assert.equal(rules[0]!.summary, "`xa` = can; default `xam`.");
+    assert.equal(rules[0]!.summary, ab("`xa` = can; default `xam`."));
   });
 
   it("gives the form and family lines of the blocks, not their indented facts or row lines", () => {
-    assert.deepEqual(rules[0]!.blockLines, ["form xam = can | job modal", "family modal | seat body | order text | forms reading:can/clause"]);
+    assert.deepEqual(rules[0]!.blockLines, [ab("form xam = can | job modal", "xam"), "family modal | seat body | order text | forms reading:can/clause"]);
     assert.deepEqual(rules[1]!.blockLines, []);
   });
 
@@ -83,7 +84,7 @@ describe("sectionRules", () => {
   it("keeps subsections and blocks in the text, and leaves out the summary and fenced code", () => {
     const text = rules[0]!.text;
     assert.ok(text.startsWith("### Ability {#ability}"));
-    assert.ok(text.includes("form xam = can"));
+    assert.ok(text.includes(ab("form xam = can", "xam")));
     assert.ok(text.includes("Sub with `xamu`."));
     assert.ok(!text.includes("Agent summary"));
     assert.ok(!text.includes("fenced"));

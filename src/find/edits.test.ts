@@ -15,15 +15,16 @@ import type { Example } from "./examples.js";
 import { matchSequenceHits, parseTerm, SEQ_GAP } from "./query.js";
 import { parseMap, rewriteExample, rewriteMarkdownSpans, rewritePlainSpans, type FieldMaps } from "./rewrite.js";
 import { collectFileSpans } from "./walk.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const here = dirname(fileURLToPath(import.meta.url));
 const dir = mkdtempSync(join(tmpdir(), "find-edits-"));
 const FIXTURES = ["edits.md", "edits.ts", "edits.tsv"] as const;
 
-const PLAIN = "zazozon vowurol bezahol.";
-const GAP = "zazozon vowurol ul blezahol.";
-const JOIN = "zazozon zol vowurol.";
+const PLAIN = ab("zazozon vowurol bezahol.");
+const GAP = ab("zazozon vowurol ul blezahol.");
+const JOIN = ab("zazozon zol vowurol.");
 
 function spec(edits: Partial<EditSpec> = {}): EditSpec {
   return { insertBefore: [], insertAfter: [], delete: [], ...edits };
@@ -114,44 +115,44 @@ describe("planEdits", () => {
   });
 
   it("replaces a word from a template with {root} and literal text", () => {
-    assertWritten(PLAIN, ["role=b"], spec({ replace: "d{root}{ending}" }), "zazozon vowurol dezahol.");
+    assertWritten(PLAIN, ["role=b"], spec({ replace: "d{root}{ending}" }), ab("zazozon vowurol dezahol."));
   });
 
   it("replaces a word's PoS prefix with {stem}", () => {
-    assertWritten(PLAIN, ["role=b"], spec({ replace: "d{stem}" }), "zazozon vowurol dezahol.");
+    assertWritten(PLAIN, ["role=b"], spec({ replace: "d{stem}" }), ab("zazozon vowurol dezahol."));
   });
 
   it("reviews an unknown template name and a part the word lacks, and writes nothing", () => {
     for (const { name, rewrite, written } of editEverywhere(PLAIN, ["role=b"], spec({ replace: "{nope}" }))) {
-      assert.deepEqual(rewrite.reviews, [{ raw: "bezahol", message: "--replace: unknown name {nope}" }], name);
+      assert.deepEqual(rewrite.reviews, [{ raw: ab("bezahol"), message: "--replace: unknown name {nope}" }], name);
       assert.ok(written.includes(PLAIN), name);
     }
     const { example } = fixture("edits.md", GAP);
-    const lacks = planEdits(example, hitsOf(example, ["raw=ul"]), spec({ replace: "{pos}ol" }), {});
-    assert.deepEqual(lacks.reviews, [{ raw: "ul", message: "--replace: the word has no {pos}" }]);
+    const lacks = planEdits(example, hitsOf(example, [ab("raw=ul", "ul")]), spec({ replace: ab("{pos}ol", "ol") }), {});
+    assert.deepEqual(lacks.reviews, [{ raw: ab("ul"), message: "--replace: the word has no {pos}" }]);
     assert.equal(lacks.nextSource, example.source);
   });
 
   it("swaps a two-term hit", () => {
-    assertWritten(PLAIN, ["role=z", "role=v"], spec({ order: [2, 1] }), "vowurol zazozon bezahol.");
+    assertWritten(PLAIN, ["role=z", "role=v"], spec({ order: [2, 1] }), ab("vowurol zazozon bezahol."));
   });
 
   it("reorders a three-term hit and leaves the gap's words in place", () => {
-    assertWritten(GAP, ["role=z", "role=v", "...", "role=b"], spec({ order: [2, 1, 3] }), "vowurol zazozon ul blezahol.");
+    assertWritten(GAP, ["role=z", "role=v", "...", "role=b"], spec({ order: [2, 1, 3] }), ab("vowurol zazozon ul blezahol."));
     const { example } = fixture("edits.md", GAP);
     // The two terms trade places across the gap; `vowurol ul` (the gap's words) stays.
     const moved = planEdits(example, hitsOf(example, ["role=z", "...", "role=b"]), spec({ order: [2, 1] }), {});
-    assert.equal(moved.nextSource, "blezahol vowurol ul zazozon.");
+    assert.equal(moved.nextSource, ab("blezahol vowurol ul zazozon."));
   });
 
   it("inserts before and after a term", () => {
-    assertWritten(PLAIN, ["role=b"], spec({ insertBefore: [{ index: 1, text: "hadurom" }] }), "zazozon vowurol hadurom bezahol.");
-    assertWritten(PLAIN, ["role=v"], spec({ insertAfter: [{ index: 1, text: "hadurom" }] }), "zazozon vowurol hadurom bezahol.");
+    assertWritten(PLAIN, ["role=b"], spec({ insertBefore: [{ index: 1, text: ab("hadurom") }] }), ab("zazozon vowurol hadurom bezahol."));
+    assertWritten(PLAIN, ["role=v"], spec({ insertAfter: [{ index: 1, text: ab("hadurom") }] }), ab("zazozon vowurol hadurom bezahol."));
   });
 
   it("deletes a word with one separator, keeping the span's final punctuation", () => {
-    assertWritten(GAP, ["raw=vowurol"], spec({ delete: [1] }), "zazozon ul blezahol.");
-    assertWritten(PLAIN, ["role=b"], spec({ delete: [1] }), "zazozon vowurol.");
+    assertWritten(GAP, [ab("raw=vowurol", "vowurol")], spec({ delete: [1] }), ab("zazozon ul blezahol."));
+    assertWritten(PLAIN, ["role=b"], spec({ delete: [1] }), ab("zazozon vowurol."));
   });
 
   it("combines --map with --order on one hit", () => {
@@ -159,7 +160,7 @@ describe("planEdits", () => {
       JOIN,
       ["role=z", "role=z", "role=v"],
       spec({ order: [3, 1, 2] }),
-      "vowurol zazozon zel.",
+      ab("vowurol zazozon zel."),
       parseMap("series=o:e"),
     );
   });
@@ -168,9 +169,9 @@ describe("planEdits", () => {
     const name = "edits.md";
     const { example } = fixture(name, PLAIN);
     const rewrite = planEdits(example, [[0, 1], [1, 2]], spec({ order: [2, 1] }), {});
-    assert.equal(rewrite.nextSource, "vowurol zazozon bezahol.", name);
+    assert.equal(rewrite.nextSource, ab("vowurol zazozon bezahol."), name);
     assert.deepEqual(rewrite.reviews, [
-      { raw: "vowurol bezahol", message: "hit overlaps an earlier hit's words; hit not edited" },
+      { raw: ab("vowurol bezahol"), message: "hit overlaps an earlier hit's words; hit not edited" },
     ]);
   });
 
@@ -180,7 +181,7 @@ describe("planEdits", () => {
       const unplaced = { ...example, words: example.words.map((w, i) => (i === 1 ? { ...w, position: -1 } : w)) };
       const rewrite = planEdits(unplaced, [[0, 1]], spec({ order: [2, 1] }), {});
       assert.deepEqual(rewrite.reviews, [
-        { raw: "zazozon vowurol", message: "word not placed in the span; hit not edited" },
+        { raw: ab("zazozon vowurol"), message: "word not placed in the span; hit not edited" },
       ]);
       assert.equal(rewrite.nextSource, example.source, name);
       const patches = [{ example, nextSource: rewrite.nextSource }];
@@ -198,7 +199,7 @@ describe("planEdits", () => {
     const fused = { ...example, words: example.words.map((w, i) => (i === 2 ? { ...w, position: 1 } : w)) };
     const rewrite = planEdits(fused, [[0, 1]], spec({ order: [2, 1] }), {});
     assert.deepEqual(rewrite.reviews, [
-      { raw: "zazozon vowurol", message: "word shares its chunk with another parsed word; hit not edited" },
+      { raw: ab("zazozon vowurol"), message: "word shares its chunk with another parsed word; hit not edited" },
     ]);
     assert.equal(rewrite.nextSource, example.source, name);
   });
@@ -206,7 +207,7 @@ describe("planEdits", () => {
   it("names a gloss pair the regloss leaves because the parser rejects its Ageben", () => {
     const { text, example } = fixture("edits.md", PLAIN);
     // The span reparses with its SELF slot filled; the gloss pair's raw Ageben does not.
-    const next = `${onEnding("zSELF", ENDING.named)} vowurol bezahol.`;
+    const next = ab(`${onEnding("zSELF", ENDING.named)} vowurol bezahol.`);
     const out = rewriteMarkdownSpans(text, [{ example, nextSource: next }], tables);
     assert.deepEqual(out.parseErrors, []);
     assert.ok(out.text.includes(`\`${next}\``), "the span is written");

@@ -6,6 +6,7 @@ import { describeError, reportInput } from "./cli-report.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { describeShape, type WordShapeRow, withWordShapeRows } from "../forms/word-shape-rows.js";
+import { ab } from "../ageben-marks.js";
 
 const plain = { checkAmbiguity: false, constructions: false, checkLexicon: false };
 /** An error line up to its message, which the word grammar or the rejection's row words. */
@@ -15,32 +16,32 @@ describe("reportInput", () => {
   const tables = loadDefaultTables();
 
   it("prints the input, then its morph gloss", () => {
-    const report = reportInput("zahelan howar voguvol.", tables, plain);
-    assert.deepEqual(report, { lines: ["zahelan howar voguvol.", "  z-Ahelan | h-ATTEMPT-trial | v-climb"], failed: false });
+    const report = reportInput(ab("zahelan howar voguvol."), tables, plain);
+    assert.deepEqual(report, { lines: [ab("zahelan howar voguvol."), ab("  z-Ahelan | h-ATTEMPT-trial | v-climb", "Ahelan")], failed: false });
   });
 
   it("names the word a word-level error comes from, on one line", () => {
-    const report = reportInput("zahelan howr voguvol.", tables, plain);
-    assert.deepEqual({ ...report, lines: report.lines.map(upToMessage) }, { lines: ["zahelan howr voguvol.", '  ERROR word "howr": …'], failed: true });
+    const report = reportInput(ab("zahelan howr voguvol.", "zahelan", "voguvol"), tables, plain);
+    assert.deepEqual({ ...report, lines: report.lines.map(upToMessage) }, { lines: [ab("zahelan howr voguvol.", "zahelan", "voguvol"), '  ERROR word "howr": …'], failed: true });
   });
 
   it("prints a construction error's rejection id only with rejections", () => {
-    const flagged = reportInput("hanurul.", tables, { ...plain, rejections: true });
-    const bare = reportInput("hanurul.", tables, plain);
+    const flagged = reportInput(ab("hanurul."), tables, { ...plain, rejections: true });
+    const bare = reportInput(ab("hanurul."), tables, plain);
     assert.equal(bare.lines[1], flagged.lines[1]!.replace("[shortReplyNoSentence] ", ""));
     // A word error has no rejection id to print.
-    const word = reportInput("zahelan howr voguvol.", tables, { ...plain, rejections: true });
-    assert.deepEqual([flagged.lines[1]!, word.lines[1]!].map(upToMessage), ["  ERROR [shortReplyNoSentence] hanurul: …", '  ERROR word "howr": …']);
+    const word = reportInput(ab("zahelan howr voguvol.", "zahelan", "voguvol"), tables, { ...plain, rejections: true });
+    assert.deepEqual([flagged.lines[1]!, word.lines[1]!].map(upToMessage), [ab("  ERROR [shortReplyNoSentence] hanurul: …"), '  ERROR word "howr": …']);
   });
 
   it("lists an unlisted stem, and fails on it only with checkLexicon", () => {
-    const loose = reportInput("zahelan vayebel dugugul.", tables, plain);
-    assert.deepEqual(loose, { lines: ["zahelan vayebel dugugul.", "  not in the lexicon: dugugul"], failed: false });
-    assert.equal(reportInput("zahelan vayebel dugugul.", tables, { ...plain, checkLexicon: true }).failed, true);
+    const loose = reportInput(ab("zahelan vayebel dugugul."), tables, plain);
+    assert.deepEqual(loose, { lines: [ab("zahelan vayebel dugugul."), ab("  not in the lexicon: dugugul", "dugugul")], failed: false });
+    assert.equal(reportInput(ab("zahelan vayebel dugugul."), tables, { ...plain, checkLexicon: true }).failed, true);
   });
 
   it("adds a constructions line when asked", () => {
-    const report = reportInput("zahelan howar voguvol.", tables, { ...plain, constructions: true });
+    const report = reportInput(ab("zahelan howar voguvol."), tables, { ...plain, constructions: true });
     assert.match(report.lines.at(-1)!, /^ {2}constructions: .*overlay\.attemptTrial\.adverb/);
   });
 });
@@ -68,17 +69,17 @@ describe("a failed word's reservation row", () => {
 
   it("follows a word error, a lexicon miss and a sentence error, and says nothing with no hit", () => {
     withWordShapeRows(ROWS, () => {
-      const word = reportInput("zahelan howr voguvol.", tables, plain);
+      const word = reportInput(ab("zahelan howr voguvol.", "zahelan", "voguvol"), tables, plain);
       assert.match(word.lines[1]!, /^ {2}ERROR word "howr": .* — reserved shape fixture\.h \(open\): no reading yet\. Instead: Write the hook in full\.$/);
-      const unknown = reportInput("zahelan vayebel dugugul.", tables, plain);
-      assert.deepEqual(unknown.lines.slice(1), ["  not in the lexicon: dugugul — reserved shape fixture.d (closed): design-decisions.md#D-1"]);
-      const sentence = new SentenceParseError("found `wan` after `zazozon` in document; expected EOF");
+      const unknown = reportInput(ab("zahelan vayebel dugugul."), tables, plain);
+      assert.deepEqual(unknown.lines.slice(1), [ab("  not in the lexicon: dugugul — reserved shape fixture.d (closed): design-decisions.md#D-1", "dugugul")]);
+      const sentence = new SentenceParseError(ab("found `wan` after `zazozon` in document; expected EOF"));
       sentence.shape = ROWS[1]!;
-      assert.equal(describeError(sentence), "ERROR found `wan` after `zazozon` in document; expected EOF — reserved shape fixture.d (closed): design-decisions.md#D-1");
+      assert.equal(describeError(sentence), ab("ERROR found `wan` after `zazozon` in document; expected EOF — reserved shape fixture.d (closed): design-decisions.md#D-1"));
     });
     withWordShapeRows([], () => {
-      assert.doesNotMatch(reportInput("zahelan howr voguvol.", tables, plain).lines[1]!, /reserved shape/);
-      assert.deepEqual(reportInput("zahelan vayebel dugugul.", tables, plain).lines.slice(1), ["  not in the lexicon: dugugul"]);
+      assert.doesNotMatch(reportInput(ab("zahelan howr voguvol.", "zahelan", "voguvol"), tables, plain).lines[1]!, /reserved shape/);
+      assert.deepEqual(reportInput(ab("zahelan vayebel dugugul."), tables, plain).lines.slice(1), [ab("  not in the lexicon: dugugul", "dugugul")]);
     });
   });
 });

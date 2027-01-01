@@ -14,6 +14,7 @@ import { SentenceParseError } from "./sentence-shapes.js";
 import { parseSentenceTokensWithCst } from "./sentence-parser.js";
 import { tokenizeUtterance } from "../forms/tokenize.js";
 import { loadDefaultTables } from "./default-tables.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -55,27 +56,27 @@ describe("enforce-failure: the failed-parse reader", () => {
     const past = onFailure("callAfterAct", { at: ["Vocative", "Interjection"], past: ["W", "GGlTurn"], before: [{ tokens: ["Force"] }] });
     const cases: [ConstructionRow[], string, string | undefined][] = [
       // at: the token the parse stopped on.
-      [[wAt], "zodozel welazem vowurol.", "wNoHost: welazem"],
-      [[wAt], "zazozon globulol.", undefined],
+      [[wAt], ab("zodozel welazem vowurol."), ab("wNoHost: welazem", "welazem")],
+      [[wAt], ab("zazozon globulol."), undefined],
       // past: the words that describe that token, where the parse stopped on the first of them.
-      [[past], "yel welazem glelazem yazozon zahelan vowurol.", "callAfterAct: yel welazem glelazem yazozon"],
-      [[past], "yel yazozon zahelan vowurol.", "callAfterAct: yel yazozon"],
-      [[past], "yel welazem zazozon vowurol.", undefined],
+      [[past], ab("yel welazem glelazem yazozon zahelan vowurol."), ab("callAfterAct: yel welazem glelazem yazozon", "yel welazem glelazem yazozon")],
+      [[past], ab("yel yazozon zahelan vowurol."), ab("callAfterAct: yel yazozon", "yel yazozon")],
+      [[past], ab("yel welazem zazozon vowurol."), undefined],
       // before: the tokens right before it, one of the types or, with not, none of them.
-      [[turnNot], "zodozel yel vowurol.", "turnMidSentence: zodozel yel"],
-      [[turnNot], "yel yaol zazozon vowurol.", undefined],
-      [[anyBefore], "zazozon thevum blugorum grugel blahelan vowurol.", "slotlessHost: grugel blahelan"],
-      [[anyBefore], "zodozel yel vowurol.", undefined],
+      [[turnNot], ab("zodozel yel vowurol."), ab("turnMidSentence: zodozel yel", "zodozel yel")],
+      [[turnNot], ab("yel yaol zazozon vowurol."), undefined],
+      [[anyBefore], ab("zazozon thevum blugorum grugel blahelan vowurol."), ab("slotlessHost: grugel blahelan", "grugel blahelan")],
+      [[anyBefore], ab("zodozel yel vowurol."), undefined],
       // A many place: the longest run of one token or more.
-      [[many], "yel yaol zazozon vowurol.", "checkBackBody: yel yaol zazozon"],
-      [[many], "zodozel yel vowurol.", undefined],
+      [[many], ab("yel yaol zazozon vowurol."), ab("checkBackBody: yel yaol zazozon", "yel yaol zazozon")],
+      [[many], ab("zodozel yel vowurol."), undefined],
       // depth: the first brace fault, a stray close or a brace left open.
-      [braces, "zazozon hogugem zodozel } vayebel.", "islandStrayClose: }"],
-      [braces, "zazozon { hogugem dodozel vayebel.", "islandUnclosed: ."],
-      [braces, "zodozel welazem vowurol.", undefined],
+      [braces, ab("zazozon hogugem zodozel } vayebel."), "islandStrayClose: }"],
+      [braces, ab("zazozon { hogugem dodozel vayebel."), "islandUnclosed: ."],
+      [braces, ab("zodozel welazem vowurol."), undefined],
       // The first row that matches, in the caller's order.
-      [[wAt, wTurn], "zodozel welazem vowurol.", "wNoHost: welazem"],
-      [[wTurn, wAt], "zodozel welazem vowurol.", "turnMidSentence: zodozel welazem"],
+      [[wAt, wTurn], ab("zodozel welazem vowurol."), ab("wNoHost: welazem", "welazem")],
+      [[wTurn, wAt], ab("zodozel welazem vowurol."), ab("turnMidSentence: zodozel welazem", "zodozel welazem")],
     ];
     assert.deepEqual(
       cases.map(([rows, text]) => named(rows, text)),
@@ -84,7 +85,7 @@ describe("enforce-failure: the failed-parse reader", () => {
   });
 
   it("refuses a row with no pattern or an unknown token, naming the row, and one the grammar files do not hold", () => {
-    const { tokens, at } = failed("zodozel welazem vowurol.");
+    const { tokens, at } = failed(ab("zodozel welazem vowurol."));
     const { onFailure: _onFailure, ...noFailure } = onFailure("wNoHost", {});
     assert.throws(() => readFailureRows([noFailure], tokens, at), /grammar row wNoHost: no row with a rejection and onFailure/);
     assert.throws(() => readFailureRows([onFailure("wNoHost", { at: ["Wobble"] })], tokens, at), /grammar row wNoHost: onFailure names no token type Wobble/);

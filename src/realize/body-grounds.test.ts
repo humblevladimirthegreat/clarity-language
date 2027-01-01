@@ -9,6 +9,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -21,12 +22,12 @@ function realized(text: string): string[] {
 }
 
 describe("realizer: a channel's grounds", () => {
-  it("ends the body with the channel and its blarl, the grounds after it, a CLUES bar's as its blarl", () => {
+  it(ab("ends the body with the channel and its blarl, the grounds after it, a CLUES bar's as its blarl", "blarl"), () => {
     const texts = [
-      "zalazun vabuvul theyom blarl zazozon vozumul.",
-      "verulal theyol blarl zugalal gagulel.",
-      "zalazun vabuvul theyom blarl zazozon thugem vozumul.",
-      "zanal theyom blarl zol garolem zanal gamezem.",
+      ab("zalazun vabuvul theyom blarl zazozon vozumul."),
+      ab("verulal theyol blarl zugalal gagulel."),
+      ab("zalazun vabuvul theyom blarl zazozon thugem vozumul."),
+      ab("zanal theyom blarl zol garolem zanal gamezem."),
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });

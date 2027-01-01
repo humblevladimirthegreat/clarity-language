@@ -33,6 +33,7 @@ import { memberText } from "../src/forms/set-jobs.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { project } from "../src/realize/meaning.js";
 import { readTurn } from "../src/round-trip/corpus.js";
+import { ab } from "../src/ageben-marks.js";
 
 const records = (kind: "parse" | "read", entries: Record<string, string>): EngineRecords => ({ [kind]: new Map(Object.entries(entries)) });
 
@@ -46,8 +47,8 @@ describe("engine-diff records", () => {
         parseValue({ gloss: "z-dog" }),
         parseValue({ rejection: "sentenceEndMark" }),
         textValue({ error: "boom" }),
-        realizeValue({ ageben: "zazon velam.", gloss: "z-Azon | v-run" }),
-        realizeValue({ ageben: "zazon velam.", gloss: long }),
+        realizeValue({ ageben: ab("zazon velam."), gloss: "z-Azon | v-run" }),
+        realizeValue({ ageben: ab("zazon velam."), gloss: long }),
         realizeValue({ gap: { kind: "noRule", key: "frame:ask" } }),
         realizeValue({ error: "boom" }),
       ],
@@ -57,8 +58,8 @@ describe("engine-diff records", () => {
         "accept z-dog",
         "reject sentenceEndMark",
         "error boom",
-        "realized zazon velam. = z-Azon | v-run",
-        "realized zazon velam. = #9dc0da3613af",
+        ab("realized zazon velam. = z-Azon | v-run", "zazon velam"),
+        ab("realized zazon velam. = #9dc0da3613af", "zazon velam"),
         "gap noRule frame:ask",
         "error boom",
       ],
@@ -126,9 +127,9 @@ describe("engine-diff records", () => {
   it("realizes a short reply sent to a shard as it realizes the reply in the parent", () => {
     // A shard gets a structured clone, which keeps no part `project` set beside a view: the item carries them.
     const tables = loadDefaultTables();
-    const item = realizeItemOf(project(readTurn("yel zar vowurol. yam azozon.", tables), tables), false);
+    const item = realizeItemOf(project(readTurn(ab("yel zar vowurol. yam azozon."), tables), tables), false);
     const here = realizeOne(item, tables);
-    assert.match(here, /yam azozon\./);
+    assert.match(here, ab(/yam azozon\./));
     assert.equal(realizeOne(structuredClone(item), tables), here);
   });
 

@@ -16,6 +16,7 @@ import { project, type MeaningFrame } from "./meaning.js";
 import { realizeTurn } from "./realize-turn.js";
 import { warmRealizer } from "../forms/lean-test-tables.js";
 import { Spelling } from "../forms/spelling.js";
+import { ab } from "../ageben-marks.js";
 
 // The sentence parser and the default gloss index, once per shard: setup, not the first test's time.
 before(warmRealizer);
@@ -27,23 +28,23 @@ function realized(text: string): string[] {
   return realizeTurn(project(readTurn(text, tables), tables), tables).map((out) => ("ageben" in out ? out.ageben : `gap:${out.gap.kind}`));
 }
 
-describe("acts.ts: a written yal that ends a carried frame", () => {
-  it("keeps yal that ends the channel, before a stacked act word too, and leaves out a lone yal that ends nothing", () => {
+describe(ab("acts.ts: a written yal that ends a carried frame", "yal"), () => {
+  it(ab("keeps yal that ends the channel, before a stacked act word too, and leaves out a lone yal that ends nothing", "yal"), () => {
     const cases: [string, string[]][] = [
       // evidentiality.md#carry-forward
-      ["zalazun thebam vudurul. yal zalazun vezuvel.", ["zalazun thebam vudurul.", "yal zalazun vezuvel."]],
-      ["zalazun thebam vudurul. yal yel zar vegemal.", ["zalazun thebam vudurul.", "yal yel zar vegemal."]],
+      [ab("zalazun thebam vudurul. yal zalazun vezuvel."), [ab("zalazun thebam vudurul."), ab("yal zalazun vezuvel.")]],
+      [ab("zalazun thebam vudurul. yal yel zar vegemal."), [ab("zalazun thebam vudurul."), ab("yal yel zar vegemal.")]],
       // speech-moves.md#speech-act-beginner
-      ["yal zalazun vezuvel.", ["zalazun vezuvel."]],
+      [ab("yal zalazun vezuvel."), [ab("zalazun vezuvel.")]],
     ];
     for (const [text, out] of cases) assert.deepEqual(realized(text), out, text);
   });
 
   it("keeps the statement act before a lone bare citation, which with no act word is a greeting (word-endings.md#greeting)", () => {
     const cases: [string, string[]][] = [
-      ["zalazun veruvol. yal alazun.", ["zalazun veruvol.", "yal alazun."]],
-      ["zalazun veruvol. yal. uwen.", ["zalazun veruvol.", "yal uwen."]],
-      ["zalazun veruvol. alazun.", ["zalazun veruvol.", "alazun."]],
+      [ab("zalazun veruvol. yal alazun."), [ab("zalazun veruvol."), ab("yal alazun.")]],
+      [ab("zalazun veruvol. yal. uwen."), [ab("zalazun veruvol."), ab("yal uwen.")]],
+      [ab("zalazun veruvol. alazun."), [ab("zalazun veruvol."), ab("alazun.")]],
     ];
     for (const [text, out] of cases) assert.deepEqual(realized(text), out, text);
   });
@@ -51,7 +52,7 @@ describe("acts.ts: a written yal that ends a carried frame", () => {
 
 describe("acts.ts: an act word's body order and the statement act, by the act word's job", () => {
   /** The texts these tests realize under the traded inventory. */
-  const TEXTS = ["yel zazozon vabuvul dubogal.", "yol vabuvul dubogal.", "yul zalazun vezuvel.", "yal zalazun vezuvel."];
+  const TEXTS = [ab("yel zazozon vabuvul dubogal."), ab("yol vabuvul dubogal."), ab("yul zalazun vezuvel."), ab("yal zalazun vezuvel.")];
   let swapped: ClassifyTables | undefined;
   /** The default tables with `closed.turn`'s question and command trading spellings, and its statement and prohibition. */
   const traded = (): ClassifyTables => {
@@ -76,26 +77,26 @@ describe("acts.ts: an act word's body order and the statement act, by the act wo
 
   it("orders the body by the job the tables' inventory gives the written word, and spells it so", () => {
     // `yel` spells the command: the realizer writes a command's order and the word as written.
-    assert.deepEqual(realizedUnder(TEXTS[0]!, traded()), ["yel vabuvul zazozon dubogal."]);
-    assert.deepEqual(realizedUnder(TEXTS[1]!, traded()), ["yol dubogal vabuvul."]);
+    assert.deepEqual(realizedUnder(TEXTS[0]!, traded()), [ab("yel vabuvul zazozon dubogal.")]);
+    assert.deepEqual(realizedUnder(TEXTS[1]!, traded()), [ab("yol dubogal vabuvul.")]);
   });
 
   it("tells the statement act by its job, under a traded inventory too", () => {
     assert.ok(isStatementAct(act("and", ENDING.concrete), tables));
     assert.ok(!isStatementAct(act("not", ENDING.concrete), tables));
     // `yul` spells the statement, which a turn leaves out; `yal`, the prohibition, stays.
-    assert.deepEqual(realizedUnder(TEXTS[2]!, traded()), ["zalazun vezuvel."]);
-    assert.deepEqual(realizedUnder(TEXTS[3]!, traded()), ["yal zalazun vezuvel."]);
+    assert.deepEqual(realizedUnder(TEXTS[2]!, traded()), [ab("zalazun vezuvel.")]);
+    assert.deepEqual(realizedUnder(TEXTS[3]!, traded()), [ab("yal zalazun vezuvel.")]);
   });
 });
 
-describe("lists.ts: the denial xun says", () => {
-  it("writes no vul after a sentence-initial xun, and vul after an in-sentence xun, read as xan", () => {
+describe(ab("lists.ts: the denial xun says", "xun"), () => {
+  it(ab("writes no vul after a sentence-initial xun, and vul after an in-sentence xun, read as xan", "vul", "xun", "xan"), () => {
     const cases: [string, string[]][] = [
       // sentence-linkers.md#continue-x
-      ["zazozon vehohel. xun zazozor vowurol.", ["zazozon vehohel.", "xun zazozor vowurol."]],
+      [ab("zazozon vehohel. xun zazozor vowurol."), [ab("zazozon vehohel."), ab("xun zazozor vowurol.")]],
       // clause-sequence.md#clause-sequence
-      ["zazozon vehohel xun zazozor vowurol.", ["zazozon vehohel xan zazozor vowurol vul."]],
+      [ab("zazozon vehohel xun zazozor vowurol."), [ab("zazozon vehohel xan zazozor vowurol vul.")]],
     ];
     for (const [text, out] of cases) assert.deepEqual(realized(text), out, text);
   });
@@ -103,8 +104,8 @@ describe("lists.ts: the denial xun says", () => {
 
 describe("body-stand-in.ts: the open stand-in's /ɡ/ word", () => {
   it("writes the unpicked marker right after the stand-in word (stand-in-vowels.md#stand-in)", () => {
-    assert.deepEqual(realized("zazozon vezuyol darm gohevem zalazun vehohel."), ["zazozon vezuyol darm gohevem zalazun vehohel."]);
-    assert.deepEqual(realized("zazozon vezuyol glohevem darm zalazun vehohel."), ["zazozon vezuyol darm gohevem zalazun vehohel."]);
-    assert.deepEqual(realized("zazozon vezuyol darm zalazun vehohel."), ["zazozon vezuyol darm zalazun vehohel."]);
+    assert.deepEqual(realized(ab("zazozon vezuyol darm gohevem zalazun vehohel.")), [ab("zazozon vezuyol darm gohevem zalazun vehohel.")]);
+    assert.deepEqual(realized(ab("zazozon vezuyol glohevem darm zalazun vehohel.")), [ab("zazozon vezuyol darm gohevem zalazun vehohel.")]);
+    assert.deepEqual(realized(ab("zazozon vezuyol darm zalazun vehohel.")), [ab("zazozon vezuyol darm zalazun vehohel.")]);
   });
 });

@@ -11,6 +11,7 @@ import { FAMILY_LABELS, frameLabel } from "./labels.js";
 import { readingTree } from "./match.js";
 import { readText } from "./read.js";
 import type { Frame, FrameFamily } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = createClassifyTables(
@@ -44,28 +45,28 @@ function labelOf(text: string, family: FrameFamily, key?: string): string {
 describe("frameLabel", () => {
   it("one frame of every family that reads from a sentence", () => {
     const cases: [string, FrameFamily, string, string?][] = [
-      ["yel doxar bluwen vuzuvem.", "force", "question"],
-      ["zazozon vowurol thul thevumazozon.", "polarity", "no judgment"],
-      ["zual gogozel vezuvel hwuvom.", "say", "require"],
-      ["zalazun thebam vudurul.", "stance", "reported"],
-      ["zalazun thebar th+99 vudurul.", "stance", "likelihood", "lexReading:number:stance"],
-      ["zazozon vowurol thuel.", "stance", "anything goes", "joinSeries:anythingBut:standalone"],
-      ["zalazun theyomazozon vudurul.", "holder", "holder"],
-      ["zazozon guzemel thahum blarl zalazun vowurol.", "hinge", "because"],
-      ["zuwen thenam bl_#22,7 thagom vudurul.", "intention", "plan"],
-      ["zazozon vozuyexal.", "ability", "able"],
-      ["zazozon havem vowurol.", "phase", "already"],
-      ["zalazun haram vudurul.", "residue", "residue"],
-      ["zazozon dahobal weyum gerulol vayebel.", "notional", "notional"],
-      ["zalazun themem vudurul.", "mirative", "mirative"],
-      ["zazozon vowurol uom thalom.", "contrary", "contrary to"],
-      ["zazozon hual vozuyel helam henam bl_#22,7.", "occasion", "restrictor"],
-      ["thudathumum.", "sake", "unmet"],
-      ["yruwul. zazozon hruwul vehohel.", "attitude", "interjection"],
-      ["zalazun thebam blahelan zol guzemel.", "bar", "bar"],
-      ["zahelan d[omobul#] varuyol.", "quote", "cite"],
-      ["zazozon henam bl_#22,7 vehohel al blohahal.", "binder", "new member"],
-      ["yalazun azozon.", "call", "vocative"],
+      [ab("yel doxar bluwen vuzuvem."), "force", "question"],
+      [ab("zazozon vowurol thul thevumazozon."), "polarity", "no judgment"],
+      [ab("zual gogozel vezuvel hwuvom."), "say", "require"],
+      [ab("zalazun thebam vudurul."), "stance", "reported"],
+      [ab("zalazun thebar th+99 vudurul."), "stance", "likelihood", "lexReading:number:stance"],
+      [ab("zazozon vowurol thuel."), "stance", "anything goes", "joinSeries:anythingBut:standalone"],
+      [ab("zalazun theyomazozon vudurul."), "holder", "holder"],
+      [ab("zazozon guzemel thahum blarl zalazun vowurol."), "hinge", "because"],
+      [ab("zuwen thenam bl_#22,7 thagom vudurul.", "zuwen thenam", "thagom vudurul"), "intention", "plan"],
+      [ab("zazozon vozuyexal."), "ability", "able"],
+      [ab("zazozon havem vowurol."), "phase", "already"],
+      [ab("zalazun haram vudurul."), "residue", "residue"],
+      [ab("zazozon dahobal weyum gerulol vayebel."), "notional", "notional"],
+      [ab("zalazun themem vudurul."), "mirative", "mirative"],
+      [ab("zazozon vowurol uom thalom."), "contrary", "contrary to"],
+      [ab("zazozon hual vozuyel helam henam bl_#22,7.", "zazozon hual vozuyel helam henam"), "occasion", "restrictor"],
+      [ab("thudathumum."), "sake", "unmet"],
+      [ab("yruwul. zazozon hruwul vehohel."), "attitude", "interjection"],
+      [ab("zalazun thebam blahelan zol guzemel."), ab("bar"), ab("bar")],
+      [ab("zahelan d[omobul#] varuyol."), "quote", "cite"],
+      [ab("zazozon henam bl_#22,7 vehohel al blohahal.", "zazozon henam", "vehohel al blohahal"), "binder", "new member"],
+      [ab("yalazun azozon."), "call", "vocative"],
     ];
     assert.deepEqual(
       cases.map(([text, family, , key]) => `${family}: ${labelOf(text, family, key)}`),
@@ -76,33 +77,33 @@ describe("frameLabel", () => {
   it("a standalone stance join reads as its page names it, by vowel and ending", () => {
     // verb-and-stance-joins.md#standalone-stance-joins; a two-vowel join on -r is a question only, so it has no frame here.
     const cases: [word: string, label: string][] = [
-      ["thal", "at face value"],
-      ["tham", "i don't think there's more to it"],
-      ["thar", "for reasons i'm not stating"],
-      ["thol", "impartially"],
-      ["thom", "i don't lean either way"],
-      ["thor", "for one main reason, not named"],
-      ["thul", "no judgment"],
-      ["thum", "not weighing in"],
-      ["thur", "not for the reason you'd think"],
-      ["thaol", "in no particular order"],
-      ["thaom", "not sure where to start"],
-      ["thual", "all things considered"],
-      ["thuam", "all known things considered"],
-      ["thuol", "no reason to object"],
-      ["thuom", "no objection that i know of"],
-      ["thel", "no single reason to pick"],
-      ["them", "i'm not sure which reason it is"],
-      ["ther", "for some reason or other"],
-      ["thael", "take it however you like"],
-      ["thaem", "any framing is fine, i think"],
-      ["thoel", "equally balanced"],
-      ["thoem", "equally balanced, i think"],
-      ["thuel", "anything goes"],
-      ["thuem", "anything goes, i think"],
+      [ab("thal"), "at face value"],
+      [ab("tham"), "i don't think there's more to it"],
+      [ab("thar"), "for reasons i'm not stating"],
+      [ab("thol"), "impartially"],
+      [ab("thom"), "i don't lean either way"],
+      [ab("thor"), "for one main reason, not named"],
+      [ab("thul"), "no judgment"],
+      [ab("thum"), "not weighing in"],
+      [ab("thur"), "not for the reason you'd think"],
+      [ab("thaol"), "in no particular order"],
+      [ab("thaom"), "not sure where to start"],
+      [ab("thual"), "all things considered"],
+      [ab("thuam"), "all known things considered"],
+      [ab("thuol"), "no reason to object"],
+      [ab("thuom"), "no objection that i know of"],
+      [ab("thel"), "no single reason to pick"],
+      [ab("them"), "i'm not sure which reason it is"],
+      [ab("ther"), "for some reason or other"],
+      [ab("thael"), "take it however you like"],
+      [ab("thaem"), "any framing is fine, i think"],
+      [ab("thoel"), "equally balanced"],
+      [ab("thoem"), "equally balanced, i think"],
+      [ab("thuel"), "anything goes"],
+      [ab("thuem"), "anything goes, i think"],
     ];
     const joinLabel = (word: string): string => {
-      const frame = frames(`zazozon vowurol ${word}.`).find((f) => f.key.endsWith(":standalone"));
+      const frame = frames(ab(`zazozon vowurol ${word}.`)).find((f) => f.key.endsWith(":standalone"));
       assert.ok(frame, `no standalone join frame for ${word}`);
       return frameLabel(frame, tables.inventory);
     };

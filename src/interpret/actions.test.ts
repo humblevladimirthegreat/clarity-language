@@ -11,6 +11,7 @@ import type { Reading } from "./types.js";
 import { VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { rootOf } from "../realize/words.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const wizard = readActions(readFileSync(new URL("./fixtures/actions-wizard.txt", import.meta.url), "utf8"), tables);
@@ -90,7 +91,7 @@ describe("readActions on the wizard's verbs", () => {
   it("reads a yield's blanks", () => {
     assert.deepEqual(
       record("see").yields.map((y) => y.blanks.map((blank) => (blank.kind === "blank" ? blank.word.raw : ""))),
-      [["dar"], ["gar"]],
+      [[ab("dar")], [ab("gar")]],
     );
     assert.equal(record("find").yields[0]!.blanks.length, 1);
   });
@@ -99,22 +100,22 @@ describe("readActions on the wizard's verbs", () => {
 describe("readActions gaps", () => {
   const text = [
     "@ see.call",
-    "theyul zanozal zwal dwol vayebel.",
+    ab("theyul zanozal zwal dwol vayebel."),
     "",
     "@ see.costs",
-    "zwal dwol vayebel.",
+    ab("zwal dwol vayebel."),
     "",
     "@ see.needs",
-    "zwal dwol vayebel.",
+    ab("zwal dwol vayebel."),
     "",
     "@ see.gives",
-    "zwal dwol vanam thohem blarl zwar dwor vayebel.",
+    ab("zwal dwol vanam thohem blarl zwar dwor vayebel."),
     "",
     "@ see.yields",
-    "yel zwal dwol vayebel.",
+    ab("yel zwal dwol vayebel."),
     "",
     "@ find.needs",
-    "zwal dwol vayebel thebem blarl zwar dwor vanam.",
+    ab("zwal dwol vayebel thebem blarl zwar dwor vanam."),
   ].join("\n");
   const records = readActions(text, tables);
   const gaps = (name: string): [string, string | undefined][] =>
@@ -142,7 +143,7 @@ describe("readActions gaps", () => {
   });
 
   it("names a need whose act is not the call's verb", () => {
-    const [r] = readActions("@ see.call\ntheyul zwal vayebel.\n\n@ see.needs\nzwal dwol vumewel thebem blarl zwar dwor vanam.\n", tables);
+    const [r] = readActions(ab("@ see.call\ntheyul zwal vayebel.\n\n@ see.needs\nzwal dwol vumewel thebem blarl zwar dwor vanam.\n", "theyul zwal vayebel", "zwal dwol vumewel thebem blarl zwar dwor vanam"), tables);
     assert.deepEqual(
       r!.gaps.map((gap) => [gap.part, gap.entry?.label]),
       [["needs", "see.needs"]],
@@ -237,23 +238,23 @@ describe("readActions on a rule", () => {
   const rule = (line: string, name = "place") => readActions(`@ ${name}.rule-one\n${line}\n`, tables)[0]!;
 
   it("gives the result and each clause of the state behind it", () => {
-    const { rules, gaps } = rule("zwol al blwul thewom thohem blarl zwal dwor vohurol xam zwar al blwur.");
+    const { rules, gaps } = rule(ab("zwol al blwul thewom thohem blarl zwal dwor vohurol xam zwar al blwur."));
     assert.deepEqual(gaps, []);
     assert.deepEqual(rules[0]!.when.map((w) => [!!w.claim.verb, w.claim.details.length]), [[true, 0], [false, 1]]);
     assert.equal(rules[0]!.result.claim.details.length, 1);
     // A state that is denied is a state too.
-    assert.equal(rule("zwal dwol vayebel vul thewom thohem blarl zwor gowobam gul.").rules.length, 1);
+    assert.equal(rule(ab("zwal dwol vayebel vul thewom thohem blarl zwor gowobam gul.")).rules.length, 1);
   });
 
   it("refuses a line with no cause, and a cause that is no list of plain clauses", () => {
-    for (const line of ["zwal dwol velobal thebem blarl zwar dwor vayebel.", "zwol al blwul thewom thohem blarl zwal dwor vohurol xom zwar al blwur."]) {
+    for (const line of [ab("zwal dwol velobal thebem blarl zwar dwor vayebel."), ab("zwol al blwul thewom thohem blarl zwal dwor vohurol xom zwar al blwur.")]) {
       const { rules, gaps } = rule(line);
       assert.deepEqual([rules.length, gaps.map((g) => g.part)], [0, ["rule"]], line);
     }
   });
 
   it("is no part of an act", () => {
-    const [record] = readActions("@ sit.call\ntheyul zwal vehohel.\n\n@ sit.rule\nzwal dwol vayebel vul thewom thohem blarl zwor gohovam.\n", tables);
+    const [record] = readActions(ab("@ sit.call\ntheyul zwal vehohel.\n\n@ sit.rule\nzwal dwol vayebel vul thewom thohem blarl zwor gohovam.\n", "theyul zwal vehohel", "zwal dwol vayebel vul thewom thohem blarl zwor gohovam"), tables);
     assert.deepEqual(record!.gaps.map((g) => g.part), ["rule"]);
   });
 });

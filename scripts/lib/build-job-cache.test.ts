@@ -12,6 +12,7 @@ import { openRecording, planJobs, recordedReason, recordOf, RESULTS_FILE, saveRe
 import { blobHash, RESULTS_FILE as TEST_RESULTS_FILE, SCANS_FILE as TEST_SCANS_FILE } from "./test-cache.ts";
 import { importSpecifiers } from "./test-imports.ts";
 import type { GitRun } from "./git-run.ts";
+import { ab } from "../../src/ageben-marks.js";
 
 /** A git that lists every file under the checkout as tracked and clean, as `ls-files -s -z` prints it, tmp/ and dist/ left out. */
 const fakeGit: GitRun = (cwd, ...args) => {
@@ -153,14 +154,14 @@ describe("the build job cache", () => {
     const WORDS = BUILD_JOBS.find((job) => job.label === "word test")!;
     write("scripts/word-test.ts", "export {};\n");
     const PAGE = "docs/grammar/beginner/joins.md";
-    const page = (prose: string, example: string) => write(PAGE, `# Joins\n\n<!-- A note on \`zul\`. -->\n\n${prose}\n\n> \`${example}\`\n`);
-    page("Close the list.", "zazozon zalazun zal vowurol.");
+    const page = (prose: string, example: string) => write(PAGE, ab(`# Joins\n\n<!-- A note on \`zul\`. -->\n\n${prose}\n\n> \`${example}\`\n`, "zul"));
+    page("Close the list.", ab("zazozon zalazun zal vowurol."));
     records = { [WORDS.label]: record({ reads: [PAGE, "data/words.csv"] }) };
     const skipped = (): boolean => buildOf([WORDS]).skipped.length === 1;
     assert.equal(skipped(), false);
-    page("Close the list with its join.", "zazozon zalazun zal vowurol.");
+    page("Close the list with its join.", ab("zazozon zalazun zal vowurol."));
     assert.equal(skipped(), true);
-    page("Close the list with its join.", "zazozon zalazun zar vowurol.");
+    page("Close the list with its join.", ab("zazozon zalazun zar vowurol."));
     assert.equal(skipped(), false);
     write("data/words.csv", "word\nother\n");
     assert.equal(skipped(), false);
@@ -170,8 +171,8 @@ describe("the build job cache", () => {
   });
 
   it("keeps a page's marked text alone in its example view: each code span once with its marker, and each fenced block", () => {
-    const page = "A `zal` b `zal` c `zul`{lint:skip} d.\n\n<!-- `zar` -->\n\n```\nzazozon vowurol.\n```\n\n> `` a`b `` e\n";
-    assert.equal(exampleView(page), "`zal`\n\n`zul`{lint:skip}\n\n```\nzazozon vowurol.\n```\n\n`` a`b ``\n");
+    const page = ab("A `zal` b `zal` c `zul`{lint:skip} d.\n\n<!-- `zar` -->\n\n```\nzazozon vowurol.\n```\n\n> `` a`b `` e\n");
+    assert.equal(exampleView(page), ab("`zal`\n\n`zul`{lint:skip}\n\n```\nzazozon vowurol.\n```\n\n`` a`b ``\n", "zal", "zul", "zazozon vowurol"));
   });
 
   it("runs every job when a shared input changes", () => {

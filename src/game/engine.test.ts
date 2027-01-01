@@ -17,6 +17,7 @@ import { expandGloss, QUESTS } from "./quests.js";
 import { SANDBOX } from "./scene.js";
 import { entity, setState } from "./world.js";
 import type { Line, TurnResult } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const data = buildGameData(tables);
@@ -70,17 +71,17 @@ describe("the three failures", () => {
 
   it("a turn that opens with yes or a discourse hook reads the turn before it, and with none is not read", async () => {
     // sentence-linkers.md#past-a-period: the game parses the player's line alone, and the session's log says what stands before it.
-    const first = await fresh().turn("yaol.");
+    const first = await fresh().turn(ab("yaol."));
     assert.deepEqual([first.outcome, kinds(first)], ["parse", ["player", "confused"]]);
-    for (const line of ["yaol.", "al zahelan vezuvel."]) {
+    for (const line of [ab("yaol."), ab("al zahelan vezuvel.")]) {
       const engine = fresh();
-      assert.equal((await engine.turn("zahelan vezuvel.")).outcome, "ok");
+      assert.equal((await engine.turn(ab("zahelan vezuvel."))).outcome, "ok");
       assert.equal((await engine.turn(line)).outcome, "ok", line);
     }
   });
 
   it("a first turn that opens with yes is refused by the session, and its card names the rule and links its section", async () => {
-    const result = await fresh().turn("yaol.");
+    const result = await fresh().turn(ab("yaol."));
     const line = result.lines.find((l) => l.kind === "confused");
     assert.ok(line?.kind === "confused", JSON.stringify(result.lines));
     const { kind, anchor } = line.card;
@@ -98,7 +99,7 @@ describe("the three failures", () => {
       wordShape: { parts: [{ name: "PoS", glyph: ["h"] }, { name: "rest", rest: true }] },
     };
     const card = async (rows: WordShapeRow[]) => {
-      const line = (await withWordShapeRowsAsync(rows,() => fresh().turn("zahelan howr voguvol."))).lines.find((each) => each.kind === "confused");
+      const line = (await withWordShapeRowsAsync(rows,() => fresh().turn(ab("zahelan howr voguvol.", "zahelan", "voguvol")))).lines.find((each) => each.kind === "confused");
       return line?.kind === "confused" ? line.card : undefined;
     };
     const hit = await card([row]);
@@ -131,7 +132,7 @@ describe("a thing's own state", () => {
     setState(engine.world, "door", "closed", false);
     setState(engine.world, "door", "open", true);
     const [, asked, wrong] = await play(engine, "y-{guard}", "y-question | v-open | d-door", "y-question | z-door | v-open");
-    assert.ok(written(asked!.lines).includes("yaol."), JSON.stringify(asked!.lines));
+    assert.ok(written(asked!.lines).includes(ab("yaol.")), JSON.stringify(asked!.lines));
     assert.deepEqual([wrong!.outcome, kinds(wrong!)], ["beyond", ["player", "beyond"]]);
   });
 });
@@ -155,7 +156,7 @@ describe("recasts", () => {
     const engine = fresh();
     await play(engine, "y-{guard}");
     const door = spell("y-command | v-open | d-door");
-    const slip = door.replace(/^yol v(\w)/, (_, vowel: string) => `yol v${vowel === "e" ? "o" : "e"}`);
+    const slip = door.replace(ab(/^yol v(\w)/, "yol"), (_, vowel: string) => ab(`yol v${vowel === "e" ? "o" : "e"}`));
     const result = await engine.turn(slip);
     const recast = result.lines.find((line) => line.kind === "recast");
     assert.ok(recast, JSON.stringify(result.lines));
@@ -214,7 +215,7 @@ describe("generator shapes", () => {
       reportDrafts(gen, world, { verb: lex.root("present"), agent: "guard", patient: "book", recipient: world.player }, view, "I give you a book."),
       listDrafts(gen, world, "guard", ["dog", "door"], lex.root("eye"), view, "I see a dog and a door."),
       describeDrafts(gen, world, "book", red, view, "A red book."),
-      whereDrafts(gen, world, "book", "al", "study", view, "A book in a room."),
+      whereDrafts(gen, world, "book", ab("al"), "study", view, "A book in a room."),
       greetingDrafts(gen, entity(world, "guard").name!),
     ];
     for (const draft of drafts) assert.ok(gen.say(draft), draft[0]?.gloss ?? "no draft");
@@ -242,10 +243,10 @@ describe("an act with no typed line", () => {
       return [outcome, ...english(lines)];
     };
     // The seedling is in the next room and there is no cat at all: the guard knows of neither, and says the same.
-    for (const sense of ["seedling", "cat"]) assert.deepEqual(say("guard", sense), ["refused", "Alazun cannot say."]);
+    for (const sense of ["seedling", "cat"]) assert.deepEqual(say("guard", sense), ["refused", ab("Alazun cannot say.", "Alazun")]);
     assert.deepEqual(say("dog", "book"), ["refused", "A dog cannot answer."]);
     assert.ok(!engine.known().some((e) => e.id === "book"));
-    assert.deepEqual(say("guard", "book"), ["ok", "You talk to Alazun.", "A book is in a room."]);
+    assert.deepEqual(say("guard", "book"), ["ok", ab("You talk to Alazun.", "Alazun"), "A book is in a room."]);
     assert.ok(engine.known().some((e) => e.id === "book"));
     assert.deepEqual(engine.world.entities["book"]!.state, ["hidden"]);
   });

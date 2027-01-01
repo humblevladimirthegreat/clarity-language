@@ -23,6 +23,7 @@ import {
   type NestedKind,
   TRAVELERS,
 } from "./boundaries.js";
+import { ab } from "../ageben-marks.js";
 
 const CARRY = "evidentiality.md#carry-forward";
 const HOLDER = "holder.md#what-the-holder-covers";
@@ -87,7 +88,7 @@ const WRITTEN: readonly BoundaryRow[] = [
   },
   {
     kind: "grounds",
-    what: "the `blarl` grounds: the next sentence, a frame's content",
+    what: ab("the `blarl` grounds: the next sentence, a frame's content"),
     cells: {
       outerFrames: unstated("blocks"),
       holder: passes("link", HOLDER),

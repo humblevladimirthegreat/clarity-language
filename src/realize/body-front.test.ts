@@ -9,6 +9,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -22,12 +23,12 @@ function realized(text: string): string[] {
 
 describe("realizer: adverbs on a verb list", () => {
   it("writes a claim's adverb before the subject, and a shared one after the join", () => {
-    for (const text of ["h_15,30 zazozon vowurol veruvol val.", "hadurom zazozon vowurol veruvol val.", "zazozon vowurol veruvol val hadurom.", "zazozon vowurol hadurom veruvol val."]) {
+    for (const text of [ab("h_15,30 zazozon vowurol veruvol val."), ab("hadurom zazozon vowurol veruvol val."), ab("zazozon vowurol veruvol val hadurom."), ab("zazozon vowurol hadurom veruvol val.")]) {
       assert.deepEqual(realized(text), [text], text);
     }
   });
   it("keeps a one-verb list's adverbs after the subject, with no other verb for the front to cover", () => {
-    const text = "zazozon welazem hadurom vowurol vul hahom blarl zalazun veruvol.";
+    const text = ab("zazozon welazem hadurom vowurol vul hahom blarl zalazun veruvol.");
     assert.deepEqual(realized(text), [text]);
   });
 });

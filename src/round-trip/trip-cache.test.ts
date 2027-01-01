@@ -13,6 +13,7 @@ import { lazyEntry, readTurn, type CorpusEntry } from "./corpus.js";
 import { tripEntry } from "./round-trip.js";
 import { TripCache } from "./trip-cache.js";
 import { slotDomains, variantOf } from "./variants.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const entryOf = (ageben: string, source: string): CorpusEntry => {
@@ -26,7 +27,7 @@ const unread = (ageben: string, source: string): CorpusEntry =>
 const reloaded = (cache: TripCache): TripCache => new TripCache(JSON.parse(JSON.stringify(cache.used())));
 
 // An ok trip, a gap (with its non-enumerable error), a different one, and a gap whose gloss does not spell (no error).
-const TEXTS = ["zexual blohahal vezuvel.", "dazozon vayebel. yel zalazun honuhother blohel vehohel.", "zodozel al bler dar vayebel.", "zazozoxalazun vowurol."];
+const TEXTS = [ab("zexual blohahal vezuvel."), ab("dazozon vayebel. yel zalazun honuhother blohel vehohel."), ab("zodozel al bler dar vayebel."), ab("zazozoxalazun vowurol.")];
 
 describe("trip cache", () => {
   const first = new TripCache();
@@ -52,7 +53,7 @@ describe("trip cache", () => {
 
   it("misses a text edited on a page, and its save drops the trips no run used", () => {
     const later = reloaded(first);
-    const edited = "zexal blohahal vezuvel.";
+    const edited = ab("zexal blohahal vezuvel.");
     assert.deepStrictEqual(tripEntry(entryOf(edited, "a.md:1"), tables, later), tripEntry(entryOf(edited, "a.md:1"), tables));
     assert.equal(later.trips.misses, 1);
     tripEntry(unread(TEXTS[0]!, "a.md:1"), tables, later);
@@ -61,8 +62,8 @@ describe("trip cache", () => {
   });
 
   it("serves a kept variant read only when asked for, and a candidate that made none", () => {
-    const entry = entryOf("zexual blohahal vezuvel.", "a.md:1");
-    const candidate = { text: "zexal blohahal vezuvel.", change: "zexual series ua→a" };
+    const entry = entryOf(ab("zexual blohahal vezuvel."), "a.md:1");
+    const candidate = { text: ab("zexal blohahal vezuvel."), change: ab("zexual series ua→a", "zexual") };
     const rejected = { text: "qqq.", change: "t" };
     const cache = new TripCache();
     assert.equal(variantOf(entry, rejected, tables, cache), undefined);
@@ -76,7 +77,7 @@ describe("trip cache", () => {
   });
 
   it("collects the same slot domains from kept slot values", () => {
-    const texts = ["zexual blohahal vezuvel.", "zexal blohahal vezuvel."];
+    const texts = [ab("zexual blohahal vezuvel."), ab("zexal blohahal vezuvel.")];
     const cache = new TripCache();
     assert.deepEqual(slotDomains(texts, tables, cache), slotDomains(texts, tables));
     const later = reloaded(cache);

@@ -13,9 +13,10 @@ import { fixtureDesign } from "./fixture-design.js";
 import { dossierMarkdown, dossierPath, DossierExistsError, nearbyLimits, touchedDecisions, writeDossier, type DossierInput, type DossierOptions } from "./dossier.js";
 import { featureCriteria } from "./feature.js";
 import type { Cell } from "./form-space.js";
+import { ab } from "../../../src/ageben-marks.js";
 
 const SET = "parser.FAKE";
-const closedRow = { id: "fake.closed", shape: "word", status: "closed", decision: "D-79", slots: [{ set: SET }], accept: [], reject: ["yel zab."] } as unknown as ConstructionRow;
+const closedRow = { id: "fake.closed", shape: "word", status: "closed", decision: "D-79", slots: [{ set: SET }], accept: [], reject: [ab("yel zab.", "yel")] } as unknown as ConstructionRow;
 const DESIGN = fixtureDesign([{ file: "src/grammar/fake/rows.ts", constructions: [closedRow] } as GrammarFile], { [SET]: { one: "zab", two: "zeb" } });
 const terms = (n: number): Terms => ({ exceptions: n, rules: 10, inventory: 5, speaker: 2.5, listener: 1, singability: 0 });
 const RECORD: BuildRecord = {
@@ -24,28 +25,28 @@ const RECORD: BuildRecord = {
   family: "fake",
   move: "Respell one as zob",
   route: "audit, slots pass: improvement",
-  candidate: { name: "slots-1", trade: { [SET]: { one: "zob" } }, rows: { remove: ["fake.old"] }, declare: [{ verdict: "gained", text: "yel zob." }] },
+  candidate: { name: "slots-1", trade: { [SET]: { one: "zob" } }, rows: { remove: ["fake.old"] }, declare: [{ verdict: "gained", text: ab("yel zob.", "yel") }] },
   before: terms(3),
   after: terms(2),
   verdict: { verdict: "improvement", term: "exceptions", by: -1 },
   robust: true,
-  oracle: { counts: { same: 120, changed: 0, lost: 0, gained: 1 }, skipped: 2, failures: ["gained: yel zob."], declared: 1, passes: true },
+  oracle: { counts: { same: 120, changed: 0, lost: 0, gained: 1 }, skipped: 2, failures: [ab("gained: yel zob.", "yel")], declared: 1, passes: true },
   builtAt: "2026-12-18",
 };
 const STRUCTURAL: BuildRecord = { ...RECORD, id: "struct-1", kind: "structural", worktree: { path: "tmp/worktrees/x", branch: "unit/struct-1" }, cost: { estimateUsd: 2, spentUsd: 1.5 } };
-const SECOND = "yel zeb.";
+const SECOND = ab("yel zeb.", "yel");
 const LEARNER: LearnerResult = {
-  draft: { paragraph: "A paragraph.", examples: [{ ageben: "yel zob.", english: "One." }, { ageben: SECOND, english: "Two." }] },
-  predictions: [{ sentence: "yel zob.", verdict: "accept", restsOn: "the table" }],
-  witnesses: ["yel zob.", SECOND],
-  predicted: ["yel zob."],
+  draft: { paragraph: "A paragraph.", examples: [{ ageben: ab("yel zob.", "yel"), english: "One." }, { ageben: SECOND, english: "Two." }] },
+  predictions: [{ sentence: ab("yel zob.", "yel"), verdict: "accept", restsOn: "the table" }],
+  witnesses: [ab("yel zob.", "yel"), SECOND],
+  predicted: [ab("yel zob.", "yel")],
   estimateUsd: 0.5,
   spentUsd: 0.25,
 };
-const closedCell = { family: "fake", set: SET, position: "word", spelling: "zib", state: "closed", row: "fake.closed", decision: "D-79", probe: "yel zib.", letter: "z", vowels: "i", ending: "b" } as Cell;
+const closedCell = { family: "fake", set: SET, position: "word", spelling: "zib", state: "closed", row: "fake.closed", decision: "D-79", probe: ab("yel zib.", "yel"), letter: "z", vowels: "i", ending: "b" } as Cell;
 const BACKTEST: BacktestEntry[] = [
   { entry: "Hook prefixes", tag: "measurable", why: "w", chosen: { name: "c" }, rejected: { name: "r", trade: { [SET]: { two: "zub" } } } },
-  { entry: "Contrary to a stance (`uom`)", tag: "measurable", why: "w", chosen: { name: "c", rows: { remove: ["fake.old"] } }, rejected: { name: "r" } },
+  { entry: ab("Contrary to a stance (`uom`)"), tag: "measurable", why: "w", chosen: { name: "c", rows: { remove: ["fake.old"] } }, rejected: { name: "r" } },
   { entry: "Deduction", tag: "measurable", why: "w", chosen: { name: "c" }, rejected: { name: "r", trade: { other: { a: "b" } } } },
 ];
 const OPTIONS: DossierOptions = {
@@ -73,7 +74,7 @@ describe("touchedDecisions and nearbyLimits", () => {
   it("finds the backtest entries and closed rows that share a set, a row or a spelling", () => {
     assert.deepEqual(touchedDecisions(RECORD, DESIGN, OPTIONS), [
       "[Hook prefixes](../../meta/design-decisions.md#hook-prefixes): backtest entry (measurable), whose designs also move `parser.FAKE`",
-      "[Contrary to a stance (`uom`)](../../meta/design-decisions.md#contrary-to-a-stance-uom): backtest entry (measurable), whose designs also move `fake.old`",
+      ab("[Contrary to a stance (`uom`)](../../meta/design-decisions.md#contrary-to-a-stance-uom): backtest entry (measurable), whose designs also move `fake.old`"),
       "[D-79](../../meta/design-decisions.md): closed row `fake.closed` names `parser.FAKE`, spells `zab`",
     ]);
   });
@@ -110,12 +111,12 @@ describe("dossierMarkdown", () => {
         "",
         "> A paragraph.",
         "",
-        "- `yel zob.`: One.",
+        ab("- `yel zob.`: One."),
         `- \`${SECOND}\`: Two.`,
         "",
         "<details><summary>The fresh reader's predictions</summary>",
         "",
-        "- accept `yel zob.`: the table",
+        ab("- accept `yel zob.`: the table"),
         "",
         "</details>",
         "",

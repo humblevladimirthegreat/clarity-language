@@ -9,6 +9,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readBatchLines, splitBatchFlags } from "./batch.js";
 import { batchQueryOptions, FindUsageError, parseFindArgs, passFiles, runBatchPass, runPass } from "./pass.js";
 import { poolBatch } from "./pool.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const here = dirname(fileURLToPath(import.meta.url));
@@ -86,7 +87,7 @@ describe("--batch", () => {
     assert.throws(() => parseFindArgs(["--batch", path]), /:1: docs is not a flag.*paths go on the command line/);
     const bad = batchFile("a\t--values nope\n");
     assert.throws(() => parseFindArgs(["--batch", bad]), /:1: --values wants one of role, /);
-    const edits = ["--replace x", "--order 2,1", "--insert-before 1:el", "--insert-after 1:el", "--delete 1"];
+    const edits = ["--replace x", "--order 2,1", ab("--insert-before 1:el", "el"), ab("--insert-after 1:el", "el"), "--delete 1"];
     for (const rejected of ["--map series=e:o", "--write", "--diff HEAD", "--check-ambiguity", "--batch x", ...edits]) {
       const file = batchFile(`a\t--word role=v ${rejected}\n`);
       assert.throws(() => parseFindArgs(["--batch", file]), FindUsageError, rejected);
@@ -98,7 +99,7 @@ describe("--batch", () => {
     assert.throws(() => parseFindArgs(["--batch", file, "--word", "role=z"]), /--word goes in the batch file/);
     assert.throws(() => parseFindArgs(["--batch", file, "--same-clause"]), /--same-clause goes in the batch file/);
     assert.throws(() => parseFindArgs(["--batch", file, "--map", "series=e:o"]), /--batch does not take --map/);
-    for (const edit of [["--replace", "x"], ["--order", "2,1"], ["--insert-before", "1:el"], ["--insert-after", "1:el"], ["--delete", "1"]]) {
+    for (const edit of [["--replace", "x"], ["--order", "2,1"], ["--insert-before", ab("1:el", "el")], ["--insert-after", ab("1:el", "el")], ["--delete", "1"]]) {
       assert.throws(() => parseFindArgs(["--batch", file, ...edit]), new RegExp(`--batch does not take .*${edit[0]}`));
     }
     assert.throws(() => parseFindArgs(["--batch", file, "--diff", "HEAD"]), /--batch does not take/);

@@ -10,8 +10,9 @@ import { memberText } from "../src/forms/set-jobs.js";
 import { asSetForms } from "../src/forms/spelling.js";
 import { onEnding } from "../src/forms/word-endings.js";
 import { ENDING } from "../src/grammar/jobs.generated.js";
+import { ab } from "../src/ageben-marks.js";
 
-const MEMBERS = spellingMembers({ name: "test", sets: { "closed.turn": asSetForms({ question: "yel", statement: "yal" }), "parser.SERIES": asSetForms({ either: "ae", one: "a" }) } });
+const MEMBERS = spellingMembers({ name: "test", sets: { "closed.turn": asSetForms({ question: ab("yel"), statement: ab("yal") }), "parser.SERIES": asSetForms({ either: "ae", one: "a" }) } });
 
 /** The findings of one file's text, as `line value` (a bare marker as `line bare`). */
 function lint(text: string, minLength = 3): string[] {
@@ -20,8 +21,8 @@ function lint(text: string, minLength = 3): string[] {
 
 describe("lint-form-literals", () => {
   it("finds a string literal, a template without substitutions and a literal type that spell a member", () => {
-    const text = 'const a = "yel";\nconst b = `yal`;\ntype T = "yel" | "other";\nconst c = "yelp";\n';
-    assert.deepEqual(lint(text), ["1 yel", "2 yal", "3 yel"]);
+    const text = ab('const a = "yel";\nconst b = `yal`;\ntype T = "yel" | "other";\nconst c = "yelp";\n', "yel");
+    assert.deepEqual(lint(text), [ab("1 yel"), ab("2 yal"), ab("3 yel")]);
   });
 
   it("checks no member shorter than the length, and the shorter ones once the length is lowered", () => {
@@ -32,15 +33,15 @@ describe("lint-form-literals", () => {
   });
 
   it("passes a line marked `// form: <reason>`, fails a bare marker, and skips module paths", () => {
-    const text = 'const ipa = { yel: "yel" }; // form: the IPA table quotes the turn word\nconst q = "yal"; // form:\nimport x from "yel";\n';
-    assert.deepEqual(lint(text), ["2 yal", "2 bare"]);
+    const text = ab('const ipa = { yel: "yel" }; // form: the IPA table quotes the turn word\nconst q = "yal"; // form:\nimport x from "yel";\n', "yel", "yal");
+    assert.deepEqual(lint(text), [ab("2 yal"), "2 bare"]);
   });
 
   it("reports each finding with its sets and counts matches by length", () => {
-    const findings = fileFindings("src/parse/x.ts", 'f("yel", "ae");\n', MEMBERS, 1);
+    const findings = fileFindings("src/parse/x.ts", ab('f("yel", "ae");\n', "yel"), MEMBERS, 1);
     const { lines, code } = formLiteralsOutput(findings);
     assert.equal(code, 1);
-    assert.match(lines[0]!, /^src\/parse\/x\.ts:1: form-literal: "yel" spells closed\.turn\.question;/);
+    assert.match(lines[0]!, ab(/^src\/parse\/x\.ts:1: form-literal: "yel" spells closed\.turn\.question;/, "yel"));
     assert.deepEqual(countsByLength(findings), ["length 2: 1 literals in 1 files", "length 3: 1 literals in 1 files"]);
     assert.deepEqual(formLiteralsOutput([]), { lines: ["OK: no engine literal spells a closed form."], code: 0 });
   });

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { editDistance, nearMisses, orthographyFix, SEED_RULES, typedGloss, type RecastRule } from "./recast.js";
+import { ab } from "../ageben-marks.js";
 
 const options = (extra: Partial<Parameters<typeof nearMisses>[2]> = {}) => ({
   rules: SEED_RULES,
@@ -12,12 +13,12 @@ const options = (extra: Partial<Parameters<typeof nearMisses>[2]> = {}) => ({
 
 describe("orthographyFix", () => {
   it("lowercases, writes th for t, and drops a hyphen after the role letter", () => {
-    const right = "zudozol thevemol";
+    const right = ab("zudozol thevemol");
     assert.equal(orthographyFix(right.replace("z", "Z-").replace("th", "t")), right);
   });
 
   it("leaves a foreign span's capitals alone", () => {
-    assert.equal(orthographyFix("zalazun d<iPhone> vayebel"), "zalazun d<iPhone> vayebel");
+    assert.equal(orthographyFix(ab("zalazun d<iPhone> vayebel")), ab("zalazun d<iPhone> vayebel"));
   });
 });
 
@@ -28,7 +29,7 @@ describe("typedGloss", () => {
   });
 
   it("is not a gloss without a role-lettered token", () => {
-    assert.equal(typedGloss("zudozol vowurol"), undefined);
+    assert.equal(typedGloss(ab("zudozol vowurol")), undefined);
   });
 });
 
@@ -42,25 +43,25 @@ describe("editDistance", () => {
 
 describe("nearMisses", () => {
   it("puts the whole-input readings in tier 0", () => {
-    const right = "zudozol vowurol.";
+    const right = ab("zudozol vowurol.");
     const [first] = nearMisses(right.replace("z", "Z"), "word", options());
     assert.deepEqual([first?.ageben, first?.tier], [right, 0]);
   });
 
   it("swaps an ending, a role letter, or a root one edit away", () => {
-    const misses = nearMisses("zudozal dagozol bohol vayebel.", "unknown-root", options()).map((m) => m.ageben);
-    assert.ok(misses.includes("zudozol dagozol bohol vayebel."));
-    assert.ok(misses.includes("zudozal dagozol dohol vayebel."));
+    const misses = nearMisses(ab("zudozal dagozol bohol vayebel."), "unknown-root", options()).map((m) => m.ageben);
+    assert.ok(misses.includes(ab("zudozol dagozol bohol vayebel.")));
+    assert.ok(misses.includes(ab("zudozal dagozol dohol vayebel.")));
   });
 
   it("ranks this error kind's rows above the rest", () => {
-    const rule: RecastRule = { kind: "word", from: "yel", to: "yol", errorKind: "special", source: "x.md#y" };
-    const misses = nearMisses("yel vowurol.", "special", options({ rules: [...SEED_RULES, rule] }));
-    assert.equal(misses.find((m) => m.ageben === "yol vowurol.")?.tier, 1);
+    const rule: RecastRule = { kind: "word", from: ab("yel"), to: ab("yol"), errorKind: "special", source: "x.md#y" };
+    const misses = nearMisses(ab("yel vowurol."), "special", options({ rules: [...SEED_RULES, rule] }));
+    assert.equal(misses.find((m) => m.ageben === ab("yol vowurol."))?.tier, 1);
   });
 
   it("moves a turn word to the front", () => {
-    const misses = nearMisses("zazozon varal yel.", "turnMidSentence", options()).map((m) => m.ageben);
-    assert.ok(misses.includes("yel zazozon varal."));
+    const misses = nearMisses(ab("zazozon varal yel."), "turnMidSentence", options()).map((m) => m.ageben);
+    assert.ok(misses.includes(ab("yel zazozon varal.")));
   });
 });

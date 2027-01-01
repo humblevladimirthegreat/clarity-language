@@ -2,12 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { keepHandColumns, parseTable, pickColumns, renderTable, type GridTable } from "./generated-tables.ts";
+import { ab } from "../../src/ageben-marks.js";
 
 const fresh: GridTable = {
   header: ["Ageben", "English"],
   rows: [
-    ["`omal`", "may"],
-    ["`omam`", "may not"],
+    [ab("`omal`"), "may"],
+    [ab("`omam`"), "may not"],
   ],
 };
 
@@ -36,16 +37,16 @@ describe("keepHandColumns", () => {
   const old = renderTable({
     header: ["Ageben", "English", "Cue"],
     rows: [
-      ["`omam`", "old English", "*m* for *mere*"],
-      ["`omal`", "may", "*l* for *likely*"],
+      [ab("`omam`"), "old English", "*m* for *mere*"],
+      [ab("`omal`"), "may", "*l* for *likely*"],
     ],
   });
 
   it("writes the source's cells and keeps each hand cell by its form", () => {
     const { table, orphans, empty } = keepHandColumns(fresh, old, ["Cue"]);
     assert.deepEqual(table.rows, [
-      ["`omal`", "may", "*l* for *likely*"],
-      ["`omam`", "may not", "*m* for *mere*"],
+      [ab("`omal`"), "may", "*l* for *likely*"],
+      [ab("`omam`"), "may not", "*m* for *mere*"],
     ]);
     assert.deepEqual([orphans, empty], [[], []]);
   });
@@ -53,14 +54,14 @@ describe("keepHandColumns", () => {
   it("fails a form that left the source as an orphan cell", () => {
     const shrunk: GridTable = { header: fresh.header, rows: [fresh.rows[0]!] };
     const { orphans } = keepHandColumns(shrunk, old, ["Cue"]);
-    assert.deepEqual(orphans, ["`omam` (Cue: *m* for *mere*)"]);
+    assert.deepEqual(orphans, [ab("`omam` (Cue: *m* for *mere*)")]);
   });
 
   it("reports a new form with no hand cell", () => {
-    const grown: GridTable = { header: fresh.header, rows: [...fresh.rows, ["`omar`", "may well"]] };
+    const grown: GridTable = { header: fresh.header, rows: [...fresh.rows, [ab("`omar`"), "may well"]] };
     const { table, empty } = keepHandColumns(grown, old, ["Cue"]);
-    assert.deepEqual(table.rows[2], ["`omar`", "may well", ""]);
-    assert.deepEqual(empty, ["`omar` has no hand-written `Cue` cell"]);
+    assert.deepEqual(table.rows[2], [ab("`omar`"), "may well", ""]);
+    assert.deepEqual(empty, [ab("`omar` has no hand-written `Cue` cell")]);
   });
 
   it("throws when the block's table lacks the hand column", () => {

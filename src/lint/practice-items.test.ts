@@ -3,8 +3,9 @@ import { describe, it } from "node:test";
 
 import { PRACTICE } from "./practice-fixtures.js";
 import { fixPromptRanges, itemLimits, practiceBandStats, practiceItems } from "./practice-items.js";
+import { ab } from "../ageben-marks.js";
 
-const details = (n: number) => Array.from({ length: n }, (_, i) => `**${i + 1}.** *x*\n\n::: details Show answer\n\`zazozon vehohel.\`\n:::\n`).join("\n");
+const details = (n: number) => Array.from({ length: n }, (_, i) => ab(`**${i + 1}.** *x*\n\n::: details Show answer\n\`zazozon vehohel.\`\n:::\n`)).join("\n");
 
 describe("practiceItems", () => {
   it("types items by H4 and reads prompts and spoilers", () => {
@@ -15,9 +16,9 @@ describe("practiceItems", () => {
       ["en-ag1", "en-ag2", "en-ag3", "ag-en1", "ag-en2", "ag-en3", "pick1", "fix1", "changes1"],
     );
     const [first] = items;
-    assert.equal(first!.promptEnglish, "Ahelan sees Azozon.");
+    assert.equal(first!.promptEnglish, ab("Ahelan sees Azozon.", "Ahelan", "Azozon"));
     assert.deepEqual(first!.spoiler.map((line) => line.kind), ["ageben", "text", "also"]);
-    assert.deepEqual(first!.alsoCorrect.map((span) => span.text), ["dazozon zahelan vayebel.", "yal zahelan dazozon vayebel."]);
+    assert.deepEqual(first!.alsoCorrect.map((span) => span.text), [ab("dazozon zahelan vayebel."), ab("yal zahelan dazozon vayebel.")]);
     const pick = items.find((item) => item.type === "pick")!;
     assert.equal(pick.promptSpans.length, 2);
     const fix = items.find((item) => item.type === "fix")!;
@@ -70,8 +71,8 @@ ${details(2)}
 describe("practiceItems, level review", () => {
   it("reads a **Rule:** line and skips the checkpoint counts", () => {
     const md = PRACTICE.replace(
-      "**Also correct:** \`dazozon zahelan vayebel.\`, \`yal zahelan dazozon vayebel.\`",
-      "**Also correct:** \`dazozon zahelan vayebel.\`\n\n**Rule:** [Role letters](clause.md#role-letters)",
+      ab("**Also correct:** \`dazozon zahelan vayebel.\`, \`yal zahelan dazozon vayebel.\`"),
+      ab("**Also correct:** \`dazozon zahelan vayebel.\`\n\n**Rule:** [Role letters](clause.md#role-letters)"),
     ).replace(/#### Pick one[\s\S]*$/, "");
     const { items, findings } = practiceItems(md, { review: true });
     assert.deepEqual(items[0]!.spoiler.map((line) => line.kind), ["ageben", "text", "also", "rule"]);
@@ -198,6 +199,6 @@ describe("fixPromptRanges", () => {
   it("covers only Fix it prompt lines", () => {
     const ranges = fixPromptRanges(PRACTICE);
     assert.equal(ranges.length, 1);
-    assert.match(PRACTICE.slice(ranges[0]!.start, ranges[0]!.end), /^\*\*1\.\*\* \*Alazun sees Azozon\.\* <!-- lint: error -->/);
+    assert.match(PRACTICE.slice(ranges[0]!.start, ranges[0]!.end), ab(/^\*\*1\.\*\* \*Alazun sees Azozon\.\* <!-- lint: error -->/, "Alazun", "Azozon"));
   });
 });

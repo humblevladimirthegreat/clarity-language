@@ -13,6 +13,7 @@ import { hashesOf, withSource } from "./names.js";
 import { entryById, loadPack, PackError, type Pack } from "./pack.js";
 import { usedGloss } from "./runs.js";
 import { spellGloss } from "./spell.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -78,7 +79,7 @@ describe("an entry's counts", () => {
   const store = packOf({
     "e.gloss": [LION, DOG].join("\n"),
     "t.gloss": "@ open.call\nth-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-open\n\n@ open.gives\nz-tag.O | g-openness | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-open\n",
-    "t.binding.json": JSON.stringify({ application: "eguyen", functions: { open: { protocol: "game", tool: "open", params: { what: { from: "d", as: "handle" } } } } }),
+    "t.binding.json": JSON.stringify({ application: ab("eguyen"), functions: { open: { protocol: "game", tool: "open", params: { what: { from: "d", as: "handle" } } } } }),
   });
   const run = (reached: boolean, ...hashes: string[]): string =>
     ["@ goal\nz-door | th-WANT-these-days | g-openness\n", ...hashes.map((h, i) => `@ use.${i}\n${usedGloss(h)}\n`), ...(reached ? ["@ seen\nz-door | g-openness\n"] : [])].join("\n");
