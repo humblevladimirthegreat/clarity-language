@@ -15620,3 +15620,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: edit src/**/*.test.ts` or `phase-owner: bash /lint:(?:form-literals|ageben-marks)/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-332 Name the summary lint when a row's summary sentence is edited
+
+- **Tier:** unattended
+- **Applied:** 2027-01-01, `89bc01f28`, `tips-from_rulings-replies-and-stand-ins.md` #4 (sketch 5)
+- **Cause:** in `rulings-replies-and-stand-ins` P2b a full `verify` (call 114, 398 s) failed only on `lint agent summaries`, since the owner's last run of that lint came before its last edit of the summary, and ran again after the fix (call 122, 291 s); the sentence stands on the row, and only the warning for an edit of the page named the lint (high confidence on the cause, medium on the fix)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `grammar-row-edit` warning: when the edit changed a summary's sentence, `lint:agent-summaries` goes in front of the line that starts the next verify, again after each later edit), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 5 critical-path minutes per run whose full `verify` would fail on that lint
+- **Watch:** phase owners that edit a summary's sentence on a row: whether the lint runs after the last such edit and before the next `verify`, and whether a `verify` still fails on it
+- **Harm:** a chain that is refused for its length, or the lint run after row edits that touch no summary
+- **Probe:** `phase-owner: bash /lint:agent-summaries/`
+- **Status:** trial
+- **Runs:**
