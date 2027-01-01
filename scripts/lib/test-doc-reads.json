@@ -448,7 +448,7 @@
     "tracked": true
   },
   "scripts/hooks/edit-advice.test.ts": {
-    "hash": "a84f6df568f4",
+    "hash": "0f39e4b3195b",
     "reads": [
       ".runner/project.json",
       "package.json",
@@ -880,7 +880,7 @@
     "tracked": true
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "5b4f85c2f069",
+    "hash": "99600febcc22",
     "reads": [
       "./"
     ],
