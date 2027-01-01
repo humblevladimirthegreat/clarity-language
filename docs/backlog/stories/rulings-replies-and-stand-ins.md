@@ -168,3 +168,32 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 - `npm run verify -- --changed`
 
 **Audit:** moved to review: decisions 4 and 6, on whether a *should* carries into a short reply and whose sake it then serves, touch a psychological theme (`purpose.md#sakes-gratitude-and-oughts`), so they are of the blocking class (`decisions.md#decision-classes`), the user's at any confidence in this epic; what a question with a *should* asks was put to the user for the same reason (`rulings-claims-hope-should.md`). Decision 1 also drops `glohevem` before `blarm`, though `D-89` of `design-decisions.md` gives `glohevem` right before a stand-in with no exception. Its probes reproduce.
+
+## Open decisions
+
+1. **Whether a *should* carries into a short reply.** After `yel zazozon vowurol thobathel.` (*Should Azozon walk, for my health?*), the reply `hanurul.` now says that he does walk at night, and `vul.` that he doesn't walk: claims nobody made. This is the story's decision 4. It touches *sakes, gratitude and oughts* (`purpose.md#sakes-gratitude-and-oughts`).
+   - (a) Yes, when the question asks about it: `hanurul.` is *he should walk at night*, and `vul.` is *he shouldn't*.
+   - (b) No, as today: the reply drops the *should* with the other `/th/` words, and says that he walks at night.
+
+   **Class:** blocking, Language goals.
+   **Recommendation (high):** (a). The page says that the *should* is what such a question asks about, so a reply without it answers another question, and a learner who answers *At night* is heard to claim a walk.
+
+   **User decision (2027-01-01):** (a). The page says that the *should* is what such a question asks about, so a reply without it answers another question, and a learner who answers *At night* is heard to claim a walk.
+
+2. **Whose sake a carried *should* serves.** It matters only if the *should* carries. `thobathel` with no `/b/` beside it is for the health of whoever says it. This is the story's decision 6.
+   - (a) The asker's, as in the question: `vul.` is *he shouldn't, for your health*.
+   - (b) The replier's, as a new `thobathel` would have it: `vul.` is *he shouldn't, for my health*.
+
+   **Class:** blocking, Language goals.
+   **Recommendation (medium):** (a). The reply takes up the words of the question, and *I* and *you* in it already keep the people they pointed to (`fill-ask-jobs.md#short-replies`). That sentence speaks of person words and not of a sake with no holder said, so (b) is still defensible.
+
+   **User decision (2027-01-01):** (a). The reply takes up the words of the question, and *I* and *you* in it already keep the people they pointed to (`fill-ask-jobs.md#short-replies`). That sentence speaks of person words and not of a sake with no holder said, so (b) is still defensible.
+
+3. **Whether `glohevem` goes before a `bl-` stand-in.** The page and D-89 of `design-decisions.md` let `glohevem` stand right before any `-rm` stand-in, but the parser refuses `zazozon vowurol hewem glohevem blarm zalazun vehohel.`, since no `bl-` noun takes a `gl-` word before it. An agent settled that rule, so it is no answer of yours to D-89. This is a line of the story's decision 1.
+   - (a) The page and D-89 except a `bl-` stand-in, and the learner says `hewem blarm gohevem`, which parses.
+   - (b) The parser takes `hewem glohevem blarm` too, and the rule on `bl-` nouns gets this one exception.
+
+   **Class:** blocking, Contradiction.
+   **Recommendation (high):** (a). `clause.md#extra-nouns` has the `bl-` word come right after its host, and `blarm gohevem` already says the same, so a learner loses no meaning and keeps one rule for `bl-` words.
+
+   **User decision (2027-01-01):** (a). `clause.md#extra-nouns` has the `bl-` word come right after its host, and `blarm gohevem` already says the same, so a learner loses no meaning and keeps one rule for `bl-` words.
