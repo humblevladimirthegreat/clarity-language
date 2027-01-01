@@ -91,7 +91,7 @@ describe("a plan for a goal", () => {
     const { end, told } = await ranIn(engine, way.plan.text, rules);
     const { goal: [wanted] } = await searched(GIFT);
     const [book, teacher] = ["book", "teacher"].map((id) => ({ type: "handle" as const, application: manifest.application, id: `wizard:${id}` }));
-    assert.deepEqual([end, truthOf(told, wanted!.says, [teacher!, book!])], ["done", "yes"]);
+    assert.deepEqual([end, truthOf(await told(), wanted!.says, [teacher!, book!])], ["done", "yes"]);
   });
 
   it("is one of the ways that are level, and the caller may pick another", async () => {

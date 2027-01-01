@@ -41,9 +41,10 @@ describe("a plan that the planner finds", () => {
           const engine = gameOf(things);
           const { end, told } = await ranIn(engine, out.text, rules);
           assert.equal(end, "done", `${text}: ${out.text}`);
+          const after = await told();
           for (const [i, one] of goal.entries()) {
             const part = text.split(", ")[i]!;
-            const said = truthOf(told, one.kind.says, one.of.map(thingOf));
+            const said = truthOf(after, one.kind.says, one.of.map(thingOf));
             if (said === "unknown") unchecked.add(part);
             else assert.equal(said, one.so ? "yes" : "no", `${part}, after ${out.text}`);
             assert.equal(holds(engine.world, one), !(text === BURNS_OUT && i === 0), `${part}, after ${out.text}`);

@@ -94,17 +94,28 @@ export function createVoice(tables: ClassifyTables, spelled: Record<string, stri
     indexed.add(root);
     indexRootForms(index, root, tables);
   };
+  // A game says the same words and lines again and again, so each is read once. A line that didn't spell is tried again: the index grows.
+  const leaves = new Map<string, string>();
+  const lines = new Map<string, Spoken>();
   return {
     index,
     learn,
     leaf(front, root, ending) {
-      learn(root);
-      const surface = `${front ? frontText(front) : ""}${root}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)}`;
-      const words = parseWords(surface, tables.wordParser, tables.inventory);
-      if (words.length !== 1) throw new Error(`not one word: ${surface}`);
-      return morphGlossFor(classify(words[0]!, tables), tables, {});
+      const key = `${front ?? ""} ${root} ${ending}`;
+      let leaf = leaves.get(key);
+      if (leaf === undefined) {
+        learn(root);
+        const surface = `${front ? frontText(front) : ""}${root}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)}`;
+        const words = parseWords(surface, tables.wordParser, tables.inventory);
+        if (words.length !== 1) throw new Error(`not one word: ${surface}`);
+        leaf = morphGlossFor(classify(words[0]!, tables), tables, {});
+        leaves.set(key, leaf);
+      }
+      return leaf;
     },
     say(gloss, english) {
+      const had = lines.get(gloss);
+      if (had) return { ...had, english };
       let ageben = spelled[gloss];
       if (ageben === undefined) {
         try {
@@ -115,7 +126,9 @@ export function createVoice(tables: ClassifyTables, spelled: Record<string, stri
           throw error;
         }
       }
-      return spoken(closed(ageben), gloss, english, tables);
+      const line = spoken(closed(ageben), gloss, english, tables);
+      if (line) lines.set(gloss, line);
+      return line;
     },
   };
 }

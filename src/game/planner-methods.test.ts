@@ -59,7 +59,8 @@ async function plansFor(things: readonly ThingSpec[], goal: readonly Wanted[], r
     assert.ok(plan.kind === "written", plan.kind === "misread" ? plan.why : plan.kind);
     const { end, told } = await ranIn(gameOf(things), plan.text, rules);
     assert.equal(end, "done", plan.text);
-    for (const { says, of } of goal) assert.notEqual(truthOf(told, says, of), "no", plan.text);
+    const after = await told();
+    for (const { says, of } of goal) assert.notEqual(truthOf(after, says, of), "no", plan.text);
     out.push({ plan, follows: plan.followed.map(({ track, at: places }) => `${track.method.entry.label} ${places.map((p) => p + 1).join()}`).sort() });
   }
   return out;
