@@ -65,7 +65,6 @@
     "phases": [
       "1"
     ],
-    "place": "optimizing",
     "sessions": [
       "a0a2e1ce47ecb848a"
     ],
@@ -122,6 +121,20 @@
         "shared": true,
         "step": "rebase",
         "usd": 0.43
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
       }
     ],
     "status": "done",

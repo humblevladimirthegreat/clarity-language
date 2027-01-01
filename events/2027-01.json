@@ -5592,5 +5592,412 @@
       "id": "scoped-check-runs-pinned-tests",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-01T07:47:02.588Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12450,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:47:05.245Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T07:47:05.226Z",
+      "id": "claim-quotes-page-tables",
+      "kind": "taken-up"
+    },
+    "seq": 12451,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:47:06.599Z",
+    "by": "runner",
+    "command": {
+      "id": "claim-quotes-page-tables",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12452,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:47:06.640Z",
+    "by": "runner",
+    "command": {
+      "id": "claim-quotes-page-tables",
+      "kind": "run-started"
+    },
+    "seq": 12453,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:47:08.500Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "claim-quotes-page-tables",
+      "kind": "moved"
+    },
+    "seq": 12454,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:54:49.653Z",
+    "by": "runner",
+    "command": {
+      "id": "claim-quotes-page-tables",
+      "kind": "phase-started"
+    },
+    "seq": 12455,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:54:53.376Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.38
+      },
+      "finished": "1",
+      "id": "claim-quotes-page-tables",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/session": 1.38
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.38
+      }
+    },
+    "seq": 12456,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:54:53.673Z",
+    "by": "runner",
+    "command": {
+      "id": "claim-quotes-page-tables",
+      "kind": "finishing"
+    },
+    "seq": 12457,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:54:53.733Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T07:54:53.705Z",
+      "id": "claim-quotes-page-tables",
+      "kind": "step-begun",
+      "main": "6ea9bac8d5045afd5f22e8fbd804ed2d20d4b87f",
+      "step": "retro",
+      "tip": "e44b62fbbca1114ccd406cad3f50b83439286c94"
+    },
+    "seq": 12458,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:01:03.411Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "phase-started"
+    },
+    "seq": 12459,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:01:05.982Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.41
+      },
+      "finished": "2",
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/session": 4.41
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.41
+      }
+    },
+    "seq": 12460,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:01:06.262Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "finishing"
+    },
+    "seq": 12461,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:01:06.328Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:01:06.307Z",
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "step-begun",
+      "main": "6ea9bac8d5045afd5f22e8fbd804ed2d20d4b87f",
+      "step": "retro",
+      "tip": "6e400669061c62bc136bfb137ae01b3835aa5469"
+    },
+    "seq": 12462,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:01:40.578Z",
+    "by": "runner",
+    "command": {
+      "id": "claim-quotes-page-tables",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/session": 0.66
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.66
+      }
+    },
+    "seq": 12463,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:01:40.620Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:01:40.599Z",
+      "id": "claim-quotes-page-tables",
+      "kind": "step-begun",
+      "main": "6ea9bac8d5045afd5f22e8fbd804ed2d20d4b87f",
+      "step": "rebase",
+      "tip": "8d573eba51ab27f547a5a68e725d1b04ecea3708"
+    },
+    "seq": 12464,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:01:40.778Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:01:40.754Z",
+      "id": "claim-quotes-page-tables",
+      "kind": "step-begun",
+      "main": "6ea9bac8d5045afd5f22e8fbd804ed2d20d4b87f",
+      "step": "merge",
+      "tip": "42822f3137e5c5a9bdef1e7a8234f9b354b4e136"
+    },
+    "seq": 12465,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:01:40.964Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:01:40.939Z",
+      "id": "claim-quotes-page-tables",
+      "kind": "step-begun",
+      "main": "de5d00a382001a50ecb3f2a036a6acf729468c7f",
+      "step": "fold",
+      "tip": "42822f3137e5c5a9bdef1e7a8234f9b354b4e136"
+    },
+    "seq": 12466,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:01:41.756Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:01:41.732Z",
+      "id": "claim-quotes-page-tables",
+      "kind": "step-begun",
+      "main": "de5d00a382001a50ecb3f2a036a6acf729468c7f",
+      "step": "cleanup",
+      "tip": "42822f3137e5c5a9bdef1e7a8234f9b354b4e136"
+    },
+    "seq": 12467,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:01:42.273Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 10,
+        "lines": {
+          "backlog": {
+            "added": 101,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 55,
+            "moved": 1,
+            "removed": 11
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 22,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 180,
+        "lines_modified": 11,
+        "lines_removed": 13
+      },
+      "id": "claim-quotes-page-tables",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12468,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
   }
 ]
