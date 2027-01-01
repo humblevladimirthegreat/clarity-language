@@ -89,6 +89,7 @@ function memberProfile(m: MemberRow, file: GrammarFile): MemberProfile {
     ...(m.word && { word: m.word }),
     ...(m.layerCite && { claimed: rowAnchor(m.layerCite.anchor, file) }),
     ...(m.remarkUnder && { remarkUnder: m.remarkUnder.act }),
+    ...(m.carriedUnder && { carriedUnder: m.carriedUnder.act }),
     ...(m.escapes && { escapes: m.escapes }),
     ...(m.insideCarried && { insideCarried: m.insideCarried.kinds }),
     ...(m.claims === false && { claims: false as const }),

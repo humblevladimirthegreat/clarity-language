@@ -17,6 +17,8 @@
  * with the same term and a mark that names the sake ({@link stimulusSake}).
  */
 import { pool } from "./translate-conditions.js";
+import { invariant } from "../assert.js";
+import { carriedOf } from "./reply-record.js";
 import { accountReading, claimTerms, deniedClaim, isEmptyClaim, name, over, plainView, str, termFrames, seamVowelOf } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
 import { besidePair, readingPair } from "./translate-pairs.js";
@@ -115,6 +117,19 @@ export function sakeRow(tr: Translator, reading: Reading, s: SakeClaim): void {
   tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
 }
 
+/**
+ * The sentence a `/th/` word of `reading` was said in: a short reply carries a *should* from the question that asks about
+ * it, through any reply between (fill-ask-jobs.md#short-replies), and the *your* of a sake with no `/b/` is whoever said it.
+ */
+function saidIn(tr: Translator, reading: Reading, f: Frame): Reading {
+  const carried = carriedOf(reading);
+  const own = reading.frames.find((other) => other.words[0] === f.words[0]);
+  if (!carried || !own || !carried.parts.has(own)) return reading;
+  const from = tr.byId.get(carried.from);
+  invariant(from, `the sentence a reply carries from is read (${carried.from})`);
+  return saidIn(tr, from, f);
+}
+
 /** The links a prescription's act may have: who its pronouns and its person pointers are. */
 const ACT_LINKS: ReadonlySet<Link["kind"]> = new Set(["anaphor", "speaker", "listener", "addressees"]);
 
@@ -144,14 +159,15 @@ export function prescriptionOf(reading: Reading): Frame | undefined {
  * to*), `T` is `neg(T)` ({@link sakeAbout}) in either order, since `vul` denies its list alone and the *should* covers
  * it (joins.md#negation-u, say-tense.md#must-should). For a *yes* or *no* to a
  * question that asks it (translate-answers.ts `sayAgain`), `asked` is the question, whose speaker's stake it is ("a sake
- * word with no `/b/` is about *your* sake"), and `sign` below 0 denies the *should*.
+ * word with no `/b/` is about *your* sake"), and `sign` below 0 denies the *should*. One a short reply carries is the
+ * asker's too ({@link saidIn}).
  */
 export function prescriptionRow(tr: Translator, reading: Reading, f: Frame, asked: Reading = reading, sign: 1 | -1 = 1): void {
   const id = str(reading.id);
   const out: string[] = [];
   const ctx: Ctx = { reading, id, subst: new Map(), asserted: false, out };
   const { root, ending } = f.values;
-  const who = f.party ? tr.term(f.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(asked);
+  const who = f.party ? tr.term(f.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(saidIn(tr, asked, f));
   const text = `sake(${sakeAbout(tr, reading.claim, ctx)!},${who},${name(root!)},${seamVowelOf(f, "stanceVowel")!},${name(ending as Ending)})`;
   // No pool: the claim the term holds is the act's, which this reading does not claim (row 58 pools none either).
   tr.rule(ctx, sign < 0 ? `neg(${text})` : text, []);

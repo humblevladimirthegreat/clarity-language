@@ -255,6 +255,29 @@ describe("translate: a prescription on a clause (row 77, ought-for-a-sake.md#pre
     assert.equal(await ask(texts, ab("zazozon vowurol.")), "unknown");
   });
 
+  it("a short reply carries the *should* its question asks about, and claims no act (fill-ask-jobs.md#short-replies)", async () => {
+    const answers: [string, string, string][] = [
+      [ab("yel zazozon vowurol thobathel. hanurul."), ab("zazozon vowurol hanurul."), "unknown"],
+      [ab("yel zazozon vowurol thobathel. hanurul."), ab("zazozon vowurol hanurul thobathel."), "yes"],
+      [ab("yel zazozon vowurol thobathel. vul."), ab("zazozon vowurol."), "unknown"],
+      [ab("yel zazozon vowurol thobathel. vul."), ab("zazozon vowurol vul thobathel."), "yes"],
+      // A chain of replies goes on with it, and a *should* of the reply's own takes its place.
+      [ab("yel zazozon vowurol thobathel. hanurul. vul."), ab("zazozon hanurul vowurol vul thobathel."), "yes"],
+      [ab("yel zazozon vowurol thobathel. hanurul thawethel."), ab("zazozon vowurol hanurul thawethel."), "yes"],
+      [ab("yel zazozon vowurol thobathel. hanurul thawethel."), ab("zazozon vowurol hanurul thobathel."), "unknown"],
+    ];
+    for (const [said, asked, right] of answers) assert.equal(await own([said], asked), right, `${said} ? ${asked}`);
+  });
+
+  it("the sake of a *should* a reply carries is the asker's, through a reply that asks again (fill-ask-jobs.md#short-replies)", () => {
+    const program = (...turns: [string, string][]): string => translate(buildLog(turns.map(([speaker, text], at) => ({ speaker, at, text })), tables), { lexicon: tables }).program;
+    const asked: [string, string] = ["A", ab("yel zazozon vowurol thobathel.")];
+    assert.ok(program(asked, ["B", ab("vul.")]).includes('holds(sake(neg(owuro(z(azozo))),sp("A"),oba,front,concrete)) :- on("t:1.0").'));
+    assert.ok(program(asked, ["B", ab("hanurul thobathel.")]).includes(',sp("B"),oba,front,concrete)) :- on("t:1.0").'));
+    const again = program(asked, ["B", ab("yel hanurul.")], ["C", ab("yaol.")]);
+    assert.match(again, /^holds\(sake\(owuro\(.*\),sp\("A"\),oba,front,concrete\)\) :- on\("t:2\.0"\)\.$/m);
+  });
+
   it("a sake met with nobody named is nobody else's (for-a-sake.md#whose-stake)", async () => {
     assert.equal(await ask([ab("zewal gawethal.")], ab("zewal gawethal blazozon.")), "unknown");
   });

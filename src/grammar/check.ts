@@ -815,6 +815,7 @@ function checkTraitCites(f: FamilyRow, families: readonly FamilyRow[], add: Add)
   if (f.ownerCite && !(f.traits.owner === "speaker" && seatOf(f.traits) === "body")) add(row, "field", `ownerCite cites a body word that stays yours, but traits.owner is ${f.traits.owner} and traits.reach ${f.traits.reach}`);
   for (const m of f.members ?? []) {
     if ((m.layerCite || m.remarkUnder) && !claimsApart(f, m)) add(`${row} member ${m.id}`, "field", "layerCite and remarkUnder go with a member's own layer claim in a family whose layer is remark");
+    if (m.carriedUnder && !(m.layerCite && m.word)) add(`${row} member ${m.id}`, "field", "carriedUnder goes with a member told by its word that has its own layer claim (layerCite): a reply carries what the question asks about");
     const derived = new Set(groundCases(f, m, families).map((c) => c.with));
     for (const other of Object.keys(m.caseCites ?? {})) {
       if (!derived.has(other as FrameFamily)) add(`${row} member ${m.id}`, "field", `caseCites cites a case with ${other}, which its traits derive no case with`);

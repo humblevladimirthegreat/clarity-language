@@ -78,6 +78,8 @@ export type MemberProfile = {
   claimed?: string;
   /** The act under which it is a remark again (`MemberRow.remarkUnder`). */
   remarkUnder?: "command";
+  /** The act of the sentence before that a short reply carries it from (`MemberRow.carriedUnder`). */
+  carriedUnder?: "question";
   /** What this member stays outside of because it stays the speaker's (`Escape`). */
   escapes?: Escape[];
   /** The carried frames, by carry kind, it stays inside though it escapes `carried` (`MemberRow.insideCarried`). */
@@ -403,8 +405,15 @@ export function explainPair(a: FrameFamily | PairSide, b: FrameFamily | PairSide
  * The scope stage asks it once, for the frame's `member`; a reader takes the tag from the frame.
  */
 export function wordMember(family: FrameFamily, key: string, word: LexWord): FrameMember | undefined {
-  return PROFILE.get(family)?.members?.find((m) => m.word && (!m.keys || m.keys.includes(key)) && slotMatches(m.word, word))?.member;
+  return memberOfWord(family, key, word)?.member;
 }
+
+/** The member a word of the key `key` is, of those told by their word alone. */
+const memberOfWord = (family: FrameFamily, key: string, word: LexWord): MemberProfile | undefined =>
+  PROFILE.get(family)?.members?.find((m) => m.word && (!m.keys || m.keys.includes(key)) && slotMatches(m.word, word));
+
+/** Whether a short reply carries a word from a question that says it, as the thing the question asks about (`MemberRow.carriedUnder`). */
+export const carriedFromQuestion = (family: FrameFamily, key: string, word: LexWord): boolean => memberOfWord(family, key, word)?.carriedUnder === "question";
 
 /** Whether a family's member tag is of a member told by its word: a reading shows none of these (`Frame.wordMember`). */
 export const isWordMember = (family: FrameFamily, tag: string | undefined): boolean =>

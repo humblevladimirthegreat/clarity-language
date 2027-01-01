@@ -41,6 +41,7 @@ export const grammar = {
           traits: { layer: "claim" },
           layerCite: { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "The *should* is then what you ask about:" },
           remarkUnder: { act: "command", cite: { anchor: "for-a-sake.md#whose-stake", quote: "In a command, even a *should* is only your remark: `yol vowurol thobathem blawan.` is *Walk! You should, for your health*, and it asks only for the act." } },
+          carriedUnder: { act: "question", cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "One `/th/` word carries over too: a [*should*](ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake) in a question, since it is what the question asks about." } },
           anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake",
         },
         // #whose-stake teaches the sake word on the clause and on `/w/` as well as on `/ɡ/`: its badge shares the

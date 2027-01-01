@@ -515,6 +515,7 @@ function familyLines(f: DerivedFamilyRow): string[] {
   fact("composes with", f.composesWith?.join(", "));
   fact("carries", f.carries && [f.carries.slot, ...(f.carries.members ?? [])].join(" "));
   fact("in a short reply", f.inShortReply);
+  for (const m of f.members ?? []) if (m.carriedUnder) fact("in a short reply", `${m.id} on /th/ carried from a ${m.carriedUnder.act}`);
   fact("asks", f.asks ? "changes what a question asks" : undefined);
   fact("claims", f.claims === false ? "makes no claim" : undefined);
   for (const m of f.members ?? []) if (m.claims === false && m.word?.roots) fact("claims", `${m.id} makes no claim (${m.word.roots.join(", ")})`);

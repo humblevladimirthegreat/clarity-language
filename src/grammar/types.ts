@@ -1253,6 +1253,11 @@ export type MemberRow = {
   layerCite?: AnchorCite;
   /** The act under which a member with a `layerCite` is a remark again, as its family is, with the page that says so. */
   remarkUnder?: { act: "command"; cite: AnchorCite };
+  /**
+   * The act of the sentence before that a short reply carries the member from, though it drops the family's `/th/` word
+   * (`inShortReply`), with the page that says so: a *should* from the question that asks about it.
+   */
+  carriedUnder?: { act: "question"; cite: AnchorCite };
   /** The page section that teaches the member, `page.md#id`. */
   anchor: string;
   /** How this member wraps what is under it, where it differs from its family's `wrap` (MAY in `stance`). */

@@ -159,10 +159,13 @@ feelings.md#feeling-strength,1eefeeccdf64,agent,2026-12-25,A feeling word on `/t
 feelings.md#speaker-attitude,a948d704b786,agent,2026-12-27,"Any feeling root works the same way, including the roots of "
 fill-ask-jobs.md#beginner-fix-it,f7015b790ab1,agent,2026-12-27,*When is Azozon sleepy?* *Never.* <!-- lint: error -->`yel w
 fill-ask-jobs.md#short-replies,10005773eae9,agent,2026-12-27,"In the next example the statement has no `/b/` noun, so `bal"
+fill-ask-jobs.md#short-replies,140320e75dc5,agent,2027-01-01,It stays for the sake of whoever asked.
 fill-ask-jobs.md#short-replies,1bf750e5ae4e,agent,2026-12-27,"If the sentence before already has that denial, the reply's "
 fill-ask-jobs.md#short-replies,25d48a5eac8f,agent,2027-01-01,"If the sentence before is itself a denial, your *no* takes t"
 fill-ask-jobs.md#short-replies,32859f2b8642,agent,2026-12-30,"If that sentence has none, or two or more, it isn't clear wh"
 fill-ask-jobs.md#short-replies,34d49e08bae5,agent,2026-12-30,"Only [`thelom`](already-still-yet.md) *not yet*, whatever it"
+fill-ask-jobs.md#short-replies,3d19ec9c2511,agent,2027-01-01,One `/th/` word carries over too: a [*should*](ought-for-a-s
+fill-ask-jobs.md#short-replies,5564cf809ff3,agent,2027-01-01,"After `yel zazozon vowurol thobathel.` (*Should Azozon walk,"
 fill-ask-jobs.md#short-replies,6d2cc58e24ff,agent,2026-12-30,"Like any reply, it can come right after a polar word or a ca"
 fill-ask-jobs.md#short-replies,72545bf1b87f,agent,2026-12-29,"It answers a yes/no question with a plain `vul` *no*, or wit"
 fill-ask-jobs.md#short-replies,791c3c579ae3,agent,2026-12-30,"After your own *no*, a reply of `/th/` words alone is about "
@@ -177,6 +180,7 @@ fill-ask-jobs.md#short-replies,dba9833d4570,agent,2026-12-27,"A sentence with no
 fill-ask-jobs.md#short-replies,dce8824f4713,agent,2026-12-25,"In the same way, `yel zodozel gelazem. wamezem.` means *Is t"
 fill-ask-jobs.md#short-replies,ea4271582193,agent,2026-12-27,In Ageben a sentence with no verb that is not one of the [cl
 fill-ask-jobs.md#short-replies,f19cc825786a,agent,2026-12-27,"`om` needs a noun on its left and the reply has none, so the"
+fill-ask-jobs.md#short-replies,f9ac57e5bd02,agent,2027-01-01,A *should* in the reply itself takes its place.
 fill-ask-jobs.md#short-replies,feb8515c804e,agent,2026-12-30,"Person pointers, words such as *I* and *you*, keep the peopl"
 fill-ask-jobs.md#what-kind,a2e4ab1abeb0,agent,2026-12-27,It keeps its `g`: a [citation](questions.md#fill-ask) with n
 fill-ask-jobs.md#when,4cabd3cef6bb,agent,2026-12-27,"To ask which day, night or other time it is, put that time r"
@@ -802,10 +806,11 @@ stand-in-roles.md#speech-act-verbs,d82df9a82292,agent,2026-12-30,"With `u`, the 
 stand-in-vowels.md#stand-in,30b45b431896,agent,2026-12-25,"Beside any other word, or beside a stand-in on `-rl`, `gohev"
 stand-in-vowels.md#stand-in,317e769cf33e,agent,2026-12-27,"With `-rm`, sitting may be only the gist of it, or not the o"
 stand-in-vowels.md#stand-in,429fc7b4fb55,agent,2026-12-27,"`/x/` marks no role, so the sentence after it would have no "
+stand-in-vowels.md#stand-in,58f08c7d6523,agent,2027-01-01,"A hinge's stand-in takes the marker too, but only as `goheve"
 stand-in-vowels.md#stand-in,5e32beccdd62,agent,2026-12-27,"The ending says how much the next sentence covers, read by i"
+stand-in-vowels.md#stand-in,5f02ca3f1298,agent,2027-01-01,"On an `-rm` stand-in it is an adjective, `gohevem` right aft"
 stand-in-vowels.md#stand-in,68f63794544c,agent,2026-12-27,"In the same way, `zazozon valom dorl vehohel.` says that Azo"
 stand-in-vowels.md#stand-in,7701e55362c7,agent,2026-12-27,"A stand-in on `/z/`, `/d/` or `/b/` takes no `-x` either: it"
-stand-in-vowels.md#stand-in,78b931cf003f,agent,2027-01-01,"On an `-rm` stand-in it is an adjective, `gohevem` right aft"
 stand-in-vowels.md#stand-in,84be73680f6f,agent,2026-12-28,"The stand-in is `dorl` / `dorm`, or `durl` / `durm` telling "
 stand-in-vowels.md#stand-in,abab2fe85d9a,agent,2026-12-28,"When a stand-in gives the person told an instruction, you ma"
 stand-in-vowels.md#stand-in,c7074ca0078a,agent,2026-12-27,"A stand-in is not a join, so it never takes `/x/`: there is "
