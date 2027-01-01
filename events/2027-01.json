@@ -5123,5 +5123,474 @@
       "id": "hygiene-one-reader-git-diff",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-01T06:55:43.636Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:55:43.614Z",
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "taken-up"
+    },
+    "seq": 12427,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:55:45.531Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12428,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:55:45.583Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "run-started"
+    },
+    "seq": 12429,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:55:48.194Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "moved"
+    },
+    "seq": 12430,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:28:27.951Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "phase-started"
+    },
+    "seq": 12431,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:28:30.968Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.25
+      },
+      "finished": "1",
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 3.25
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.25
+      }
+    },
+    "seq": 12432,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:28:31.213Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "finishing"
+    },
+    "seq": 12433,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:28:31.296Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T07:28:31.263Z",
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "step-begun",
+      "main": "73c0b6d9b0dace3f869e0c7ccc880c13afb6f780",
+      "step": "retro",
+      "tip": "4b7a21e6903e8ac72ffbb790e33dcd4e5f7e153a"
+    },
+    "seq": 12434,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:29:53.327Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "phase-started"
+    },
+    "seq": 12435,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:29:55.433Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "moved"
+    },
+    "seq": 12436,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:29:55.458Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/session": 5.01
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.01
+      }
+    },
+    "seq": 12437,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:32:18.780Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.01
+      },
+      "finished": "1",
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "phase-ended",
+      "next": "2"
+    },
+    "seq": 12438,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:32:21.186Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "moved"
+    },
+    "seq": 12439,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:37:26.979Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/session": 1.37
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.37
+      }
+    },
+    "seq": 12440,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:37:27.041Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T07:37:27.013Z",
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "step-begun",
+      "main": "73c0b6d9b0dace3f869e0c7ccc880c13afb6f780",
+      "step": "rebase",
+      "tip": "e8ea78b9de3b528c79f782c257d69937c348dd92"
+    },
+    "seq": 12441,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:37:27.346Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T07:37:27.316Z",
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "step-begun",
+      "main": "73c0b6d9b0dace3f869e0c7ccc880c13afb6f780",
+      "step": "rebase",
+      "tip": "dfcd7d1638b728fdf0299810811a52a97df5568c"
+    },
+    "seq": 12442,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:38:08.215Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "session-added",
+      "session": "a0a2e1ce47ecb848a"
+    },
+    "seq": 12443,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:38:08.265Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T07:38:08.241Z",
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "step-begun",
+      "main": "73c0b6d9b0dace3f869e0c7ccc880c13afb6f780",
+      "step": "verify",
+      "tip": "8145863311c43838d3cefd81597ca9e9f60e4445"
+    },
+    "seq": 12444,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:45:13.198Z",
+    "by": "runner",
+    "command": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/session": 0.43
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.43
+      }
+    },
+    "seq": 12445,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:45:13.274Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T07:45:13.252Z",
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "step-begun",
+      "main": "73c0b6d9b0dace3f869e0c7ccc880c13afb6f780",
+      "step": "merge",
+      "tip": "8145863311c43838d3cefd81597ca9e9f60e4445"
+    },
+    "seq": 12446,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:45:13.503Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T07:45:13.472Z",
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "step-begun",
+      "main": "9e91090e2ac690b072bac98cee74bb5514e118cf",
+      "step": "fold",
+      "tip": "8145863311c43838d3cefd81597ca9e9f60e4445"
+    },
+    "seq": 12447,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:45:14.221Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T07:45:14.198Z",
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "step-begun",
+      "main": "9e91090e2ac690b072bac98cee74bb5514e118cf",
+      "step": "cleanup",
+      "tip": "8145863311c43838d3cefd81597ca9e9f60e4445"
+    },
+    "seq": 12448,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T07:45:14.689Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 10,
+        "lines": {
+          "backlog": {
+            "added": 152,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 63,
+            "moved": 1,
+            "removed": 26
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 30,
+            "moved": 0,
+            "removed": 6
+          }
+        },
+        "lines_added": 248,
+        "lines_modified": 33,
+        "lines_removed": 35
+      },
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12449,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
   }
 ]
