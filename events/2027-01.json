@@ -3542,5 +3542,597 @@
       "id": "rulings-stances-and-viewpoint",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-01T05:18:14.411Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2027-01-01T05:18:14.331Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "rulings-replies-and-stand-ins",
+        "kind": "story"
+      },
+      "text": "(a). The page says that the *should* is what such a question asks about, so a reply without it answers another question, and a learner who answers *At night* is heard to claim a walk."
+    },
+    "seq": 12350,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:18:14.447Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2027-01-01T05:18:14.331Z",
+      "kind": "decision-answered",
+      "n": 2,
+      "subject": {
+        "id": "rulings-replies-and-stand-ins",
+        "kind": "story"
+      },
+      "text": "(a). The reply takes up the words of the question, and *I* and *you* in it already keep the people they pointed to (`fill-ask-jobs.md#short-replies`). That sentence speaks of person words and not of a sake with no holder said, so (b) is still defensible."
+    },
+    "seq": 12351,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:18:14.483Z",
+    "by": "ui",
+    "command": {
+      "accepted": true,
+      "at": "2027-01-01T05:18:14.331Z",
+      "kind": "decision-answered",
+      "n": 3,
+      "subject": {
+        "id": "rulings-replies-and-stand-ins",
+        "kind": "story"
+      },
+      "text": "(a). `clause.md#extra-nouns` has the `bl-` word come right after its host, and `blarm gohevem` already says the same, so a learner loses no meaning and keeps one rule for `bl-` words."
+    },
+    "seq": 12352,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:18:46.704Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "backlog-only-scoped-check",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 12353,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:18:47.876Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "claim-quotes-page-tables",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 12354,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:18:49.374Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "scoped-check-runs-pinned-tests",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 12355,
+    "subject": {
+      "id": "scoped-check-runs-pinned-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:18:51.793Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "site-data-one-process",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 12356,
+    "subject": {
+      "id": "site-data-one-process",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:18:52.382Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-one-reader-git-diff",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 12357,
+    "subject": {
+      "id": "hygiene-one-reader-git-diff",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:18:53.069Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-split-grammar-types",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 12358,
+    "subject": {
+      "id": "hygiene-split-grammar-types",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:18:53.760Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-test-cost-plan-game",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 12359,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:18:52.656Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-trim-engine-pages-2",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 12360,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:21:32.312Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "session-added",
+      "session": "a06b6427bf693792a"
+    },
+    "seq": 12361,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:21:32.344Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "park-cleared"
+    },
+    "seq": 12362,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:21:34.525Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 0.79
+        },
+        "shared": true,
+        "step": "rebase before phase 2, the user's decisions",
+        "usd": 0.79
+      }
+    },
+    "seq": 12363,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:21:36.163Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "moved"
+    },
+    "seq": 12364,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:29:23.276Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12365,
+    "subject": {
+      "id": "rulings-stances-and-viewpoint",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:29:28.893Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T05:29:28.869Z",
+      "id": "backlog-only-scoped-check",
+      "kind": "taken-up"
+    },
+    "seq": 12366,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:29:34.168Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-only-scoped-check",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12367,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:29:34.225Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-only-scoped-check",
+      "kind": "run-started"
+    },
+    "seq": 12368,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:29:41.161Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "backlog-only-scoped-check",
+      "kind": "moved"
+    },
+    "seq": 12369,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:52:21.955Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-only-scoped-check",
+      "kind": "phase-started"
+    },
+    "seq": 12370,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:52:24.455Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.77
+      },
+      "finished": "1",
+      "id": "backlog-only-scoped-check",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 2.77
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.77
+      }
+    },
+    "seq": 12371,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:52:24.765Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-only-scoped-check",
+      "kind": "finishing"
+    },
+    "seq": 12372,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T05:52:24.837Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T05:52:24.816Z",
+      "id": "backlog-only-scoped-check",
+      "kind": "step-begun",
+      "main": "6549b89c7d43b0a43baba8f2f1eeb57e54fb2dcf",
+      "step": "retro",
+      "tip": "23dcfd44e066cb5b58de9f8450b8d01e87f0e9fe"
+    },
+    "seq": 12373,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:01:09.425Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-only-scoped-check",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 0.85
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.85
+      }
+    },
+    "seq": 12374,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:01:09.460Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:01:09.444Z",
+      "id": "backlog-only-scoped-check",
+      "kind": "step-begun",
+      "main": "6549b89c7d43b0a43baba8f2f1eeb57e54fb2dcf",
+      "step": "rebase",
+      "tip": "e78cd7a1b8c53b180e4ea19097e520097e81f867"
+    },
+    "seq": 12375,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:01:09.595Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:01:09.577Z",
+      "id": "backlog-only-scoped-check",
+      "kind": "step-begun",
+      "main": "6549b89c7d43b0a43baba8f2f1eeb57e54fb2dcf",
+      "step": "merge",
+      "tip": "60b2ac2fa640088c7a376e60a6a6adf8d532e7b2"
+    },
+    "seq": 12376,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:01:09.754Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:01:09.735Z",
+      "id": "backlog-only-scoped-check",
+      "kind": "step-begun",
+      "main": "f1e075a02545eb02b5a85eb153fad72ca6793a13",
+      "step": "fold",
+      "tip": "60b2ac2fa640088c7a376e60a6a6adf8d532e7b2"
+    },
+    "seq": 12377,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:01:10.479Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T06:01:10.460Z",
+      "id": "backlog-only-scoped-check",
+      "kind": "step-begun",
+      "main": "f1e075a02545eb02b5a85eb153fad72ca6793a13",
+      "step": "cleanup",
+      "tip": "60b2ac2fa640088c7a376e60a6a6adf8d532e7b2"
+    },
+    "seq": 12378,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T06:01:10.919Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 8,
+        "lines": {
+          "backlog": {
+            "added": 131,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 43,
+            "moved": 3,
+            "removed": 13
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 2,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 38,
+            "moved": 0,
+            "removed": 1
+          }
+        },
+        "lines_added": 214,
+        "lines_modified": 12,
+        "lines_removed": 16
+      },
+      "id": "backlog-only-scoped-check",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12379,
+    "subject": {
+      "id": "backlog-only-scoped-check",
+      "kind": "story"
+    }
   }
 ]
