@@ -493,7 +493,9 @@ To name the parties from the verb itself, use the [role compounds](/roles#role-c
 | *contribute money* | `zazozon daral vewal ol bluvayal.` | give money for a family's sake |
 | *contribute to* (be part of the cause) | `zazozon vudurul thahur blarl zalazun vezuyol.` | Alazun's speaking is part of why Azozon left |
 
-*Earn*, *owe* and *get* as *go after something* aren't a handing-over, and each takes its own recipe. *Earn* is an act done in exchange for money, with `heham`. When you don't name the act, it is work, `varalomuyal`. *Owe* is the debt relation `garam` with the other person in `/b/`. *Get* as *go after something* is an act with the hook `ol` on the thing. *Contribute money* is the giving verb again, with `ol` on the one whose sake it is for.
+*Earn*, *owe* and *get* as *go after something* aren't a handing-over, and each takes its own recipe. *Earn* is an act done in exchange for money, with `heham`. When you don't name the act, it is work, `varalomuyal`.
+
+*Owe* is the debt relation `garam` with the other person in `/b/`. *Get* as *go after something* is an act with the hook `ol` on the thing. *Contribute money* is the giving verb again, with `ol` on the one whose sake it is for.
 
 *Contribute to* as *be part of the cause* isn't a giving at all: it is the *because* hinge with the share ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, `thahur` ([fault](/fault#fault)).
 
