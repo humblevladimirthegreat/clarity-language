@@ -201,6 +201,8 @@ export const WARNINGS = [
       "claims no reader has compared are expected, pass `npm run -s grammar-rows -- --check --prose --uncompared-ok > tmp/scratch/grammar-rows.log` before each " +
       "scoped check instead, in a call of its own. The first two take seconds and fail on a cite with no teaching witness, a " +
       "stale stamp, a sentence with no verdict or a stale read-by block, so read the log when the verify does not start; never pipe them, which hides the exit code. " +
+      "Find the log's reasons with `grep -nE -A5 '[1-9][0-9]* finding|no verdict on a judged' tmp/scratch/grammar-rows.log`. A sentence with no verdict that only " +
+      "gives a reason or an example takes a `prose.noise` entry, not a row's cite: on a claimed page a rule sentence that a row cites needs a claim too. " +
       "When that log lists claims or word groups to compare, start their reader and stamp them before any verify: a scoped check fails on them too, after all its tests. " +
       "A claim added or changed makes read-by blocks stale too: `npm run -s page-readers -- --write` and a commit fix them (in a unit worktree leave that to the merge). " +
       "When the edit only adds cites or verdicts, refresh the generated views in one Bash call joined with `&&`, not one a turn: the golden update, " +
