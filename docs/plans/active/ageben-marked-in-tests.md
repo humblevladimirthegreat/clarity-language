@@ -63,6 +63,7 @@ None.
 - **The recipe of a trade in a scratch tree** (about 2 minutes to the dry run, no package install), which C4's pass can take over: `git worktree add --detach tmp/scratch/<name> HEAD`; symlinks to the main checkout's `node_modules`, `.venv` and `.runner/node_modules`; trade the two `form` values in `src/grammar/forms/word-ending-constructions.ts`; `npm run grammar-sets -- --write`; `npm run generate:word`; commit with `-c core.hooksPath=/dev/null`; `npm run forms -- --map HEAD~1`; `npm run retie-docs -- --forms tmp/state/forms-map.json`. What of the trade itself still fails after `--write`: `forms-tree-trade-trial-12.md` names two tests and one row witness.
 - **The vowel pair:** `forms-trade-vowel-gaps.md` has landed, so its gaps are no longer the pass's to name.
 - **A failure of the base's, fixed:** `scripts/backlog-data.test.ts` failed on this branch's base (`runner-session-transport` named a removed story). The branch now holds the same patch as `main`'s `1f08037a2`, so the next rebase drops that commit.
+- **A scoped check of this branch runs out of heap:** `verify -- --since main` puts its 488 test files in one parser shard (`scripts/lib/changed-scope.ts` sets `TEST_SHARDS` to 1), past the 2 GB cap. `TEST_HEAP_MB=6144 npm run -s verify -- --since main` passes, in about 9 minutes. The full `verify` has four shards and needs nothing set.
 - `FORMS_SOURCE_SKIP` (`scripts/lib/retie-forms.ts`) leaves out `src/forms/` whole, `scripts/lib/retie-forms.test.ts` and the oracle's test, in the retie and in the lint.
 
 ## Decisions settled
