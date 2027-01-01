@@ -42,7 +42,7 @@ raw block
 **1.** \`zodozel vowurol.\`
 `;
 
-function edit(from: string, to: string, md = PAGE): string {
+function edit(from: string, to: string, md: string = PAGE): string {
   assert.ok(md.includes(from), `fixture lacks ${from}`);
   return md.replace(from, to);
 }

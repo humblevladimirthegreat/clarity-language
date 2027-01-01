@@ -72,7 +72,7 @@ describe("speakerId: a label that spells a name word is that person (solver.md#e
   });
 
   it("*I walk* is the speaker's own walking, by name", async () => {
-    const said = [{ speaker: "ahelan", at: 0, text: "zuwen vowurol." }];
+    const said: { speaker: string; at: number; text: string }[] = [{ speaker: "ahelan", at: 0, text: "zuwen vowurol." }];
     const ask = async (turns: typeof said, question: string) => (await follows(buildLog(turns, tables), readText(question, tables)[0]!, { lexicon: tables })).verdict;
     assert.equal(await ask(said, "zahelan vowurol."), "yes");
     assert.equal(await ask(said, "zalazun vowurol."), "unknown");

@@ -1,0 +1,173 @@
+/**
+ * The marks of a test's Ageben (src/ageben-marks.ts), found in its source and respelled by the closed-form retie: what
+ * `ab(…)` marks moves, by the same rules wherever it stands, and no other text of a test does.
+ *
+ * - **A whole text** by its words, an English-spelled one too, with its bare endings, its names and its syllable hints.
+ * - **An ending**, alone or after a `-` or a payload (`"l"`, `"-l"`, `"z<Sam>n"`), as the word endings move.
+ * - **A text with code spans** as a page, its parts outside the spans or a whole span.
+ * - **A text with parts** by those alone, each wherever it stands as a word of its own. The part moves with it.
+ */
+import ts from "typescript";
+
+import { followNames } from "../retie/follow.js";
+import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, type SourceLiteral } from "../retie/source.js";
+import { transformMarkdown } from "../retie/tokens.js";
+import { endingMoves, respellBareEndings } from "./bare-endings.js";
+import { endsOf, isMark, MARK } from "./literal-reader.js";
+import { followNamesInPage, listOldNameLabels, respellHints, respellMarkdownForms, respellWords, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult } from "./retie.js";
+
+/** One mark of a source: the texts of its first argument, a template's in order, and the parts it names. */
+export type Mark = { call: ts.CallExpression; isAgeben: boolean; texts: readonly ts.Node[]; parts: readonly ts.StringLiteralLike[] };
+
+/** The literal, pattern or template that an expression is, its texts in order; `String.raw` before a template is a part of it. None for any other expression. */
+export function textsOf(node: ts.Expression): readonly ts.Node[] {
+  if (ts.isStringLiteralLike(node) || ts.isRegularExpressionLiteral(node)) return [node];
+  if (ts.isTemplateExpression(node)) return [node.head, ...node.templateSpans.map((span) => span.literal)];
+  return ts.isTaggedTemplateExpression(node) && node.tag.getText() === "String.raw" ? textsOf(node.template) : [];
+}
+
+/** Every mark of a source, in order. One whose argument is no text, or a part that is none, throws: nothing could respell it. */
+export function marksOf(tree: ts.SourceFile): Mark[] {
+  const marks: Mark[] = [];
+  const visit = (node: ts.Node): void => {
+    if (isMark(node)) {
+      const [text, ...parts] = node.arguments;
+      const texts = text ? textsOf(text) : [];
+      const isText = texts.length > 0 && parts.every(ts.isStringLiteralLike);
+      if (!isText) throw new Error(`${tree.fileName}:${tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1}: ${node.expression.text}(…) takes a string, a template or a pattern as written, and its parts as strings`);
+      marks.push({ call: node, isAgeben: node.expression.text === MARK, texts, parts: parts as ts.StringLiteralLike[] });
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(tree);
+  return marks;
+}
+
+/** A text of the source as the retie reads a literal. */
+export function literalAt(node: ts.Node, source: string, tree: ts.SourceFile): SourceLiteral {
+  const index = node.getStart(tree) + 1;
+  if (ts.isRegularExpressionLiteral(node)) return { index, body: source.slice(index, source.lastIndexOf("/", node.getEnd() - 1)), regex: true };
+  const cut = ts.isTemplateHead(node) || ts.isTemplateMiddle(node) ? 2 : 1;
+  return { index, body: source.slice(index, node.getEnd() - cut) };
+}
+
+/** Where `part` stands in `text` as a word of its own: no letter goes on at either end, and nothing that a dash or a payload would join comes before a `-`. */
+export function placesOf(part: string, text: string): number[] {
+  const before = /^[A-Za-z]/.test(part) ? "(?<![A-Za-z])" : part.startsWith("-") ? "(?<![A-Za-z0-9-])" : "";
+  const after = /[A-Za-z]$/.test(part) ? "(?![A-Za-z])" : "";
+  return [...text.matchAll(new RegExp(`${before}${part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${after}`, "g"))].map((match) => match.index);
+}
+
+/** Letters with no vowel, alone, or after a `-` or a `>`: an ending, not a word. */
+const ENDING_RE = /^(?:[^A-Za-z]*|.*[->])(?<ending>[^aeou\W\d_A-Z]+)[^A-Za-z]*$/; // form: no vowel letter, so no word
+
+const NO_ENGLISH: ReadonlySet<string> = new Set();
+
+/** A marked text that is no page respelled, the same wherever it stands. */
+function respellText(text: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string>, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+  const ending = ENDING_RE.exec(text)?.groups!["ending"];
+  if (ending !== undefined) {
+    const next = endingMoves(ctx).get(ending);
+    if (next !== undefined) {
+      const index = text.lastIndexOf(ending);
+      changes.push({ from: ending, to: next, index });
+      return text.slice(0, index) + next + text.slice(index + ending.length);
+    }
+  }
+  // The marks `« »` are no letters of a word, so what stands between them is read apart. No word is English here, whatever mark stands against it.
+  const sure: FormsRetieContext = { ...ctx, english: NO_ENGLISH };
+  let out = text.replace(/[^«»]+/g, (part, index: number) => respellWords(part, sure, index, changes, lines));
+  out = respellHints(respellBareEndings(out, ctx, changes), ctx, changes);
+  const followed = followNames(out, names);
+  changes.push(...followed.changes);
+  lines.push(...listOldNameLabels(followed.text, ctx));
+  return followed.text;
+}
+
+/** The places of a text's parts, the longest part first where two stand, none inside another; in a page, outside its code spans or a whole span with no tag. */
+function partPlaces(text: string, parts: readonly string[]): { index: number; part: string }[] {
+  const taken = Array.from({ length: text.length }, () => false);
+  if (isMarkdown(text)) {
+    transformMarkdown(text, 0, (code, index) => {
+      const isWhole = parts.includes(code.trim()) && text[index + code.length + 1] !== "{";
+      if (!isWhole) taken.fill(true, index, index + code.length);
+      return code;
+    }, (prose) => prose);
+  }
+  const places: { index: number; part: string }[] = [];
+  for (const part of [...new Set(parts)].sort((a, b) => b.length - a.length)) {
+    for (const index of placesOf(part, text)) {
+      if (taken.slice(index, index + part.length).includes(true)) continue;
+      taken.fill(true, index, index + part.length);
+      places.push({ index, part });
+    }
+  }
+  return places.sort((a, b) => a.index - b.index);
+}
+
+/** What stands for a part while the page around it is respelled: a private character, which no word, name or span holds. */
+const HELD = "\uE000";
+
+/** A marked text respelled: its parts, and the page or the sentence they stand in as the marks say. */
+function respellMarked(text: string, parts: readonly string[], ctx: FormsRetieContext, names: ReadonlyMap<string, string>, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+  if (!isMarkdown(text) && parts.length === 0) return respellText(text, ctx, names, changes, lines);
+  const places = partPlaces(text, parts);
+  let held = text;
+  const spelled = places.map(({ index, part }) => {
+    held = held.slice(0, index) + HELD.repeat(part.length) + held.slice(index + part.length);
+    const own: FormsRetieChange[] = [];
+    const next = respellText(part, ctx, names, own, lines);
+    changes.push(...own.map((change) => ({ ...change, index: index + change.index })));
+    return { part, next };
+  });
+  if (isMarkdown(text)) {
+    const page = respellMarkdownForms(held, ctx);
+    const followed = followNamesInPage(page.text, names);
+    changes.push(...page.changes, ...followed.changes);
+    lines.push(...page.lines);
+    held = followed.text;
+  }
+  for (const { part, next } of spelled) held = held.replace(HELD.repeat(part.length), () => next);
+  return held;
+}
+
+/** A test's marked texts respelled, and nothing else of it. `names` holds each name the walk moved, and `ctx.witnesses` the wrong forms of the rows' witnesses, as those moved. */
+export function respellMarks(source: string, fileName: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string>): FormsRetieResult {
+  const changes: FormsRetieChange[] = [];
+  const lines: FormsRetieLine[] = [];
+  const edits: { at: number; end: number; body: string }[] = [];
+  const tree = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true);
+  for (const { isAgeben, texts, parts } of marksOf(tree)) {
+    if (!isAgeben) continue;
+    const named = parts.map((part) => part.text);
+    for (const node of [...texts, ...parts]) {
+      const literal = literalAt(node, source, tree);
+      const decoded = literal.regex ? decodeRegexLiteral(literal.body) : decodeLiteral(literal.body);
+      if (!decoded) {
+        lines.push({ level: "review", index: literal.index, text: literal.body, detail: "a marked text with an escape the retie does not read; respell it by hand" });
+        continue;
+      }
+      // A template's text is read with the ends that a gap cuts off it, which are then taken off again.
+      const isPart = parts.includes(node as ts.StringLiteralLike);
+      const { lead, tail } = isPart ? { lead: "", tail: "" } : endsOf(node);
+      const own: FormsRetieChange[] = [];
+      const kept: FormsRetieLine[] = [];
+      const respelled = respellMarked(`${lead}${decoded.value}${tail}`, isPart ? [] : named, ctx, names, own, kept);
+      const value = respelled.slice(lead ? respelled.indexOf("0") + 1 : 0, tail ? respelled.lastIndexOf("0") : undefined);
+      const place = <One extends { index: number }>(found: readonly One[]): One[] =>
+        found.map((one) => ({ ...one, index: one.index - lead.length })).filter(({ index }) => index >= 0 && index < Math.max(1, decoded.value.length)).map((one) => ({ ...one, index: literal.index + (decoded.at[one.index] ?? one.index) })); // fallback: an empty text
+      if (!isPart) lines.push(...place(kept));
+      if (value === decoded.value) continue;
+      const body = encodeValue(decoded, value);
+      if (body === null) {
+        lines.push({ level: "review", index: literal.index, text: decoded.value, detail: `its escapes cannot be written back; respell it by hand (${own.map((c) => `${c.from} → ${c.to}`).join(", ")})` });
+        continue;
+      }
+      edits.push({ at: literal.index, end: literal.index + literal.body.length, body });
+      changes.push(...place(own));
+    }
+  }
+  let out = source;
+  for (const { at, end, body } of edits.sort((a, b) => b.at - a.at)) out = out.slice(0, at) + body + out.slice(end);
+  return { text: out, changes: changes.sort((a, b) => a.index - b.index), lines: lines.sort((a, b) => a.index - b.index) };
+}

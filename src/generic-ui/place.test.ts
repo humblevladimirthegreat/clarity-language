@@ -45,7 +45,7 @@ const THINGS: Readonly<Record<string, Found[]>> = {
 };
 const AT: Readonly<Record<string, RawValue[]>> = { book: [{ value: "house" }], alazun: [{ value: "chair" }] };
 
-function ui(policy: string[] = [], names = ["obohan"], needs: Readonly<Record<string, string>> = {}) {
+function ui(policy: string[] = [], names: readonly string[] = ["obohan"], needs: Readonly<Record<string, string>> = {}) {
   const calls: [string, Args][] = [];
   const answer = (tool: string, key: string, values: Readonly<Record<string, RawValue[]>>) => (args: Args) => {
     calls.push([tool, args]);

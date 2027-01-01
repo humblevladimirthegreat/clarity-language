@@ -8,8 +8,8 @@ import { tryParseWord } from "../parse/try-parse.js";
 import { TOOL_WORDS, WRONG_FORM_RE, type FormsRetieContext, uncapitalized, PAYLOAD_RES, readsBefore, REWRITE_CLASSES, type FormsRetieChange, type FormsRetieLine, respellWords } from "./retie.js";
 import { endsOn, PLAIN_ENDINGS } from "./word-endings.js";
 
-/** Names in code that read as an Ageben word but are none: a tool's words, a tone, the solver's say test, a manifest's function, a relation's field; and two that look like a wrong form of one. */
-export const CODE_WORDS: ReadonlySet<string> = new Set([...TOOL_WORDS, "warn", "ban", "burn", "bunx", "eval", "rel", "boolean", "demonym"]);
+/** Names in code that read as an Ageben word but are none: a tool's words, a tone, the solver's say test, a manifest's function, a relation's field; two that look like a wrong form of one, and English words that no page uses as a form. */
+export const CODE_WORDS: ReadonlySet<string> = new Set([...TOOL_WORDS, "warn", "ban", "burn", "bunx", "eval", "rel", "boolean", "demonym", "another", "holder", "doer", "over", "under", "order", "error", "anger", "warm"]);
 
 /** The two hooks that are English function words as well: a file that holds Ageben may hold them as English. */
 export const ENGLISH_HOOKS: ReadonlySet<string> = new Set(["on", "an"]); // form: the English words, whatever hook they spell
@@ -47,7 +47,7 @@ const FRONTED_RE = /(?<![A-Za-z])(?:gl|bl|th|[a-z])[~@^]*(?:<[^<>\n]*>|\[[^[\]]*
 /** What no Ageben sentence holds: a path, a heading id, an option (`page.md#before-barl`), words with a mark and no space between them (`yol.yol`), and a letter alone, which is English (*a*). */
 const NOT_WHOLE_RE = /[a-z]-[a-z]|--|[a-z.]\/|#[a-z]|[a-z)\]][.,:][a-z]|(?<![A-Za-z<])[a-z](?=[\s,.?!]|$)/;
 /** A payload, or a word that is no part of a name (`z-Azozon`, `#only-when-never-hal`) or of a longer word (`zre'ebal`, *don't*); a quote mark may stand on each side of it (`'yalazun.'`), and English may make it own something (*xun's denial*). */
-const WORD_RE = /<[^<>\n]*>|(?<![A-Za-z#/-]|[A-Za-z]')[a-z]+(?![A-Za-z-]|'(?!s(?![A-Za-z]))[A-Za-z])/g;
+export const WORD_RE = /<[^<>\n]*>|(?<![A-Za-z#/-]|[A-Za-z]')[a-z]+(?![A-Za-z-]|'(?!s(?![A-Za-z]))[A-Za-z])/g;
 
 /** A stretch of a text between two signs, where it starts, and whether it is a code span. */
 type Stretch = { text: string; at: number; sign: string; isCode: boolean };
@@ -111,8 +111,13 @@ export function respellLoneWords(text: string, ctx: FormsRetieContext, least: nu
   /** Lists each word at its place that the map would move. */
   const list = (words: readonly { word: string; at: number; isForm?: boolean }[]): void => {
     const probe: FormsRetieChange[] = [];
-    for (const one of words) if (besideAgeben || one.isForm) respellWords(one.word, ctx, one.at, probe);
+    for (const one of words) {
+      // What only finds Ageben (`reads`) takes a word that names a form, and lists any other.
+      const isFound = ctx.reads && (one.isForm || namesForm(one.word.trim(), ctx));
+      if (besideAgeben || one.isForm || isFound) respellWords(one.word, ctx, one.at, isFound ? changes : probe);
+    }
     if (probe.length === 0) return;
+    if (ctx.reads) return void lines.push(...probe.map(({ from, index }) => ({ level: "review" as const, index, text: from, detail: "spelled like English beside Ageben" })));
     const moves = [...new Set(probe.map(({ from, to }) => `${from} → ${to}`))].join(", ");
     lines.push({ level: "review", index: probe[0]!.index, text: probe[0]!.from, detail: `spelled like English, or too short to tell, beside Ageben in a text that is not read whole; not respelled (${moves})` });
   };

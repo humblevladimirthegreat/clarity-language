@@ -20,6 +20,7 @@
     "lint:ageben": "tsx --import=./scripts/lib/lookahead-seed.ts scripts/lint-ageben-docs.ts",
     "lint:forward-links": "tsx scripts/lint-forward-links.ts",
     "lint:form-literals": "tsx scripts/lint-form-literals.ts",
+    "lint:ageben-marks": "tsx scripts/lint-ageben-marks.ts",
     "lint:anchors": "tsx scripts/lint-anchors.ts",
     "lint:meta-docs": "tsx scripts/lint-meta-docs.ts",
     "lint:table-sources": "tsx scripts/lint-table-sources.ts",

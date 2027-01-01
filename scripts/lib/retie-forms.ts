@@ -22,7 +22,8 @@ import { RETIE_DATA_FILES, respellDataCsv } from "../../src/forms/retie-data.js"
 import { followNamesInPage, formsRetieContext, listOldNameLabels, mapProblems, nameMoves, namesWritten, respellMarkdownForms, writtenNameMoves, type FormsRetieChange, type FormsRetieContext, type FormsRetieLevel, type FormsRetieLine, type FormsRetieResult } from "../../src/forms/retie.js";
 import { quotesOf } from "../../src/forms/moved-text.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
-import { isTestFile, respellSourceForms, respellTextForms } from "../../src/forms/retie-source.js";
+import { respellSourceForms, respellTextForms } from "../../src/forms/retie-source.js";
+import { isTestFile } from "../../src/forms/literal-reader.js";
 import { WitnessRecord } from "../../src/forms/witness.js";
 import { headingIdRenames } from "../../src/retie/anchors.js";
 import { fixtureFromMarkdown, fixtureToMarkdown } from "../../src/retie/fixtures.js";
@@ -392,7 +393,7 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
 }
 
 /** What a name is spelled on: the lexicon's roots, and its dictionary compounds' stems as the data still spells them. */
-function nameStems(): { has(stem: string): boolean } {
+export function nameStems(): { has(stem: string): boolean } {
   const { published, compounds } = loadDefaultTables();
   return { has: (stem) => published.has(stem) || compounds.has(stem) };
 }

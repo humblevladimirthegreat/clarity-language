@@ -47,7 +47,7 @@ describe("solve: existence with vuzuvem (predication.md#existence)", () => {
 
   it("any other question takes its new noun to be there, unless the talk leaves none (universals-domains.md#universals-domains-generics)", async () => {
     const police = "yel zebayol vowurol.";
-    const verdict = async (texts: string[], question = police) => (await follows(said(texts), q(question), base)).verdict;
+    const verdict = async (texts: string[], question: string = police) => (await follows(said(texts), q(question), base)).verdict;
     for (const question of [police, "yel zebayolx gradol vowurol.", "yel zebayol zwal vowurol."]) {
       assert.equal(await verdict(["zual vowurol."], question), "yes", question);
       assert.equal(await verdict(["zual vowurol.", "zul gebayol vuzuvem."], question), "no", question);
@@ -106,7 +106,7 @@ describe("solve: existence with vuzuvem (predication.md#existence)", () => {
 
   it("a new noun is one thing in every part of the question (topic.md#topic-return)", async () => {
     const both = "zodozel vowurol vehohel vam.";
-    const verdict = async (text: string, question = both) => (await follows(said([text]), q(question), base)).verdict;
+    const verdict = async (text: string, question: string = both) => (await follows(said([text]), q(question), base)).verdict;
     for (const text of ["zodozel vowurol. zodozel vehohel.", "zodozel vowurol. xodozel zalen vehohel.", "zalazun gebayol. zalazun vowurol. zazozon gebayol. zazozon vehohel."]) assert.equal(await verdict(text), "unknown", text);
     for (const text of ["zodozel vowurol. zodozer vehohel.", "zodozel vowurol. xodozer zalen vehohel.", "xodozel zalen vowurol. zalen vehohel.", "xodozel zalen vowurol. xahom zalazun veruvol. xodozer zalen vehohel.", "zual godozel vowurol. zodozel vehohel.", both]) {
       assert.equal(await verdict(text), "yes", text);

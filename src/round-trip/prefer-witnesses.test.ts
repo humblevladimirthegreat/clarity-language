@@ -46,7 +46,7 @@ describe("prefer witnesses", () => {
   });
 
   it("takes every witness that trips to itself as preferred, one per meaning, each with its own cases", () => {
-    const own = ["zodozel vowurol.", "han blalazun zazozon vowurol."];
+    const own: readonly string[] = ["zodozel vowurol.", "han blalazun zazozon vowurol."];
     const stub = (text: string): Written => ({ realized: own.includes(text) ? text : "zodozel vowurol." });
     const row = { id: "test.twoPreferred", shape: "placement", accept: [own[0], "yal zodozel vowurol.", own[1]], reject: [], prefer: { preferSlot: "front" } };
     const file = { file: "src/grammar/test.ts", constructions: [row as unknown as ConstructionRow] } as unknown as GrammarFile;

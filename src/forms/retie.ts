@@ -64,6 +64,8 @@ export type FormsRetieContext = {
   witnesses?: WitnessMoves;
   /** What the gap of a claim's frame holds, by the claim's fill; any word when not given. */
   gap?: GapHolds;
+  /** Set by what finds Ageben that no mark names (unmarked.ts): each word and ending a respeller reads is a change, to itself, whether or not the map moves it. */
+  reads?: true;
 };
 
 /** Each wrong form that a reject witness shows, to its new spelling, or to undefined for one left as written: its respelling would no longer show the fault, or two rows move it apart. */
@@ -167,7 +169,7 @@ export function respellWords(text: string, ctx: FormsRetieContext, at = 0, chang
   let out = "";
   let from = 0;
   const put = (start: number, before: string, after: string): void => {
-    if (after === before) return;
+    if (after === before && !ctx.reads) return;
     changes.push({ from: before, to: after, index: at + start });
     out += text.slice(from, start) + after;
     from = start + before.length;
@@ -223,7 +225,7 @@ export function respellWords(text: string, ctx: FormsRetieContext, at = 0, chang
       lines?.push({ level: "review", index: at + start, text: word, detail: `its parts cannot be placed, so it is not respelled: ${error.message}` });
       continue;
     }
-    if (next === parsed.raw) {
+    if (next === parsed.raw && !ctx.reads) {
       const detail = lines && resumeLine(word, ctx);
       if (detail) lines.push({ level: "review", index: at + start, text: word, detail });
       continue;
