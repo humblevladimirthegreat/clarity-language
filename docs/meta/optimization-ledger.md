@@ -15265,3 +15265,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /(?:^|[;\s])g[a-z]{0,2}\(\) *\{/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-326 Run one trade of form-trades alone
+
+- **Tier:** unattended
+- **Applied:** 2026-12-31, `aba4eacf2`, `tips-from_ageben-marked-in-tests.md` #6 (sketch 6)
+- **Cause:** in `ageben-marked-in-tests` P2 a run of `form-trades` (call 66, 34 minutes) failed in both trades, in the vowels trade only on a page section not yet committed, and call 78 ran both trades again (25 minutes), since `--check form-trades` could not run one (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/full-check.ts` (`--trade NAME` with `--check form-trades` makes one trade and keeps no result; its help says to commit the docs first), `scripts/lib/full-check-run.test.ts`, `docs/meta/full-check.md`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 11 critical-path minutes per run that repeats `form-trades` for one trade's failures
+- **Watch:** phase owners that run `form-trades` again after a failure: whether they pass `--trade` when one trade alone needs it, and whether the docs the code cites are committed before the first run
+- **Harm:** a run of one trade taken for a pass of the check while the other trade fails
+- **Probe:** `bash /full-check -- --check form-trades/`
+- **Status:** trial
+- **Runs:**
