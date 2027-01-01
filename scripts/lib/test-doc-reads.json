@@ -399,7 +399,7 @@
     "tracked": true
   },
   "scripts/grammar-sets.test.ts": {
-    "hash": "c7589e617387",
+    "hash": "9b53849d9d2e",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -569,6 +569,7 @@
       "src/define-cli.mjs",
       "src/english-in-code.ts",
       "src/flag-label.ts",
+      "src/forms/bare-endings.ts",
       "src/forms/built.ts",
       "src/forms/code-table.ts",
       "src/forms/drill-sets.ts",
@@ -582,6 +583,7 @@
       "src/forms/leaf-front.ts",
       "src/forms/map.ts",
       "src/forms/moved-inventory.ts",
+      "src/forms/moved-stems.ts",
       "src/forms/name-labels.ts",
       "src/forms/number-body.ts",
       "src/forms/number-marker.ts",
@@ -596,6 +598,7 @@
       "src/forms/test-spelling.ts",
       "src/forms/tokenize.ts",
       "src/forms/vowel-parts.ts",
+      "src/forms/witness.ts",
       "src/forms/word-blocks.ts",
       "src/forms/word-codes.ts",
       "src/forms/word-endings.ts",
@@ -759,11 +762,13 @@
       "src/interpret/read-context.ts",
       "src/interpret/read-joins.ts",
       "src/interpret/read-never.ts",
+      "src/interpret/read-parts.ts",
       "src/interpret/read-recast.ts",
       "src/interpret/read-reply.ts",
       "src/interpret/read-resumed-frame.ts",
       "src/interpret/read-rows.ts",
       "src/interpret/read-terms.ts",
+      "src/interpret/read-told.ts",
       "src/interpret/read-topic-person.ts",
       "src/interpret/read-units.ts",
       "src/interpret/read.ts",
@@ -817,6 +822,7 @@
       "src/parse/grammar/package-rules.ts",
       "src/parse/grammar/unit-rules.ts",
       "src/parse/grammar/vp-rules.ts",
+      "src/parse/hook-host.ts",
       "src/parse/hook-jobs.ts",
       "src/parse/index.ts",
       "src/parse/inspect.ts",
@@ -846,6 +852,7 @@
       "src/parse/stance-joins.ts",
       "src/parse/stock-units.ts",
       "src/parse/tokens.ts",
+      "src/parse/topic-adjs.ts",
       "src/parse/tree-words.ts",
       "src/parse/try-parse.ts",
       "src/parse/types.ts",
@@ -853,7 +860,9 @@
       "src/parse/verbless.ts",
       "src/parse/written-forms.ts",
       "src/regloss.ts",
+      "src/retie/derived.ts",
       "src/retie/follow.ts",
+      "src/retie/letter-names.ts",
       "src/retie/lexicon.ts",
       "src/retie/markdown.ts",
       "src/retie/rebuild.ts",
@@ -865,6 +874,7 @@
       "src/root-shape.ts",
       "src/root-tails.ts",
       "src/tts/numbers.ts",
+      "src/tts/phonemes.ts",
       "tsconfig.json"
     ],
     "tracked": true
@@ -877,7 +887,7 @@
     "tracked": true
   },
   "scripts/lib/claims-brief.test.ts": {
-    "hash": "2d362d4ea96d",
+    "hash": "eb929d69b49c",
     "reads": [
       ".runner/project.json",
       "data/closed-words.csv",
@@ -890,7 +900,7 @@
     "tracked": true
   },
   "scripts/lib/claims-run.test.ts": {
-    "hash": "1fa1c504325e",
+    "hash": "7af0107acf30",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -903,7 +913,7 @@
     "tracked": true
   },
   "scripts/lib/claims-shard.test.ts": {
-    "hash": "ef7a8f54631d",
+    "hash": "ef7c548c7505",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -1146,8 +1156,9 @@
     "tracked": true
   },
   "scripts/lib/design-search/landing.test.ts": {
-    "hash": "4214fd60fd9f",
+    "hash": "8053b3edd285",
     "reads": [
+      ".runner/project.json",
       "package.json",
       "src/forms/drill-baseline.json",
       "src/grammar/forms/",
@@ -1439,7 +1450,7 @@
     "tracked": true
   },
   "scripts/lib/grammar-rows-claims.test.ts": {
-    "hash": "a23af9f8e9d9",
+    "hash": "6422f3b4ebe9",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2935,7 +2946,7 @@
     "tracked": true
   },
   "scripts/lib/whole-members.test.ts": {
-    "hash": "8fd137d4ac29",
+    "hash": "a552472b75cd",
     "reads": [
       "package.json",
       "src/grammar/forms/",
@@ -3303,7 +3314,7 @@
     "tracked": true
   },
   "scripts/solve-rows.test.ts": {
-    "hash": "617ccb89700c",
+    "hash": "ddddcfb3a426",
     "reads": [
       "tsconfig.json"
     ],
@@ -4459,7 +4470,7 @@
     "tracked": true
   },
   "src/forms/map.test.ts": {
-    "hash": "c772e97c0d67",
+    "hash": "c10af9046b7f",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -4664,7 +4675,7 @@
     "tracked": true
   },
   "src/forms/tables.test.ts": {
-    "hash": "9df5b96eac02",
+    "hash": "a8afe1ee89ab",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7368,7 +7379,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "b39d7c908cf7",
+    "hash": "fbce5b624010",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7386,7 +7397,7 @@
     "tracked": true
   },
   "src/grammar/claim-reading.test.ts": {
-    "hash": "fda7b462f4e9",
+    "hash": "98a292004c20",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -7398,7 +7409,7 @@
     "tracked": true
   },
   "src/grammar/claim-stamps.test.ts": {
-    "hash": "1e77b15dddf5",
+    "hash": "91d1b19fbdfa",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -7406,7 +7417,7 @@
     "tracked": true
   },
   "src/grammar/claims.test.ts": {
-    "hash": "8078bbd0124d",
+    "hash": "e42b1f725cd5",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -7418,7 +7429,7 @@
     "tracked": true
   },
   "src/grammar/every-program.test.ts": {
-    "hash": "bee06f7107c1",
+    "hash": "4d8def6133c6",
     "reads": [
       "tsconfig.json"
     ],
@@ -7440,7 +7451,7 @@
     "tracked": true
   },
   "src/grammar/joins/arity.test.ts": {
-    "hash": "027de2faf131",
+    "hash": "52920d7a1cc7",
     "reads": [
       "docs/grammar/beginner/joins.md",
       "docs/grammar/intermediate/rank-joins.md",
@@ -7536,7 +7547,7 @@
     "tracked": true
   },
   "src/grammar/sounds.test.ts": {
-    "hash": "f5eb351eba86",
+    "hash": "d78231830d5a",
     "reads": [
       "tsconfig.json"
     ],
@@ -7550,21 +7561,21 @@
     "tracked": true
   },
   "src/grammar/summary-homes.test.ts": {
-    "hash": "e776572a344b",
+    "hash": "3745ce0a9cf6",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/grammar/summary-templates.test.ts": {
-    "hash": "f86418a61e48",
+    "hash": "627a582e76ad",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/grammar/summary-text.test.ts": {
-    "hash": "ffd791a9e39b",
+    "hash": "4a34e213f634",
     "reads": [
       ".runner/project.json",
       "data/lexicon-compounds.csv",
@@ -7597,7 +7608,7 @@
     "tracked": true
   },
   "src/grammar/traits.test.ts": {
-    "hash": "034a063ea33e",
+    "hash": "d7d0aee1fb29",
     "reads": [
       "tsconfig.json"
     ],
@@ -8161,7 +8172,7 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "87955c910cb6",
+    "hash": "f5a1a5e8b270",
     "reads": [
       "tsconfig.json"
     ],
@@ -8685,7 +8696,7 @@
     "tracked": true
   },
   "src/interpret/translate-rows.test.ts": {
-    "hash": "ecefde9380aa",
+    "hash": "b7ab645664b9",
     "reads": [
       "tsconfig.json"
     ],
@@ -9220,7 +9231,7 @@
     "tracked": true
   },
   "src/lint/grammar-literals.test.ts": {
-    "hash": "60e854171914",
+    "hash": "53d91edf7757",
     "reads": [
       "package.json",
       "src/grammar/",
@@ -9867,7 +9878,7 @@
     "tracked": true
   },
   "src/parse/scope-rows.test.ts": {
-    "hash": "29e6bdd5b1e7",
+    "hash": "025c037a8454",
     "reads": [
       "tsconfig.json"
     ],
