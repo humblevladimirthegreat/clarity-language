@@ -38,12 +38,19 @@ export const REUSABLE_ROOTS = [BACKLOG_ROOT, PLANS_ROOT, "tmp/"] as const;
 /**
  * The repo-wide lint jobs of build.mjs that read the backlog or plan folders, by their build labels: `lint anchors`
  * checks the links in `docs/backlog/` (not `done/`), `lint meta docs`'s `cite-backlog` rule reads every file name
- * in both, and `lint workarounds` looks for each marked function in `docs/backlog/`. A reuse reruns them on the tree as it is and drops the record's keys of these jobs.
+ * in both, `lint workarounds` looks for each marked function in `docs/backlog/`, and `lint ageben marks` walks both with
+ * the inputs of a retie (`formsRetieInputs`). A reuse reruns them on the tree as it is and drops the record's keys of
+ * these jobs; a scoped check of a {@link backlogOnly} change runs no other lint.
  */
-export const READER_JOBS: readonly string[] = ["lint anchors", "lint meta docs", "lint workarounds"];
+export const READER_JOBS: readonly string[] = ["lint ageben marks", "lint anchors", "lint meta docs", "lint workarounds"];
 
 export function outsideReusable(path: string): boolean {
   return !REUSABLE_ROOTS.some((root) => path.startsWith(root));
+}
+
+/** Whether a change holds paths and all of them are under {@link REUSABLE_ROOTS}, so that no lint but {@link READER_JOBS} can fail on it. */
+export function backlogOnly(paths: readonly string[]): boolean {
+  return paths.length > 0 && !paths.some(outsideReusable);
 }
 
 /**

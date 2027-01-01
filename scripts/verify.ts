@@ -35,7 +35,7 @@ import { watchChild } from "./lib/stop-children.ts";
 import { RESULT_ENV, verifyErrors, writeVerifyResult } from "./lib/verify-result.ts";
 import { readUnitBaseline } from "./lib/unit-baseline.ts";
 import { fullRunRefusal, inUnitWorktree, makeSnapshot, removeSnapshot, waveActive } from "../.runner/node_modules/story-runner/src/exports/worktrees.ts";
-import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, unkeyedFailure, type PickedRecord } from "./lib/verify-reuse.ts";
+import { backlogOnly, outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, unkeyedFailure, type PickedRecord } from "./lib/verify-reuse.ts";
 import { engineStartCommit, keptEngineRecord, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { BUILD_JOBS, jobLabels, scopedJob, type ScopedJob } from "./lib/build-jobs.ts";
 import { NO_CACHE_ENV, openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
@@ -70,6 +70,9 @@ const LINT_JOBS_AT_ONCE = 4;
 const LINT_JOBS_IN_A_WAVE = 1;
 /** Jobs that run alone, never beside another: the padding rewrites grammar pages the lints read, and the test job is the heaviest. */
 const RUN_ALONE = new Set(["pad spoiler blanks", "test"]);
+
+/** Build jobs that no scoped job covers, which `--since` runs as the build does: only when the build job cache holds no pass of their key. */
+const SINCE_BUILD_JOBS: readonly string[] = ["claims for the solver", "word test"];
 
 /** `ran`: the jobs the baseline's build reached; a reused baseline has none. */
 type Baseline = { saved: string; fast: boolean; keys: ErrorKey[]; head?: string; reusedFrom?: string; ran?: string[] };
@@ -112,7 +115,7 @@ export const cli = defineCli({
         "(scripts/lib/verify-reuse.ts). When this checkout's own record does not serve, it takes the one the shared store\n" +
         "filed under HEAD's key, from any checkout of the clone, and its line names the commit and the checkout the keys\n" +
         "came from (`BASELINE reused from <sha> (<checkout folder>)`); otherwise it prints its own record's reason and\n" +
-        "runs the full baseline. Some jobs read the first two folders (`lint anchors`, `lint meta docs`, and the tests the\n" +
+        `runs the full baseline. Some jobs read the first two folders (${READER_JOBS.map((job) => `\`${job}\``).join(", ")}, and the tests the\n` +
         "doc-reads map records as reading a changed file there, untracked ones included), so a reuse reruns those, in\n" +
         "seconds, and takes their keys from the rerun; a rerun job that fails with no error line runs the full baseline.\n" +
         "With --since: take the same record's keys, after the same reruns, as the check of HEAD, and give the full run's\n" +
@@ -177,6 +180,9 @@ export const cli = defineCli({
         "full verify, so four checks fit beside it. It runs every job of the build\n" +
         "(scripts/lib/build-jobs.ts), a project's `tsc -p` only when a file under its folder changed, except:\n" +
         `${Object.entries(NOT_SCOPED).map(([label, why]) => `  ${label}: ${why}\n`).join("")}` +
+        "A backlog-only change, every path of it under docs/backlog/, docs/plans/ or tmp/, runs only the lint jobs that read\n" +
+        `those folders (${READER_JOBS.map((job) => `\`${job}\``).join(", ")})\n` +
+        "and the tests above, and the summary line counts the lint jobs left out.\n" +
         "It runs no `cheat-sheet-blocks --write`. A change to checkpoint material (a page with a\n" +
         "Practice section, the drill allowlist, a `core` column) or to a form table (src/grammar/forms/, a data file with a\n" +
         "`job` column) runs `lint ageben` over the whole corpus. A change to a\n" +
@@ -204,7 +210,8 @@ export const cli = defineCli({
         "--changed, plus the paths that differ between HEAD and its merge base with REV, so a committed branch (or a\n" +
         "rebase) is checked against what it adds to REV. It also fails on each test file among those paths with no\n" +
         "current record in scripts/lib/test-doc-reads.json (as `npm run -s test-doc-reads` judges one), naming the\n" +
-        "`npm run test-doc-reads -- --write FILE…` that records them; other unrecorded tests of the checkout do not count",
+        "`npm run test-doc-reads -- --write FILE…` that records them; other unrecorded tests of the checkout do not count.\n" +
+        `When all those paths are backlog-only (--changed), it leaves out ${SINCE_BUILD_JOBS.map((job) => `\`${job}\``).join(" and ")} too`,
     },
     last: { type: "boolean", help: "alone: print the last run's new errors again, all of them, without building" },
     wait: {
@@ -503,6 +510,26 @@ export function scopedSteps(jobs: readonly ScopedJob[], lintsOnly: boolean): { l
   return { lints: jobs.filter((job) => !isTest(job)), tests: lintsOnly ? [] : jobs.filter(isTest) };
 }
 
+/**
+ * A scoped check's lint step for the changed `paths`: its `lints`, then with --since the build jobs `build` gives. A
+ * backlog-only change runs only the lints that read those folders (`READER_JOBS`) and plans no build job; `leftOut` counts the
+ * other lints. They ran no job, so their baseline keys count as not checked.
+ */
+export function lintStep<B extends { jobs: readonly ScopedJob[] }>(lints: readonly ScopedJob[], paths: readonly string[], build?: () => B): { lints: ScopedJob[]; built?: B; leftOut?: number } {
+  if (backlogOnly(paths)) {
+    const kept = lints.filter((job) => READER_JOBS.includes(job.label));
+    return { lints: kept, leftOut: lints.length - kept.length };
+  }
+  const built = build?.();
+  return built ? { lints: [...lints, ...built.jobs], built } : { lints: [...lints] };
+}
+
+/** What a scoped check says of a backlog-only change, which left out `leftOut` lint jobs, and with `since` the build jobs --since adds. */
+export function backlogOnlyNote(leftOut: number | undefined, since: boolean): string[] {
+  if (leftOut === undefined) return [];
+  return [`backlog-only change: ${leftOut} lint jobs that read none of it left out${since ? `, and ${SINCE_BUILD_JOBS.join(" and ")}` : ""}`];
+}
+
 /** The summary line of a check; a --lints run says at both ends that it is not the whole scoped check. */
 export function summaryLine(options: Pick<VerifyOptions, "changed" | "lints" | "since">, pass: boolean, parts: readonly string[], notes: readonly string[]): string {
   const flags = options.since ? ` --since ${options.since}` : options.changed ? " --changed" : "";
@@ -513,7 +540,7 @@ export function summaryLine(options: Pick<VerifyOptions, "changed" | "lints" | "
  * --changed: the scoped lint jobs side by side (runJobs), then, without --lints, the test job alone, logged in
  * build.mjs's format so keys match the baseline.
  */
-async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRaw): Promise<Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[]; left: string[]; notRun: string[] }> {
+async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRaw): Promise<Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[]; left: string[]; notRun: string[]; leftOut: number | undefined }> {
   const hasCheckpoint = (rel: string) => {
     const markdown = readFileSync(join(REPO_ROOT, rel), "utf8");
     return hasCheckpointEntry(markdown) || markdown.split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
@@ -535,8 +562,7 @@ async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRa
   // then takes one of the machine's test slots, and says so on stderr while it waits for one (heavy-lock.mjs).
   const steps = scopedSteps(scopedJobs(scope), lintsOnly);
   const tests = steps.tests;
-  const built = since === undefined ? undefined : sinceBuildJobs();
-  const lints = [...steps.lints, ...(built?.jobs ?? [])];
+  const { lints, built, leftOut } = lintStep(steps.lints, paths, since === undefined ? undefined : sinceBuildJobs);
   mkdirSync(tmpPath("logs"), { recursive: true });
   const pages = `${scope.pages.join(" ") || "no pages"}${scope.corpus ? " (lint ageben: whole corpus)" : ""}`;
   noteGuardedJob({ testFiles: lintsOnly ? 0 : scope.tests.length, lintJobs: lints.length, pages: scope.pages.length, corpus: scope.corpus, wave, since: since !== undefined });
@@ -560,7 +586,7 @@ async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRa
   // A scoped job checked only part of the tree, so its baseline keys stay not checked.
   const partial = partialJobs(scope);
   const ran = new Set(results.map((j) => j.label).filter((label) => !partial.has(label)));
-  return { ...summarize(results, text, ran), scope, paths, unrecorded, wave, hubs, left, notRun: lintsOnly ? importersNotRun(paths, importers) : [] };
+  return { ...summarize(results, text, ran), scope, paths, unrecorded, wave, hubs, left, notRun: lintsOnly ? importersNotRun(paths, importers) : [], leftOut };
 }
 
 /**
@@ -582,9 +608,6 @@ export function leftNote(left: readonly string[]): string {
 
 /** What a check says when there is no baseline to compare with. */
 const NO_BASELINE = "no baseline: run npm run verify -- --baseline first; every error counts as new";
-
-/** Build jobs that no scoped job covers, which `--since` runs as the build does: only when the build job cache holds no pass of their key. */
-const SINCE_BUILD_JOBS: readonly string[] = ["claims for the solver", "word test"];
 
 /**
  * --since: the jobs of {@link SINCE_BUILD_JOBS} the build job cache would not skip (`planJobs`; every one when it cannot
@@ -1007,7 +1030,7 @@ async function main(options: VerifyOptions): Promise<void> {
   const waiting = changed?.wave && changed.scope.docs.length ? ", doc-reading tests left to the full verify (unit worktrees exist)" : "";
   const hubs = changed?.hubs.length ? `, importing tests of ${changed.hubs.join(" ")} left to the phase's npm test (more than ${HUB_IMPORTERS} each)` : "";
   const scoped = options.lints ? [`${changed!.scope.pages.length} pages${corpus}`] : changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${leftNote(changed.left)}${stale}${corpus}${waiting}${hubs}`] : [];
-  console.log(summaryLine(options, pass, parts, [...notes, ...scoped, secs]));
+  console.log(summaryLine(options, pass, parts, [...notes, ...backlogOnlyNote(changed?.leftOut, options.since !== undefined), ...scoped, secs]));
   for (const line of shownWarnings(warnings, pass, tmpRel("logs", "test-cost.txt"))) console.log(`  ${line}`);
   if (read.warning) console.log(`  warning: ${read.warning}`);
   if (baseline.saved === "none") console.log(`  ${NO_BASELINE}`);
