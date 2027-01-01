@@ -15252,3 +15252,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
+
+### OPT-325 Warn against a shell function named as a git alias
+
+- **Tier:** unattended
+- **Applied:** 2026-12-31, `d6e601be0`, `tips-from_ageben-marked-in-tests.md` #3 (sketch 3)
+- **Cause:** in `ageben-marked-in-tests` P2 (calls 49 and 50) defined `g() {…}` and then `gg() {…}`, both git aliases in this zsh, so each command stopped at a parse error, and only call 51, with `function showlines`, worked (high confidence on the cause)
+- **Change:** `scripts/hooks/edit-advice.mjs` (a `function-alias` warning, once per context, on a Bash command that defines a function with `name() {` whose name is `g` and at most two letters more), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 30k weighted tokens per run whose owner names a function so
+- **Watch:** sessions that get the `function-alias` warning: whether the next command defines its function with `function` and a longer name, with no second parse error
+- **Harm:** the warning on a command that defines no such function, such as one that writes a script's text
+- **Probe:** `bash /(?:^|[;\s])g[a-z]{0,2}\(\) *\{/`
+- **Status:** trial
+- **Runs:**
