@@ -157,7 +157,8 @@ export const WARNINGS = [
     applies: (path) => /^(?:src|scripts)\/.*\.test\.ts$/.test(path),
     text:
       "test-doc-reads: before the commit, run `npm run test-doc-reads -- --write FILE…` on each test file you edited, and commit the record " +
-      "(`scripts/lib/test-doc-reads.json`) with it: `verify -- --since` fails on a changed test with no current record, in other stories' branches too.",
+      "(`scripts/lib/test-doc-reads.json`) with it: `verify -- --since` fails on a changed test with no current record, in other stories' branches too. " +
+      "For more than about 100 test files, add `--jobs 8` (the default is 3) when the machine has the cores and the memory, and run it in the background.",
   },
   {
     id: "unwalked-fixture",

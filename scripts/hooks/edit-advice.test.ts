@@ -38,6 +38,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.ok(!warning.applies("scripts/hooks/edit-advice.mjs"));
     assert.ok(!warning.applies("docs/grammar/.vitepress/lib/a.test.ts"));
     assert.match(warning.text, /`npm run test-doc-reads -- --write FILE…`/);
+    assert.match(warning.text, /more than about 100 test files, add `--jobs 8` .* in the background/);
   });
 
   it("warns once a write of a text fixture that no retie walks, by a heredoc too", () => {
