@@ -105,10 +105,21 @@ export function quoteUnits(markdown: string): QuoteUnits {
 
 const within = (units: readonly Unit[], section: Section): Unit[] => units.filter((u) => section.offset <= u.start && u.start < section.end);
 
+const sentencesByUnits = new WeakMap<QuoteUnits, Map<Section, readonly string[][]>>();
+
+/** The texts of each sentence of a section, normalized once per section: keyed by the page's units object, then the section. */
+function normalizedSentences(units: QuoteUnits, section: Section): readonly string[][] {
+  let bySection = sentencesByUnits.get(units);
+  if (!bySection) sentencesByUnits.set(units, (bySection = new Map()));
+  let sentences = bySection.get(section);
+  if (!sentences) bySection.set(section, (sentences = within(units.sentences, section).map((u) => u.texts.map(normalizeQuote))));
+  return sentences;
+}
+
 /** Whether a quote is one or more whole sentences of the section, one after the other. */
 export function quotesSentences(units: QuoteUnits, section: Section, quote: string): boolean {
   const want = normalizeQuote(quote);
-  const sentences = within(units.sentences, section).map((u) => u.texts.map(normalizeQuote));
+  const sentences = normalizedSentences(units, section);
   const from = (i: number, at: number): boolean => at === want.length || (sentences[i] ?? []).some((text) => text.length > 0 && want.startsWith(text, at) && from(i + 1, at + text.length));
   return want.length > 0 && sentences.some((_, i) => from(i, 0));
 }

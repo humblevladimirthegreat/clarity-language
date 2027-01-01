@@ -1,21 +1,37 @@
 // The sentences claims are about (grammar-tables.md#claims): whether a claim quotes whole sentences of its section
 // (`quoteProblem`), and the sentences that need one (`claimSentences`), which `npm run grammar-rows -- --claims` lists
 // with the claims of each: those that say one thing works like another, and the rule sentences. It parses nothing.
-import { normalizeQuote, quotesSentences, quoteUnits, splitAnchor } from "../grammar/cites.js";
+import { normalizeQuote, quotesSentences, quoteUnits, splitAnchor, type QuoteUnits } from "../grammar/cites.js";
 import type { Cite } from "../grammar/types.js";
 import type { Claim } from "../grammar/claim-types.js";
 import { onPage, quotesNormalized, wordsOf, type RowCite, type VerdictEntry } from "./grammar-absolutes.js";
 import { proseSentences } from "./prose-sentences.js";
-import { pageSections } from "./learning-order.js";
+import { pageSections, type PageSections } from "./learning-order.js";
+
+/** A page as the check of the claims' quotes reads it: its sections, and what a quote can be made of on it. */
+export type QuotedPage = PageSections & { units: () => QuoteUnits };
+
+const quotedPages = new Map<string, { markdown: string; read: QuotedPage }>();
+
+/** A page's sections and quote units, each worked out once for a text of the page: a page whose text has changed is read again. */
+export function quotedPage(page: string, markdown: string): QuotedPage {
+  const kept = quotedPages.get(page);
+  if (kept?.markdown === markdown) return kept.read;
+  let units: QuoteUnits | undefined;
+  const read: QuotedPage = { ...pageSections(page, markdown), units: () => (units ??= quoteUnits(markdown)) };
+  quotedPages.set(page, { markdown, read });
+  return read;
+}
 
 /** What is wrong with the quote of a claim or a truth rule on its page: no such section, or a quote that is not one or more whole sentences of it, one after the other. */
 export function quoteProblem({ anchor, quote }: Cite, markdownOf: (page: string) => string | undefined): string | undefined {
   const { page, id } = splitAnchor(anchor);
   const markdown = markdownOf(page);
   if (markdown === undefined) return `${anchor}: no page ${page}`;
-  const section = pageSections(page, markdown).anchors.get(id);
+  const { anchors, units } = quotedPage(page, markdown);
+  const section = anchors.get(id);
   if (!section) return `${anchor}: no such anchor on ${page}`;
-  return quotesSentences(quoteUnits(markdown), section, quote) ? undefined : `${anchor}: "${quote}" is not one or more whole sentences of the section`;
+  return quotesSentences(units(), section, quote) ? undefined : `${anchor}: "${quote}" is not one or more whole sentences of the section`;
 }
 
 /** The phrases that say one thing works like another: the trial's list. */
