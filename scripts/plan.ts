@@ -14,7 +14,7 @@ import { worldApplication, worldManifest } from "../src/game/application.js";
 import { buildApplicationData, buildGameData } from "../src/game/build.js";
 import { createEngine, type EngineData } from "../src/game/engine.js";
 import { keptWorld, readKeptWorld } from "../src/game/kept-world.js";
-import { connectFilesystem, filesystemManifest, filesystemPolicy } from "../src/generic-ui/filesystem.js";
+import { connectFilesystem, filesystemManifest, filesystemPolicy, type FilesystemAdapter } from "../src/generic-ui/filesystem.js";
 import { createUiHost, type Application, type UiHost } from "../src/generic-ui/host.js";
 import type { Entity } from "../src/generic-ui/described.js";
 import type { Manifest } from "../src/generic-ui/manifest.js";
@@ -62,15 +62,19 @@ const PERSON = "azozon";
 type Opened = { application: Application; policy?: readonly Turn[]; close?: () => Promise<void> };
 
 /**
- * An application that a plan can be for. `open` makes it anew, over `folder` when it `takesFolder`. One that `keeps` what
+ * An application that a plan can be for. `open` makes it anew, over `folder` when it `takesFolder`, by `server` when one is at work on it. One that `keeps` what
  * it holds in a file beside the record goes on from `kept`, what an earlier program of the run left. `pack`: the pack of
  * the store that says all there is about its things at the start, which a plan can be made from.
  */
-type App = { takesFolder?: true; keeps?: true; pack?: string; manifest: (tables: ClassifyTables) => Manifest; open: (tables: ClassifyTables, on: { folder?: string; kept?: Kept }) => Promise<Opened> };
+type App = { takesFolder?: true; keeps?: true; pack?: string; manifest: (tables: ClassifyTables) => Manifest; open: (tables: ClassifyTables, on: { folder?: string; server?: FilesystemAdapter; kept?: Kept }) => Promise<Opened> };
 
 /** What every game of the wizard's world shares: its data and its manifest, built once in a process. */
 let wizard: { data: EngineData; manifest: Manifest } | undefined;
 const wizardOf = (tables: ClassifyTables): { data: EngineData; manifest: Manifest } => (wizard ??= { data: buildGameData(tables), manifest: worldManifest(buildApplicationData(), tables) });
+
+/** The file server's manifest, read once in a process. */
+let files: Manifest | undefined;
+const filesOf = (tables: ClassifyTables): Manifest => (files ??= filesystemManifest(tables));
 
 const APPS: Readonly<Record<string, App>> = {
   wizard: {
@@ -88,13 +92,16 @@ const APPS: Readonly<Record<string, App>> = {
   },
   files: {
     takesFolder: true,
-    manifest: filesystemManifest,
-    open: async (tables, { folder }) => {
-      const server = await connectFilesystem([folder!]);
-      return { application: { manifest: filesystemManifest(tables), adapters: { [MCP]: server } }, policy: filesystemPolicy(HOST, tables), close: () => server.close() };
+    manifest: filesOf,
+    open: async (tables, { folder, server: shared }) => {
+      const server = shared ?? (await connectFilesystem([folder!]));
+      return { application: { manifest: filesOf(tables), adapters: { [MCP]: server } }, policy: filesystemPolicy(HOST, tables), ...(shared ? {} : { close: () => server.close() }) };
     },
   },
 };
+
+/** A file server already at work on the folder, for a caller of several commands: each uses it and leaves it open. With none, a command starts its own and ends it. */
+type Shared = { server?: FilesystemAdapter };
 
 /** What a plan is run on: the application, the folder of one that takes a folder, and the file of the rules in force. A run's first line keeps it. */
 type Setup = { app: string; folder?: string; policy?: string };
@@ -217,11 +224,24 @@ async function outOfDate(file: string, app: string, tables: ClassifyTables): Pro
   return changed.length ? [...changed, "make the plan anew, with `npm run plan -- make`"] : [];
 }
 
-/** The stored methods. */
-const methodsIn = (tables: ClassifyTables): ReturnType<typeof methodRecords> => methodRecords(readPack("methods", tables).entries, tables);
+/** The stored methods, read once in a process. */
+let methods: ReturnType<typeof methodRecords> | undefined;
+const methodsIn = (tables: ClassifyTables): ReturnType<typeof methodRecords> => (methods ??= methodRecords(readPack("methods", tables).entries, tables));
 
-/** What an application's descriptions and the taxonomy say holds of its things. */
-const rulesIn = (manifest: Manifest, tables: ClassifyTables): Rules => rulesOf([manifest], tables, readPack("taxonomy", tables).entries);
+/** What each application's descriptions and the taxonomy say holds of its things, worked out once in a process. */
+const ruled = new Map<Manifest, Rules>();
+function rulesIn(manifest: Manifest, tables: ClassifyTables): Rules {
+  const rules = ruled.get(manifest) ?? rulesOf([manifest], tables, readPack("taxonomy", tables).entries);
+  ruled.set(manifest, rules);
+  return rules;
+}
+
+/** Builds what every command on an application shares in a process, for a test file's setup (docs/meta/testing.md#test-hooks). */
+export function warmPlans(app: string): void {
+  const tables = loadDefaultTables();
+  rulesIn(APPS[app]!.manifest(tables), tables);
+  methodsIn(tables);
+}
 
 function sessionOn({ application, policy: own = [] }: Opened, tables: ClassifyTables, policy: readonly Turn[]): Session<Entity> & { host: UiHost } {
   const host = createUiHost({ applications: [application], tables, name: HOST, person: PERSON, policy: [...own, ...policy] });
@@ -232,14 +252,14 @@ function sessionOn({ application, policy: own = [] }: Opened, tables: ClassifyTa
 const here = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 /** The rehearsal of a plan file's text as lines, or in `refused` why it is no plan. Its waits are counted from `now`, in the time zone `zone`. */
-export async function check(file: string, app: string, policy: readonly Turn[] = [], { now = Date.now(), zone = here(), folder }: { now?: number; zone?: string; folder?: string } = {}): Promise<{ lines: string[] } | { refused: string[] }> {
+export async function check(file: string, app: string, policy: readonly Turn[] = [], { now = Date.now(), zone = here(), folder, server }: Shared & { now?: number; zone?: string; folder?: string } = {}): Promise<{ lines: string[] } | { refused: string[] }> {
   const tables = loadDefaultTables();
   const plan = readFile(file, tables);
   if ("refused" in plan) return plan;
   const on = { app, ...(folder === undefined ? {} : { folder }) };
   const refused = [...folderRefused(on), ...(await outOfDate(file, app, tables))];
   if (refused.length) return { refused };
-  const opened = await APPS[app]!.open(tables, on);
+  const opened = await APPS[app]!.open(tables, { ...on, ...(server && { server }) });
   try {
     const rehearsal = await rehearse(plan.sentences, sessionOn(opened, tables, policy), { now, zone });
     const goal = plan.goal === undefined ? [] : [`At its end the run looks whether the goal is so, as far as the rules allow: «${plan.goal}»`];
@@ -250,7 +270,7 @@ export async function check(file: string, app: string, policy: readonly Turn[] =
 }
 
 /** A plan for a goal, as lines. With `out` it is written there too, where one way is best or `way` picks one. `tell` gets what the search took. */
-export async function make(goal: string, { app, folder, policy = [], limit, way, why = false, out, now = Date.now(), zone = here(), tell }: { app: string; folder?: string; policy?: readonly Turn[]; limit?: number; way?: number; why?: boolean; out?: string; now?: number; zone?: string; tell?: ((tried: Tried) => void) | undefined }): Promise<Left> {
+export async function make(goal: string, { app, folder, policy = [], limit, way, why = false, out, now = Date.now(), zone = here(), tell, server }: Shared & { app: string; folder?: string; policy?: readonly Turn[]; limit?: number; way?: number; why?: boolean; out?: string; now?: number; zone?: string; tell?: ((tried: Tried) => void) | undefined }): Promise<Left> {
   const tables = loadDefaultTables();
   const said = planText(goal, tables);
   if ("why" in said) return refusal(NO_PLAN, [said.why]);
@@ -260,7 +280,7 @@ export async function make(goal: string, { app, folder, policy = [], limit, way,
   const { pack, manifest: manifestOf, open } = APPS[app]!;
   const manifest = manifestOf(tables);
   const told = pack === undefined ? undefined : readPack(pack, tables);
-  const opened = await open(tables, on);
+  const opened = await open(tables, { ...on, ...(server && { server }) });
   try {
     const began = performance.now();
     const planned = await makePlan({
@@ -357,6 +377,7 @@ type Program = {
   record: string;
   begun: RunState;
   setup: Setup;
+  server?: FilesystemAdapter | undefined;
   /** The application's state as the program before left it. */
   kept?: string;
   /** The question that an answer was given to beforehand. */
@@ -366,8 +387,8 @@ type Program = {
 
 /** Let a program do what it can of its run, and say how it leaves it. */
 async function programOf(program: Program, starter: Starter, tables: ClassifyTables): Promise<Left> {
-  const { record, setup: { app, folder }, kept } = program;
-  const opened = await APPS[app]!.open(tables, { ...(folder === undefined ? {} : { folder }), kept: { ...(kept === undefined ? {} : { text: kept }), write: (text) => writeWhole(besideOf(record).kept, text) } });
+  const { record, setup: { app, folder }, server, kept } = program;
+  const opened = await APPS[app]!.open(tables, { ...(folder === undefined ? {} : { folder }), ...(server && { server }), kept: { ...(kept === undefined ? {} : { text: kept }), write: (text) => writeWhole(besideOf(record).kept, text) } });
   try {
     return await goOn(program, opened, starter, tables);
   } finally {
@@ -426,7 +447,7 @@ async function ending(state: RunState, lines: readonly RecordLine[], log: string
 }
 
 /** Run a plan file's text on a new record, to its end or until it can only wait. `policy` is the path of the file of rules. */
-export async function startRun(file: string, { app, folder, policy, approve, record, ...starter }: Starter & Setup & { approve?: string | undefined; record: string }): Promise<Left> {
+export async function startRun(file: string, { app, folder, policy, approve, record, server, ...starter }: Starter & Setup & Shared & { approve?: string | undefined; record: string }): Promise<Left> {
   if (inSession(starter) && approve !== undefined) return refusal(NOT_RUN, [refusedInSession("--approve", "an agent can't approve a plan. With no approval, it runs each call that a rule allows")]);
   const tables = loadDefaultTables();
   const plan = readFile(file, tables);
@@ -440,7 +461,7 @@ export async function startRun(file: string, { app, folder, policy, approve, rec
     if (taken.length) return refusal(NOT_RUN, taken.map((path) => `${shown(path)} is there already, and a record is for one run`));
     const begun = startOf({ kind: "run", plan: plan.text, ...(plan.goal === undefined ? {} : { goal: plan.goal }), zone: here(), setup, ...(approve === undefined ? {} : { approval: approve }) }, tables);
     try {
-      return await programOf({ held, record, begun, setup, go: (by) => runPlan(begun.start, by) }, starter, tables);
+      return await programOf({ held, record, begun, setup, server, go: (by) => runPlan(begun.start, by) }, starter, tables);
     } finally {
       // Nothing was run, so nothing is left to go on with.
       if (!existsSync(record)) rmSync(beside.kept, { force: true });
@@ -449,7 +470,7 @@ export async function startRun(file: string, { app, folder, policy, approve, rec
 }
 
 /** Go on with the run of a record. `answer` is the person's reply to the question it stopped at; `app` and `folder`, when given, must be the record's. */
-export async function resumeRun(record: string, { answer, app, folder, ...starter }: Starter & { answer?: string | undefined; app?: string | undefined; folder?: string | undefined }): Promise<Left> {
+export async function resumeRun(record: string, { answer, app, folder, server, ...starter }: Starter & Shared & { answer?: string | undefined; app?: string | undefined; folder?: string | undefined }): Promise<Left> {
   if (inSession(starter) && answer !== undefined) return refusal(NOT_DONE, [refusedInSession("--answer", "no reply there is a person's")]);
   return holding(() => openRecord(record), NOT_DONE, async (held) => {
     // The files beside a record that a link leads to are beside the record itself.
@@ -480,7 +501,7 @@ export async function resumeRun(record: string, { answer, app, folder, ...starte
     ];
     if (refused.length) return refusal(NOT_DONE, refused);
     if (question && answer !== undefined) formatAnswer(question, answer).forEach(starter.tell);
-    return programOf({ held, record: path, begun: state, setup, ...(keeps ? { kept: readRequired(beside.kept) } : {}), answered: answer === undefined ? undefined : question, go: (by) => drive(state, by, answer) }, starter, tables);
+    return programOf({ held, record: path, begun: state, setup, server, ...(keeps ? { kept: readRequired(beside.kept) } : {}), answered: answer === undefined ? undefined : question, go: (by) => drive(state, by, answer) }, starter, tables);
   });
 }
 

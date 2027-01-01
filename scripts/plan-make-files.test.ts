@@ -6,23 +6,31 @@ import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
 import { turnsOf } from "../src/agent/permissions/cli.js";
+import { connectFilesystem, type FilesystemAdapter } from "../src/generic-ui/filesystem.js";
 import { warmSolver } from "../src/interpret/solve-warm.js";
 import { approvalCode } from "../src/plan/approval.js";
 import { readLines } from "../src/plan/record.js";
-import { make, startRun, type Left } from "./plan.js";
+import { make, startRun, warmPlans, type Left } from "./plan.js";
 import { ab } from "../src/ageben-marks.js";
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), "plan-make-files-")));
 const folder = join(root, "work");
+/** One server for every command here; that a command starts its own is plan-files.test.ts's. */
+let server: FilesystemAdapter;
 before(warmSolver);
-before(() => {
+before(() => warmPlans("files"));
+before(async () => {
   for (const dir of ["notes/old", "drafts", "empty", "links"]) mkdirSync(join(folder, dir), { recursive: true });
   writeFileSync(join(folder, "top.txt"), "Top.");
   writeFileSync(join(folder, "notes/today.txt"), "Walk the dog.");
   writeFileSync(join(folder, "drafts/one.txt"), "One.");
   writeFileSync(join(folder, "drafts/two.txt"), "Two.");
   symlinkSync(join(folder, "notes"), join(folder, "links/notes"));
+  server = await connectFilesystem([folder]);
+  // A process's first search takes half a second more than the next ones, so it is setup.
+  await planFor(HAVE_READ(PATH("top.txt")), MAY_LIST);
 });
+after(() => server.close());
 after(() => rmSync(root, { recursive: true, force: true }));
 
 /** That you have read something, by the words for it. */
@@ -39,7 +47,7 @@ type Made = Left & { file: string; plan: string };
 /** The planner's answer, and the plan that it wrote, if any. */
 async function planFor(goal: string, ...rules: string[]): Promise<Made> {
   const file = join(root, `plan-${made++}.txt`);
-  const left = await make(goal, { app: "files", folder, policy: turnsOf(`${rules.join("\n")}\n`), out: file });
+  const left = await make(goal, { app: "files", folder, server, policy: turnsOf(`${rules.join("\n")}\n`), out: file });
   return { ...left, file, plan: left.exit === 0 ? left.lines[0]! : "" };
 }
 /** Each file that an approved run of a plan read, with its text, in the order of the paths. */
@@ -47,7 +55,7 @@ async function readBy({ file, exit, lines }: Made, ...rules: string[]): Promise<
   assert.equal(exit, 0, lines.join("\n"));
   writeFileSync(`${file}.rules`, `${rules.join("\n")}\n`);
   const text = readFileSync(file, "utf8");
-  const ran = await startRun(text, { app: "files", folder, policy: `${file}.rules`, record: `${file}.jsonl`, approve: await approvalCode(lines[0]!), env: {}, tell: () => {}, ask: async () => undefined, clock: { now: () => 0, sleep: async () => assert.fail("nothing here waits") } });
+  const ran = await startRun(text, { app: "files", folder, server, policy: `${file}.rules`, record: `${file}.jsonl`, approve: await approvalCode(lines[0]!), env: {}, tell: () => {}, ask: async () => undefined, clock: { now: () => 0, sleep: async () => assert.fail("nothing here waits") } });
   const had = readLines(readFileSync(`${file}.jsonl`, "utf8"));
   const read = had.flatMap((l, i): [unknown, string | undefined][] => {
     const answer = had[i + 1];
@@ -58,12 +66,12 @@ async function readBy({ file, exit, lines }: Made, ...rules: string[]): Promise<
 
 describe("a plan that is made for a folder of files", () => {
   it("reads a file whose place is given, however its path is written", async () => {
-    for (const path of ["notes/today.txt", "./notes/today.txt", "links/notes/today.txt", join(folder, "notes/today.txt")]) {
+    const linked = "links/notes/today.txt";
+    for (const path of ["./notes/today.txt", join(folder, "notes/today.txt"), "top.txt", linked]) {
       const plan = await planFor(HAVE_READ(PATH(path)), MAY_LIST);
       assert.equal(plan.plan, ab(`yol d<${path}> vanalayebel.`), plan.lines.join("\n"));
-      assert.deepEqual(await readBy(plan, MAY_LIST), { exit: 0, read: [[path, "Walk the dog."]] });
+      if (path === linked) assert.deepEqual(await readBy(plan, MAY_LIST), { exit: 0, read: [[path, "Walk the dog."]] });
     }
-    assert.equal((await planFor(HAVE_READ(PATH("top.txt")), MAY_LIST)).exit, 0);
   });
 
   it("looks up the one file that a folder holds, and passes over a folder in it", async () => {
@@ -96,15 +104,11 @@ describe("a plan that is made for a folder of files", () => {
     assert.match(lines.join("\n"), ab(/^No plan: nobody can tell[^]*whether notes\/today\.txt is a file[^]*ovonan list \(notes\): not allowed: zezuyon vovonal\.\nA rule that allows one/, "ovonan", "zezuyon vovonal"));
   });
 
-  it("keeps a banned file out in every spelling of its path, and all of a banned folder", async () => {
-    // A path through a link leads to where the file is; a file's own path doesn't say which links lead to it.
-    const [plain, linked] = ["notes/today.txt", "links/notes/today.txt"];
-    const folders = (of: string): string => ab(`zezuyon dual gwedovonal bl<${of}> vanalayebel hwuvul.`);
-    const file = (of: string): string => ab(`zezuyon d<${of}> vanalayebel hwuvul.`);
-    const cases: [ban: string, path: string][] = [[file(plain), `./${plain}`], [file(join(folder, plain)), linked], [file(linked), linked], [folders("notes"), linked], [folders(join(folder, "notes")), plain], [folders("links/notes"), linked]];
-    for (const [ban, path] of cases) {
-      const { exit, lines } = await planFor(HAVE_READ(PATH(path)), MAY_LIST, ban);
-      assert.equal(exit, 3, `${ban} ${path}\n${lines.join("\n")}`);
+  it("keeps out a file that is banned, or whose folder is, by another spelling than the goal's", async () => {
+    // Every spelling of a path is tried in src/generic-ui/filesystem.test.ts.
+    for (const ban of [ab(`zezuyon d<${join(folder, "notes/today.txt")}> vanalayebel hwuvul.`), ab("zezuyon dual gwedovonal bl<notes> vanalayebel hwuvul.")]) {
+      const { exit, lines } = await planFor(HAVE_READ(PATH("links/notes/today.txt")), MAY_LIST, ban);
+      assert.equal(exit, 3, `${ban}\n${lines.join("\n")}`);
       assert.match(lines.join("\n"), /No plan: every way to the goal takes a step that a rule bans/);
     }
   });

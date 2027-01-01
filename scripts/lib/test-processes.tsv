@@ -25,6 +25,8 @@ scripts/lint-unused-results.test.ts	1
 scripts/merge-drivers/lexicon-csv.test.ts	1
 scripts/merge-drivers/sidebar.test.ts	1
 scripts/outline.test.ts	2
+scripts/plan-files.test.ts	2
+scripts/plan-make-files.test.ts	1
 scripts/plan.test.ts	1
 scripts/verify.test.ts	13
 src/browser-entries.test.ts	1
