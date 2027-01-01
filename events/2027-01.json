@@ -1565,5 +1565,331 @@
       "id": "optimization-refill-2026-12-29",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-01T02:18:57.603Z",
+    "by": "runner",
+    "command": {
+      "id": "optimization-refill-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 17
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12256,
+    "subject": {
+      "id": "optimization-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:18:59.963Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T02:18:59.940Z",
+      "id": "matcher-compares-verbs-first",
+      "kind": "taken-up"
+    },
+    "seq": 12257,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:19:01.882Z",
+    "by": "runner",
+    "command": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12258,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:19:01.922Z",
+    "by": "runner",
+    "command": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "run-started"
+    },
+    "seq": 12259,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:19:04.102Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "matcher-compares-verbs-first",
+      "kind": "moved"
+    },
+    "seq": 12260,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:42:55.787Z",
+    "by": "runner",
+    "command": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "phase-started"
+    },
+    "seq": 12261,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:42:58.346Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.84
+      },
+      "finished": "1",
+      "id": "matcher-compares-verbs-first",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 1.84
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.84
+      }
+    },
+    "seq": 12262,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:42:58.579Z",
+    "by": "runner",
+    "command": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "finishing"
+    },
+    "seq": 12263,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:42:58.624Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T02:42:58.601Z",
+      "id": "matcher-compares-verbs-first",
+      "kind": "step-begun",
+      "main": "5629645fc7f721f3e1fe46a4ef2141c614b24175",
+      "step": "retro",
+      "tip": "c4e80a30eacee4d8084f3370e5d78dd0794ac3ae"
+    },
+    "seq": 12264,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:52:13.304Z",
+    "by": "runner",
+    "command": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 1.02
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.02
+      }
+    },
+    "seq": 12265,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:52:13.348Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T02:52:13.324Z",
+      "id": "matcher-compares-verbs-first",
+      "kind": "step-begun",
+      "main": "5629645fc7f721f3e1fe46a4ef2141c614b24175",
+      "step": "rebase",
+      "tip": "4ae22660871705ca3d8310f435415f31ac11ae64"
+    },
+    "seq": 12266,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:52:13.512Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T02:52:13.491Z",
+      "id": "matcher-compares-verbs-first",
+      "kind": "step-begun",
+      "main": "5629645fc7f721f3e1fe46a4ef2141c614b24175",
+      "step": "merge",
+      "tip": "203b582971a3e8518e2e52f93e1b6d25bfeffe3d"
+    },
+    "seq": 12267,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:52:13.709Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T02:52:13.683Z",
+      "id": "matcher-compares-verbs-first",
+      "kind": "step-begun",
+      "main": "1763ba8fede884ecae811778f1a6858c174784ea",
+      "step": "fold",
+      "tip": "203b582971a3e8518e2e52f93e1b6d25bfeffe3d"
+    },
+    "seq": 12268,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:52:14.623Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T02:52:14.600Z",
+      "id": "matcher-compares-verbs-first",
+      "kind": "step-begun",
+      "main": "1763ba8fede884ecae811778f1a6858c174784ea",
+      "step": "cleanup",
+      "tip": "203b582971a3e8518e2e52f93e1b6d25bfeffe3d"
+    },
+    "seq": 12269,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T02:52:15.349Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 6,
+        "lines": {
+          "backlog": {
+            "added": 126,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 31,
+            "moved": 0,
+            "removed": 3
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 23,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 181,
+        "lines_modified": 2,
+        "lines_removed": 4
+      },
+      "id": "matcher-compares-verbs-first",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12270,
+    "subject": {
+      "id": "matcher-compares-verbs-first",
+      "kind": "story"
+    }
   }
 ]
