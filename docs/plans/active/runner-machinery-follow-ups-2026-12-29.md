@@ -1,6 +1,6 @@
 # Handoff: runner-machinery-follow-ups-2026-12-29
 
-**Status:** IN PROGRESS (2026-12-29, phase 1, parked at preflight: the runner installed here can't build a story that changes the runner)
+**Status:** IN PROGRESS (2026-12-31, phase 1, parked at preflight a second time: the user chose to update the runner first, and that update failed)
 
 **Landable cut:** none (no cluster is built)
 
@@ -59,7 +59,9 @@ None.
 
 ## Facts
 
-- The pin in `.runner/package.json` is `eeeef65`, which refuses the key `target`. `87a1fef` knows it.
+- The pin in `.runner/package.json` is `eeeef65`, still so on 2026-12-31, which refuses the key `target`. `87a1fef` knows it. Neither story file on `main` has the key, and the runner's worktree for this story is not made.
+- The user asked for the update, and the runner tried it at its reload on 2026-12-30 at 00:44. It failed, and the version before it was put back: `backlog migrate --write` refuses while a runner holds the lock, and the process that makes the update at a reload is that runner. `87a1fef` raises the store from version 18 to 19, so the next try at a reload fails the same way. The failed one is in `tmp/state/queues/update-failed.json` of the main checkout, and the cause is a follow-up in `docs/backlog/follow-ups.md`.
+- `npm run update` makes the update at once, with no reload, when no runner runs and no story is under way (`R:src/update.ts`, `storeStands`). A parked story doesn't count as under way. `ageben-marked-in-tests` does: its decision is answered and its park cleared.
 - Under `87a1fef`, the runner makes a story's runner worktree in `plan` alone (`R:src/lib/run-queue-planning.ts:51`), which runs for a story at `todo`. A story parked in the middle of its run is at `running`, and `advance` (`R:src/lib/run-queue-taken-up.ts:165-180`) takes it on without `plan`, while `conduct` still tells its owner of the worktree. So this story, taken up again after the update, has none until its owner makes it.
 - That worktree's place is `~/.local/state/story-runner/worktrees/ageben-runner-machinery-follow-ups-2026-12-29`, on the branch `ageben/runner-machinery-follow-ups-2026-12-29`, from `origin/HEAD` of the clone `~/.local/state/story-runner/clone`.
 - The runner of `87a1fef` lands both parts, the runner's first. No owner pushes.
@@ -69,8 +71,8 @@ None.
 
 ## Decisions settled
 
-None.
+- *How this story gets a runner that can build it*: (a), the user's (2026-12-30, in the story file). Update first, then go on with this story in place. Of its steps, the update was tried and failed, and the target could not be set.
 
 ## Decisions for the user
 
-1. **How this story gets a runner that can build it.** The recommendation is (a), medium: update first, then go on with this story in place. The options are in the phase report.
+1. **How the failed update of the runner gets made.** The recommendation is (a), medium: the user stops the runner, updates by hand, sets the target and then answers. The options are in the phase report.
