@@ -62,6 +62,11 @@ Parts, in order: Part 1, The gates and the machine's folder; Part 2, Hooks and t
 
 **Files:** `.runner/node_modules/story-runner/src/unit-worktree.ts`, `.runner/node_modules/story-runner/src/lib/runner-commands.ts`, `.runner/node_modules/story-runner/src/start-project.test.ts`, `.runner/node_modules/story-runner/src/lib/define-cli.mjs`, `scripts/lib/cli-entry-lint.ts`, `.runner/node_modules/story-runner/src/lints/`
 
+## Dropped
+
+- *the older slots can go once no checkout is on a version from before the machine's folder* (Part 1): two worktrees of this clone still are on 2027-01-01, by the `scripts/lib/heavy-lock.mjs` of the commit each is on: `opt-verify-and-token-report-fixes` and `reader-no-silent-drops`. The item holds again once both are gone.
+- *The record of `runner/src/hooks/deny-merge-main.test.ts` in `scripts/lib/test-doc-reads.json` is out of date* (Part 2): the record is gone. `03380762a` took `runner/` out of this repo, `scripts/lib/test-doc-reads.json` names no file of it, and the runner's own repository keeps no such records: its `npm run check` runs every test.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason
