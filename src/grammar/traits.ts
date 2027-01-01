@@ -32,15 +32,13 @@ export const FRAME_REACH_LEVELS: Readonly<Record<FrameReach, TraitReach>> = {
 
 /**
  * Each scope's level on the scale (`grammar-tables.md#positions`): `unitList` and `listPart` are `operand`, `island`
- * is `span`, `clause` and `mainClause` are `clause`. `SCOPES` keeps its values, which name parser sites, and two pairs
- * share a level.
+ * is `span`, `clause` is `clause`. `SCOPES` keeps its values, which name parser sites, and two share a level.
  */
 export const SCOPE_REACH_LEVELS: Readonly<Record<Scope, TraitReach>> = {
   unitList: "operand",
   listPart: "operand",
   island: "span",
   clause: "clause",
-  mainClause: "clause",
   sentence: "sentence",
   talk: "talk",
 };

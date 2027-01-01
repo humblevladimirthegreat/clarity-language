@@ -173,12 +173,11 @@ export type Position = (typeof POSITIONS)[number];
 /**
  * What a partner or a count reads (a closed list): `unitList` the units of one clause, island or verb-list item, top
  * level only; `clause` the clause's own words, not a dependent sentence, an island, a bar or a hosted word, and each
- * member of a clause join on its own; `mainClause` the body's clause only, never a member of a clause join;
- * `listPart` the items of one part of a list; `island` an island's units, nested islands included; `sentence` the
+ * member of a clause join on its own; `listPart` the items of one part of a list; `island` an island's units, nested islands included; `sentence` the
  * words between two periods; `talk` what is bound across periods. Each scope's level on the reach scale is
  * `SCOPE_REACH_LEVELS` (traits.ts).
  */
-export const SCOPES = ["unitList", "clause", "mainClause", "listPart", "island", "sentence", "talk"] as const;
+export const SCOPES = ["unitList", "clause", "listPart", "island", "sentence", "talk"] as const;
 export type Scope = (typeof SCOPES)[number];
 
 /**
@@ -477,12 +476,13 @@ export type Partner = {
 
 /**
  * The jobs a `/b/` may have right after a `/th/` or `/h/` word (`ConstructionRow.hosted`; grammar-tables.md#rows): a
- * channel's `source`; an `offset` from now, or a `laterOffset` alone (PLAN); a `date`; whose `stake` a sake is; the
+ * channel's `source`; an `offset` from now, or a `laterOffset` alone (PLAN); a `date`, or `anyDate`, one with no digits
+ * too; whose `stake` a sake is; the
  * `sayer` of a say word; what CAUSE names (`causer`); a hinge's or a relation's `partner`; a `price`; the `person` an act
  * is for; the `model` a likeness names; an as-of `snapshot`; an ordinary `/h/` word's `landmark`. A forward stand-in
  * (`blarl`) is no job here: `standInHost` and `groundsChannel` say where it goes.
  */
-export const HOSTED_JOBS = ["source", "offset", "laterOffset", "date", "stake", "sayer", "causer", "partner", "price", "person", "model", "snapshot", "landmark"] as const;
+export const HOSTED_JOBS = ["source", "offset", "laterOffset", "date", "anyDate", "stake", "sayer", "causer", "partner", "price", "person", "model", "snapshot", "landmark"] as const;
 export type HostedJob = (typeof HOSTED_JOBS)[number];
 
 /** The jobs of the words `when` picks out, in place of the row's slots: on a row whose words differ in their jobs (a holder, by the kind of its host), or whose slot the parser does not read. */
@@ -492,7 +492,7 @@ export type HostedWhen = { when: Slot; jobs: HostedJob[]; anchor?: string };
 export type HostedKindEntry = { slot: Slot; amountOn?: Slot; english: string; thing?: true };
 
 /** What a job of a `/b/` takes (`JOB_KINDS`): kinds by name, or `thing` for every kind that names one. */
-export type HostedJobEntry = { kinds: ("offset" | "date" | "thing")[]; english: string };
+export type HostedJobEntry = { kinds: ("offset" | "date" | "openDate" | "thing")[]; english: string };
 
 /** What a rule depends on beyond the word and its neighbor. */
 export type DependsOn = "none" | "antecedent" | "clause" | "fence" | "priorSentence";

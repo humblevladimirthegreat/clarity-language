@@ -188,7 +188,7 @@ export const grammar = {
         { anchor: "dated-channel.md#counting-from-now", says: "Signed: `-` earlier (`grugel`), `+` later (`gragel`): `zalazun thebam blugorum grugel vudurul.` = left three hours ago vs `zalazun thebam blugorum gragel vudurul.` = leaves in three hours.", name: "signed-earlier-later" },
         { anchor: "dated-channel.md#counting-from-now", says: "Dates the event, not the moment you learned about it.", name: "dates-event-not" },
         { anchor: "dated-channel.md#counting-from-now", says: "A carried channel keeps its offset → the bare sentences after it happen then too; a new offset sets a new time.", name: "carried-channel-keeps" },
-        { anchor: "dated-channel.md#counting-from-now", says: "Digitless `blrel` = at some date or time.", name: "digitless-at-some" },
+        { anchor: "dated-channel.md#counting-from-now", says: "Digitless `blrel` = at some date or time, right after a channel, MAY or NOTIONAL, and not after PLAN or WANT.", name: "digitless-at-some" },
         { anchor: "dated-channel.md#now", says: "The unit sets how wide *now* is: zero hours = right now (`zalazun theyom blugorum gramol vezuvel.`, `zazozon thebam blugorum gramol vozuyel.`), zero days = today (`zazozon thebam blazurom gramol vozuyel.`)." },
         { anchor: "evidentiality.md#evidence-strength", says: "Same order as the settled-to-passing scale." },
         { anchor: "evidentiality.md#hand-depth", says: "Channel = the form the claim reached you in; number = how far that is from the event.", name: "channel-form-claim" },
@@ -283,15 +283,14 @@ export const grammar = {
       reject: ["zazozon throl vowurol.", "zazozon throwar vowurol."],
     },
     {
-      // `th#N` in the body's main clause (never a clause-join member or a dependent sentence) with MEMORY: the
-      // partner reads the `mainClause` scope, which `enforceMainClause` (enforce-rows.ts) runs per clause body
-      // (enforce.ts). Two rows, one per set: a slot names one set. The count is a number word (`family`): a stance
-      // word with a rank prefix (`throgexezuyol`) counts no hands.
+      // `th#N` beside MEMORY in one clause, each member of a clause join and each dependent sentence on its own. Two
+      // rows, one per set: a slot names one set. The count is a number word (`family`): a stance word with a rank
+      // prefix (`throgexezuyol`) counts no hands.
       id: "handDepthChannel",
       shape: "partner",
       rejection: "handDepthChannel",
       slots: [{ roles: ["stance"], set: "parser.MEMORY_CHANNELS" }],
-      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { roles: ["stance"], family: ["number"], body: { markers: ["ro"] } } },
+      partner: { side: "both", need: "forbidden", adjacent: false, scope: "clause", slot: { roles: ["stance"], family: ["number"], body: { markers: ["ro"] } } },
       status: "closed",
       decision: "D-41",
       advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thevum vowurol.`).",
@@ -321,7 +320,7 @@ export const grammar = {
       shape: "partner",
       rejection: "handDepthChannel",
       slots: [{ roles: ["stance"], set: "parser.LIVE_CHANNELS" }],
-      partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { roles: ["stance"], family: ["number"], body: { markers: ["ro"] } } },
+      partner: { side: "both", need: "forbidden", adjacent: false, scope: "clause", slot: { roles: ["stance"], family: ["number"], body: { markers: ["ro"] } } },
       status: "closed",
       decision: "D-41",
       advice: "A first-hand channel needs no count: drop `th#N` (`zazozon thugem vowurol.`).",
@@ -624,8 +623,8 @@ export const grammar = {
     { cite: { anchor: "evidentiality.md#hand-depth", quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used." }, works: "zazozon … throdol vowurol.", fill: [{ group: "channel" }], leftOut: ["handDepthChannel"] },
     { cite: { anchor: "evidentiality.md#hand-depth", quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used." }, works: "zazozon thebam … vowurol.", fill: [{ group: "number", as: "stance", only: [{ said: "`th#N`", body: { plain: true, markers: ["ro"], digits: { min: 1 } } }] }], leftOut: ["numberResumeUnbound"] },
     { cite: { anchor: "evidentiality.md#hand-depth", quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used." }, works: "zazozon … vowurol.", fill: [{ group: "channel", only: [{ said: "with LIVE or MEMORY", roots: ["uge", "evu"] }] }] },
-    { cite: { anchor: "evidentiality.md#hand-depth", quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used." }, refused: "zalazun vabuvul theyom blarl zazozon thugem … vozumul.", by: "handDepthChannel", fill: [{ group: "number", as: "stance", only: [{ said: "`th#N`", body: { plain: true, markers: ["ro"], digits: { min: 1 } } }] }], pending: "the parser looks for a hand count beside LIVE and MEMORY in the main clause alone, so it takes one in a dependent sentence or in a member of a clause join" },
-    { cite: { anchor: "evidentiality.md#hand-depth", quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used." }, refused: "zazozon vowurol xam zalazun thevum … vudurul.", by: "handDepthChannel", fill: [{ group: "number", as: "stance", only: [{ said: "`th#N`", body: { plain: true, markers: ["ro"], digits: { min: 1 } } }] }], pending: "the parser looks for a hand count beside LIVE and MEMORY in the main clause alone, so it takes one in a dependent sentence or in a member of a clause join" },
+    { cite: { anchor: "evidentiality.md#hand-depth", quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used." }, refused: "zalazun vabuvul theyom blarl zazozon thugem … vozumul.", by: "handDepthChannel", fill: [{ group: "number", as: "stance", only: [{ said: "`th#N`", body: { plain: true, markers: ["ro"], digits: { min: 1 } } }] }] },
+    { cite: { anchor: "evidentiality.md#hand-depth", quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used." }, refused: "zazozon vowurol xam zalazun thevum … vudurul.", by: "handDepthChannel", fill: [{ group: "number", as: "stance", only: [{ said: "`th#N`", body: { plain: true, markers: ["ro"], digits: { min: 1 } } }] }] },
     { cite: { anchor: "evidentiality.md#hand-depth", quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used." }, refused: "zazozon th#1 ….", by: "handDepth", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
     { cite: { anchor: "evidentiality.md#hand-depth", quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used." }, refused: "zazozon throbal ….", by: "handDepth", fill: [{ roles: ["verb"], root: "ayebe", endings: ["concrete"], plural: false }] },
     { cite: { anchor: "evidentiality.md#hand-depth", quote: "First-hand has no number, because that is a channel: `th#N` with LIVE or MEMORY (`thugem`, `thevum`) is not used." }, refused: "zazozon … throbal vowurol.", by: "handDepth", fill: [{ group: "channel" }] },

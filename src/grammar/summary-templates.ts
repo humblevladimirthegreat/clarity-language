@@ -79,7 +79,7 @@ const POSITION_WORDS: Record<Position, string | undefined> = {
   anywhere: "anywhere in a clause",
 };
 /** What a partner or a count reads: how far its rule reaches. */
-const SCOPE_WORDS: Record<Scope, string> = { unitList: "clause or island", clause: "clause", mainClause: "main clause", listPart: "part of a list", island: "island", sentence: "sentence", talk: "conversation" };
+const SCOPE_WORDS: Record<Scope, string> = { unitList: "clause or island", clause: "clause", listPart: "part of a list", island: "island", sentence: "sentence", talk: "conversation" };
 
 // ---- slots in words
 

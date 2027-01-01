@@ -29,7 +29,7 @@ Sections named by data:
 - #the-eight-arrow-roots: 7 grammar row cites (src/grammar/)
 - #gravity: 11 grammar row cites (src/grammar/)
 - #viewpoint-vs-landmark: 15 grammar row cites (src/grammar/)
-- #landmark-facing: 2 rejections, 23 grammar row cites (src/grammar/)
+- #landmark-facing: 3 rejections, 38 grammar row cites (src/grammar/)
 - #endings-and-resume: 7 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- viewpoint.md
 -->
@@ -300,10 +300,10 @@ The table sets the patterns side by side. Its third row, with `e`{data-form=form
 | **complex `/ɡ/` + `/b/`** | region on a side of a landmark | `gewuhothazozon bledalol` *left of the tree, from Azozon’s view* |
 
 ### The landmark's own front {#landmark-facing}
-<!-- Agent summary: landmark's own front = arrow root + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} (in place of a facing person) + ending, landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `zodozel vehohel hazuhothel blohahal.` = the dog sits behind the house (the house's own back); `zazozon vowurol honuhothel blohel.` = Azozon walks in front of the door. Same house three ways: `zodozel vehohel hewuhothel blohahal.` = on the house's left; `zodozel vehohel hewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel hewuhol blohahal.` = west of the house. `e`{data-form=form.vowelSeries.front} = label reach `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts. Arrow roots take no other reach vowel. Landmark's front = where its design or current use faces. A DIR + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} word always takes a `/b/` landmark. -->
+<!-- Agent summary: landmark's own front = arrow root + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} (in place of a facing person) + ending, landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `zodozel vehohel hazuhothel blohahal.` = the dog sits behind the house (the house's own back); `zazozon vowurol honuhothel blohel.` = Azozon walks in front of the door. Same house three ways: `zodozel vehohel hewuhothel blohahal.` = on the house's left; `zodozel vehohel hewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel hewuhol blohahal.` = west of the house. `e`{data-form=form.vowelSeries.front} = label reach `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts. Arrow roots take no other reach vowel. Landmark's front = where its design or current use faces. A DIR + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} word always takes a `/b/` landmark. Goes only on `/ɡ/` and `/h/`, whose words take a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after them (`zewuhothel` is not a word); a thing at that side = its noun + the `/ɡ/` word (`zodozel gewuhothel blohahal vehohel.` = a dog on the house's left sits). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #landmark-facing | rows dfbc08cdd3d4 | prose 88ac81398511 | confirmed by agent 2026-12-30, prose changed
-rows: 2 (src/grammar/roles/core.ts)
+stamp: #landmark-facing | rows 8d8767726008 | prose a8cfacc69a18 | confirmed by agent 2027-01-01, prose changed
+rows: 4 (src/grammar/roles/core.ts)
 row labelReachArrow | word | allowed | rejects labelReachArrow
   slot: left onuho|unuho|aho|ozuho|azuho|uzuho|ewuho|anuho
   also cites: compound-families.md#which-family-is-this
@@ -311,6 +311,16 @@ row labelReachArrow | word | allowed | rejects labelReachArrow
   accept: zodozel vehohel hewuhothel blohahal.
   teach: zodozel vehohel hewuhothel blohahal.
   reject: zodozel vehohel hewuhothul blohahal.
+row landmarkLateralSlot | word | allowed | rejects landmarkLateralSlot
+  slot: g|h
+  accept: zodozel gewuhothel blohahal vehohel.
+  teach: zodozel gewuhothel blohahal vehohel.
+  reject: zewuhothel vehohel.
+row reserved.landmarkLateralSlot | word | open | rejects landmarkLateralSlot
+  slot: z|d|b|v|w|th|x|y
+  note: No `bl-` word can follow these words, so nothing says whose facing counts.
+  advice: Describe a noun with the `/ɡ/` word (`zodozel gewuhothel blohahal`).
+  reject: zewuhothel vehohel.
 row landmarkLateralBound | partner | allowed | rejects landmarkLateralBound
   slot: landmark
   partner: after * [required, adjacent]
@@ -357,7 +367,7 @@ What follows `th`{data-form=form.wordMark.reachSeam} says whose left you mean. H
 
 The `e`{data-form=form.vowelSeries.front} is a [reach vowel](/label-seams#reach-vowels). On a label such as *angry*, the vowel after mid-word `th`{data-form=form.wordMark.reachSeam} says how much of a person's scenes the label covers, and `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} is the reach of one pair: true in one relationship. On a direction it's the same `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}: the direction is relative to that one landmark, and the one `/b/` landmark is the one whose facing counts. Arrow roots take no other reach vowel.
 
-A word built this way (an arrow root, `th`{data-form=form.wordMark.reachSeam}, then `e`{data-form=form.vowelSeries.front}) always takes a `/b/` landmark, because the landmark is where the facing comes from.
+A word built this way (an arrow root, `th`{data-form=form.wordMark.reachSeam}, then `e`{data-form=form.vowelSeries.front}) always takes a `/b/` landmark, because the landmark is where the facing comes from. So it goes only on `/ɡ/` and `/h/`, whose words take a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after them: `zewuhothel` and `dewuhothel` aren't words. Name the thing with a noun, and say where it is with `/ɡ/`, as in `zodozel gewuhothel blohahal vehohel.` *A dog on the house's left is sitting.*
 
 <!-- cheat-sheet: roles -->
 | Ageben | English |

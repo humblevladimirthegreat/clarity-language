@@ -101,6 +101,7 @@ export type RejectionId =
   | "labelReachSlot"
   | "labelReachStem"
   | "landmarkLateralBound"
+  | "landmarkLateralSlot"
   | "leftFence"
   | "likenessDegreeClosed"
   | "likenessIntroduceModel"
@@ -235,8 +236,8 @@ export const REJECTION_IDS = [
   "hookedJoinTime", "hookedJoinUnbound", "hostedItemRelation", "hostedJob", "islandBinder", "islandClauseNested",
   "islandClauseStandIn", "islandClauseWhole", "islandEdgeLetter", "islandOneSlot", "islandPerClause", "islandSlotRole",
   "islandStrayClose", "islandUnclosed", "joinDetail", "joinNameInstance", "joinPlural", "joinlessRun", "kinFromEnd",
-  "kinZero", "labelReachArrow", "labelReachSlot", "labelReachStem", "landmarkLateralBound", "leftFence",
-  "likenessDegreeClosed", "likenessIntroduceModel", "linkerAlone", "linkerMidSentence", "linkerNoSentence",
+  "kinZero", "labelReachArrow", "labelReachSlot", "labelReachStem", "landmarkLateralBound", "landmarkLateralSlot",
+  "leftFence", "likenessDegreeClosed", "likenessIntroduceModel", "linkerAlone", "linkerMidSentence", "linkerNoSentence",
   "listHookNotLast", "liveWithMemory", "markAndEnding", "missingLandmark", "nameInstanceSlot", "noAbstractSense",
   "numberPlural", "numberResumeUnbound", "odaEnding", "odaSlot", "percentExponent", "percentGroups", "percentMarker",
   "percentNotLast", "pinnedEnding", "pluralInterjection", "pluralKindAfterUniversal", "pluralKindReference",

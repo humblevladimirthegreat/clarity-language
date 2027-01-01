@@ -79,7 +79,7 @@ import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { turnEnded } from "./scope.js";
 import type { AnaphorBind, LexWord, NpLevel, ParseResult, Unit } from "./types.js";
 import type { AsideContext } from "./resolve.js";
-import { enforceAt, enforceMainClause, enforceWordRow } from "./enforce-rows.js";
+import { enforceAt, enforceWordRow } from "./enforce-rows.js";
 import { failureRow } from "./enforce-failure.js";
 import { enforceErrorBound, enforceHookedRestrictorModifier, enforceWord, enforceUnpicked, enforceUnpickedJoinAt, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
@@ -292,7 +292,6 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       const citable = series === SERIES.and || series === SERIES.orExactlyOne || series === SERIES.not;
       if (body.fragment && act && !citable) throw new ConstructionError("citationTurn", act.raw);
       enforceOffsets(body.clause.units, directive, tables);
-      enforceMainClause(body.clause.units, tables);
     }
     enforceForcePair(left, tables);
     enforceTurnWordMods(left, tables);
