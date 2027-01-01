@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { BUILD_JOBS, jobLabels } from "./build-jobs.ts";
-import { BROWSER_ENTRIES_TEST, changedScope, GRAMMAR_REGISTRY, JOB_DATA, LINT_JOBS, NOT_SCOPED, partialJobs, passedBlockKeys, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, rowFilesOf, scopedJobs, staleBlockFixes, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
+import { BROWSER_ENTRIES_TEST, changedScope, ENGINE_PINS, GRAMMAR_REGISTRY, JOB_DATA, LINT_JOBS, NOT_SCOPED, ONE_SHARD_TESTS, partialJobs, passedBlockKeys, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, rowFilesOf, scopedJobs, staleBlockFixes, testJob, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
 import { directImporterIndex, readProject } from "./deps.ts";
 import { isSceneFile } from "./git-scene.ts";
 import { jobKeys } from "./verify.ts";
@@ -50,6 +50,25 @@ describe("changedScope", () => {
     const exists = tree("src/parse/x.ts", "src/grammar/rows/x.ts", ROUND_TRIP_RATCHET_TEST);
     assert.deepEqual(changedScope(["src/parse/x.ts"], exists).tests, [ROUND_TRIP_RATCHET_TEST]);
     assert.deepEqual(changedScope(["src/grammar/rows/x.ts"], exists).tests, [ROUND_TRIP_RATCHET_TEST]);
+  });
+
+  it("a code edit to the engine adds every test that pins what it writes; in a wave, the round-trip ratchet alone", () => {
+    const pins = ENGINE_PINS.map((pin) => pin.test);
+    const exists = tree("src/interpret/x.ts", "src/forms/x.ts", ...pins);
+    const scope = (path: string, wave: boolean) => changedScope([path], exists, undefined, undefined, undefined, undefined, undefined, wave).tests;
+    for (const path of ["src/interpret/x.ts", "src/forms/x.ts"]) {
+      assert.deepEqual(scope(path, false), [...pins].sort());
+      assert.deepEqual(scope(path, true), [ROUND_TRIP_RATCHET_TEST]);
+    }
+  });
+
+  it("a page, a script and a source outside the engine add none of the tests that pin what the engine writes", () => {
+    const paths = ["docs/grammar/beginner/a.md", "scripts/lib/x.ts", "src/game/x.ts"];
+    assert.deepEqual(changedScope(paths, tree(...paths, ...ENGINE_PINS.map((pin) => pin.test))).tests, []);
+  });
+
+  it("each test that pins what the engine writes is on disk", () => {
+    for (const { test } of ENGINE_PINS) assert.ok(existsSync(join(DATA, "..", test)), test);
   });
 
   it("a src/ edit without a sibling test selects nothing", () => {
@@ -145,6 +164,12 @@ describe("scopedJobs", () => {
     assert.equal(test!.label, "test");
     assert.deepEqual(test!.args, ["test", "--silent", "--", "src/a.test.ts"]);
     assert.equal(test!.env?.["TEST_SHARDS"], "1");
+  });
+
+  it("runs the tests in one shard up to the limit, and in three above it, two of them for the files that import the parser", () => {
+    const shards = (count: number) => testJob(Array.from({ length: count }, (_, i) => `src/a${i}.test.ts`)).env?.["TEST_SHARDS"];
+    assert.equal(shards(ONE_SHARD_TESTS), "1");
+    assert.equal(shards(ONE_SHARD_TESTS + 1), "3");
   });
 
   it("pads spoiler blanks on the changed pages first", () => {

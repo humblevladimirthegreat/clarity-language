@@ -8,8 +8,8 @@
  * pages and `test` on the changed test files, the `X.test.ts` beside each changed `X.ts` / `X.mjs`,
  * the test files that import a changed source directly (not type-only; those it reaches through another file are
  * changed-reach.ts's), the test files that list the folder of a changed file other than a test or Markdown
- * (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code change, the round-trip ratchet test on a
- * code change to the reader, the realizer or the round trip, and the tests recorded as reading a changed file, a doc
+ * (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code change, the tests that pin what the
+ * engine writes on an engine code change ({@link ENGINE_PINS}), and the tests recorded as reading a changed file, a doc
  * or not (scripts/lib/doc-reads.ts). A change to checkpoint material
  * (a page with a Practice section or `checkpoint` front matter, a deleted grammar page, the recipe-track
  * settings table, or a `core` column) or to the spellings the pages' fragment tags name (`namesForms`)
@@ -98,8 +98,7 @@ export function partialJobs(scope: ChangedScope): ReadonlySet<string> {
 
 /**
  * Every job for a scope: spoiler-blank padding on the changed pages, the lints, then `lint ageben`
- * (on the changed pages, or the whole corpus for a checkpoint change) and `test` on the test files,
- * in one shard, so several scoped checks fit beside each other and a full run.
+ * (on the changed pages, or the whole corpus for a checkpoint change) and `test` on the test files ({@link testJob}).
  */
 export function scopedJobs(scope: ChangedScope): ScopedJob[] {
   const ageben = BUILD_JOBS.find((job) => job.label === "lint ageben");
@@ -116,9 +115,24 @@ export function scopedJobs(scope: ChangedScope): ScopedJob[] {
   return jobs;
 }
 
-/** The `test` job on some test files, in one shard, logged raw so its keys match the build's. */
+/** The most test files a scoped check runs in one shard ({@link testJob}). */
+export const ONE_SHARD_TESTS = 100;
+/** The shards of a longer list: two for the files that import the sentence parser, one for the rest ({@link testJob}). */
+const LONG_LIST_SHARDS = 3;
+
+/**
+ * The `test` job on some test files, logged raw so its keys match the build's: in one shard up to
+ * {@link ONE_SHARD_TESTS} files, so several scoped checks fit beside each other and a full run, and in
+ * {@link LONG_LIST_SHARDS} above, since a shard has a 2 GB heap (`HEAP_MB`, scripts/test.mjs) and lists of 217 and 376
+ * files ran out of it in one. Two shards would not help: `planShards` keeps the files that import the parser out of the
+ * last shard, and nearly every file of an engine change's list does. Measured 2027-01-01, as the heap a shard keeps past
+ * a full collection: 106 files 0.7 GB, 119 files 0.8 GB, 328 files 1.2 GB, and 1.2 GB in the fuller of three shards of 448
+ * files (194 of them). Three shards peaked at 6.1 GB of memory together, and 448 files took 175 s in them against 324 s
+ * in one.
+ */
 export function testJob(tests: readonly string[]): ScopedJob {
-  return { label: "test", cmd: "npm", args: ["test", "--silent", "--", ...tests], env: { TEST_REPORT: "raw", TEST_SHARDS: "1" } };
+  const shards = tests.length > ONE_SHARD_TESTS ? LONG_LIST_SHARDS : 1;
+  return { label: "test", cmd: "npm", args: ["test", "--silent", "--", ...tests], env: { TEST_REPORT: "raw", TEST_SHARDS: String(shards) } };
 }
 
 const TEST_ROOTS = ["src/", "scripts/", "docs/grammar/.vitepress/"];
@@ -126,14 +140,32 @@ const SOURCE = /\.(?:ts|mjs)$/;
 const TEST_FILE = /\.test\.(?:ts|mjs)$/;
 /** Bundles each browser entry the site uses (about a second); runs on any `src/` code change, since any file may be reached from one. */
 export const BROWSER_ENTRIES_TEST = "src/browser-entries.test.ts";
-/**
- * The round-trip ratchet (about 11 s): it reaches the parser and its rows, the reader and the realizer only through
- * `src/round-trip/round-trip.ts`, so no direct import selects it, and runs on any code change under the folders of
- * {@link ROUND_TRIP_FOLDERS}; its other inputs, the corpus, are its recorded reads.
- */
+/** The round-trip ratchet (about 11 s); its inputs besides the engine, the corpus, are its recorded reads. */
 export const ROUND_TRIP_RATCHET_TEST = "src/round-trip/round-trip-ratchet.test.ts";
-/** What a trip's result depends on besides the corpus: the parser, the grammar rows, the reader, the realizer and the round trip. */
-const ROUND_TRIP_FOLDERS = ["src/forms/", "src/parse/", "src/grammar/", "src/interpret/", "src/realize/", "src/round-trip/"];
+/**
+ * The tests that pin what the engine writes. Each reaches the engine through other modules, so no direct import selects
+ * it for most engine sources, and it runs on any code change under {@link ENGINE_FOLDERS}. In a wave only those marked
+ * `wave` do, and the phase's full verify runs the rest. Each names a run whose scoped check left it out while it failed. All
+ * but the ratchet take about 14 s together in one shard (2027-01-01).
+ */
+export const ENGINE_PINS: readonly { test: string; wave: boolean }[] = [
+  // `fail-loudly-interpret` P2: a narrowed `spell` catch broke one sentence's round trip.
+  { test: ROUND_TRIP_RATCHET_TEST, wave: true },
+  // `solver-follow-ups-2026-12-29` P2: the solver let `sayAgain` answer a *should* that is only stated.
+  { test: "src/argument/ending.test.ts", wave: false },
+  // `engine-follow-ups-2026-12-28` P1: a change of the reader altered two stored pack hashes.
+  { test: "src/knowledge/stored-hashes.test.ts", wave: false },
+  // `marker-holds-on-its-row` P1: a new import let src/grammar/check.ts reach solver files.
+  { test: "src/truth-check/truth-check.test.ts", wave: false },
+  // `engine-follow-ups-2026-12-23` C1: parser and realizer changes, committed with this test failing.
+  { test: "src/game/pack.test.ts", wave: false },
+  // `engine-follow-ups-2026-12-23` C2: a change to the order the realizer writes.
+  { test: "src/round-trip/round-trip.test.ts", wave: false },
+  // `forms-vowel-series-codes` P1: a change to the solver's say entries.
+  { test: "src/agent/permissions/check.test.ts", wave: false },
+];
+/** The engine: what the result of each test of {@link ENGINE_PINS} depends on besides its own folder's code and the docs and data it reads. */
+const ENGINE_FOLDERS = ["src/forms/", "src/parse/", "src/grammar/", "src/interpret/", "src/realize/", "src/round-trip/"];
 /** The grammar row registry (`GRAMMAR_FILES`): its direct importers read every row file. */
 export const GRAMMAR_REGISTRY = "src/grammar/index.ts";
 
@@ -149,6 +181,7 @@ export const GRAMMAR_REGISTRY = "src/grammar/index.ts";
  * `folderTests` gives the test files that list a folder, or with `recursive` only those whose listing
  * of it recurses into its subfolders; for each changed file that exists (a new one included) and is
  * neither a test nor Markdown, it is asked for the file's own folder, and recursively for each parent.
+ * `wave`, the run's unit worktrees exist, leaves out the tests of {@link ENGINE_PINS} that wait for the full verify.
  */
 export function changedScope(
   paths: readonly string[],
@@ -158,6 +191,7 @@ export function changedScope(
   importerTests: (source: string) => readonly string[] = () => [],
   folderTests: (dir: string, recursive: boolean) => readonly string[] = () => [],
   rowFiles: ReadonlySet<string> = new Set(),
+  wave = false,
 ): ChangedScope {
   const pages = new Set<string>();
   const tests = new Set<string>();
@@ -194,7 +228,7 @@ export function changedScope(
       if (exists(sibling)) tests.add(sibling);
       for (const test of importerTests(path)) if (exists(test)) tests.add(test);
       if (path.startsWith("src/") && exists(BROWSER_ENTRIES_TEST)) tests.add(BROWSER_ENTRIES_TEST);
-      if (ROUND_TRIP_FOLDERS.some((dir) => path.startsWith(dir)) && exists(ROUND_TRIP_RATCHET_TEST)) tests.add(ROUND_TRIP_RATCHET_TEST);
+      if (ENGINE_FOLDERS.some((dir) => path.startsWith(dir))) for (const pin of ENGINE_PINS) if ((pin.wave || !wave) && exists(pin.test)) tests.add(pin.test);
     }
   }
   const changedDocs = [...docs].sort();

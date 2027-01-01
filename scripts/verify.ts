@@ -16,7 +16,7 @@ import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { firstFailureLines, keysWithAssertions, metaDocsRerunLine, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
-import { changedScope, GRAMMAR_REGISTRY, LINT_JOBS, NOT_SCOPED, partialJobs, passedBlockKeys, rowFilesOf, scopedJobs, staleBlockFixes, testJob, type ChangedScope } from "./lib/changed-scope.ts";
+import { changedScope, GRAMMAR_REGISTRY, LINT_JOBS, NOT_SCOPED, ONE_SHARD_TESTS, partialJobs, passedBlockKeys, rowFilesOf, scopedJobs, staleBlockFixes, testJob, type ChangedScope } from "./lib/changed-scope.ts";
 import { changedReach } from "./lib/changed-reach.ts";
 import { directImporterIndex, readProject, readSiteAliases } from "./lib/deps.ts";
 import { docTests, recorded, sourceHash, type DocReads } from "./lib/doc-reads.ts";
@@ -170,14 +170,17 @@ export const cli = defineCli({
         "It runs build.mjs's lint jobs under the same labels (`tsc` only when something other than Markdown or plain text\n" +
         "changed) and `lint ageben` on the changed grammar pages, side by side as the build does but at most\n" +
         `VERIFY_LINT_JOBS at once (default ${LINT_JOBS_AT_ONCE}; ${LINT_JOBS_IN_A_WAVE} while unit worktrees of this run exist, below), after the\n` +
-        "spoiler-blank padding alone; then, alone, one-shard `npm test` on the changed test files, each changed source's sibling test, the test files that import a changed source directly, the tests beside the\n" +
+        `spoiler-blank padding alone; then, alone, \`npm test\` (in one shard up to ${ONE_SHARD_TESTS} files, in three above) on the changed test files,\n` +
+        "each changed source's sibling test, the test files that import a changed source directly, the tests beside the\n" +
         "modules that import one (when 10 or fewer do; the summary names or counts the rest it reaches), the test files\n" +
         "that list a changed file's folder (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code\n" +
-        "change, and the tests recorded as reading a changed file, a doc or not, such as a data file, the store's version file\n" +
+        "change, the tests that pin what the engine writes on an engine code change (ENGINE_PINS, scripts/lib/changed-scope.ts),\n" +
+        "and the tests recorded as reading a changed file, a doc or not, such as a data file, the store's version file\n" +
         "or a scene folder (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts; package.json and tsconfig.json select none;\n" +
         "a test with no current record runs for any doc change, and `npm run test-doc-reads -- --write FILE…` records it).\n" +
         "While unit worktrees of this run exist (.runner/node_modules/story-runner/src/lib/wave-active.ts) the\n" +
-        `doc-reading tests and the importing tests of a hub source (more than ${HUB_IMPORTERS}) are left to the phase's \`npm test\` and\n` +
+        `doc-reading tests, the importing tests of a hub source (more than ${HUB_IMPORTERS}) and the pinned engine tests but the\n` +
+        "round-trip ratchet are left to the phase's `npm test` and\n" +
         "full verify, so four checks fit beside it. It runs every job of the build\n" +
         "(scripts/lib/build-jobs.ts), a project's `tsc -p` only when a file under its folder changed, except:\n" +
         `${Object.entries(NOT_SCOPED).map(([label, why]) => `  ${label}: ${why}\n`).join("")}` +
@@ -551,11 +554,11 @@ async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRa
     process.exit(1);
   }
   const unrecorded: string[] = [];
-  // While this run's unit worktrees exist each check must stay small: the doc-reading tests and a hub's importers wait for the phase's full verify.
+  // While this run's unit worktrees exist each check must stay small: the doc-reading tests, a hub's importers and most of ENGINE_PINS wait for the phase's full verify.
   const wave = waveActive(REPO_ROOT);
   const hubs: string[] = [];
   const importers = importerTestsOf(wave, hubs);
-  const direct = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importers, folderTestsOf(), rowFilesOf(readFileSync(join(REPO_ROOT, GRAMMAR_REGISTRY), "utf8")));
+  const direct = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importers, folderTestsOf(), rowFilesOf(readFileSync(join(REPO_ROOT, GRAMMAR_REGISTRY), "utf8")), wave);
   const { scope, left } = lintsOnly ? { scope: direct, left: [] } : withReach(direct, paths, wave ? 0 : HUB_IMPORTERS);
   // The test step, always last, waits for the free-memory floor a heavy run needs and takes no heavy slot; its `npm test`
   // then takes one of the machine's test slots, and says so on stderr while it waits for one (heavy-lock.mjs).

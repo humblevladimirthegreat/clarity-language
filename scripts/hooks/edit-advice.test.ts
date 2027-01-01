@@ -157,7 +157,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(warning.text, /\*Weaker checks\* decision/);
   });
 
-  it("warns an edit of the parser, the realizer or the reader, not its tests or tables, to run the three tests that pin lines and hashes", () => {
+  it("warns an edit of the parser, the realizer or the reader, not its tests or tables, what to do when one of the three tests that pin lines and hashes fails", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "pinned-lines");
     assert.ok(warning.applies("src/parse/sentence-build.ts"));
     assert.ok(warning.applies("src/realize/realize.ts"));
@@ -168,12 +168,11 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.ok(!warning.applies("src/interpret/read-degree.test.ts"));
     assert.ok(!warning.applies("src/interpret/equal.test.ts"));
     assert.ok(!warning.applies("src/parse/gloss-leaf-tables.generated.ts"));
-    assert.match(warning.text, /`npm test -- src\/round-trip\/round-trip\.test\.ts src\/game\/pack\.test\.ts src\/knowledge\/stored-hashes\.test\.ts`/);
+    assert.match(warning.text, /`verify -- --changed` runs all three, except while the run's unit worktrees exist/);
     assert.match(warning.text, /raise `HASH_VERSION` and run `npm run pack-hashes -- --write`/);
-    assert.match(warning.text, /before the cluster's first scoped verify, run/);
     assert.match(warning.text, /`npm run round-trip -- --check` names each trip in its log/);
     assert.match(warning.text, /`npm run wizard-pack -- --write`/);
-    assert.match(warning.text, /After an edit under `src\/parse\/`, also run `npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts`/);
+    assert.match(warning.text, /After an edit under `src\/parse\/`, run `npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts` \([^)]*\) before the cluster's first scoped verify/);
   });
 
   it("warns once an edit of the interpreter or the truth check, not its tests, to run the fast tests that pin the solver", () => {
@@ -182,7 +181,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.ok(warning.applies("src/truth-check/ask.ts"));
     assert.ok(!warning.applies("src/interpret/solve-fns.test.ts"));
     assert.ok(!warning.applies("src/realize/realize.ts"));
-    assert.match(warning.text, /`npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts src\/interpret\/solve-fns\.test\.ts src\/interpret\/word-test\.test\.ts src\/interpret\/accounting\.test\.ts src\/truth-check\/truth-check\.test\.ts src\/argument\/\*\.test\.ts`/);
+    assert.match(warning.text, /`npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts src\/interpret\/solve-fns\.test\.ts src\/interpret\/word-test\.test\.ts src\/interpret\/accounting\.test\.ts src\/argument\/\*\.test\.ts`/);
     assert.match(warning.text, /neither that file nor anything it imports may import a `solve\*` or `translate\*` file/);
     assert.match(warning.text, /`npm run word-test -- --jobs 4` \([^)]*in a call of its own\) before each `verify -- --since`/);
     assert.match(warning.text, /Before each commit, `npm run -s lint:inventory-sides`/);
