@@ -117,6 +117,7 @@ const ROWS: Row[] = [
   { invalid: ab("zazozon wohevem zexal blohahal vowurol."), rejection: "unpickedEnding", valid: ab("zazozon wohevem zexam blohahal vowurol.") },
   { invalid: ab("zazozon vezuyol wohevem darm zalazun vehohel."), rejection: "unpickedStandIn", valid: ab("zazozon vezuyol darm gohevem zalazun vehohel.") },
   { invalid: ab("zazozon gohevem."), rejection: "unpickedStandIn", valid: ab("zazozon vezuyol glohevem darm zalazun vehohel.") },
+  { invalid: ab("zazozon vowurol hewem glohevem blarm zalazun vehohel."), rejection: "blNoHost", valid: ab("zazozon vowurol hewem blarm gohevem zalazun vehohel.") },
   { invalid: ab("zazozon vezuyol darl gohevem zalazun vehohel."), rejection: "unpickedEnding", valid: ab("zazozon vezuyol darl zalazun vehohel.") },
   { invalid: ab("zazozon wonumuthul gamahum."), rejection: "labelReachSlot", valid: ab("zazozon gonumuthal.") },
   { invalid: ab("zazozon guwathaol."), rejection: "sakeStackedVowel", valid: ab("zazozon guwathal.") },
