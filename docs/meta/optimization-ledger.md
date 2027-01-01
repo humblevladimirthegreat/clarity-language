@@ -15278,3 +15278,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /full-check -- --check form-trades/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-327 Say to record many tests at 8 jobs in the background
+
+- **Tier:** unattended
+- **Applied:** 2026-12-31, `05c478949`, `tips-from_ageben-marked-in-tests.md` #8 (sketch 8)
+- **Cause:** in `ageben-marked-in-tests` P1b (call 51) recorded 451 tests with `test-doc-reads -- --write` at its default of 3 jobs on a machine with 12 cores; the call passed its time limit, and nothing else ran for 12.3 minutes (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `test-doc-reads` warning says to add `--jobs 8` above about 100 test files and to run it in the background), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 7 critical-path minutes per run that records some hundreds of tests
+- **Watch:** phase owners that record more than about 100 tests: whether they pass `--jobs 8`, run it in the background, and work on meanwhile
+- **Harm:** a recording at 8 jobs that runs the machine out of memory or fails tests by their time limits, or `--jobs 8` on a few files
+- **Probe:** `phase-owner: bash /test-doc-reads -- --write/`
+- **Status:** trial
+- **Runs:**
