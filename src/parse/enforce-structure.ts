@@ -1106,10 +1106,11 @@ function enforcePairPartner(clause: Clause, tables: ClassifyTables): void {
   words.forEach((word, i) => enforceAfterRow("missingLandmark.pairReach", { word, after: words[i + 1] }, tables));
 }
 
-/** A word a `/w/` word can grade: a content `/ɡ/` or `/h/` word, or a `/th/` stance. */
+/** A word a `/w/` word can grade: a restrictor, or a word on `/ɡ/` or `/h/` built from roots (a compound, a sake or label-reach word), or a `/th/` stance. */
 function isGradable(word: LexWord): boolean {
   if (word.pos === ROLE.stance) return word.family.kind === "content" || (word.family.kind === "x" && word.family.xFamily === "sake");
-  return (word.pos === ROLE.adjective || word.pos === ROLE.adverb) && word.family.kind === "content";
+  if (word.pos !== ROLE.adjective && word.pos !== ROLE.adverb) return false;
+  return word.family.kind === "content" || (word.family.kind === "x" && word.family.xFamily !== "pointer") || word.reading === "restrictor";
 }
 
 /** What a reply of `/w/` words alone grades (D6): the blank it answers, the predicate of a verbless claim, or one word. */

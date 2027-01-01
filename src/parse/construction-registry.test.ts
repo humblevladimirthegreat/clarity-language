@@ -197,7 +197,8 @@ describe("construction registry", () => {
       [ab("yol vowurol. yol hadurom."), reply],
       // A reply of `/w/` words alone grades the blank's host, a claim's predicate adjective, or the one gradable word before.
       [ab("yel zodozel gelazem. welazem."), reply],
-      [ab("yel zazozon guzemel hual vowurol. wamezem."), reply],
+      [ab("yel zazozon guzemel vowurol. wamezem."), reply],
+      [ab("yel zazozon vowurol hual. wamezem."), reply],
       // A reply that fills a blank is a blank answer.
       [ab("yel war guzemel zazozon. wal."), ["reading.blankAnswer"]],
       [ab("yel zar vowurol. zazozon."), ["reading.blankAnswer"]],
@@ -310,8 +311,8 @@ describe("construction registry", () => {
     const cases: [string, number][] = [
       // The one gradable word before, in either member, or added by a reply.
       [ab("zazozon vowurol hadurom xam zalazun veruvol. welazem."), 1],
-      [ab("zazozon vowurol xam zalazun veruvol hadurom. hal. welazem."), 2],
-      [ab("zazozon vowurol hadurom xam zalazun veruvol. hal. welazem."), 2],
+      [ab("zazozon vowurol xam zalazun veruvol hadurom. zahelan. welazem."), 2],
+      [ab("zazozon vowurol hadurom xam zalazun veruvol. zahelan. welazem."), 2],
       [ab("zazozon vowurol xam zalazun veruvol. hadurom. welazem."), 2],
       // A reply's noun replaces the last member's subject with its adjective; the reader grades the adverb left there.
       [ab("zazozon vowurol xam zalazun guzemel veruvol hadurom. zalazun. welazem."), 2],

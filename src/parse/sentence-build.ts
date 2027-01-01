@@ -503,7 +503,8 @@ function buildLandmarkCoord(cst: CstNode, adjs: readonly AdjectivePackage[]): Ad
 /** The hosted `/b/` slot a host rule parsed (its `/b/`, join, amount, landmark adjectives and tag), or `undefined` with no `/b/`. */
 function buildHosted(cst: CstNode, bound: IToken | undefined, amount: IToken | undefined, grounds?: IToken): Hosted | undefined {
   if (!bound) return undefined;
-  const adjs = adjNodes(cst).map(buildAdjectivePackage);
+  const standInMark = childToken(cst, "standInMark");
+  const adjs = standInMark ? [{ word: lexWordFromToken(standInMark), modifiers: [] }] : adjNodes(cst).map(buildAdjectivePackage);
   const boundJoin = buildBoundJoin(cst);
   const tag = childToken(cst, "tag") ?? childToken(cst, "groupTag");
   const adjCoord = buildLandmarkCoord(cst, adjs);

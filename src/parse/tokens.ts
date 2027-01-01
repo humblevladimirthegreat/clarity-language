@@ -264,6 +264,8 @@ export const HostedBTagged = wordToken("HostedBTagged", [HostedB]);
 export const HostedBJoinedTagged = wordToken("HostedBJoinedTagged", [HostedB]);
 /** A stand-in right after an `/h/` or `/th/` word (or a factor, scale or zone): it fills that word's `/b/` slot. Set by `markContext`. */
 export const HostedOdo = wordToken("HostedOdo");
+/** The unpicked marker right after a stand-in that fills a host's `/b/` slot (`hewem blarm gohevem`, stand-in-vowels.md#stand-in). Set by `markContext`. */
+export const HostedOdoMark = wordToken("HostedOdoMark");
 /**
  * `barl` that fills a `/th/` host from further right, so it is never a `/b/` stand-in of its own: after a stance join
  * that closes a hinge with no `/b/` (verb-and-stance-joins.md#stance-join-before-barl), or after a channel's offset
@@ -440,6 +442,7 @@ export const allTokens = [
   HostedBTagged,
   HostedBJoinedTagged,
   HostedOdo,
+  HostedOdoMark,
   LateOdo,
   Amount,
   Factor,

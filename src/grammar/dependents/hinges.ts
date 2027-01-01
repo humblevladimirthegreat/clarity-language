@@ -514,7 +514,7 @@ export const grammar = {
       reject: [{ text: "zazozon ovam vowurol.", rejection: "citationInClause" }],
     },
     {
-      // `hezem` + a `bl-` noun that is no stand-in and no number word (a noun with a numeric prefix is a noun). Its site's
+      // `hezem` + a `bl-` word that is no stand-in: a noun, a code or a rank. Its site's
       // code, `RETIRED.retiredDespiteHinge` (run by enforceRetiredHUnit in enforce-retired.ts), still runs it: the partner
       // kind `standIn` is the forward stand-ins only, where the code also lets a back or a named one pass (`hezem blarth`).
       id: "retiredDespiteHinge",
@@ -528,19 +528,18 @@ export const grammar = {
         slot: {},
         except: [
           { host: { roles: ["adverb"], root: "eze", endings: ["abstract"] }, partner: { kind: "standIn" } },
-          { host: { roles: ["adverb"], root: "eze", endings: ["abstract"] }, partner: { family: ["number"] } },
         ],
       },
       status: "closed",
       decision: "D-76",
       advice: "*Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*.",
-      message: "`hezem` (whereas) takes no `bl-` noun: despite weighs a thing against an expectation, which is in a mind, so it is `thezem` + a `bl-` noun",
+      message: "`hezem` (whereas) takes no `bl-` noun or number, only `blarl` and a sentence: despite weighs a thing against an expectation, which is in a mind, so it is `thezem` + a `bl-` noun",
       cite: [{ anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }],
       agentText: [
         { anchor: "dependents.md#hinges", says: "*Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence." },
       ],
       accept: ["zazozon vowurol hezem blarl zalazun veruvol.", { text: "zazozon vowurol thezem blalazun.", teach: true }, "zazozon vowurol hezel blalazun."],
-      reject: ["zazozon vowurol hezem blalazun.", "zazozon vowurol hezem blozulul.", "zazozon vowurol hezem blrubaxezuyol."],
+      reject: ["zazozon vowurol hezem blalazun.", "zazozon vowurol hezem bl_7.", "zazozon vowurol hezem blrogel.", "zazozon vowurol hezem blozulul.", "zazozon vowurol hezem blrubaxezuyol."],
     },
     // ---- a hinge with nothing to complete it ----
     {
@@ -589,7 +588,7 @@ export const grammar = {
     { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, given: "zazozon vowurol … blarl zalazun veruvol.", follows: "zalazun veruvol.", fill: [{ set: "overlay.clauseHinge", root: "although", roles: ["adverb"], plural: false }] },
     { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, given: "zazozon vowurol … blarl zalazun veruvol.", notFollows: "zazozon vowurol thezem blarl zalazun veruvol.", answer: "unknown", yesFrom: "zazozon vowurol thezem blarl zalazun veruvol.", fill: [{ set: "overlay.clauseHinge", root: "although", roles: ["adverb"], plural: false }] },
     { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, refused: "zazozon vowurol hezem ….", by: "retiredDespiteHinge", fill: [{ group: "noun", as: "hosted" }, { group: "personPronoun", as: "hosted" }, { group: "joinWord", as: "hosted" }] },
-    { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, refused: "zazozon vowurol hezem ….", by: "retiredDespiteHinge", fill: [{ group: "number", as: "hosted" }], leftOut: ["hostedJob"], pending: "after `hezem` the parser takes a code (`zazozon vowurol hezem bl_7.`) or a rank (`blrogel`) with no sentence" },
+    { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, refused: "zazozon vowurol hezem ….", by: "retiredDespiteHinge", fill: [{ group: "number", as: "hosted" }], leftOut: ["hostedJob"] },
     { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, refused: "zazozon vowurol hezem ….", by: "hostedJob", fill: [{ group: "count", as: "hosted" }] },
     { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, refused: "zazozon vowurol hezem blarl ….", by: "dependentStanceOnly", fill: [{ group: "adverb" }] },
     { cite: { anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, refused: "zazozon vowurol ….", by: "missingLandmark", fill: [{ set: "overlay.clauseHinge", root: "although", roles: ["stance"], plural: false }, { set: "overlay.clauseHinge", root: "although", roles: ["adverb"], plural: false }] },

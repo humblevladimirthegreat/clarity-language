@@ -604,7 +604,7 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
     // Whoever the join leaves unnamed can be pointed back to, as from a role (pronouns.md#role-pointers).
     if (unnamed && !here.ctx.terms.has(join)) here.ctx.terms.set(join, term);
   }
-  if (term) addDetails(term, [...unitAmounts(own), ...lists]);
+  if (term) addDetails(term, [...unpickStandIn(unitAmounts(own), bound, here), ...lists]);
   // A tag after the landmark names it, a list's as one group (tag-pronouns.md#naming-with-a-tag).
   if (named && term) named.tagged = term;
   return term;
