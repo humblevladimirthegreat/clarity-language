@@ -1,5 +1,5 @@
 /**
- * The sentence after `herom blarl` (*while*) where the main clause says more than one plain act (dependents.md#time-hinges):
+ * The sentence after `herom blarl` (*while*), or `herol blarl` (*only while*), where the main clause says more than one plain act (dependents.md#time-hinges):
  * *While* "place\[s\] this event in time relative to […] the next sentence", so both are said to happen, whatever else the
  * main clause says of its own act: `zazozon vowurol hual herom blarl zalazun vozuyel.` says that Alazun sits, as
  * `zazozon vowurol herom blarl zalazun vozuyel.` does. There the hinge stays a detail of the main clause's claims, and
@@ -13,6 +13,7 @@
  * someone).
  */
 import { ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { openKey, WHILE } from "./looser.js";
 import { pool as poolClaim, secondClause } from "./translate-conditions.js";
 import { readingFrames } from "./translate-frames.js";
 import { claimTerms, isEmptyClaim, isOrList, termFrames } from "./translate-helpers.js";
@@ -41,7 +42,7 @@ function happens(reading: Reading, frames: Frames, ctx: Ctx): boolean {
 
 /** Claims the sentence after a `herom blarl` that stays a detail of the claim, or nothing where the head comment says so. */
 export function whileBeside(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx): void {
-  const hosted = reading.claim.details.find((d) => d.key === "overlay:clause_hinge:*:while" && d.values["pos"] !== ROLE.adjective)?.hosted;
+  const hosted = reading.claim.details.find((d) => openKey(d.key) === WHILE && d.values["pos"] !== ROLE.adjective)?.hosted;
   if (hosted?.kind !== "clause" || !happens(reading, frames, ctx)) return;
   const second = hosted.reading;
   const own = readingFrames(second);

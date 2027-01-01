@@ -116,6 +116,14 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 
 **Files:** `docs/grammar/intermediate/evidentiality.md`, `docs/grammar/intermediate/notional.md`, `docs/grammar/intermediate/viewpoint.md`, `docs/grammar/intermediate/compound-families.md`, `docs/grammar/intermediate/more-hinges.md`, `docs/grammar/intermediate/because-and-iff.md`, `docs/grammar/intermediate/for-a-sake.md`, `docs/grammar/intermediate/tag-pronouns.md`, `docs/grammar/intermediate/role-parts.md`, `docs/grammar/beginner/intention.md`, `docs/grammar/beginner/review.md`, `docs/grammar/beginner/compounds.md`, the rows that hold these claims, and the tests beside them
 
+## Dropped
+
+- *Endings of a plan*, *what changes* (`zuwen thagor vowurol.` and `thagom`): already fixed. The solver answers *unknown* and no claim waits (`846011a64`). C3 adds the sentence as a test.
+- *Whose stake* (`zewal gawethal.` and `blazozon`): already fixed. The solver answers *unknown* and no claim waits (`c5791f08e`). C3 adds the sentence as a test.
+- *Reach across scenes* (`zodozel gubulel vowurol. zwozel veruvol.`): already fixed. The solver answers *unknown*, `translate-groups.test.ts` holds the sentence, and no claim waits (`5e6657ca2`).
+- *`blrel` after PLAN and WANT*: stays refused. `want-and-decide.md#whose-intention` rules out a number label "right after WANT or PLAN", as `parser-follow-ups-2026-12-28` found for WANT. After MAY it is taken, as after NOTIONAL.
+- **A sake word of two sake roots** (decision 2): sent on to `sake-word-of-two-sakes.md`. The audit made it blocking, so it is the user's; no other line waits on it. Its probe line stays as it parses today.
+
 ## Definition of Done
 
 - Every idea is built, or listed under `## Dropped` with its reason, line by line for a quoted table or list

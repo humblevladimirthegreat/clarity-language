@@ -527,10 +527,12 @@ function checkWord(word: LexWord, tables: ClassifyTables, afterHook: boolean): v
   if (family.kind === "x" && family.xFamily === "lateral" && family.leftRoots.some((root) => tables.sakeRoots.has(root))) {
     throw new ConstructionError("sakeEnding", word.raw);
   }
+  if (family.kind === "x" && family.landmark && word.pos) enforceWordRow("landmarkLateralSlot", word, tables);
   if (family.kind === "x" && family.xFamily === "scope") {
     // Label reach on /w/ /th/ /x/ /y/ (label-seams.md#reach-vowels).
     if (word.pos) enforceWordRow("labelReachSlot", word, tables);
     enforceWordRow("labelReachArrow", word, tables);
+    enforceWordRow("labelReachGravity", word, tables);
     enforceWordRow("reserved.labelReachStem", word, tables);
   }
   // A role compound (roles.md#saying-someone-does-it): an overlay word skips the check. The row `roleCompoundSlot` gives

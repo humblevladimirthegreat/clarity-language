@@ -12,6 +12,7 @@
  */
 import { assertNever, invariant } from "../assert.js";
 import { linkedYou, turnPersons } from "./log.js";
+import { openKey, WHILE } from "./looser.js";
 import { isThenNot } from "./read-clauses.js";
 import { contentKind, isPerson, throughAntecedent, type ListTerm, type PersonTerm } from "./steps.js";
 import { type Translator } from "./translate.js";
@@ -421,8 +422,8 @@ export function talkRules(tr: Translator, reading: Reading, talk: Talk, out: str
  * A time hinge's content (dependents.md#time-hinges): the `while` row. `herom blarl` with its clause after it (inline)
  * or before a period, the next sentence through the reader's `grounds` link (next). The row writes the reading's claim
  * without the hinge, the content's claim (inline; the next sentence writes its own), and `while(E1, E2)`, kept apart
- * from `cause`. Undefined leaves the detail on the claim as before (a `bl-` noun, an inline clause the row does not
- * take); the other time hinges' next-sentence link has no row yet.
+ * from `cause`; *only while* (`herol`) says the same and `onlywhile(E1, E2)`. Undefined leaves the detail on the claim as
+ * before (a `bl-` noun, an inline clause the row does not take); the other time hinges' next-sentence link has no row yet.
  */
 export type During = { detail: Detail; content: Reading; inline: boolean };
 export function duringOf(tr: Translator, reading: Reading, plain: boolean): During | Why | undefined {
@@ -430,15 +431,17 @@ export function duringOf(tr: Translator, reading: Reading, plain: boolean): Duri
   const hosted = detail?.hosted;
   if (!detail || !hosted) return undefined;
   const bad = { construction: detail.construction, key: detail.key, reason: "noRow" };
-  const link = hosted.kind === "pronoun" ? reading.links.find((l) => l.kind === "grounds" && !l.frame && l.to && l.words.includes(hosted.word)) : undefined;
+  // The stand-in of `herol` before a period takes the next sentence into its own, as `darl` does, so it is claimed here.
+  const link = hosted.kind === "pronoun" ? reading.links.find((l) => ((l.kind === "grounds" && !l.frame) || l.kind === "standIn") && l.to && l.words.includes(hosted.word)) : undefined;
   const content = hosted.kind === "clause" ? hosted.reading : link?.to ? tr.byId.get(link.to) : undefined;
+  const inline = link?.kind !== "grounds";
   if (!content) return undefined;
-  const ok = plain && detail.key === "overlay:clause_hinge:*:while" && !tr.unrowed(content) && !content.stanceLists?.length;
+  const ok = plain && openKey(detail.key) === WHILE && !tr.unrowed(content) && !content.stanceLists?.length;
   const flat = (c: Claim) => !claimTerms(c).some((t) => t.kind === "list" || t.kind === "clause" || termFrames(t).length);
-  if (!ok || content.frames.some((f) => f.key !== "slot:newMember") || !flat(content.claim) || !flat(reading.claim)) return link ? bad : undefined;
-  if (hosted.kind === "clause" && !tr.visited.includes(content)) tr.visited.push(content);
+  if (!ok || content.frames.some((f) => f.key !== "slot:newMember") || !flat(content.claim) || !flat(reading.claim)) return inline ? undefined : bad;
+  if (inline && !tr.visited.includes(content)) tr.visited.push(content);
   for (const l of reading.links) if ((l.kind === "standIn" || l === link) && (l.to === content.id || (hosted.kind === "pronoun" && l.words.includes(hosted.word)))) tr.use(l);
-  return { detail, content, inline: hosted.kind === "clause" };
+  return { detail, content, inline };
 }
 
 /** The `while` row's rules, once the reading's own claim (without the hinge) is written as `E1`. */
@@ -452,6 +455,7 @@ export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx
     secondClause(tr, content, e2, ctx);
   }
   tr.rule(ctx, `while(${e1},${e2})`, []);
+  if (during.detail.key !== WHILE) tr.rule(ctx, `onlywhile(${e1},${e2})`, []);
 }
 
 /** A clause list's job by its join: rows 50 and 62. */

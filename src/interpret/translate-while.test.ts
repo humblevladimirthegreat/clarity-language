@@ -46,3 +46,26 @@ describe("translate: the sentence after *while* (dependents.md#time-hinges)", ()
     await answers(mains.map((main) => [ab(`${main} herom blarl zalazun vozuyel.`), ab("zalazun vozuyel."), "unknown"]));
   });
 });
+
+describe("translate: *only while* says *while*, and *while* does not say it (because-and-iff.md#closed-hinges)", () => {
+  const pairs = [
+    [ab("zazozon vowurol herol blarl zalazun vehohel."), ab("zazozon vowurol herom blarl zalazun vehohel.")],
+    [ab("zazozon vowurol herol blerulal."), ab("zazozon vowurol herom blerulal.")],
+    [ab("zerulal gerol blezuvel."), ab("zerulal gerom blezuvel.")],
+    [ab("zalazun dowurol gerol blerulal vayebel."), ab("zalazun dowurol gerom blerulal vayebel.")],
+    [ab("zazozon vezuyol erol vowurol."), ab("zazozon vezuyol erom vowurol.")],
+  ] as const;
+
+  it("with a clause or a noun, as the predicate, on a noun, and between two verbs", async () => {
+    await answers(pairs.flatMap(([closed, open]): [string, string, string][] => [[closed, open, "yes"], [open, closed, "unknown"], [closed, closed, "yes"]]));
+  });
+
+  it("claims the sentence after it, and says nothing of another time", async () => {
+    await answers([
+      [ab("zazozon vowurol herol blarl zalazun vehohel."), ab("zalazun vehohel."), "yes"],
+      [ab("zazozon vowurol herol blarl. zalazun vehohel."), ab("zazozon vowurol herom blarl zalazun vehohel."), "yes"],
+      [ab("zazozon vowurol hual herol blarl zalazun vozuyel."), ab("zalazun vozuyel."), "yes"],
+      [ab("zazozon vowurol herol blerulal."), ab("zazozon vowurol herom blezuvel."), "unknown"],
+    ]);
+  });
+});

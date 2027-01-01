@@ -30,7 +30,7 @@ import { type AskedTurn, type LeftOut, type Translation } from "./translate-type
 import type { Claim, Reading, Term } from "./types.js";
 import { unquote, Model, call, negOf, tooLarge, inWorlds, consequences, oneWorld } from "./solve-clingo.js";
 import { splitAtom } from "./atom-text.js";
-import { marked, sourcesOf } from "./solve-marks.js";
+import { marked, sideSources, sourcesOf } from "./solve-marks.js";
 import { namesElse } from "./translate-closed.js";
 import { apartHeld, questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
 import { askedAlone } from "./translate-conditions.js";
@@ -468,8 +468,8 @@ function whyFillers(model: Model, p: Extract<Prepared, { ok: true }>, asked: Cla
     if (link !== "cause" || args.length !== 2) continue;
     const outInner = negOf(args[1]!);
     if (!!outInner !== !!p.negated) continue;
-    const outcome = p.translation.terms.get(outInner ?? args[1]!);
-    const condition = p.translation.terms.get(args[0]!);
+    const [outcome] = sideSources(model, p.translation, held, outInner ?? args[1]!);
+    const [condition] = sideSources(model, p.translation, held, args[0]!);
     if (!outcome || !condition || outcome.reading === p.qid) continue;
     const binding = match(asked, outcome.claim, { switches: { widen: !!options.widen }, lexicon: options.lexicon, querySite, targetSite: p.translation.site(outcome.reading) });
     if (!binding) continue;

@@ -27,9 +27,9 @@ Sections named by data:
 - #left-right-and-facing: 1 grammar row cite (src/grammar/)
 - #a-side-of-a-facing-person: 1 construction home, 1 interpreter class, 37 grammar row cites (src/grammar/)
 - #the-eight-arrow-roots: 7 grammar row cites (src/grammar/)
-- #gravity: 11 grammar row cites (src/grammar/)
+- #gravity: 1 rejection, 19 grammar row cites (src/grammar/)
 - #viewpoint-vs-landmark: 15 grammar row cites (src/grammar/)
-- #landmark-facing: 2 rejections, 23 grammar row cites (src/grammar/)
+- #landmark-facing: 3 rejections, 38 grammar row cites (src/grammar/)
 - #endings-and-resume: 7 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- viewpoint.md
 -->
@@ -179,7 +179,19 @@ A diagonal takes `th`{data-form=form.wordMark.reachSeam} and a facing person in 
 Indoors, a compass heading may follow a local map (building north). When you mean a direction from a person’s body, name that person after `th`{data-form=form.wordMark.reachSeam} or use the listener (`hewuhothazozon`, `hewuhothawan`).
 
 ### Gravity (`abuho` / `oduho`) {#gravity}
-<!-- Agent summary: gravity *up* / *down* = `abuho` (skyward) / `oduho` (toward the pull), ordinary content words, usually with no `th`{data-form=form.wordMark.reachSeam} + facing person: up and down are the same for everyone. `yol vowurol habuhol.` = walk up; `yol vowurol hoduhol.` = walk down; `yabuhol.` = Up! Contrast `yol vowurol honuhothawan.` = walk ahead, which names whose facing. With `th`{data-form=form.wordMark.reachSeam} + a person, a gravity word is up / down from that person's body, *up* = the way the top of their head points (`yol vowurol habuhothazozon.` = walk up, Azozon's up). `evuhol` = the up–down axis only. -->
+<!-- Agent summary: gravity *up* / *down* = `abuho` (skyward) / `oduho` (toward the pull), ordinary content words, usually with no `th`{data-form=form.wordMark.reachSeam} + facing person: up and down are the same for everyone. `yol vowurol habuhol.` = walk up; `yol vowurol hoduhol.` = walk down; `yabuhol.` = Up! Contrast `yol vowurol honuhothawan.` = walk ahead, which names whose facing. With `th`{data-form=form.wordMark.reachSeam} + a person, a gravity word is up / down from that person's body, *up* = the way the top of their head points (`yol vowurol habuhothazozon.` = walk up, Azozon's up). No reach vowel after `th`{data-form=form.wordMark.reachSeam} on a gravity word, not even `e`{data-form=form.vowelSeries.front}: `gabuhothul` is not a word. `evuhol` = the up–down axis only. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #gravity | rows a0a822f2fa10 | prose 71ecb11ab3a7 | confirmed by agent 2027-01-01, prose unchanged
+rows: 1 (src/grammar/roles/core.ts)
+row labelReachGravity | word | open | rejects labelReachGravity
+  slot: left abuho|oduho|evuho
+  note: A reach vowel says how much of someone's scenes a label covers, and *up* in one episode names no side of anyone.
+  advice: Name whose *up* it is (`habuhothazozon`), or leave `th` and the vowel out (`habuhol`).
+  exception to: word.xFamily.scope
+  accept: yol vowurol habuhothazozon.
+  teach: yol vowurol habuhothazozon.
+  reject: zalazun gabuhothul.
+-->
 
 English *up* / *down* usually follows the pull of gravity, not anyone’s facing. Up and down are the same for everyone, whichever way they face, so there is usually no facing person to name. Write **`abuho`** (skyward) or **`oduho`** (toward the pull) as an ordinary content word, with no `th`{data-form=form.wordMark.reachSeam} after it.
 
@@ -210,6 +222,8 @@ A gravity word takes `th`{data-form=form.wordMark.reachSeam} and a person too, a
 > y-command | v-walk | h-up-th-Azozon
 >
 > "Walk up." (Azozon's up, the way Azozon's head points)
+
+After `th`{data-form=form.wordMark.reachSeam}, a gravity word never takes a [reach vowel](/label-seams#reach-vowels), not even `e`{data-form=form.vowelSeries.front}. A reach vowel says how much of someone's scenes a label covers, and *up* labels no one, so `gabuhothul` isn't a word.
 
 A gravity word can also be the whole sentence:
 
@@ -300,10 +314,10 @@ The table sets the patterns side by side. Its third row, with `e`{data-form=form
 | **complex `/ɡ/` + `/b/`** | region on a side of a landmark | `gewuhothazozon bledalol` *left of the tree, from Azozon’s view* |
 
 ### The landmark's own front {#landmark-facing}
-<!-- Agent summary: landmark's own front = arrow root + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} (in place of a facing person) + ending, landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `zodozel vehohel hazuhothel blohahal.` = the dog sits behind the house (the house's own back); `zazozon vowurol honuhothel blohel.` = Azozon walks in front of the door. Same house three ways: `zodozel vehohel hewuhothel blohahal.` = on the house's left; `zodozel vehohel hewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel hewuhol blohahal.` = west of the house. `e`{data-form=form.vowelSeries.front} = label reach `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts. Arrow roots take no other reach vowel. Landmark's front = where its design or current use faces. A DIR + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} word always takes a `/b/` landmark. -->
+<!-- Agent summary: landmark's own front = arrow root + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} (in place of a facing person) + ending, landmark in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `zodozel vehohel hazuhothel blohahal.` = the dog sits behind the house (the house's own back); `zazozon vowurol honuhothel blohel.` = Azozon walks in front of the door. Same house three ways: `zodozel vehohel hewuhothel blohahal.` = on the house's left; `zodozel vehohel hewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel hewuhol blohahal.` = west of the house. `e`{data-form=form.vowelSeries.front} = label reach `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} on a direction: the direction relative to that landmark, the one `/b/` landmark being the one whose facing counts. Arrow roots take no other reach vowel. Landmark's front = where its design or current use faces. A DIR + `th`{data-form=form.wordMark.reachSeam} + `e`{data-form=form.vowelSeries.front} word always takes a `/b/` landmark. Goes only on `/ɡ/` and `/h/`, whose words take a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after them (`zewuhothel` is not a word); a thing at that side = its noun + the `/ɡ/` word (`zodozel gewuhothel blohahal vehohel.` = a dog on the house's left sits). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #landmark-facing | rows dfbc08cdd3d4 | prose 88ac81398511 | confirmed by agent 2026-12-30, prose changed
-rows: 2 (src/grammar/roles/core.ts)
+stamp: #landmark-facing | rows 8d8767726008 | prose a8cfacc69a18 | confirmed by agent 2027-01-01, prose changed
+rows: 4 (src/grammar/roles/core.ts)
 row labelReachArrow | word | allowed | rejects labelReachArrow
   slot: left onuho|unuho|aho|ozuho|azuho|uzuho|ewuho|anuho
   also cites: compound-families.md#which-family-is-this
@@ -311,6 +325,16 @@ row labelReachArrow | word | allowed | rejects labelReachArrow
   accept: zodozel vehohel hewuhothel blohahal.
   teach: zodozel vehohel hewuhothel blohahal.
   reject: zodozel vehohel hewuhothul blohahal.
+row landmarkLateralSlot | word | allowed | rejects landmarkLateralSlot
+  slot: g|h
+  accept: zodozel gewuhothel blohahal vehohel.
+  teach: zodozel gewuhothel blohahal vehohel.
+  reject: zewuhothel vehohel.
+row reserved.landmarkLateralSlot | word | open | rejects landmarkLateralSlot
+  slot: z|d|b|v|w|th|x|y
+  note: No `bl-` word can follow these words, so nothing says whose facing counts.
+  advice: Describe a noun with the `/ɡ/` word (`zodozel gewuhothel blohahal`).
+  reject: zewuhothel vehohel.
 row landmarkLateralBound | partner | allowed | rejects landmarkLateralBound
   slot: landmark
   partner: after * [required, adjacent]
@@ -357,7 +381,7 @@ What follows `th`{data-form=form.wordMark.reachSeam} says whose left you mean. H
 
 The `e`{data-form=form.vowelSeries.front} is a [reach vowel](/label-seams#reach-vowels). On a label such as *angry*, the vowel after mid-word `th`{data-form=form.wordMark.reachSeam} says how much of a person's scenes the label covers, and `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} is the reach of one pair: true in one relationship. On a direction it's the same `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}: the direction is relative to that one landmark, and the one `/b/` landmark is the one whose facing counts. Arrow roots take no other reach vowel.
 
-A word built this way (an arrow root, `th`{data-form=form.wordMark.reachSeam}, then `e`{data-form=form.vowelSeries.front}) always takes a `/b/` landmark, because the landmark is where the facing comes from.
+A word built this way (an arrow root, `th`{data-form=form.wordMark.reachSeam}, then `e`{data-form=form.vowelSeries.front}) always takes a `/b/` landmark, because the landmark is where the facing comes from. So it goes only on `/ɡ/` and `/h/`, whose words take a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after them: `zewuhothel` and `dewuhothel` aren't words. Name the thing with a noun, and say where it is with `/ɡ/`, as in `zodozel gewuhothel blohahal vehohel.` *A dog on the house's left is sitting.*
 
 <!-- cheat-sheet: roles -->
 | Ageben | English |

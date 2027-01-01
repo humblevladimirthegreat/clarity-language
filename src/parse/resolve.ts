@@ -677,7 +677,8 @@ function recallTag(ctx: Ctx, word: TagWord): void {
     const parts = found as { role: RolePart; word: LexWord }[];
     bind.antecedent = parts[0]!.word;
     if (pair) bind.antecedents = parts.map((part) => part.word);
-    else bind.part = parts[0]!.role;
+    // A pair in two roles (*A told O*) has a part in each, and no one part of the two.
+    if (parts.every((part) => part.role === parts[0]!.role)) bind.part = parts[0]!.role;
     // A share is the part in that event, its own referent (pronouns.md#share).
     ctx.referents.set(word, `m:${word.at ?? -1}`);
     return;

@@ -13,7 +13,7 @@ import { ConstructionError } from "./enforce.js";
 import { isMemberJob, memberOfText, membersOfText, memberText } from "../forms/set-jobs.js";
 import { onEnding } from "../forms/word-endings.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { enforceAfterRow, enforceHosted, hostedJobsOf, enforceAt, enforceMainClause, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readScopeRow, readSidesRow, readWordRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, UNIT_POSITIONS, wordRuleAllows } from "./enforce-rows.js";
+import { enforceAfterRow, enforceHosted, hostedJobsOf, enforceAt, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readScopeRow, readSidesRow, readWordRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, UNIT_POSITIONS, wordRuleAllows } from "./enforce-rows.js";
 import { slotMatches } from "./slot-match.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import { parse } from "./index.js";
@@ -201,7 +201,7 @@ describe("enforce-rows: the dispatcher", () => {
     const stance = { raw: ab("thomam"), pos: ROLE.stance, family: { kind: "content", roots: ["oma"] } } as never;
     assert.equal(raised(() => enforceScope("clause", [holder(ab("theyomazozon")), holder(ab("thebamalazun"))], tables)), "holderTwice");
     assert.equal(raised(() => enforceScope("clause", [holder(ab("theyomazozon")), stance], tables)), undefined);
-    assert.equal(raised(() => enforceScope("mainClause", [holder(ab("theyomazozon")), holder(ab("thebamalazun"))], tables)), undefined);
+    assert.equal(raised(() => enforceScope("sentence", [holder(ab("theyomazozon")), holder(ab("thebamalazun"))], tables)), undefined);
   });
 
   it("reads a hook's job only when the site gives one", () => {
@@ -725,14 +725,14 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
     });
   });
 
-  describe("handDepthChannel, over the main clause", () => {
+  describe("handDepthChannel, over the clause", () => {
     const partnerRow = (id: string, set: "parser.MEMORY_CHANNELS" | "parser.LIVE_CHANNELS"): ConstructionRow =>
       ({
         id,
         shape: "partner",
         rejection: "handDepthChannel",
         slots: [{ roles: ["stance"], set }],
-        partner: { side: "both", need: "forbidden", adjacent: false, scope: "mainClause", slot: { roles: ["stance"], body: { markers: ["ro"] } } },
+        partner: { side: "both", need: "forbidden", adjacent: false, scope: "clause", slot: { roles: ["stance"], body: { markers: ["ro"] } } },
         status: "closed",
         note: "a test row",
         accept: [],
@@ -740,12 +740,11 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
       }) as ConstructionRow;
     const memory = partnerRow("handDepthChannel", "parser.MEMORY_CHANNELS");
     const live = partnerRow("handDepthChannel.live", "parser.LIVE_CHANNELS");
-    const units = (raws: string[]): Unit[] => raws.map((raw) => ({ kind: ROLE.adverb, unit: { word: word(raw) } }) as unknown as Unit);
     const byRows = (raws: string[]) => {
-      const words = units(raws).map((unit) => (unit.kind === ROLE.adverb ? unit.unit.word : undefined)!);
+      const words = raws.map((raw) => word(raw));
       return detail(() => {
-        readScopeRow(memory, "mainClause", words, tables);
-        readScopeRow(live, "mainClause", words, tables);
+        readScopeRow(memory, "clause", words, tables);
+        readScopeRow(live, "clause", words, tables);
       });
     };
     /** Each case with the rejection and detail the hand-written check gave (channel first, then the hand count), before the rows replaced it. */
@@ -762,17 +761,11 @@ describe("enforce-rows: the rows as R6 and R7 restate them", () => {
       [[ab("thevum"), ab("thradol")], undefined],
     ];
 
-    it("raises as the hand-written check did, with its detail, by the rows and through the main clause's entry point", () => {
+    it("raises as the hand-written check did, with its detail, by the rows and over the clause", () => {
       assert.deepEqual(
-        cases.map(([raws]) => [raws, byRows(raws), detail(() => enforceMainClause(units(raws), tables))]),
+        cases.map(([raws]) => [raws, byRows(raws), detail(() => enforceScope("clause", raws.map((raw) => word(raw)), tables))]),
         cases.map(([raws, expected]) => [raws, expected, expected]),
       );
-    });
-
-    it("runs over the main clause only where its partner reads it", () => {
-      const words = units([ab("thevum"), ab("throdol")]).map((unit) => (unit.kind === ROLE.adverb ? unit.unit.word : undefined)!);
-      assert.equal(raised(() => readScopeRow(memory, "clause", words, tables)), undefined);
-      assert.equal(raised(() => readScopeRow({ ...memory, partner: { ...memory.partner!, scope: "clause" } }, "clause", words, tables)), "handDepthChannel");
     });
   });
 });
@@ -921,7 +914,7 @@ describe("enforce-rows: the jobs of a word's /b/ (hosted)", () => {
 
   it("reads each word's jobs off its own row, then its family's", () => {
     const jobs: Record<string, string[]> = {
-      [ab("thebam")]: ["source", "offset", "date"], [ab("thebamazozon")]: ["source", "offset", "date"], [ab("thomamazozon")]: [], [ab("thomam")]: ["date"], [ab("thagom")]: ["laterOffset", "date"],
+      [ab("thebam")]: ["source", "offset", "date"], [ab("thebamazozon")]: ["source", "offset", "date"], [ab("thomamazozon")]: [], [ab("thomam")]: ["anyDate"], [ab("thagom")]: ["laterOffset", "date"],
       [ab("thogem")]: [], [ab("hwuvam")]: ["sayer"], [ab("thudathum")]: ["stake"], [ab("heham")]: ["price"], [ab("thenam")]: ["snapshot", "offset", "date"], [ab("henam")]: ["snapshot", "date"],
       [ab("theguyom")]: [], "th+70": [], [ab("hahelam")]: ["landmark"],
     };

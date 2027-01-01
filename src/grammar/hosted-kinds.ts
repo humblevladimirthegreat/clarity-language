@@ -9,6 +9,8 @@ export const HOSTED_KINDS = {
   // The time units of an offset (measures-and-percent.md#stock-units): second, minute, hour, day, week, month, year.
   offset: { slot: { family: ["number"], body: { markers: ["ra", "ru"] } }, amountOn: { roles: ["extraNoun"], endings: ["abstract"], roots: ["azero", "umuro", "ugoru", "azuro", "ogoro", "amalo", "ovuva"] }, english: "an offset from now" },
   date: { slot: { family: ["number"], body: { markers: ["roe"] } }, english: "a date" },
+  // `blrel`, *at some date or time* (dated-channel.md#counting-from-now): a date after MAY or NOTIONAL, a label anywhere else.
+  openDate: { slot: { family: ["number"], body: { markers: ["re"], digits: { min: 0, max: 0 } } }, english: "a label with no digits", thing: true },
   label: { slot: { family: ["number"], body: { markers: ["re"] } }, english: "a number label", thing: true },
   number: { slot: { family: ["number"] }, english: "a number", thing: true },
   count: { slot: { family: ["number"], body: { markers: ["ra", "ru"] } }, amountOn: { roles: ["extraNoun"] }, english: "a counted noun", thing: true },
@@ -22,6 +24,7 @@ export const JOB_KINDS = {
   offset: { kinds: ["offset"], english: "an offset from now" },
   laterOffset: { kinds: ["offset"], english: "a later offset from now" },
   date: { kinds: ["date"], english: "a date" },
+  anyDate: { kinds: ["date", "openDate"], english: "a date" },
   stake: { kinds: ["thing"], english: "whose stake it is" },
   sayer: { kinds: ["thing"], english: "who says it" },
   causer: { kinds: ["thing"], english: "what causes it" },

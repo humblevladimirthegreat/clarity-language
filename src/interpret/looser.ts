@@ -6,6 +6,7 @@
 import { columnHookText, HOOK_MEMBER_SETS, hookParts, type HookMembers, type HookParts } from "../forms/hook-members.js";
 import { membersOfText } from "../forms/set-jobs.js";
 import { ENDING, VOWEL } from "../grammar/jobs.generated.js";
+import { hingeSense } from "../parse/scope.js";
 import type { LexWord } from "../parse/types.js";
 import type { Detail } from "./types.js";
 
@@ -32,6 +33,26 @@ export const hookFits = (asked: string | undefined, said: string | undefined): b
 
 /** The details one hook word makes: a free hook with its landmark, and the hook of a range (ranges.md#ranges: `oem` "only blurs where the end falls"). */
 const HOOK_DETAILS: ReadonlySet<string> = new Set(["hookJob:extraNoun", "hookJob:span"]);
+
+/** What the key of every time hinge starts with, before its gloss (`overlay:clause_hinge:*:while`). */
+const TIME_HINGE = "overlay:clause_hinge:*:";
+
+/** The key of *while* (`herom`, `gerom`). */
+export const WHILE = `${TIME_HINGE}while`;
+
+/** A detail's key with a closed time hinge read as the plain one it narrows: that of *only while* (`herol`) is that of *while* (`herom`). */
+export const openKey = (key: string): string => (key.startsWith(TIME_HINGE) ? `${TIME_HINGE}${hingeSense(key.slice(TIME_HINGE.length))}` : key);
+
+/**
+ * Whether a detail is *while* and the other is *only while*, which says it and more: "A closed hinge keeps its own
+ * reading and adds *and B is the only one*" (because-and-iff.md#closed-hinges: `herol`, `gerol`), and so does the
+ * same-role word (same-role-words.md#same-role-while: `erol`). What each is during is the matcher's.
+ */
+export function opensHinge(query: Detail, target: Detail): boolean {
+  if (target.key !== query.key) return openKey(target.key) === query.key;
+  const during = [query, target].every((d) => d.key === "lexReading:sameRole" && d.values["gloss"] === "while");
+  return during && query.values["ending"] === ENDING.abstract && target.values["ending"] === ENDING.concrete;
+}
 
 /** Whether a hook's detail is the looser version of another's. With a time stand-in the hooks have readings of their own (`am blarl` *in the thick of it*, hooked-joins.md#hooked-joins-time). */
 export function looserDetail(query: Detail, target: Detail): boolean {

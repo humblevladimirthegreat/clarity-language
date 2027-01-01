@@ -76,8 +76,8 @@ function participant(term: Term): { event: Reading; filler: Term | undefined } |
   return filler === term ? undefined : { event: term.event, filler };
 }
 
-/** A part of an event as a term of its own: a share (`dwuzem`), or what fills the part, unnamed (`zwuzur`, `dwuher`). */
-export type EventPart = { share: boolean; event: Reading; part: string; reach?: VowelJob };
+/** A part of an event as a term of its own: a share (`dwuzem`), or what fills the part, unnamed (`zwuzur`, `dwuher`). `tag`: whose share it is, where others filled the part too. */
+export type EventPart = { share: boolean; event: Reading; part: string; reach?: VowelJob; tag?: VowelJob };
 
 /**
  * The part of its event a pointer names (pronouns.md#share, #whoever-it-was, role-parts.md#content-of-the-event):
@@ -88,12 +88,12 @@ export type EventPart = { share: boolean; event: Reading; part: string; reach?: 
  */
 export function eventPart(term: Term): EventPart | undefined {
   if (term.kind !== "pronoun") return undefined;
-  const { part, reach, ending } = term.values ?? {};
+  const { part, reach, ending, tag } = term.values ?? {};
   const unsaid = participant(term);
   const event = term.share ? term.share.event : (namesPart(term) || (unsaid && !unsaid.filler)) && ending === ENDING.resume ? term.event : undefined;
   if (!event || !part) return undefined;
   const person = part === ROLE.subject || part === ROLE.object || part === ROLE.extraNoun;
-  return { share: !!term.share, event, part, ...(isMemberJob("form.vowelSeries", reach) && reach !== VOWEL.close && (term.share || !person) ? { reach } : {}) };
+  return { share: !!term.share, event, part, ...(isMemberJob("form.vowelSeries", reach) && reach !== VOWEL.close && (term.share || !person) ? { reach } : {}), ...(term.share?.alone && isMemberJob("form.vowelSeries", tag) ? { tag } : {}) };
 }
 
 /**

@@ -8,7 +8,7 @@ import { allReadings, readTogether } from "./read.js";
 import { Model, negOf, tooLarge, inWorlds, consequences, call } from "./solve-clingo.js";
 import { splitAtom } from "./atom-text.js";
 import { markerHolder } from "./marker-holders.js";
-import { marked, sourcesOf, statedBy } from "./solve-marks.js";
+import { marked, sideSources, sourcesOf, statedBy } from "./solve-marks.js";
 import { sameSaid } from "./translate-answers.js";
 import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain, clashPremises } from "./solve.js";
 import { askedOfSuch, isSuch, keepOne, ownNoun, ownNounsIn } from "./solve-own-nouns.js";
@@ -597,18 +597,17 @@ const isPair = (term: string): boolean => {
  */
 function pairHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined): Hits {
   const { name, args: [q1, q2] } = splitAtom(asked);
-  const fit = (q: string | undefined, t: string | undefined): SolveSwitch[] | undefined => {
+  const fit = (held: string, q: string | undefined, t: string | undefined): SolveSwitch[] | undefined => {
     const from = q === undefined ? undefined : (p.translation.asked.get(q) ?? p.translation.terms.get(q));
-    const to = t === undefined ? undefined : p.translation.terms.get(t);
-    return from && to && fitsQuestion(from.claim, to.claim, p.ctx.options, { querySite: p.translation.site(from.reading), targetSite: p.translation.site(to.reading), groups: true });
+    return from && t !== undefined ? firstFit(p, from, sideSources(model, p.translation, held, t)) : undefined;
   };
   const step: Hits = { yes: [], by: [], no: [], switches: [] };
   for (const held of model.holds) {
     const atom = wrap ? unwrapText(wrap, held) : held;
     if (!atom?.startsWith(`${name}(`)) continue;
     const [e1, e2] = splitAtom(atom).args;
-    const a = fit(q1, e1);
-    const b = fit(q2, e2);
+    const a = fit(held, q1, e1);
+    const b = fit(held, q2, e2);
     if (!a || !b) continue;
     step.yes.push(held);
     step.switches.push(...a, ...b);
@@ -618,8 +617,8 @@ function pairHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined)
 
 /**
  * A term of the goal that stands for no claim of its own (a term a row writes around a claim, a rank, a mark): held by
- * an atom of the same shape, each argument the same text or a claim that says the same, both ways; ruled out by that
- * atom's denial.
+ * an atom of the same shape, each argument the same text or a claim that says the same, both ways, as the sentence with
+ * the atom says it ({@link Sides}); ruled out by that atom's denial.
  */
 function shapeHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined): Hits {
   const out: Hits = { yes: [], by: [], no: [], switches: [] };
@@ -627,7 +626,7 @@ function shapeHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined
     const atom = wrap ? unwrapText(wrap, held) : held;
     if (atom === undefined) continue;
     const inner = negOf(atom);
-    const same = sameTerm(p, asked, asAsked(asked, inner ?? atom));
+    const same = sameTerm(p, asked, asAsked(asked, inner ?? atom), inner === undefined ? sidesOf(model, p, held) : undefined);
     if (!same) continue;
     (inner === undefined ? out.yes : out.no).push(held);
     out.switches.push(...same);
@@ -650,6 +649,30 @@ function asAsked(asked: string, said: string): string {
   return same ? `sake(${[...s.slice(0, 4), q[4]].join(",")})` : said;
 }
 
+/**
+ * What the sentences that state a held atom say of the claims inside it ({@link sideSources}). `event`: the atom is the
+ * link of a result hinge (row 79), which is of the two events themselves, so what else the sentence says of one of them
+ * is no part of the link: "the first event led to the second, and the degree word, when you add it, says only that it
+ * did so by being *so much*" (more-hinges.md#result-hinge). So a walk said to be hasty is a walk that led to the run.
+ */
+type Sides = { of: (term: string) => readonly TermSource[]; readonly event: boolean };
+
+const sidesOf = (model: Model, p: Ready, held: string): Sides => ({
+  of: (term) => sideSources(model, p.translation, held, term),
+  get event() {
+    return p.translation.results.size > 0 && [...statedBy(model, p.translation, held)].some((id) => p.translation.results.has(id));
+  },
+});
+
+/** The switches of the first of some claims that says at least what is asked, or undefined where none does. */
+function firstFit(p: Ready, asked: TermSource, said: readonly TermSource[]): SolveSwitch[] | undefined {
+  for (const one of said) {
+    const fit = fitsQuestion(asked.claim, one.claim, p.ctx.options, { querySite: p.translation.site(asked.reading), targetSite: p.translation.site(one.reading), groups: true });
+    if (fit) return fit;
+  }
+  return undefined;
+}
+
 /** Whether two claims say the same: each fits the other. */
 function sameClaim(p: Ready, x: TermSource, y: TermSource): SolveSwitch[] | undefined {
   const sites = { querySite: p.translation.site(x.reading), targetSite: p.translation.site(y.reading), groups: true };
@@ -658,9 +681,17 @@ function sameClaim(p: Ready, x: TermSource, y: TermSource): SolveSwitch[] | unde
   return there && back ? [...there, ...back] : undefined;
 }
 
-/** Whether two terms say the same: one text, two claims that fit each other, two groups that do, or one shape over arguments that do. */
-function sameTerm(p: Ready, a: string, b: string): SolveSwitch[] | undefined {
-  if (a === b) return [];
+/**
+ * Whether two terms say the same: one text, two claims that fit each other, two groups that do, or one shape over
+ * arguments that do. With `sides`, a claim inside the held term `b` is the one its own sentence says: one text may leave
+ * out a degree word the question has.
+ */
+function sameTerm(p: Ready, a: string, b: string, sides?: Sides): SolveSwitch[] | undefined {
+  if (a === b && !sides) return [];
+  const own = p.translation.asked.get(a);
+  const said = own && sides?.of(b);
+  if (said?.length && (a === b || sides!.event)) return firstFit(p, own!, said);
+  if (a === b && p.translation.terms.has(a)) return [];
   const x = p.translation.terms.get(a);
   const y = p.translation.terms.get(b);
   if (x && y) return sameClaim(p, x, y);
@@ -668,10 +699,11 @@ function sameTerm(p: Ready, a: string, b: string): SolveSwitch[] | undefined {
   if (isGroup(a) && isGroup(b)) return sameGroup(p, a, b);
   const s = splitAtom(a);
   const t = splitAtom(b);
+  if (a === b && !s.args.length) return [];
   if (!s.args.length || s.name !== t.name || s.args.length !== t.args.length) return undefined;
   const out: SolveSwitch[] = [];
   for (const [i, arg] of s.args.entries()) {
-    const same = sameTerm(p, arg, t.args[i]!);
+    const same = sameTerm(p, arg, t.args[i]!, sides);
     if (!same) return undefined;
     out.push(...same);
   }

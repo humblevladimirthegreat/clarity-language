@@ -26,7 +26,7 @@ import { pronounRoot } from "../parse/pronoun-parts.js";
 import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberFits, numberRange, phraseHookOf, sameLiteral, sameNumberKind, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, firstPlace, isExistenceVerb, throughAntecedent, pickedMember, universalInstance, unnamedMember, type ListTerm, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
-import { hookFits, looserDetail } from "./looser.js";
+import { hookFits, looserDetail, opensHinge } from "./looser.js";
 import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
 import { endsAsRoot, sameSense, sensedRoot, senseOf } from "./sense.js";
@@ -279,7 +279,7 @@ const hedgesAsked = (query: readonly Detail[], target: readonly Detail[]): boole
 function detailMatch(query: Detail, target: Detail, state: State, at: string): boolean {
   if (query.hosted?.kind === "blank" && detailNumber(query)) return numberBlank(query, target, state, at);
   if (switchOn(state, "infer") && tryIn(state, () => meetsRange(query, target, state, at))) return true;
-  if (query.key !== target.key || !sameDetailWords(query, target)) return false;
+  if ((query.key !== target.key || !sameDetailWords(query, target)) && !opensHinge(query, target)) return false;
   // A plain adjective never fits a graded one: *about as big as a house* does not say *big*.
   if (graded(target) && !graded(query)) return false;
   // Nor does a rank among some fit the rank alone (*first in the morning*), or a count's range an end of it (*three to five cats*).
@@ -646,6 +646,13 @@ function sameEvent(query: Reading, target: Reading, state: State, at: string): b
   return fits;
 }
 
+/** Whether one predicate is a hinge and the other its closed form (`zerulal gerol blezuvel`): there the ending says whether B is the only one, and picks no sense of the root. */
+const opensOwnHinge = (query: Term, target: Term): boolean => {
+  const own = (t: Term): Detail | undefined => (t.kind === "thing" ? t.details.find((d) => d.words.includes(t.head)) : undefined);
+  const [q, t] = [own(query), own(target)];
+  return !!q && !!t && opensHinge(q, t);
+};
+
 /** Whether a term is the kind itself (`zuan` + kind, universals-domains.md#kind-reference). */
 const kindItself = (t: Term): boolean => t.kind === "thing" && t.values?.["reading"] === "kind";
 
@@ -671,7 +678,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       return (
         target.kind === "thing" &&
         target.root === query.root &&
-        sameSense(query.head, target.head) &&
+        (sameSense(query.head, target.head) || opensOwnHinge(query, target)) &&
         target.named === query.named &&
         isNameInstance(target) === isNameInstance(query) &&
         kindItself(target) === kindItself(query) &&
@@ -692,7 +699,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       // participant, whose part it is, nor the event.
       if (target.kind === "pronoun") {
         const [q, t] = [eventPart(query), eventPart(target)];
-        if (q && t) return q.share === t.share && q.part === t.part && q.reach === t.reach && sameEvent(q.event, t.event, state, `${at}/${q.share ? "share" : "part"}`);
+        if (q && t) return q.share === t.share && q.part === t.part && q.reach === t.reach && q.tag === t.tag && sameEvent(q.event, t.event, state, `${at}/${q.share ? "share" : "part"}`);
       }
       // The generic pronoun fits the generic pronoun (pronouns.md#generic-pronoun); another unbound pronoun has no
       // antecedent to match through.

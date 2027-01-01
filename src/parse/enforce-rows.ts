@@ -80,7 +80,7 @@ export const UNIT_POSITIONS: readonly Position[] = ["afterVerb", "afterFreeWord"
 /**
  * The partner scopes the parser has a site for (`enforceScope`); a row whose partner names another scope is not run yet.
  */
-export const SITED_SCOPES: readonly Scope[] = ["clause", "mainClause"];
+export const SITED_SCOPES: readonly Scope[] = ["clause"];
 /**
  * The scopes the parser counts (`enforceCount`): a row whose `count` names another scope is not run yet. A site hands
  * over the scope's units: an island's own, a unit list's, a list part's items, a sentence's or a clause's. Only the
@@ -644,14 +644,6 @@ function runScope(entry: PlacedRow, words: readonly LexWord[], tables: ClassifyT
     const others = words.filter((other) => other !== word && slotMatches(row.partner!.slot, other, undefined, undefined, tables));
     if (others.length) throw new ConstructionError(row.rejection, [word, ...others].map((w) => w.raw).join(" "));
   }
-}
-
-/**
- * The site of the `mainClause` scope: the rows whose partner reads it, over the body's top-level `/h/` unit words
- * (`body.clause.units`), so a clause-join member and a dependent sentence are not read. Called once per body.
- */
-export function enforceMainClause(units: readonly Unit[], tables: ClassifyTables): void {
-  enforceScope("mainClause", units.flatMap((unit) => (unit.kind === ROLE.adverb ? [unit.unit.word] : [])), tables);
 }
 
 /** The phrase role a unit fills: an `np` its level, `verb` a verb phrase, `adjective` a predicate or a `/ɡ/` join; binders (`/h/`, `/th/`) and hooks fill none. */
