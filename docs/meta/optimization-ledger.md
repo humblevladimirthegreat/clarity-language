@@ -15607,3 +15607,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another owner that reverted a solver or parser change because a neighbouring form's answer changed
 - **Runs:**
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
+
+### OPT-331 Name the two literal lints when a test file is edited
+
+- **Tier:** unattended
+- **Applied:** 2027-01-01, `783541c40`, `tips-from_rulings-replies-and-stand-ins.md` #4 (sketch 4)
+- **Cause:** in `rulings-replies-and-stand-ins` P2a a full `verify` (call 78, 477 s) failed only on `lint form literals` and `lint ageben marks`, both from one pattern in `src/parse/parse.test.ts`, and ran again after the fix (call 84, 118 s); with the failure of OPT-332's cause, about 9 critical-path minutes and 170k weighted tokens avoidable (high confidence on the cause, medium on the fix)
+- **Change:** `scripts/hooks/edit-advice.mjs` (a new warning `test-lints` at an edit of a `*.test.ts` file under `src/`), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 5 critical-path minutes per run whose full `verify` would fail on one of the two lints
+- **Watch:** phase owners that edit a test file under `src/`: whether they run the two lints before the next `verify`, and whether a `verify` still fails on either
+- **Harm:** the two lints run again after each edit of a test that holds no Ageben
+- **Probe:** `phase-owner: edit src/**/*.test.ts` or `phase-owner: bash /lint:(?:form-literals|ageben-marks)/`
+- **Status:** trial
+- **Runs:**
