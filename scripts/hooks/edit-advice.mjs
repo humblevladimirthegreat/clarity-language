@@ -196,14 +196,16 @@ export const WARNINGS = [
       "grammar-row-edit: before the next verify, scoped or full, when you meant the row change, run `UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts` " +
       "(read the golden's diff) and `npm run grammar-rows -- --render --write` (in a unit worktree leave this one to the merge). When it prints a " +
       "`confirm (N):` line, read those sections, then run that line. After each row edit, an edit of a row's note or a fix after a failed verify included, start " +
-      "the next verify as `npm run -s grammar-rows -- --check --render --prose > tmp/scratch/grammar-rows.log && npm run -s page-readers && npm run -s verify -- --changed`, or with " +
+      "the next verify as `npm run -s grammar-rows -- --check --render --prose > tmp/scratch/grammar-rows.log && npm run -s page-readers && npm run -s grammar-exceptions -- --check && npm run -s verify -- --changed`, or with " +
       "the full `npm run -s verify` in its place when the last cluster takes no scoped one. In a unit worktree, where stale blocks and " +
       "claims no reader has compared are expected, pass `npm run -s grammar-rows -- --check --prose --uncompared-ok > tmp/scratch/grammar-rows.log` before each " +
-      "scoped check instead, in a call of its own. The first two take seconds and fail on a cite with no teaching witness, a " +
-      "stale stamp, a sentence with no verdict or a stale read-by block, so read the log when the verify does not start; never pipe them, which hides the exit code. " +
+      "scoped check instead, in a call of its own. The first three take seconds and fail on a cite with no teaching witness, a " +
+      "stale stamp, a sentence with no verdict, a stale read-by block or a stale exceptions page, so read the log when the verify does not start; never pipe them, which hides the exit code. " +
       "Find the log's reasons with `grep -nE -A5 '[1-9][0-9]* finding|no verdict on a judged' tmp/scratch/grammar-rows.log`. A sentence with no verdict that only " +
       "gives a reason or an example takes a `prose.noise` entry, not a row's cite: on a claimed page a rule sentence that a row cites needs a claim too. " +
       "When that log lists claims or word groups to compare, start their reader and stamp them before any verify: a scoped check fails on them too, after all its tests. " +
+      "An edit that adds or removes an `exceptionTo`, an `exceptions`, an `except` or an `unlessEnding` makes `docs/meta/grammar-exceptions.md` stale: " +
+      "`npm run -s grammar-exceptions -- --write` and a commit fix it. " +
       "A claim added or changed makes read-by blocks stale too: `npm run -s page-readers -- --write` and a commit fix them (in a unit worktree leave that to the merge). " +
       "When the edit only adds cites or verdicts, refresh the generated views in one Bash call joined with `&&`, not one a turn: the golden update, " +
       "`npm run -s grammar-rows -- --render --write` and that `--write` (in a unit worktree the golden alone), " +

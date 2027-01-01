@@ -93,11 +93,12 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(warning.text, /`UPDATE_GOLDEN=1 npm test -- src\/grammar\/expand-rows\.test\.ts`/);
     assert.match(warning.text, /`npm run grammar-rows -- --render --write`/);
     assert.match(warning.text, /`confirm \(N\):` line/);
-    assert.match(warning.text, /`npm run -s grammar-rows -- --check --render --prose > tmp\/scratch\/grammar-rows\.log && npm run -s page-readers && npm run -s verify -- --changed`/);
+    assert.match(warning.text, /`npm run -s grammar-rows -- --check --render --prose > tmp\/scratch\/grammar-rows\.log && npm run -s page-readers && npm run -s grammar-exceptions -- --check && npm run -s verify -- --changed`/);
     assert.match(warning.text, /`grep -nE -A5 '\[1-9\]\[0-9\]\* finding\|no verdict on a judged' tmp\/scratch\/grammar-rows\.log`/);
     assert.match(warning.text, /only gives a reason or an example takes a `prose\.noise` entry, not a row's cite/);
     assert.match(warning.text, /lists claims or word groups to compare, start their reader and stamp them before any verify: a scoped check fails on them too/);
     assert.match(warning.text, /A claim added or changed makes read-by blocks stale too: `npm run -s page-readers -- --write` and a commit fix them \(in a unit worktree leave that to the merge\)/);
+    assert.match(warning.text, /adds or removes an `exceptionTo`, .* or an `unlessEnding` makes `docs\/meta\/grammar-exceptions\.md` stale: `npm run -s grammar-exceptions -- --write`/);
     assert.match(warning.text, /an edit of a row's note or a fix after a failed verify included, start the next verify as/);
     assert.match(warning.text, /or with the full `npm run -s verify` in its place when the last cluster takes no scoped one/);
     assert.match(warning.text, /In a unit worktree, .* pass `npm run -s grammar-rows -- --check --prose --uncompared-ok > tmp\/scratch\/grammar-rows\.log` before each scoped check instead, in a call of its own/);
