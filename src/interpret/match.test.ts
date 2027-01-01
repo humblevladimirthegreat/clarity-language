@@ -128,21 +128,21 @@ describe("match", () => {
       return match(q!, t!) !== undefined;
     };
     // predication.md#existence: at a place the query's existence verb asks nothing, and any other verb does.
-    assert.ok(fits("zazozon vuzuvem al blohahal.", "zazozon al blohahal."));
-    assert.ok(!fits("zazozon vehohel al blohahal.", "zazozon al blohahal."));
+    assert.ok(fits(ab("zazozon vuzuvem al blohahal."), ab("zazozon al blohahal.")));
+    assert.ok(!fits(ab("zazozon vehohel al blohahal."), ab("zazozon al blohahal.")));
     // resume-sense.md#resuming-in-a-different-role: `vazozor` is the action of the sentence it resumes.
-    assert.ok(fits("zalazun vehohel.", "zazozon vehohel. zalazun vazozor."));
-    assert.ok(fits("zazozon vehohel. zalazun vazozor.", "zalazun vehohel."));
-    assert.ok(!fits("zalazun vowurol.", "zazozon vehohel. zalazun vazozor."));
+    assert.ok(fits(ab("zalazun vehohel."), ab("zazozon vehohel. zalazun vazozor.")));
+    assert.ok(fits(ab("zazozon vehohel. zalazun vazozor."), ab("zalazun vehohel.")));
+    assert.ok(!fits(ab("zalazun vowurol."), ab("zazozon vehohel. zalazun vazozor.")));
     // number-roles.md#number-as-verb-by-marker: a number fits by its value, in either spelling.
-    assert.ok(fits("zazozon dodozel v+3.", "zazozon dodozel vragel."));
-    assert.ok(!fits("zazozon dodozel v+3.", "zazozon dodozel v+5."));
-    assert.ok(!fits("zazozon dodozel v+3.", "zazozon dodozel vehohel."));
+    assert.ok(fits(ab("zazozon dodozel v+3."), ab("zazozon dodozel vragel.")));
+    assert.ok(!fits(ab("zazozon dodozel v+3."), ab("zazozon dodozel v+5.")));
+    assert.ok(!fits(ab("zazozon dodozel v+3."), ab("zazozon dodozel vehohel.")));
     // joins.md#negation-u: a denied list of verbs holds each one, denied; an *and* list is no one verb.
-    assert.ok(fits("zazozon vehohel.", "zazozon vehohel vowurol vul."));
-    assert.ok(!fits("zazozon vezuvel.", "zazozon vehohel vowurol vul."));
-    assert.ok(fits("zazozon vehohel vowurol val.", "zazozon vehohel vowurol val."));
-    assert.ok(!fits("zazozon vehohel.", "zazozon vehohel vowurol val."));
+    assert.ok(fits(ab("zazozon vehohel."), ab("zazozon vehohel vowurol vul.")));
+    assert.ok(!fits(ab("zazozon vezuvel."), ab("zazozon vehohel vowurol vul.")));
+    assert.ok(fits(ab("zazozon vehohel vowurol val."), ab("zazozon vehohel vowurol val.")));
+    assert.ok(!fits(ab("zazozon vehohel."), ab("zazozon vehohel vowurol val.")));
   });
 
   it(ab("stand-in-roles.md#speech-act-verbs: a speech-act verb's sentence is matched as its content, as the sentence after `darl` is"), () => {
