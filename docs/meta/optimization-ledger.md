@@ -15937,3 +15937,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another owner that ran more than one long test list at several shard counts
 - **Runs:**
   - claim-quotes-page-tables 2027-01-01: not exercised, probe matched nothing
+
+### OPT-334 Name the passes file when the full check's list is edited
+
+- **Tier:** unattended
+- **Applied:** 2027-01-01, `999bcf1f0`, `tips-from_hygiene-test-cost-plan-game.md` #5 (sketch 5)
+- **Cause:** in `hygiene-test-cost-plan-game` P1 the owner added `trial-copies` to `CHECKS` in `scripts/full-check.ts` but not to `scripts/lib/full-check-passes.json`, its own tests left out `full-check-run.test.ts`, which holds the two together, and the full `verify` (call 61) failed on it; the fix then took a scoped check and a `verify -- --since main` (calls 64 and 67), about 6 critical-path minutes and 90k weighted tokens avoidable (high confidence)
+- **Change:** `scripts/hooks/edit-advice.mjs` (a new warning `full-check-passes` at an edit of `scripts/full-check.ts`), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 6 critical-path minutes and 90k weighted tokens per run that adds a full check
+- **Watch:** phase owners that edit `scripts/full-check.ts`: whether a new check gets its `null` entry and `full-check-run.test.ts` runs before the full `verify`, and whether a `verify` still fails on a missing entry
+- **Harm:** a `null` entry written over a recorded pass, or the test run again after edits that add no check
+- **Probe:** `phase-owner: edit scripts/full-check.ts`
+- **Status:** trial
+- **Runs:**
