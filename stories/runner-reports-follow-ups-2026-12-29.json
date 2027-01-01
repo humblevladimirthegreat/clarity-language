@@ -7,26 +7,26 @@
         "phase": "1",
         "units": 0,
         "usd": 1.91
+      },
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.58
       }
     ],
     "finished": [],
     "park": {
-      "at": "2026-12-30T03:55:36.857Z",
+      "at": "2027-01-01T00:24:57.014Z",
       "by": "phase",
       "decisions": [
         {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-30T03:59:45.420Z",
-            "text": "(a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push to its repository: I did not test the login. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it, where *Everything up-to-date* means that it may."
-          },
           "confidence": "medium",
           "n": 1,
-          "recommendation": "(a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push to its repository: I did not test the login. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it, where *Everything up-to-date* means that it may.",
-          "text": "**How this story gets a runner that can build it.** Eleven of its twelve items are open, and ten of those change the runner's own repository. The twelfth is already fixed and is dropped. The version installed here (`eeeef65`) gives a story no worktree of that repository and can't land a change there, and a phase owner may not push. The runner's `main` (`87a1fef`) does both. `runner-machinery-follow-ups-2026-12-29` is parked on the same question, and one update serves both stories. No code is changed yet, and the work map is on the run branch.\n   - (a) Update first, then go on with this story in place. You do three things, in this order. First, `npm run update`: the runner starts no new story, and updates once the stories under way have merged; a parked one does not hold it back. Second, once the update is in, add `\"target\": \"runner\"` to the frontmatter of both stories on `main` and commit. Third, answer this decision and the other story's. The next owner then makes the runner's worktree by hand, at the place and on the branch the handoff names, since the updated runner makes it only for a story it takes up anew. The runner lands both parts. This story is parked now, so its priority can stay, whatever the first step of the other story's option (a) says.\n   - (b) Update first, then start this story over. The first two steps are those of (a). Then, in place of an answer here, `npm run backlog -- abort runner-reports-follow-ups-2026-12-29 \"waits for the updated runner\"`, which keeps its priority. The updated runner takes it up anew and makes the worktree itself. The work map stays only under the tag that the abort sets, so phase 1 maps again.\n   - (c) Build it with the version installed now, in a worktree of the clone made by hand. You push the runner's part yourself at the end, as for `runner-changes-anywhere`, which costs one more park, and nothing rehearses the changed runner.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push to its repository: I did not test the login. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it, where *Everything up-to-date* means that it may."
+          "recommendation": "(a). It is what you chose before, with a way round the fault that stopped it, and the runner then checks and lands its own change. The same update lets the other story go on. (b) is right if you need the runner to keep running without a stop.",
+          "text": "**How the runner gets updated, now that its update failed.** You chose to update first and then go on in place. The runner tried the update on 2026-12-30 and put the old version back. It made the update while it was itself running, and the upgrade of the backlog's store refuses while a runner is alive. The newest version has the same fault, so asking again while the runner runs fails again. With the runner stopped, `npm run update` makes the update at once and does not meet that refusal. I read this in the code and did not try the update. What is left of this story changes the runner's own repository, so it waits on the update. `runner-machinery-follow-ups-2026-12-29` waits on it too.\n   - (a) Update by hand with the runner stopped, then go on in place. You do five things, in this order. First, `npm run run-queue -- --stop after-story`, and wait until the runner has exited. Second, `npm run update` in a terminal. It should say that the runner went from `eeeef652d1` to a newer version. If it says instead that the update waits, a story that was never parked is still under way: run `npm run update -- --cancel`, let that story merge, and try again. Third, add `\"target\": \"runner\"` to the frontmatter of this story and of `runner-machinery-follow-ups-2026-12-29` on `main`, and commit. Fourth, answer this decision, and the other story's if it has one open. Fifth, `npm run run-queue -- --stop clear`, and start the runner again. An answer before the update only launches the story again with nothing it can build.\n   - (b) Build it with the version installed now, in a worktree of the runner's clone made by hand. No update is needed first. You push the runner's part yourself at the end, which costs one more park, and nothing rehearses the changed runner.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It is what you chose before, with a way round the fault that stopped it, and the runner then checks and lands its own change. The same update lets the other story go on. (b) is right if you need the runner to keep running without a stop."
         }
       ],
-      "lifted": "2026-12-30T03:59:45.420Z",
       "phase": "1"
     },
     "phase": "1",
@@ -52,14 +52,42 @@
         "shared": true,
         "step": "phase 1",
         "usd": 1.91
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/session": 2.58
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.58
       }
     ],
     "status": "running",
     "takenUp": "2026-12-30T03:50:06.863Z"
-  },
-  "paused": {
-    "at": "2026-12-30T04:09:26.593Z",
-    "by": "ui"
   },
   "priority": {
     "at": "2026-12-30T01:14:42.049Z",

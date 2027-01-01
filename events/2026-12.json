@@ -245126,5 +245126,30 @@
       "id": "rulings-hooks-and-places",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-30T13:48:31.310Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-hooks-and-places",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 13
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 13
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12174,
+    "subject": {
+      "id": "rulings-hooks-and-places",
+      "kind": "story"
+    }
   }
 ]

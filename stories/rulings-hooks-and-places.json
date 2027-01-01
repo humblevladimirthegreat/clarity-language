@@ -89,7 +89,6 @@
       "3",
       "4"
     ],
-    "place": "optimizing",
     "sessions": [
       "a8e170bc88026e8ad"
     ],
@@ -213,6 +212,19 @@
         "id": "runner-7",
         "step": "rebase",
         "usd": 0.75
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 13
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 13
+        },
+        "id": "runner-8",
+        "step": "optimize",
+        "usd": 0
       }
     ],
     "status": "done",

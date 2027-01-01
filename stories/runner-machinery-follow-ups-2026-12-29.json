@@ -7,26 +7,26 @@
         "phase": "1",
         "units": 0,
         "usd": 2.84
+      },
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2
       }
     ],
     "finished": [],
     "park": {
-      "at": "2026-12-30T03:50:05.645Z",
+      "at": "2027-01-01T00:21:27.166Z",
       "by": "phase",
       "decisions": [
         {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-30T03:59:32.944Z",
-            "text": "(a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push: the clone has no login of its own (no `login` file in `~/.local/state/story-runner/`), and I did not test whether the machine's general Git login may write to that repository. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it: *Everything up-to-date* means that it may. A refused push stops the story later, with its work kept."
-          },
           "confidence": "medium",
           "n": 1,
-          "recommendation": "(a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push: the clone has no login of its own (no `login` file in `~/.local/state/story-runner/`), and I did not test whether the machine's general Git login may write to that repository. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it: *Everything up-to-date* means that it may. A refused push stops the story later, with its work kept.",
-          "text": "**How this story gets a runner that can build it.** Ten of its twelve items change the runner's own repository, and two are dropped with their reasons. The version installed here (`eeeef65`) gives a story no worktree of that repository and can't land a change there, and a phase owner may not push: Claude Code's auto mode denied that push for `runner-changes-anywhere`. The runner's `main` (`87a1fef`) does both. No code is changed yet. The work map is on the run branch, with a cause for the test failures seen in a cloud session: with the `ss` program hidden, this machine gives the same wrong answers.\n   - (a) Update first, then go on with this story in place. You do four things, in this order. First, `npm run backlog -- priority runner-reports-follow-ups-2026-12-29 none`, so that the reloaded runner does not take that story up without its target. Second, `npm run update`: the runner starts no new story, and updates once the stories under way have merged; a parked one does not hold it back. Third, once the update is in, add `\"target\": \"runner\"` to the frontmatter of both stories on `main`, commit, and give the other one its priority 5 back. Fourth, answer this decision. The next owner then makes the runner's worktree by hand at the place and on the branch the handoff names, since the updated runner makes it only for a story it takes up anew, and installs it with `<main checkout>/.runner/node_modules/.bin/story-runner rehearse --install`. The runner lands both parts.\n   - (b) Update first, then start this story over. The first three steps are those of (a), with this story's priority taken off too. Then `npm run backlog -- abort runner-machinery-follow-ups-2026-12-29 \"waits for the updated runner\"`, and give it back its priority 4 in place of an answer here. The updated runner takes it up anew and makes the worktree itself. The work map stays only under the tag that the abort sets, so phase 1 maps again.\n   - (c) Build it with the version installed now, in a worktree of the clone made by hand. You push the runner's part yourself at the end, as for `runner-changes-anywhere`, which costs one more park, and nothing rehearses the changed runner.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It is the order the story asks for, it keeps the map, and the runner checks and lands its own change with no push by hand. (b) is right if you would rather have no worktree made by hand. For (a) and (b), check first that the runner can push: the clone has no login of its own (no `login` file in `~/.local/state/story-runner/`), and I did not test whether the machine's general Git login may write to that repository. `git -C ~/.local/state/story-runner/clone push --dry-run origin origin/main:main` in a terminal shows it: *Everything up-to-date* means that it may. A refused push stops the story later, with its work kept."
+          "recommendation": "(a). It keeps the order you chose, and the steps are the same in both, so (b) only adds a park. Accept it only after the third step: an answer given sooner starts the next owner on the old version, and it parks again. (b) is right if you want the work to go on before you can stop the runner.",
+          "text": "**How the failed update of the runner gets made.** You chose to update the runner first and then go on with this story. The runner tried that update on 2026-12-30 at 00:44. It failed, and the old version was put back. The new version upgrades the backlog's store (18 to 19), and that upgrade refuses while a runner is alive. The process that makes a waiting update is the runner itself, so each further try at a reload fails the same way. With the runner stopped and no story under way, `npm run update` makes the update at once. I read that in the code and did not try it, since it changes the main checkout and the store.\n   - (a) Update by hand with the runner stopped, then go on with this story in place. You do four things, in this order. First, `npm run run-queue -- --stop after-story ageben-marked-in-tests`: that story is under way and would hold the update back, and the runner ends once it has merged or parked. Second, `npm run update` in a terminal. It should end with *the runner went from eeeef652d1 to …*. If it says that the update waits, something is still under way: take it back with `npm run update -- --cancel`, and run it again once that has ended. Third, add `\"target\": \"runner\"` to the frontmatter of this story and of `runner-reports-follow-ups-2026-12-29` on `main`, and commit. Fourth, answer this decision and launch the runner. The next owner then makes the runner's worktree by hand, at the place and on the branch the handoff names, and the runner lands both parts.\n   - (b) Build first, update before the landing. Your answer is enough to start. The next owner makes the same worktree by hand from `87a1fef`, builds the runner's part there and checks it with that repository's `npm run check`. Then it parks once more, until you have done the first three steps of (a). You push nothing by hand. Nothing rehearses the changed runner while it is built.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It keeps the order you chose, and the steps are the same in both, so (b) only adds a park. Accept it only after the third step: an answer given sooner starts the next owner on the old version, and it parks again. (b) is right if you want the work to go on before you can stop the runner."
         }
       ],
-      "lifted": "2026-12-30T03:59:32.944Z",
       "phase": "1"
     },
     "phase": "1",
@@ -52,14 +52,42 @@
         "shared": true,
         "step": "phase 1",
         "usd": 2.84
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/session": 2
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2
       }
     ],
     "status": "running",
     "takenUp": "2026-12-30T03:41:30.372Z"
-  },
-  "paused": {
-    "at": "2026-12-30T04:09:23.092Z",
-    "by": "ui"
   },
   "priority": {
     "at": "2026-12-30T01:14:41.011Z",

@@ -1,0 +1,883 @@
+[
+  {
+    "at": "2027-01-01T00:15:01.736Z",
+    "by": "ui",
+    "command": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "pause-set",
+      "on": false
+    },
+    "seq": 12175,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:15:04.557Z",
+    "by": "ui",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "pause-set",
+      "on": false
+    },
+    "seq": 12176,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:15:40.788Z",
+    "by": "user",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2027-01-01T00:15:40.756Z",
+      "reloaded": false,
+      "resumed": false,
+      "runCeiling": 36,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 12177,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2027-01-01T00:15:51.597Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "park-cleared"
+    },
+    "seq": 12178,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:15:53.190Z",
+    "by": "user",
+    "command": {
+      "kind": "removed",
+      "subject": {
+        "id": "recall-check-back-on",
+        "kind": "story"
+      }
+    },
+    "seq": 12179,
+    "subject": {
+      "id": "recall-check-back-on",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:15:54.035Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 12180,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:15:54.066Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "park-cleared"
+    },
+    "seq": 12181,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:15:54.214Z",
+    "by": "user",
+    "command": {
+      "kind": "removed",
+      "subject": {
+        "id": "recall-baseline",
+        "kind": "story"
+      }
+    },
+    "seq": 12182,
+    "subject": {
+      "id": "recall-baseline",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:15:55.122Z",
+    "by": "user",
+    "command": {
+      "kind": "removed",
+      "subject": {
+        "id": "recall-check-speed",
+        "kind": "story"
+      }
+    },
+    "seq": 12183,
+    "subject": {
+      "id": "recall-check-speed",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:16:03.247Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 12184,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:16:09.224Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "moved"
+    },
+    "seq": 12185,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:16:11.451Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "moved"
+    },
+    "seq": 12186,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:20:06.729Z",
+    "by": "ui",
+    "command": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "last-set",
+      "on": false
+    },
+    "seq": 12187,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:20:07.659Z",
+    "by": "ui",
+    "command": {
+      "id": "optimization-refill-2026-12-29",
+      "kind": "last-set",
+      "on": false
+    },
+    "seq": 12188,
+    "subject": {
+      "id": "optimization-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:20:58.473Z",
+    "by": "agent",
+    "command": {
+      "kind": "removed",
+      "subject": {
+        "id": "run-background-waits",
+        "kind": "story"
+      }
+    },
+    "seq": 12189,
+    "subject": {
+      "id": "run-background-waits",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:21:21.583Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "phase-started"
+    },
+    "seq": 12190,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:21:27.157Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2
+      },
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/session": 2
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2
+      }
+    },
+    "seq": 12191,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:21:27.219Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2027-01-01T00:21:27.166Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). It keeps the order you chose, and the steps are the same in both, so (b) only adds a park. Accept it only after the third step: an answer given sooner starts the next owner on the old version, and it parks again. (b) is right if you want the work to go on before you can stop the runner.",
+            "text": "**How the failed update of the runner gets made.** You chose to update the runner first and then go on with this story. The runner tried that update on 2026-12-30 at 00:44. It failed, and the old version was put back. The new version upgrades the backlog's store (18 to 19), and that upgrade refuses while a runner is alive. The process that makes a waiting update is the runner itself, so each further try at a reload fails the same way. With the runner stopped and no story under way, `npm run update` makes the update at once. I read that in the code and did not try it, since it changes the main checkout and the store.\n   - (a) Update by hand with the runner stopped, then go on with this story in place. You do four things, in this order. First, `npm run run-queue -- --stop after-story ageben-marked-in-tests`: that story is under way and would hold the update back, and the runner ends once it has merged or parked. Second, `npm run update` in a terminal. It should end with *the runner went from eeeef652d1 to …*. If it says that the update waits, something is still under way: take it back with `npm run update -- --cancel`, and run it again once that has ended. Third, add `\"target\": \"runner\"` to the frontmatter of this story and of `runner-reports-follow-ups-2026-12-29` on `main`, and commit. Fourth, answer this decision and launch the runner. The next owner then makes the runner's worktree by hand, at the place and on the branch the handoff names, and the runner lands both parts.\n   - (b) Build first, update before the landing. Your answer is enough to start. The next owner makes the same worktree by hand from `87a1fef`, builds the runner's part there and checks it with that repository's `npm run check`. Then it parks once more, until you have done the first three steps of (a). You push nothing by hand. Nothing rehearses the changed runner while it is built.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It keeps the order you chose, and the steps are the same in both, so (b) only adds a park. Accept it only after the third step: an answer given sooner starts the next owner on the old version, and it parks again. (b) is right if you want the work to go on before you can stop the runner."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "runner-machinery-follow-ups-2026-12-29",
+        "kind": "story"
+      }
+    },
+    "seq": 12192,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:21:34.251Z",
+    "by": "runner",
+    "command": {
+      "id": "ageben-marked-in-tests",
+      "kind": "park-cleared"
+    },
+    "seq": 12193,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:21:39.584Z",
+    "by": "runner",
+    "command": {
+      "id": "ageben-marked-in-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 12194,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:21:49.224Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "ageben-marked-in-tests",
+      "kind": "moved"
+    },
+    "seq": 12195,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:24:54.260Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "phase-started"
+    },
+    "seq": 12196,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:24:57.006Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.58
+      },
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/session": 2.58
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.58
+      }
+    },
+    "seq": 12197,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:24:57.066Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2027-01-01T00:24:57.014Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). It is what you chose before, with a way round the fault that stopped it, and the runner then checks and lands its own change. The same update lets the other story go on. (b) is right if you need the runner to keep running without a stop.",
+            "text": "**How the runner gets updated, now that its update failed.** You chose to update first and then go on in place. The runner tried the update on 2026-12-30 and put the old version back. It made the update while it was itself running, and the upgrade of the backlog's store refuses while a runner is alive. The newest version has the same fault, so asking again while the runner runs fails again. With the runner stopped, `npm run update` makes the update at once and does not meet that refusal. I read this in the code and did not try the update. What is left of this story changes the runner's own repository, so it waits on the update. `runner-machinery-follow-ups-2026-12-29` waits on it too.\n   - (a) Update by hand with the runner stopped, then go on in place. You do five things, in this order. First, `npm run run-queue -- --stop after-story`, and wait until the runner has exited. Second, `npm run update` in a terminal. It should say that the runner went from `eeeef652d1` to a newer version. If it says instead that the update waits, a story that was never parked is still under way: run `npm run update -- --cancel`, let that story merge, and try again. Third, add `\"target\": \"runner\"` to the frontmatter of this story and of `runner-machinery-follow-ups-2026-12-29` on `main`, and commit. Fourth, answer this decision, and the other story's if it has one open. Fifth, `npm run run-queue -- --stop clear`, and start the runner again. An answer before the update only launches the story again with nothing it can build.\n   - (b) Build it with the version installed now, in a worktree of the runner's clone made by hand. No update is needed first. You push the runner's part yourself at the end, which costs one more park, and nothing rehearses the changed runner.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It is what you chose before, with a way round the fault that stopped it, and the runner then checks and lands its own change. The same update lets the other story go on. (b) is right if you need the runner to keep running without a stop."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "runner-reports-follow-ups-2026-12-29",
+        "kind": "story"
+      }
+    },
+    "seq": 12198,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:25:03.251Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T00:25:03.227Z",
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "taken-up"
+    },
+    "seq": 12199,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:25:03.291Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T00:25:03.227Z",
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "taken-up"
+    },
+    "seq": 12200,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:25:07.375Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12201,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:25:07.420Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "run-started"
+    },
+    "seq": 12202,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:25:10.517Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "moved"
+    },
+    "seq": 12203,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T00:38:06.582Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "one cluster, C1: run the checks and write the stories; no fixed phase applies",
+      "to": 1
+    },
+    "seq": 12204,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:04:07.059Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "phase-started"
+    },
+    "seq": 12205,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:04:23.592Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.33
+      },
+      "finished": "1",
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/session": 3.33
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.33
+      }
+    },
+    "seq": 12206,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:04:24.238Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "finishing"
+    },
+    "seq": 12207,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:04:24.359Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T01:04:24.286Z",
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "step-begun",
+      "main": "be19ade6b813a5d44f0d4f320072ad2a808e259a",
+      "step": "audit",
+      "tip": "9a4778a118b00407ac6fd04524bbe6ff0f789571"
+    },
+    "seq": 12208,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:09:44.256Z",
+    "by": "auditor",
+    "command": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "priority-staged",
+      "story": "hygiene-dead-exports-3",
+      "value": 18
+    },
+    "seq": 12209,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:09:45.193Z",
+    "by": "auditor",
+    "command": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "priority-staged",
+      "story": "hygiene-reword-tool-pages",
+      "value": 19
+    },
+    "seq": 12210,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:10:02.187Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "session-added",
+      "session": "ae563ade67d6d936c"
+    },
+    "seq": 12211,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:10:15.155Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/session": 0.96
+        },
+        "shared": true,
+        "step": "audit",
+        "usd": 0.96
+      }
+    },
+    "seq": 12212,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:10:15.197Z",
+    "by": "runner",
+    "command": {
+      "auto": 2,
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "refill-recorded",
+      "written": 6
+    },
+    "seq": 12213,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:10:15.247Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T01:10:15.224Z",
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "step-begun",
+      "main": "be19ade6b813a5d44f0d4f320072ad2a808e259a",
+      "step": "retro",
+      "tip": "9a4778a118b00407ac6fd04524bbe6ff0f789571"
+    },
+    "seq": 12214,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:10:15.363Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 12215,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:10:15.415Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T01:10:15.390Z",
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "step-begun",
+      "main": "be19ade6b813a5d44f0d4f320072ad2a808e259a",
+      "step": "rebase",
+      "tip": "9a4778a118b00407ac6fd04524bbe6ff0f789571"
+    },
+    "seq": 12216,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:10:15.548Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T01:10:15.524Z",
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "step-begun",
+      "main": "be19ade6b813a5d44f0d4f320072ad2a808e259a",
+      "step": "merge",
+      "tip": "71c6c907b53adaa5c1bbd7cbbdeb901209905866"
+    },
+    "seq": 12217,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:10:15.782Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T01:10:15.753Z",
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "step-begun",
+      "main": "3604d6926e0b270ab507857c42035138f34706d5",
+      "step": "fold",
+      "tip": "71c6c907b53adaa5c1bbd7cbbdeb901209905866"
+    },
+    "seq": 12218,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:10:14.832Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T01:10:17.269Z",
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "step-begun",
+      "main": "3604d6926e0b270ab507857c42035138f34706d5",
+      "step": "cleanup",
+      "tip": "71c6c907b53adaa5c1bbd7cbbdeb901209905866"
+    },
+    "seq": 12219,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T01:10:15.504Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 8,
+        "lines": {
+          "backlog": {
+            "added": 501,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 501,
+        "lines_modified": 1,
+        "lines_removed": 1
+      },
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "done"
+    },
+    "seq": 12220,
+    "subject": {
+      "id": "hygiene-refill-2026-12-29",
+      "kind": "story"
+    }
+  }
+]
