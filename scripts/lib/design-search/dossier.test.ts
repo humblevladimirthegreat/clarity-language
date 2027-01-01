@@ -140,7 +140,7 @@ describe("dossierMarkdown", () => {
         "- `src/grammar/forms/fake.ts`: `parser.FAKE`.`one`: `zab` → `zob`; moves with it: `parser.OTHER.uno`",
         '- `src/grammar/forms/fake.ts`: `parser.FAKE`.`two`: `a` → `e`, written there as `same: "form.letter.openVowel"`: write `form: "e"` in its place',
         "",
-        "Then [the closed-form retie](../../meta/procedures/retie.md#closed-forms) respells 40 places in 7 files: pages, fixtures, data, row witnesses and tests. It leaves 1 line to review by hand.",
+        "Then [the closed-form retie](../../meta/procedures/retie-forms.md#run) respells 40 places in 7 files: pages, fixtures, data, row witnesses and tests. It leaves 1 line to review by hand.",
         "",
         "```sh",
         "npm run forms -- --map REV   # REV: the commit before the edits",

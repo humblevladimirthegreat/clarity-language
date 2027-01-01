@@ -60,7 +60,7 @@ describe("saidBy: who says each sentence of a text", () => {
   });
 });
 
-describe("speakerId: a label that spells a name word is that person (solver.md#encoding)", () => {
+describe("speakerId: a label that spells a name word is that person (solver-encoding.md#words-times-and-people)", () => {
   it("the word is tested, not its last letter", () => {
     assert.deepEqual([ab("ahelan"), ab("azozon")].map(speakerId), ["ahela", "azozo"]);
     // No name word, a plural, one of a name, a stand-in, and the pronouns' own words.

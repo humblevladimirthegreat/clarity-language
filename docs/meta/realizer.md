@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-The realizer takes a reading and writes an Ageben text that says the same thing. The round trip checks it: read a doc example, realize each reading, read the result again, and compare the two readings with [equal readings](interpreter.md#equal-readings). A pass shows that the reading holds the whole meaning of the text. A failure shows a place where the meaning still lives only in a word's spelling.
+The realizer takes a reading and writes an Ageben text that says the same thing. The round trip checks it: read a doc example, realize each reading, read the result again, and compare the two readings with [equal readings](equal-readings.md#the-comparison). A pass shows that the reading holds the whole meaning of the text. A failure shows a place where the meaning still lives only in a word's spelling.
 
 The realizer writes Ageben for a reading; it never decides what a reading means.
 
@@ -36,7 +36,7 @@ The realizer decides only *when* a label applies, from the view: whether a minus
 
 ## Canonical choices
 
-Where the grammar allows several forms with the same meaning, the realizer writes one. Each choice is stated on its grammar row's `prefer` ([what a row holds](grammar-tables.md#rows)), and the realizer reads the row when it writes the part ([code](#code)). `npm run round-trip -- --prefer` checks against the row's own witnesses that its preferred form is the one the round trip writes back (`src/round-trip/prefer-witnesses.test.ts`). A choice must give a text that [equal readings](interpreter.md#equal-readings) finds the same as the original; when none does, the part is a gap.
+Where the grammar allows several forms with the same meaning, the realizer writes one. Each choice is stated on its grammar row's `prefer` ([what a row holds](grammar-tables.md#rows)), and the realizer reads the row when it writes the part ([code](#code)). `npm run round-trip -- --prefer` checks against the row's own witnesses that its preferred form is the one the round trip writes back (`src/round-trip/prefer-witnesses.test.ts`). A choice must give a text that [equal readings](equal-readings.md#the-comparison) finds the same as the original; when none does, the part is a gap.
 
 Some choices stay code:
 

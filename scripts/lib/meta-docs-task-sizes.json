@@ -145,8 +145,8 @@
     },
     "docs/meta/procedures/cheat-sheets.md": {
       "(core)": 100,
-      "add-sheet": 1250,
-      "change-sheet": 1150,
+      "add-sheet": 1600,
+      "change-sheet": 1550,
       "set-print-breaks": 750
     },
     "docs/meta/procedures/design-search.md": {
@@ -170,7 +170,6 @@
     "docs/meta/procedures/english-helper.md": {
       "(core)": 300,
       "fix-helper": 2450,
-      "plan-round": 1850,
       "revisit-decision": 1100,
       "score-helper": 2100,
       "suggest": 400
@@ -211,6 +210,11 @@
       "peel-h3s": 550,
       "split-h3": 600
     },
+    "docs/meta/procedures/retie-forms.md": {
+      "(core)": 100,
+      "read-forms-review": 4450,
+      "retie-forms": 1500
+    },
     "docs/meta/procedures/retie.md": {
       "(core)": 100,
       "retie": 2550,
@@ -222,7 +226,7 @@
     },
     "docs/meta/testing.md": {
       "(core)": 100,
-      "write-test": 3100
+      "write-test": 4150
     },
     "docs/meta/translation-exercises.md": {
       "(core)": 500,

@@ -1,6 +1,6 @@
 /**
  * How a searched move lands (docs/meta/design-search.md#dossier): the inventory edit of each moved member's spelling
- * root, and what the closed-form retie (docs/meta/procedures/retie.md#closed-forms) then respells. The map is the one
+ * root, and what the closed-form retie (docs/meta/procedures/retie-forms.md) then respells. The map is the one
  * `npm run forms -- --map` writes once the edits are committed, made here from the candidate's inventory in memory, and
  * the count is that retie's own walk under it, so the two cannot part.
  */

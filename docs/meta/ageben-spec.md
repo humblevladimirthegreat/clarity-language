@@ -108,7 +108,7 @@ Every check is a query over the spec's log of readings or a solver job on it, na
 
 `npm run spec` checks a spec, writes the implementation prompt from it, renders it as glossed HTML for reviewers, and holds the implementer's own Ageben summary of what it built (a file in the same format) against it.
 
-The read-back (`src/spec/readback.ts`) pairs the summary's sentences with the spec's by their claims, using the matcher's `match` ([matching](interpreter.md#matching)). For each pair, the comparison names the frames missing, extra or changed and the fields outside the frames that differ, under the rules of [equal readings](interpreter.md#equal-readings). A spec sentence with no pair is *missing*, and a summary sentence with no pair is *extra*. Then the solver's `clashes` runs over the two logs together: a clash with readings from both sides is a conflict between what was asked and what was built.
+The read-back (`src/spec/readback.ts`) pairs the summary's sentences with the spec's by their claims, using the matcher's `match` ([matching](interpreter.md#matching)). For each pair, the comparison names the frames missing, extra or changed and the fields outside the frames that differ, under the rules of [equal readings](equal-readings.md#the-comparison). A spec sentence with no pair is *missing*, and a summary sentence with no pair is *extra*. Then the solver's `clashes` runs over the two logs together: a clash with readings from both sides is a conflict between what was asked and what was built.
 
 ## Vocabulary
 

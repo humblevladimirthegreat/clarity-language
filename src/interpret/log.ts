@@ -16,7 +16,7 @@
  * a carried frame per speaker (`ResolveInfo.carried`): another speaker's reply neither takes nor ends it
  * (evidentiality.md#carry-forward).
  *
- * The log's readings, and a question's (`readQuestion`), are normal (normalize.ts, interpreter.md#equal-readings), so
+ * The log's readings, and a question's (`readQuestion`), are normal (normalize.ts, equal-readings.md#the-normal-pass), so
  * the solver, matching, standing and every other reader of the log read one spelling of a claim the pages give two. A
  * log with `asWritten` keeps them as written, for a tool that reads the spelling (the round trip's one-turn log).
  */
@@ -493,7 +493,7 @@ const SPEAKER_IDS = new Map<string, string>();
 
 /**
  * A log speaker as the solver writes one: a label that spells a name word (`ahelan`) is that person, written as the name
- * in a role is (`ahela`), so *I walk*, said by `ahelan`, is *Ahelan walks* (solver.md#encoding); any other label
+ * in a role is (`ahela`), so *I walk*, said by `ahelan`, is *Ahelan walks* (solver-encoding.md#words-times-and-people); any other label
  * (`policy`, `a`, `Bea`) only keeps speakers apart, `sp("a")`.
  */
 export function speakerId(speaker: string): string {

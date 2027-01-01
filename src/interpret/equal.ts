@@ -1,5 +1,5 @@
 /**
- * Equal readings (docs/meta/interpreter.md#equal-readings): whether two texts say the same thing. Each side's readings
+ * Equal readings (docs/meta/equal-readings.md#the-comparison): whether two texts say the same thing. Each side's readings
  * become a canonical form, built on their meaning view (`project`, the view the realizer reads), and the two forms are
  * compared. The readings are normal first (`normalize`, normalize.ts), so a construction the pages call the same
  * as another is that other here, as in the solver and standing; what stays here are the comparisons that turn no
@@ -130,7 +130,7 @@ export type ReadingsDiff = EqualResult & { missing: DiffFrame[]; extra: DiffFram
 
 /**
  * What differs between two canonical forms, under the rules `compareCanonical` compares them by
- * (docs/meta/interpreter.md#equal-readings): it reads the same canonical sentences, so a number written two ways or an
+ * (docs/meta/equal-readings.md#the-comparison): it reads the same canonical sentences, so a number written two ways or an
  * omitted act word differs in nothing. A sentence's frames are a multiset: a frame on both sides matches whole first,
  * then the rest pair by family and key, in the order of their canonical form.
  */
@@ -276,7 +276,7 @@ type ValuesOf = { of: "frame"; family: string; key: string } | { of: "detail" | 
 type FormOnlyValue = { on: { of: ValuesOf["of"]; family?: string; kind?: string; key?: string }; value: string; beside?: string };
 
 /**
- * The values that say only how a word was written, which no comparison reads (interpreter.md#equal-readings); the
+ * The values that say only how a word was written, which no comparison reads (equal-readings.md#the-comparison); the
  * reader keeps them, since the realizer writes from them. A new one is a line here with its page's cite. A link's
  * `answer` is a field, not a value, so `Canon.link` keeps its blanks alone itself.
  */

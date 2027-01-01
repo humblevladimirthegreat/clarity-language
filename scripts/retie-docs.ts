@@ -54,7 +54,7 @@ const cli = defineCli({
     "review, warning and blocking line, a language-name line when 👓 moves (then run rename-language), and a summary;\n" +
     "writes nothing. With --forms MAP, respells closed forms instead, from the map npm run forms -- --map REV wrote:\n" +
     "whole words by parse, fragments by their {data-form=SET.JOB} tags, an untagged fragment that spells a moved\n" +
-    "member listed for review (docs/meta/procedures/retie.md#closed-forms).",
+    "member listed for review (docs/meta/procedures/retie-forms.md#names).",
   flags: {
     map: { type: "string", value: "PATH", path: true, help: `the retie map (default ${RETIE_MAP_RELATIVE_PATH})` },
     forms: {
