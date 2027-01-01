@@ -10,17 +10,18 @@ import { throughAntecedent } from "./match.js";
 import { createSession, run, type TurnResult } from "./run.js";
 import { MAX_FIRINGS, standingOrders } from "./standing-orders.js";
 import type { Term } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const PEOPLE = new Set([CLOSED.swan, CLOSED.lion, CLOSED.hibiscus]);
 
 // vowurol walk, vehohel sit, varal pay; zazozon Azozon, zalazun Sam; herulal rain.
-const IF_SITS = "yol vowurol hual thohem blarl zazozon vehohel."; // Walk whenever Azozon sits.
-const WHILE_SITS = "yol vowurol herom blarl zazozon vehohel."; // Walk when Azozon sits (once).
-const ALWAYS = "yol vowurol hual."; // Walk, always.
-const RAIN = "yol vowurol herulal hal."; // Walk only when it rains.
-const BUT_RAIN = "yol vowurol herulal hual."; // Walk always, except when it rains.
-const NEXT = "zalazun varal."; // Sam pays: a turn that changes nothing the orders ask about.
+const IF_SITS = ab("yol vowurol hual thohem blarl zazozon vehohel."); // Walk whenever Azozon sits.
+const WHILE_SITS = ab("yol vowurol herom blarl zazozon vehohel."); // Walk when Azozon sits (once).
+const ALWAYS = ab("yol vowurol hual."); // Walk, always.
+const RAIN = ab("yol vowurol herulal hal."); // Walk only when it rains.
+const BUT_RAIN = ab("yol vowurol herulal hual."); // Walk always, except when it rains.
+const NEXT = ab("zalazun varal."); // Sam pays: a turn that changes nothing the orders ask about.
 
 /**
  * A toy host: names refer to the house cast; every verb's handler records its call (`refuse`: which calls it refuses,
@@ -69,7 +70,7 @@ describe("standing orders: given (bounded-evaluator.md#standing-orders)", () => 
 
   it("no section gives it a command reading, so it stays beyond and names the restrictor", async () => {
     // The last two are an *always* with a bound: no trigger ends an order at its bound.
-    const texts = ["yol vowurol huam.", "yol vowurol herulal huam.", "yol vowurol herulal hozulal hael.", "yol vowurol haxual blozulul.", "yol vowurol huxual blarl zalazun vozuyel."];
+    const texts = [ab("yol vowurol huam."), ab("yol vowurol herulal huam."), ab("yol vowurol herulal hozulal hael."), ab("yol vowurol haxual blozulul."), ab("yol vowurol huxual blarl zalazun vozuyel.")];
     const got = [];
     for (const text of texts) {
       const t = toy();
@@ -84,7 +85,7 @@ describe("standing orders: given (bounded-evaluator.md#standing-orders)", () => 
 });
 
 describe("standing orders: fired when the trigger comes true (bounded-evaluator.md#standing-orders)", () => {
-  it("an if hinge under hual: fires when the condition comes true, not again while it stays true, again after it goes false and true", async () => {
+  it(ab("an if hinge under hual: fires when the condition comes true, not again while it stays true, again after it goes false and true", "hual"), async () => {
     const t = toy();
     await t.say(IF_SITS);
     const seen: number[] = [];
@@ -120,7 +121,7 @@ describe("standing orders: fired when the trigger comes true (bounded-evaluator.
     assert.deepEqual(seen, [0, 1, 0, 0, 1]);
   });
 
-  it("a bare hual runs after each turn", async () => {
+  it(ab("a bare hual runs after each turn", "hual"), async () => {
     const t = toy();
     await t.say(ALWAYS);
     const seen: number[] = [];
@@ -129,7 +130,7 @@ describe("standing orders: fired when the trigger comes true (bounded-evaluator.
     assert.equal(t.calls.length, 3);
   });
 
-  it("hual with an exception: runs after each turn but those when the exception holds", async () => {
+  it(ab("hual with an exception: runs after each turn but those when the exception holds", "hual"), async () => {
     const t = toy();
     await t.say(BUT_RAIN);
     const seen: number[] = [];
@@ -140,7 +141,7 @@ describe("standing orders: fired when the trigger comes true (bounded-evaluator.
     assert.deepEqual(seen, [1, 0, 1]);
   });
 
-  it("a time hinge (herom) fires once, and is then spent (open decision 2 (a))", async () => {
+  it(ab("a time hinge (herom) fires once, and is then spent (open decision 2 (a))", "herom"), async () => {
     const t = toy();
     await t.say(WHILE_SITS);
     const seen: number[] = [];
@@ -170,7 +171,7 @@ describe("standing orders: withdrawn (in-force.ts)", () => {
     const t = toy();
     await t.say(ALWAYS);
     assert.equal(fired(await t.say(NEXT)), 1);
-    const r = await t.say("yul vowurol.");
+    const r = await t.say(ab("yul vowurol."));
     assert.equal(r.outcome, "ok");
     assert.deepEqual(fired(r), 0);
     assert.deepEqual(t.calls.map((c) => c.prohibition), [false, true]);
@@ -183,7 +184,7 @@ describe("standing orders: withdrawn (in-force.ts)", () => {
     await t.say(ALWAYS);
     assert.equal(fired(await t.say(NEXT)), 1);
     const before = t.session.log.entries.length;
-    const r = await t.say("yol huvum vowurol.");
+    const r = await t.say(ab("yol huvum vowurol."));
     assert.equal(r.outcome, "ok", r.beyond.map((p) => p.name).join(", "));
     assert.deepEqual([fired(r), r.steps.length, t.calls.length], [0, 0, 1]);
     assert.equal(t.session.log.entries.length, before + 1);
@@ -207,8 +208,8 @@ describe("standing orders: past the log's window (window 1)", () => {
 
   it("withdrawn by a later prohibition while the order's turn is in the window, or after it has left: it fires no more", async () => {
     for (const turns of [
-      ["yul vowurol.", NEXT, NEXT],
-      [NEXT, "yul vowurol.", NEXT],
+      [ab("yul vowurol."), NEXT, NEXT],
+      [NEXT, ab("yul vowurol."), NEXT],
     ]) {
       const t = toy([], 1);
       await t.say(IF_SITS);
@@ -231,7 +232,7 @@ describe("standing orders: past the log's window (window 1)", () => {
     const handle = t.session.host.handler!;
     let asked = 0;
     t.session.host.handler = (root) => (root === "ara" && ++asked > 1 ? undefined : handle(root));
-    const given = await t.say(`${IF_SITS} yol varal.`);
+    const given = await t.say(ab(`${IF_SITS} yol varal.`));
     assert.equal(given.outcome, "beyond");
     assert.deepEqual(given.beyond.map((p) => [p.kind, p.name]), [["handler", "ara"]]);
     assert.equal(t.session.log.entries.length, 1);
@@ -264,10 +265,10 @@ describe("standing orders: plan", () => {
 });
 
 // owuro walk, ehohe sit (chair), ara pay (money), ohe open (door): the handler roots.
-const SIT_IF_PAYS = "yol vehohel hual thohem blarl zalazun varal."; // Sit whenever Alazun pays.
-const OPEN_IF_SITS = "yol vohel dubogal hual thohem blarl zazozon vehohel."; // Open the box whenever Azozon sits.
-const OPEN_IF_PAYS = "yol vohel dubogal hual thohem blarl zalazun varal."; // Open the box whenever Alazun pays.
-const QUIET = "zazozon vowurol."; // Azozon walks: a turn that asks or says nothing the orders ask about.
+const SIT_IF_PAYS = ab("yol vehohel hual thohem blarl zalazun varal."); // Sit whenever Alazun pays.
+const OPEN_IF_SITS = ab("yol vohel dubogal hual thohem blarl zazozon vehohel."); // Open the box whenever Azozon sits.
+const OPEN_IF_PAYS = ab("yol vohel dubogal hual thohem blarl zalazun varal."); // Open the box whenever Alazun pays.
+const QUIET = ab("zazozon vowurol."); // Azozon walks: a turn that asks or says nothing the orders ask about.
 
 const BOX = "uboga"; // dubogal, the box
 

@@ -7,17 +7,18 @@ import { loadDefaultTables } from "./default-tables.js";
 import { collectAmbiguity, morphConflictMemo } from "./ambiguity.js";
 import type { AmbiguityConflict } from "./types.js";
 import { asSpelling } from "../forms/spelling.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
 describe("checkAmbiguity", () => {
   it("is off by default (no ambiguity field)", () => {
-    const result = parse("zazozon vuwalal.", tables);
+    const result = parse(ab("zazozon vuwalal."), tables);
     assert.equal(result.ambiguity, undefined);
   });
 
   it("returns an empty list when the flag is on and nothing residual collides", () => {
-    const result = parse("zazozon vuwalal.", tables, { checkAmbiguity: true });
+    const result = parse(ab("zazozon vuwalal."), tables, { checkAmbiguity: true });
     assert.deepEqual(result.ambiguity, []);
   });
 
@@ -34,7 +35,7 @@ describe("checkAmbiguity", () => {
         {
           // A join relation written as a restrictor is: no row of the tree is, so the clash is planted.
           job: "include",
-          senseForm: asSpelling("al"),
+          senseForm: asSpelling(ab("al")),
           pos: "h",
           emoji: "",
           kind: "join_relation",
@@ -45,27 +46,27 @@ describe("checkAmbiguity", () => {
         },
       ], [],
     );
-    assert.deepEqual(parse("hal", planted, { checkAmbiguity: true }).ambiguity, [
-      { surface: "hal", stage: "classify", sources: ["overlay", "restrictor"], detail: "overlay:joinRelation vs restrictor:restrictor" },
+    assert.deepEqual(parse(ab("hal"), planted, { checkAmbiguity: true }).ambiguity, [
+      { surface: ab("hal"), stage: "classify", sources: ["overlay", "restrictor"], detail: "overlay:joinRelation vs restrictor:restrictor" },
     ]);
   });
 });
 
 describe("morphConflicts memo", () => {
   it("returns a fresh copy that a caller's mutation does not reach", () => {
-    const planted: AmbiguityConflict = { surface: "zazozon", stage: "morph", sources: ["a", "b"], detail: "planted" };
+    const planted: AmbiguityConflict = { surface: ab("zazozon"), stage: "morph", sources: ["a", "b"], detail: "planted" };
     try {
-      morphConflictMemo.set("zazozon", [{ ...planted, sources: [...planted.sources] }]);
-      const first = collectAmbiguity("zazozon", tables);
+      morphConflictMemo.set(ab("zazozon"), [{ ...planted, sources: [...planted.sources] }]);
+      const first = collectAmbiguity(ab("zazozon"), tables);
       assert.deepEqual(first, [planted]);
       first[0]!.sources.push("c");
       first[0]!.detail = "changed";
-      first.push({ surface: "zazozon", stage: "morph", sources: ["x"], detail: "extra" });
-      const second = collectAmbiguity("zazozon", tables);
+      first.push({ surface: ab("zazozon"), stage: "morph", sources: ["x"], detail: "extra" });
+      const second = collectAmbiguity(ab("zazozon"), tables);
       assert.deepEqual(second, [planted]);
-      assert.deepEqual(morphConflictMemo.get("zazozon"), [planted]);
+      assert.deepEqual(morphConflictMemo.get(ab("zazozon")), [planted]);
     } finally {
-      morphConflictMemo.delete("zazozon");
+      morphConflictMemo.delete(ab("zazozon"));
     }
   });
 });

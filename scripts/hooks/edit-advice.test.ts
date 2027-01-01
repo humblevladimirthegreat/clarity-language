@@ -7,6 +7,7 @@ import { REPO_ROOT as repoRoot } from "../../src/repo-paths.js";
 import { bashEdits, callOf as callWith, projectAdvice, runNames, warningsFor as dueOf } from "../../.runner/node_modules/story-runner/src/exports/hooks.mjs";
 // @ts-expect-error: a plain .mjs module with no type declarations
 import { WARNINGS } from "./edit-advice.mjs";
+import { ab } from "../../src/ageben-marks.js";
 
 const callOf = (input: object, run: unknown) => callWith(input, run, WARNINGS);
 const warningsFor = (call: object, delivered: Set<string>, command?: string, leaf = false): { lines: string[]; keys: string[] } => dueOf(call, delivered, command, leaf, command ?? "", WARNINGS);
@@ -43,7 +44,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     const key = "warning:unwalked-fixture";
     const due = (path: string, delivered = new Set<string>()): string[] => warningsFor({ root: repoRoot, edits: [path], runs: [] }, delivered).keys;
     const trial = "src/argument/fixtures/trial.txt";
-    assert.deepEqual(bashEdits(`cat > ${trial} <<'EOF'\nzazozon vowurol.\nEOF`, repoRoot), [trial]);
+    assert.deepEqual(bashEdits(ab(`cat > ${trial} <<'EOF'\nzazozon vowurol.\nEOF`, "<<'EOF'\nzazozon vowurol.\nEOF"), repoRoot), [trial]);
     assert.deepEqual(due(trial), [key]);
     assert.deepEqual(due(trial, new Set([key])), []);
     assert.ok(due("src/agent/other/fixtures/log.txt").includes(key), "a deeper folder");
@@ -337,14 +338,14 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
       return call ? warningsFor(call, delivered, command).keys : [];
     };
     const key = "warning:reading-probe";
-    const cases = "cat > tmp/scratch/goals.probe <<'EOF'\n--- and-list after members\nzazozon vowurol.\n? zazozon zalazun zal vowurol.\nEOF\n";
+    const cases = ab("cat > tmp/scratch/goals.probe <<'EOF'\n--- and-list after members\nzazozon vowurol.\n? zazozon zalazun zal vowurol.\nEOF\n", "zazozon vowurol", "zazozon zalazun zal vowurol");
     const probe = `${cases}node scripts/reading.mjs probe --help; node scripts/reading.mjs probe tmp/scratch/goals.probe`;
     assert.deepEqual(due(probe), [key]);
     assert.deepEqual(due(probe, new Set([key])), []);
     assert.deepEqual(due("node scripts/reading.mjs log tmp/scratch/a.log"), []);
     assert.deepEqual(due(`cat > tmp/scratch/n.md <<'EOF'\nnode scripts/reading.mjs probe a.probe\nEOF`), [], "a heredoc's body is no call");
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "reading-probe");
-    assert.match(warning.text, /For people use `zazozon`, `zalazun` and `zahelan`/);
+    assert.match(warning.text, ab(/For people use `zazozon`, `zalazun` and `zahelan`/));
     assert.match(warning.text, /Before you write a fix, print the failing sentence's reading \(`node scripts\/reading\.mjs 'TEXT'`\)/);
     assert.match(warning.text, /run `engine-diff` only once the probe answers right/);
     assert.match(warning.text, /with `asker: \{ turn: N \}`\. A probe question has no turn, so its \*we\* gives `unknown`/);
@@ -395,7 +396,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     };
     // The command of `forms-trade-retie-gaps-4` P1 whose first shard ran out of heap.
     const command =
-      `until [ "$(free -m | awk '/^Mem/{print $7}')" -gt 20000 ]; do sleep 10; done; TEST_SHARDS=2 npm run verify > tmp/scratch/verify.txt 2>&1`;
+      ab(`until [ "$(free -m | awk '/^Mem/{print $7}')" -gt 20000 ]; do sleep 10; done; TEST_SHARDS=2 npm run verify > tmp/scratch/verify.txt 2>&1`, "-m");
     assert.ok(warned(command));
     assert.ok(!warned(command, new Set([key])));
     for (const other of ["env TEST_SHARDS=1 npm run -s verify", "TEST_SHARDS=3 npm run build", "TEST_SHARDS=2 npm test -- --no-cache"]) assert.ok(warned(other), other);
@@ -495,9 +496,9 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     // A round of `rulings-hooks-and-places` P3.
     const probe =
       "cd /workspaces/clarity-language/.claude/worktrees/rulings-hooks-and-places && sed -i '172s/pool(tr/poolClaim(tr/' src/interpret/translate-reading.ts && " +
-      "sed -i 's/zodozel am gadamul zogozel/zodozel am zogozel gadamul/; s/gadamul al guzemel dodozel/dodozel gadamul al guzemel/; " +
-      "s/gadamul am guzemel dodozel/dodozel gadamul am guzemel/; s/veruvol guzemel dodozel/veruvol dodozel guzemel/; " +
-      "s/gomalazun \\(.*\\) vowurol\\./\\1 vowurol thomalazun./' tmp/scratch/p3-probe.txt && npm run -s typecheck && " +
+      ab("sed -i 's/zodozel am gadamul zogozel/zodozel am zogozel gadamul/; s/gadamul al guzemel dodozel/dodozel gadamul al guzemel/; ", "gadamul zogozel", "zogozel gadamul", "al guzemel dodozel", "gadamul al guzemel") +
+      ab("s/gadamul am guzemel dodozel/dodozel gadamul am guzemel/; s/veruvol guzemel dodozel/veruvol dodozel guzemel/; ", "guzemel dodozel", "gadamul", "guzemel", "dodozel guzemel") +
+      ab("s/gomalazun \\(.*\\) vowurol\\./\\1 vowurol thomalazun./' tmp/scratch/p3-probe.txt && npm run -s typecheck && ", "vowurol", "vowurol thomalazun") +
       "node scripts/reading.mjs probe tmp/scratch/p3-probe.txt > tmp/scratch/p3-after.txt; diff tmp/scratch/p3-before.txt tmp/scratch/p3-after.txt | cut -c1-200";
     for (const round of [command, probe]) {
       assert.ok(warned(round), round);

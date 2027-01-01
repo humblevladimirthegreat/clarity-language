@@ -27,6 +27,7 @@ import { pageSections } from "./lint/learning-order.js";
 import { PRACTICE_TITLE_RE } from "./lint/practice-sections.js";
 import { loadDefaultTables } from "./parse/default-tables.js";
 import { grammarFile, readData } from "./repo-paths.js";
+import { ab } from "./ageben-marks.js";
 
 const tables = loadDefaultTables();
 const [dog, book, walk] = ["dog", "book", "walk"].map((sense) => {
@@ -64,7 +65,7 @@ ${intermediate}
 
 describe("stageCheckpoints", () => {
   const pages: Record<string, string> = {
-    "a.md": page(`| *Azozon* | \`${onEnding(CLOSED.swan, ENDING.named)}\` |\n| *dog* | \`${onEnding(dog, ENDING.concrete)}\` |`, `| *book* | \`${onEnding(book, ENDING.concrete)}\` |`),
+    "a.md": page(ab(`| *Azozon* | \`${onEnding(CLOSED.swan, ENDING.named)}\` |\n| *dog* | \`${onEnding(dog, ENDING.concrete)}\` |`, "Azozon"), `| *book* | \`${onEnding(book, ENDING.concrete)}\` |`),
     "b.md": page(`| *dog* | \`${onEnding(dog, ENDING.concrete)}\` |\n| *walk* | \`v${onEnding(CLOSED.walk, ENDING.concrete)}\` |`, `| *dog* | \`${onEnding(dog, ENDING.concrete)}\` |`),
   };
   const checkpoints = stageCheckpoints(["a.md", "b.md"], (p) => pages[p], tables);
@@ -103,7 +104,7 @@ function cp(anchor: string, converted: boolean, entries: BankEntry[], cast: Bank
 }
 
 describe("stageCheckpoints, converted", () => {
-  const md = `# Page
+  const md = ab(`# Page
 
 ## Beginner
 
@@ -123,7 +124,7 @@ describe("stageCheckpoints, converted", () => {
 | *book* | \`${onEnding(book, ENDING.concrete)}\` |
 
 #### English → Ageben
-`;
+`, "Azozon");
   const [checkpoint] = stageCheckpoints(["a.md"], () => md, tables);
 
   it("reads New words and Review, with groups and lines", () => {

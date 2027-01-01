@@ -16,6 +16,7 @@ import { BUILD_JOBS } from "./build-jobs.ts";
 import { arePasses, byParser, checkSentences, everyWord, rowsKey, runClaims, wordsKey, type LeftClaim, type Passes } from "./claims-run.ts";
 import { bySolver } from "./claims-solver.ts";
 import { importGraph } from "./test-imports.ts";
+import { ab } from "../../src/ageben-marks.js";
 
 const tables = loadDefaultTables();
 const roots = namedRoots(GRAMMAR_FILES);
@@ -23,7 +24,7 @@ const claim = (works: string): FiledClaim => ({
   file: "src/grammar/topic.ts",
   claim: { cite: { anchor: "topic.md#topic", quote: "It takes a hook." }, works, fill: [{ group: "adjective", as: "adjective" }] } as Claim,
 });
-const CLAIMS = [claim("zodozel … vezuvel."), claim("zazozon … vowurol.")];
+const CLAIMS = [claim(ab("zodozel … vezuvel.")), claim(ab("zazozon … vowurol."))];
 
 /** Runs the claims, and gives the passes, how many sentences the parser was asked for, and for how many claims the words were found to make a key. */
 async function run(claims: readonly FiledClaim[], before: Passes["claims"], { parser = "p", words = "w", on = tables }: { parser?: string; words?: string; on?: ClassifyTables } = {}) {
@@ -44,7 +45,7 @@ test("a claim is tried again only when something it depends on changed", async (
   const again = await run(CLAIMS, first.passes);
   assert.deepEqual([again.asked, again.found, again.passes], [0, 0, first.passes]);
   // A changed claim runs alone.
-  const changed = await run([CLAIMS[0]!, claim("zalazun … vowurol.")], first.passes);
+  const changed = await run([CLAIMS[0]!, claim(ab("zalazun … vowurol."))], first.passes);
   assert.deepEqual([changed.ran.length, changed.kept, changed.found], [1, 1, 1]);
   // A new word of a kind already tried runs nothing: its words are found once, and passed over the next time.
   const [root, row] = [...tables.published].find(([r]) => !roots.has(r) && !tables.sakeRoots.has(r))!;
@@ -78,8 +79,8 @@ function treeWith(path: string, text: string): string {
 }
 
 test("a claim of the solver keeps its pass until it, or what the solver is built from, changes", async () => {
-  const solved = (follows: string): FiledClaim => ({ file: "src/grammar/topic.ts", claim: { cite: CLAIMS[0]!.claim.cite, given: "zazozon … vowurol.", follows, fill: [{ group: "adjective", as: "adjective" }] } as Claim });
-  const claims = [solved("zazozon vowurol."), solved("zazozon ….")];
+  const solved = (follows: string): FiledClaim => ({ file: "src/grammar/topic.ts", claim: { cite: CLAIMS[0]!.claim.cite, given: ab("zazozon … vowurol."), follows, fill: [{ group: "adjective", as: "adjective" }] } as Claim });
+  const claims = [solved(ab("zazozon vowurol.")), solved(ab("zazozon …."))];
   const holds: ClaimRun = { tried: 1, words: [], broken: [], empty: [], leftOut: {}, first: {}, unanswered: {} };
   /** Runs claims under the keys the solver's job has in a tree and with its grammar files, and gives how many ran. No claim is asked of the solver. */
   const run = (own: readonly FiledClaim[], before: Passes["claims"], root = REPO_ROOT, files = GRAMMAR_FILES) =>
@@ -91,7 +92,7 @@ test("a claim of the solver keeps its pass until it, or what the solver is built
   const { passes, ran } = await run(claims, {});
   assert.equal(ran.length, 2);
   // A changed claim runs alone.
-  const one = await run([claims[0]!, solved("zalazun ….")], passes);
+  const one = await run([claims[0]!, solved(ab("zalazun …."))], passes);
   assert.deepEqual([one.ran.length, one.kept], [1, 1]);
   // A page, or what a grammar file says of its pages, runs none.
   assert.equal((await run(claims, passes, treeWith("docs/grammar/intermediate/topic.md", "# Changed\n"))).ran.length, 0);
@@ -112,7 +113,7 @@ test("a claim given its words, as a part of a run is, gives what it does when it
 });
 
 test("a claim that fails keeps no pass, so it is tried until it holds", async () => {
-  const wrong = [claim("zodozel … zalen vezuvel zalen.")];
+  const wrong = [claim(ab("zodozel … zalen vezuvel zalen."))];
   const first = await run(wrong, {});
   assert.equal(first.failures.length, 1);
   assert.deepEqual(first.passes, {});

@@ -10,6 +10,7 @@ import { NotRun, type Tree } from "./full-check-run.ts";
 
 const root = mkdtempSync(join(tmpdir(), "full-check-records-"));
 after(() => rmSync(root, { recursive: true, force: true }));
+const at: Tree["at"] = () => assert.fail("no check here asks for another checkout");
 const TESTS = "scripts/lib/test-doc-reads.json";
 const write = (path: string, text: string) => {
   mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -27,7 +28,7 @@ function checkout(was: DocReads, now: DocReads, out = "test-doc-reads: recorded 
     write(TESTS, JSON.stringify(now));
     return { code: 0, signal: null, stdout: out, out };
   };
-  return { tree: { root, npm }, asked };
+  return { tree: { root, at, npm }, asked };
 }
 
 /** The check over the fixture, whose one file a name can stand for is a data file. */

@@ -6,6 +6,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realizeTurn } from "./realize-turn.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -16,9 +17,9 @@ function realized(text: string): string[] {
 
 describe("realizeTurn", () => {
   it("spells a resume after the turn's earlier lines (resume-sense.md), and a call that resumes a house name after the call it resumes (glosses.md#house-cast)", () => {
-    assert.deepEqual(realized("zazozon varowem. zalazun hazozor vemowul."), ["zazozon varowem.", "zalazun hazozor vemowul."]);
-    assert.deepEqual(realized("yazozon. yazozor."), ["yazozon.", "yazozor."]);
+    assert.deepEqual(realized(ab("zazozon varowem. zalazun hazozor vemowul.")), [ab("zazozon varowem."), ab("zalazun hazozor vemowul.")]);
+    assert.deepEqual(realized(ab("yazozon. yazozor.")), [ab("yazozon."), ab("yazozor.")]);
     // A call to the people already addressed is the listener root under `/y/` (collectives.md#vocatives-y).
-    assert.deepEqual(realized("yazozon. yawanx."), ["yazozon.", "yawanx."]);
+    assert.deepEqual(realized(ab("yazozon. yawanx.")), [ab("yazozon."), ab("yawanx.")]);
   });
 });

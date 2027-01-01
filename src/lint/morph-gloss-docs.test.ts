@@ -10,6 +10,7 @@ import {
   formatMorphGlossFinding,
   lintMorphGlossMarkdown,
 } from "./morph-gloss-docs.js";
+import { ab } from "../ageben-marks.js";
 
 function tablesOf(): ClassifyTables {
   return createClassifyTablesFromRows(
@@ -21,7 +22,7 @@ function tablesOf(): ClassifyTables {
   );
 }
 
-const PRACTICE = `### Translation practice
+const PRACTICE = ab(`### Translation practice
 
 #### English → Ageben
 
@@ -43,18 +44,18 @@ z-Azozon | v-sit
 
 *Azozon sits.*
 :::
-`;
+`, "Azozon");
 
 describe("extractTranslationExercises", () => {
   it("pairs spoiler and prompt Ageben with visible morph glosses", () => {
     const items = extractTranslationExercises(PRACTICE);
-    const item = { ageben: "zazozon vayul.", morph: "z-Azozon | v-sit", loose: "Azozon sits." };
+    const item = { ageben: ab("zazozon vayul."), morph: ab("z-Azozon | v-sit", "Azozon"), loose: ab("Azozon sits.", "Azozon") };
     assert.deepEqual(items.map(({ ageben, morph, loose }) => ({ ageben, morph, loose })), [item, item]);
   });
 
   it("reads items under a converted Practice heading", () => {
     const items = extractTranslationExercises(PRACTICE.replace("### Translation practice", "### Practice"));
-    assert.deepEqual(items.map((i) => i.morph), ["z-Azozon | v-sit", "z-Azozon | v-sit"]);
+    assert.deepEqual(items.map((i) => i.morph), [ab("z-Azozon | v-sit", "Azozon"), ab("z-Azozon | v-sit", "Azozon")]);
   });
 
   it("pairs decision items by type in a converted checkpoint", async () => {
@@ -62,37 +63,37 @@ describe("extractTranslationExercises", () => {
     const items = extractTranslationExercises(CONVERTED);
     const pairs = items.map((item) => [item.ageben, item.morph]);
     // Pick one and Fix it: the answer form and its morph, never the prompt forms.
-    assert.deepEqual(pairs[6], ["zazozon dalazun vayebel.", "z-Azozon | d-Alazun | v-see"]);
-    assert.deepEqual(pairs[7], ["zalazun dazozon vayebel.", "z-Alazun | d-Azozon | v-see"]);
+    assert.deepEqual(pairs[6], [ab("zazozon dalazun vayebel."), ab("z-Azozon | d-Alazun | v-see", "Azozon", "Alazun")]);
+    assert.deepEqual(pairs[7], [ab("zalazun dazozon vayebel."), ab("z-Alazun | d-Azozon | v-see", "Alazun", "Azozon")]);
     // What changes: each sentence with its own morph line.
     assert.deepEqual(pairs.slice(8), [
-      ["zazozon vehohel.", "z-Azozon | v-sit"],
-      ["zalazun vehohel.", "z-Alazun | v-sit"],
+      [ab("zazozon vehohel."), ab("z-Azozon | v-sit", "Azozon")],
+      [ab("zalazun vehohel."), ab("z-Alazun | v-sit", "Alazun")],
     ]);
   });
 
   it("compares converted decision items to the parser", async () => {
     const { houseTables, PRACTICE: CONVERTED } = await import("./practice-fixtures.js");
     assert.deepEqual(lintMorphGlossMarkdown(CONVERTED, houseTables()).findings, []);
-    const wrong = CONVERTED.replace("z-Azozon | v-sit\n\nz-Alazun | v-sit", "z-Azozon | v-sit\n\nz-Alazun | v-walk");
+    const wrong = CONVERTED.replace(ab("z-Azozon | v-sit\n\nz-Alazun | v-sit", "Azozon", "Alazun"), ab("z-Azozon | v-sit\n\nz-Alazun | v-walk", "Azozon", "Alazun"));
     assert.equal(lintMorphGlossMarkdown(wrong, houseTables()).findings[0]?.kind, "mismatch");
   });
 
   it("records missing morph when a numbered item has no morph gloss", () => {
-    const md = `### Translation practice
+    const md = ab(`### Translation practice
 
 **1.** *Azozon sits.*
 
 ::: details Show answer
 \`zazozon vayul.\`
 :::
-`;
+`, "Azozon");
     const items = extractTranslationExercises(md);
     assert.deepEqual(items.map((i) => i.morph), [null]);
   });
 
   it("pairs a spoken → written prompt's answer, not the spoken row", () => {
-    const md = `### Translation practice
+    const md = ab(`### Translation practice
 
 **1.** 🔊 \`gradomol\`
 
@@ -101,13 +102,13 @@ describe("extractTranslationExercises", () => {
 
 g-20
 :::
-`;
+`);
     const items = extractTranslationExercises(md);
     assert.deepEqual(items.map((i) => [i.ageben, i.morph]), [["g+20", "g-20"]]);
   });
 
   it("skips a decision answer's spoken row when it pairs the morph line", () => {
-    const md = `### Practice {#beginner-practice}
+    const md = ab(`### Practice {#beginner-practice}
 
 #### Pick one {#beginner-pick-one}
 
@@ -122,7 +123,7 @@ g-20
 
 Twenty is two tens.
 :::
-`;
+`);
     const items = extractTranslationExercises(md);
     assert.deepEqual(items.map((i) => [i.ageben, i.morph]), [["g+20", "g-20"]]);
   });
@@ -132,7 +133,7 @@ describe("lintMorphGlossMarkdown", () => {
   const tables = tablesOf();
 
   it("requires a morph gloss on every exercise in translation practice", () => {
-    const md = `### Translation practice
+    const md = ab(`### Translation practice
 
 **1.** *Azozon sits.*
 
@@ -148,25 +149,25 @@ z-Azozon | v-sit
 ::: details Show answer
 \`zazozon vayul.\`
 :::
-`;
+`, "Azozon");
     const { findings } = lintMorphGlossMarkdown(md, tables);
     assert.equal(findings.some((f) => f.kind === "missing-gloss"), true);
   });
 
   it("does not require exercise glosses outside translation practice", () => {
-    const md = `> \`zazozon vayul.\`
+    const md = ab(`> \`zazozon vayul.\`
 >
 > z-Azozon | v-sit
-`;
+`, "Azozon");
     const { findings } = lintMorphGlossMarkdown(md, tables);
     assert.equal(findings.some((f) => f.kind === "missing-gloss"), false);
   });
 
   it("allows omitted teach morph when parser output matches loose English", () => {
-    const md = `> \`azozol\`
+    const md = ab(`> \`azozol\`
 >
 > "swan"
-`;
+`);
     const result = lintMorphGlossMarkdown(md, tables);
     assert.equal(result.withLooseEnglish, 1);
     assert.equal(result.redundantOmitted, 1);
@@ -175,10 +176,10 @@ z-Azozon | v-sit
   });
 
   it("requires teach morph when loose English is a full sentence", () => {
-    const md = `> \`zazozon vayul.\`
+    const md = ab(`> \`zazozon vayul.\`
 >
 > "Azozon sits."
-`;
+`, "Azozon");
     const { findings } = lintMorphGlossMarkdown(md, tables);
     assert.equal(
       findings.some((f) => f.kind === "missing-gloss" && f.scope === "teach"),
@@ -187,10 +188,10 @@ z-Azozon | v-sit
   });
 
   it("fails teach-block mismatches", () => {
-    const md = `> \`zazozon vayul.\`
+    const md = ab(`> \`zazozon vayul.\`
 >
 > z-Azozon | v-walk
-`;
+`, "Azozon");
     const { findings } = lintMorphGlossMarkdown(md, tables);
     const mismatch = findings.find((f) => f.kind === "mismatch");
     assert.ok(mismatch && mismatch.kind === "mismatch");
@@ -198,17 +199,17 @@ z-Azozon | v-sit
   });
 
   it("reports a sentence that does not parse instead of comparing word by word", () => {
-    const text = "> `zazozon vul vayul.`\n>\n> z-Azozon | v-not | v-sit\n";
+    const text = ab("> `zazozon vul vayul.`\n>\n> z-Azozon | v-not | v-sit\n", "Azozon");
     const { findings } = lintMorphGlossMarkdown(text, tables);
     assert.equal(findings[0]?.kind, "parse-error");
     assert.match(formatMorphGlossFinding("x.md", findings[0]!), /sentence does not parse/);
   });
 
   it("reports checked pair count", () => {
-    const md = `> \`zazozon vayul.\`
+    const md = ab(`> \`zazozon vayul.\`
 >
 > z-Azozon | v-sit
-`;
+`, "Azozon");
     const { checked } = lintMorphGlossMarkdown(md, tables);
     assert.equal(checked, 1);
   });
@@ -217,13 +218,13 @@ z-Azozon | v-sit
     const text = formatMorphGlossFinding("docs/grammar/clause.md", {
       kind: "mismatch",
       line: 10,
-      ageben: "zazozon vayul.",
-      documented: "z-Azozon | v-walk",
-      parser: "z-Azozon | v-sit",
+      ageben: ab("zazozon vayul."),
+      documented: ab("z-Azozon | v-walk", "Azozon"),
+      parser: ab("z-Azozon | v-sit", "Azozon"),
     });
     assert.equal(
       text,
-      "docs/grammar/clause.md:10  morph gloss mismatch\n  ageben: `zazozon vayul.`\n  documented: z-Azozon | v-walk\n  parser:     z-Azozon | v-sit",
+      ab("docs/grammar/clause.md:10  morph gloss mismatch\n  ageben: `zazozon vayul.`\n  documented: z-Azozon | v-walk\n  parser:     z-Azozon | v-sit", "Azozon"),
     );
   });
 });

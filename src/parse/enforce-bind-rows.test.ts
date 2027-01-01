@@ -8,6 +8,7 @@ import { enforceBindRow, readBindRow } from "./enforce-bind-rows.js";
 import { memberOfText } from "../forms/set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import type { AnaphorBind, AnaphorKind } from "./types.js";
+import { ab } from "../ageben-marks.js";
 const raised = (run: () => void): string | undefined => {
   try {
     run();
@@ -20,10 +21,10 @@ const raised = (run: () => void): string | undefined => {
 
 /** A word as resolve hands it over: a tag, a pointer, a resume. */
 const tag = (raw: string, ending: string, vowels: string[]) => ({ raw, pos: raw.slice(0, 1), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", ending), family: { kind: "tag", vowels } }) as never;
-const zwal = tag("zwal", "l", ["a"]);
-const zwar = tag("zwar", "r", ["a"]);
-const zwuzor = { raw: "zwuzor", pos: ROLE.subject, ending: "resume", family: { kind: "x", xFamily: "role", leftRoots: [], part: ROLE.subject, pointerVowel: "back" } } as never;
-const zalazun = { raw: "zalazun", pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["alazu"] } } as never;
+const zwal = tag(ab("zwal"), ab("l"), ["a"]);
+const zwar = tag(ab("zwar"), ab("r"), ["a"]);
+const zwuzor = { raw: ab("zwuzor"), pos: ROLE.subject, ending: "resume", family: { kind: "x", xFamily: "role", leftRoots: [], part: ROLE.subject, pointerVowel: "back" } } as never;
+const zalazun = { raw: ab("zalazun"), pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["alazu"] } } as never;
 const bound = (pronoun: never, kind: AnaphorKind, more: Partial<AnaphorBind> = {}): AnaphorBind => ({ pronoun, kind, ...more });
 
 const row = (id: string, rejection: string, bind: BindCondition, slots?: Slot[]): ConstructionRow =>

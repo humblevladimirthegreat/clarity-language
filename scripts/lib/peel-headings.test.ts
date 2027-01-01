@@ -9,8 +9,9 @@ import { movedFromOf } from "../../src/lint/moved-from.js";
 import { planHashMoves } from "./hash-rows.ts";
 import { addSittingToUnit, formatSidebar, sidebarPath, UNIT_EXPORT, writeSitting } from "./peel-band.ts";
 import { peelHeadings } from "./peel-headings.ts";
+import { ab } from "../../src/ageben-marks.js";
 
-const PARENT = `---
+const PARENT = ab(`---
 band: intermediate
 ---
 
@@ -35,7 +36,7 @@ Marks on a [request](#speech-act).
 ### Practice {#intermediate-practice}
 
 Drill.
-`;
+`, "-r");
 
 describe("peelHeadings", () => {
   const result = peelHeadings({
@@ -51,7 +52,7 @@ describe("peelHeadings", () => {
     assert.match(result.sitting, /^---\nband: beginner\n---\n/);
     assert.match(result.sitting, /# Firm and soft \{#firm-and-soft\}/);
     assert.match(result.sitting, /### Speech act: firm and soft \{#speech-act\}/);
-    assert.match(result.sitting, /#### For now \(\*\*-r\*\*\) \{#act-r\}/);
+    assert.match(result.sitting, ab(/#### For now \(\*\*-r\*\*\) \{#act-r\}/, "-r"));
     assert.doesNotMatch(result.sitting, /### Tone marks/);
     assert.doesNotMatch(result.sitting, /### Practice/);
   });

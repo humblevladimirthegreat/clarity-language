@@ -3,6 +3,7 @@ import { describe, it } from 'node:test'
 
 import type { Bracket, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 import { alsoIn, bracketTitle, foldedBelow, layoutMap, linkView, openHinged, partMarks, partNamed, pathTo, showNodes, visibleNodes, type BracketBox, type CrossLine, type MapLayout, type PlacedNode, type Size } from './mind-map-layout.js'
+import { ab } from '../../../../src/ageben-marks.js'
 
 function node(id: string, children: MapNode[] = [], extra: Partial<MapNode> = {}): MapNode {
   return {
@@ -139,8 +140,8 @@ describe('layoutMap', () => {
 
   it("ends a cross-link that names a bracket at the middle of the bracket's line", () => {
     // zazozon zahelan zal vowurol. zwuzer vehohel. — the second clause's pronoun points at the first clause's list.
-    const list: Bracket = { from: 0, to: 1, join: 'zal', badges: ['set'], shared: [] }
-    const named: CrossLink = { kind: 'anaphor', to: 'c1', label: 'zazozon zahelan zal', path: ['root', 'c1'], bracket: 0 }
+    const list: Bracket = { from: 0, to: 1, join: ab('zal'), badges: ['set'], shared: [] }
+    const named: CrossLink = { kind: 'anaphor', to: 'c1', label: ab('zazozon zahelan zal'), path: ['root', 'c1'], bracket: 0 }
     const passage = (link: CrossLink) => {
       const map = node('root', [
         node('c1', [node('m1', [], { role: 'z' }), node('m2', [], { role: 'z' })], { kind: 'clause', brackets: [list] }),

@@ -4,10 +4,11 @@ import { describe, it } from "node:test";
 import { memberText } from "../forms/set-jobs.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { changedSections, codeSpans, isMorphGloss, listDiff, pageSections, wordingProblems } from "./sections.js";
+import { ab } from "../ageben-marks.js";
 
 const SUFFIX = `-${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete)}`;
 
-const PAGE = `---
+const PAGE = ab(`---
 band: beginner
 ---
 
@@ -40,9 +41,9 @@ raw block
 ### Practice {#beginner-practice}
 
 **1.** \`zodozel vowurol.\`
-`;
+`);
 
-function edit(from: string, to: string, md = PAGE): string {
+function edit(from: string, to: string, md: string = PAGE): string {
   assert.ok(md.includes(from), `fixture lacks ${from}`);
   return md.replace(from, to);
 }
@@ -80,7 +81,7 @@ describe("isMorphGloss", () => {
   it("accepts glosses and rejects English", () => {
     assert.ok(isMorphGloss("z-dog | v-walk"));
     assert.ok(isMorphGloss("[z-dog | g-angry] | v-walk"));
-    assert.ok(isMorphGloss("z-Azozon | v-walk . z-←Azozon | v-sit"));
+    assert.ok(isMorphGloss(ab("z-Azozon | v-walk . z-←Azozon | v-sit", "Azozon")));
     assert.ok(!isMorphGloss('"A dog walks."'));
     assert.ok(!isMorphGloss("the doer"));
     assert.ok(!isMorphGloss("x-ray vision is fun"));
@@ -99,7 +100,7 @@ describe("wordingProblems", () => {
   });
 
   it("passes a code span reordered or dropped when repeated", () => {
-    const next = edit("with `awan` and `uwen`.", "with `uwen`, then `awan`, and `awan` again.");
+    const next = edit(ab("with `awan` and `uwen`."), ab("with `uwen`, then `awan`, and `awan` again."));
     assert.deepEqual(wordingProblems(PAGE, next), []);
   });
 
@@ -107,9 +108,9 @@ describe("wordingProblems", () => {
     ["heading text", "### Two", "### Second", /heading/],
     ["anchor id", "{#one}", "{#first}", /anchor id/],
     ["fence", "raw block", "raw blocks", /code fence/],
-    ["Practice", "**1.** `zodozel vowurol.`", "**1.** `zodozel vowurol.` (easy)", /Practice section/],
-    ["removed span", "with `awan` and `uwen`.", "with `awan`.", /`uwen` removed/],
-    ["added span", "with `awan` and `uwen`.", "with `awan`, `uwen` and `ayan`.", /`ayan` added/],
+    ["Practice", ab("**1.** `zodozel vowurol.`"), ab("**1.** `zodozel vowurol.` (easy)"), /Practice section/],
+    ["removed span", ab("with `awan` and `uwen`."), ab("with `awan`."), ab(/`uwen` removed/)],
+    ["added span", ab("with `awan` and `uwen`."), ab("with `awan`, `uwen` and `ayan`."), ab(/`ayan` added/)],
     ["link target", "(/clause#one)", "(/clause#two)", /link to \/clause#two added/],
     ["morph gloss", "> z-dog | v-walk", "> z-dog | v-run", /morph gloss/],
   ];

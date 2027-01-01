@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 
 import { glossLabels, lintTerminology, terminologyPages } from "./terminology-docs.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -12,7 +13,7 @@ const SAKES = [
   "",
   "### Emotion compose {#emotion-compose}",
   "",
-  "`zobewom guwathamar` and `wuwathuraer`.",
+  ab("`zobewom guwathamar` and `wuwathuraer`."),
 ].join("\n");
 
 function terminology(rows: string[], body = ""): string {
@@ -24,7 +25,7 @@ function lint(markdown: string, labels: string[]) {
   return lintTerminology(markdown, pages, tables, new Set(labels), new Map([["sakes.md", "Sakes"]])).map((f) => f.detail);
 }
 
-const STAYING = "| **STAYING** | stay in it | `guwathamar` | [Sakes](sakes.md#emotion-compose) |";
+const STAYING = ab("| **STAYING** | stay in it | `guwathamar` | [Sakes](sakes.md#emotion-compose) |");
 
 describe("lintTerminology", () => {
   it("passes a current row", () => {
@@ -41,14 +42,14 @@ describe("lintTerminology", () => {
   });
 
   it("flags a row whose example lacks the label or is not on the page", () => {
-    const wrong = "| **HELD** | stuck on the spot | `guwathamar` | [Sakes](sakes.md#emotion-compose) |";
+    const wrong = ab("| **HELD** | stuck on the spot | `guwathamar` | [Sakes](sakes.md#emotion-compose) |");
     assert.match(lint(terminology([wrong]), ["HELD"]).join("\n"), /without HELD/);
-    const missing = "| **HELD** | stuck on the spot | `wuwathuraol` | [Sakes](sakes.md#emotion-compose) |";
+    const missing = ab("| **HELD** | stuck on the spot | `wuwathuraol` | [Sakes](sakes.md#emotion-compose) |");
     assert.match(lint(terminology([missing]), ["HELD"]).join("\n"), /does not appear on sakes\.md/);
   });
 
   it("flags a row no morph line prints and the page never uses", () => {
-    const stale = "| **ACT** | arousal | `guwathamar` | [Sakes](sakes.md#emotion-compose) |";
+    const stale = ab("| **ACT** | arousal | `guwathamar` | [Sakes](sakes.md#emotion-compose) |");
     assert.match(lint(terminology([stale]), []).join("\n"), /drop the row/);
   });
 
@@ -56,12 +57,12 @@ describe("lintTerminology", () => {
     const body = [
       "### Emotion",
       "",
-      "Say `wonathonar` with **ACT**; the root `ezuyo`.",
+      ab("Say `wonathonar` with **ACT**; the root `ezuyo`."),
       "",
       "[Feelings](sakes.md#nowhere)",
     ].join("\n");
     const out = lint(terminology([STAYING], body), ["STAYING"]).join("\n");
-    assert.match(out, /`wonathonar` does not appear/);
+    assert.match(out, ab(/`wonathonar` does not appear/));
     assert.match(out, /\*\*ACT\*\*/);
     assert.match(out, /bare root `ezuyo`/);
     assert.match(out, /sakes\.md#nowhere is not an anchor/);

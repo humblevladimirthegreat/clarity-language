@@ -10,6 +10,7 @@ import { readSpec } from "./file.js";
 import { specRecords } from "./ir.js";
 import { escapeHtml, renderSpec } from "./render.js";
 import type { Finding, SpecRecord } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const spec = readSpec(join(here, "fixtures", "ir.spec.ab"), loadDefaultTables());
@@ -47,9 +48,9 @@ describe("renderSpec", () => {
       [
         '<section class="sentence" id="s-q1">',
         '<p class="head"><a class="id" href="#s-q1">q1</a> <span class="line">line 6</span> <span class="kind">question</span></p>',
-        '<p class="ageben" lang="x-ageben">yel dar zahelan vayebel.</p>',
-        '<p class="gloss">y-question | d-wh | z-Ahelan | v-see</p>',
-        '<p class="english">What does Ahelan see?</p>',
+        ab('<p class="ageben" lang="x-ageben">yel dar zahelan vayebel.</p>'),
+        ab('<p class="gloss">y-question | d-wh | z-Ahelan | v-see</p>', "Ahelan"),
+        ab('<p class="english">What does Ahelan see?</p>', "Ahelan"),
         '<ul class="findings"><li class="finding warn"><span class="level">warn</span> <code>question</code>: An open question &lt;still&gt; asked &amp; unanswered.</li></ul>',
         "</section>",
       ].join("\n"),

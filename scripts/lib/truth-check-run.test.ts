@@ -11,11 +11,12 @@ import type { Truth } from "../../src/truth-check/truth.js";
 import { rowsKey } from "./claims-run.ts";
 import { addKept, caseThrowText, casesOfAll, keptOf, pairsSaying, pairThrowText, runPairs, runTruthCheck, solverKey, tellingThrows, type Kept } from "./truth-check-run.ts";
 import { answerShare, chooseInShares, chooseShare, inShares, readInShares, readShare, type Said } from "./truth-check-shard.ts";
+import { ab } from "../../src/ageben-marks.js";
 
 const rule = (says: string, truth: Truth): FiledRule => ({ file: "x.ts", row: "x", rule: { cite: { anchor: "clause.md#x", quote: "A." }, says, truth } });
 const AP: Truth = { does: "P", who: "A" };
 const PLAIN = rule("{A} {P}.", AP);
-const NOT = rule("{A} {P} vul.", { not: AP });
+const NOT = rule(ab("{A} {P} vul."), { not: AP });
 
 /** Runs the check with a solver that never answers, and gives what it was asked. */
 async function run(rules: readonly FiledRule[], before: Kept, solver = "s") {
@@ -31,11 +32,11 @@ test("a changed rule runs alone, a changed truth asks nothing, and a change to t
   assert.deepEqual([again.asked, again.kept], [0, 16]);
   assert.deepEqual(again.differences, first.differences);
   // The changed rule is said and asked; the pair of the other rule with itself is not asked again.
-  const changed = await run([PLAIN, rule("{A} zul {P}.", { not: AP })], first.answers);
+  const changed = await run([PLAIN, rule(ab("{A} zul {P}."), { not: AP })], first.answers);
   assert.deepEqual([changed.asked, changed.kept], [12, 4]);
-  assert.ok(changed.asks.every((pair) => pair.some((text) => / zul /.test(text))));
+  assert.ok(changed.asks.every((pair) => pair.some((text) => ab(/ zul /).test(text))));
   // The count is made again: the kept answers are held to the new truth.
-  const truth = await run([PLAIN, rule("{A} {P} vul.", AP)], first.answers);
+  const truth = await run([PLAIN, rule(ab("{A} {P} vul."), AP)], first.answers);
   assert.equal(truth.asked, 0);
   assert.notDeepEqual(truth.differences.map((d) => d.right.verdict), first.differences.map((d) => d.right.verdict));
   assert.equal((await run([PLAIN, NOT], first.answers, "t")).asked, 16);
@@ -44,21 +45,21 @@ test("a changed rule runs alone, a changed truth asks nothing, and a change to t
 test("a changed rule runs only the pairs it is in", async () => {
   const pairs = async (rules: readonly FiledRule[], before: Kept) => {
     const said = new Set<string>();
-    const result = await runPairs(pairsOf(rules, new Set()), (text) => (/ zul .* vul/.test(text) ? "refused" : undefined), async (text) => (said.add(text), { verdict: "unknown", left: [] }), "s", before);
+    const result = await runPairs(pairsOf(rules, new Set()), (text) => (ab(/ zul .* vul/).test(text) ? "refused" : undefined), async (text) => (said.add(text), { verdict: "unknown", left: [] }), "s", before);
     return { ...result, texts: [...said] };
   };
-  const third = rule("{A} {P} {Q} vam.", { all: [AP, { does: "Q", who: "A" }] });
+  const third = rule(ab("{A} {P} {Q} vam."), { all: [AP, { does: "Q", who: "A" }] });
   const first = await pairs([PLAIN, NOT, third], {});
   assert.ok(first.asked > 0 && first.texts.length === first.said);
   const again = await pairs([PLAIN, NOT, third], first.answers);
   assert.deepEqual([again.asked, again.kept, again.differences.length], [0, first.asked, first.differences.length]);
-  const changed = await pairs([PLAIN, rule("{A} zul {P}.", { not: AP }), third], first.answers);
+  const changed = await pairs([PLAIN, rule(ab("{A} zul {P}."), { not: AP }), third], first.answers);
   assert.ok(changed.asked > 0 && changed.kept > 0);
-  assert.ok(changed.texts.every((text) => / zul /.test(text)), changed.texts.join("\n"));
+  assert.ok(changed.texts.every((text) => ab(/ zul /).test(text)), changed.texts.join("\n"));
   // A changed truth asks nothing: only the counting is done again.
   assert.equal((await pairs([PLAIN, { ...NOT, rule: { ...NOT.rule, truth: AP } }, third], first.answers)).asked, 0);
   // A refused sentence is counted by its rejection and never asked.
-  assert.equal((await pairs([rule("{A} zul {P}.", { not: AP }), NOT], {})).refused.get("refused"), 2);
+  assert.equal((await pairs([rule(ab("{A} zul {P}."), { not: AP }), NOT], {})).refused.get("refused"), 2);
 });
 
 test("a list of sentences picks their pairs, names a line that is none, and adds its answers to what is kept", async () => {
@@ -77,7 +78,7 @@ test("a list of sentences picks their pairs, names a line that is none, and adds
 });
 
 test("two shares give the result of one process, and ask only what is not kept", async () => {
-  const rules = [PLAIN, NOT, rule("{A} {P} {Q} vam.", { all: [AP, { does: "Q", who: "A" }] })];
+  const rules = [PLAIN, NOT, rule(ab("{A} {P} {Q} vam."), { all: [AP, { does: "Q", who: "A" }] })];
   // A reply that turns on the statement and the question, so a reply put back in the wrong place shows.
   const ask: Ask = async (said, asked) => ({ verdict: (["yes", "no", "unknown"] as const)[(said.length * 7 + asked.length) % 3]!, left: [`${said} ? ${asked}`] });
   const before = (await runTruthCheck(casesOfAll([PLAIN]), ask, "s", {})).answers;
@@ -94,7 +95,7 @@ test("a throw of the solver is listed with what it is of, keeps no answer and st
   const pairs = pairsOf(rules, new Set());
   const [broken] = pairs.sentences;
   const threw: [said: string, asked: string][] = [];
-  const isBroken = (said: string, asked: string) => said === broken!.said || / vul\.$/.test(asked);
+  const isBroken = (said: string, asked: string) => said === broken!.said || ab(/ vul\.$/).test(asked);
   const ask: Ask = async (said, asked) => {
     if (!isBroken(said, asked)) return { verdict: "unknown", left: [] };
     threw.push([said, asked]);
@@ -147,7 +148,7 @@ test("the everyday pairs chosen in shares are those one process chooses, in its 
 test("a smaller run keeps the last full run's answers after a sentence it leaves out, and none of another solver's", async () => {
   const { answers } = await run([PLAIN, NOT], {});
   const old = (await run([PLAIN], {}, "t")).answers;
-  const said = [PLAIN, NOT].map(({ rule: { says } }) => says.replace("{A}", "zazozon").replace("{P}", "vowurol"));
+  const said = [PLAIN, NOT].map(({ rule: { says } }) => says.replace("{A}", ab("zazozon")).replace("{P}", ab("vowurol")));
   assert.deepEqual(keptOf({ ...answers, ...old }, "s", said), answers);
   assert.deepEqual(Object.keys(keptOf(answers, "s", said.slice(1))).length, 1);
 });
@@ -158,7 +159,7 @@ test("the solver's key follows the rows and the words the check says, and not a 
   assert.equal(rowsKey([file]), rowsKey([{ ...file, constructions: [{ ...row!, truth: [NOT.rule] }] }]));
   assert.notEqual(rowsKey([file]), rowsKey([{ ...file, constructions: [{ ...row!, solve: { takes: [], rules: [] } }] }]));
   const tables = loadDefaultTables();
-  const [walk, entry] = [...tables.published].find(([root]) => "vowurol".includes(root))!;
+  const [walk, entry] = [...tables.published].find(([root]) => ab("vowurol").includes(root))!;
   const reworded = { ...tables, published: new Map([...tables.published, [walk, { ...entry, concrete: "changed" }]]) };
   assert.notEqual(solverKey(REPO_ROOT, GRAMMAR_FILES, tables), solverKey(REPO_ROOT, GRAMMAR_FILES, reworded));
 });

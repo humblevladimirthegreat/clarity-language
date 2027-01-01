@@ -11,11 +11,12 @@ import { fileURLToPath } from "node:url";
 import { writeLine, type RecordLine } from "../../src/plan/record.js";
 import { fakeMachine } from "./live-process-fake.ts";
 import { newRecord, openRecord, RecordRefused, writeWhole } from "./plan-record-file.ts";
+import { ab } from "../../src/ageben-marks.js";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const MODULE = new URL("./plan-record-file.ts", import.meta.url).href;
 
-const START: RecordLine = { kind: "run", plan: "yol dumewel velobal.", zone: "UTC" };
+const START: RecordLine = { kind: "run", plan: ab("yol dumewel velobal."), zone: "UTC" };
 const ASKED: RecordLine = { kind: "reply", at: "plan:0", text: "a café, or none" };
 const ENDED: RecordLine = { kind: "ended", at: "plan:0", why: "no reply" };
 const textOf = (...lines: RecordLine[]): string => lines.map((l) => `${writeLine(l)}\n`).join("");

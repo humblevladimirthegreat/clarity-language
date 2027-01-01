@@ -9,6 +9,7 @@ import {
   PAGE_CONTENT_PX,
   type SheetLayout,
 } from "./cheat-sheet-print.ts";
+import { ab } from "../ageben-marks.js";
 
 describe("fingerprint", () => {
   it("drops permalink junk and case", () => {
@@ -36,11 +37,11 @@ describe("pageIndexOf", () => {
 
   it("prefers the page of a unique last row when the first row repeats", () => {
     const pages = [
-      "hooks zexual blohehal everyone at the house",
-      "handy phrases ul barl since",
-      "hooked joins zexual blohehal everyone at the house hurxal never since then",
+      ab("hooks zexual blohehal everyone at the house", "zexual blohehal"),
+      ab("handy phrases ul barl since", "ul barl"),
+      ab("hooked joins zexual blohehal everyone at the house hurxal never since then", "zexual blohehal", "hurxal"),
     ];
-    assert.equal(pageIndexOf(pages, "zexual blohehal everyone at the house", 2), 2);
+    assert.equal(pageIndexOf(pages, ab("zexual blohehal everyone at the house", "zexual blohehal"), 2), 2);
   });
 });
 

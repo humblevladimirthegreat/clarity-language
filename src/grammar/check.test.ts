@@ -14,6 +14,7 @@ import { pageSections } from "../lint/learning-order.js";
 import { grammar as holder } from "./knowing/holder.js";
 import { grammar as knowingCore } from "./knowing/core.js";
 import type { ConstructionRow, EveryProgramRule, FamilyRow, GrammarFile, HeldBy, Partner, SetName, TranslationRow, WordShape } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -39,8 +40,8 @@ const base: ConstructionRow = {
   shape: "word",
   status: "allowed",
   cite: { anchor: "fixture.md#ends", quote: "A sentence ends in a period." },
-  accept: ["zazozon vowurol."],
-  reject: ["zazozon vowurol?"],
+  accept: [ab("zazozon vowurol.")],
+  reject: [ab("zazozon vowurol?")],
 };
 
 const fileWith = (...constructions: ConstructionRow[]): GrammarFile => ({ file: "src/grammar/fixture.ts", constructions });
@@ -51,7 +52,7 @@ const check = (...rows: ConstructionRow[]) => checkGrammarFiles([fileWith(...row
 const UNCOVERED = "no row's wordShape matches every word of its plain rejects that fails, so the failed-word pass names no row: give this row a wordShape";
 describe("grammar row check", () => {
   it("passes a row whose witnesses, pairs and cite hold", () => {
-    const row: ConstructionRow = { ...base, same: [["zahelan dazozon vayebel.", "yal zahelan dazozon vayebel."]] };
+    const row: ConstructionRow = { ...base, same: [[ab("zahelan dazozon vayebel."), ab("yal zahelan dazozon vayebel.")]] };
     assert.deepEqual(check(row), { rows: 1, findings: [] });
   });
 
@@ -72,16 +73,16 @@ describe("grammar row check", () => {
 
   it("reports a reject that fails with another rejection id", () => {
     // The message's tail is polarOrder's own message, which its row states.
-    const { findings } = check({ ...base, reject: ["yael yal."] });
-    assert.deepEqual(findings.map((f) => `${f.kind}: ${f.message.split(": ")[0]}`), ["reject: `yael yal.` fails with polarOrder, not sentenceEndMark"]);
+    const { findings } = check({ ...base, reject: [ab("yael yal.")] });
+    assert.deepEqual(findings.map((f) => `${f.kind}: ${f.message.split(": ")[0]}`), [ab("reject: `yael yal.` fails with polarOrder, not sentenceEndMark")]);
   });
 
   it("takes a reject's own rejection id over the row's", () => {
-    assert.deepEqual(check({ ...base, reject: [{ text: "yael yal.", rejection: "polarOrder" }] }).findings, []);
+    assert.deepEqual(check({ ...base, reject: [{ text: ab("yael yal."), rejection: "polarOrder" }] }).findings, []);
   });
 
   it("reports an accept that does not parse and a reject that parses", () => {
-    const kinds = check({ ...base, accept: ["zazozon vowurol?"], reject: ["zazozon vowurol."] }).findings.map((f) => f.kind);
+    const kinds = check({ ...base, accept: [ab("zazozon vowurol?")], reject: [ab("zazozon vowurol.")] }).findings.map((f) => f.kind);
     assert.deepEqual(kinds, ["accept", "reject"]);
   });
 
@@ -114,9 +115,9 @@ describe("grammar row check", () => {
   });
 
   it("reports a same pair that reads differently, and a differ pair that reads the same", () => {
-    const same = check({ ...base, same: [["zazozon vowurol. zwozer vehohel.", "zazozon vowurol. zwuzer vehohel."]] }).findings;
+    const same = check({ ...base, same: [[ab("zazozon vowurol. zwozer vehohel."), ab("zazozon vowurol. zwuzer vehohel.")]] }).findings;
     assert.deepEqual(same.map((f) => f.kind), ["same"]);
-    const differ = check({ ...base, differ: [["zahelan dazozon vayebel.", "dazozon vayebel zahelan."]] }).findings;
+    const differ = check({ ...base, differ: [[ab("zahelan dazozon vayebel."), ab("dazozon vayebel zahelan.")]] }).findings;
     assert.deepEqual(differ.map((f) => f.kind), ["differ"]);
   });
 
@@ -136,8 +137,8 @@ describe("grammar row check", () => {
     const solve = {
       fn: "Translator.body",
       rules: [
-        { head: "holds(T)", body: ["on(Id)"], kind: "holds" as const, when: "hual" },
-        { head: "never(T[q])", body: ["on(Id)"], kind: "never" as const, when: "hal" },
+        { head: "holds(T)", body: ["on(Id)"], kind: "holds" as const, when: ab("hual") },
+        { head: "never(T[q])", body: ["on(Id)"], kind: "never" as const, when: ab("hal") },
         { head: "via(Id, Channel)", body: ["on(Id)"], kind: "via" as const },
       ],
       heads: [
@@ -182,20 +183,20 @@ describe("grammar row check", () => {
   });
 
   it("checks a set row as its member rows, each with its own witnesses", () => {
-    const row: ConstructionRow = { ...base, id: "turn", slots: [{ set: "parser.DIRECTIVE_ACTS" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [] };
+    const row: ConstructionRow = { ...base, id: "turn", slots: [{ set: "parser.DIRECTIVE_ACTS" }], eachMember: true, accept: [ab("{member} zazozon vowurol.", "zazozon vowurol")], reject: [] };
     assert.deepEqual(check(row), { rows: 6, findings: [] });
-    const bad = check({ ...row, accept: ["{member} zazozon vowurol?"] }).findings;
+    const bad = check({ ...row, accept: [ab("{member} zazozon vowurol?", "zazozon vowurol")] }).findings;
     assert.deepEqual(bad.map((f) => f.row).sort(), MEMBER_ROWS);
   });
 
   it("holds each accept witness of an allowed row with slots to a word a slot picks out, a set row's shared witness to any member", () => {
     const missed = (text: string) => `\`${text}\` holds no word that one of the row's slots picks out: restate the slots as the parser reads them, or give a witness that uses the row (grammar-tables.md#settling)`;
-    const row: ConstructionRow = { ...base, id: "fixture.act", slots: [{ set: "parser.DIRECTIVE_ACTS" }], accept: ["yol zazozon vowurol.", "zazozon vowurol."], reject: [] };
-    assert.deepEqual(check(row).findings.map((f) => [f.row, f.kind, f.message]), [["fixture.act", "accept", missed("zazozon vowurol.")]]);
+    const row: ConstructionRow = { ...base, id: "fixture.act", slots: [{ set: "parser.DIRECTIVE_ACTS" }], accept: [ab("yol zazozon vowurol."), ab("zazozon vowurol.")], reject: [] };
+    assert.deepEqual(check(row).findings.map((f) => [f.row, f.kind, f.message]), [["fixture.act", "accept", missed(ab("zazozon vowurol."))]]);
     // `yum zazozon vowurol.`, written with no {member}, is every member's: any member's word holds it.
-    const set: ConstructionRow = { ...row, id: "turn", eachMember: true, accept: ["{member} zazozon vowurol.", "yum zazozon vowurol."] };
+    const set: ConstructionRow = { ...row, id: "turn", eachMember: true, accept: [ab("{member} zazozon vowurol.", "zazozon vowurol"), ab("yum zazozon vowurol.")] };
     assert.deepEqual(check(set).findings, []);
-    assert.deepEqual(check({ ...set, accept: ["{member} zazozon vowurol.", "zazozon vowurol."] }).findings.map((f) => f.row).sort(), MEMBER_ROWS);
+    assert.deepEqual(check({ ...set, accept: [ab("{member} zazozon vowurol.", "zazozon vowurol"), ab("zazozon vowurol.")] }).findings.map((f) => f.row).sort(), MEMBER_ROWS);
   });
 
   it("holds a slot's number body to a family, and a prefixTwin to a numeric prefix row with the same bodies", () => {
@@ -216,7 +217,7 @@ describe("grammar row check", () => {
 });
 
 describe("grammar row statuses", () => {
-  const open: ConstructionRow = { id: "sentenceEndMark", shape: "word", status: "open", note: "no reading yet", accept: [], reject: ["zazozon vowurol?"] };
+  const open: ConstructionRow = { id: "sentenceEndMark", shape: "word", status: "open", note: "no reading yet", accept: [], reject: [ab("zazozon vowurol?")] };
   const statusOf = (row: ConstructionRow) => check(row).findings.map((f) => `${f.kind}: ${f.message}`);
 
   it("passes an open row with a note and a closed row whose decision is an anchor of design-decisions.md", () => {
@@ -237,7 +238,7 @@ describe("grammar row statuses", () => {
     assert.deepEqual(statusOf({ ...open, reject: [] }), ["reject: a rejection row with status open needs a rejected witness, or noSpelling"]);
     assert.deepEqual(statusOf({ ...open, reject: [], noSpelling: true }), []);
     assert.deepEqual(statusOf({ ...open, noSpelling: true }), ["status: a row with noSpelling has no witness"]);
-    assert.deepEqual(statusOf({ ...open, reject: ["zazozon vowurol."] }), ["reject: `zazozon vowurol.` parses; it should fail with sentenceEndMark"]);
+    assert.deepEqual(statusOf({ ...open, reject: [ab("zazozon vowurol.")] }), [ab("reject: `zazozon vowurol.` parses; it should fail with sentenceEndMark")]);
   });
 
   it("keeps open and closed for rejection rows, and a cite on every other row", () => {
@@ -248,20 +249,20 @@ describe("grammar row statuses", () => {
   });
 
   it("checks a word rule's status and its exceptions", () => {
-    const rule = { id: "rule", feature: "f", rejection: "sentenceEndMark" as const, accept: [], reject: ["zazozon vowurol?"] };
+    const rule = { id: "rule", feature: "f", rejection: "sentenceEndMark" as const, accept: [], reject: [ab("zazozon vowurol?")] };
     const file = (wordRule: NonNullable<GrammarFile["wordRules"]>): GrammarFile => ({ file: "src/grammar/fixture.ts", wordRules: wordRule });
     const run = (wordRule: NonNullable<GrammarFile["wordRules"]>) => checkGrammarFiles([file(wordRule)], { tables, readPage }).findings.map((f) => `${f.row} ${f.kind}`);
     assert.deepEqual(run([{ ...rule, status: "open", note: "no reading yet" }]), []);
     assert.deepEqual(run([{ ...rule }]), ["rule cite"]);
     const exceptions = [
       { id: "plural", status: "closed" as const, slot: { plural: true }, decision: "gone" },
-      { id: "dual", status: "closed" as const, slot: { plural: true }, decision: "ruled-out" },
+      { id: ab("dual"), status: "closed" as const, slot: { plural: true }, decision: "ruled-out" },
     ];
     assert.deepEqual(run([{ ...rule, status: "open", note: "n", exceptions }]), ["rule exception plural status"]);
   });
 
   it("reports two word rules with one id or one feature, across files", () => {
-    const rule = { id: "rule", feature: "f", rejection: "sentenceEndMark" as const, status: "open" as const, note: "n", accept: [], reject: ["zazozon vowurol?"] };
+    const rule = { id: "rule", feature: "f", rejection: "sentenceEndMark" as const, status: "open" as const, note: "n", accept: [], reject: [ab("zazozon vowurol?")] };
     const file = (name: string, wordRules: NonNullable<GrammarFile["wordRules"]>): GrammarFile => ({ file: `src/grammar/${name}.ts`, wordRules });
     const run = (...files: GrammarFile[]) => checkGrammarFiles(files, { tables, readPage }).findings.map((f) => `${f.file} ${f.row} ${f.kind} ${f.message}`);
     assert.deepEqual(run(file("a", [rule, { ...rule, id: "other", feature: "g" }])), []);
@@ -270,20 +271,20 @@ describe("grammar row statuses", () => {
   });
 
   it("holds a no-word row's witnesses to giving no word", () => {
-    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: ["zazozon dragemxezuyol vayebel."] };
+    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [ab("zazozon dragemxezuyol vayebel.")] };
     const run = (reject: string[]) => checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, reject }] }], { tables, readPage }).findings.map((f) => f.message);
     // With no row's shape over its failing word, the coverage rule names the row.
-    assert.deepEqual(run(["zalazun zragelxezuyel vudurul."]), [UNCOVERED]);
-    assert.deepEqual(run(["aor zazozon vowurol."]), ["`aor zazozon vowurol.` fails with hookDiscourseStack, not as no word", UNCOVERED]);
-    assert.deepEqual(run(["zazozon dragemxezuyol vayebel."]), ["`zazozon dragemxezuyol vayebel.` parses; it should fail as no word", UNCOVERED]);
-    const ruled = { id: "ruled", feature: "f", noWord: true as const, cite: { anchor: "fixture.md#ends", quote: "A sentence ends in a period." }, accept: [], reject: ["aor zazozon vowurol."] };
+    assert.deepEqual(run([ab("zalazun zragelxezuyel vudurul.")]), [UNCOVERED]);
+    assert.deepEqual(run([ab("aor zazozon vowurol.")]), [ab("`aor zazozon vowurol.` fails with hookDiscourseStack, not as no word"), UNCOVERED]);
+    assert.deepEqual(run([ab("zazozon dragemxezuyol vayebel.")]), [ab("`zazozon dragemxezuyol vayebel.` parses; it should fail as no word"), UNCOVERED]);
+    const ruled = { id: "ruled", feature: "f", noWord: true as const, cite: { anchor: "fixture.md#ends", quote: "A sentence ends in a period." }, accept: [], reject: [ab("aor zazozon vowurol.")] };
     const ruledRun = checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [ruled] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
-    assert.deepEqual(ruledRun, ["reject: `aor zazozon vowurol.` fails with hookDiscourseStack, not as no word", `reject: ${UNCOVERED}`]);
+    assert.deepEqual(ruledRun, [ab("reject: `aor zazozon vowurol.` fails with hookDiscourseStack, not as no word"), `reject: ${UNCOVERED}`]);
   });
 
   it("counts a reject witness that parses only as an unlisted compound as rejected", () => {
-    assert.deepEqual(check({ ...base, reject: [{ text: "zalazun theguyomazozon vudurul.", rejection: "holderHost" }] }).findings, []);
-    const noWord = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: ["zalazun theguyomazozon vudurul."] };
+    assert.deepEqual(check({ ...base, reject: [{ text: ab("zalazun theguyomazozon vudurul."), rejection: "holderHost" }] }).findings, []);
+    const noWord = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: [ab("zalazun theguyomazozon vudurul.")] };
     assert.deepEqual(checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [noWord] }], { tables, readPage }).findings.map((f) => f.message), [UNCOVERED]);
   });
 
@@ -320,7 +321,7 @@ describe("grammar row statuses", () => {
       inherit: ["missing"],
     };
     // `zrowamoxolamal` has the shape's ro body, so the witness check passes it.
-    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: [`zalazun ${RO_WORD} vudurul.`] };
+    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: [ab(`zalazun ${RO_WORD} vudurul.`)] };
     const run = (wordShape: WordShape) => checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, wordShape }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
     assert.deepEqual(run(shape), []);
     assert.deepEqual(run(bad), [
@@ -344,7 +345,7 @@ describe("grammar row statuses", () => {
       "field: wordShape inherit names the part missing, which the shape does not name",
     ]);
     // A reject with its own rejection id is no plain string, so no shape is laid over it.
-    assert.deepEqual(check({ ...base, wordShape: shape, reject: [{ text: "zazozon vowurol?", rejection: "sentenceEndMark" }] }).findings, []);
+    assert.deepEqual(check({ ...base, wordShape: shape, reject: [{ text: ab("zazozon vowurol?"), rejection: "sentenceEndMark" }] }).findings, []);
     assert.deepEqual(check({ ...base, wordShape: { parts: [{ name: "PoS", set: "form.roleLetter", jobs: [] }] } }).findings.map((f) => `${f.row} ${f.kind}: ${f.message}`), [
       "sentenceEndMark field: wordShape PoS jobs names no job; omit it",
     ]);
@@ -356,7 +357,7 @@ describe("grammar row statuses", () => {
   });
 
   it("refuses at load a wordShape the matcher cannot read", () => {
-    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: [`zalazun ${RO_WORD} vudurul.`] };
+    const rule = { id: "noWordRule", feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [], reject: [ab(`zalazun ${RO_WORD} vudurul.`)] };
     const run = (parts: WordShape["parts"]) =>
       checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: [{ ...rule, wordShape: { parts } }] }], { tables, readPage }).findings.map((f) => `${f.kind}: ${f.message}`);
     const rest = { name: "rest", rest: true as const };
@@ -374,16 +375,16 @@ describe("grammar row statuses", () => {
 
   it("lays another row's wordShapeMiss shape only over a word that misses the lexicon", () => {
     const zWord: WordShape = { parts: [{ name: "PoS", set: "form.roleLetter", jobs: ["subject"] }, { name: "rest", rest: true }] };
-    const own = { id: "own", wordShape: zWord, reject: ["zazozon zelezel."] };
+    const own = { id: "own", wordShape: zWord, reject: [ab("zazozon zelezel.")] };
     const missRow = { id: "miss", wordShape: zWord, wordShapeMiss: true as const, reject: [] };
     const run = (missesLexicon?: (word: string) => boolean): string[] => {
       const found: string[] = [];
       checkShapeWitnesses(own, [own, missRow], (message) => found.push(message), missesLexicon);
       return found;
     };
-    assert.deepEqual(run(), ["`zazozon zelezel.`: its word `zazozon` matches the wordShape of miss", "`zazozon zelezel.`: its word `zelezel` matches the wordShape of miss"]);
+    assert.deepEqual(run(), [ab("`zazozon zelezel.`: its word `zazozon` matches the wordShape of miss"), ab("`zazozon zelezel.`: its word `zelezel` matches the wordShape of miss")]);
     assert.deepEqual(run(() => false), []);
-    assert.deepEqual(run((word) => word === "zelezel"), ["`zazozon zelezel.`: its word `zelezel` matches the wordShape of miss"]);
+    assert.deepEqual(run((word) => word === ab("zelezel")), [ab("`zazozon zelezel.`: its word `zelezel` matches the wordShape of miss")]);
   });
 
   it("holds each plain reject of a shaped row to its own shape and to no other row's", () => {
@@ -401,9 +402,9 @@ describe("grammar row statuses", () => {
     const rule = { feature: "f", status: "open" as const, note: "n", noWord: true as const, accept: [] };
     const run = (...rules: { id: string; reject: string[]; wordShape?: WordShape }[]) =>
       checkGrammarFiles([{ file: "src/grammar/fixture.ts", wordRules: rules.map((r, i) => ({ ...rule, ...r, feature: `f${i}` })) }], { tables, readPage }).findings.map((f) => `${f.row} ${f.kind}: ${f.message}`);
-    assert.deepEqual(run({ id: "ones", reject: [`zalazun ${RA_WORD} vudurul.`], wordShape: onesBand }, { id: "rank", reject: [RO_WORD], wordShape: rankExponent }), []);
-    assert.deepEqual(run({ id: "ones", reject: ["zalazun zragelxezuyel vudurul."], wordShape: onesBand }), [
-      "ones reject: `zalazun zragelxezuyel vudurul.`: no word of it matches the row's own wordShape",
+    assert.deepEqual(run({ id: "ones", reject: [ab(`zalazun ${RA_WORD} vudurul.`)], wordShape: onesBand }, { id: "rank", reject: [RO_WORD], wordShape: rankExponent }), []);
+    assert.deepEqual(run({ id: "ones", reject: [ab("zalazun zragelxezuyel vudurul.")], wordShape: onesBand }), [
+      ab("ones reject: `zalazun zragelxezuyel vudurul.`: no word of it matches the row's own wordShape"),
     ]);
     assert.deepEqual(run({ id: "ones", reject: [RO_WORD], wordShape: onesBand }, { id: "rank", reject: [RO_WORD], wordShape: rankExponent }), [
       `ones reject: \`${RO_WORD}\`: no word of it matches the row's own wordShape`,
@@ -416,8 +417,8 @@ describe("grammar row statuses", () => {
     ]);
     // The coverage rule: a shapeless row is covered when some row's shape matches every failing word of its plain rejects.
     assert.deepEqual(wordShapeCoverage([{ id: "ones", reject: [RA_WORD], noWord: true, wordShape: onesBand }, { id: "shared", reject: [RA_WORD], noWord: true }, { id: "plain", reject: [RA_WORD, "zragelxezuyel"], noWord: true }, { id: "tagged", reject: [{ text: "x", rejection: "holderHost" }], noWord: true }, { id: "rejection", reject: ["zragelxezuyel"] }]), ["plain"]);
-    const fails = (word: string) => (word === "zalazun" ? undefined : "grammar" as const);
-    assert.deepEqual(wordShapeCoverage([{ id: "ones", reject: [RA_WORD], noWord: true, wordShape: onesBand }, { id: "sentence", reject: [`zalazun ${RA_WORD}.`], noWord: true }, { id: "parses", reject: ["zalazun."], noWord: true }], fails), ["parses"]);
+    const fails = (word: string) => (word === ab("zalazun") ? undefined : "grammar" as const);
+    assert.deepEqual(wordShapeCoverage([{ id: "ones", reject: [RA_WORD], noWord: true, wordShape: onesBand }, { id: "sentence", reject: [ab(`zalazun ${RA_WORD}.`)], noWord: true }, { id: "parses", reject: [ab("zalazun.")], noWord: true }], fails), ["parses"]);
     // A `wordShapeMiss` shape covers only a word that misses the lexicon.
     const miss = [{ id: "miss", reject: [RA_WORD], noWord: true as const, wordShape: onesBand, wordShapeMiss: true as const }, { id: "plain", reject: [RA_WORD], noWord: true as const }];
     assert.deepEqual(wordShapeCoverage(miss), ["plain"]);
@@ -462,7 +463,7 @@ describe("grammar row statuses", () => {
     const file: GrammarFile = {
       ...fileWith(base),
       memberEnglish: [
-        { set: "parser.HOLDER_HOST_KINDS", member: "may", form: "thebam", english: "maybe" },
+        { set: "parser.HOLDER_HOST_KINDS", member: "may", form: ab("thebam"), english: "maybe" },
         { set: "parser.HOLDER_HOST_KINDS", member: "gone", english: "x" },
       ],
     };
@@ -478,7 +479,7 @@ describe("grammar row class fields", () => {
     checkGrammarFiles([{ ...fileWith(...rows), families }], { tables, readPage }).findings.filter((f) => f.kind === "field").map((f) => `${f.row}: ${f.message}`);
 
   it("passes an idKey, a set row's idKey template, a class anchor to a section or a page, and one note per key", () => {
-    const set: ConstructionRow = { ...base, id: "turn", slots: [{ set: "parser.DIRECTIVE_ACTS" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [], idKey: "turn:{member}" };
+    const set: ConstructionRow = { ...base, id: "turn", slots: [{ set: "parser.DIRECTIVE_ACTS" }], eachMember: true, accept: [ab("{member} zazozon vowurol.", "zazozon vowurol")], reject: [], idKey: "turn:{member}" };
     const rows: ConstructionRow[] = [
       { ...base, idKey: "unit:fixture" },
       set,
@@ -550,7 +551,7 @@ describe("grammar row shared-table traits", () => {
     ...base,
     id: `overlay.${member}.adverb`,
     slots: [{ roles: ["adverb"], set: "overlay.phasal", root: member }],
-    accept: [`h${memberText("overlay.phasal", member)} zazozon.`],
+    accept: [ab(`h${memberText("overlay.phasal", member)} zazozon.`)],
     ...extra,
   });
 
@@ -585,8 +586,8 @@ describe("grammar row shared-table traits", () => {
       'overlay.alreadyLasting.adverb: overlay.alreadyLasting.adverb, overlay.alreadyForNow.adverb, overlay.stillLasting.adverb differ only in their member: fold them in one row with `memberId: "overlay.{member}.adverb"` and `members`',
     ]);
     const folded: ConstructionRow = { ...overlay("alreadyLasting"), id: "overlay.phasal.adverb", memberId: "overlay.{member}.adverb", slots: [{ roles: ["adverb"], set: "overlay.phasal" }] };
-    assert.deepEqual(run({ ...folded, members: { alreadyLasting: {}, zezel: {} } }, { ...folded, members: { alreadyLasting: {} } }), [
-      "overlay.phasal.adverb: members key zezel is no member of overlay.phasal",
+    assert.deepEqual(run({ ...folded, members: { alreadyLasting: {}, [ab("zezel")]: {} } }, { ...folded, members: { alreadyLasting: {} } }), [
+      ab("overlay.phasal.adverb: members key zezel is no member of overlay.phasal", "zezel"),
       "overlay.phasal.adverb: a folded group names two or more members: write a lone member's row as written, not `members`",
     ]);
   });
@@ -635,7 +636,7 @@ describe("grammar row translation table", () => {
   });
 
   it("reads a set row once, as written", () => {
-    const set: ConstructionRow = { ...solved("turn", table(5)), slots: [{ set: "closed.turn" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [] };
+    const set: ConstructionRow = { ...solved("turn", table(5)), slots: [{ set: "closed.turn" }], eachMember: true, accept: [ab("{member} zazozon vowurol.", "zazozon vowurol")], reject: [] };
     assert.deepEqual(run([set]), []);
   });
 });
@@ -646,7 +647,7 @@ describe("grammar row fields", () => {
     shape: "partner",
     partner: { side: "after", need: "forbidden", adjacent: false, scope: "clause", slot: { kind: "hook", endings: ["named"] } },
   };
-  const open: ConstructionRow = { id: "sentenceEndMark", shape: "word", status: "open", note: "no reading yet", accept: [], reject: ["zazozon vowurol?"] };
+  const open: ConstructionRow = { id: "sentenceEndMark", shape: "word", status: "open", note: "no reading yet", accept: [], reject: [ab("zazozon vowurol?")] };
 
   it("holds every family row to stating its traits", () => {
     const familyFields = (files: readonly GrammarFile[]) =>
@@ -885,9 +886,9 @@ describe("grammar row fields", () => {
     assert.deepEqual(gapped("noRule", "No rule yet. The view lacks a value."), ["prefer gap why is one sentence"]);
   });
 
-  it("passes reads named false only on a row with a slot that may end in -n or -ln", () => {
+  it(ab("passes reads named false only on a row with a slot that may end in -n or -ln", "-n", "-ln"), () => {
     const reads = { class: "detail:relation", named: false as const };
-    const refuse = `reads named false goes on a row with a slot that may end in ${onEnding("-", ENDING.named)} or ${onEnding("-", ENDING.nameInstance)}`;
+    const refuse = ab(`reads named false goes on a row with a slot that may end in ${onEnding("-", ENDING.named)} or ${onEnding("-", ENDING.nameInstance)}`, "or");
     assert.deepEqual(fieldsOf({ ...base, slots: [{ roles: ["adverb"], endings: ["named"] }], reads }), []);
     assert.deepEqual(fieldsOf({ ...base, slots: [{ roles: ["adverb"] }], reads }), []);
     assert.deepEqual(fieldsOf({ ...base, slots: [{ roles: ["adverb"], endings: ["concrete", "abstract"] }], reads }), [refuse]);
@@ -947,21 +948,21 @@ describe("grammar row check: a crash is never a verdict", () => {
   });
 
   it("counts a rejection as not accepted and rethrows a crash", () => {
-    assert.equal(acceptedWith(tables)("zazozon vowurol?"), false);
-    assert.equal(acceptedWith(tables)("zazozon vowurol."), true);
-    assert.throws(() => acceptedWith(crashing)("zazozon vowurol."), /boom/);
+    assert.equal(acceptedWith(tables)(ab("zazozon vowurol?")), false);
+    assert.equal(acceptedWith(tables)(ab("zazozon vowurol.")), true);
+    assert.throws(() => acceptedWith(crashing)(ab("zazozon vowurol.")), /boom/);
   });
 
   it("sees a word grammar failure and a lexicon miss, and rethrows a crash", () => {
-    assert.equal(wordFailure("zazozon", tables), undefined);
+    assert.equal(wordFailure(ab("zazozon"), tables), undefined);
     assert.equal(wordFailure("qqq", tables), "grammar");
     assert.equal(missesLexicon("qqq", tables), false);
-    assert.throws(() => missesLexicon("zazozon", crashing), /boom/);
-    assert.throws(() => wordFailure("zazozon", crashing), /boom/);
+    assert.throws(() => missesLexicon(ab("zazozon"), crashing), /boom/);
+    assert.throws(() => wordFailure(ab("zazozon"), crashing), /boom/);
   });
 
   it("throws on a decision row when the decisions page cannot be read", () => {
-    const open: ConstructionRow = { id: "sentenceEndMark", shape: "word", status: "closed", decision: "D-7", accept: [], reject: ["zazozon vowurol?"] };
+    const open: ConstructionRow = { id: "sentenceEndMark", shape: "word", status: "closed", decision: "D-7", accept: [], reject: [ab("zazozon vowurol?")] };
     const noDecisions = (page: string) => (page === "fixture.md" ? PAGE : undefined);
     assert.throws(() => checkGrammarFiles([fileWith(open)], { tables, readPage: noDecisions }), /design-decisions\.md: no such page/);
   });
@@ -975,13 +976,13 @@ describe("grammar row check: a crash is never a verdict", () => {
 describe("word shape witnesses: a matcher crash is never a finding", () => {
   it("throws on a shape the matcher cannot read instead of reporting it", () => {
     const unreadable: WordShape = { parts: [{ name: "x", set: "parser.NO_SUCH_SET" }] };
-    const row = { ...base, id: "shape.fixture", wordShape: unreadable, reject: ["zazozon"] };
+    const row = { ...base, id: "shape.fixture", wordShape: unreadable, reject: [ab("zazozon")] };
     assert.throws(() => checkShapeWitnesses(row, [row], () => {}), /NO_SUCH_SET is neither a form table nor a data set/);
   });
 });
 
 describe("a fragment tag in a cited quote", () => {
   it("reads as the untagged text", () => {
-    assert.equal(normalizeQuote("The `-m`{data-form=a.b} word"), normalizeQuote("The `-m` word"));
+    assert.equal(normalizeQuote("The `-m`{data-form=a.b} word"), normalizeQuote(ab("The `-m` word", "-m")));
   });
 });

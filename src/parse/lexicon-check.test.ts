@@ -6,6 +6,7 @@ import { loadDefaultTables } from "./default-tables.js";
 import { isPlainEnding, onEnding } from "../forms/word-endings.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { type UnknownWord, unknownWords } from "./lexicon-check.js";
+import { ab } from "../ageben-marks.js";
 
 // Roots are picked from the lexicon, so a retie that respells them leaves these cases standing.
 const tables = loadDefaultTables();
@@ -31,18 +32,18 @@ const nonsense = ["ababa", "ebebe", "ododo", "ugugu"].find((root) => !tables.pub
 it("unknownWords reports each word the lexicon does not know, with its compound split", () => {
   const { left, right, stem } = unlisted;
   const cases: [string, UnknownWord[]][] = [
-    [`z${onEnding(stem, ENDING.concrete)} vowurol.`, [{ raw: `z${onEnding(stem, ENDING.concrete)}`, maybeCompound: [`${left}+${onEnding("", ENDING.concrete)}+${right}`] }]],
+    [ab(`z${onEnding(stem, ENDING.concrete)} vowurol.`), [{ raw: `z${onEnding(stem, ENDING.concrete)}`, maybeCompound: [`${left}+${onEnding("", ENDING.concrete)}+${right}`] }]],
     // A listed compound stem, or a role compound on one or on an ordinary compound of listed roots, is known.
-    [`z${onEnding(listedStem, ENDING.concrete)} vowurol.`, []],
-    [`zwuz${onEnding(listedStem, ENDING.concrete)} varuyol.`, []],
-    [`zwuz${fives[0]}x${onEnding(fives[1]!, ENDING.concrete)} varuyol.`, []],
-    [`zwuz${onEnding(stem, ENDING.concrete)} varuyol.`, [{ raw: `zwuz${onEnding(stem, ENDING.concrete)}`, maybeCompound: [] }]],
+    [ab(`z${onEnding(listedStem, ENDING.concrete)} vowurol.`), []],
+    [ab(`zwuz${onEnding(listedStem, ENDING.concrete)} varuyol.`, "varuyol."), []],
+    [ab(`zwuz${fives[0]}x${onEnding(fives[1]!, ENDING.concrete)} varuyol.`, "varuyol."), []],
+    [ab(`zwuz${onEnding(stem, ENDING.concrete)} varuyol.`, "varuyol."), [{ raw: `zwuz${onEnding(stem, ENDING.concrete)}`, maybeCompound: [] }]],
     // A nonsense root splits nowhere.
-    [`z${onEnding(nonsense, ENDING.concrete)} vowurol.`, [{ raw: `z${onEnding(nonsense, ENDING.concrete)}`, maybeCompound: [] }]],
+    [ab(`z${onEnding(nonsense, ENDING.concrete)} vowurol.`), [{ raw: `z${onEnding(nonsense, ENDING.concrete)}`, maybeCompound: [] }]],
     // An opaque span is skipped; a cite is checked by its words, not as a whole.
-    ["zazozon d<kimchi> vowurol.", []],
-    ["zazozon d[zalazun vozuyel. zahelan vowurol.] vezuyol.", []],
-    [`zazozon d[z${onEnding(nonsense, ENDING.concrete)} vowurol] vezuyol.`, [{ raw: `z${onEnding(nonsense, ENDING.concrete)}`, maybeCompound: [] }]],
+    [ab("zazozon d<kimchi> vowurol."), []],
+    [ab("zazozon d[zalazun vozuyel. zahelan vowurol.] vezuyol."), []],
+    [ab(`zazozon d[z${onEnding(nonsense, ENDING.concrete)} vowurol] vezuyol.`), [{ raw: `z${onEnding(nonsense, ENDING.concrete)}`, maybeCompound: [] }]],
   ];
   assert.deepEqual(
     cases.map(([text]) => [text, unknownWords(parse(text))]),

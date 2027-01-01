@@ -9,17 +9,18 @@ import { fileURLToPath } from "node:url";
 import { beginnerLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { ROW_BLOCK_END, ROW_BLOCK_START } from "../src/lint/section-rules.ts";
 import { bandPages, cli, deliverDump, dirPages, exportLines, orderPages, outlineCode, outlineExports, outlineMarkdown, proseDump, summariesDump, summariesMain, throughPages } from "./outline.ts";
+import { ab } from "../src/ageben-marks.js";
 
 /** Outline lines without the token estimates. */
 const lines = (opts: { depth: number; summaries?: boolean }, text = md) => outlineMarkdown("p.md", text, opts).slice(1).map((l) => l.replace(/  ~\d+t  /, "  "));
 
-const md = ["# Page", "", "## Forms {#forms}", "<!-- Agent summary: `thomam` = could be. -->", "", "Text.", "## Practice", ""].join("\n");
+const md = ["# Page", "", "## Forms {#forms}", ab("<!-- Agent summary: `thomam` = could be. -->"), "", "Text.", "## Practice", ""].join("\n");
 
 /** A page whose summarized section has a row block: one `form` line, one `family` line with an indented fact. */
 const blockMd = [
   "# Page",
   "## Forms {#forms}",
-  "<!-- Agent summary: `thomam` = could be. -->",
+  ab("<!-- Agent summary: `thomam` = could be. -->"),
   ROW_BLOCK_START,
   "form may = could be | modal",
   "family holder | seat body",
@@ -50,7 +51,7 @@ describe("outlineMarkdown", () => {
     assert.deepEqual(lines({ depth: 6, summaries: true }), [
       "  1-8  # Page",
       "    3-6  ## Forms",
-      "        `thomam` = could be.",
+      ab("        `thomam` = could be."),
       "    7-8  ## Practice",
     ]);
   });
@@ -58,7 +59,7 @@ describe("outlineMarkdown", () => {
     assert.deepEqual(lines({ depth: 6, summaries: true }, blockMd), [
       "  1-12  # Page",
       "    2-9  ## Forms",
-      "        `thomam` = could be.",
+      ab("        `thomam` = could be."),
       "        form may = could be | modal",
       "        family holder | seat body",
       "    10-12  ## Bare",
@@ -110,10 +111,10 @@ describe("summaries dump output", () => {
     assert.ok(out.includes("        form may = could be | modal"));
   });
   it("with a pattern, prints only the headings whose summary matches, and leaves out a page with none", () => {
-    const one = page("dump/one.md", `${blockMd}\n## Forms again\n<!-- Agent summary: \`gonam\` = must be. -->\n`);
+    const one = page("dump/one.md", ab(`${blockMd}\n## Forms again\n<!-- Agent summary: \`gonam\` = must be. -->\n`));
     const two = page("dump/two.md");
     const plain = (pattern: RegExp): string[] => summariesDump([two, one], 6, pattern).map((l) => l.replace(/  ~\d+t  /, "  "));
-    assert.deepEqual(plain(/must/).slice(1), ["    13-15  ## Forms again", "        `gonam` = must be."]);
+    assert.deepEqual(plain(/must/).slice(1), ["    13-15  ## Forms again", ab("        `gonam` = must be.")]);
     assert.ok(plain(/must/)[0]!.startsWith(one));
     assert.deepEqual(plain(/could/).filter((l) => l.startsWith(fixture)).length, 2);
     assert.deepEqual(plain(/nowhere/), ["(no summary matches /nowhere/)"]);
@@ -278,9 +279,9 @@ describe("outline --prose", () => {
     "",
     "Write `x`{data-form=form.letter.x} after the root.",
     "",
-    "> `zazozon.`",
+    ab("> `zazozon.`"),
     ">",
-    '> "Azozon."',
+    ab('> "Azozon."', "Azozon"),
     "",
     "| a | b |",
     "|---|---|",

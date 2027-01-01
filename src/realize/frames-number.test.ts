@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { MeaningFrame } from "./meaning.js";
 import { numberStanceGloss } from "./frames-number.js";
+import { ab } from "../ageben-marks.js";
 
 const frame = (values: Record<string, string>): MeaningFrame => ({ family: "stance", key: "lexReading:number:stance", values, member: "number" });
 
@@ -21,7 +22,7 @@ describe("numberStanceGloss", () => {
     ];
     assert.deepEqual(cases.map(([values]) => numberStanceGloss(frame(values))), cases.map(([, out]) => out));
   });
-  it("writes a digitless number on -r as the blank when asked, else as the unnamed value", () => {
+  it(ab("writes a digitless number on -r as the blank when asked, else as the unnamed value", "-r"), () => {
     const onR = frame({ ending: "resume", number: "#", marker: "#" });
     assert.deepEqual([numberStanceGloss(onR, true), numberStanceGloss(onR)], ["th-which-place", "th-some-place"]);
   });

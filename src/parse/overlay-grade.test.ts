@@ -3,6 +3,7 @@ import { it } from "node:test";
 import { classify } from "./classify.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { parseWord } from "../forms/word.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -10,16 +11,16 @@ function overlayOf(text: string) {
   return classify(parseWord(text), tables).overlay!;
 }
 
-it("grades each stance kind's -l / -m / -r as settled / middle / passing, and leaves other overlays ungraded", () => {
+it(ab("grades each stance kind's -l / -m / -r as settled / middle / passing, and leaves other overlays ungraded", "-l", "-m", "-r"), () => {
   const graded = [
-    ["evidential", "thevul", "thevum", "thevur"],
-    ["mirative", "themel", "themem", "themer"],
-    ["phasal", "thelol", "thelom", "thelor"],
-    ["want", "thalol", "thalom", "thalor"],
-    ["decision", "thogel", "thogem", "thoger"], // -m leaves how final unstated
-    ["plan", "thagol", "thagom", "thagor"],
-    ["may", "thomal", "thomam", "thomar"],
-    ["notional", "theyul", "theyum", "theyur"],
+    ["evidential", ab("thevul"), ab("thevum"), ab("thevur")],
+    ["mirative", ab("themel"), ab("themem"), ab("themer")],
+    ["phasal", ab("thelol"), ab("thelom"), ab("thelor")],
+    ["want", ab("thalol"), ab("thalom"), ab("thalor")],
+    ["decision", ab("thogel"), ab("thogem"), ab("thoger")], // -m leaves how final unstated
+    ["plan", ab("thagol"), ab("thagom"), ab("thagor")],
+    ["may", ab("thomal"), ab("thomam"), ab("thomar")],
+    ["notional", ab("theyul"), ab("theyum"), ab("theyur")],
   ].flatMap(([kind, l, m, r]) => [
     [l, kind, "settled"],
     [m, kind, "middle"],
@@ -27,8 +28,8 @@ it("grades each stance kind's -l / -m / -r as settled / middle / passing, and le
   ]);
   // BECAUSE fault, a kind with no grade; an /h/ phasal, not a /th/ stance.
   const ungraded = [
-    ["thahul", "clause_hinge", undefined],
-    ["havel", "phasal", undefined],
+    [ab("thahul"), "clause_hinge", undefined],
+    [ab("havel"), "phasal", undefined],
   ];
   const rows = [...graded, ...ungraded];
   assert.deepEqual(
@@ -41,5 +42,5 @@ it("grades each stance kind's -l / -m / -r as settled / middle / passing, and le
 });
 
 it("keeps each kind's own gloss", () => {
-  assert.deepEqual([overlayOf("thalor").gloss, overlayOf("thelor").gloss], ["WANT-passing", "not-yet.maybe-never"]);
+  assert.deepEqual([overlayOf(ab("thalor")).gloss, overlayOf(ab("thelor")).gloss], ["WANT-passing", "not-yet.maybe-never"]);
 });

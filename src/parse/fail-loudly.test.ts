@@ -7,6 +7,7 @@ import { loadDefaultTables } from "./default-tables.js";
 import { compareMorphGloss } from "./morph-gloss-blocks.js";
 import { unknownWordsWith } from "./unknown-words.js";
 import { parseNumberStem } from "../forms/word.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 /** Tables whose sake roots throw a `TypeError`: the parse's word checks read them on a lateral (enforce-word.ts), classify does not. */
@@ -18,16 +19,16 @@ const broken = {
     }
   })(),
 };
-const LATERAL = "gewuhothazozon zazozon vowurol.";
+const LATERAL = ab("gewuhothazozon zazozon vowurol.");
 
 describe("the parser's catches rethrow what is not a rejection (code-layout.md#fail-loudly)", () => {
   it("a gloss check rethrows a parse bug instead of reporting a parse error", () => {
-    assert.doesNotThrow(() => compareMorphGloss(LATERAL, "g-west-th-Azozon | z-Azozon | v-walk", tables));
-    assert.throws(() => compareMorphGloss(LATERAL, "g-west-th-Azozon | z-Azozon | v-walk", broken), TypeError);
+    assert.doesNotThrow(() => compareMorphGloss(LATERAL, ab("g-west-th-Azozon | z-Azozon | v-walk", "Azozon"), tables));
+    assert.throws(() => compareMorphGloss(LATERAL, ab("g-west-th-Azozon | z-Azozon | v-walk", "Azozon"), broken), TypeError);
   });
 
   it("the unknown-word check of a cite payload rethrows a parse bug", () => {
-    const result = parse(`zazozon vowurol d[${LATERAL}].`, tables);
+    const result = parse(ab(`zazozon vowurol d[${LATERAL}].`), tables);
     assert.deepEqual(unknownWordsWith(result, tables), []);
     assert.throws(() => unknownWordsWith(result, broken), TypeError);
   });

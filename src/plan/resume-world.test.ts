@@ -21,6 +21,7 @@ import { drive, MINUTE_MS, runPlan, uiThings } from "./driver.js";
 import { goalNow } from "./goal.js";
 import { endOf, readLines, readRecord, restOf, writeLine, type RecordLine } from "./record.js";
 import { rulesOf } from "./trial-copy.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 let data: EngineData;
@@ -33,11 +34,11 @@ before(() => {
 
 const START = Date.parse("2026-12-26T12:00:00Z");
 /** Carry a magnifier, and then give it to Alazun. */
-const GIFT = "yol dumewel dwol velobal. yol xan dwor vewal balazun.";
+const GIFT = ab("yol dumewel dwol velobal. yol xan dwor vewal balazun.");
 /** Carry a magnifier. Give it to Alazun, or failing that sit. */
-const BACKUP = "yol dumewel dwol velobal. yol xan dwor vewal balazun xen vehohel.";
-const MAY_HOLD = "zezuyon vohurol hwuval.";
-const MAY_OPEN = "zezuyon dual vohel hwuval.";
+const BACKUP = ab("yol dumewel dwol velobal. yol xan dwor vewal balazun xen vehohel.");
+const MAY_HOLD = ab("zezuyon vohurol hwuval.");
+const MAY_OPEN = ab("zezuyon dual vohel hwuval.");
 const LOST: CallResult = { ok: false, reason: "no answer in 30 seconds; it may still have happened", lost: true };
 
 type Tool = (args: Args, real: () => CallResult | Promise<CallResult>) => CallResult | Promise<CallResult>;
@@ -63,7 +64,7 @@ function world(plan: string, goal?: string) {
         return fake[tool] ? fake[tool](args, real) : real();
       },
     };
-    const made: UiHost = createUiHost({ applications: [{ manifest: app.manifest, self: app.self!, adapters: { game: adapter } }], tables, name: "ezuyon", person: "azozon", policy: policy.map((text, i) => ({ speaker: "policy", at: i, text })) });
+    const made: UiHost = createUiHost({ applications: [{ manifest: app.manifest, self: app.self!, adapters: { game: adapter } }], tables, name: ab("ezuyon"), person: ab("azozon"), policy: policy.map((text, i) => ({ speaker: "policy", at: i, text })) });
     const host: UiHost = repeat ? { ...made, mayRepeat: () => true } : made;
     const by = {
       session: { ...createSession(host, tables), host },
@@ -85,8 +86,8 @@ function world(plan: string, goal?: string) {
         },
       },
       things: uiThings(host),
-      agent: "ezuyon",
-      goalNow: (text: string, on: Session<Entity>) => goalNow(text, { session: { ...on, host }, agent: "ezuyon", functions: manifest.functions, rules: rulesOf([manifest], tables) }),
+      agent: ab("ezuyon"),
+      goalNow: (text: string, on: Session<Entity>) => goalNow(text, { session: { ...on, host }, agent: ab("ezuyon"), functions: manifest.functions, rules: rulesOf([manifest], tables) }),
     };
     const state = lines.length ? await drive(readRecord(readLines(lines.map(writeLine).join("\n")), tables), by) : await runPlan({ plan, zone: "UTC", ...(goal === undefined ? {} : { goal }), ...(approve ? { approval: await approvalCode(plan) } : {}) }, by);
     assert.ok(!("refused" in state), JSON.stringify(state));
@@ -113,7 +114,7 @@ describe("a program that dies", () => {
     });
 
   it("in its look for the goal: a new one goes on with it, and calls no query again", async () => {
-    const HELD = "zalazun dumewel vohurol.";
+    const HELD = ab("zalazun dumewel vohurol.");
     const whole = world(GIFT, HELD);
     assert.deepEqual(await whole.program().then(({ end, goal }) => [end, goal]), ["done", "yes"]);
     const plan = whole.lines.findLastIndex((l) => l.kind === "went") + 1;
@@ -180,7 +181,7 @@ describe("a call with no answer", () => {
 
   it("a condition whose lookup has none stops the run, and the person has it made again or ends the run", async () => {
     // Open a box if Alazun holds a magnifier.
-    const PLAN = "yol dubogal vohel thohem blarl zalazun vohurol dumewel.";
+    const PLAN = ab("yol dubogal vohel thohem blarl zalazun vohurol dumewel.");
     const again = world(PLAN);
     const stopped = await again.program({ fake: { held: never } });
     assert.deepEqual([stopped.asked, stopped.rest.questions[0]?.choices, stopped.end], [["lost"], ["make it again", "end the run"], undefined]);
@@ -197,11 +198,11 @@ describe("a call with no answer", () => {
 });
 
 /** By tomorrow, wait until Alazun holds a magnifier. */
-const EVENT = "yol vabahom huvahum blazurom grabal harum blarl zalazun vohurol dumewel.";
+const EVENT = ab("yol vabahom huvahum blazurom grabal harum blarl zalazun vohurol dumewel.");
 
 describe("a step beside one that waits", () => {
   it("a time holds up only its own step", async () => {
-    const w = world("yol vabahom harum blazurom grabal xam dumewel velobal.");
+    const w = world(ab("yol vabahom harum blazurom grabal xam dumewel velobal."));
     const run = await w.program();
     assert.deepEqual([w.acts(), run.end, run.rest.waits.map((r) => new Date(r.ends).toISOString())], [["take"], undefined, ["2026-12-27T00:00:00.000Z"]]);
     const count = w.lines.length;
@@ -210,10 +211,10 @@ describe("a step beside one that waits", () => {
   });
 
   it("a question holds up only its own step", async () => {
-    const w = world("yol dumewel velobal xam dubogal vohel.");
+    const w = world(ab("yol dumewel velobal xam dubogal vohel."));
     const run = await w.program({ approve: false, policy: [MAY_OPEN] });
     assert.deepEqual([w.acts(), run.asked, run.end], [["open"], ["may"], undefined]);
-    assert.deepEqual([(await w.program({ policy: [MAY_OPEN], replies: ["yaol."] })).end, w.acts()], ["done", ["open", "take"]]);
+    assert.deepEqual([(await w.program({ policy: [MAY_OPEN], replies: [ab("yaol.")] })).end, w.acts()], ["done", ["open", "take"]]);
   });
 });
 
@@ -229,13 +230,13 @@ describe("a wait for an event", () => {
   });
 
   it("is asked about each minute while a question beside it keeps the program there", async () => {
-    const w = world("yol dumewel velobal xam vabahom huvahum blazurom grabal harum blarl zalazun vohurol dumewel.");
+    const w = world(ab("yol dumewel velobal xam vabahom huvahum blazurom grabal harum blarl zalazun vohurol dumewel."));
     const run = await w.program({ approve: false, answeredAt: START + 2.5 * MINUTE_MS, replies: ["1"] });
     assert.deepEqual([run.asked, run.polls.slice(0, 3), w.acts(), run.end], [["may"], [0, 1, 2], ["take"], undefined]);
   });
 
   it("fails at its deadline", async () => {
-    const w = world(`${EVENT} yol dumewel velobal.`);
+    const w = world(ab(`${EVENT} yol dumewel velobal.`));
     const run = await w.program({ at: Date.parse("2026-12-26T23:57:30Z") });
     assert.deepEqual([run.polls, run.end], [[0], undefined]);
     const end = await w.program({ at: Date.parse("2026-12-26T23:59:30Z") });
@@ -244,6 +245,6 @@ describe("a wait for an event", () => {
 });
 
 it("a program stays for a wait of a minute or less", async () => {
-  const w = world("yol vabahom harum blumurom grabal xan dumewel velobal.");
+  const w = world(ab("yol vabahom harum blumurom grabal xan dumewel velobal."));
   assert.deepEqual([(await w.program()).end, w.acts()], ["done", ["take"]]);
 });

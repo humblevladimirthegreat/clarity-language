@@ -13,6 +13,7 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import type { ScopeFrame } from "./scope.js";
 import { derivePairRows, EXCEPTIONS, explainPair, membersWhere, pairMember, type FamilyProfile, type PairRow, TEXT_ORDER, textCase } from "./scope-profiles.js";
+import { ab } from "../ageben-marks.js";
 
 /** The pair table before the profiles, one row per pair. */
 const FROZEN: readonly PairRow[] = [
@@ -210,7 +211,7 @@ describe("family profiles", () => {
       [channel, { family: "stance", member: "may" }, "text"],
       ["hinge", "occasion", "exception:hinge-occasion"],
       ["stance", "contrary", "operand:contrary"],
-      ["bar", "stance", "never"],
+      [ab("bar"), "stance", "never"],
     ];
     assert.deepEqual(
       cases.map(([a, b]) => explainPair(a, b)),
@@ -246,14 +247,14 @@ describe("a member told by its word (MemberRow.word)", () => {
 
   // [its member, a word that is it, words of its family that are not]
   const cases: readonly [string, string, string[]][] = [
-    ["feeling", "thudathumum", ["thuwatham", "thuwathem"]],
-    ["prescription", "thuwathem", ["thuwatham", "thudathumum"]],
-    ["open-attitude", "theguyom", ["theguyol", "thavurom"]],
+    ["feeling", ab("thudathumum"), [ab("thuwatham"), ab("thuwathem")]],
+    ["prescription", ab("thuwathem"), [ab("thuwatham"), ab("thudathumum")]],
+    ["open-attitude", ab("theguyom"), [ab("theguyol"), ab("thavurom")]],
   ];
   for (const [id, is, others] of cases) {
     it(`tells ${id} from the rest of its family`, () => {
       const own = member(id);
-      const tried = [is, ...others].map((word) => frameIn(`${word} vowurol zazozon.`, own.family));
+      const tried = [is, ...others].map((word) => frameIn(ab(`${word} vowurol zazozon.`), own.family));
       assert.deepEqual(tried.map((frame) => isMember(frame, own.family, own.member)), [true, ...others.map(() => false)]);
       assert.equal(tried[0]!.member, own.member.member);
     });
@@ -261,7 +262,7 @@ describe("a member told by its word (MemberRow.word)", () => {
 
   it("a member told by its key keeps every word on the key", () => {
     const own = member("speaker-attitude");
-    for (const word of ["theguyom", "thavurom"]) assert.ok(isMember(frameIn(`${word} vowurol zazozon.`, own.family), own.family, own.member), word);
+    for (const word of [ab("theguyom"), ab("thavurom")]) assert.ok(isMember(frameIn(ab(`${word} vowurol zazozon.`), own.family), own.family, own.member), word);
   });
 
   it("the pair table reads no prescription under a command, and one under any other act (for-a-sake.md#whose-stake)", () => {

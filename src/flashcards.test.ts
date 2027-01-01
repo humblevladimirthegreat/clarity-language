@@ -38,6 +38,7 @@ import { memberText } from "./forms/set-jobs.js";
 import { asSpelling } from "./forms/spelling.js";
 import { endsOn, onEnding } from "./forms/word-endings.js";
 import { ENDING, SERIES } from "./grammar/jobs.generated.js";
+import { ab } from "./ageben-marks.js";
 
 const ending = (job: keyof typeof ENDING) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job);
 
@@ -61,9 +62,9 @@ describe("buildNotes", () => {
   });
 
   it("folds the rows of a sense form at its first checkpoint into one note, tagged with each slot", () => {
-    const rows = inputs.overlays.filter((r) => r.senseForm === "unam");
+    const rows = inputs.overlays.filter((r) => r.senseForm === ab("unam"));
     assert.ok(rows.length >= 2);
-    const note = notes.overlays.find((n) => n.key === "unam")!;
+    const note = notes.overlays.find((n) => n.key === ab("unam"))!;
     for (const { pos } of rows) assert.ok(note.tags.includes(`ageben::pos::${pos}`), pos);
     assert.ok(note.tags.includes("ageben::stage::beginner"));
     assert.ok(note.tags.includes(anchorCheckpoint(rows[0]!.anchor, inputs)!.tag));
@@ -72,16 +73,16 @@ describe("buildNotes", () => {
     assert.equal(note.fields.mnemonic, rows[0]!.mnemonic);
     assert.equal(note.fields.link, "https://clarityconlang.com/grammar/sakes.html#word-shape");
     // A slot taught at a later checkpoint is not folded in: ezem on g comes after h and th.
-    const ezem = notes.overlays.find((n) => n.key === "ezem")!;
+    const ezem = notes.overlays.find((n) => n.key === ab("ezem"))!;
     assert.deepEqual(ezem.tags.filter((t) => t.startsWith("ageben::pos::")), ["ageben::pos::h", "ageben::pos::th"]);
   });
 
   it("lists readings per slot where the folded rows' definitions differ", () => {
     const def = (form: string, pos: string) => inputs.overlays.find((r) => r.senseForm === form && r.pos === pos)!.definition;
     assert.equal(slotReadings([{ pos: "h", definition: "a" }, { pos: "th", definition: "b" }, { pos: "g", definition: "b" }]), '<div class="line"><span class="label">h</span>a</div><div class="line"><span class="label">th / g</span>b</div>');
-    const ezem = notes.overlays.find((n) => n.key === "ezem")!;
-    assert.ok(ezem.fields.readings.includes(def("ezem", "h")) && ezem.fields.readings.includes(def("ezem", "th")));
-    const enam = notes.overlays.find((n) => n.key === "enam")!;
+    const ezem = notes.overlays.find((n) => n.key === ab("ezem"))!;
+    assert.ok(ezem.fields.readings.includes(def(ab("ezem"), "h")) && ezem.fields.readings.includes(def(ab("ezem"), "th")));
+    const enam = notes.overlays.find((n) => n.key === ab("enam"))!;
     assert.ok(enam.fields.readings.includes('<span class="label">h / g / w</span>'), enam.fields.readings);
   });
 
@@ -93,7 +94,7 @@ describe("buildNotes", () => {
       assert.match(n.fields.link, /^https:\/\/clarityconlang\.com\/grammar\/[a-z0-9-]+\.html#[a-z0-9-]+$/, n.key);
     }
     const includes = onEnding(memberText("parser.JOIN_SERIES", SERIES.and), ENDING.named);
-    const example = "zazozon daledel van";
+    const example = ab("zazozon daledel van");
     assert.equal(highlightExample(example, new Set([`${includes}@v`]), tables), example.replace(`v${includes}`, '<span class="overlay">$&</span>'));
   });
 
@@ -103,7 +104,7 @@ describe("buildNotes", () => {
     const fields = (key: string) => notes.overlays.find((n) => n.key === key)!.fields;
     const letter = (code: string, text: string) => `<div class="letter"><code>${code}</code><span>${text}</span></div>`;
     // The host root line is its own field; the example's sake word carries its stance: th + una + tha, and no ending.
-    assert.deepEqual([fields("unam").root, fields("unam").host, fields("omam").host, fields("an").host], [
+    assert.deepEqual([fields(ab("unam")).root, fields(ab("unam")).host, fields(ab("omam")).host, fields(ab("an")).host], [
       letter("una", `host: <i>${una.concrete}</i>`),
       letter("th", "role: stance") + letter("u", "(differentiates similar words)") + letter("n", "kind: titles") + letter("a", "job: holds or gathers") + letter("tha", "sake stance: met / serves"),
       letter("th", "role: stance") + letter("o", "(differentiates similar words)") + letter("m", "kind: mind and feeling") + letter("a", "job: holds or gathers") + letter("m", `abstract ending: <i>${oma.abstract}</i>`),
@@ -133,31 +134,31 @@ describe("buildNotes", () => {
       if (earlier.length === 0 || earlier.some((o) => o.pos === r.pos) || slotTaughtByMForm(r, inputs.overlays, new Set(earlier.map((o) => o.gloss)))) continue;
       assert.ok(notes.slots.some((n) => n.fields.form === r.senseForm && cpOf(n.tags) === at && n.tags.includes(`ageben::pos::${r.pos}`)), `${r.senseForm}@${r.pos} ${r.anchor}`);
     }
-    const ezem = notes.slots.find((n) => n.key === "ezem@more-hinges")!;
+    const ezem = notes.slots.find((n) => n.key === ab("ezem@more-hinges"))!;
     assert.deepEqual(posTags(ezem.tags), ["g"]);
-    const ezemG = inputs.overlays.filter((r) => r.senseForm === "ezem" && r.pos === "g");
-    assert.equal(ezem.guid, noteGuid("overlay", "ezem@more-hinges", wordNoteGloss(ezemG)));
+    const ezemG = inputs.overlays.filter((r) => r.senseForm === ab("ezem") && r.pos === "g");
+    assert.equal(ezem.guid, noteGuid("overlay", ab("ezem@more-hinges"), wordNoteGloss(ezemG)));
     assert.equal(ezem.fields.definition, ezemG[0]!.definition);
   });
 
-  it("gives an ending set's new slot to its -m form only when the reading carries over", () => {
+  it(ab("gives an ending set's new slot to its -m form only when the reading carries over", "-m"), () => {
     const keys = new Set(notes.slots.map((n) => n.key));
-    assert.ok(keys.has("omam@mood-on-one-adjective") && keys.has("evum@mood-on-one-adjective") && keys.has("ewem@same-role-words"));
-    for (const key of ["omal@mood-on-one-adjective", "omar@mood-on-one-adjective", "eyur@mood-on-one-adjective", "eyul@mood-on-one-adjective", "evul@mood-on-one-adjective", "evur@mood-on-one-adjective"]) {
+    assert.ok(keys.has(ab("omam@mood-on-one-adjective")) && keys.has(ab("evum@mood-on-one-adjective")) && keys.has(ab("ewem@same-role-words")));
+    for (const key of [ab("omal@mood-on-one-adjective"), "omar@mood-on-one-adjective", ab("eyur@mood-on-one-adjective"), ab("eyul@mood-on-one-adjective"), ab("evul@mood-on-one-adjective"), ab("evur@mood-on-one-adjective")]) {
       assert.ok(!keys.has(key), key);
     }
     // ewel reads *like* in the cite slot, taught as *like.closed*: its own slot note.
-    const ewel = notes.slots.find((n) => n.key === "ewel@same-role-words")!;
+    const ewel = notes.slots.find((n) => n.key === ab("ewel@same-role-words"))!;
     assert.deepEqual(ewel.tags.filter((t) => t.startsWith("ageben::pos::")), ["ageben::pos::cite"]);
-    assert.equal(ewel.guid, noteGuid("overlay", "ewel@same-role-words", "like"));
-    const set = [{ senseForm: asSpelling("xam"), pos: "w", kind: "may" as const }];
-    const xal = (pos: string, kind: "may" | "notional", gloss = "X-find") => ({ senseForm: asSpelling("xal"), pos, kind, gloss });
+    assert.equal(ewel.guid, noteGuid("overlay", ab("ewel@same-role-words"), "like"));
+    const set = [{ senseForm: asSpelling(ab("xam")), pos: "w", kind: "may" as const }];
+    const xal = (pos: string, kind: "may" | "notional", gloss = "X-find") => ({ senseForm: asSpelling(ab("xal")), pos, kind, gloss });
     const taught = new Set(["X-find"]);
     assert.equal(slotTaughtByMForm(xal("w", "may"), set, taught), true);
     assert.equal(slotTaughtByMForm(xal("w", "may", "X-other"), set, taught), false);
     assert.equal(slotTaughtByMForm(xal("th", "may"), set, taught), false);
     assert.equal(slotTaughtByMForm(xal("w", "notional"), set, taught), false);
-    assert.equal(slotTaughtByMForm({ ...xal("w", "may"), senseForm: asSpelling("xam") }, set, taught), false);
+    assert.equal(slotTaughtByMForm({ ...xal("w", "may"), senseForm: asSpelling(ab("xam")) }, set, taught), false);
   });
 
   it("orders overlay notes by checkpoint", () => {
@@ -169,9 +170,9 @@ describe("buildNotes", () => {
   it("derives GUIDs from source, spelling and concrete gloss, not row order", () => {
     for (const n of notes.roots) assert.equal(n.guid, noteGuid("root", n.key, n.fields.concrete));
     for (const n of notes.compounds) assert.equal(n.guid, noteGuid("compound", n.key, n.fields.concrete));
-    assert.equal(notes.overlays.find((n) => n.key === "unam")!.guid, noteGuid("overlay", "unam", "autonomy"));
-    const ezemGlosses = inputs.overlays.filter((r) => r.senseForm === "ezem" && r.pos !== "g").map((r) => r.gloss);
-    assert.equal(notes.overlays.find((n) => n.key === "ezem")!.guid, noteGuid("overlay", "ezem", wordNoteGloss(ezemGlosses.map((gloss) => ({ gloss })))));
+    assert.equal(notes.overlays.find((n) => n.key === ab("unam"))!.guid, noteGuid("overlay", ab("unam"), "autonomy"));
+    const ezemGlosses = inputs.overlays.filter((r) => r.senseForm === ab("ezem") && r.pos !== "g").map((r) => r.gloss);
+    assert.equal(notes.overlays.find((n) => n.key === ab("ezem"))!.guid, noteGuid("overlay", ab("ezem"), wordNoteGloss(ezemGlosses.map((gloss) => ({ gloss })))));
     assert.equal(wordNoteGloss([{ gloss: "b" }, { gloss: "a" }, { gloss: "b" }]), "a / b");
     const all = allNotes(notes).map((n) => n.guid);
     assert.equal(new Set(all).size, all.length);
@@ -237,8 +238,8 @@ describe("buildNotes", () => {
       const note = notes.closed.find((n) => n.key === row.form)!;
       assert.ok(note.fields.mnemonic, `${row.form} has a cue`);
     }
-    assert.equal(notes.closed.find((n) => n.key === "awan")!.fields.mnemonic, "🎧: the one receiving the sound");
-    assert.ok(notes.closed.find((n) => n.key === "yal")!.fields.mnemonic.includes("<code>a</code>"));
+    assert.equal(notes.closed.find((n) => n.key === ab("awan"))!.fields.mnemonic, "🎧: the one receiving the sound");
+    assert.ok(notes.closed.find((n) => n.key === ab("yal"))!.fields.mnemonic.includes("<code>a</code>"));
   });
 
   it("explains every closed word's pieces from its parse", () => {
@@ -246,14 +247,14 @@ describe("buildNotes", () => {
     const letter = (code: string, text: string) => `<div class="letter"><code>${code}</code><span>${text}</span></div>`;
     // The two vowels of `yaol`, and the pair of `aer`, as the tree spells them.
     const claim = memberText("parser.JOIN_SERIES", "inOrder");
-    assert.deepEqual(["yaol", "yom", "uwen", "xezel"].map(parts), [
+    assert.deepEqual([ab("yaol"), ab("yom"), ab("uwen"), ab("xezel")].map(parts), [
       letter("y", "role: turn") + letter(claim[0]!, "family: add") + letter(claim[1]!, "answering: the claim or the order") + letter(ending("concrete"), "firm"),
       letter("y", "role: turn") + letter("o", "act: command") + letter("m", "soft"),
       letter("uwe", "root: <i>microphone</i>") + letter("u", "(differentiates similar words)") + letter("w", "kind: tools and things you use") + letter("e", "job: one whole thing") + letter(ending("named"), `these pronouns end in <code>-${ending("named")}</code>, like a name`),
       letter("eze", "root: <i>zebra</i>") + letter("x", "role: continue") + letter("e", "(differentiates similar words)") + letter("z", "kind: creatures") + letter("e", "job: one whole thing") + letter(ending("concrete"), "firm: the link holds"),
     ]);
-    assert.ok(parts("uwenx").endsWith(letter(ending("named"), `these pronouns end in <code>-${ending("named")}</code>, like a name`) + letter("x", "the set built on the word")), parts("uwenx"));
-    assert.equal(parts("aer"), letter(memberText("form.vowelSeries", "openFront"), "hook: on") + letter("r", "points back to the landmark already named"));
+    assert.ok(parts(ab("uwenx")).endsWith(letter(ending("named"), `these pronouns end in <code>-${ending("named")}</code>, like a name`) + letter("x", "the set built on the word")), parts(ab("uwenx")));
+    assert.equal(parts(ab("aer")), letter(memberText("form.vowelSeries", "openFront"), "hook: on") + letter("r", "points back to the landmark already named"));
     for (const n of notes.closed) {
       const pieces = [...n.fields.parts.matchAll(/<div class="letter"><code>([^<]+)<\/code>/g)].map((m) => m[1]!);
       assert.ok(pieces.some((p) => n.key.endsWith(p)), `${n.key}: its ending is explained (${pieces.join(" ")})`);
@@ -339,7 +340,7 @@ describe("set notes", () => {
     const phasal = notes.sets.find((n) => n.key === "phasal@already-still-yet")!;
     assert.equal(
       phasal.fields.text,
-      "{{c1::<code>avem</code>}} <i>already</i> · {{c2::<code>awum</code>}} <i>still</i> · {{c3::<code>elom</code>}} <i>not yet</i> · {{c4::<code>uvum</code>}} <i>no longer</i>",
+      ab("{{c1::<code>avem</code>}} <i>already</i> · {{c2::<code>awum</code>}} <i>still</i> · {{c3::<code>elom</code>}} <i>not yet</i> · {{c4::<code>uvum</code>}} <i>no longer</i>", "avem", "awum", "elom", "uvum"),
     );
     assert.equal(phasal.fields.title, "Phasal words");
   });
@@ -356,7 +357,7 @@ describe("set notes", () => {
 describe("ending notes", () => {
   const cpOf = (tags: readonly string[]) => tags.find((t) => t.startsWith("ageben::cp::"));
   const cloze = (l: string, m: string, r: string) =>
-    `{{c1::<code>-${ending("concrete")}</code>}} <i>${l}</i> · {{c2::<code>-m</code>}} <i>${m}</i> · {{c3::<code>-r</code>}} <i>${r}</i>`;
+    ab(`{{c1::<code>-${ending("concrete")}</code>}} <i>${l}</i> · {{c2::<code>-m</code>}} <i>${m}</i> · {{c3::<code>-r</code>}} <i>${r}</i>`, "-m", "-r");
 
   it("puts the scale note first, at sakes.md#beginner-practice, as an Ageben set note", () => {
     const scale = notes.endings[0]!;
@@ -372,7 +373,7 @@ describe("ending notes", () => {
     assert.ok(inputs.pageText(SCALE_ANCHOR.split("#")[0]!).includes(`id="${SCALE_ANCHOR.split("#")[1]}"`));
   });
 
-  it("gives each scale-ending kind one ending note, at its first -l / -r checkpoint", () => {
+  it(ab("gives each scale-ending kind one ending note, at its first -l / -r checkpoint", "-l", "-r"), () => {
     const order = new Map(inputs.checkpoints.map((c) => [checkpointTag(c.page, c.band), inputs.checkpoints.indexOf(c)]));
     assert.deepEqual(notes.endings.slice(1).map((n) => n.key).sort(), [...SCALE_ENDING_KINDS].map(endingNoteKey).sort());
     for (const kind of SCALE_ENDING_KINDS) {
@@ -391,7 +392,7 @@ describe("ending notes", () => {
     // Lexical endings keep their word notes and stay off the ending note's forms.
     const phasal = notes.endings.find((n) => n.key === endingNoteKey("phasal"))!;
     assert.ok(phasal.fields.text.startsWith(cloze("lasting", "middle", "for now")));
-    assert.ok(!phasal.fields.text.includes("elom"));
+    assert.ok(!phasal.fields.text.includes(ab("elom")));
     for (const form of lexicalEndingForms()) assert.ok(notes.overlays.some((n) => n.key === form), form);
   });
 
@@ -558,7 +559,7 @@ describe("anchorCheckpoint", () => {
 });
 
 describe("overlayExamples", () => {
-  it("gives every overlay row an example, except the -l / -r forms an ending note covers", (t) => {
+  it(ab("gives every overlay row an example, except the -l / -r forms an ending note covers", "-l", "-r"), (t) => {
     t.diagnostic(`overlayExamples: ${inputs.overlays.length} rows in ${elapsed} ms`);
     const missing = inputs.overlays
       .filter((row) => !coveredByEndingNote(row) && !examples.has(overlayRowKey(row)))
@@ -566,10 +567,10 @@ describe("overlayExamples", () => {
     assert.deepEqual(missing, [], `overlay rows with no example (sense_form@pos anchor):\n${missing.join("\n")}`);
   });
 
-  it("exempts only scale-ending -l / -r forms, never the lexical ones", () => {
-    assert.ok(coveredByEndingNote({ kind: "evidential", senseForm: asSpelling("ubol") }));
-    assert.ok(!coveredByEndingNote({ kind: "evidential", senseForm: asSpelling("ubom") }));
-    assert.ok(!coveredByEndingNote({ kind: "may", senseForm: asSpelling("omal") }));
+  it(ab("exempts only scale-ending -l / -r forms, never the lexical ones", "-l", "-r"), () => {
+    assert.ok(coveredByEndingNote({ kind: "evidential", senseForm: asSpelling(ab("ubol")) }));
+    assert.ok(!coveredByEndingNote({ kind: "evidential", senseForm: asSpelling(ab("ubom")) }));
+    assert.ok(!coveredByEndingNote({ kind: "may", senseForm: asSpelling(ab("omal")) }));
     for (const form of lexicalEndingForms()) assert.ok(!coveredByEndingNote({ kind: "phasal", senseForm: asSpelling(form) }), form);
   });
 
@@ -592,15 +593,15 @@ describe("overlayExamples", () => {
     "",
     "## Elsewhere {#elsewhere}",
     "",
-    "Short: `zazozon thomam`.",
+    ab("Short: `zazozon thomam`."),
     "",
     "## Taught {#taught}",
     "",
-    "Citation: `thomam`. Sentence: `zalazun thomam dahelan vudurul.`",
+    ab("Citation: `thomam`. Sentence: `zalazun thomam dahelan vudurul.`"),
     "",
     "## Cited only {#cited}",
     "",
-    "Citation: `thomam`.",
+    ab("Citation: `thomam`."),
     "",
     "### Practice {#practice}",
     "",
@@ -615,24 +616,24 @@ describe("overlayExamples", () => {
     anchorSection: (anchor: string) => sectionOf(anchor.split("#")[1]!),
     pageText: () => page,
   };
-  const may = inputs.overlays.find((r) => r.senseForm === "omam" && r.pos === "th")!;
+  const may = inputs.overlays.find((r) => r.senseForm === ab("omam") && r.pos === "th")!;
 
   it("prefers an example in the anchor section over a shorter one elsewhere on the page", () => {
     const example = overlayExamples([{ ...may, anchor: "p.md#taught" }], fake, tables).get(overlayRowKey({ ...may, anchor: "p.md#taught" }));
-    assert.deepEqual([example?.text, example?.from], ["zalazun thomam dahelan vudurul.", "section"]);
+    assert.deepEqual([example?.text, example?.from], [ab("zalazun thomam dahelan vudurul."), "section"]);
   });
 
   it("never takes a lone citation; falls back to the rest of the page", () => {
     const row = { ...may, anchor: "p.md#cited" };
     const example = overlayExamples([row], fake, tables).get(overlayRowKey(row));
-    assert.deepEqual([example?.text, example?.from], ["zazozon thomam", "page"]);
+    assert.deepEqual([example?.text, example?.from], [ab("zazozon thomam"), "page"]);
   });
 
   it("skips a span the parser rejects", () => {
-    const rejected = page.replace("Sentence: `zalazun", "Rejected: `qqqq thomam vudurul.` Sentence: `zalazun");
+    const rejected = page.replace(ab("Sentence: `zalazun", "zalazun"), ab("Rejected: `qqqq thomam vudurul.` Sentence: `zalazun", "thomam vudurul", "zalazun"));
     const row = { ...may, anchor: "p.md#taught" };
     const example = overlayExamples([row], { ...fake, pageText: () => rejected }, tables).get(overlayRowKey(row));
-    assert.equal(example?.text, "zalazun thomam dahelan vudurul.");
+    assert.equal(example?.text, ab("zalazun thomam dahelan vudurul."));
   });
 
   it("throws when a span parse fails with anything but a rejection", () => {

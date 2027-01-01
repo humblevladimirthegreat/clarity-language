@@ -8,6 +8,9 @@ import { emptyPosEnglish, parseEnglishByPos } from "../lexicon-search.js";
 import { lintPracticeBank, lintWordBankMarkdown, lintWordBankUsage } from "./word-bank-docs.js";
 import { houseTables, PRACTICE } from "./practice-fixtures.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { ab } from "../ageben-marks.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 function tablesOf(): ClassifyTables {
   return createClassifyTablesFromRows(
@@ -44,7 +47,7 @@ function tablesOf(): ClassifyTables {
   );
 }
 
-const BANK = `### Translation practice
+const BANK = ab(`### Translation practice
 
 **Roots used here:**
 
@@ -52,7 +55,7 @@ const BANK = `### Translation practice
 |---------|--------|--------------|
 | *Azozon* | \`azozon\` | |
 | *see* | \`veyel\` | \`eyel\` *eye* |
-`;
+`, "Azozon");
 
 describe("lintWordBankMarkdown", () => {
   const tables = tablesOf();
@@ -62,15 +65,15 @@ describe("lintWordBankMarkdown", () => {
   });
 
   it("flags English that is not a sense of that spelling", () => {
-    const md = `### Translation practice
+    const md = ab(`### Translation practice
 
 **Roots used here:**
 
 | English | Ageben |
 |---------|--------|
 | *see* | \`vayul\` |
-`;
-    assert.deepEqual(lintWordBankMarkdown(md, tables).map((f) => [f.ageben, f.english]), [["vayul", "see"]]);
+`);
+    assert.deepEqual(lintWordBankMarkdown(md, tables).map((f) => [f.ageben, f.english]), [[ab("vayul"), "see"]]);
   });
 
   it("accepts the learner name slot only as *your name*", () => {
@@ -80,7 +83,7 @@ describe("lintWordBankMarkdown", () => {
 
 | English | Ageben |
 |---------|--------|
-| *${english}* | \`SELFn\` |
+| *${english}* | \`${onEnding("SELF", ENDING.named)}\` |
 `;
     assert.deepEqual(lintWordBankMarkdown(md("your name"), tables), []);
     assert.equal(lintWordBankMarkdown(md("speaker"), tables).length, 1);
@@ -95,11 +98,11 @@ describe("lintWordBankMarkdown", () => {
 |---------|--------|
 | *${english}* | \`${ageben}\` |
 `;
-    for (const [english, ageben] of [["I", "uwen"], ["speaker", "uwen"], ["you", "awan"], ["listener", "awan"]]) {
+    for (const [english, ageben] of [["I", ab("uwen")], ["speaker", ab("uwen")], ["you", ab("awan")], ["listener", ab("awan")]]) {
       assert.deepEqual(lintWordBankMarkdown(md(english!, ageben!), tables), [], `${english} ${ageben}`);
     }
-    assert.equal(lintWordBankMarkdown(md("I", "uwel"), tables).length, 1);
-    assert.equal(lintWordBankMarkdown(md("you", "uwen"), tables).length, 1);
+    assert.equal(lintWordBankMarkdown(md("I", ab("uwel")), tables).length, 1);
+    assert.equal(lintWordBankMarkdown(md("you", ab("uwen")), tables).length, 1);
   });
 });
 
@@ -122,41 +125,41 @@ ${drills.map((d, i) => `**${i + 1}.** *…*\n\n::: details Show answer\n\`${d}\`
   const kinds = (md: string) => lintWordBankUsage(md, tables).map((f) => `${f.kind} ${f.roots.join(",")}`);
 
   it("accepts a bank that lists exactly the drill roots", () => {
-    const md = page(["*Azozon* | `azozon`", "*run* | `eruvol`"], ["zazozon veruvol."]);
+    const md = page([ab("*Azozon* | `azozon`", "Azozon"), ab("*run* | `eruvol`")], [ab("zazozon veruvol.")]);
     assert.deepEqual(kinds(md), []);
   });
 
   it("flags a drill root with no row, at its use line", () => {
-    const md = page(["*Azozon* | `azozon`"], ["zazozon veruvol."]);
+    const md = page([ab("*Azozon* | `azozon`", "Azozon")], [ab("zazozon veruvol.")]);
     const findings = lintWordBankUsage(md, tables);
     assert.deepEqual(kinds(md), ["missing eruvo"]);
-    assert.equal(md.split("\n")[findings[0]!.line - 1], "`zazozon veruvol.`");
+    assert.equal(md.split("\n")[findings[0]!.line - 1], ab("`zazozon veruvol.`"));
   });
 
   it("flags unused rows, house names included", () => {
-    const md = page(["*Azozon* | `azozon`", "*Alazun* | `alazun`", "*run* | `eruvol`", "*dog* | `odozel`"], ["zazozon veruvol."]);
+    const md = page([ab("*Azozon* | `azozon`", "Azozon"), ab("*Alazun* | `alazun`", "Alazun"), ab("*run* | `eruvol`"), ab("*dog* | `odozel`")], [ab("zazozon veruvol.")]);
     assert.deepEqual(kinds(md), ["unused alazu", "unused odoze"]);
   });
 
   it("matches roots, not spellings: other roles, full-root resumes, role compounds", () => {
-    const rows = ["*Azozon* | `azozon`", "*tell* | `vezuyol`", "*run* | `eruvol`", "*dog* | `odozel`", "*scream* | `vozumul`"];
-    const md = page(rows, ["zazozon vezuyol. zwubezuyor veruvol.", "zodozel veruvol. zodozer vozumul."]);
+    const rows = [ab("*Azozon* | `azozon`", "Azozon"), ab("*tell* | `vezuyol`"), ab("*run* | `eruvol`"), ab("*dog* | `odozel`"), ab("*scream* | `vozumul`")];
+    const md = page(rows, [ab("zazozon vezuyol. zwubezuyor veruvol."), ab("zodozel veruvol. zodozer vozumul.")]);
     assert.deepEqual(kinds(md), []);
   });
 
   it("needs no row for an overlay, but a row for one must be used", () => {
-    const rows = ["*Azozon* | `azozon`", "*run* | `eruvol`"];
-    assert.deepEqual(kinds(page(rows, ["zazozon thomam veruvol."])), []);
-    assert.deepEqual(kinds(page([...rows, "*MAY* | `thomam`"], ["zazozon veruvol."])), ["unused oma"]);
+    const rows = [ab("*Azozon* | `azozon`", "Azozon"), ab("*run* | `eruvol`")];
+    assert.deepEqual(kinds(page(rows, [ab("zazozon thomam veruvol.")])), []);
+    assert.deepEqual(kinds(page([...rows, ab("*MAY* | `thomam`")], [ab("zazozon veruvol.")])), ["unused oma"]);
   });
 
   it("covers the SELF slot only with the *your name* row", () => {
-    assert.deepEqual(kinds(page(["*run* | `eruvol`"], ["zSELFn veruvol."])).map((k) => k.split(" ")[0]), ["missing"]);
-    assert.deepEqual(kinds(page(["*your name* | `SELFn`", "*run* | `eruvol`"], ["zSELFn veruvol."])), []);
+    assert.deepEqual(kinds(page([ab("*run* | `eruvol`")], [ab("zSELFn veruvol.")])).map((k) => k.split(" ")[0]), ["missing"]);
+    assert.deepEqual(kinds(page([ab("*your name* | `SELFn`"), ab("*run* | `eruvol`")], [ab("zSELFn veruvol.")])), []);
   });
 
   it("does not count spans in the lead or the bank as drill uses", () => {
-    const md = page(["*Azozon* | `azozon`", "*run* | `eruvol`", "*dog* | `odozel`"], ["zazozon veruvol."], "Compare `zodozel veruvol.`");
+    const md = page([ab("*Azozon* | `azozon`", "Azozon"), ab("*run* | `eruvol`"), ab("*dog* | `odozel`")], [ab("zazozon veruvol.")], ab("Compare `zodozel veruvol.`"));
     assert.deepEqual(kinds(md), ["unused odoze"]);
   });
 });
@@ -165,7 +168,7 @@ describe("converted checkpoint bank", () => {
   const tables = houseTables();
   const kinds = (md: string) => lintWordBankUsage(md, tables).map((f) => `${f.kind} ${f.roots.join(",")}`);
   const shape = (md: string) => lintPracticeBank(md, tables).map((f) => f.detail);
-  const NEW_SEE = "| *see* | `vayebel` | 👁️ from *eye* |\n";
+  const NEW_SEE = ab("| *see* | `vayebel` | 👁️ from *eye* |\n");
   const REVIEW = (rows: string) =>
     `**Review:**\n\n| English | Ageben |\n|---------|--------|\n${rows}\n\n#### English → Ageben {#beginner-english-to-ageben}`;
   const withReview = (rows: string) => PRACTICE.replace(NEW_SEE, "").replace("#### English → Ageben {#beginner-english-to-ageben}", REVIEW(rows));
@@ -177,14 +180,14 @@ describe("converted checkpoint bank", () => {
   });
 
   it("does not count the Fix it wrong form as a use, and flags the unused row", () => {
-    const md = PRACTICE.replace("<!-- lint: error -->`zazozon dalazun vayebel.`", "<!-- lint: error -->`zazozon dalazun vowurol.`");
+    const md = PRACTICE.replace(ab("<!-- lint: error -->`zazozon dalazun vayebel.`"), ab("<!-- lint: error -->`zazozon dalazun vowurol.`"));
     // Swap out the translation items' *walk*, so only the wrong form spells it.
-    const onlyFix = md.replace("`zalazun vowurol.`", "`zalazun vehohel.`").replace("`zahelan vowurol.`", "`zahelan vehohel.`");
+    const onlyFix = md.replace(ab("`zalazun vowurol.`"), ab("`zalazun vehohel.`")).replace(ab("`zahelan vowurol.`"), ab("`zahelan vehohel.`"));
     assert.deepEqual(kinds(onlyFix), ["unused owuro"]);
   });
 
   it("reads New words and Review together", () => {
-    const md = withReview("| *see* | `vayebel` |");
+    const md = withReview(ab("| *see* | `vayebel` |"));
     assert.deepEqual(kinds(md), []);
     assert.deepEqual(shape(md), []);
   });
@@ -200,26 +203,26 @@ describe("converted checkpoint bank", () => {
   });
 
   it("checks Review English against the lexicon", () => {
-    const findings = lintWordBankMarkdown(withReview("| *chair* | `vayebel` |"), tables);
-    assert.deepEqual(findings.map((f) => [f.ageben, f.english]), [["vayebel", "chair"]]);
+    const findings = lintWordBankMarkdown(withReview(ab("| *chair* | `vayebel` |")), tables);
+    assert.deepEqual(findings.map((f) => [f.ageben, f.english]), [[ab("vayebel"), "chair"]]);
   });
 
   it("needs a cue on every New words row", () => {
-    assert.deepEqual(shape(PRACTICE.replace("| 👁️ from *eye* |", "| |")), ["**New words** row `vayebel` has no Cue"]);
+    assert.deepEqual(shape(PRACTICE.replace("| 👁️ from *eye* |", "| |")), [ab("**New words** row `vayebel` has no Cue")]);
   });
 
   it("checks the columns of each group", () => {
     assert.match(shape(PRACTICE.replace("| English | Ageben | Cue |\n|---------|--------|-----|", "| English | Ageben |\n|---------|--------|")).join("\n"), /\*\*New words\*\* columns are English · Ageben; use English · Ageben · Cue/);
-    const md = withReview("| *see* | `vayebel` |").replace("| English | Ageben |\n|---------|--------|\n| *see*", "| English | Ageben | Cue |\n|---------|--------|-----|\n| *see*");
+    const md = withReview(ab("| *see* | `vayebel` |")).replace("| English | Ageben |\n|---------|--------|\n| *see*", "| English | Ageben | Cue |\n|---------|--------|-----|\n| *see*");
     assert.match(shape(md).join("\n"), /\*\*Review\*\* columns are English · Ageben · Cue; use English · Ageben/);
   });
 
   it("flags a root listed twice", () => {
-    assert.match(shape(withReview("| *see* | `vayebel` |").replace("| *sit* | `vehohel`", "| *see* | `vayebel` | 👁️ |\n| *sit* | `vehohel`")).join("\n"), /root ayebe .* is already listed/);
+    assert.match(shape(withReview(ab("| *see* | `vayebel` |")).replace(ab("| *sit* | `vehohel`"), ab("| *see* | `vayebel` | 👁️ |\n| *sit* | `vehohel`"))).join("\n"), /root ayebe .* is already listed/);
   });
 
   it("flags a legacy Roots used here table", () => {
-    const md = PRACTICE.replace("**New words:**", "**Roots used here:**\n\n| English | Ageben |\n|---|---|\n| *see* | `vayebel` |\n\n**New words:**");
+    const md = PRACTICE.replace("**New words:**", ab("**Roots used here:**\n\n| English | Ageben |\n|---|---|\n| *see* | `vayebel` |\n\n**New words:**"));
     assert.match(shape(md).join("\n"), /not \*\*Roots used here\*\*/);
   });
 });

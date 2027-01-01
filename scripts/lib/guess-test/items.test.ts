@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../../src/repo-paths.ts";
 import { AUDIT_ITEMS, auditIdeas, coverageProblems, formRuns, itemsFileProblems, readItems, reportIdeas, withGap, type IdeaRef, type ItemsFile } from "./items.ts";
+import { ab } from "../../../src/ageben-marks.js";
 
 const file = JSON.parse(readFileSync(join(REPO_ROOT, AUDIT_ITEMS), "utf8")) as ItemsFile;
 
@@ -29,10 +30,10 @@ describe("the audit's items file", () => {
 
 describe("items", () => {
   it("finds a form as whole words and opens a gap at each", () => {
-    assert.equal(formRuns("zalazun vwuverx.", "vwuver").length, 0);
-    assert.equal(withGap({ sentence: "zazozon valamal. zalazun vwuver.", form: "vwuver" }, "____"), "zazozon valamal. zalazun ____.");
-    assert.equal(withGap({ sentence: "yal yal. yel xan.", form: "yel xan" }, "____"), "yal yal. ____.");
-    assert.equal(withGap({ sentence: "zahelan vevuyol th+110.", form: "th+110" }, "____"), "zahelan vevuyol ____.");
+    assert.equal(formRuns(ab("zalazun vwuverx."), ab("vwuver")).length, 0);
+    assert.equal(withGap({ sentence: ab("zazozon valamal. zalazun vwuver."), form: ab("vwuver") }, "____"), ab("zazozon valamal. zalazun ____."));
+    assert.equal(withGap({ sentence: ab("yal yal. yel xan."), form: ab("yel xan") }, "____"), ab("yal yal. ____."));
+    assert.equal(withGap({ sentence: ab("zahelan vevuyol th+110."), form: "th+110" }, "____"), ab("zahelan vevuyol ____."));
   });
 
   it("names what the file and the tables disagree on", () => {
@@ -44,12 +45,12 @@ describe("items", () => {
   });
 
   it("names an entry with an empty field or a form its sentence lacks", () => {
-    const item = { report: "r.md", row: "`a`", rating: "strong" as const, form: "vwuver", sentence: "zalazun vezuvel.", english: "Alazun sleeps.", meaning: "", spellings: [] };
+    const item = { report: "r.md", row: "`a`", rating: "strong" as const, form: ab("vwuver"), sentence: ab("zalazun vezuvel."), english: ab("Alazun sleeps.", "Alazun"), meaning: "", spellings: [] };
     assert.equal(itemsFileProblems({ items: [item], none: [{ report: "r.md", row: "`b`", rating: "possible", reason: " " }] }).length, 4);
   });
 
   it("names a mark with no section to it, and a section with no mark", () => {
-    const item = { report: "r.md", row: "`a`", rating: "strong" as const, form: "yol", sentence: "yol.", english: "Do it.", meaning: "do it", spellings: ["yol"] };
+    const item = { report: "r.md", row: "`a`", rating: "strong" as const, form: ab("yol"), sentence: ab("yol."), english: "Do it.", meaning: "do it", spellings: [ab("yol")] };
     const problems = (mark: { taughtElsewhere?: true; section?: string }) => itemsFileProblems({ items: [{ ...item, ...mark }], none: [] }).length;
     assert.deepEqual([problems({ taughtElsewhere: true, section: "x.md#one" }), problems({ taughtElsewhere: true }), problems({ taughtElsewhere: true, section: "x.md" }), problems({ section: "x.md#one" })], [0, 1, 1, 1]);
   });

@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { parseWord } from "./forms/word.ts";
 import { finishPlaceLetters, isPlaceRootShape, placeRoot } from "./place-root.ts";
 import { ROLE } from "./grammar/jobs.generated.js";
+import { ab } from "./ageben-marks.js";
 
 describe("placeRoot", () => {
   it("keeps a cluster, gives a name with none the place tail, glides between vowels, splits l / m + r, and runs words together", () => {
@@ -24,7 +25,7 @@ describe("placeRoot", () => {
   });
 
   it("shapes letter fallback the same way as a matching pronunciation", () => {
-    assert.equal(finishPlaceLetters("zam"), "azamana");
+    assert.equal(finishPlaceLetters(ab("zam")), "azamana");
   });
 });
 
@@ -52,10 +53,10 @@ describe("isPlaceRootShape", () => {
 
 describe("place-name words", () => {
   it("parse as one content root before the ending", () => {
-    const word = parseWord("dabrazelen");
+    const word = parseWord(ab("dabrazelen"));
     assert.equal(word.pos, ROLE.object);
     assert.equal(word.ending, "named");
     assert.deepEqual(word.family, { kind: "content", roots: ["abrazele"] });
-    assert.deepEqual(parseWord("abrazelen").family, { kind: "content", roots: ["abrazele"] });
+    assert.deepEqual(parseWord(ab("abrazelen")).family, { kind: "content", roots: ["abrazele"] });
   });
 });

@@ -11,6 +11,7 @@ import { spans } from "./lint/cheat-sheet-tables.js";
 import { endingPattern, endsOn, SENSE_FORM_ENDINGS } from "./forms/word-endings.js";
 import { ENDING } from "./grammar/jobs.generated.js";
 import { REPO_ROOT } from "./repo-paths.js";
+import { ab } from "./ageben-marks.js";
 
 const dir = join(REPO_ROOT, "docs", "grammar", "claritish");
 const sheetMarkdown = readFileSync(join(dir, "cheat-sheet.md"), "utf8");
@@ -58,7 +59,7 @@ describe("Claritish notes", () => {
     assert.ok(xAt >= 0 && !fronts.has(spans(sounds[xAt]!)[0]!), "the x sound");
   });
 
-  it("drills each ending scale once: later rows of a table get their -m form, with -l and -r on the back", () => {
+  it(ab("drills each ending scale once: later rows of a table get their -m form, with -l and -r on the back", "-m", "-l", "-r"), () => {
     const byFront = new Map(pack.notes.map((n) => [n.fields.front, n]));
     for (const section of ["settled", "how-you-know", "allowed"]) {
       for (const t of sheet.tables.get(section)!) {
@@ -72,14 +73,14 @@ describe("Claritish notes", () => {
           }
           const also = byFront.get(main)?.meanings[0]?.also?.map((a) => a.form) ?? [];
           for (const f of forms.filter((f) => f !== main)) {
-            assert.ok(!byFront.has(f), `${f}: a later row's -l / -r form has a note of its own`);
+            assert.ok(!byFront.has(f), ab(`${f}: a later row's -l / -r form has a note of its own`, "-l", "-r"));
             assert.ok(also.includes(f), `${f}: not on the back of ${main}`);
           }
         });
       }
     }
-    assert.match(byFront.get("thawetham")!.fields.meaning, /<div class="also">thawethal /);
-    assert.ok(byFront.has("thawethel") && byFront.has("thawether"), "a later stance table's first row keeps every ending");
+    assert.match(byFront.get(ab("thawetham"))!.fields.meaning, ab(/<div class="also">thawethal /));
+    assert.ok(byFront.has(ab("thawethel")) && byFront.has(ab("thawether")), "a later stance table's first row keeps every ending");
   });
 
   it("joins a form's meanings from two places into one note", () => {
@@ -133,19 +134,19 @@ describe("Claritish note identity", () => {
 });
 
 describe("Claritish sounds-like line", () => {
-  const fixture = parseClaritishKeywords(`forms,keyword,scene
+  const fixture = parseClaritishKeywords(ab(`forms,keyword,scene
 thomam,"oh, Mom","oh, Mom, it could be, I'm only guessing"
 una,"ooh, <nah> & co",you turn it down
-`);
+`, "thomam"));
   const keyed = buildClaritishPack(sheetMarkdown, lessons, fixture);
   const back = (form: string) => keyed.notes.find((n) => n.form === form)!.fields.meaning;
   const plainBack = (form: string) => pack.notes.find((n) => n.form === form)!;
 
   it("ends a keyed note's back, and an ending variant's, with the muted line; other backs have none", () => {
     const line = `<div class="also">sounds like <i>oh, Mom</i>: oh, Mom, it could be, I'm only guessing</div>`;
-    assert.ok(back("thomam").endsWith(line), back("thomam"));
-    assert.ok(back("thomal").endsWith(line), back("thomal"));
-    assert.doesNotMatch(back("thogem"), /sounds like/);
+    assert.ok(back(ab("thomam")).endsWith(line), back(ab("thomam")));
+    assert.ok(back(ab("thomal")).endsWith(line), back(ab("thomal")));
+    assert.doesNotMatch(back(ab("thogem")), /sounds like/);
     assert.equal(back("una"), `<b>autonomy</b><div class="also">sounds like <i>ooh, &lt;nah&gt; &amp; co</i>: you turn it down</div>`);
   });
 
@@ -177,6 +178,6 @@ describe("tagged sheet spans", () => {
     assert.deepEqual(readFormula("Sake word: `th`{data-form=none} + sake + ending."), readFormula("Sake word: `th` + sake + ending."));
     assert.deepEqual(readSwap("`g`{data-form=none} for `th`{data-form=none}"), { to: "g", from: "th" });
     assert.equal(cellEnglish("`ahu`{data-form=none} autonomy"), "autonomy");
-    assert.equal(plain("a `-r`{data-form=none} b"), "a -r b");
+    assert.equal(plain("a `-r`{data-form=none} b"), ab("a -r b"));
   });
 });

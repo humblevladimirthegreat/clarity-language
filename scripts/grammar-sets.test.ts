@@ -16,6 +16,7 @@ import { GRAMMAR_SETS, membersOf } from "../src/grammar/sets.generated.ts";
 import type { FormTable, JobList } from "../src/grammar/types.ts";
 import { camelKind, collectRejectionIds, copyErrors, collectSets, DATA_FORMS_OUTPUT, dataForms, dataRows, IDS_OUTPUT, inventorySet, jobErrors, JOBS_OUTPUT, kindSets, listSet, OUTPUT, renderDataForms, renderIds, renderJobs, renderSets, syncSets, tableSet, typeBase, WORD_GRAMMAR, withParserSets, writePasses } from "./grammar-sets.ts";
 import { readImportGraph } from "./lib/test-imports.ts";
+import { ab } from "../src/ageben-marks.js";
 
 /** A `.js` specifier read as the `.ts` beside it, as tsx maps it. */
 const TS_FOR_JS = `--import=data:text/javascript,${encodeURIComponent(
@@ -69,15 +70,15 @@ describe("grammar-sets --write", () => {
     const run = (...args: string[]) => spawnSync(process.execPath, [TS_FOR_JS, "scripts/grammar-sets.ts", ...args], { cwd: root, encoding: "utf8" });
     try {
       const words = join(root, "data", "closed-words.csv");
-      const moved = readFileSync(words, "utf8").replace(/^ael,/m, "aen,");
-      assert.match(moved, /^aen,/m);
+      const moved = readFileSync(words, "utf8").replace(ab(/^ael,/m), ab("aen,"));
+      assert.match(moved, ab(/^aen,/m));
       writeFileSync(words, moved);
       const check = run();
       assert.equal(check.status, 1);
       assert.match(check.stderr, /sets\.generated\.ts is stale\. Fix/);
       const first = run("--write");
       assert.equal(first.status, 0, first.stderr);
-      assert.match(readFileSync(join(root, OUTPUT), "utf8"), /"aen"/);
+      assert.match(readFileSync(join(root, OUTPUT), "utf8"), ab(/"aen"/));
       const second = run("--write");
       assert.equal(second.status, 0, second.stderr);
       assert.doesNotMatch(second.stdout, /wrote/);
@@ -87,13 +88,13 @@ describe("grammar-sets --write", () => {
   });
 
   it("keeps the parser sets of the set file that the inventories lack, and no other set of it", () => {
-    const sets = withParserSets([{ name: "closed.turn", members: ["yon"], jobs: ["ask"] }], {
-      "closed.turn": { members: ["yol"], jobs: ["ask"] },
-      "closed.gone": { members: ["yom"] },
+    const sets = withParserSets([{ name: "closed.turn", members: [ab("yon")], jobs: ["ask"] }], {
+      "closed.turn": { members: [ab("yol")], jobs: ["ask"] },
+      "closed.gone": { members: [ab("yom")] },
       "parser.NESTED_KINDS": { members: ["quote"] },
     });
     assert.deepEqual(sets, [
-      { name: "closed.turn", members: ["yon"], jobs: ["ask"] },
+      { name: "closed.turn", members: [ab("yon")], jobs: ["ask"] },
       { name: "parser.NESTED_KINDS", members: ["quote"], jobs: [] },
     ]);
   });
@@ -233,13 +234,13 @@ describe("grammar-sets", () => {
 
   it("fails a member with no job or two, a job on two members, and a job that contains its spelling", () => {
     const [add, rather] = [onEnding("a", ENDING.concrete), onEnding("o", ENDING.concrete)];
-    assert.deepEqual(jobErrors("closed.x", [{ member: add, job: "addToEarlier" }, { member: "ar", job: "addToEarlier" }, { member: rather }, { member: add, job: "other" }, { member: "uer", job: "uerSide" }]), [
-      `closed.x: job addToEarlier is on ${add} and ar`,
+    assert.deepEqual(jobErrors("closed.x", [{ member: add, job: "addToEarlier" }, { member: ab("ar"), job: "addToEarlier" }, { member: rather }, { member: add, job: "other" }, { member: ab("uer"), job: "uerSide" }]), [
+      ab(`closed.x: job addToEarlier is on ${add} and ar`, "ar"),
       `closed.x: ${rather} has no job`,
       `closed.x: ${add} has two jobs, addToEarlier and other`,
-      "closed.x: job uerSide contains its spelling uer",
+      ab("closed.x: job uerSide contains its spelling uer", "uer"),
     ]);
-    assert.deepEqual(jobErrors("overlay.x", [{ member: "an", job: "include" }, { member: "an", job: "include" }]), []);
+    assert.deepEqual(jobErrors("overlay.x", [{ member: ab("an"), job: "include" }, { member: ab("an"), job: "include" }]), []);
     assert.deepEqual(jobErrors("parser.X", [{ member: "o", job: "rank/more" }, { member: "ao", job: "in-order" }, { member: "l", job: "Label" }, { member: "e", job: "rankMore" }]), [
       "parser.X: job rank/more is not camelCase",
       "parser.X: job in-order is not camelCase",
@@ -248,11 +249,11 @@ describe("grammar-sets", () => {
   });
 
   it("reads a form table's members through other sets, and fails one that differs from its parser export", () => {
-    const data = { "closed.turn": { command: "yol" } };
+    const data = { "closed.turn": { command: ab("yol") } };
     const table = { name: "parser.T", members: [{ job: "command", same: "closed.turn.command" }, { job: "subject", same: "form.roleLetter.subject" }] } as const;
-    const ok = tableSet({ ...table, members: [...table.members] }, data, ["yol", "z"]);
-    assert.deepEqual(ok, { set: { name: "parser.T", members: ["yol", "z"], jobs: ["command", "subject"] }, errors: [] });
-    assert.deepEqual(tableSet({ ...table, members: [...table.members] }, data, new Set(["z", "yol"])).errors, ["parser.T: the table gives yol z, the parser export z yol"]);
+    const ok = tableSet({ ...table, members: [...table.members] }, data, [ab("yol"), "z"]);
+    assert.deepEqual(ok, { set: { name: "parser.T", members: [ab("yol"), "z"], jobs: ["command", "subject"] }, errors: [] });
+    assert.deepEqual(tableSet({ ...table, members: [...table.members] }, data, new Set(["z", ab("yol")])).errors, [ab("parser.T: the table gives yol z, the parser export z yol", "yol")]);
     assert.deepEqual(tableSet({ ...table, members: [...table.members] }, data, undefined).errors, []);
   });
 
@@ -271,9 +272,9 @@ describe("grammar-sets", () => {
   });
 
   it("gives a job list the spellings of the jobs it names, of one set or several, and fails one that names a job twice", () => {
-    const data = { "closed.turn": { command: "yol", question: "yel" }, "closed.stance": { please: "yom" } };
+    const data = { "closed.turn": { command: ab("yol"), question: ab("yel") }, "closed.stance": { please: ab("yom") } };
     const list: JobList = { name: "parser.L", of: [{ set: "closed.turn", jobs: ["command"] }, { set: "closed.stance", jobs: ["please"] }] };
-    assert.deepEqual(listSet(list, data), { set: { name: "parser.L", members: ["yol", "yom"].sort(), jobs: ["command", "please"] }, errors: [] });
+    assert.deepEqual(listSet(list, data), { set: { name: "parser.L", members: [ab("yol"), ab("yom")].sort(), jobs: ["command", "please"] }, errors: [] });
     assert.deepEqual(listSet({ name: "parser.L", of: "closed.turn", jobs: ["command", "command"] }, data).errors, ["parser.L: names a job twice"]);
   });
 

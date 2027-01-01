@@ -18,6 +18,7 @@ import { termRealizers, type TermRealizer } from "./terms.js";
 import { wordLeaf } from "./words.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { spellingMoves } from "../forms/spelling.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -50,7 +51,7 @@ describe("realizer: the discourse special term entry", () => {
   });
 
   it("spells a `speaker`, `listener` or `we` term in a role as it reads, through this entry", () => {
-    for (const text of ["zuwen vowurol.","zawan vowurol.","zayan vowurol."]) {
+    for (const text of [ab("zuwen vowurol."),ab("zawan vowurol."),ab("zayan vowurol.")]) {
       const { out, kinds } = realized(text);
       assert.equal(out.join(" "), text, text);
       assert.ok(SPECIAL_TERMS.keys.some((kind) => kinds.has(kind)), text);

@@ -7,6 +7,7 @@ import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { warmSolver } from "./solve-warm.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -19,8 +20,8 @@ const ask = async (texts: string[], question: string) => (await follows(logOf(..
 const derived = (program: string) => [...program.matchAll(/^holds\((.*)\) :- holds\((.*)\), on\("t:0\.0"\)\.$/gm)].map((m) => m[1]);
 
 describe("translate: each other (row 78, collectives.md#reciprocal)", () => {
-  it("`hewul` gives every ordered pair of distinct members, and no member to itself", async () => {
-    const text = "zazozon zalazun zahelan zal vayebel hewul.";
+  it(ab("`hewul` gives every ordered pair of distinct members, and no member to itself"), async () => {
+    const text = ab("zazozon zalazun zahelan zal vayebel hewul.");
     const t = tr(text);
     assert.deepEqual(t.left, []);
     const pair = (a: string, b: string) => `ayebe(z(${a}),d(${b}))`;
@@ -32,30 +33,30 @@ describe("translate: each other (row 78, collectives.md#reciprocal)", () => {
       pair("ahela", "azozo"),
       pair("ahela", "alazu"),
     ]);
-    assert.equal(await ask([text], "zahelan dazozon vayebel."), "yes");
-    assert.equal(await ask([text], "zazozon dazozon vayebel."), "unknown");
+    assert.equal(await ask([text], ab("zahelan dazozon vayebel.")), "yes");
+    assert.equal(await ask([text], ab("zazozon dazozon vayebel.")), "unknown");
   });
 
-  it("`hewum` goes both ways: each to the other for two members, no pair for three", async () => {
-    assert.deepEqual(derived(tr("zazozon zalazun zal vayebel hewum.").program), ["ayebe(z(azozo),d(alazu))", "ayebe(z(alazu),d(azozo))"]);
-    assert.equal(await ask(["zazozon zalazun zal vayebel hewum."], "zalazun dazozon vayebel."), "yes");
-    assert.deepEqual(derived(tr("zazozon zalazun zahelan zal vayebel hewum.").program), []);
-    assert.equal(await ask(["zazozon zalazun zahelan zal vayebel hewum."], "zazozon dalazun vayebel."), "unknown");
+  it(ab("`hewum` goes both ways: each to the other for two members, no pair for three"), async () => {
+    assert.deepEqual(derived(tr(ab("zazozon zalazun zal vayebel hewum.")).program), ["ayebe(z(azozo),d(alazu))", "ayebe(z(alazu),d(azozo))"]);
+    assert.equal(await ask([ab("zazozon zalazun zal vayebel hewum.")], ab("zalazun dazozon vayebel.")), "yes");
+    assert.deepEqual(derived(tr(ab("zazozon zalazun zahelan zal vayebel hewum.")).program), []);
+    assert.equal(await ask([ab("zazozon zalazun zahelan zal vayebel hewum.")], ab("zazozon dalazun vayebel.")), "unknown");
   });
 
   it("strictly pairwise gives both ways in general, and not the other way round", async () => {
-    for (const people of ["zazozon zalazun zam", "zazozon zalazun zahelan zam"]) {
-      assert.equal(await ask([`${people} vayebel hewul.`], `${people} vayebel hewum.`), "yes");
-      assert.equal(await ask([`${people} vayebel hewum.`], `${people} vayebel hewul.`), "unknown");
+    for (const people of [ab("zazozon zalazun zam"), ab("zazozon zalazun zahelan zam")]) {
+      assert.equal(await ask([ab(`${people} vayebel hewul.`)], ab(`${people} vayebel hewum.`)), "yes");
+      assert.equal(await ask([ab(`${people} vayebel hewum.`)], ab(`${people} vayebel hewul.`)), "unknown");
     }
   });
 
   it("a closed list denies the strict claim of everyone else, which says nothing of both ways in general", async () => {
-    assert.equal(await ask(["zazozon zalazun zal vayebel hewul."], "zazozon zalazun zal vayebel hewum."), "unknown");
+    assert.equal(await ask([ab("zazozon zalazun zal vayebel hewul.")], ab("zazozon zalazun zal vayebel hewum.")), "unknown");
   });
 
   it("derives nothing with one subject or with an object", () => {
-    assert.deepEqual(derived(tr("zazozon vayebel hewul.").program), []);
-    assert.deepEqual(derived(tr("zazozon zalazun zal dodozel vayebel hewul.").program), []);
+    assert.deepEqual(derived(tr(ab("zazozon vayebel hewul.")).program), []);
+    assert.deepEqual(derived(tr(ab("zazozon zalazun zal dodozel vayebel hewul.")).program), []);
   });
 });

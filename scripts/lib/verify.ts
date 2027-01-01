@@ -30,7 +30,7 @@ export function maskRoot(text: string, root = REPO_ROOT): string {
  */
 const STATUS = /^(?:([✓✗]) (.+?) \(\d+(?:\.\d+)?s\)|(↷) (.+?) \(cached\))$/;
 const SHARD = /^shard \d+\/\d+:/;
-const NOISE = [/: \d+ checked, /, /morph gloss\(es\) compared to parser$/, /^> /, /^build (?:FAILED|ok) in /, /^failed: /, /^job ended: /];
+const NOISE = [/: \d+ checked, /, /morph gloss\(es\) compared to parser$/, /^> /, /^build (?:FAILED|ok) in /, /^failed: /, /^job ended: /, /^grammar-rows --\w+(?: \S+ \(judged\))?: \d+ /, /^list in tmp\/logs\//];
 const PATH_LINE = /^(\S+?\.(?:md|ts|tsx|vue|csv|tsv|json|mjs|js))(?::\d+(?::\d+)?|\(\d+,\d+\))?:?(\s|$)/;
 
 export type JobResult = { label: string; ok: boolean; lines: string[] };

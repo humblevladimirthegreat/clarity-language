@@ -3,10 +3,11 @@ import { describe, it } from "node:test";
 import { readFileSync } from "node:fs";
 import { padExerciseSpoilerBlanks } from "./pad-exercise-spoiler-blanks.js";
 import { grammarFile } from "../repo-paths.js";
+import { ab } from "../ageben-marks.js";
 
 describe("padExerciseSpoilerBlanks", () => {
   it("inserts blank between morph and loose English in details", () => {
-    const md = `### Translation practice
+    const md = ab(`### Translation practice
 
 **1.** \`zazozon vehohel.\`
 
@@ -14,13 +15,13 @@ describe("padExerciseSpoilerBlanks", () => {
 z-Azozon | v-sit
 *Azozon sits.*
 :::
-`;
+`, "Azozon");
     const out = padExerciseSpoilerBlanks(md);
-    assert.match(out, /z-Azozon \| v-sit\n\n\*Azozon sits\.\*/);
+    assert.match(out, ab(/z-Azozon \| v-sit\n\n\*Azozon sits\.\*/, "Azozon"));
   });
 
   it("gives every spoiler line its own paragraph in a converted checkpoint", () => {
-    const md = `### Practice
+    const md = ab(`### Practice
 
 #### Pick one
 
@@ -31,31 +32,31 @@ z-Azozon | v-sit
 z-Azozon | d-Alazun | v-see
 The one who sees takes **z-**.
 :::
-`;
-    assert.match(padExerciseSpoilerBlanks(md), /vayebel\.`\n\nz-Azozon \| d-Alazun \| v-see\n\nThe one who sees takes \*\*z-\*\*\.\n:::/);
+`, "Azozon", "Alazun");
+    assert.match(padExerciseSpoilerBlanks(md), ab(/vayebel\.`\n\nz-Azozon \| d-Alazun \| v-see\n\nThe one who sees takes \*\*z-\*\*\.\n:::/, "vayebel", "Azozon", "Alazun"));
   });
 
   it("leaves legacy spoiler prose lines joined", () => {
-    const md = `### Translation practice
+    const md = ab(`### Translation practice
 
 ::: details Show answer
 *Azozon sits,*
 *and waits.*
 :::
-`;
+`, "Azozon");
     assert.equal(padExerciseSpoilerBlanks(md), md);
   });
 
   it("inserts blank between Ageben and morph in details", () => {
-    const md = `### Translation practice
+    const md = ab(`### Translation practice
 
 ::: details Show answer
 \`zazozon vehohel.\`
 z-Azozon | v-sit
 :::
-`;
+`, "Azozon");
     const out = padExerciseSpoilerBlanks(md);
-    assert.match(out, /`zazozon vehohel\.`\n\nz-Azozon \| v-sit/);
+    assert.match(out, ab(/`zazozon vehohel\.`\n\nz-Azozon \| v-sit/, "Azozon"));
   });
 
   it("pads comparatives beginner block", () => {
@@ -64,7 +65,7 @@ z-Azozon | v-sit
     const end = md.indexOf("## Intermediate", start);
     const slice = md.slice(start, end);
     const out = padExerciseSpoilerBlanks(slice);
-    assert.match(out, /`zahelan zazozon zoel guzezam\.`\n\n\[z-Ahelan/);
-    assert.match(out, /\[z-Ahelan \| z-rank\/more \| g-agility\]\n\n\*Ahelan is the most agile\.\*/);
+    assert.match(out, ab(/`zahelan zazozon zoel guzezam\.`\n\n\[z-Ahelan/, "Ahelan"));
+    assert.match(out, ab(/\[z-Ahelan \| z-rank\/more \| g-agility\]\n\n\*Ahelan is the most agile\.\*/, "Ahelan"));
   });
 });

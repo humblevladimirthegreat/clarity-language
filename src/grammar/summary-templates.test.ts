@@ -8,55 +8,56 @@ import { ENDING } from "./jobs.generated.js";
 import { renderedSummaries, summaryTextProblems } from "./summary-text.js";
 import { templateProblem, templateSay, templateText } from "./summary-templates.js";
 import type { ConstructionRow, FamilyRow, GrammarFile, Slot } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const row = (over: Partial<ConstructionRow>): ConstructionRow => ({ id: "surprise", shape: "word", status: "allowed", accept: [], reject: [], ...over });
-const inventory = { "overlay.mirative": [{ member: "emel", form: "themel", english: "wow" }, { member: "emem", form: "themem", english: "it turns out" }] };
+const inventory = { "overlay.mirative": [{ member: ab("emel"), form: ab("themel"), english: "wow" }, { member: ab("emem"), form: ab("themem"), english: "it turns out" }] };
 const slots: ConstructionRow["slots"] = [{ roles: ["stance"], set: "overlay.mirative" }];
 const families = [{ family: "stance", forms: [{ key: "k", reach: "clause", anchor: "" }, { key: "one", reach: "adjective", anchor: "" }], traits: { reach: "clause", order: "text", layer: "claim", owner: "view" } }] as unknown as FamilyRow[];
 const write = (kind: Parameters<typeof templateText>[0], over: Partial<ConstructionRow>) => stripFormTags(templateText(kind, { row: row(over), file: {}, families, inventory }));
 
 describe("each template", () => {
   it("says what may follow in /b/, and names every kind the word refuses", () => {
-    assert.equal(write("hosted", { slots, hosted: [] }), "Nothing goes in `/b/` right after `themel` or `themem`: a noun, a name, an offset from now or a date there = not a sentence.");
-    assert.equal(write("hosted", { slots, hosted: ["date"] }), "Only a date goes in `/b/` right after `themel` or `themem`: a noun, a name or an offset from now there = not a sentence.");
+    assert.equal(write("hosted", { slots, hosted: [] }), ab("Nothing goes in `/b/` right after `themel` or `themem`: a noun, a name, an offset from now or a date there = not a sentence."));
+    assert.equal(write("hosted", { slots, hosted: ["date"] }), ab("Only a date goes in `/b/` right after `themel` or `themem`: a noun, a name or an offset from now there = not a sentence."));
     assert.equal(write("hosted", { slots: [{ roles: ["stance"], family: ["number"] }], hosted: ["source", "offset", "date"] }), "Only a source, an offset from now or a date goes in `/b/` right after a `/th/` number.");
   });
 
   it("turns a rejected list round, for endings and for letters", () => {
     assert.equal(templateText("endings", { row: row({ endings: ["concrete", "abstract"] }), file: {}, families, inventory }), `Ends in \`${onEnding("-", ENDING.concrete)}\`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or \`${onEnding("-", ENDING.abstract)}\`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.`);
-    assert.equal(write("endings", { slots: [{ endings: ["named"] }], slotsList: "rejected" }), "Never ends in `-n`.");
-    assert.equal(write("endings", { slots: [{ endings: ["named", "nameInstance", "standInLocked", "standInOpen", "standInNamed", "standInBack"] }], slotsList: "rejected" }), "Ends only in `-l`, `-m` or `-r`.");
+    assert.equal(write("endings", { slots: [{ endings: ["named"] }], slotsList: "rejected" }), ab("Never ends in `-n`.", "-n"));
+    assert.equal(write("endings", { slots: [{ endings: ["named", "nameInstance", "standInLocked", "standInOpen", "standInNamed", "standInBack"] }], slotsList: "rejected" }), ab("Ends only in `-l`, `-m` or `-r`.", "-l", "-m", "-r"));
     assert.equal(write("letters", { seats: ["adjective", "object"] }), "Goes under `/ɡ/` or `/d/`.");
     assert.equal(write("letters", { seats: ["adjective", "object"], message: "no" }), "Goes only under `/ɡ/` or `/d/`.", "a row that raises a rejection refuses every other letter");
-    assert.equal(write("endings", { endings: ["concrete"], message: "no" }), "Ends only in `-l`.");
+    assert.equal(write("endings", { endings: ["concrete"], message: "no" }), ab("Ends only in `-l`.", "-l"));
     assert.equal(write("letters", { slots: [{ roles: ["verb"] }], slotsList: "rejected" }), "Never goes under `/v/`.");
   });
 
   it("gives each word its English", () => {
-    assert.equal(write("members", { slots }), "`themel` = *wow*; `themem` = *it turns out*.");
+    assert.equal(write("members", { slots }), ab("`themel` = *wow*; `themem` = *it turns out*."));
   });
 
   it("names the words a list refuses, the ones that differ in their join vowel together", () => {
     const join = (root: string): Slot => ({ set: "parser.JOIN_SERIES", root, roles: ["verb"], endings: ["resume"] });
-    assert.equal(write("slots", { slots: [join("everythingBut"), join("equalRank")], slotsList: "rejected" }), "There is no `/v/` join word with the vowel `ua` or `oe` in `-r`.");
-    assert.equal(write("slots", { slots: [{ endings: ["abstract"], tagVowels: 2, plural: true }], slotsList: "rejected" }), "A tag pair in `-m` never takes `-x`.");
+    assert.equal(write("slots", { slots: [join("everythingBut"), join("equalRank")], slotsList: "rejected" }), ab("There is no `/v/` join word with the vowel `ua` or `oe` in `-r`.", "-r"));
+    assert.equal(write("slots", { slots: [{ endings: ["abstract"], tagVowels: 2, plural: true }], slotsList: "rejected" }), ab("A tag pair in `-m` never takes `-x`.", "-m"));
   });
 
   it("says what a word needs or refuses beside it, or in its scope", () => {
     const call: Slot = { roles: ["act"], endings: ["named"] };
     const degree: Slot[] = [{ roles: ["nextDescriber"] }];
     const partner = { side: "after", adjacent: true, slot: call } as const;
-    assert.equal(write("partner", { message: "no", slots: degree, partner: { ...partner, need: "forbidden" } }), "A `/y/` word in `-n` never goes right after a `/w/` word.");
-    assert.equal(write("partner", { message: "no", slots: degree, partner: { ...partner, need: "required" } }), "A `/w/` word needs a `/y/` word in `-n` right after it.");
-    assert.equal(write("partner", { slots: degree, partner: { ...partner, need: "required" } }), "A `/w/` word may have a `/y/` word in `-n` right after it.", "a row that rejects nothing only allows the pair");
-    assert.equal(write("partner", { message: "no", slots, partner: { side: "both", adjacent: false, scope: "clause", need: "forbidden", slot: { set: "parser.LIVE_CHANNELS" } } }), "`themel` or `themem` never shares a clause with a LIVE channel.");
+    assert.equal(write("partner", { message: "no", slots: degree, partner: { ...partner, need: "forbidden" } }), ab("A `/y/` word in `-n` never goes right after a `/w/` word.", "-n"));
+    assert.equal(write("partner", { message: "no", slots: degree, partner: { ...partner, need: "required" } }), ab("A `/w/` word needs a `/y/` word in `-n` right after it.", "-n"));
+    assert.equal(write("partner", { slots: degree, partner: { ...partner, need: "required" } }), ab("A `/w/` word may have a `/y/` word in `-n` right after it.", "-n"), "a row that rejects nothing only allows the pair");
+    assert.equal(write("partner", { message: "no", slots, partner: { side: "both", adjacent: false, scope: "clause", need: "forbidden", slot: { set: "parser.LIVE_CHANNELS" } } }), ab("`themel` or `themem` never shares a clause with a LIVE channel."));
     assert.equal(write("partner", { message: "no", at: ["afterListJoin"], slots: [{ roles: ["adjective"], plural: true }], partner: { side: "before", adjacent: true, need: "forbidden", slot: { set: "parser.KIND_SERIES" } } }), "A join word with the vowel `ua` or `ue` never goes right before a `/ɡ/` word with `-x`.");
   });
 
   it("says where a word stands, how many a scope holds, and how far it reaches", () => {
     const hook: Slot[] = [{ kind: "hook", job: ["clause"], notEndings: ["resume"] }];
-    assert.equal(write("at", { message: "no", slots: hook, at: ["beforeJoin", "clauseEnd"] }), "An in-clause hook in any ending but `-r` never stands right before a clause join or last in a clause.");
-    assert.equal(write("at", { message: "no", slots: [{ kind: "hook", job: ["discourse"], endings: ["named"] }], at: ["leftEdge", "afterLinker"] }), "A discourse hook in `-n` never stands at the front of a sentence or right after a linker.", "the front of a sentence with no act word too");
+    assert.equal(write("at", { message: "no", slots: hook, at: ["beforeJoin", "clauseEnd"] }), ab("An in-clause hook in any ending but `-r` never stands right before a clause join or last in a clause.", "-r"));
+    assert.equal(write("at", { message: "no", slots: [{ kind: "hook", job: ["discourse"], endings: ["named"] }], at: ["leftEdge", "afterLinker"] }), ab("A discourse hook in `-n` never stands at the front of a sentence or right after a linker.", "-n"), "the front of a sentence with no act word too");
     assert.equal(write("count", { count: { slot: { roles: ["object"] }, max: 1, scope: "clause" } }), "A clause holds at most one `/d/` word.");
     assert.equal(write("count", { count: { slot: {}, max: 1, key: "perWordRole", scope: "island" } }), "An island holds at most one word for each role letter.");
     assert.equal(write("count", { count: { slot: {}, min: 1, key: "distinctRoles", scope: "island" } }), "An island fills at least one role.");

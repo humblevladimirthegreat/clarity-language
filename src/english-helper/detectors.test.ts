@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { detectorLinks, hookedJoinSpelling } from "./detectors.js";
 import { loadSections } from "./load.js";
 import { ROLE } from "../grammar/jobs.generated.js";
+import { ab } from "../ageben-marks.js";
 
 describe("detector table", () => {
   it("links only sections that exist", () => {
@@ -22,7 +23,7 @@ describe("hookedJoinSpelling", () => {
     ] as const;
     assert.deepEqual(
       rows.map(([join, preposition]) => hookedJoinSpelling(join, preposition, ROLE.adverb)),
-      ["huxal", "huexual", "hemxual"],
+      [ab("huxal"), ab("huexual"), ab("hemxual")],
     );
   });
 });

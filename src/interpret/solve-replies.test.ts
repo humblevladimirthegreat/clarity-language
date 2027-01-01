@@ -6,6 +6,7 @@ import { buildLog } from "./log.js";
 import { clashes, type SolveOptions } from "./solve.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { warmSolver } from "./solve-warm.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -16,15 +17,15 @@ const turns = (...pairs: [string, string][]) => buildLog(pairs.map(([speaker, te
 const clashSets = async (l: ReturnType<typeof turns>) => (await clashes(l, base)).clashes.map((c) => c.readings);
 
 describe("solve: person pointers in a short reply (fill-ask-jobs.md#short-replies)", () => {
-  it("a carried uwen is the earlier turn's speaker: A's I walk, B's never clash", async () => {
-    assert.deepEqual(await clashSets(turns(["a", "zuwen vowurol."], ["b", "hal."])), [["t:0.0", "t:0.1"]]);
+  it(ab("a carried uwen is the earlier turn's speaker: A's I walk, B's never clash", "uwen"), async () => {
+    assert.deepEqual(await clashSets(turns(["a", ab("zuwen vowurol.")], ["b", ab("hal.")])), [["t:0.0", "t:0.1"]]);
   });
 
-  it("the reply's own uwen is its own turn's speaker: A's I walk, B's never I do not clash", async () => {
-    assert.deepEqual(await clashSets(turns(["a", "zuwen vowurol."], ["b", "hal zuwen."])), []);
+  it(ab("the reply's own uwen is its own turn's speaker: A's I walk, B's never I do not clash", "uwen"), async () => {
+    assert.deepEqual(await clashSets(turns(["a", ab("zuwen vowurol.")], ["b", ab("hal zuwen.")])), []);
   });
 
   it("one speaker for both turns: the pointer's person is the same, and the reply clashes as before", async () => {
-    assert.deepEqual(await clashSets(turns(["a", "zuwen vowurol."], ["a", "hal."])), [["t:0.0", "t:0.1"]]);
+    assert.deepEqual(await clashSets(turns(["a", ab("zuwen vowurol.")], ["a", ab("hal.")])), [["t:0.0", "t:0.1"]]);
   });
 });

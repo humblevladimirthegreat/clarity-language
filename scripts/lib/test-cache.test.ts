@@ -6,6 +6,7 @@ import { replay } from "./git-replay.ts";
 import type { GitRun } from "./git-run.ts";
 import { KINDS, SCENES } from "./git-scenes/test-cache.ts";
 import { EMPTY_CACHE, blobHash, cacheMode, carriedTimes, fileKeys, readTree, scanModule, selectRuns, updateCache, type KeyInputs, type RunOutcome } from "./test-cache.ts";
+import { ab } from "../../src/ageben-marks.js";
 
 describe("the tree", () => {
   it("hashes as git does", () => {
@@ -149,7 +150,7 @@ describe("the stored results", () => {
 });
 
 describe("cacheMode", () => {
-  it("skips only in a full run with no flag and no cache-off env var, and saves unless the run changes what tests do", () => {
+  it(ab("skips only in a full run with no flag and no cache-off env var, and saves unless the run changes what tests do", "var"), () => {
     const full = { named: false, nodeFlags: false, noCache: false, budgets: false, env: { PATH: "/bin" } };
     assert.deepEqual(cacheMode(full), { use: true, save: true, why: null });
     assert.deepEqual(

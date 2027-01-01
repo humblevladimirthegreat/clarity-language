@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { formatTally, pickTrips, tallyTrips, tripReason } from "./trip-triage.ts";
+import { ab } from "../../src/ageben-marks.js";
 
 const trip = (verdict: string, key: string, detail?: string, ageben = "t.", source = "f.md:1") => ({ verdict, key, detail, ageben, source });
 
@@ -12,7 +13,7 @@ describe("round-trip triage", () => {
       [trip("gap:noSpell", "anaphor:content", "z-←swan | v-sit: gloss does not round-trip: z-←swan | v-sit"), "gloss does not round-trip: …"],
       [trip("gap:noSpell", "claim", "z-a | [v-b | v-c]: gloss does not round-trip: z-a | [v-b | v-c]"), "gloss does not round-trip: …"],
       [trip("gap:noSpell", "claim", "z-dog | g-big-able: no Ageben form glosses as g-big-able"), "no Ageben form glosses as …"],
-      [trip("gap:noParse", "claim", "z-←tag.A | g-x → zwar guzemel: does not parse (zwar: a tag needs"), "does not parse (…: a tag needs"],
+      [trip("gap:noParse", "claim", ab("z-←tag.A | g-x → zwar guzemel: does not parse (zwar: a tag needs", "zwar guzemel", "zwar")), "does not parse (…: a tag needs"],
       [trip("ok", "edge:force"), "(ok)"],
       [trip("gap:noRule", "claim", "no frame"), "no frame"],
     ];

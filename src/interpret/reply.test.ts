@@ -21,6 +21,7 @@ import { emptyLog, readQuestion } from "./log.js";
 import { corpusParse } from "../parse/corpus-parse.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { claimRoleOfCode } from "./claim-roles.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const index = bareGlossIndex(tables);
@@ -47,7 +48,7 @@ describe("checkLine", () => {
   });
 
   it("throws on a failure that is not a parse rejection", () => {
-    assert.throws(() => checkLine("zahelan dazozon vayebel.", broken(tables)), /broken tables/);
+    assert.throws(() => checkLine(ab("zahelan dazozon vayebel."), broken(tables)), /broken tables/);
   });
 });
 
@@ -80,15 +81,15 @@ describe("shared shapes", () => {
 
   it("a fill answer: one role blank or a predicate blank a fragment, a tuple or a why clause no line", () => {
     const f = (at: string[], term: string[]) => ({ at, term, because: [] });
-    assert.deepEqual(fillAnswerReply({ verdict: "filled", fillers: [f(["z"], ["zazozon"]), f(["z"], ["zalazun"])] }, tables), {
+    assert.deepEqual(fillAnswerReply({ verdict: "filled", fillers: [f(["z"], [ab("zazozon")]), f(["z"], [ab("zalazun")])] }, tables), {
       shape: "fillFragment",
-      english: "Azozon and Alazun.",
-      ageben: "zazozon zalazun zal",
-      gloss: "[z-Azozon | z-Alazun | z-and]",
+      english: ab("Azozon and Alazun.", "Azozon", "Alazun"),
+      ageben: ab("zazozon zalazun zal"),
+      gloss: ab("[z-Azozon | z-Alazun | z-and]", "Azozon", "Alazun"),
     });
-    assert.equal(fillAnswerReply({ verdict: "filled", fillers: [f(["predicate.0"], ["gogozel"])] }, tables)?.gloss, "g-cat");
-    assert.equal(fillAnswerReply({ verdict: "filled", fillers: [f(["z", "d"], ["zazozon", "dodozel"])] }, tables), undefined);
-    assert.equal(fillAnswerReply({ verdict: "filled", fillers: [f(["bl"], ["zalazun vezuvel"])] }, tables), undefined);
+    assert.equal(fillAnswerReply({ verdict: "filled", fillers: [f(["predicate.0"], [ab("gogozel")])] }, tables)?.gloss, "g-cat");
+    assert.equal(fillAnswerReply({ verdict: "filled", fillers: [f(["z", "d"], [ab("zazozon"), ab("dodozel")])] }, tables), undefined);
+    assert.equal(fillAnswerReply({ verdict: "filled", fillers: [f(["bl"], [ab("zalazun vezuvel")])] }, tables), undefined);
     assert.equal(fillAnswerReply({ verdict: "yes", fillers: [] }, tables)?.shape, "yes");
     assert.equal(fillAnswerReply({ verdict: "nobody", fillers: [] }, tables), undefined);
   });
@@ -96,8 +97,8 @@ describe("shared shapes", () => {
   it("which one? asks what the noun is like, the noun as subject, and spells", () => {
     const draft = whatIsItLikeDraft({ leaf: "d-←dog", english: "dog" });
     assert.deepEqual(draft, { gloss: "y-question | g-wh | z-←dog", english: "Which dog?" });
-    assert.equal(spell(draft, tables), "yel gar zodozer.");
-    assert.equal(spell(listDraft(), tables), "zuwen dodozel dohel dal vayebel.");
+    assert.equal(spell(draft, tables), ab("yel gar zodozer."));
+    assert.equal(spell(listDraft(), tables), ab("zuwen dodozel dohel dal vayebel."));
   });
 
   it("a refused step names its verb and its referred roles, and spells (bounded-evaluator: step results)", () => {
@@ -107,10 +108,10 @@ describe("shared shapes", () => {
       return [draft, spell(draft, tables)];
     };
     assert.deepEqual(
-      [refused("y-command | b-Azozon | v-pay", "b"), refused("y-command | d-box | v-open", "d")],
+      [refused(ab("y-command | b-Azozon | v-pay", "Azozon"), "b"), refused("y-command | d-box | v-open", "d")],
       [
-        [{ gloss: "z-speaker | [v-pay | v-not] | b-Azozon", english: "I didn't pay Azozon." }, "zuwen varal vul bazozon."],
-        [{ gloss: "z-speaker | [v-open | v-not] | d-box", english: "I didn't open the box." }, "zuwen vohel vul dubogal."],
+        [{ gloss: ab("z-speaker | [v-pay | v-not] | b-Azozon", "Azozon"), english: ab("I didn't pay Azozon.", "Azozon") }, ab("zuwen varal vul bazozon.")],
+        [{ gloss: "z-speaker | [v-open | v-not] | d-box", english: "I didn't open the box." }, ab("zuwen vohel vul dubogal.")],
       ],
     );
   });
@@ -120,11 +121,11 @@ describe("shared shapes", () => {
       {
         shape: "standingLoop",
         english: "I stop the loop.",
-        ageben: "zuwen dalugom vezohul.",
+        ageben: ab("zuwen dalugom vezohul."),
         gloss: "z-speaker | d-recurrence | v-stop",
         because: ["user@0#0", "user@1#0"],
       },
-      { shape: "firingCap", english: "I stop at the limit.", ageben: "zuwen bonugum vezohul.", gloss: "z-speaker | b-boundary | v-stop", because: [] },
+      { shape: "firingCap", english: "I stop at the limit.", ageben: ab("zuwen bonugum vezohul."), gloss: "z-speaker | b-boundary | v-stop", because: [] },
     ]);
   });
 });
@@ -137,8 +138,8 @@ describe("fillClauseDraft: the one who answers says the clause", () => {
 
   it("I and you are swapped in the words kept from the question, and the answer's own word stays", () => {
     assert.deepEqual(clause("y-question | z-speaker | d-bell | v-give | b-wh", "b", "b-speaker"), ["z-listener | d-bell | v-give | b-speaker", true]);
-    assert.deepEqual(clause("y-question | d-wh | z-Alazun | v-give | b-speaker", "d", "d-bell"), ["d-bell | z-Alazun | v-give | b-listener", true]);
-    assert.deepEqual(clause("y-question | z-listener-x | v-give | b-wh", "b", "b-Alazun"), ["z-speaker-x | v-give | b-Alazun", true]);
+    assert.deepEqual(clause(ab("y-question | d-wh | z-Alazun | v-give | b-speaker", "Alazun"), "d", "d-bell"), [ab("d-bell | z-Alazun | v-give | b-listener", "Alazun"), true]);
+    assert.deepEqual(clause("y-question | z-listener-x | v-give | b-wh", "b", ab("b-Alazun", "Alazun")), [ab("z-speaker-x | v-give | b-Alazun", "Alazun"), true]);
   });
 
   it("a where answer swaps them too; what a quote holds, and *we*, stay", () => {
@@ -147,8 +148,8 @@ describe("fillClauseDraft: the one who answers says the clause", () => {
     // Anything? and anywhere? take an answer as what? and where? do.
     const anywhere = fillClauseDraft(ageben("y-question | z-listener | v-sit | [at | bl-any]"), "claim/detail.0/hosted", { leaf: "[at | bl-house]", english: "at the house" }, tables, { hook: "at", nth: 0 });
     assert.equal(anywhere!.gloss, where!.gloss);
-    const quoted = fillClauseDraft("yel zar vehohel d[zuwen vowurol] buwen.", "z", { leaf: "z-Alazun", english: "Alazun" }, tables);
-    assert.equal(quoted!.gloss, "z-Alazun | v-sit | d-CITE[z-speaker | v-walk] | b-listener");
+    const quoted = fillClauseDraft(ab("yel zar vehohel d[zuwen vowurol] buwen."), "z", { leaf: ab("z-Alazun", "Alazun"), english: ab("Alazun", "Alazun") }, tables);
+    assert.equal(quoted!.gloss, ab("z-Alazun | v-sit | d-CITE[z-speaker | v-walk] | b-listener", "Alazun"));
   });
 });
 
@@ -174,7 +175,7 @@ describe("spell and checkLine, made once", () => {
   });
 
   it("checks a doc text from its held parse as a fresh parse does, and a rejection as a fresh one", () => {
-    const text = "zexual blohahal vezuvel.";
+    const text = ab("zexual blohahal vezuvel.");
     corpusParse(text, tables);
     const check = checkLine(text, tables);
     assert.equal(check.ok, true);

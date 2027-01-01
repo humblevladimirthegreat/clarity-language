@@ -12,19 +12,20 @@ import {
   selectionToTokenRange,
   tokenIndexFromElement,
 } from './selectionToTokens.js'
+import { ab } from '../../../../src/ageben-marks.js'
 
 function fixture(): { document: Document; root: HTMLElement; english: HTMLElement } {
   // happy-dom implements the DOM; its own types differ from lib.dom's, so view it through lib.dom.
   const document = new Window().document as unknown as Document
   const root = document.createElement('div')
-  root.innerHTML = `
+  root.innerHTML = ab(`
     <p class="stream">
       <span class="tok" ${TOKEN_INDEX_ATTR}="0">zazozon</span>
       <span class="tok punct" ${TOKEN_INDEX_ATTR}="1"> </span>
       <span class="tok" ${TOKEN_INDEX_ATTR}="2">vawalal</span>
       <span class="tok punct" ${TOKEN_INDEX_ATTR}="3">.</span>
     </p>
-  `
+  `, 'zazozon', 'vawalal')
   const english = document.createElement('p')
   english.textContent = 'English prose should be ignored.'
   document.body.append(root, english)
@@ -132,10 +133,10 @@ describe('endingChipIndex', () => {
   const chips = ['/z/', 'zazawa', `-${named} named`]
 
   it('highlights the ending chip when only the suffix is selected', () => {
-    assert.equal(endingChipIndex('zazozon', named, chips, 6, 7), 2)
+    assert.equal(endingChipIndex(ab('zazozon'), named, chips, 6, 7), 2)
   })
 
   it('returns null when the selection is not the ending suffix', () => {
-    assert.equal(endingChipIndex('zazozon', named, chips, 0, 3), null)
+    assert.equal(endingChipIndex(ab('zazozon'), named, chips, 0, 3), null)
   })
 })

@@ -8,6 +8,7 @@ import { readTurn } from "../round-trip/corpus.js";
 import { VERB_SHARED_LINKS } from "./link-verb-shared.js";
 import { project, type MeaningLink } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const words = () => ({ front: [] as string[], resumes: [] as string[], polar: [] as string[], linkers: [] as string[] });
 const run = (link: Partial<MeaningLink>): boolean => VERB_SHARED_LINKS.value(link as MeaningLink, words(), {} as ClassifyTables);
@@ -28,7 +29,7 @@ describe("realizer: a shared /h/ adverb after a shared noun (verb-and-stance-joi
     });
 
   it("writes it after the shared noun, and a claim's adverb before the subject", () => {
-    for (const text of ["zalazun vezuyol varal val bazozon hahunom.", "hahunom zalazun vezuyol varal val bazozon.", "hadurom zalazun vezuyol varal val bazozon hahunom.", "zazozon vowurol veruvol val hahunom hadurom."]) {
+    for (const text of [ab("zalazun vezuyol varal val bazozon hahunom."), ab("hahunom zalazun vezuyol varal val bazozon."), ab("hadurom zalazun vezuyol varal val bazozon hahunom."), ab("zazozon vowurol veruvol val hahunom hadurom.")]) {
       assert.deepEqual(realized(text), [text], text);
     }
   });

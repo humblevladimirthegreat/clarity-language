@@ -13,6 +13,7 @@ import { GRAMMAR_DIR } from "../repo-paths.js";
 import { ownedSentences, renderedSummaries, said, STAGE_PAGES, summaryTextProblems } from "./summary-text.js";
 import { templateProblem, templateSay } from "./summary-templates.js";
 import type { ConstructionRow, GrammarFile, SummaryTexts } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const A = "src/grammar/a.ts";
 const B = "src/grammar/b.ts";
@@ -37,7 +38,7 @@ const row = (over: Partial<ConstructionRow>): ConstructionRow => ({
   shape: "word",
   status: "allowed",
   cite: { anchor: ENDS, quote: "A sentence ends in a period." },
-  accept: ["zazozon vowurol."],
+  accept: [ab("zazozon vowurol.")],
   reject: [],
   ...over,
 });

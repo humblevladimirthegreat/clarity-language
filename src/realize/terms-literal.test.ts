@@ -9,6 +9,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -22,7 +23,7 @@ function realized(text: string): string[] {
 
 describe("realizer: a literal term", () => {
   it("writes a mention's cite from its words' readings, or from its payload when it has none", () => {
-    for (const text of ["glegol z[zazozon vozuyel] gamezem.", "glegol z[odoze] gamezem.", "zalazun glegon d[onuren] varuyol.", "zazozon glegon d[onuren alazun] vegugum.", "glegol z<kimchi> gamezem."]) {
+    for (const text of [ab("glegol z[zazozon vozuyel] gamezem."), ab("glegol z[odoze] gamezem."), ab("zalazun glegon d[onuren] varuyol."), ab("zazozon glegon d[onuren alazun] vegugum."), ab("glegol z<kimchi> gamezem.")]) {
       assert.deepEqual(realized(text), [text], text);
     }
   });

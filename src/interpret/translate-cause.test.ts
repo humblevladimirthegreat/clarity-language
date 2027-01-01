@@ -7,6 +7,7 @@ import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { warmSolver } from "./solve-warm.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -23,10 +24,10 @@ const own = (text: string) => {
 describe("translate: rows 84 and 85, CAUSE (cause.md#mechanism, cause.md#make)", () => {
   it("row 84: right before a hinge, the hinge's own rules, as with no CAUSE", async () => {
     for (const [cause, plain] of [
-      ["zazozon vowurol thewom thahum blerulal.", "zazozon vowurol thahum blerulal."],
-      ["zazozon vowurol thewom thohem blerulal.", "zazozon vowurol thohem blerulal."],
-      ["zalazun vezuyol thewom thohem blarl zazozon vezuyol.", "zalazun vezuyol thohem blarl zazozon vezuyol."],
-      ["zuwovol vezohul thewom thahum blalazun.", "zuwovol vezohul thahum blalazun."],
+      [ab("zazozon vowurol thewom thahum blerulal."), ab("zazozon vowurol thahum blerulal.")],
+      [ab("zazozon vowurol thewom thohem blerulal."), ab("zazozon vowurol thohem blerulal.")],
+      [ab("zalazun vezuyol thewom thohem blarl zazozon vezuyol."), ab("zalazun vezuyol thohem blarl zazozon vezuyol.")],
+      [ab("zuwovol vezohul thewom thahum blalazun."), ab("zuwovol vezohul thahum blalazun.")],
     ] as const) {
       const c = own(cause);
       assert.deepEqual(c.left, [], cause);
@@ -36,22 +37,22 @@ describe("translate: rows 84 and 85, CAUSE (cause.md#mechanism, cause.md#make)",
       assert.deepEqual(closings.filter((m) => !m.startsWith("closed(")), [], cause);
       assert.deepEqual(new Set(c.marks), new Set(["mechanism", ...closings]), cause);
     }
-    assert.equal(await ask(["zazozon vowurol thewom thahum blerulal."], "zazozon vowurol."), "yes");
-    assert.equal(await ask(["zalazun vezuyol thewom thohem blarl zazozon vezuyol.", "zazozon vezuyol."], "zalazun vezuyol."), "yes");
+    assert.equal(await ask([ab("zazozon vowurol thewom thahum blerulal.")], ab("zazozon vowurol.")), "yes");
+    assert.equal(await ask([ab("zalazun vezuyol thewom thohem blarl zazozon vezuyol."), ab("zazozon vezuyol.")], ab("zalazun vezuyol.")), "yes");
   });
 
   it("row 85: *make* claims the outcome, and a mark names the causer", async () => {
-    const c = own("zalazun vezuyol thewom blazozon.");
+    const c = own(ab("zalazun vezuyol thewom blazozon."));
     assert.deepEqual(c.left, []);
     assert.deepEqual(c.rules, ['holds(ezuyo(z(alazu))) :- on("t:0.0").']);
-    assert.equal(await ask(["zalazun vezuyol thewom blazozon."], "zalazun vezuyol."), "yes");
+    assert.equal(await ask([ab("zalazun vezuyol thewom blazozon.")], ab("zalazun vezuyol.")), "yes");
     assert.deepEqual(c.marks, ["make(azozo)"]);
-    assert.equal(await ask(["zalazun vezuyol thewom blazozon."], "zazozon vezuyol."), "unknown");
-    assert.equal(await ask(["zalazun vezuyol thewom blazozon."], "zalazun vezuyol thewom blahelan."), "unknown");
+    assert.equal(await ask([ab("zalazun vezuyol thewom blazozon.")], ab("zazozon vezuyol.")), "unknown");
+    assert.equal(await ask([ab("zalazun vezuyol thewom blazozon.")], ab("zalazun vezuyol thewom blahelan.")), "unknown");
   });
 
   it("CAUSE beside another frame or before *although* stays left", () => {
-    assert.deepEqual(own("thomam zazozon vowurol thewom thahum blerulal.").left, ["overlay:cause:stance"]);
-    assert.deepEqual(own("zazozon vowurol thewom thezem blerulal.").left.length, 1);
+    assert.deepEqual(own(ab("thomam zazozon vowurol thewom thahum blerulal.")).left, ["overlay:cause:stance"]);
+    assert.deepEqual(own(ab("zazozon vowurol thewom thezem blerulal.")).left.length, 1);
   });
 });

@@ -10,6 +10,7 @@ import { toolHash } from "./names.js";
 import { loadPack } from "./pack.js";
 import { packFolder, readPack } from "./read-pack.js";
 import { currentHash, rehash, storedHashesText, type HashedPack, type StoredHashes } from "./stored-hashes.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const pack = (gloss: string): HashedPack => ({ name: "p", entries: loadPack({ "pack.json": '{"name":"p","layer":"domain","roots":[],"closed":false}', "e.gloss": gloss }, tables).entries });
@@ -66,7 +67,7 @@ describe("rehashing", () => {
   });
 
   it("keeps a tool's own hash, follows it through a new version, and names a tool whose description changed", async () => {
-    const binding = JSON.stringify({ application: "eguyen", functions: { open: { protocol: "game", tool: "open", params: { what: { from: "d", as: "handle" } } } } });
+    const binding = JSON.stringify({ application: ab("eguyen"), functions: { open: { protocol: "game", tool: "open", params: { what: { from: "d", as: "handle" } } } } });
     const tool = (result: string): HashedPack => {
       const lines = `@ open.call\nth-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-open\n\n@ open.gives\nz-tag.O | ${result} | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-open\n`;
       return { name: "p", entries: loadPack({ "pack.json": '{"name":"p","layer":"domain","roots":[],"closed":false}', "t.gloss": lines, "t.binding.json": binding }, tables).entries };

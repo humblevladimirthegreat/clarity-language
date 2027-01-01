@@ -9,6 +9,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -21,9 +22,9 @@ function realized(text: string): string[] {
 }
 
 describe("realizer: standalone stance joins", () => {
-  it("writes a join of any series alone on /th/ last in the body, as thul is", () => {
-    for (const join of ["thul", "thal", "thol", "thaol", "thual", "thuol", "ther", "thael", "thoel", "thuel"]) {
-      const text = `zazozon vowurol ${join}.`;
+  it(ab("writes a join of any series alone on /th/ last in the body, as thul is", "thul"), () => {
+    for (const join of [ab("thul"), ab("thal"), ab("thol"), ab("thaol"), ab("thual"), ab("thuol"), ab("ther"), ab("thael"), ab("thoel"), ab("thuel")]) {
+      const text = ab(`zazozon vowurol ${join}.`);
       assert.deepEqual(realized(text), [text], text);
     }
   });

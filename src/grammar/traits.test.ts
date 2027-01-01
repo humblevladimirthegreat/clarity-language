@@ -8,6 +8,7 @@ import { describe, it } from "node:test";
 import { GRAMMAR_FILES } from "./index.js";
 import { carriesOf, claimsApart, deriveFamilyRow, effectiveTraits, groundCases, shortReplyOf, shortReplyOfLayer, type Traits } from "./traits.js";
 import type { FamilyRow, MemberRow } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const ALL_FAMILIES = GRAMMAR_FILES.flatMap((file) => file.families ?? []);
 
@@ -73,7 +74,7 @@ describe("scope traits derive the profile fields", () => {
   it("derives the seat from reach, the order from order, and asks from layer ground", () => {
     assert.equal(fieldsLine(withTraits("say", { reach: "sentence" })), "say: edge text");
     assert.equal(fieldsLine(withTraits("call", { order: "text" })), "call: edge text");
-    assert.equal(fieldsLine(withTraits("bar", { order: "none" })), "bar: body text");
+    assert.equal(fieldsLine(withTraits(ab("bar"), { order: "none" })), "bar: body text");
     assert.equal(fieldsLine(withTraits("holder", { layer: "claim" })), "holder: body covers");
     // An order other than text needs the cite of its order.
     assert.throws(() => deriveFamilyRow(withTraits("hinge", { order: "covers" }), ALL_FAMILIES), /family hinge: order covers gives order covers, so the row states `orderCite`/);

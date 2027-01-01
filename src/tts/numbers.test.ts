@@ -15,6 +15,7 @@ import {
 } from "./numbers.js";
 import { onEnding } from "../forms/word-endings.js";
 import { ENDING } from "../grammar/jobs.generated.js";
+import { ab } from "../ageben-marks.js";
 
 describe("numberWordToSpeech", () => {
   it("maps markers per numbers.md", () => {
@@ -27,40 +28,40 @@ describe("numberWordToSpeech", () => {
 
   it("speaks each number shape per numbers.md and special-values.md", () => {
     const cases: [string, string][] = [
-      ["g+3", "gragel"],
-      ["g+", "gral"],
-      ["g#-2", "gruodol"],
-      ["g~+3", "gragem"], // approximate
-      ["g=+", "grar"], // anaphor
-      ["g+e", "grawal"], // +∞
+      ["g+3", ab("gragel")],
+      ["g+", ab("gral")],
+      ["g#-2", ab("gruodol")],
+      ["g~+3", ab("gragem")], // approximate
+      ["g=+", ab("grar")], // anaphor
+      ["g+e", ab("grawal")], // +∞
       // A counted hyperbole: its mantissa before the bare wa / wu (special-values.md#hyperbole).
-      ["g+3e", "gragewal"],
-      ["g#12e-", "grobadowul"],
-      ["g+1.1e", "grabayebawal"],
-      ["g+0e-1", "grawubayamol"],
-      ["g+27e12", "grawabadoyadorel"],
-      ["g+5e3,860,4e-2", "grawageyazatheluvomothewudoyahul"], // the separators
-      ["d_555,123,4567", "drezazazathebadogethehuzavorel"], // digit string
-      ["h_15,30", "hrebazathegemol"],
-      ["g-1e9,265e3,4", "gruwanayabathewageyadovozathehul"], // the between groups of a negative scalar
-      ["h_#22,7", "hroedodotherel"], // calendar date: the roe marker
-      ["h_#22,7,2026", "hroedodotherethedomodovol"], // the year stays one group
+      ["g+3e", ab("gragewal")],
+      ["g#12e-", ab("grobadowul")],
+      ["g+1.1e", ab("grabayebawal")],
+      ["g+0e-1", ab("grawubayamol")],
+      ["g+27e12", ab("grawabadoyadorel")],
+      ["g+5e3,860,4e-2", ab("grawageyazatheluvomothewudoyahul")], // the separators
+      ["d_555,123,4567", ab("drezazazathebadogethehuzavorel")], // digit string
+      ["h_15,30", ab("hrebazathegemol")],
+      ["g-1e9,265e3,4", ab("gruwanayabathewageyadovozathehul")], // the between groups of a negative scalar
+      ["h_#22,7", ab("hroedodotherel")], // calendar date: the roe marker
+      ["h_#22,7,2026", ab("hroedodotherethedomodovol")], // the year stays one group
       // Bare OoM bands.
-      ["g+e0", "grawamol"],
-      ["g#e-2", "growudol"],
+      ["g+e0", ab("grawamol")],
+      ["g#e-2", ab("growudol")],
       // Letter codes: each letter by name, with a break before a vowel.
-      ["z_b12", "zrebubadol"],
-      ["z@_nl", "zrenulan"],
-      ["z_vba", "zrevebu'al"],
-      ["z_thw", "zrethowal"],
-      ["z_e1", "zre'ebal"],
-      ["z_2,1", "zredothebal"],
-      ["g_101.9vm", "grebamobayenavemel"],
+      ["z_b12", ab("zrebubadol")],
+      ["z@_nl", ab("zrenulan")],
+      ["z_vba", ab("zrevebu'al")],
+      ["z_thw", ab("zrethowal")],
+      ["z_e1", ab("zre'ebal")],
+      ["z_2,1", ab("zredothebal")],
+      ["g_101.9vm", ab("grebamobayenavemel")],
       // Speech-shaped words round-trip; mantissa digits stay before a digitless exponent.
-      ["gragel", "gragel"],
-      ["grawanal", "grawanal"],
-      ["groedodotherel", "groedodotherel"],
-      ["gramowal", "gramowal"],
+      [ab("gragel"), ab("gragel")],
+      [ab("grawanal"), ab("grawanal")],
+      [ab("groedodotherel"), ab("groedodotherel")],
+      [ab("gramowal"), ab("gramowal")],
     ];
     assert.deepEqual(cases.map(([form]) => [form, numberWordToSpeech(parseWord(form))]), cases);
   });

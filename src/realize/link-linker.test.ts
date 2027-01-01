@@ -5,6 +5,7 @@ import type { LinkWords } from "./body-order.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { LINKER_LINKS, topicLeaf } from "./link-linker.js";
 import type { MeaningLink } from "./meaning.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = {} as ClassifyTables;
 
@@ -17,7 +18,7 @@ function run(values: object | undefined): { done: boolean; linkers: string[] } {
 }
 
 describe("sentence linker links", () => {
-  it("write the linker's gloss as an /x/ word, one resumed on -r by the gloss it resumes, and leave one with no gloss to the noRule gap", () => {
+  it(ab("write the linker's gloss as an /x/ word, one resumed on -r by the gloss it resumes, and leave one with no gloss to the noRule gap", "-r"), () => {
     const cases: [object | undefined, { done: boolean; linkers: string[] }][] = [
       [{ ending: "abstract", gloss: "however" }, { done: true, linkers: ["x-however"] }],
       // sentence-linkers.md#sentence-linkers
@@ -40,14 +41,14 @@ describe("sentence linker links", () => {
 
 describe("topic words", () => {
   const real = loadDefaultTables();
-  it("write an introduce on its noun's ending, a name on -n and -ln, a built noun, and a return on -r as its noun's resume, a house name's by the name", () => {
+  it(ab("write an introduce on its noun's ending, a name on -n and -ln, a built noun, and a return on -r as its noun's resume, a house name's by the name", "-n", "-ln", "-r"), () => {
     const cases: [Record<string, string>, string][] = [
-      [{ root: "azozo", ending: "named" }, "x-Azozon"],
-      [{ root: "azozo", ending: "nameInstance" }, "x-Azozon.instance"],
+      [{ root: "azozo", ending: "named" }, ab("x-Azozon", "Azozon")],
+      [{ root: "azozo", ending: "nameInstance" }, ab("x-Azozon.instance", "Azozon")],
       [{ root: "odoze", ending: "concrete" }, "x-dog"],
       [{ root: "odoze", ending: "concrete", plural: "x" }, "x-dog-x"],
       [{ root: "eduyo", ending: "concrete", built: "role", part: "subject", reach: "close" }, "x-episode-agent-teach"],
-      [{ root: "azozo", ending: "resume" }, "x-←Azozon"],
+      [{ root: "azozo", ending: "resume" }, ab("x-←Azozon", "Azozon")],
       [{ root: "odoze", ending: "resume" }, "x-←dog"],
       [{ root: "aho", ending: "resume" }, "x-←east"],
     ];

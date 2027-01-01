@@ -21,6 +21,7 @@ import { thingOf } from "./test-copy.js";
 import { here, manifest, SAID } from "./test-goals.js";
 import { gameOf, planned, ranIn } from "./test-planned.js";
 import { rules, tables } from "./test-walk.js";
+import { ab } from "../ageben-marks.js";
 
 before(warmSolver);
 
@@ -87,12 +88,12 @@ describe("the methods of the pack, in the wizard's world", () => {
     const ways = await Promise.all(Object.values(GOALS).map((goal) => plansFor(FINDABLE, goal, PACK)));
     Object.keys(GOALS).forEach((label, i) => assert.ok(ways[i]!.some(({ follows }) => follows.some((f) => f.startsWith(`${label} `))), label));
     // Its steps are in its own order, among the calls that make their needs hold. The last way peeks at the book, which no method has as a step.
-    const talk = "yol d<book> vezuyol balazun xam dumewel velobal. yol xan danal vumewel.";
+    const talk = ab("yol d<book> vezuyol balazun xam dumewel velobal. yol xan danal vumewel.");
     assert.deepEqual(ways.map(said), [
-      [[`${talk} yol xan danal velobal. yol xan danal vewal bahelan.`, ["bring.how 3,4,5"]]],
+      [[ab(`${talk} yol xan danal velobal. yol xan danal vewal bahelan.`), ["bring.how 3,4,5"]]],
       [
-        [`${talk} yol xan danal velobal xam danal vayebel. yol xan danal vewal bahelan.`, ["look-over.how 3,5,4,6"]],
-        [`${talk} yol xan danal velobal xan danal vewal bahelan xam danal vebumol.`, ["bring.how 3,4,5"]],
+        [ab(`${talk} yol xan danal velobal xam danal vayebel. yol xan danal vewal bahelan.`), ["look-over.how 3,5,4,6"]],
+        [ab(`${talk} yol xan danal velobal xan danal vewal bahelan xam danal vebumol.`), ["bring.how 3,4,5"]],
       ],
     ]);
   });
@@ -101,12 +102,12 @@ describe("the methods of the pack, in the wizard's world", () => {
     const things: ThingSpec[] = [{ ...guard, knows: ["book", "bell"] }, teacher, magnifier, book, { ...bell, state: ["hidden"] }];
     const twice = await plansFor(things, [wanted(SAID.holds, "teacher", "book"), wanted(SAID.holds, "guard", "bell")], PACK, 9);
     assert.deepEqual(said(twice), [
-      ["yol d<book> vezuyol balazun xam d<bell> vezuyol balazun xam dumewel velobal. yol xan deboral vumewel xam danal vumewel. yol xan deboral velobal xam danal velobal. yol xan deboral vewal balazun xam danal vewal bahelan.", ["bring.how 4,6,8", "bring.how 5,7,9"]],
+      [ab("yol d<book> vezuyol balazun xam d<bell> vezuyol balazun xam dumewel velobal. yol xan deboral vumewel xam danal vumewel. yol xan deboral velobal xam danal velobal. yol xan deboral vewal balazun xam danal vewal bahelan."), ["bring.how 4,6,8", "bring.how 5,7,9"]],
     ]);
     const cheer = how("cheer.how", SMILES, "z-tag.A | v-tell | b-←tag.E | x-and-then | z-←tag.A | v-sit");
     const both = await plansFor(FINDABLE, [wanted(SAID.holds, "teacher", "book"), wanted(SMILES, "teacher")], [...PACK, ...cheer]);
     assert.deepEqual(said(both), [
-      ["yol vezuyol bahelan xam d<book> vezuyol balazun xam dumewel velobal. yol xan danal vumewel xan danal velobal xan danal vewal bahelan xam vehohel.", ["bring.how 4,5,6", "cheer.how 1,7"]],
+      [ab("yol vezuyol bahelan xam d<book> vezuyol balazun xam dumewel velobal. yol xan danal vumewel xan danal velobal xan danal vewal bahelan xam vehohel."), ["bring.how 4,5,6", "cheer.how 1,7"]],
     ]);
   });
 
@@ -126,6 +127,6 @@ const go = (verb: string): string => `z-←tag.A | v-${verb} | [toward | bl-←t
 it("says a method's backup and its step not to take, each in its place", async () => {
   const steps = `[z-←tag.A | d-tag.O | v-open | x-and-then | SCOPE[${go("go")} | x-or-else | ${go("walk")}]] | x-and-then-not | z-←tag.A | d-←tag.O | v-burn`;
   const ways = await plansFor([door], [wanted(SAID.in, "player", "study")], how("enter.how", "z-tag.A | [in | bl-tag.E] | v-exist", steps));
-  assert.deepEqual(said(ways), [["yol dohel vohel. yol xan vavobol oel blurahal xen vowurol oel blurahal xun dohel vavulul.", ["enter.how 1,2"]]]);
+  assert.deepEqual(said(ways), [[ab("yol dohel vohel. yol xan vavobol oel blurahal xen vowurol oel blurahal xun dohel vavulul."), ["enter.how 1,2"]]]);
   assert.deepEqual(ways[0]!.plan.steps.map(({ step, at, row }) => [step.tool.name, at, row.ahead.kind]), [["open", 0, "call"], ["go", 1, "call"], ["walk", "backup", "call"], ["burn", "not", "keeps"]]);
 });

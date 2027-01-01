@@ -6,6 +6,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { sharedWitnesses, slotMiss, slotRuleProblems } from "./check-slots.js";
 import type { ConstructionRow, Slot } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const row = (slots: Slot[], more: Partial<ConstructionRow> = {}): ConstructionRow => ({ id: "testRow", shape: "word", slots, status: "allowed", accept: [], reject: [], ...more });
@@ -14,38 +15,38 @@ const miss = (r: ConstructionRow, text: string, shared = false) => slotMiss(r, t
 describe("check-slots: slotMiss", () => {
   it("holds a witness to a word one of the row's slots picks out", () => {
     const channel = row([{ roles: ["stance"], set: "overlay.evidential" }]);
-    assert.equal(miss(channel, "zazozon thugem vowurol."), undefined);
-    assert.match(miss(channel, "zazozon vowurol.") ?? "", /holds no word/);
+    assert.equal(miss(channel, ab("zazozon thugem vowurol.")), undefined);
+    assert.match(miss(channel, ab("zazozon vowurol.")) ?? "", /holds no word/);
   });
 
   it("reads a construction group through the witness's construction trace", () => {
     const sake = row([{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "sake" }]);
-    assert.equal(miss(sake, "zuwen vudurol thunatham."), undefined);
-    assert.match(miss(sake, "zazozon vowurol.") ?? "", /holds no word/);
+    assert.equal(miss(sake, ab("zuwen vudurol thunatham.")), undefined);
+    assert.match(miss(sake, ab("zazozon vowurol.")) ?? "", /holds no word/);
   });
 
   it("reads the act kind on the turn's act word", () => {
     const soft = row([{ roles: ["act"], kind: "act", endings: ["abstract"] }]);
-    assert.equal(miss(soft, "yem zazozon vowurol."), undefined);
-    assert.match(miss(soft, "yol vowurol.") ?? "", /holds no word/);
+    assert.equal(miss(soft, ab("yem zazozon vowurol.")), undefined);
+    assert.match(miss(soft, ab("yol vowurol.")) ?? "", /holds no word/);
   });
 
   it("leaves a rule's near misses alone: a row with a rejection", () => {
-    assert.equal(miss(row([{ roles: ["stance"], set: "overlay.evidential" }], { rejection: "standInSeries" }), "zazozon vowurol."), undefined);
+    assert.equal(miss(row([{ roles: ["stance"], set: "overlay.evidential" }], { rejection: "standInSeries" }), ab("zazozon vowurol.")), undefined);
   });
 
   it("reads a witness a member row shares with its set row as any member", () => {
     const member = row([{ roles: ["stance"], set: "overlay.evidential", root: "intuitionStrong" }]);
-    assert.match(miss(member, "zazozon thugem vowurol.") ?? "", /holds no word/);
-    assert.equal(miss(member, "zazozon thugem vowurol.", true), undefined);
+    assert.match(miss(member, ab("zazozon thugem vowurol.")) ?? "", /holds no word/);
+    assert.equal(miss(member, ab("zazozon thugem vowurol."), true), undefined);
   });
 });
 
 describe("check-slots: sharedWitnesses", () => {
   it("gives each member row its set row's witnesses with no {member}, but a member row written out", () => {
-    const set = row([{ set: "closed.pronoun" }], { id: "pro", eachMember: true, accept: ["z{member} vezuvel.", "zawan vezuvel."] });
+    const set = row([{ set: "closed.pronoun" }], { id: "pro", eachMember: true, accept: [ab("z{member} vezuvel."), ab("zawan vezuvel.")] });
     const shared = sharedWitnesses([set, row([{ set: "closed.pronoun", root: "topic" }], { id: "pro.topic" })]);
-    assert.deepEqual([...(shared.get("pro.listener") ?? [])], ["zawan vezuvel."]);
+    assert.deepEqual([...(shared.get("pro.listener") ?? [])], [ab("zawan vezuvel.")]);
     assert.equal(shared.has("pro.topic"), false);
   });
 });

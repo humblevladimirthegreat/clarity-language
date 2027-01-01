@@ -15,6 +15,7 @@ import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 const clause = (id: string): MeaningTerm => ({
   kind: "clause",
   reading: { id, frames: [], order: [], unordered: [], claim: { roles: {}, predicate: [], details: [] }, links: [] } as MeaningReading,
@@ -30,7 +31,7 @@ const write = (reading: MeaningReading): string => `z-${reading.id} | v-walk`;
 const tables = loadDefaultTables();
 
 describe("clauseJoinLeaf", () => {
-  it("writes a sequence join on -n by its job (clause-sequence.md#clause-sequence), any other by its series' job", () => {
+  it(ab("writes a sequence join on -n by its job (clause-sequence.md#clause-sequence), any other by its series' job", "-n"), () => {
     assert.deepEqual([clauseJoinLeaf({ series: "and", ending: "named" }, tables), clauseJoinLeaf({ series: "orExactlyOne", ending: "concrete" }, tables)], ["x-and-then", "x-or-exactly-one"]);
   });
   it("has no rule for a sequence join the page does not give", () => {
@@ -75,9 +76,9 @@ describe("joinedBody", () => {
     assert.deepEqual(joinedBody(view, slots, [], [], roles), ["x-everything", "except", "subject | 0 details"]);
   });
   it("writes the linker that denies the whole join once, by its link (sentence-linkers.md#continue-x), and leaves a verb the outer claim has of its own to the noRule gap", () => {
-    for (const linker of ["xul", "xum", "xun"]) {
-      const text = `${linker} zalazun veruvol xel zahelan vezuvel.`;
-      const [, view] = project(readTurn(`zazozon vowurol. ${text}`, tables), tables);
+    for (const linker of [ab("xul"), ab("xum"), ab("xun")]) {
+      const text = ab(`${linker} zalazun veruvol xel zahelan vezuvel.`);
+      const [, view] = project(readTurn(ab(`zazozon vowurol. ${text}`), tables), tables);
       const out = realize(view!, tables);
       assert.equal("ageben" in out ? out.ageben : out.gap.detail, text);
       // A denial with no `from` is the claim's own word (`vul`), which the bracket has no place for.

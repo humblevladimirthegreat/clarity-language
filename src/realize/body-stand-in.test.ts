@@ -13,6 +13,7 @@ import { HOSTED } from "../forms/leaf-front.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const inner = { id: "r1/d" } as unknown as MeaningReading;
 const view = { id: "r1", links: [{ kind: "standIn", key: "standIn:1", to: "r1/d", values: { gloss: "that" } }] } as unknown as MeaningReading;
@@ -52,7 +53,7 @@ describe("standInWords", () => {
     words.check(["v-walk", "[h-while.only | bl-that]"]);
   });
 
-  it("writes a point-back on -rth by its link's word", () => {
+  it(ab("writes a point-back on -rth by its link's word", "-rth"), () => {
     const back = { links: [{ kind: "standInBack", key: "back:1", to: "r1", values: { series: "a", ending: "standInBack", gloss: "that-same-claim" } }] } as unknown as MeaningReading;
     const words = standInWords(back, () => "clause", tables);
     const pronoun = (series: string) => ({ kind: "pronoun", values: { series, ending: "standInBack" } }) as unknown as MeaningTerm;
@@ -78,15 +79,15 @@ describe("a speech-act verb after an in-clause hook (stand-in-roles.md#speech-ac
     });
   it("writes the verb after its hook and the verb's sentence after the body", () => {
     const texts = [
-      "zalazun vehohel ul varn zazozon vowurol.",
-      "zalazun vehohel om vuorn zazozon vowurol.",
+      ab("zalazun vehohel ul varn zazozon vowurol."),
+      ab("zalazun vehohel om vuorn zazozon vowurol."),
       // The person told, and an adverb, before the first verb.
-      "zalazun bahelan vehohel ul varn zazozon vowurol.",
-      "zalazun hogugem vehohel ul varn zazozon vowurol.",
+      ab("zalazun bahelan vehohel ul varn zazozon vowurol."),
+      ab("zalazun hogugem vehohel ul varn zazozon vowurol."),
       // The hook on -n names the two verbs, and the sentence follows the name.
-      "zalazun vehohel un varn zazozon vowurol.",
+      ab("zalazun vehohel un varn zazozon vowurol."),
       // With no sentence.
-      "zalazun vehohel ul varn.",
+      ab("zalazun vehohel ul varn."),
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });

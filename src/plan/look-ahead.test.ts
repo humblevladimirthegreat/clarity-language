@@ -15,6 +15,7 @@ import { spellGloss } from "../knowledge/spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { needsOf, played } from "./look-ahead.js";
 import { clausesOf, emptyCopy, revise, rulesOf, truthOf, type Fact, type Rules, type TrialCopy, type Truth } from "./trial-copy.js";
+import { ab } from "../ageben-marks.js";
 
 before(warmSolver);
 
@@ -74,7 +75,7 @@ describe("looking ahead", () => {
   });
 
   it("can't tell what the solver refuses", async () => {
-    const huge = buildLog(Array.from({ length: 12 }, (_, at) => ({ speaker: "a", at, text: `z<${"x".repeat(100_000)}${at}> vowurol.` })), tables);
+    const huge = buildLog(Array.from({ length: 12 }, (_, at) => ({ speaker: "a", at, text: ab(`z<${"x".repeat(100_000)}${at}> vowurol.`) })), tables);
     // Neither where the need is so nor where it isn't.
     for (const so of ["yes", "no"] as const) {
       const copy = made(false, [fact(HOLDS, [ana, bell], so)], rules);
@@ -86,7 +87,7 @@ describe("looking ahead", () => {
 
   it("can't tell what the solver has no row for", async () => {
     // No line of a description says such a thing yet, so the frame is put on the need by hand.
-    const [quoting] = readText("zazozon d[zuwen vowurol] vezuyol.", tables);
+    const [quoting] = readText(ab("zazozon d[zuwen vowurol] vezuyol."), tables);
     const [own] = step.act.needs;
     const strange = { ...own!, condition: { ...own!.condition, frames: [...own!.condition.frames, ...quoting!.frames] } };
     for (const so of ["yes", "no"] as const) {
@@ -99,7 +100,7 @@ describe("looking ahead", () => {
   it("reads a rule the log adds", async () => {
     const copy = made(false, [fact("z-tag.A | g-guard", [ana])], rules);
     const log = buildLog([{ speaker: "a", at: 0, text: spelled("[z-everything | g-guard] | d-{lion} | v-hold") }], tables);
-    const lion: Value = { ...bell, name: "alazun" };
+    const lion: Value = { ...bell, name: ab("alazun") };
     const asked = async (from: { log?: typeof log }): Promise<Truth> => (await needsOf(copy, { ...step, things: { ...step.things, [O]: lion } }, { tables, ...from }))[0]!.so;
     assert.deepEqual([await asked({}), await asked({ log })], ["unknown", "yes"]);
   });

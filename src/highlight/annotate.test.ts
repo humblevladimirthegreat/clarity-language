@@ -9,6 +9,7 @@ import { createClassifyTables } from "../parse/classify.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import { highlight, highlightReadings, type Annotation, type Stretch } from "./index.js";
 import { wordRanges } from "./ranges.js";
+import { ab } from "../ageben-marks.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = createClassifyTables(
@@ -39,35 +40,35 @@ const show = (text: string): string[] => lines(text, highlight(text, tables));
 describe("structure highlighting annotations", () => {
   it("draws each passage's fences, topics and pronoun links", () => {
     const cases: [string, string[]][] = [
-      ["zazozon zalazun zal vowurol.", ['fence role "zazozon zalazun zal" a closed depth 0']],
+      [ab("zazozon zalazun zal vowurol."), [ab('fence role "zazozon zalazun zal" a closed depth 0', "zazozon zalazun zal")]],
       [
-        "zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.",
+        ab("zazozon vowurol xel zalazun veruvol xal zahelan vezuvel."),
         [
-          'clauses "zazozon vowurol xel zalazun veruvol xal zahelan vezuvel" a closed depth 1: "zazozon vowurol xel zalazun veruvol" | "zahelan vezuvel"',
-          'clauses "zazozon vowurol xel zalazun veruvol" e closed depth 0: "zazozon vowurol" | "zalazun veruvol"',
+          ab('clauses "zazozon vowurol xel zalazun veruvol xal zahelan vezuvel" a closed depth 1: "zazozon vowurol xel zalazun veruvol" | "zahelan vezuvel"', "zazozon vowurol xel zalazun veruvol xal zahelan vezuvel", "zazozon vowurol xel zalazun veruvol", "zahelan vezuvel"),
+          ab('clauses "zazozon vowurol xel zalazun veruvol" e closed depth 0: "zazozon vowurol" | "zalazun veruvol"', "zazozon vowurol xel zalazun veruvol", "zazozon vowurol", "zalazun veruvol"),
         ],
       ],
       [
-        "thevemem zazozon vowurol xam zalazun veruvol.",
-        ['clauses "thevemem zazozon vowurol xam zalazun veruvol" a open depth 0: "thevemem zazozon vowurol" | "zalazun veruvol"'],
+        ab("thevemem zazozon vowurol xam zalazun veruvol."),
+        [ab('clauses "thevemem zazozon vowurol xam zalazun veruvol" a open depth 0: "thevemem zazozon vowurol" | "zalazun veruvol"', "thevemem zazozon vowurol xam zalazun veruvol", "thevemem zazozon vowurol", "zalazun veruvol")],
       ],
       [
-        "zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel.",
-        ['clauses "zalazun veruvol xel zahelan vezuvel" e closed depth 0: "zalazun veruvol" | "zahelan vezuvel"'],
+        ab("zazozon vowurol. xal zalazun veruvol xel zahelan vezuvel."),
+        [ab('clauses "zalazun veruvol xel zahelan vezuvel" e closed depth 0: "zalazun veruvol" | "zahelan vezuvel"', "zalazun veruvol xel zahelan vezuvel", "zalazun veruvol", "zahelan vezuvel")],
       ],
-      ["xal.", []],
-      ["zahelan vowurol vul. vul.", ['fence verb "vowurol vul" u closed depth 0']],
+      [ab("xal."), []],
+      [ab("zahelan vowurol vul. vul."), [ab('fence verb "vowurol vul" u closed depth 0', "vowurol vul")]],
       [
-        "zazozon vayebel derl zalazun vowurol xel zahelan veruvol.",
-        ['clauses "zalazun vowurol xel zahelan veruvol" e closed depth 0: "zalazun vowurol" | "zahelan veruvol"'],
-      ],
-      [
-        "xazozon zazozon vowurol. xavedam zodozel veruvol. xazozor zazozon vehohel.",
-        ['topic introduce "xazozon": "zazozon vowurol"', 'topic clear "xavedam": "zodozel veruvol"', 'topic return "xazozor": "zazozon vehohel"'],
+        ab("zazozon vayebel derl zalazun vowurol xel zahelan veruvol."),
+        [ab('clauses "zalazun vowurol xel zahelan veruvol" e closed depth 0: "zalazun vowurol" | "zahelan veruvol"', "zalazun vowurol xel zahelan veruvol", "zalazun vowurol", "zahelan veruvol")],
       ],
       [
-        "zazozon zalazun zal vowurol. zwuzer vehohel.",
-        ['fence role "zazozon zalazun zal" a closed depth 0', 'pronoun plain "zwuzer" -> "zazozon zalazun zal"'],
+        ab("xazozon zazozon vowurol. xavedam zodozel veruvol. xazozor zazozon vehohel."),
+        [ab('topic introduce "xazozon": "zazozon vowurol"', "xazozon", "zazozon vowurol"), ab('topic clear "xavedam": "zodozel veruvol"', "xavedam", "zodozel veruvol"), ab('topic return "xazozor": "zazozon vehohel"', "xazozor", "zazozon vehohel")],
+      ],
+      [
+        ab("zazozon zalazun zal vowurol. zwuzer vehohel."),
+        [ab('fence role "zazozon zalazun zal" a closed depth 0', "zazozon zalazun zal"), ab('pronoun plain "zwuzer" -> "zazozon zalazun zal"', "zwuzer", "zazozon zalazun zal")],
       ],
     ];
     assert.deepEqual(
@@ -77,17 +78,17 @@ describe("structure highlighting annotations", () => {
   });
 
   it("maps word ranges past a span, across sentences and through a SELF slot", () => {
-    const text = "zSELFn zalazun zal vowurol. zahelan d[egoren alazun] vudurol.";
+    const text = ab("zSELFn zalazun zal vowurol. zahelan d[egoren alazun] vudurol.");
     const ranges = wordRanges(text, tables.inventory)!;
     assert.deepEqual(
       ranges.map((r) => text.slice(r.start, r.end)),
-      ["zSELFn", "zalazun", "zal", "vowurol", "zahelan", "d[egoren alazun]", "vudurol"],
+      [ab("zSELFn"), ab("zalazun"), ab("zal"), ab("vowurol"), ab("zahelan"), ab("d[egoren alazun]", "egoren alazun"), ab("vudurol")],
     );
     assert.deepEqual(show(text), [`fence role "${text.split(" ").slice(0, 3).join(" ")}" a closed depth 0`]);
   });
 
   it("draws nothing for a passage whose words do not map to its text", () => {
-    const parsed = tryParseWithTables("zazozon zalazun zal vowurol.", tables)!;
-    assert.deepEqual(highlightReadings("zazozon vowurol.", readParse(parsed, { tables }), tables.inventory), []);
+    const parsed = tryParseWithTables(ab("zazozon zalazun zal vowurol."), tables)!;
+    assert.deepEqual(highlightReadings(ab("zazozon vowurol."), readParse(parsed, { tables }), tables.inventory), []);
   });
 });

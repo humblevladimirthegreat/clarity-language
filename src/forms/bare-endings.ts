@@ -21,9 +21,10 @@ export function endingMoves(ctx: FormsRetieContext): ReadonlyMap<string, string>
   const [endings, plurals] = [movesOf(ENDINGS, ctx), movesOf(PLURALS, ctx)];
   const moves = new Map(endings);
   for (const ending of endingSpellings(ctx)) {
+    if (ctx.reads) moves.set(ending, ending);
     for (const plural of Object.values(setForms(PLURALS, ctx.source.inventory))) {
       const to = `${endings.get(ending) ?? ending}${plurals.get(plural) ?? plural}`; // fallback: a part the map leaves keeps its spelling
-      if (to !== `${ending}${plural}`) moves.set(`${ending}${plural}`, to);
+      if (to !== `${ending}${plural}` || ctx.reads) moves.set(`${ending}${plural}`, to);
     }
   }
   return moves;

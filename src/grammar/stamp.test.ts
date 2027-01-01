@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { placeBlocks, renderBlocks, type Block } from "./render.js";
 import { blockWithStamp, pageBlocksOf, parseStamp, proseHash, rowsHash, stampBlocks, stampLine, stampReport, staleStamps, type Stamp } from "./stamp.js";
 import type { ConstructionRow, GrammarFile } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const row: ConstructionRow = {
   id: "placement.fixture",
@@ -14,8 +15,8 @@ const row: ConstructionRow = {
   status: "allowed",
   cite: { anchor: "fixture.md#ends", quote: "A hook opens the clause." },
   note: "a fixture",
-  accept: ["hazozon vowurol."],
-  reject: ["vowurol hazozon."],
+  accept: [ab("hazozon vowurol.")],
+  reject: [ab("vowurol hazozon.")],
 };
 const fileWith = (r: ConstructionRow): GrammarFile => ({ file: "src/grammar/fixture.ts", constructions: [r] });
 const blockOf = (r: ConstructionRow): Block => renderBlocks(fileWith(r), {})[0]!;
@@ -27,7 +28,7 @@ const ctx = { by: "agent", date: "2026-12-12" } as const;
 describe("rowsDump", () => {
   it("leaves out what is only words about a row: a cite, a note, a teaching mark", () => {
     const base = hashOf(row);
-    assert.equal(hashOf({ ...row, accept: [{ text: "hazozon vowurol.", teach: true }] }), base);
+    assert.equal(hashOf({ ...row, accept: [{ text: ab("hazozon vowurol."), teach: true }] }), base);
     assert.equal(hashOf({ ...row, cite: { anchor: "fixture.md#elsewhere", quote: "Another sentence." } }), base);
     assert.equal(hashOf({ ...row, note: "other words" }), base);
   });
@@ -44,7 +45,7 @@ describe("rowsDump", () => {
       { ...row, placement: { ...row.placement!, scope: "sentence" } },
       { ...row, dependsOn: "fence" },
       { ...row, reads: { ...row.reads!, edge: "edge:link" } },
-      { ...row, accept: [...row.accept, "hazozon vowurol vowurol."] },
+      { ...row, accept: [...row.accept, ab("hazozon vowurol vowurol.")] },
       { ...row, reject: [] },
     ];
     for (const r of changed) assert.notEqual(hashOf(r), base);
@@ -110,7 +111,7 @@ describe("a section's stamp, from a row's change to its confirm", () => {
       return stampReport("docs/grammar/fixture.md", first, stale!, blockWithStamp(first, stale!.stampLine))[1]!;
     };
     assert.equal(reported(blockOfRows(other, row)), "  the same rows in another order: a fold or a move changed their place");
-    const witness: ConstructionRow = { ...row, accept: [...row.accept!, "hazozon veruvol."] };
+    const witness: ConstructionRow = { ...row, accept: [...row.accept!, ab("hazozon veruvol.")] };
     assert.match(reported(blockOfRows(witness, other)), /^ {2}no field the block shows differs: a field it leaves out changed/);
   });
 
@@ -123,7 +124,7 @@ describe("a section's stamp, from a row's change to its confirm", () => {
 
 describe("a fragment tag", () => {
   it("leaves a section's prose hash as the untagged page's", () => {
-    const plain = page.replace("A hook opens", "A `-r` hook opens");
+    const plain = page.replace("A hook opens", ab("A `-r` hook opens", "-r"));
     assert.equal(proseHash(plain.replace("`-r`", "`-r`{data-form=a.b}"), "ends"), proseHash(plain, "ends"));
   });
 });

@@ -5,6 +5,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { bareGlossIndex } from "../parse/gloss-inverse.js";
 import { loadHelperData } from "./load.js";
 import { isGlossDraft, spellGloss, type Spelled } from "./spell.js";
+import { ab } from "../ageben-marks.js";
 
 // test-shard-group: english-helper-data
 
@@ -40,7 +41,7 @@ describe("spelling a written gloss", () => {
     assert.match(wrong.warning!, /`g-big` comes right after `bl-speaker`/);
     assert.equal(spelled("[z-dog | g-big | [used-by | bl-speaker]]").warning, undefined);
     // A difference in grouping that attaches nothing elsewhere is no warning.
-    assert.equal(spelled("z-Azozon | [d-dog | [near | bl-speaker]] | v-see").warning, undefined);
+    assert.equal(spelled(ab("z-Azozon | [d-dog | [near | bl-speaker]] | v-see", "Azozon")).warning, undefined);
   });
 
   it("says so when the brackets do not pair too", () => {
@@ -49,7 +50,7 @@ describe("spelling a written gloss", () => {
   });
 
   it("says when a word reads as another where it stands, but not when it names the same one again", () => {
-    assert.match(spelled("y-question | z-Azozon | d-something | v-see").warning!, /`d-something` reads as `d-wh` in this place/);
+    assert.match(spelled(ab("y-question | z-Azozon | d-something | v-see", "Azozon")).warning!, /`d-something` reads as `d-wh` in this place/);
     assert.equal(spelled("z-←person | v-walk . z-←person | v-run").warning, undefined);
   });
 
@@ -78,6 +79,6 @@ describe("spelling a written gloss", () => {
 });
 
 describe("isGlossDraft", () => {
-  const cases: [string, boolean][] = [["z-dog | v-walk", true], ["z-dog", true], ["zodozel vowurol.", false], ["om.", false]];
+  const cases: [string, boolean][] = [["z-dog | v-walk", true], ["z-dog", true], [ab("zodozel vowurol."), false], [ab("om."), false]];
   for (const [draft, gloss] of cases) it(`${draft}: ${gloss ? "a gloss" : "Ageben"}`, () => assert.equal(isGlossDraft(draft), gloss));
 });

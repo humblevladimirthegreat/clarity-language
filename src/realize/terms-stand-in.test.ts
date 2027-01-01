@@ -9,6 +9,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -21,8 +22,8 @@ function realized(text: string): string[] {
 }
 
 describe("realizer: stand-in words with no clause in their sentence", () => {
-  it("writes blarl as its stand-in word when its clause is the next sentence (joins.md:284) or it follows a restrictor, and a bare named stand-in in a role right after the verb", () => {
-    for (const text of ["zual gogozel vezuvel thahum blarl. zogozer guzemel.", "zazozon vowurol huxal blarl.", "zazozon vayebel dorn.", "zazozon vayebel dorl.", "zazozon vayebel duern."]) {
+  it(ab("writes blarl as its stand-in word when its clause is the next sentence (joins.md:284) or it follows a restrictor, and a bare named stand-in in a role right after the verb", "blarl"), () => {
+    for (const text of [ab("zual gogozel vezuvel thahum blarl. zogozer guzemel."), ab("zazozon vowurol huxal blarl."), ab("zazozon vayebel dorn."), ab("zazozon vayebel dorl."), ab("zazozon vayebel duern.")]) {
       assert.equal(realized(text).join(" "), text, text);
     }
   });

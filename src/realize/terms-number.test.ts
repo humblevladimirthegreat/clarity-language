@@ -12,6 +12,7 @@ import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
 import { termRealizers, type TermRealizer } from "./terms.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -44,7 +45,7 @@ describe("realizer: the number term entry", () => {
   });
 
   it("spells a number term in a role as it reads, through this entry", () => {
-    for (const text of ["zragel vowurol.","zragel oel zrazal vowurol."]) {
+    for (const text of [ab("zragel vowurol."),ab("zragel oel zrazal vowurol.")]) {
       const { out, kinds } = realized(text);
       assert.equal(out.join(" "), text, text);
       assert.ok(kinds.has("number"), text);
@@ -55,42 +56,42 @@ describe("realizer: the number term entry", () => {
     /** Each text with what it realizes as, when that is not the text itself. */
     const cases: [string, string?][] = [
       // measures-and-percent.md#measure-phrases: the amount the reader nests under a `/ɡ/` unit is written right after it.
-      ["zazozon dodozel gozerom gradol vayebel."],
-      ["zazozon dodozel gozerom g+2 vayebel.", "zazozon dodozel gozerom gradol vayebel."],
+      [ab("zazozon dodozel gozerom gradol vayebel.")],
+      [ab("zazozon dodozel gozerom g+2 vayebel."), ab("zazozon dodozel gozerom gradol vayebel.")],
       // Digit strings, codes, percents, exponents, rays, places and a rank's party (digit-strings.md, initials.md,
       // measures-and-percent.md#percent-and-percentage-points, special-values.md, generations.md).
-      ["zazozon d_555,123,4567 vayebel."],
-      ["zazozon d@_7 vayebel."],
-      ["z@_nl vezuyol."],
-      ["zazozon h~_15,30 vowurol."],
-      ["zogozelx g+25% vowurol."],
-      ["zuzohel g#2,3 vuzuvem."],
+      [ab("zazozon d_555,123,4567 vayebel.")],
+      [ab("zazozon d@_7 vayebel.")],
+      [ab("z@_nl vezuyol.", "vezuyol")],
+      [ab("zazozon h~_15,30 vowurol.")],
+      [ab("zogozelx g+25% vowurol.")],
+      [ab("zuzohel g#2,3 vuzuvem.")],
       // A digitless exponent on a rank's body, apart from a negative exponent on a rank from the end.
-      ["zuzohel g#2,3e vuzuvem."],
-      ["zuzohel g#-e-2,3 vuzuvem."],
-      ["zogozelx grawal vuzuvem."],
-      ["zodozel growul vowurol."],
-      ["zanal gruodol vuzuvem."],
-      ["zalelx gramowal vuzuvem."],
-      ["zohoyol g#2e1 blazozon vowurol."],
-      ["zalazun growamol bleyel growubal blazozon vowurol."],
+      [ab("zuzohel g#2,3e vuzuvem.")],
+      [ab("zuzohel g#-e-2,3 vuzuvem.")],
+      [ab("zogozelx grawal vuzuvem.")],
+      [ab("zodozel growul vowurol.")],
+      [ab("zanal gruodol vuzuvem.")],
+      [ab("zalelx gramowal vuzuvem.")],
+      [ab("zohoyol g#2e1 blazozon vowurol.")],
+      [ab("zalazun growamol bleyel growubal blazozon vowurol.")],
       // A kin number as the noun, a name, a title and a call; the closest relative is written with no digit.
-      ["zrowubal vowurol."],
-      ["zalazun d#2e-1 vayebel."],
-      ["zrowubayabal vowurol.", "zrowubal vowurol."],
-      ["zrowubam vowurol."],
-      ["zrowuban vowurol."],
-      ["zalazun g@#2e-1 vowurol."],
-      ["yrowuban zazozon vowurol."],
+      [ab("zrowubal vowurol.")],
+      [ab("zalazun d#2e-1 vayebel.")],
+      [ab("zrowubayabal vowurol."), ab("zrowubal vowurol.")],
+      [ab("zrowubam vowurol.")],
+      [ab("zrowuban vowurol.")],
+      [ab("zalazun g@#2e-1 vowurol.")],
+      [ab("yrowuban zazozon vowurol.")],
       // A counted hyperbole apart from a bare order of magnitude down or up (special-values.md#hyperbole, #bare-oom).
-      ["zazozon dadowemx gragewal vebal."],
-      ["zazozon dadowemx grawugel vebal."],
-      ["zazozon dadowemx grawagel vebal."],
+      [ab("zazozon dadowemx gragewal vebal.")],
+      [ab("zazozon dadowemx grawugel vebal.")],
+      [ab("zazozon dadowemx grawagel vebal.")],
       // A digitless number on -r as some amount, and a count blank on a noun as how many
       // (digitless-exponents.md#a-number-with-no-digits, #how-many); the realizer writes the object after the verb there,
       // and the text reads the same (its round trip is `ok`).
-      ["zazozon drar vayebel."],
-      ["yel dogozelx grar zazozon vayebel.", "yel zazozon vayebel dogozelx grar."],
+      [ab("zazozon drar vayebel.")],
+      [ab("yel dogozelx grar zazozon vayebel."), ab("yel zazozon vayebel dogozelx grar.")],
     ];
     for (const [text, want = text] of cases) assert.deepEqual(realized(text).out, [want], text);
   });

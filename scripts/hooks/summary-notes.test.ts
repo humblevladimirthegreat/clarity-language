@@ -6,6 +6,7 @@ import { describe, it } from "node:test";
 
 // @ts-expect-error: a plain .mjs module with no type declarations
 import { notes as summaryLineNotes } from "./summary-notes.mjs";
+import { ab } from "../../src/ageben-marks.js";
 
 describe("summary-notes: an agent summary edited by hand", () => {
   it("names the grammar file that owns a summary sentence edited by hand on a stage page", () => {
@@ -13,10 +14,10 @@ describe("summary-notes: an agent summary edited by hand", () => {
     try {
       for (const dir of ["docs/grammar/beginner", "src/grammar/hooks"]) mkdirSync(join(root, dir), { recursive: true });
       const page = "docs/grammar/beginner/ends.md";
-      const text = '# Ends\n\n### Ends {#ends}\n<!-- Agent summary: A \\"stop\\" ends it. `-l` closes. -->\n\nProse.\n'.replaceAll('\\"', '"');
+      const text = ab('# Ends\n\n### Ends {#ends}\n<!-- Agent summary: A \\"stop\\" ends it. `-l` closes. -->\n\nProse.\n', "-l").replaceAll('\\"', '"');
       for (const p of [page, "docs/grammar/say-ends.md"]) writeFileSync(join(root, p), text);
       writeFileSync(join(root, "src/grammar/a.ts"), 'agentText: [{ anchor: "ends.md#ends", says: "A \\"stop\\" ends it." }]');
-      writeFileSync(join(root, "src/grammar/hooks/b.ts"), 'texts: [{ anchor: "ends.md#ends", says: "`-l` closes.", kind: "noise", why: "a cue" }]');
+      writeFileSync(join(root, "src/grammar/hooks/b.ts"), ab('texts: [{ anchor: "ends.md#ends", says: "`-l` closes.", kind: "noise", why: "a cue" }]', "-l"));
       const notes = (tool_name: string, tool_input: object, path = page): string[] => summaryLineNotes({ root, edits: [path], runs: [] }, { tool_name, tool_input });
       const stop = notes("Edit", { old_string: '"stop" ends', new_string: "stop ends" });
       assert.match(stop.join(), /states it, in src\/grammar\/a\.ts\. Then run `npm run grammar-rows -- --render --write ends\.md`/);

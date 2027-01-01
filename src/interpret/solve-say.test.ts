@@ -10,6 +10,7 @@ import { buildLog } from "./log.js";
 import { readText } from "./read.js";
 import { entryOf, sayStands, verdictOf } from "./solve-say.js";
 import { warmSolver } from "./solve-warm.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -29,7 +30,7 @@ for (const block of readFileSync(join(here, "fixtures", "solve-precedence.txt"),
   if (lines.length) fixture.set(lines[0]!.replace(/^@ /, ""), lines[1]!);
 }
 
-const walks = readText("zazozon vowurol.", tables)[0]!;
+const walks = readText(ab("zazozon vowurol."), tables)[0]!;
 
 /** sayStands on the act W over a log of the named entries in order (reading `i` is `t:0.i`). */
 async function ranked(labels: string[], act = walks) {
@@ -51,13 +52,13 @@ describe("sayStands: withdrawal (a later say, the same source)", () => {
 });
 
 describe("sayStands: withdrawal under no longer (the phase over say pair row)", () => {
-  it("the say repeated under huvum or huvul withdraws the grant", async () => {
+  it(ab("the say repeated under huvum or huvul withdraws the grant", "huvum", "huvul"), async () => {
     for (const label of ["p15", "p16"]) {
       assert.deepEqual(await ranked(["p5", label]), { verdict: "none", test: "withdrawn", holds: [], withdrawn: [["t:0.0", "t:0.1"]], fitting: 1, readings: ["t:0.1"] });
     }
   });
-  it("say over phase and huvur (paused) have no row and withdraw nothing", async () => {
-    for (const text of ["zazozon vowurol hwuvam huvum.", "zazozon huvur vowurol hwuvam."]) {
+  it(ab("say over phase and huvur (paused) have no row and withdraw nothing", "huvur"), async () => {
+    for (const text of [ab("zazozon vowurol hwuvam huvum."), ab("zazozon huvur vowurol hwuvam.")]) {
       const log = buildLog([fixture.get("p5")!, text].map((t, at) => ({ speaker: "a", at, text: t })), tables);
       const s = await sayStands(log, walks, { lexicon: tables });
       assert.deepEqual([s.verdict, s.withdrawn.length, s.holds.map((h) => h.reading), s.left.map((l) => [l.reading, l.reason])], ["allowed", 0, ["t:0.0"], [["t:0.1", "noRow"]]]);
@@ -77,8 +78,8 @@ describe("sayStands: which say word holds", () => {
     assert.deepEqual(await ranked(["p3", "p1"]), { verdict: "forbidden", test: "ban", holds: ["t:0.1"], withdrawn: [], fitting: 2, readings: ["t:0.1"] });
   });
   it("in one clause, a standing grant and this walk's ban: the ban holds, as across two turns (permission-consent.md#say-precedence)", async () => {
-    assert.deepEqual(await ranked(["zazozon vowurol hwovam hwuvum."]), { verdict: "forbidden", test: "ban", holds: ["t:0.0"], withdrawn: [], fitting: 2, readings: ["t:0.0"] });
-    assert.deepEqual(await ranked(["zazozon vowurol hwuvam blalazun hwuvul."]), { verdict: "forbidden", test: "ban", holds: ["t:0.0"], withdrawn: [], fitting: 2, readings: ["t:0.0"] });
+    assert.deepEqual(await ranked([ab("zazozon vowurol hwovam hwuvum.")]), { verdict: "forbidden", test: "ban", holds: ["t:0.0"], withdrawn: [], fitting: 2, readings: ["t:0.0"] });
+    assert.deepEqual(await ranked([ab("zazozon vowurol hwuvam blalazun hwuvul.")]), { verdict: "forbidden", test: "ban", holds: ["t:0.0"], withdrawn: [], fitting: 2, readings: ["t:0.0"] });
   });
   it("each pair's verdict, the test that ranked it, and the say words that hold", async () => {
     const cases: [string, string[], [string, string | undefined, string[]]][] = [
@@ -105,25 +106,25 @@ describe("sayStands: which say word holds", () => {
 
 describe("sayStands: what fits", () => {
   it("no say word on the act", async () => {
-    assert.deepEqual(await ranked(["zazozon vowurol."]), { verdict: "none", test: undefined, holds: [], withdrawn: [], fitting: 0, readings: [] });
+    assert.deepEqual(await ranked([ab("zazozon vowurol.")]), { verdict: "none", test: undefined, holds: [], withdrawn: [], fitting: 0, readings: [] });
   });
   it("an act the solver cannot ask about is beyond, never none", async () => {
     // A universal's own act: its SHARED adjective is a part the bare claim cannot use.
-    const universal = "zual godozel vowurol hwuvul.";
+    const universal = ab("zual godozel vowurol hwuvul.");
     const log = buildLog([{ speaker: "a", at: 0, text: universal }], tables);
     const s = await sayStands(log, log.readings[0]!, { lexicon: tables });
     assert.deepEqual([s.verdict, s.refused, s.left.map((l) => l.construction)], ["beyond", undefined, ["slot:adj"]]);
   });
   it("a set's say word reaches a payload's act that names more roles, as a say word on the payload does (permission-consent.md#say-reach)", async () => {
-    const send = readText("zazozon d<src/a.ts> vobohal balazun.", tables)[0]!;
-    const fact = "z<src/a.ts> gavonal.";
-    for (const text of ["zazozon dual gavonal vobohal hwovul.", "zazozon dual vobohal hwovul.", "zazozon d<src/a.ts> vobohal hwovul."]) assert.equal((await ranked([text, fact], send)).verdict, "forbidden", text);
+    const send = readText(ab("zazozon d<src/a.ts> vobohal balazun."), tables)[0]!;
+    const fact = ab("z<src/a.ts> gavonal.");
+    for (const text of [ab("zazozon dual gavonal vobohal hwovul."), ab("zazozon dual vobohal hwovul."), ab("zazozon d<src/a.ts> vobohal hwovul.")]) assert.equal((await ranked([text, fact], send)).verdict, "forbidden", text);
     // A payload no fact puts in the set, and an act that names less than the say word's.
-    assert.equal((await ranked(["zazozon dual gavonal vobohal hwovul.", "z<src/a.ts> govonal."], send)).verdict, "none");
-    assert.equal((await ranked(["zazozon dual gavonal vobohal balazun hwovul.", fact], readText("zazozon d<src/a.ts> vobohal.", tables)[0]!)).verdict, "none");
+    assert.equal((await ranked([ab("zazozon dual gavonal vobohal hwovul."), ab("z<src/a.ts> govonal.")], send)).verdict, "none");
+    assert.equal((await ranked([ab("zazozon dual gavonal vobohal balazun hwovul."), fact], readText(ab("zazozon d<src/a.ts> vobohal."), tables)[0]!)).verdict, "none");
   });
   it("a say word on another act does not fit", async () => {
-    const r = await ranked(["p1"], readText("zalazun vowurol.", tables)[0]!);
+    const r = await ranked(["p1"], readText(ab("zalazun vowurol."), tables)[0]!);
     assert.deepEqual([r.verdict, r.fitting], ["none", 0]);
   });
 });

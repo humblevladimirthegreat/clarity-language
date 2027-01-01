@@ -162,26 +162,26 @@ describe("the closed-form retie of a trade committed to the tree", () => {
     assert.match(kept.lines[0]!.detail, /^a reject witness of numeric\.rootFirst/);
   });
 
-  it("respells a wrong form that a test's message or bare literal repeats as its row's witness, and lists one whose witness was left", () => {
+  it("respells a wrong form that a test marks as its row's witness or by a row's shape, and lists one that it leaves", () => {
     const [say, order] = [written("hwuvan"), ROOT_FIRST];
     const moved = traded("hwuval");
-    const fixture = (word: string, other: string) => `const row = { id: "reserved.sayN", reject: [{ text: "${other} ${word}." }] };`;
+    const fixture = (word: string, other: string) => `const row = { id: "reserved.sayN", reject: [{ text: ab("${other} ${word}.") }] };`;
     const uses = (word: string, other: string) => [
-      `assert.deepEqual(found, ["sayN reject: \`${other} ${word}.\`: its word \`${word}\` matches no shape"]);`,
-      `takenBy([file], "${word}");`,
-      `assert.match(said, /^no word ${word} here/);`,
+      `assert.deepEqual(found, [ab("sayN reject: \`${other} ${word}.\`: its word \`${word}\` matches no shape", "${other} ${word}.", "${word}")]);`,
+      `takenBy([file], ab("${word}"));`,
+      `assert.match(said, ab(/^no word ${word} here/, "${word}"));`,
     ];
     const [before, after] = [written("zazozon"), traded("zazozol")];
-    // The witness of a row in the test's own fixture.
+    // A wrong form by the shape a row states, when no witness has moved.
     const own = respellSourceForms([fixture(say, before), ...uses(say, before)].join("\n"), "src/grammar/x.test.ts", ctx);
     assert.deepEqual([own.text.split("\n"), own.lines], [[fixture(moved, after), ...uses(moved, after)], []]);
     // The witness of a row file, whose moves the walk hands on; only a test repeats one.
-    const { witnesses } = respellSourceForms(fixture(say, before), "src/grammar/x.ts", ctx);
-    const quotes = { page: () => undefined, message: () => undefined, witnesses };
+    const { witnesses } = respellSourceForms(fixture(say, before).replace(/ab\((.*?)\)/, "$1"), "src/grammar/x.ts", ctx);
+    const quotes = { page: () => undefined, witnesses };
     assert.equal(respellSourceForms(uses(say, before).join("\n"), "scripts/x.test.ts", ctx, new Map(), quotes).text, uses(moved, after).join("\n"));
     assert.equal(respellSourceForms(`const a = "${say}";`, "scripts/x.ts", ctx, new Map(), quotes).text, `const a = "${say}";`);
     // One left as written, since its shape's new spelling is a root: each literal that repeats it is listed.
-    const row = `const row = { id: "numeric.rootFirst", reject: ["${order}"] };`;
+    const row = `const row = { id: "numeric.rootFirst", reject: [ab("${order}")] };`;
     const left = respellSourceForms([row, ...uses(order, before)].join("\n"), "src/grammar/x.test.ts", ctx);
     assert.deepEqual(left.text.split("\n"), [row, ...uses(order, after)]);
     assert.deepEqual(left.lines.map(({ level, text }) => [level, text]), Array.from({ length: 5 }, () => ["review", order]));

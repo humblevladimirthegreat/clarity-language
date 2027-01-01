@@ -4,22 +4,23 @@ import { describe, it } from "node:test";
 
 import { pageSections } from "../lint/learning-order.js";
 import { partQuote } from "./cites.js";
+import { ab } from "../ageben-marks.js";
 
 const PAGE = [
   "# Page {#page}",
   "",
   "## Lists {#lists}",
   '<a id="fences"></a>',
-  "The join applies to every item right before it, back to the last fence. A name is one item. `zul` is *nobody.* After it, nothing is left.",
+  ab("The join applies to every item right before it, back to the last fence. A name is one item. `zul` is *nobody.* After it, nothing is left."),
   "",
   "- a **break**: the next beat comes late;",
   "- After a pause, sing on. The beat stays.",
   "",
   "| Word | Use |",
   "|---|---|",
-  "| `ol` | *In other words, …* |",
+  ab("| `ol` | *In other words, …* |"),
   "",
-  "> `zazozon zul.`",
+  ab("> `zazozon zul.`"),
   "",
   "::: details Show answer",
   "Only the join shows a list.",
@@ -39,7 +40,7 @@ describe("a row's quote", () => {
     assert.equal(problem("The join applies to every item right before it, back to the last fence."), undefined);
     assert.equal(problem("The join applies to every item right before it, back to the last fence. A name is one item."), undefined);
     // The anchor line above a sentence, a box's marks and the sentence before a capital are no part of it.
-    assert.equal(problem("`zul` is *nobody.*"), undefined);
+    assert.equal(problem(ab("`zul` is *nobody.*")), undefined);
     assert.equal(problem("After it, nothing is left."), undefined);
     assert.equal(problem("Only the join shows a list."), undefined);
     // A sentence of another section is none of this one.
@@ -48,9 +49,9 @@ describe("a row's quote", () => {
   });
 
   it("is a whole table row, with or without its outer bars", () => {
-    assert.equal(problem("`ol` | *In other words, …*"), undefined);
-    assert.equal(problem("| `ol` | *In other words, …* |"), undefined);
-    assert.equal(instead("*In other words, …*"), "`ol` | *In other words, …*");
+    assert.equal(problem(ab("`ol` | *In other words, …*")), undefined);
+    assert.equal(problem(ab("| `ol` | *In other words, …* |")), undefined);
+    assert.equal(instead("*In other words, …*"), ab("`ol` | *In other words, …*"));
   });
 
   it("is a whole list item, with or without its mark", () => {
@@ -64,6 +65,6 @@ describe("a row's quote", () => {
     assert.equal(instead("The join applies to every item right before it"), "The join applies to every item right before it, back to the last fence.");
     assert.equal(instead("back to the last fence. A name is one item."), "The join applies to every item right before it, back to the last fence. A name is one item.");
     // A line of an example is no sentence, and nothing whole holds it.
-    assert.match(problem("`zazozon zul.`")!, /quote one that states the rule, or give a `noQuote` reason$/);
+    assert.match(problem(ab("`zazozon zul.`"))!, /quote one that states the rule, or give a `noQuote` reason$/);
   });
 });

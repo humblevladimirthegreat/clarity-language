@@ -12,6 +12,7 @@ import { project, type MeaningFrame } from "./meaning.js";
 import { hingeGloss, isHinge } from "./frames-hinge.js";
 import { hostedWriters } from "./frames.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -30,7 +31,7 @@ describe("residue: hinges, handed-on binders, scale words, stance numbers", () =
     assert.equal(hingeGloss(hinge("if"), tables, hostedWriters(() => undefined, tables)), "th-if");
   });
   it("writes a universal's binder once in the member that holds its list, a scale word's difference right after it, and a zero likelihood as a count", () => {
-    for (const text of ["zual gwozeduyol veduyol xam zazozon gwozeduyol.", "zogozelx zodozelx zol gral blragel vuzuvem.", "zodozel thramol vowurol."]) {
+    for (const text of [ab("zual gwozeduyol veduyol xam zazozon gwozeduyol."), ab("zogozelx zodozelx zol gral blragel vuzuvem."), ab("zodozel thramol vowurol.")]) {
       assert.deepEqual(realized(text), [text], text);
     }
   });

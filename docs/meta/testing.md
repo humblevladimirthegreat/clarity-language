@@ -21,6 +21,20 @@ Editors only. How tests are written so a full `npm test` stays fast: hooks and s
 - **Shard groups.** A shard is one process, so a per-process cache (the helper data, the editor data, the doc example index and its cached parses, `src/parse/corpus-parse.ts`) is built once per shard that loads a file using it. Test files that share such a cache name a group on a line of their own after their imports, `// test-shard-group: NAME`, and the packer keeps a group's files in one shard. Group only files that pay for the same expensive build at load; a group is packed as one unit, so a large group costs balance.
 - **A process of its own.** A test file that starts many short processes (`git`, a spawned script) names `// test-process: own` on a line of its own after its imports, and `npm test` runs it in a small process of its own (`planShards`, `scripts/lib/test-shards.ts`): a child forked from a shard, gigabytes once the parser is built, costs several times more.
 
+## Ageben marks {#ageben-marks}
+<!-- when: task=write-test; runs=lint:ageben-marks -->
+
+A test says which of its text is Ageben, so that the [closed-form retie](procedures/retie.md#closed-forms) respells that text and no other. The marks are two functions of `src/ageben-marks.ts` that give their text back and do nothing else:
+
+- **`ab("zazozon vowurol.")`** marks a string, a template or a pattern that is Ageben, a wrong form or an ending alone included.
+- **A word beside a sign** no sentence has there (`ab(/^zazozon /)`, `ab("<blodozel>")`) moves too. An HTML tag and a foreign payload in the text stay.
+- **`ab("marks a join -l as no blank", "-l")`** names the Ageben parts of a text that holds English, a gloss or a label. Each part moves wherever it stands as a word of its own.
+- **A text with code spans** is read as a page is: its spans need no part, and the parts name what stands outside them.
+- **`notAgeben("hal")`** marks a text that reads as Ageben and is none.
+- **A key** that is an Ageben word is a computed one: `{ [ab("azozon")]: 1 }`.
+
+`npm run lint:ageben-marks` names each text that reads as Ageben and has no mark, and each part that its text does not hold. With `--write` it adds the marks, and lists an *on* or *an* beside Ageben, which may be the hook or English. A mark keeps the type of its text as written, so a list or an object that holds other strings later states its type (`const own: readonly string[] = [ab("yel")]`). The tests of `src/forms/`, which hold both spellings, and a test with `// retie: skip` take no marks.
+
 ## Lean tests
 <!-- when: task=write-test; runs=test, lint:test-children, lint:test-git, record-git -->
 

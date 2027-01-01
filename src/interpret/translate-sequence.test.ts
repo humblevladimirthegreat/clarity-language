@@ -8,6 +8,7 @@ import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
 import { warmSolver } from "./solve-warm.js";
 import { clashes } from "./solve.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -23,34 +24,34 @@ const clashed = async (said: string): Promise<boolean> => (await clashes(read(sa
 describe("translate: a denied step of a sequence denies its act at a time of its own (clause-sequence.md#clause-sequence)", () => {
   it("so the step that claims the act stands, in one sentence or two, before or after", async () => {
     for (const said of [
-      "zazozon vozuyel. xan zazozor vozuyel vul.",
-      "zazozon vozuyel. xun zazozor vozuyel.",
-      "zazozon vozuyel xan zazozor vozuyel vul.",
-      "zazozon vozuyel xun zazozor vozuyel.",
-      "zazozon vozuyel. xan zazozor vehohel. xan zazozon vozuyel vul.",
-      "zazozon vozuyel vul. xan zazozor vozuyel.",
-      "zazozon vozuyel vul xan zazozor vozuyel.",
-      "zazozon vozuyel vul. xuon zazozor vozuyel.",
-      "zazozon vozuyel. xan hal zazozor vozuyel.",
+      ab("zazozon vozuyel. xan zazozor vozuyel vul."),
+      ab("zazozon vozuyel. xun zazozor vozuyel."),
+      ab("zazozon vozuyel xan zazozor vozuyel vul."),
+      ab("zazozon vozuyel xun zazozor vozuyel."),
+      ab("zazozon vozuyel. xan zazozor vehohel. xan zazozon vozuyel vul."),
+      ab("zazozon vozuyel vul. xan zazozor vozuyel."),
+      ab("zazozon vozuyel vul xan zazozor vozuyel."),
+      ab("zazozon vozuyel vul. xuon zazozor vozuyel."),
+      ab("zazozon vozuyel. xan hal zazozor vozuyel."),
     ]) {
-      await check(said, { "zazozon vozuyel.": "yes", "zazozon vozuyel vul.": "no" });
+      await check(said, { [ab("zazozon vozuyel.")]: "yes", [ab("zazozon vozuyel vul.")]: "no" });
       assert.equal(await clashed(said), false, said);
     }
   });
 
   it("and so does a step that says it of a list or of everyone, or says more of it", async () => {
-    await check("zazozon zalazun zal vozuyel. xan zazozon vozuyel vul.", { "zazozon vozuyel.": "yes", "zalazun vozuyel.": "yes" });
-    await check("zual vozuyel. xan zazozon vozuyel vul.", { "zazozon vozuyel.": "yes", "zalazun vozuyel.": "yes" });
-    await check("zazozon vozuyel hanurul. xan zazozor vozuyel vul.", { "zazozon vozuyel.": "yes" });
+    await check(ab("zazozon zalazun zal vozuyel. xan zazozon vozuyel vul."), { [ab("zazozon vozuyel.")]: "yes", [ab("zalazun vozuyel.")]: "yes" });
+    await check(ab("zual vozuyel. xan zazozon vozuyel vul."), { [ab("zazozon vozuyel.")]: "yes", [ab("zalazun vozuyel.")]: "yes" });
+    await check(ab("zazozon vozuyel hanurul. xan zazozor vozuyel vul."), { [ab("zazozon vozuyel.")]: "yes" });
   });
 
   it("a denial of an act no other step claims stays plain", async () => {
-    await check("zazozon vehohel. xan zazozor vowurol vul.", { "zazozon vowurol.": "no" });
-    await check("zazozon vozuyel. xun zalazun vozuyel.", { "zazozon vozuyel.": "yes", "zalazun vozuyel.": "no" });
+    await check(ab("zazozon vehohel. xan zazozor vowurol vul."), { [ab("zazozon vowurol.")]: "no" });
+    await check(ab("zazozon vozuyel. xun zalazun vozuyel."), { [ab("zazozon vozuyel.")]: "yes", [ab("zalazun vozuyel.")]: "no" });
   });
 
   it("outside a sequence, a claim and its denial clash as before, and an exception is no step in time", async () => {
-    for (const said of ["zazozon vozuyel. zazozon vozuyel vul.", "zazozon vozuyel xam zazozor vozuyel vul.", "zazozon vozuyel. xahom zazozor vozuyel vul."]) assert.equal(await clashed(said), true, said);
-    await check("zazozon zalazun zal vozuyel xan ul zalazun vozuyel vul.", { "zazozon vozuyel.": "yes", "zalazun vozuyel.": "no" });
+    for (const said of [ab("zazozon vozuyel. zazozon vozuyel vul."), ab("zazozon vozuyel xam zazozor vozuyel vul."), ab("zazozon vozuyel. xahom zazozor vozuyel vul.")]) assert.equal(await clashed(said), true, said);
+    await check(ab("zazozon zalazun zal vozuyel xan ul zalazun vozuyel vul."), { [ab("zazozon vozuyel.")]: "yes", [ab("zalazun vozuyel.")]: "no" });
   });
 });

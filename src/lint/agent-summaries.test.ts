@@ -19,6 +19,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { onEnding } from "../forms/word-endings.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { GRAMMAR_DIR } from "../repo-paths.js";
+import { ab } from "../ageben-marks.js";
 
 /** The concrete ending as a page writes it, bare. */
 const CONCRETE = onEnding("-", ENDING.concrete);
@@ -124,7 +125,7 @@ describe("lintAgentSummaries", () => {
     );
   });
   it("holds a recipe page, whose summaries are written by hand, to the format, the placement, the coverage and the forms", () => {
-    const md = ["# R", "### Say A", S("`xom`."), "", "Use `oda`.", "### Say B", "", "Text.", S("loose."), "### Say C", "<!-- agent summary: small -->", "", "Prose."].join("\n");
+    const md = ["# R", "### Say A", S(ab("`xom`.")), "", "Use `oda`.", "### Say B", "", "Text.", S("loose."), "### Say C", "<!-- agent summary: small -->", "", "Prose."].join("\n");
     assert.deepEqual(
       lintAgentSummaries("say-things.md", md).map((f) => `${f.kind} ${f.line + 1}`).sort(),
       ["coverage 10", "coverage 6", "form 3", "format 11", "placement 9"],
@@ -139,7 +140,7 @@ describe("lintAgentSummaries", () => {
     );
     assert.match(findings[0]!.detail, /`oda`/);
     assert.deepEqual(
-      lintAgentSummaries("terminology.md", ["# P", "### A", S("`xom`."), "", "Prose."].join("\n")).map((f) => [f.line + 1, f.kind]),
+      lintAgentSummaries("terminology.md", ["# P", "### A", S(ab("`xom`.")), "", "Prose."].join("\n")).map((f) => [f.line + 1, f.kind]),
       [[3, "form"]],
     );
   });
@@ -177,17 +178,17 @@ describe("summaryFormMisses", () => {
   const misses = (lines: string[]) => summaryFormMisses(lines.join("\n")).map((m) => [m.line + 1, m.form]);
 
   it("passes a form its section holds, whitespace-normalised", () => {
-    assert.deepEqual(misses(["# P", "### A", S("`zazozon  vezuyol.` = Azozon is here."), "", "Say `zazozon", "vezuyol.` here."]), []);
+    assert.deepEqual(misses(["# P", "### A", S(ab("`zazozon  vezuyol.` = Azozon is here.", "Azozon")), "", ab("Say `zazozon", "zazozon"), ab("vezuyol.` here.", "vezuyol")]), []);
   });
   it("reports a form its section does not hold, at the summary's line", () => {
-    assert.deepEqual(misses(["# P", "### A", S("`xam` and `xom`."), "", "Only `xam`.", "### B", "`xom` is here, too late."]), [[3, "xom"]]);
+    assert.deepEqual(misses(["# P", "### A", S(ab("`xam` and `xom`.")), "", ab("Only `xam`."), "### B", ab("`xom` is here, too late.")]), [[3, ab("xom")]]);
   });
   it("finds a form held only by the row block", () => {
-    const block = [BLOCK_START, "rows: 1 (src/grammar/x.ts)", "form thahul = because.fault", BLOCK_END];
-    assert.deepEqual(misses(["# P", "### A", S("`thahul` = fault."), ...block, "", "Prose."]), []);
+    const block = [BLOCK_START, "rows: 1 (src/grammar/x.ts)", ab("form thahul = because.fault", "thahul"), BLOCK_END];
+    assert.deepEqual(misses(["# P", "### A", S(ab("`thahul` = fault.")), ...block, "", "Prose."]), []);
   });
   it("counts a form only as a whole word, not inside a longer one", () => {
-    assert.deepEqual(misses(["# P", "### A", S("`ua`, `#2`, `gral`."), "", "Say `hual`, `#2xROOT` and `gralx`."]), [[3, "ua"], [3, "#2"], [3, "gral"]]);
+    assert.deepEqual(misses(["# P", "### A", S(ab("`ua`, `#2`, `gral`.")), "", ab("Say `hual`, `#2xROOT` and `gralx`.")]), [[3, "ua"], [3, "#2"], [3, ab("gral")]]);
     assert.deepEqual(misses(["# P", "### A", S("`ua`, `#2xROOT`, `bl-`."), "", "Write `ua` or **`#2xROOT`**.", "> z-dog | bl-house"]), []);
   });
   it("counts a form of letters alone only in the section's code, not as an English word", () => {
@@ -195,12 +196,12 @@ describe("summaryFormMisses", () => {
     const on = "on";
     const gorel = onEnding("gore", ENDING.concrete);
     assert.deepEqual(misses(["# P", "### A", S(`\`${on}\` and \`a\`.`), "", `Sit ${on} a chair.`]), [[3, on], [3, "a"]]);
-    assert.deepEqual(misses(["# P", "### A", S(`\`${on}\` and \`${gorel}\`.`), "", `Say \`${on}\`, then <code>zagayul ${gorel} bl@&lt;Sam&gt;.</code>`]), []);
-    const block = [BLOCK_START, "form hual = always", BLOCK_END];
-    assert.deepEqual(misses(["# P", "### A", S("`grammar` and `hual`."), ...block, "", "Prose."]), [[3, "grammar"]]);
+    assert.deepEqual(misses(["# P", "### A", S(`\`${on}\` and \`${gorel}\`.`), "", ab(`Say \`${on}\`, then <code>zagayul ${gorel} bl@&lt;Sam&gt;.</code>`, "zagayul")]), []);
+    const block = [BLOCK_START, ab("form hual = always", "hual"), BLOCK_END];
+    assert.deepEqual(misses(["# P", "### A", S(ab("`grammar` and `hual`.")), ...block, "", "Prose."]), [[3, "grammar"]]);
   });
   it("takes a bare ending as shown by a word of the code that ends in it, not by an English word", () => {
-    assert.deepEqual(misses(["# P", "### A", S("`-l` and `-m`."), "", "A small vowel-like item with `zodozel`, from `zomal`."]), [[3, "-m"]]);
+    assert.deepEqual(misses(["# P", "### A", S(ab("`-l` and `-m`.", "-l", "-m")), "", ab("A small vowel-like item with `zodozel`, from `zomal`.")]), [[3, "-m"]]);
   });
   it("finds a form in a subsection under the summary's heading", () => {
     assert.deepEqual(misses(["# P", "### A", S("`xamu`."), "", "#### Deeper", "", "Say `xamu`."]), []);
@@ -209,9 +210,9 @@ describe("summaryFormMisses", () => {
     assert.deepEqual(misses(["# P", "### A", S("`xamu`."), "", "```text", "xamu", "```"]), [[3, "xamu"]]);
   });
   it("sets aside letter notation, patterns with …, and spans read as English", () => {
-    assert.deepEqual(misses(["# P", "### A", S("`/th/` then `/h/ /w/`; `al …`; `ROOT`, `vowel`."), "", "Prose."]), []);
+    assert.deepEqual(misses(["# P", "### A", S(ab("`/th/` then `/h/ /w/`; `al …`; `ROOT`, `vowel`.")), "", "Prose."]), []);
     assert.equal(formSetAside("/th/"), "letter-notation");
-    assert.equal(formSetAside("thevemem … thahum blarl …"), "ellipsis");
+    assert.equal(formSetAside(ab("thevemem … thahum blarl …")), "ellipsis");
     assert.equal(formSetAside("ROOT"), "not-ageben");
     assert.equal(formSetAside("vowel"), "not-ageben");
   });

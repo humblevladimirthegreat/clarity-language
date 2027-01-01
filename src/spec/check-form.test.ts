@@ -9,6 +9,7 @@ import { incomplete, nameBeforeGlossary, unparsed } from "./check-form.js";
 import { readSpec } from "./file.js";
 import { specRecords } from "./ir.js";
 import type { Finding, SpecFile, SpecRecord } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const tables = loadDefaultTables();
@@ -28,8 +29,8 @@ describe("unparsed", () => {
         ["unparsed", "fail", ["u1"]],
       ],
     );
-    assert.match(findings[0]!.message, /^does not read: zazozon zalazun: two nouns of one role/);
-    assert.equal(findings[1]!.message, "unread `zoyel`: word.reading.unknown (unknownWord)");
+    assert.match(findings[0]!.message, ab(/^does not read: zazozon zalazun: two nouns of one role/, "zazozon zalazun"));
+    assert.equal(findings[1]!.message, ab("unread `zoyel`: word.reading.unknown (unknownWord)"));
   });
 
   it("fails a reading whose unordered holds a pair", async () => {
@@ -78,8 +79,8 @@ describe("nameBeforeGlossary", () => {
 
   it("fails a name used before the sentence that brings it in, and a name no sentence brings in", async () => {
     assert.deepEqual(brief(await nameBeforeGlossary(spec, records)), [
-      ["fail", "n1", "the name `zalazun` is used before its glossary sentence"],
-      ["fail", "n5", "the name `zodozen` has no glossary sentence"],
+      ["fail", "n1", ab("the name `zalazun` is used before its glossary sentence")],
+      ["fail", "n5", ab("the name `zodozen` has no glossary sentence")],
     ]);
   });
 });

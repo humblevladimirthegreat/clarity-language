@@ -17,6 +17,7 @@ import { ruleMap } from "./rule-map.js";
 import { sliceFor } from "./slice.js";
 import { spellGloss } from "./spell.js";
 import { joinPacks } from "./store.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -61,7 +62,7 @@ z-tag.A | [d-book | d-tag.O] | v-knowledge | th-CAUSE | [th-if | bl-that-clause]
 th-NOTIONAL-rehearse | z-tag.A | v-sit
 = Suppose A sits.
 `;
-const BINDING = JSON.stringify({ application: "eguyen", functions: { send: call("send", "d", "b"), fetch: call("fetch", "d"), look: call("look", "d"), sit: call("sit") } });
+const BINDING = JSON.stringify({ application: ab("eguyen"), functions: { send: call("send", "d", "b"), fetch: call("fetch", "d"), look: call("look", "d"), sit: call("sit") } });
 const EPISODE = `@ seen.bear
 z-{bear} | g-animal
 = Bear is an animal.

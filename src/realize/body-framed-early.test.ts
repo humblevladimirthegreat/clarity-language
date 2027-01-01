@@ -10,6 +10,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realizeTurn } from "./realize-turn.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -26,6 +27,6 @@ describe("the framedEarly body position", () => {
   });
 
   it("writes a say word a framed noun covers right after the framed noun", () => {
-    assert.equal(inTurn("zual godozel hwuvam thomam vowurol."), "zual godozel hwuvam thomam vowurol.");
+    assert.equal(inTurn(ab("zual godozel hwuvam thomam vowurol.")), ab("zual godozel hwuvam thomam vowurol."));
   });
 });

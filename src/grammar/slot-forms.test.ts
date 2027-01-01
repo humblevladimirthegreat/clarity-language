@@ -12,6 +12,7 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { ROLE_LETTER_FORMS } from "./forms/role-letter.js";
 import { membersOf } from "./sets.generated.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const LETTERS = ROLE_LETTER_FORMS.members.map((member) => member.form);
@@ -20,14 +21,14 @@ const ENDINGS = membersOf("parser.WORD_ENDING_CONSTRUCTIONS");
 
 /** The places a word stands in: opening the clause, between two units, closing it, and before an adjective (where a `/w/` word grades). */
 const FRAMES: Record<string, (word: string) => string> = {
-  "before the subject": (word) => `${word} zazozon vowurol.`,
-  "between the subject and the verb": (word) => `zazozon ${word} vowurol.`,
-  "after the verb": (word) => `zazozon vowurol ${word}.`,
-  "before an adjective": (word) => `zazozon ${word} guzemel.`,
+  "before the subject": (word) => ab(`${word} zazozon vowurol.`),
+  "between the subject and the verb": (word) => ab(`zazozon ${word} vowurol.`),
+  "after the verb": (word) => ab(`zazozon vowurol ${word}.`),
+  "before an adjective": (word) => ab(`zazozon ${word} guzemel.`),
 };
 
 // The sentence parser builds on its first parse: the shard's setup, not the first test's.
-before(() => void parseWithTables("zazozon vowurol.", tables));
+before(() => void parseWithTables(ab("zazozon vowurol."), tables));
 
 /** The sentences of one frame rejected with no id, each with its error's class. A crash is no rejection: it throws. */
 function rejectedWithNoId(frame: (word: string) => string): string[] {

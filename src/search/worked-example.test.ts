@@ -9,6 +9,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildLog } from "../interpret/log.js";
 import { stepWords } from "./headings.js";
 import { search, type SearchResult } from "./search.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -23,20 +24,20 @@ describe("structural search: the worked example", () => {
   // 1. Alazun paid Azozon yesterday. 2. Azozon says Ahelan never paid her. 3. If Ozemon pays her, Azozon will leave.
   // 4. I heard that Alazun paid her twice. 5. Azozon paid Alazun. Query: who paid Azozon?
   const lines = [
-    "zalazun thevum blazurom grubal bazozon varal.",
-    "zahelan thebam blazozon bazozor varal hal.",
-    "zazozon vudurul thohem blarl zozemon bazozor varal.",
-    "zalazun thebam bazozor varal hradol.",
-    "zazozon balazun varal.",
+    ab("zalazun thevum blazurom grubal bazozon varal."),
+    ab("zahelan thebam blazozon bazozor varal hal."),
+    ab("zazozon vudurul thohem blarl zozemon bazozor varal."),
+    ab("zalazun thebam bazozor varal hradol."),
+    ab("zazozon balazun varal."),
   ];
-  const r = search("yel zar bazozon varal.", [passage(...lines)], { tables });
+  const r = search(ab("yel zar bazozon varal."), [passage(...lines)], { tables });
 
   it("files each payer under its heading; the reversed roles of sentence 5 do not match", () => {
     assert.deepEqual(table(r), [
-      ["Asserted", "none", "alazun", "1"],
-      ["Asserted", "none", "alazun", "4"],
-      ["Denied, told by azozon", "told by azozon, denied", "ahelan", "2"],
-      ["Supposed", "supposed", "ozemon", "3"],
+      ["Asserted", "none", ab("alazun"), "1"],
+      ["Asserted", "none", ab("alazun"), "4"],
+      [ab("Denied, told by azozon", "azozon"), ab("told by azozon, denied", "azozon"), ab("ahelan"), "2"],
+      ["Supposed", "supposed", ab("ozemon"), "3"],
     ]);
   });
 
@@ -44,7 +45,7 @@ describe("structural search: the worked example", () => {
     assert.deepEqual(r.headings[0]!.matches[0]!.evidenceLabels, ["by memory"]);
   });
 
-  it("labels sentence 4 by hearsay, its *her* resolved to Azozon", () => {
+  it(ab("labels sentence 4 by hearsay, its *her* resolved to Azozon", "Azozon"), () => {
     const four = r.headings[0]!.matches[1]!;
     assert.deepEqual(four.evidenceLabels, ["by hearsay"]);
     assert.equal(four.hand, "report");
@@ -54,14 +55,14 @@ describe("structural search: the worked example", () => {
 
 describe("structural search: pronouns and topics", () => {
   it("a clause naming the query's thing by a resume pronoun matches", () => {
-    const r = search("yel zar bazozon varal.", [passage("zazozon vudurul.", "zalazun bazozor varal.")], { tables });
-    assert.deepEqual(table(r), [["Asserted", "none", "alazun", "2"]]);
+    const r = search(ab("yel zar bazozon varal."), [passage(ab("zazozon vudurul."), ab("zalazun bazozor varal."))], { tables });
+    assert.deepEqual(table(r), [["Asserted", "none", ab("alazun"), "2"]]);
   });
 
   it("a clause naming the topic by the topic pronoun matches, in the topic's own sentence or later in its stretch", () => {
-    const same = search("yel zar bazozon varal.", [passage("xazozon zalazun balen varal.")], { tables });
-    assert.deepEqual(table(same), [["Asserted", "none", "alazun", "1"]]);
-    const later = search("yel zar bazozon varal.", [passage("xazozon zazozon vudurul.", "zalazun balen varal.")], { tables });
-    assert.deepEqual(table(later), [["Asserted", "none", "alazun", "2"]]);
+    const same = search(ab("yel zar bazozon varal."), [passage(ab("xazozon zalazun balen varal."))], { tables });
+    assert.deepEqual(table(same), [["Asserted", "none", ab("alazun"), "1"]]);
+    const later = search(ab("yel zar bazozon varal."), [passage(ab("xazozon zazozon vudurul."), ab("zalazun balen varal."))], { tables });
+    assert.deepEqual(table(later), [["Asserted", "none", ab("alazun"), "2"]]);
   });
 });

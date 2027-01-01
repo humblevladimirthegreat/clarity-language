@@ -4,14 +4,15 @@ import { describe, it } from "node:test";
 import type { ClassifyTables } from "./parse/classify.js";
 import { loadDefaultTables } from "./parse/default-tables.js";
 import { morphPairsMatching, reglossMarkdown } from "./regloss.js";
+import { ab } from "./ageben-marks.js";
 
 const tables = loadDefaultTables();
 const page = (ageben: string, morph: string) => `> \`${ageben}\`\n>\n> ${morph}\n`;
 
 describe("reglossMarkdown", () => {
   it("rewrites a pair whose morph line differs from the parser's", () => {
-    const result = reglossMarkdown(page("zazozon vohel.", "z-Azozon | v-shut"), tables);
-    assert.deepEqual(result.edits, [{ line: 0, from: "z-Azozon | v-shut", to: "z-Azozon | v-open" }]);
+    const result = reglossMarkdown(page(ab("zazozon vohel."), ab("z-Azozon | v-shut", "Azozon")), tables);
+    assert.deepEqual(result.edits, [{ line: 0, from: ab("z-Azozon | v-shut", "Azozon"), to: ab("z-Azozon | v-open", "Azozon") }]);
     assert.deepEqual(result.rejected, []);
   });
 
@@ -24,13 +25,13 @@ describe("reglossMarkdown", () => {
   });
 
   it("throws when the parse fails with anything but a rejection", () => {
-    assert.throws(() => reglossMarkdown(page("zazozon vohel.", "z-Azozon | v-open"), {} as ClassifyTables), TypeError);
+    assert.throws(() => reglossMarkdown(page(ab("zazozon vohel."), ab("z-Azozon | v-open", "Azozon")), {} as ClassifyTables), TypeError);
   });
 });
 
 describe("morphPairsMatching", () => {
   it("counts a rejected pair as not matching and rethrows any other failure", () => {
-    assert.deepEqual(morphPairsMatching(page("zazozon vohel.", "z-Azozon | v-open") + "\n" + page("qqqq.", "x | y"), tables), [true, false]);
-    assert.throws(() => morphPairsMatching(page("zazozon vohel.", "z-Azozon | v-open"), {} as ClassifyTables), TypeError);
+    assert.deepEqual(morphPairsMatching(page(ab("zazozon vohel."), ab("z-Azozon | v-open", "Azozon")) + "\n" + page("qqqq.", "x | y"), tables), [true, false]);
+    assert.throws(() => morphPairsMatching(page(ab("zazozon vohel."), ab("z-Azozon | v-open", "Azozon")), {} as ClassifyTables), TypeError);
   });
 });

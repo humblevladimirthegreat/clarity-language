@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { sameClaim } from "./same.js";
 import { sidesOf } from "./sides.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -20,39 +21,39 @@ function same(a: string, b: string): "same" | "maybe" | undefined {
 
 describe("two claims are the same", () => {
   it("whoever says them, however they know them, held or denied", () => {
-    assert.equal(same("zohol vagowum.", "zohor thebam vagowum vul."), "same");
-    assert.equal(same("zohol galayom.", "zohor galayom gul."), "same");
-    assert.equal(same("zohol vagowum hanurul.", "zohor vagowum vul hanurul."), "same");
-    assert.equal(same("zohol vagowum.", "zohor vagowum hal."), "same");
-    assert.equal(same("zohol vagowum.", "zazozon gozuyel thahum blarl zohor vagowum."), "same");
-    assert.equal(same("zuwen vowurol.", "zawan vowurol."), "same");
+    assert.equal(same(ab("zohol vagowum."), ab("zohor thebam vagowum vul.")), "same");
+    assert.equal(same(ab("zohol galayom."), ab("zohor galayom gul.")), "same");
+    assert.equal(same(ab("zohol vagowum hanurul."), ab("zohor vagowum vul hanurul.")), "same");
+    assert.equal(same(ab("zohol vagowum."), ab("zohor vagowum hal.")), "same");
+    assert.equal(same(ab("zohol vagowum."), ab("zazozon gozuyel thahum blarl zohor vagowum.")), "same");
+    assert.equal(same(ab("zuwen vowurol."), ab("zawan vowurol.")), "same");
   });
 
   it("not when one says more, or is about someone else", () => {
     for (const [a, b] of [
-      ["zohol vagowum.", "zohor vagowum hanurul."],
-      ["zohol vagowum.", "zohor vagowum vul hanurul."],
-      ["zuwen vowurol.", "zuwen vowurol."],
-      ["zazozon vowurol.", "zalazun vowurol."],
-      ["zazozon vayebel dalazun.", "zalazun vayebel dazozon."],
+      [ab("zohol vagowum."), ab("zohor vagowum hanurul.")],
+      [ab("zohol vagowum."), ab("zohor vagowum vul hanurul.")],
+      [ab("zuwen vowurol."), ab("zuwen vowurol.")],
+      [ab("zazozon vowurol."), ab("zalazun vowurol.")],
+      [ab("zazozon vayebel dalazun."), ab("zalazun vayebel dazozon.")],
     ] as const) assert.equal(same(a, b), undefined, `${a} ${b}`);
   });
 
   it("not when a frame changes what one covers, or how many it names", () => {
-    assert.equal(same("zodozel vodozel.", "zodozer vodozel hual."), undefined);
-    assert.equal(same("zodozel vodozel.", "zual godozel vodozel."), undefined);
-    assert.equal(same("zazozon vowurol.", "zazozonx vowurol."), undefined);
-    assert.equal(same("zuwenx vowurol.", "zawanx vowurol."), undefined);
+    assert.equal(same(ab("zodozel vodozel."), ab("zodozer vodozel hual.")), undefined);
+    assert.equal(same(ab("zodozel vodozel."), ab("zual godozel vodozel.")), undefined);
+    assert.equal(same(ab("zazozon vowurol."), ab("zazozonx vowurol.")), undefined);
+    assert.equal(same(ab("zuwenx vowurol."), ab("zawanx vowurol.")), undefined);
   });
 
   it("maybe, when a noun of one is brought in as new", () => {
-    assert.equal(same("zodozel vodozel.", "zodozel vodozel."), "maybe");
-    assert.equal(same("zodozel vodozel.", "zodozer vodozel."), "same");
+    assert.equal(same(ab("zodozel vodozel."), ab("zodozel vodozel.")), "maybe");
+    assert.equal(same(ab("zodozel vodozel."), ab("zodozer vodozel.")), "same");
     // Pointing back to one's own new dog is no better than bringing it in.
-    assert.equal(same("zodozel vodozel.", "zodozel vowurol. zodozer vodozel."), "maybe");
+    assert.equal(same(ab("zodozel vodozel."), ab("zodozel vowurol. zodozer vodozel.")), "maybe");
   });
 
   it("not two commands to each other, which are two people's acts", () => {
-    assert.equal(same("yol valewul dohol.", "yol valewul dohor."), undefined);
+    assert.equal(same(ab("yol valewul dohol."), ab("yol valewul dohor.")), undefined);
   });
 });

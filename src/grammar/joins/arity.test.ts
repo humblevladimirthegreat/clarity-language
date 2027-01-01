@@ -13,6 +13,7 @@ import type { ArityCell } from "../types.js";
 import { onEnding } from "../../forms/word-endings.js";
 import { ENDING } from "../../grammar/jobs.generated.js";
 import { JOIN_ARITY } from "./arity.js";
+import { ab } from "../../ageben-marks.js";
 
 const sectionsOf = (page: string) => {
   const markdown = readRequired(join(REPO_ROOT, "docs/grammar", pageRelPath(page)));
@@ -40,7 +41,7 @@ describe("JOIN_ARITY", () => {
     }
   });
 
-  it("puts the -r ending on one-vowel joins only", () => {
+  it(ab("puts the -r ending on one-vowel joins only", "-r"), () => {
     for (const c of JOIN_ARITY) if (c.ending === "resume") assert.equal(memberText("parser.JOIN_SERIES", c.series).length, 1, onEnding(`z${memberText("parser.JOIN_SERIES", c.series)}`, ENDING.resume));
   });
 });

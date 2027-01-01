@@ -7,6 +7,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { grammarFile } from "../repo-paths.js";
 import { KIND_ROWS, NOT_STATED, statementKind, type StatementKind } from "./kinds.js";
 import { readText } from "./read.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -15,32 +16,32 @@ const kinds = (text: string): StatementKind[] => statementKind(readText(text, ta
 
 describe("statementKind", () => {
   const cases: [string, StatementKind[]][] = [
-    ["yel dar zazozon vayebel.", ["question"]],
-    ["yol yal vowurol zawan.", ["norm"]],
-    ["yor yal vowurol zawan.", ["norm"]],
-    ["yol vowurol zawan.", ["task"]],
-    ["zazozon vowurol hwovol.", ["requirement"]],
-    ["zuwen thogem vozuyel.", ["decision"]],
-    ["zazozon thalom vowurol.", ["wish"]],
-    ["zahelan theyul vozuyel.", ["scenario"]],
-    ["zalazun thugem vozuyel.", ["fact"]],
-    ["zazozon vowurol.", ["fact"]],
+    [ab("yel dar zazozon vayebel."), ["question"]],
+    [ab("yol yal vowurol zawan."), ["norm"]],
+    [ab("yor yal vowurol zawan."), ["norm"]],
+    [ab("yol vowurol zawan."), ["task"]],
+    [ab("zazozon vowurol hwovol."), ["requirement"]],
+    [ab("zuwen thogem vozuyel."), ["decision"]],
+    [ab("zazozon thalom vowurol."), ["wish"]],
+    [ab("zahelan theyul vozuyel."), ["scenario"]],
+    [ab("zalazun thugem vozuyel."), ["fact"]],
+    [ab("zazozon vowurol."), ["fact"]],
     // Two kinds, force first; a command or prohibition covers its say word, which states none (permission-consent.md#say-words).
-    ["yol yal vowurol zawan hwovol.", ["norm"]],
-    ["yul yal zazozon davonal vobohal hwovul.", ["norm"]],
-    ["yul yal zahelan vehohel hwuval.", ["norm"]],
-    ["yul zazozon davonal vobohal hwovul.", ["task"]],
-    ["yal yul zazozon davonal vobohal hwovul.", ["requirement"]],
-    ["yel zazozon vowurol hwovol.", ["question", "requirement"]],
+    [ab("yol yal vowurol zawan hwovol."), ["norm"]],
+    [ab("yul yal zazozon davonal vobohal hwovul."), ["norm"]],
+    [ab("yul yal zahelan vehohel hwuval."), ["norm"]],
+    [ab("yul zazozon davonal vobohal hwovul."), ["task"]],
+    [ab("yal yul zazozon davonal vobohal hwovul."), ["requirement"]],
+    [ab("yel zazozon vowurol hwovol."), ["question", "requirement"]],
     // Answer 11: MAY, plan, attempt, `theyur` and `theyum` fit no kind.
-    ["zalazun thomam dahelan vudurul.", ["other"]],
-    ["zuwen thagom vowurol.", ["other"]],
-    ["zazozon howam varuyol.", ["other"]],
-    ["zahelan theyur vozuyel.", ["other"]],
-    ["zazozon theyum vowurol.", ["other"]],
+    [ab("zalazun thomam dahelan vudurul."), ["other"]],
+    [ab("zuwen thagom vowurol."), ["other"]],
+    [ab("zazozon howam varuyol."), ["other"]],
+    [ab("zahelan theyur vozuyel."), ["other"]],
+    [ab("zazozon theyum vowurol."), ["other"]],
     // Decided by agent: a lone prohibition is a task, and `yul yal` a norm (more-turn-words.md#stacked-acts).
-    ["yul vowurol zawan.", ["task"]],
-    ["yul yal zayan dubogal vabuvul.", ["norm"]],
+    [ab("yul vowurol zawan."), ["task"]],
+    [ab("yul yal zayan dubogal vabuvul."), ["norm"]],
   ];
   it("gives each text's first reading its kinds", () => {
     assert.deepEqual(

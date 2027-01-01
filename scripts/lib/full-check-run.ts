@@ -22,10 +22,11 @@ export type Failure = { case: string; text: string; named?: Named };
 /** A command's end: its exit code or the signal that stopped it, its stdout, and both streams as they came. */
 export type Ran = { code: number | null; signal: NodeJS.Signals | null; stdout: string; out: string };
 
-/** A checkout the checks run on. `npm` runs `npm run -s ARGS` there. */
+/** A checkout the checks run on. `npm` runs `npm run -s ARGS` there, and `at` is another checkout, its output in the same log. */
 export interface Tree {
   root: string;
   npm: (args: readonly string[], env?: Readonly<Record<string, string>>) => Promise<Ran>;
+  at: (root: string) => Tree;
 }
 
 /** What a finished check found. `note` is what the reader should know beside the failures. */
@@ -184,7 +185,7 @@ export class Commands {
 
   /** The checkout at `root`; `log` is the file each command's output is added to. */
   tree(root: string, log: string): Tree {
-    return { root, npm: (args, env = {}) => this.run(root, log, args, env) };
+    return { root, npm: (args, env = {}) => this.run(root, log, args, env), at: (other) => this.tree(other, log) };
   }
 
   private async run(root: string, log: string, args: readonly string[], env: Readonly<Record<string, string>>): Promise<Ran> {

@@ -9,6 +9,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -21,14 +22,14 @@ function realized(text: string): string[] {
 }
 
 describe("variant scale words", () => {
-  it("writes the count-marker scale word by its scale (comparative-arity.md#amount-scale), and one with another marker as the number of its own kind, never as gral", () => {
+  it(ab("writes the count-marker scale word by its scale (comparative-arity.md#amount-scale), and one with another marker as the number of its own kind, never as gral", "gral"), () => {
     const cases: [string, string?][] = [
-      ["zogozelx zodozelx zol gral vuzuvem."],
-      ["zedudal hwuval zol grol."],
-      ["zedudal hwuval zol grul."],
-      ["zedudal hwuval zol grel.", "zedudal hwuval zol g_."],
-      ["zedudal thudatham zuol gruol vuzuvem."],
-      ["zazozon zalazun zoel grol vavurol."],
+      [ab("zogozelx zodozelx zol gral vuzuvem.")],
+      [ab("zedudal hwuval zol grol.")],
+      [ab("zedudal hwuval zol grul.")],
+      [ab("zedudal hwuval zol grel."), ab("zedudal hwuval zol g_.")],
+      [ab("zedudal thudatham zuol gruol vuzuvem.")],
+      [ab("zazozon zalazun zoel grol vavurol.")],
     ];
     for (const [text, out = text] of cases) assert.deepEqual(realized(text), [out], text);
   });

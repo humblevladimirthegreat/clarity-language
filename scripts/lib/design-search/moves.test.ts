@@ -13,6 +13,7 @@ import { splitForm, type Cell, type CellState, type SetSpace } from "./form-spac
 import { treeRates } from "./frequency.js";
 import { currentTerms, familyInput, movesProgram, searchMoves, splitRuns, treeJudge, units, type MoveInput, type Ranked } from "./moves.js";
 import type { Pinned } from "./pins.js";
+import { ab } from "../../../src/ageben-marks.js";
 
 /** The tree's design, rates and cost, which every family's input is read from. */
 let tree: { design: ReturnType<typeof treeDesign>; table: ReturnType<typeof treeRates>; cost: ReturnType<typeof designCost> };
@@ -66,7 +67,7 @@ function toy(sets: Record<string, Record<string, string>>, spaces: SetSpace[], f
 
 const live = (spellings: string[]): Record<string, CellState> => Object.fromEntries(spellings.map((s) => [s, "live" as const]));
 /** Rows one and three mark distance by ending one way, row two the other: only the swap of row two's cells regularizes it. */
-const irregularSets = { oneNear: "al", oneFar: "am", twoNear: "em", twoFar: "el", threeNear: "ul", threeFar: "um" };
+const irregularSets = { oneNear: ab("al"), oneFar: ab("am"), twoNear: ab("em"), twoFar: ab("el"), threeNear: ab("ul"), threeFar: ab("um") };
 const irregular = () => toy({ [SET]: irregularSets }, [space(SET, live(Object.values(irregularSets)))]);
 const names = (list: { name: string }[]) => list.map((f) => f.name);
 
@@ -97,15 +98,15 @@ describe("the moves program", () => {
   it("finds the cell swap that makes a made-up paradigm regular, and nothing in one already regular", async () => {
     const r = await searchMoves(irregular(), { check: pass });
     assert.deepEqual(names(r.improvements), ["cell swap: parser.TOY twoFar and twoNear"]);
-    assert.deepEqual(r.improvements[0]!.candidate.trade, { [SET]: { twoFar: "em", twoNear: "el" } });
+    assert.deepEqual(r.improvements[0]!.candidate.trade, { [SET]: { twoFar: ab("em"), twoNear: ab("el") } });
     assert.deepEqual([r.base, r.improvements[0]!.after], [{ exceptions: 2, rules: 0, inventory: 6, speaker: 6 }, { exceptions: 0, rules: 0, inventory: 6, speaker: 6 }]);
-    const regular = await searchMoves(toy({ [SET]: { oneNear: "al", oneFar: "am", twoNear: "el", twoFar: "em" } }, [space(SET, live(["al", "am", "el", "em"]))]), { check: pass });
+    const regular = await searchMoves(toy({ [SET]: { oneNear: ab("al"), oneFar: ab("am"), twoNear: ab("el"), twoFar: ab("em") } }, [space(SET, live([ab("al"), ab("am"), ab("el"), ab("em")]))]), { check: pass });
     assert.deepEqual([regular.improvements, regular.trades, regular.blocked], [[], [], []]);
   });
 
   it("finds an exponent swap that keeps the paradigm regular, and lists a shorter form bought with exceptions as a trade", async () => {
     const dimensions = paradigm().dimensions.map((d, i) => (i ? d : { ...d, values: { ala: { english: "one" }, e: { english: "two" } } }));
-    const input = toy({ [SET]: { oneNear: "alal", oneFar: "alam", twoNear: "el", twoFar: "em" } }, [space(SET, live(["alal", "alam", "el", "em"]))], { paradigms: [paradigm({ dimensions })], rates: { oneNear: 10, oneFar: 10 } });
+    const input = toy({ [SET]: { oneNear: ab("alal"), oneFar: ab("alam"), twoNear: ab("el"), twoFar: ab("em") } }, [space(SET, live([ab("alal"), ab("alam"), ab("el"), ab("em")]))], { paradigms: [paradigm({ dimensions })], rates: { oneNear: 10, oneFar: 10 } });
     const r = await searchMoves(input, { check: pass });
     assert.deepEqual(names(r.improvements), ["exponent swap: toy by ending, number ala and e"]);
     assert.deepEqual([r.base.speaker, r.improvements[0]!.after.speaker, r.improvements[0]!.after.exceptions], [42, 24, 0]);
@@ -113,8 +114,8 @@ describe("the moves program", () => {
   });
 
   it("evicts into a free cell, and sends a refusal back so the next move stands", async () => {
-    const free = "el";
-    const input = toy({ [SET]: { oneNear: "ol", twoNear: "al", oneFar: "am" } }, [space(SET, { "ol": "live", "al": "live", "am": "live", [free]: "free" })], { paradigms: [paradigm({ strict: true })] });
+    const free = ab("el");
+    const input = toy({ [SET]: { oneNear: ab("ol"), twoNear: ab("al"), oneFar: ab("am") } }, [space(SET, { [ab("ol")]: "live", [ab("al")]: "live", [ab("am")]: "live", [free]: "free" })], { paradigms: [paradigm({ strict: true })] });
     const r = await searchMoves(input, { check: pass });
     const second = ["cell swap: parser.TOY oneNear and twoNear", `evict: parser.TOY oneNear to ${free}, oneFar to its cell`];
     assert.deepEqual([names(r.improvements)[0], names(r.improvements).slice(1).sort()], [`evict: parser.TOY twoNear to ${free}, oneNear to its cell`, second]);
@@ -125,8 +126,8 @@ describe("the moves program", () => {
   });
 
   it("places a fill job in the cell its paradigm predicts", async () => {
-    const [predicted, other] = ["em", "ol"];
-    const input = toy({ [SET]: { oneNear: "al", oneFar: "am", twoNear: "el" } }, [space(SET, { "al": "live", "am": "live", "el": "live", [predicted]: "free", [other]: "free" })], {
+    const [predicted, other] = [ab("em"), ab("ol")];
+    const input = toy({ [SET]: { oneNear: ab("al"), oneFar: ab("am"), twoNear: ab("el") } }, [space(SET, { [ab("al")]: "live", [ab("am")]: "live", [ab("el")]: "live", [predicted]: "free", [other]: "free" })], {
       paradigms: [paradigm({ strict: true, names: { "one + near": "oneNear", "one + far": "oneFar", "two + near": "twoNear" } })],
       fill: { set: SET, job: "twoFar", rate: 1, tuple: "two + far" },
     });
@@ -138,9 +139,9 @@ describe("the moves program", () => {
 
   it("with fillsOnly, places the fill only in its own set, beside another set that can move", async () => {
     const OTHER = "parser.OTHER";
-    const input = toy({ [SET]: { oneNear: "al" }, [OTHER]: { x: "ol" } }, [space(SET, { "al": "live", "em": "free" }), space(OTHER, { "ol": "live", "ul": "free" })], { fill: { set: SET, job: "twoFar", rate: 1 } });
+    const input = toy({ [SET]: { oneNear: ab("al") }, [OTHER]: { x: ab("ol") } }, [space(SET, { [ab("al")]: "live", [ab("em")]: "free" }), space(OTHER, { [ab("ol")]: "live", [ab("ul")]: "free" })], { fill: { set: SET, job: "twoFar", rate: 1 } });
     const r = await searchMoves(input, { check: pass, fillsOnly: true });
-    assert.deepEqual(names(r.fills), ["fill: parser.TOY twoFar at em", "evict: parser.TOY oneNear to em, twoFar to its cell"]);
+    assert.deepEqual(names(r.fills), [ab("fill: parser.TOY twoFar at em", "em"), ab("evict: parser.TOY oneNear to em, twoFar to its cell", "em")]);
     assert.deepEqual([r.improvements, r.trades, r.blocked], [[], [], []]);
   });
 
@@ -150,7 +151,7 @@ describe("the moves program", () => {
   });
 
   it("splits a run over the size limit by paradigm, says so, and finds the same moves", async () => {
-    const input = toy({ [SET]: irregularSets, "parser.TOY2": { near: "ol", far: "om" } }, [space(SET, live(Object.values(irregularSets))), space("parser.TOY2", live(["ol", "om"]))]);
+    const input = toy({ [SET]: irregularSets, "parser.TOY2": { near: ab("ol"), far: ab("om") } }, [space(SET, live(Object.values(irregularSets))), space("parser.TOY2", live([ab("ol"), ab("om")]))]);
     const sizes = units(input).map((u) => new TextEncoder().encode(movesProgram(input, u)).length);
     assert.equal(sizes.length, 2);
     const maxBytes = Math.max(...sizes);

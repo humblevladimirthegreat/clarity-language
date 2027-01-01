@@ -7,6 +7,7 @@ import { morphGlossLine } from "../parse/morph-gloss.js";
 import { lineLabels, ShownLabels, shownLabels } from "./coverage.js";
 import { loadReference } from "./load.js";
 import { checkpointItems } from "./test-sets.js";
+import { ab } from "../ageben-marks.js";
 
 // test-shard-group: doc-example-index
 
@@ -42,7 +43,7 @@ describe("coverage of one label", () => {
   const cases: [string, string, string][] = [
     ["quite", "label", "a word a row shows"],
     ["learn", "label", "a root's sense"],
-    ["Ahelan", "label", "a name"],
+    [ab("Ahelan", "Ahelan"), "label", "a name"],
     ["role-agent-learn", "shape", "a root in a shape shown with another"],
     ["at-x-everything", "shape", "a part shown elsewhere, in a frame shown with another part"],
     ["#-e-2", "shape", "another number in the same place"],

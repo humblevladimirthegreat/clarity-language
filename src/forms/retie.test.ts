@@ -135,9 +135,10 @@ describe("respellMarkdownForms on sequence tags", () => {
   });
 });
 describe("respellSourceForms", () => {
-  it("respells a sentence literal and a one-word literal, in a test and out of one", () => {
-    const source = (word: string, sentence: string) => `const a = "${word}";\nconst b = "${sentence}";\n`;
-    for (const file of ["x.ts", "x.test.ts"]) {
+  it("respells a sentence literal and a one-word literal, in a test by their marks and out of one", () => {
+    const plain = (word: string, sentence: string) => `const a = "${word}";\nconst b = "${sentence}";\n`;
+    const marked = (word: string, sentence: string) => `const a = ab("${word}");\nconst b = ab("${sentence}");\n`;
+    for (const [file, source] of [["x.ts", plain], ["x.test.ts", marked]] as const) {
       assert.equal(respellSourceForms(source(before("vawalal"), before("zazawan vawalal.")), file, CTX).text, source(afterMap("vawalam"), afterMap("zazawan vawalam.")), file);
     }
   });
@@ -196,7 +197,7 @@ describe("respellMarkdownForms on a trade of concrete and named", () => {
     // A tool's word is nothing to read; any other word that would move is listed.
     assert.deepEqual(result.lines.map((line) => [line.level, line.text]), [["review", english]]);
     const source = `const usage = ${JSON.stringify("Next: `npm run forms -- --map REV`, then `npm run build`.")};\n`;
-    assert.deepEqual(respellSourceForms(source, "x.ts", ctx), { text: source, changes: [], lines: [], messages: [], witnesses: new Map() });
+    assert.deepEqual(respellSourceForms(source, "x.ts", ctx), { text: source, changes: [], lines: [], witnesses: new Map() });
   });
 
   it("respells what a page quotes in “ ” and the hint and IPA of a word it moves, and leaves English", () => {

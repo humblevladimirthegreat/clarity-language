@@ -31,6 +31,7 @@ import {
   type ExamplePair,
   type PromptContext,
 } from "./llm-prompt.js";
+import { ab } from "../ageben-marks.js";
 
 // test-shard-group: doc-example-index
 
@@ -95,41 +96,41 @@ describe("translation prompt core", () => {
 describe("doc examples", () => {
   it("joins a dialogue block's Ageben lines and skips spoken lines", () => {
     const md = [
-      "> `zazozon veduyol.`",
-      "> `zwuzeduyor vezuvel.`",
+      ab("> `zazozon veduyol.`"),
+      ab("> `zwuzeduyor vezuvel.`"),
       ">",
-      "> 🔊 `zazozon veduyol.`",
+      ab("> 🔊 `zazozon veduyol.`"),
       ">",
-      '> "Azozon teaches. The one teaching sleeps."',
+      ab('> "Azozon teaches. The one teaching sleeps."', "Azozon"),
       "",
-      "> `zodozel vowurol.`",
+      ab("> `zodozel vowurol.`"),
       ">",
       '> "A dog walks."',
       '> "Dogs walk."',
     ].join("\n");
     assert.deepEqual(docExamples(md), [
-      { ageben: "zazozon veduyol. zwuzeduyor vezuvel.", free: '"Azozon teaches. The one teaching sleeps."', line: 1 },
+      { ageben: ab("zazozon veduyol. zwuzeduyor vezuvel."), free: ab('"Azozon teaches. The one teaching sleeps."', "Azozon"), line: 1 },
     ]);
   });
 
   it("keeps parentheses inside the quotes only for an aside span", () => {
-    const plain = examplePair({ ageben: "zazozon vowurol.", free: '"Azozon walks (quietly)."', line: 1 }, "x.md:1", tables);
-    const aside = examplePair({ ageben: "zazozon vowurol th(hugowul).", free: '"Azozon walks (quietly)."', line: 1 }, "x.md:1", tables);
-    assert.deepEqual([plain, aside?.gloss, aside?.sentence], [null, "z-Azozon | v-walk | th-ASIDE[h-quiet]", "Azozon walks (quietly)."]);
+    const plain = examplePair({ ageben: ab("zazozon vowurol."), free: ab('"Azozon walks (quietly)."', "Azozon"), line: 1 }, "x.md:1", tables);
+    const aside = examplePair({ ageben: ab("zazozon vowurol th(hugowul)."), free: ab('"Azozon walks (quietly)."', "Azozon"), line: 1 }, "x.md:1", tables);
+    assert.deepEqual([plain, aside?.gloss, aside?.sentence], [null, ab("z-Azozon | v-walk | th-ASIDE[h-quiet]", "Azozon"), ab("Azozon walks (quietly).", "Azozon")]);
   });
 
   it("reads table rows with italic English", () => {
-    const md = ["| Job | Example | English |", "|------|---------|---------|", "| x | `zazozon vowurol.` | *Azozon walks.* (alone) |"].join("\n");
-    assert.deepEqual(tableExamples(md), [{ ageben: "zazozon vowurol.", free: "*Azozon walks.* (alone)", line: 3, delimiter: "*" }]);
+    const md = ["| Job | Example | English |", "|------|---------|---------|", ab("| x | `zazozon vowurol.` | *Azozon walks.* (alone) |", "Azozon")].join("\n");
+    assert.deepEqual(tableExamples(md), [{ ageben: ab("zazozon vowurol."), free: ab("*Azozon walks.* (alone)", "Azozon"), line: 3, delimiter: "*" }]);
     const row = examplePair(tableExamples(md)[0]!, "x.md:3", tables);
-    assert.deepEqual([row?.sentence, row?.note], ["Azozon walks.", "alone"]);
+    assert.deepEqual([row?.sentence, row?.note], [ab("Azozon walks.", "Azozon"), "alone"]);
   });
 
   it("reads Ageben → English checkpoint answers as the test set", () => {
     assert.deepEqual(checkpointAnswers(PRACTICE), [
-      { ageben: "zalazun dahelan vayebel.", free: "*Alazun sees Ahelan.*", line: 51, delimiter: "*" },
-      { ageben: "zahelan vehohel.", free: "*Ahelan sits.*", line: 59, delimiter: "*" },
-      { ageben: "zahelan vowurol.", free: "*Ahelan walks.*", line: 67, delimiter: "*" },
+      { ageben: ab("zalazun dahelan vayebel."), free: ab("*Alazun sees Ahelan.*", "Alazun", "Ahelan"), line: 51, delimiter: "*" },
+      { ageben: ab("zahelan vehohel."), free: ab("*Ahelan sits.*", "Ahelan"), line: 59, delimiter: "*" },
+      { ageben: ab("zahelan vowurol."), free: ab("*Ahelan walks.*", "Ahelan"), line: 67, delimiter: "*" },
     ]);
     const testSet = buildTestSet(grammarDir, tables);
     assert.ok(testSet.length > 250, `test set has ${testSet.length} answers`);
@@ -157,14 +158,14 @@ describe("selectExamples", () => {
   const pool = [
     pair("z-dog | v-walk", common),
     pair("z-cat | v-walk", common),
-    pair("z-Azozon | th-CLUES-Alazun | v-walk", [...common, "word.xFamily.holder"], "the clue is Alazun's"),
+    pair(ab("z-Azozon | th-CLUES-Alazun | v-walk", "Azozon", "Alazun"), [...common, "word.xFamily.holder"], ab("the clue is Alazun's", "Alazun")),
     pair("[z-A | z-B | z-rank/more | g-big]", ["join.rankMore", "sentence.unit.subjectCoord"]),
     pair("z-A | th-PATTERN | v-walk", [...common, "overlay.pattern.stance"]),
   ];
 
   it("prefers rare shared features and covers new ones first", () => {
     const picked = selectExamples({ constructions: [...common, "word.xFamily.holder", "join.rankMore"], labels: ["CLUES"] }, pool, { count: 2 });
-    assert.deepEqual(picked.map((p) => p.gloss).sort(), ["[z-A | z-B | z-rank/more | g-big]", "z-Azozon | th-CLUES-Alazun | v-walk"]);
+    assert.deepEqual(picked.map((p) => p.gloss).sort(), ["[z-A | z-B | z-rank/more | g-big]", ab("z-Azozon | th-CLUES-Alazun | v-walk", "Azozon", "Alazun")]);
   });
 
   it("never picks the input's own gloss", () => {
@@ -174,7 +175,7 @@ describe("selectExamples", () => {
 
   it("shows an example with a note when one shares something rare, and one without", () => {
     const picked = selectExamples({ constructions: [...common, "word.xFamily.holder"], labels: [] }, pool, { count: 2 });
-    assert.deepEqual(picked.map((p) => p.gloss), ["z-Azozon | th-CLUES-Alazun | v-walk", "z-dog | v-walk"]);
+    assert.deepEqual(picked.map((p) => p.gloss), [ab("z-Azozon | th-CLUES-Alazun | v-walk", "Azozon", "Alazun"), "z-dog | v-walk"]);
   });
 
   it("does not force in a note example that shares nothing rare", () => {
@@ -200,30 +201,30 @@ describe("buildPrompt", () => {
   };
 
   it("has the core, the legend for this input, examples, task, and the gloss last", () => {
-    const prompt = buildPrompt(["z-Azozon | th-CLUES-Alazun | v-walk"], ["word.xFamily.holder"], context);
+    const prompt = buildPrompt([ab("z-Azozon | th-CLUES-Alazun | v-walk", "Azozon", "Alazun")], ["word.xFamily.holder"], context);
     assert.match(prompt, /## How to read the gloss/);
     assert.match(prompt, /- `CLUES`: Evidential/);
     assert.match(prompt, /- HOLDER NOTE/);
     assert.match(prompt, /ENGLISH: "z-A \| th-CLUES-B \| v-walk" \(the clue is B's\)/);
     assert.match(prompt, /add one short plain-English note/);
-    assert.ok(prompt.trimEnd().endsWith("## Gloss\n\nz-Azozon | th-CLUES-Alazun | v-walk"));
+    assert.ok(prompt.trimEnd().endsWith(ab("## Gloss\n\nz-Azozon | th-CLUES-Alazun | v-walk", "Azozon", "Alazun")));
   });
 
   it("numbers several inputs as one passage", () => {
-    const prompt = buildPrompt(["z-Azozon | v-walk", "z-←Azozon | v-sleep"], [], context);
-    assert.match(prompt, /## Gloss lines\n\n1 z-Azozon \| v-walk\n2 z-←Azozon \| v-sleep\n$/);
+    const prompt = buildPrompt([ab("z-Azozon | v-walk", "Azozon"), ab("z-←Azozon | v-sleep", "Azozon")], [], context);
+    assert.match(prompt, ab(/## Gloss lines\n\n1 z-Azozon \| v-walk\n2 z-←Azozon \| v-sleep\n$/, "Azozon"));
     assert.match(prompt, /`1 ENGLISH:/);
   });
 
   it("asks for no note and shows none with loose", () => {
-    const prompt = buildPrompt(["z-Azozon | th-CLUES-Alazun | v-walk"], ["word.xFamily.holder"], context, { loose: true });
+    const prompt = buildPrompt([ab("z-Azozon | th-CLUES-Alazun | v-walk", "Azozon", "Alazun")], ["word.xFamily.holder"], context, { loose: true });
     assert.doesNotMatch(prompt, /the clue is B's/);
     assert.match(prompt, /Give the sentence only, with no note/);
   });
 
   it("explains a variant tail only when a gloss uses it", () => {
-    assert.doesNotMatch(buildPrompt(["z-Azozon | v-walk"], [], context, { examples: 0 }), /`\.strong`/);
-    assert.match(buildPrompt(["z-Azozon | th-CLUES.strong | v-walk"], [], context, { examples: 0 }), /`\.strong` after a word: strong evidence/);
+    assert.doesNotMatch(buildPrompt([ab("z-Azozon | v-walk", "Azozon")], [], context, { examples: 0 }), /`\.strong`/);
+    assert.match(buildPrompt([ab("z-Azozon | th-CLUES.strong | v-walk", "Azozon")], [], context, { examples: 0 }), /`\.strong` after a word: strong evidence/);
   });
 });
 
@@ -231,8 +232,8 @@ describe("promptForPassage", () => {
   const context: PromptContext = { index: [], labelGlosses: new Map(), readers: new Map() };
 
   it("numbers one gloss line per input and adds the final stop", () => {
-    const glosses = passageGlosses(["zazozon vowurol.", "zazozon vowurol"], tables);
-    const prompt = promptForPassage(["zazozon vowurol.", "zazozon vowurol"], tables, context);
+    const glosses = passageGlosses([ab("zazozon vowurol."), ab("zazozon vowurol")], tables);
+    const prompt = promptForPassage([ab("zazozon vowurol."), ab("zazozon vowurol")], tables, context);
     assert.ok(prompt.trimEnd().endsWith(`## Gloss lines\n\n1 ${glosses[0]}\n2 ${glosses[1]}`));
   });
 });

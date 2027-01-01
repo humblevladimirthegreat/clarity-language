@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { addVerdicts } from "./add-verdicts.js";
+import { ab } from "../ageben-marks.js";
 
-const source = `export const grammar = {
+const source = ab(`export const grammar = {
   constructions: [
     {
       id: "one",
@@ -15,7 +16,7 @@ const source = `export const grammar = {
     { id: "two", cite: [{ anchor: "a.md#y", quote: "Second." }], accept: ["zazozon."] },
   ],
 };
-`;
+`, "zazozon vowurol", "zazozon");
 
 describe("addVerdicts", () => {
   it("appends a cite on a line of its own or inline, as the array is written, leaves a held one, and reports a missing row", () => {
@@ -33,13 +34,13 @@ describe("addVerdicts", () => {
   });
 
   it("wraps a cite written as one object in an array, and gives a row with no cite one", () => {
-    const rows = `const rows = [{ id: "one", cite: { anchor: "a.md#x", quote: "First." } }, { id: "two", accept: ["zazozon."] }];\n`;
+    const rows = ab(`const rows = [{ id: "one", cite: { anchor: "a.md#x", quote: "First." } }, { id: "two", accept: ["zazozon."] }];\n`, "zazozon");
     const cites = new Map([
       ["one", [{ anchor: "a.md#x", quote: "First." }, { anchor: "a.md#x", quote: "Next." }]],
       ["two", [{ anchor: "a.md#y", quote: "New." }]],
     ]);
     const result = addVerdicts("fixture.ts", rows, cites);
-    const want = `const rows = [{ id: "one", cite: [{ anchor: "a.md#x", quote: "First." }, { anchor: "a.md#x", quote: "Next." }] }, { id: "two", cite: [{ anchor: "a.md#y", quote: "New." }], accept: ["zazozon."] }];\n`;
+    const want = ab(`const rows = [{ id: "one", cite: [{ anchor: "a.md#x", quote: "First." }, { anchor: "a.md#x", quote: "Next." }] }, { id: "two", cite: [{ anchor: "a.md#y", quote: "New." }], accept: ["zazozon."] }];\n`, "zazozon");
     assert.equal(result.source, want);
     assert.equal(result.cites, 2);
   });

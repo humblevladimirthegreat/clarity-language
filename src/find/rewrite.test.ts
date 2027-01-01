@@ -20,6 +20,7 @@ import {
   spliceWord,
   type FieldMaps,
 } from "./rewrite.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 /** Two hooks, by job: the tests swap one for the other. */
@@ -70,33 +71,33 @@ describe("spliceWord", () => {
   it("splices each slot the map names on the original word, and leaves a word whose slot it does not name", () => {
     const swap = maps("series=e:o,o:e");
     const pointer = maps("scope=a:u", "pointer=a:e,e:o,o:a");
-    const sake = `g${CLOSED.ballot}thal`;
+    const sake = ab(`g${CLOSED.ballot}thal`);
     const markers = maps("marker=re:ro,ro:re");
     const rows: [string, string | FieldMaps, "changed" | "same", string][] = [
-      ["zol", swap, "changed", "zel"],
-      ["zel", swap, "changed", "zol"],
-      ["yael", `series=${AND_OR}:${IN_ORDER}`, "changed", "yaol"],
-      ["yel", "series=e:o", "changed", "yol"],
+      [ab("zol"), swap, "changed", ab("zel")],
+      [ab("zel"), swap, "changed", ab("zol")],
+      [ab("yael"), `series=${AND_OR}:${IN_ORDER}`, "changed", ab("yaol")],
+      [ab("yel"), "series=e:o", "changed", ab("yol")],
       [FOR, `form=${FOR}:${AT}`, "changed", AT],
-      ["al", "series=a:o", "same", "al"],
-      ["zol", `form=${FOR}:${AT}`, "same", "zol"],
-      ["hwuvem", "answer=e:o", "changed", "hwuvom"],
-      ["hwuvam", maps("scope=u:a", "answer=a:e"), "changed", "hwavem"],
-      ["zwozeduyol", "scope=o:e", "changed", "zwezeduyol"],
-      ["dwahar", pointer, "changed", "dwuher"],
-      ["vuzunoxel", "stance=e:o", "changed", "vuzunoxol"],
-      ["gazuhothel", "scope=e:o", "changed", "gazuhothol"],
-      ["gazuhothel", "stance=e:o", "same", "gazuhothel"],
-      ["grodol", markers, "changed", "gredol"],
+      [ab("al"), "series=a:o", "same", ab("al")],
+      [ab("zol"), `form=${FOR}:${AT}`, "same", ab("zol")],
+      [ab("hwuvem"), "answer=e:o", "changed", ab("hwuvom")],
+      [ab("hwuvam"), maps("scope=u:a", "answer=a:e"), "changed", ab("hwavem")],
+      [ab("zwozeduyol"), "scope=o:e", "changed", ab("zwezeduyol")],
+      [ab("dwahar"), pointer, "changed", ab("dwuher")],
+      [ab("vuzunoxel"), "stance=e:o", "changed", ab("vuzunoxol")],
+      [ab("gazuhothel"), "scope=e:o", "changed", ab("gazuhothol")],
+      [ab("gazuhothel"), "stance=e:o", "same", ab("gazuhothel")],
+      [ab("grodol"), markers, "changed", ab("gredol")],
       ["g#2", markers, "same", "g#2"],
-      ["zragexezuyol", "marker=ra:ru", "changed", "zrugexezuyol"],
-      ["guoxuvuvul", "form=uol:ual", "changed", "guaxuvuvul"],
-      ["zexual", `form=${AT}:${FOR}`, "changed", "zoxual"],
-      ["zexual", "series=ua:ue", "changed", "zexuel"],
-      ["zemxuam", "form=em:om", "changed", "zomxuam"],
-      ["doxar", `form=${FOR}:${AT}`, "changed", "dexar"],
-      ["wuwathuraer", `locus=${AND_OR}:${IN_ORDER}`, "changed", "wuwathuraor"],
-      ["wuwathuraer", "stance=u:a", "changed", "wuwatharaer"],
+      [ab("zragexezuyol"), "marker=ra:ru", "changed", ab("zrugexezuyol")],
+      [ab("guoxuvuvul"), ab("form=uol:ual", "uol", "ual"), "changed", ab("guaxuvuvul")],
+      [ab("zexual"), `form=${AT}:${FOR}`, "changed", ab("zoxual")],
+      [ab("zexual"), "series=ua:ue", "changed", ab("zexuel")],
+      [ab("zemxuam"), ab("form=em:om", "em", "om"), "changed", ab("zomxuam")],
+      [ab("doxar"), `form=${FOR}:${AT}`, "changed", ab("dexar")],
+      [ab("wuwathuraer"), `locus=${AND_OR}:${IN_ORDER}`, "changed", ab("wuwathuraor")],
+      [ab("wuwathuraer"), "stance=u:a", "changed", ab("wuwatharaer")],
       [sake, "stance=e:o", "same", sake],
     ];
     for (const [raw, spec, kind, out] of rows) assert.deepEqual(splice(raw, spec), { kind, raw: out }, raw);
@@ -112,19 +113,19 @@ describe("rewrite spans", () => {
   it("swaps join series in the fixture and does not rewrite a hook", () => {
     const page = readFileSync(fixturePath, "utf8");
     const { examples } = collectPageSpans(page, tables);
-    const mixed = examples.find((e) => e.text.includes("el") && e.text.includes("zol"));
+    const mixed = examples.find((e) => e.text.includes(ab("el")) && e.text.includes(ab("zol")));
     assert.ok(mixed);
     const hits = mixed.words.flatMap((w, i) => (matchesTerm(w, joinTerm) ? [i] : []));
     const rewritten = rewriteExample(mixed, hits, joinMap);
     assert.deepEqual(
       rewritten.replacements.map((r) => [r.from, r.to]),
       [
-        ["zol", "zel"],
-        ["bel", "bol"],
+        [ab("zol"), ab("zel")],
+        [ab("bel"), ab("bol")],
       ],
     );
-    assert.equal(rewritten.nextSource.includes(" ol "), true);
-    assert.match(rewritten.nextSource, /zazozon zel vowurol ol bluwen bol\./);
+    assert.equal(rewritten.nextSource.includes(ab(" ol ")), true);
+    assert.match(rewritten.nextSource, ab(/zazozon zel vowurol ol bluwen bol\./));
   });
 
   it("lists speech ordinals and not writing shorthand", () => {
@@ -138,7 +139,7 @@ describe("rewrite spans", () => {
       if (!hits.length) continue;
       listed.push(...rewriteExample(example, hits, markerMap).replacements.map((r) => [r.from, r.to]));
     }
-    assert.deepEqual(listed, [["grodol", "gredol"]]);
+    assert.deepEqual(listed, [[ab("grodol"), ab("gredol")]]);
   });
 
   it("writes the fixture, updates the morph line, and refuses an unparsable span", () => {
@@ -153,10 +154,10 @@ describe("rewrite spans", () => {
     });
     const out = rewriteMarkdownSpans(page, patches, tables);
     assert.equal(out.parseErrors.length, 0);
-    assert.match(out.text, /zazozon zel vowurol ol bluwen bol\./);
-    assert.match(out.text, /zazozon zel vowurol\./);
+    assert.match(out.text, ab(/zazozon zel vowurol ol bluwen bol\./));
+    assert.match(out.text, ab(/zazozon zel vowurol\./));
     assert.equal(
-      out.text.includes(morphGlossLine("zazozon zel vowurol.", tables)),
+      out.text.includes(morphGlossLine(ab("zazozon zel vowurol."), tables)),
       true,
     );
 
@@ -177,7 +178,7 @@ describe("rewrite spans", () => {
       tables,
     );
     assert.ok(mixed.parseErrors.length > 0);
-    assert.match(mixed.text, /zazozon zol vowurol/);
+    assert.match(mixed.text, ab(/zazozon zol vowurol/));
   });
 
   it("rewrites a teaching-stub hook and keeps the ellipsis", () => {
@@ -244,8 +245,8 @@ describe("deliberately wrong examples", () => {
     assert.deepEqual(
       examples.map((e) => [e.source, e.fixed]),
       [
-        ["zazozon zol vowurol.", undefined],
-        ["zazozon zol vowurol ol bluwen bel.", "struck out"],
+        [ab("zazozon zol vowurol."), undefined],
+        [ab("zazozon zol vowurol ol bluwen bel."), "struck out"],
       ],
     );
   });
@@ -258,7 +259,7 @@ describe("deliberately wrong examples", () => {
     assert.deepEqual(struck.rewritten.replacements, []);
     assert.deepEqual(
       struck.rewritten.reviews,
-      ["zol", "bel"].map((raw) => ({ raw, message: "deliberately wrong: struck out" })),
+      [ab("zol"), ab("bel")].map((raw) => ({ raw, message: "deliberately wrong: struck out" })),
     );
   });
 
@@ -268,13 +269,13 @@ describe("deliberately wrong examples", () => {
     // The struck-out patch is forced past rewriteExample, so the writer's own skip is what holds it.
     const patches = rewrites.map(({ example, rewritten }) => ({
       example,
-      nextSource: example.fixed ? "zazozon zel vowurol ol bluwen bol." : rewritten.nextSource,
+      nextSource: example.fixed ? ab("zazozon zel vowurol ol bluwen bol.") : rewritten.nextSource,
     }));
     const out = rewriteMarkdownSpans(page, patches, tables);
     assert.deepEqual(out.parseErrors, []);
-    assert.match(out.text, /^`zazozon zel vowurol\.`$/m);
-    assert.match(out.text, /~~`zazozon zol vowurol ol bluwen bel\.`~~/);
-    assert.match(out.text, /<!-- lint: fragment --> `zazozon zol buwen`/);
-    assert.equal(out.text.includes("zel vowurol ol"), false);
+    assert.match(out.text, ab(/^`zazozon zel vowurol\.`$/m));
+    assert.match(out.text, ab(/~~`zazozon zol vowurol ol bluwen bel\.`~~/));
+    assert.match(out.text, ab(/<!-- lint: fragment --> `zazozon zol buwen`/));
+    assert.equal(out.text.includes(ab("zel vowurol ol")), false);
   });
 });

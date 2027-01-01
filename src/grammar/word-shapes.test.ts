@@ -20,6 +20,7 @@ import { GRAMMAR_DIR, REPO_ROOT } from "../repo-paths.js";
 import { expandFiles } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
 import type { GrammarFile, WordShape } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 type ShapeRow = { id: string; wordShape?: WordShape; wordShapeMiss?: true };
 
@@ -85,18 +86,18 @@ describe("word shapes against the grammar pages", () => {
   });
 
   it("names the word, its page and the row when a shape matches a word that parses", () => {
-    const fixture = pageWords([{ page: "docs/grammar/fixture.md", markdown: "Say `zalazun vowurol.` or `zalazun`." }]);
+    const fixture = pageWords([{ page: "docs/grammar/fixture.md", markdown: ab("Say `zalazun vowurol.` or `zalazun`.") }]);
     // A shape of z, a root and the ending n matches `zalazun`, a word that parses.
     const row = { id: "fixture.shape", wordShape: { parts: [
       { name: "PoS", set: "form.roleLetter", jobs: ["subject"] },
       { name: "ROOT", root: true },
       { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named"] },
     ] } satisfies WordShape };
-    assert.deepEqual(shapeHits(fixture, [row, { id: "fixture.none" }]), ["`zalazun` (docs/grammar/fixture.md) parses, and the wordShape of fixture.shape matches it"]);
+    assert.deepEqual(shapeHits(fixture, [row, { id: "fixture.none" }]), [ab("`zalazun` (docs/grammar/fixture.md) parses, and the wordShape of fixture.shape matches it")]);
   });
 
   it("lays a wordShapeMiss row's shape only over a word that misses the lexicon", () => {
-    const fixture = pageWords([{ page: "docs/grammar/fixture.md", markdown: "Say `zalazun vanalul.`." }]);
+    const fixture = pageWords([{ page: "docs/grammar/fixture.md", markdown: ab("Say `zalazun vanalul.`.") }]);
     // The shape matches both words; `zalazun` is a lexicon word, `vanalul` misses the lexicon.
     const wordShape = { parts: [
       { name: "PoS", set: "form.roleLetter", jobs: ["subject", "verb"] },
@@ -104,11 +105,11 @@ describe("word shapes against the grammar pages", () => {
       { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["named", "concrete"] },
     ] } satisfies WordShape;
     assert.deepEqual(shapeHits(fixture, [{ id: "fixture.plain", wordShape }]), [
-      "`zalazun` (docs/grammar/fixture.md) parses, and the wordShape of fixture.plain matches it",
-      "`vanalul` (docs/grammar/fixture.md) parses, and the wordShape of fixture.plain matches it",
+      ab("`zalazun` (docs/grammar/fixture.md) parses, and the wordShape of fixture.plain matches it"),
+      ab("`vanalul` (docs/grammar/fixture.md) parses, and the wordShape of fixture.plain matches it"),
     ]);
     assert.deepEqual(shapeHits(fixture, [{ id: "fixture.miss", wordShape, wordShapeMiss: true }]), [
-      "`vanalul` (docs/grammar/fixture.md) parses and misses the lexicon, and the wordShape of fixture.miss matches it",
+      ab("`vanalul` (docs/grammar/fixture.md) parses and misses the lexicon, and the wordShape of fixture.miss matches it"),
     ]);
   });
 });

@@ -5,6 +5,7 @@ import { expandFiles } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
 import { decisionLink, entryLine, headingOf, keyOf, PLACEMENT, RESERVED_END, reservedBlocks, reservedEntries, stripBlocks, takenBy, writeBlocks } from "./render-reserved.js";
 import type { GrammarFile } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const file: GrammarFile = {
   file: "src/grammar/fixture-family.ts",
@@ -17,9 +18,9 @@ const file: GrammarFile = {
       noWord: true,
       exceptions: [{ id: "fixture.rule.x", status: "open", slot: { roles: ["subject"], endings: ["concrete"] }, note: "No job yet" }],
       accept: [],
-      reject: ["zolamalrawal vayebel."],
+      reject: [ab("zolamalrawal vayebel.")],
     },
-    { id: "fixture.allowed", feature: "g", accept: [], reject: [{ text: "zragelxezuyel vayebel.", rejection: "joinPlural" }] },
+    { id: "fixture.allowed", feature: "g", accept: [], reject: [{ text: ab("zragelxezuyel vayebel."), rejection: "joinPlural" }] },
   ],
   constructions: [
     {
@@ -29,10 +30,10 @@ const file: GrammarFile = {
       note: "No guess.",
       rejection: "hookDiscourseStack",
       accept: [],
-      reject: ["aor zazozon vowurol.", { text: "ur blazozon zalazun vezuvel.", rejection: "hookResumeNoun" }],
+      reject: [ab("aor zazozon vowurol."), { text: ab("ur blazozon zalazun vezuvel."), rejection: "hookResumeNoun" }],
     },
     { id: "reserved.shape", shape: "word", status: "open", note: "A shape.", noSpelling: true, accept: [], reject: [] },
-    { id: "reserved.seam", shape: "word", status: "closed", decision: "design-decisions.md#pointers-in-a-seam", noWord: true, accept: [], reject: ["zalazun howuhethwuzer vudurul."] },
+    { id: "reserved.seam", shape: "word", status: "closed", decision: "design-decisions.md#pointers-in-a-seam", noWord: true, accept: [], reject: [ab("zalazun howuhethwuzer vudurul.")] },
   ],
 };
 
@@ -60,11 +61,11 @@ describe("render-reserved", () => {
 
   it("writes one bullet per row: status, decision link or note, spellings and the parser's outcome", () => {
     assert.deepEqual(reservedEntries([file]).map(entryLine), [
-      "- **closed ([D-58](design-decisions.md)):** Spellings: `zolamalrawal vayebel.`; parser: no word. Row `fixture.rule`.",
-      "- **open:** No job yet. Slot `z -l`. Parser: no word. Row `fixture.rule.x`.",
-      "- **open:** No guess. Spellings: `aor zazozon vowurol.`, `ur blazozon zalazun vezuvel.`; parser: `hookDiscourseStack`, `hookResumeNoun`. Row `reserved.fixture`.",
+      ab("- **closed ([D-58](design-decisions.md)):** Spellings: `zolamalrawal vayebel.`; parser: no word. Row `fixture.rule`."),
+      ab("- **open:** No job yet. Slot `z -l`. Parser: no word. Row `fixture.rule.x`.", "z -l"),
+      ab("- **open:** No guess. Spellings: `aor zazozon vowurol.`, `ur blazozon zalazun vezuvel.`; parser: `hookDiscourseStack`, `hookResumeNoun`. Row `reserved.fixture`."),
       "- **open:** A shape. No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness. Row `reserved.shape`.",
-      "- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Spellings: `zalazun howuhethwuzer vudurul.`; parser: no word. Row `reserved.seam`.",
+      ab("- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Spellings: `zalazun howuhethwuzer vudurul.`; parser: no word. Row `reserved.seam`."),
     ]);
     assert.equal(decisionLink("#hooked-joins"), "[hooked joins](design-decisions.md#hooked-joins)");
   });
@@ -103,10 +104,10 @@ describe("render-reserved", () => {
 
   it("names the rows whose witnesses spell a form", () => {
     assert.deepEqual(
-      takenBy([file], "zragelxezuyel").map((t) => `${t.id} ${t.status} ${t.parser}`),
+      takenBy([file], ab("zragelxezuyel")).map((t) => `${t.id} ${t.status} ${t.parser}`),
       ["fixture.allowed (no status) joinPlural"],
     );
-    assert.deepEqual(takenBy([file], "ur blazozon zalazun vezuvel.").map((t) => t.parser), ["hookResumeNoun"]);
+    assert.deepEqual(takenBy([file], ab("ur blazozon zalazun vezuvel.")).map((t) => t.parser), ["hookResumeNoun"]);
     assert.deepEqual(takenBy([file], "zzz"), []);
   });
 
@@ -123,14 +124,14 @@ describe("render-reserved", () => {
           site: "ranges.md#spans",
           rejection: "hookDiscourseStack",
           accept: [],
-          reject: ["aor zazozon vowurol."],
+          reject: [ab("aor zazozon vowurol.")],
         },
-        { id: "reserved.ruled", shape: "word", status: "closed", decision: "D-58", advice: "Write the root last.", noWord: true, accept: [], reject: ["zolamalrawal vayebel."] },
+        { id: "reserved.ruled", shape: "word", status: "closed", decision: "D-58", advice: "Write the root last.", noWord: true, accept: [], reject: [ab("zolamalrawal vayebel.")] },
       ],
     };
     assert.deepEqual(reservedEntries([folder]).map(entryLine), [
-      "- **open:** No guess. Write the plain hook. Spellings: `aor zazozon vowurol.`; parser: `hookDiscourseStack`. Row `reserved.advised`.",
-      "- **closed ([D-58](design-decisions.md)):** Write the root last. Spellings: `zolamalrawal vayebel.`; parser: no word. Row `reserved.ruled`.",
+      ab("- **open:** No guess. Write the plain hook. Spellings: `aor zazozon vowurol.`; parser: `hookDiscourseStack`. Row `reserved.advised`."),
+      ab("- **closed ([D-58](design-decisions.md)):** Write the root last. Spellings: `zolamalrawal vayebel.`; parser: no word. Row `reserved.ruled`."),
     ]);
     assert.deepEqual(reservedBlocks([folder], { "hooks|ranges.md#spans": "Ranges", "hooks|*": "Hooks" }).blocks.map((b) => `${b.heading}: ${b.family}`), ["Ranges: hooks", "Hooks: hooks"]);
   });

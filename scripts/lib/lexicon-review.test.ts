@@ -33,6 +33,7 @@ import type { ReviewRecord, Subject } from "./lexicon-review-types.js";
 import { onEnding } from "../../src/forms/word-endings.js";
 import { ENDING } from "../../src/grammar/jobs.generated.js";
 import { asSpelling } from "../../src/forms/spelling.js";
+import { ab } from "../../src/ageben-marks.js";
 
 function published(emoji: string, root: string, concrete: string, abstract = "", aliases: string[] = []): PublishedRow {
   return {
@@ -59,7 +60,7 @@ const data: LexiconData = {
     published("D", "abo", "rage", "anger"),
     published("E", "abu", "toolbox", "readiness"),
   ],
-  overlays: [overlay("abum", "readiness"), overlay("abxm", "autonomy")],
+  overlays: [overlay(ab("abum"), "readiness"), overlay("abxm", "autonomy")],
   compounds: [],
   closedWords: [],
 };
@@ -236,7 +237,7 @@ test("overlay pair is found when a non-host row matches the gloss", () => {
   const pairs = exactPairs(extra);
   assert.deepEqual(
     [...pairs.values()].filter((p) => p.data["pairKind"] === "overlay").map((p) => p.key),
-    ["F|overlay:abum"],
+    [ab("F|overlay:abum", "abum")],
   );
 });
 
@@ -248,7 +249,7 @@ test("cosine and topPairs", () => {
   assert.deepEqual(topPairs(vectors, 1, 0.9).map((n) => [n.i, n.j]), [[2, 3]]);
 });
 
-test("embeddingPairs uses the injected embedder", async () => {
+test(ab("embeddingPairs uses the injected embedder", "embedder"), async () => {
   const vectors: Record<string, number[]> = {
     "clustering: goodwill": [1, 0],
     "clustering: displeasure": [0, 1],
@@ -417,8 +418,8 @@ test("a compound member with no published row takes its closed-words English, ma
   const compound = (left: string, right: string) => ({ stem: `${onEnding(left, ENDING.concrete)}${right}`, left, join: "concrete" as const, right, concrete: "c", abstract: "", mnemonic: "m" });
   const withCompounds: LexiconData = {
     ...data,
-    compounds: [compound("aba", "al"), compound("abe", "ye")],
-    closedWords: [{ form: "al", english: "*additionally*", kind: "discourse-hook", anchor: "hooks.md#discourse-hooks", cue: "add" }],
+    compounds: [compound("aba", ab("al")), compound("abe", "ye")],
+    closedWords: [{ form: ab("al"), english: "*additionally*", kind: "discourse-hook", anchor: "hooks.md#discourse-hooks", cue: "add" }],
   };
   const [first, second] = compoundSubjects(withCompounds).map((s) => [s.data["left"], s.data["right"]]);
   assert.deepEqual(first, ["smile", "additionally"]);

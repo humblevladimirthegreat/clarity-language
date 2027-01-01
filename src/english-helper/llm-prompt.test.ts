@@ -9,6 +9,7 @@ import { analyzeEnglish } from "./analyze.js";
 import { buildHelperPrompt, promptForEnglish, recipeRows, referenceText, replyGlosses, selectHelperExamples, taskText, WRITING_RULES } from "./llm-prompt.js";
 import { loadHelperData, loadReference } from "./load.js";
 import { spellGloss } from "./spell.js";
+import { ab } from "../ageben-marks.js";
 
 // test-shard-group: english-helper-data
 
@@ -31,10 +32,10 @@ describe("the writing rules", () => {
 
 describe("the task text", () => {
   it("lists each word's labels, a name as the name it is, and a word with none", () => {
-    const text = task("Ahelan sees the dog.");
-    assert.match(text, /- \*Ahelan\*: `z-Ahelan`/);
+    const text = task(ab("Ahelan sees the dog.", "Ahelan"));
+    assert.match(text, ab(/- \*Ahelan\*: `z-Ahelan`/, "Ahelan"));
     assert.match(text, /- \*dog\*: `z-dog`/);
-    assert.match(task("Alazun walks to a xylophone."), /- \*xylophone\*: no word of its own/);
+    assert.match(task(ab("Alazun walks to a xylophone.", "Alazun")), /- \*xylophone\*: no word of its own/);
   });
 
   it("shows the recipe row for an English phrase first", () => {
@@ -48,8 +49,8 @@ describe("the task text", () => {
   });
 
   it("numbers several inputs, and asks for a numbered line each", () => {
-    const text = promptForEnglish(["Azozon walks.", "Alazun sleeps."], sources);
-    assert.match(text, /## 1\. Azozon walks\.[^]*## 2\. Alazun sleeps\.[^]*`1 GLOSS: …`/);
+    const text = promptForEnglish([ab("Azozon walks.", "Azozon"), ab("Alazun sleeps.", "Alazun")], sources);
+    assert.match(text, ab(/## 1\. Azozon walks\.[^]*## 2\. Alazun sleeps\.[^]*`1 GLOSS: …`/, "Azozon", "Alazun"));
   });
 
   it("lists only the words found, on request", () => {

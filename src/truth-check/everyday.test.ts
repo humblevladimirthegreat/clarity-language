@@ -7,6 +7,7 @@ import { casesOf } from "./compare.js";
 import { everydayCases, everydayPairs, everydayQuestions, SAMPLED } from "./everyday.js";
 import { pairsOf, rowsInTextOrder } from "./pairs.js";
 import { truthRules } from "./rules.js";
+import { ab } from "../ageben-marks.js";
 
 const RULES = truthRules(GRAMMAR_SOURCES);
 const rule = (says: string) => RULES.find((one) => one.rule.says === says)!;
@@ -17,22 +18,22 @@ const none = () => 1;
 const answers = (said: string, ...says: string[]) => everydayQuestions(pairs(...says).sentences.find((pair) => pair.said === said)!, none).map(({ right }) => right.join());
 
 test("of a rule's questions after another, one with an answer of its own is asked, and a sample of the rest", () => {
-  const cases = [rule("{A} {P}."), rule("{A} {B} zal {P}.")].flatMap((statement) => casesOf(statement, [rule("{A} {P}.")]));
+  const cases = [rule("{A} {P}."), rule(ab("{A} {B} zal {P}."))].flatMap((statement) => casesOf(statement, [rule("{A} {P}.")]));
   const asked = everydayCases(cases, none);
-  assert.deepEqual(asked.map(({ statement, right }) => [statement.rule.says, right.verdict === "unknown"]), [["{A} {P}.", false], ["{A} {B} zal {P}.", false]]);
+  assert.deepEqual(asked.map(({ statement, right }) => [statement.rule.says, right.verdict === "unknown"]), [["{A} {P}.", false], [ab("{A} {B} zal {P}."), false]]);
   const sampled = everydayCases(cases, () => SAMPLED).filter(({ right }) => right.verdict === "unknown");
   assert.deepEqual(sampled, cases.filter(({ first, right }) => first && right.verdict === "unknown"));
 });
 
 test("one rule inside another is asked one yes and one no, and a sentence that contradicts itself one question", () => {
   // All three walk, and nobody else.
-  assert.deepEqual(answers("zazozon zalazun zam zahelan zal vowurol.", "{A} {B} zal {P}.", "{A} {B} zam {P}."), ["yes", "no"]);
-  assert.deepEqual(answers("zazozon vowurol. zazozon vowurol vul.", "{A} {P}.", "{A} {P} vul."), ["clash"]);
+  assert.deepEqual(answers(ab("zazozon zalazun zam zahelan zal vowurol."), ab("{A} {B} zal {P}."), ab("{A} {B} zam {P}.")), ["yes", "no"]);
+  assert.deepEqual(answers(ab("zazozon vowurol. zazozon vowurol vul."), "{A} {P}.", ab("{A} {P} vul.")), ["clash"]);
 });
 
 test("two sentences are asked only what neither says alone", () => {
   // Nobody of the kind walks, and one person is all of the kind.
-  assert.deepEqual(answers("zul gebayol vowurol. zazozon godozexebayol.", "zul {K} {P}.", "{A} godozex{K:}."), ["no"]);
-  const plain = pairs("{A} {P}.", "{A} {P} hual.");
+  assert.deepEqual(answers(ab("zul gebayol vowurol. zazozon godozexebayol."), ab("zul {K} {P}."), "{A} godozex{K:}."), ["no"]);
+  const plain = pairs("{A} {P}.", ab("{A} {P} hual."));
   assert.ok(everydayPairs(plain, none).sentences.every(({ builds }) => builds.some(({ how }) => how === "inside")));
 });

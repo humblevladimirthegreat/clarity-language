@@ -14,6 +14,7 @@ import { onEnding } from "./forms/word-endings.js";
 import { ENDING } from "./grammar/jobs.generated.js";
 import { glossCollisions } from "./parse/gloss-inverse.js";
 import { loadDefaultTables } from "./parse/default-tables.js";
+import { ab } from "./ageben-marks.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publishedPath = join(rootDir, "data", "lexicon-published.csv");
@@ -99,12 +100,12 @@ describe("glossCollisions", () => {
     published.set("enuro", { ...published.get("enuro")!, concrete: "infinity" });
     published.set("ohohu", { ...published.get("ohohu")!, abstract: "by" });
     assert.deepEqual(glossCollisions({ ...tables, published, compounds: new Map() }), [
-      { gloss: "by", forms: ["glohohum", onEnding(`zaomx${stem}`, ENDING.concrete)] },
+      { gloss: "by", forms: [ab("glohohum"), onEnding(ab(`zaomx${stem}`), ENDING.concrete)] },
       // The closed hinge `uvahum` is *by* too (join-relations.md).
-      { gloss: "g-by", forms: ["gohohum", "guvahum"] },
-      { gloss: "gl-by", forms: ["glohohum", "gluvahum"] },
-      { gloss: "h-by", forms: ["hohohum", "huvahum"] },
-      { gloss: "infinity", forms: ["glenurol", onEnding(`zrawax${stem}`, ENDING.concrete)] },
+      { gloss: "g-by", forms: [ab("gohohum"), ab("guvahum")] },
+      { gloss: "gl-by", forms: [ab("glohohum"), ab("gluvahum")] },
+      { gloss: "h-by", forms: [ab("hohohum"), ab("huvahum")] },
+      { gloss: "infinity", forms: [ab("glenurol"), onEnding(`zrawax${stem}`, ENDING.concrete)] },
     ]);
   });
 
@@ -114,7 +115,7 @@ describe("glossCollisions", () => {
     const published = new Map([stem!, "enuro"].map((root) => [root, tables.published.get(root)!]));
     published.set("enuro", { ...published.get("enuro")!, concrete: "command" });
     const found = glossCollisions({ ...tables, published, compounds: new Map() });
-    assert.deepEqual(found.find((clash) => clash.gloss === "y-command"), { gloss: "y-command", forms: ["yenurol", "yol"] });
+    assert.deepEqual(found.find((clash) => clash.gloss === "y-command"), { gloss: "y-command", forms: [ab("yenurol"), ab("yol")] });
     assert.deepEqual(found.map((clash) => clash.gloss), ["b", "d", "g", "h", "th", "v", "w", "y", "z"].map((front) => `${front}-command`));
   });
 });

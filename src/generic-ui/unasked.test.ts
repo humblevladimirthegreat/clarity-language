@@ -20,6 +20,7 @@ import type { Entity } from "./described.js";
 import { createUiHost, type CallMade, type UiHost } from "./host.js";
 import type { Value } from "./values.js";
 import type { Manifest } from "./manifest.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 let data: EngineData;
@@ -30,11 +31,11 @@ before(() => {
   manifest = worldManifest(buildApplicationData(), tables);
 });
 
-const CARRY = "yol dumewel dwol velobal.";
-const GIVE = "yol xan dwor vewal balazun.";
-const MAY_CARRY = "zezuyon dual velobal hwuval.";
-const MAY_HOLD = "zezuyon vohurol hwuval.";
-const NEVER = "zezuyon dual velobal hwuvul.";
+const CARRY = ab("yol dumewel dwol velobal.");
+const GIVE = ab("yol xan dwor vewal balazun.");
+const MAY_CARRY = ab("zezuyon dual velobal hwuval.");
+const MAY_HOLD = ab("zezuyon vohurol hwuval.");
+const NEVER = ab("zezuyon dual velobal hwuvul.");
 
 const game = () => worldApplication(createEngine(tables, data), manifest, tables);
 type Play = { session: Session<Entity> & { host: UiHost }; heard: string[] };
@@ -43,7 +44,7 @@ type Play = { session: Session<Entity> & { host: UiHost }; heard: string[] };
 function play(policy: readonly string[], { unasked = false, fake = {}, app = game() }: { unasked?: boolean; fake?: Record<string, CallResult>; app?: ReturnType<typeof game> } = {}): Play {
   const heard: string[] = [];
   const adapter = { ...app.adapter, call: (tool: string, ...rest: [Record<string, string | number>]) => (heard.push(`call ${tool}`), fake[tool] ?? app.adapter.call(tool, ...rest)) };
-  const host = createUiHost({ applications: [{ manifest: app.manifest, self: app.self!, adapters: { game: adapter } }], tables, name: "ezuyon", person: "azozon", policy: policy.map((text, at) => ({ speaker: "policy", at, text })) });
+  const host = createUiHost({ applications: [{ manifest: app.manifest, self: app.self!, adapters: { game: adapter } }], tables, name: ab("ezuyon"), person: ab("azozon"), policy: policy.map((text, at) => ({ speaker: "policy", at, text })) });
   const name = (data: unknown): string => (data as CallMade).tool;
   const session = {
     ...createSession(host, tables),
@@ -62,12 +63,12 @@ describe("a call that nobody asked for", () => {
     const asked = await run(CARRY, yes.session);
     assert.match(outcomes(asked)[0]!, /^not allowed yet/);
     assert.deepEqual(yes.heard, []);
-    const told = await run("yaol.", yes.session);
+    const told = await run(ab("yaol."), yes.session);
     assert.equal(madeIn(told).basis, "agreed");
     assert.deepEqual(yes.heard, ["before take", "call take", "done take"]);
     const no = play([], { unasked: true });
     await run(CARRY, no.session);
-    await run("yuol.", no.session);
+    await run(ab("yuol."), no.session);
     assert.deepEqual(no.heard, []);
   });
 
@@ -90,7 +91,7 @@ describe("a call that nobody asked for", () => {
 
   it("holds a question to the same rule: *may I?*, then the answer", async () => {
     const { session, heard } = play([], { unasked: true });
-    const question = readText("yel zalazun dumewel vohurol.", tables)[0]!;
+    const question = readText(ab("yel zalazun dumewel vohurol."), tables)[0]!;
     const put: Question<Entity>[] = [];
     const answering = (answer: Answer<Entity> | undefined) => askInTurn(question, { session, referred: new Map(), ask: async (q) => (put.push(q), answer) });
     assert.equal(await answering(undefined), undefined);
@@ -121,12 +122,12 @@ describe("what a call's results come to", () => {
   });
 
   it("is contradicted when the tool says *done* and nothing changed, whatever was said", async () => {
-    const said = "zalazun dumewel vohurol.";
+    const said = ab("zalazun dumewel vohurol.");
     for (const earlier of [[], [said]]) assert.ok((await given([MAY_HOLD], { give: { ok: true, text: "done" } }, earlier)).found.includes("contradicted"));
   });
 
   it("is not confirmed when its query may not run, and nothing is called or asked", async () => {
-    const { found, heard, why } = await given([], undefined, ["zalazun dumewel vohurol."]);
+    const { found, heard, why } = await given([], undefined, [ab("zalazun dumewel vohurol.")]);
     assert.deepEqual([[...new Set(found)], heard], [["not confirmed"], []]);
     assert.match(why[0]!, /^not allowed/);
   });
@@ -157,13 +158,13 @@ describe("what a call's results come to", () => {
     const { session } = play([]);
     const reading = readText(CARRY, tables)[0]!;
     const made = madeIn(await run(CARRY, session));
-    assert.throws(() => session.host.retake({ ...made, name: "sing" }, reading.claim), /the call eguyen sing \{.*\}: no application here has that function/);
-    assert.throws(() => session.host.retake({ ...made, args: { size: 3 } }, reading.claim), /the call eguyen \w+ \{"size":3\}: its binding has no parameter size/);
+    assert.throws(() => session.host.retake({ ...made, name: "sing" }, reading.claim), ab(/the call eguyen sing \{.*\}: no application here has that function/, "eguyen"));
+    assert.throws(() => session.host.retake({ ...made, args: { size: 3 } }, reading.claim), ab(/the call eguyen \w+ \{"size":3\}: its binding has no parameter size/, "eguyen"));
   });
 
   it("is not confirmed when no query looks it up", async () => {
     const { session } = play([MAY_HOLD]);
-    const results = await session.host.resultsOf(madeIn(await run("yol dohel vohel.", session)), session);
+    const results = await session.host.resultsOf(madeIn(await run(ab("yol dohel vohel."), session)), session);
     assert.deepEqual(results.map((r) => [r.found, r.why]), [["not confirmed", "no query looks it up"]]);
   });
 });
@@ -174,6 +175,6 @@ it("a step is beyond when it says what no application takes, but for a thing the
     const reading = readText(text, tables)[0]!;
     return session.host.stepBeyond({ reading, sentence: reading, ...(later ? { later } : {}) }, session);
   };
-  assert.deepEqual(beyond("yol dumewel velobal."), []);
-  assert.equal(beyond("yol dumewel velobal balazun.").length, 1);
+  assert.deepEqual(beyond(ab("yol dumewel velobal.")), []);
+  assert.equal(beyond(ab("yol dumewel velobal balazun.")).length, 1);
 });

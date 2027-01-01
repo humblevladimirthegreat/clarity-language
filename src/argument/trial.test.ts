@@ -8,174 +8,175 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readExchange, writeExchange } from "./exchange.js";
 import { listsOf, type ArgumentLists } from "./lists.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 /** The claim the `self` exchange denies. */
-const NOT_AWAKE = "zohor galayom gul";
+const NOT_AWAKE = ab("zohor galayom gul");
 const TRIAL: readonly { name: string; turns: readonly string[]; lines: readonly string[] }[] = [
   {
     name: "premise",
     turns: [
-      "A: zohol gugobum thahum blarl zohor thebam vagowum.",
-      "B: zohor thugem vagowum vul.",
+      ab("A: zohol gugobum thahum blarl zohor thebam vagowum."),
+      ab("B: zohor thugem vagowum vul."),
     ],
     lines: [
-      "one of you denies: zohor thebam vagowum / zohor thugem vagowum vul",
+      ab("one of you denies: zohor thebam vagowum / zohor thugem vagowum vul", "zohor thebam vagowum", "zohor thugem vagowum vul"),
     ],
   },
   {
     name: "link",
     turns: [
-      "A: zazozon guzemel thahum blarl zodozel vodozel.",
-      "B: zazozor guzemel. zodozer vodozel. zazozor guzemel thahum thul blarl zodozer vodozel.",
+      ab("A: zazozon guzemel thahum blarl zodozel vodozel."),
+      ab("B: zazozor guzemel. zodozer vodozel. zazozor guzemel thahum thul blarl zodozer vodozel."),
     ],
     lines: [
-      "you both accept: zazozon guzemel thahum blarl / zazozor guzemel thahum thul blarl",
-      "you both accept: zodozel vodozel / zodozer vodozel",
-      "you disagree on why: zazozon guzemel thahum blarl / zazozor guzemel thahum thul blarl | zodozel vodozel / zodozer vodozel | denied by B",
+      ab("you both accept: zazozon guzemel thahum blarl / zazozor guzemel thahum thul blarl", "zazozon guzemel thahum blarl", "zazozor guzemel thahum thul blarl"),
+      ab("you both accept: zodozel vodozel / zodozer vodozel", "zodozel vodozel", "zodozer vodozel"),
+      ab("you disagree on why: zazozon guzemel thahum blarl / zazozor guzemel thahum thul blarl | zodozel vodozel / zodozer vodozel | denied by B", "zazozon guzemel thahum blarl", "zazozor guzemel thahum thul blarl", "zodozel vodozel", "zodozer vodozel"),
     ],
   },
   {
     name: "deny-reason",
     turns: [
-      "A: zohol gugobum thahum blarl zohor vagowum.",
-      "B: zuwen vuorn zohor vagowum.",
+      ab("A: zohol gugobum thahum blarl zohor vagowum."),
+      ab("B: zuwen vuorn zohor vagowum."),
     ],
     lines: [
-      "one of you denies: zohor vagowum / zohor vagowum",
+      ab("one of you denies: zohor vagowum / zohor vagowum", "zohor vagowum"),
     ],
   },
   {
     name: "no-to-reason",
     turns: [
-      "A: zohol gugobum thahum blarl zohor vagowum.",
-      "B: yuol.",
+      ab("A: zohol gugobum thahum blarl zohor vagowum."),
+      ab("B: yuol."),
     ],
     lines: [
-      "no to the sentence: zohol gugobum thahum blarl",
+      ab("no to the sentence: zohol gugobum thahum blarl", "zohol gugobum thahum blarl"),
     ],
   },
   {
     name: "yes",
     turns: [
-      "A: zohol galayom.",
-      "B: yaol.",
+      ab("A: zohol galayom."),
+      ab("B: yaol."),
     ],
     lines: [
-      "you both accept: zohol galayom / yaol",
+      ab("you both accept: zohol galayom / yaol", "zohol galayom", "yaol"),
     ],
   },
   {
     name: "says",
     turns: [
-      "A: zodozel vodozel.",
-      "B: zazozon vezuyol darl zodozer vodozel.",
+      ab("A: zodozel vodozel."),
+      ab("B: zazozon vezuyol darl zodozer vodozel."),
     ],
     lines: [],
   },
   {
     name: "channel",
     turns: [
-      "A: zohol thebam vagowum.",
-      "B: zohor thugem vagowum.",
+      ab("A: zohol thebam vagowum."),
+      ab("B: zohor thugem vagowum."),
     ],
     lines: [
-      "you both accept: zohol thebam vagowum / zohor thugem vagowum",
+      ab("you both accept: zohol thebam vagowum / zohor thugem vagowum", "zohol thebam vagowum", "zohor thugem vagowum"),
     ],
   },
   {
     name: "holder",
     turns: [
-      "A: zohol gugobum theyomahelan.",
-      "B: zohor gugobum.",
+      ab("A: zohol gugobum theyomahelan."),
+      ab("B: zohor gugobum."),
     ],
     lines: [],
   },
   {
     name: "persons",
     turns: [
-      "A: zuwen thevum vayebel dohol.",
-      "B: zawan thevum vayebel dohor.",
+      ab("A: zuwen thevum vayebel dohol."),
+      ab("B: zawan thevum vayebel dohor."),
     ],
     lines: [
-      "you both accept: zuwen thevum vayebel dohol / zawan thevum vayebel dohor",
+      ab("you both accept: zuwen thevum vayebel dohol / zawan thevum vayebel dohor", "zuwen thevum vayebel dohol", "zawan thevum vayebel dohor"),
     ],
   },
   {
     name: "we-plain",
     turns: [
-      "A: zayan valewul dohol.",
-      "B: zayan valewul dohor.",
+      ab("A: zayan valewul dohol."),
+      ab("B: zayan valewul dohor."),
     ],
     lines: [
-      "you both accept: zayan valewul dohol / zayan valewul dohor",
+      ab("you both accept: zayan valewul dohol / zayan valewul dohor", "zayan valewul dohol", "zayan valewul dohor"),
     ],
   },
   {
     name: "another-dog",
     turns: [
-      "A: zodozel vodozel.",
-      "B: zodozel vodozel.",
+      ab("A: zodozel vodozel."),
+      ab("B: zodozel vodozel."),
     ],
     lines: [
-      "might be the same: zodozel vodozel / zodozel vodozel",
+      ab("might be the same: zodozel vodozel / zodozel vodozel", "zodozel vodozel"),
     ],
   },
   {
     name: "narrower",
     turns: [
-      "A: zohol vagowum.",
-      "B: zohor vagowum vul hanurul.",
+      ab("A: zohol vagowum."),
+      ab("B: zohor vagowum vul hanurul."),
     ],
     lines: [],
   },
   {
     name: "sakes",
     turns: [
-      "A: zohol gugobum. zayan valewul dohor thobathem.",
-      "B: zohor gugobum. zayan valewul vul dohor thawethem.",
+      ab("A: zohol gugobum. zayan valewul dohor thobathem."),
+      ab("B: zohor gugobum. zayan valewul vul dohor thawethem."),
     ],
     lines: [
-      "you both accept: zohol gugobum / zohor gugobum",
-      "you want opposite things: zayan valewul dohor thobathem / zayan valewul vul dohor thawethem",
+      ab("you both accept: zohol gugobum / zohor gugobum", "zohol gugobum", "zohor gugobum"),
+      ab("you want opposite things: zayan valewul dohor thobathem / zayan valewul vul dohor thawethem", "zayan valewul dohor thobathem", "zayan valewul vul dohor thawethem"),
     ],
   },
   {
     name: "whole-kind",
     turns: [
-      "A: zual godozel vodozel.",
-      "B: zazozon godozel. zazozor vodozel vul.",
+      ab("A: zual godozel vodozel."),
+      ab("B: zazozon godozel. zazozor vodozel vul."),
     ],
     lines: [],
   },
   {
     name: "condition",
     turns: [
-      "A: zohol gugobum thohem blarl verulal.",
-      "B: verulal. zohor gugobum gul.",
+      ab("A: zohol gugobum thohem blarl verulal."),
+      ab("B: verulal. zohor gugobum gul."),
     ],
     lines: [],
   },
   {
     name: "self",
     turns: [
-      "A: zohol galayom.",
-      "B: yaol.",
-      "A: zohor galayom gul.",
+      ab("A: zohol galayom."),
+      ab("B: yaol."),
+      ab("A: zohor galayom gul."),
     ],
     lines: [
-      `one of you denies: ${NOT_AWAKE} / yaol`,
+      ab(`one of you denies: ${NOT_AWAKE} / yaol`, "/ yaol"),
     ],
   },
   {
     name: "worked-example",
     turns: [
-      "A: zayan valewul dohol thobathem thahum blarl zohor thebam blalazun vagowum.",
+      ab("A: zayan valewul dohol thobathem thahum blarl zohor thebam blalazun vagowum."),
       "> 1 7-10",
-      "B: zuwen thevum vayebel dohor. zohor thevum vagowum vul.",
+      ab("B: zuwen thevum vayebel dohor. zohor thevum vagowum vul."),
     ],
     lines: [
-      "passed on, and denied: zohor thebam blalazun vagowum / zohor thevum vagowum vul",
+      ab("passed on, and denied: zohor thebam blalazun vagowum / zohor thevum vagowum vul", "zohor thebam blalazun vagowum", "zohor thevum vagowum vul"),
     ],
   },
 ];

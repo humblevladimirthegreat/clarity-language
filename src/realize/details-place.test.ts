@@ -19,6 +19,7 @@ import { placeDetail } from "./details-place.js";
 import { ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import { hookVowelsText } from "../forms/hook-members.js";
 import { frontLeaf } from "../forms/leaf-front.js";
+import { ab } from "../ageben-marks.js";
 
 describe("placeDetail", () => {
   it("writes a locative relation before the verb", () => {
@@ -34,12 +35,12 @@ describe("placeDetail", () => {
     assert.deepEqual(ctx.extraNouns, [["[from | bl-x | toward | bl-x]"]]);
     assert.deepEqual(placed.before, []);
   });
-  it("attaches a titled hook on -n to the unit its titleLeft names (proper-names.md#titled-phrases)", () => {
+  it(ab("attaches a titled hook on -n to the unit its titleLeft names (proper-names.md#titled-phrases)", "-n"), () => {
     const placed = out();
     assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: hookVowelsText(VOWEL.openBack), ending: "named", titleLeft: "object" }, HOSTED), placed, context()), true);
     assert.deepEqual([[...placed.attached], [...placed.named]], [[[ROLE.object, ["using", "bl-x"]]], [ROLE.object]]);
   });
-  it("writes a titled hook on -n with nothing before it as its own label, buffered as any extra noun", () => {
+  it(ab("writes a titled hook on -n with nothing before it as its own label, buffered as any extra noun", "-n"), () => {
     const placed = out();
     const ctx = context();
     assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { series: hookVowelsText(VOWEL.openBack), ending: "named" }, HOSTED), placed, ctx), true);
@@ -57,6 +58,6 @@ describe("placeDetail", () => {
     const ctx = context();
     assert.equal(placeDetail(detail("place", "hookJob:extraNoun", { gloss: "near", ending: "abstract" }, HOSTED), out(), ctx), true);
     assert.deepEqual(ctx.extraNouns, [["[near.open | bl-x]"]]);
-    assert.throws(() => placeDetail(detail("place", "hookJob:extraNoun", { gloss: "near", ending: "resume" }, HOSTED), out(), context()), /a same-role word near on -r/);
+    assert.throws(() => placeDetail(detail("place", "hookJob:extraNoun", { gloss: "near", ending: "resume" }, HOSTED), out(), context()), ab(/a same-role word near on -r/, "-r"));
   });
 });

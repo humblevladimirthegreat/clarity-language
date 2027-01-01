@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { fallbacks, report } from "./lint-fallbacks.ts";
+import { ab } from "../src/ageben-marks.js";
 
 const made: string[] = [];
 after(() => {
@@ -26,13 +27,13 @@ const TSCONFIG = {
   include: ["src/**/*.ts", "scripts/**/*.ts"],
 };
 
-const ASSERT = `export function assertNever(value: never): never {
+const ASSERT = ab(`export function assertNever(value: never): never {
   throw new Error(String(value));
 }
 declare global {
   var process: { exit(code?: number): never; exitCode?: number };
 }
-`;
+`, "var");
 
 /** The findings of a temp project holding `files` (path → text) beside `src/assert.ts`, as `line rule` per file. */
 function lint(files: Record<string, string>): string[] {

@@ -4,10 +4,13 @@ import { describe, it } from "node:test";
 
 import type { FormsMap } from "./map.js";
 import { quotesOf } from "./moved-text.js";
+import { isTestFile } from "./literal-reader.js";
 import { formsRetieContext, respellWords, type FormsRetieLine } from "./retie.js";
 import { respellSourceForms, respellTextForms } from "./retie-source.js";
 import { memberText } from "./set-jobs.js";
+import { bare, markedBy } from "./test-marks.js";
 import { written, type JobTrade } from "./test-spelling.js";
+import { unmarkedContext } from "./unmarked.js";
 
 /** `concrete` and `named` of the word endings trade places. */
 const TRADE: JobTrade = ["parser.WORD_ENDING_CONSTRUCTIONS", "concrete", "named"];
@@ -47,12 +50,16 @@ const after = (text: string): string => spelled(text, TRADE);
 const HOMOGRAPHS = ["on", "an", "al", "hal", "dal", "val", "van", "xun"];
 const ENGLISH = ["the", ...HOMOGRAPHS, ...HOMOGRAPHS.map((word) => written(word)), "then", "warn", "eval", "dual", written("dual"), "barrel", "global", "never", "call", "ending", "takes", "even", "or", "digits", "words", "denial", "list"];
 const ctx = formsRetieContext(MAP, new Set(ENGLISH));
+const reads = unmarkedContext(new Set(ENGLISH), new Set(["azozo"]));
 const NAMES = new Map([[before("«Azozon»"), after("«Azozol»")]]);
 
 /** Each line of a source file before the retie to the line after it, their Ageben in `«…»`. */
 const moves = (file: string, pairs: readonly (readonly [string, string])[], names = NAMES, quotes?: Parameters<typeof respellSourceForms>[4]): void => {
-  const result = respellSourceForms(pairs.map(([old]) => before(old)).join("\n"), file, ctx, names, quotes);
-  assert.deepEqual(result.text.split("\n"), pairs.map(([, next]) => after(next)));
+  const source = pairs.map(([old]) => before(old)).join("\n");
+  // A test's Ageben moves by its marks, which the tool adds.
+  const isTest = isTestFile(file);
+  const result = respellSourceForms(isTest ? markedBy(source, reads) : source, file, ctx, names, quotes);
+  assert.deepEqual((isTest ? bare(result.text) : result.text).split("\n"), pairs.map(([, next]) => after(next)));
 };
 
 describe("respellSourceForms by the kind of literal", () => {
@@ -102,14 +109,13 @@ describe("respellSourceForms by the kind of literal", () => {
     const cite = (quote: string) => `const cite = { anchor: "page.md#list", quote: "${quote}" };`;
     moves("src/grammar/x.ts", [[cite(`Closed \`-${CONCRETE}\` says that *«Azozon»* is`), cite(`Closed \`-${NAMED}\` says that *«Azozol»* is`)]], new Map(), {
       page: (page, quote) => (page === "page.md" ? quotes(quote) : undefined),
-      message: () => undefined,
     });
   });
 
   it("lists a syllable that a row's quote names alone, which its page lists too", () => {
     const [old, next] = [before("«azozon»"), after("«azozol»")];
     const quoteOf = (word: string): string => `a listener hears \`${word}\` stop at the end of *zo${old.at(-1)}*`;
-    const quotes = { page: () => quoteOf(next), message: () => undefined };
+    const quotes = { page: () => quoteOf(next) };
     const row = (quote: string): string => `const cite = { anchor: "phonology.md#word-edges", quote: "${quote}" };`;
     const { text, lines } = respellSourceForms(row(quoteOf(old)), "src/grammar/x.ts", ctx, NAMES, quotes);
     assert.equal(text, row(quoteOf(next)));
@@ -131,18 +137,16 @@ describe("respellSourceForms by the kind of literal", () => {
       [claim(old, `stand-in on \`-r${CONCRETE}\``), claim(next, `stand-in on \`-r${NAMED}\``)],
       [claim(old, "A stand-in"), claim(next, "A stand-in")],
       [claim("Any word.", "Any"), claim("Any word.", "Any")],
-    ], new Map(), { page: (page, quote) => (page === "page.md" && quote === old ? next : undefined), message: () => undefined });
+    ], new Map(), { page: (page, quote) => (page === "page.md" && quote === old ? next : undefined) });
+    // A quote may have its page's form tags, which are no words of it.
+    const tagged = (ending: string): string => `A stand-in on \`-r${ending}\`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} closes.`;
+    assert.equal(quotesOf([{ before: tagged(CONCRETE), after: tagged(NAMED) }])(tagged(CONCRETE)), tagged(NAMED));
   });
 
-  it("moves the bare endings of a row's message, and a test's pattern on that message", () => {
+  it("moves the bare endings of a row's message", () => {
     const row = before(`const row = { message: "takes -${CONCRETE} / -m / -r, never the call ending -${NAMED} (\`«yel»\`)" };`);
-    const { text, messages } = respellSourceForms(row, "src/grammar/x.ts", ctx);
+    const { text } = respellSourceForms(row, "src/grammar/x.ts", ctx);
     assert.equal(text, after(`const row = { message: "takes -${NAMED} / -m / -r, never the call ending -${CONCRETE} (\`«yen»\`)" };`));
-    const quotes = { page: () => undefined, message: quotesOf(messages) };
-    moves("src/x.test.ts", [
-      [`assert.throws(read, /never the call ending -${NAMED}/);`, `assert.throws(read, /never the call ending -${CONCRETE}/);`],
-      ['run("ls", "-l");', 'run("ls", "-l");'],
-    ], NAMES, quotes);
   });
 
   it("moves the words of a truth rule's pattern, one inside an aside alone, and the ending a gap gives its word", () => {
@@ -213,7 +217,6 @@ describe("respellSourceForms by the kind of literal", () => {
       ['const b = "«tholezem > hal», «tholezem» > joinSeries:not, joinSeries:not > «hal»";', 'const b = "«tholezem > han», «tholezem» > joinSeries:not, joinSeries:not > «han»";'],
       ['const c = "=«yol velobal dual dual gebogal.»";', 'const c = "=«yon veloban duan duan gebogan.»";'],
       ['const d = "@ go.gives\\n«zwal al blwel thewom thohem.»\\n";', 'const d = "@ go.gives\\n«zwan an blwen thewom thohem.»\\n";'],
-      ['const e = "never: even Azozon, or an ending on hold";', 'const e = "never: even Azozon, or an ending on hold";'],
     ], new Map());
   });
 
@@ -228,10 +231,7 @@ describe("respellSourceForms by the kind of literal", () => {
 
   it("lists an English-spelled or short word it leaves beside Ageben, and no word of a text that is English", () => {
     const listed = (file: string, literal: string): string[] => respellSourceForms(`const a = ${JSON.stringify(before(literal))};`, file, ctx).lines.map((line) => line.text);
-    assert.deepEqual(listed("src/x.test.ts", "takes «dual godozel» there"), [before("«dual»")]);
-    assert.deepEqual(listed("src/x.test.ts", "«dual»: «zazozon»"), [before("«dual»:")]);
     assert.deepEqual(listed("src/x.ts", "takes «yel» or «zazozon»"), [before("«yel»")]);
-    assert.deepEqual(listed("src/x.test.ts", "the dual, or an ending on hold: never"), []);
   });
 
   it("lists a hook of two letters alone in engine code, a pattern's too, and leaves it", () => {
@@ -383,23 +383,11 @@ describe("respellSourceForms on a form with only English or a term around it", (
     ]);
   });
 
-  it("lists a wrong form alone in a message, a resume with no earlier word, a comment's word, and a list of bare endings", () => {
+  it("lists a wrong form alone in a message, and a list of bare endings", () => {
     const wrong = `zragelxezuye${CONCRETE}`;
     assert.deepEqual(listed("src/x.ts", `const a = "the rows whose witnesses spell FORM (a word, such as ${wrong}), a boolean";`), [wrong]);
-    const resume = before("«vowurolal»").slice(0, -CONCRETE.length) + memberText("parser.WORD_ENDING_CONSTRUCTIONS", "resume");
-    assert.deepEqual(listed("src/x.test.ts", `const a = "${resume}.";`), [resume]);
-    assert.deepEqual(listed("src/x.test.ts", 'const a = "<!-- `«zububun»` -->";'), [before("«zububun»")]);
     assert.deepEqual(listed("src/x.ts", `const a = "ending   the word ending: ${CONCRETE}, ${NAMED}, r${CONCRETE}";`), [`${CONCRETE}, ${NAMED}, r${CONCRETE}`]);
     assert.deepEqual(listed("src/x.ts", `const a = "x, ${NAMED}, y and ${NAMED}, ${NAMED}";`), []);
-  });
-
-  it("lists a form that a test's title names in English, and one after a rewrite's gap", () => {
-    assert.deepEqual(listed("src/x.test.ts", 'it("clashes with «hal» on the first call", () => {});'), [before("«hal»")]);
-    assert.deepEqual(listed("src/x.test.ts", 'it("a closed «val» verb list claims each verb", () => {});'), [before("«val»")]);
-    assert.deepEqual(listed("src/x.test.ts", 'it("finds list verb overlay «van» without a row", () => {});'), [before("«van»")]);
-    assert.deepEqual(listed("src/x.test.ts", `it("an in-sentence «xun»'s denial has no mark", () => {});`), [before("«xun»")]);
-    assert.deepEqual(listed("src/x.test.ts", 'const a = spec({ replace: "{pos}«al»" });'), [before("«al»")]);
-    assert.deepEqual(listed("src/x.ts", 'const a = "clashes with «hal» on the first call";'), []);
   });
 
   it("moves a witness's word under a mark no word takes, and lists the wrong forms a row's text names", () => {
@@ -423,11 +411,6 @@ describe("respellSourceForms on text that repeats a form elsewhere", () => {
     const { text, lines } = respellSourceForms(why, "src/grammar/x.ts", ctx);
     assert.equal(text, why);
     assert.deepEqual(lines.map((line) => line.text), [`-${NAMED}x`]);
-  });
-
-  it("lists the English-spelled hook that a row line a test quotes sets beside another hook, and none that English sets there", () => {
-    const { lines } = respellSourceForms(`const held = ["${before("form «on» / «en» = as-said | job asSaid")}", "come on / off the page"];`, "src/x.test.ts", ctx);
-    assert.deepEqual(lines.map((line) => line.text), [before("«on»")]);
   });
 
   it("moves a bare ending in a test's title, and leaves an option of a command", () => {
@@ -454,20 +437,6 @@ describe("respellSourceForms on text that repeats a form elsewhere", () => {
     assert.ok(lines.some((line) => line.text === `-${CONCRETE}`));
   });
 
-  it("moves a test's quote of a message of the code with the message", () => {
-    const message = (ending: string): string => `: an open list, or close it (-${ending})`;
-    const { messages } = respellSourceForms(`const say = (id: string) => \`\${id}${message(CONCRETE)}\`;`, "src/x.ts", ctx);
-    assert.deepEqual(messages, [{ before: message(CONCRETE), after: message(NAMED) }]);
-    const quote = (ending: string): string => `assert.equal(said, "an open list, or close it (-${ending})");`;
-    moves("src/x.test.ts", [[quote(CONCRETE), quote(NAMED)]], NAMES, { page: () => undefined, message: quotesOf(messages) });
-  });
-
-  it("lists an ending after a payload in a test, though the literal is one word", () => {
-    const { text, lines } = respellSourceForms(`assert.equal(isWord("z<Sam>${NAMED}"), true);\nassert.equal(isWord("z<Sam>"), "${before("«zazozon»")}");`, "src/x.test.ts", ctx);
-    assert.ok(text.includes(`"z<Sam>${NAMED}"`));
-    assert.deepEqual(lines.map((line) => line.text), [`z<Sam>${NAMED}`]);
-  });
-
   it("moves the bare endings of a word group's phrases", () => {
     moves("src/grammar/word-groups.ts", [
       [`const NO = ["no \`-${NAMED}\`", "no \`-r${CONCRETE}\`", "no \`-x\`", "all"];`, `const NO = ["no \`-${CONCRETE}\`", "no \`-r${NAMED}\`", "no \`-x\`", "all"];`],
@@ -485,12 +454,6 @@ describe("respellSourceForms on text that repeats a form elsewhere", () => {
     moves("src/grammar/x.ts", [[`const d = { given: "«zazozon» d<${name}> «vezuyol».", follows: "«zazozon» d<Azozon> «vezuyol»." };`, `const d = { given: "«zazozol» d<${name}> «vezuyon».", follows: "«zazozol» d<Azozon> «vezuyon»." };`]], new Map());
   });
 
-  it("lists a test's array of bare endings that holds one the map moves", () => {
-    const listed = (literal: string): string[] => respellSourceForms(`const a = ${literal};`, "src/x.test.ts", ctx).lines.map((line) => line.text);
-    assert.deepEqual(listed(`["${CONCRETE}", "m", "${NAMED}", "r", "r${CONCRETE}"]`), [`${CONCRETE}, m, ${NAMED}, r, r${CONCRETE}`]);
-    assert.deepEqual(listed('["m", "r"]'), []);
-    assert.deepEqual(listed(`["${CONCRETE}", "z"]`), []);
-  });
 });
 
 describe("respellTextForms", () => {

@@ -12,6 +12,7 @@ import { hashOf } from "./hash.js";
 import { packFolder, readPack } from "./read-pack.js";
 import { spellGloss } from "./spell.js";
 import type { StoredHashes } from "./stored-hashes.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const hash = (text: string, of: ClassifyTables = tables): Promise<string> => hashOf(readText(text, of), of);
@@ -53,15 +54,15 @@ describe("an entry's hash", () => {
 
   it("is one for two texts that say the same, and two for two that do not", async () => {
     for (const [a, b] of [
-      ["zahelan dazozon vayebel.", "dazozon vayebel zahelan."],
-      ["zahelan dazozon vayebel.", "yal zahelan dazozon vayebel."],
-      ["zazozon vowurol. zwuzer vehohel.", "zazozon vowurol. zazozor vehohel."],
-      ["zahelan dazozon vayebel.", "zazozon dahelan vayebel."],
-      ["zazozon vowurol.", "zalazun vowurol."],
-      ["zazozon vowurol.", "zazozon vowurol vul."],
-      ["zazozon vowurol.", "yel zazozon vowurol."],
-      ["zodozel gegunum.", "zodozel gelazem."],
-      ["zalazun d[odoze] varuyol.", "zalazun dodozel varuyol."],
+      [ab("zahelan dazozon vayebel."), ab("dazozon vayebel zahelan.")],
+      [ab("zahelan dazozon vayebel."), ab("yal zahelan dazozon vayebel.")],
+      [ab("zazozon vowurol. zwuzer vehohel."), ab("zazozon vowurol. zazozor vehohel.")],
+      [ab("zahelan dazozon vayebel."), ab("zazozon dahelan vayebel.")],
+      [ab("zazozon vowurol."), ab("zalazun vowurol.")],
+      [ab("zazozon vowurol."), ab("zazozon vowurol vul.")],
+      [ab("zazozon vowurol."), ab("yel zazozon vowurol.")],
+      [ab("zodozel gegunum."), ab("zodozel gelazem.")],
+      [ab("zalazun d[odoze] varuyol."), ab("zalazun dodozel varuyol.")],
     ] as const) {
       const { verdict } = sameReadings(a, b, tables);
       assert.equal((await hash(a)) === (await hash(b)) ? "same" : "different", verdict, `${a} / ${b}`);

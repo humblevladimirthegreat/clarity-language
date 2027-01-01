@@ -5,11 +5,12 @@ import { describe, it } from "node:test";
 import { corpusParse, heldCorpusParse, keptPlainParse, plainParse } from "./corpus-parse.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { parseWithTables } from "./parse-core.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
-const held = "zexual blohahal vezuvel.";
-const other = "zexal blohahal vezuvel.";
-const turn = "zexel blohahal vezuvel.";
+const held = ab("zexual blohahal vezuvel.");
+const other = ab("zexal blohahal vezuvel.");
+const turn = ab("zexel blohahal vezuvel.");
 
 /** The error a call throws. */
 const thrown = (call: () => unknown): Error => {

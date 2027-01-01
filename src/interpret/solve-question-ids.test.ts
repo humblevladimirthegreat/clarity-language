@@ -9,6 +9,7 @@ import type { Answer } from "./solve.js";
 import type { Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { warmSolver } from "./solve-warm.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -29,10 +30,10 @@ async function sameAnswer(log: Pick<Log, "readings">, text: string, { at = 0, as
 
 describe("solve: a question with the id of a sentence of the log", () => {
   it("asks about the asker's own *I*, not the log's", async () => {
-    const hinge = "zazozon vowurol thahum blarl zuwen vozuyel.";
+    const hinge = ab("zazozon vowurol thahum blarl zuwen vozuyel.");
     for (const [log, asked] of [
-      [unsaid("zuwen vowurol."), "zuwen vowurol."],
-      [unsaid("zuwen vowurol thahum blarl zazozon vozuyel."), "zuwen vowurol."],
+      [unsaid(ab("zuwen vowurol.")), ab("zuwen vowurol.")],
+      [unsaid(ab("zuwen vowurol thahum blarl zazozon vozuyel.")), ab("zuwen vowurol.")],
       [saidBy("a", hinge), hinge],
     ] as const)
       assert.equal((await sameAnswer(log, asked)).verdict, "unknown", asked);
@@ -41,10 +42,10 @@ describe("solve: a question with the id of a sentence of the log", () => {
 
   it("answers the same with a clause, a dependent or a quote nested in it", async () => {
     for (const [text, mine, theirs] of [
-      ["zazozon varn zuwen vowurol.", "yes", "unknown"],
-      ["zazozon vezuyol darl zuwen vowurol.", "yes", "unknown"],
+      [ab("zazozon varn zuwen vowurol."), "yes", "unknown"],
+      [ab("zazozon vezuyol darl zuwen vowurol."), "yes", "unknown"],
       // A quote's words have no row yet: what is left out is the question's quote, not the log's.
-      ["zazozon d[zuwen vowurol] vezuyol.", "beyond", "beyond"],
+      [ab("zazozon d[zuwen vowurol] vezuyol."), "beyond", "beyond"],
     ] as const) {
       const log = saidBy("a", text);
       const [a, b] = [await sameAnswer(log, text, { asker: "a" }), await sameAnswer(log, text)];
@@ -56,14 +57,14 @@ describe("solve: a question with the id of a sentence of the log", () => {
 
   it("asks a second sentence alone as that sentence: its hook finds no sentence, whatever the log has under the first one's id", async () => {
     // The question's `ul` points at `zual vowurol.`, which the question leaves out; the log's t:0.0 is another sentence.
-    const asked = "zual vowurol. ul zuwen vowurol vul.";
-    assert.equal((await sameAnswer(unsaid("zual vowurol. ul zazozon."), asked, { at: 1 })).verdict, "no");
-    assert.equal((await sameAnswer(unsaid("zual vowurol."), asked, { at: 1 })).verdict, "no");
+    const asked = ab("zual vowurol. ul zuwen vowurol vul.");
+    assert.equal((await sameAnswer(unsaid(ab("zual vowurol. ul zazozon.")), asked, { at: 1 })).verdict, "no");
+    assert.equal((await sameAnswer(unsaid(ab("zual vowurol.")), asked, { at: 1 })).verdict, "no");
   });
 
   it("keeps a link to a sentence of the log, and leaves the question it is given as it was", () => {
-    const log = saidBy("a", "zual vowurol.");
-    const question = readQuestion(log, "ul zazozon vowurol vul.", tables)[0]!;
+    const log = saidBy("a", ab("zual vowurol."));
+    const question = readQuestion(log, ab("ul zazozon vowurol vul."), tables)[0]!;
     const linked = (r: Reading): (string | undefined)[] => allReadings([r]).flatMap((x) => x.links.flatMap((l) => l.to ?? []));
     assert.deepEqual([question.id, linked(question)], ["q:1.0", ["t:0.0"]]);
     const p = prepare(log, question, { lexicon: tables });
@@ -71,14 +72,14 @@ describe("solve: a question with the id of a sentence of the log", () => {
     assert.equal(p.qid, "?q:1.0");
     assert.deepEqual([question.id, linked(question)], ["q:1.0", ["t:0.0"]]);
     // A later sentence of the log's own text keeps its links too.
-    const [first, second] = readText("zual vowurol. ul zazozon vowurol vul.", tables);
+    const [first, second] = readText(ab("zual vowurol. ul zazozon vowurol vul."), tables);
     const lines = (q: Reading): string => { const r = prepare({ readings: [first!] }, q, { lexicon: tables }); assert.ok(r.ok); return r.program; };
-    assert.notEqual(lines(second!), lines(both("zual vowurol. ul zazozon vowurol vul.", 1)[0]!));
+    assert.notEqual(lines(second!), lines(both(ab("zual vowurol. ul zazozon vowurol vul."), 1)[0]!));
   });
 
   it("takes the *I* of a sentence of the log for its speaker, whoever asks with a short reply to it", async () => {
-    const log = saidBy("a", "zuwen vowurol.");
-    for (const [reply, right] of [["vul.", "no"], ["hanurul.", "unknown"]] as const)
+    const log = saidBy("a", ab("zuwen vowurol."));
+    for (const [reply, right] of [[ab("vul."), "no"], [ab("hanurul."), "unknown"]] as const)
       for (const asker of ["a", "b"]) {
         const question = readQuestion(log, reply, tables, { speaker: asker })[0]!;
         assert.deepEqual([...(question.people?.values() ?? [])], ["t:0.0"], reply);
@@ -87,6 +88,6 @@ describe("solve: a question with the id of a sentence of the log", () => {
   });
 
   it("refuses to read a question under the log's own text id", () => {
-    assert.throws(() => readQuestion(saidBy("a", "zazozon vowurol."), "zazozon vowurol.", tables, { text: "t" }), /text id is not the log's/);
+    assert.throws(() => readQuestion(saidBy("a", ab("zazozon vowurol.")), ab("zazozon vowurol."), tables, { text: "t" }), /text id is not the log's/);
   });
 });

@@ -7,6 +7,7 @@ import { stripFormTags } from "./forms/form-tag.ts";
 import { pageSections } from "./lint/learning-order.ts";
 import { parseWord } from "./forms/word.ts";
 import { grammarFile } from "./repo-paths.ts";
+import { ab } from "./ageben-marks.js";
 
 const rows = loadClosedWords();
 
@@ -64,13 +65,13 @@ describe("closed-word cues", () => {
 describe("parseClosedWordsCsv", () => {
   const header = "form,english,kind,anchor,cue\n";
   it("reads quoted English with commas", () => {
-    assert.deepEqual(parseClosedWordsCsv(`${header}eyen,"*one*, *people*",pronoun,pronouns.md#generic-pronoun,🧑: a person\n`), [
-      { form: "eyen", english: "*one*, *people*", kind: "pronoun", anchor: "pronouns.md#generic-pronoun", cue: "🧑: a person" },
+    assert.deepEqual(parseClosedWordsCsv(ab(`${header}eyen,"*one*, *people*",pronoun,pronouns.md#generic-pronoun,🧑: a person\n`, "eyen")), [
+      { form: ab("eyen"), english: "*one*, *people*", kind: "pronoun", anchor: "pronouns.md#generic-pronoun", cue: "🧑: a person" },
     ]);
   });
   it("rejects an unknown kind, a wrong header and an anchor that is not page.md#id", () => {
-    assert.throws(() => parseClosedWordsCsv(`${header}uwen,*I*,verb,pronouns.md#special-pronouns,x\n`), /unknown kind/);
-    assert.throws(() => parseClosedWordsCsv("form,english,anchor\nuwen,*I*,pronouns.md#x\n"), /header/);
-    assert.throws(() => parseClosedWordsCsv(`${header}uwen,*I*,pronoun,pronouns.md,x\n`), /page\.md#id/);
+    assert.throws(() => parseClosedWordsCsv(ab(`${header}uwen,*I*,verb,pronouns.md#special-pronouns,x\n`, "uwen")), /unknown kind/);
+    assert.throws(() => parseClosedWordsCsv(ab("form,english,anchor\nuwen,*I*,pronouns.md#x\n", "uwen")), /header/);
+    assert.throws(() => parseClosedWordsCsv(ab(`${header}uwen,*I*,pronoun,pronouns.md,x\n`, "uwen")), /page\.md#id/);
   });
 });

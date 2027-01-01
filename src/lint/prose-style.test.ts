@@ -7,6 +7,7 @@ import {
   sentenceCount,
   updatedWarningBaseline,
 } from "./prose-style.js";
+import { ab } from "../ageben-marks.js";
 
 const rules = (markdown: string, page = "beginner/x.md") => proseStyleIssues(page, markdown).map((i) => `${i.severity}:${i.rule}`);
 const stage = (body: string) => `---\nband: beginner\n---\n\n# Page\n\n${body}\n`;
@@ -90,7 +91,7 @@ test("voice skips examples, code, comments, link targets, glosses and lookalikes
   assert.deepEqual(rules("Stage: **B** Beginner, **I** Intermediate."), []);
   assert.deepEqual(rules("| *I am here.* | I | we |"), []);
   assert.deepEqual(rules("The US has fifty states. Use Henry I. and World War I. as names."), []);
-  assert.deepEqual(rules("::: details Show answer\nI ran `zuol`.\n:::"), []);
+  assert.deepEqual(rules(ab("::: details Show answer\nI ran `zuol`.\n:::")), []);
   assert.deepEqual(rules("::: details Show answer\nWe ran.\n:::", "claritish/x.md"), []);
   assert.deepEqual(rules("::: details Show answer\nThis is fine for our purposes.\n:::"), ["error:voice"]);
 });
@@ -133,6 +134,6 @@ test("warning baseline update: full replaces, per-page keeps the rest, output is
 });
 
 test("a fragment tag is no sentence mark", () => {
-  assert.equal(sentenceCount("Use `-r`{data-form=a.b} here."), sentenceCount("Use `-r` here."));
-  assert.deepEqual(rules("In this section `-r`{data-form=a.b} moves."), rules("In this section `-r` moves."));
+  assert.equal(sentenceCount("Use `-r`{data-form=a.b} here."), sentenceCount(ab("Use `-r` here.", "-r")));
+  assert.deepEqual(rules("In this section `-r`{data-form=a.b} moves."), rules(ab("In this section `-r` moves.", "-r")));
 });

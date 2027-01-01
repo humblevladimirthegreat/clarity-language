@@ -5,6 +5,7 @@ import { grammar as everyProgram } from "../grammar/every-program.js";
 import type { FnHead, FnRule, GrammarFile, SolverRule } from "../grammar/types.js";
 import { notionalHolder } from "./translate-helpers.js";
 import { fill, filledHeads, filledRules, fillRule, hookJobs, rowTexts, ruleText, viewClashes, viewTerm, wrapHolder } from "./translate-rows.js";
+import { ab } from "../ageben-marks.js";
 
 /** A grammar file with one construction row whose `solve` carries translation row `row`, given whole. */
 function fileWith(row: number, solve: { fn?: string; rules?: FnRule[]; heads?: FnHead[] }): GrammarFile {
@@ -68,18 +69,18 @@ describe("translate-rows", () => {
 
   it("picks a function's rules by its key, the sign inside the wrap, and splits each marker's head", () => {
     const rules: FnRule[] = [
-      { head: "holds(T)", body: ["on(Id)"], kind: "holds", when: "hual" },
-      { head: "always(T)", body: ["on(Id)"], kind: "always", when: "hual" },
-      { head: "holds(neg(T))", body: ["on(Id)"], kind: "holds", when: "hal" },
-      { head: "never(T)", body: ["on(Id)"], kind: "never", when: "hal" },
+      { head: "holds(T)", body: ["on(Id)"], kind: "holds", when: ab("hual") },
+      { head: "always(T)", body: ["on(Id)"], kind: "always", when: ab("hual") },
+      { head: "holds(neg(T))", body: ["on(Id)"], kind: "holds", when: ab("hal") },
+      { head: "never(T)", body: ["on(Id)"], kind: "never", when: ab("hal") },
     ];
     const files = [fileWith(15, { fn: "Translator.body", rules })];
     const how = { values: { T: "uduru(z(alazu))" }, wrap: view };
-    assert.deepEqual(filledRules(15, { ...how, when: "hal" }, files), [
+    assert.deepEqual(filledRules(15, { ...how, when: ab("hal") }, files), [
       { head: "view(azozo,neg(uduru(z(alazu))))", body: [], kind: "holds" },
       { head: "view(azozo,uduru(z(alazu)))", body: [], kind: "never" },
     ]);
-    assert.deepEqual(filledRules(15, { ...how, when: "hual" }, files).map((r) => r.kind), ["holds", "always"]);
+    assert.deepEqual(filledRules(15, { ...how, when: ab("hual") }, files).map((r) => r.kind), ["holds", "always"]);
     const signed: SolverRule = { head: "holds(neg(Out))", body: ["on(Id)"], kind: "holds" };
     assert.equal(fillRule(signed, { values: { Out: "a" }, sign: -1 }).head, "a");
     assert.equal(fillRule({ head: "holds(Out)", body: ["on(Id)"], kind: "holds" }, { values: { Out: "a" }, sign: -1, wrap: view }).head, "view(azozo,neg(a))");

@@ -8,6 +8,7 @@ import { type WordShapeRow, withWordShapeRows } from "../forms/word-shape-rows.j
 import { onEnding } from "../forms/word-endings.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -30,13 +31,13 @@ function unlistedStem(): { left: string; right: string; stem: string } {
 }
 
 describe("inspectText", () => {
-  it("tokenizes zazozon with PoS, named ending, and published gloss", () => {
-    const result = inspectText("zazozon vowurol.", tables);
+  it(ab("tokenizes zazozon with PoS, named ending, and published gloss", "zazozon"), () => {
+    const result = inspectText(ab("zazozon vowurol."), tables);
     const [first] = result.tokens;
     assert.ok(first?.kind === "word");
     assert.deepEqual(
       { pos: first.word.pos, ending: first.word.ending, gloss: first.gloss, chips: first.chips, punct: result.tokens.at(-1), sentenceWarning: result.sentenceWarning },
-      { pos: ROLE.subject, ending: "named", gloss: "Azozon", chips: ["/z/", `${onEnding("-", ENDING.named)} named`, "stem azozo", "ordinary"], punct: { kind: "punct", raw: ".", start: 15, end: 16, punct: "period" }, sentenceWarning: undefined },
+      { pos: ROLE.subject, ending: "named", gloss: ab("Azozon", "Azozon"), chips: ["/z/", `${onEnding("-", ENDING.named)} named`, "stem azozo", "ordinary"], punct: { kind: "punct", raw: ".", start: 15, end: 16, punct: "period" }, sentenceWarning: undefined },
     );
   });
 
@@ -48,7 +49,7 @@ describe("inspectText", () => {
   });
 
   it("marks unknown foreign payloads", () => {
-    const token = inspectText("d<english>l", tables).tokens[0];
+    const token = inspectText(ab("d<english>l", ">l"), tables).tokens[0];
     assert.ok(token?.kind === "word");
     assert.deepEqual([token.word.reading, token.gloss], ["unknown", "unknown root"]);
   });
@@ -69,10 +70,10 @@ describe("inspectText", () => {
   });
 
   it("keeps a Peggy failure as an error token beside valid words", () => {
-    const result = inspectText("zazozon zolovexrabal vowurol.", tables);
+    const result = inspectText(ab("zazozon zolovexrabal vowurol."), tables);
     assert.deepEqual(
       [result.tokens.map((token) => [token.kind, token.raw]), result.sentenceWarning],
-      [[["word", "zazozon"], ["error", "zolovexrabal"], ["word", "vowurol"], ["punct", "."]], undefined],
+      [[["word", ab("zazozon")], ["error", "zolovexrabal"], ["word", ab("vowurol")], ["punct", "."]], undefined],
     );
   });
 
@@ -82,7 +83,7 @@ describe("inspectText", () => {
       { id: "fixture.h", status: "open", note: "no reading yet", advice: "Write the hook in full.", wordShape: anyWord("h") },
       { id: "fixture.d", status: "closed", decision: "D-1", wordShape: anyWord("d") },
     ];
-    const text = "zahelan howr dugugul.";
+    const text = ab("zahelan howr dugugul.", "zahelan", "dugugul");
     withWordShapeRows(rows, () => {
       const [, error, unknown] = inspectText(text, tables).tokens;
       assert.equal(error?.kind, "error");
@@ -101,23 +102,23 @@ describe("inspectText", () => {
   });
 
   it("surfaces a sentence warning when words parse but the clause does not", () => {
-    const result = inspectText("zazozon vowurol yol.", tables);
+    const result = inspectText(ab("zazozon vowurol yol."), tables);
     assert.deepEqual(
       [result.sentenceWarning, result.constructions],
-      ["vowurol yol: a /y/ word starts a turn, before its body; end the sentence before it with a period — speech-moves.md#turn-y", []],
+      [ab("vowurol yol: a /y/ word starts a turn, before its body; end the sentence before it with a period — speech-moves.md#turn-y", "vowurol yol"), []],
     );
   });
 
   it("glosses a hook with only an extra-noun reading on its word card and parses the sentence", () => {
     const plan = [...tables.overlays.values()].find((row) => row.gloss === "plan-itinerary")!;
-    const result = inspectText(`z${onEnding(fives[0]!, ENDING.named)} v${onEnding(fives[1]!, ENDING.concrete)} uom ${plan.pos}${plan.senseForm}.`, tables);
-    const hook = result.tokens.find((token) => token.raw === "uom");
+    const result = inspectText(ab(`z${onEnding(fives[0]!, ENDING.named)} v${onEnding(fives[1]!, ENDING.concrete)} uom ${plan.pos}${plan.senseForm}.`), tables);
+    const hook = result.tokens.find((token) => token.raw === ab("uom"));
     assert.equal(hook?.kind === "word" && hook.gloss, "contrary-to");
     assert.ok(result.parsed);
   });
 
   it("groups a right-close join as a construction", () => {
-    const result = inspectText("zezedel zogozel zam", tables);
+    const result = inspectText(ab("zezedel zogozel zam"), tables);
     const zam = result.tokens[2];
     assert.deepEqual(
       [zam?.kind === "word" && zam.gloss, result.constructions],
@@ -126,21 +127,21 @@ describe("inspectText", () => {
   });
 
   it("reads the mention marker before a span", () => {
-    const marker = inspectText("glegol z<kimchi> gamezem.", tables).tokens[0];
+    const marker = inspectText(ab("glegol z<kimchi> gamezem."), tables).tokens[0];
     assert.ok(marker?.kind === "word");
     assert.equal(marker.word.reading, "mention");
   });
 
-  it("links -r to its antecedent and the antecedent to it", () => {
-    const result = inspectText("zalazun vowurol. zalazur vehohel.", tables);
+  it(ab("links -r to its antecedent and the antecedent to it", "-r"), () => {
+    const result = inspectText(ab("zalazun vowurol. zalazur vehohel."), tables);
     assert.deepEqual(
       result.tokens.map((token) => token.kind === "word" && token.related),
-      [[{ label: "anaphor", raw: "zalazur", tokenIndex: 3 }], undefined, false, [{ label: "antecedent", raw: "zalazun", tokenIndex: 0 }], undefined, false],
+      [[{ label: "anaphor", raw: ab("zalazur"), tokenIndex: 3 }], undefined, false, [{ label: "antecedent", raw: ab("zalazun"), tokenIndex: 0 }], undefined, false],
     );
   });
 
   it("Why names hook compounds, sakes and role compounds", () => {
-    const tokens = ["vowurolul", "thunathal", "zwuzozulal"].map((text) => inspectText(text, tables).tokens[0]!);
+    const tokens = [ab("vowurolul"), ab("thunathal"), ab("zwuzozulal")].map((text) => inspectText(text, tables).tokens[0]!);
     assert.deepEqual(
       tokens.map((token) => token.kind === "word" && token.why),
       [
@@ -155,7 +156,7 @@ describe("inspectText", () => {
 
 describe("inspectText — phrase brackets", () => {
   it("marks bracket opens and closes on word tokens", () => {
-    const shown = inspectText("yaol zuwen zam zawan zal guzemel.", tables)
+    const shown = inspectText(ab("yaol zuwen zam zawan zal guzemel."), tables)
       .tokens.filter((token) => token.kind === "word")
       .map((token) =>
         token.kind === "word"
@@ -163,11 +164,11 @@ describe("inspectText — phrase brackets", () => {
           : "",
       )
       .join(" ");
-    assert.equal(shown, "yaol [[zuwen zam] zawan zal guzemel]");
+    assert.equal(shown, ab("yaol [[zuwen zam] zawan zal guzemel]"));
   });
 
   it("brackets a mention marker with its span", () => {
-    const marker = inspectText("glegol z<kimchi> gamezem.", tables).tokens[0];
+    const marker = inspectText(ab("glegol z<kimchi> gamezem."), tables).tokens[0];
     assert.ok(marker?.kind === "word");
     assert.deepEqual(marker.brackets?.open, ["["]);
   });

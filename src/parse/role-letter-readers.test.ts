@@ -13,6 +13,7 @@ import { segmentUtterance } from "../forms/tokenize.js";
 import { parseWord } from "../forms/word.js";
 import { wordParserFor } from "../forms/word-grammar.js";
 import { spellingMoves } from "../forms/spelling.js";
+import { ab } from "../ageben-marks.js";
 
 const inventory = defaultFormInventory();
 const traded = movedFormInventory(inventory, "form.roleLetter", spellingMoves([["z", "g"], ["g", "z"]]), "z:g traded");
@@ -23,15 +24,15 @@ describe("role letter readers under a trade", () => {
   });
 
   it("finds a span's front, and a lone role letter against a brace, as the inventory spells them", () => {
-    assert.equal(spanFrontAt("zl[azozon]", 0, traded), "zl");
-    assert.equal(writingSpanEnd("zl[azozon]", 0, traded), 10);
-    assert.equal(writingSpanEnd("zl[azozon]", 0, defaultFormInventory()), undefined);
-    const edge = segmentUtterance("zl{ gazozon }", traded).find((segment) => segment.kind === "islandEdge");
+    assert.equal(spanFrontAt(ab("zl[azozon]", "azozon"), 0, traded), "zl");
+    assert.equal(writingSpanEnd(ab("zl[azozon]", "azozon"), 0, traded), 10);
+    assert.equal(writingSpanEnd(ab("zl[azozon]", "azozon"), 0, defaultFormInventory()), undefined);
+    const edge = segmentUtterance(ab("zl{ gazozon }", "gazozon"), traded).find((segment) => segment.kind === "islandEdge");
     assert.deepEqual(edge, { kind: "islandEdge", open: true, letter: "zl" });
   });
 
   it("cuts a word's whole stem after its front as the inventory writes it", () => {
-    const word = parseWord("godozel", wordParserFor(traded));
+    const word = parseWord(ab("godozel"), wordParserFor(traded));
     assert.equal(word.pos, ROLE.subject);
     assert.equal(wholeStem(word, traded), "odoze");
   });

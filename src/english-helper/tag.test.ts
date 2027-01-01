@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { cueWords, doerVerb, tagEnglish } from "./tag.js";
+import { ab } from "../ageben-marks.js";
 
 function terms(text: string) {
   return tagEnglish(text).flatMap((s) => s.clauses.flatMap((c) => c.terms));
@@ -24,7 +25,7 @@ describe("tagEnglish", () => {
   });
 
   it("reads a noun / verb word between its subject and to + verb as the verb", () => {
-    const verbs = ["Ahelan wishes to sing.", "The cat wishes to eat.", "Ahelan often wishes to sing."].map((text) => {
+    const verbs = [ab("Ahelan wishes to sing.", "Ahelan"), "The cat wishes to eat.", ab("Ahelan often wishes to sing.", "Ahelan")].map((text) => {
       const wishes = terms(text).find((x) => x.normal === "wishes")!;
       return [wishes.cls, wishes.lemma, wishes.plural];
     });
@@ -36,7 +37,7 @@ describe("tagEnglish", () => {
   });
 
   it("reads a verb word after a count or amount word, before a verb, as a plural noun", () => {
-    const nouns = ["Seven or more birds sing.", "Uzozen sees that fewer dogs bark."].map((text) => {
+    const nouns = ["Seven or more birds sing.", ab("Uzozen sees that fewer dogs bark.", "Uzozen")].map((text) => {
       const noun = terms(text).find((x) => x.normal === "birds" || x.normal === "dogs")!;
       return [noun.cls, noun.plural];
     });
@@ -81,9 +82,9 @@ describe("tagEnglish", () => {
   });
 
   it("records clause features", () => {
-    assert.deepEqual(clause("Azozon will have been walking.").features, { modals: ["will"], negated: false, question: false, tense: "future", perfect: true, progressive: true });
+    assert.deepEqual(clause(ab("Azozon will have been walking.", "Azozon")).features, { modals: ["will"], negated: false, question: false, tense: "future", perfect: true, progressive: true });
     assert.deepEqual(
-      ["Where did you go?", "I used to walk.", "Alazun had seen it."].map((text) => clause(text).features),
+      ["Where did you go?", "I used to walk.", ab("Alazun had seen it.", "Alazun")].map((text) => clause(text).features),
       [
         { modals: [], negated: false, question: true, tense: "past" },
         { modals: [], negated: false, question: false, usedTo: true, tense: "past" },
@@ -93,8 +94,8 @@ describe("tagEnglish", () => {
   });
 
   it("marks names, plurals and possessives", () => {
-    const t = terms("The dogs like Alazun's house.");
-    const alazun = t.find((x) => x.normal === "alazun")!;
+    const t = terms(ab("The dogs like Alazun's house.", "Alazun"));
+    const alazun = t.find((x) => x.normal === ab("alazun"))!;
     assert.deepEqual(
       [t.find((x) => x.normal === "dogs")!.plural, alazun.proper, alazun.possessive, terms("The walker sits.")[1]!.proper],
       [true, true, true, undefined],
@@ -156,6 +157,6 @@ describe("cueWords", () => {
   });
 
   it("keeps a percent's sign, so a cue tells it from a count", () => {
-    assert.deepEqual(["25% of the cats", "5 or more"].map(cueWords), [["25%", "of", "the", "cats"], ["5", "or", "more"]]);
+    assert.deepEqual(["25% of the cats", "5 or more"].map(cueWords), [["25%", "of", "the", "cats"], ["5", ab("or"), "more"]]);
   });
 });

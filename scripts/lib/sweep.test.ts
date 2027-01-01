@@ -10,18 +10,19 @@ import { buildLog } from "../../src/interpret/log.js";
 import { checkSelfAnswer, checkedDenialOf, denialOf, questionOf, type WholeExample } from "../../src/interpret/self-answer.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
 import { countWalk, diffCounts, formatCounts, formatDiff, formatTexts, partKey, selfTexts, textsFor } from "./sweep.ts";
+import { ab } from "../../src/ageben-marks.js";
 
 const left = (reason: string, key: string, unused: string[] = [], text = "t") => ({ file: "f.md", text, reading: "t:0.0", reason, key, unused });
 
 describe("sweep counts", () => {
   it("partKey reads the key out of a part's text", () => {
-    assert.equal(partKey('link hookJob:resume "ar"'), "hookJob:resume");
+    assert.equal(partKey(ab('link hookJob:resume "ar"', "ar")), "hookJob:resume");
     assert.equal(partKey("blank"), "blank");
   });
 
   const walk = {
     kept: 10,
-    left: [left("noRow", "joinSeries:anythingBut"), left("noRow", "joinSeries:anythingBut"), left("unused", "hookJob:resume", ['link hookJob:resume "ar"', 'frame shared:equative "x"'])],
+    left: [left("noRow", "joinSeries:anythingBut"), left("noRow", "joinSeries:anythingBut"), left("unused", "hookJob:resume", [ab('link hookJob:resume "ar"', "ar"), 'frame shared:equative "x"'])],
     threw: [{ file: "f.md", text: "t", message: "boom" }],
   };
 
@@ -63,12 +64,12 @@ describe("sweep counts", () => {
   });
 
   it("lists the texts behind a reason, a key, a part key or a type", () => {
-    const rows = [left("fragment", "lexReading:standIn", [], "herom blarl"), left("fragment", "lexReading:standIn", [], "herom blarl"), left("unused", "edge:force", ['link hookJob:resume "ar"'], "zarx ar")];
+    const rows = [left("fragment", "lexReading:standIn", [], ab("herom blarl")), left("fragment", "lexReading:standIn", [], ab("herom blarl")), left("unused", "edge:force", [ab('link hookJob:resume "ar"', "ar")], ab("zarx ar"))];
     const fragments = textsFor(rows, ["fragment"]);
-    assert.deepEqual(fragments, [{ key: "lexReading:standIn", text: "herom blarl", file: "f.md", count: 2 }]);
-    assert.deepEqual(textsFor(rows, ["hookJob:resume"]).map((r) => r.text), ["zarx ar"]);
+    assert.deepEqual(fragments, [{ key: "lexReading:standIn", text: ab("herom blarl"), file: "f.md", count: 2 }]);
+    assert.deepEqual(textsFor(rows, ["hookJob:resume"]).map((r) => r.text), [ab("zarx ar")]);
     assert.deepEqual(textsFor(rows, ["lexReading"]).map((r) => r.key), ["lexReading:standIn"]);
-    assert.deepEqual(formatTexts(fragments, ["fragment"]), ["lexReading:standIn: 2 left, 1 text(s)", "     2 | herom blarl  (f.md)"]);
+    assert.deepEqual(formatTexts(fragments, ["fragment"]), ["lexReading:standIn: 2 left, 1 text(s)", ab("     2 | herom blarl  (f.md)", "herom blarl")]);
     assert.deepEqual(formatTexts([], ["nosuch"]), ["no left reading matches nosuch"]);
   });
 });
@@ -78,16 +79,16 @@ describe("self-answer counts", () => {
   const example = (text: string): WholeExample => ({ file: "f.md", text, reading: buildLog([{ speaker: "s", at: 0, text }], tables).readings[0]! });
   // The first answers its own question, and its denial answers no. The second answers too, its question's *I* the
   // turn's speaker; with no verb, its denial is not tried. The third misses: the program leaves the turn out (`left`).
-  const fixture = [example("zazozon vowurol."), example("zuwen gonumul."), example("zazozon werulal wal guzemel.")];
+  const fixture = [example(ab("zazozon vowurol.")), example(ab("zuwen gonumul.")), example(ab("zazozon werulal wal guzemel."))];
 
-  it("asks with yel after any call, and denies a lone verb with vul after it, keeping the end mark", () => {
-    assert.equal(questionOf("zazozon vowurol.", fixture[0]!.reading, tables), "yel zazozon vowurol.");
-    assert.equal(questionOf("yalazun zazozon veruvol.", example("yalazun zazozon veruvol.").reading, tables), "yalazun yel zazozon veruvol.");
-    assert.equal(denialOf("zazozon vowurol.", fixture[0]!.reading, tables), "zazozon vowurol vul.");
+  it(ab("asks with yel after any call, and denies a lone verb with vul after it, keeping the end mark", "yel", "vul"), () => {
+    assert.equal(questionOf(ab("zazozon vowurol."), fixture[0]!.reading, tables), ab("yel zazozon vowurol."));
+    assert.equal(questionOf(ab("yalazun zazozon veruvol."), example(ab("yalazun zazozon veruvol.")).reading, tables), ab("yalazun yel zazozon veruvol."));
+    assert.equal(denialOf(ab("zazozon vowurol."), fixture[0]!.reading, tables), ab("zazozon vowurol vul."));
   });
 
   it("tries no denial under a frame a denial does not deny the question under, though the round trip keeps it", () => {
-    for (const text of ["zazozon thomam vowurol.", "zazozon vowurol thohem blerulal.", "zual gogozel vehohel.", "zalazun vowurol th+70."]) {
+    for (const text of [ab("zazozon thomam vowurol."), ab("zazozon vowurol thohem blerulal."), ab("zual gogozel vehohel."), ab("zalazun vowurol th+70.")]) {
       assert.equal(checkedDenialOf(text, example(text).reading, tables), undefined, text);
       assert.ok(denialOf(text, example(text).reading, tables), text);
     }
@@ -99,12 +100,12 @@ describe("self-answer counts", () => {
     assert.deepEqual(counts.tried, { asserted: 3, denied: 1 });
     const misses = Object.keys(counts.self!);
     assert.ok(misses.length > 0 && misses.every((k) => k.startsWith("asserted:left")), misses.join(", "));
-    assert.deepEqual(selfTexts(self.misses, ["asserted"]).map((r) => r.text), ["zazozon werulal wal guzemel."]);
+    assert.deepEqual(selfTexts(self.misses, ["asserted"]).map((r) => r.text), [ab("zazozon werulal wal guzemel.")]);
     assert.ok(formatCounts(counts).includes("self-answer, tried: asserted 3, denied 1; missed: 1"));
   });
 
   it("asks each statement in its own turn, so its *I*, *you* and *we* answer themselves", async () => {
-    const examples = ["zuwen vowurol.", "zawan vowurol.", "zayan vowurol.", "yazozon zawan vowurol.", "zawan vebal hal thevumayan."].map(example);
+    const examples = [ab("zuwen vowurol."), ab("zawan vowurol."), ab("zayan vowurol."), ab("yazozon zawan vowurol."), ab("zawan vebal hal thevumayan.")].map(example);
     const { tried, misses } = await checkSelfAnswer(examples, tables);
     assert.equal(tried.asserted, examples.length);
     assert.deepEqual(misses.filter((m) => m.check === "asserted"), []);

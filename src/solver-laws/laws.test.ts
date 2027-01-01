@@ -17,20 +17,21 @@ import { clashCases, namesCases, pairCases, rowCases, sentencesOf, statementOf, 
 import { againstLists, type KnownBreak, type LawException } from "./exceptions.js";
 import { LAWS, runLaws, type Break, type Law, type LawCase } from "./laws.js";
 import { KNOWN_BREAKS, LAW_EXCEPTIONS } from "./lists.js";
+import { ab } from "../ageben-marks.js";
 
 before(warmSolver);
 
 const tables = loadDefaultTables();
 const statements = (...texts: string[]) => texts.map((text) => statementOf("fixture.md", text, tables)!);
-const WALKS = "zazozon vowurol.";
-const RUNS = "zalazun veruvol.";
+const WALKS = ab("zazozon vowurol.");
+const RUNS = ab("zalazun veruvol.");
 
 /** A case of each law, as its own maker gives it. */
 const CASES: Record<Law, LawCase> = {
-  names: namesCases(statements("zazozon dalazun vayebel."), tables)[0]!,
-  order: pairCases(statements(WALKS, "zalazun vowurol."), tables).find(({ law }) => law === "order")!,
+  names: namesCases(statements(ab("zazozon dalazun vayebel.")), tables)[0]!,
+  order: pairCases(statements(WALKS, ab("zalazun vowurol.")), tables).find(({ law }) => law === "order")!,
   more: pairCases(statements(WALKS, RUNS), tables).find(({ law }) => law === "more")!,
-  same: { law: "same", from: "a.row", sides: [WALKS, "yal zazozon vowurol."], asks: [[WALKS, WALKS]] },
+  same: { law: "same", from: "a.row", sides: [WALKS, ab("yal zazozon vowurol.")], asks: [[WALKS, WALKS]] },
   differ: { law: "differ", from: "a.row", sides: [WALKS, RUNS], asks: [[WALKS, WALKS], [RUNS, RUNS]] },
   clashes: clashCases(statements(WALKS), tables)[0]!,
 };
@@ -68,31 +69,31 @@ describe("solver laws: a wrong answer fails its law", () => {
 
 describe("solver laws: the statements a law speaks of", () => {
   it("swaps two names in every word built on them", () => {
-    assert.equal(swapNames("zazozon vowurol theyomalazun. zazozor vehohel.", "azozo", "alazu"), "zalazun vowurol theyomazozon. zalazur vehohel.");
-    assert.deepEqual(namesCases(statements("zebayol vowurol."), tables), []);
+    assert.equal(swapNames(ab("zazozon vowurol theyomalazun. zazozor vehohel."), "azozo", "alazu"), ab("zalazun vowurol theyomazozon. zalazur vehohel."));
+    assert.deepEqual(namesCases(statements(ab("zebayol vowurol.")), tables), []);
   });
 
   it("orders only sentences that point at nothing in each other", () => {
     const orders = (...texts: string[]) => pairCases(statements(...texts), tables).filter(({ law }) => law === "order").length;
-    assert.equal(orders(WALKS, "zalazun vowurol."), 2);
-    for (const pointing of ["zazozor vowurol.", "zwuzeduyor vezuvel.", "zalazun vazozor.", "zalazun theyomazozon vowurol.", "zalazun theyum vowurol."]) assert.equal(orders(WALKS, pointing), 0, pointing);
+    assert.equal(orders(WALKS, ab("zalazun vowurol.")), 2);
+    for (const pointing of [ab("zazozor vowurol."), ab("zwuzeduyor vezuvel."), ab("zalazun vazozor."), ab("zalazun theyomazozon vowurol."), ab("zalazun theyum vowurol.")]) assert.equal(orders(WALKS, pointing), 0, pointing);
   });
 
   it("says more only of what shares no root with the statement", () => {
-    assert.deepEqual(pairCases(statements(WALKS, "zalazun vowurol.", RUNS), tables).filter(({ law, sides }) => law === "more" && sides[0] === WALKS).map(({ sides }) => sides[1]), [`${WALKS} ${RUNS}`, `${RUNS} ${WALKS}`]);
+    assert.deepEqual(pairCases(statements(WALKS, ab("zalazun vowurol."), RUNS), tables).filter(({ law, sides }) => law === "more" && sides[0] === WALKS).map(({ sides }) => sides[1]), [`${WALKS} ${RUNS}`, `${RUNS} ${WALKS}`]);
   });
 
   it("asks a resume's sentence with the word on each ending, where the text says both senses", () => {
     const asked = (a: string, b: string) => rowCases([{ constructions: [{ id: "a.row", differ: [[a, b]] }] } as unknown as GrammarFile], tables).flatMap(({ asks }) => asks.map(([question]) => question));
-    const both = "zazozon dodozel vayebel. zalazun dodozem vayebel.";
-    const senses = ["yel zazozon dodozel vayebel.", "yel zazozon dodozem vayebel."];
-    const questions = asked(`${both} zazozon dodozer vayebel.`, `${both} zazozon dodozerl vayebel.`);
+    const both = ab("zazozon dodozel vayebel. zalazun dodozem vayebel.");
+    const senses = [ab("yel zazozon dodozel vayebel."), ab("yel zazozon dodozem vayebel.")];
+    const questions = asked(ab(`${both} zazozon dodozer vayebel.`), ab(`${both} zazozon dodozerl vayebel.`));
     assert.deepEqual(senses.filter((one) => !questions.includes(one)), []);
-    assert.ok(!asked("zazozon dodozel vayebel. zazozon dodozer vezuvel.", "zazozon dodozel vayebel. zazozon dogozel vezuvel.").includes("yel zazozon dodozem vezuvel."));
+    assert.ok(!asked(ab("zazozon dodozel vayebel. zazozon dodozer vezuvel."), ab("zazozon dodozel vayebel. zazozon dogozel vezuvel.")).includes(ab("yel zazozon dodozem vezuvel.")));
   });
 
   it("splits a text at the periods outside its brackets", () => {
-    assert.deepEqual(sentencesOf("zazozon vezuyol d[zalazun vowurol. zahelan veruvol.]. zalazun vowurol."), ["zazozon vezuyol d[zalazun vowurol. zahelan veruvol.].", "zalazun vowurol."]);
+    assert.deepEqual(sentencesOf(ab("zazozon vezuyol d[zalazun vowurol. zahelan veruvol.]. zalazun vowurol.")), [ab("zazozon vezuyol d[zalazun vowurol. zahelan veruvol.]."), ab("zalazun vowurol.")]);
   });
 });
 
@@ -114,7 +115,7 @@ describe("solver laws: the lists", () => {
 
   it("covers a pair by a word of either statement", () => {
     const slot = { set: "overlay.may" } as const;
-    const may: Break = { ...CASES.order, sides: ["zazozon vowurol thomam.", WALKS], shown: [] };
+    const may: Break = { ...CASES.order, sides: [ab("zazozon vowurol thomam."), WALKS], shown: [] };
     assert.equal(againstLists([may], [{ law: "order", slot, why: "a reason", quotes }], [], tables).excepted.length, 1);
     assert.equal(againstLists([{ ...may, sides: [WALKS, RUNS] }], [{ law: "order", slot, why: "a reason", quotes }], [], tables).fresh.length, 1);
   });

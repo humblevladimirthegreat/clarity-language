@@ -22,7 +22,8 @@ import { RETIE_DATA_FILES, respellDataCsv } from "../../src/forms/retie-data.js"
 import { followNamesInPage, formsRetieContext, listOldNameLabels, mapProblems, nameMoves, namesWritten, respellMarkdownForms, writtenNameMoves, type FormsRetieChange, type FormsRetieContext, type FormsRetieLevel, type FormsRetieLine, type FormsRetieResult } from "../../src/forms/retie.js";
 import { quotesOf } from "../../src/forms/moved-text.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
-import { isTestFile, respellSourceForms, respellTextForms } from "../../src/forms/retie-source.js";
+import { respellSourceForms, respellTextForms } from "../../src/forms/retie-source.js";
+import { isTestFile } from "../../src/forms/literal-reader.js";
 import { WitnessRecord } from "../../src/forms/witness.js";
 import { headingIdRenames } from "../../src/retie/anchors.js";
 import { fixtureFromMarkdown, fixtureToMarkdown } from "../../src/retie/fixtures.js";
@@ -363,19 +364,15 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
   }
 
   // Source literals: row witnesses under src/grammar/, sample fillers, tests, JSON. The rows come first and the tests last,
-  // since a test may quote a message, a row's or the code's, or repeat a wrong form a row's witness shows, and a row's
-  // quote moves with the page.
+  // since a test may repeat a wrong form a row's witness shows, and a row's quote moves with the page.
   const page = pageQuotes(respelledPages, idMoves);
-  const messages: { before: string; after: string }[] = [];
   const witnesses = new WitnessRecord();
   const isRow = (file: string): boolean => rel(file).startsWith("src/grammar/") && !isTestFile(file);
   const passOf = (file: string): number => (isRow(file) ? 0 : isTestFile(file) ? 2 : 1);
   for (const pass of [0, 1, 2]) {
-    const message = quotesOf(messages);
     for (const { file, original } of sources) {
       if (passOf(file) !== pass) continue;
-      const result = respellSourceForms(original, file, ctx, names, { page, message, witnesses: witnesses.moves });
-      messages.push(...result.messages);
+      const result = respellSourceForms(original, file, ctx, names, { page, witnesses: witnesses.moves });
       if (pass === 0) witnesses.addAll(result.witnesses);
       report(file, original, result);
       keep(file, original, result.text, original, result);
@@ -392,7 +389,7 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
 }
 
 /** What a name is spelled on: the lexicon's roots, and its dictionary compounds' stems as the data still spells them. */
-function nameStems(): { has(stem: string): boolean } {
+export function nameStems(): { has(stem: string): boolean } {
   const { published, compounds } = loadDefaultTables();
   return { has: (stem) => published.has(stem) || compounds.has(stem) };
 }

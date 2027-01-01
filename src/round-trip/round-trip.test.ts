@@ -17,6 +17,7 @@ import { project } from "../realize/meaning.js";
 import { isPhrase, readTurn, TurnRejected } from "./corpus.js";
 import { formatKeys } from "./ratchet-files.js";
 import { checkRatchet, differenceIndex, firstDifference, gapsInTurn, lineId, lowerRatchet, okLine, ratchetOf, realizeViews, tripEntry, tripId, type Ratchet } from "./round-trip.js";
+import { ab } from "../ageben-marks.js";
 
 before(warmRealizer);
 
@@ -25,12 +26,12 @@ const tables = loadDefaultTables();
 describe("round trip", () => {
   it("files a reading the realizer has no rule for as a noRule gap under its first key", () => {
     // A lateral's landmark on -r (viewpoint.md), which has no rule, filed under the reading's first frame, its act word.
-    const out = project(readTurn("yel zalazun honuhother blohel vehohel", tables), tables).map((view) => realize(view, tables));
+    const out = project(readTurn(ab("yel zalazun honuhother blohel vehohel"), tables), tables).map((view) => realize(view, tables));
     assert.deepEqual(out, [{ gap: { kind: "noRule", key: "edge:force", detail: "edge:force: unit:adverb: a lateral's landmark not on e" } }]);
   });
 
   it("spells a gloss, and files one that does not spell as a gap", () => {
-    assert.deepEqual(spellGloss("y-yes", "claim", tables), { gloss: "y-yes", ageben: "yaol." });
+    assert.deepEqual(spellGloss("y-yes", "claim", tables), { gloss: "y-yes", ageben: ab("yaol.") });
     assert.deepEqual(spellGloss("NOSUCH-gloss", "claim", tables), { gap: { kind: "noSpell", key: "claim", detail: "NOSUCH-gloss: no Ageben form glosses as NOSUCH-gloss" } });
   });
 
@@ -38,313 +39,313 @@ describe("round trip", () => {
     // A row marked asSentence realizes a phrase as a sentence.
     const cases: [string, string[], "asSentence"?][] = [
       // Realizes the bare clause in the default order, two new members too, since either order says the same (clause.md#direct-object-d).
-      ["zodozel vowurol.", ["zodozel vowurol."]],
+      [ab("zodozel vowurol."), [ab("zodozel vowurol.")]],
       // A hook after a `/ɡ/` word's landmark, a linker on -r that resumes nothing, and a degree word before a resumed adjective.
-      ["zodozel gorel blogozel al blohahal.", ["zodozel gorel blogozel al blohahal."]],
-      ["xahor zazozon vowurol.", ["xahor zazozon vowurol."]],
-      ["zalazun vowurol. zazozon welazem gowuror.", ["zalazun vowurol.", "zazozon welazem gowuror."]],
-      ["zodozel gonumul dogozel vayebel.", ["zodozel gonumul dogozel vayebel."]],
-      ["dogozel zodozel vayebel.", ["zodozel dogozel vayebel."]],
-      ["dogozel zal godozel vayebel.", ["dogozel zal godozel vayebel."]],
-      ["balazun zazozon daral varal.", ["zazozon daral varal balazun."]],
-      ["zodozel vowurol hadurom.", ["zodozel hadurom vowurol."]],
-      ["zodozel welazem gonumul vowurol.", ["zodozel welazem gonumul vowurol."]],
-      ["zazozon gonumul hadurom.", ["zazozon hadurom gonumul."]],
-      ["zawan dayan vayebel.", ["zawan dayan vayebel."]],
-      ["dazozon vayebel.", ["dazozon vayebel."]],
+      [ab("zodozel gorel blogozel al blohahal."), [ab("zodozel gorel blogozel al blohahal.")]],
+      [ab("xahor zazozon vowurol."), [ab("xahor zazozon vowurol.")]],
+      [ab("zalazun vowurol. zazozon welazem gowuror."), [ab("zalazun vowurol."), ab("zazozon welazem gowuror.")]],
+      [ab("zodozel gonumul dogozel vayebel."), [ab("zodozel gonumul dogozel vayebel.")]],
+      [ab("dogozel zodozel vayebel."), [ab("zodozel dogozel vayebel.")]],
+      [ab("dogozel zal godozel vayebel."), [ab("dogozel zal godozel vayebel.")]],
+      [ab("balazun zazozon daral varal."), [ab("zazozon daral varal balazun.")]],
+      [ab("zodozel vowurol hadurom."), [ab("zodozel hadurom vowurol.")]],
+      [ab("zodozel welazem gonumul vowurol."), [ab("zodozel welazem gonumul vowurol.")]],
+      [ab("zazozon gonumul hadurom."), [ab("zazozon hadurom gonumul.")]],
+      [ab("zawan dayan vayebel."), [ab("zawan dayan vayebel.")]],
+      [ab("dazozon vayebel."), [ab("dazozon vayebel.")]],
       // Realizes pronouns: generic, a resume as the resume, a role pointer as the role pointer, a new one as the noun it copies.
-      ["zeyen vezuvel.", ["zeyen vezuvel."]],
-      ["zazozon vowurol. zazozor vehohel.", ["zazozon vowurol.", "zazozor vehohel."]],
-      ["zazozon dalazun vayebel. zwuder veruvol.", ["zazozon dalazun vayebel.", "zwuder veruvol."]],
-      ["zazozon dugedel vayebel. zalazun dwudel vayebel.", ["zazozon dugedel vayebel.", "zalazun dugedel vayebel."]],
-      ["zayan dayar vebal.", ["zayan dayar vebal."]],
+      [ab("zeyen vezuvel."), [ab("zeyen vezuvel.")]],
+      [ab("zazozon vowurol. zazozor vehohel."), [ab("zazozon vowurol."), ab("zazozor vehohel.")]],
+      [ab("zazozon dalazun vayebel. zwuder veruvol."), [ab("zazozon dalazun vayebel."), ab("zwuder veruvol.")]],
+      [ab("zazozon dugedel vayebel. zalazun dwudel vayebel."), [ab("zazozon dugedel vayebel."), ab("zalazun dugedel vayebel.")]],
+      [ab("zayan dayar vebal."), [ab("zayan dayar vebal.")]],
       // Realizes numbers: in a role, as the predicate, and on a noun, each in its preferred writing.
-      ["zragel vezuvel.", ["zragel vezuvel."]],
-      ["zazozon d+12 vayebel.", ["zazozon d+12 vayebel."]],
-      ["zrugel vezuvel.", ["zrugel vezuvel."]],
-      ["zanal grodol.", ["zanal grodol."]],
-      ["zanal g+3.", ["zanal gragel."]],
-      ["zalazun danal grogel varuyol.", ["zalazun danal grogel varuyol."]],
-      ["zodozel grababal vezuvel.", ["zodozel g+11 vezuvel."]],
-      ["zodozel gonumul g~+3 vezuvel.", ["zodozel gonumul gragem vezuvel."]],
-      ["zanal grodon.", ["zanal grodon."]],
+      [ab("zragel vezuvel."), [ab("zragel vezuvel.")]],
+      [ab("zazozon d+12 vayebel."), [ab("zazozon d+12 vayebel.")]],
+      [ab("zrugel vezuvel."), [ab("zrugel vezuvel.")]],
+      [ab("zanal grodol."), [ab("zanal grodol.")]],
+      [ab("zanal g+3."), [ab("zanal gragel.")]],
+      [ab("zalazun danal grogel varuyol."), [ab("zalazun danal grogel varuyol.")]],
+      [ab("zodozel grababal vezuvel."), [ab("zodozel g+11 vezuvel.")]],
+      [ab("zodozel gonumul g~+3 vezuvel."), [ab("zodozel gonumul gragem vezuvel.")]],
+      [ab("zanal grodon."), [ab("zanal grodon.")]],
       // Realizes lists: members then one join, a standalone join, a u denial, an everything join with its kind.
-      ["zazozon zalazun zal vowurol.", ["zazozon zalazun zal vowurol."]],
-      ["zazozon dal vayebel.", ["zazozon dal vayebel."]],
-      ["zual", ["zual"]],
-      ["zual godozel dogozel vayebel.", ["zual godozel dogozel vayebel."]],
-      ["dogozel zual godozel vayebel.", ["dogozel zual godozel vayebel."]],
-      ["zuam gogozel guzemel.", ["zuam gogozel guzemel."]],
-      ["zazozon zol", ["zazozon zol"]],
-      ["vowurol veruvol vam.", ["vowurol veruvol vam."]],
-      ["zazozon gamahum gul.", ["zazozon gamahum gul."]],
+      [ab("zazozon zalazun zal vowurol."), [ab("zazozon zalazun zal vowurol.")]],
+      [ab("zazozon dal vayebel."), [ab("zazozon dal vayebel.")]],
+      [ab("zual"), [ab("zual")]],
+      [ab("zual godozel dogozel vayebel."), [ab("zual godozel dogozel vayebel.")]],
+      [ab("dogozel zual godozel vayebel."), [ab("dogozel zual godozel vayebel.")]],
+      [ab("zuam gogozel guzemel."), [ab("zuam gogozel guzemel.")]],
+      [ab("zazozon zol"), [ab("zazozon zol")]],
+      [ab("vowurol veruvol vam."), [ab("vowurol veruvol vam.")]],
+      [ab("zazozon gamahum gul."), [ab("zazozon gamahum gul.")]],
       // A later unnamed member on its own ending, which the reader keeps in the term's values.
-      ["zodozel zogozel zal", ["zodozel zogozel zal"]],
+      [ab("zodozel zogozel zal"), [ab("zodozel zogozel zal")]],
       // Realizes a hooked join's bound, a SHARED word for each member, and respectively before the later join.
-      ["zemxual bluwen vezuvel.", ["zemxual bluwen vezuvel."]],
-      ["zumxual blayan vezuvel.", ["zumxual blayan vezuvel."]],
-      ["zalazun zexal blazozon vowurol.", ["zalazun zexal blazozon vowurol."]],
-      ["zazozon zalazun zal gamahum.", ["zazozon zalazun zal gamahum."]],
-      ["zazozon vowurol veruvol val hahunom.", ["zazozon vowurol veruvol val hahunom."]],
-      ["zazozon zalazun zal gelazem gamezem wubam gal.", ["zazozon zalazun zal gelazem gamezem wubam gal."]],
-      ["zazozon zalazun zal vowurol veruvol wubam val.", ["zazozon zalazun zal vowurol veruvol wubam val."]],
+      [ab("zemxual bluwen vezuvel."), [ab("zemxual bluwen vezuvel.")]],
+      [ab("zumxual blayan vezuvel."), [ab("zumxual blayan vezuvel.")]],
+      [ab("zalazun zexal blazozon vowurol."), [ab("zalazun zexal blazozon vowurol.")]],
+      [ab("zazozon zalazun zal gamahum."), [ab("zazozon zalazun zal gamahum.")]],
+      [ab("zazozon vowurol veruvol val hahunom."), [ab("zazozon vowurol veruvol val hahunom.")]],
+      [ab("zazozon zalazun zal gelazem gamezem wubam gal."), [ab("zazozon zalazun zal gelazem gamezem wubam gal.")]],
+      [ab("zazozon zalazun zal vowurol veruvol wubam val."), [ab("zazozon zalazun zal vowurol veruvol wubam val.")]],
       // Realizes hooks and relations: ranges, in-clause and extra-noun hooks, point-back and discourse hooks, relations, zones.
-      ["zalazun varal bazozon oel bahelan.", ["zalazun varal bazozon oel bahelan."]],
-      ["zragel oel zrazal", ["zragel oel zrazal"]],
-      ["zalazun wemem al zazozon vowurol.", ["zalazun wemem al zazozon vowurol."]],
-      ["zazozon veruvol el vowurol.", ["zazozon veruvol el vowurol."]],
-      ["zazozon abal zahelan vowurol.", ["zazozon abal zahelan vowurol."]],
+      [ab("zalazun varal bazozon oel bahelan."), [ab("zalazun varal bazozon oel bahelan.")]],
+      [ab("zragel oel zrazal"), [ab("zragel oel zrazal")]],
+      [ab("zalazun wemem al zazozon vowurol."), [ab("zalazun wemem al zazozon vowurol.")]],
+      [ab("zazozon veruvol el vowurol."), [ab("zazozon veruvol el vowurol.")]],
+      [ab("zazozon abal zahelan vowurol."), [ab("zazozon abal zahelan vowurol.")]],
       // A same-role word under its own key, between two verbs and as *like* (same-role-words.md#same-role-words).
-      ["zazozon vowurol erom vazuvol.", ["zazozon vowurol erom vazuvol."]],
-      ["zazozon ewem zalazun vowurol.", ["zazozon ewem zalazun vowurol."]],
-      ["zazozon vavobol al blohahal.", ["zazozon vavobol al blohahal."]],
-      ["zalazun ual blohahal veruvol al bledavol.", ["zalazun ual blohahal veruvol al bledavol."]],
-      ["zazozon vehohel el blohahal. zalazun vehohel er.", ["zazozon vehohel el blohahal.", "zalazun vehohel er."]],
-      ["zazozon vowurol. al zalazun vowurol.", ["zazozon vowurol.", "al zalazun vowurol."]],
-      ["zazozon hanem blalazun vezuyol.", ["zazozon hanem blalazun vezuyol."]],
+      [ab("zazozon vowurol erom vazuvol."), [ab("zazozon vowurol erom vazuvol.")]],
+      [ab("zazozon ewem zalazun vowurol."), [ab("zazozon ewem zalazun vowurol.")]],
+      [ab("zazozon vavobol al blohahal."), [ab("zazozon vavobol al blohahal.")]],
+      [ab("zalazun ual blohahal veruvol al bledavol."), [ab("zalazun ual blohahal veruvol al bledavol.")]],
+      [ab("zazozon vehohel el blohahal. zalazun vehohel er."), [ab("zazozon vehohel el blohahal."), ab("zalazun vehohel er.")]],
+      [ab("zazozon vowurol. al zalazun vowurol."), [ab("zazozon vowurol."), ab("al zalazun vowurol.")]],
+      [ab("zazozon hanem blalazun vezuyol."), [ab("zazozon hanem blalazun vezuyol.")]],
       // A hosted `/h/` relation with no `bl-` word after a joined subject: its word alone (relations.md#likeness).
-      ["zazozon zalazun zal hewem vowurol.", ["zazozon zalazun zal hewem vowurol."]],
-      ["zazozon zalazun zal hanem vowurol.", ["zazozon zalazun zal hanem vowurol."]],
-      ["zazozon vowurol uom thagom.", ["zazozon vowurol uom thagom."]],
+      [ab("zazozon zalazun zal hewem vowurol."), [ab("zazozon zalazun zal hewem vowurol.")]],
+      [ab("zazozon zalazun zal hanem vowurol."), [ab("zazozon zalazun zal hanem vowurol.")]],
+      [ab("zazozon vowurol uom thagom."), [ab("zazozon vowurol uom thagom.")]],
       // An unnamed relation landmark on its own ending.
-      ["zazozon vowurol hohom blezahol.", ["zazozon hohom blezahol vowurol."]],
+      [ab("zazozon vowurol hohom blezahol."), [ab("zazozon hohom blezahol vowurol.")]],
       // Realizes a term's own ending, plural and citation: later list members, landmarks, -m and -r verbs, -ln, -x.
-      ["zazozon bozerom gradol vowurol.", ["zazozon vowurol bozerom gradol."]],
-      ["zaxual bluzahal vezuvel el blohahal.", ["zaxual bluzahal vezuvel el blohahal."]],
-      ["zazozoln vowurol.", ["zazozoln vowurol."]],
-      ["zodozer vowurol.", ["zodozer vowurol."]],
-      ["zuoxuvuvur vezuvel.", ["zuoxuvuvur vezuvel."]],
+      [ab("zazozon bozerom gradol vowurol."), [ab("zazozon vowurol bozerom gradol.")]],
+      [ab("zaxual bluzahal vezuvel el blohahal."), [ab("zaxual bluzahal vezuvel el blohahal.")]],
+      [ab("zazozoln vowurol."), [ab("zazozoln vowurol.")]],
+      [ab("zodozer vowurol."), [ab("zodozer vowurol.")]],
+      [ab("zuoxuvuvur vezuvel."), [ab("zuoxuvuvur vezuvel.")]],
       // A join on -r with no items in a statement: tone-marked, as a hook's landmark on a noun, in a clause join.
-      ["?zar vowurol.", ["?zar vowurol."]],
-      ["zodozel om blar vowurol.", ["zodozel om blar vowurol."]],
-      ["zar vowurol xam zazozon vezuvel.", ["zar vowurol xam zazozon vezuvel."]],
-      ["zazozonx vowurol.", ["zazozonx vowurol."]],
-      ["zawanx vowurol.", ["zawanx vowurol."]],
-      ["zazozon vozuyelx", ["zazozon vozuyelx."], "asSentence"],
-      ["azozol", ["azozol."], "asSentence"],
+      [ab("?zar vowurol."), [ab("?zar vowurol.")]],
+      [ab("zodozel om blar vowurol."), [ab("zodozel om blar vowurol.")]],
+      [ab("zar vowurol xam zazozon vezuvel."), [ab("zar vowurol xam zazozon vezuvel.")]],
+      [ab("zazozonx vowurol."), [ab("zazozonx vowurol.")]],
+      [ab("zawanx vowurol."), [ab("zawanx vowurol.")]],
+      [ab("zazozon vozuyelx"), [ab("zazozon vozuyelx.")], "asSentence"],
+      [ab("azozol"), [ab("azozol.")], "asSentence"],
       // Realizes lists of several fences, no K, a standalone join as a landmark, and assigning tags and tag pronouns.
-      ["zual gogozel zul vezuvel.", ["zual gogozel zul vezuvel."]],
-      ["zedudal zogudal zel zowulal zal vozedal.", ["zedudal zogudal zel zowulal zal vozedal."]],
-      ["zul godozel vezuvel.", ["zul godozel vezuvel."]],
-      ["zazozon vowurol el blual.", ["zazozon vowurol el blual."]],
-      ["zexual blual vezuvel.", ["zexual blual vezuvel."]],
-      ["zodozel zwal vowurol.", ["zodozel zwal vowurol."]],
-      ["zodozel zwal zogozel zwol zam vowurol.", ["zodozel zwal zogozel zwol zam vowurol."]],
-      ["zodozel zogozel zam zwal vowurol.", ["zodozel zogozel zam zwal vowurol."]],
-      ["zual gogozel zwal vezuvel.", ["zual gogozel zwal vezuvel."]],
-      ["zeyel zwan vowurol.", ["zeyel zwan vowurol."]],
-      ["zwal vezuyol bwol.", ["zwal vezuyol bwol."]],
-      ["zwalx vowurol.", ["zwalx vowurol."]],
+      [ab("zual gogozel zul vezuvel."), [ab("zual gogozel zul vezuvel.")]],
+      [ab("zedudal zogudal zel zowulal zal vozedal."), [ab("zedudal zogudal zel zowulal zal vozedal.")]],
+      [ab("zul godozel vezuvel."), [ab("zul godozel vezuvel.")]],
+      [ab("zazozon vowurol el blual."), [ab("zazozon vowurol el blual.")]],
+      [ab("zexual blual vezuvel."), [ab("zexual blual vezuvel.")]],
+      [ab("zodozel zwal vowurol."), [ab("zodozel zwal vowurol.")]],
+      [ab("zodozel zwal zogozel zwol zam vowurol."), [ab("zodozel zwal zogozel zwol zam vowurol.")]],
+      [ab("zodozel zogozel zam zwal vowurol."), [ab("zodozel zogozel zam zwal vowurol.")]],
+      [ab("zual gogozel zwal vezuvel."), [ab("zual gogozel zwal vezuvel.")]],
+      [ab("zeyel zwan vowurol."), [ab("zeyel zwan vowurol.")]],
+      [ab("zwal vezuyol bwol."), [ab("zwal vezuyol bwol.")]],
+      [ab("zwalx vowurol."), [ab("zwalx vowurol.")]],
       // Places a frame that covers a later-placed frame first in the body, in the order the frames cover each other.
-      ["hwuvam zazozon vowurol thomam.", ["hwuvam zazozon thomam vowurol."]],
-      ["hwuvam zual godozel vowurol.", ["hwuvam zual godozel vowurol."]],
-      ["thul zual godozel vowurol.", ["thul zual godozel vowurol."]],
-      ["zazozon vowurol thul hwuvam.", ["thul zazozon vowurol hwuvam."]],
-      ["uom thagom zazozon vowurol haram.", ["uom thagom zazozon haram vowurol."]],
-      ["thahum blozulul thomam zazozon vowurol.", ["thahum blozulul zazozon thomam vowurol."]],
-      ["thebem thahum blozulul thomam zazozon vowurol.", ["thebem thahum blozulul zazozon thomam vowurol."]],
-      ["thomam hwuvam zazozon vowurol thagom.", ["thomam hwuvam zazozon thagom vowurol."]],
-      ["hwuvam zazozon vowurol thahum blozulul.", ["hwuvam zazozon vowurol thahum blozulul."]],
+      [ab("hwuvam zazozon vowurol thomam."), [ab("hwuvam zazozon thomam vowurol.")]],
+      [ab("hwuvam zual godozel vowurol."), [ab("hwuvam zual godozel vowurol.")]],
+      [ab("thul zual godozel vowurol."), [ab("thul zual godozel vowurol.")]],
+      [ab("zazozon vowurol thul hwuvam."), [ab("thul zazozon vowurol hwuvam.")]],
+      [ab("uom thagom zazozon vowurol haram."), [ab("uom thagom zazozon haram vowurol.")]],
+      [ab("thahum blozulul thomam zazozon vowurol."), [ab("thahum blozulul zazozon thomam vowurol.")]],
+      [ab("thebem thahum blozulul thomam zazozon vowurol."), [ab("thebem thahum blozulul zazozon thomam vowurol.")]],
+      [ab("thomam hwuvam zazozon vowurol thagom."), [ab("thomam hwuvam zazozon thagom vowurol.")]],
+      [ab("hwuvam zazozon vowurol thahum blozulul."), [ab("hwuvam zazozon vowurol thahum blozulul.")]],
       // Realizes comparatives: shared scale and equative words, bars, factors, number adverbs.
-      ["zazozon zalazun zol gamahum.", ["zazozon zalazun zol gamahum."]],
-      ["zahelan zol guzemel.", ["zahelan zol guzemel."]],
-      ["zazozon zalazun zol wohalal gamahum.", ["zazozon zalazun zol wohalal gamahum."]],
-      ["zazozon zalazun zoem gobulel.", ["zazozon zalazun zoem gobulel."]],
-      ["zalazun zazozon zoel hahunom vowurol.", ["zalazun zazozon zoel hahunom vowurol."]],
-      ["zazozon thubom zol guzemel.", ["zazozon thubom zol guzemel."]],
-      ["zazozon helam zol guzemel.", ["zazozon helam zol guzemel."]],
-      ["zazozon zalazun zoel gelazem hradol.", ["zazozon zalazun zoel gelazem hradol."]],
-      ["zalazun zazozon zoel gelazem hrudol.", ["zalazun zazozon zoel gelazem hrudol."]],
-      ["zalazun vowurol hragel.", ["zalazun hragel vowurol."]],
+      [ab("zazozon zalazun zol gamahum."), [ab("zazozon zalazun zol gamahum.")]],
+      [ab("zahelan zol guzemel."), [ab("zahelan zol guzemel.")]],
+      [ab("zazozon zalazun zol wohalal gamahum."), [ab("zazozon zalazun zol wohalal gamahum.")]],
+      [ab("zazozon zalazun zoem gobulel."), [ab("zazozon zalazun zoem gobulel.")]],
+      [ab("zalazun zazozon zoel hahunom vowurol."), [ab("zalazun zazozon zoel hahunom vowurol.")]],
+      [ab("zazozon thubom zol guzemel."), [ab("zazozon thubom zol guzemel.")]],
+      [ab("zazozon helam zol guzemel."), [ab("zazozon helam zol guzemel.")]],
+      [ab("zazozon zalazun zoel gelazem hradol."), [ab("zazozon zalazun zoel gelazem hradol.")]],
+      [ab("zalazun zazozon zoel gelazem hrudol."), [ab("zalazun zazozon zoel gelazem hrudol.")]],
+      [ab("zalazun vowurol hragel."), [ab("zalazun hragel vowurol.")]],
       // A digitless scale word, from `values.scale`; a mid-word x compound; a fraction after a plain noun or a count.
-      ["zazozon zalazun zol hral vowurol.", ["zazozon zalazun zol hral vowurol."]],
-      ["zazozon thagom zol bral vavurol.", ["zazozon thagom zol bral vavurol."]],
-      ["zuwedaxubudal", ["zuwedaxubudal"]],
-      ["zedudal grugel vehohel.", ["zedudal grugel vehohel."]],
-      ["zedudal gradol grugel vehohel.", ["zedudal gradol grugel vehohel."]],
+      [ab("zazozon zalazun zol hral vowurol."), [ab("zazozon zalazun zol hral vowurol.")]],
+      [ab("zazozon thagom zol bral vavurol."), [ab("zazozon thagom zol bral vavurol.")]],
+      [ab("zuwedaxubudal"), [ab("zuwedaxubudal")]],
+      [ab("zedudal grugel vehohel."), [ab("zedudal grugel vehohel.")]],
+      [ab("zedudal gradol grugel vehohel."), [ab("zedudal gradol grugel vehohel.")]],
       // Realizes built words from values.built: role words, hook prefixes, numeric prefixes, label seams, listed hook compounds.
-      ["zwuzeduyol veruvol.", ["zwuzeduyol veruvol."]],
-      ["zwuzodozexowurol veruvol.", ["zwuzodozexowurol veruvol."]],
-      ["dwuhowurol vayebel.", ["dwuhowurol vayebel."]],
-      ["zuoxuvuvul vowurol.", ["zuoxuvuvul vowurol."]],
-      ["zazozon dradoxabewom vayebel.", ["zazozon dradoxabewom vayebel."]],
-      ["zazozon dragemxezuyol vayebel.", ["zazozon dragemxezuyol vayebel."]],
-      ["zahelan gruwuxahuyayel.", ["zahelan gruwuxahuyayel."]],
-      ["zazozon venumuthol.", ["zazozon venumuthol."]],
-      ["zazozon dezahol vowurolul.", ["zazozon dezahol vowurolul."]],
-      ["zual gwuzowurol vozuyel.", ["zual gwuzowurol vozuyel."]],
+      [ab("zwuzeduyol veruvol."), [ab("zwuzeduyol veruvol.")]],
+      [ab("zwuzodozexowurol veruvol."), [ab("zwuzodozexowurol veruvol.")]],
+      [ab("dwuhowurol vayebel."), [ab("dwuhowurol vayebel.")]],
+      [ab("zuoxuvuvul vowurol."), [ab("zuoxuvuvul vowurol.")]],
+      [ab("zazozon dradoxabewom vayebel."), [ab("zazozon dradoxabewom vayebel.")]],
+      [ab("zazozon dragemxezuyol vayebel."), [ab("zazozon dragemxezuyol vayebel.")]],
+      [ab("zahelan gruwuxahuyayel."), [ab("zahelan gruwuxahuyayel.")]],
+      [ab("zazozon venumuthol."), [ab("zazozon venumuthol.")]],
+      [ab("zazozon dezahol vowurolul."), [ab("zazozon dezahol vowurolul.")]],
+      [ab("zual gwuzowurol vozuyel."), [ab("zual gwuzowurol vozuyel.")]],
       // A role word's stem takes its root's verb sense (`g-episode-agent-sit`, `g-episode-patient-see-able`), not its noun sense.
-      ["zazozon dagayul gwuzehohel vayebel.", ["zazozon dagayul gwuzehohel vayebel."]],
-      ["zodozel gwudayebexal.", ["zodozel gwudayebexal."]],
+      [ab("zazozon dagayul gwuzehohel vayebel."), [ab("zazozon dagayul gwuzehohel vayebel.")]],
+      [ab("zodozel gwudayebexal."), [ab("zodozel gwudayebexal.")]],
       // A party a built word hosts is its bl- word, right after it.
-      ["zazozon venumuthel blalazun.", ["zazozon venumuthel blalazun."]],
-      ["zalazun gonumuthael blerulal.", ["zalazun gonumuthael blerulal."]],
+      [ab("zazozon venumuthel blalazun."), [ab("zazozon venumuthel blalazun.")]],
+      [ab("zalazun gonumuthael blerulal."), [ab("zalazun gonumuthael blerulal.")]],
       // Realizes act words, firm, soft and for now, stacked acts in order, each act's default order, calls and reactions.
-      ["yam zazozon vowurol.", ["yam zazozon vowurol."]],
-      ["yur vowurol.", ["yur vowurol."]],
+      [ab("yam zazozon vowurol."), [ab("yam zazozon vowurol.")]],
+      [ab("yur vowurol."), [ab("yur vowurol.")]],
       // A question's verb second, a command's first with the receiver right after it.
-      ["yel zazozon dubogal vabuvul.", ["yel zazozon vabuvul dubogal."]],
-      ["yol bazozon varal.", ["yol varal bazozon."]],
-      ["yul dubogal vabuvul.", ["yul dubogal vabuvul."]],
+      [ab("yel zazozon dubogal vabuvul."), [ab("yel zazozon vabuvul dubogal.")]],
+      [ab("yol bazozon varal."), [ab("yol varal bazozon.")]],
+      [ab("yul dubogal vabuvul."), [ab("yul dubogal vabuvul.")]],
       // A stacked statement act is written; the first act word picks the order.
-      ["yal yel zazozon vowurol.", ["yal yel zazozon vowurol."]],
-      ["yol yel vabuvul dubogal zawan.", ["yol yel vabuvul zawan dubogal."]],
-      ["yalon golowon.", ["yalon golowon."]],
-      ["glolamam yalazun.", ["yalazun golamam."]],
-      ["zahelan veruvol. yazozon al zalazun vowurol.", ["zahelan veruvol.", "yazozon al zalazun vowurol."]],
-      ["yemel gelazem.", ["yemel gelazem."]],
-      ["welazem yemem.", ["welazem yemem."]],
+      [ab("yal yel zazozon vowurol."), [ab("yal yel zazozon vowurol.")]],
+      [ab("yol yel vabuvul dubogal zawan."), [ab("yol yel vabuvul zawan dubogal.")]],
+      [ab("yalon golowon."), [ab("yalon golowon.")]],
+      [ab("glolamam yalazun."), [ab("yalazun golamam.")]],
+      [ab("zahelan veruvol. yazozon al zalazun vowurol."), [ab("zahelan veruvol."), ab("yazozon al zalazun vowurol.")]],
+      [ab("yemel gelazem."), [ab("yemel gelazem.")]],
+      [ab("welazem yemem."), [ab("welazem yemem.")]],
       // Realizes polar words after the act words, and fill-ask blanks first in the body.
-      ["zahelan veruvol. yaol.", ["zahelan veruvol.", "yaol."]],
-      ["zahelan veruvol. yuom.", ["zahelan veruvol.", "yuom."]],
-      ["zahelan veruvol. yaor zazozon vowurol.", ["zahelan veruvol.", "yaor zazozon vowurol."]],
-      ["zahelan veruvol. yel yaol.", ["zahelan veruvol.", "yel yaol."]],
+      [ab("zahelan veruvol. yaol."), [ab("zahelan veruvol."), ab("yaol.")]],
+      [ab("zahelan veruvol. yuom."), [ab("zahelan veruvol."), ab("yuom.")]],
+      [ab("zahelan veruvol. yaor zazozon vowurol."), [ab("zahelan veruvol."), ab("yaor zazozon vowurol.")]],
+      [ab("zahelan veruvol. yel yaol."), [ab("zahelan veruvol."), ab("yel yaol.")]],
       // The blank first, the rest in statement order; a blank that completes a word comes with it.
-      ["yel dar zazozon vayebel.", ["yel dar zazozon vayebel."]],
-      ["yel gar zodozel.", ["yel gar zodozel."]],
-      ["yel doxar bluwen vuzuvem.", ["yel doxar bluwen vuzuvem."]],
-      ["yel zer godozel vowurol.", ["yel zer godozel vowurol."]],
-      ["yel zarx vowurol.", ["yel zarx vowurol."]],
-      ["yel zahelan vowurol el blar.", ["yel el blar zahelan vowurol."]],
-      ["yel abam zar zazozon vowurol.", ["yel abam zar zazozon vowurol."]],
-      ["yel zar vowurol. yam azozon.", ["yel zar vowurol.", "yam azozon."]],
+      [ab("yel dar zazozon vayebel."), [ab("yel dar zazozon vayebel.")]],
+      [ab("yel gar zodozel."), [ab("yel gar zodozel.")]],
+      [ab("yel doxar bluwen vuzuvem."), [ab("yel doxar bluwen vuzuvem.")]],
+      [ab("yel zer godozel vowurol."), [ab("yel zer godozel vowurol.")]],
+      [ab("yel zarx vowurol."), [ab("yel zarx vowurol.")]],
+      [ab("yel zahelan vowurol el blar."), [ab("yel el blar zahelan vowurol.")]],
+      [ab("yel abam zar zazozon vowurol."), [ab("yel abam zar zazozon vowurol.")]],
+      [ab("yel zar vowurol. yam azozon."), [ab("yel zar vowurol."), ab("yam azozon.")]],
       // Realizes MAY and the channels: after the roles, before a new member they cover, with a source or offset right after.
-      ["thomar verulal.", ["thomar verulal."]],
-      ["zalazun thomam vudurul.", ["zalazun thomam vudurul."]],
-      ["zalazun thebar vudurul.", ["zalazun thebar vudurul."]],
-      ["thubom blral verulal.", ["thubom blral verulal."]],
-      ["zalazun thubom blrul vudurul.", ["zalazun thubom blrul vudurul."]],
-      ["zalazun thebam blazozon vudurul.", ["zalazun thebam blazozon vudurul."]],
-      ["zazozon thevum blazurom grubal vowurol.", ["zazozon thevum blazurom grubal vowurol."]],
+      [ab("thomar verulal."), [ab("thomar verulal.")]],
+      [ab("zalazun thomam vudurul."), [ab("zalazun thomam vudurul.")]],
+      [ab("zalazun thebar vudurul."), [ab("zalazun thebar vudurul.")]],
+      [ab("thubom blral verulal."), [ab("thubom blral verulal.")]],
+      [ab("zalazun thubom blrul vudurul."), [ab("zalazun thubom blrul vudurul.")]],
+      [ab("zalazun thebam blazozon vudurul."), [ab("zalazun thebam blazozon vudurul.")]],
+      [ab("zazozon thevum blazurom grubal vowurol."), [ab("zazozon thevum blazurom grubal vowurol.")]],
       // The earlier word covers the later (clause.md#which-covers-which).
-      ["zodozel thevul vowurol.", ["zodozel thevul vowurol."]],
-      ["thevul zodozel vowurol.", ["thevul zodozel vowurol."]],
-      ["yel thubom blral verulal.", ["yel verulal thubom blral."]],
+      [ab("zodozel thevul vowurol."), [ab("zodozel thevul vowurol.")]],
+      [ab("thevul zodozel vowurol."), [ab("thevul zodozel vowurol.")]],
+      [ab("yel thubom blral verulal."), [ab("yel verulal thubom blral.")]],
       // A holder on its seam (holder.md#naming-a-holder), placed as its stance word is.
-      ["zalazun theyomeyelx vudurul.", ["zalazun theyomeyelx vudurul."]],
-      ["theyomeyen zalazun vudurul.", ["zalazun theyomeyen vudurul."]],
-      ["zazozon vowurol. zalazun theyomazozor vudurul.", ["zazozon vowurol.", "zalazun theyomazozor vudurul."]],
+      [ab("zalazun theyomeyelx vudurul."), [ab("zalazun theyomeyelx vudurul.")]],
+      [ab("theyomeyen zalazun vudurul."), [ab("zalazun theyomeyen vudurul.")]],
+      [ab("zazozon vowurol. zalazun theyomazozor vudurul."), [ab("zazozon vowurol."), ab("zalazun theyomazozor vudurul.")]],
       // A stance list and a standalone stance join last (verb-and-stance-joins.md#stance-join-reach).
-      ["zazozon vowurol thomam thul.", ["zazozon vowurol thomam thul."]],
-      ["thomam zazozon vowurol thul.", ["zazozon thomam vowurol thul."]],
+      [ab("zazozon vowurol thomam thul."), [ab("zazozon vowurol thomam thul.")]],
+      [ab("thomam zazozon vowurol thul."), [ab("zazozon thomam vowurol thul.")]],
       // A mood word on one adjective (mood-on-one-adjective.md#mood-on-adjective).
-      ["zazozon dahobal wevum gerulol vayebel.", ["zazozon dahobal wevum gerulol vayebel."]],
+      [ab("zazozon dahobal wevum gerulol vayebel."), [ab("zazozon dahobal wevum gerulol vayebel.")]],
       // Realizes phase, residue, notional and mirative words as stance words, and a carried frame by its source.
-      ["zazozon hawum vowurol.", ["zazozon hawum vowurol."]],
-      ["zalazun thelol vudurul.", ["zalazun thelol vudurul."]],
-      ["zazozon dalazun vevum huvum.", ["zazozon dalazun huvum vevum."]],
-      ["zalazun thevum haram vudurul.", ["zalazun thevum haram vudurul."]],
-      ["zalazun thugem themel vowurol.", ["zalazun thugem themel vowurol."]],
+      [ab("zazozon hawum vowurol."), [ab("zazozon hawum vowurol.")]],
+      [ab("zalazun thelol vudurul."), [ab("zalazun thelol vudurul.")]],
+      [ab("zazozon dalazun vevum huvum."), [ab("zazozon dalazun huvum vevum.")]],
+      [ab("zalazun thevum haram vudurul."), [ab("zalazun thevum haram vudurul.")]],
+      [ab("zalazun thugem themel vowurol."), [ab("zalazun thugem themel vowurol.")]],
       // The later sentences keep NOTIONAL from the first (notional.md, evidentiality.md#carry-forward): no word of their own.
-      ["zazozon theyum vowurol. zazozon vehohel.", ["zazozon theyum vowurol.", "zazozon vehohel."]],
+      [ab("zazozon theyum vowurol. zazozon vehohel."), [ab("zazozon theyum vowurol."), ab("zazozon vehohel.")]],
       // Realizes hinges after the outcome with their condition, a stacked hinge or CAUSE bare before it, and a hinge in a stance list.
-      ["zazozon vowurol thohem blerulal.", ["zazozon vowurol thohem blerulal."]],
-      ["zazozon vowurol thezem blalazun.", ["zazozon vowurol thezem blalazun."]],
-      ["zazozon vudurul thahur blerulal.", ["zazozon vudurul thahur blerulal."]],
+      [ab("zazozon vowurol thohem blerulal."), [ab("zazozon vowurol thohem blerulal.")]],
+      [ab("zazozon vowurol thezem blalazun."), [ab("zazozon vowurol thezem blalazun.")]],
+      [ab("zazozon vudurul thahur blerulal."), [ab("zazozon vudurul thahur blerulal.")]],
       // *Only because* and CAUSE stack bare before the hinge that holds the condition (because-and-iff.md#choosing-a-hinge, cause.md#mechanism).
-      ["zazozon vowurol thebem thahum blerulal.", ["zazozon vowurol thebem thahum blerulal."]],
-      ["zazozon vowurol thewom thohem blerulal.", ["zazozon vowurol thewom thohem blerulal."]],
+      [ab("zazozon vowurol thebem thahum blerulal."), [ab("zazozon vowurol thebem thahum blerulal.")]],
+      [ab("zazozon vowurol thewom thohem blerulal."), [ab("zazozon vowurol thewom thohem blerulal.")]],
       // MAY right before `thezem` hedges only its expectation, and stays there (contrary-to.md#contrary-to-holder).
-      ["zazozon vowurol thomam thezem blerulal.", ["zazozon vowurol thomam thezem blerulal."]],
+      [ab("zazozon vowurol thomam thezem blerulal."), [ab("zazozon vowurol thomam thezem blerulal.")]],
       // Earlier it hedges the whole claim, and stays off the hinge, in a question too.
-      ["thomam zazozon vowurol thezem blerulal.", ["zazozon thomam vowurol thezem blerulal."]],
-      ["yel thomam zazozon vowurol thezem blerulal.", ["yel thomam zazozon vowurol thezem blerulal."]],
+      [ab("thomam zazozon vowurol thezem blerulal."), [ab("zazozon thomam vowurol thezem blerulal.")]],
+      [ab("yel thomam zazozon vowurol thezem blerulal."), [ab("yel thomam zazozon vowurol thezem blerulal.")]],
       // MAY right before `thahum` hedges only the link and stays there; earlier it hedges the whole claim (fault.md#fault).
-      ["zazozon vowurol thomam thahum blerulal.", ["zazozon vowurol thomam thahum blerulal."]],
-      ["thomam zazozon vowurol thahum blerulal.", ["zazozon thomam vowurol thahum blerulal."]],
-      ["yel thomam zazozon vowurol thahum blerulal.", ["yel thomam zazozon vowurol thahum blerulal."]],
-      ["zodozel thomam vowurol thahum blerulal.", ["zodozel thomam vowurol thahum blerulal."]],
-      ["zazozon vowurol thahum blerulal thul.", ["zazozon vowurol thahum blerulal thul."]],
+      [ab("zazozon vowurol thomam thahum blerulal."), [ab("zazozon vowurol thomam thahum blerulal.")]],
+      [ab("thomam zazozon vowurol thahum blerulal."), [ab("zazozon thomam vowurol thahum blerulal.")]],
+      [ab("yel thomam zazozon vowurol thahum blerulal."), [ab("yel thomam zazozon vowurol thahum blerulal.")]],
+      [ab("zodozel thomam vowurol thahum blerulal."), [ab("zodozel thomam vowurol thahum blerulal.")]],
+      [ab("zazozon vowurol thahum blerulal thul."), [ab("zazozon vowurol thahum blerulal thul.")]],
       // Realizes time hinges on their letter with their time after them: after the outcome on the claim, with the adjectives on a noun.
-      ["zazozon vowurol herom blozulul.", ["zazozon vowurol herom blozulul."]],
-      ["zazozon vehohel halam blozulul.", ["zazozon vehohel halam blozulul."]],
+      [ab("zazozon vowurol herom blozulul."), [ab("zazozon vowurol herom blozulul.")]],
+      [ab("zazozon vehohel halam blozulul."), [ab("zazozon vehohel halam blozulul.")]],
       // An as-of pair reads the same after the outcome (as-of.md#as-of), on `/h/` the clause's now, on `/th/` the stances'.
-      ["zazozon henam bludurul vehohel.", ["zazozon vehohel henam bludurul."]],
-      ["zazozon thenam bludurul thomam vehohel.", ["zazozon thomam vehohel thenam bludurul."]],
-      ["zaral haram henam bludurul", ["zaral haram henam bludurul"]],
+      [ab("zazozon henam bludurul vehohel."), [ab("zazozon vehohel henam bludurul.")]],
+      [ab("zazozon thenam bludurul thomam vehohel."), [ab("zazozon thomam vehohel thenam bludurul.")]],
+      [ab("zaral haram henam bludurul"), [ab("zaral haram henam bludurul")]],
       // An as-of resume hosts the earlier pair's snapshot and is written bare, on `/h/`, `/th/`, a noun and an adjective.
-      ["zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", ["zalazun vudurul henam bl_#22,7.", "xazozon vowurol henar."]],
-      ["zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.", ["zalazun thomam vudurul thenam bl_#22,7.", "xazozon thomam vowurol thenar."]],
-      ["zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.", ["zazozon dohahal genam bl_#22,7 vayebel.", "xalazun dohahal genar vayebel."]],
-      ["zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.", ["zazozon zalazun zol wenam b_#22,7 gamahum.", "xalazun wenar gamahum."]],
-      ["zalazun dowurol galam blozulul vayebel.", ["zalazun dowurol galam blozulul vayebel."]],
+      [ab("zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.", "zalazun henam", "vudurul. xazozon henar vowurol"), [ab("zalazun vudurul henam bl_#22,7.", "zalazun vudurul henam"), ab("xazozon vowurol henar.")]],
+      [ab("zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol.", "zalazun thenam", "thomam vudurul. xazozon thenar thomam vowurol"), [ab("zalazun thomam vudurul thenam bl_#22,7.", "zalazun thomam vudurul thenam"), ab("xazozon thomam vowurol thenar.")]],
+      [ab("zazozon dohahal genam bl_#22,7 vayebel. xalazun dohahal genar vayebel.", "zazozon dohahal genam", "vayebel. xalazun dohahal genar vayebel"), [ab("zazozon dohahal genam bl_#22,7 vayebel.", "zazozon dohahal genam", "vayebel"), ab("xalazun dohahal genar vayebel.")]],
+      [ab("zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum."), [ab("zazozon zalazun zol wenam b_#22,7 gamahum."), ab("xalazun wenar gamahum.")]],
+      [ab("zalazun dowurol galam blozulul vayebel."), [ab("zalazun dowurol galam blozulul vayebel.")]],
       // Realizes restrictors after the verb with their occasions before them, first when they cover a frame, and on one adjective.
-      ["zazozon vowurol herulal hal.", ["zazozon vowurol herulal hal."]],
-      ["zalazun vowurol hal.", ["zalazun vowurol hal."]],
+      [ab("zazozon vowurol herulal hal."), [ab("zazozon vowurol herulal hal.")]],
+      [ab("zalazun vowurol hal."), [ab("zalazun vowurol hal.")]],
       // A restrictor's place is free (clause.md#adverbs-h): `huam` before the verb reads the same after it.
-      ["zazozon huam vowurol.", ["zazozon vowurol huam."]],
-      ["zazozon vezuvel herulal hanurul ham.", ["zazozon vezuvel herulal hanurul ham."]],
+      [ab("zazozon huam vowurol."), [ab("zazozon vowurol huam.")]],
+      [ab("zazozon vezuvel herulal hanurul ham."), [ab("zazozon vezuvel herulal hanurul ham.")]],
       // A restrictor before MAY covers it (restrictors.md#always-hual), so it stays first.
-      ["hual zazozon vowurol thomam.", ["hual zazozon thomam vowurol."]],
-      ["zazozon vowurol hoexual blozulul.", ["zazozon vowurol hoexual blozulul."]],
-      ["zazozon werulal wal guzemel.", ["zazozon werulal wal guzemel."]],
+      [ab("hual zazozon vowurol thomam."), [ab("hual zazozon thomam vowurol.")]],
+      [ab("zazozon vowurol hoexual blozulul."), [ab("zazozon vowurol hoexual blozulul.")]],
+      [ab("zazozon werulal wal guzemel."), [ab("zazozon werulal wal guzemel.")]],
       // The restrictor's occasions right before it, the adjective's own degree word after it, right before the adjective it grades.
-      ["zazozon welazem werulal wal guzemel.", ["zazozon werulal wal welazem guzemel."]],
-      ["zazozon werulal wal welazem guzemel.", ["zazozon werulal wal welazem guzemel."]],
-      ["zalazun wual guzemel.", ["zalazun wual guzemel."]],
+      [ab("zazozon welazem werulal wal guzemel."), [ab("zazozon werulal wal welazem guzemel.")]],
+      [ab("zazozon werulal wal welazem guzemel."), [ab("zazozon werulal wal welazem guzemel.")]],
+      [ab("zalazun wual guzemel."), [ab("zalazun wual guzemel.")]],
       // Realizes tone marks: one word's in front of it, the rest of the sentence's free-standing before the first word it colors.
-      ["! zazozon vowurol.", ["! zazozon vowurol."]],
-      ["?! zalazun dodozel vayebel.", ["?! zalazun dodozel vayebel."]],
-      ["! zazozon % dodozel vayebel.", ["! zazozon % dodozel vayebel."]],
-      ["yel ? zazozon vowurol.", ["yel ? zazozon vowurol."]],
-      ["yel yal ? zar dubogal vabuvul.", ["yel yal ? zar dubogal vabuvul."]],
-      ["yazozon ! zalazun vowurol.", ["yazozon ! zalazun vowurol."]],
+      [ab("! zazozon vowurol."), [ab("! zazozon vowurol.")]],
+      [ab("?! zalazun dodozel vayebel."), [ab("?! zalazun dodozel vayebel.")]],
+      [ab("! zazozon % dodozel vayebel."), [ab("! zazozon % dodozel vayebel.")]],
+      [ab("yel ? zazozon vowurol."), [ab("yel ? zazozon vowurol.")]],
+      [ab("yel yal ? zar dubogal vabuvul."), [ab("yel yal ? zar dubogal vabuvul.")]],
+      [ab("yazozon ! zalazun vowurol."), [ab("yazozon ! zalazun vowurol.")]],
       // A mark on a word that is a link (a polar word, a linker, an opening hook), in front of that word.
-      ["yom vowurol zawan. !!yael.", ["yom vowurol zawan.", "!!yael."]],
-      ["zazozon vowurol. yel ?!yaol.", ["zazozon vowurol.", "yel ?!yaol."]],
-      ["zazozon vowurol. !xahom zalazun vowurol.", ["zazozon vowurol.", "!xahom zalazun vowurol."]],
-      ["zazozon vowurol. !el zalazun vowurol.", ["zazozon vowurol.", "!el zalazun vowurol."]],
+      [ab("yom vowurol zawan. !!yael."), [ab("yom vowurol zawan."), ab("!!yael.")]],
+      [ab("zazozon vowurol. yel ?!yaol."), [ab("zazozon vowurol."), ab("yel ?!yaol.")]],
+      [ab("zazozon vowurol. !xahom zalazun vowurol."), [ab("zazozon vowurol."), ab("!xahom zalazun vowurol.")]],
+      [ab("zazozon vowurol. !el zalazun vowurol."), [ab("zazozon vowurol."), ab("!el zalazun vowurol.")]],
       // A word's own mark, inside its unit's bracket; on a blank, a predicate, an act word or a reaction.
-      ["zazozon ?dodozel gelazel vayebel.", ["zazozon ?dodozel gelazel vayebel."]],
-      ["yel ?!dar zawan vayebel.", ["yel ?!dar zawan vayebel."]],
-      ["zodozel !gelazem.", ["zodozel !gelazem."]],
-      ["!yel zazozon vowurol.", ["!yel zazozon vowurol."]],
-      ["!yelazem.", ["!yelazem."]],
+      [ab("zazozon ?dodozel gelazel vayebel."), [ab("zazozon ?dodozel gelazel vayebel.")]],
+      [ab("yel ?!dar zawan vayebel."), [ab("yel ?!dar zawan vayebel.")]],
+      [ab("zodozel !gelazem."), [ab("zodozel !gelazem.")]],
+      [ab("!yel zazozon vowurol."), [ab("!yel zazozon vowurol.")]],
+      [ab("!yelazem."), [ab("!yelazem.")]],
       // Realizes sake words: on /th/ as stance words with a stake holder after them, on /w/ before their adjective, on /ɡ/ after a kept noun.
-      ["thudathumum.", ["thudathumum."]],
-      ["zuwen vudurol thunatham thodethar.", ["zuwen thunatham thodethar vudurol."]],
-      ["thomam thobathumaom blalazun.", ["thomam thobathumaom blalazun."]],
-      ["zahelan vozuyel thobathel blwuzor.", ["zahelan thobathel blwuzor vozuyel."]],
-      ["zedudal wodetham gohamul.", ["zedudal wodetham gohamul."]],
-      ["zanal godethur guwathal.", ["zanal godethur guwathal."]],
-      ["zanal godethur guwathal gal.", ["zanal godethur guwathal gal."]],
-      ["zonal zezuyol zol gurothal.", ["zonal zezuyol zol gurothal."]],
+      [ab("thudathumum."), [ab("thudathumum.")]],
+      [ab("zuwen vudurol thunatham thodethar."), [ab("zuwen thunatham thodethar vudurol.")]],
+      [ab("thomam thobathumaom blalazun."), [ab("thomam thobathumaom blalazun.")]],
+      [ab("zahelan vozuyel thobathel blwuzor."), [ab("zahelan thobathel blwuzor vozuyel.")]],
+      [ab("zedudal wodetham gohamul."), [ab("zedudal wodetham gohamul.")]],
+      [ab("zanal godethur guwathal."), [ab("zanal godethur guwathal.")]],
+      [ab("zanal godethur guwathal gal."), [ab("zanal godethur guwathal gal.")]],
+      [ab("zonal zezuyol zol gurothal."), [ab("zonal zezuyol zol gurothal.")]],
       // Realizes sake and feeling words as the predicate, and bars that are sake, say, ability or content words.
-      ["zanal guwathum.", ["zanal guwathum."]],
-      ["zobewom guwathamam.", ["zobewom guwathamam."]],
-      ["zonal wamezem wawethumem goyom blalazun.", ["zonal wamezem wawethumem goyom blalazun."]],
-      ["zezuyol wohalal wuwathumael goyom.", ["zezuyol wohalal wuwathumael goyom."]],
-      ["zedudal thobatham blalazun zol gohamul.", ["zedudal thobatham blalazun zol gohamul."]],
-      ["zohahal hwuvol zoel gabobem.", ["zohahal hwuvol zoel gabobem."]],
-      ["zalazun hodaxal zoel hadurom vowurol.", ["zalazun hodaxal zoel hadurom vowurol."]],
-      ["zanal theguyom zol gagebem.", ["zanal theguyom zol gagebem."]],
+      [ab("zanal guwathum."), [ab("zanal guwathum.")]],
+      [ab("zobewom guwathamam."), [ab("zobewom guwathamam.")]],
+      [ab("zonal wamezem wawethumem goyom blalazun."), [ab("zonal wamezem wawethumem goyom blalazun.")]],
+      [ab("zezuyol wohalal wuwathumael goyom."), [ab("zezuyol wohalal wuwathumael goyom.")]],
+      [ab("zedudal thobatham blalazun zol gohamul."), [ab("zedudal thobatham blalazun zol gohamul.")]],
+      [ab("zohahal hwuvol zoel gabobem."), [ab("zohahal hwuvol zoel gabobem.")]],
+      [ab("zalazun hodaxal zoel hadurom vowurol."), [ab("zalazun hodaxal zoel hadurom vowurol.")]],
+      [ab("zanal theguyom zol gagebem."), [ab("zanal theguyom zol gagebem.")]],
       // Realizes say words after the outcome with who has the say as a bl- word, and stance words on an ordinary root.
-      ["zazozon vowurol hwuvam.", ["zazozon vowurol hwuvam."]],
-      ["zazozon vowurol hwuvam blalazun.", ["zazozon vowurol hwuvam blalazun."]],
-      ["zazozon vezuyol bahelan balazun bal hwubar.", ["zazozon vezuyol bahelan balazun bal hwubar."]],
-      ["zuwen vowurol hwezal blahelan.", ["zuwen vowurol hwezal blahelan."]],
-      ["zazozon vowurol uom hwuvul.", ["zazozon vowurol uom hwuvul."]],
-      ["thagebem zazozon vowurol.", ["zazozon thagebem vowurol."]],
-      ["thewemum thevemem zodozel vowurol.", ["thewemum thevemem zodozel vowurol."]],
-      ["zazozon hwuvam vowurol vul.", ["hwuvam zazozon vowurol vul."]],
+      [ab("zazozon vowurol hwuvam."), [ab("zazozon vowurol hwuvam.")]],
+      [ab("zazozon vowurol hwuvam blalazun."), [ab("zazozon vowurol hwuvam blalazun.")]],
+      [ab("zazozon vezuyol bahelan balazun bal hwubar."), [ab("zazozon vezuyol bahelan balazun bal hwubar.")]],
+      [ab("zuwen vowurol hwezal blahelan."), [ab("zuwen vowurol hwezal blahelan.")]],
+      [ab("zazozon vowurol uom hwuvul."), [ab("zazozon vowurol uom hwuvul.")]],
+      [ab("thagebem zazozon vowurol."), [ab("zazozon thagebem vowurol.")]],
+      [ab("thewemum thevemem zodozel vowurol."), [ab("thewemum thevemem zodozel vowurol.")]],
+      [ab("zazozon hwuvam vowurol vul."), [ab("hwuvam zazozon vowurol vul.")]],
       // Realizes intention and ability words as stance words, an ability vowel in the verb, and a holder seam after the roles.
-      ["zuwen thagom vowurol.", ["zuwen thagom vowurol."]],
-      ["zalazun thalom dazozon vayebel.", ["zalazun dazozon thalom vayebel."]],
-      ["zuwen thogem vozuyel.", ["zuwen thogem vozuyel."]],
-      ["zazozon howam varuyol.", ["zazozon howam varuyol."]],
-      ["hodaxol zazozon.", ["zazozon hodaxol."]],
-      ["zazozon vozuyexal.", ["zazozon vozuyexal."]],
-      ["zazozon thebalazozon blogorol thagom vezuyol.", ["zazozon thebalazozon blogorol thagom vezuyol."]],
-      ["zonal gamahum theyomazozon.", ["zonal theyomazozon gamahum."]],
+      [ab("zuwen thagom vowurol."), [ab("zuwen thagom vowurol.")]],
+      [ab("zalazun thalom dazozon vayebel."), [ab("zalazun dazozon thalom vayebel.")]],
+      [ab("zuwen thogem vozuyel."), [ab("zuwen thogem vozuyel.")]],
+      [ab("zazozon howam varuyol."), [ab("zazozon howam varuyol.")]],
+      [ab("hodaxol zazozon."), [ab("zazozon hodaxol.")]],
+      [ab("zazozon vozuyexal."), [ab("zazozon vozuyexal.")]],
+      [ab("zazozon thebalazozon blogorol thagom vezuyol."), [ab("zazozon thebalazozon blogorol thagom vezuyol.")]],
+      [ab("zonal gamahum theyomazozon."), [ab("zonal theyomazozon gamahum.")]],
       // Realizes joins and same-role hooks on -n as names, the kind itself, a hook between two /ɡ/ words, and a recast on /h/.
-      ["zobodel zubudal zan", ["zobodel zubudal zan"]],
-      ["zuan gedozel gedozem.", ["zuan gedozel gedozem."]],
-      ["dedudal en dogudal", ["dedudal en dogudal"]],
-      ["zazozon gadamul ol guzemel.", ["zazozon gadamul ol guzemel."]],
-      ["zarowel gerulol. zazozon herulor varowem.", ["zarowel gerulol.", "zazozon herulor varowem."]],
+      [ab("zobodel zubudal zan"), [ab("zobodel zubudal zan")]],
+      [ab("zuan gedozel gedozem."), [ab("zuan gedozel gedozem.")]],
+      [ab("dedudal en dogudal"), [ab("dedudal en dogudal")]],
+      [ab("zazozon gadamul ol guzemel."), [ab("zazozon gadamul ol guzemel.")]],
+      [ab("zarowel gerulol. zazozon herulor varowem."), [ab("zarowel gerulol."), ab("zazozon herulor varowem.")]],
       // A verbless list's adjectives after their nouns, its join coming after them (joins.md#right-close), and a lone noun's as gl- (left-bound-adjectives.md).
-      ["zodozel gamahum zogozel zal", ["zodozel gamahum zogozel zal"]],
-      ["glonumul zodozel", ["glonumul zodozel"]],
+      [ab("zodozel gamahum zogozel zal"), [ab("zodozel gamahum zogozel zal")]],
+      [ab("glonumul zodozel"), [ab("glonumul zodozel")]],
     ];
     for (const [text, want, asSentence] of cases) {
       // Each line is spelled with the lines before it as context, as the round trip does, so a role pointer parses.
@@ -359,15 +360,15 @@ describe("round trip", () => {
     }
     // A role compound on -r resumes its event, or one the listener already knows: it spells on its own as well
     // ([roles.md](../../docs/grammar/beginner/roles.md), its gloss keeps `←` with no antecedent).
-    const role = project(readTurn("zazozon veduyol. zwuzeduyor vezuvel.", tables), tables).map((view) => realize(view, tables))[1];
-    assert.equal(role && "ageben" in role ? role.ageben : role, "zwuzeduyor vezuvel.");
+    const role = project(readTurn(ab("zazozon veduyol. zwuzeduyor vezuvel."), tables), tables).map((view) => realize(view, tables))[1];
+    assert.equal(role && "ageben" in role ? role.ageben : role, ab("zwuzeduyor vezuvel."));
   });
 
   it("collects every gap of a reading in --all-gaps mode: each failed part, a knock-on as nested, a word that does not spell", () => {
     const gapsOf = (text: string) => project(readTurn(text, tables), tables).flatMap((view) => allGaps(view, tables));
     // A restrictor with no rule and the stand-in link of the clause it hosts (a view changed for the test: a value the
     // restrictor has no rule for): two gaps, where the default stops at the first.
-    const [bounded] = project(readTurn("zawan vebal huxal blarl zayan vavobol al blohahal.", tables), tables);
+    const [bounded] = project(readTurn(ab("zawan vebal huxal blarl zayan vavobol al blohahal."), tables), tables);
     bounded!.frames[0]!.values["extra"] = "x";
     assert.deepEqual(allGaps(bounded!, tables), [
       { kind: "noRule", key: "lexReading:restrictor", detail: "lexReading:restrictor: a restrictor with its own parts", nested: false },
@@ -375,7 +376,7 @@ describe("round trip", () => {
     ]);
     // A loan verb given a second frame with no rule (a view changed for the test: no doc example has a knock-on now): its
     // frames fail, which leaves the verb word as its spelling, which does not spell: that gap comes from the first, so it is nested.
-    const [loan] = project(readTurn("zalazun dazozon v<google>.", tables), tables);
+    const [loan] = project(readTurn(ab("zalazun dazozon v<google>."), tables), tables);
     const verb = loan!.claim!.verb!;
     assert.ok(verb.kind === "thing");
     (verb.frames ??= []).push({ family: "binder", key: "slot:none", values: {} });
@@ -385,15 +386,15 @@ describe("round trip", () => {
       { kind: "noSpell", key: "term:thing", detail: onEnding("term:thing: no v form of v<google> on -", ENDING.concrete), nested: true },
     ]);
     // A word that does not spell alone (the join hook `al` of a new member): a noSpell gap with that word's gloss as its detail.
-    assert.deepEqual(gapsOf("zuvayal al zazozon"), [{ kind: "noSpell", key: "slot:newMember", detail: "including", nested: false }]);
+    assert.deepEqual(gapsOf(ab("zuvayal al zazozon")), [{ kind: "noSpell", key: "slot:newMember", detail: "including", nested: false }]);
     // The same text is a phrase (no end mark): a turn's gaps spell its last reading as one, as the default trip does, so it has none.
-    const phrase = project(readTurn("zuvayal al zazozon", tables), tables);
+    const phrase = project(readTurn(ab("zuvayal al zazozon"), tables), tables);
     assert.deepEqual(gapsInTurn(phrase, tables, true), []);
-    assert.deepEqual(gapsInTurn(phrase, tables, false), gapsOf("zuvayal al zazozon"));
+    assert.deepEqual(gapsInTurn(phrase, tables, false), gapsOf(ab("zuvayal al zazozon")));
   });
 
   it("counts a failed trip in the ratchet under the keys of every reading, not only the one that failed", () => {
-    const text = "dazozon vayebel. yel zalazun honuhother blohel vehohel.";
+    const text = ab("dazozon vayebel. yel zalazun honuhother blohel vehohel.");
     const readings = readTurn(text, tables);
     const trip = tripEntry({ ageben: text, source: "test", readings, meanings: project(readings, tables) }, tables);
     assert.equal(trip.verdict, "gap:noRule");
@@ -420,16 +421,16 @@ describe("round trip", () => {
   });
 
   it("ids a trip by its page and text, so it survives moving on its page, and lists it with its text", () => {
-    const id = tripId({ source: "joins.md:12", ageben: "zazozon vayebel." });
-    assert.equal(tripId({ source: "joins.md:90", ageben: "zazozon vayebel." }), id);
-    assert.equal(tripId({ source: "joins.md:12 (swap roles)", ageben: "zazozon vayebel." }), id, "a variant's source names its page the same way");
-    assert.notEqual(tripId({ source: "joins.md:12", ageben: "zazozon vayebel" }), id);
-    assert.notEqual(tripId({ source: "clause.md:12", ageben: "zazozon vayebel." }), id);
+    const id = tripId({ source: "joins.md:12", ageben: ab("zazozon vayebel.") });
+    assert.equal(tripId({ source: "joins.md:90", ageben: ab("zazozon vayebel.") }), id);
+    assert.equal(tripId({ source: "joins.md:12 (swap roles)", ageben: ab("zazozon vayebel.") }), id, "a variant's source names its page the same way");
+    assert.notEqual(tripId({ source: "joins.md:12", ageben: ab("zazozon vayebel") }), id);
+    assert.notEqual(tripId({ source: "clause.md:12", ageben: ab("zazozon vayebel.") }), id);
     // The id's format, pinned on a text with no Ageben word in it.
     assert.equal(tripId({ source: "joins.md:12", ageben: "qqq." }), "joins.md 20f0a52ce5");
-    const line = okLine({ source: "joins.md:12", ageben: "zazozon\n  vayebel." });
-    assert.equal(line, `${tripId({ source: "joins.md:12", ageben: "zazozon\n  vayebel." })} zazozon vayebel.`);
-    assert.equal(lineId(line), tripId({ source: "joins.md:12", ageben: "zazozon\n  vayebel." }));
+    const line = okLine({ source: "joins.md:12", ageben: ab("zazozon\n  vayebel.") });
+    assert.equal(line, ab(`${tripId({ source: "joins.md:12", ageben: ab("zazozon\n  vayebel.") })} zazozon vayebel.`));
+    assert.equal(lineId(line), tripId({ source: "joins.md:12", ageben: ab("zazozon\n  vayebel.") }));
   });
 
   it("writes the key counts with a blank line between entries, and reads them back", () => {
@@ -517,11 +518,11 @@ describe("round trip", () => {
   it("realizes a text to the same gloss whatever the prefix of its sentence ids, across sentence links, stand-ins and join members", () => {
     // What the idempotence step checked on a trip whose realized text is its source text.
     const texts = [
-      "zual gogozel vezuvel thahum blarl. zogozer guzemel.",
-      "zalazun vezuvel. thahum blarth thomam zazozon vowurol.",
-      "zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.",
-      "zazozon vayebel derl zalazun vowurol xel zahelan veruvol.",
-      "yel zar vowurol. zazozon zahelan zal.",
+      ab("zual gogozel vezuvel thahum blarl. zogozer guzemel."),
+      ab("zalazun vezuvel. thahum blarth thomam zazozon vowurol."),
+      ab("zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel."),
+      ab("zazozon vayebel derl zalazun vowurol xel zahelan veruvol."),
+      ab("yel zar vowurol. zazozon zahelan zal."),
     ];
     for (const text of texts) {
       const prefixed = realizeViews(project(readTurn(text, tables, "x"), tables), tables, isPhrase(text));

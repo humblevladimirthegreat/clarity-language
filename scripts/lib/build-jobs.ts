@@ -206,6 +206,7 @@ const TABLE: readonly BuildJob[] = [
   { label: "lint sidebar", ...tsx("scripts/lint-sidebar-pages.ts"), cache: cached("scripts/lint-sidebar-pages.ts") },
   { label: "lint forward links", ...tsx("scripts/lint-forward-links.ts"), cache: cached("scripts/lint-forward-links.ts") },
   { label: "lint form literals", ...tsx("scripts/lint-form-literals.ts"), cache: cached("scripts/lint-form-literals.ts") },
+  { label: "lint ageben marks", ...tsx("scripts/lint-ageben-marks.ts"), cache: cached("scripts/lint-ageben-marks.ts") },
   { label: "lint anchors", ...tsx("scripts/lint-anchors.ts"), cache: cached("scripts/lint-anchors.ts") },
   // It runs git, for the branches and files its rules compare against.
   { label: "lint meta docs", ...tsx("scripts/lint-meta-docs.ts"), cache: cached("scripts/lint-meta-docs.ts", { always: "it reads git" }) },

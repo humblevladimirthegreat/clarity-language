@@ -10,6 +10,7 @@ import { warmSolver } from "../src/interpret/solve-warm.js";
 import { approvalCode } from "../src/plan/approval.js";
 import { readLines } from "../src/plan/record.js";
 import { make, startRun, type Left } from "./plan.js";
+import { ab } from "../src/ageben-marks.js";
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), "plan-make-files-")));
 const folder = join(root, "work");
@@ -25,13 +26,13 @@ before(() => {
 after(() => rmSync(root, { recursive: true, force: true }));
 
 /** That you have read something, by the words for it. */
-const HAVE_READ = (what: string): string => `zezuyon havem ${what} vanalayebel.`;
+const HAVE_READ = (what: string): string => ab(`zezuyon havem ${what} vanalayebel.`);
 const PATH = (path: string): string => `d<${path}>`;
 /** A file that a folder holds. */
-const ONE_OF = (path: string): string => `davonal gwedovonal bl<${path}>`;
+const ONE_OF = (path: string): string => ab(`davonal gwedovonal bl<${path}>`);
 /** Every file that a folder holds. */
-const EVERY_OF = (path: string): string => `dual gavonal gwedovonal bl<${path}>`;
-const MAY_LIST = "zezuyon vovonal hwuval.";
+const EVERY_OF = (path: string): string => ab(`dual gavonal gwedovonal bl<${path}>`);
+const MAY_LIST = ab("zezuyon vovonal hwuval.");
 
 let made = 0;
 type Made = Left & { file: string; plan: string };
@@ -59,7 +60,7 @@ describe("a plan that is made for a folder of files", () => {
   it("reads a file whose place is given, however its path is written", async () => {
     for (const path of ["notes/today.txt", "./notes/today.txt", "links/notes/today.txt", join(folder, "notes/today.txt")]) {
       const plan = await planFor(HAVE_READ(PATH(path)), MAY_LIST);
-      assert.equal(plan.plan, `yol d<${path}> vanalayebel.`, plan.lines.join("\n"));
+      assert.equal(plan.plan, ab(`yol d<${path}> vanalayebel.`), plan.lines.join("\n"));
       assert.deepEqual(await readBy(plan, MAY_LIST), { exit: 0, read: [[path, "Walk the dog."]] });
     }
     assert.equal((await planFor(HAVE_READ(PATH("top.txt")), MAY_LIST)).exit, 0);
@@ -67,7 +68,7 @@ describe("a plan that is made for a folder of files", () => {
 
   it("looks up the one file that a folder holds, and passes over a folder in it", async () => {
     const plan = await planFor(HAVE_READ(ONE_OF("notes")), MAY_LIST);
-    assert.equal(plan.plan, "yol d<notes/today.txt> vanalayebel.", plan.lines.join("\n"));
+    assert.equal(plan.plan, ab("yol d<notes/today.txt> vanalayebel."), plan.lines.join("\n"));
     assert.deepEqual(await readBy(plan, MAY_LIST), { exit: 0, read: [["notes/today.txt", "Walk the dog."]] });
   });
 
@@ -75,11 +76,11 @@ describe("a plan that is made for a folder of files", () => {
     const [several, none] = [await planFor(HAVE_READ(ONE_OF("drafts")), MAY_LIST), await planFor(HAVE_READ(ONE_OF("empty")), MAY_LIST)];
     assert.deepEqual([several.exit, none.exit], [1, 1]);
     assert.match(several.lines.join("\n"), /may be any of these: drafts\/one\.txt .*, drafts\/two\.txt/);
-    assert.match(none.lines.join("\n"), /nothing here is «davonal gwedovonal bl<empty>»/);
+    assert.match(none.lines.join("\n"), ab(/nothing here is «davonal gwedovonal bl<empty>»/, "davonal gwedovonal bl<empty>"));
   });
 
   it("has no plan that changes a file, reads a folder, or reads a file that isn't there", async () => {
-    const changed = await planFor("zezuyon havem d<notes/today.txt> varuyol.", MAY_LIST);
+    const changed = await planFor(ab("zezuyon havem d<notes/today.txt> varuyol."), MAY_LIST);
     assert.equal(changed.exit, 3);
     assert.match(changed.lines.join("\n"), /^No plan of any length reaches the goal[^]*No tool brings this about/);
     for (const path of ["notes/old", "notes/tomorrow.txt", "nowhere.txt"]) {
@@ -92,14 +93,14 @@ describe("a plan that is made for a folder of files", () => {
   it("says which list it had no leave for, and doesn't guess", async () => {
     const { exit, lines } = await planFor(HAVE_READ(PATH("notes/today.txt")));
     assert.equal(exit, 3);
-    assert.match(lines.join("\n"), /^No plan: nobody can tell[^]*whether notes\/today\.txt is a file[^]*ovonan list \(notes\): not allowed: zezuyon vovonal\.\nA rule that allows one/);
+    assert.match(lines.join("\n"), ab(/^No plan: nobody can tell[^]*whether notes\/today\.txt is a file[^]*ovonan list \(notes\): not allowed: zezuyon vovonal\.\nA rule that allows one/, "ovonan", "zezuyon vovonal"));
   });
 
   it("keeps a banned file out in every spelling of its path, and all of a banned folder", async () => {
     // A path through a link leads to where the file is; a file's own path doesn't say which links lead to it.
     const [plain, linked] = ["notes/today.txt", "links/notes/today.txt"];
-    const folders = (of: string): string => `zezuyon dual gwedovonal bl<${of}> vanalayebel hwuvul.`;
-    const file = (of: string): string => `zezuyon d<${of}> vanalayebel hwuvul.`;
+    const folders = (of: string): string => ab(`zezuyon dual gwedovonal bl<${of}> vanalayebel hwuvul.`);
+    const file = (of: string): string => ab(`zezuyon d<${of}> vanalayebel hwuvul.`);
     const cases: [ban: string, path: string][] = [[file(plain), `./${plain}`], [file(join(folder, plain)), linked], [file(linked), linked], [folders("notes"), linked], [folders(join(folder, "notes")), plain], [folders("links/notes"), linked]];
     for (const [ban, path] of cases) {
       const { exit, lines } = await planFor(HAVE_READ(PATH(path)), MAY_LIST, ban);
@@ -110,7 +111,7 @@ describe("a plan that is made for a folder of files", () => {
 
   it("reads every file of a folder by one step, whatever is in it when it runs", async () => {
     const plan = await planFor(HAVE_READ(EVERY_OF("drafts")), MAY_LIST);
-    assert.equal(plan.plan, "yol dual gavonal gwedovonal bl<drafts> vanalayebel.", plan.lines.join("\n"));
+    assert.equal(plan.plan, ab("yol dual gavonal gwedovonal bl<drafts> vanalayebel."), plan.lines.join("\n"));
     assert.match(plan.lines.join("\n"), /At most 1 call for each of .* \(2 now\)[^]*gives 2 now: drafts\/one\.txt and drafts\/two\.txt/);
     writeFileSync(join(folder, "drafts/three.txt"), "Three.");
     try {
@@ -129,25 +130,25 @@ describe("a plan that is made for a folder of files", () => {
   it("makes a set's plan without the list too, and says that nobody knows how many there are", async () => {
     const { exit, lines } = await planFor(HAVE_READ(EVERY_OF("drafts")));
     assert.equal(exit, 0);
-    assert.match(lines.join("\n"), /how many isn't known now[^]*not allowed: zezuyon vovonal\. The run needs a rule that allows it/);
+    assert.match(lines.join("\n"), ab(/how many isn't known now[^]*not allowed: zezuyon vovonal\. The run needs a rule that allows it/, "zezuyon vovonal"));
   });
 
   it("has no plan for every file where a rule bans one of them, their folder or the list, nor for all that a folder with a folder in it holds", async () => {
-    for (const ban of [`zezuyon d<${join(folder, "drafts/two.txt")}> vanalayebel hwuvul.`, "zezuyon dual gwedovonal bl<drafts> vanalayebel hwuvul."]) {
+    for (const ban of [ab(`zezuyon d<${join(folder, "drafts/two.txt")}> vanalayebel hwuvul.`), ab("zezuyon dual gwedovonal bl<drafts> vanalayebel hwuvul.")]) {
       const { exit, lines } = await planFor(HAVE_READ(EVERY_OF("drafts")), MAY_LIST, ban);
       assert.equal(exit, 3, lines.join("\n"));
       assert.match(lines.join("\n"), /every way to the goal takes a step that a rule bans/);
     }
-    const unlisted = await planFor(HAVE_READ(EVERY_OF("drafts")), "zezuyon vovonal hwuvul.");
+    const unlisted = await planFor(HAVE_READ(EVERY_OF("drafts")), ab("zezuyon vovonal hwuvul."));
     assert.equal(unlisted.exit, 1);
     assert.match(unlisted.lines.join("\n"), /gave no answer: forbidden/);
-    const all = await planFor(HAVE_READ("dual gwedovonal bl<notes>"), MAY_LIST);
+    const all = await planFor(HAVE_READ(ab("dual gwedovonal bl<notes>")), MAY_LIST);
     assert.equal(all.exit, 3);
     assert.match(all.lines.join("\n"), /^No plan: nobody can tell[^]*only if every thing .* is a file/);
   });
 
   it("says that it can't be held to an instruction about a file that may be one of the set", async () => {
-    const readToo = "hwuvol zezuyon d<notes/today.txt> vanalayebel halam blarl zezuyon d<drafts/one.txt> vanalayebel.";
+    const readToo = ab("hwuvol zezuyon d<notes/today.txt> vanalayebel halam blarl zezuyon d<drafts/one.txt> vanalayebel.");
     const one = await planFor(HAVE_READ(PATH("drafts/one.txt")), MAY_LIST, readToo);
     assert.match(one.lines.join("\n"), /reads notes\/today\.txt/);
     const { exit, lines } = await planFor(HAVE_READ(EVERY_OF("drafts")), MAY_LIST, readToo);

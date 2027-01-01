@@ -10,6 +10,7 @@ import { morphGlossLine } from "./morph-gloss.js";
 import { unlessRejected } from "./try-parse.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const ROOT = [...tables.published.keys()][0]!;
@@ -19,18 +20,18 @@ const word = (raw: string, rest: Record<string, unknown>): LexWord => ({ raw, ..
 
 /** Where a hook can stand: at the front, after a join or a linker, between two ends, before a landmark, pointing back, and beside another hook. */
 const HOOK_PLACES: ((hook: string) => string)[] = [
-  (hook) => `${hook} zazozon vowurol.`,
-  (hook) => `${hook} blohahal zazozon vowurol.`,
-  (hook) => `zazozon vowurol xam ${hook} zalazun vezuvel.`,
-  (hook) => `zahelan veruvol. xahom ${hook} zalazun vezuvel.`,
-  (hook) => `zazozon ${hook} zalazun vowurol.`,
-  (hook) => `zazozon vowurol h_9 ${hook} h_17.`,
-  (hook) => `zazozon vowurol ${hook} blohahal.`,
-  (hook) => `zazozon vowurol el blohahal ${hook} blowodel.`,
-  (hook) => `zazozon vowurol ${hook}.`,
-  (hook) => `zazozon vowurol ${hook} al blohahal.`,
-  (hook) => `zazozon vowurol el blohahal ${hook} el blezahol.`,
-  (hook) => `zazozon vowurol hual ${hook} al blohahal.`,
+  (hook) => ab(`${hook} zazozon vowurol.`),
+  (hook) => ab(`${hook} blohahal zazozon vowurol.`),
+  (hook) => ab(`zazozon vowurol xam ${hook} zalazun vezuvel.`),
+  (hook) => ab(`zahelan veruvol. xahom ${hook} zalazun vezuvel.`),
+  (hook) => ab(`zazozon ${hook} zalazun vowurol.`),
+  (hook) => ab(`zazozon vowurol h_9 ${hook} h_17.`),
+  (hook) => ab(`zazozon vowurol ${hook} blohahal.`),
+  (hook) => ab(`zazozon vowurol el blohahal ${hook} blowodel.`),
+  (hook) => ab(`zazozon vowurol ${hook}.`),
+  (hook) => ab(`zazozon vowurol ${hook} al blohahal.`),
+  (hook) => ab(`zazozon vowurol el blohahal ${hook} el blezahol.`),
+  (hook) => ab(`zazozon vowurol hual ${hook} al blohahal.`),
 ];
 
 describe("each hook the parser accepts has a gloss (hooks.md)", () => {
@@ -55,12 +56,12 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
   it("a hook with no row for its job throws", () => {
     const add = memberText("closed.discourseHook", "add");
     assert.throws(() => hookLabel(membersOfText(HOOK_MEMBER_SETS, add), { hookJob: "span" }), new RegExp(`no range hook gloss label for "${add}"`));
-    assert.throws(() => hookLabel(membersOfText(HOOK_MEMBER_SETS, "oel"), { hookJob: "bogus" as never }), /hook job/);
+    assert.throws(() => hookLabel(membersOfText(HOOK_MEMBER_SETS, ab("oel")), { hookJob: "bogus" as never }), /hook job/);
     assert.throws(() => hookedJoinHookLabel(undefined, ROLE.subject), /hooked-join hook/);
   });
 
   it("a hook glossed alone, with no job, takes a label from whichever table holds it", () => {
-    assert.equal(hookLabel(membersOfText(HOOK_MEMBER_SETS, "aor"), {}), "with.it");
+    assert.equal(hookLabel(membersOfText(HOOK_MEMBER_SETS, ab("aor")), {}), "with.it");
   });
 
   it("a role front with an unknown reach or part throws", () => {
@@ -91,7 +92,7 @@ describe("morph-gloss labels fail loudly on a closed-table miss (code-layout.md#
     assert.throws(() => xPieces(x({ xFamily: "sake", leftRoots: [] }, { reading: "sake" }), tables), /no host root/);
     assert.throws(() => xPieces(x({ xFamily: "numeric" }), tables), /no number stem/);
     assert.throws(() => xPieces(x({ xFamily: "holder", leftRoots: ["qqqq"], rightRoots: [ROOT] }), tables), /no holder overlay row/);
-    assert.throws(() => xPieces(word("x", { family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "oel") } }), tables), /xPieces on a hook word/);
+    assert.throws(() => xPieces(word("x", { family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, ab("oel")) } }), tables), /xPieces on a hook word/);
   });
 
   it("a root with no lexicon row is an unknown word, and a row with no English throws", () => {

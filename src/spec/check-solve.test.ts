@@ -8,6 +8,7 @@ import { clash, left, tension } from "./check-solve.js";
 import { parseSpec, readSpec } from "./file.js";
 import type { Finding, SpecFile } from "./types.js";
 import { warmSolver } from "../interpret/solve-warm.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -67,7 +68,7 @@ describe("left", () => {
 
   it("names the part the solver's rows leave unused", async () => {
     // u1 resumes `welazem` of the sentence before it with a place adjective, a resume no row reads.
-    const spec = parseSpec("zazozon welazem gelazem.\n@ u1\nzalazun welazer gugowul.\n", "x.ab", tables);
+    const spec = parseSpec(ab("zazozon welazem gelazem.\n@ u1\nzalazun welazer gugowul.\n"), "x.ab", tables);
     assert.deepEqual(
       brief(await run(left, spec)).filter(([, ids]) => ids[0] === "u1"),
       [["note", ["u1"], 'Cannot tell what u1 adds: the rows for `anaphor:content` leave `link anaphor:content "welazer"` unused.']],

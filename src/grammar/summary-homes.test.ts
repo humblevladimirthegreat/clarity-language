@@ -9,16 +9,17 @@ import { adviceText, nearText } from "./summary-homes.js";
 import { ownedSentences, renderedSummaries, summaryTextProblems } from "./summary-text.js";
 import { templateProblem, templateSay } from "./summary-templates.js";
 import type { ConstructionRow, GrammarFile, SummaryTexts, UnbackedText } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const FILE = "src/grammar/a.ts";
 const AT = "fixture.md#ends";
 const STAGE = new Set(["fixture.md"]);
 
 const row = (over: Partial<ConstructionRow>): ConstructionRow => ({ id: "end", shape: "word", status: "allowed", cite: { anchor: AT, quote: "q" }, accept: [], reject: [], ...over });
-const ADVICE = "Write `-l`.";
+const ADVICE = ab("Write `-l`.", "-l");
 const HOMES: ConstructionRow[] = [
   row({ summary: "an end", reader: { prompt: "`END` closes.", says: [{ anchor: AT, says: "It closes the claim." }] } }),
-  row({ id: "pick", choose: [{ anchor: AT, picks: [{ form: "`-l`", when: "it is settled" }, { form: "`-m`", when: "it may change" }], unsure: "`-m`" }] }),
+  row({ id: "pick", choose: [{ anchor: AT, picks: [{ form: ab("`-l`", "-l"), when: "it is settled" }, { form: "`-m`", when: "it may change" }], unsure: "`-m`" }] }),
   row({ id: "bad", status: "closed", rejection: "bad" as never, advice: ADVICE }),
 ];
 const files = (summaries: SummaryTexts): GrammarFile[] => [{ file: FILE, constructions: HOMES, summaries }];
@@ -28,8 +29,8 @@ const problems = (summaries: SummaryTexts) => summaryTextProblems(files(summarie
 
 describe("the words of a home", () => {
   it("name each form after what picks it, then what to do when unsure", () => {
-    assert.equal(adviceText(HOMES[1]!.choose![0]!), "It is settled → `-l`; it may change → `-m`; unsure → `-m`.");
-    assert.equal(adviceText({ anchor: AT, picks: [{ form: "`hual`", when: "*always*" }] }), "*Always* → `hual`.");
+    assert.equal(adviceText(HOMES[1]!.choose![0]!), ab("It is settled → `-l`; it may change → `-m`; unsure → `-m`.", "-l", "-m"));
+    assert.equal(adviceText({ anchor: AT, picks: [{ form: ab("`hual`"), when: "*always*" }] }), ab("*Always* → `hual`."));
   });
 
   it("give a rejection row's advice as a near miss, and throw on a row with none", () => {
@@ -44,7 +45,7 @@ describe("a section rendered from homes", () => {
     assert.deepEqual(problems({ texts: [], order: [{ anchor: AT, order }] }), []);
     assert.equal(
       renderedSummaries("fixture.md", files({ texts: [], order: [{ anchor: AT, order }] }), say, STAGE)!.get("ends"),
-      `<!-- Agent summary: It closes the claim. Near miss: ${ADVICE} It is settled → \`${onEnding("-", ENDING.concrete)}\`; it may change → \`-m\`; unsure → \`-m\`. -->`,
+      ab(`<!-- Agent summary: It closes the claim. Near miss: ${ADVICE} It is settled → \`${onEnding("-", ENDING.concrete)}\`; it may change → \`-m\`; unsure → \`-m\`. -->`, "-m"),
     );
   });
 

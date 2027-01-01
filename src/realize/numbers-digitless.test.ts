@@ -9,6 +9,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -22,7 +23,7 @@ function realized(text: string): string[] {
 
 describe("realizer: a digitless rue", () => {
   it("writes a bare rue on a channel back as itself", () => {
-    const text = "zalazun thebamazozon blruel vudurul.";
+    const text = ab("zalazun thebamazozon blruel vudurul.");
     assert.deepEqual(realized(text), [text]);
   });
 });

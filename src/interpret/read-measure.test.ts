@@ -9,6 +9,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readText } from "./read.js";
 import type { Detail } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -23,9 +24,9 @@ describe("reader: a `/ɡ/` unit's amount", () => {
   it("nests a number word or a digit after a unit as the unit's detail; after a quantity word it stays the noun's", () => {
     const unitAmount = [{ key: "slot:adj", details: ["lexReading:number"] }];
     const rows: [text: string, details: ReturnType<typeof objectDetails>][] = [
-      ["zazozon dodozel gozerom gradol vayebel.", unitAmount],
-      ["zazozon dodozel gozerom g+2 vayebel.", unitAmount],
-      ["zazozon dodozel garolem gradol vayebel.", [{ key: "slot:adj", details: [] }, { key: "lexReading:number", details: [] }]],
+      [ab("zazozon dodozel gozerom gradol vayebel."), unitAmount],
+      [ab("zazozon dodozel gozerom g+2 vayebel."), unitAmount],
+      [ab("zazozon dodozel garolem gradol vayebel."), [{ key: "slot:adj", details: [] }, { key: "lexReading:number", details: [] }]],
     ];
     for (const [text, details] of rows) assert.deepEqual(objectDetails(text), details, text);
   });

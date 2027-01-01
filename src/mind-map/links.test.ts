@@ -6,6 +6,7 @@ import { readText } from "../interpret/read.js";
 import type { Term } from "../interpret/types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { linkLayer, type LinkLayer, type Source } from "./links.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const layer = (text: string): LinkLayer => linkLayer(readText(text, tables));
@@ -27,25 +28,25 @@ const pairs = (text: string): string[] => layer(text).pairs.map((p) => `${p.mark
 describe("linkLayer", () => {
   it("draws each link kind from its source to its target", () => {
     const table: [string, string, string[]][] = [
-      ["a pronoun to its antecedent in an earlier sentence", "zazozon vowurol. zwuzer vehohel.", ["anaphor zwuzer -> zazozon"]],
+      ["a pronoun to its antecedent in an earlier sentence", ab("zazozon vowurol. zwuzer vehohel."), [ab("anaphor zwuzer -> zazozon", "zwuzer", "zazozon")]],
       [
         "a tag recall to the word the tag named",
-        "zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol.",
-        ["anaphor dwar -> zodozel", "anaphor zwar -> zodozel"],
+        ab("zodozel zwal dugedel dwol vayebel. zogozel dwar vayebel. zwar vowurol."),
+        [ab("anaphor dwar -> zodozel", "dwar", "zodozel"), ab("anaphor zwar -> zodozel", "zwar", "zodozel")],
       ],
-      ["a reply that fills a fill-ask to the blank it answers", "yel zar vowurol. zazozon zahelan zal.", ["answer t:1.0 -> zar"]],
-      ["a stand-in vowel to the clause it points back to", "zazozon vowurol. yel zarth gobatham blawan.", ["standInBack zarth -> t:0.0"]],
+      ["a reply that fills a fill-ask to the blank it answers", ab("yel zar vowurol. zazozon zahelan zal."), [ab("answer t:1.0 -> zar", "zar")]],
+      ["a stand-in vowel to the clause it points back to", ab("zazozon vowurol. yel zarth gobatham blawan."), [ab("standInBack zarth -> t:0.0", "zarth")]],
       [
         "each linker to the sentence before, and not the first, which has none",
-        "xazozon zazozon vowurol. xavedam zodozel veruvol. xazozor zazozon vehohel.",
+        ab("xazozon zazozon vowurol. xavedam zodozel veruvol. xazozor zazozon vehohel."),
         ["linker t:0.1 -> t:0.0", "linker t:0.2 -> t:0.1"],
       ],
-      ["a later bare statement to the reading that set the holder it carries", "zalazun theyomazozon vudurul. zalazun vehohel.", ["carriedFrame t:0.1 -> t:0.0"]],
-      ["a link that points back into its own (one) reading, kept", "zahelan vozuyel thobathel blwuzor.", ["anaphor blwuzor -> zahelan"]],
+      ["a later bare statement to the reading that set the holder it carries", ab("zalazun theyomazozon vudurul. zalazun vehohel."), ["carriedFrame t:0.1 -> t:0.0"]],
+      ["a link that points back into its own (one) reading, kept", ab("zahelan vozuyel thobathel blwuzor."), [ab("anaphor blwuzor -> zahelan", "blwuzor", "zahelan")]],
       [
         "links in nested readings",
-        "zazozon vehohel thahum blarl zalazun vowurol halam blarl zahelan vezuvel.",
-        ["standIn blarl -> t:0.0/d", "standIn blarl -> t:0.0/d/d"],
+        ab("zazozon vehohel thahum blarl zalazun vowurol halam blarl zahelan vezuvel."),
+        [ab("standIn blarl -> t:0.0/d", "blarl"), ab("standIn blarl -> t:0.0/d/d", "blarl")],
       ],
     ];
     for (const [what, text, want] of table) assert.deepEqual(links(text), want, what);
@@ -53,28 +54,28 @@ describe("linkLayer", () => {
 
   it("puts a SHARED word on its join with the distribute or collective role as the badge, none for joined verbs' argument", () => {
     const table: [string, string[]][] = [
-      ["zodozel zogozel zal garolem.", ["zal [garolem] distribute"]],
-      ["zodozel zogozel zal garolemx.", ["zal [garolemx] collective"]],
-      ["zazozon vugudol vozedal val dabedal.", ["val [dabedal] "]],
+      [ab("zodozel zogozel zal garolem."), [ab("zal [garolem] distribute", "zal", "garolem")]],
+      [ab("zodozel zogozel zal garolemx."), [ab("zal [garolemx] collective", "zal", "garolemx")]],
+      [ab("zazozon vugudol vozedal val dabedal."), [ab("val [dabedal] ")]],
     ];
     for (const [text, want] of table) assert.deepEqual(shared(text), want, text);
   });
 
-  it("numbers respectively pairs from 1 in text order, once when both lists carry wubam", () => {
-    const expected = ["1: zazozon dogozel", "2: zalazun dodozel"];
-    assert.deepEqual(pairs("zazozon zalazun zal dogozel dodozel wubam dal vayebel."), expected);
-    assert.deepEqual(pairs("zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel."), expected);
+  it(ab("numbers respectively pairs from 1 in text order, once when both lists carry wubam", "wubam"), () => {
+    const expected = [ab("1: zazozon dogozel"), ab("2: zalazun dodozel")];
+    assert.deepEqual(pairs(ab("zazozon zalazun zal dogozel dodozel wubam dal vayebel.")), expected);
+    assert.deepEqual(pairs(ab("zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.")), expected);
   });
 
   it("links a NOTIONAL question to the supposition it asks inside", () => {
-    const log = buildLog([{ speaker: "a", at: 0, text: "zazozon theyum vowurol." }], tables);
-    const question = readQuestion(log, "yel theyum vozuyel zazozon.", tables);
+    const log = buildLog([{ speaker: "a", at: 0, text: ab("zazozon theyum vowurol.") }], tables);
+    const question = readQuestion(log, ab("yel theyum vozuyel zazozon."), tables);
     const drawn = linkLayer([...log.readings, ...question]).links.map((l) => `${l.kind} ${name(l.from)} -> ${name(l.to)}`);
     assert.deepEqual(drawn, ["supposition q:1.0 -> t:0.0"]);
   });
 
   it("throws on a link kind it does not know, never dropping the link", () => {
-    const readings = readText("zazozon vowurol. zwuzer vehohel.", tables);
+    const readings = readText(ab("zazozon vowurol. zwuzer vehohel."), tables);
     const link = readings.flatMap((r) => r.links).find((l) => l.kind === "anaphor") ?? assert.fail("no anaphor link");
     Object.assign(link, { kind: "bogus" });
     assert.throws(() => linkLayer(readings), /unexpected link kind: "bogus"/);

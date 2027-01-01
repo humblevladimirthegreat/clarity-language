@@ -8,11 +8,12 @@ import { readText } from "./read.js";
 import { askView, nameKey, view, type PartyEvidence, type ViewMatch } from "./view.js";
 import { spellView, type Spelled } from "./view-spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
 /** The matches `party` has for *Does Ahelan walk?* (or `question`), in a log of one turn by `speaker`. */
-function matches(party: string, speaker: string, text: string, witnesses?: Turn["witnesses"], question = "yel zahelan vowurol."): ViewMatch[] {
+function matches(party: string, speaker: string, text: string, witnesses?: Turn["witnesses"], question: string = ab("yel zahelan vowurol.")): ViewMatch[] {
   const log = buildLog([{ speaker, at: 0, text, ...(witnesses ? { witnesses } : {}) }], tables);
   return askView(readQuestion(log, question, tables)[0]!, view(log, party), log);
 }
@@ -45,13 +46,13 @@ function line(result: { match: ViewMatch; out: Spelled }, ageben: string, what: 
 
 describe("spellView: the line the party would say", () => {
   it("spells each access, and the line reads back to the evidence the party would mark", () => {
-    const heard = [{ party: "abodun", how: "heard" as const }];
+    const heard = [{ party: ab("abodun"), how: "heard" as const }];
     const rows: [string, Parameters<typeof matches>, string][] = [
-      ["addressed, a plain statement: REPORTED from the speaker, no hand number", ["alazun", "azozon", "yalazun. zahelan vowurol."], "zahelan thebam blazozon vowurol."],
-      ["heard, a LIVE statement: REPORTED from the speaker, th#2", ["abodun", "azozon", "zahelan thugem vowurol.", heard], "zahelan thebam blazozon throdol vowurol."],
-      ["heard, a REPORTED th#2 statement: REPORTED from the speaker, th#3", ["abodun", "azozon", "zahelan thebam blalazun throdol vowurol.", heard], "zahelan thebam blazozon throgel vowurol."],
-      ["said: the reading's own frames", ["azozon", "azozon", "zahelan thugem vowurol."], "zahelan thugem vowurol."],
-      ["saw: MEMORY, no source", ["abodun", "azozon", "zahelan vowurol.", [{ party: "abodun", how: "saw" }]], "zahelan thevum vowurol."],
+      ["addressed, a plain statement: REPORTED from the speaker, no hand number", [ab("alazun"), ab("azozon"), ab("yalazun. zahelan vowurol.")], ab("zahelan thebam blazozon vowurol.")],
+      ["heard, a LIVE statement: REPORTED from the speaker, th#2", [ab("abodun"), ab("azozon"), ab("zahelan thugem vowurol."), heard], ab("zahelan thebam blazozon throdol vowurol.")],
+      ["heard, a REPORTED th#2 statement: REPORTED from the speaker, th#3", [ab("abodun"), ab("azozon"), ab("zahelan thebam blalazun throdol vowurol."), heard], ab("zahelan thebam blazozon throgel vowurol.")],
+      ["said: the reading's own frames", [ab("azozon"), ab("azozon"), ab("zahelan thugem vowurol.")], ab("zahelan thugem vowurol.")],
+      ["saw: MEMORY, no source", [ab("abodun"), ab("azozon"), ab("zahelan vowurol."), [{ party: ab("abodun"), how: "saw" }]], ab("zahelan thevum vowurol.")],
     ];
     for (const [what, args, ageben] of rows) line(spelled(...args), ageben, what);
   });
@@ -69,7 +70,7 @@ describe("spellView: declines", () => {
   };
 
   it("nested: a clause inside another sentence is not a line of its own", () => {
-    const out = each("zalazun zwal vezuyol darl zahelan vowurol.");
+    const out = each(ab("zalazun zwal vezuyol darl zahelan vowurol."));
     assert.deepEqual(
       out.map(([depth, s]) => [depth, "decline" in s ? s.decline.reason : "line"]),
       [
@@ -80,18 +81,18 @@ describe("spellView: declines", () => {
   });
 
   it("not a statement: a question states no fact", () => {
-    assert.deepEqual(each("yel zahelan vowurol.")[0]![1], { decline: { reason: "notStatement", kinds: ["question"] } });
+    assert.deepEqual(each(ab("yel zahelan vowurol."))[0]![1], { decline: { reason: "notStatement", kinds: ["question"] } });
   });
 
   it("holder.md#what-the-holder-covers: a holder, with or without a channel under it; a source that spells no name word; a realizer gap, with its key", () => {
-    const heard = [{ party: "abodun", how: "heard" as const }];
+    const heard = [{ party: ab("abodun"), how: "heard" as const }];
     const rows: [Parameters<typeof matches>, Spelled][] = [
-      [["abodun", "azozon", "zahelan theyomalazun thugem vowurol.", heard], { decline: { reason: "holder" } }],
-      [["abodun", "azozon", "zahelan theyomalazun vowurol.", heard], { decline: { reason: "holder" } }],
-      [["abodun", "narrator", "zahelan vowurol.", heard], { decline: { reason: "source", source: "narrator" } }],
+      [[ab("abodun"), ab("azozon"), ab("zahelan theyomalazun thugem vowurol."), heard], { decline: { reason: "holder" } }],
+      [[ab("abodun"), ab("azozon"), ab("zahelan theyomalazun vowurol."), heard], { decline: { reason: "holder" } }],
+      [[ab("abodun"), "narrator", ab("zahelan vowurol."), heard], { decline: { reason: "source", source: "narrator" } }],
       // A stance word before an `el` member.
       [
-        ["abodun", "azozon", "zanal thebam blalazun throdol thalom el blubogal.", heard, "yel zanal el blar."],
+        [ab("abodun"), ab("azozon"), ab("zanal thebam blalazun throdol thalom el blubogal."), heard, ab("yel zanal el blar.")],
         { decline: { reason: "gap", kind: "noRule", key: "slot:newMember", detail: "slot:newMember: a stance word between two framed nouns" } },
       ],
     ];

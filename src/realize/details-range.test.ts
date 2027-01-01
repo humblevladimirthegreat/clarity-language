@@ -19,6 +19,7 @@ import { rangeDetail } from "./details-range.js";
 import { ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import { hookVowelsText } from "../forms/hook-members.js";
 import { frontLeaf } from "../forms/leaf-front.js";
+import { ab } from "../ageben-marks.js";
 
 describe("rangeDetail", () => {
   it("attaches a span hook and its phrase after the part", () => {
@@ -31,19 +32,19 @@ describe("rangeDetail", () => {
     assert.equal(rangeDetail(detail("range", "hookJob:span", { series: hookVowelsText(VOWEL.openBack), ending: "concrete" }), placed, context()), true);
     assert.deepEqual([placed.before, [...placed.attached]], [["taking-turns"], []]);
   });
-  it("names the whole verbless clause from its titled part for a span hook on -n with no second end", () => {
+  it(ab("names the whole verbless clause from its titled part for a span hook on -n with no second end", "-n"), () => {
     // `zazozon gadamul aon guzemel` (hooks.md#rather): `NAME[[z-Azozon | g-tired] | taking-turns | g-sleepy]`.
     const placed = out();
     assert.equal(rangeDetail(detail("range", "hookJob:span", { series: hookVowelsText(VOWEL.openBack), ending: "named", titleLeft: "subject" }), placed, context()), true);
     assert.deepEqual([placed.before, placed.clauseName, [...placed.named]], [["taking-turns"], ROLE.subject, []]);
     assert.throws(() => rangeDetail(detail("range", "hookJob:span", { series: hookVowelsText(VOWEL.openBack), ending: "named" }), out(), context()), /no titled part/);
   });
-  it("makes the phrase a name for a same-role hook on -n", () => {
+  it(ab("makes the phrase a name for a same-role hook on -n", "-n"), () => {
     const placed = out();
     assert.equal(rangeDetail(detail("hook", "hookJob:clause", { series: hookVowelsText(VOWEL.open), ending: "named", part: "object" }, HOSTED), placed, context()), true);
     assert.deepEqual([[...placed.attached], [...placed.named]], [[[ROLE.object, ["including", "d-x"]]], [ROLE.object]]);
   });
-  it("makes the range a name for a range hook on -n", () => {
+  it(ab("makes the range a name for a range hook on -n", "-n"), () => {
     const placed = out();
     assert.equal(rangeDetail(detail("range", "hookJob:span", { series: hookVowelsText(VOWEL.backFront), ending: "named", part: "subject" }, HOSTED), placed, context()), true);
     assert.deepEqual([[...placed.attached], [...placed.named]], [[[ROLE.subject, ["through", "z-x"]]], [ROLE.subject]]);

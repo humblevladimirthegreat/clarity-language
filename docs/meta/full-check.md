@@ -28,6 +28,7 @@ A lint does not belong here, since what it finds is most often the edit just mad
 | `no-cache-build` | [test caches](test-caches.md) | the same jobs and tests, less those a cache skips |
 | `read-records` | [test caches](test-caches.md) | the record of each test a change edits, and each build job's, which every run of it makes again |
 | `forms-drill` | [the baseline](forms-drill.md#drill-baseline) | [the boundary test](form-tables.md#boundary-test) and a drill of a few sets, in `npm test`; a story that means to move a set drills that set |
+| `form-trades` | [closed forms](procedures/retie.md#closed-forms) | `lint ageben marks` and `lint form literals`, which find most texts that would not follow a trade, and the retie's own tests |
 | `round-trip-variants` | [variants](realizer.md#variants) | the doc examples' own round trip, in `npm test` |
 | `goal-slices` | [what a slice saves](knowledge-store.md#slice-measure) | one goal for each verdict, in `npm test` |
 | `word-diff` | [the differential test](form-tables.md#word-grammar) | three of the reversed choices, in `npm test` |
@@ -35,10 +36,11 @@ A lint does not belong here, since what it finds is most often the edit just mad
 - **`no-cache-build`** marks a failure as the cache's fault when the keys the caches held before the run would have skipped that job or test. The fix is then the key or the record, as well as what failed.
 - **`read-records`** makes each test's record of what it reads again, and fails on a file the test's key by the record in git [does not lead to](test-caches.md#result-cache): a change to that file skips the test. A build job is not compared, since each run of it [records itself](test-caches.md#build-job-cache) and no record of it is in git. A file that only the old record names is no failure, and neither is one that every key holds or that git ignores. It leaves out a test with no key, which always runs, and it puts the record file back. With `--check read-records --only FILE` it records and compares one test, or each test whose key leads to FILE, in a few minutes in place of the whole check's time. Such a run keeps no result, so `--save-passes` never takes it for a pass. A record out of date can miss a test that has come to reach FILE.
 - **`forms-drill`** fails on each set whose result differs from the saved baseline, or whose drill throws. A set that only has more texts passes. A failure whose story meant the move is settled by saving the baseline.
+- **`form-trades`** gives two members of a form table each other's spelling, in a scratch tree of the checkout's commit for each trade: `concrete` and `named` of the word endings, and `openBack` and `openFront` of the vowel series. It runs the closed-form retie there, stamps the sections and claims the retie moved with nobody reading them, and builds. A failure is a text, a tool or an engine that names a form by its letters: name the form by its job, mark it in its test ([marks](testing.md#ageben-marks)), or teach the retie to move it. What the trade itself breaks, a rule of the language that the new spelling meets, is listed with its reason in `TRADES` (`scripts/lib/full-check-trades.ts`), and an entry that no longer fails is a failure too. Its note counts the lines each retie left to review. The tree is removed at the end, and what its commands printed is in `tmp/logs/full-check-form-trades.log`. It takes 25 to 35 minutes.
 - **`round-trip-variants`** passes when a stored count fell or a new trip came out right, and its note says how many did, so that a refill can lock them in. The trips behind a rise are in `tmp/logs/round-trip-variants-check.log`.
 - **`goal-slices`** and **`word-diff`** each run one test file with every case, of which `npm test` runs a few ([full check cases](testing.md#full-check-cases)). `word-diff` reverses each listed choice of the word grammar, in about 4 minutes. A choice listed as one whose order matters fails when the test's strings no longer show it, and one listed as free fails when they show that its order does matter. `npm test` fails on a choice in neither list.
 - **Not run is not passed.** A check that crashed, or did not get the memory it needs, is `not run`. Run it again alone with `--check NAME`.
-- **Beside other work.** Each check waits for the free memory a heavy run needs. Only the build in `no-cache-build` and the drill in `forms-drill`, about 4 minutes, take a heavy-build slot: the solver's checks run for most of an hour, and a held slot would stop every other verify.
+- **Beside other work.** Each check waits for the free memory a heavy run needs. Only the builds in `no-cache-build` and `form-trades` and the drill in `forms-drill`, about 4 minutes, take a heavy-build slot: the solver's checks run for most of an hour, and a held slot would stop every other verify.
 
 ## The passes
 <a id="passes"></a>
@@ -58,7 +60,7 @@ How old the oldest pass is shows wherever a refill of the epic can be started ([
 - **Does not fail again:** the case passed on the last run's own commit the second time, so it fails by luck.
 - **With no pass recorded** there is no range, so it says so and searches nothing.
 
-Where the failing cases can be named to the check, only they run again: the truth check's and the laws' sentences, a sheet, a set of spellings, a test file. One case that cannot be named makes each step run the whole check.
+Where the failing cases can be named to the check, only they run again: the truth check's and the laws' sentences, a sheet, a set of spellings, a trade, a test file. One case that cannot be named makes each step run the whole check.
 
 ## Adding or moving a check
 <a id="adding-a-check"></a>

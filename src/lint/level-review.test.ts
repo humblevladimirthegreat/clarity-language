@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { lintLevelReview } from "./level-review.js";
 import { learningOrder, pageSections } from "./learning-order.js";
+import { ab } from "../ageben-marks.js";
 
 const stage = (name: string) => `# Page ${name}
 
@@ -19,14 +20,14 @@ const stage = (name: string) => `# Page ${name}
 ### More
 `;
 
-const item = (n: number, rule: string | null) => `**${n}.** *x*
+const item = (n: number, rule: string | null) => ab(`**${n}.** *x*
 
 ::: details Show answer
 \`zazozon vehohel.\`
 
 z-Azozon | v-sit
 ${rule === null ? "" : `\n${rule}\n`}:::
-`;
+`, "Azozon");
 
 const review = (items: string) => `# Level reviews
 
@@ -64,7 +65,7 @@ describe("lintLevelReview", () => {
         item(3, "**Rule:** [Practice](a.md#beginner-practice)"),
         item(4, "**Rule:** [Gone](a.md#gone)"),
         item(5, "**Rule:** see a.md"),
-        `**6.** *x*\n\n::: details Show answer\n\`zazozon vehohel.\`\n\n**Rule:** [Basics](a.md#basics)\n\nz-Azozon | v-sit\n:::\n`,
+        ab(`**6.** *x*\n\n::: details Show answer\n\`zazozon vehohel.\`\n\n**Rule:** [Basics](a.md#basics)\n\nz-Azozon | v-sit\n:::\n`, "Azozon"),
       ].join("\n"),
     );
     const out = findings(md).filter((d) => !counts(d));

@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { bodyKeepsKind, keepsKind, prefixFits } from "./numeric-kind.js";
 import { readText } from "./read.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 /** The values on the subject of a one-word-subject sentence (`zNUMxROOTl vayebel.`). */
@@ -59,24 +60,24 @@ describe("numeric-kind: which bodies keep the kind (numeric-derivation.md#numeri
   });
 
   it("reads the body from a prefixed term's values, and a bare term keeps nothing", () => {
-    const texts = ["zragexezuyol", "zruwuxahuyayel", "zrumowaxaram", "zramowaxaram", "zezuyol"];
+    const texts = [ab("zragexezuyol"), ab("zruwuxahuyayel"), ab("zrumowaxaram"), ab("zramowaxaram"), ab("zezuyol")];
     assert.deepEqual(
-      texts.map((t) => keepsKind(subject(`${t} vayebel.`))),
+      texts.map((t) => keepsKind(subject(ab(`${t} vayebel.`)))),
       [true, false, true, false, false],
     );
   });
 
   it("a prefix says what is asked with the same body and seam, or none, and an exact one says *about* too", () => {
     const pairs = [
-      ["zragexezuyol", "zragexezuyol"],
-      ["zragexezuyol", "zrazaxezuyol"],
-      ["zragexezuyol", "zragemxezuyol"],
-      ["zragemxezuyol", "zragexezuyol"],
-      ["zragexezuyol", "zezuyol"],
-      ["zezuyol", "zezuyol"],
+      [ab("zragexezuyol"), ab("zragexezuyol")],
+      [ab("zragexezuyol"), ab("zrazaxezuyol")],
+      [ab("zragexezuyol"), ab("zragemxezuyol")],
+      [ab("zragemxezuyol"), ab("zragexezuyol")],
+      [ab("zragexezuyol"), ab("zezuyol")],
+      [ab("zezuyol"), ab("zezuyol")],
     ];
     assert.deepEqual(
-      pairs.map(([a, b]) => prefixFits(subject(`${a} vayebel.`), subject(`${b} vayebel.`))),
+      pairs.map(([a, b]) => prefixFits(subject(ab(`${a} vayebel.`)), subject(ab(`${b} vayebel.`)))),
       [true, false, false, true, false, true],
     );
   });

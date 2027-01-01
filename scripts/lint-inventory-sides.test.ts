@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { after, describe, it } from "node:test";
 
 import { inventorySides, inventorySidesOutput, INVENTORY_MODULE, SPELLING_MODULE } from "./lint-inventory-sides.ts";
+import { ab } from "../src/ageben-marks.js";
 
 const made: string[] = [];
 after(() => {
@@ -149,8 +150,8 @@ describe("lint inventory sides, outside the boundary", () => {
 
   it("fails a string operation on a spelling, also through a template, a variable or a joined list", () => {
     assert.deepEqual(inside('export const a = (w: Word) => w.raw.startsWith("th");'), ["3 letters"]);
-    assert.deepEqual(inside('export const a = (w: Word) => w.raw === "yel";'), ["3 letters"]);
-    assert.deepEqual(inside("export const a = (w: Word) => { const text = `${w.raw}`; return text === \"yel\"; };"), ["3 letters"]);
+    assert.deepEqual(inside(ab('export const a = (w: Word) => w.raw === "yel";', "yel")), ["3 letters"]);
+    assert.deepEqual(inside(ab("export const a = (w: Word) => { const text = `${w.raw}`; return text === \"yel\"; };", "yel")), ["3 letters"]);
     assert.deepEqual(inside('export const a = (ws: Word[]) => ws.map((w) => w.raw).join(" ").length;'), ["3 letters"]);
     assert.deepEqual(inside('import { spell } from "../forms/word.ts";', "export const a = (v: Word, w: Word) => spell(v) === w.raw;"), ["4 letters"]);
     assert.deepEqual(inside("export const a = (w: Word) => `${w.code}`.length;").includes("3 letters"), true);

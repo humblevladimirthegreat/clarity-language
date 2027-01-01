@@ -10,22 +10,23 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { pageExampleSpans, sitePage } from "./corpus.js";
 import { exampleLink, examplePassages } from "./passage.js";
 import { search } from "./search.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
 /** The page's one sentence that does not parse. */
-const NOT_READ = "zalazun qqq varal.";
+const NOT_READ = ab("zalazun qqq varal.", "zalazun", "varal");
 
 const page = [
   "# Paying",
   "",
-  "Alazun paid Azozon: `zalazun thevum blazurom grubal bazozon varal.`",
+  ab("Alazun paid Azozon: `zalazun thevum blazurom grubal bazozon varal.`", "Alazun", "Azozon"),
   "",
   "## Who paid {#who-paid}",
   "",
-  "Azozon paid Alazun: `zazozon balazun varal.` A phrase is no sentence: `zalazun`.",
+  ab("Azozon paid Alazun: `zazozon balazun varal.` A phrase is no sentence: `zalazun`.", "Azozon", "Alazun"),
   "",
-  "~~`zazozon balazun varal.`~~",
+  ab("~~`zazozon balazun varal.`~~"),
   "",
   "### Not a word",
   "",
@@ -39,8 +40,8 @@ describe("structural search: the grammar's examples", () => {
     assert.deepEqual(
       spans.map((s) => [s.anchor, s.section, s.text]),
       [
-        ["paying", "Paying", "zalazun thevum blazurom grubal bazozon varal."],
-        ["who-paid", "Who paid", "zazozon balazun varal."],
+        ["paying", "Paying", ab("zalazun thevum blazurom grubal bazozon varal.")],
+        ["who-paid", "Who paid", ab("zazozon balazun varal.")],
         ["not-a-word", "Not a word", NOT_READ],
       ],
     );
@@ -53,9 +54,9 @@ describe("structural search: the grammar's examples", () => {
   });
 
   it("asks each text as its own passage, and lists one that does not parse under Not read with its page", () => {
-    const r = search("yel zar bazozon varal.", examplePassages(spans, tables), { tables });
+    const r = search(ab("yel zar bazozon varal."), examplePassages(spans, tables), { tables });
     const rows = r.headings.flatMap((g) => g.matches.map((m) => [g.heading.title, m.answer.map((a) => a.text).join(", "), spans[Number(m.passage)]!.anchor]));
-    assert.deepEqual(rows, [["Asserted", "alazun", "paying"]]);
+    assert.deepEqual(rows, [["Asserted", ab("alazun"), "paying"]]);
     assert.deepEqual(r.notRead.map((n) => [spans[Number(n.passage)]!.page, n.text]), [["clause.md", NOT_READ]]);
   });
 });

@@ -10,6 +10,7 @@ import { allReadings, readText } from "./read.js";
 import { follows } from "./solve-questions.js";
 import { warmSolver } from "./solve-warm.js";
 import type { Term } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -34,81 +35,81 @@ const answers = async (said: string, asked: Record<string, string>): Promise<voi
 };
 
 describe("the one told is who an instruction leaves out", () => {
-  it("names the outer `/b/` after `dorl` / `dorm` and `durl` / `durm`, with no `/z/` inside", () => {
-    for (const word of ["dorl", "dorm", "durl", "durm"]) assert.deepEqual(told(`zazozon vezuyol balazun ${word} vehohel.`), { "t:0.0/d": `${word} balazun` });
+  it(ab("names the outer `/b/` after `dorl` / `dorm` and `durl` / `durm`, with no `/z/` inside"), () => {
+    for (const word of [ab("dorl"), ab("dorm"), ab("durl"), ab("durm")]) assert.deepEqual(told(ab(`zazozon vezuyol balazun ${word} vehohel.`)), { "t:0.0/d": ab(`${word} balazun`) });
     // Each claim of a clause join that names no one, and a next sentence as the content.
-    assert.deepEqual(told("zazozon vezuyol balazun dorl vehohel xal zahelan vowurol."), { "t:0.0/d/m0": "dorl balazun" });
-    assert.deepEqual(told("zazozon vezuyol balazun dorl. vehohel."), { "t:0.1": "dorl balazun" });
+    assert.deepEqual(told(ab("zazozon vezuyol balazun dorl vehohel xal zahelan vowurol.")), { "t:0.0/d/m0": ab("dorl balazun") });
+    assert.deepEqual(told(ab("zazozon vezuyol balazun dorl. vehohel.")), { "t:0.1": ab("dorl balazun") });
     // Several told are the ones to do it, and a denial of the telling is not one of the doing.
-    assert.deepEqual(told("zazozon vezuyol balazun bahelan bam dorl vehohel."), { "t:0.0/d": "dorl balazun bahelan" });
-    assert.deepEqual(told("zazozon vezuyol balazun bul dorl vehohel."), { "t:0.0/d": "dorl balazun" });
+    assert.deepEqual(told(ab("zazozon vezuyol balazun bahelan bam dorl vehohel.")), { "t:0.0/d": ab("dorl balazun bahelan") });
+    assert.deepEqual(told(ab("zazozon vezuyol balazun bul dorl vehohel.")), { "t:0.0/d": ab("dorl balazun") });
   });
 
   it("leaves the subject unsaid everywhere else", () => {
     for (const text of [
-      "zazozon vezuyol balazun dorl zahelan vehohel.",
-      "zazozon vezuyol balazun darl vehohel.",
-      "zazozon vezuyol balazun derl vehohel.",
-      "zazozon valom dorl vehohel.",
-      "zazozon valom durl vehohel.",
-      "zazozon vezuyol el blalazun dorl vehohel.",
-      "zazozon vowurol thahum blarl dalazun vayebel.",
-      "zazozon vowurol balazun thovam blurl vehohel.",
+      ab("zazozon vezuyol balazun dorl zahelan vehohel."),
+      ab("zazozon vezuyol balazun darl vehohel."),
+      ab("zazozon vezuyol balazun derl vehohel."),
+      ab("zazozon valom dorl vehohel."),
+      ab("zazozon valom durl vehohel."),
+      ab("zazozon vezuyol el blalazun dorl vehohel."),
+      ab("zazozon vowurol thahum blarl dalazun vayebel."),
+      ab("zazozon vowurol balazun thovam blurl vehohel."),
     ]) assert.deepEqual(told(text), {}, text);
   });
 
   it("the normal pass makes the one told the subject, and the reading as written keeps it aside", () => {
-    const text = "zazozon vezuyol balazun dorl vehohel.";
+    const text = ab("zazozon vezuyol balazun dorl vehohel.");
     const content = (readings: ReturnType<typeof readText>) => allReadings(readings).find((r) => r.id === "t:0.0/d")!.claim;
     assert.equal(content(readText(text, tables)).roles.subject, undefined);
     const outer = normalize(readText(text, tables));
     const claim = content(outer);
     assert.equal(claim.told, undefined);
     assert.equal(claim.roles.subject?.kind === "pronoun" ? claim.roles.subject.antecedent : undefined, outer[0]!.claim.roles.extraNoun);
-    assert.equal(sameReadings(text, "zazozon vezuyol balazun dorl zalazur vehohel.", tables).verdict, "same");
-    assert.equal(sameReadings(text, "zazozon vezuyol balazun dorl zazozor vehohel.", tables).verdict, "different");
+    assert.equal(sameReadings(text, ab("zazozon vezuyol balazun dorl zalazur vehohel."), tables).verdict, "same");
+    assert.equal(sameReadings(text, ab("zazozon vezuyol balazun dorl zazozor vehohel."), tables).verdict, "different");
   });
 
   it("the solver answers with the one told as the one to do it", async () => {
-    await answers("zazozon vezuyol balazun dorl vehohel.", {
-      "zazozon vezuyol balazun dorl zalazun vehohel.": "yes",
-      "zazozon vezuyol balazun dorl zahelan vehohel.": "unknown",
-      "zazozon vezuyol balazun dorl zazozon vehohel.": "unknown",
-      "zalazun vehohel.": "unknown",
+    await answers(ab("zazozon vezuyol balazun dorl vehohel."), {
+      [ab("zazozon vezuyol balazun dorl zalazun vehohel.")]: "yes",
+      [ab("zazozon vezuyol balazun dorl zahelan vehohel.")]: "unknown",
+      [ab("zazozon vezuyol balazun dorl zazozon vehohel.")]: "unknown",
+      [ab("zalazun vehohel.")]: "unknown",
     });
-    await answers("zazozon vezuyol balazun durl vehohel.", { "zazozon vezuyol balazun durl zalazun vehohel.": "yes" });
-    await answers("zazozon vezuyol balazun dorl. vehohel.", { "zazozon vezuyol balazun dorl zalazun vehohel.": "yes" });
-    await answers("zazozon valom dorl vehohel.", { "zazozon valom dorl zazozon vehohel.": "unknown" });
+    await answers(ab("zazozon vezuyol balazun durl vehohel."), { [ab("zazozon vezuyol balazun durl zalazun vehohel.")]: "yes" });
+    await answers(ab("zazozon vezuyol balazun dorl. vehohel."), { [ab("zazozon vezuyol balazun dorl zalazun vehohel.")]: "yes" });
+    await answers(ab("zazozon valom dorl vehohel."), { [ab("zazozon valom dorl zazozon vehohel.")]: "unknown" });
   });
 
   it("each of several told is told to do it themselves", async () => {
-    await answers("zazozon vezuyol balazun bahelan bam dorl vehohel.", {
-      "zazozon vezuyol balazun dorl vehohel.": "yes",
-      "zazozon vezuyol balazun dorl zalazun vehohel.": "yes",
-      "zazozon vezuyol balazun dorl zahelan vehohel.": "unknown",
+    await answers(ab("zazozon vezuyol balazun bahelan bam dorl vehohel."), {
+      [ab("zazozon vezuyol balazun dorl vehohel.")]: "yes",
+      [ab("zazozon vezuyol balazun dorl zalazun vehohel.")]: "yes",
+      [ab("zazozon vezuyol balazun dorl zahelan vehohel.")]: "unknown",
     });
     // A pointer to them in what they are told reads the same way.
-    await answers("zazozon vezuyol balazun bahelan bam darl zwuber vehohel.", { "zazozon vezuyol balazun darl zalazun vehohel.": "yes" });
+    await answers(ab("zazozon vezuyol balazun bahelan bam darl zwuber vehohel."), { [ab("zazozon vezuyol balazun darl zalazun vehohel.")]: "yes" });
   });
 
   it("whoever is told an *and* list is told each item of it (row 104)", async () => {
-    await answers("zazozon vezuyol balazun bahelan bam darl zalazun zahelan zam vehohel.", {
-      "zazozon vezuyol balazun darl zalazun vehohel.": "yes",
-      "zazozon vezuyol bahelan darl zahelan vehohel.": "yes",
-      "zazozon vezuyol balazun darl zazozor vehohel.": "unknown",
-      "zalazun vehohel.": "unknown",
+    await answers(ab("zazozon vezuyol balazun bahelan bam darl zalazun zahelan zam vehohel."), {
+      [ab("zazozon vezuyol balazun darl zalazun vehohel.")]: "yes",
+      [ab("zazozon vezuyol bahelan darl zahelan vehohel.")]: "yes",
+      [ab("zazozon vezuyol balazun darl zazozor vehohel.")]: "unknown",
+      [ab("zalazun vehohel.")]: "unknown",
     });
-    await answers("zazozon vezuyol balazun bahelan bam dorl vehohel vowurol vam.", { "zazozon vezuyol bahelan dorl vowurol.": "yes", "zazozon vezuyol balazun dorl zahelan vowurol.": "unknown" });
+    await answers(ab("zazozon vezuyol balazun bahelan bam dorl vehohel vowurol vam."), { [ab("zazozon vezuyol bahelan dorl vowurol.")]: "yes", [ab("zazozon vezuyol balazun dorl zahelan vowurol.")]: "unknown" });
     // A clause join, with one told, with several told themselves, and with a list in one of its clauses.
-    await answers("zazozon vezuyol balazun darl zalazun vehohel xal zahelan vowurol.", { "zazozon vezuyol balazun darl zahelan vowurol.": "yes", "zazozon vezuyol balazun darl zahelan vehohel.": "unknown", "zahelan vowurol.": "unknown" });
-    for (const word of ["dorl", "durl"]) await answers(`zazozon vezuyol balazun bahelan bam ${word} vehohel xal vowurol.`, { [`zazozon vezuyol balazun ${word} vehohel.`]: "yes", [`zazozon vezuyol bahelan ${word} vowurol.`]: "yes", [`zazozon vezuyol balazun ${word} zahelan vowurol.`]: "unknown" });
-    await answers("zazozon vezuyol balazun darl zalazun zahelan zam vehohel xal zahelan vowurol.", { "zazozon vezuyol balazun darl zalazun vehohel.": "yes", "zazozon vezuyol balazun darl zahelan vowurol.": "yes", "zazozon vezuyol balazun darl zalazun vowurol.": "unknown" });
+    await answers(ab("zazozon vezuyol balazun darl zalazun vehohel xal zahelan vowurol."), { [ab("zazozon vezuyol balazun darl zahelan vowurol.")]: "yes", [ab("zazozon vezuyol balazun darl zahelan vehohel.")]: "unknown", [ab("zahelan vowurol.")]: "unknown" });
+    for (const word of [ab("dorl"), ab("durl")]) await answers(ab(`zazozon vezuyol balazun bahelan bam ${word} vehohel xal vowurol.`), { [ab(`zazozon vezuyol balazun ${word} vehohel.`)]: "yes", [ab(`zazozon vezuyol bahelan ${word} vowurol.`)]: "yes", [ab(`zazozon vezuyol balazun ${word} zahelan vowurol.`)]: "unknown" });
+    await answers(ab("zazozon vezuyol balazun darl zalazun zahelan zam vehohel xal zahelan vowurol."), { [ab("zazozon vezuyol balazun darl zalazun vehohel.")]: "yes", [ab("zazozon vezuyol balazun darl zahelan vowurol.")]: "yes", [ab("zazozon vezuyol balazun darl zalazun vowurol.")]: "unknown" });
   });
 
   it("says nothing of one item of a denied telling, a question, a denial or a choice", async () => {
-    await answers("zazozon vezuyol vul balazun darl zalazun zahelan zam vehohel.", { "zazozon vezuyol balazun darl zalazun vehohel.": "unknown" });
-    await answers("zazozon vezuyol balazun derl zalazun zahelan zam vehohel.", { "zazozon vezuyol balazun derl zalazun vehohel.": "unknown", "zazozon vezuyol balazun darl zalazun vehohel.": "unknown" });
-    await answers("zazozon vezuyol balazun darl zalazun zahelan zam vehohel vul.", { "zazozon vezuyol balazun darl zalazun vehohel.": "unknown" });
-    await answers("zazozon vezuyol balazun bahelan bam darl zalazun vehohel xel zahelan vowurol.", { "zazozon vezuyol balazun darl zalazun vehohel.": "unknown" });
+    await answers(ab("zazozon vezuyol vul balazun darl zalazun zahelan zam vehohel."), { [ab("zazozon vezuyol balazun darl zalazun vehohel.")]: "unknown" });
+    await answers(ab("zazozon vezuyol balazun derl zalazun zahelan zam vehohel."), { [ab("zazozon vezuyol balazun derl zalazun vehohel.")]: "unknown", [ab("zazozon vezuyol balazun darl zalazun vehohel.")]: "unknown" });
+    await answers(ab("zazozon vezuyol balazun darl zalazun zahelan zam vehohel vul."), { [ab("zazozon vezuyol balazun darl zalazun vehohel.")]: "unknown" });
+    await answers(ab("zazozon vezuyol balazun bahelan bam darl zalazun vehohel xel zahelan vowurol."), { [ab("zazozon vezuyol balazun darl zalazun vehohel.")]: "unknown" });
   });
 });

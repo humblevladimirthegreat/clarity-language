@@ -10,6 +10,7 @@ import { buildSync } from "esbuild";
 
 import { CliRefusal, defineCli, helpText, invocation, specJson, type CliIo, type CliSpec } from "./define-cli.mjs";
 import { REPO_ROOT } from "./repo-paths.js";
+import { ab } from "./ageben-marks.js";
 
 /** What `exit` was called with, thrown so `parse` stops as the real `process.exit` would. */
 class Exit extends Error {
@@ -218,10 +219,10 @@ describe("defineCli default reading beside commands", () => {
   } as const satisfies CliSpec;
 
   it("reads a line that names no command with the spec's own flags and arguments", () => {
-    assert.deepEqual(run(spec, ["--json", "zazozon.", "log"]).result, {
+    assert.deepEqual(run(spec, ["--json", ab("zazozon."), "log"]).result, {
       command: undefined,
       flags: { json: true },
-      args: { text: ["zazozon.", "log"] },
+      args: { text: [ab("zazozon."), "log"] },
       given: [{ name: "json", value: true }],
     });
     assert.deepEqual(run(spec, ["lgo"]).result, { command: undefined, flags: { json: false }, args: { text: ["lgo"] }, given: [] });

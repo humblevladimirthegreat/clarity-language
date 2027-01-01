@@ -8,6 +8,7 @@ import { readSpec } from "./file.js";
 import { specRecords } from "./ir.js";
 import { promptRecord, specPrompt, type PromptRecord } from "./prompt.js";
 import type { Finding } from "./types.js";
+import { ab } from "../ageben-marks.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const spec = readSpec(join(here, "fixtures", "ir.spec.ab"), loadDefaultTables());
@@ -51,7 +52,7 @@ describe("specPrompt", () => {
       kind: ["fact"],
       english: "As for a dog: it walks.",
       gloss: "x-dog | z-TOPIC | v-walk",
-      ageben: "xodozel zalen vowurol.",
+      ageben: ab("xodozel zalen vowurol."),
       topic: { root: "odoze", ending: "concrete", gloss: "dog" },
       meaning: JSON.parse(JSON.stringify(source.meaning)),
     });

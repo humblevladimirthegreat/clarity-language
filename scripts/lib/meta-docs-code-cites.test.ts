@@ -14,11 +14,12 @@ import {
   testFileRanges,
   type CodeCiteTargets,
 } from "./meta-docs-code-cites.ts";
+import { ab } from "../../src/ageben-marks.js";
 
 const GLOSSES = [
   "# Gloss guidelines",
   "## Round trip",
-  "### Anaphors (`-r`)",
+  ab("### Anaphors (`-r`)", "-r"),
   "## Numbers — numeric prefixes {#numeric-prefixes}",
   '<a id="ledger"></a>',
 ].join("\n");

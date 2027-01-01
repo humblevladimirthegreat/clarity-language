@@ -7,6 +7,7 @@ import { listMarkdown } from "../markdown-files.js";
 import { parsePublishedCsv } from "../lexicon-search.js";
 import { dataPath } from "../repo-paths.js";
 import { collectEnglishEntries, collectRootEntries, lintRecipeTables, plainText, searchEnglish, tokens } from "./english.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -16,45 +17,45 @@ function entriesOf(markdown: string) {
 
 describe("tokens", () => {
   it("drops stop words and markdown, and stems", () => {
-    assert.deepEqual(tokens("*Azozon* walks to the `hill`"), ["azozon", "walk", "hill"]);
+    assert.deepEqual(tokens(ab("*Azozon* walks to the `hill`", "Azozon")), [ab("azozon"), "walk", "hill"]);
     assert.deepEqual(tokens("stories"), ["story"]);
   });
 });
 
 describe("collectEnglishEntries", () => {
   it("indexes Use and English columns but not Cue", () => {
-    const entries = entriesOf(`| Ageben | Use | English | Cue |
+    const entries = entriesOf(ab(`| Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | \`er …\` | back to the main line | *Anyway, …* | **e** ≈ order |
-`);
+`));
     assert.deepEqual(
       entries.map((e) => [e.form, e.english]),
-      [["er …", "back to the main line — *Anyway, …*"]],
+      [[ab("er …"), "back to the main line — *Anyway, …*"]],
     );
     assert.equal(searchEnglish(entries, "one").length, 0);
   });
 
   it("finds the form column by its backticks when no header names it", () => {
-    const entries = entriesOf(`| English | Bar |
+    const entries = entriesOf(ab(`| English | Bar |
 |---------|-----|
 | *late* / *early* | **\`zadan\`** with **\`bral\`** |
-`);
+`));
     assert.deepEqual(
       entries.map((e) => [e.form, e.english]),
-      [["zadan / bral", "*late* / *early*"]],
+      [[ab("zadan / bral"), "*late* / *early*"]],
     );
   });
 
   it("reads each form / English pair of a grid as its own row, with its cues", () => {
-    const entries = entriesOf(`| **-l** | English | **-m** | English | Cue |
+    const entries = entriesOf(ab(`| **-l** | English | **-m** | English | Cue |
 |--------|---------|--------|---------|-----|
 | **\`al\`** | *in* | **\`am\`** | *amid* | **a** ≈ add |
-`);
+`, "-l", "-m"));
     assert.deepEqual(
       entries.map((e) => [e.form, e.cues]),
-      [["al", ["in"]], ["am", ["amid"]]],
+      [[ab("al"), ["in"]], [ab("am"), ["amid"]]],
     );
-    assert.equal(entries[0]!.english, "*in* (**-m** `am`: *amid*)");
+    assert.equal(entries[0]!.english, ab("*in* (**-m** `am`: *amid*)", "-m"));
   });
 
   it("skips a table with no Ageben column", () => {
@@ -62,27 +63,27 @@ describe("collectEnglishEntries", () => {
   });
 
   it("gives examples and their glosses the section and stage", () => {
-    const entries = entriesOf(`## Intermediate {#intermediate}
+    const entries = entriesOf(ab(`## Intermediate {#intermediate}
 
 ### Point back {#hook-resume}
 
 > \`er zazozon vowurol.\`
 >
 > "Anyway, Azozon walks."
-`);
+`, "Azozon"));
     const example = entries.find((e) => e.kind === "example")!;
-    assert.equal(example.english, "Anyway, Azozon walks.");
+    assert.equal(example.english, ab("Anyway, Azozon walks.", "Azozon"));
     assert.equal(example.slug, "hook-resume");
     assert.equal(example.band, "intermediate");
     assert.equal(example.line, 5);
-    const gloss = entries.find((e) => e.kind === "gloss" && e.form === "er")!;
+    const gloss = entries.find((e) => e.kind === "gloss" && e.form === ab("er"))!;
     assert.equal(gloss.english, "anyway");
-    assert.ok(entries.some((e) => e.kind === "gloss" && e.form === "vowurol" && e.english === "walk"));
+    assert.ok(entries.some((e) => e.kind === "gloss" && e.form === ab("vowurol") && e.english === "walk"));
   });
 });
 
 describe("searchEnglish", () => {
-  const entries = entriesOf(`### Walking
+  const entries = entriesOf(ab(`### Walking
 
 > \`zazozon vowurol.\`
 >
@@ -93,7 +94,7 @@ describe("searchEnglish", () => {
 | Form | Reading |
 |------|---------|
 | \`g#-2\` | *penultimate* |
-`);
+`, "Azozon"));
 
   it("matches stemmed words", () => {
     assert.equal(searchEnglish(entries, "walking")[0]!.slug, "walking");
@@ -108,9 +109,9 @@ describe("searchEnglish", () => {
 describe("taught cues in docs/grammar", () => {
   const all = listMarkdown("docs/grammar").flatMap((file) => collectEnglishEntries(readFileSync(file, "utf8"), file, tables));
   const cases: { phrase: string; page: string; slug?: string; forms: string[] }[] = [
-    { phrase: "anyway", page: "discourse-hooks.md", slug: "discourse", forms: ["er"] },
-    { phrase: "late", page: "vague-amounts.md", slug: "vague-amounts", forms: ["thubom / zol / zuol / bral"] },
-    { phrase: "last time", page: "stacked-markers.md", forms: ["gruodol", "g#-2", "h#-2"] },
+    { phrase: "anyway", page: "discourse-hooks.md", slug: "discourse", forms: [ab("er")] },
+    { phrase: "late", page: "vague-amounts.md", slug: "vague-amounts", forms: [ab("thubom / zol / zuol / bral")] },
+    { phrase: "last time", page: "stacked-markers.md", forms: [ab("gruodol"), "g#-2", "h#-2"] },
   ];
   it("finds each taught phrase's section first", () => {
     for (const { phrase, page, slug, forms } of cases) {
@@ -149,7 +150,7 @@ describe("collectRootEntries", () => {
 });
 
 describe("recipe table harvest", () => {
-  const markdown = `## One English word, many jobs {#many-jobs}
+  const markdown = ab(`## One English word, many jobs {#many-jobs}
 
 ### *'s* / *of* {#of}
 
@@ -162,7 +163,7 @@ describe("recipe table harvest", () => {
 | English itch | Ageben job | Teach |
 |--------------|------------|-------|
 | *on* / *onto* (*sits on a chair*) | hook **\`ael\`** + \`/b/\` | [Hooks](hooks.md#extra-noun) |
-`;
+`, "Azozon");
 
   it("keeps the Teach link and the cue words", () => {
     const [of, on] = entriesOf(markdown);
@@ -171,14 +172,14 @@ describe("recipe table harvest", () => {
   });
 
   it("lints the many-jobs shape", () => {
-    const bad = `## One English word, many jobs {#many-jobs}
+    const bad = ab(`## One English word, many jobs {#many-jobs}
 
 ### By
 
 | English | Ageben |
 |---------|--------|
 | tool | \`ael\` |
-`;
+`);
     assert.deepEqual(
       lintRecipeTables(bad, "page.md").map((f) => f.line),
       [3, 5],
@@ -187,7 +188,7 @@ describe("recipe table harvest", () => {
   });
 
   it("finds a table the harvest cannot read", () => {
-    assert.equal(lintRecipeTables("| Unit | Example |\n|---|---|\n| newton | `bavavam` |\n", "page.md").length, 1);
+    assert.equal(lintRecipeTables(ab("| Unit | Example |\n|---|---|\n| newton | `bavavam` |\n"), "page.md").length, 1);
   });
 
   it("passes on the recipe pages", () => {

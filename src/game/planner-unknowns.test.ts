@@ -18,6 +18,7 @@ import { SANDBOX, type ThingSpec } from "./scene.js";
 import { goalOf, manifest } from "./test-goals.js";
 import { gameOf, hosted, LEAVE, ranIn } from "./test-planned.js";
 import { holds, tables } from "./test-walk.js";
+import { ab } from "../ageben-marks.js";
 
 before(warmSolver);
 
@@ -48,66 +49,66 @@ type Case = {
 };
 
 const reaches = (goal: string) => (engine: Engine) => goalOf(goal).every((one) => holds(engine.world, one));
-const HEARD = store("zalazun dumewel vohurol thebam.");
+const HEARD = store(ab("zalazun dumewel vohurol thebam."));
 const guardHolds = () => gameOf(but("magnifier", { place: { heldBy: "guard" } }));
 
 const CASES: Record<string, Case> = {
   "works wherever the thing is": {
-    goal: "zuwen dumewel vohurol.",
+    goal: ab("zuwen dumewel vohurol."),
     reached: reaches("player holds magnifier"),
-    store: store("zumewel al bluzahal. zumewel el bledohel thomam.", "zumewel el bledohel."),
+    store: store(ab("zumewel al bluzahal. zumewel el bledohel thomam."), ab("zumewel el bledohel.")),
     tools: ["carry"],
-    plan: "yol dumewel velobal.",
+    plan: ab("yol dumewel velobal."),
     worlds: { "at the table": { in: () => gameOf(), acts: ["take"] }, "not there": { in: () => gameOf(but("magnifier", { place: { room: "hall" } })), acts: ["take"] } },
   },
-  "looks first, and has no way where Alazun holds the thing": {
-    goal: "zuwen dumewel vohurol.",
+  [ab("looks first, and has no way where Alazun holds the thing", "Alazun")]: {
+    goal: ab("zuwen dumewel vohurol."),
     reached: reaches("player holds magnifier"),
     store: HEARD,
     tools: ["carry"],
-    plan: "yol dumewel velobal thohem blarl zalazun dumewel vohurol vul.",
+    plan: ab("yol dumewel velobal thohem blarl zalazun dumewel vohurol vul."),
     worlds: {
-      "he holds it": { in: guardHolds, acts: [], why: ["  sentence 1: «zalazun dumewel vohurol vul» was not so, and the plan has no other way"] },
+      "he holds it": { in: guardHolds, acts: [], why: [ab("  sentence 1: «zalazun dumewel vohurol vul» was not so, and the plan has no other way", "zalazun dumewel vohurol vul")] },
       "he doesn't": { in: () => gameOf(), acts: ["take"] },
     },
   },
   "looks before each step, and takes none where the goal is so already": {
-    goal: "zalazun dumewel vohurol.",
+    goal: ab("zalazun dumewel vohurol."),
     reached: reaches("guard holds magnifier"),
     store: HEARD,
     tools: ["carry", "give"],
-    plan: "yol dumewel velobal thohem blarl zalazun dumewel vohurol vul. yol xan dumewel vewal balazun thohem blarl zalazun dumewel vohurol vul.",
+    plan: ab("yol dumewel velobal thohem blarl zalazun dumewel vohurol vul. yol xan dumewel vewal balazun thohem blarl zalazun dumewel vohurol vul."),
     worlds: { "he holds it": { in: guardHolds, acts: [] }, "he doesn't": { in: () => gameOf(), acts: ["take", "give"] } },
   },
   "looks where whoever acts is, which a query tells only when it is so": {
-    goal: "zohel gowobam.",
+    goal: ab("zohel gowobam."),
     reached: reaches("door open"),
-    store: store("zuwen al bluzahal thomam.", "zuwen al bluzahal."),
+    store: store(ab("zuwen al bluzahal thomam."), ab("zuwen al bluzahal.")),
     tools: ["open"],
-    plan: "yol dohel vohel thohem blarl zawan el bluzahal.",
+    plan: ab("yol dohel vohel thohem blarl zawan el bluzahal."),
     worlds: {
       "in the hall": { in: () => gameOf(), acts: ["open"] },
-      "in the other room": { in: () => gameOf(undefined, "study"), acts: [], why: ["  sentence 1 «dohel vohel thohem blarl»: nobody can tell whether to do it («zawan el bluzahal»)"] },
+      "in the other room": { in: () => gameOf(undefined, "study"), acts: [], why: [ab("  sentence 1 «dohel vohel thohem blarl»: nobody can tell whether to do it («zawan el bluzahal»)", "dohel vohel thohem blarl", "zawan el bluzahal")] },
     },
   },
   "tries, with a backup": {
-    goal: "zuwen al blurahal.",
+    goal: ab("zuwen al blurahal."),
     reached: reaches("player in study"),
-    store: store("zohel gowobam thomam.", "zohel gowobam gul."),
+    store: store(ab("zohel gowobam thomam."), ab("zohel gowobam gul.")),
     tools: ["open", "go"],
-    plan: "yol vavobol oel blurahal xen { dohel vohel xan vavobol oel blurahal }.",
+    plan: ab("yol vavobol oel blurahal xen { dohel vohel xan vavobol oel blurahal }."),
     worlds: { "the door is open": { in: () => gameOf(but("door", { state: ["open"] })), acts: ["go"] }, "it is shut": { in: () => gameOf(), acts: ["go: A door is closed.", "open", "go"] } },
   },
   "asks, and goes by the answer": {
-    goal: "zuwen danal vanam.",
+    goal: ab("zuwen danal vanam."),
     reached: (engine) => engine.known().some(({ id }) => id === "book"),
-    store: store("zalazun danal vanam thomam.", "zalazun danal vanam."),
+    store: store(ab("zalazun danal vanam thomam."), ab("zalazun danal vanam.")),
     tools: ["tell"],
-    replies: ["zalazun."],
-    plan: "yel zar zwel danal vanam. yol d<book> vezuyol bwer.",
+    replies: [ab("zalazun.")],
+    plan: ab("yel zar zwel danal vanam. yol d<book> vezuyol bwer."),
     worlds: {
       "he knows": { in: () => gameOf(), acts: ["talk"] },
-      "he doesn't": { in: () => gameOf(but("guard", { knows: [] })), acts: ["talk: Alazun cannot say."], why: ["  sentence 2 «d<book> vezuyol bwer»: refused: eguyen talk: Alazun cannot say."] },
+      "he doesn't": { in: () => gameOf(but("guard", { knows: [] })), acts: [ab("talk: Alazun cannot say.", "Alazun")], why: [ab("  sentence 2 «d<book> vezuyol bwer»: refused: eguyen talk: Alazun cannot say.", "d<book> vezuyol bwer", "eguyen", "Alazun")] },
     },
   },
 };
@@ -117,7 +118,7 @@ describe("a plan where something isn't known, in every world it leaves open", ()
     it(`${name}: the goal is reached, or the run is not done and says why`, async () => {
       const functions = manifest.functions.filter((f) => f.query || from.tools.includes(f.name));
       // Nobody may ask yet, so the first copy knows only what the store says.
-      const planned = await makePlan({ goal, session: hosted(gameOf(), [], []), agent: "ezuyon", functions, rules, store: from.store, when: { now: Date.UTC(2026, 11, 26, 17), zone: "UTC" } });
+      const planned = await makePlan({ goal, session: hosted(gameOf(), [], []), agent: ab("ezuyon"), functions, rules, store: from.store, when: { now: Date.UTC(2026, 11, 26, 17), zone: "UTC" } });
       assert.ok(planned.kind === "searched" && planned.way, JSON.stringify(planned));
       assert.equal(planned.way.plan.text, plan);
       for (const [world, comes] of Object.entries(worlds))

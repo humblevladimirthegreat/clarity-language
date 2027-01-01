@@ -18,6 +18,7 @@ import { parseProbe } from "./probe.js";
 import { readText } from "./read.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { warmSolver } from "./solve-warm.js";
+import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
 before(warmSolver);
@@ -82,12 +83,12 @@ describe("reading CLI formatting", () => {
   });
 
   it("JSON has no cycles and words are position and text", () => {
-    assert.deepEqual(JSON.parse(readingsJson(readings))[0].frames[0].words[0], { at: 0, text: "hwuvam" });
+    assert.deepEqual(JSON.parse(readingsJson(readings))[0].frames[0].words[0], { at: 0, text: ab("hwuvam") });
   });
 
   it("plurality.md#associative: a -x pointer over a joined list prints the list as one group", () => {
-    const text = formatReadings(readText("zazozon zalazun zal vowurol. zazozonx veruvol.", tables)).join("\n");
-    assert.match(text, /pronoun zazozonx \(the list as one group\) -> list zal\(/);
+    const text = formatReadings(readText(ab("zazozon zalazun zal vowurol. zazozonx veruvol."), tables)).join("\n");
+    assert.match(text, ab(/pronoun zazozonx \(the list as one group\) -> list zal\(/, "zazozonx", "zal"));
   });
 });
 
@@ -118,14 +119,14 @@ describe("reading CLI: log and ask", () => {
     assert.match(text, /^\[0\] Sam: /m);
     assert.match(text, /^\[1\] Lee: /m);
     assert.match(text, /^\[2\] Lee: /m);
-    assert.match(text, /^ {2}gloss z-Alazun \| b-Azozon \| v-pay$/m);
+    assert.match(text, ab(/^ {2}gloss z-Alazun \| b-Azozon \| v-pay$/m, "Alazun", "Azozon"));
     assert.match(text, /^ {4}claim verb /m);
   });
 
   it("log marks a gloss that fails on its line alone: a point-back whose landmark an earlier turn set", () => {
-    const log = buildLog([{ speaker: "A", at: 0, text: "zazozon el blohahal." }, { speaker: "A", at: 1, text: "zerxual vezuvel." }], tables);
+    const log = buildLog([{ speaker: "A", at: 0, text: ab("zazozon el blohahal.") }, { speaker: "A", at: 1, text: ab("zerxual vezuvel.") }], tables);
     assert.equal(log.rejected.length, 0);
-    assert.match(formatLog(log, tables).join("\n"), /^\[1\] A: zerxual vezuvel\.\n {2}gloss \(this line alone\) no gloss: zerxual: a hooked join on hook -r needs a landmark in play/m);
+    assert.match(formatLog(log, tables).join("\n"), ab(/^\[1\] A: zerxual vezuvel\.\n {2}gloss \(this line alone\) no gloss: zerxual: a hooked join on hook -r needs a landmark in play/m, "zerxual vezuvel", "zerxual", "-r"));
   });
 
   it("ask prints matches with bound blanks, path, and both glosses; the reversed roles do not match", () => {
@@ -137,8 +138,8 @@ describe("reading CLI: log and ask", () => {
     assert.match(text, /^match t:0\.1 \[1\] Lee$/m);
     assert.match(text, /^ {2}bound z = /m);
     assert.match(text, /^ {2}path 1 /m);
-    assert.match(text, /^ {2}query gloss y-question \| z-wh \| b-Azozon \| v-pay$/m);
-    assert.match(text, /^ {2}sentence gloss z-Alazun \| b-Azozon \| v-pay$/m);
+    assert.match(text, ab(/^ {2}query gloss y-question \| z-wh \| b-Azozon \| v-pay$/m, "Azozon"));
+    assert.match(text, ab(/^ {2}sentence gloss z-Alazun \| b-Azozon \| v-pay$/m, "Alazun", "Azozon"));
   });
 
   it("the commands run from the command line", async () => {
@@ -149,19 +150,19 @@ describe("reading CLI: log and ask", () => {
     assert.equal(askOut.status, 0, askOut.stderr);
     assert.match(askOut.stdout, /^match t:0\.0 \[0\] Sam$/m);
     assert.equal(JSON.parse((await run("ask", "--json", file, query)).stdout).length, 2);
-    const none = await run("ask", file, readFileSync(join(fixtures, "paid-query.txt"), "utf8").trim().replace("bazozon", "bahelan"));
+    const none = await run("ask", file, readFileSync(join(fixtures, "paid-query.txt"), "utf8").trim().replace(ab("bazozon"), ab("bahelan")));
     assert.equal(none.stdout.trim(), "no match");
   });
 
   it("ask --grouped prints the structural search's headings, answers, labels and counts", async () => {
     const out = await run("ask", "--grouped", file, query);
     assert.equal(out.status, 0, out.stderr);
-    assert.match(out.stdout, /^Asserted \(1\)\n {2}sentence 1, turn 0 \(Sam\): zalazun bazozon varal\.\n {4}answer z = alazun\n {4}steps none\n {4}labels evidence not stated; in force$/m);
-    assert.match(out.stdout, /^Denied, held by azozon \(1\)$/m);
-    assert.match(out.stdout, /^by owner: Sam 1, azozon 1$/m);
+    assert.match(out.stdout, ab(/^Asserted \(1\)\n {2}sentence 1, turn 0 \(Sam\): zalazun bazozon varal\.\n {4}answer z = alazun\n {4}steps none\n {4}labels evidence not stated; in force$/m, "zalazun bazozon varal", "alazun"));
+    assert.match(out.stdout, ab(/^Denied, held by azozon \(1\)$/m, "azozon"));
+    assert.match(out.stdout, ab(/^by owner: Sam 1, azozon 1$/m, "azozon"));
     assert.match(out.stdout, /^in force 2, former 0$/m);
     assert.equal(JSON.parse((await run("ask", "--grouped", "--json", file, query)).stdout).headings.length, 2);
-    assert.equal((await run("ask", "--grouped", "--as", "ahelan", file, query)).status, 2);
+    assert.equal((await run("ask", "--grouped", "--as", ab("ahelan"), file, query)).status, 2);
   });
 
   it("scripts/reading.mjs runs the same CLI from its bundle", async () => {
@@ -185,42 +186,42 @@ describe("reading CLI: solve, clashes and stands", () => {
   const clash = conversation("clash");
 
   it("solve: no with why, unknown without defaults, yes under them, and could-be", async () => {
-    const no = await run("solve", worked, "yel zazozon vewobol.");
+    const no = await run("solve", worked, ab("yel zazozon vewobol."));
     assert.equal(no.status, 0, no.stderr);
     assert.match(no.stdout, /^verdict no$/m);
     assert.match(no.stdout, /^reply No\. \S+$/m);
     assert.match(no.stdout, /^why Because of t:0\.1, t:0\.2\.$/m);
-    assert.match(no.stdout, /^ {2}t:0\.2 \[2\] speaker: zazozon /m);
-    assert.match((await run("solve", worked, "yel zahelan vewobol.")).stdout, /^verdict unknown\nreply I can't say\. /m);
-    const yes = (await run("solve", "--defaults", worked, "yel zahelan vewobol.")).stdout;
+    assert.match(no.stdout, ab(/^ {2}t:0\.2 \[2\] speaker: zazozon /m, "zazozon"));
+    assert.match((await run("solve", worked, ab("yel zahelan vewobol."))).stdout, /^verdict unknown\nreply I can't say\. /m);
+    const yes = (await run("solve", "--defaults", worked, ab("yel zahelan vewobol."))).stdout;
     assert.match(yes, /^verdict yes$/m);
     assert.match(yes, /^switches defaults$/m);
-    const json = JSON.parse((await run("solve", "--possible", "--json", worked, "yel zahelan vewobol.")).stdout);
+    const json = JSON.parse((await run("solve", "--possible", "--json", worked, ab("yel zahelan vewobol."))).stdout);
     assert.equal(json.verdict, "yes");
     assert.equal(json.reply.shape, "yes");
   });
 
   it("solve: the question's *I* is the file's last speaker, or --as", async () => {
     const two = join(dir, "two.txt");
-    writeFileSync(two, ["Bo: zuwen vowurol.", "Cy: zuwen vayebel."].join("\n"));
+    writeFileSync(two, [ab("Bo: zuwen vowurol.", "zuwen vowurol"), ab("Cy: zuwen vayebel.", "zuwen vayebel")].join("\n"));
     const verdict = async (...args: string[]) => /^verdict (\S+)$/m.exec((await run("solve", ...args)).stdout)?.[1];
-    assert.equal(await verdict(two, "yel zuwen vayebel."), "yes");
-    assert.equal(await verdict(two, "yel zuwen vowurol."), "unknown");
-    assert.equal(await verdict("--as", "Bo", two, "yel zuwen vayebel."), "unknown");
-    assert.equal(await verdict("--as", "Bo", two, "yel zuwen vowurol."), "yes");
+    assert.equal(await verdict(two, ab("yel zuwen vayebel.")), "yes");
+    assert.equal(await verdict(two, ab("yel zuwen vowurol.")), "unknown");
+    assert.equal(await verdict("--as", "Bo", two, ab("yel zuwen vayebel.")), "unknown");
+    assert.equal(await verdict("--as", "Bo", two, ab("yel zuwen vowurol.")), "yes");
   });
 
   it("solve: a fill question goes to the fill job; each filler with its why; --possible brave, --closed nobody, --json the FillAnswer", async () => {
     const fillLog = join(dir, "fill-log.txt");
-    writeFileSync(fillLog, ["zazozon vowurol.", "zalazun vowurol.", "zahelan thomam vudurul."].join("\n"));
-    const out = await run("solve", fillLog, "yel zar vowurol.");
+    writeFileSync(fillLog, [ab("zazozon vowurol."), ab("zalazun vowurol."), ab("zahelan thomam vudurul.")].join("\n"));
+    const out = await run("solve", fillLog, ab("yel zar vowurol."));
     assert.equal(out.status, 0, out.stderr);
     assert.match(out.stdout, /^verdict filled\nreply \S.* \S+$/m);
-    assert.match(out.stdout, /^filler zazozon — why: \[0\] speaker: zazozon vowurol\.\nfiller zalazun — why: \[1\] speaker: zalazun vowurol\.$/m);
-    assert.match((await run("solve", fillLog, "yel zar vudurul.")).stdout, /^verdict unknown$/m);
-    assert.match((await run("solve", "--possible", fillLog, "yel zar vudurul.")).stdout, /^filler zahelan — why: \[2\] /m);
-    assert.match((await run("solve", "--closed", fillLog, "yel zar vezuvel.")).stdout, /^verdict nobody\nswitches closedWorld$/m);
-    const json = JSON.parse((await run("solve", "--json", fillLog, "yel zer vowurol.")).stdout);
+    assert.match(out.stdout, ab(/^filler zazozon — why: \[0\] speaker: zazozon vowurol\.\nfiller zalazun — why: \[1\] speaker: zalazun vowurol\.$/m, "zazozon", "zazozon vowurol", "zalazun", "zalazun vowurol"));
+    assert.match((await run("solve", fillLog, ab("yel zar vudurul."))).stdout, /^verdict unknown$/m);
+    assert.match((await run("solve", "--possible", fillLog, ab("yel zar vudurul."))).stdout, ab(/^filler zahelan — why: \[2\] /m, "zahelan"));
+    assert.match((await run("solve", "--closed", fillLog, ab("yel zar vezuvel."))).stdout, /^verdict nobody\nswitches closedWorld$/m);
+    const json = JSON.parse((await run("solve", "--json", fillLog, ab("yel zer vowurol."))).stdout);
     assert.deepEqual([json.verdict, json.fillers, json.because, json.reply.shape], ["yes", [], ["t:0.0", "t:0.1"], "yes"]);
   });
 
@@ -238,7 +239,7 @@ describe("reading CLI: solve, clashes and stands", () => {
     const out = await run("stands", clash);
     assert.equal(out.status, 0, out.stderr);
     assert.match(out.stdout, /^semantics grounded$/m);
-    assert.match(out.stdout, /^undec t:0\.0 \[0\] speaker: zual /m);
+    assert.match(out.stdout, ab(/^undec t:0\.0 \[0\] speaker: zual /m, "zual"));
     assert.match(out.stdout, /^in t:0\.2 \[2\] /m);
     assert.match(out.stdout, /^attack t:0\.1 -> t:0\.0$/m);
     const preferred = JSON.parse((await run("stands", "--json", "--semantics", "preferred", clash)).stdout);
@@ -253,18 +254,18 @@ describe("reading CLI: solve, clashes and stands", () => {
       file,
       [
         "# first case: no separator",
-        "zual gebezel vewobol.",
-        "zalazun gebezel.",
-        "? yel zalazun vewobol.",
-        "?~ yel zalazun vewobol.",
+        ab("zual gebezel vewobol."),
+        ab("zalazun gebezel."),
+        ab("? yel zalazun vewobol."),
+        ab("?~ yel zalazun vewobol."),
         "--- alone",
-        "Bo: zalazun vewobol vul.",
+        ab("Bo: zalazun vewobol vul.", "zalazun vewobol vul"),
         "zqqq qq.",
-        "? yel zalazun vewobol.",
+        ab("? yel zalazun vewobol."),
         "--- merged",
-        "zual gebezel vewobol.",
-        "zalazun gebezel.",
-        "zalazun vewobol vul.",
+        ab("zual gebezel vewobol."),
+        ab("zalazun gebezel."),
+        ab("zalazun vewobol vul."),
       ].join("\n"),
     );
 
@@ -273,34 +274,34 @@ describe("reading CLI: solve, clashes and stands", () => {
       assert.equal(out.status, 0, out.stderr);
       const cases = out.stdout.split(/^(?====)/m);
       assert.equal(cases.length, 3);
-      assert.match(cases[0]!, /^=== case 1 \(line 2\)\nno clash\n\? yel zalazun vewobol\. -> yes because t:0\.0 t:0\.1\n\?~ yel zalazun vewobol\. -> yes because t:0\.0 t:0\.1\n$/);
+      assert.match(cases[0]!, ab(/^=== case 1 \(line 2\)\nno clash\n\? yel zalazun vewobol\. -> yes because t:0\.0 t:0\.1\n\?~ yel zalazun vewobol\. -> yes because t:0\.0 t:0\.1\n$/, "yel zalazun vewobol"));
       assert.match(cases[1]!, /^=== alone \(line 6\)\nskipped line 8: zqqq qq\.: /);
       assert.match(cases[1]!, /^no clash$/m);
-      assert.match(cases[1]!, /^\? yel zalazun vewobol\. -> no because t:0\.0$/m);
+      assert.match(cases[1]!, ab(/^\? yel zalazun vewobol\. -> no because t:0\.0$/m, "yel zalazun vewobol"));
       assert.match(cases[2]!, /^clash t:0\.0 t:0\.1 t:0\.2 atom ewobo\(z\(alazu\)\)$/m);
       // --possible asks a plain `?` with couldBe.
-      assert.match((await run("probe", "--possible", file)).stdout, /^\?~ yel zalazun vewobol\. -> no because t:0\.0$/m);
+      assert.match((await run("probe", "--possible", file)).stdout, ab(/^\?~ yel zalazun vewobol\. -> no because t:0\.0$/m, "yel zalazun vewobol"));
     });
 
     it("a question is asked by the speaker a Name: line set before it, so its I is that speaker's, in a dependent too", async () => {
       const askerFile = join(dir, "probe-asker.txt");
-      const dependent = "zalazun vowurol thovam blarl zuwen vehohel.";
-      const text = ["--- mine", "Bo: zuwen vowurol.", "? yel zuwen vowurol.", "--- another's", "Bo: zuwen vowurol.", "Cy: zazozon vowurol.", "? yel zuwen vowurol.", "--- dependent", `Bo: ${dependent}`, `? yel ${dependent}`].join("\n");
+      const dependent = ab("zalazun vowurol thovam blarl zuwen vehohel.");
+      const text = ["--- mine", ab("Bo: zuwen vowurol.", "zuwen vowurol"), ab("? yel zuwen vowurol."), "--- another's", ab("Bo: zuwen vowurol.", "zuwen vowurol"), ab("Cy: zazozon vowurol.", "zazozon vowurol"), ab("? yel zuwen vowurol."), "--- dependent", `Bo: ${dependent}`, ab(`? yel ${dependent}`)].join("\n");
       writeFileSync(askerFile, text);
       assert.deepEqual(parseProbe(text).map((c) => c.questions[0]!.asker), ["Bo", "Cy", "Bo"]);
       const [mine, another, nested] = (await run("probe", askerFile)).stdout.split(/^(?====)/m);
-      assert.match(mine!, /^\? yel zuwen vowurol\. -> yes because t:0\.0$/m);
-      assert.match(another!, /^\? yel zuwen vowurol\. -> unknown$/m);
-      assert.match(nested!, /^\? yel zalazun vowurol thovam blarl zuwen vehohel\. -> yes because t:0\.0$/m);
+      assert.match(mine!, ab(/^\? yel zuwen vowurol\. -> yes because t:0\.0$/m, "yel zuwen vowurol"));
+      assert.match(another!, ab(/^\? yel zuwen vowurol\. -> unknown$/m, "yel zuwen vowurol"));
+      assert.match(nested!, ab(/^\? yel zalazun vowurol thovam blarl zuwen vehohel\. -> yes because t:0\.0$/m, "yel zalazun vowurol thovam blarl zuwen vehohel"));
     });
 
     it("a fill question goes to the fill job: its fillers bracketed, ?~ brave", async () => {
       const fillFile = join(dir, "probe-fill.txt");
-      writeFileSync(fillFile, ["zazozon dodozel vayebel.", "zalazun dogozel vayebel.", "zahelan thomam vudurul.", "? yel zar dar vayebel.", "? yel zar vudurul.", "?~ yel zar vudurul."].join("\n"));
+      writeFileSync(fillFile, [ab("zazozon dodozel vayebel."), ab("zalazun dogozel vayebel."), ab("zahelan thomam vudurul."), ab("? yel zar dar vayebel."), ab("? yel zar vudurul."), ab("?~ yel zar vudurul.")].join("\n"));
       const out = (await run("probe", fillFile)).stdout;
-      assert.match(out, /^\? yel zar dar vayebel\. -> filled \[zazozon, dodozel\] \[zalazun, dogozel\] because t:0\.0 t:0\.1$/m);
-      assert.match(out, /^\? yel zar vudurul\. -> unknown$/m);
-      assert.match(out, /^\?~ yel zar vudurul\. -> filled \[zahelan\] because t:0\.2$/m);
+      assert.match(out, ab(/^\? yel zar dar vayebel\. -> filled \[zazozon, dodozel\] \[zalazun, dogozel\] because t:0\.0 t:0\.1$/m, "yel zar dar vayebel", "zazozon, dodozel", "zalazun, dogozel"));
+      assert.match(out, ab(/^\? yel zar vudurul\. -> unknown$/m, "yel zar vudurul"));
+      assert.match(out, ab(/^\?~ yel zar vudurul\. -> filled \[zahelan\] because t:0\.2$/m, "yel zar vudurul", "zahelan"));
     });
 
     it("--program adds the case's own program lines; --program=full adds the generic rules too; --json prints one object per case", async () => {
@@ -355,7 +356,7 @@ describe("reading CLI: solve, clashes and stands", () => {
     it("prints every case and exits 1 when one crashed", async () => {
       // A solver result of a shape the code was not written for crashes each case; the first does not stop the second.
       const crashFile = join(dir, "probe-crash.txt");
-      writeFileSync(crashFile, ["zahelan thomam vudurul vul.", "--- second", "zahelan vewobol vul."].join("\n"));
+      writeFileSync(crashFile, [ab("zahelan thomam vudurul vul."), "--- second", ab("zahelan vewobol vul.")].join("\n"));
       const solver = mock.method(clingo, "run", async () => ({ Result: "SATISFIABLE", Call: [{ Witnesses: [{ Value: 0 }] }] }));
       try {
         const out = await run("probe", crashFile);
@@ -372,20 +373,20 @@ describe("reading CLI: solve, clashes and stands", () => {
 describe("reading CLI: party views", () => {
   const dir = mkdtempSync(join(tmpdir(), "reading-view-"));
   const actions = join(rootDir, "src", "interpret", "fixtures", "actions-wizard.txt");
-  const question = "yel zanal el blar.";
-  const turns = ["azozon: yalazun. zanal el blubogal.", "+ ahelan heard, ekozon saw", "azozon: yahelan. zanal el bledohel."];
-  const reply = "alazun: zanal el bledohel.";
+  const question = ab("yel zanal el blar.");
+  const turns = [ab("azozon: yalazun. zanal el blubogal."), ab("+ ahelan heard, ekozon saw", "ahelan"), ab("azozon: yahelan. zanal el bledohel.")];
+  const reply = ab("alazun: zanal el bledohel.");
   const logFile = join(dir, "log.txt");
   writeFileSync(logFile, `${turns.join("\n")}\n`);
   const viewFile = join(dir, "view.txt");
   writeFileSync(viewFile, `${turns.join("\n")}\n? ${question}\n--- second\n${turns[0]}\n${reply}\n? ${question}\n`);
 
   it("a `+` line gives the turn before it its witnesses, in both readers; one before any turn throws", () => {
-    const witnesses = [{ party: "ahelan", how: "heard" }, { party: "ekozon", how: "saw" }];
+    const witnesses = [{ party: ab("ahelan"), how: "heard" }, { party: "ekozon", how: "saw" }];
     assert.deepEqual(parseConversation(turns.join("\n")).turns.map((t) => t.witnesses), [witnesses, undefined]);
     assert.deepEqual(parseProbe(turns.join("\n"))[0]!.turns.map((t) => t.witnesses), [witnesses, undefined]);
-    assert.throws(() => parseConversation("+ ahelan heard\nazozon: zanal."), /line 1: a witness line needs a turn/);
-    assert.throws(() => parseProbe("azozon: zanal.\n+ ahelan smelt"), /line 2: a witness line is/);
+    assert.throws(() => parseConversation(ab("+ ahelan heard\nazozon: zanal.", "ahelan", "azozon", "zanal")), /line 1: a witness line needs a turn/);
+    assert.throws(() => parseProbe(ab("azozon: zanal.\n+ ahelan smelt", "azozon", "zanal", "ahelan")), /line 2: a witness line is/);
   });
 
   it("log prints each turn's addressees and witnesses, text and JSON", async () => {
@@ -394,50 +395,50 @@ describe("reading CLI: party views", () => {
     const [turn, gloss, ...facts] = out.stdout.split("\n");
     assert.equal(turn, `[0] ${turns[0]}`);
     assert.match(gloss!, /^ {2}gloss /);
-    assert.deepEqual(facts.slice(0, 2), ["  addressed by call: alazun", "  witnesses ahelan heard, ekozon saw"]);
-    assert.match(out.stdout, /^ {2}addressed by call: ahelan$/m);
+    assert.deepEqual(facts.slice(0, 2), [ab("  addressed by call: alazun", "alazun"), ab("  witnesses ahelan heard, ekozon saw", "ahelan")]);
+    assert.match(out.stdout, ab(/^ {2}addressed by call: ahelan$/m, "ahelan"));
     const json = JSON.parse((await run("log", "--json", logFile)).stdout);
-    assert.deepEqual(json.turns[0].addressees, { by: "call", to: [{ kind: "call", party: "alazun", turn: 0 }] });
-    assert.deepEqual(json.turns[0].witnesses, [{ party: "ahelan", how: "heard" }, { party: "ekozon", how: "saw" }]);
+    assert.deepEqual(json.turns[0].addressees, { by: "call", to: [{ kind: "call", party: ab("alazun"), turn: 0 }] });
+    assert.deepEqual(json.turns[0].witnesses, [{ party: ab("ahelan"), how: "heard" }, { party: "ekozon", how: "saw" }]);
     assert.equal(json.turns[1].witnesses, undefined);
   });
 
   it("ask --as asks over the party's view, with each match's access and evidence; --actions reads action records", async () => {
-    const out = await run("ask", "--as", "ahelan", logFile, question);
+    const out = await run("ask", "--as", ab("ahelan"), logFile, question);
     assert.equal(out.status, 0, out.stderr);
-    assert.match(out.stdout, /^match t:1\.0 \[0\] azozon$/m);
-    assert.match(out.stdout, /^match t:3\.0 \[1\] azozon$/m);
-    assert.match(out.stdout, /^ {2}access heard from azozon\n {2}evidence REPORTED from azozon$/m);
-    const alazun = await run("ask", "--as", "alazun", "--actions", actions, logFile, question);
+    assert.match(out.stdout, ab(/^match t:1\.0 \[0\] azozon$/m, "azozon"));
+    assert.match(out.stdout, ab(/^match t:3\.0 \[1\] azozon$/m, "azozon"));
+    assert.match(out.stdout, ab(/^ {2}access heard from azozon\n {2}evidence REPORTED from azozon$/m, "azozon"));
+    const alazun = await run("ask", "--as", ab("alazun"), "--actions", actions, logFile, question);
     assert.equal(alazun.status, 0, alazun.stderr);
-    assert.deepEqual(alazun.stdout.match(/^match .*$/gm), ["match t:1.0 [0] azozon"]);
+    assert.deepEqual(alazun.stdout.match(/^match .*$/gm), [ab("match t:1.0 [0] azozon", "azozon")]);
     const json = JSON.parse((await run("ask", "--json", "--as", "ekozon", logFile, question)).stdout);
     assert.deepEqual(json.map((m: { turn: number; access: string; evidence: unknown }) => [m.turn, m.access, m.evidence]), [[0, "saw", { kind: "added", channel: "MEMORY" }]]);
     assert.deepEqual(await run("ask", "--actions", actions, logFile, question), { status: 2, stdout: "", stderr: "reading ask: --actions needs --as (see --help)\n" });
   });
 
   it("view prints, per case and party, the turns the party has and the answers over its view", async () => {
-    const out = await run("view", "--actions", actions, viewFile, "alazun", "ekozon");
+    const out = await run("view", "--actions", actions, viewFile, ab("alazun"), "ekozon");
     assert.equal(out.status, 0, out.stderr);
     const [first, second] = out.stdout.split(/^(?==== )/m);
     const lines = first!.split("\n");
     assert.deepEqual(lines.slice(0, 6), [
       "=== case 1 (line 1)",
-      "party alazun",
+      ab("party alazun", "alazun"),
       `  [0] addressed from ${turns[0]}`,
       `  ? ${question}`,
-      "    match t:1.0 [0] addressed from azozon, evidence REPORTED from azozon",
+      ab("    match t:1.0 [0] addressed from azozon, evidence REPORTED from azozon", "azozon"),
       "party ekozon",
     ]);
-    assert.match(lines[6]!, /^ {2}\[0\] saw from azozon: /);
-    assert.match(first!, /^ {4}match t:1\.0 \[0\] saw from azozon, evidence MEMORY$/m);
+    assert.match(lines[6]!, ab(/^ {2}\[0\] saw from azozon: /, "azozon"));
+    assert.match(first!, ab(/^ {4}match t:1\.0 \[0\] saw from azozon, evidence MEMORY$/m, "azozon"));
     assert.match(second!, /^=== second \(line 5\)$/m);
     assert.ok(second!.split("\n").includes(`  [1] said from ${reply}`), second);
-    assert.match(second!, /^ {4}match t:1\.1 \[1\] said from alazun, evidence own$/m);
+    assert.match(second!, ab(/^ {4}match t:1\.1 \[1\] said from alazun, evidence own$/m, "alazun"));
     assert.ok(second!.includes(["\nparty ekozon", "  no turns", `  ? ${question}`, "    no match\n"].join("\n")), second);
-    const json = (await run("view", "--json", "--case", "second", viewFile, "alazun")).stdout.trim().split("\n").map((l) => JSON.parse(l));
+    const json = (await run("view", "--json", "--case", "second", viewFile, ab("alazun"))).stdout.trim().split("\n").map((l) => JSON.parse(l));
     assert.equal(json.length, 1);
-    assert.deepEqual(json[0].parties[0].entries, [{ turn: 0, access: "addressed", from: "azozon" }, { turn: 1, access: "said", from: "alazun" }]);
+    assert.deepEqual(json[0].parties[0].entries, [{ turn: 0, access: "addressed", from: ab("azozon") }, { turn: 1, access: "said", from: ab("alazun") }]);
     assert.deepEqual(json[0].parties[0].questions[0].matches.map((m: { reading: string }) => m.reading), ["t:1.0", "t:1.1"]);
   });
 });
@@ -445,8 +446,8 @@ describe("an exchange's file", () => {
   it("ask reads it: its target line is no turn, and its names stand from the first turn", async () => {
     const dir = mkdtempSync(join(tmpdir(), "exchange-"));
     const file = join(dir, "talk.txt");
-    writeFileSync(file, "A:\nB:\nA: zayan vayebel dohol.\n> 1 2\nB: zohor vagowum.\n");
-    const asked = await run("ask", file, "yel zohor vagowum.");
+    writeFileSync(file, ab("A:\nB:\nA: zayan vayebel dohol.\n> 1 2\nB: zohor vagowum.\n"));
+    const asked = await run("ask", file, ab("yel zohor vagowum."));
     assert.equal(asked.stderr, "");
     assert.match(asked.stdout, /^match \S+ \[1\] B$/m);
     assert.match((await run("log", file)).stdout, /addressed by otherSpeaker: B/);

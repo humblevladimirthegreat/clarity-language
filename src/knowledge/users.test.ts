@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { loadPack } from "./pack.js";
 import { usersOf } from "./users.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 const call = (tool: string) => ({ protocol: "game", tool, params: { what: { from: "d", as: "handle" } } });
@@ -20,7 +21,7 @@ z-tag.A | [d-book | d-tag.O] | v-hold | th-CAUSE | [th-if | bl-that-clause] | z-
 @ open.call
 th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-open
 `,
-    "tools.binding.json": JSON.stringify({ application: "eguyen", functions: { find: call("find"), open: call("open") } }),
+    "tools.binding.json": JSON.stringify({ application: ab("eguyen"), functions: { find: call("find"), open: call("open") } }),
     "entries.gloss": `@ know.how
 z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-←tag.O | v-find | x-and-then | z-←tag.A | d-←tag.O | v-see]
 

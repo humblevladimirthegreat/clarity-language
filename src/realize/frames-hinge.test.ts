@@ -10,6 +10,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -22,26 +23,26 @@ function realized(text: string): string[] {
 }
 
 describe("realizer: clause hinges", () => {
-  it("spells each hinge with its bl- word, a clause condition as blarl with the clause after the body", () => {
+  it(ab("spells each hinge with its bl- word, a clause condition as blarl with the clause after the body", "blarl"), () => {
     const texts = [
       // A /th/ hinge whose bl- word stands for a clause, with the clause after it (say-reasons.md).
-      "zazozon vudurul thahul blarl zalazun vezuyol.",
-      "zuwen vowurol thovam blarl zalazun vehohel.",
+      ab("zazozon vudurul thahul blarl zalazun vezuyol."),
+      ab("zuwen vowurol thovam blarl zalazun vehohel."),
       // A feeling word before a hinge whose bl- word stands for a clause (say-reasons.md).
-      "thawethumam thahul blarl zuwen vezuyol.",
-      "thawethumar thahum blarl zalazun vezuyol.",
+      ab("thawethumam thahul blarl zuwen vezuyol."),
+      ab("thawethumar thahum blarl zalazun vezuyol."),
       // Two hinges with different conditions as two pairs, the earlier covering the later (clause.md#which-covers-which).
-      "zazozon vowurol thohem blalazun thahum blerulal.",
-      "zazozon vowurol thahum blerulal thohem blalazun.",
-      "zazozon vowurol thohem blalazun thahum blarl zalazun vehohel.",
+      ab("zazozon vowurol thohem blalazun thahum blerulal."),
+      ab("zazozon vowurol thahum blerulal thohem blalazun."),
+      ab("zazozon vowurol thohem blalazun thahum blarl zalazun vehohel."),
       // A stance-list hinge whose condition is a clause, its join before blarl (verb-and-stance-joins.md#stance-join-before-barl).
-      "zazozon vowurol thahum thul blarl zalazun veruvol.",
-      "zazozon vowurol thohem blalazun thahum thol blarl zalazun vehohel.",
+      ab("zazozon vowurol thahum thul blarl zalazun veruvol."),
+      ab("zazozon vowurol thohem blalazun thahum thol blarl zalazun vehohel."),
       // A ranked stance list whose join carries its own scope frame (verb-and-stance-joins.md#stance-joins).
-      "zazozon vowurol thahum blerulal thohem blalazun thuol.",
-      "zazozon vowurol thahum blerulal thohem blalazun thol.",
+      ab("zazozon vowurol thahum blerulal thohem blalazun thuol."),
+      ab("zazozon vowurol thahum blerulal thohem blalazun thol."),
       // A holder over an although claim, after the roles (holder.md#what-the-holder-covers).
-      "zazozon theyomalazun vowurol thezem blerulal.",
+      ab("zazozon theyomalazun vowurol thezem blerulal."),
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });

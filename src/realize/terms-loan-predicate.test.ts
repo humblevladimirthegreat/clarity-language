@@ -10,6 +10,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
+import { ab } from "../ageben-marks.js";
 
 const tables = loadDefaultTables();
 
@@ -25,24 +26,24 @@ describe("realizer: a loan verb, a hosting predicate in a noun's package, thing 
   it("writes each text as itself", () => {
     for (const text of [
       // A loan verb as its span on /v/ (spans.md#pos).
-      "zalazun dazozon v<google>.",
+      ab("zalazun dazozon v<google>."),
       // A hosting predicate in a noun's package (longer-chains.md#complex-chaining): the identity overlay among the
       // noun's adjectives, and a bare noun's relation predicate before another word.
-      "zagayul guzemel gorel blazozon.",
-      "zalazun gewem bladozal hwuzel.",
+      ab("zagayul guzemel gorel blazozon."),
+      ab("zalazun gewem bladozal hwuzel."),
       // A join relation as the predicate (join-relations.md#join-relations), after its noun, with no /b/ word, and as an adverb.
-      "zugedal gan bluwedal.",
-      "zugedal gan bluwedal vowurol.",
-      "zugedal gan.",
-      "zazozon han vowurol.",
+      ab("zugedal gan bluwedal."),
+      ab("zugedal gan bluwedal vowurol."),
+      ab("zugedal gan."),
+      ab("zazozon han vowurol."),
       // A name's later part on /g/ (proper-names.md#multipart-names).
-      "zaloln golowon.",
+      ab("zaloln golowon."),
     ]) {
       assert.deepEqual(realized(text), [text], text);
     }
   });
 
   it("leaves a gap for a payload as the predicate, which is not one plain adjective", () => {
-    assert.deepEqual(realized("zazozon g<loans>."), ["claim: a predicate that is not one plain adjective"]);
+    assert.deepEqual(realized(ab("zazozon g<loans>.")), ["claim: a predicate that is not one plain adjective"]);
   });
 });
