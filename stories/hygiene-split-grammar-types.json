@@ -1,7 +1,99 @@
 {
   "created": "2027-01-01T05:18:53.069Z",
   "life": {
-    "status": "todo"
+    "changes": {
+      "commits": 5,
+      "files_changed": 122,
+      "lines": {
+        "backlog": {
+          "added": 36,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 710,
+          "moved": 564,
+          "removed": 671
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 5,
+          "moved": 0,
+          "removed": 5
+        },
+        "other": {
+          "added": 36,
+          "moved": 0,
+          "removed": 25
+        },
+        "test": {
+          "added": 35,
+          "moved": 0,
+          "removed": 25
+        }
+      },
+      "lines_added": 822,
+      "lines_modified": 150,
+      "lines_removed": 726
+    },
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.47
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/session": 1.47
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.47
+      },
+      {
+        "id": "runner-2",
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2027-01-01T06:23:54.482Z"
   },
   "priority": {
     "at": "2027-01-01T05:18:53.069Z",
