@@ -190,6 +190,11 @@ describe("translate: a *yes* or *no* with a word of its own, or to a question wi
     await check([ab("a: yel zalazun vowurol theyomazozon."), ab("b: yaol.")], { [ab("zalazun vowurol theyomazozon.")]: "yes", [ab("zalazun vowurol.")]: "unknown" });
   });
 
+  it("MAY does not carry into a reply that names the time: whoever names it knows of the walk (fill-ask-jobs.md#short-replies)", async () => {
+    await check([ab("a: yel zazozon thomam vowurol."), ab("b: hanurul.")], { [ab("zazozon vowurol hanurul.")]: "yes" });
+    await check([ab("a: yel zazozon thomam vowurol."), ab("b: hanurul thomam.")], { [ab("zazozon vowurol hanurul.")]: "unknown" });
+  });
+
   it("an *I* in the sentence a *yes* says again stays the asker's", async () => {
     await check([ab("a: yel zuwen theyom vowurol."), ab("b: yaol.")], { [ab("zazozon vowurol.")]: "yes", [ab("zalazun vowurol.")]: "unknown" });
   });
