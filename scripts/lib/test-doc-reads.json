@@ -528,7 +528,7 @@
     "tracked": true
   },
   "scripts/lib/build-job-cache.test.ts": {
-    "hash": "6283efd69c1f",
+    "hash": "4865aef98ce2",
     "reads": [
       ".runner/project.json",
       "package.json",
@@ -538,7 +538,7 @@
     "tracked": true
   },
   "scripts/lib/build-jobs.test.ts": {
-    "hash": "32b0be9266cb",
+    "hash": "f08fb9f95814",
     "reads": [
       "docs/grammar/.vitepress/",
       "package.json",
@@ -2256,6 +2256,17 @@
   "scripts/lib/shares.test.ts": {
     "hash": "1f54814e04b8",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/site-data.test.ts": {
+    "hash": "64794aa32a6c",
+    "reads": [
+      "data/",
+      "docs/grammar/",
+      "package.json",
+      "src/",
       "tsconfig.json"
     ],
     "tracked": true

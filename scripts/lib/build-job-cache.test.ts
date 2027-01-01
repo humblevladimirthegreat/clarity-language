@@ -337,6 +337,14 @@ describe("the job table", () => {
     assert.ok("entry" in publish.cache && publish.cache.always === undefined);
     assert.deepEqual(publish.cache.spawns?.[".venv/bin/python"], ["scripts/flashcards-package.py", "requirements-publish.txt"]);
   });
+
+  it("counts neither the data docs:publish makes for its own pages nor the lookahead file as what it reads", () => {
+    const publish = BUILD_JOBS.find((job) => job.label === "docs:publish")!;
+    assert.ok("entry" in publish.cache);
+    const made = recordOf(publish, ["package.json"], ["tmp tmp/out/site-data/wizard.json", "tmp tmp/cache/lookahead.json"])!;
+    assert.equal(recordedReason(made, publish.cache), undefined);
+    assert.ok(publish.cache.caches?.includes("tmp/cache/lookahead.json"));
+  });
 });
 
 describe("a job with a shared store", () => {

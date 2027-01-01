@@ -40,8 +40,10 @@ describe("a job that seeds", () => {
 
   it("reads no ALL(*) ambiguity report, which a seeded parser skips", () => {
     const reader = "takeAmbiguityReports";
-    const entries = BUILD_JOBS.flatMap((job) => (job.seeds && "entry" in job.cache ? [job.cache.entry] : []));
-    assert.ok(entries.length > 0);
+    const rows = BUILD_JOBS.flatMap((job) => (job.seeds && "entry" in job.cache ? [job.cache.entry] : []));
+    assert.ok(rows.length > 0);
+    // docs:publish starts this one seeded.
+    const entries = [...rows, "scripts/lib/site-data.ts"];
     /** The files `entry` reaches that name the reports' reader, less the module that declares it. */
     const readers = (from: readonly string[]): string[] =>
       [...readImportGraph([...from], REPO_ROOT).keys()].filter((path) => path !== "src/parse/sentence-shapes.ts" && readFileSync(join(REPO_ROOT, path), "utf8").includes(reader));
