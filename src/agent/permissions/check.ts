@@ -68,25 +68,32 @@ export type PermissionResult = {
 const unreadOf = (entry: LogEntry): string[] =>
   allReadings(entry.readings).flatMap((r) => [...r.unread.map((u) => u.construction), ...r.unordered.map(([a, b]) => `${a.key} / ${b.key}`)]);
 
+/** How far the turns are read once one of them is, which is kept as one text. */
+type ReadSoFar = { turn: string; log: Log; unread: readonly Unread[] };
+/** The turns last read with each tables: a run has every call checked after the turns of the call before and a few more, so only those few are read again. */
+const lastRead = new WeakMap<ClassifyTables, readonly ReadSoFar[]>();
+
 /**
  * The turns as a log, leaving out each turn that does not parse or that the reader leaves beyond. A file named with `@`
  * (`d@<README>`) is the one its path names, so a rule covers a call however it spells the file (plain-names.ts).
  */
 export function readTurns(turns: readonly Turn[], tables: ClassifyTables): { log: Log; unread: Unread[] } {
-  let log = emptyLog();
-  const unread: Unread[] = [];
-  for (const turn of turns) {
-    const next = appendTurn(log, turn, tables);
-    if (next.rejected.length > log.rejected.length) {
-      unread.push({ ...turn, outcome: "parse", why: [next.rejected[next.rejected.length - 1]!.error] });
-      continue;
-    }
-    const entry = next.entries[next.entries.length - 1]!;
-    const why = unreadOf(entry);
-    if (why.length) unread.push({ ...turn, outcome: "beyond", why });
-    else log = next;
-  }
-  return { log: plainLog(log), unread };
+  const before = lastRead.get(tables) ?? [];
+  const given = turns.map((turn) => JSON.stringify(turn));
+  const differs = before.findIndex(({ turn }, i) => turn !== given[i]);
+  const read = before.slice(0, differs < 0 ? before.length : differs);
+  for (const turn of turns.slice(read.length)) read.push({ turn: given[read.length]!, ...readNext(read.at(-1) ?? { log: emptyLog(), unread: [] }, turn, tables) });
+  lastRead.set(tables, read);
+  const { log, unread } = read.at(-1) ?? { log: emptyLog(), unread: [] };
+  return { log: plainLog(log), unread: [...unread] };
+}
+
+/** The log and what is unread of it, with one more turn. */
+function readNext({ log, unread }: Omit<ReadSoFar, "turn">, turn: Turn, tables: ClassifyTables): Omit<ReadSoFar, "turn"> {
+  const next = appendTurn(log, turn, tables);
+  if (next.rejected.length > log.rejected.length) return { log, unread: [...unread, { ...turn, outcome: "parse", why: [next.rejected[next.rejected.length - 1]!.error] }] };
+  const why = unreadOf(next.entries[next.entries.length - 1]!);
+  return why.length ? { log, unread: [...unread, { ...turn, outcome: "beyond", why }] } : { log: next, unread };
 }
 
 /** The facts' speaker: a speaker of its own, so that no caller's carried frame reaches a fact. */

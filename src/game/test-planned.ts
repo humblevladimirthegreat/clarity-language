@@ -73,10 +73,10 @@ export type RunAsking = {
 };
 
 /**
- * Run a plan's text through the executor in a game, approved. `told`: what the application's own queries say after it,
+ * Run a plan's text through the executor in a game, approved. `told` asks what the application's own queries say after it,
  * whatever the policy; `ending`: how it ended, whole; `calls`: each tool that the run called; `lines`: its record.
  */
-export async function ranIn(engine: Engine, plan: string, rules: SearchAsking["rules"], { goal, policy = LEAVE, replies = [] }: RunAsking = {}): Promise<{ end: RunEnd["end"] | undefined; ending?: RunEnd; told: TrialCopy; calls: string[]; lines: RecordLine[] }> {
+export async function ranIn(engine: Engine, plan: string, rules: SearchAsking["rules"], { goal, policy = LEAVE, replies = [] }: RunAsking = {}): Promise<{ end: RunEnd["end"] | undefined; ending?: RunEnd; told: () => Promise<TrialCopy>; calls: string[]; lines: RecordLine[] }> {
   const calls: string[] = [];
   const lines: RecordLine[] = [];
   const left = [...replies];
@@ -91,10 +91,12 @@ export async function ranIn(engine: Engine, plan: string, rules: SearchAsking["r
     goalNow: (text, on) => goalNow(text, { session: { ...on, host: own.host }, agent: "ezuyon", functions: manifest.functions, rules }),
   });
   invariant(!("refused" in state), () => `the plan is refused: ${JSON.stringify(state)}`);
-  const session = hosted(engine, LEAVE, []);
-  const { copy } = await firstCopy({ host: session.host, functions: manifest.functions, session, rules, things: engine.known().map(({ id, root }) => ({ thing: thingOf(id), noun: nounOf(root) })) });
+  const told = async (): Promise<TrialCopy> => {
+    const session = hosted(engine, LEAVE, []);
+    return (await firstCopy({ host: session.host, functions: manifest.functions, session, rules, things: engine.known().map(({ id, root }) => ({ thing: thingOf(id), noun: nounOf(root) })) })).copy;
+  };
   const ending = endOf(state);
-  return { end: ending?.end, ...(ending ? { ending } : {}), told: copy, calls, lines };
+  return { end: ending?.end, ...(ending ? { ending } : {}), told, calls, lines };
 }
 
 /** A new game of the sandbox, with other things in it or with the player in another room. */

@@ -5,25 +5,31 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
+import { connectFilesystem, type FilesystemAdapter } from "../src/generic-ui/filesystem.js";
 import { warmSolver } from "../src/interpret/solve-warm.js";
 import { approvalCode } from "../src/plan/approval.js";
 import { readLines, type RecordLine } from "../src/plan/record.js";
 import { turnsOf } from "../src/agent/permissions/cli.js";
-import { check, resumeRun, startRun, type Left, type Starter } from "./plan.js";
+import { check, resumeRun, startRun, warmPlans, type Left, type Starter } from "./plan.js";
 import { ab } from "../src/ageben-marks.js";
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), "plan-files-")));
 /** The one folder that the server is given; the records and the rules are beside it. */
 const folder = join(root, "work");
+/** One server for every command here but the one whose own server is the subject. */
+let server: FilesystemAdapter;
 before(warmSolver);
-before(() => {
+before(() => warmPlans("files"));
+before(async () => {
   for (const dir of ["notes", "drafts/old", "links"]) mkdirSync(join(folder, dir), { recursive: true });
   writeFileSync(join(folder, "notes/today.txt"), "Walk the dog.");
   writeFileSync(join(folder, "drafts/one.txt"), "One.");
   writeFileSync(join(folder, "drafts/two.txt"), "Two.");
   symlinkSync(join(folder, "notes"), join(folder, "links/notes"));
   writeFileSync(join(root, "secret.txt"), "Not yours.");
+  server = await connectFilesystem([folder]);
 });
+after(() => server.close());
 after(() => rmSync(root, { recursive: true, force: true }));
 
 /** What, call it O, does notes hold? Then read O. */
@@ -45,11 +51,13 @@ type Ran = Left & { record: string; lines: string[]; told: string[]; asked: stri
 const linesOf = (record: string): RecordLine[] => readLines(readFileSync(record, "utf8"));
 
 /** An approved run of a plan on the folder, on a record of its own. */
-async function ran(plan: string, ...rules: string[]): Promise<Ran> {
+const ran = (plan: string, ...rules: string[]): Promise<Ran> => ranBy({ server }, plan, ...rules);
+/** The same, with no `server` by one that the command starts and ends. */
+async function ranBy(on: { server?: FilesystemAdapter }, plan: string, ...rules: string[]): Promise<Ran> {
   const name = join(root, `run-${runs++}`);
   writeFileSync(`${name}.rules`, `${rules.join("\n")}\n`);
   const by = starter();
-  const left = await startRun(plan, { ...FILES, ...by, policy: `${name}.rules`, record: `${name}.jsonl`, approve: await approvalCode(plan) });
+  const left = await startRun(plan, { ...FILES, ...on, ...by, policy: `${name}.rules`, record: `${name}.jsonl`, approve: await approvalCode(plan) });
   return { ...left, ...by, record: `${name}.jsonl`, had: linesOf(`${name}.jsonl`) };
 }
 const of = <K extends RecordLine["kind"]>(lines: readonly RecordLine[], kind: K) => lines.filter((l): l is Extract<RecordLine, { kind: K }> => l.kind === kind);
@@ -82,7 +90,7 @@ describe("a plan over a folder of files", () => {
   });
 
   it("is rehearsed by the paths that it writes out, a banned one with its rule", async () => {
-    const out = await check(BACKUP, "files", turnsOf(ab("zezuyon d<notes/today.txt> vanalayebel hwuvul.\n")), { folder });
+    const out = await check(BACKUP, "files", turnsOf(ab("zezuyon d<notes/today.txt> vanalayebel hwuvul.\n")), { folder, server });
     assert.ok("lines" in out, JSON.stringify(out));
     assert.deepEqual(out.lines.filter((l) => ab(/ovonan|allowed|banned|only when/, "ovonan").test(l)).map((l) => l.trim()), [
       ab("1  ovonan read (path: notes/tomorrow.txt)", "ovonan"),
@@ -94,10 +102,10 @@ describe("a plan over a folder of files", () => {
   });
 
   it("is rehearsed with no file read, and the files of a folder nobody may list are not known", async () => {
-    const known = await check(EVERY, "files", turnsOf(`${MAY_LIST}\n`), { folder });
+    const known = await check(EVERY, "files", turnsOf(`${MAY_LIST}\n`), { folder, server });
     assert.ok("lines" in known, JSON.stringify(known));
     assert.ok(known.lines.includes("At most 2 calls.") && known.lines.includes(ab("Looked up with your permission: ovonan list_directory.", "ovonan")), known.lines.join("\n"));
-    const unknown = await check(EVERY, "files", [], { folder });
+    const unknown = await check(EVERY, "files", [], { folder, server });
     assert.ok("lines" in unknown && ab(/not known until it runs: not allowed: zezuyon vovonal\.[^]*how many isn't known now/, "zezuyon vovonal").test(unknown.lines.join("\n")), JSON.stringify(unknown));
   });
 
@@ -113,23 +121,22 @@ describe("a plan over a folder of files", () => {
 });
 
 describe("a ban on a file or on its folder", () => {
-  const paths = ["notes/today.txt", join(folder, "notes/today.txt"), "drafts/../notes/today.txt", "links/notes/today.txt"];
-  const never = (what: string): string => ab(`zezuyon ${what} vanalayebel hwuvul.`);
-  const bans = [never("d<notes/today.txt>"), never(`d<${paths[1]}>`), never(ab("dual gwedovonal bl<notes>")), never(ab("dual gwedovonal bl<notes/>")), never(ab(`dual gwedovonal bl<${join(folder, "notes")}>`))];
+  const onFile = ab(`zezuyon d<${join(folder, "notes/today.txt")}> vanalayebel hwuvul.`);
+  const onFolder = ab("zezuyon dual gwedovonal bl<notes/> vanalayebel hwuvul.");
 
-  it("stops the read of an approved plan, in each spelling of the path", async () => {
-    for (const ban of bans)
-      for (const path of paths) {
-        const r = await ran(READ(path), ban);
-        assert.deepEqual([r.exit, of(r.had, "call")], [3, []], `${ban} ${path}`);
-        assert.match(r.lines.join("\n"), ab(/forbidden: zezuyon /, "zezuyon"));
-      }
+  it("stops the read of an approved plan, by another spelling than the plan's", async () => {
+    // Every spelling of a path is tried in src/generic-ui/filesystem.test.ts.
+    for (const [ban, path] of [[onFile, "links/notes/today.txt"], [onFolder, "drafts/../notes/today.txt"]] as const) {
+      const r = await ran(READ(path), ban);
+      assert.deepEqual([r.exit, of(r.had, "call")], [3, []], `${ban} ${path}`);
+      assert.match(r.lines.join("\n"), ab(/forbidden: zezuyon /, "zezuyon"));
+    }
   });
 
   it("stops the read of a file that the plan looked up, and one that comes up in a set", async () => {
     // Leave to list, so what stops the run is the ban on the file.
     for (const plan of [LOOKED_UP, EVERY.replace("drafts", "notes")]) {
-      const r = await ran(plan, MAY_LIST, bans[1]!);
+      const r = await ran(plan, MAY_LIST, onFile);
       assert.deepEqual([r.exit, read(r.had)], [3, []], plan);
       assert.match(r.lines.join("\n"), ab(/forbidden: zezuyon /, "zezuyon"));
     }
@@ -137,8 +144,8 @@ describe("a ban on a file or on its folder", () => {
 });
 
 describe("the server of a run", () => {
-  it("reads nothing outside its folder", async () => {
-    const r = await ran(READ(join(root, "secret.txt")));
+  it("is the command's own, and reads nothing outside its folder", async () => {
+    const r = await ranBy({}, READ(join(root, "secret.txt")));
     assert.equal(r.exit, 3);
     assert.match(read(r.had)[0]![1]!, /^Access denied/);
   });
@@ -150,7 +157,7 @@ describe("the server of a run", () => {
       const cut = join(root, `cut-${tool}.jsonl`);
       writeFileSync(cut, `${readFileSync(r.record, "utf8").split("\n").slice(0, at + 1).join("\n")}\n`);
       const by = starter();
-      const left = await resumeRun(cut, { ...by, ...FILES });
+      const left = await resumeRun(cut, { ...by, ...FILES, server });
       assert.deepEqual([left.exit, by.asked], [0, []], left.lines.join("\n"));
       assert.deepEqual(of(linesOf(cut), "call").map((l) => l.call.name), tool === "read" ? ["list", "read", "read"] : ["list", "list", "read"]);
       assert.equal(read(linesOf(cut)).at(-1)![1], "Walk the dog.");

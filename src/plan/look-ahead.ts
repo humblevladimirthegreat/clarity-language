@@ -48,16 +48,28 @@ function nounsOf(copy: TrialCopy, condition: Reading): { nouns: Map<Term, Value>
   return ways;
 }
 
+/** What the solver answered a caller, by the whole of what it was asked and told: a plan's search asks one need again in every order of its steps, where what it is about is as it was. */
+const answered = new WeakMap<Asking, Map<string, Promise<NeedFound["asked"][number]>>>();
+
 /** The solver's answer to a question about some things, from what the copy holds of them. */
-async function ask(copy: TrialCopy, question: Reading, things: readonly Value[], left: readonly Fact[], { tables, log }: Asking, asked: NeedFound["asked"], more: readonly Reading[] = []): Promise<Truth> {
-  const facts = [...factsOn(copy, things, log ? "some" : "every"), ...left]
-    .filter((f) => f.so !== "unknown")
-    .map(({ says, of, so }, i) => asReading(`fact${i}`, wordingOf(tables).claim(says, of, so === "yes"), [...says.frames]));
-  const all = { ...log, readings: [...(log?.readings ?? []), ...facts, ...more] };
-  const prepared = await prepare(all, question, asStore(tables));
-  const answer = await follows(all, question, asStore(tables), prepared);
-  asked.push({ prepared, answer });
-  return answer.verdict === "yes" || answer.verdict === "no" ? answer.verdict : "unknown";
+async function ask(copy: TrialCopy, question: Reading, things: readonly Value[], left: readonly Fact[], asking: Asking, asked: NeedFound["asked"], more: readonly Reading[] = []): Promise<Truth> {
+  const { tables, log } = asking;
+  const facts = [...factsOn(copy, things, log ? "some" : "every"), ...left].filter((f) => f.so !== "unknown");
+  const solved = async (): Promise<NeedFound["asked"][number]> => {
+    const told = facts.map(({ says, of, so }, i) => asReading(`fact${i}`, wordingOf(tables).claim(says, of, so === "yes"), [...says.frames]));
+    const all = { ...log, readings: [...(log?.readings ?? []), ...told, ...more] };
+    const prepared = await prepare(all, question, asStore(tables));
+    return { prepared, answer: await follows(all, question, asStore(tables), prepared) };
+  };
+  const key = JSON.stringify([question, more, facts.map(({ says, of, so }) => [says.key, of, so])]);
+  const had = answered.get(asking) ?? new Map<string, ReturnType<typeof solved>>();
+  answered.set(asking, had);
+  const one = had.get(key) ?? solved();
+  had.set(key, one);
+  const found = await one;
+  asked.push(found);
+  const { verdict } = found.answer;
+  return verdict === "yes" || verdict === "no" ? verdict : "unknown";
 }
 
 /** Whether a condition holds in the copy with its tags filled: each thing it says is a question of its own. */

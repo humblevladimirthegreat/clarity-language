@@ -3136,11 +3136,13 @@
     "tracked": true
   },
   "scripts/plan-files.test.ts": {
-    "hash": "4addae09cbb5",
+    "hash": "df82e772c88b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
+      "data/packs/methods/",
+      "data/packs/taxonomy/",
       "package.json",
       "src/generic-ui/fixtures/filesystem.json",
       "src/generic-ui/fixtures/filesystem.txt",
@@ -3149,7 +3151,7 @@
     "tracked": true
   },
   "scripts/plan-make-files.test.ts": {
-    "hash": "41c6c9a61144",
+    "hash": "b46c6981b614",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4851,7 +4853,7 @@
     "tracked": true
   },
   "src/game/application.test.ts": {
-    "hash": "50b19d2d0ca3",
+    "hash": "5a5db9b2e43e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5255,7 +5257,7 @@
     "tracked": true
   },
   "src/game/descriptions.test.ts": {
-    "hash": "9941926b5b4d",
+    "hash": "0f45d80ceecd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5961,7 +5963,7 @@
     "tracked": true
   },
   "src/game/planner-methods.test.ts": {
-    "hash": "c6b42f42d9b7",
+    "hash": "71e3960f7359",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6098,7 +6100,7 @@
     "tracked": true
   },
   "src/game/planner-run.test.ts": {
-    "hash": "fd3961d1cea2",
+    "hash": "c371b83d10e9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6370,7 +6372,7 @@
     "tracked": true
   },
   "src/game/planner-standing.test.ts": {
-    "hash": "8ebdeb09bb15",
+    "hash": "7dc307fbf875",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6647,7 +6649,7 @@
     "tracked": true
   },
   "src/game/quest-model.test.ts": {
-    "hash": "c1c6fba4c118",
+    "hash": "ff38543a424e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6797,7 +6799,7 @@
     "tracked": true
   },
   "src/game/trial-copy.test.ts": {
-    "hash": "d6925a6f7d94",
+    "hash": "f67df5e2e037",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10512,7 +10514,7 @@
     "tracked": true
   },
   "src/plan/planner.test.ts": {
-    "hash": "266aecc67a04",
+    "hash": "4d86b2483e36",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

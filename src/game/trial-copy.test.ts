@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
+import { casesToRun } from "../../scripts/lib/every-case.js";
 import { warmSolver } from "../interpret/solve-warm.js";
 import { needsOf, played } from "../plan/look-ahead.js";
 import { emptyCopy, revise } from "../plan/trial-copy.js";
@@ -118,18 +119,25 @@ const WRITTEN: Record<string, Act[]> = {
   "what an unmade holder held": [act("pay", PLAYER, undefined, "dog"), act("unmake", PLAYER, "dog"), act("carry", "guard", "money"), act("give", "guard", "money", PLAYER)],
   "a fire put out": [act("carry", PLAYER, "drink"), act("open", PLAYER, "door"), act("go", PLAYER, undefined, "study"), act("burn", PLAYER, "wood"), act("pour", PLAYER, "drink", "wood")],
 };
-/** Drawn sequences, by their seeds. */
-const SEEDS = 24;
+/** The seeds of drawn sequences from 1 to `most`, or the few that `npm test` keeps (docs/meta/testing.md#full-check-cases), each with the acts it alone tries. */
+const seeds = (most: number, kept: Readonly<Record<string, string>>): number[] => casesToRun(Array.from({ length: most }, (_, i) => i + 1), String, kept);
+const WHOLE = seeds(24, { 1: "go, unmake, run", 5: "walk, grow, unmake what was grown", 9: "eat, sleep", 11: "walk twice, sit", 20: "make, carry, pour" });
+const HALF = seeds(6, { 4: "open, sit, pour", 5: "walk, grow, unmake", 6: "open, drink, carry" });
+/** The sandbox that a seed's acts are drawn in: with an odd one, the door and the box are open. */
+function worldFor(seed: number): World {
+  const world = sandbox();
+  if (seed % 2) for (const id of ["door", "box"]) world.entities[id]!.state = ["open"];
+  return world;
+}
 
 describe("a trial copy of the wizard's world", () => {
   for (const [name, sequence] of Object.entries(WRITTEN)) it(`stays right: ${name}`, async () => void (await playBoth(sandbox(), sequence)));
 
-  it("tells nothing that the world denies when half of the facts were left out", () => {
-    const wrong: string[] = [];
-    let told = 0;
-    for (let seed = 1; seed <= 6; seed++) {
-      const world = sandbox();
-      if (seed % 2) for (const id of ["door", "box"]) world.entities[id]!.state = ["open"];
+  for (const seed of HALF)
+    it(`tells nothing that the world denies when half of the facts were left out: seed ${seed}`, () => {
+      const wrong: string[] = [];
+      let told = 0;
+      const world = worldFor(seed);
       const random = draws(seed + 100);
       let copy = revise(emptyCopy(), [...factsOf(world, lex, kinds)].filter(() => random.next().value < 0.5), rules).copy;
       const shown: string[] = [];
@@ -143,10 +151,9 @@ describe("a trial copy of the wizard's world", () => {
         told += [...copy.facts.values()].reduce((n, of) => n + of.size, 0);
         wrong.push(...[...said, ...next.clashes.map((c) => `${c.rule?.label} clashes`)].map((line) => `${shown.join(", then ")}: ${line}`));
       }
-    }
-    assert.deepEqual(wrong.slice(0, 12), []);
-    assert.ok(told > 0);
-  });
+      assert.deepEqual(wrong.slice(0, 12), []);
+      assert.ok(told > 0);
+    });
 
   for (const [name, { world: start, play, wrong }] of Object.entries(NO_LINE))
     it(`is still wrong where no line says it: ${name}`, async () => {
@@ -159,11 +166,10 @@ describe("a trial copy of the wizard's world", () => {
       assert.match(differences(copy, world, lex, kinds).join("\n"), wrong);
     });
 
-  it(`stays right over ${SEEDS} sequences of four acts, drawn from what the game takes`, async () => {
+  it("stays right over sequences of four acts, drawn from what the game takes", async () => {
     const used = new Set(Object.values(WRITTEN).flatMap((sequence) => sequence.map(({ name }) => name)));
-    for (let seed = 1; seed <= SEEDS; seed++) {
-      const world = sandbox();
-      if (seed % 2) for (const id of ["door", "box"]) world.entities[id]!.state = ["open"];
+    for (const seed of WHOLE) {
+      const world = worldFor(seed);
       const shown = await playBoth(world, drawn(world, seed, 4));
       for (const one of shown) used.add(one.split("(")[0]!);
     }

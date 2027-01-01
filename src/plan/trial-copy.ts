@@ -155,6 +155,12 @@ const asSaid = ({ so }: Clause): Truth => (so ? "yes" : "no");
 
 /** What `tags` and `clause` make of a fact it fits: two tags are two things. */
 export function fitting({ of }: Clause, things: readonly Value[], tags: Tagged<Value>): Tagged<Value> | undefined {
+  // Most facts fail at a tag that is filled, so that is looked at before anything is copied.
+  for (let i = 0; i < of.length; i++) {
+    const slot = of[i]!;
+    const now = "tag" in slot ? tags[slot.tag] : undefined;
+    if (now && valueKey(now) !== valueKey(things[i]!)) return undefined;
+  }
   const out = { ...tags };
   for (const [i, slot] of of.entries()) {
     if (!("tag" in slot)) continue;
@@ -374,7 +380,15 @@ function revised(copy: TrialCopy, news: readonly Fact[], rules: Rules, learning:
     const { entry, result, when } = rule;
     const said = asSaid(result);
     /** The ways to begin that lead to a fact the copy has otherwise. */
-    const against = (): Tagged<Value>[] => [...(facts.get(result.says.key)?.values() ?? [])].flatMap((f) => (f.so === said ? [] : (fitting(result, f.of, tags) ?? [])));
+    const against = (): Tagged<Value>[] => {
+      const held = facts.get(result.says.key);
+      // With every tag filled, one fact alone can be it.
+      if (result.of.every((slot) => "tag" in slot && tags[slot.tag])) {
+        const one = held?.get(keyOf(factOf(result, tags).of));
+        return one && one.so !== said ? [{ ...tags }] : [];
+      }
+      return [...(held?.values() ?? [])].flatMap((f) => (f.so === said ? [] : (fitting(result, f.of, tags) ?? [])));
+    };
     /** What the rule makes, a tag that its result alone names being anything. */
     const made = (way: Tagged<Value>): Fact[] => [...anyThing(now, openTags(result, way), way)].map((filled) => factOf(result, filled));
     // What the copy leaves out is so already where the rule says no more than that.
