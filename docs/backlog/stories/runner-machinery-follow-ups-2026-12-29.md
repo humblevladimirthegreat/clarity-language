@@ -7,6 +7,7 @@
   "size": 2,
   "defer_until": null,
   "cloud": false,
+  "target": "runner",
   "areas": [
     "workflow"
   ],
