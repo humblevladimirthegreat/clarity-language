@@ -440,9 +440,15 @@ function runCheck(names: string[], uncomparedOk?: boolean): boolean {
   const files = selectFiles(names);
   const tables = loadDefaultTables();
   // A grammar page by name, else a meta page (every-program.ts cites solver.md); undefined is `CheckDeps`'s "no such page", which the check reports as a finding on each cite to it.
-  const readPage = (page: string) => {
+  const pageText = (page: string) => {
     for (const path of [grammarFile(page), join(REPO_ROOT, "docs/meta", page)]) if (existsSync(path)) return readFileSync(path, "utf8");
     return undefined;
+  };
+  // Each page is read once in this check: thousands of claims cite about a hundred pages.
+  const texts = new Map<string, string | undefined>();
+  const readPage = (page: string) => {
+    if (!texts.has(page)) texts.set(page, pageText(page));
+    return texts.get(page);
   };
   // Every family of the grammar, so a scoped run derives the cases a member's traits cite from another file's family.
   const families = GRAMMAR_FILES.flatMap((file) => file.families ?? []);

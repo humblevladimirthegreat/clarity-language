@@ -7,6 +7,9 @@ const SECTION = "First `-r`{data-form=a.b} here.\nA **bold\n`x`{data-form=c.d}**
 test("a quote takes the tags its section gives the same spans, and loses an old one", () => {
   assert.equal(taggedQuote(SECTION, "A **bold `x`** and `zowal` and `x`{data-form=old.one}."), "A **bold `x`{data-form=c.d}** and `zowal` and `x`{data-form=e.f}.");
   assert.equal(taggedQuote(SECTION, "Not `x` there."), undefined);
+  // A section whose text changed gives its new tags.
+  assert.equal(taggedQuote(SECTION.replace("a.b", "g.h"), "First `-r` here."), "First `-r`{data-form=g.h} here.");
+  assert.equal(taggedQuote(SECTION, "First `-r` here."), "First `-r`{data-form=a.b} here.");
 });
 
 test("only the quotes of a file's claims are written", () => {

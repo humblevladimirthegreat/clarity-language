@@ -70,3 +70,22 @@ test("the check fails on a rule sentence of a claimed page with neither, and pri
   assert.match(found(claimed([], { claimedPages: ["gone.md"] })).join(), /lists gone\.md, which is no page/);
   assert.match(found([{ ...ROWS, claims: [claimOn("A hook takes every noun")] }]).join(), /whole sentences/);
 });
+
+test("a page whose text changes between two checks is read again: its sections, its sentences and its tags", () => {
+  const files = [{ ...ROWS, claims: [claimOn(ALL)] }];
+  const found = (page: string) => claimFindings(files, files, () => page).map(({ lines }) => lines.length);
+  const changed = {
+    reworded: PAGE.replace("takes every noun", "takes each noun"),
+    // The same sentence stands further on, in a section that now starts later.
+    moved: PAGE.replace("# Fixture\n", "# Fixture\n\nA line of more text, which moves every section.\n"),
+    tagged: PAGE.replace(ab("as `al`"), ab("as `al`{data-form=a.b}")),
+    gone: PAGE.replace("## Hooks\n<a id=\"hooks\"></a>", "## Nouns"),
+  };
+  for (const text of Object.values(changed)) assert.notEqual(text, PAGE);
+  assert.deepEqual(found(PAGE), [0, 0, 0]);
+  assert.deepEqual(found(changed.reworded), [1, 0, 0]);
+  assert.deepEqual(found(changed.moved), [0, 0, 0]);
+  assert.deepEqual(found(changed.tagged), [0, 1, 0]);
+  assert.deepEqual(found(changed.gone), [1, 0, 0]);
+  assert.deepEqual(found(PAGE), [0, 0, 0]);
+});

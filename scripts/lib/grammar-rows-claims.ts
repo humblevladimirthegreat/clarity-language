@@ -14,8 +14,7 @@ import { splitAnchor } from "../../src/grammar/cites.js";
 import { expandFiles } from "../../src/grammar/expand.js";
 import type { StampBy } from "../../src/grammar/stamp.js";
 import type { Cite, GrammarFile } from "../../src/grammar/types.js";
-import { claimSentences, quoteProblem, quotes, type PageSentence } from "../../src/lint/claim-sentences.js";
-import { pageSections } from "../../src/lint/learning-order.js";
+import { claimSentences, quotedPage, quoteProblem, quotes, type PageSentence } from "../../src/lint/claim-sentences.js";
 import { proseVerdicts, rowCites, type RowCite } from "../../src/lint/grammar-absolutes.js";
 import type { ClassifyTables } from "../../src/parse/classify.js";
 import { REPO_ROOT } from "../../src/repo-paths.js";
@@ -87,7 +86,7 @@ export function sentenceLines(sentence: Omit<ListedSentence, "likeness" | "rule"
 function tagsOf({ anchor, quote }: Cite, readPage: (page: string) => string | undefined): string {
   const { page, id } = splitAnchor(anchor);
   const markdown = readPage(page);
-  const section = markdown === undefined ? undefined : pageSections(page, markdown).anchors.get(id);
+  const section = markdown === undefined ? undefined : quotedPage(page, markdown).anchors.get(id);
   return (section && taggedQuote(markdown!.slice(section.offset, section.end), quote)) ?? quote;
 }
 

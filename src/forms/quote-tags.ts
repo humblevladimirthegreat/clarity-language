@@ -24,11 +24,23 @@ function tagsAt(text: string): Map<number, string> {
   return tags;
 }
 
+/** A section's text normalized, and its tags ({@link tagsAt}). */
+type TaggedSection = { normal: string; tags: ReadonlyMap<number, string> };
+
+const taggedSections = new Map<string, TaggedSection>();
+
+/** A section as {@link taggedQuote} compares it, worked out once for its text, since many claims quote one section. */
+function taggedSection(section: string): TaggedSection {
+  let kept = taggedSections.get(section);
+  if (!kept) taggedSections.set(section, (kept = { normal: normalizeQuote(section), tags: tagsAt(section) }));
+  return kept;
+}
+
 /** A quote with the tags its section gives the same spans, whatever tags it had; undefined when the section does not hold it. */
 export function taggedQuote(section: string, quote: string): string | undefined {
-  const from = normalizeQuote(section).indexOf(normalizeQuote(quote));
+  const { normal, tags } = taggedSection(section);
+  const from = normal.indexOf(normalizeQuote(quote));
   if (from < 0) return undefined;
-  const tags = tagsAt(section);
   let kept = from;
   return [...stripFormTags(quote)].map((letter) => {
     kept += normalizeQuote(letter).length;
