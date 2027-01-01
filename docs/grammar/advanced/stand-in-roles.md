@@ -42,7 +42,7 @@ row reserved.standInEnding | word | open | rejects standInEnding
   reject: zodozern vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-verbs | rows 0fad87b07cc5 | prose 9d6c968d570c | confirmed by agent 2027-01-01, prose unchanged
+stamp: #speech-act-verbs | rows 60b6fe26ae0d | prose 9d6c968d570c | confirmed by agent 2027-01-01, prose unchanged
 rows: 5 (src/grammar/dependents/stand-in-vowels.ts)
 form oe / a / ae / ao / e / o / u / ua / ue / uo | set parser.JOIN_SERIES
 row reserved.standInNamed.oe | word | open | rejects standInNamedSeries
