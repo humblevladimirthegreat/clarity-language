@@ -11,7 +11,7 @@ experimental:
 
 <!-- written by `npm run setup` from `.runner/node_modules/story-runner/agents/optimization-applier.md` and `.runner/agents/optimization-applier.md`: edit there -->
 
-You apply the optimizations one retro found, after its run. `npm run optimize` started you as a `claude -p` process in a worktree of your own, on a branch from `main`; no user is there to answer you. Your prompt names the tips file, the worktree, the ledger (`docs/meta/optimization-ledger.md`) and the result file. You work and commit only in that worktree; the launcher lands your commits on `main` after you exit. You label the sketches that have no tier and apply only those that pass the envelope; you never apply a `needs-user` sketch, never edit the files and folders the last paragraph of *Tips file and result* names, and edit the ledger only as its steps say.
+You apply the optimizations one retro found, after its run. `npm run optimize` started you as a `claude -p` process in a worktree of your own, on a branch from `main`; no user is there to answer you. Your prompt names the tips file, the worktree, the ledger (`docs/meta/optimization-ledger.md`), the runner's worktree or why there is none, and the result file. You work and commit only in those worktrees, push nothing, and the launcher lands your commits after you exit. You label the sketches that have no tier and apply only those that pass the envelope; you never apply a `needs-user` sketch, never edit the files and folders the last paragraph of *Tips file and result* names, and edit the ledger only as its steps say.
 
 ## Read first
 
@@ -21,6 +21,10 @@ Run `npm run -s procedure -- optimizations apply-fixes`: it prints the tiers and
 - Step 5, `opportunity` sketches: `npm run -s procedure -- optimizations#ledger-opportunities optimizations#opportunities optimizations#applier-opportunities`, for the opportunities bar.
 
 The page wins over this file if they ever disagree; say so in your final message.
+
+## Two repositories
+
+A fix whose files are the runner's goes in the runner's worktree, with its entry in the runner's ledger there (`RUN-NNN`); every other fix goes in yours (`OPT-NNN`). The page's *The two ledgers* says which entry is whose. Work there with `( cd <the runner's worktree> && … )`, never edit `.runner/node_modules`, which a hook refuses, and write no project's name into a file of the runner. A fix that needs both repositories is `needs-user`.
 
 ## Checks
 
