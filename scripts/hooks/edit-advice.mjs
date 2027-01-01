@@ -204,7 +204,8 @@ export const WARNINGS = [
       "(read the golden's diff) and `npm run grammar-rows -- --render --write` (in a unit worktree leave this one to the merge). When it prints a " +
       "`confirm (N):` line, read those sections, then run that line. After each row edit, an edit of a row's note or a fix after a failed verify included, start " +
       "the next verify as `npm run -s grammar-rows -- --check --render --prose > tmp/scratch/grammar-rows.log && npm run -s page-readers && npm run -s grammar-exceptions -- --check && npm run -s verify -- --changed`, or with " +
-      "the full `npm run -s verify` in its place when the last cluster takes no scoped one. In a unit worktree, where stale blocks and " +
+      "the full `npm run -s verify` in its place when the last cluster takes no scoped one. When the edit changed a summary's sentence, join `npm run -s lint:agent-summaries` (about 5 s) in front " +
+      "of that line, again after each later edit. In a unit worktree, where stale blocks and " +
       "claims no reader has compared are expected, pass `npm run -s grammar-rows -- --check --prose --uncompared-ok > tmp/scratch/grammar-rows.log` before each " +
       "scoped check instead, in a call of its own. The first three take seconds and fail on a cite with no teaching witness, a " +
       "stale stamp, a sentence with no verdict, a stale read-by block or a stale exceptions page, so read the log when the verify does not start; never pipe them, which hides the exit code. " +

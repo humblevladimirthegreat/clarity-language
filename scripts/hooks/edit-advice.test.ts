@@ -111,6 +111,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(warning.text, /adds or removes an `exceptionTo`, .* or an `unlessEnding` makes `docs\/meta\/grammar-exceptions\.md` stale: `npm run -s grammar-exceptions -- --write`/);
     assert.match(warning.text, /an edit of a row's note or a fix after a failed verify included, start the next verify as/);
     assert.match(warning.text, /or with the full `npm run -s verify` in its place when the last cluster takes no scoped one/);
+    assert.match(warning.text, /changed a summary's sentence, join `npm run -s lint:agent-summaries` \(about 5 s\) in front of that line, again after each later edit/);
     assert.match(warning.text, /In a unit worktree, .* pass `npm run -s grammar-rows -- --check --prose --uncompared-ok > tmp\/scratch\/grammar-rows\.log` before each scoped check instead, in a call of its own/);
     assert.match(warning.text, /only adds cites or verdicts, refresh the generated views in one Bash call joined with `&&`/);
     assert.match(warning.text, /`npm run -s grammar-rows -- --render --write` and that `--write` \(in a unit worktree the golden alone\)/);
