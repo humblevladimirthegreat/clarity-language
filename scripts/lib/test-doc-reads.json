@@ -7999,7 +7999,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "de25a1b7cc6c",
+    "hash": "4a22e207d6e1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

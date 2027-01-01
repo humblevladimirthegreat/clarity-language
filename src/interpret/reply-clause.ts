@@ -38,7 +38,7 @@ import { clauseScopes, isWord, restrictorOccasions, wordsUnder } from "../parse/
 import type { Clause, AdjectivePackage, Hosted, HUnit, LexWord, ParseResult, Unit, VpCoord } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { wordKey, type Ctx } from "./read-context.js";
-import { citedRole, hostOf, loneDenial, personTerms, underNo, userReply } from "./read-reply.js";
+import { aboutOwnNo, citedRole, hostOf, loneDenial, personTerms, underNo, userReply } from "./read-reply.js";
 import { groupsOf, recordReply, spoken, type SaidUnit } from "./reply-record.js";
 import type { Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
@@ -318,6 +318,23 @@ function denyVerb(build: Build, src: Clause, vul: LexWord | undefined): Clause[]
 }
 
 /**
+ * The denial of a clause's one denied noun taken off it, `zazozon zul vowurol` as `zazozon vowurol`: "your *no* takes that
+ * denial away" (fill-ask-jobs.md#short-replies). It comes off in the tree, so the noun is read as one never denied is. False,
+ * with nothing put, where the *no* takes back no one denial of a noun (`underNo`, read-reply.ts): a second denial in the
+ * clause, a denied list of nouns, or a blank.
+ */
+function affirmNoun(build: Build, clause: Clause, blanks: Ctx["blanks"]): boolean {
+  const words = clause.units.flatMap((unit) => spoken(unit));
+  const found = clause.units.flatMap((unit) => (unit.kind === "np" && isDenial(unit.coord.parts.at(-1)?.join) ? [unit] : []));
+  const [noun] = found;
+  if (!noun || words.filter(isDenial).length !== 1 || words.some((word) => blanks.has(word))) return false;
+  const { join, ...part } = noun.coord.parts[0]!;
+  if (noun.coord.parts.length !== 1 || part.items.length !== 1 || part.shared.length || join?.ending !== ENDING.concrete) return false;
+  build.puts.set(noun, { ...noun, coord: { ...noun.coord, parts: [part] } });
+  return true;
+}
+
+/**
  * A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose), put on the one `om` + `bl-` of `src`; false with no single one
  * (`genitiveHost`), since the reader never picks one.
  */
@@ -456,7 +473,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
   /** Whether the body `clauseFor` last looked at is a reply, rebuilt or not. */
   let isReply = false;
 
-  const clauseFor = (ui: number, bi: number, reply: Reading): { root: Clause; build: Build; base: Reading } | undefined => {
+  const clauseFor = (ui: number, bi: number, reply: Reading): { root: Clause; build: Build; base: Reading; affirmed: boolean } | undefined => {
     const body = result.utterances[ui]!.bodies[bi]!;
     if (!body.punct) return undefined;
     const kind = verblessKind(result.utterances, context, ui, bi);
@@ -478,6 +495,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const hostWord = host?.kind === "word" ? host.word : undefined;
     let lead: readonly Unit[] = [];
     let chain: Clause[] = [src];
+    let affirmed = false;
     if (vul || denied) {
       const verbChain = denyVerb(build, src, denied ? denied.vul : vul?.join);
       if (!verbChain) return undefined;
@@ -496,11 +514,12 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       } else {
         chain = mainChain(src, hostWord);
         lead = units;
+        affirmed = aboutOwnNo(result, ui, bi, reply) && affirmNoun(build, chain.at(-1)!, ctx.blanks);
       }
       if (body.wReply && host && !gradeHost(build, ctx.blanks, src, chain.at(-1)!, host, body.wReply)) return undefined;
     }
     const root = rebuiltClause(build, chain, lead, body.clause.dependent, hostWord);
-    return root && { root, build, base };
+    return root && { root, build, base, affirmed };
   };
 
   return (ui, bi, reply, marks) => {
@@ -513,7 +532,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       if (isReply) noTree.add(reply.id);
       return undefined;
     }
-    const { root, build, base } = found;
+    const { root, build, base, affirmed } = found;
     const own = new Set<LexWord>([...wordsUnder(utterance.left), ...wordsUnder(body)]);
     const words = [...wordsUnder(root)];
     for (const word of words) invariant(!own.has(word) || build.keys.has(word), () => `${reply.id}: the reply's word ${word.raw} has no place in the rebuilt clause`);
@@ -574,8 +593,9 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     // A turn's edge words are its first sentence's: a later sentence of the turn carries their frames, and says its body.
     const said = bi === 0 ? own : wordsUnder(body);
     const units = build.units.sort((a, b) => (a.words[0]?.at ?? 0) - (b.words[0]?.at ?? 0));
-    const no = underNo(result, ui, bi, reading, reply);
-    if (no) noTree.add(reply.id);
+    const turned = affirmed ? undefined : underNo(result, ui, bi, reading, reply);
+    if (turned) noTree.add(reply.id);
+    const no = affirmed ? {} : turned;
     recordReply(reading, base.id, said, { reading: reply, units }, no);
     rebuilt.set(reply.id, root);
     byId.set(reply.id, reading);

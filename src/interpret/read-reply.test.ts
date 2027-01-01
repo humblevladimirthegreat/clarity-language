@@ -458,8 +458,20 @@ describe("reader: a reply of /th/ words after its speaker's own *no* (fill-ask-j
 
   it("takes a denial back, and a later reply builds on what it left", () => {
     assert.deepEqual(last(ab("yel zazozon vowurol vul. yuol tholezem.")), { frames: ab("tholezem"), claim: ab("vowurol"), order: "", no: "asserted" });
+    // A noun's denial goes too, and no second one lands on the verb; the noun is then read as one never denied is.
+    for (const text of [ab("yel zazozon zul vowurol. yuol tholezem."), ab("zazozon zul vowurol. yuol tholezem."), ab("yel zazozon zul vowurol. yuol. tholezem.")]) {
+      assert.deepEqual(last(text), { frames: ab("tholezem"), claim: ab("vowurol"), order: "", no: "asserted" }, text);
+    }
+    assert.deepEqual(last(ab("yel zazozon dodozel dul vayebel. yuol tholezem.")), { ...last(ab("yel zazozon dodozel vayebel. tholezem.")), no: "asserted" });
+    assert.equal(last(ab("yel zazozon zul vowurol. yuol tholezem. vul.")).claim, ab("not(vowurol)", "vowurol"));
     assert.equal(last(ab("yel zazozon vowurol. yuol tholezem. hadurom.")).claim, ab("not(vowurol)", "vowurol"));
     assert.equal(last(ab("yel zazozon vowurol. yuol tholezem. vul.")).claim, ab("not(vowurol)", "vowurol"));
+  });
+
+  it("leaves a sentence that denies two nouns, a list of nouns, or a noun and a blank as it was: its *no* takes back no one denial", () => {
+    for (const text of [ab("yel zazozon zul dodozel dul vayebel. yuol tholezem."), ab("yel zazozon zalazun zul vowurol. yuol tholezem."), ab("yel zar dodozel dul vayebel. yuol tholezem.")]) {
+      assert.deepEqual([last(text).claim.startsWith("not("), last(text).no], [false, ""], text);
+    }
   });
 
   it("leaves *not yet*, any reply with another word, one after a *yes*, and one after a blank as they are said", () => {

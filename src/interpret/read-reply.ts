@@ -513,6 +513,9 @@ function afterOwnNo(result: ParseResult, ui: number, bi: number): boolean {
   return (!speakers || speakers[at] === speakers[at - 1]) && verdict(before) === true;
 }
 
+/** Whether a reply, as `said`, is `/th/` words alone right after its speaker's own *no*, and so about the *no*. */
+export const aboutOwnNo = (result: ParseResult, ui: number, bi: number, said: Reading): boolean => stanceOnly(said) && afterOwnNo(result, ui, bi);
+
 /**
  * A reply of `/th/` words after its speaker's own *no* is about the *no* (fill-ask-jobs.md#short-replies: `yuol tholezem.`,
  * *no, luckily*), so its reading says the sentence before denied, or, when that sentence is a denial, without it. The
@@ -520,10 +523,12 @@ function afterOwnNo(result: ParseResult, ui: number, bi: number): boolean {
  * or the one predicate of a claim with no verb, as `vul` or `gul` there, and has no join word: the *no* says it, as `xun`
  * says the one it opens with (`denyThenNot`, read-clauses.ts). *Not yet* says its own *not* of the sentence as it was, so
  * it and any reply with another word in it stay as they were read; so does one after a question with a blank, a clause
- * join or a denied list, whose *no* denies no one verb.
+ * join or a denied list, whose *no* denies no one verb. A noun's denial comes off in the tree before the reply is read
+ * (`affirmNoun`, reply-clause.ts); where it could not, the reply stays as it was read, since a second denial on the verb
+ * would not take the first away.
  */
 export function underNo(result: ParseResult, ui: number, bi: number, reading: Reading, said: Reading): OwnNo | undefined {
-  if (!stanceOnly(said) || !afterOwnNo(result, ui, bi) || reading.claim.clauses || holdsBlank(reading.claim)) return undefined;
+  if (!aboutOwnNo(result, ui, bi, said) || reading.claim.clauses || holdsBlank(reading.claim)) return undefined;
   const { claim } = reading;
   const found = claim.verb ? [] : replyPredicates(claim);
   if (!claim.verb && found.length !== 1) return undefined;
@@ -539,6 +544,7 @@ export function underNo(result: ParseResult, ui: number, bi: number, reading: Re
     reading.order = reading.order.filter((o) => !gone.has(o.over) && !gone.has(o.under));
     return {};
   }
+  if (Object.values(claim.roles).some(isDenial)) return undefined;
   const values = { series: SERIES.not, ending: ENDING.concrete };
   const frame: Frame = { ...frameOf("joinSeries:not", undefined, undefined), values: { ...values } };
   const no: ListTerm = { kind: "list", members: [], shared: [], values, parts: [{ members: [], values: { ...values } }], frames: [frame] };
