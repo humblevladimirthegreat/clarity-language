@@ -1000,6 +1000,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, S4's one `verify -- --changed --lints` passed, so there was no `no verdict` sentence to find
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1297,6 +1298,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, the worktrees were for trades of form members; no round-trip runs were compared
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1577,6 +1579,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -1870,6 +1873,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2146,6 +2150,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, the same check passed with 0 new keys, so no note was due
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-050 End npm test's failure footer with a count
 
@@ -2514,6 +2519,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -2842,6 +2848,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3127,6 +3134,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3389,6 +3397,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3953,6 +3962,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4209,6 +4219,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4464,6 +4475,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4720,6 +4732,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -4974,6 +4987,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-092 verify --changed fails on a clean tree
 
@@ -5253,6 +5267,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5540,6 +5555,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -5769,6 +5785,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-115 Compute a leaf fork's engine record when the leaves are forked
 
@@ -6189,6 +6206,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -6408,6 +6426,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -6772,6 +6791,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -6985,6 +7005,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -7441,6 +7462,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -7779,6 +7801,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -8048,6 +8071,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -8335,6 +8359,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -8516,6 +8541,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, no lint fault came up: the owner's one `verify -- --changed` (300 s) passed at once, with no `--lints` round
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, no cluster had a scoped check before its commit, and no full `verify` failed on a lint job
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, one scoped check (P1 call 86), which passed at once
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -8759,6 +8785,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -8953,6 +8980,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, trigger not met: the recording step (call 26) named no failing test, and the full `verify` passed
   - ageben-marked-in-tests 2026-12-31: not exercised, trigger not met: no full `verify` failed on a test a recording step had named
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, no test failed while recording in 3 runs
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -9133,6 +9161,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -9498,6 +9527,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -9693,6 +9723,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -9886,6 +9917,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -10033,6 +10065,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-182 Warn at a text fixture that no retie walks
 
@@ -10177,6 +10210,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -10321,6 +10355,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -10455,6 +10490,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -10588,6 +10624,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -10880,6 +10917,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, no list of examples was sorted; the matches are scripts that edit story files
   - matcher-compares-verbs-first 2026-12-31: not exercised, trigger not met: the scratch scripts measured and compared `match`, and no list of examples was sorted by hand
   - ageben-marked-in-tests 2026-12-31: not exercised, trigger not met: a script sorted the unmarked texts, and the owner printed samples
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, no list of over 100 examples was sorted
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -11005,6 +11043,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -11130,6 +11169,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -11455,6 +11495,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, the match is the text of a story the owner wrote (call 29)
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: no effect, the warning came in P2 at 01:49, and call 62 still piped `npm test` into `tail` and went on with `&&`; `form-trades` started on a commit without the fixes and was stopped at once; call 65 redirected and joined with `&&`
+  - rulings-stances-and-viewpoint 2027-01-01: no effect, the warning came at P1 call 40; call 76 still followed the row check with `;`, and a commit went in with that check failing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -11750,6 +11791,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -11864,6 +11906,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, call 18 printed the summaries of one page, not of several
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: helped, P1 call 30 found its sections with `--summaries --grep` and printed no page's summaries whole
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -11993,6 +12036,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -12184,6 +12228,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -12338,6 +12383,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -12562,6 +12608,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -12687,6 +12734,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -13012,6 +13060,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -13104,6 +13153,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
@@ -13192,6 +13242,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -13338,6 +13389,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, no build failed; the match is the text of the scouts' brief
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: no effect, the traded build's footer gave one `rerun:` line of every failing file; P2 cut it out of `build-last.log` by a pattern that found nothing (call 41), then listed the files with its own script (call 42); the third exercised run in a row with no effect, and the revert of `986de484a` conflicted in `scripts/lib/test-doc-reads.json`, so the fix stays
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -13418,6 +13470,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -13495,6 +13548,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, `--render --write` ran only inside the traded trees, with no row edit
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, no render named a cite and no `verify` failed on one
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -13625,6 +13679,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -13701,6 +13756,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -13770,6 +13826,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-261 Read engine-diff before the other long checks start
 
@@ -13839,6 +13896,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, no `engine-diff` ran; the match is story text
   - matcher-compares-verbs-first 2026-12-31: not exercised, trigger not met: `engine-diff` (call 27) ran before the full `verify` and showed 0 differences, so nothing was taken back
   - ageben-marked-in-tests 2026-12-31: not exercised, trigger not met: `engine-diff` showed 0 differences
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, P2's `engine-diff` (call 80) showed nothing to take back
 
 ### OPT-264 Say in which order an action description's rules work
 
@@ -13903,6 +13961,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-265 Bound a stress run by the last run's pace
 
@@ -13967,6 +14026,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-266 Print one section of any page with outline --section
 
@@ -14031,6 +14091,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, no repeated search for a linked section under `docs/meta/`
 
 ### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
 
@@ -14146,6 +14207,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, no full run was started; the match is story text
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-272 Take a fixed fault's workaround out of the stories that cite it
 
@@ -14204,6 +14266,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-275 List the old words a forms retie leaves behind
 
@@ -14302,6 +14365,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-278 Try several planner goals at once, each with a time limit
 
@@ -14356,6 +14420,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-281 Count the claims not compared yet on one line of a check
 
@@ -14408,6 +14473,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-282 List the sentences with no claim without trying any
 
@@ -14419,7 +14485,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** owners and leaves that look for sentences with no claim: whether they run `grammar-rows -- --claims … --unclaimed` or the whole list or a script of their own
 - **Harm:** a writer who takes the short list for all there is and misses a likeness sentence with no claim, which only the count names
 - **Probe:** `phase-owner: bash /grammar-rows -- --claims/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - runner-state-table 2026-12-27: not exercised, probe matched nothing
   - claims-advanced 2026-12-27: no effect, both owners still ran the whole list past its 120 s timeout (about 6 minutes, finding 5); the two C6 writers used `--unclaimed` from the start
@@ -14460,6 +14526,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: helped, P1 call 81 ran `--claims --unclaimed` in place of the whole list, for under 1k of result
 
 ### OPT-283 Stamp the claims a reader's brief lists in one call
 
@@ -14541,6 +14608,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-286 Name --unclaimed where grammar-rows --claims is described
 
@@ -14591,6 +14659,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-291 Name the stored-hashes test in the pinned-lines warning
 
@@ -14682,6 +14751,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-294 Warn when an exit line is added to a guarded log
 
@@ -14764,6 +14834,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, no `full-check` ran; the match is the text of S4's follow-up items
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-296 Warn to ask read-records about one test with --only
 
@@ -14805,6 +14876,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-297 Record what each build job reads as it runs
 
@@ -14844,6 +14916,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, no build ran; the matches read job times from other worktrees' logs
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, no job named as running with no record was looked at
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-299 Warn when code outside runner/ imports past its exports
 
@@ -14881,6 +14954,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-301 Warn to pass the claims before a brief's reader starts
 
@@ -14953,6 +15027,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-304 Try a brief's own claims before its reader, the whole runs in the background
 
@@ -15096,6 +15171,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: helped, one warning in each phase; the next 3 rounds of claims in P1 and the next 2 in P2 ran without the type check, which ran before each commit
 
 ### OPT-311 Check the read-by blocks before a full verify asks for the heavy slot
 
@@ -15107,7 +15183,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** whether a full `verify` fails on stale read-by blocks alone after OPT-309 landed
 - **Harm:** a `verify` stopped by a stale block that it should pass over, as in a unit worktree
 - **Probe:** `phase-owner: bash /page-readers -- --write/`
-- **Status:** deferred: a later retro finds a full `verify` that failed on stale read-by blocks alone after sketch 2 (OPT-309) landed
+- **Status:** dormant (was deferred: a later retro finds a full `verify` that failed on stale read-by blocks alone after sketch 2 (OPT-309) landed)
 - **Runs:**
   - claim-forms-by-member 2026-12-30: not exercised, trigger not met: the one full `verify` passed
   - marker-holds-on-its-row 2026-12-30: not exercised, no `verify` failed on read-by blocks
@@ -15118,6 +15194,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, trigger not met: the owner wrote the read-by blocks (call 26), and the full `verify` passed
   - ageben-marked-in-tests 2026-12-31: not exercised, trigger not met: no full `verify` failed on stale read-by blocks
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, P1's full `verify` failed on the exceptions page, not on read-by blocks
 
 ### OPT-312 Warn when the whole claims run while they still change
 
@@ -15129,7 +15206,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that get the `claims-whole` warning: whether their later rounds of claims use `--only`, and whether the whole runs after it go to the background beside other work
 - **Harm:** a full `verify` that fails on a claim because the whole claims never ran or their logs were not read, or whole runs in the background that slow the work beside them
 - **Probe:** `phase-owner: bash /npm run (?:-s )?claims(?: -- --solver)? *(?:>|2>|\||;|\)|$)/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - marker-holds-on-its-row 2026-12-30: not exercised, probe matched nothing
   - pair-truth-by-reach 2026-12-30: not exercised, the warning fired once, but the claims did not change and each whole run passed the first time
@@ -15138,6 +15215,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: helped, warned at P1 call 60 and P2 call 79; both whole runs went to the background, and the rounds after them used `--only`
 
 ### OPT-313 Leave a claim's cite out of the key of its pass
 
@@ -15158,6 +15236,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, no whole claims run by the owner; the match is story text
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-314 Name the truth check's import test in the interpret-tests warning
 
@@ -15169,7 +15248,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that edit `src/interpret/` or `src/grammar/check*.ts`: whether they run `truth-check.test.ts` before the long checks, and whether a full `verify` still fails on its import test
 - **Harm:** owners that run the test again and again where no import changed, or that shape code around the rule where no import breaks it
 - **Probe:** `phase-owner: edit src/interpret/*.ts` or `phase-owner: edit src/grammar/check*.ts` or `phase-owner: bash /truth-check\.test\.ts/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - pair-truth-by-reach 2026-12-30: not exercised, no edit of `src/interpret/` or `src/grammar/check*.ts`; no `verify` failed on the import test
   - solver-follow-ups-2026-12-29 2026-12-30: helped, P2 ran `truth-check.test.ts` with the merged tests (call 31) before its long checks, and no full `verify` failed on the import test
@@ -15177,6 +15256,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, the owner edited nothing under `src/`; the match is story text
   - matcher-compares-verbs-first 2026-12-31: not exercised, no import changed in `src/interpret/match.ts`, and the full `verify` passed
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: helped, P2 ran `truth-check.test.ts` in call 69, before the long checks, and its full `verify` passed
 
 ### OPT-315 Let a leaf's row check pass with claims no reader has compared
 
@@ -15195,6 +15275,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-316 Have the no-rejection-id test find its own sentence
 
@@ -15213,6 +15294,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-317 Say when a scoped check takes about as long as the full verify
 
@@ -15231,6 +15313,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, trigger not met: the 300 s scoped check came before `verify -- --since main`, not before a full `verify`
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, trigger not met: the long scoped checks (347 s and 528 s) were in the gate fix, after the full `verify`
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, the one scoped check took 135 s and came after the full `verify`
 
 ### OPT-318 Put the page sentences a cluster must quote in the handoff
 
@@ -15248,6 +15331,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: no effect, the handoff quoted one of C3's page sentences, and P2 call 14 printed four sections whole (28k of carry)
 
 ### OPT-319 Give a leaf at most two unrelated solver or reader items
 
@@ -15264,6 +15348,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, the four leaves were scouts with no solver or reader items
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-320 Name the argument map's tests in the interpret-tests warning
 
@@ -15280,6 +15365,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, the `src/argument/` tests ran before the commit (call 23) because the story's Definition of Done names them, and none failed
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-321 Say that claims nobody compared stop a scoped check too
 
@@ -15296,6 +15382,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-322 Warn against a type check in front of each probe
 
@@ -15312,6 +15399,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, probe matched nothing
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-323 A coverage test holds the English helper, with no recall baseline
 
@@ -15328,6 +15416,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - optimization-refill-2026-12-29 2026-12-31: not exercised, `coverage.test.ts` did not fail; the matches are story text and S1's reads of the site's loaders
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
   - ageben-marked-in-tests 2026-12-31: not exercised, `coverage.test.ts` did not fail
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-324 Skip what the last refill's scouts ruled out
 
@@ -15342,6 +15431,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-325 Warn against a shell function named as a git alias
 
@@ -15355,6 +15445,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /(?:^|[;\s])g[a-z]{0,2}\(\) *\{/`
 - **Status:** trial
 - **Runs:**
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-326 Run one trade of form-trades alone
 
@@ -15368,6 +15459,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /full-check -- --check form-trades/`
 - **Status:** trial
 - **Runs:**
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, probe matched nothing
 
 ### OPT-327 Say to record many tests at 8 jobs in the background
 
@@ -15381,6 +15473,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /test-doc-reads -- --write/`
 - **Status:** trial
 - **Runs:**
+  - rulings-stances-and-viewpoint 2027-01-01: not exercised, at most 5 test files recorded at once
 
 ### OPT-328 Say when a sentence with no verdict takes a noise entry
 
@@ -15406,4 +15499,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a chain that stops on the exceptions page in a unit worktree, or is refused for its length
 - **Probe:** `phase-owner: bash /grammar-exceptions -- --(?:check|write)/`
 - **Status:** trial
+- **Runs:**
+
+### OPT-330 Probe the neighbouring questions before a change on a shared path
+
+- **Tier:** unattended
+- **Applied:** 2027-01-01, `59b438191`, `tips-from_rulings-stances-and-viewpoint.md` #3 (sketch 3)
+- **Cause:** in `rulings-stances-and-viewpoint` P2, for `herol blarl.` before a period, the owner changed the marks of stand-ins (calls 53 to 56, 140k weighted tokens), a path other hinges share; the next probe turned a *yes* for `herom blarl.` into *unknown*, and call 57 reverted the change, about 100k weighted tokens avoidable (medium confidence on the cause, low on the fix)
+- **Change:** none yet; the `reading-probe` warning in `scripts/hooks/edit-advice.mjs` would also say: before a change on a path that several words share, put their questions in the probe file, try the smallest edit, and run it before the rest of the change is written
+- **Expected:** about 100k weighted tokens per run that takes such a change back
+- **Watch:** phase owners that change a solver or parser path several words share: whether they probe the neighbouring questions on a small trial first, and whether a change is still reverted for a neighbour's answer
+- **Harm:** probe files filled with questions the change cannot reach
+- **Probe:** `phase-owner: report /revert/i`
+- **Status:** deferred: a later retro finds another owner that reverted a solver or parser change because a neighbouring form's answer changed
 - **Runs:**
