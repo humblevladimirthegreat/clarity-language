@@ -151,7 +151,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,event,mnemonic,english_by_pos
 👂,ear,eba,body,holds,,,hearsay,none,ear takes in what others say; hearsay is knowing by being told,v:hear,listen,
 🦻,hearing-aid,ehebe,body,one,small,h,,none,,,,
 👃,nose,onebe,body,one,small,n,scent,none,the nose follows a scent,v:smell,sensitive; sense,numbers.md#beginner-practice
-🧠,brain,ebobe,body,one,medium,b,intellect,none,the brain does the thinking,,mental; intellectual; psychological,
+🧠,brain,ebobe,body,one,medium,b,intellect,none,the brain does the thinking,,mental; intellectual; psychological; smart; clever; intelligent,
 🫀,organ,urobe,body,one,medium,r,,none,a heart stands for every organ: a body part with its own job,,,
 🫁,lungs,oba,body,holds,,,breath,none,lungs carry breath,,breathe; chest,
 🦷,tooth,odebu,body,takes-away,small,d,,none,,,bite,
@@ -1084,7 +1084,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,event,mnemonic,english_by_pos
 ❗,exclamation,agugo,sign,order,none,g,importance,none,an exclamation calls attention; importance is mattering,,crucial; significance,
 〰️,squiggle,uzugo,sign,order,none,z,hesitation,abstract,a squiggle trails off uncertainly; hesitation is holding back action,,hesitate; curve,
 💱,currency-exchange,eha,place,holds,,,convertibility,none,currency arrows swap one for another; exchange is swapping between sides,,interpret; translate,
-⚕️,medical,amuge,sign,one,none,m,,none,,,clinical,
+⚕️,medical,amuge,sign,one,none,m,,none,,,clinical; medicine,
 ♻️,recycle,eruga,sign,holds,none,r,reuse,both,recycle arrows loop material back; reuse is using again,,,
 ⚜️,fleur-de-lis,avugu,sign,takes-away,none,v,,none,,,,
 🔱,trident,odawu,tool,takes-away,big,d,,none,,,,

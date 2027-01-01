@@ -372,6 +372,7 @@ English *sister*, *aunt* and *grandmother* each say two things at once: that the
 | *eldest* (*Alazun, Azozon's eldest sibling*) | `zalazun grobal growamol blazozon` |
 | *eldest child* | `zohoyol grobal growabal blazozon` |
 | *youngest child* | `zohoyol gruobal growabal blazozon` |
+| *little sister* / *younger sister* (*Azozon's sister is younger*) | `zawayol growamol blazozon zazozon zuol guburom.` |
 | *only child* (Azozon has no siblings) | `zeyel growamol blazozon vuzuvem vul.` |
 | *twins* | `zerolx` |
 | *2nd child* (birth order) | `zohoyol grodol growabal blazozon` |
@@ -447,6 +448,11 @@ Some young and some males already have a root of their own. Use it: `zehezol` *c
 **Needs:** [Exchange](/relations#exchange)
 
 English *buy* and *sell* are two views of one swap. Ageben has one trading verb, `veham`, and **`heham`** names what is given in return. Put what changes hands in `/d/` and what it is swapped for in `/b/`. Money in `/d/` and the goods in `/b/` is *buy*; the goods in `/d/` and money in `/b/` is *sell*.
+
+| English | Ageben | Reading |
+|---------|--------|---------|
+| *buy* / *purchase* | `zazozon daral heham blanal veham.` | trades money for a book |
+| *sell* | `zazozon danal heham blaral veham.` | trades a book for money |
 
 > `zazozon daral heham blanal veham.`
 >
@@ -825,8 +831,10 @@ Some English words have a second or third sense that a published root already ha
 | *live* (in a place) | `zazozon vohaham al blanaham.` | has a home there |
 | *have* (a part: *the house has a door*) | `zohel gobom blohahal vuzuvem.` | there is a door that is part of the house |
 | *have* (a thing in your use) | `zodozel om blazozon vuzuvem.` | there is a dog in Azozon's use |
-| *look for* / *search for* | `zazozon venenom degewol.` | searches for the key |
+| *look for* / *search for* | `zazozon degewol venenom.` | searches for the key |
 | *leave* (a thing behind) | `zazozon vudurul huan blovewel.` | leaves without the phone |
+| *well* (skillfully) | `zazozon vozuyel halobam.` | sings with expertise |
+| *next door* | `zawahal em blohahal om bluwen` | a shop beside my house |
 | *old* / *former* (*Alazun's old boss*) | `zazozon huvum gegobom blalazun.` | is no longer Alazun's boss |
 | *work* (have a job) | `zazozon varalomuyal.` | is in paid production |
 | *work* (put in effort) | `zazozon vuzubam.` | makes an effort |

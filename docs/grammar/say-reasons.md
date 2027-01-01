@@ -125,6 +125,7 @@ A guess with nothing behind it is no channel at all: it is a *could be* (MAY). A
 | *guess* / *I guess* / *perhaps* / *maybe* / *possibly* / *not sure* / *unsure* | `thomam` | MAY, could be |
 | *guess* (a passing thought) | `thomar` | MAY, who knows |
 | *guess* (a gut hunch) | `thaber` | INTUITION, faint |
+| *I bet* (a hunch you would stake something on) | `thabel` | INTUITION, strong |
 | *assume* / *suppose* | `theyur` | NOTIONAL, toy with it for now |
 | *personally* / *in my view* | `hehugom bluwen` | topic: as for me |
 | *by the way* / *aside* (in passing) | `th( … )` | aside fence, any place a stance word may sit |
