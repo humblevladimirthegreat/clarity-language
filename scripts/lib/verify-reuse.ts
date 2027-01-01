@@ -16,6 +16,7 @@
 import { mkdirSync, readFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+import { changedFilesBetween } from "./git-diff.ts";
 import type { GitRun } from "./git-run.ts";
 import { BACKLOG_ROOT, PLANS_ROOT } from "../../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 import { fileSharedRecord, readSharedRecord, STORE_GIT, treeInputsKey, VERIFY_STORE } from "./shared-store.ts";
@@ -54,7 +55,7 @@ export function backlogOnly(paths: readonly string[]): boolean {
 }
 
 /**
- * The reuse decision. `changed` is `git diff --name-only <record.head> HEAD`, or null when that
+ * The reuse decision. `changed` is what {@link changedBetween} gives for the record's commit and HEAD, null when that
  * commit no longer exists; `dirty` is the tracked paths `git status` shows as changed now.
  */
 export function reuseDecision(record: LastFull | undefined, changed: readonly string[] | null, dirty: readonly string[]): ReuseDecision {
@@ -117,9 +118,7 @@ export type ReuseCandidate = { record: LastFull | undefined; changed: readonly s
 /** The paths that differ between commits `from` and `to` in the checkout at `root`, or null when `from` no longer exists. */
 export function changedBetween(root: string, from: string, to: string, git: GitRun = STORE_GIT): string[] | null {
   if (!git(root, "cat-file", "-e", `${from}^{commit}`).ok) return null;
-  const diff = git(root, "diff", "--name-only", "-z", from, to);
-  if (!diff.ok) throw new Error(`git diff ${from} ${to} failed in ${root}`);
-  return diff.out.split("\0").filter(Boolean);
+  return changedFilesBetween(root, git, from, to);
 }
 
 /** The checkout's own record, judged against commit `head`. */

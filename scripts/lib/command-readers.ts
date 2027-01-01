@@ -21,6 +21,7 @@ export type CommandOwner = { module: string; call: readonly string[] };
 
 /** The commands with one owner, by name as the finder gives it. A row covers the command with more flags too. */
 export const COMMAND_OWNERS: Readonly<Record<string, CommandOwner>> = {
+  "git diff --name-only": { module: "scripts/lib/git-diff.ts", call: ["changedFiles", "changedFilesBetween", "readChanged"] },
   "git ls-files": { module: "scripts/lib/git-files.ts", call: ["trackedFiles", "untrackedFiles", "checkoutFiles", "readIndex"] },
   "git status": { module: "scripts/lib/git-status.ts", call: ["statusEntries", "changedPaths", "treeIsClean"] },
 };

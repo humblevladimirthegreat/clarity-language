@@ -121,6 +121,20 @@ export const SCENES = defineScenes("verify-reuse", {
     ignore: IGNORE,
     run: storeCases,
   },
+  /** The commit after a full run moves a code file into the plans: the checkout's own record, judged at that commit. */
+  movedOut: {
+    repo: { files: { "src/a.ts": "a\n", [`${PLANS_ACTIVE_DIR}/p.md`]: "p\n" } },
+    setup: ({ git }) => {
+      git("mv", "src/a.ts", `${PLANS_ACTIVE_DIR}/a.ts`);
+      git("commit", "-m", "move");
+    },
+    ignore: IGNORE,
+    run: ({ root, clean }) => {
+      const [ran, head] = ["main~1", "main"].map((name) => clean.git(root, "rev-parse", name).out) as [string, string];
+      recordFullRun(root, full(ran), root, clean.gitRaw);
+      return { ran, pick: pickRecord(ownCandidate(root, head, clean.gitRaw), () => undefined, []) };
+    },
+  },
   /** A folder that is no repo: a full run there files nothing. */
   noRepo: {
     repo: null,

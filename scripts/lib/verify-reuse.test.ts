@@ -121,10 +121,15 @@ describe("the shared store of full runs", () => {
     assert.deepEqual(r.between, {
       gone: null,
       paths: ["a b.md", "src/a.ts"],
-      calls: ["cat-file -e gone^{commit}", `cat-file -e ${r.h2}^{commit}`, `diff --name-only -z ${r.h2} ${r.h3}`],
+      calls: ["cat-file -e gone^{commit}", `cat-file -e ${r.h2}^{commit}`, `diff --name-only --no-renames -z ${r.h2} ${r.h3} --`],
       failed: r.between.failed,
     });
-    assert.match(r.between.failed, new RegExp(`^git diff ${r.h2} nosuch failed in /`));
+    assert.match(r.between.failed, new RegExp(`^git diff --name-only --no-renames -z ${r.h2} nosuch -- failed in /`));
+  });
+
+  it("refuses a reuse once a code file moved into the plans, by its old path", () => {
+    const { ran, pick } = replay(SCENES, "movedOut").result;
+    assert.deepEqual(pick, { reason: `src/a.ts changed since ${ran.slice(0, 12)}` });
   });
 
   it("with no own record, reuses the shared store's record for HEAD's inputs key, and the baseline's head is HEAD", () => {

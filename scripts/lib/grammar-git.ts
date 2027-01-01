@@ -6,6 +6,7 @@ import { relative, resolve } from "node:path";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 import { headingSlug, headingText } from "../../src/lint/grammar-anchors.js";
+import { changedFiles } from "./git-diff.ts";
 import { untrackedFiles } from "./git-files.ts";
 import { git, gitRaw, type GitRun } from "./git-run.ts";
 
@@ -21,17 +22,9 @@ function isPage(path: string): boolean {
   return path.startsWith(GRAMMAR) && path.endsWith(".md") && !path.includes("/.vitepress/");
 }
 
-/** Grammar pages changed since `rev` (working tree included) plus untracked ones, repo-relative. */
+/** Grammar pages changed since `rev` (working tree included) plus untracked ones, repo-relative; with `includeDeleted`, those gone from the disk too, a renamed page's old path among them. */
 export function changedPages(rev: string, opts: { includeDeleted?: boolean } = {}, run: GitRun = git): string[] {
-  const lines = (...args: string[]) => {
-    const r = run(REPO_ROOT, ...args);
-    if (!r.ok) throw new Error(`git ${args.join(" ")} failed: ${r.out}`);
-    return r.out.split("\n");
-  };
-  const changed = lines("diff", "--name-only", rev, "--", GRAMMAR);
-  const untracked = untrackedFiles(REPO_ROOT, run, GRAMMAR);
-  return [...new Set([...changed, ...untracked])]
-    .filter(Boolean)
+  return [...new Set([...changedFiles(REPO_ROOT, run, rev, GRAMMAR), ...untrackedFiles(REPO_ROOT, run, GRAMMAR)])]
     .filter(isPage)
     .filter((p) => opts.includeDeleted || existsSync(resolve(REPO_ROOT, p)))
     .sort();

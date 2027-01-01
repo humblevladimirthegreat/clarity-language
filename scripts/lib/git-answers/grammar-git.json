@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "6772e70763889f9d",
+  "sceneHash": "d72b1faaf0109da7",
   "scenes": {
     "revisions": {
       "tree": {
@@ -36,6 +36,50 @@
           "out": "",
           "reason": "other",
           "tree": "c702e50e73d2f18f"
+        }
+      ]
+    },
+    "changed": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/grammar/beginner/café.md": "# D\n",
+          "docs/grammar/beginner/new.md": "# O\n",
+          "docs/grammar/fresh.md": "# F\n",
+          "docs/grammar/x.json": "[]\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "HEAD",
+            "--",
+            "docs/grammar/"
+          ],
+          "ok": true,
+          "out": "docs/grammar/beginner/café.md\u0000docs/grammar/beginner/new.md\u0000docs/grammar/beginner/old.md\u0000docs/grammar/x.json\u0000",
+          "tree": "ebfe84c8a363751e"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-z",
+            "--others",
+            "--exclude-standard",
+            "--",
+            "docs/grammar/"
+          ],
+          "ok": true,
+          "out": "docs/grammar/fresh.md\u0000",
+          "tree": "ebfe84c8a363751e"
         }
       ]
     }

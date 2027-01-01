@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "148dcc991b0246f1",
+  "sceneHash": "ed4ff557256abb2d",
   "scenes": {
     "store": {
       "tree": {
@@ -262,9 +262,11 @@
           "args": [
             "diff",
             "--name-only",
+            "--no-renames",
             "-z",
             "52943f0f1a5c162e82f3f03163715db867d36a81",
-            "52943f0f1a5c162e82f3f03163715db867d36a81"
+            "52943f0f1a5c162e82f3f03163715db867d36a81",
+            "--"
           ],
           "ok": true,
           "out": "",
@@ -321,9 +323,11 @@
           "args": [
             "diff",
             "--name-only",
+            "--no-renames",
             "-z",
             "52943f0f1a5c162e82f3f03163715db867d36a81",
-            "52943f0f1a5c162e82f3f03163715db867d36a81"
+            "52943f0f1a5c162e82f3f03163715db867d36a81",
+            "--"
           ],
           "ok": true,
           "out": "",
@@ -347,9 +351,11 @@
           "args": [
             "diff",
             "--name-only",
+            "--no-renames",
             "-z",
             "52943f0f1a5c162e82f3f03163715db867d36a81",
-            "52943f0f1a5c162e82f3f03163715db867d36a81"
+            "52943f0f1a5c162e82f3f03163715db867d36a81",
+            "--"
           ],
           "ok": true,
           "out": "",
@@ -386,9 +392,11 @@
           "args": [
             "diff",
             "--name-only",
+            "--no-renames",
             "-z",
             "6c5be73d2a0983400fa9563f9efdb912a363d354",
-            "588ce73109ea0d2ca1dad6914895e5466a9bb082"
+            "588ce73109ea0d2ca1dad6914895e5466a9bb082",
+            "--"
           ],
           "ok": true,
           "out": "a b.md\u0000src/a.ts\u0000",
@@ -412,12 +420,14 @@
           "args": [
             "diff",
             "--name-only",
+            "--no-renames",
             "-z",
             "6c5be73d2a0983400fa9563f9efdb912a363d354",
-            "nosuch"
+            "nosuch",
+            "--"
           ],
           "ok": false,
-          "out": "fatal: ambiguous argument 'nosuch': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'",
+          "out": "fatal: bad revision 'nosuch'",
           "reason": "no-such-ref",
           "tree": "ec94734f397cdbf9"
         },
@@ -505,13 +515,109 @@
           "args": [
             "diff",
             "--name-only",
+            "--no-renames",
             "-z",
             "52943f0f1a5c162e82f3f03163715db867d36a81",
-            "6c5be73d2a0983400fa9563f9efdb912a363d354"
+            "6c5be73d2a0983400fa9563f9efdb912a363d354",
+            "--"
           ],
           "ok": true,
           "out": "docs/backlog/stories/s.md\u0000docs/plans/active/p.md\u0000",
           "tree": "ec94734f397cdbf9"
+        }
+      ]
+    },
+    "movedOut": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/plans/active/a.ts": "a\n",
+          "docs/plans/active/p.md": "p\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main~1"
+          ],
+          "ok": true,
+          "out": "9b57ed7d5ca00bea44019e32556c66c4008893df",
+          "tree": "900054eb266cb839"
+        },
+        {
+          "runner": "clean.git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "3d414c0b3f236b00459dfe763d126f61a9beb442",
+          "tree": "900054eb266cb839"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "9b57ed7d5ca00bea44019e32556c66c4008893df:"
+          ],
+          "ok": true,
+          "out": "040000 tree b71d8551e6ac4afcf4ae31985979d1a7459c9d02\tdocs\n040000 tree fa7e4766c476d1b99e22d60e48dbedd6e824c60b\tsrc\n",
+          "tree": "900054eb266cb839"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-tree",
+            "9b57ed7d5ca00bea44019e32556c66c4008893df:docs/"
+          ],
+          "ok": true,
+          "out": "040000 tree e5a0982ded402fe132386370c1cee79155a57a7c\tplans\n",
+          "tree": "900054eb266cb839"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": ".git\n",
+          "tree": "900054eb266cb839"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "cat-file",
+            "-e",
+            "9b57ed7d5ca00bea44019e32556c66c4008893df^{commit}"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "900054eb266cb839"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "-z",
+            "9b57ed7d5ca00bea44019e32556c66c4008893df",
+            "3d414c0b3f236b00459dfe763d126f61a9beb442",
+            "--"
+          ],
+          "ok": true,
+          "out": "docs/plans/active/a.ts\u0000src/a.ts\u0000",
+          "tree": "900054eb266cb839"
         }
       ]
     },

@@ -26,6 +26,8 @@ import { parseJobs } from "./lib/engine-diff-record.js";
 import { type DrillInputs, drillInputs, movedSummary, saveLastRefusal } from "./lib/forms-drill-last.js";
 import { drillSets, drillSetsOn, throwLine, withNewSets, type SetOutcome } from "./lib/forms-drill-run.js";
 import { startDrillShards } from "./lib/forms-drill-shard.js";
+import { changedFilesBetween } from "./lib/git-diff.ts";
+import { gitRaw } from "./lib/git-run.ts";
 import { holdHeavyLock } from "../.runner/node_modules/story-runner/src/exports/locks.ts";
 
 /** The saved per-set result of the last full drill, which `--compare` reads and `--save`, `--save-last` and `--save-new` write. */
@@ -236,7 +238,7 @@ function listWorklist(): void {
   const git = (...args: string[]): string => execFileSync("git", args, { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
   const readPages = new Set(JSON.parse(readRequired(TAGS_READ)) as string[]);
   const dir = relative(REPO_ROOT, GRAMMAR_DIR);
-  const changed = git("diff", "--name-only", "--no-renames", `${RULE_TAG_COMMIT}^`, RULE_TAG_COMMIT, "--", dir).split("\n").filter((path) => path.endsWith(".md"));
+  const changed = changedFilesBetween(REPO_ROOT, gitRaw, `${RULE_TAG_COMMIT}^`, RULE_TAG_COMMIT, dir).filter((path) => path.endsWith(".md"));
   const log: string[] = [];
   const counts: [string, number][] = [];
   const gone: string[] = [];
