@@ -15049,3 +15049,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /english-helper/` or `edit src/english-helper/**`
 - **Status:** trial
 - **Runs:**
+
+### OPT-324 Skip what the last refill's scouts ruled out
+
+- **Tier:** unattended
+- **Applied:** 2026-12-31, `b60fbe1f7`, `tips-from_optimization-refill-2026-12-29.md` #2 (sketch 2)
+- **Cause:** in `optimization-refill-2026-12-29` scout S1 built and timed a load hook that the last refill's `S1.md` had measured and turned down, though it had read that file (calls 35 to 38), and then read on in code that is S2's (calls 41 to 46); the epic named only `## Left out` as the place to start (high confidence on the cause, medium on the amounts)
+- **Change:** `docs/backlog/epics/optimization.md` (*The scouts*: the *Left out first* item has a scout read the *Looked at, not proposed* or *Ruled out* part of its lens's last file and measure nothing there again unless the code changed; lens 1 leaves a `src/` value worked out again on each call to S2, with one line from the profile)
+- **Expected:** about 115k weighted tokens and up to 5 critical-path minutes per optimization refill
+- **Watch:** scouts S1 and S2 of an optimization refill: whether they measure again something the last refill's file of their lens ruled out while its code is unchanged, and whether S1 opens code for a repeated `src/` value
+- **Harm:** a candidate passed over because an old file ruled it out though its code had changed, or a repeated value that S1 named and S2 never looked at
+- **Probe:** `phase-owner: read docs/plans/run-state/optimization-refill-*/S1.md` or `phase-owner: bash /run-state\/optimization-refill-\S*S1\.md/`
+- **Status:** trial
+- **Runs:**
