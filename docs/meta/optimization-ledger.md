@@ -13266,7 +13266,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners whose build fails with a cut `test` footer: whether they run the one `rerun:` line, and whether they still search `tmp/logs/build-last.log` for the failing tests
 - **Harm:** a rerun line of so many files that running it costs more than reading the log, or an owner that takes the count as whole though a shard ended before its totals
 - **Probe:** `phase-owner: bash /build-last\.log/`
-- **Status:** trial
+- **Status:** regressed
 - **Runs:**
   - hygiene-refill-2026-12-25 2026-12-26: not exercised, probe matched nothing
   - hygiene-split-translate-read 2026-12-26: not exercised, probe matched nothing
@@ -13337,7 +13337,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
   - optimization-refill-2026-12-29 2026-12-31: not exercised, no build failed; the match is the text of the scouts' brief
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
-  - ageben-marked-in-tests 2026-12-31: no effect, the traded build's footer gave one `rerun:` line of every failing file; P2 cut it out of `build-last.log` by a pattern that found nothing (call 41), then listed the files with its own script (call 42)
+  - ageben-marked-in-tests 2026-12-31: no effect, the traded build's footer gave one `rerun:` line of every failing file; P2 cut it out of `build-last.log` by a pattern that found nothing (call 41), then listed the files with its own script (call 42); the third exercised run in a row with no effect, and the revert of `986de484a` conflicted in `scripts/lib/test-doc-reads.json`, so the fix stays
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
