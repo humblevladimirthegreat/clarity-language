@@ -171,7 +171,7 @@ Some say sentences are read and can still miss an act they are about. The check 
 
 - **Two lists in one clause** that no *respectively* pairs (`zazozon danal davonal dal vobohal balazun bahelan bal hwovul.`): no member gets its own say. One sentence for each recipient is read, and so is a set beside one list or beside another set (`zazozon dual gavonal vobohal balazun bahelan bal hwovul.`).
 - **A condition or ground after the say word** (`zazozon d<src/a.ts> vobohal hwovul thohem blerulal.`): the say word covers the *if*, *because* or *only if*, so the sentence bans no act by itself ([say words](../grammar/intermediate/permission-consent.md#say-words)). To ban the act when it rains, put the *if* before the say word: `zazozon d<src/a.ts> vobohal thohem blerulal hwovul.` MAY or a contrary zone after the say word is reported the same way.
-- ***Us* in a role**, when a command is checked (`yazozon zawan dual gavonal vobohal bayan hwubum.`): the pair is kept apart from each name the command gives. *Me* is read as the speaker, when the turn's label spells a name word ([encoding](solver.md#encoding)).
+- ***Us* in a role**, when a command is checked (`yazozon zawan dual gavonal vobohal bayan hwubum.`): the pair is kept apart from each name the command gives. *Me* is read as the speaker, when the turn's label spells a name word ([encoding](solver-encoding.md#words-times-and-people)).
 
 ## In the agent bundle
 

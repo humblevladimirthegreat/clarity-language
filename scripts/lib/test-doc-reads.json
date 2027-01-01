@@ -1059,7 +1059,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/dossier.test.ts": {
-    "hash": "c9f14555f6a1",
+    "hash": "a3d59f8456c9",
     "reads": [
       ".runner/project.json",
       "docs/meta/design-decisions.md",
@@ -3325,7 +3325,7 @@
     "tracked": true
   },
   "scripts/solve-rows.test.ts": {
-    "hash": "ddddcfb3a426",
+    "hash": "1b3ae9c56849",
     "reads": [
       "tsconfig.json"
     ],
@@ -7853,7 +7853,7 @@
     "tracked": true
   },
   "src/interpret/log.test.ts": {
-    "hash": "07f9dde80130",
+    "hash": "f1082544ab2f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7944,7 +7944,7 @@
     "tracked": true
   },
   "src/interpret/read-clauses.test.ts": {
-    "hash": "e0b41dfa84f3",
+    "hash": "2d5eb7d941b4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8149,7 +8149,7 @@
     "tracked": true
   },
   "src/interpret/solve-details.test.ts": {
-    "hash": "8f8aeaad77a8",
+    "hash": "81e35154df05",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -1,6 +1,6 @@
 /**
  * A word the solver reads as another construction that says the same claim. The pages set the two apart (`gramowal` is
- * *absolutely no*, stronger than a plain zero), so they are not one sentence for equal (interpreter.md#equal-readings), and
+ * *absolutely no*, stronger than a plain zero), so they are not one sentence for equal (equal-readings.md#the-comparison), and
  * only what a log is read for takes them so (the rewrite its readers pass to `normalize`, normalize.ts).
  *
  * **A count of zero.** `zogozelx gramol` (*zero cats*) and `zogozelx gramowal` (*absolutely no cats*,

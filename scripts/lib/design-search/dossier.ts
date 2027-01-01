@@ -157,7 +157,7 @@ function oracleLines(record: BuildRecord): string[] {
   ];
 }
 
-/** The closed-form retie's commands, as docs/meta/procedures/retie.md#closed-forms gives them. */
+/** The closed-form retie's commands, as docs/meta/procedures/retie-forms.md#run gives them. */
 const RETIE_COMMANDS = [
   "npm run forms -- --map REV   # REV: the commit before the edits",
   "npm run retie-docs -- --forms tmp/state/forms-map.json   # the dry run: read its lines",
@@ -183,7 +183,7 @@ function landingLines(landing: Landing): string[] {
     "",
     ...list(landing.edits.map(editLine)),
     "",
-    `Then [the closed-form retie](${fromIdeas("docs/meta/procedures/retie.md", "closed-forms")}) respells ${plural(count, "place")} in ${plural(files, "file")}: pages, fixtures, data, row witnesses and tests. It leaves ${plural(reviews, "line")} to review by hand.`,
+    `Then [the closed-form retie](${fromIdeas("docs/meta/procedures/retie-forms.md", "run")}) respells ${plural(count, "place")} in ${plural(files, "file")}: pages, fixtures, data, row witnesses and tests. It leaves ${plural(reviews, "line")} to review by hand.`,
     "",
     ...fence("sh", RETIE_COMMANDS),
   ];

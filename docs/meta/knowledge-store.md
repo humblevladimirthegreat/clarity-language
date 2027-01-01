@@ -66,7 +66,7 @@ A **pack** is a folder, `data/packs/<name>/`. `loadPack` (`src/knowledge/pack.ts
 ## Hash
 <a id="hash"></a>
 
-An entry's **hash** (`hashOf`, `src/knowledge/hash.ts`) is a digest of what the entry says, not of its words. It digests the canonical form that [equal readings](interpreter.md#equal-readings) are compared by, so two entries have one hash exactly when `sameReadings` calls them `same`.
+An entry's **hash** (`hashOf`, `src/knowledge/hash.ts`) is a digest of what the entry says, not of its words. It digests the canonical form that [equal readings](equal-readings.md#the-comparison) are compared by, so two entries have one hash exactly when `sameReadings` calls them `same`.
 
 - **A respelled root changes no hash.** The hash names each root by its row's `concrete` sense, as morph gloss does. Nor does a respelled hook or join, which it names by its job.
 - **A quoted Ageben word keeps its spelling**, since the sentence is about that spelling. Its gloss holds the spelling too.
@@ -300,7 +300,7 @@ The **gate** compares each proposed entry with the store as it stands, including
 | Check | Finds | Then |
 |-------|-------|------|
 | the [hash](#hash) is stored | an entry that says this already | `duplicate`: not stored, and its [source](#names) joins that entry |
-| [`sameReadings`](interpreter.md#equal-readings) is `unsettled` | an entry that may say this already | reported, and nothing else |
+| [`sameReadings`](equal-readings.md#the-comparison) is `unsettled` | an entry that may say this already | reported, and nothing else |
 | the entry's [name](#names) moves | the entries it labels now, and [what uses them](#users) | `waits` for the confirmer |
 | it is a method that [would use itself](ageben-plan.md#method-cycles) through the store's methods | each cycle | `refused`: not stored, and no one can confirm it |
 | something in its `from` does not stand | the ids | `waits` for the confirmer |

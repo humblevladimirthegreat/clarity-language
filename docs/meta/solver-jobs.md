@@ -38,6 +38,8 @@ A yes/no question goes in as one more reading. The rows translate it as they tra
 - **Its ids** are its own: `prepare` puts `?` before the question's id and the ids nested in it, so no sentence of the log is taken for it, whatever text name it was read under. A link to a sentence of the log keeps its target. A question that is the second sentence of a text, asked without the first, is asked as that sentence alone: its hook finds no sentence.
 - **A question with its own MAY** asks whether it could be so: it runs without the MAY, as `couldBe`, whichever job is called. A MAY under a bare *always* stays, since `hual` over it asks what is possible at each time: the goal is `may(T)` and `always(may(T))`, which a statement's `always(T)` holds too. What is denied of now does not rule it out, and *never* does.
 
+## In the browser
+
 `src/interpret/solve-browser.ts` exports the same jobs, each loading its module on its first call (checked at each release, [what stops a deploy](releases.md#what-stops-a-deploy)). The [Argument Map](argument-map.md#note) page loads it. A page that imports them needs `build.target: 'es2022'` (or `'esnext'`) in the site's Vite config, since the `clingo-wasm` worker uses top-level await, and `clingo-wasm` kept out of the packages the dev server bundles at its start, since a bundled copy cannot find its worker.
 
 ## Self-answer counts

@@ -70,7 +70,7 @@ Two claims are the same (`sameClaim`, `src/argument/same.ts`) when each fits the
 - **How many a noun names,** and who a command with no subject is to: *shut it*, said by each to the other, is two acts.
 - **Which one a noun names.** When the two nouns go back to different first mentions and either was brought in as new (`zodozel` *a dog*), the claims may be about two things, and the answer is `maybe`.
 
-[`sameReadings`](interpreter.md#equal-readings) is not used: to it a claim and its denial, or a claim heard and the same claim seen, are different. The rule leans toward missing a pair: a missed one costs little, and an invented one tells a person they agreed to something they did not.
+[`sameReadings`](equal-readings.md#the-comparison) is not used: to it a claim and its denial, or a claim heard and the same claim seen, are different. The rule leans toward missing a pair: a missed one costs little, and an invented one tells a person they agreed to something they did not.
 
 ## The lists
 <a id="lists"></a>

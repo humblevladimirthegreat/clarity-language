@@ -1,5 +1,5 @@
 /**
- * Normal readings (docs/meta/interpreter.md#equal-readings): one pass, `normalize`, rewrites each construction a reading
+ * Normal readings (docs/meta/equal-readings.md#the-normal-pass): one pass, `normalize`, rewrites each construction a reading
  * holds into the one the pages say makes the same claim, so the solver, standing and equal each read one spelling of
  * it. Each rewrite cites its grammar sentence. A new equivalence is stated here once, and holds in every tool that reads
  * normal readings. The realizer and the round trip read the reading as written.

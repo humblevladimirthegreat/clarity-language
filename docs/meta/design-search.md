@@ -349,7 +349,7 @@ Every paid step calls one guard, `guardSpend` in `scripts/lib/design-search/spen
 - the oracle's counts per verdict, the sweep's coverage, and the failure lines;
 - how it lands. A structural move gives the lines its worktree changes under `docs/grammar/` and the diff that holds them. A searched move (`scripts/lib/design-search/landing.ts`) gives:
   - **the edits**: for each moved member, the file, set and job that spell it (its spelling root, `spellingRoot`), the old spelling and the new, and the members of other sets that move with it;
-  - **the commands**: `forms -- --map` and `retie-docs -- --forms`, by [closed forms](procedures/retie.md#closed-forms);
+  - **the commands**: `forms -- --map` and `retie-docs -- --forms`, by [closed forms](procedures/retie-forms.md#run);
   - **the count**: every place that retie would respell once the edits are in (pages, fixtures, data, row witnesses and tests), for every set the trade moves. It is the retie's own walk (`walkForms`) under the map the edits would give, so it leaves out the edits themselves;
 - the design decisions it touches (`touchedDecisions`: a backtest entry trading the same sets or rows, and a *closed* row naming a moved spelling or set) and the pins and *closed* cells near it (`nearbyLimits`);
 - the draft: the inventory change, the row change, and a structural move's branch and cost;

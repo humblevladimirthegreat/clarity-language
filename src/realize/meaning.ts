@@ -103,7 +103,7 @@ export type MeaningFrame = {
  * (joins.md#everything-ua), not a join that stands for its member (`zal godozel`, *no dog*; `zar`, *something*), whose
  * frame carries the join's series. Two such first mentions say the same in either order ("you can move the subject,
  * the direct object and the verb around without changing who did what", clause.md#direct-object-d), so the comparison
- * leaves out an order entry between them (interpreter.md#equal-readings) and the realizer writes them in the default order.
+ * leaves out an order entry between them (equal-readings.md#the-comparison) and the realizer writes them in the default order.
  */
 export const isNounFirstMention = (frame: MeaningFrame): boolean => frame.family === "binder" && frame.key === "slot:newMember" && frame.values["series"] === undefined;
 

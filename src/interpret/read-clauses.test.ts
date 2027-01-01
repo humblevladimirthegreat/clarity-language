@@ -61,7 +61,7 @@ describe(ab("clause-sequence.md#clause-sequence: `A xun B` reads as `A xan B vul
   });
 });
 
-describe("interpreter.md#equal-readings: a join word read with other values compares as the word they spell", () => {
+describe("equal-readings.md#the-comparison: a join word read with other values compares as the word they spell", () => {
   it(ab("matches `A xun B` against `A xan B vul` only, and leaves a verbless member unequal"), () => {
     const rows: [a: string, b: string, verdict: string][] = [
       [ab("zazozon vehohel xun zazozor vowurol."), ab("zazozon vehohel xan zazozor vowurol vul."), "same"],

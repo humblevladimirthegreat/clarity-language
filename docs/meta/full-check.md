@@ -28,7 +28,7 @@ A lint does not belong here, since what it finds is most often the edit just mad
 | `no-cache-build` | [test caches](test-caches.md) | the same jobs and tests, less those a cache skips |
 | `read-records` | [test caches](test-caches.md) | the record of each test a change edits, and each build job's, which every run of it makes again |
 | `forms-drill` | [the baseline](forms-drill.md#drill-baseline) | [the boundary test](form-tables.md#boundary-test) and a drill of a few sets, in `npm test`; a story that means to move a set drills that set |
-| `form-trades` | [closed forms](procedures/retie.md#closed-forms) | `lint ageben marks` and `lint form literals`, which find most texts that would not follow a trade, and the retie's own tests |
+| `form-trades` | [closed forms](procedures/retie-forms.md#tests) | `lint ageben marks` and `lint form literals`, which find most texts that would not follow a trade, and the retie's own tests |
 | `round-trip-variants` | [variants](realizer.md#variants) | the doc examples' own round trip, in `npm test` |
 | `goal-slices` | [what a slice saves](knowledge-store.md#slice-measure) | one goal for each verdict, in `npm test` |
 | `word-diff` | [the differential test](form-tables.md#word-grammar) | three of the reversed choices, in `npm test` |

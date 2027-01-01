@@ -17,7 +17,7 @@ const base: ConstructionRow = { id: "unit.vp", shape: "word", status: "allowed",
 const clash = (id: string, table?: TranslationRow): EveryProgramRule => ({
   id,
   rule: { head: "clash(P)", body: ["holds(P)", "holds(neg(P))"], kind: "clash" },
-  cite: { anchor: "solver.md#encoding" },
+  cite: { anchor: "solver-encoding.md#the-generic-rules" },
   ...(table ? { table } : {}),
 });
 
