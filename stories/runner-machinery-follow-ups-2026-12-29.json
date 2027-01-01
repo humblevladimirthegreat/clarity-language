@@ -1,6 +1,55 @@
 {
   "created": "2026-12-30T01:14:41.011Z",
   "life": {
+    "changes": {
+      "commits": 10,
+      "files_changed": 3,
+      "lines": {
+        "backlog": {
+          "added": 224,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 224,
+      "lines_modified": 0,
+      "lines_removed": 0
+    },
     "costs": [
       {
         "model": "opus",
@@ -13,27 +62,22 @@
         "phase": "1",
         "units": 0,
         "usd": 2
+      },
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 10.51
       }
     ],
-    "finished": [],
-    "park": {
-      "at": "2027-01-01T00:21:27.166Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "confidence": "medium",
-          "n": 1,
-          "recommendation": "(a). It keeps the order you chose, and the steps are the same in both, so (b) only adds a park. Accept it only after the third step: an answer given sooner starts the next owner on the old version, and it parks again. (b) is right if you want the work to go on before you can stop the runner.",
-          "text": "**How the failed update of the runner gets made.** You chose to update the runner first and then go on with this story. The runner tried that update on 2026-12-30 at 00:44. It failed, and the old version was put back. The new version upgrades the backlog's store (18 to 19), and that upgrade refuses while a runner is alive. The process that makes a waiting update is the runner itself, so each further try at a reload fails the same way. With the runner stopped and no story under way, `npm run update` makes the update at once. I read that in the code and did not try it, since it changes the main checkout and the store.\n   - (a) Update by hand with the runner stopped, then go on with this story in place. You do four things, in this order. First, `npm run run-queue -- --stop after-story ageben-marked-in-tests`: that story is under way and would hold the update back, and the runner ends once it has merged or parked. Second, `npm run update` in a terminal. It should end with *the runner went from eeeef652d1 to …*. If it says that the update waits, something is still under way: take it back with `npm run update -- --cancel`, and run it again once that has ended. Third, add `\"target\": \"runner\"` to the frontmatter of this story and of `runner-reports-follow-ups-2026-12-29` on `main`, and commit. Fourth, answer this decision and launch the runner. The next owner then makes the runner's worktree by hand, at the place and on the branch the handoff names, and the runner lands both parts.\n   - (b) Build first, update before the landing. Your answer is enough to start. The next owner makes the same worktree by hand from `87a1fef`, builds the runner's part there and checks it with that repository's `npm run check`. Then it parks once more, until you have done the first three steps of (a). You push nothing by hand. Nothing rehearses the changed runner while it is built.\n\n   **Class:** blocking, Process.\n   **Recommendation (medium):** (a). It keeps the order you chose, and the steps are the same in both, so (b) only adds a park. Accept it only after the third step: an answer given sooner starts the next owner on the old version, and it parks again. (b) is right if you want the work to go on before you can stop the runner."
-        }
-      ],
-      "phase": "1"
-    },
-    "phase": "1",
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
     "phases": [
       "1"
     ],
-    "rest": true,
+    "place": "optimizing",
     "spent": [
       {
         "after": {
@@ -84,9 +128,73 @@
         "shared": true,
         "step": "phase 1",
         "usd": 2
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 20
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 20
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 20
+        },
+        "cells": {
+          "opus/session": 10.51
+        },
+        "id": "runner-5",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 10.51
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 21
+        },
+        "cells": {
+          "opus/session": 2.22
+        },
+        "exit": 0,
+        "id": "runner-6",
+        "shared": true,
+        "step": "retro",
+        "usd": 2.22
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 21
+        },
+        "id": "runner-7",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-30T03:41:30.372Z"
   },
   "priority": {
