@@ -5999,5 +5999,310 @@
       "id": "claim-quotes-page-tables",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-01T08:02:36.996Z",
+    "by": "runner",
+    "command": {
+      "id": "claim-quotes-page-tables",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12469,
+    "subject": {
+      "id": "claim-quotes-page-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:02:43.437Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:02:43.419Z",
+      "id": "site-data-one-process",
+      "kind": "taken-up"
+    },
+    "seq": 12470,
+    "subject": {
+      "id": "site-data-one-process",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:02:45.201Z",
+    "by": "runner",
+    "command": {
+      "id": "site-data-one-process",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12471,
+    "subject": {
+      "id": "site-data-one-process",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:02:45.242Z",
+    "by": "runner",
+    "command": {
+      "id": "site-data-one-process",
+      "kind": "run-started"
+    },
+    "seq": 12472,
+    "subject": {
+      "id": "site-data-one-process",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:02:47.354Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "site-data-one-process",
+      "kind": "moved"
+    },
+    "seq": 12473,
+    "subject": {
+      "id": "site-data-one-process",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:06:53.399Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/session": 1.58
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.58
+      }
+    },
+    "seq": 12474,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:06:53.438Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:06:53.420Z",
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "step-begun",
+      "main": "3518470005d1c853145806e323cb074affb2b8b3",
+      "step": "rebase",
+      "tip": "88ce63bea541e00ff2e91867ee96e7454f5b355c"
+    },
+    "seq": 12475,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:06:53.564Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:06:53.546Z",
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "step-begun",
+      "main": "3518470005d1c853145806e323cb074affb2b8b3",
+      "step": "rebase",
+      "tip": "f863bd9df0cc715e68bea18cc7ff9e7f8ad66398"
+    },
+    "seq": 12476,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:06:56.308Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:06:56.286Z",
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "step-begun",
+      "main": "3518470005d1c853145806e323cb074affb2b8b3",
+      "step": "verify",
+      "tip": "e3e10615303942bc85f46304ab3e4801640a16d8"
+    },
+    "seq": 12477,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:09:28.204Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 12478,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:09:28.283Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:09:28.261Z",
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "step-begun",
+      "main": "3518470005d1c853145806e323cb074affb2b8b3",
+      "step": "merge",
+      "tip": "e3e10615303942bc85f46304ab3e4801640a16d8"
+    },
+    "seq": 12479,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:09:28.545Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:09:28.513Z",
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "step-begun",
+      "main": "55e312578dc27daf86de9f4848fd248f1d4c92cb",
+      "step": "fold",
+      "tip": "e3e10615303942bc85f46304ab3e4801640a16d8"
+    },
+    "seq": 12480,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:09:29.263Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:09:29.239Z",
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "step-begun",
+      "main": "55e312578dc27daf86de9f4848fd248f1d4c92cb",
+      "step": "cleanup",
+      "tip": "e3e10615303942bc85f46304ab3e4801640a16d8"
+    },
+    "seq": 12481,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:09:29.748Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 11,
+        "files_changed": 27,
+        "lines": {
+          "backlog": {
+            "added": 178,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 127,
+            "moved": 0,
+            "removed": 56
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 7,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 21,
+            "moved": 0,
+            "removed": 11
+          },
+          "test": {
+            "added": 115,
+            "moved": 0,
+            "removed": 77
+          }
+        },
+        "lines_added": 448,
+        "lines_modified": 134,
+        "lines_removed": 149
+      },
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12482,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
   }
 ]
