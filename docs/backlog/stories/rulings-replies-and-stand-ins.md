@@ -154,6 +154,11 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 
 **Files:** `docs/grammar/beginner/dependents.md`, `docs/grammar/beginner/fill-ask-jobs.md`, `docs/grammar/beginner/ought-for-a-sake.md`, `docs/grammar/intermediate/sentence-linkers.md`, `docs/grammar/intermediate/stand-in-vowels.md`, `docs/grammar/intermediate/topic.md`, `docs/grammar/advanced/stand-in-roles.md`, `docs/grammar/intermediate/conversation-length.md`, `src/interpret/reply-clause.ts`, `src/interpret/read-reply.ts`, `src/grammar/sakes/core.ts`, the rows that hold these claims, and the tests beside them
 
+## Dropped
+
+- *A return* (1), `xazozor zalen vehohel.`: already right. `zazozon vehohel.` gets *yes* after it, and no claim of `topic.md#topic-return` is `pending` (`src/grammar/topic.ts`), since `8eca4f5e3` (`solver-wrong-answers-follow-ups-2026-12-28`, C7).
+- *The topic* (1), a topic word takes a noun's adjectives and hooks: not work here, as decision 1's last paragraph says. `xodozel gadamul zalen vezuvel.` parses. The claim that is still `pending` there is another one, a `gl-` adjective before a topic word, and `plain-b-stage-words-topic-gl-codes.md` holds it; the hook after a topic word is a follow-up of 2026-12-29.
+
 ## Definition of Done
 
 - Every idea is built, or listed under `## Dropped` with its reason, line by line for a quoted table or list
