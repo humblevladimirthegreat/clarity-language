@@ -283,6 +283,20 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(warning.text, /`npm run -s page-readers -- --write` again, even if it ran before/);
   });
 
+  it("warns once a function named as a git alias, not one with a longer name or one in a string or a file's text", () => {
+    const due = (command: string, delivered = new Set<string>()): string[] => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys : [];
+    };
+    const key = "warning:function-alias";
+    const one = 'g() { grep -n "$1" $2 | cut -c1-700; }';
+    for (const command of [one, `cd src && ${one}; g a b`, 'gg () {\n  sed -n "$1p" $2\n}\ngg 3 a']) assert.deepEqual(due(command), [key], command);
+    assert.deepEqual(due(one, new Set([key])), [], "once");
+    for (const command of ["function show_lines { echo a; }", "grab() { echo a; }", "echo 'g() { a; }'", "cat > tmp/scratch/a.sh <<'EOF'\ng() { echo a; }\nEOF", "show() { echo 'g() { a; }'; }"]) {
+      assert.ok(!due(command).includes(key), command);
+    }
+  });
+
   it("warns once a check whose exit code a `;` or a pipe drops before more commands, not one joined with `&&`", () => {
     const due = (command: string, delivered = new Set<string>()): string[] => {
       const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));

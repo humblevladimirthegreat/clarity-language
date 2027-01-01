@@ -71,6 +71,9 @@ const echoesExitToLog = (command) => {
 const cutsFullRunShards = (command) =>
   commandsIn(command).some((c) => [...c.assigns, ...c.words].some((w) => /^TEST_SHARDS=["']?[1-3]["']?$/.test(w.raw)) && startsFullRun(c));
 
+/** Whether a Bash command defines a function with `name() {` whose name is `g` and at most two letters more. */
+const definesGitAlias = (command) => commandsIn(command).some((c) => c.keyword === "function" && /^g[a-z]{0,2}\s*\(\)/.test(c.raw));
+
 /** The `engine-diff` runs of a Bash command: the oracle's (`--forms`) when `forms`, else every other. */
 const runsEngineDiff = (command, forms) =>
   commandsIn(command).some((c) => {
@@ -99,6 +102,13 @@ export const WARNINGS = [
       "check-then-verify: a `;` or a pipe after `npm test` or `grammar-rows -- --check` drops its exit code, so the next check runs though this one " +
       "failed: join it to the next check with `&&`, redirect it (`> tmp/scratch/check.log 2>&1`) rather than pipe it, and read the log when the " +
       "next check does not start. A subagent other than the phase owner sends two long checks as two calls.",
+  },
+  {
+    id: "function-alias",
+    command: definesGitAlias,
+    text:
+      "function-alias: `g` and many names of two or three letters that start with it (`gg`, `gst`) are git aliases in this zsh, so `g() {…}` stops at a " +
+      "parse error (*defining function based on alias*) and nothing of the command runs: write `function show_lines {…}`, with a longer name.",
   },
   {
     id: "start-baseline",
