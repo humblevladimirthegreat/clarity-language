@@ -160,6 +160,7 @@ feelings.md#speaker-attitude,a948d704b786,agent,2026-12-27,"Any feeling root wor
 fill-ask-jobs.md#beginner-fix-it,f7015b790ab1,agent,2026-12-27,*When is Azozon sleepy?* *Never.* <!-- lint: error -->`yel w
 fill-ask-jobs.md#short-replies,10005773eae9,agent,2026-12-27,"In the next example the statement has no `/b/` noun, so `bal"
 fill-ask-jobs.md#short-replies,1bf750e5ae4e,agent,2026-12-27,"If the sentence before already has that denial, the reply's "
+fill-ask-jobs.md#short-replies,25d48a5eac8f,agent,2027-01-01,"If the sentence before is itself a denial, your *no* takes t"
 fill-ask-jobs.md#short-replies,32859f2b8642,agent,2026-12-30,"If that sentence has none, or two or more, it isn't clear wh"
 fill-ask-jobs.md#short-replies,34d49e08bae5,agent,2026-12-30,"Only [`thelom`](already-still-yet.md) *not yet*, whatever it"
 fill-ask-jobs.md#short-replies,6d2cc58e24ff,agent,2026-12-30,"Like any reply, it can come right after a polar word or a ca"
@@ -169,7 +170,6 @@ fill-ask-jobs.md#short-replies,804ee6512bbb,agent,2026-12-30,A reply with any ot
 fill-ask-jobs.md#short-replies,a1713ece3274,agent,2026-12-27,A reply of `om` and a `bl-` word alone is never added.
 fill-ask-jobs.md#short-replies,a85e2cf92e3b,agent,2027-01-01,"With no blank and no claim, the reply describes the one `/ɡ/"
 fill-ask-jobs.md#short-replies,b4f82944667d,agent,2026-12-25,"In the same way, it corrects the user that the sentence befo"
-fill-ask-jobs.md#short-replies,bbeebdceffda,agent,2026-12-27,"If the sentence before is itself a denial, your *no* takes t"
 fill-ask-jobs.md#short-replies,c2b55ee9e8dc,agent,2026-12-30,A `/w/` reply with no sentence before it is not well formed 
 fill-ask-jobs.md#short-replies,d0ace67dcf99,agent,2026-12-30,A noun before `vul` takes the place of the noun in the same 
 fill-ask-jobs.md#short-replies,d1ec5148b919,agent,2026-12-27,"For a verb that denial is `vul`, so the reply answers a yes/"
@@ -796,7 +796,7 @@ stance-bars.md#who-sets-the-bar,05aede5308e7,agent,2026-12-27,"An adjective afte
 stance-bars.md#who-sets-the-bar,1d32229058ab,agent,2026-12-27,"WANT takes no `/b/` for a person or a thing, not even a numb"
 stance-bars.md#who-sets-the-bar,a15c9c5c3a7a,agent,2026-12-27,A time offset in a `/b/` after WANT is no person: it says wh
 stand-in-roles.md#sentence-as-subject,40b8cdb1a82c,agent,2026-12-28,"Here `zarl` is the subject, and the `/ɡ/` word comes before "
-stand-in-roles.md#speech-act-verbs,724f4c104f54,agent,2027-01-01,That sentence starts right after the verb and opens with any
+stand-in-roles.md#speech-act-verbs,ab97bc03ac11,agent,2027-01-01,That sentence starts right after the verb and opens with any
 stand-in-roles.md#speech-act-verbs,cac59842dd45,agent,2026-12-28,"Only a stand-in takes it, so `zodozern` and `gragern` are no"
 stand-in-roles.md#speech-act-verbs,d82df9a82292,agent,2026-12-30,"With `u`, the same sentence is a prohibition: `zazozon vurn "
 stand-in-vowels.md#stand-in,30b45b431896,agent,2026-12-25,"Beside any other word, or beside a stand-in on `-rl`, `gohev"
