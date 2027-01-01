@@ -91,20 +91,6 @@ export function resolveLlmConfig(env: NodeJS.ProcessEnv = process.env): LlmClien
   return { baseUrl, apiKey, model, requestTimeoutMs };
 }
 
-export function loadLlmConfig(): LlmClientConfig {
-  const config = resolveLlmConfig();
-  if (!config.model) {
-    throw new Error(
-      [
-        "LM_STUDIO_MODEL or METAPHOR_ASSIGN_MODEL is required.",
-        "Example: export LM_STUDIO_MODEL=qwen/qwen3.6-27b",
-        "Run `npm run metaphor-assign -- ping` to list models from LM Studio.",
-      ].join(" "),
-    );
-  }
-  return config;
-}
-
 export type LlmHealthResult = {
   ok: boolean;
   baseUrl: string;

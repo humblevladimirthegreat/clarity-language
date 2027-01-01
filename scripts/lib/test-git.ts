@@ -2,7 +2,7 @@
  * Finds the test files that start git, for scripts/lint-test-git.ts ([lean tests](../../docs/meta/testing.md#lean-tests)):
  * a test replays recorded git (`git-replay.ts`), and only a file marked `// test-git: real: <why>`, on a line of its
  * own, may start it. A file starts git when it imports a runner or a repo builder as a value (`git`, `gitRaw`,
- * `gitInput`, `cleanGit`, `gitWithEnv` from `git-run.ts`; `testRepo`, `testClone`, `testBareRepo`, `builtRepo`,
+ * `cleanGit`, `gitWithEnv` from `git-run.ts`; `testRepo`, `testClone`, `testBareRepo`, `builtRepo`,
  * `commitFiles` from `test-repo.ts`; anything from `git-record.ts`), or spawns `git` itself, or imports a test-side file
  * that does: a git scene (`git-scenes/`), or a helper only tests and test-side files import ({@link inheritedStarts}).
  * A file that spawns a script which runs git (a hook) may carry the mark too: the lint cannot see into the script.
@@ -15,7 +15,7 @@ export type TestGitFinding = { line: number; message: string };
 
 /** The values of each module that start git, by the module's base name; `*` for every value it exports. */
 const STARTERS: Readonly<Record<string, ReadonlySet<string> | "*">> = {
-  "git-run": new Set(["git", "gitRaw", "gitInput", "cleanGit", "gitWithEnv"]),
+  "git-run": new Set(["git", "gitRaw", "cleanGit", "gitWithEnv"]),
   "test-repo": new Set(["testRepo", "testClone", "testBareRepo", "builtRepo", "commitFiles"]),
   "git-record": "*",
 };

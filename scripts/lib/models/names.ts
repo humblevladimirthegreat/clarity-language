@@ -25,11 +25,6 @@ export function isAlias(word: string): boolean {
   return ALIASES.includes(word);
 }
 
-/** Whether `word` is a model word, a tier or an alias (`MODEL_NAMES`). */
-export function isModelName(word: string): boolean {
-  return MODEL_NAMES.includes(word);
-}
-
 /** The alias a runner record ran on when it kept no model: every phase owner's default before the runner kept one. */
 export const UNRECORDED_MODEL = "opus";
 
