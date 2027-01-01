@@ -2205,5 +2205,382 @@
       "id": "hygiene-dead-exports-3",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-01T03:09:24.392Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:09:24.375Z",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "taken-up"
+    },
+    "seq": 12286,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:09:25.909Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12287,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:09:25.957Z",
+    "by": "runner",
+    "command": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "run-started"
+    },
+    "seq": 12288,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:09:27.852Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "moved"
+    },
+    "seq": 12289,
+    "subject": {
+      "id": "rulings-replies-and-stand-ins",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:19:19.101Z",
+    "by": "runner",
+    "command": {
+      "id": "ageben-marked-in-tests",
+      "kind": "phase-started"
+    },
+    "seq": 12290,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:19:22.202Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.98
+      },
+      "finished": "2",
+      "id": "ageben-marked-in-tests",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/session": 5.98
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.98
+      }
+    },
+    "seq": 12291,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:19:22.522Z",
+    "by": "runner",
+    "command": {
+      "id": "ageben-marked-in-tests",
+      "kind": "finishing"
+    },
+    "seq": 12292,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:19:22.595Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:19:22.566Z",
+      "id": "ageben-marked-in-tests",
+      "kind": "step-begun",
+      "main": "629fe4f62015bd58c25f7491f18eac0251572330",
+      "step": "retro",
+      "tip": "c49109143aa46a5ebac4fceab2032093f248312c"
+    },
+    "seq": 12293,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:25:50.174Z",
+    "by": "runner",
+    "command": {
+      "id": "ageben-marked-in-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 2.15
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.15
+      }
+    },
+    "seq": 12294,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:25:50.211Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:25:50.194Z",
+      "id": "ageben-marked-in-tests",
+      "kind": "step-begun",
+      "main": "629fe4f62015bd58c25f7491f18eac0251572330",
+      "step": "rebase",
+      "tip": "cde5c0e2d8bf4b02842de3d289c5033d290942de"
+    },
+    "seq": 12295,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:25:50.336Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:25:50.318Z",
+      "id": "ageben-marked-in-tests",
+      "kind": "step-begun",
+      "main": "629fe4f62015bd58c25f7491f18eac0251572330",
+      "step": "rebase",
+      "tip": "1002ebd7f1117191f8c064242ff5e112387fdaeb"
+    },
+    "seq": 12296,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:34:24.285Z",
+    "by": "runner",
+    "command": {
+      "id": "ageben-marked-in-tests",
+      "kind": "session-added",
+      "session": "a702d80fca69a6a71"
+    },
+    "seq": 12297,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:34:24.416Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:34:24.373Z",
+      "id": "ageben-marked-in-tests",
+      "kind": "step-begun",
+      "main": "629fe4f62015bd58c25f7491f18eac0251572330",
+      "step": "verify",
+      "tip": "10323442ab7b5d6b3b4ffada84384c0ec397b99b"
+    },
+    "seq": 12298,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:40:37.041Z",
+    "by": "runner",
+    "command": {
+      "id": "ageben-marked-in-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 0.66
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.66
+      }
+    },
+    "seq": 12299,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:40:37.109Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:40:37.091Z",
+      "id": "ageben-marked-in-tests",
+      "kind": "step-begun",
+      "main": "629fe4f62015bd58c25f7491f18eac0251572330",
+      "step": "merge",
+      "tip": "10323442ab7b5d6b3b4ffada84384c0ec397b99b"
+    },
+    "seq": 12300,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:40:37.567Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:40:37.545Z",
+      "id": "ageben-marked-in-tests",
+      "kind": "step-begun",
+      "main": "5c1d6ecda3ce8a449467ab523437c35937775bf1",
+      "step": "fold",
+      "tip": "10323442ab7b5d6b3b4ffada84384c0ec397b99b"
+    },
+    "seq": 12301,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:40:38.148Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:40:38.128Z",
+      "id": "ageben-marked-in-tests",
+      "kind": "step-begun",
+      "main": "5c1d6ecda3ce8a449467ab523437c35937775bf1",
+      "step": "cleanup",
+      "tip": "10323442ab7b5d6b3b4ffada84384c0ec397b99b"
+    },
+    "seq": 12302,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:40:38.786Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 16,
+        "files_changed": 481,
+        "lines": {
+          "backlog": {
+            "added": 171,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 1137,
+            "moved": 246,
+            "removed": 395
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 20,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 504,
+            "moved": 0,
+            "removed": 455
+          },
+          "test": {
+            "added": 14090,
+            "moved": 0,
+            "removed": 13413
+          }
+        },
+        "lines_added": 15922,
+        "lines_modified": 13877,
+        "lines_removed": 14266
+      },
+      "id": "ageben-marked-in-tests",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12303,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
   }
 ]
