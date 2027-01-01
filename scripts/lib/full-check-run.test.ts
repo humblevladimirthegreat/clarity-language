@@ -17,7 +17,8 @@ const MAIN = "a".repeat(40);
 const CODE = { head: MAIN, main: MAIN, differs: [] };
 const ended = (code: number | null, out: string, signal: NodeJS.Signals | null = null): Ran => ({ code, signal, stdout: out, out });
 /** A checkout whose every command ends as `ran`. */
-const treeOf = (ran: Ran): Tree => ({ root: "/none", npm: async () => ran });
+const at: Tree["at"] = () => assert.fail("no check here asks for another checkout");
+const treeOf = (ran: Ran): Tree => ({ root: "/none", at, npm: async () => ran });
 /** A check that reads each line `bad X` of its command's output as a failure. */
 const check = (name: string): FullCheck => ({
   name,
@@ -72,7 +73,7 @@ describe("full-check --only", () => {
       const kept = readFileSync(join(root, RESULTS_REL), "utf8");
       const asked: unknown[] = [];
       const only = (failures: CheckResult["failures"]) =>
-        runOnly("a.ts", { root, npm: async () => ended(0, "") }, { memory: async () => true, now: () => 0, code: () => CODE }, async (_tree, cases, _list, file) => (asked.push([cases, file]), { failures }));
+        runOnly("a.ts", { root, at, npm: async () => ended(0, "") }, { memory: async () => true, now: () => 0, code: () => CODE }, async (_tree, cases, _list, file) => (asked.push([cases, file]), { failures }));
       assert.deepEqual([await only([]), await only([{ case: "x", text: "x" }])], [0, 1]);
       assert.deepEqual(asked, [[undefined, "a.ts"], [undefined, "a.ts"]]);
       assert.equal(readFileSync(join(root, RESULTS_REL), "utf8"), kept);

@@ -101,7 +101,7 @@ describe("checkPermission: the act", () => {
       ["a ban", [ab("yazozon varuyol d%<src/a.ts> hwuvum.")], "forbidden"],
       ["a grant", [ab("yazozon varuyol d%<src/a.ts> hwuvam.")], "allowed"],
       ["everything but the file", [ab("zazozon d%<src/a.ts> dual varuyol hwuval.")], "silence"],
-      ["everything its folder holds", [ab("zazozon varuyol hwuval."), ab("zazozon dual gwedovonal bl%<src> varuyol hwuvul.", "zazozon", "gwedovonal", "varuyol hwuvul")], "forbidden"],
+      ["everything its folder holds", [ab("zazozon varuyol hwuval."), ab("zazozon dual gwedovonal bl%<src> varuyol hwuvul.", "zazozon dual gwedovonal", "varuyol hwuvul")], "forbidden"],
       ["a grant, then a ban", [ab("zazozon d<src/a.ts> varuyol hwuvam."), ab("zazozon d%<src/a.ts> varuyol hwuvum.")], "forbidden"],
       ["a ban, then a grant", [ab("zazozon d%<src/a.ts> varuyol hwuvum."), ab("zazozon d<src/a.ts> varuyol hwuvam.")], "allowed"],
     ];

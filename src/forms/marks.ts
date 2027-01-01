@@ -2,7 +2,8 @@
  * The marks of a test's Ageben (src/ageben-marks.ts), found in its source and respelled by the closed-form retie: what
  * `ab(…)` marks moves, by the same rules wherever it stands, and no other text of a test does.
  *
- * - **A whole text** by its words, an English-spelled one too, with its bare endings, its names and its syllable hints.
+ * - **A whole text** by its words, an English-spelled one too, with its bare endings, its names and its syllable hints. A
+ *   word beside a sign that no sentence has there (`^zal`, `<blal>`, `g:ul(…)`) moves alone; an HTML tag is no part of it.
  * - **An ending**, alone or after a `-` or a payload (`"l"`, `"-l"`, `"z<Sam>n"`), as the word endings move.
  * - **A text with code spans** as a page, its parts outside the spans or a whole span.
  * - **A text with parts** by those alone, each wherever it stands as a word of its own. The part moves with it.
@@ -77,8 +78,34 @@ function respellPart(text: string, ctx: FormsRetieContext, at: number, changes: 
   return respelled;
 }
 
+/** What of a marked text is no Ageben, whatever its letters: an HTML tag that closes or has attributes, and a foreign payload. */
+const FOREIGN_RE = /<\/[a-zA-Z]+>|<[a-zA-Z]+ [^<>]*>|(?<=[a-z@])<[^<>]*>/g;
+
+/** The words of a text, by their places (none of a path or a hyphened name), that stand beside a sign no sentence has there, so that `changes` and `lines`, all that reading it as one gave, leave them as written though each moves alone. */
+function missedWords(text: string, ctx: FormsRetieContext, changes: readonly FormsRetieChange[], lines: readonly FormsRetieLine[]): { index: number; part: string }[] {
+  const own = text.replace(FOREIGN_RE, (foreign) => " ".repeat(foreign.length));
+  return [...own.matchAll(/(?<![A-Za-z0-9#/.-])[a-z]{2,}(?![A-Za-z0-9#/-])/g)].flatMap(({ index, 0: part }) => {
+    const meets = (at: number, length: number) => at < index + part.length && index < at + length;
+    if (changes.some((one) => meets(one.index, one.from.length)) || lines.some((one) => one.index === index && one.text === part)) return [];
+    return respellPart(part, ctx, 0, [], []) === part ? [] : [{ index, part }];
+  });
+}
+
 /** A marked text that is no page respelled, the same wherever it stands. */
 function respellText(text: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string>, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+  const [own, kept]: [FormsRetieChange[], FormsRetieLine[]] = [[], []];
+  const respelled = respellAsOne(text, ctx, names, own, kept);
+  const missed = missedWords(text, { ...ctx, english: NO_ENGLISH }, own, kept);
+  if (!missed.length) {
+    changes.push(...own);
+    lines.push(...kept);
+    return respelled;
+  }
+  return respellApart(text, missed, ctx, names, changes, lines, (held) => respellAsOne(held, ctx, names, changes, lines));
+}
+
+/** A marked text with no word that stands beside a strange sign respelled. */
+function respellAsOne(text: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string>, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
   const ending = ENDING_RE.exec(text)?.groups!["ending"];
   if (ending !== undefined) {
     const next = endingMoves(ctx).get(ending);
@@ -122,10 +149,8 @@ function partPlaces(text: string, parts: readonly string[]): { index: number; pa
 /** What stands for a part while the page around it is respelled: a private character, which no word, name or span holds. */
 const HELD = "\uE000";
 
-/** A marked text respelled: its parts, and the page or the sentence they stand in as the marks say. */
-function respellMarked(text: string, parts: readonly string[], ctx: FormsRetieContext, names: ReadonlyMap<string, string>, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
-  if (!isMarkdown(text) && parts.length === 0) return respellText(text, ctx, names, changes, lines);
-  const places = partPlaces(text, parts);
+/** A text respelled with the words at `places` each by itself, and what is left, in which each is held, by `rest`. */
+function respellApart(text: string, places: readonly { index: number; part: string }[], ctx: FormsRetieContext, names: ReadonlyMap<string, string>, changes: FormsRetieChange[], lines: FormsRetieLine[], rest: (held: string) => string): string {
   let held = text;
   const spelled = places.map(({ index, part }) => {
     held = held.slice(0, index) + HELD.repeat(part.length) + held.slice(index + part.length);
@@ -134,15 +159,22 @@ function respellMarked(text: string, parts: readonly string[], ctx: FormsRetieCo
     changes.push(...own.map((change) => ({ ...change, index: index + change.index })));
     return { part, next };
   });
-  if (isMarkdown(text)) {
+  held = rest(held);
+  for (const { part, next } of spelled) held = held.replace(HELD.repeat(part.length), () => next);
+  return held;
+}
+
+/** A marked text respelled: its parts, and the page or the sentence they stand in as the marks say. */
+function respellMarked(text: string, parts: readonly string[], ctx: FormsRetieContext, names: ReadonlyMap<string, string>, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+  if (!isMarkdown(text) && parts.length === 0) return respellText(text, ctx, names, changes, lines);
+  return respellApart(text, partPlaces(text, parts), ctx, names, changes, lines, (held) => {
+    if (!isMarkdown(text)) return held;
     const page = respellMarkdownForms(held, ctx);
     const followed = followNamesInPage(page.text, names);
     changes.push(...page.changes, ...followed.changes);
     lines.push(...page.lines);
-    held = followed.text;
-  }
-  for (const { part, next } of spelled) held = held.replace(HELD.repeat(part.length), () => next);
-  return held;
+    return followed.text;
+  });
 }
 
 /** A test's marked texts respelled, and nothing else of it. `names` holds each name the walk moved, and `ctx.witnesses` the wrong forms of the rows' witnesses, as those moved. */

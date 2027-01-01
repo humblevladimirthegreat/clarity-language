@@ -7,6 +7,8 @@
 import { stripFormTags } from "./form-tag.js";
 
 const RUN_RE = /[A-Za-z]+/g;
+/** A letter run, or a form tag whole: a quote keeps its tags as they are, since a tag names a member by its job. */
+const RUN_OR_TAG_RE = /(?<=`)\{data-form=[^\s{}]+\}|[A-Za-z]+/g;
 
 type Quotable = { before: string; after: string };
 /** A text's letter runs before and after, its normalized form before, and for each character of that the run it is in or the next one. */
@@ -36,14 +38,15 @@ function align({ before, after }: Quotable): Aligned {
 export function quotesOf(texts: readonly Quotable[]): (quote: string) => string | undefined {
   const aligned = texts.filter(({ before, after }) => before !== after).map(align);
   return (quote) => {
-    const plain = quote.replace(/[\s*_]+/g, "");
+    const plain = stripFormTags(quote).replace(/[\s*_]+/g, "");
     if (plain === "") return undefined;
     for (const { from, to, plain: whole, runAt } of aligned) {
       const at = whole.indexOf(plain);
       if (at < 0) continue;
       let run = runAt[at]!;
       let told = true;
-      const moved = quote.replace(RUN_RE, (word) => {
+      const moved = quote.replace(RUN_OR_TAG_RE, (word) => {
+        if (word.startsWith("{")) return word;
         const [old, next] = [from[run], to[run]];
         run += 1;
         if (old === word) return next!;

@@ -13,6 +13,7 @@ import { blameCases, blameLines, casesFailing, commitLine, mergesSince, removeBl
 import { cheatSheetPrint, claimsEveryWord, everyCase, formsDrill, grammarCheck, noCacheBuild, roundTripVariants, solverLaws, truthCheck } from "./lib/full-check-output.ts";
 import { differsFrom, passesAfter, PASSES_REL, readPasses, treeCode, writePasses } from "./lib/full-check-passes.ts";
 import { readRecords } from "./lib/full-check-records.ts";
+import { formTrades } from "./lib/full-check-trades.ts";
 import { type CheckResult, Commands, failureLines, type FullCheck, LINES_REL, NotRun, outputRel, resultLine, RESULTS_REL, type RunDeps, runChecks, Stopped, type Tree, withResult, writeResults } from "./lib/full-check-run.ts";
 import { waitForMemory } from "../.runner/node_modules/story-runner/src/exports/locks.ts";
 
@@ -26,6 +27,7 @@ export const CHECKS: readonly FullCheck[] = [
   { name: "no-cache-build", finds: "a build job or a test that fails, and whether a cache would have skipped it", runs: "BUILD_NO_CACHE=1 TEST_NO_CACHE=1 npm run build", run: noCacheBuild },
   { name: "read-records", finds: "a file a test reads and its key lacks, so a change to it would be skipped", runs: "npm run test-doc-reads -- --write --all --jobs 4", run: readRecords },
   { name: "forms-drill", finds: "a set of spellings whose drill no longer gives the result its saved baseline holds", runs: "npm run forms -- --drill --compare", run: formsDrill },
+  { name: "form-trades", finds: "a text, a tool or an engine that names a form by its letters, so it does not follow when two forms trade their spellings", runs: "npm run retie-docs -- --forms MAP --write, then npm run build, in a scratch tree for each of two trades", run: formTrades },
   { name: "round-trip-variants", finds: "a changed doc example the realizer no longer writes back, by the variants' stored ratchet", runs: "npm run round-trip -- --variants --check", run: roundTripVariants },
   { name: "goal-slices", finds: "a goal whose slice of the wizard store answers otherwise than the whole store", runs: "TEST_EVERY_CASE=1 npm test -- src/knowledge/slice.test.ts", run: (tree) => everyCase(tree, "src/knowledge/slice.test.ts") },
   { name: "word-diff", finds: "an ordered choice of the word grammar whose reversal the differential test does not see, or a choice listed as free whose order matters", runs: "TEST_EVERY_CASE=1 npm test -- src/forms/word-diff.test.ts", run: (tree) => everyCase(tree, "src/forms/word-diff.test.ts") },

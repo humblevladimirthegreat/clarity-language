@@ -20,7 +20,7 @@ test("a rule's words give its kind of word", () => {
   const rules = truthRules(GRAMMAR_SOURCES);
   const inTextOrder = rowsInTextOrder(GRAMMAR_SOURCES);
   const kind = (says: string, words: string, sort: "person" | "act") => wordOf(rules.find(({ rule }) => rule.says === says)!, words, sort, inTextOrder).kind;
-  const acts: Record<string, WordKind> = { [ab("thebam")]: "stance", [ab("thelom")]: "stance", [ab("thul")]: "stance", [ab("uom thagom")]: "remark", hal: "clauseAdverb", [ab("wrawul har")]: "clauseAdverb", [ab("hual thawethom")]: "clauseAdverb", han: "adverb", [ab("hruwul")]: "adverb", val: "list", [ab("vul")]: "denial" };
+  const acts: Record<string, WordKind> = { [ab("thebam")]: "stance", [ab("thelom")]: "stance", [ab("thul")]: "stance", [ab("uom thagom")]: "remark", [ab("hal")]: "clauseAdverb", [ab("wrawul har")]: "clauseAdverb", [ab("hual thawethom")]: "clauseAdverb", [ab("han")]: "adverb", [ab("hruwul")]: "adverb", [ab("val")]: "list", [ab("vul")]: "denial" };
   assert.deepEqual(Object.fromEntries(Object.keys(acts).map((word) => [word, kind(`{A} {P} ${word}.`, `{P} ${word}`, "act")])), acts);
   const people: Record<string, WordKind> = { [ab("zual")]: "every", [ab("{A} zual")]: "every", [ab("zul {K}")]: "every", "{K:z}": "every", [ab("zual ul {A}")]: "every", [ab("zal")]: "list", [ab("{A} zuel")]: "list", [ab("{A} zul")]: "denial", [ab("{A} el {B}")]: "instead", [ab("{A} abam {B}")]: "sameRole", [ab("{A} gan")]: "onNoun", [ab("zayam")]: "onNoun" };
   assert.deepEqual(Object.fromEntries(Object.keys(people).map((words) => [words, kind(`${words} {P}.`, words, "person")])), people);

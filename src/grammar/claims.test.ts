@@ -309,10 +309,10 @@ test("a limit is in the sentence, and leaves a word out", () => {
   const limited = (quote: string, only: Extract<TriedClaim["fill"][number], { group: "noun" }>["only"]): string[] =>
     sentenceProblems([{ cite: cite(quote), works: ab("… vowurol."), fill: [{ group: "noun", as: "subject", only: only! }] }], options);
   const named = { said: ab("on `-n`", "-n"), endings: ["named"] } as const;
-  assert.deepEqual(limited("Any noun on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} goes first.", [{ ...named, endings: ["named"] }]), []);
+  assert.deepEqual(limited(ab("Any noun on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} goes first."), [{ ...named, endings: ["named"] }]), []);
   assert.match(limited("Any noun goes first.", [{ ...named, endings: ["named"] }])[0]!, ab(/the sentence does not say "on `-n`"/, "-n"));
   assert.match(limited("Any noun goes first.", [{ endings: ["named"] }])[0]!, /neither quotes the words that say so nor leaves only forms the sentence names/);
-  assert.match(limited("Any noun on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} goes first.", [{ said: "goes first", notEndings: ["resume"] }])[0]!, /which leaves no word out/);
+  assert.match(limited(ab("Any noun on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} goes first."), [{ said: "goes first", notEndings: ["resume"] }])[0]!, /which leaves no word out/);
   // Forms the sentence names need no quote.
   assert.deepEqual(limited(ab("`zodozel` goes first."), [{ roots: ["odoze"], endings: ["concrete"], plural: false }]), []);
   // A slot stands for one word of the frame, never a group with no name.

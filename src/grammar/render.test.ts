@@ -279,7 +279,7 @@ describe("grammar block render", () => {
       "  note: no reading yet",
       "  no spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness",
       "row miss.fixture | word | open | rejects blNoHost",
-      "  shape: [word, lexicon miss] PoS:v ending:l|m",
+      ab("  shape: [word, lexicon miss] PoS:v ending:l|m", "l"),
       "  note: no reading yet",
       "  no spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness",
     ]);
@@ -298,7 +298,7 @@ describe("grammar block render", () => {
           at: ["afterJoin", "afterLinker"],
           atOnly: { afterJoin: { run: { max: 1 } }, afterLinker: { run: {}, when: { side: "after", need: "forbidden", adjacent: true, slot: { roles: ["extraNoun"] } } } },
           count: { slot: {}, max: 1, key: "perRole", scope: "unitList" },
-          reads: { class: "link", to: "sentenceBefore", toByMember: { al: "topic" } },
+          reads: { class: "link", to: "sentenceBefore", toByMember: { [ab("al")]: "topic" } },
           status: "open",
           note: "no reading yet",
           advice: "Write the plain hook.",

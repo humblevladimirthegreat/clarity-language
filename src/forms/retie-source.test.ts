@@ -138,6 +138,9 @@ describe("respellSourceForms by the kind of literal", () => {
       [claim(old, "A stand-in"), claim(next, "A stand-in")],
       [claim("Any word.", "Any"), claim("Any word.", "Any")],
     ], new Map(), { page: (page, quote) => (page === "page.md" && quote === old ? next : undefined) });
+    // A quote may have its page's form tags, which are no words of it.
+    const tagged = (ending: string): string => `A stand-in on \`-r${ending}\`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} closes.`;
+    assert.equal(quotesOf([{ before: tagged(CONCRETE), after: tagged(NAMED) }])(tagged(CONCRETE)), tagged(NAMED));
   });
 
   it("moves the bare endings of a row's message", () => {

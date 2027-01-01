@@ -2,7 +2,7 @@
  * How `npm run full-check` runs the checks that are commands of their own, and reads what each prints into failures
  * (docs/meta/full-check.md): the truth check, the laws, the claims on every word, the grammar check, the printed sheets, the
  * build with neither cache, the forms drill, the variants' round trip, and the test files that leave cases to it. The check
- * of the read records is full-check-records.ts.
+ * of the read records is full-check-records.ts, and that of the trades full-check-trades.ts.
  */
 import { existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -248,8 +248,12 @@ const CACHES_FAULT = " [the cache's fault: it would have skipped this]";
 
 export async function noCacheBuild(tree: Tree, cases?: readonly Failure[]): Promise<Found> {
   if (allNamed(cases)) return failingTests(tree, valuesBy(cases, "test").filter((file) => existsSync(join(tree.root, file))));
-  const skipped = skippedByCaches(tree.root);
-  const ran = await tree.npm(["build"], NO_CACHES);
+  return buildFound(tree, NO_CACHES, skippedByCaches(tree.root));
+}
+
+/** What a build of `tree` found; its note names what did not finish. Throws {@link NotRun} when that is all it has to tell. */
+export async function buildFound(tree: Tree, env: Readonly<Record<string, string>> = {}, skipped: Skipped = { jobs: new Set(), tests: new Set() }): Promise<Found> {
+  const ran = await tree.npm(["build"], env);
   if (!/^build (?:FAILED|ok) in /m.test(stripAnsi(ran.stdout))) throw new NotRun(endedText(ran));
   const jobs = splitJobs(readFileSync(join(tree.root, BUILD_LOG), "utf8"));
   const { failures, ended } = buildFailures(jobs, tree.root, skipped);

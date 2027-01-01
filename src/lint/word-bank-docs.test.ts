@@ -9,6 +9,8 @@ import { lintPracticeBank, lintWordBankMarkdown, lintWordBankUsage } from "./wor
 import { houseTables, PRACTICE } from "./practice-fixtures.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { ab } from "../ageben-marks.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 function tablesOf(): ClassifyTables {
   return createClassifyTablesFromRows(
@@ -81,7 +83,7 @@ describe("lintWordBankMarkdown", () => {
 
 | English | Ageben |
 |---------|--------|
-| *${english}* | \`SELFn\` |
+| *${english}* | \`${onEnding("SELF", ENDING.named)}\` |
 `);
     assert.deepEqual(lintWordBankMarkdown(md("your name"), tables), []);
     assert.equal(lintWordBankMarkdown(md("speaker"), tables).length, 1);

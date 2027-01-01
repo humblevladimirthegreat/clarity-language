@@ -145,7 +145,7 @@ const LINES: [string, string][] = [
   ["g#2,3 g#-2,3", "g-#2,3 | g-#-2,3"],
   // a rank's digitless exponent stays after its body, as written, so it never reads as a negative exponent's (`g#-e-2,3`)
   [ab("g#2,3el g#-e-2,3l g#e-2,3l"), "g-#2,3e | g-#-e-2,3 | g-#e-2,3"],
-  ["g#2,3e-l", "g-#2,3e-"],
+  [ab("g#2,3e-l"), "g-#2,3e-"],
   ["g#12 g#-12 g#3e2", "g-12th | g-12th-from-end | g-#3e2"],
   [ab("growamol"), "g-#-e0"],
   // a number may start at its point

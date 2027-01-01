@@ -20,6 +20,7 @@ const TRUTH_LOG = [
   "== throws: 1", "g. ? h?", "  the solver throws", "  rules: `{A} {P}.` (role.v), `{B}?` (role.y)", "",
   "== pairs: throws: 1", "i. j.", "  the solver throws", "",
 ].join("\n");
+const at: Tree["at"] = () => assert.fail("no check here asks for another checkout");
 const cases = (failures: readonly Failure[]) => failures.map((one) => [one.case, one.named?.by, one.named?.values]);
 
 describe("full-check: a check's output as failures", () => {
@@ -68,7 +69,7 @@ describe("full-check: a check's output as failures", () => {
     const checked = (now: Parameters<typeof checkRatchet>[1], more: Partial<Ran> = {}) => {
       const { lines, failed } = checkRatchet(stored, now);
       const out = [...lines, "", checkEnd(failed, "tmp/logs/x.log"), ""].join("\n");
-      return roundTripVariants({ root, npm: async (args) => (assert.equal(args.join(" "), "round-trip -- --variants --check"), { code: failed ? 1 : 0, signal: null, stdout: out, out, ...more }) });
+      return roundTripVariants({ root, at, npm: async (args) => (assert.equal(args.join(" "), "round-trip -- --variants --check"), { code: failed ? 1 : 0, signal: null, stdout: out, out, ...more }) });
     };
 
     it("fails on a key that rose or is new, by the key, and on a listed trip no longer ok, by the trip", async () => {
@@ -106,7 +107,7 @@ describe("full-check: a check's output as failures", () => {
       return { code: moved.length || threw.length ? 1 : 0, signal: null, stdout: out, out };
     };
     /** The check over `runs`, one a command, each command added to `asked`. */
-    const checked = (runs: Ran[], cases?: readonly Failure[], asked: string[] = []) => formsDrill({ root, npm: async (args) => (asked.push(args.join(" ")), runs.shift()!) }, cases);
+    const checked = (runs: Ran[], cases?: readonly Failure[], asked: string[] = []) => formsDrill({ root, at, npm: async (args) => (asked.push(args.join(" ")), runs.shift()!) }, cases);
     const named = (name: string) => ({ by: "set", values: [name] });
     const differs: SavedSet = { ...set, verdict: "differs", differ: 2 };
 
@@ -162,7 +163,7 @@ describe("full-check: a check's output as failures", () => {
 
 describe("full-check: a test file that leaves cases to it", () => {
   const file = "src/a.test.ts";
-  const run = (code: number, out: string, asked: unknown[] = []) => everyCase({ root, npm: async (args, env) => (asked.push(args.join(" "), env), { code, signal: null, stdout: out, out }) }, file);
+  const run = (code: number, out: string, asked: unknown[] = []) => everyCase({ root, at, npm: async (args, env) => (asked.push(args.join(" "), env), { code, signal: null, stdout: out, out }) }, file);
 
   it("runs every case of the file, and names each test that fails", async () => {
     const asked: unknown[] = [];
@@ -191,7 +192,7 @@ describe("full-check: named cases", () => {
       const out = flag === "--rows" ? "truth-check: no truth rule is on role.new (see --help)\n" : given.includes("new.") ? "truth-check: no pair says `new.` (see --help)\n" : "pairs: 1 tried\n";
       return { code: out.startsWith("pairs") ? 1 : 2, signal: null, stdout: "", out };
     };
-    const { failures } = await truthCheck({ root, npm }, [named("row", "role.new"), named("sentence", "new."), named("sentence", "c. d.")]);
+    const { failures } = await truthCheck({ root, at, npm }, [named("row", "role.new"), named("sentence", "new."), named("sentence", "c. d.")]);
     assert.deepEqual(failures.map((one) => one.case), ["c. d. ? e?"]);
     assert.deepEqual(asked, ["--rows role.new", "--sentences new.|c. d.", "--sentences c. d."]);
   });
@@ -200,7 +201,7 @@ describe("full-check: named cases", () => {
     const page = join(root, "docs/grammar/cheat-sheets/joins.md");
     mkdirSync(dirname(page), { recursive: true });
     writeFileSync(page, "");
-    const tree = (code: number, stdout: string, asked: string[] = []): Tree => ({ root, npm: async (args) => (asked.push(args.join(" ")), { code, signal: null, stdout, out: stdout }) });
+    const tree = (code: number, stdout: string, asked: string[] = []): Tree => ({ root, at, npm: async (args) => (asked.push(args.join(" ")), { code, signal: null, stdout, out: stdout }) });
     const asked: string[] = [];
     const sheets = JSON.stringify([{ id: "joins", findings: [{ kind: "split-table", detail: "joins: a table" }] }]);
     const found = await cheatSheetPrint(tree(1, sheets, asked), [named("sheet", "joins"), named("sheet", "gone")]);

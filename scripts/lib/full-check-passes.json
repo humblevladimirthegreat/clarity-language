@@ -28,6 +28,7 @@
     "commit": "574ba4c855a61a0d762d8be3db9f59aa6a7137a0",
     "date": "2026-12-28"
   },
+  "form-trades": null,
   "round-trip-variants": {
     "commit": "1cc2bf73fbdd0eac3bbe4e7cb226ac44aca9bf11",
     "date": "2026-12-26"

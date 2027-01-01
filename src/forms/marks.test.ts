@@ -57,6 +57,19 @@ describe("the marks", () => {
     assert.equal(respellMarks(source(old, kept), "x.test.ts", ctx, NAMES).text, source(next, kept));
   });
 
+  it("move a word beside a sign no sentence has there, and nothing of a tag or a payload", () => {
+    const payload = `d<${before("«onuren»")}>`;
+    const glued = [
+      ['ab(/^«zalazun» «vowuvom»\\.$/);', 'ab(/^«zalazul» «vowuvom»\\.$/);'],
+      ['ab("<«blodozel»> g:«ul»(«zalazun») «zalazun»@page");', 'ab("<«blodozen»> g:«un»(«zalazul») «zalazul»@page");'],
+      [`ab('<p class="ageben">«zalazun»</p> ${payload} «vowurol».');`, `ab('<p class="ageben">«zalazul»</p> ${payload} «vowuron».');`],
+      ['ab("«zazozon» d[«zalazun» th(«hugowul» |]");', 'ab("«zazozol» d[«zalazul» th(«hugowun» |]");'],
+    ] as const;
+    const { text, lines } = respellMarks(glued.map(([old]) => before(old)).join("\n"), "x.test.ts", ctx, new Map());
+    assert.deepEqual(text.split("\n"), glued.map(([, next]) => after(next)));
+    assert.deepEqual(lines, []);
+  });
+
   it("throw on a mark of what is no text as written", () => {
     assert.throws(() => respellMarks("ab(word);", "x.test.ts", ctx, NAMES), /x\.test\.ts:1: ab\(…\) takes a string/);
   });
@@ -117,7 +130,7 @@ describe("a test's Ageben with no mark", () => {
     assert.deepEqual(found('it("an in-sentence «xun»\'s denial has no mark", f);'), [[before("«xun»")]]);
     assert.deepEqual(found('spec({ replace: "{pos}«al»" });'), [[before("«al»")]]);
     assert.deepEqual(found('const held = ["form «on» / «en» = as-said", "come on / off the page"];').flat().sort(), ["en", "on"].map((word) => before(`«${word}»`)).sort());
-    assert.deepEqual(doubtful('const a = "«zazozon» on the call";'), [before("«on»")]);
+    assert.deepEqual(doubtful('const a = "«zazozon» on the call";'), ["on"]);
   });
 
   it("is found as a bare ending in a title or a message, and no option of a command", () => {

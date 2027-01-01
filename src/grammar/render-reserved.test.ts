@@ -62,7 +62,7 @@ describe("render-reserved", () => {
   it("writes one bullet per row: status, decision link or note, spellings and the parser's outcome", () => {
     assert.deepEqual(reservedEntries([file]).map(entryLine), [
       ab("- **closed ([D-58](design-decisions.md)):** Spellings: `zolamalrawal vayebel.`; parser: no word. Row `fixture.rule`."),
-      "- **open:** No job yet. Slot `z -l`. Parser: no word. Row `fixture.rule.x`.",
+      ab("- **open:** No job yet. Slot `z -l`. Parser: no word. Row `fixture.rule.x`.", "z -l"),
       ab("- **open:** No guess. Spellings: `aor zazozon vowurol.`, `ur blazozon zalazun vezuvel.`; parser: `hookDiscourseStack`, `hookResumeNoun`. Row `reserved.fixture`."),
       "- **open:** A shape. No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness. Row `reserved.shape`.",
       ab("- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Spellings: `zalazun howuhethwuzer vudurul.`; parser: no word. Row `reserved.seam`."),
@@ -104,7 +104,7 @@ describe("render-reserved", () => {
 
   it("names the rows whose witnesses spell a form", () => {
     assert.deepEqual(
-      takenBy([file], "zragelxezuyel").map((t) => `${t.id} ${t.status} ${t.parser}`),
+      takenBy([file], ab("zragelxezuyel")).map((t) => `${t.id} ${t.status} ${t.parser}`),
       ["fixture.allowed (no status) joinPlural"],
     );
     assert.deepEqual(takenBy([file], ab("ur blazozon zalazun vezuvel.")).map((t) => t.parser), ["hookResumeNoun"]);
