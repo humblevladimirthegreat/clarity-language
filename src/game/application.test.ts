@@ -63,12 +63,15 @@ describe("the world as an application", () => {
 
   it("an act that is refused changes nothing but the turn, as each act's binding says", async () => {
     const acts = manifest.functions.filter((f) => !f.query);
+    // These take anything that is in sight: what the game refuses them for, descriptions.test.ts tries.
+    const takesAll = ["see", "sit", "write", "peek", "sleep"];
     // Each is refused as another thing is: the magnifier and the drink as the bell, the chair as the table.
     const alike = ["magnifier", "drink", "chair"];
     const { engine, app } = start({ ...HELD, things: [...HELD.things.filter(({ id }) => !alike.includes(id)), { id: "cake", thing: "bread", place: { room: "hall" } }] });
     const refused = new Set<string>();
     for (const { name, binding } of acts) {
       assert.equal(binding.try, true, name);
+      if (takesAll.includes(name)) continue;
       const of = Object.entries(binding.params).map(([param, { as, optional }]) => [...(optional ? [{}] : []), ...(as === "handle" ? app.things().map((t) => t.handle) : ["book", "sleep"]).map((value) => ({ [param]: value }))]);
       for (const args of of.reduce<Record<string, string>[]>((calls, values) => calls.flatMap((call) => values.map((value) => ({ ...call, ...value }))), [{}])) {
         const { entities, facts, addressee } = structuredClone(engine.world);
@@ -79,8 +82,7 @@ describe("the world as an application", () => {
         }
       }
     }
-    // The rest take anything that is in sight.
-    assert.deepEqual(acts.flatMap((f) => (refused.has(f.name) ? [] : [f.name])), ["see", "sit", "write", "peek", "sleep"]);
+    assert.deepEqual(acts.flatMap((f) => (refused.has(f.name) ? [] : [f.name])), takesAll);
   });
 
   it("deliver-book is played from start to goal by tool calls alone", async () => {

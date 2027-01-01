@@ -65,13 +65,17 @@ async function readBy({ file, exit, lines }: Made, ...rules: string[]): Promise<
 }
 
 describe("a plan that is made for a folder of files", () => {
-  it("reads a file whose place is given, however its path is written", async () => {
-    const linked = "links/notes/today.txt";
-    for (const path of ["./notes/today.txt", join(folder, "notes/today.txt"), "top.txt", linked]) {
+  it("has a plan for a file whose place is given, however its path is written", async () => {
+    for (const path of ["./notes/today.txt", join(folder, "notes/today.txt"), "top.txt"]) {
       const plan = await planFor(HAVE_READ(PATH(path)), MAY_LIST);
       assert.equal(plan.plan, ab(`yol d<${path}> vanalayebel.`), plan.lines.join("\n"));
-      if (path === linked) assert.deepEqual(await readBy(plan, MAY_LIST), { exit: 0, read: [[path, "Walk the dog."]] });
     }
+  });
+
+  it("reads a file through a link to its folder", async () => {
+    const plan = await planFor(HAVE_READ(PATH("links/notes/today.txt")), MAY_LIST);
+    assert.equal(plan.plan, ab("yol d<links/notes/today.txt> vanalayebel."), plan.lines.join("\n"));
+    assert.deepEqual(await readBy(plan, MAY_LIST), { exit: 0, read: [["links/notes/today.txt", "Walk the dog."]] });
   });
 
   it("looks up the one file that a folder holds, and passes over a folder in it", async () => {

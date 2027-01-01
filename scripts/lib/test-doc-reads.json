@@ -3151,7 +3151,7 @@
     "tracked": true
   },
   "scripts/plan-make-files.test.ts": {
-    "hash": "20ece1355bf3",
+    "hash": "b46c6981b614",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4853,7 +4853,7 @@
     "tracked": true
   },
   "src/game/application.test.ts": {
-    "hash": "27072a2de033",
+    "hash": "5a5db9b2e43e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
