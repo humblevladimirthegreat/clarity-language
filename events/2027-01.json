@@ -6304,5 +6304,331 @@
       "id": "hygiene-test-cost-plan-game",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-01T08:13:12.406Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12483,
+    "subject": {
+      "id": "hygiene-test-cost-plan-game",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:13:15.026Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:13:15.002Z",
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "taken-up"
+    },
+    "seq": 12484,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:13:16.821Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12485,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:13:16.862Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "run-started"
+    },
+    "seq": 12486,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:13:19.042Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "moved"
+    },
+    "seq": 12487,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:27:41.222Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "phase-started"
+    },
+    "seq": 12488,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:27:44.518Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.34
+      },
+      "finished": "1",
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/session": 2.34
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.34
+      }
+    },
+    "seq": 12489,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:27:44.893Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "finishing"
+    },
+    "seq": 12490,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:27:44.982Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:27:44.953Z",
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "step-begun",
+      "main": "696d7629dd3781a09a0059edfafe2b4ea04aa5c0",
+      "step": "retro",
+      "tip": "82b049f1216a6ed49809950ad0f0aee9aa79d5e9"
+    },
+    "seq": 12491,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:33:15.677Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/session": 0.92
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.92
+      }
+    },
+    "seq": 12492,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:33:15.732Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:33:15.705Z",
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "step-begun",
+      "main": "696d7629dd3781a09a0059edfafe2b4ea04aa5c0",
+      "step": "rebase",
+      "tip": "0cd7fa33a4fbb8df3fd8163d37e1c6dd7b0e7aaf"
+    },
+    "seq": 12493,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:33:15.928Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:33:15.906Z",
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "step-begun",
+      "main": "696d7629dd3781a09a0059edfafe2b4ea04aa5c0",
+      "step": "merge",
+      "tip": "b61cc559486a4fb53c59141b00e225840bdf16a5"
+    },
+    "seq": 12494,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:33:16.421Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:33:16.397Z",
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "step-begun",
+      "main": "c52d44f5503b625b19b6f0e6826cbd38b329bed9",
+      "step": "fold",
+      "tip": "b61cc559486a4fb53c59141b00e225840bdf16a5"
+    },
+    "seq": 12495,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:33:17.874Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T08:33:17.846Z",
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "step-begun",
+      "main": "c52d44f5503b625b19b6f0e6826cbd38b329bed9",
+      "step": "cleanup",
+      "tip": "b61cc559486a4fb53c59141b00e225840bdf16a5"
+    },
+    "seq": 12496,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T08:33:18.466Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 44,
+        "lines": {
+          "backlog": {
+            "added": 3,
+            "moved": 0,
+            "removed": 2
+          },
+          "code": {
+            "added": 18,
+            "moved": 0,
+            "removed": 18
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "meta": {
+            "added": 235,
+            "moved": 89,
+            "removed": 149
+          },
+          "other": {
+            "added": 29,
+            "moved": 0,
+            "removed": 15
+          },
+          "test": {
+            "added": 6,
+            "moved": 0,
+            "removed": 6
+          }
+        },
+        "lines_added": 292,
+        "lines_modified": 68,
+        "lines_removed": 191
+      },
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12497,
+    "subject": {
+      "id": "hygiene-trim-engine-pages-2",
+      "kind": "story"
+    }
   }
 ]
