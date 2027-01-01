@@ -22,7 +22,7 @@ What belongs here is in [full-check.md](../../meta/full-check.md#what-belongs), 
 - **Lints, `grammar rows` and the site build.** What they find is most often the edit just made.
 - **The claims jobs.** They keep their passes, so an edit runs only the claims it reaches. `prose-claims.md#time` owns their time.
 - **Paid checks,** such as the fresh-reader test and the English helper's eval: the user starts each.
-- **`english-helper-recall`,** which `recall-check-in-runs.md` places, and `record-git -- --all --check`, which `npm run release` runs.
+- **`english-helper-recall`,** a report that holds nothing to a baseline, and `record-git -- --all --check`, which `npm run release` runs.
 
 ## The command
 <a id="command"></a>
