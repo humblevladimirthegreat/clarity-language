@@ -344,7 +344,7 @@ The fourth is the second *prevent* row, which gives your aim. With `thewom`, you
 **Compare with:** *get someone to* by asking is tell plus a *to* [stand-in](/stand-in-vowels#stand-in), not `thewom`. `thewom` says the causer made it happen. Persuading puts the decision on the one persuaded, so a later change of mind stays possible. Their decision is in their mind, so a [holder](/holder#naming-a-holder) says how you know it.
 
 ### Know, mean, explain, realize, forget, become {#mind-verbs}
-<!-- Agent summary: Plain verb + one more word: *realize* = `havem` + know (`zazozon havem vanam darl zodozel veruvol.`); *forget* = remember + `huvum` (`zazozon dalazun vevum huvum.`); *explain* / *define* / *describe* = tell (`vezuyol`) + what it is about or the reason. *know* → four rows: that = `vanam` + `darl`, whether / which = `vanam` + `derl`, a person = have met (`havem` + `har`), how to = the *can* form (`vozuyexal`). *mean*: signify = compound `ezuyoloma` (`zezuyol dodozel vezuyolomal.`), intend = `thagom`. *happen* = the event's own verb; *allege* = `thebam`; *depend on* = `thebem` + `thahum`. Plain tell with no reason ≠ *explain*. The table has every row. -->
+<!-- Agent summary: Plain verb + one more word: *realize* = `havem` + know (`zazozon havem vanam darl zodozel veruvol.`); *forget* = remember + `huvum` (`zazozon dalazun vevum huvum.`); *explain* / *define* / *describe* = tell (`vezuyol`) + what it is about or the reason. *know* → four rows: that = `vanam` + `darl`, whether / which = `vanam` + `derl`, a person = have met (`havem` + `har`), how to = the *can* form (`vozuyexal`). *mean*: signify = compound `ezuyoloma` (`zezuyol dodozel vezuyolomal.`), intend = `thagom`. *happen* = the event's own verb, or `vagowem` when no event is named (`zal vagowem.` nothing happened); *allege* = `thebam`; *depend on* = `thebem` + `thahum`. Plain tell with no reason ≠ *explain*. The table has every row. -->
 
 **Needs:** [Dependent clauses](/dependents#dependent-clauses) · [Embedded whether](/questions#embedded-whether) · [Because](/because-and-iff#choosing-a-hinge) · [Already, still, not yet](/already-still-yet#stage-of-change) · [Can](/can-and-cant#can) · [Existence](/predication#existence) · [As for](say-people-places.md#as-for) · [Start and stop](#phase-verbs) · [Comparatives](/comparatives#comparatives)
 
@@ -366,12 +366,13 @@ Many English verbs of knowing and saying (*explain*, *realize*, *forget*) are a 
 | *forget* | `zazozon dalazun vevum huvum.` | no longer remembers Alazun |
 | *become* | `zazozon duzemel vuyugom.` | starts being sleepy |
 | *exist* | `zodozel vuzuvem.` | *presence*: *there is a dog* |
-| *happen* / *occur* | the event's own verb: `verulal.` | no helper word |
+| *happen* / *occur* (an event you name) | the event's own verb: `verulal.` | no helper word |
+| *happen* / *occur* (no event named) | `zal vagowem.` | nothing happens |
 | *depend on* | `zazozon vowurol thebem thahum blerulal.` | only because of rain |
 | *allege* / *claim* | `thebam` on the clause | REPORTED: so they say |
 | *compare* / *exceed* | `zazozon zalazun zol gelazem.` | rank on a shared scale ([comparatives](/comparatives#comparatives)) |
 
-English *know* is four rows, so check which one you mean: a fact (*know that*, `vanam` with `darl`), an open question (*know whether*, `vanam` with `derl`), a person you have met at some point (`havem` and `har`), or a skill (the *can* form of the verb, `vozuyexal`). Some other rows have no verb of their own: *happen* is the event's own verb, *allege* is the REPORTED channel on the clause, and *depend on* is the hinge pair `thebem thahum` (*only because*).
+English *know* is four rows, so check which one you mean: a fact (*know that*, `vanam` with `darl`), an open question (*know whether*, `vanam` with `derl`), a person you have met at some point (`havem` and `har`), or a skill (the *can* form of the verb, `vozuyexal`). Some other rows have no verb of their own: *happen* is the event's own verb when you name the event, *allege* is the REPORTED channel on the clause, and *depend on* is the hinge pair `thebem thahum` (*only because*).
 
 *Realize* is the *know that* row, `zazozon vanam darl zodozel veruvol.`, with `havem` (*already*) before the verb:
 
@@ -386,6 +387,20 @@ English *know* is four rows, so check which one you mean: a fact (*know that*, `
 > z-Azozon | d-Alazun | v-memory | h-no-longer
 >
 > "Azozon has forgotten Alazun."
+
+*Happen* with no event named, as in *nothing happened* or *what happened?*, is `vagowem`. Its subject is the event, so *nothing* is `zal` and *what* is `zar`:
+
+> `zal vagowem.`
+>
+> z-none | v-happen
+>
+> "Nothing happened."
+
+> `yel zar vagowem.`
+>
+> y-question | z-wh | v-happen
+>
+> "What happened?"
 
 **Compare with:** *explain* with no reason is plain tell (`vezuyol`). *Make something real* is [create](#cause-verbs).
 
@@ -1131,7 +1146,7 @@ A DECISION with `thenam` is the choice as it stood then:
 ## Feelings: when and why {#feelings}
 
 ### From an English emotion word {#emotion-lookup}
-<!-- Agent summary: English emotion word → a feeling word built from the need (sake), met / unmet, and the pull (urge); last letter = duration. Rows are typical builds, not definitions: another sake or urge may fit. Forms have no object; duration stays `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} unless it is the point. `thomam` first for what hasn't happened yet: `thomam thobathumum` afraid, `thomam thuwathurur` anxious, `thomam thurothamem` hopeful. Six rows are unmet relatedness (`awe`); one letter apart: `thawethumel` resentful (urge `e`{data-form=form.vowelSeries.front}, at someone) vs `thawethumul` contempt (urge `u`{data-form=form.vowelSeries.close}, away from them). `+ bl-` rows usually name someone after the word: `thawethumel blazozon.` resentful, `thewathumom blazozon.` guilty, `thawethumaom blazozon.` appeasing, `thawethamom blazozon.` grateful. Someone else's need: the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `a`{data-form=form.vowelSeries.open}, `ae`{data-form=form.vowelSeries.openFront}, `ue`{data-form=form.vowelSeries.closeFront} names whose stake, not a landmark. The table has every row. -->
+<!-- Agent summary: English emotion word → a feeling word built from the need (sake), met / unmet, and the pull (urge); last letter = duration. Rows are typical builds, not definitions: another sake or urge may fit. Forms have no object; duration stays `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} unless it is the point. `thomam` first for what hasn't happened yet: `thomam thobathumum` afraid, `thomam thuwathurur` anxious, `thomam thurothamem` hopeful. Seven rows are unmet relatedness (`awe`); one letter apart: `thawethumel` resentful (urge `e`{data-form=form.vowelSeries.front}, at someone) vs `thawethumul` contempt (urge `u`{data-form=form.vowelSeries.close}, away from them). `+ bl-` rows usually name someone after the word: `thawethumel blazozon.` resentful, `thewathumom blazozon.` guilty, `thawethumaom blazozon.` appeasing, `thawethamom blazozon.` grateful, `thudathumem blazozon.` envious of what they have. *Jealous* = two rows: that one, and MAY + relatedness unmet for a rival you may lose someone to. Someone else's need: the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `a`{data-form=form.vowelSeries.open}, `ae`{data-form=form.vowelSeries.openFront}, `ue`{data-form=form.vowelSeries.closeFront} names whose stake, not a landmark. The table has every row. -->
 
 **Needs:** [A feeling word](/how-you-feel#feeling-word) · [The four urges](/how-you-feel#urges) · [Who the urge points at](/how-you-feel#urge-landmark) · [A feeling about what may happen](/how-you-feel#predicted-feeling) · [Six more urges](/feelings#emotion-compose) · [How long the feeling lasts](/feelings#feeling-duration)
 
@@ -1142,13 +1157,15 @@ Each row below is a *typical* build, not a definition: the same English word can
 | English | Typical build | Ageben |
 |---------|---------------|--------|
 | *angry* | autonomy unmet, can be changed; push back | `thunathumuom` |
-| *resentful* | relatedness unmet; aimed at someone; settled in | `thawethumel` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} |
+| *resentful*, *resent* | relatedness unmet; aimed at someone; settled in | `thawethumel` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} |
 | *contempt*, *scornful* | relatedness unmet; move away from someone; settled in | `thawethumul` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} |
 | *afraid* | MAY + physical unmet; move away | `thomam thobathumum` |
 | *anxious* | MAY + competence unmet, passing; move away; a wave | `thomam thuwathurur` |
 | *frozen* | physical unmet; held on the spot; a wave | `thobathumaer` |
 | *sad*, *grieving* | relatedness unmet for good; let go; settled in | `thawethulual` |
 | *lonely* | relatedness unmet, can be changed; turn to someone | `thawethumoem` |
+| *jealous* (of a rival you may lose someone to) | MAY + relatedness unmet, can be changed; push back against the rival | `thomam thawethumuom` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} |
+| *jealous*, *envious* (of what someone has) | a sake unmet, can be changed; aimed at someone | `thudathumem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} |
 | *ashamed* | relatedness unmet; move away | `thawethumum` |
 | *guilty* | beneficence unmet, can be changed; make it right | `thewathumom` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} |
 | *appeasing* | relatedness unmet; keep the peace | `thawethumaom` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} |
@@ -1159,9 +1176,11 @@ Each row below is a *typical* build, not a definition: the same English word can
 | *moved* | relatedness met; stay in it; a wave | `thawethamar` |
 | *hopeful* | MAY + purpose met; go after it | `thomam thurothamem` |
 
-To learn the table, group the rows by what they share. Six are unmet relatedness: *resentful*, *contempt*, *sad*, *lonely*, *ashamed*, and *appeasing*. Two of those are one letter apart: `thawethumel` (*resentful*) has the urge `e`{data-form=form.vowelSeries.front}, at someone, and `thawethumul` (*contempt*) has `u`{data-form=form.vowelSeries.close}, away from them. Three rows start with `thomam`, [MAY](/knowing#may), because fear, worry, and hope are about something that hasn't happened yet: *afraid*, *anxious*, and *hopeful*.
+To learn the table, group the rows by what they share. Seven are unmet relatedness: *resentful*, *contempt*, *sad*, *lonely*, *jealous* of a rival, *ashamed*, and *appeasing*. Two of those are one letter apart: `thawethumel` (*resentful*) has the urge `e`{data-form=form.vowelSeries.front}, at someone, and `thawethumul` (*contempt*) has `u`{data-form=form.vowelSeries.close}, away from them. Four rows start with `thomam`, [MAY](/knowing#may), because fear, worry, hope, and jealousy of a rival are about something that hasn't happened yet: *afraid*, *anxious*, *jealous*, and *hopeful*.
 
-Here are four of the `+ bl-` rows as sentences:
+*Jealous* has two rows because English uses one word for two feelings. In one you may lose someone to a rival. In the other someone has what you want, and nobody is being lost. That row has `uda`, a sake you don't name. If you can tell which need their having it touches, put that sake in its place.
+
+Here are five of the `+ bl-` rows as sentences:
 
 > `thawethumel blazozon.`
 >
@@ -1174,6 +1193,12 @@ Here are four of the `+ bl-` rows as sentences:
 > [th-beneficence-unmet-modifiable-GIVING-LINGERING | bl-Azozon]
 >
 > "I cost Azozon something, and I want to make it right." (guilty)
+
+> `thudathumem blazozon.`
+>
+> [th-sake-unmet-modifiable-AIMED-LINGERING | bl-Azozon]
+>
+> "I'm missing something Azozon has, and I want to take it up with them." (envious)
 
 > `thawethumaom blazozon.`
 >
@@ -1347,7 +1372,7 @@ An urge says where the feeling *pulls* you. It doesn't say who *caused* it, and 
 After the hinge, put an *act*, as in `thahul blarl zalazun vezuyol`, not the person. A feeling can be aimed at Alazun, and blame goes on what Alazun did.
 
 ### Curious, confused, bored, awed, surprised {#understanding-feelings}
-<!-- Agent summary: *curious*, *interested*, *fascinated*, *confused*, *bored*, *awe* → feeling words on the understanding sake `owe`: on `/w/` before `goyom` about a thing (`zagalal wowethalael goyom.`), on `/th/` with no object (`thowetharar.` it clicked, `thowethural.` bored). *Bored by* a thing has urge `u`{data-form=form.vowelSeries.close} (wanting away); *bored* with no object has `a`{data-form=form.vowelSeries.open} (no pull to move). Surprise = the mirative on the clause, not a sake: `themem` it turns out (ordinary expectation; the form when unsure), `themel` amazed (firm expectation): `zalazun themem vudurul.` / `zalazun themel vudurul.` *Pleasantly surprised* = a met feeling + `themem` (`zewal wodethamar goyom themem.`). Novelty for its own sake → the pleasure sake; *bored* = unmet pleasure (nothing new to enjoy) or unmet understanding (nothing new to learn). The table has every row. -->
+<!-- Agent summary: *curious*, *interested*, *fascinated*, *confused*, *bored*, *awe* → feeling words on the understanding sake `owe`: on `/w/` before `goyom` about a thing (`zagalal wowethalael goyom.`), on `/th/` with no object (`thowetharar.` it clicked, `thowethural.` bored). *Bored by* a thing has urge `u`{data-form=form.vowelSeries.close} (wanting away); *bored* with no object has `a`{data-form=form.vowelSeries.open} (no pull to move). Surprise = the mirative on the clause, not a sake: `themem` it turns out (ordinary expectation; the form when unsure), `themel` amazed (firm expectation): `zalazun themem vudurul.` / `zalazun themel vudurul.` *Pleasantly surprised* = a met feeling + `themem` (`zewal wodethamar goyom themem.`). Novelty for its own sake → the pleasure sake; *bored* = unmet pleasure (nothing new to enjoy) or unmet understanding (nothing new to learn). *Boring* (the thing) = `goyomem` (`zanal goyomem.`), no feeling word. The table has every row. -->
 
 **Needs:** [Sake inventory](/sakes#sake-inventory) · [A feeling about a thing](/how-you-feel#feeling-about-a-thing) · [Six more urges](/feelings#emotion-compose) · [How long the feeling lasts](/feelings#feeling-duration) · [Feeling with no object](/how-you-feel#feeling-no-object) · [It turns out](/mirative#mirative)
 
@@ -1366,6 +1391,7 @@ Most of these feelings are about the *understanding* sake: whether something mak
 | *it turns out* / *surprisingly* | `themem` | mirative on the clause |
 | *amazed* / *astonished* | `themel` | mirative: a firm expectation overturned |
 | *pleasantly surprised by* | a met feeling + `themem` | how it lands, plus the mirative |
+| *boring* / *tedious* / *dull* (what the thing is like) | `zanal goyomem.` | monotonous: it offers nothing new |
 
 The first eight rows are feeling words on the understanding root, `owe`. Six of them are about a thing and go on `/w/` before `goyom`:
 
@@ -1377,7 +1403,15 @@ The first eight rows are feeling words on the understanding root, `owe`. Six of 
 
 *It clicked* and *bored* with no object are on `/th/`, and each is a whole sentence. The two *bored* rows also differ in the urge: `wowethurul goyom` has `u`{data-form=form.vowelSeries.close}, wanting away from the thing, and `thowethural.` has `a`{data-form=form.vowelSeries.open}, no pull to move.
 
-The last three rows use the mirative, a `/th/` word on the clause. Its ending says how firm the expectation was that the news overturned: `themem` for an ordinary expectation, and `themel` for a firm one. Use `themem` when you're unsure how firm it was.
+*Boring* in the last row is a property of the thing, so it is an ordinary `/ɡ/` word and says nothing of how you feel.
+
+> `zanal goyomem.`
+>
+> z-book | g-monotony
+>
+> "The book is boring."
+
+The three rows before it use the mirative, a `/th/` word on the clause. Its ending says how firm the expectation was that the news overturned: `themem` for an ordinary expectation, and `themel` for a firm one. Use `themem` when you're unsure how firm it was.
 
 > `zalazun themem vudurul.`
 >

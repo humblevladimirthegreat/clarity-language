@@ -58,6 +58,14 @@ describe("spelling a written gloss", () => {
     assert.match(error("z-dog | v-exam"), /no word has the label `v-exam`; it may be `v-/);
   });
 
+  it("spells a verb two roots could claim on the one that means it", () => {
+    const rootOf = (gloss: string) => spelled(gloss).ageben.split(" ").at(-1)!.slice(1);
+    for (const [verb, noun] of [["fly", "wing"], ["ring", "bell"]] as const) {
+      assert.equal(rootOf(`z-dog | v-${verb}`), rootOf(`z-dog | g-${noun}`), verb);
+      assert.notEqual(rootOf(`z-dog | v-${verb}`), rootOf(`z-dog | g-${verb}`), verb);
+    }
+  });
+
   it("offers the prefixes a label does take", () => {
     assert.match(error("z-dog | w-about | bl-house | v-walk"), /`w-about`; it may be .*`g-about`/);
   });

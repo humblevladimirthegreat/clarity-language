@@ -372,6 +372,8 @@ English *sister*, *aunt* and *grandmother* each say two things at once: that the
 | *eldest* (*Alazun, Azozon's eldest sibling*) | `zalazun grobal growamol blazozon` |
 | *eldest child* | `zohoyol grobal growabal blazozon` |
 | *youngest child* | `zohoyol gruobal growabal blazozon` |
+| *only child* (Azozon has no siblings) | `zeyel growamol blazozon vuzuvem vul.` |
+| *twins* | `zerolx` |
 | *2nd child* (birth order) | `zohoyol grodol growabal blazozon` |
 | *Mom* / *Dad* (the name you call a parent by) | `zrowuban` |
 | *generation* | the kin number itself: `growubal` parents, `growamol` siblings, `growabal` children |
@@ -461,7 +463,7 @@ English *buy* and *sell* are two views of one swap. Ageben has one trading verb,
 *Sale*, *purchase* and *trade* name the same swap as a noun. Say it as the sentence, then [point back](/pronouns#resume-r) to it.
 
 ### Give, get, lend, earn, owe {#give-get}
-<!-- Agent summary: One giving verb `vewal`: the thing in `/d/`, the one who gets it in plain `/b/` after the verb; *give* and *get* are the same sentence (`zazozon danal vewal balazun.`). Parties: `zwuzewal` giver, `zwubewal` recipient, `zwubewar` this recipient of the latest giving. *Lend* / *borrow* → same on `vageral`; `zwubageral` borrower. *Distribute* → joined recipients (`zazozon danal vewal balazun bahelan bal.`). Not a handing-over, each its own recipe: *earn* → act + `heham` + money (`zazozon varuyol heham blaral.`). *Owe* → `garam` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} (`zazozon garam blalazun.`). *Get* as go after → hook `ol` (`zazozon vowurol ol blanal.`). *Contribute to* (a share in the cause) → `thahur blarl`. `ol` = meant to reach B; `om` = already in B's use. -->
+<!-- Agent summary: One giving verb `vewal`: the thing in `/d/`, the one who gets it in plain `/b/` after the verb; *give* and *get* are the same sentence (`zazozon danal vewal balazun.`). Parties: `zwuzewal` giver, `zwubewal` recipient, `zwubewar` this recipient of the latest giving. *Lend* / *borrow* → same on `vageral`; `zwubageral` borrower. *Distribute* → joined recipients (`zazozon danal vewal balazun bahelan bal.`). Not a handing-over, each its own recipe: *earn* → act + `heham` + money: work when no act is named (`zazozon varalomuyal heham blaral.`), else the act's own verb (`zazozon varuyol heham blaral.`). *Owe* → `garam` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} (`zazozon garam blalazun.`). *Get* as go after → hook `ol` (`zazozon vowurol ol blanal.`). *Contribute to* (a share in the cause) → `thahur blarl`. `ol` = meant to reach B; `om` = already in B's use. -->
 
 **Needs:** [The extra `/b/` party (`b`{data-form=form.roleLetter.extraNoun})](/roles#the-extra-b-party-b) · [Extra noun (`ol`, `om`)](/hooks#extra-noun) · [Exchange](/relations#exchange) · [Coordinated lists](/list-structure#respectively) · [Fault](/fault#fault)
 
@@ -478,13 +480,14 @@ To name the parties from the verb itself, use the [role compounds](/roles#role-c
 | *lend* / *borrow* | `zazozon danal vageral balazun.` | the book is lent to Alazun |
 | *borrower* | `zwubageral` | the one lent to |
 | *distribute* | `zazozon danal vewal balazun bahelan bal.` | the book goes to each of them |
-| *earn* | `zazozon varuyol heham blaral.` | write in exchange for money |
+| *earn* (money, for work) | `zazozon varalomuyal heham blaral.` | works in exchange for money |
+| *earn* (by an act you name) | `zazozon varuyol heham blaral.` | writes in exchange for money |
 | *owe* | `zazozon garam blalazun.` | in debt to Alazun |
 | *get* (go after something) | `zazozon vowurol ol blanal.` | walk for the book |
 | *contribute money* | `zazozon daral vewal ol bluvayal.` | give money for a family's sake |
 | *contribute to* (be part of the cause) | `zazozon vudurul thahur blarl zalazun vezuyol.` | Alazun's speaking is part of why Azozon left |
 
-*Earn*, *owe* and *get* as *go after something* aren't a handing-over, and each takes its own recipe. *Earn* is an act done in exchange for money, with `heham`. *Owe* is the debt relation `garam` with the other person in `/b/`. *Get* as *go after something* is an act with the hook `ol` on the thing. *Contribute money* is the giving verb again, with `ol` on the one whose sake it is for.
+*Earn*, *owe* and *get* as *go after something* aren't a handing-over, and each takes its own recipe. *Earn* is an act done in exchange for money, with `heham`. When you don't name the act, it is work, `varalomuyal`. *Owe* is the debt relation `garam` with the other person in `/b/`. *Get* as *go after something* is an act with the hook `ol` on the thing. *Contribute money* is the giving verb again, with `ol` on the one whose sake it is for.
 
 *Contribute to* as *be part of the cause* isn't a giving at all: it is the *because* hinge with the share ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, `thahur` ([fault](/fault#fault)).
 
@@ -493,6 +496,12 @@ To name the parties from the verb itself, use the [role compounds](/roles#role-c
 > z-Azozon | d-book | v-give | b-Alazun
 >
 > "Azozon gives Alazun a book." / "Alazun gets a book from Azozon."
+
+> `zazozon varalomuyal heham blaral.`
+>
+> z-Azozon | v-employment | [h-in-exchange-for | bl-money]
+>
+> "Azozon earns money."
 
 > `zazozon varuyol heham blaral.`
 >
@@ -544,8 +553,8 @@ Many English verbs (*join*, *belong*, *consist*, *replace*, *represent*, *prefer
 | *shoot* | `zazozon vagevul.` | uses the gun root |
 | *involve* / *include* (among others) | `zazozon vowurol am blalazun.` | walks, Alazun among those involved |
 | *apply* / *use* (a tool) | `zazozon vowurol aol blohowel.` | walks using the hammer |
-| *agree with* | `zazozon dalazun vanumol.` | nods to Alazun |
-| *disagree with* | `zazozon dalazun vanumol vul.` | does not nod to Alazun |
+| *agree* / *agree with* | `zazozon dalazun vanumol.` | nods to Alazun |
+| *disagree* / *disagree with* | `zazozon dalazun vanumol vul.` | does not nod to Alazun |
 
 Three shapes cover most of the table. A relation word or a hook with the other thing in `/b/` does *join* as *come along* (`han`), *belong to* (`om`), *consist of* (`gulom`), *comprise* (`gobom`), *match* (`gewem`), *represent* (`hanem`), *involve* (`am`) and *apply* (`aol`). A [list verb](/list-verbs#list-verbs) does *join* as *admit* (`vaen`) and *prefer* (`von`), and a rank join over two verbs does *would rather* (`vol`). An ordinary verb, alone or with the other thing in `/d/`, does *lack*, *fill*, *recognize*, *distinguish*, *cope*, *assist*, *consult*, *shoot*, *agree* and *disagree* (with `vul`). That leaves *replace*, which is the [swap](#buy-sell) with `heham`, and *enable*, which adds `thewom` and the one who makes it happen.
 
@@ -597,7 +606,7 @@ English makes nouns for a part, a kind, a role, and a manner. Ageben has no sepa
 | *poverty* | `zazozon gamumam gul.` | not wealthy |
 | *weakness* | `zazozon gabobem gul.` | not strong |
 | *friendship* | `zamayam` | companionship |
-| *event* / *incident* / *phenomenon* | "what happened", a [free relative](#free-relative-what) | the event as a clause |
+| *event* / *incident* / *occurrence* | `zagowem` | something that happens |
 
 > `zuvugem zemugem zam`
 >
@@ -668,6 +677,7 @@ An English noun like *case* or *board* covers several jobs, and Ageben has a dif
 | *independent* | `zazozon vowurol thebem blarl zalazun dazozon vagobol thul.` | walks, and does not need Alazun's support to |
 | *independent* (of everyone) | `zazozon vowurol thebem blarl dazozon vagobol thul.` | walks, and needs no one's support to |
 | *straight* (direct) | `gurom` | direction |
+| *straight* / *straight ahead* (keep going the way you face) | `yol vowurol huvuhol.` | walks forward |
 | *hang* | `zazozon dalazun vawuloduhol.` | holds Alazun from above |
 | *editor* | `zwuzobewoluruyel` | doer of the editing |
 | *closely* | `zazozon vayebel huzavom hul.` | looks, not at a distance |
@@ -788,7 +798,7 @@ With `dwudewar` in place of `dewar`, Azozon would see what the giving passed on,
 **Compare with:** a ranking (*Azozon is more challenging than Alazun*) is the [rank join](/comparatives#comparatives), not `vezem`, which only sets two things side by side. *Acquisition* as a company buying another is [buy](#buy-sell). *Preference* as a general taste is a [sake](/for-a-sake#sake-preference); `zolamalugulol` names the one chosen. *Often* / *usually* is a [restrictor](/restrictors) (`huam`, `war`). A type across scenes is [label reach](/label-seams#reach-type) `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}.
 
 ### Fair, keep, public, ride, admit and other leftover senses {#leftover-senses}
-<!-- Agent summary: Second or third sense of an English word → look it up first: a published root usually carries it as a synonym; choose the right ending (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract), or a relation word or hook for a second noun (`gaen`, `aol`). Lookup table, e.g. `vegem` keep (`zazozon danal vegem.`); ride a horse or bike = travel + `aol` (`zazozon vahavam aol blohazol.`), a bus trip = `vebaval`; `gulurom` fair; `gogaham` final; `zehohem` side / address; `vuyugom` start; `vezohul` stop. -->
+<!-- Agent summary: Second or third sense of an English word → look it up first: a published root usually carries it as a synonym; choose the right ending (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract), or a relation word or hook for a second noun (`gaen`, `aol`). Lookup table, e.g. `vegem` keep (`zazozon danal vegem.`); ride a horse or bike = travel + `aol` (`zazozon vahavam aol blohazol.`), a bus trip = `vebaval`; *live* in a place = `vohaham` + a place hook (`zazozon vohaham al blanaham.`); *have* = existence + a relation word (`zohel gobom blohahal vuzuvem.` a part, `zodozel om blazozon vuzuvem.` in use); *old* meaning *former* = `huvum`; `venenom` look for; *work* = `varalomuyal` have a job / `vuzubam` put in effort / `gelahum gul` a device functions; `valayolunuvel` retire; `gulurom` fair; `gogaham` final; `zehohem` side / address; `vuyugom` start; `vezohul` stop. -->
 
 **Needs:** [Word endings](/word-endings#abstract-m) · [Join-relations](/join-relations#join-relations) · [Hooks](/hooks#extra-noun) · [Starting and stopping](say-reasons.md#phase-verbs)
 
@@ -812,6 +822,16 @@ Some English words have a second or third sense that a published root already ha
 | *ride* (a horse, a bike) | `zazozon vahavam aol blohazol.` | travels using the horse |
 | *admit* (acknowledge a fault) | `zazozon doyobal vowuyam.` | acknowledges the harm |
 | *directly* (without a go-between) | `gurom` | straight |
+| *live* (in a place) | `zazozon vohaham al blanaham.` | has a home there |
+| *have* (a part: *the house has a door*) | `zohel gobom blohahal vuzuvem.` | there is a door that is part of the house |
+| *have* (a thing in your use) | `zodozel om blazozon vuzuvem.` | there is a dog in Azozon's use |
+| *look for* / *search for* | `zazozon venenom degewol.` | searches for the key |
+| *leave* (a thing behind) | `zazozon vudurul huan blovewel.` | leaves without the phone |
+| *old* / *former* (*Alazun's old boss*) | `zazozon huvum gegobom blalazun.` | is no longer Alazun's boss |
+| *work* (have a job) | `zazozon varalomuyal.` | is in paid production |
+| *work* (put in effort) | `zazozon vuzubam.` | makes an effort |
+| *work* (a device: it functions) | `zovewel gelahum gul.` | is not broken down |
+| *retire* (from working life) | `zazozon valayolunuvel.` | goes into retirement |
 | *set off* / *start* | `vuyugom` | [starts](say-reasons.md#phase-verbs) |
 | *turn off* / *stop* | `vezohul` | [stops](say-reasons.md#phase-verbs) |
 
@@ -828,6 +848,38 @@ Some English words have a second or third sense that a published root already ha
 > z-Azozon | v-voyage | [using | bl-horse]
 >
 > "Azozon rides the horse."
+
+*Have* is existence, with the one who has it after a relation word. For a part, the relation is `gobom` *part of*. For something a person uses, it is `om`:
+
+> `zohel gobom blohahal vuzuvem.`
+>
+> [z-door | [g-part-of | bl-house]] | v-exist
+>
+> "The house has a door."
+
+> `zodozel om blazozon vuzuvem.`
+>
+> [z-dog | [used-by | bl-Azozon]] | v-exist
+>
+> "Azozon has a dog."
+
+*Old* in *Alazun's old boss* isn't about age. It says the tie is over, so the sentence takes `huvum` *no longer*.
+
+*Live* in a place is the root for *house* as a verb, in its abstract sense, *home*. Put the place after a hook such as `al` *in* or `em` *near*:
+
+> `zazozon vohaham al blanaham.`
+>
+> z-Azozon | v-live | [in | bl-town]
+>
+> "Azozon lives in a town."
+
+*Work* covers three jobs. Having a job is the verb `varalomuyal`, from the word for *employment*. Putting in effort, paid or not, is `vuzubam`. A device that works is one that isn't broken down:
+
+> `zovewel gelahum gul.`
+>
+> z-phone | [g-breakdown | g-not]
+>
+> "The phone works."
 
 **Compare with:** *ride* as a bus trip is `vebaval` ([sense nouns](#sense-nouns)). *Special* as *unusual* is a rank above the bar ([bar words](say-amounts.md#bar-words)). *Fair* in *a fair price* is `gulurom`, and *fairly* as *quite* is `wadowem`.
 

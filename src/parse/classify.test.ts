@@ -164,7 +164,7 @@ describe("classify", () => {
       // The left word is one the dictionary has, so on `-m` the root needs an abstract sense: *walk* has none.
       ["vowuromul", "unknown"],
       ["guoxowuromul", "unknown"],
-      ["vohahamul", 'ordinary "home-leave" hook ohahamul+ul unlisted'],
+      ["vohahamul", 'ordinary "live-leave" hook ohahamul+ul unlisted'],
       // An ordinary compound glosses both roots.
       [onEnding(`z${rootOf("sushi")}x${rootOf("coffee")}`, ENDING.named), 'ordinary "sushi · coffee"'],
     ];

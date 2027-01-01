@@ -3901,7 +3901,7 @@
     "tracked": true
   },
   "src/english-helper/spell.test.ts": {
-    "hash": "4820b34da32d",
+    "hash": "3ba4d2bb0be7",
     "reads": [
       "data/",
       "docs/grammar/",
@@ -9464,7 +9464,7 @@
     "tracked": true
   },
   "src/parse/classify.test.ts": {
-    "hash": "379f269fc80a",
+    "hash": "a8aa86c108ea",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

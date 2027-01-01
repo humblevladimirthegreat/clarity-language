@@ -75,7 +75,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,event,mnemonic,english_by_pos
 😓,stressed,ezomu,mind,takes-away,,z,tension,none,stressed face shows tension,,disturb,
 😩,weary,uwemu,mind,takes-away,,w,spentness,none,weary means exhaustion; spentness is the unobservable empty tank,,,
 😫,tired,adamu,mind,takes-away,,d,burnout,none,tired means fatigue; burnout is the unobservable spentness of a person,,exhaust,mirative.md#intermediate-practice
-🥱,yawn,oyome,mind,one,,y,monotony,concrete,yawn shows boredom; monotony is the situation offering nothing new,,bore,
+🥱,yawn,oyome,mind,one,,y,monotony,concrete,yawn shows boredom; monotony is the situation offering nothing new,,bore; boring; tedious; dull,
 😤,huff,ahamu,mind,takes-away,,h,,concrete,,,,
 😡,rage,aremu,mind,takes-away,,r,destructiveness,none,rage means fury; destructiveness is the unobservable will to wreck,,destroy; destruction,
 😠,angry,onumu,mind,takes-away,,n,hostility,none,angry means anger; hostility is the unobservable stance toward another,,hate,clause.md#beginner-practice
@@ -338,7 +338,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,event,mnemonic,english_by_pos
 🦩,flamingo,ovozo,creature,order,medium,v,flamboyance,none,flamingo stands out flamboyantly,,,
 🦚,peacock,eboza,creature,holds,medium,b,,none,,,,
 🦜,parrot,oboze,creature,one,medium,b,,none,,,,root-tails.md#beginner-practice
-🪽,wing,ewobo,body,order,medium,w,,none,,,,
+🪽,wing,ewobo,body,order,medium,w,,none,,v:fly,,
 🪿,goose,ugoza,creature,holds,medium,g,,none,,,,
 🐦‍🔥,phoenix,evozo,creature,order,medium,v,rebirth,abstract,a phoenix rises from its own ashes,,,
 🐸,frog,ovezo,creature,order,small,v,transformation,abstract,frog becomes a prince,,transform,
@@ -378,7 +378,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,event,mnemonic,english_by_pos
 🕸️,cobweb,ugola,nature,holds,medium,g,network,none,a cobweb connects everything,,net; web,
 🦂,scorpion,ozezu,creature,takes-away,small,z,broken-promise,none,"the scorpion promised the frog a safe crossing, then stung it",,,
 🦟,mosquito,omezu,creature,takes-away,small,m,irritation,none,a mosquito's whine and itchy bite nag you,,,
-🪰,fly,uvezu,creature,takes-away,small,v,annoyance,none,a fly keeps buzzing in your face,,bother,
+🪰,fly,uvezu,creature,takes-away,small,v,annoyance,none,a fly keeps buzzing in your face,v:buzz-around,bother,
 🪱,worm,ewezo,creature,order,small,w,complication,none,open a can of worms,,,
 🦠,microbe,emezu,creature,takes-away,small,m,contagion,none,microbe spreads contagion,,cell; virus; bacteria; germ,
 💐,bouquet,ebola,nature,holds,medium,b,congratulation,abstract,a bouquet is handed over to mark someone's success,,,
@@ -556,7 +556,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,event,mnemonic,english_by_pos
 🛖,hut,ahaha,place,holds,big,h,locality,none,hut sits in a small settlement; locality is the near neighborhood,,local; neighborhood,
 🏘️,neighborhood,anaha,place,holds,big,n,town,none,a neighborhood of houses forms a town; a town is a small settled place,,houses; settlement,
 🏚️,derelict-house,edahu,place,takes-away,big,d,ruin,none,a derelict house shows decay; ruin is lasting damage,,,
-🏠,house,ohaha,place,holds,big,h,home,none,a house is walls and roof; home is where you belong,,domestic; accommodation,locative-relations.md#intermediate-practice
+🏠,house,ohaha,place,holds,big,h,home,none,a house is walls and roof; home is where you belong,m.v:live,domestic; accommodation,locative-relations.md#intermediate-practice
 🏢,office,ovaha,place,holds,big,v,corporate,none,tall offices for business; corporate is organized commerce,,facility; corporation; agency,
 🏤,post-office,oyaha,place,holds,big,b,conveyance,abstract,post office sends mail; conveyance is the unobservable transfer-as-kind,,delivery; transportation; transfer; transport,
 🏥,hospital,uhaha,place,holds,big,h,,none,,,,proper-names.md#intermediate-practice
@@ -797,7 +797,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,event,mnemonic,english_by_pos
 ⛑️,hard-hat,ahobu,body,takes-away,medium,h,,none,,,,
 📿,rosary,orebo,body,order,small,r,prayer,none,beads count prayers; prayer is speaking to the sacred,,,
 💄,lipstick,olebo,body,order,small,l,appearance,none,lipstick colors the lips; appearance is how you present,,appear,
-💍,ring,orebe,body,one,small,r,promise,none,a ring seals a vow; a promise binds your future self,,surround; guarantee; assure,rank-joins.md#intermediate-practice
+💍,ring,orebe,body,one,small,r,promise,none,a ring seals a vow; a promise binds your future self,v:encircle,surround; guarantee; assure,rank-joins.md#intermediate-practice
 💎,gemstone,uhele,nature,one,small,h,preciousness,none,a gem is rare and held dear; preciousness is that quality of the stone,,jewel; gem,
 🔇,mute,emowu,tool,takes-away,medium,m,suppression,abstract,mute silences all sound; suppression is holding back expression,,,
 🔈,quiet,ugowu,tool,takes-away,medium,g,volume,none,quiet is sound turned low; volume is level of sound,,,spans.md#beginner-practice
@@ -805,7 +805,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,event,mnemonic,english_by_pos
 🔊,sound,ezuwa,tool,holds,none,z,amplification,abstract,a loudspeaker sends out sound; amplification is making louder,v:shout,noise; loud,
 📣,megaphone,amowo,tool,order,medium,m,announcement,none,megaphone broadcasts to the crowd; announcement is public declaration,,announce; advertise; ad,
 📯,post-horn,oboro,counting,order,medium,b,summons,none,a posthorn calls people to gather; summons is calling to come,,,
-🔔,bell,ebora,counting,holds,medium,b,alert,none,bell rings to warn or call; alert is warning attention,,,word-endings.md#beginner-practice
+🔔,bell,ebora,counting,holds,medium,b,alert,none,bell rings to warn or call; alert is warning attention,v:ring,,word-endings.md#beginner-practice
 🔕,bell-off,eburu,counting,takes-away,none,b,,none,,,,
 🎼,sheet-music,ehoro,counting,order,medium,h,composition,none,sheetmusic arranges notes on lines; composition is arranged creation,,music; compose,collectives.md#intermediate-practice
 🎵,note,onure,counting,one,none,n,melody,none,note carries a musical line; melody is tuneful line,,tone; pitch,spans-as-words.md#intermediate-practice
@@ -846,7 +846,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,event,mnemonic,english_by_pos
 🎥,movie-camera,umowe,tool,one,medium,m,capture,abstract,movie camera records the scene; capture is holding a moment,,grab,
 🎞️,film,evewo,tool,order,small,v,sequence,none,film strip holds frames in order; sequence is ordered series,,movie; episode,sentence-linkers.md#intermediate-practice
 📽️,projector,obowe,tool,one,medium,b,projection,none,projector throws image on screen; projection is showing outward,,presentation,
-🎬,clapper-board,agowe,tool,one,medium,g,,none,,,,
+🎬,clapper-board,agowe,tool,one,medium,g,event,none,a clapper board marks that the scene happens now; an event is what happens,m.v:happen,occur; incident; occurrence,
 📺,television,edowe,tool,one,medium,d,,none,,,screen; video,
 📷,camera,ugewe,tool,one,small,g,,none,,,photo; photograph; picture; image,extra-noun-hooks.md#beginner-practice
 📹,camcorder,ogewe,tool,one,small,g,recording,none,camcorder tapes moving scenes; recording is preserving over time,,,
@@ -896,7 +896,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,event,mnemonic,english_by_pos
 🗂️,divider,udono,title,order,medium,d,,none,,,,
 📅,calendar,ogoro,counting,order,medium,g,week,none,a calendar page reads a week across each row; week is the seven-day unit,,date; schedule,sakes.md#beginner-practice
 🗒️,notepad,unena,title,holds,small,n,,none,,,,
-📇,index-card,eneno,title,order,small,n,lookup,abstract,card index sorts; lookup is the unobservable find-operation,,search; index,
+📇,index-card,eneno,title,order,small,n,lookup,abstract,card index sorts; lookup is the unobservable find-operation,m.v:search,search; index,
 📈,uptrend,aburo,counting,order,none,b,degree,none,an uptrend marks more on the scale; degree is vague how-much,m.h:kind-of,level; step,very-and-slightly.md#beginner-practice
 📉,downtrend,aduru,counting,takes-away,none,d,loss,none,the chart falls; loss is having less than before,,deficit,
 📊,bar-chart,eburo,counting,order,none,b,analysis,abstract,bar chart compares quantities; analysis is examining data,,analyze; chart; statistic,
@@ -1013,7 +1013,7 @@ emoji,concrete,root,kind,shape,size,onset,abstract,event,mnemonic,english_by_pos
 ➡️,east,aho,place,order,,,progress,abstract,map-right is east; progress is moving ahead,,eastern,speech-moves.md#beginner-practice
 ↘️,southeast,ozuho,place,order,none,z,,none,,,,
 ⬇️,south,azuho,place,order,none,z,,none,,,southern,
-↙️,southwest,uzuho,place,order,none,z,retreat,abstract,map down-left is southwest; retreat is moving away back,,withdraw; retire,
+↙️,southwest,uzuho,place,order,none,z,retreat,abstract,map down-left is southwest; retreat is moving away back,,withdraw,
 ⬅️,west,ewuho,place,order,none,w,return,abstract,map-left is west; return is going back again,,western; react; reply; respond; response; answer,viewpoint.md#intermediate-practice
 ↖️,northwest,anuho,place,order,none,n,,none,,,,
 ↕️,vertical,evuho,place,order,none,v,hierarchy,none,up and down; hierarchy ranks higher and lower,,,

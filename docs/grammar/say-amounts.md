@@ -475,7 +475,8 @@ With no `/b/`, `thubom` is the item's own usual level or the usual case in the s
 | *weak* / *feeble* / *frail* (than most people) | `thubom bleyelx zuol gabobem` |
 | *weak today* / *not as strong as usual* | `thubom zuol gabobem` |
 | *not strong enough* (for what you need) | `thudatham zuol gabobem` ([sake bar](/bars#sake-bars)) |
-| *busy* / *hard-working* | `thubom zol guzubam` (more effort than usual) |
+| *busy* (a lot to do, a lot going on) | `thubom zol gezobam` (more activity than usual) |
+| *hard-working* | `thubom zol guzubam` (more effort than usual) |
 | *far* / *far away* / *distant* / *remote* | `thubom zol guzavom` (farther than usual) |
 | *wide* / *broad* | `thubom zol gorahom` |
 | *narrow* | `thubom zuol gorahom` |

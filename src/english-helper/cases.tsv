@@ -259,3 +259,37 @@ Azozon walks three times a month.	times	form:hrubal	a count per any unit
 Azozon walks once a year.	once	form:hrubal	*once a* and a unit is a rate
 Azozon sees every dog.	every	not:restrictors.md#time-after-restrictor	a dog is no time to count over
 Azozon walks three times.	times	not:say-amounts.md#per-unit	a count with no unit is no rate
+# Everyday words whose root or row did not lead: homework, jealous, boring, busy, capital, fly, ring, retire, happen, earn, work, live
+Alazun hid the homework.	homework	sense:homework	the study a school gives you to do at home
+Azozon lost the homework again.	homework	first:compound	the listed compound leads, not a WordNet neighbor
+I am jealous of Azozon.	jealous	link:say-reasons.md#emotion-lookup	the feeling is built from a sake
+Ahelan is envious of Alazun.	envious	link:say-reasons.md#emotion-lookup	*envious* shares a row with *jealous*
+The speech was boring.	boring	sense:monotony	what the thing is like, not how you feel
+That was a tedious walk.	tedious	link:say-reasons.md#understanding-feelings	the same row
+Azozon is busy tonight.	busy	link:say-amounts.md#bar-words	a lot to do is more activity than usual
+The hard-working student sings.	hard working	link:say-amounts.md#bar-words	effort keeps its own row
+Lima is the capital of Peru.	capital	first:compound	the city comes before the alias of money
+Alazun raised the capital for a shop.	capital	sense:money	the finance sense still leads
+Geese fly south.	fly	first:root	the verb is a sense of *wing*
+Ahelan retired last spring.	retired	link:say-people-places.md#leftover-senses	leaving working life, not a retreat
+My teacher wants to retire.	retire	link:say-people-places.md#leftover-senses	the same with no ending
+Something odd happened to Alazun.	happened	sense:happen	the verb when no event is named
+It happens every winter.	happens	link:say-reasons.md#mind-verbs	the row for an event you name
+Azozon earns a lot.	earns	link:say-people-places.md#give-get	pay for work no one names
+Alazun earned money on the farm.	earned	shape:zazozon varalomuyal heham blaral.	the act is work, not writing
+Ahelan works at a bank.	works	link:say-people-places.md#leftover-senses	*work* once had no suggestion
+The old radio works.	works	link:say-people-places.md#leftover-senses	a device that works is not broken down
+Alazun lives by the lake.	lives	sense:live	*home* as a verb
+Azozon lived in that hut.	lived	first:root	the home verb comes before LIVE
+# Leads that were missing or pointed to another sense: have, look for, leave behind, old (former), straight, twins, only child, disagree, resent
+The bicycle has a bell.	has	link:say-people-places.md#leftover-senses	*have* as a main verb is existence with a relation
+Ahelan has a boat.	has	link:say-people-places.md#leftover-senses	a thing in someone's use
+Ahelan has sung.	has	not:say-people-places.md#leftover-senses	the auxiliary is no *have*
+Alazun is looking for a pen.	looking for	link:say-people-places.md#leftover-senses	seeking, not finding or looking at
+Ahelan searched for the letter.	searched for	link:say-people-places.md#leftover-senses	the same row
+Azozon met a former boss.	former	link:say-people-places.md#leftover-senses	a tie that is over is *no longer*
+Walk straight to the river.	straight	link:say-people-places.md#sense-nouns	the way you face, beside *direct*
+The twins dance.	twins	link:say-people-places.md#kin-words	not the abstract *duality*
+Ahelan was an only child.	only child	link:say-people-places.md#kin-words	no siblings, not the *sole* of a foot
+The judges disagree.	disagree	link:say-people-places.md#relating-verbs	*disagree* with no *with*
+Ahelan resents the boss.	resents	link:say-reasons.md#emotion-lookup	the verb of *resentful*
