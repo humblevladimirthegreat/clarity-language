@@ -1,15 +1,15 @@
 # Handoff: ageben-marked-in-tests
 
-**Status:** IN PROGRESS, 2026-12-30, phase 1 (preflight, parked on one decision; no code changed).
-**Landable cut:** none (no cluster is built yet).
+**Status:** IN PROGRESS, 2027-01-01, phase 1 done (C1, C2 and C3 built; C4 and C5 left).
+**Landable cut:** C3: D2 and D3 hold through it.
 
 ## Work map
 
-- D1 (every idea built or dropped): C1, C2, C3 and C4; open. The one idea holds: `LiteralReader` still guesses, and no story landed the general change.
-- D2 (`LiteralReader` guesses nothing in a test, the retie respells marked text alone): C3; open.
-- D3 (a lint fails on a test literal that reads as Ageben with no mark, a test for each listed case): C3; open.
+- D1 (every idea built or dropped): C4; open. The marks, the tool and the lint are built (C1 to C3); the pass is left.
+- D2 (`LiteralReader` guesses nothing in a test, the retie respells marked text alone): C3; holds.
+- D3 (a lint fails on a test literal that reads as Ageben with no mark, a test for each listed case): C3; holds.
 - D4 (a pass of `npm run full-check` makes the two trades): C4; open.
-- D5 (the dry run lists fewer lines than 2,817): C5; open, waits for the user (**Decisions for the user**). It can't hold as written.
+- D5 (the dry run lists fewer lines): C5; open. By the user's decision it counts the lines in tests alone: fewer than the 104 of 2026-12-26 (169 on 2026-12-30).
 - D6 (`npm run engine-diff -- --diff` shows no change): C5; open.
 - D7 (`npm run round-trip -- --check`): C5; open.
 - D8 (`npm test`): C5, by the full `verify`; open.
@@ -17,29 +17,30 @@
 
 Clusters:
 
-- C1 (D1): landable. The mark, and the retie respelling what is marked, the guesses still on for a literal with none.
-- C2 (D1): landable. The tool that adds the marks, then its output in a commit of its own.
-- C3 (D2, D3): landable. The lint and the switch to marks alone. It comes after C2, whose output it needs: before that, the lint fails on every unmarked literal.
-- C4 (D4): landable. The full check's pass and its lines in `full-check.md`. It needs C3 only for its last run.
+- C1 (D1): landable. Done: the marks and what respells them.
+- C2 (D1): landable. Done: the tool, and its output in a commit of its own.
+- C3 (D2, D3): landable. Done: the lint in the build, and the retie by marks alone.
+- C4 (D1, D4): landable. The full check's pass and its lines in `full-check.md`.
 - C5 (D5, D6, D7, D8, D9): landable. The closing measurements and the landing.
-
-Forecast: 4 phases (C1 with C2's tool, C2's output with its fixes, C3, C4 with C5) against a `size` of 3 and a phase cap of 6, so no resize.
 
 ## Done items that hold
 
-None.
+- D2: phase 1, `src/forms/retie-source.test.ts` and `src/forms/marks.test.ts`.
+- D3: phase 1, `npm run lint:ageben-marks` (a build job, `lint ageben marks`) and `src/forms/marks.test.ts`.
 
 ## Closed files
 
-None.
+- `src/ageben-marks.ts`, `src/forms/marks.ts`, `src/forms/unmarked.ts`, `src/forms/literal-reader.ts`, `src/forms/test-marks.ts`, `src/forms/marks.test.ts`
+- `src/forms/retie-source.ts`, `src/forms/retie-source.test.ts`, `src/forms/lone-words.ts`, `src/forms/bare-endings.ts`, `src/forms/retie.ts`, `src/forms/retie.test.ts`, `src/forms/retie-committed.test.ts`
+- `scripts/lint-ageben-marks.ts`, `scripts/lib/build-jobs.ts`, `scripts/lib/retie-forms.ts`
+- `docs/meta/testing.md`, `docs/meta/procedures/retie.md`
+
+The first trade on the marked tests may show one of them wrong: fix it there.
 
 ## Clusters left
 
-1. **C1 (D1), the mark.** A new module for `ab` and `english` (**Decisions settled**); `src/forms/retie-source.ts:445-661` (`respellSourceForms`: a marked literal is respelled whole or by its named parts, before any guess at lines 505-578); `src/retie/source.ts:25-65` (`SourceLiteral`, `sourceLiterals`, which gives a literal's place); `src/forms/retie-source.test.ts` (new cases).
-2. **C2 (D1), the tool.** A new script with an `npm run` name; the guesses of `src/forms/retie-source.ts:121-398` (`partsOf`, `LiteralReader`, `placeOf`) move to a module of its own that the tool and the lint of C3 share, with `npm run move-decl`; `src/forms/lone-words.ts:21-36,117-190` (`readingOf`, `respellLoneWords`). Then `--write` over the 428 test files, committed alone, then `npm run -s typecheck` and the failing tests.
-3. **C3 (D2, D3), the lint and the switch.** `src/forms/retie-source.ts:445-661` (the `isTest` branches go), `src/forms/retie-source.test.ts`, a new lint beside `scripts/lint-form-literals.ts` with a row in `scripts/lib/build-jobs.ts` and `package.json`, `docs/meta/procedures/retie.md:86-93` (**Tests**), `docs/meta/testing.md`.
-4. **C4 (D4), the pass.** `scripts/full-check.ts`, `scripts/lib/full-check-output.ts`, `scripts/lib/full-check-output.test.ts`, `scripts/lib/full-check-passes.json`, `docs/meta/full-check.md:18-42`.
-5. **C5 (D5, D6, D7, D8, D9), the close.** The dry run of the trade by the recipe under **Facts**, `engine-diff -- --diff`, `round-trip -- --check`, the full `verify`.
+1. **C4 (D1, D4), the pass.** `scripts/full-check.ts` (`CHECKS`, lines 21-33), `scripts/lib/full-check-output.ts`, `scripts/lib/full-check-output.test.ts`, `scripts/lib/full-check-passes.json` (a new check's entry is `null`), `docs/meta/full-check.md:18-42`. First make the trade of `concrete` and `named` once by hand with the recipe below: no trade has run on the marked tests yet, so its failures show what of `marks.ts` is wrong before the pass is written.
+2. **C5 (D5, D6, D7, D8, D9), the close.** The review lines of that trade in `*.test.ts` files, counted from its dry run; `engine-diff -- --diff` (the start record is saved); `round-trip -- --check`; the full `verify`; the landing.
 
 ## Open files
 
@@ -47,8 +48,11 @@ None.
 
 ## Facts
 
-- **What a test holds** (measured 2026-12-30 with the retie's own reader, `src/forms/` and the 8 files with `retie: skip` left out): 84,698 literals in 674 files. 19,633 of them in 428 files hold Ageben: 16,299 read as Ageben whole, 305 are spelled like English, 2,321 are mixed with English or a gloss, 565 are Markdown and 143 are patterns. 33 object keys move too. 617 more read as Ageben but the retie moves nothing in them, so a person or the tool's rule says which they are (`english`). The most in one file: 930 in `src/parse/invalid-forms.test.ts`.
-- **No listed case is one of the 16,299:** each gap the idea lists is a literal the reader does not read whole as Ageben (an ending alone, a word that is English too, a label, a quote, a wrong form).
+- **The marks:** `ab<const T extends string | RegExp>(text: T, ..._parts: readonly string[]): T` and `notAgeben<const T extends string | RegExp>(text: T): T`, in `src/ageben-marks.ts`. 21,214 texts in 446 tests have one.
+- **What respells them:** `respellMarks(source: string, fileName: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string>): FormsRetieResult` in `src/forms/marks.ts`, which `respellSourceForms` calls for a `.test.ts` file. Its `lines` are the review lines that D5 counts.
+- **What finds a text with no mark:** `unmarkedIn(source: string, fileName: string, context: UnmarkedContext): Unmarked[]` in `src/forms/unmarked.ts`. A rebase that brings new tests makes `lint ageben marks` fail: run `npm run lint:ageben-marks -- --write`, then commit its output alone.
+- **A wrong form in a code span** of a marked text with no part moves only by a row's witness, not by a row's shape; one that is a part, or stands in a marked text with no code span, moves by both. If the trade lists such a span, name the wrong form as a part.
+- **Tests no longer quote a message:** `MovedQuotes.message` and the `messages` of `SourceFormsResult` are gone, since a pattern's ending is a part of its mark.
 - **The dry run of the trade of `concrete` and `named`, by where its review lines are:**
 
   | Tree | All | Backlog and plan records | `docs/meta` | Rows | Tests | Other code and JSON | Grammar pages |
@@ -58,21 +62,13 @@ None.
 
 - **The recipe of a trade in a scratch tree** (about 2 minutes to the dry run, no package install), which C4's pass can take over: `git worktree add --detach tmp/scratch/<name> HEAD`; symlinks to the main checkout's `node_modules`, `.venv` and `.runner/node_modules`; trade the two `form` values in `src/grammar/forms/word-ending-constructions.ts`; `npm run grammar-sets -- --write`; `npm run generate:word`; commit with `-c core.hooksPath=/dev/null`; `npm run forms -- --map HEAD~1`; `npm run retie-docs -- --forms tmp/state/forms-map.json`. What of the trade itself still fails after `--write`: `forms-tree-trade-trial-12.md` names two tests and one row witness.
 - **The vowel pair:** `forms-trade-vowel-gaps.md` has landed, so its gaps are no longer the pass's to name.
-- `respellSourceForms(source: string, fileName: string, moves: FormsRetieContext, names?: ReadonlyMap<string, string>, quotes?: MovedQuotes): SourceFormsResult` is called by `walkForms` in `scripts/lib/retie-forms.ts`, which leaves out `FORMS_SOURCE_SKIP` (`src/forms/` whole, its own test and the oracle's).
+- **A failure of `main`'s:** `scripts/backlog-data.test.ts` fails on this branch's base (`runner-session-transport` names a removed story). `1f08037a2` fixed it on `main`, so the next rebase settles it.
+- `FORMS_SOURCE_SKIP` (`scripts/lib/retie-forms.ts`) leaves out `src/forms/` whole, `scripts/lib/retie-forms.test.ts` and the oracle's test, in the retie and in the lint.
 
 ## Decisions settled
 
+- **The count of review lines (the user, 2026-12-30):** (a), the lines in tests alone.
 - **The general change over one case at a time; the mark does nothing when the test runs; a pass of the full check finds new cases.** Settled in the story (its decisions 1, 2 and 3).
-- **The mark is a call, `ab("zazozon vowurol.")`, not a template tag.** Autonomous, Code shape, high. A tag gives back a `string`, so a literal passed where a union or a literal type is wanted no longer compiles, and Markdown in a tag needs its backticks escaped. A generic call keeps the literal's type and takes a string, a template or a pattern: `ab<const T extends string | RegExp>(text: T, ...parts: string[]): T`. The idea names "a tag or a call".
-- **A text of two languages names its Ageben parts after it:** `ab("marks a join -l as no blank", "-l")`. Autonomous, Code shape, medium. It works in a pattern and a title alike and leaves the text readable. The lint fails on a part the text does not hold.
-- **`english("hal")` says that a literal which reads as Ageben is not.** Autonomous, Code shape, medium. Without it the lint has no way to pass on an English word.
-
-## Decisions for the user
-
-1. **What the count of review lines measures.** The Done item asks that a dry run of the trade list fewer than the 2,817 lines of 2026-12-26. Tests hold 169 of today's 4,059 lines, so marks in tests leave at least 3,890. The count grew with the records under `docs/backlog/` and `docs/plans/`, which hold 3,043 lines (2,094 then).
-   - (a) Count the lines in tests alone: fewer than the 104 of 2026-12-26 (169 today). The records' lines stay in the list.
-   - (b) Keep the number, and have the retie leave out finished stories, ideas and run state. The list falls to about 1,130 lines, and those records keep the spelling of their day. It goes against `retie.md#skipped`, which says that proposals and plans are retied.
-   - (c) Drop the item.
-
-   **Class:** blocking, Scope.
-   **Recommendation (medium):** (a). It measures what this story changes, and a trade's reader gets no unmarked guess from a test. (b) makes the list shorter for that reader too, but an idea or a run state read after a trade would then teach spellings that no longer exist, so it deserves a story of its own.
+- **The mark is a call, `ab(…)`, not a template tag, and a text of two languages names its parts after it.** Autonomous, Code shape, high and medium: a tag loses the literal's type.
+- **The other mark is `notAgeben`, not `english`.** Autonomous, Code shape, high: several tests have a function `english` of their own, and a name in code is no English.
+- **A text with code spans is read as a page is, and its parts name what stands outside them.** Autonomous, Code shape, medium: else a fixture page names each of its sentences twice.
