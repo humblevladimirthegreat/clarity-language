@@ -52,7 +52,7 @@
 <a id="docs-only"></a>
 <!-- when: adds=quiet-verification; task=own-phase -->
 
-A story is **docs-only** when every file it changes is Markdown outside `docs/grammar/`. Nothing it changes reaches the site build, and `npm run verify -- --since main` runs every check that reads it (`lint meta docs` and the tests that read a changed doc). So its owner starts no baseline and edits at once:
+A story is **docs-only** when every file it changes is Markdown outside `docs/grammar/`. Nothing it changes reaches the site build, and `npm run verify -- --since main` runs every check that reads it (`lint meta docs` and the tests that read a changed doc). When the branch changes only files under `docs/backlog/` and `docs/plans/`, it runs only the lints that read these folders, and its result line says how many it left out. So its owner starts no baseline and edits at once:
 
 - **No full verify.** Wherever a step calls for the `full` check (the full `npm run verify`: a phase's end, a landing, after a rebase onto `main`), it runs `npm run verify -- --since main`.
 - **A FAIL.** With no baseline, every error counts as new. When one is outside the lines the story changed, the owner runs `npm run verify -- --baseline --reuse` then and checks again, so an error already on `main` drops out.

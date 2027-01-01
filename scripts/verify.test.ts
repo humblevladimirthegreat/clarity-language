@@ -7,11 +7,13 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { CliRefusal } from "../src/define-cli.mjs";
+import { changedScope, scopedJobs } from "./lib/changed-scope.ts";
 import type { DocReads } from "./lib/doc-reads.ts";
 import type { GitRun } from "./lib/git-run.ts";
 import { hasFlock } from "../.runner/node_modules/story-runner/src/exports/testing.ts";
 import { jobKeys } from "./lib/verify.ts";
-import { buildCrash, buildEnv, decideSnapshot, importersNotRun, leftNote, lintJobsAtOnce, missingPackageHint, missingPackageRefusal, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, shToFile, start, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
+import { READER_JOBS } from "./lib/verify-reuse.ts";
+import { backlogOnlyNote, buildCrash, buildEnv, decideSnapshot, importersNotRun, leftNote, lintJobsAtOnce, lintStep, missingPackageHint, missingPackageRefusal, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, shToFile, start, summaryLine, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -112,6 +114,41 @@ describe("verify's command line", () => {
     assert.equal(buildCrash(69).exit, 69);
     assert.match(buildCrash(69).reason, /gave up waiting for memory/);
     assert.equal(buildCrash(127).exit, 1);
+  });
+});
+
+describe("a scoped check of a backlog-only change", () => {
+  const backlog = ["docs/backlog/stories/my-story.md", "docs/plans/active/my-story.md", "docs/backlog/agent-decisions.tsv"];
+  const added = { jobs: [{ label: "word test", cmd: "tsx", args: [] }] };
+  const labels = (jobs: readonly { label: string }[]) => jobs.map((job) => job.label);
+  /** The lint jobs the scope of `paths` gives, and the step made of them. */
+  const stepOf = (paths: string[], build?: () => typeof added) => {
+    const { lints } = scopedSteps(scopedJobs(changedScope(paths, () => true)), false);
+    return { all: lints, step: lintStep(lints, paths, build) };
+  };
+
+  it("--changed: runs only the lints that read the backlog and plan folders, and counts the others", () => {
+    const { all, step } = stepOf(backlog);
+    assert.deepEqual(labels(step.lints), READER_JOBS);
+    assert.equal(step.leftOut, all.length - READER_JOBS.length);
+    assert.ok(step.leftOut > 0);
+    assert.match(backlogOnlyNote(step.leftOut, false).join(), new RegExp(`^backlog-only change: ${step.leftOut} lint jobs .* left out$`));
+  });
+
+  it("--since: leaves out the build jobs it adds too, without planning them, and says so", () => {
+    const { step } = stepOf(backlog, () => assert.fail("planned the build jobs"));
+    assert.deepEqual([labels(step.lints), step.built], [READER_JOBS, undefined]);
+    assert.match(backlogOnlyNote(step.leftOut, true).join(), /left out, and claims for the solver and word test$/);
+  });
+
+  it("runs every job when one script is changed beside it, and when no path is changed", () => {
+    for (const paths of [[...backlog, "scripts/verify.ts"], []]) {
+      const changed = stepOf(paths);
+      assert.deepEqual(changed.step, { lints: changed.all });
+      const since = stepOf(paths, () => added);
+      assert.deepEqual(backlogOnlyNote(since.step.leftOut, true), []);
+      assert.deepEqual(since.step, { lints: [...since.all, ...added.jobs], built: added });
+    }
   });
 });
 
