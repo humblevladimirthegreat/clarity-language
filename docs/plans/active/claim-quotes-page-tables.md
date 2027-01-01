@@ -26,7 +26,7 @@ None yet.
 
 ## Clusters left
 
-1. C1: `scripts/grammar-rows.ts` (`readPage` in `runCheck`), `scripts/lib/grammar-rows-claims.ts` (`tagsOf`), `src/lint/claim-sentences.ts` (`quoteProblem`), `src/grammar/cites.ts` (`quotesSentences`), `src/forms/quote-tags.ts` (`taggedQuote`), and the tests `scripts/lib/grammar-rows-claims.test.ts`, `src/forms/quote-tags.test.ts`, `src/grammar/cites.test.ts`.
+1. C1 (D1, D2, D3, D4, D5, D6): `scripts/grammar-rows.ts` (`readPage` in `runCheck`), `scripts/lib/grammar-rows-claims.ts` (`tagsOf`), `src/lint/claim-sentences.ts` (`quoteProblem`), `src/grammar/cites.ts` (`quotesSentences`), `src/forms/quote-tags.ts` (`taggedQuote`), and the tests `scripts/lib/grammar-rows-claims.test.ts`, `src/forms/quote-tags.test.ts`, `src/grammar/cites.test.ts`.
 
 ## Open files
 
