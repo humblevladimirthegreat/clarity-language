@@ -567,6 +567,7 @@ const ROWS: Row[] = [
   // The sentence after a speech-act verb is its `/d/`, and the person told goes before the verb (stand-in-roles.md#speech-act-verbs).
   { invalid: ab("zazozon dodozel varn zalazun vehohel."), rejection: "joinlessRun", valid: ab("zazozon varn zalazun vehohel.") },
   { invalid: ab("zazozon varn balazun zalazun vehohel."), rejection: "standInVerbRecipient", valid: ab("zazozon balazun varn zalazun vehohel.") },
+  { invalid: ab("zazozon varn barl zalazun vehohel."), rejection: "standInVerbRecipient", valid: ab("zazozon varn zalazun vehohel.") },
   { invalid: ab("zazozon vezuyol balazun dodozel bahelan."), rejection: "joinlessRun", valid: ab("zazozon ol blalazun vezuyol ol blahelan.") },
   // Inside a dependent clause and a clause-join member too.
   { invalid: ab("zazozon vozuyel thahum blarl zalazun vowurol zahelan vehohel."), rejection: "joinlessRun", valid: ab("zazozon vozuyel thahum blarl zalazun vowurol.") },

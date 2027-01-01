@@ -434,13 +434,16 @@ function stanceOnly(units: readonly Unit[]): LexWord[] {
 
 /**
  * The sentence after a speech-act verb starts right after the verb, where a plain `/b/` would read as the verb's
- * own: the person told goes before the verb, as before any stand-in (stand-in-roles.md#speech-act-verbs; D-100).
+ * own: the person told goes before the verb, as before any stand-in (stand-in-roles.md#speech-act-verbs; D-100). A
+ * `/b/` stand-in right after the verb (`varn barl`) takes that sentence itself, so it is the clause's stand-in and the
+ * verb a plain one before it.
  */
 export function enforceVerbContent(clause: Clause): void {
   const dependent = clause.dependent;
-  if (dependent?.orodo.pos !== ROLE.verb) return;
-  const first = dependent.clause.units[0];
-  if (first?.kind === "np" && first.coord.level === ROLE.extraNoun) throw new ConstructionError("standInVerbRecipient", `${dependent.orodo.raw} ${firstWord(first)}`);
+  if (!dependent) return;
+  const before = unitWords(clause.units.at(-2)).at(-1);
+  const [verb, after] = dependent.orodo.pos === ROLE.verb ? [dependent.orodo, dependent.clause.units[0]] : [before?.pos === ROLE.verb && before.reading === "standInNamed" ? before : undefined, clause.units.at(-1)];
+  if (verb && after?.kind === "np" && after.coord.level === ROLE.extraNoun) throw new ConstructionError("standInVerbRecipient", `${verb.raw} ${firstWord(after)}`);
 }
 
 function sameRoleNps(prev: Unit | undefined, next: Unit | undefined): boolean {

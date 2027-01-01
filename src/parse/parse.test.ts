@@ -341,6 +341,12 @@ describe("parse — stand-in dependents", () => {
     for (const text of [ab("zazozon varn balazun zalazun vehohel."), ab("zazozon varn balazun varal.")]) {
       assert.throws(() => parseText(text), ab(/varn balazun: .*`zazozon balazun varn zalazun vehohel\.`.*stand-in-roles\.md#speech-act-verbs/, "varn balazun"), text);
     }
+    // A `/b/` stand-in there would take the sentence the verb takes: refused the same way, whichever stand-in it is.
+    for (const text of [ab("zazozon varn barl zalazun vehohel."), ab("zazozon vorn borm zalazun vehohel."), ab("zazozon varn barn zalazun vehohel.")]) {
+      assert.throws(() => parseText(text), ab(/v[ao]rn b[ao]r[lmn]: .*stand-in-roles\.md#speech-act-verbs/, "varn", "vorn"), text);
+    }
+    // `barth` takes no sentence after it, so it stands there as any `/b/` does where the verb takes none.
+    assert.doesNotThrow(() => parseText(ab("zazozon varn barth.")));
     // Later in the sentence a `/b/` is the sentence's own.
     assert.equal(parseText(ab("zazozon varn hual balazun varal.")).utterances[0]!.bodies[0]!.clause.dependent?.clause.units.length, 3);
   });
