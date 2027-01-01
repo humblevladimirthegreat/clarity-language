@@ -15381,3 +15381,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /test-doc-reads -- --write/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-328 Say when a sentence with no verdict takes a noise entry
+
+- **Tier:** unattended
+- **Applied:** 2027-01-01, `c0518af77`, `tips-from_rulings-stances-and-viewpoint.md` #4 (sketch 4)
+- **Cause:** in `rulings-stances-and-viewpoint` P1 the row check said to back a sentence by a row's cite or a `prose.noise` entry; the owner added the cite, and the check failed again, since a rule sentence a row cites on a claimed page needs a claim too; two more calls searched the log for that reason (calls 79 to 81) before call 82 wrote the noise entry, about 100k weighted tokens avoidable (high confidence on the cause)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `grammar-row-edit` warning: a sentence that only gives a reason or an example takes a `prose.noise` entry, and a `grep` that finds the log's reasons), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 100k weighted tokens per run whose row check stops on a sentence with no verdict
+- **Watch:** phase owners whose row check stops on a sentence with no verdict: whether the first fix is the right verdict, and whether they find the log's reasons in one call
+- **Harm:** a `prose.noise` entry on a sentence that states a rule, which then gets no claim
+- **Probe:** `phase-owner: bash /grammar-rows -- [^;&|]*--prose/`
+- **Status:** trial
+- **Runs:**
