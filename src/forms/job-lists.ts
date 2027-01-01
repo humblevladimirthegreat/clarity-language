@@ -28,7 +28,7 @@ import { STACKED_JOIN_R_POS_JOBS } from "../grammar/forms/stacked-join-r-pos.js"
 import { TIME_HOOKS_JOBS } from "../grammar/forms/time-hooks.js";
 import { WORD_PLURAL_CONSTRUCTIONS_JOBS } from "../grammar/forms/word-plural-constructions.js";
 import type { ListJobs } from "../grammar/jobs.generated.js";
-import type { JobList } from "../grammar/types.js";
+import type { JobList } from "../grammar/claim-types.js";
 import { type DataForms, FORM_TABLES, partsOfMember } from "./tables.js";
 
 /** Every job list. */

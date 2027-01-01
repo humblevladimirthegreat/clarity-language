@@ -8,7 +8,8 @@ import { posix } from "node:path";
 import { departuresIn } from "../../src/grammar/cites.js";
 import { decisionAnchor, expandRows, rowSite, witnessText } from "../../src/grammar/expand.js";
 import { deriveFamilyRow } from "../../src/grammar/traits.js";
-import type { ConstructionRow, FamilyRow, GrammarFile, WordRule } from "../../src/grammar/types.js";
+import type { ConstructionRow, GrammarFile, WordRule } from "../../src/grammar/types.js";
+import type { FamilyRow } from "../../src/grammar/solver-types.js";
 import { pageSections } from "../../src/lint/learning-order.js";
 import { cellLines, traitRowLines, traitTrial } from "./grammar-rows-impact-cells.ts";
 

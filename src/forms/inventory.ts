@@ -7,7 +7,7 @@
  * which reads this, so this module uses no Node API.
  */
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
-import type { FormMember, FormTable } from "../grammar/types.js";
+import type { FormMember, FormTable } from "../grammar/claim-types.js";
 import { asCodeText, asSetForms, asSpelling, codeNamed, namedBy, type Code, type CodeText, type SetCodes, type SetForms, type Spelling } from "./spelling.js";
 import { FORM_TABLES, formsByJob, partForm, roleLetterOf } from "./tables.js";
 

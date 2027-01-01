@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import type { ConstructionRow, EveryProgramRule, GrammarFile, TranslationRow } from "../src/grammar/types.ts";
+import type { ConstructionRow, GrammarFile } from "../src/grammar/types.ts";
+import type { EveryProgramRule, TranslationRow } from "../src/grammar/solver-types.ts";
 import { listLines, tableEntries, wholeLines } from "./solve-rows.ts";
 import { ab } from "../src/ageben-marks.js";
 

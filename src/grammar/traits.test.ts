@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 
 import { GRAMMAR_FILES } from "./index.js";
 import { carriesOf, claimsApart, deriveFamilyRow, effectiveTraits, groundCases, shortReplyOf, shortReplyOfLayer, type Traits } from "./traits.js";
-import type { FamilyRow, MemberRow } from "./types.js";
+import type { FamilyRow, MemberRow } from "./solver-types.js";
 import { ab } from "../ageben-marks.js";
 
 const ALL_FAMILIES = GRAMMAR_FILES.flatMap((file) => file.families ?? []);

@@ -10,7 +10,7 @@ import { onEnding } from "../../../src/forms/word-endings.js";
 import { expandFiles } from "../../../src/grammar/expand.js";
 import { familyOf } from "../../../src/grammar/render-reserved.js";
 import { ENDING } from "../../../src/grammar/jobs.generated.js";
-import type { DimensionTable } from "../../../src/grammar/types.js";
+import type { DimensionTable } from "../../../src/grammar/claim-types.js";
 import { dimensions as pluralityDimensions } from "../../../src/grammar/plurality-dimensions.js";
 import type { Design } from "./cost.js";
 import { EXPONENTS, familySets, PLACES, placeIn, splitForm, type Exponent, type Exponents } from "./form-space.js";

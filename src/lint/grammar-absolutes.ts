@@ -18,7 +18,8 @@
 // `formTriggers` reads the prose sentences that pair a backticked form with a word of order or requirement (the
 // form-trigger report, never a gate).
 import { citesIn, normalizeQuote, partQuote, sectionQuoteText, splitAnchor } from "../grammar/cites.js";
-import type { ConstructionRow, GrammarFile, ProseVerdict, Reject, WordRule } from "../grammar/types.js";
+import type { ConstructionRow, GrammarFile, Reject, WordRule } from "../grammar/types.js";
+import type { ProseVerdict } from "../grammar/claim-types.js";
 import { pageSections } from "./learning-order.js";
 import { lineIndex } from "../retie/tokens.js";
 import { stripFormTags } from "../forms/form-tag.js";

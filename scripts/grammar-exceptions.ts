@@ -19,7 +19,9 @@ import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { JOIN_ARITY } from "../src/grammar/joins/arity.js";
 import { endingSpellings, slotString } from "../src/grammar/render.js";
 import { deriveFamilyRow } from "../src/grammar/traits.js";
-import type { ArityCell, DerivedFamilyRow, GrammarFile, PairException, Partner, Slot } from "../src/grammar/types.js";
+import type { GrammarFile, Partner, Slot } from "../src/grammar/types.js";
+import type { DerivedFamilyRow, PairException } from "../src/grammar/solver-types.js";
+import type { ArityCell } from "../src/grammar/claim-types.js";
 import { pageRelPath } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 

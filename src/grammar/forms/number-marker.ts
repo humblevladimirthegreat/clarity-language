@@ -1,6 +1,6 @@
 // The spoken number markers, each made of `r` and a member of the vowel series, the spoken form of a written marker
 // (number-markers.md#writing-preferred-shorthand): a part the range ends and the number words name.
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const NUMBER_MARKER_FORMS = {
   name: "form.numberMarker",

@@ -2,7 +2,7 @@
  * The arity grid: each phrase join word's reading with one item before it, or none (joins.md#standalone-phrase).
  * The one source for the tables `npm run cheat-sheet-blocks` renders on joins.md, set-joins.md, rank-joins.md and join-limits.md.
  */
-import type { ArityCell } from "../types.js";
+import type { ArityCell } from "../claim-types.js";
 
 /** Every cell, set joins then rank joins, one item then none, in teaching order. */
 export const JOIN_ARITY = [

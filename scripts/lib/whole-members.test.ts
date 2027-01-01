@@ -8,7 +8,7 @@ import { describe, it } from "node:test";
 import { memberText } from "../../src/forms/set-jobs.ts";
 import { FORM_TABLES } from "../../src/forms/tables.ts";
 import { DATA_FORMS } from "../../src/grammar/data-forms.generated.ts";
-import type { FormTable } from "../../src/grammar/types.ts";
+import type { FormTable } from "../../src/grammar/claim-types.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { joinedOf, spelledBy, tableSources, wholeErrors, type TableSource } from "./whole-members.ts";
 

@@ -11,7 +11,8 @@ import type { Pos } from "../parse/types.js";
 import { ROLE } from "./jobs.generated.js";
 import { isJobList, listedSet, listGroups, type ListName } from "../forms/job-lists.js";
 import { type JobSet, memberJob, memberOfText, memberOfTextIn, memberText } from "../forms/set-jobs.js";
-import type { Accept, AnaphorEntry, AnchorCite, AnchorCites, Cites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Partner, PairSide, Reject, RetiredRoot, SetName, SolverField } from "./types.js";
+import type { Accept, AnaphorEntry, AnchorCite, AnchorCites, Cites, Compare, ConstructionRow, GrammarFile, JobId, Partner, Reject, RetiredRoot, SetName } from "./types.js";
+import type { FrameRef, PairSide, SolverField } from "./solver-types.js";
 
 
 /** A member's job id by set and member, from the inventory (`closed-words.csv`, `lexicon-overlays.csv`, column `job`). */

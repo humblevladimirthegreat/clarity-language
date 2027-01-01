@@ -9,7 +9,8 @@ import { defineCli } from "../src/define-cli.mjs";
 import { solvesOf } from "../src/grammar/expand.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { ruleString, solveString } from "../src/grammar/render.js";
-import type { GrammarFile, TranslationRow } from "../src/grammar/types.js";
+import type { GrammarFile } from "../src/grammar/types.js";
+import type { TranslationRow } from "../src/grammar/solver-types.js";
 
 /**
  * A row that gives a table row: its id, its file, its solve as one line (its template, or its function's name),

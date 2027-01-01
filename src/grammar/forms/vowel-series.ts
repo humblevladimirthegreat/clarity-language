@@ -1,7 +1,7 @@
 // The ten vowels and vowel pairs of the reusable vowel series (joins.md#join-type-vowel-series): a part the word grammar
 // names where a series sits outside a join word (a hook's vowels, a seam's, a tag's, an urge's). A single vowel names its
 // letter, and a trade of the series moves the vowel alone, never the letter (form-tables.md#code-table).
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const VOWEL_SERIES_FORMS = {
   name: "form.vowelSeries",

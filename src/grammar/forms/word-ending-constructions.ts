@@ -1,6 +1,6 @@
 // The word endings: the members of the `word.ending.*` ids (word-endings.md#concrete-l). A composed ending is made of the
 // endings it joins, a resume's sense after **-r** (resume-sense.md#resume-sense).
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const WORD_ENDING_CONSTRUCTIONS_FORMS = {
   name: "parser.WORD_ENDING_CONSTRUCTIONS",

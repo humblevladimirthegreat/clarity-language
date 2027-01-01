@@ -22,7 +22,8 @@ import {
   TRAIT_REACHES,
   type Traits,
 } from "../../src/grammar/traits.js";
-import type { AnchorCite, ConstructionRow, FamilyRow, GrammarFile } from "../../src/grammar/types.js";
+import type { AnchorCite, ConstructionRow, GrammarFile } from "../../src/grammar/types.js";
+import type { FamilyRow } from "../../src/grammar/solver-types.js";
 import { BOUNDARY_OVERRIDES, boundaryCell, BOXES, cellLabel, NESTED_KINDS, TRAVELERS } from "../../src/parse/boundaries.js";
 import { SLOT_OVERRIDES, SLOTS, slotCellLabel, slotCells, type SlotId } from "../../src/parse/discourse-slots.js";
 import { derivePairRows, type PairRow } from "../../src/parse/scope-profiles.js";

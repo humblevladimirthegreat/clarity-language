@@ -1,6 +1,6 @@
 // The written number markers, each the written form of a spoken marker of `form.numberMarker`
 // (number-markers.md#writing-preferred-shorthand): glyphs of the shorthand, longest first.
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const WRITTEN_MARKER_FORMS = {
   name: "form.writtenMarker",

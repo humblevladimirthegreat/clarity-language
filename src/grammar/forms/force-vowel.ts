@@ -1,5 +1,5 @@
 // The single-vowel `/y/` join words' vowels, the `force.*` ids less `soft` (firm-soft.md): a part of FORCE_CONSTRUCTIONS.
-import type { JobList } from "../types.js";
+import type { JobList } from "../claim-types.js";
 
 export const FORCE_VOWEL_JOBS = {
   name: "form.forceVowel",

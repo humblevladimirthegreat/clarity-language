@@ -6,7 +6,8 @@ import { assertNever } from "../assert.js";
 import { groupOf, isGroupPick, limitSlot, placeOf } from "./claim-words.js";
 import { filled, framesOf, isTried, picksOf, spelledFrame, type ClaimRun, type LeftOut, type TriedClaim } from "./claims.js";
 import { roleSpellings, slotString } from "./render.js";
-import type { Claim, Fill, GroupPick, Limit, Slot, WordPick } from "./types.js";
+import type { Slot } from "./types.js";
+import type { Claim, Fill, GroupPick, Limit, WordPick } from "./claim-types.js";
 
 /** Where a pick's words stand, for a group whose words may stand in several places. */
 function placeText(pick: GroupPick): string {

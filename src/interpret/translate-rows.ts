@@ -5,7 +5,8 @@ import { grammar as everyProgram } from "../grammar/every-program.js";
 import { grammar as holder } from "../grammar/knowing/holder.js";
 import { expandRows, firstSolve, sideString, solvesOf } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
-import type { ConstructionRow, FamilyRow, FnHead, FnRule, GrammarFile, HeadOver, PairException, RuleKind, SolverRule, Wrap as WrapRow } from "../grammar/types.js";
+import type { ConstructionRow, GrammarFile } from "../grammar/types.js";
+import type { FamilyRow, FnHead, FnRule, HeadOver, PairException, RuleKind, SolverRule, Wrap as WrapRow } from "../grammar/solver-types.js";
 import { MEMBER_JOBS } from "./read-rows.js";
 
 // ── Discourse hooks ─────────────────────────────────────────────────────────

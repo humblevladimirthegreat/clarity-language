@@ -16,7 +16,8 @@ import { lessonPages, pageRelPath } from "../../docs/grammar/.vitepress/lib/read
 import { OVERLAY_MEMBER } from "../parse/scope.js";
 import { ANCHOR_LINE, BLOCK_END, BLOCK_START, SUMMARY_LINE, blockSite, headingLines } from "./render.js";
 import { effectiveTraits, FRAME_REACH_LEVELS, type Traits } from "./traits.js";
-import type { FamilyRow, GrammarFile, MemberRow } from "./types.js";
+import type { GrammarFile } from "./types.js";
+import type { FamilyRow, MemberRow } from "./solver-types.js";
 
 export const BADGE_START = "<!-- trait-badge (generated: npm run grammar-rows -- --render --write; do not edit) -->";
 export const BADGE_END = "<!-- /trait-badge -->";

@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { ownProgram, translate } from "../interpret/translate.js";
 import { grammar } from "./every-program.js";
-import type { SolverRule } from "./types.js";
+import type { SolverRule } from "./solver-types.js";
 
 /** The lines every program shares: the program less its own lines (`ownProgram` strips the generic block). */
 function genericLines(switches: Record<string, boolean>): string[] {

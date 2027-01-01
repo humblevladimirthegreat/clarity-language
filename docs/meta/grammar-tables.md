@@ -148,7 +148,7 @@ Every stage page has its agent summaries written from the grammar files, and nob
 - **A row** (a construction row, a member of a `members` group, a word rule, a family row or a pair exception) owns a sentence in its `agentText`: `{ anchor, says }`, where `says` is the sentence as the page prints it, with each fragment's `{data-form=…}` tag. A second sentence of one owner in one section gives both a `name`. Where the row's fields cannot state a part of the sentence yet, `pending` says why.
 - **A row whose fields say it** names a template in place of `says`: `{ anchor, template }` ([templates](#rows)). The order list names it as it names the row's own text.
 - **A row that shares the sentence** names its owner instead: `{ anchor, saidBy }`.
-- **A sentence no row states** is owned by the file, in its `summaries.texts`: `{ anchor, says, kind, why }`. The kind is `pending` for a rule no field can state yet, and `noise` for a sentence that states no rule of form, with what it is `about` (`NOISE_KINDS`, `src/grammar/types.ts`).
+- **A sentence no row states** is owned by the file, in its `summaries.texts`: `{ anchor, says, kind, why }`. The kind is `pending` for a rule no field can state yet, and `noise` for a sentence that states no rule of form, with what it is `about` (`NOISE_KINDS`, `src/grammar/claim-types.ts`).
 - **A data home** gives a sentence in place of owned text (`src/grammar/summary-homes.ts`), and the order list names it by the home:
 
 | Sentence | Home | Name in the order list |
@@ -201,7 +201,7 @@ A scope is what a partner or a count reads (`SCOPES`, `src/grammar/types.ts`). E
 ## Claims
 <a id="claims"></a>
 
-A row's witness proves one example. A **claim** proves the sentence around it: `claims`, beside `prose` in a grammar file, says as typed data what a page's sentence says of the grammar, and the build tries it on every word the sentence speaks of. A claim is literals only (`Claim`, `src/grammar/types.ts`), and sits in the file whose rows cite its section. Each quotes its sentence, and a sentence may have several claims.
+A row's witness proves one example. A **claim** proves the sentence around it: `claims`, beside `prose` in a grammar file, says as typed data what a page's sentence says of the grammar, and the build tries it on every word the sentence speaks of. A claim is literals only (`Claim`, `src/grammar/claim-types.ts`), and sits in the file whose rows cite its section. Each quotes its sentence, and a sentence may have several claims.
 
 | Kind | Holds when |
 |------|------------|

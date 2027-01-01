@@ -25,7 +25,8 @@ import { checkSlot, slotMatches } from "../parse/slot-match.js";
 import { tryParseWord, unlessRejected } from "../parse/try-parse.js";
 import type { LexWord, Pos } from "../parse/types.js";
 import { ENDING, ROLE } from "./jobs.generated.js";
-import type { GrammarFile, GroupPick, GroupSlot, Limit, Place, Slot, SlotRoot, WordGroup, WordPick, WordSlot } from "./types.js";
+import type { GrammarFile, Slot, SlotRoot } from "./types.js";
+import type { GroupPick, GroupSlot, Limit, Place, WordGroup, WordPick, WordSlot } from "./claim-types.js";
 import { WORD_GROUPS } from "./word-groups.js";
 
 /** The fields of a slot that name roots by their letters: a root so named is one the parser may treat apart. */

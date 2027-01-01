@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { grammar as everyProgram } from "../grammar/every-program.js";
-import type { FnHead, FnRule, GrammarFile, SolverRule } from "../grammar/types.js";
+import type { GrammarFile } from "../grammar/types.js";
+import type { FnHead, FnRule, SolverRule } from "../grammar/solver-types.js";
 import { notionalHolder } from "./translate-helpers.js";
 import { fill, filledHeads, filledRules, fillRule, hookJobs, rowTexts, ruleText, viewClashes, viewTerm, wrapHolder } from "./translate-rows.js";
 import { ab } from "../ageben-marks.js";

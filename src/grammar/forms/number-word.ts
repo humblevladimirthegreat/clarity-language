@@ -1,6 +1,6 @@
 // The syllables of a spoken number that are no digit or marker (digitless-exponents.md, measures-and-percent.md,
 // digitless-exponents.md#group-separator): a part the word grammar names.
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const NUMBER_WORD_FORMS = {
   name: "form.numberWord",

@@ -7,7 +7,7 @@ import { groupPhrases, sentenceProblems } from "./claim-checks.js";
 import { claimReading } from "./claim-reading.js";
 import { filled, parserOutcome, runProblem, textsOf, tryClaim, trySolved, type Answered, type ClaimRun, type SolvedClaim, type TriedClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
-import type { Claim, WordSlot } from "./types.js";
+import type { Claim, WordSlot } from "./claim-types.js";
 import { endingPattern, endsOn, onEnding, SENSE_FORM_ENDINGS } from "../forms/word-endings.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { WORD_GROUPS } from "./word-groups.js";

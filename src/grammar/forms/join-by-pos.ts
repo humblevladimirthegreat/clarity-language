@@ -1,5 +1,5 @@
 // The role letters that have a join token (join-limits.md#allowed-joins-by-pos).
-import type { JobList } from "../types.js";
+import type { JobList } from "../claim-types.js";
 
 export const JOIN_BY_POS_JOBS = {
   name: "parser.JOIN_BY_POS",

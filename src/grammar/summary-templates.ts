@@ -15,7 +15,8 @@ import { HOSTED_KINDS, JOB_KINDS } from "./hosted-kinds.js";
 import { roleSpellings, slotForms, type Inventory } from "./render.js";
 import type { SayTemplate } from "./summary-text.js";
 import { effectiveTraits, FRAME_REACH_LEVELS, type TraitOrder, type TraitReach } from "./traits.js";
-import type { ConstructionRow, Count, Ending, FamilyRow, GrammarFile, HostedJob, Partner, Position, Scope, SetName, Slot, SlotRoot, TemplateKind, WordKind } from "./types.js";
+import type { ConstructionRow, Count, Ending, GrammarFile, HostedJob, Partner, Position, Scope, SetName, Slot, SlotRoot, TemplateKind, WordKind } from "./types.js";
+import type { FamilyRow } from "./solver-types.js";
 
 type Fields = Pick<ConstructionRow, "id" | "slots" | "slotsList" | "seats" | "endings" | "hosted" | "partner" | "at" | "notAt" | "atOnly" | "count" | "dependsOn" | "predicate" | "rejection" | "message" | "reads">;
 /** What a template reads: the row's fields, the file's English for parser set members, the family rows, and the inventory. */

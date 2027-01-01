@@ -6,7 +6,7 @@ import type { OverlayRow } from "../lexicon-search.js";
 import { asSpelling } from "./spelling.js";
 import { partIndex } from "./drill-sets.js";
 import { DEFAULT_INVENTORY, respellText } from "./respell.js";
-import type { FormTable } from "../grammar/types.js";
+import type { FormTable } from "../grammar/claim-types.js";
 import { formTableOfSource, formsMap, mapChanges, mapInventory, parseFormsMap, serializeFormsMap, spellingInventory, type SpellingInventory } from "./map.js";
 import { memberText } from "./set-jobs.js";
 import { written } from "./test-spelling.js";

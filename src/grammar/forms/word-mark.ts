@@ -1,7 +1,7 @@
 // The marks inside a word that are no role letter, ending or series (clause.md#extra-nouns, compounds.md,
 // label-seams.md#label-reach, numeric-derivation.md): a part the word grammar names. The approximate seam is the seam after
 // the open ending **-m**.
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const WORD_MARK_FORMS = {
   name: "form.wordMark",

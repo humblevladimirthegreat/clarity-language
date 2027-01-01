@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 
 import { solvesOf } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
-import type { GrammarFile, TranslationRow } from "../grammar/types.js";
+import type { GrammarFile } from "../grammar/types.js";
+import type { TranslationRow } from "../grammar/solver-types.js";
 import { SOLVE_FNS } from "./solve-fns.js";
 
 /** The translation table's rows, 1 to this. */

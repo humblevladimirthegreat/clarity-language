@@ -8,7 +8,8 @@ import { registryOf } from "./registry.js";
 import { adviceText, nearText } from "./summary-homes.js";
 import { ownedSentences, renderedSummaries, summaryTextProblems } from "./summary-text.js";
 import { templateProblem, templateSay } from "./summary-templates.js";
-import type { ConstructionRow, GrammarFile, SummaryTexts, UnbackedText } from "./types.js";
+import type { ConstructionRow, GrammarFile } from "./types.js";
+import type { SummaryTexts, UnbackedText } from "./claim-types.js";
 import { ab } from "../ageben-marks.js";
 
 const FILE = "src/grammar/a.ts";

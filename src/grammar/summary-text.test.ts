@@ -12,7 +12,8 @@ import { listMarkdown } from "../markdown-files.js";
 import { GRAMMAR_DIR } from "../repo-paths.js";
 import { ownedSentences, renderedSummaries, said, STAGE_PAGES, summaryTextProblems } from "./summary-text.js";
 import { templateProblem, templateSay } from "./summary-templates.js";
-import type { ConstructionRow, GrammarFile, SummaryTexts } from "./types.js";
+import type { ConstructionRow, GrammarFile } from "./types.js";
+import type { SummaryTexts } from "./claim-types.js";
 import { ab } from "../ageben-marks.js";
 
 const A = "src/grammar/a.ts";

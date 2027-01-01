@@ -6,7 +6,7 @@ import { claimOptions, filled, fillTries, framesOf, isTried, picksOf, spelledFra
 import { isGroupPick, wordsFor, type KindOptions, type PoolOptions } from "./claim-words.js";
 import { normalizeQuote } from "./cites.js";
 import { formsNamed, holdsForm, isNamed, type NamedForm } from "../forms/named-forms.js";
-import type { Claim, GroupId, GroupPick, WordGroup, WordPick } from "./types.js";
+import type { Claim, GroupId, GroupPick, WordGroup, WordPick } from "./claim-types.js";
 import { NO_GROUP, NO_GROUP_NOUNS, WORD_GROUPS } from "./word-groups.js";
 
 /** The words of the claims' frames, and once those are not enough, of what their fills make of them: the words tried, on the endings the gaps name, and in the word a gap stands inside (`x…`). */

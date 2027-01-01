@@ -1,6 +1,6 @@
 // The letters of the alphabet, each with the sound it names (phonology.md): a part the word grammar's letter
 // rules name, the root vowels and onsets among them.
-import type { FormTable } from "../types.js";
+import type { FormTable } from "../claim-types.js";
 
 export const LETTER_FORMS = {
   name: "form.letter",

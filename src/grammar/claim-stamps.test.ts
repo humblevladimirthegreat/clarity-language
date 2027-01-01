@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { comparedNow, confirmed, parseStamps, stampState, stampsText } from "./claim-stamps.js";
 import type { FiledClaim } from "./claims.js";
-import type { Claim, WordGroup } from "./types.js";
+import type { Claim, WordGroup } from "./claim-types.js";
 import { ab } from "../ageben-marks.js";
 
 const filed = (quote: string, works: Extract<Claim, { works: string }>["works"]): FiledClaim => ({ file: "src/grammar/topic.ts", claim: { cite: { anchor: "topic.md#topic", quote }, works, fill: [{ group: "noun", as: "subject" }] } });

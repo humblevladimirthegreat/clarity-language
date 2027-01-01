@@ -2,7 +2,8 @@
 // (`quoteProblem`), and the sentences that need one (`claimSentences`), which `npm run grammar-rows -- --claims` lists
 // with the claims of each: those that say one thing works like another, and the rule sentences. It parses nothing.
 import { normalizeQuote, quotesSentences, quoteUnits, splitAnchor } from "../grammar/cites.js";
-import type { Cite, Claim } from "../grammar/types.js";
+import type { Cite } from "../grammar/types.js";
+import type { Claim } from "../grammar/claim-types.js";
 import { onPage, quotesNormalized, wordsOf, type RowCite, type VerdictEntry } from "./grammar-absolutes.js";
 import { proseSentences } from "./prose-sentences.js";
 import { pageSections } from "./learning-order.js";
