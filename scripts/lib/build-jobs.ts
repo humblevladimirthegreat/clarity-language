@@ -254,13 +254,15 @@ const TABLE: readonly BuildJob[] = [
   // stops it, and it ends long before the site build and the claims do (73 against 167 s).
   { label: "word test", ...tsx("scripts/word-test.ts", "--jobs", "3"), after: "lint ageben", cache: cached("scripts/word-test.ts", { pages: "examples" }) },
   { label: "eslint", command: "eslint", args: ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components", "scripts", "src"], cache: { own: "eslint --cache" } },
-  // VitePress builds dist/grammar/, then the publish extras; .venv/bin/python packages the flashcard decks from the pack
-  // JSON Node has just written, so it reads only its script and the genanki pin besides.
+  // scripts/lib/site-data.ts makes the loaders' data in tmp/out/site-data/, which VitePress then reads: an output of the
+  // job, so no input. VitePress builds dist/grammar/, then the publish extras; .venv/bin/python packages the flashcard
+  // decks from the pack JSON Node has just written, so it reads only its script and the genanki pin besides. Of its
+  // processes only site-data.ts starts from the lookahead cache, so the job can't take `seeds` and names the file itself.
   {
     label: "docs:publish",
     command: "npm",
     args: ["run", "-s", "docs:publish"],
-    cache: cached("scripts/publish-docs-extras.mjs", { outputs: ["dist/grammar/"], spawns: { ".venv/bin/python": ["scripts/flashcards-package.py", "requirements-publish.txt"] } }),
+    cache: cached("scripts/publish-docs-extras.mjs", { outputs: ["dist/grammar/", `${tmpRel("out", "site-data")}/`], caches: [LOOKAHEAD_FILE], spawns: { ".venv/bin/python": ["scripts/flashcards-package.py", "requirements-publish.txt"] } }),
   },
   // .venv/bin/python packages the decks and runs the Anki import check: its scripts and the anki and genanki pins.
   {

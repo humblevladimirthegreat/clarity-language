@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { loadDefaultTables } from '../../../../src/parse/default-tables.ts'
 import { collectExampleSpans } from '../../../../src/search/corpus.ts'
 import type { ExampleSpan } from '../../../../src/search/passage.ts'
+import { madeData } from './made-data.ts'
 
 const GRAMMAR = fileURLToPath(new URL('../..', import.meta.url))
 
@@ -14,6 +15,6 @@ export { data }
 
 export default {
   load(): ExampleSpan[] {
-    return collectExampleSpans(GRAMMAR, loadDefaultTables())
+    return madeData('search-examples', () => collectExampleSpans(GRAMMAR, loadDefaultTables()))
   },
 }

@@ -4,6 +4,7 @@ import { buildPack, checkpointNotes, noteCards, unitDeckName } from '../../../..
 import type { Band } from '../../../../src/lint/learning-order.ts'
 import { invariant } from '../../../../src/assert.ts'
 import { devOnly } from './dev-watch.ts'
+import { madeData } from './made-data.ts'
 
 /** Ageben pack keys, as `scripts/flashcards.ts --pack` names them, in page order. */
 export const AGEBEN_PACK_IDS = ['beginner', 'intermediate', 'advanced', 'everything'] as const satisfies readonly LexiconPackId[]
@@ -171,6 +172,6 @@ export default {
     ]),
   ],
   load(): AgebenFlashcardsData {
-    return loadAgebenFlashcards()
+    return madeData('flashcards', loadAgebenFlashcards)
   },
 }
