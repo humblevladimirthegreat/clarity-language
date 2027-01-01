@@ -2,9 +2,7 @@
 {
   "epic": null,
   "after": [],
-  "related": [
-    "run-background-waits"
-  ],
+  "related": [],
   "effort": "xhigh",
   "size": 3,
   "defer_until": null,
