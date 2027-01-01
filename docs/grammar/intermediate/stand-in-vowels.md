@@ -16,7 +16,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #stand-in: 3 construction homes, 4 rejections, 1 overlay row, 2 interpreter classes, 178 grammar row cites (src/grammar/)
+- #stand-in: 4 construction homes, 4 rejections, 1 overlay row, 2 interpreter classes, 183 grammar row cites (src/grammar/)
 - #stand-in-back: 6 construction homes, 1 rejection, 2 interpreter classes, 12 pair-table rules, 8 discourse slot cells, 120 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stand-in-vowels.md
 -->
@@ -29,7 +29,7 @@ This page adds to what a stand-in word says. In the first section its vowel says
 <a id="clause-member"></a>
 <!-- Agent summary: a stand-in's vowel = the kind of content the next sentence is, same four vowels as the act words: `a`{data-form=parser.JOIN_SERIES.and} statement (`darl` *that …*), `o`{data-form=parser.JOIN_SERIES.rankMore} instruction (`dorl` *to …*), `e`{data-form=parser.JOIN_SERIES.orExactlyOne} question (`derl` *whether …*), `u`{data-form=parser.JOIN_SERIES.not} something to avoid (`durl` *that not / lest …*). Ending = how much the next sentence covers, read by the ending traits (knowing.md#ending-traits): pinned `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} the whole content, open `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} maybe only the gist, or not the only thing: `darm`, `dorm`, `derm`, `durm`; unsure whether it is the whole content → `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} (knowing.md#when-unsure). A stand-in does not itself state, ask or command → the outer sentence stays a statement; it is not a join and never takes `/x/`: a stand-in fills a role (subject, object, or `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} after a hinge) and `/x/` marks no role, so `xarl` (and any `/x/` stand-in) has no reading (clause *and* = `xal` / `xan`; `zazozon vowurol xal zalazun vehohel.`). No `-x`{data-form=form.pluralMark.plural} on a stand-in (`darlx`): what a sentence says is not a group. One control rule: an instruction stand-in's dropped subject is the one told → the inner `/z/` may be left out, and the missing subject is the outer `/b/`, never the listener, never the outer `/z/` (`zazozon vezuyol balazun dorl vehohel.`). A stand-in is an instruction to the one told only when all three hold: it is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*; it fills the outer `/d/`; the outer sentence has one plain `/b/` (the person told). In every other case (after `darl` / `derl`, after any hinge, with no plain `/b/`) an inner sentence with no `/z/` says nothing about who does it, like any sentence (no-subject.md#no-subject): `zazozon vowurol thahum blarl dalazun vayebel.` = *because Alazun is seen*, `zazozon valom dorl vehohel.` = wishes for sitting, whoever sits. To say who, write the inner `/z/` (`zazozon valom dorl zazozon vehohel.` *wishes to sit*), also when the doer is someone other than the person told (resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} if the name would repeat). After a hinge: `blarl` (`blarm` for gist) for *because* / *if* / *although* / *so that*; two exceptions, both `blurl`: `thovam blurl` = *so that … not*, `thohem blurl` = *unless* (the next sentence is the condition that must not hold). The sentence after a stand-in runs to the end of the written sentence → a clause join inside it stays in the dependent; to join a clause to the main sentence, end the sentence and start the next one with the join; an `e`{data-form=parser.JOIN_SERIES.orExactlyOne} join can't start a sentence, so a set join reaches the main sentence by going first (`zahelan veruvol xel zazozon vayebel derl zalazun vowurol.`). Near misses: *Don't sit!* as the whole move = `yul`, not `durl`; exact words = a span; *tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl` ≠ *so that Azozon sits* `thovam blarl`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stand-in | rows 29571a67fcb9 | prose 0c8e035188d9 | first stamp by agent 2026-12-28
+stamp: #stand-in | rows 29571a67fcb9 | prose 9a719607bad9 | confirmed by agent 2027-01-01, prose changed
 rows: 1 (src/grammar/dependents/stand-ins.ts)
 row reserved.standInBackPlural | word | open
   shape: [word] PoS:z|d|b hosted:l? standIn:a|e|o|u ending:rth plural:x
@@ -39,8 +39,8 @@ row reserved.standInBackPlural | word | open
   reject: zazozon vezuyol darthx.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stand-in | rows e5d9a0dd6900 | prose 0c8e035188d9 | confirmed by agent 2026-12-27, prose changed
-rows: 6 (src/grammar/dependents/stand-in-vowels.ts)
+stamp: #stand-in | rows 68d4a25ce428 | prose 9a719607bad9 | confirmed by agent 2027-01-01, prose changed
+rows: 7 (src/grammar/dependents/stand-in-vowels.ts)
 form a / e / o / u | set parser.STAND_IN_CONSTRUCTIONS
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 form thohem / gohem = if | job if | set overlay.clauseHinge
@@ -102,6 +102,11 @@ row overlay.unpicked.adjective | word | allowed
   prefer: slot afterHost
   accept: zazozon vezuyol darm gohevem zalazun vehohel.
   teach: zazozon vezuyol darm gohevem zalazun vehohel. ; zazozon vezuyol glohevem darm zalazun vehohel.
+row sentence.hUnitRule.standInMark | placement | allowed
+  template: [word] host:h|th standIn:(b -rm) marker:(g {overlay.unpicked})
+  accept: zazozon vowurol thohem blarm gohevem zalazun vehohel.
+  teach: zazozon vowurol thohem blarm gohevem zalazun vehohel.
+  reject: zazozon vowurol thahum blarl gohevem zalazun vehohel. (unpickedEnding)
 row unpickedStandIn | predicate | allowed | rejects unpickedStandIn
   slot: {overlay.unpicked} ; z|d|b {parser.STAND_IN_CONSTRUCTIONS}
   predicate: enforceUnpicked (kept as code)
@@ -120,7 +125,7 @@ Unlike a `/y/` act word, a stand-in does not itself state, ask, or command: it o
 >
 > "Azozon says Alazun sits; I'm not saying whether that is all of it."
 
-`zazozon vezuyol glohevem darm zalazun vehohel.` says the same. Beside any other word, or beside a stand-in on `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked}, `gohevem` has no reading.
+`zazozon vezuyol glohevem darm zalazun vehohel.` says the same. A hinge's stand-in takes the marker too, but only as `gohevem`, since its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word comes right after the hinge. `zazozon vowurol thohem blarm gohevem zalazun vehohel.` means *Azozon walks if Alazun sits; I'm not saying whether that is the whole condition.* Beside any other word, or beside a stand-in on `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked}, `gohevem` has no reading.
 
 <!-- table-source: parser.STAND_IN_CONSTRUCTIONS column=Stand-in complete -->
 <!-- cheat-sheet: linking-clauses -->

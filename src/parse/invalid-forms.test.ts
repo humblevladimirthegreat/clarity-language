@@ -117,6 +117,7 @@ const ROWS: Row[] = [
   { invalid: ab("zazozon wohevem zexal blohahal vowurol."), rejection: "unpickedEnding", valid: ab("zazozon wohevem zexam blohahal vowurol.") },
   { invalid: ab("zazozon vezuyol wohevem darm zalazun vehohel."), rejection: "unpickedStandIn", valid: ab("zazozon vezuyol darm gohevem zalazun vehohel.") },
   { invalid: ab("zazozon gohevem."), rejection: "unpickedStandIn", valid: ab("zazozon vezuyol glohevem darm zalazun vehohel.") },
+  { invalid: ab("zazozon vowurol hewem glohevem blarm zalazun vehohel."), rejection: "blNoHost", valid: ab("zazozon vowurol hewem blarm gohevem zalazun vehohel.") },
   { invalid: ab("zazozon vezuyol darl gohevem zalazun vehohel."), rejection: "unpickedEnding", valid: ab("zazozon vezuyol darl zalazun vehohel.") },
   { invalid: ab("zazozon wonumuthul gamahum."), rejection: "labelReachSlot", valid: ab("zazozon gonumuthal.") },
   { invalid: ab("zazozon guwathaol."), rejection: "sakeStackedVowel", valid: ab("zazozon guwathal.") },
@@ -567,6 +568,7 @@ const ROWS: Row[] = [
   // The sentence after a speech-act verb is its `/d/`, and the person told goes before the verb (stand-in-roles.md#speech-act-verbs).
   { invalid: ab("zazozon dodozel varn zalazun vehohel."), rejection: "joinlessRun", valid: ab("zazozon varn zalazun vehohel.") },
   { invalid: ab("zazozon varn balazun zalazun vehohel."), rejection: "standInVerbRecipient", valid: ab("zazozon balazun varn zalazun vehohel.") },
+  { invalid: ab("zazozon varn barl zalazun vehohel."), rejection: "standInVerbRecipient", valid: ab("zazozon varn zalazun vehohel.") },
   { invalid: ab("zazozon vezuyol balazun dodozel bahelan."), rejection: "joinlessRun", valid: ab("zazozon ol blalazun vezuyol ol blahelan.") },
   // Inside a dependent clause and a clause-join member too.
   { invalid: ab("zazozon vozuyel thahum blarl zalazun vowurol zahelan vehohel."), rejection: "joinlessRun", valid: ab("zazozon vozuyel thahum blarl zalazun vowurol.") },

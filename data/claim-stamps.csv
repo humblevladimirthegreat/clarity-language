@@ -114,11 +114,11 @@ dated-channel.md#counting-from-now,c8e1aa498b81,agent,2026-12-27,"RESIDUE, FORME
 dated-channel.md#now,ec3350f692af,agent,2026-12-27,"On LIVE it only repeats *now*, so `zazozon thugem blugorum g"
 dependents.md#beginner-fix-it,578196bd309d,agent,2026-12-27,"A hinge's stand-in is `blarl`, never plain `barl`, and with "
 dependents.md#beginner-pick-one,bd52a30db86a,agent,2026-12-27,"*Whether* leaves a yes-or-no open, so the stand-in takes **`"
+dependents.md#dependent-clauses,79a09eb7cbac,agent,2027-01-01,The words before `darl` can go in any order: `zazozon balazu
 dependents.md#dependent-clauses,7b3343d451d8,agent,2026-12-27,A stand-in ends its sentence because the sentence it stands 
-dependents.md#dependent-clauses,7de89b278524,agent,2026-12-28,The words before `darl` can go in any order: `zazozon balazu
 dependents.md#dependent-clauses,9c39089aa7cc,agent,2026-12-27,"Like any sentence, an inner sentence with no `/z/` word [say"
 dependents.md#dependent-clauses,c19d17f47e30,agent,2026-12-27,"**Compare with:** in *the dog that runs*, *that* says which "
-dependents.md#hinges,0711db576b9a,agent,2026-12-28,"It describes the events themselves, so it's the same root on"
+dependents.md#hinges,911769aa52eb,agent,2027-01-01,"It describes the events themselves, so it's the same root on"
 dependents.md#hinges,de6b11fae96d,agent,2026-12-28,A hinge takes its place in the order from the sentence it li
 dependents.md#time-hinges,a48c7ddadfb2,agent,2026-12-25,The time hinges take a noun the same way as *despite*: put t
 digit-strings.md#digit-strings,72f53422ef10,agent,2026-12-27,Each comma is said as `the`.
@@ -159,17 +159,20 @@ feelings.md#feeling-strength,1eefeeccdf64,agent,2026-12-25,A feeling word on `/t
 feelings.md#speaker-attitude,a948d704b786,agent,2026-12-27,"Any feeling root works the same way, including the roots of "
 fill-ask-jobs.md#beginner-fix-it,f7015b790ab1,agent,2026-12-27,*When is Azozon sleepy?* *Never.* <!-- lint: error -->`yel w
 fill-ask-jobs.md#short-replies,10005773eae9,agent,2026-12-27,"In the next example the statement has no `/b/` noun, so `bal"
+fill-ask-jobs.md#short-replies,140320e75dc5,agent,2027-01-01,It stays for the sake of whoever asked.
 fill-ask-jobs.md#short-replies,1bf750e5ae4e,agent,2026-12-27,"If the sentence before already has that denial, the reply's "
+fill-ask-jobs.md#short-replies,25d48a5eac8f,agent,2027-01-01,"If the sentence before is itself a denial, your *no* takes t"
 fill-ask-jobs.md#short-replies,32859f2b8642,agent,2026-12-30,"If that sentence has none, or two or more, it isn't clear wh"
 fill-ask-jobs.md#short-replies,34d49e08bae5,agent,2026-12-30,"Only [`thelom`](already-still-yet.md) *not yet*, whatever it"
+fill-ask-jobs.md#short-replies,3d19ec9c2511,agent,2027-01-01,One `/th/` word carries over too: a [*should*](ought-for-a-s
+fill-ask-jobs.md#short-replies,5564cf809ff3,agent,2027-01-01,"After `yel zazozon vowurol thobathel.` (*Should Azozon walk,"
 fill-ask-jobs.md#short-replies,6d2cc58e24ff,agent,2026-12-30,"Like any reply, it can come right after a polar word or a ca"
 fill-ask-jobs.md#short-replies,72545bf1b87f,agent,2026-12-29,"It answers a yes/no question with a plain `vul` *no*, or wit"
 fill-ask-jobs.md#short-replies,791c3c579ae3,agent,2026-12-30,"After your own *no*, a reply of `/th/` words alone is about "
 fill-ask-jobs.md#short-replies,804ee6512bbb,agent,2026-12-30,A reply with any other word after your *no* corrects the sen
 fill-ask-jobs.md#short-replies,a1713ece3274,agent,2026-12-27,A reply of `om` and a `bl-` word alone is never added.
-fill-ask-jobs.md#short-replies,a180e6b6af49,agent,2026-12-30,"With no blank and no claim, the reply describes the one `/ɡ/"
+fill-ask-jobs.md#short-replies,a85e2cf92e3b,agent,2027-01-01,"With no blank and no claim, the reply describes the one `/ɡ/"
 fill-ask-jobs.md#short-replies,b4f82944667d,agent,2026-12-25,"In the same way, it corrects the user that the sentence befo"
-fill-ask-jobs.md#short-replies,bbeebdceffda,agent,2026-12-27,"If the sentence before is itself a denial, your *no* takes t"
 fill-ask-jobs.md#short-replies,c2b55ee9e8dc,agent,2026-12-30,A `/w/` reply with no sentence before it is not well formed 
 fill-ask-jobs.md#short-replies,d0ace67dcf99,agent,2026-12-30,A noun before `vul` takes the place of the noun in the same 
 fill-ask-jobs.md#short-replies,d1ec5148b919,agent,2026-12-27,"For a verb that denial is `vul`, so the reply answers a yes/"
@@ -177,6 +180,7 @@ fill-ask-jobs.md#short-replies,dba9833d4570,agent,2026-12-27,"A sentence with no
 fill-ask-jobs.md#short-replies,dce8824f4713,agent,2026-12-25,"In the same way, `yel zodozel gelazem. wamezem.` means *Is t"
 fill-ask-jobs.md#short-replies,ea4271582193,agent,2026-12-27,In Ageben a sentence with no verb that is not one of the [cl
 fill-ask-jobs.md#short-replies,f19cc825786a,agent,2026-12-27,"`om` needs a noun on its left and the reply has none, so the"
+fill-ask-jobs.md#short-replies,f9ac57e5bd02,agent,2027-01-01,A *should* in the reply itself takes its place.
 fill-ask-jobs.md#short-replies,feb8515c804e,agent,2026-12-30,"Person pointers, words such as *I* and *you*, keep the peopl"
 fill-ask-jobs.md#what-kind,a2e4ab1abeb0,agent,2026-12-27,It keeps its `g`: a [citation](questions.md#fill-ask) with n
 fill-ask-jobs.md#when,4cabd3cef6bb,agent,2026-12-27,"To ask which day, night or other time it is, put that time r"
@@ -720,7 +724,7 @@ sentence-linkers.md#sentence-linkers,07dc7f2b349b,agent,2026-12-29,"After a stat
 sentence-linkers.md#sentence-linkers,3dc718d4cd0b,agent,2026-12-27,"Ageben has six **sentence linkers** for this job, all of the"
 sentence-linkers.md#sentence-linkers,9e57d5762441,agent,2026-12-25,"Any other `/x/` content word is a topic word, as the overvie"
 sentence-linkers.md#sentence-linkers,b625ca0fb6b1,agent,2026-12-27,"Inside one sentence, `xul` denies [every clause it joins](/j"
-sentence-linkers.md#sentence-linkers,fc8582f651fb,agent,2026-12-28,Linkers and topic words come only at the start of a sentence
+sentence-linkers.md#sentence-linkers,ddea2a395470,agent,2027-01-01,Linkers and topic words come only at the start of a sentence
 set-joins.md#and-or-and-denying-a-whole-list,9c4b55e527b9,agent,2026-12-29,"When the verbs come straight before it, `vul` denies each ve"
 set-joins.md#set-joins-with-one-item-or-none,7a86c68419e0,agent,2026-12-27,"Put a kind right after `zuel` on `/ɡ/`, as after `zual`, and"
 set-joins.md#set-joins-with-one-item-or-none,96e472c261a2,agent,2026-12-27,"The kind word takes no `-x`, because *any cat* offers the ca"
@@ -796,14 +800,15 @@ stance-bars.md#who-sets-the-bar,05aede5308e7,agent,2026-12-27,"An adjective afte
 stance-bars.md#who-sets-the-bar,1d32229058ab,agent,2026-12-27,"WANT takes no `/b/` for a person or a thing, not even a numb"
 stance-bars.md#who-sets-the-bar,a15c9c5c3a7a,agent,2026-12-27,A time offset in a `/b/` after WANT is no person: it says wh
 stand-in-roles.md#sentence-as-subject,40b8cdb1a82c,agent,2026-12-28,"Here `zarl` is the subject, and the `/ɡ/` word comes before "
+stand-in-roles.md#speech-act-verbs,ab97bc03ac11,agent,2027-01-01,That sentence starts right after the verb and opens with any
 stand-in-roles.md#speech-act-verbs,cac59842dd45,agent,2026-12-28,"Only a stand-in takes it, so `zodozern` and `gragern` are no"
 stand-in-roles.md#speech-act-verbs,d82df9a82292,agent,2026-12-30,"With `u`, the same sentence is a prohibition: `zazozon vurn "
-stand-in-roles.md#speech-act-verbs,e26edf2478c7,agent,2026-12-28,That sentence starts right after the verb and opens with any
-stand-in-vowels.md#stand-in,2000275e5280,agent,2026-12-27,"On an `-rm` stand-in it is an adjective, `gohevem` right aft"
 stand-in-vowels.md#stand-in,30b45b431896,agent,2026-12-25,"Beside any other word, or beside a stand-in on `-rl`, `gohev"
 stand-in-vowels.md#stand-in,317e769cf33e,agent,2026-12-27,"With `-rm`, sitting may be only the gist of it, or not the o"
 stand-in-vowels.md#stand-in,429fc7b4fb55,agent,2026-12-27,"`/x/` marks no role, so the sentence after it would have no "
+stand-in-vowels.md#stand-in,58f08c7d6523,agent,2027-01-01,"A hinge's stand-in takes the marker too, but only as `goheve"
 stand-in-vowels.md#stand-in,5e32beccdd62,agent,2026-12-27,"The ending says how much the next sentence covers, read by i"
+stand-in-vowels.md#stand-in,5f02ca3f1298,agent,2027-01-01,"On an `-rm` stand-in it is an adjective, `gohevem` right aft"
 stand-in-vowels.md#stand-in,68f63794544c,agent,2026-12-27,"In the same way, `zazozon valom dorl vehohel.` says that Azo"
 stand-in-vowels.md#stand-in,7701e55362c7,agent,2026-12-27,"A stand-in on `/z/`, `/d/` or `/b/` takes no `-x` either: it"
 stand-in-vowels.md#stand-in,84be73680f6f,agent,2026-12-28,"The stand-in is `dorl` / `dorm`, or `durl` / `durm` telling "

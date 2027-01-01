@@ -62,7 +62,7 @@ You need a second sentence only when the description is a clause. A later lesson
 ### Dependent clauses {#dependent-clauses}
 <!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d`{data-form=form.roleLetter.object} + `a`{data-form=parser.STAND_IN_CONSTRUCTIONS.that} + `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked}) = *that …* as direct object; `derl` (vowel `e`{data-form=parser.STAND_IN_CONSTRUCTIONS.whether}) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); a `/ɡ/` word right after it still describes it, as after any noun; the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; where English drops who does its verb (*wants to walk*), write the name again as its `/z/`; with no `/z/` word it says nothing about who does it, like any sentence (no-subject.md#no-subject). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = a description of the dog (#which-noun), never `darl` on a noun; *because …* = hinge + stand-in. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 542223f35ff5 | prose e8bf5d6b8b50 | confirmed by agent 2026-12-30, prose unchanged
+stamp: #dependent-clauses | rows 198e98dc38fc | prose e8bf5d6b8b50 | confirmed by agent 2027-01-01, prose unchanged
 rows: 8 (src/grammar/dependents/stand-ins.ts)
 form a / e | set parser.STAND_IN_CONSTRUCTIONS
 row token.standIn | word | allowed
@@ -118,7 +118,7 @@ row standInHost | predicate | allowed | rejects standInHost
   reject: zazozon vowurol thahum darl zalazun veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 39d8c51a4cc4 | prose e8bf5d6b8b50 | confirmed by agent 2026-12-30, prose unchanged
+stamp: #dependent-clauses | rows 39d8c51a4cc4 | prose e8bf5d6b8b50 | confirmed by agent 2027-01-01, prose unchanged
 rows: 2 (src/grammar/dependents/stand-in-vowels.ts)
 form o / u | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.to | word | allowed
@@ -136,7 +136,7 @@ row standIn.lest | word | allowed
   teach: zazozon vezuyol balazun durl vehohel. ; zuwen vowurol thovam blurl zuwen vehohel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows f15b784f726d | prose e8bf5d6b8b50 | confirmed by agent 2026-12-30, prose unchanged
+stamp: #dependent-clauses | rows f15b784f726d | prose e8bf5d6b8b50 | confirmed by agent 2027-01-01, prose unchanged
 rows: 1 (src/grammar/fill-ask.ts)
 form e | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.whether.blank | word | allowed
@@ -211,7 +211,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows a5a9fdc64eff | prose 3a3ddce3b05b | confirmed by agent 2027-01-01, prose unchanged
+stamp: #hinges | rows 2d8b6379ac1f | prose 3a3ddce3b05b | confirmed by agent 2027-01-01, prose unchanged
 rows: 16 (src/grammar/dependents/hinges.ts)
 form thahum / gahum = because | job because | set overlay.clauseHinge
 form thezem / gezem = although | job although | set overlay.clauseHinge
@@ -337,7 +337,7 @@ row overlay.after.adjective | word | allowed
   teach: zalazun dowurol galam blozulul vayebel.
 row retiredDespiteHinge | partner | closed | rejects retiredDespiteHinge
   slot: h root eze -m
-  partner: after * [forbidden, adjacent, except h root eze -m + standIn, except h root eze -m + family number]
+  partner: after * [forbidden, adjacent, except h root eze -m + standIn]
   decision: D-76
   advice: *Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*.
   accept: zazozon vowurol hezem blarl zalazun veruvol.

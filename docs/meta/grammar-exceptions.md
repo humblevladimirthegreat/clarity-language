@@ -92,13 +92,12 @@ Word rules: a feature's rule that does not hold for a named slot.
 
 None today.
 
-### Partners (8)
+### Partners (7)
 
 Partners: a word's partner rule that does not hold on an ending, or for a host and partner pair.
 
 | Where | Row | Exception |
 |-------|-----|-----------|
-| [dependents.md#hinges](../grammar/beginner/dependents.md#hinges) | `retiredDespiteHinge` | forbidden partner after *: not for h root eze -m + family number |
 | [dependents.md#hinges](../grammar/beginner/dependents.md#hinges) | `retiredDespiteHinge` | forbidden partner after *: not for h root eze -m + standIn |
 | [hooks.md#since](../grammar/beginner/hooks.md#since) | `hookStandIn` | forbidden partner after standIn: not for hook vowels open\|closeFront\|front\|close\|backFront -l + standIn root a |
 | [hooks.md#since](../grammar/beginner/hooks.md#since) | `hookStandIn` | forbidden partner after standIn: not for hook vowels open\|front\|backFront -m + standIn root a |

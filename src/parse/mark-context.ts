@@ -23,6 +23,7 @@ import {
   HostedBJoinedTagged,
   HostedTag,
   HostedOdo,
+  HostedOdoMark,
   LateOdo,
   HPlain,
   HTh,
@@ -90,7 +91,7 @@ import {
   isLexWordPayload,
   type TokenPayload,
 } from "./tokens.js";
-import { isScaleStem } from "./series.js";
+import { isScaleStem, joinHook } from "./series.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { degreeJob } from "../forms/word-reads.js";
 import { writtenMarkerJob } from "../forms/number-marker.js";
@@ -573,9 +574,20 @@ function verbStandInTypeAt(token: IToken, before: IToken[], after: IToken[]): To
     const end = after.findIndex((other) => tokenIs(other, ...ends));
     return end < 0 ? after : after.slice(0, end);
   };
-  if (skipNpPackage(upTo(CLAUSE_END), 0, ROLE.subject) !== undefined) return VStandIn;
+  if (skipNpPackage(upTo(CLAUSE_END), 0, ROLE.subject) !== undefined || describesSubjectAhead(after)) return VStandIn;
   // A stand-in ends the verb's clause, so a verb past one belongs to that stand-in's sentence.
   return upTo([...CLAUSE_END, Odo, HostedOdo, LateOdo]).some((other) => tokenIs(other, V)) ? VStandIn : undefined;
+}
+
+/**
+ * Whether the words start with a `/ɡ/` word that describes a whole sentence under `zarl` (`gamahum zarl zazozon vowurol`,
+ * stand-in-roles.md#subject-clause): adjectives, each with its hosted `/b/` and the words that grade it, among `/h/` and
+ * `/th/` words, and then a subject stand-in.
+ */
+function describesSubjectAhead(words: IToken[]): boolean {
+  let next = 0;
+  while (words[next] && tokenIs(words[next]!, W, GPlain, JoinG, H, HostedB, Amount)) next += 1;
+  return !!words[next] && tokenIs(words[next]!, OdoZ) && words.slice(0, next).some((word) => tokenIs(word, GPlain, JoinG));
 }
 
 /** The word a `gl-` adjective leans on, by token type ({@link GGlBefore}). */
@@ -700,6 +712,12 @@ function isItemHookAt(tokens: IToken[], at: number): boolean {
   return !!tokens[next] && tokenIs(tokens[next]!, NP_JOIN[level], Bar);
 }
 
+/** Whether an `/h/` or `/th/` word says nothing without a `/b/` of its own: a clause hinge, a likeness, a hooked join. */
+function needsLandmark(host: IToken): boolean {
+  const word = host.payload as LexWord | undefined;
+  return word?.overlay?.kind === "clause_hinge" || word?.overlay?.kind === "likeness" || !!(word && joinHook(word));
+}
+
 function hostedType(token: IToken, before: IToken[], after: IToken[], inventory: FormInventory): TokenType | undefined {
   if (tokenIs(token, Hook)) return hostsAhead(token, after, inventory) ? HookHosting : undefined;
   const host = before.at(-1);
@@ -725,11 +743,12 @@ function hostedType(token: IToken, before: IToken[], after: IToken[], inventory:
     if (!isScopeThoVerb(host) && joinClosesAhead(after)) return HostedBJoined;
     return (token.payload as LexWord | undefined)?.family.kind === "number" ? HostedBNumber : HostedBNoun;
   }
-  // A `/z/` or `/d/` stand-in there is still read as hosted, so `standInHost` names the slip (`thahum blarl`). So is
-  // a plain `/b/` one right after a clause hinge (`thezem barl`): a hinge's stand-in is `blarl` (dependents.md#hinges).
-  const afterHinge = (host.payload as LexWord | undefined)?.overlay?.kind === "clause_hinge";
-  const lockable = locked || afterHinge || (token.payload as LexWord | undefined)?.pos !== ROLE.extraNoun;
-  if (lockable && tokenIs(token, Odo) && tokenIs(host, H, Factor, HScale, HZone)) return HostedOdo;
+  // A plain stand-in right after a word that is no sentence part without its `/b/` is still read as hosted, so
+  // `standInHost` names the slip (`thahum darl`, `thezem barl`, `hewem darl`): that word's stand-in is `blarl`
+  // (dependents.md#hinges). After any other `/h/` or `/th/` word the stand-in is the clause's own (`hadurom darl`,
+  // dependents.md#dependent-clauses).
+  if (tokenIs(token, Odo) && tokenIs(host, H, Factor, HScale, HZone) && (locked || needsLandmark(host))) return HostedOdo;
+  if (host.tokenType === HostedOdo && tokenIs(token, G) && (token.payload as LexWord | undefined)?.overlay?.kind === "unpicked") return HostedOdoMark;
   if (locked && token.tokenType === OdoB && isLateOdoAt(before)) return LateOdo;
   if (isAmountAt(token, before, inventory)) return Amount;
   if (isFactorAt(token, before)) return Factor;

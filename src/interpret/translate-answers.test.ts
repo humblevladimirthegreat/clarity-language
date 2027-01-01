@@ -162,9 +162,9 @@ describe("translate: a *yes* or *no* with a word of its own, or to a question wi
     await check([should, ab("b: yaol zalazun vehohel.")], { [ab("zalazun vehohel.")]: "yes", [ab("zazozon vowurol.")]: "unknown", [ab("zalazun vehohel thobathel.")]: "unknown" }, ab("azozon"));
     await check([should, ab("b: yaol zazozor vowurol vul.")], { [ab("zazozon vowurol.")]: "no", [ab("zazozon vowurol thobathel.")]: "yes" }, ab("azozon"));
     await check([should, ab("b: yuol zazozor vowurol vul.")], { [ab("zazozon vowurol.")]: "no", [ab("zazozon vowurol thobathel.")]: "no" }, ab("azozon"));
-    // A short reply says the sentence again without the asker's `/th/` words (fill-ask-jobs.md#short-replies).
-    await check([should, ab("b: yaol hanurul.")], { [ab("zazozon hanurul vowurol.")]: "yes", [ab("zazozon vowurol thobathel.")]: "yes", [ab("zazozon hanurul vowurol thobathel.")]: "unknown" }, ab("azozon"));
-    await check([ab("a: yel zazozon dodozel vayebel thobathel."), ab("b: yaol dalazun.")], { [ab("zazozon dalazun vayebel.")]: "yes", [ab("zazozon dodozel vayebel.")]: "unknown", [ab("zazozon dodozel vayebel thobathel.")]: "yes", [ab("zazozon dalazun vayebel thobathel.")]: "unknown" }, ab("azozon"));
+    // A short reply says the sentence again with the *should* it asks about (fill-ask-jobs.md#short-replies).
+    await check([should, ab("b: yaol hanurul.")], { [ab("zazozon hanurul vowurol.")]: "unknown", [ab("zazozon vowurol thobathel.")]: "yes", [ab("zazozon hanurul vowurol thobathel.")]: "yes" }, ab("azozon"));
+    await check([ab("a: yel zazozon dodozel vayebel thobathel."), ab("b: yaol dalazun.")], { [ab("zazozon dalazun vayebel.")]: "unknown", [ab("zazozon dodozel vayebel.")]: "unknown", [ab("zazozon dodozel vayebel thobathel.")]: "yes", [ab("zazozon dalazun vayebel thobathel.")]: "yes" }, ab("azozon"));
     // A remark on the answer, or *maybe*, says nothing of the walk.
     for (const word of [ab("tholezem"), ab("thomam")]) await check([should, ab(`b: yaol ${word}.`)], { [ab("zazozon vowurol.")]: "unknown" }, ab("azozon"));
   });
@@ -188,6 +188,11 @@ describe("translate: a *yes* or *no* with a word of its own, or to a question wi
     await check([ab("a: yel zazozon theyom vowurol."), ab("b: yaol.")], { [ab("zazozon theyom vowurol.")]: "yes", [ab("zazozon vowurol.")]: "yes" });
     await check([ab("a: yel zazozon theyom vowurol."), ab("b: yuol.")], { [ab("zazozon vowurol.")]: "no" });
     await check([ab("a: yel zalazun vowurol theyomazozon."), ab("b: yaol.")], { [ab("zalazun vowurol theyomazozon.")]: "yes", [ab("zalazun vowurol.")]: "unknown" });
+  });
+
+  it("MAY does not carry into a reply that names the time: whoever names it knows of the walk (fill-ask-jobs.md#short-replies)", async () => {
+    await check([ab("a: yel zazozon thomam vowurol."), ab("b: hanurul.")], { [ab("zazozon vowurol hanurul.")]: "yes" });
+    await check([ab("a: yel zazozon thomam vowurol."), ab("b: hanurul thomam.")], { [ab("zazozon vowurol hanurul.")]: "unknown" });
   });
 
   it("an *I* in the sentence a *yes* says again stays the asker's", async () => {

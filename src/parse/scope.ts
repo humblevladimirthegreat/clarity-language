@@ -15,7 +15,7 @@ import { invariant } from "../assert.js";
 import { writtenMarkerJob } from "../forms/number-marker.js";
 import { fillsStandIn, isAsOfOverlay, isSoftWe, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
-import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, pairMember, type PairSide, TEXT_ORDER, type PairRow, wordMember } from "./scope-profiles.js";
+import { carriedFromQuestion, caseApplies, derivePairRows, HOLDER, MAY_BEFORE, pairMember, type PairSide, TEXT_ORDER, type PairRow, wordMember } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
 import { actWord, isCommandAct } from "./series.js";
 import { kinNumber } from "./kin-number.js";
@@ -291,6 +291,15 @@ function frame(key: string, word: LexWord, told?: FrameMember): ScopeFrame | und
   if (!row || row.reach !== "clause") return undefined;
   const member = told ?? wordMember(row.family, key, word);
   return { family: row.family, key, word, ...(member ? { member } : {}) };
+}
+
+/**
+ * Whether a `/th/` word is what a question with it asks about, so that a short reply to that question carries it: a
+ * *should* (fill-ask-jobs.md#short-replies). `key` is the word's classification key.
+ */
+export function askedAbout(key: string, word: LexWord): boolean {
+  const row = FRAME_KEYS[key];
+  return row?.reach === "clause" && carriedFromQuestion(row.family, key, word);
 }
 
 /** The member an overlay kind's frames are; a kind not here has none. The trait badges read it too (trait-badge.ts). */

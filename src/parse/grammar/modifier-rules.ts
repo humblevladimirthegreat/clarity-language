@@ -13,6 +13,7 @@ import {
   HostedJoinG,
   HostedTag,
   HostedOdo,
+  HostedOdoMark,
   LateOdo,
   HList,
   HLone,
@@ -203,6 +204,7 @@ export function defineModifierRules(p: GrammarParser): void {
     });
     p.CONSUME(HLone, { LABEL: "H" });
     p.CONSUME(HostedOdo, { LABEL: "Odo" });
+    p.OPTION(() => p.CONSUME(HostedOdoMark, { LABEL: "standInMark" }));
   });
 
   /**
@@ -473,7 +475,12 @@ export function hostedOrStandIn(p: GrammarParser, shape: "any" | "open" | "close
   p.OPTION(() => {
     p.OR([
       { ALT: () => landmarkHosted(p, 20, shape, { joins: true, grounds }) },
-      { ALT: () => p.CONSUME(HostedOdo, { LABEL: "Odo" }) },
+      {
+        ALT: () => {
+          p.CONSUME(HostedOdo, { LABEL: "Odo" });
+          p.option(90, () => p.CONSUME(HostedOdoMark, { LABEL: "standInMark" }));
+        },
+      },
     ]);
   });
 }

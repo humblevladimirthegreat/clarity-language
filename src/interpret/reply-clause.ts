@@ -7,10 +7,10 @@
  * - Which sentence (D2): the parser's window, `sentenceBeforeReply`; a reply before it already holds the clause it
  *   rebuilt, so a chain keeps building on the same clause.
  * - What carries (D3): every unit of the earlier clause but its `/th/` words (`carries`), except the one a lone `/w/`
- *   reply grades. The earlier turn's edge (its act word, its calls) is no unit of the clause; the reply's own edge
+ *   reply grades and a *should* that a question asks about (`askedShoulds`, read-reply.ts), which stays the asker's. The earlier turn's edge (its act word, its calls) is no unit of the clause; the reply's own edge
  *   frames the rebuilt clause.
- * - How the words combine (D5, N6): a verb, a noun in a filled role, a `/ɡ/` predicate, a restrictor and an ability
- *   word of the same key replace what the clause holds (`replacedBy`); everything else is added first in the clause,
+ * - How the words combine (D5, N6): a verb, a noun in a filled role, a `/ɡ/` predicate, a restrictor, an ability word of
+ *   the same key and a *should* replace what the clause holds (`replacedBy`); everything else is added first in the clause,
  *   so the scope table orders it as it orders a word said there.
  * - Which clause (D8): a blank's filler goes where the blank is, inside a dependent or a clause-join member too, and
  *   the whole sentence is rebuilt; with no blank, the reply applies to the last main clause, which is rebuilt alone.
@@ -38,7 +38,7 @@ import { clauseScopes, isWord, restrictorOccasions, wordsUnder } from "../parse/
 import type { Clause, AdjectivePackage, Hosted, HUnit, LexWord, ParseResult, Unit, VpCoord } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { wordKey, type Ctx } from "./read-context.js";
-import { citedRole, hostOf, loneDenial, personTerms, underNo, userReply } from "./read-reply.js";
+import { aboutOwnNo, askedShoulds, citedRole, hostOf, isShould, loneDenial, personTerms, underNo, userReply } from "./read-reply.js";
 import { groupsOf, recordReply, spoken, type SaidUnit } from "./reply-record.js";
 import type { Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
@@ -73,9 +73,9 @@ type ReadClause = (clause: Clause, utterance: number, body: number, id: ReadingI
 /** A word with the `/w/` words that grade it: an adjective, an `/h/` or `/th/` word, a hook. */
 type Graded = { word: LexWord; modifiers: LexWord[]; hosted?: Hosted | undefined };
 
-/** Whether a unit of the earlier clause carries into a reply (D3): not a `/th/` word. The turn's edge is no unit of the clause. */
-function carries(unit: Unit): boolean {
-  return !(unit.kind === ROLE.adverb && unit.unit.word.pos === ROLE.stance);
+/** Whether a unit of the earlier clause carries into a reply (D3): of its `/th/` words only an asked *should* (`shoulds`). The turn's edge is no unit of the clause. */
+function carries(unit: Unit, shoulds: ReadonlySet<LexWord>): boolean {
+  return !(unit.kind === ROLE.adverb && unit.unit.word.pos === ROLE.stance) || shoulds.has(unit.unit.word);
 }
 
 const isRestrictor = (word: LexWord): boolean => wordKey(word).startsWith("lexReading:restrictor");
@@ -169,21 +169,23 @@ function edit<T>(value: T, puts: ReadonlyMap<object, unknown>): T {
 
 /**
  * The units of `clause` that the reply's added units (`said`) replace (D5): a verb, a noun in a filled role, a `/ɡ/`
- * predicate, a restrictor with its occasion list, and an ability word of the same key. A `bl-` phrase after a hook is
- * no role, so it replaces nothing and is never replaced.
+ * predicate, a restrictor with its occasion list, an ability word of the same key, and for a *should* the ones that carry
+ * (`shoulds`). A `bl-` phrase after a hook is no role, so it replaces nothing and is never replaced.
  */
-function replacedBy(clause: Clause, said: readonly Unit[]): Unit[] {
+function replacedBy(clause: Clause, said: readonly Unit[], shoulds: ReadonlySet<LexWord>): Unit[] {
   const roles = new Set<string>();
   const ables = new Set<string>();
   let verb = false;
   let predicate = false;
   let restricts = false;
+  let advises = false;
   for (const unit of said) {
     if (unit.kind === "np" && !spoken(unit)[0]?.bl) roles.add(unit.coord.level);
     else if (unit.kind === "vp") verb = true;
     else if (unit.kind === "predicate" || unit.kind === "adjectiveCoord") predicate = true;
     else if (unit.kind === ROLE.adverb && isRestrictor(unit.unit.word)) restricts = true;
     else if (unit.kind === ROLE.adverb && unit.unit.word.reading === "ability") ables.add(wordKey(unit.unit.word));
+    else if (unit.kind === ROLE.adverb && isShould(unit.unit.word)) advises = true;
   }
   const occasions = restrictorOccasions(clause.units);
   const listed = new Set<LexWord>();
@@ -197,6 +199,7 @@ function replacedBy(clause: Clause, said: readonly Unit[]): Unit[] {
       for (const occasion of occasions.get(word) ?? []) listed.add(occasion);
       return true;
     }
+    if (advises && shoulds.has(word)) return true;
     return word.reading === "ability" && ables.has(wordKey(word));
   });
   return [...gone, ...clause.units.filter((unit) => unit.kind === ROLE.adverb && listed.has(unit.unit.word))];
@@ -318,6 +321,23 @@ function denyVerb(build: Build, src: Clause, vul: LexWord | undefined): Clause[]
 }
 
 /**
+ * The denial of a clause's one denied noun taken off it, `zazozon zul vowurol` as `zazozon vowurol`: "your *no* takes that
+ * denial away" (fill-ask-jobs.md#short-replies). It comes off in the tree, so the noun is read as one never denied is. False,
+ * with nothing put, where the *no* takes back no one denial of a noun (`underNo`, read-reply.ts): a second denial in the
+ * clause, a denied list of nouns, or a blank.
+ */
+function affirmNoun(build: Build, clause: Clause, blanks: Ctx["blanks"]): boolean {
+  const words = clause.units.flatMap((unit) => spoken(unit));
+  const found = clause.units.flatMap((unit) => (unit.kind === "np" && isDenial(unit.coord.parts.at(-1)?.join) ? [unit] : []));
+  const [noun] = found;
+  if (!noun || words.filter(isDenial).length !== 1 || words.some((word) => blanks.has(word))) return false;
+  const { join, ...part } = noun.coord.parts[0]!;
+  if (noun.coord.parts.length !== 1 || part.items.length !== 1 || part.shared.length || join?.ending !== ENDING.concrete) return false;
+  build.puts.set(noun, { ...noun, coord: { ...noun.coord, parts: [part] } });
+  return true;
+}
+
+/**
  * A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose), put on the one `om` + `bl-` of `src`; false with no single one
  * (`genitiveHost`), since the reader never picks one.
  */
@@ -398,14 +418,14 @@ function gradeHost(build: Build, blanks: Ctx["blanks"], src: Clause, main: Claus
  * The clause rebuilt from the last clause of `chain`: what does not carry (D3) and what the reply's `lead` units replace
  * (D5) taken out, `lead` put first, and the reply's own `dependent` with it. Undefined for a reply that keeps the splice.
  */
-function rebuiltClause(build: Build, chain: readonly Clause[], lead: readonly Unit[], dependent: Clause["dependent"], hostWord: LexWord | undefined): Clause | undefined {
+function rebuiltClause(build: Build, chain: readonly Clause[], lead: readonly Unit[], dependent: Clause["dependent"], hostWord: LexWord | undefined, shoulds: ReadonlySet<LexWord>): Clause | undefined {
   const main = chain.at(-1)!;
   for (const clause of chain) {
-    for (const unit of clause.units) if (!carries(unit) && !(unit.kind === ROLE.adverb && hostWord && unit.unit.word === hostWord) && !build.puts.has(unit)) build.puts.set(unit, []);
+    for (const unit of clause.units) if (!carries(unit, shoulds) && !(unit.kind === ROLE.adverb && hostWord && unit.unit.word === hostWord) && !build.puts.has(unit)) build.puts.set(unit, []);
   }
-  for (const unit of replacedBy(main, lead)) if (!build.puts.has(unit)) build.puts.set(unit, []);
+  for (const unit of replacedBy(main, lead, shoulds)) if (!build.puts.has(unit)) build.puts.set(unit, []);
   for (const { units: group } of groupsOf(lead)) {
-    const into = replacedBy(main, group).flatMap(spoken);
+    const into = replacedBy(main, group, shoulds).flatMap(spoken);
     build.units.push({ words: spoken(group), how: into.length ? "replaced" : "added", into });
   }
   // The frames over the whole join carry too: the `/h/` words of the clauses that hold the main clause.
@@ -448,6 +468,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
   const info = result.resolve;
   const context: VerblessContext = { shared: info?.shared ?? [], goodbyes: info?.goodbyes ?? [] };
   const byId = new Map<ReadingId, Reading>();
+  const shoulds = askedShoulds(result);
   /** The clause each reply rebuilt: what a later reply builds on. */
   const rebuilt = new Map<ReadingId, Clause>();
   /** The replies no tree holds the claim of: read as said, which the splice may rebuild, or turned over by their own *no*. */
@@ -456,7 +477,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
   /** Whether the body `clauseFor` last looked at is a reply, rebuilt or not. */
   let isReply = false;
 
-  const clauseFor = (ui: number, bi: number, reply: Reading): { root: Clause; build: Build; base: Reading } | undefined => {
+  const clauseFor = (ui: number, bi: number, reply: Reading): { root: Clause; build: Build; base: Reading; affirmed: boolean } | undefined => {
     const body = result.utterances[ui]!.bodies[bi]!;
     if (!body.punct) return undefined;
     const kind = verblessKind(result.utterances, context, ui, bi);
@@ -478,6 +499,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const hostWord = host?.kind === "word" ? host.word : undefined;
     let lead: readonly Unit[] = [];
     let chain: Clause[] = [src];
+    let affirmed = false;
     if (vul || denied) {
       const verbChain = denyVerb(build, src, denied ? denied.vul : vul?.join);
       if (!verbChain) return undefined;
@@ -496,11 +518,12 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       } else {
         chain = mainChain(src, hostWord);
         lead = units;
+        affirmed = aboutOwnNo(result, ui, bi, reply) && affirmNoun(build, chain.at(-1)!, ctx.blanks);
       }
       if (body.wReply && host && !gradeHost(build, ctx.blanks, src, chain.at(-1)!, host, body.wReply)) return undefined;
     }
-    const root = rebuiltClause(build, chain, lead, body.clause.dependent, hostWord);
-    return root && { root, build, base };
+    const root = rebuiltClause(build, chain, lead, body.clause.dependent, hostWord, shoulds);
+    return root && { root, build, base, affirmed };
   };
 
   return (ui, bi, reply, marks) => {
@@ -513,7 +536,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       if (isReply) noTree.add(reply.id);
       return undefined;
     }
-    const { root, build, base } = found;
+    const { root, build, base, affirmed } = found;
     const own = new Set<LexWord>([...wordsUnder(utterance.left), ...wordsUnder(body)]);
     const words = [...wordsUnder(root)];
     for (const word of words) invariant(!own.has(word) || build.keys.has(word), () => `${reply.id}: the reply's word ${word.raw} has no place in the rebuilt clause`);
@@ -574,8 +597,9 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     // A turn's edge words are its first sentence's: a later sentence of the turn carries their frames, and says its body.
     const said = bi === 0 ? own : wordsUnder(body);
     const units = build.units.sort((a, b) => (a.words[0]?.at ?? 0) - (b.words[0]?.at ?? 0));
-    const no = underNo(result, ui, bi, reading, reply);
-    if (no) noTree.add(reply.id);
+    const turned = affirmed ? undefined : underNo(result, ui, bi, reading, reply, shoulds);
+    if (turned) noTree.add(reply.id);
+    const no = affirmed ? {} : turned;
     recordReply(reading, base.id, said, { reading: reply, units }, no);
     rebuilt.set(reply.id, root);
     byId.set(reply.id, reading);

@@ -14,7 +14,7 @@ import { buildLog } from "./log.js";
 import { readParse } from "./read.js";
 import { replyPredicates, type ReplyPredicate } from "./read-reply.js";
 import { carriedOf } from "./reply-record.js";
-import type { Detail, Reading, Term } from "./types.js";
+import type { Detail, Frame, Reading, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { ab } from "../ageben-marks.js";
 
@@ -146,6 +146,11 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     ["after a yes/no question, the reply states", ab("yel zahelan vowurol. har."), ab("[har] v:vowurol z:zahelan", "har", "vowurol", "zahelan")],
     ["a stance word covers the clause; the act word does not carry", ab("yel zodozel gelazem. thomam."), ab("[thomam] [zodozel] v:- z:zodozel g:gelazem", "thomam", "zodozel", "gelazem")],
     ["an /h/ word is added", ab("zazozon vowurol. hadurom."), ab("v:vowurol z:zazozon h:hadurom", "vowurol", "zazozon", "hadurom")],
+    ["a *should* a question asks about carries", ab("yel zazozon vowurol thobathel. hanurul."), ab("[thobathel] v:vowurol z:zazozon h:hanurul", "thobathel", "vowurol", "zazozon", "hanurul")],
+    ["a *should* that is stated does not carry", ab("zazozon vowurol thobathel. hanurul."), ab("v:vowurol z:zazozon h:hanurul", "vowurol", "zazozon", "hanurul")],
+    ["the reply's own *should* takes the place of the asked one", ab("yel zazozon vowurol thobathel. hanurul thawethel."), ab("[thawethel] v:vowurol z:zazozon h:hanurul", "thawethel", "vowurol", "zazozon", "hanurul")],
+    ["a *should* in a list with MAY does not carry without it", ab("yel zazozon vowurol thobathel thomam thel. hanurul."), ab("v:vowurol z:zazozon h:hanurul", "vowurol", "zazozon", "hanurul")],
+    ["a *should* carries where the reply denies a predicate", ab("yel zazozon gelazem thobathel. vul."), ab("[thobathel] v:- z:zazozon g:list", "thobathel", "zazozon")],
     ["a polar word has no clause and is skipped", ab("yel zahelan vowurol. yuol. hur."), ab("[hur] v:vowurol z:zahelan", "hur", "vowurol", "zahelan")],
     ["a restrictor replaces the restrictor", ab("zahelan vowurol hal. har."), ab("[har] v:vowurol z:zahelan", "har", "vowurol", "zahelan")],
     ["a chain builds on the clause the reply before rebuilt", ab("zazozon vowurol. hadurom. hanurul."), ab("v:vowurol z:zazozon h:hanurul h:hadurom", "vowurol", "zazozon", "hanurul", "hadurom")],
@@ -255,6 +260,14 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
       reading.order.map((o) => [o.over.words[0]?.raw, o.under.words[0]?.raw, o.anchors[0]]),
       [[ab("thomam"), ab("zodozel"), "clause.md#which-covers-which"]],
     );
+  });
+
+  it("fill-ask-jobs.md#short-replies: a list of *should*s carries with the join that closes it", () => {
+    for (const text of [ab("yel zazozon vowurol thobathel thawethel thal. hanurul."), ab("yel zazozon gelazem thobathel thawethel thal. vul.")]) {
+      const { frames, stanceLists } = last(text);
+      const shoulds = frames.filter((f) => f.wordMember === "prescription");
+      assert.deepEqual([shoulds.map((f) => f.words[0]?.raw), stanceLists?.map((list) => list.members.map((member) => shoulds.indexOf(member as Frame)))], [[ab("thobathel"), ab("thawethel")], [[0, 1]]], text);
+    }
   });
 
   it("fill-ask-jobs.md#short-replies: a reply's own ability word takes the place of the carried one", () => {
@@ -452,14 +465,28 @@ describe("reader: a reply of /th/ words after its speaker's own *no* (fill-ask-j
       [ab("yel zazozon gelazem. yuol tholezem."), ab("tholezem"), ab("not(gelazem)", "gelazem"), ab("tholezem > joinSeries:not", "tholezem")],
       [ab("yel zazozon el blohahal. yuol tholezem."), ab("tholezem"), ab("not(blohahal)", "blohahal"), ab("tholezem > joinSeries:not", "tholezem")],
       [ab("yel zazozon vowurol hal. yuol tholezem."), ab("tholezem hal"), ab("not(vowurol)", "vowurol"), ab("tholezem > hal, tholezem > joinSeries:not, joinSeries:not > hal", "tholezem", "hal, tholezem", "hal")],
+      // The *no* denies the *should* that the question asks about: he needn't.
+      [ab("yel zazozon vowurol thobathel. yuol tholezem."), ab("tholezem thobathel"), ab("not(vowurol)", "vowurol"), ab("tholezem > thobathel, tholezem > joinSeries:not, joinSeries:not > thobathel", "tholezem", "thobathel, tholezem", "thobathel")],
     ];
     for (const [text, frames, claim, order] of cases) assert.deepEqual(last(text), { frames, claim, order, no: "denied" }, text);
   });
 
   it("takes a denial back, and a later reply builds on what it left", () => {
     assert.deepEqual(last(ab("yel zazozon vowurol vul. yuol tholezem.")), { frames: ab("tholezem"), claim: ab("vowurol"), order: "", no: "asserted" });
+    // A noun's denial goes too, and no second one lands on the verb; the noun is then read as one never denied is.
+    for (const text of [ab("yel zazozon zul vowurol. yuol tholezem."), ab("zazozon zul vowurol. yuol tholezem."), ab("yel zazozon zul vowurol. yuol. tholezem.")]) {
+      assert.deepEqual(last(text), { frames: ab("tholezem"), claim: ab("vowurol"), order: "", no: "asserted" }, text);
+    }
+    assert.deepEqual(last(ab("yel zazozon dodozel dul vayebel. yuol tholezem.")), { ...last(ab("yel zazozon dodozel vayebel. tholezem.")), no: "asserted" });
+    assert.equal(last(ab("yel zazozon zul vowurol. yuol tholezem. vul.")).claim, ab("not(vowurol)", "vowurol"));
     assert.equal(last(ab("yel zazozon vowurol. yuol tholezem. hadurom.")).claim, ab("not(vowurol)", "vowurol"));
     assert.equal(last(ab("yel zazozon vowurol. yuol tholezem. vul.")).claim, ab("not(vowurol)", "vowurol"));
+  });
+
+  it("leaves a sentence that denies two nouns, a list of nouns, or a noun and a blank as it was: its *no* takes back no one denial", () => {
+    for (const text of [ab("yel zazozon zul dodozel dul vayebel. yuol tholezem."), ab("yel zazozon zalazun zul vowurol. yuol tholezem."), ab("yel zar dodozel dul vayebel. yuol tholezem.")]) {
+      assert.deepEqual([last(text).claim.startsWith("not("), last(text).no], [false, ""], text);
+    }
   });
 
   it("leaves *not yet*, any reply with another word, one after a *yes*, and one after a blank as they are said", () => {

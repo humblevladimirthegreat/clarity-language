@@ -359,7 +359,7 @@ export type Hosted = {
   boundJoin?: BoundJoin;
   /** Number word right after the hosted `/b/` (measure amount, e.g. a signed time offset). */
   amount?: LexWord;
-  /** Plain adjectives after the hosted pair describe the landmark, not the host's noun; after a list's join, each of its items. */
+  /** Plain adjectives after the hosted pair describe the landmark, not the host's noun; after a list's join, each of its items; after a stand-in, its unpicked marker (`hewem blarm gohevem`). */
   adjs?: AdjectivePackage[];
   /**
    * Present when a `/ɡ/` join closes the adjectives on the lone landmark of an `/h/` or `/th/` word (`hewem blodozel gelazem gamahum gal`):

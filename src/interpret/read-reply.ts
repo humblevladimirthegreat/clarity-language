@@ -18,9 +18,9 @@
  *   so a chain keeps building on the same clause.
  * - What carries (D3): the verb, the nouns, the `/h/` words, the claim's details and the frames of words inside the
  *   clause. The earlier sentence's turn-edge frames (its act word), and its `/th/` words, do not, except the one a lone
- *   `/w/` reply grades.
- * - How the words combine (D5, N6): a verb, a noun in a filled role, a `/ɡ/` predicate and a restrictor replace what the
- *   clause holds; everything else is added and covers the rebuilt clause, as if said first in it.
+ *   `/w/` reply grades and a *should* that a question asks about (`askedShoulds`).
+ * - How the words combine (D5, N6): a verb, a noun in a filled role, a `/ɡ/` predicate, a restrictor and a *should* replace
+ *   what the clause holds; everything else is added and covers the rebuilt clause, as if said first in it.
  * - Which clause (D8): a blank's filler goes where the blank is, inside a dependent or a clause-join member too; with no
  *   blank, the reply applies to the last main clause.
  *
@@ -43,14 +43,15 @@
  */
 import { assertNever, invariant } from "../assert.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { clauseUnitLists } from "../parse/ast-walk.js";
 import { actWord, isCommandAct } from "../parse/series.js";
 import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext } from "../parse/verbless.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { wReplyHost, type WReplyHost } from "../parse/enforce-structure.js";
-import type { LeftEdge, LexWord, ParseResult, Unit } from "../parse/types.js";
-import { wordsUnder } from "../parse/scope.js";
+import type { HUnit, LeftEdge, LexWord, ParseResult, Unit } from "../parse/types.js";
+import { askedAbout, isAskingAct, wordsUnder } from "../parse/scope.js";
 import { frameOf, thing, wordKey, wordValues } from "./read-context.js";
-import type { Claim, Detail, Frame, FrameOrder, Reading, ReadingId, Term } from "./types.js";
+import type { Claim, Detail, Frame, FrameOrder, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
 import { isClaimRole, type ClaimRole } from "./claim-roles.js";
@@ -81,11 +82,41 @@ function edgeWords(left: LeftEdge): Set<LexWord> {
   return out;
 }
 
-/** Whether an earlier sentence's frame carries into a reply (D3): not its turn edge (act word, calls), not a `/th/` word. */
-function carries(frame: Frame, edge: Set<LexWord>): boolean {
+/** Whether a `/th/` word is a *should* (ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake). */
+export const isShould = (word: LexWord): boolean => word.pos === ROLE.stance && askedAbout(wordKey(word), word);
+
+/**
+ * The *should*s a question asks about, the `/th/` words of a sentence that a short reply carries
+ * (fill-ask-jobs.md#short-replies), each with the join word that closes a list of them. Under a statement or a command a
+ * *should* is its speaker's own, as every other `/th/` word is; one in a list with such a word does not carry without it.
+ */
+export function askedShoulds(result: ParseResult): Set<LexWord> {
+  const out = new Set<LexWord>();
+  for (const { left, bodies } of result.utterances) {
+    if (!isAskingAct(actWord(left))) continue;
+    for (const units of bodies.flatMap((body) => clauseUnitLists(body.clause))) {
+      const at = new Map<number | undefined, HUnit>(units.flatMap((unit) => (unit.kind === ROLE.adverb ? [[unit.unit.word.at, unit.unit]] : [])));
+      const closed = ({ closes = [] }: HUnit): HUnit[] => closes.map((n) => at.get(n)!);
+      const drop = (unit: HUnit): void => {
+        out.delete(unit.word);
+        closed(unit).forEach(drop);
+      };
+      // A join comes after what it closes, so each word it closes is settled by then.
+      for (const unit of at.values()) {
+        const list = closed(unit);
+        if (isShould(unit.word) || (list.length && list.every(({ word }) => out.has(word)))) out.add(unit.word);
+        else list.forEach(drop);
+      }
+    }
+  }
+  return out;
+}
+
+/** Whether an earlier sentence's frame carries into a reply (D3): not its turn edge (act word, calls), and of its `/th/` words only an asked *should* (`shoulds`). */
+function carries(frame: Frame, edge: ReadonlySet<LexWord>, shoulds: ReadonlySet<LexWord>): boolean {
   const word = frame.words[0];
   if (frame.key.startsWith("edge:")) return false;
-  return !word || (!edge.has(word) && word.pos !== ROLE.stance);
+  return !word || (!edge.has(word) && (word.pos !== ROLE.stance || shoulds.has(word)));
 }
 
 /**
@@ -208,7 +239,7 @@ function partsOf(reply: Reading, keep: (role: Pos | undefined) => boolean): Part
 
 /**
  * The clause `base` holds with the reply's words put in (D5, N6): a verb, a noun in a filled role, a `/ɡ/` predicate,
- * a restrictor and an ability word of the same key replace; the rest is added before what the clause holds and covers it. A blank's frame or detail goes,
+ * a restrictor, an ability word of the same key and a *should* replace; the rest is added before what the clause holds and covers it. A blank's frame or detail goes,
  * since its filler takes its place; a binder frame goes with the noun it binds.
  */
 function merge(base: Parts, reply: Parts, blanks: readonly LexWord[]): Parts {
@@ -233,11 +264,13 @@ function merge(base: Parts, reply: Parts, blanks: readonly LexWord[]): Parts {
   const restricts = reply.frames.some(isRestrictor);
   // As a reply's restrictor replaces a carried one, a reply's own ability word takes the carried one's place (fill-ask-jobs.md#short-replies).
   const ables = new Set(reply.frames.filter((frame) => frame.family === "ability").map((frame) => frame.key));
+  const should = (frame: Frame): boolean => frame.words[0] !== undefined && isShould(frame.words[0]);
+  const advises = reply.frames.some(should);
   const gone = new Set<Frame>();
   const goneDetails = new Set<Detail>();
   for (const frame of base.frames) {
     const replacedAbility = frame.family === "ability" && ables.has(frame.key);
-    if (blank(frame.words) || (restricts && isRestrictor(frame)) || replacedAbility || (frame.hosted && replaced.has(frame.hosted))) {
+    if (blank(frame.words) || (restricts && isRestrictor(frame)) || replacedAbility || (advises && should(frame)) || (frame.hosted && replaced.has(frame.hosted))) {
       gone.add(frame);
       frame.occasions?.forEach((d) => goneDetails.add(d));
     }
@@ -293,10 +326,11 @@ function recordPeople(reply: Reading, base: Reading): void {
  * Rebuild one reply's reading on the reading of the sentence before (`base`), filling `blanks` where they sit. `keep`
  * is the frame of the `/th/` word a lone `/w/` reply grades: it carries, from `base` or, after a chain of replies,
  * from the sentence that said it, but where the blank sits in a nested reading, which keeps it. `host` is the word a lone `/w/` reply grades, which picks the clause-join member.
+ * `carried` says which frames of `base` carry ({@link carries}).
  */
-function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: readonly LexWord[], keep?: Frame, host?: LexWord): void {
+function rebuild(reply: Reading, base: Reading, carried: (frame: Frame) => boolean, blanks: readonly LexWord[], keep?: Frame, host?: LexWord): void {
   recordPeople(reply, base);
-  const carry = (frame: Frame): boolean => frame === keep || carries(frame, edge);
+  const carry = (frame: Frame): boolean => frame === keep || carried(frame);
   let parts: Parts;
   const holder = blanks.length ? holderOf(base, blanks[0]!) : undefined;
   if (holder && holder !== base) {
@@ -322,7 +356,14 @@ function rebuild(reply: Reading, base: Reading, edge: Set<LexWord>, blanks: read
   reply.order = parts.order;
   reply.unordered = parts.unordered;
   reply.claim = parts.claim;
+  // A list of *should*s carries whole: its join closes them in the reply as it did in the question.
+  const lists = [base, ...(holder ? [] : lastMain(base, host).slice(1))].flatMap((reading) => reading.stanceLists ?? []);
+  const kept = lists.filter((list) => stanceFrames(list).every((frame) => reply.frames.includes(frame)));
+  if (kept.length) reply.stanceLists = [...(reply.stanceLists ?? []), ...kept];
 }
+
+/** The stance frames a stance list closes, through the lists in it. */
+const stanceFrames = (list: StanceList): Frame[] => list.members.flatMap((member) => ("members" in member ? stanceFrames(member) : [member]));
 
 /** A list term. */
 type ListTerm = Extract<Term, { kind: "list" }>;
@@ -513,17 +554,22 @@ function afterOwnNo(result: ParseResult, ui: number, bi: number): boolean {
   return (!speakers || speakers[at] === speakers[at - 1]) && verdict(before) === true;
 }
 
+/** Whether a reply, as `said`, is `/th/` words alone right after its speaker's own *no*, and so about the *no*. */
+export const aboutOwnNo = (result: ParseResult, ui: number, bi: number, said: Reading): boolean => stanceOnly(said) && afterOwnNo(result, ui, bi);
+
 /**
  * A reply of `/th/` words after its speaker's own *no* is about the *no* (fill-ask-jobs.md#short-replies: `yuol tholezem.`,
  * *no, luckily*), so its reading says the sentence before denied, or, when that sentence is a denial, without it. The
- * denial covers what the clause carries (*every*, *never*), and the reply's words cover the denial. It goes on the verb,
+ * denial covers what the clause carries (*every*, *never*, an asked *should*), and the reply's words cover the denial. It goes on the verb,
  * or the one predicate of a claim with no verb, as `vul` or `gul` there, and has no join word: the *no* says it, as `xun`
  * says the one it opens with (`denyThenNot`, read-clauses.ts). *Not yet* says its own *not* of the sentence as it was, so
  * it and any reply with another word in it stay as they were read; so does one after a question with a blank, a clause
- * join or a denied list, whose *no* denies no one verb.
+ * join or a denied list, whose *no* denies no one verb. A noun's denial comes off in the tree before the reply is read
+ * (`affirmNoun`, reply-clause.ts); where it could not, the reply stays as it was read, since a second denial on the verb
+ * would not take the first away.
  */
-export function underNo(result: ParseResult, ui: number, bi: number, reading: Reading, said: Reading): OwnNo | undefined {
-  if (!stanceOnly(said) || !afterOwnNo(result, ui, bi) || reading.claim.clauses || holdsBlank(reading.claim)) return undefined;
+export function underNo(result: ParseResult, ui: number, bi: number, reading: Reading, said: Reading, shoulds: ReadonlySet<LexWord>): OwnNo | undefined {
+  if (!aboutOwnNo(result, ui, bi, said) || reading.claim.clauses || holdsBlank(reading.claim)) return undefined;
   const { claim } = reading;
   const found = claim.verb ? [] : replyPredicates(claim);
   if (!claim.verb && found.length !== 1) return undefined;
@@ -539,6 +585,7 @@ export function underNo(result: ParseResult, ui: number, bi: number, reading: Re
     reading.order = reading.order.filter((o) => !gone.has(o.over) && !gone.has(o.under));
     return {};
   }
+  if (Object.values(claim.roles).some(isDenial)) return undefined;
   const values = { series: SERIES.not, ending: ENDING.concrete };
   const frame: Frame = { ...frameOf("joinSeries:not", undefined, undefined), values: { ...values } };
   const no: ListTerm = { kind: "list", members: [], shared: [], values, parts: [{ members: [], values: { ...values } }], frames: [frame] };
@@ -547,7 +594,8 @@ export function underNo(result: ParseResult, ui: number, bi: number, reading: Re
   const own = new Set(said.frames);
   for (const f of reading.frames) {
     if (f.key.startsWith("edge:")) continue;
-    const covers = own.has(f) || f.words[0]?.pos === ROLE.stance;
+    const word = f.words[0];
+    const covers = own.has(f) || (word?.pos === ROLE.stance && !shoulds.has(word));
     reading.order.push({ ...(covers ? { over: f, under: frame } : { over: frame, under: f }), kind: "rule", anchors: [ANCHOR] });
   }
   const { verb, predicate, details } = reading.claim;
@@ -758,6 +806,7 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
   const context: VerblessContext = { shared: info?.shared ?? [], goodbyes: info?.goodbyes ?? [] };
   const gaps = (info?.asks ?? []).flatMap((ask) => ask.gaps);
   const byId = new Map(readings.map((reading) => [reading.id, reading]));
+  const shoulds = askedShoulds(result);
   result.utterances.forEach((utterance, ui) => {
     utterance.bodies.forEach((body, bi) => {
       if (!body.punct || skip.has(`${text}:${ui}.${bi}`)) return;
@@ -774,6 +823,8 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       const sake = kind === "kept" && !!base && !!reply && sakeReply(result, ui, bi, reply, before.utteranceIndex);
       if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited || sake)) return;
       if (!base || !reply) return;
+      const edge = edgeWords(result.utterances[before.utteranceIndex]!.left);
+      const carried = (frame: Frame): boolean => carries(frame, edge, shoulds);
       // The reply as said, before the splice puts the sentence before in it, and its words (a turn's edge words are its first sentence's).
       const said: Reading = { ...reply, claim: { ...reply.claim } };
       const words = new Set([...(bi === 0 ? wordsUnder(utterance.left) : []), ...wordsUnder(body)]);
@@ -786,7 +837,7 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
         // A sentence with no verb that claims nothing (a lone noun) has nothing to deny: the reply stays as it was read.
         if (!main.verb && !found.length) return;
         delete reply.claim.verb;
-        rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), []);
+        rebuild(reply, base, carried, []);
         if (reply.claim.verb) reply.claim = { ...reply.claim, verb: deny(vul, reply.claim.verb) };
         else denyPredicate(reply, vul, found[0]!);
         recordReply(reply, base.id, words, { reading: said, units: denialUnit(vul, main.verb ?? deniedTerm(found[0]!)) });
@@ -794,7 +845,7 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       }
       if (cited && letter) {
         cite(reply, letter);
-        rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), cited.blanks);
+        rebuild(reply, base, carried, cited.blanks);
         recordReply(reply, base.id, words, { reading: said, units: mergedUnits(body.clause.units, base, cited.blanks, true) });
         return;
       }
@@ -808,12 +859,12 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       const w = host ? takeW(reply, new Set(body.wReply)) : undefined;
       const word = host && host.kind === "word" ? host.word : undefined;
       const stance = thFrame(base, readings, host || undefined, blanks);
-      rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), blanks, stance, word);
+      rebuild(reply, base, carried, blanks, stance, word);
       if (sake) reply.links = reply.links.filter((l) => l.kind !== "sakeAct");
       if (host && w) placeW(reply, host, w, blanks, stance && { frame: stance, gaps });
       const graded: SaidUnit[] = body.wReply && host ? [{ words: body.wReply, ...(blanks.length ? { how: "filled", into: [...blanks] } : { how: "added", into: word ? [word] : [] }) }] : [];
       const units = [...graded, ...mergedUnits(body.clause.units, lastMain(base, word).at(-1)!, blanks, false)];
-      recordReply(reply, base.id, words, { reading: said, units }, underNo(result, ui, bi, reply, said));
+      recordReply(reply, base.id, words, { reading: said, units }, underNo(result, ui, bi, reply, said, shoulds));
     });
   });
 }

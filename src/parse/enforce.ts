@@ -181,7 +181,8 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
         branch === "polar" ||
         branch === "yVocative" ||
         branch === "yInterjection" ||
-        branch === "greeting" ||
+        // A call that says how much time you have (`yalazuxan`) is a `/y/` word still; the offer on your own name is not.
+        (branch === "greeting" && prevWord && isLexWordPayload(prevWord) && prevWord.pos === ROLE.act) ||
         branch === "hook" ||
         (prevWord && isLexWordPayload(prevWord) && prevWord.reading === "mention");
       if (!opensBody) throw new ConstructionError("linkerMidSentence", token.image);
