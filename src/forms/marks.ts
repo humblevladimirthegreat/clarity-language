@@ -79,7 +79,11 @@ function respellPart(text: string, ctx: FormsRetieContext, at: number, changes: 
 }
 
 /** What of a marked text is no Ageben, whatever its letters: an HTML tag that closes or has attributes, and a foreign payload. */
-const FOREIGN_RE = /<\/[a-zA-Z]+>|<[a-zA-Z]+ [^<>]*>|(?<=[a-z@])<[^<>]*>/g;
+const TAG = "</[a-zA-Z]+>|<[a-zA-Z]+ [^<>]*=[^<>]*>";
+const TAG_RE = new RegExp(`^(?:${TAG})$`);
+const FOREIGN_RE = new RegExp(`${TAG}|(?<=[a-z@])<[^<>]*>`, "g");
+/** A tag, or a stretch of text up to the next tag, mark or sign. */
+const STRETCH_RE = new RegExp(`${TAG}|(?:(?!${TAG})[^«»=|→])+`, "g");
 
 /** The words of a text, by their places (none of a path or a hyphened name), that stand beside a sign no sentence has there, so that `changes` and `lines`, all that reading it as one gave, leave them as written though each moves alone. */
 function missedWords(text: string, ctx: FormsRetieContext, changes: readonly FormsRetieChange[], lines: readonly FormsRetieLine[]): { index: number; part: string }[] {
@@ -117,7 +121,7 @@ function respellAsOne(text: string, ctx: FormsRetieContext, names: ReadonlyMap<s
   }
   // The marks `« »` and a sign are no letters of a word, so what stands between them is read apart. No word is English here, whatever mark stands against it.
   const sure: FormsRetieContext = { ...ctx, english: NO_ENGLISH };
-  let out = text.replace(/[^«»=|→]+/g, (part, index: number) => respellPart(part, sure, index, changes, lines));
+  let out = text.replace(STRETCH_RE, (part, index: number) => (TAG_RE.test(part) ? part : respellPart(part, sure, index, changes, lines)));
   out = respellHints(respellBareEndings(out, ctx, changes), ctx, changes);
   const followed = followNames(out, names);
   changes.push(...followed.changes);

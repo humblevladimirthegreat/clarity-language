@@ -77,14 +77,14 @@ describe("lintWordBankMarkdown", () => {
   });
 
   it("accepts the learner name slot only as *your name*", () => {
-    const md = (english: string) => ab(`### Translation practice
+    const md = (english: string) => `### Translation practice
 
 **Roots used here:**
 
 | English | Ageben |
 |---------|--------|
 | *${english}* | \`${onEnding("SELF", ENDING.named)}\` |
-`);
+`;
     assert.deepEqual(lintWordBankMarkdown(md("your name"), tables), []);
     assert.equal(lintWordBankMarkdown(md("speaker"), tables).length, 1);
   });

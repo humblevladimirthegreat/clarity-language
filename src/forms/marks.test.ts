@@ -62,7 +62,7 @@ describe("the marks", () => {
     const glued = [
       ['ab(/^«zalazun» «vowuvom»\\.$/);', 'ab(/^«zalazul» «vowuvom»\\.$/);'],
       ['ab("<«blodozel»> g:«ul»(«zalazun») «zalazun»@page");', 'ab("<«blodozen»> g:«un»(«zalazul») «zalazul»@page");'],
-      [`ab('<p class="ageben">«zalazun»</p> ${payload} «vowurol».');`, `ab('<p class="ageben">«zalazul»</p> ${payload} «vowuron».');`],
+      [`ab('<p class="ageben" id="a">«zalazun»</p> ${payload} «vowurol».');`, `ab('<p class="ageben" id="a">«zalazul»</p> ${payload} «vowuron».');`],
       ['ab("«zazozon» d[«zalazun» th(«hugowul» |]");', 'ab("«zazozol» d[«zalazul» th(«hugowun» |]");'],
     ] as const;
     const { text, lines } = respellMarks(glued.map(([old]) => before(old)).join("\n"), "x.test.ts", ctx, new Map());

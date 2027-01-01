@@ -1,5 +1,5 @@
 /**
- * The check `form-trades` of `npm run full-check` (docs/meta/full-check.md#form-trades): two members of a form table trade
+ * The check `form-trades` of `npm run full-check` (docs/meta/full-check.md#checks): two members of a form table trade
  * their spellings in a scratch tree, the closed-form retie carries the trade, and the build there shows what did not
  * follow. What the trade itself breaks, a rule of the language or a test that holds one spelling, is listed with the
  * trade ({@link Trade.own}), and any other failure is a gap: a text, a tool or an engine that names a form by its letters.

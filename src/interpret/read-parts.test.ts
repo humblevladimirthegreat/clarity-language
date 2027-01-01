@@ -42,7 +42,7 @@ describe("the words on a cite", () => {
   });
 
   it("a `gl-` word before a cite is its detail, with the `bl-` word it hosts", () => {
-    assert.equal(heard(read(ab("glegol blabezul z[odoze] gamezem."))[0]!.claim.roles.subject), ab("z[odoze] [glegol <blabezul>]", "glegol"));
+    assert.equal(heard(read(ab("glegol blabezul z[odoze] gamezem."))[0]!.claim.roles.subject), ab("z[odoze] [glegol <blabezul>]", "glegol", "blabezul"));
   });
 });
 
@@ -51,7 +51,7 @@ describe("the words after a list a word hosts", () => {
 
   it(ab("after a join on -r alone the adjectives are SHARED, as after `zar` in a role", "-r"), () => {
     assert.equal(hosted(ab("zodozel gonumul blar gelazem.")), ab("gonumul [gonumul <blar distribute gelazem>]"));
-    assert.equal(hosted(ab("zerulal gebem blur gahum blugalal.")), ab("gebem [gebem <blur ordinary gahum <blugalal>>]", "gebem", "blur", "gahum"));
+    assert.equal(hosted(ab("zerulal gebem blur gahum blugalal.")), ab("gebem [gebem <blur ordinary gahum <blugalal>>]", "gebem", "blur", "gahum", "blugalal"));
     assert.equal(heard(read(ab("zar gelazem vowurol."))[0]!.claim.roles.subject), ab("zar distribute gelazem", "zar", "gelazem"));
   });
 
@@ -97,7 +97,7 @@ describe(ab("the words on an asked `har` or `hor`"), () => {
 
   it("a time after it is the kind of time asked for, a resumed one too, and a name is no time (restrictors.md#time-after-restrictor)", () => {
     const period = (text: string, left?: string[]): string => heard(asked(text, left).hosted);
-    assert.equal(period(ab("yel har blanurul zahelan vowurol.")), ab("har [har <blanurul>]", "har"));
+    assert.equal(period(ab("yel har blanurul zahelan vowurol.")), ab("har [har <blanurul>]", "har", "blanurul"));
     assert.equal(period(ab("yel har blazozon zahelan vowurol."), [ab("blazozon")]), ab("har"));
     const resumed = read(ab("zazozon vowurol hal blanurul. yel har blanurur zahelan vowurol."))[1]!;
     assert.equal(heard(resumed.claim.details[0]!.hosted), ab("har [har <blanurur>]", "har"));

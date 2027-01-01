@@ -27,6 +27,7 @@ Editors only. How tests are written so a full `npm test` stays fast: hooks and s
 A test says which of its text is Ageben, so that the [closed-form retie](procedures/retie.md#closed-forms) respells that text and no other. The marks are two functions of `src/ageben-marks.ts` that give their text back and do nothing else:
 
 - **`ab("zazozon vowurol.")`** marks a string, a template or a pattern that is Ageben, a wrong form or an ending alone included.
+- **A word beside a sign** no sentence has there (`ab(/^zazozon /)`, `ab("<blodozel>")`) moves too. An HTML tag and a foreign payload in the text stay.
 - **`ab("marks a join -l as no blank", "-l")`** names the Ageben parts of a text that holds English, a gloss or a label. Each part moves wherever it stands as a word of its own.
 - **A text with code spans** is read as a page is: its spans need no part, and the parts name what stands outside them.
 - **`notAgeben("hal")`** marks a text that reads as Ageben and is none.

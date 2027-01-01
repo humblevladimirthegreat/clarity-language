@@ -19,7 +19,7 @@ const row = (over: Partial<ConstructionRow>): ConstructionRow => ({ id: "end", s
 const ADVICE = ab("Write `-l`.", "-l");
 const HOMES: ConstructionRow[] = [
   row({ summary: "an end", reader: { prompt: "`END` closes.", says: [{ anchor: AT, says: "It closes the claim." }] } }),
-  row({ id: "pick", choose: [{ anchor: AT, picks: [{ form: ab("`-l`"), when: "it is settled" }, { form: "`-m`", when: "it may change" }], unsure: "`-m`" }] }),
+  row({ id: "pick", choose: [{ anchor: AT, picks: [{ form: ab("`-l`", "-l"), when: "it is settled" }, { form: "`-m`", when: "it may change" }], unsure: "`-m`" }] }),
   row({ id: "bad", status: "closed", rejection: "bad" as never, advice: ADVICE }),
 ];
 const files = (summaries: SummaryTexts): GrammarFile[] => [{ file: FILE, constructions: HOMES, summaries }];
