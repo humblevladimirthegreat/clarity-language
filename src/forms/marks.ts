@@ -14,7 +14,9 @@ import { decodeLiteral, decodeRegexLiteral, encodeValue, isMarkdown, type Source
 import { transformMarkdown } from "../retie/tokens.js";
 import { endingMoves, respellBareEndings } from "./bare-endings.js";
 import { endsOf, isMark, MARK } from "./literal-reader.js";
-import { followNamesInPage, listOldNameLabels, respellHints, respellMarkdownForms, respellWords, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult } from "./retie.js";
+import { followNamesInPage, listOldNameLabels, readsBefore, respellHints, respellMarkdownForms, respellWords, WRONG_FORM_RE, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine, type FormsRetieResult } from "./retie.js";
+import { textWords } from "./respell.js";
+import { respellWitness } from "./witness.js";
 
 /** One mark of a source: the texts of its first argument, a template's in order, and the parts it names. */
 export type Mark = { call: ts.CallExpression; isAgeben: boolean; texts: readonly ts.Node[]; parts: readonly ts.StringLiteralLike[] };
@@ -63,6 +65,18 @@ const ENDING_RE = /^(?:[^A-Za-z]*|.*[->])(?<ending>[^aeou\W\d_A-Z]+)[^A-Za-z]*$/
 
 const NO_ENGLISH: ReadonlySet<string> = new Set();
 
+/** The words of a marked text respelled: one that no grammar reads as a wrong form of a row's witness moved, else by the shape some row states. */
+function respellPart(text: string, ctx: FormsRetieContext, at: number, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
+  const isWrong = textWords(text, undefined, ctx.source.inventory).some(({ word }) => WRONG_FORM_RE.test(word) && !ctx.witnesses?.has(word) && !readsBefore(word, ctx));
+  if (!isWrong) return respellWords(text, ctx, at, changes, lines);
+  const [own, kept]: [FormsRetieChange[], FormsRetieLine[]] = [[], []];
+  const respelled = respellWitness(text, undefined, ctx, own, kept);
+  for (const one of [...own, ...kept]) one.index += at;
+  changes.push(...own);
+  lines.push(...kept);
+  return respelled;
+}
+
 /** A marked text that is no page respelled, the same wherever it stands. */
 function respellText(text: string, ctx: FormsRetieContext, names: ReadonlyMap<string, string>, changes: FormsRetieChange[], lines: FormsRetieLine[]): string {
   const ending = ENDING_RE.exec(text)?.groups!["ending"];
@@ -74,9 +88,9 @@ function respellText(text: string, ctx: FormsRetieContext, names: ReadonlyMap<st
       return text.slice(0, index) + next + text.slice(index + ending.length);
     }
   }
-  // The marks `« »` are no letters of a word, so what stands between them is read apart. No word is English here, whatever mark stands against it.
+  // The marks `« »` and a sign are no letters of a word, so what stands between them is read apart. No word is English here, whatever mark stands against it.
   const sure: FormsRetieContext = { ...ctx, english: NO_ENGLISH };
-  let out = text.replace(/[^«»]+/g, (part, index: number) => respellWords(part, sure, index, changes, lines));
+  let out = text.replace(/[^«»=|→]+/g, (part, index: number) => respellPart(part, sure, index, changes, lines));
   out = respellHints(respellBareEndings(out, ctx, changes), ctx, changes);
   const followed = followNames(out, names);
   changes.push(...followed.changes);

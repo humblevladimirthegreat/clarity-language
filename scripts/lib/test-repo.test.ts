@@ -3,6 +3,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { notAgeben } from "../../src/ageben-marks.js";
 import { git } from "./git-run.ts";
 import { builtRepo, commitFiles, testBareRepo, testClone, testRepo } from "./test-repo.ts";
 // test-git: real: the repo builders' own test, of the repos real git sees in their copies.
@@ -19,7 +20,7 @@ describe("testRepo", () => {
     const files = { "a.txt": "a\n", "d/b.txt": "b\n" };
     const [one, two] = [testRepo({ files }), testRepo({ files })];
     assert.notEqual(one, two);
-    assert.equal(out(one, "log", "--format=%an <%ae> %s%n%D"), "test <test@example.com> base\nHEAD -> main");
+    assert.equal(out(one, "log", notAgeben("--format=%an <%ae> %s%n%D")), "test <test@example.com> base\nHEAD -> main");
     assert.equal(out(one, "ls-files"), "a.txt\nd/b.txt");
     assert.equal(out(two, "rev-parse", "HEAD"), out(one, "rev-parse", "HEAD"));
     writeFileSync(join(one, "c.txt"), "c\n");

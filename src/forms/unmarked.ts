@@ -1,17 +1,18 @@
 /**
  * What of a test reads as Ageben and has no mark (src/ageben-marks.ts), for the lint that names it and the tool that
  * marks it (scripts/lint-ageben-marks.ts). A literal does not say what it holds, so this is told by its letters and by what
- * stands around it ({@link LiteralReader}); the retie takes none of it, only the marks (marks.ts). Each word is read under
+ * stands around it ({@link TestReader}); the retie takes none of it, only the marks (marks.ts). Each word is read under
  * a context that moves every word to itself (`FormsRetieContext.reads`).
  */
 import ts from "typescript";
 
-import { decodeLiteral, decodeRegexLiteral, isMarkdown } from "../retie/source.js";
+import { tryParseWord } from "../parse/try-parse.js";
+import { decodeLiteral, decodeRegexLiteral, isMarkdown, type SourceLiteral } from "../retie/source.js";
 import { transformMarkdown } from "../retie/tokens.js";
 import { ENDING } from "../grammar/jobs.generated.js";
-import { endingMoves, listStrayEndings, listTextEndings, respellBareEndings } from "./bare-endings.js";
-import { endsOf, LiteralReader, MARK } from "./literal-reader.js";
-import { CODE_WORDS, ENGLISH_HOOKS, respellLoneWords, WORD_RE } from "./lone-words.js";
+import { endingMoves, endingSpellings, listStrayEndings, listTextEndings, respellBareEndings } from "./bare-endings.js";
+import { endsOf, LiteralReader, MARK, withoutMark } from "./literal-reader.js";
+import { CODE_WORDS, ENGLISH_HOOKS, readingOf, respellLoneWords, WORD_RE } from "./lone-words.js";
 import { literalAt, marksOf, placesOf, textsOf } from "./marks.js";
 import { formsRetieContext, namesWritten, readsBefore, respellMarkdownForms, WRONG_FORM_RE, type FormsRetieChange, type FormsRetieContext, type FormsRetieLine } from "./retie.js";
 import { endsOn, PLAIN_ENDINGS } from "./word-endings.js";
@@ -45,18 +46,82 @@ function headingWords(text: string): string[] {
   return [...text.matchAll(/^#{1,6} (?!.*\{#).*$/gm)].flatMap(([line]) => [...line.matchAll(/`([^`]+)`/g)].flatMap(([, code]) => code!.match(/[a-z]+/g) ?? []));
 }
 
+/** The functions whose first argument is a title. */
+const TITLED_RE = /^(?:describe|it|test)(?:\.\w+)?$/;
+
+/** The literals of a test, with what only a test's are told by. */
+class TestReader extends LiteralReader {
+  /**
+   * A test's object keys that are Ageben words (`{ azozon: [], vowurol: 1 }`), and each property read by one of them
+   * (`gifts.azozon`). One that a shorthand names too stays, since its variable does.
+   */
+  keys(): ts.Identifier[] {
+    const found: ts.Identifier[] = [];
+    const read: ts.Identifier[] = [];
+    const kept = new Set<string>();
+    const visit = (node: ts.Node): void => {
+      if (ts.isPropertyAssignment(node) && ts.isIdentifier(node.name)) found.push(node.name);
+      else if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.name)) read.push(node.name);
+      else if (ts.isShorthandPropertyAssignment(node) || ts.isPropertySignature(node) || (ts.isBindingElement(node) && !node.propertyName)) kept.add(node.name.getText());
+      ts.forEachChild(node, visit);
+    };
+    if (this.tree) visit(this.tree);
+    const keys = new Set(found.map((name) => name.text).filter((text) => !kept.has(text) && /^[a-z]+$/.test(text) && readingOf(text, this.ctx)?.kind === "ageben"));
+    return [...found, ...read].filter((name) => keys.has(name.text));
+  }
+
+  /** Whether a literal is the title of a suite or a test (`it("marks a join -l as no blank", …)`) of a file that holds Ageben, where `-l` is an ending and no option of a command. */
+  isTitle(literal: SourceLiteral): boolean {
+    const node = this.nodes.get(literal.index);
+    const call = node?.parent;
+    return this.holdsAgeben && call !== undefined && ts.isCallExpression(call) && call.arguments[0] === node && TITLED_RE.test(call.expression.getText(this.tree));
+  }
+
+  /**
+   * Whether a test's literal that is one ending alone (`"l"`) is that ending: a word beside it, in the same call, list or
+   * object, ends in it (`tag("zwal", "l")`, `{ raw: "azozon", ending: "n" }`).
+   */
+  endingBeside(literal: SourceLiteral, ending: string): boolean {
+    const node = this.nodes.get(literal.index);
+    if (!node) return false;
+    const group = ts.isPropertyAssignment(node.parent) ? node.parent.parent : node.parent;
+    let beside = false;
+    ts.forEachChild(group, (child) => {
+      const one = withoutMark(ts.isPropertyAssignment(child) ? child.initializer : child);
+      const words = one === node ? undefined : this.readings.get(one)?.words;
+      if (words?.length === 1 && this.endingOf(words[0]!) === ending) beside = true;
+    });
+    return beside;
+  }
+
+  /** A test's arrays of bare endings (`["l", "m", "n"]`), where each of their items stands: nothing beside them says that its letters are endings. */
+  endingArrays(): number[] {
+    const endings = endingSpellings(this.ctx);
+    const arrays = new Set([...this.nodes.values()].map((node) => node.parent).filter((parent) => ts.isArrayLiteralExpression(parent)));
+    return [...arrays].flatMap(({ elements }) => {
+      const items = elements.flatMap((one) => (ts.isStringLiteralLike(one) && endings.has(one.text) ? [one.text] : []));
+      return items.length === elements.length && new Set(items).size > 1 ? elements.map((one) => one.getStart(this.tree) + 1) : [];
+    });
+  }
+
+  /** The letters a word ends in after its last vowel, its ending as the old grammar spells it. */
+  private endingOf(word: string): string | undefined {
+    return tryParseWord(word, this.ctx.source) ? /[^aeou]+$/.exec(word)?.[0] : undefined; // form: the vowel letters, no form
+  }
+}
+
 /** What one text holds: nothing, Ageben as a whole (a page's spans with it), or Ageben parts. */
 type Found = { whole: boolean; parts: string[]; doubtful: string[] };
 
 /** Every unmarked expression of a test that reads as Ageben, in order. */
 export function unmarkedIn(source: string, fileName: string, { ctx, stems }: UnmarkedContext): Unmarked[] {
   const tree = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true);
-  const reader = new LiteralReader(source, fileName, ctx);
+  const reader = new TestReader(source, fileName, ctx);
   const marks = marksOf(tree);
   const marked = new Set<ts.Node>(marks.flatMap(({ call }) => call.arguments));
   const endings = endingMoves(ctx);
   const named = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named);
-  const lists = new Set(reader.endingArrays().flatMap(({ indexes }) => indexes));
+  const lists = new Set(reader.endingArrays());
   const ids = new Set<string>();
   const out: Unmarked[] = [];
 

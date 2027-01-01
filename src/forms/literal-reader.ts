@@ -4,7 +4,6 @@ import type { WordSlot, WordGroup } from "../grammar/types.js";
 import { WORD_GROUPS } from "../grammar/word-groups.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { type SourceLiteral, isMarkdown } from "../retie/source.js";
-import { endingSpellings } from "./bare-endings.js";
 import type { GapHolds } from "./elided.js";
 import { type Reading, ENGLISH_HOOKS, readingOf } from "./lone-words.js";
 import type { FormsRetieContext } from "./retie.js";
@@ -12,9 +11,6 @@ import type { FormsRetieContext } from "./retie.js";
 /** A payload with a role letter before it that a text leaves open at its end (`gwedovonal bl<`), up to the gap that fills it. */
 const OPEN_PAYLOAD_RE = /(?<![A-Za-z])((?:gl|bl|th|[a-z])[~@^]*([<[(]))[^<>[\]()`]*$/; // form: a word's front, as PAYLOAD_RES has it
 const CLOSERS: Readonly<Record<string, string>> = { "<": ">", "[": "]", "(": ")" };
-
-/** The functions whose first argument is a title. */
-const TITLED_RE = /^(?:describe|it|test)(?:\.\w+)?$/;
 
 /** A field that holds jobs. */
 const JOB_FIELD_RE = /^(?:job|jobs|notJobs|kind|id)$/;
@@ -34,7 +30,7 @@ export const isMark = (node: ts.Node): node is ts.CallExpression & { expression:
 const withMark = (node: ts.Node): ts.Node => (isMark(node.parent) && node.parent.arguments[0] === node ? node.parent : node);
 
 /** The literal inside a mark, or the node as it is. */
-const withoutMark = (node: ts.Node): ts.Node => (isMark(node) ? node.arguments[0]! : node); // a mark takes a text
+export const withoutMark = (node: ts.Node): ts.Node => (isMark(node) ? node.arguments[0]! : node); // a mark takes a text
 
 /** What stands in for the text a template's gaps cut off: before its text, ending in a `0`, and after it, starting with one; each empty where nothing is cut. */
 export type CutEnds = { lead: string; tail: string };
@@ -72,18 +68,18 @@ export function endsOf(node: ts.Node): CutEnds {
 
 /** The literals of one file, each read by itself and by what stands around it. */
 export class LiteralReader {
-  private readonly nodes = new Map<number, ts.Node>();
-  private readonly readings = new Map<ts.Node, Reading>();
+  protected readonly nodes = new Map<number, ts.Node>();
+  protected readonly readings = new Map<ts.Node, Reading>();
   /** Whether the file holds Ageben: a literal of several words, or one word, that is not English. */
-  private readonly holdsAgeben: boolean;
+  protected readonly holdsAgeben: boolean;
   /** The places ({@link placeOf}) where some literal of the file is an Ageben word for certain. */
   private readonly agebenPlaces = new Set<string>();
-  private readonly tree: ts.SourceFile | undefined;
+  protected readonly tree: ts.SourceFile | undefined;
 
   constructor(
     source: string,
-    private readonly file: string,
-    private readonly ctx: FormsRetieContext,
+    protected readonly file: string,
+    protected readonly ctx: FormsRetieContext,
   ) {
     // The literals of a Vue file's scripts are read by themselves alone.
     if (!file.endsWith(".vue")) {
@@ -108,26 +104,6 @@ export class LiteralReader {
   /** Whether a word is one of the closed grammar, and none of the two {@link ENGLISH_HOOKS}. */
   private isClosed(word: string): boolean {
     return !ENGLISH_HOOKS.has(word) && tryParseWord(word, this.ctx.source)?.family.kind !== "content";
-  }
-
-  /**
-   * A test's object keys that are Ageben words (`{ azozon: [], vowurol: 1 }`), and each property read by one of them
-   * (`gifts.azozon`). One that a shorthand names too stays, since its variable does.
-   */
-  keys(): ts.Identifier[] {
-    if (!isTestFile(this.file)) return [];
-    const found: ts.Identifier[] = [];
-    const read: ts.Identifier[] = [];
-    const kept = new Set<string>();
-    const visit = (node: ts.Node): void => {
-      if (ts.isPropertyAssignment(node) && ts.isIdentifier(node.name)) found.push(node.name);
-      else if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.name)) read.push(node.name);
-      else if (ts.isShorthandPropertyAssignment(node) || ts.isPropertySignature(node) || (ts.isBindingElement(node) && !node.propertyName)) kept.add(node.name.getText());
-      ts.forEachChild(node, visit);
-    };
-    if (this.tree) visit(this.tree);
-    const keys = new Set(found.map((name) => name.text).filter((text) => !kept.has(text) && /^[a-z]+$/.test(text) && readingOf(text, this.ctx)?.kind === "ageben"));
-    return [...found, ...read].filter((name) => keys.has(name.text));
   }
 
   /** The field a literal is the value of (`quote`), and the string its sibling field `other` holds. */
@@ -211,13 +187,12 @@ export class LiteralReader {
   }
 
   /**
-   * Whether a literal whose every word is an English word too is Ageben, told by what is around it, in a test or a
-   * grammar row alone. A word of the closed grammar (`hal`, `ul`) is, in a file that holds other Ageben, and so is any
+   * Whether a literal whose every word is an English word too is Ageben, told by what is around it, for a
+   * grammar row or a test. A word of the closed grammar (`hal`, `ul`) is, in a file that holds other Ageben, and so is any
    * word where the file writes Ageben words elsewhere (`hook("on")` beside `hook("ul")`); a root's word (`barrel`) or one
    * of the two {@link ENGLISH_HOOKS} otherwise only when its own statement holds other Ageben.
    */
   byContext(literal: SourceLiteral, words: readonly string[]): boolean {
-    if (!isTestFile(this.file) && !isGrammarFile(this.file)) return false;
     const node = this.nodes.get(literal.index);
     if (!node) return false;
     if (words.some((word) => this.isClosed(word)) && this.holdsAgeben) return true;
@@ -241,41 +216,6 @@ export class LiteralReader {
     return this.file.endsWith(".json") && set && ts.isPropertyAssignment(set) && ts.isStringLiteralLike(set.name) && /^[a-z]+\.[A-Za-z_]+$/.test(set.name.text) ? set.name.text : undefined;
   }
 
-  /** Whether a literal is the title of a suite or a test (`it("marks a join -l as no blank", …)`) of a file that holds Ageben, where `-l` is an ending and no option of a command. */
-  isTitle(literal: SourceLiteral): boolean {
-    const node = this.nodes.get(literal.index);
-    const call = node?.parent;
-    return isTestFile(this.file) && this.holdsAgeben && call !== undefined && ts.isCallExpression(call) && call.arguments[0] === node && TITLED_RE.test(call.expression.getText(this.tree));
-  }
-
-  /**
-   * Whether a test's literal that is one ending alone (`"l"`) is that ending: a word beside it, in the same call, list or
-   * object, ends in it (`tag("zwal", "l")`, `{ raw: "azozon", ending: "n" }`).
-   */
-  endingBeside(literal: SourceLiteral, ending: string): boolean {
-    const node = this.nodes.get(literal.index);
-    if (!node || !isTestFile(this.file)) return false;
-    const group = ts.isPropertyAssignment(node.parent) ? node.parent.parent : node.parent;
-    let beside = false;
-    ts.forEachChild(group, (child) => {
-      const one = withoutMark(ts.isPropertyAssignment(child) ? child.initializer : child);
-      const words = one === node ? undefined : this.readings.get(one)?.words;
-      if (words?.length === 1 && this.endingOf(words[0]!) === ending) beside = true;
-    });
-    return beside;
-  }
-
-  /** A test's arrays of bare endings (`["l", "m", "n"]`), each with where its items stand: nothing beside them says that its letters are endings. */
-  endingArrays(): { index: number; items: string[]; indexes: number[] }[] {
-    if (!isTestFile(this.file)) return [];
-    const endings = endingSpellings(this.ctx);
-    const arrays = new Set([...this.nodes.values()].map((node) => node.parent).filter((parent) => ts.isArrayLiteralExpression(parent)));
-    return [...arrays].flatMap(({ elements }) => {
-      const items = elements.flatMap((one) => (ts.isStringLiteralLike(one) && endings.has(one.text) ? [one.text] : []));
-      return items.length === elements.length && new Set(items).size > 1 ? [{ index: elements[0]!.getStart(this.tree) + 1, items, indexes: elements.map((one) => one.getStart(this.tree) + 1) }] : [];
-    });
-  }
-
   /**
    * Whether an Ageben word repeats `word` in the claim or the pair a literal is of: a string beside it, a field of its
    * object or an item of its list, has the word outside a foreign payload, alone or after a role letter (`d[onuren]`,
@@ -287,11 +227,6 @@ export class LiteralReader {
     const group = ts.isPropertyAssignment(parent) ? parent.parent.properties.map((one) => (ts.isPropertyAssignment(one) ? one.initializer : one)) : ts.isArrayLiteralExpression(parent) ? parent.elements : [];
     const repeats = new RegExp(`(?<![a-z])(?:[gb]l|th|[a-z])?${word}(?![a-z])`); // form: the letters of any role letter
     return group.some((one) => ts.isStringLiteralLike(one) && repeats.test(one.text.replace(/<[^<>]*>/g, " ")));
-  }
-
-  /** The letters a word ends in after its last vowel, its ending as the old grammar spells it. */
-  private endingOf(word: string): string | undefined {
-    return tryParseWord(word, this.ctx.source) ? /[^aeou]+$/.exec(word)?.[0] : undefined; // form: the vowel letters, no form
   }
 
   /** Whether the statement around `node`, inside its own function, holds another literal that is Ageben, or a closed word. */

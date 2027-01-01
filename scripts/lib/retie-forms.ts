@@ -364,19 +364,15 @@ export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: Fo
   }
 
   // Source literals: row witnesses under src/grammar/, sample fillers, tests, JSON. The rows come first and the tests last,
-  // since a test may quote a message, a row's or the code's, or repeat a wrong form a row's witness shows, and a row's
-  // quote moves with the page.
+  // since a test may repeat a wrong form a row's witness shows, and a row's quote moves with the page.
   const page = pageQuotes(respelledPages, idMoves);
-  const messages: { before: string; after: string }[] = [];
   const witnesses = new WitnessRecord();
   const isRow = (file: string): boolean => rel(file).startsWith("src/grammar/") && !isTestFile(file);
   const passOf = (file: string): number => (isRow(file) ? 0 : isTestFile(file) ? 2 : 1);
   for (const pass of [0, 1, 2]) {
-    const message = quotesOf(messages);
     for (const { file, original } of sources) {
       if (passOf(file) !== pass) continue;
-      const result = respellSourceForms(original, file, ctx, names, { page, message, witnesses: witnesses.moves });
-      messages.push(...result.messages);
+      const result = respellSourceForms(original, file, ctx, names, { page, witnesses: witnesses.moves });
       if (pass === 0) witnesses.addAll(result.witnesses);
       report(file, original, result);
       keep(file, original, result.text, original, result);

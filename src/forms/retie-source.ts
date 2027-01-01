@@ -1,35 +1,30 @@
 /**
  * The closed-form retie of source files and JSON (retie.ts has the pages'): each string literal and pattern respelled by
- * what it is.
+ * what it is. A test says what of its text is Ageben, and only that moves (marks.ts); what follows is of any other file.
  *
  * - **Markdown** in a string, as a page.
  * - **Ageben:** a literal whose every word the old word grammar reads, when one of them is no common English word: a
- *   sentence (`zazozon zol dal.`) or one word (`"yel"`, `"azozon"`), in a test, a row or an engine list alike.
- * - **Ageben spelled as English** (`"hal"`, `"al"`): only in a test or a grammar row, by the Ageben around it
+ *   sentence (`zazozon zol dal.`) or one word (`"yel"`, `"azozon"`), in a row or an engine list alike.
+ * - **Ageben spelled as English** (`"hal"`, `"al"`): only in a grammar row, by the Ageben around it
  *   ({@link LiteralReader.byContext}).
  * - **A template's text beside a payload with a gap** (`` `yol dual bl<${folder}> vovonal.` ``), as the same text in a plain
  *   string: each part is read with the payload it cuts given an end ({@link LiteralReader.cutEnds}).
- * - **An ending alone** (`"l"`): only in a test, by the word beside it ({@link LiteralReader.endingBeside}).
- * - **Text that quotes another:** a row's `quote` of a page and a test's pattern on a row's message move as what they
- *   quote moved (moved-text.ts), the part of a claim's quote that a fill's `said` repeats as the quote did, and a heading
+ * - **Text that quotes another:** a row's `quote` of a page moves as the page did (moved-text.ts), the part of a claim's quote that a fill's `said` repeats as the quote did, and a heading
  *   id as its heading did.
- * - **A row's reject witness,** which shows a wrong form no word grammar reads, by the shape of that form (witness.ts);
- *   and in a test, any other literal's word that repeats one, as that witness moved.
+ * - **A row's reject witness,** which shows a wrong form no word grammar reads, by the shape of that form (witness.ts).
  * - **A text between `« »`** in a text of another kind, which quotes Ageben: as a sentence, though a word of it is
  *   English too ({@link respellLoneWords}). A text whose only words stand there is one too.
  * - **A sentence beside a label or a sign** (`give: zezuyon dual vowurol.`, `(al el ol ul)`) in a text of another kind: each
  *   stretch between two signs by itself, and a word left beside other Ageben is listed (lone-words.ts).
  * - **A truth rule's pattern** (`{A} {P} th(yel {B} {Q}).`), by its words, one inside an aside too, and the ending a gap
  *   gives its word (`{P:v:thul}`).
- * - **Endings in a row's message** (`takes -l / -m / -r`), in a word group's phrase (``no `-n` ``) or in a test's title
- *   (`a join -l as no blank`), which carry no tag, by the word endings.
+ * - **Endings in a row's message** (`takes -l / -m / -r`) or in a word group's phrase (``no `-n` ``), which carry no tag, by the word endings.
  * - **A foreign payload in a row** (`d<onuren>`) that repeats an Ageben word of its own claim or pair (`d[onuren]`), as
  *   that word ({@link LiteralReader.repeatedBeside}); any other keeps its letters.
  *
  * Names move in the English and the glosses of every literal, and so does an Ageben word that a text of another kind
  * quotes ({@link respellLoneWords}). A literal that would change and is none of these is listed
- * for review, never rewritten, and so is a hook of two letters alone (`"ul"`, `/ el /`) in engine code. A test's object key that is an Ageben word (`{ azozon: [] }`) moves with the properties read
- * by it; any other key and a comment are not walked.
+ * for review, never rewritten, and so is a hook of two letters alone (`"ul"`, `/ el /`) in engine code. A key and a comment are not walked.
  */
 
 import { fillSelf } from "../learner-name.js";
@@ -46,21 +41,20 @@ import { followNamesInPage, listOldNameLabels, listSyllables, nameMoves, respell
 import { endingMoves, endingSpellings, listStrayEndings, listTextEndings, respellBareEndings, respellTextEndings } from "./bare-endings.js";
 import { readingOf, GAP_RE, respellLoneWords, namesForm, CODE_WORDS, ENGLISH_HOOKS } from "./lone-words.js";
 import { isTestFile, isGrammarFile, LiteralReader } from "./literal-reader.js";
+import { respellMarks } from "./marks.js";
 
-/** What a source file may quote, as the walk moved it: a page by its name (`restrictors.md`), the rows' messages, and the wrong forms of the rows' witnesses. */
+/** What a source file may quote, as the walk moved it: a page by its name (`restrictors.md`), and the wrong forms of the rows' witnesses. */
 export type MovedQuotes = {
   /** A quote of the page a cite's anchor names, moved with the page, or undefined when it stays. */
   page: (page: string, quote: string) => string | undefined;
-  /** Text a message holds, a row's or the code's, moved with the message. */
-  message: (text: string) => string | undefined;
   /** The wrong forms of the row files' witnesses, as those moved. */
   witnesses?: WitnessMoves;
 };
 
-/** A respelled source file, with each message it changed, a row's or the code's, before and after, and the wrong forms of its rows' witnesses. */
-export type SourceFormsResult = FormsRetieResult & { messages: { before: string; after: string }[]; witnesses: WitnessMoves };
+/** A respelled source file, with the wrong forms of its rows' witnesses. */
+export type SourceFormsResult = FormsRetieResult & { witnesses: WitnessMoves };
 
-const NO_QUOTES: MovedQuotes = { page: () => undefined, message: () => undefined };
+const NO_QUOTES: MovedQuotes = { page: () => undefined };
 /** An overlay construction id (`overlay.soThat.adverb`): it names the row's job, which no trade moves. */
 const OVERLAY_ID_RE = /^overlay\.([A-Za-z]+)\.([a-z]+)$/;
 /** The hooks of two letters are HTML tags and settings in code (`ul`, `ol`, `on`), so outside a test or a row one alone is only listed. */
@@ -153,24 +147,21 @@ function respellQuotedWords(text: string, ctx: FormsRetieContext, changes: Forms
  * `names` holds each name the walk moved on the pages; the file's own words add theirs.
  */
 export function respellSourceForms(source: string, fileName: string, moves: FormsRetieContext, names: ReadonlyMap<string, string> = new Map(), quotes: MovedQuotes = NO_QUOTES): SourceFormsResult {
-  const isTest = isTestFile(fileName);
+  if (isTestFile(fileName)) return { ...respellMarks(source, fileName, quotes.witnesses ? { ...moves, witnesses: quotes.witnesses } : moves, names), witnesses: new Map() };
   const isGrammar = isGrammarFile(fileName);
-  // A test's text may repeat the wrong forms of the rows' witnesses, and of its own fixtures' rows, which are respelled below first.
-  let ctx: FormsRetieContext = isTest && quotes.witnesses ? { ...moves, witnesses: quotes.witnesses } : moves;
-  let reader = new LiteralReader(source, fileName, ctx);
+  const ctx = moves;
+  const reader = new LiteralReader(source, fileName, ctx);
   const record = new WitnessRecord();
   const lines: FormsRetieLine[] = [];
-  const messages: SourceFormsResult["messages"] = [];
   const headingIds = new Map<string, string>();
 
-  /** A text that quotes another, moved as that one moved: a row's `quote`, the part of a claim's quote its `said` repeats, a test's pattern on a message. */
+  /** A text that quotes another, moved as that one moved: a row's `quote`, the part of a claim's quote its `said` repeats. */
   const quotedIn = (literal: SourceLiteral, value: string, field: ReturnType<LiteralReader["field"]>): string | undefined => {
     const pageOf = (anchor: string): string => anchor.split("#")[0]!;
     if (field?.name === "quote") return quotes.page(pageOf(field.sibling("anchor") ?? ""), value); // fallback: a quote with no anchor quotes no page
     const cite = field?.name === "said" ? reader.claimCite(literal) : undefined;
     const moved = cite && quotes.page(pageOf(cite.anchor), cite.quote);
-    if (moved !== undefined) return quotesOf([{ before: cite!.quote, after: moved }])(value) ?? value; // fallback: a part of the quote that did not move
-    return isTest && /\s/.test(value.trim()) ? quotes.message(value) : undefined;
+    return moved === undefined ? undefined : (quotesOf([{ before: cite!.quote, after: moved }])(value) ?? value); // fallback: a part of the quote that did not move
   };
 
   type Place = { literal: SourceLiteral; decoded: NonNullable<ReturnType<typeof decodeLiteral>>; value: string; local: FormsRetieChange[]; settled: boolean };
@@ -190,10 +181,6 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
     listAt(place, unspelled);
     rejects.add(place);
   }
-  if (isTest && record.moves.size > 0) {
-    ctx = { ...moves, witnesses: new Map([...(quotes.witnesses ?? []), ...record.moves]) };
-    reader = new LiteralReader(source, fileName, ctx);
-  }
 
   for (const place of places) {
     if (rejects.has(place)) continue;
@@ -208,14 +195,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       place.settled = true;
       continue;
     }
-    const ending = endingMoves(ctx).get(value);
-    if (ending !== undefined && value.length === 1) {
-      if (!reader.endingBeside(literal, value)) continue;
-      place.value = ending;
-      place.local.push({ from: value, to: ending, index: 0 });
-      place.settled = true;
-      continue;
-    }
+    if (value.length === 1) continue;
     const field = isGrammar ? reader.field(literal) : undefined;
     // A group's phrase quotes the pages as a message does, its bare endings with it.
     const isMessage = (field !== undefined && MESSAGE_FIELDS.has(field.name)) || isGroupsFile(fileName);
@@ -235,33 +215,30 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
     const own = <T extends { index: number }>(found: readonly T[]): T[] => found.map((one) => ({ ...one, index: one.index - lead.length })).filter(({ index }) => index >= 0 && index < value.length);
     const listed = (found: readonly FormsRetieLine[]): void => listAt(place, own(found));
     const moved: FormsRetieChange[] = [];
-    const isTitle = reader.isTitle(literal);
     let respelled = text;
     if (isMarkdown(text)) {
       const md = respellMarkdownForms(text, ctx);
       // In a tool's own text `on` is a setting's value, not the hook.
-      if (!isTest && !isGrammar && !fileName.endsWith(".json") && md.changes.length > 0 && md.changes.every((change) => ENGLISH_HOOKS.has(change.from))) {
+      if (!isGrammar && !fileName.endsWith(".json") && md.changes.length > 0 && md.changes.every((change) => ENGLISH_HOOKS.has(change.from))) {
         listAt(place, [{ level: "review", index: 0, text: value, detail: "a hook spelled like English in a tool's text; not respelled" }]);
         continue;
       }
       moved.push(...md.changes);
       for (const [from, to] of headingIdRenames(text, md.text)) headingIds.set(from, to);
-      // The words a test's message or table quotes in its prose, and its untagged endings, are its subject's; in any other
-      // file only the prose between `« »` is Ageben.
+      // The words a row's message quotes in its prose are its subject's; in any other text only the prose between `« »` is Ageben.
       const kept: FormsRetieLine[] = [];
-      respelled = transformMarkdown(md.text, 0, (code) => code, (prose, at) => respellLoneWords(prose, ctx, isTest || isMessage ? 3 : Infinity, moved, kept, at, text, isTest || isGrammar), { htmlCode: true });
+      respelled = transformMarkdown(md.text, 0, (code) => code, (prose, at) => respellLoneWords(prose, ctx, isMessage ? 3 : Infinity, moved, kept, at, text, isGrammar), { htmlCode: true });
       listed(kept);
-      if (isTest) respelled = respellBareEndings(respelled, ctx, moved);
-      if (isTest || isGrammar) listed(listInComments(text, ctx));
+      if (isGrammar) listed(listInComments(text, ctx));
       // A message's untagged endings are respelled below.
-      listed(isTest || isMessage ? md.lines.filter((l) => !/^-[a-z]+$/.test(l.text)) : md.lines);
+      listed(isMessage ? md.lines.filter((l) => !/^-[a-z]+$/.test(l.text)) : md.lines);
     } else {
       const reading = reader.reading(literal, value);
       if (reading?.words.length === 1 && ENGLISH_HOOKS.has(reading.words[0]!) && reader.namesJob(literal)) continue;
-      const isOwn = isTest || isGrammar || !SHORT_HOOK_RE.test(value.trim());
-      const ageben = reading ? (reading.kind === "ageben" && isOwn) || (reading.kind === "spelledSo" && reader.byContext(literal, reading.words)) || reader.usedBeside(literal, value) : rewritableClass(text, isTest, ctx, ctx.source) !== undefined;
+      const isOwn = isGrammar || !SHORT_HOOK_RE.test(value.trim());
+      const ageben = reading ? (reading.kind === "ageben" && isOwn) || (reading.kind === "spelledSo" && isGrammar && reader.byContext(literal, reading.words)) || reader.usedBeside(literal, value) : rewritableClass(text, false, ctx, ctx.source) !== undefined;
       const kept: FormsRetieLine[] = [];
-      if (isTest || isGrammar) {
+      if (isGrammar) {
         const stray: FormsRetieLine[] = [];
         listStrayEndings(text, ctx, 0, stray);
         listed(stray);
@@ -270,9 +247,8 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
         respelled = respellQuotedWords(text, text.includes("…") ? { ...ctx, gap: reader.gapHolds(literal) } : ctx, moved, kept);
         listed(kept);
       } else {
-        if (!reading || value.includes("«")) respelled = respellLoneWords(text, ctx, isTest ? 2 : isMessage ? 3 : 4, moved, kept, 0, text, isTest || isGrammar);
+        if (!reading || value.includes("«")) respelled = respellLoneWords(text, ctx, isMessage ? 3 : 4, moved, kept, 0, text, isGrammar);
         listed(kept);
-        if (isTitle) respelled = respellBareEndings(respelled, ctx, moved);
         const probe: FormsRetieChange[] = [];
         respellWords(respelled === text ? text : "", ctx, 0, probe);
         // In a text no grammar reads whole, an English word is English.
@@ -282,7 +258,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
         }
       }
     }
-    if ((isTest || isGrammar) && !isMarkdown(text)) respelled = respellHints(respelled, ctx, moved);
+    if (isGrammar && !isMarkdown(text)) respelled = respellHints(respelled, ctx, moved);
     // A row's summary starts with the form it is of (`al including`, `yal yel rhetorical question`, `-rl stand-in`).
     if (field?.name === "summary") {
       const forms = value.split(" ").findIndex((word) => !namesForm(word, ctx) && !(word.length === 3 && readingOf(word, ctx)?.kind === "ageben"));
@@ -306,38 +282,22 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
       listAt(place, kept);
     }
     if (isGrammar && GAP_RE.test(value)) place.value = respellGapEndings(place.value, ctx, place.local);
-    if (isMessage) {
-      place.value = respellBareEndings(place.value, ctx, place.local);
-      if (place.value !== value) messages.push({ before: value, after: place.value });
-    } else if (/\S\s+\S/.test(value) && !literal.regex && field?.name !== "summary" && !isTitle && !(isTest && isMarkdown(text))) {
-      // A bare ending in any other text of several words: English that the code or its data says, or a title.
+    if (isMessage) place.value = respellBareEndings(place.value, ctx, place.local);
+    else if (/\S\s+\S/.test(value) && !literal.regex && field?.name !== "summary") {
+      // A bare ending in any other text of several words: English that the code or its data says.
       if (!isProductFile(fileName) && !fileName.endsWith(".json")) listAt(place, listTextEndings(place.value, ctx));
-      else if (!isGrammar || isTest || OWN_TEXT_FIELDS.has(field?.name ?? "")) { // fallback: a literal that is no field's value
+      else if (!isGrammar || OWN_TEXT_FIELDS.has(field?.name ?? "")) { // fallback: a literal that is no field's value
         const own: FormsRetieChange[] = [];
         place.value = respellTextEndings(place.value, ctx, own);
         place.local.push(...own);
-        if (own.length > 0 && !isTest) messages.push({ before: value, after: place.value });
       }
     }
-  }
-
-  for (const { index, items } of reader.endingArrays()) {
-    const detail = endingListLine(items, ctx);
-    if (detail !== undefined) lines.push({ level: "review", index, text: items.join(", "), detail });
-  }
-
-  const keys: { at: number; from: string; to: string }[] = [];
-  for (const name of reader.keys()) {
-    const local: FormsRetieChange[] = [];
-    const to = respellWords(name.text, ctx, 0, local);
-    if (local.length > 0) keys.push({ at: name.getStart(), from: name.text, to });
   }
 
   // The names the file's own words move, with the pages'.
   const moved = new Map([...names, ...nameMoves(places.flatMap(({ local }) => local), ctx)]);
   const changes: FormsRetieChange[] = [];
-  const edits: { at: number; end: number; body: string }[] = keys.map(({ at, from, to }) => ({ at, end: at + from.length, body: to }));
-  changes.push(...keys.map(({ at, from, to }) => ({ from, to, index: at })));
+  const edits: { at: number; end: number; body: string }[] = [];
   for (const place of places) {
     const { literal, decoded, local } = place;
     const id = /^(.*#)?([a-z0-9-]+)$/.exec(place.value);
@@ -363,7 +323,7 @@ export function respellSourceForms(source: string, fileName: string, moves: Form
   // From the last edit back, so each one's offset still holds.
   let out = source;
   for (const { at, end, body } of edits.sort((a, b) => b.at - a.at)) out = out.slice(0, at) + body + out.slice(end);
-  return { text: out, changes: changes.sort((a, b) => a.index - b.index), lines: lines.sort((a, b) => a.index - b.index), messages, witnesses: record.moves };
+  return { text: out, changes: changes.sort((a, b) => a.index - b.index), lines: lines.sort((a, b) => a.index - b.index), witnesses: record.moves };
 }
 
 /**

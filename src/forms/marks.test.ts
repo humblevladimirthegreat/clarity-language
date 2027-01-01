@@ -2,14 +2,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import ts from "typescript";
-
 import type { FormsMap } from "./map.js";
-import { marksOf, respellMarks } from "./marks.js";
+import { respellMarks } from "./marks.js";
 import { formsRetieContext } from "./retie.js";
 import { memberText } from "./set-jobs.js";
+import { bare, markedBy } from "./test-marks.js";
 import { written, type JobTrade } from "./test-spelling.js";
-import { unmarkedContext, unmarkedIn, withMarks } from "./unmarked.js";
+import { unmarkedContext, unmarkedIn } from "./unmarked.js";
 
 /** `concrete` and `named` of the word endings trade places. */
 const TRADE: JobTrade = ["parser.WORD_ENDING_CONSTRUCTIONS", "concrete", "named"];
@@ -38,19 +37,7 @@ const ctx = formsRetieContext(MAP, ENGLISH);
 const reads = unmarkedContext(ENGLISH, new Set(["azozo"]));
 const NAMES = new Map([[before("«Azozon»"), after("«Azozol»")]]);
 
-/** A source with its marks taken off, a marked key's brackets too. */
-function bare(source: string): string {
-  const tree = ts.createSourceFile("x.test.ts", source, ts.ScriptTarget.Latest, true);
-  const cuts = marksOf(tree).flatMap(({ call }) => {
-    const [text] = call.arguments;
-    return [[call.getStart(tree), text!.getStart(tree), ""], [text!.getEnd(), call.getEnd(), ""]] as const;
-  });
-  let out = source;
-  for (const [at, end] of [...cuts].sort((a, b) => b[0] - a[0])) out = out.slice(0, at) + out.slice(end);
-  return out.replace(/\{ \["(\w+)"\]:/g, "{ $1:").replace(/(?<=\w)\["([a-z]{3,})"\]/g, ".$1");
-}
-const marked = (source: string): string => withMarks(source, "x.test.ts", unmarkedIn(source, "x.test.ts", reads), "./ageben-marks.js").replace(/^import .*\n/, "");
-
+const marked = (source: string): string => markedBy(source, reads);
 /** Each line of a test to the line after the tool's marks and the retie, the marks taken off. */
 const moves = (pairs: readonly (readonly [string, string])[], names = NAMES): void => {
   const { text, lines } = respellMarks(marked(pairs.map(([old]) => before(old)).join("\n")), "x.test.ts", ctx, names);
