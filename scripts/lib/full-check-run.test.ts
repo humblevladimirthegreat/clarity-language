@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { CHECKS, runOnly } from "../full-check.ts";
+import { CHECKS, runOnly, runTrade } from "../full-check.ts";
 import { blameCases, blameLines } from "./full-check-blame.ts";
 import type { Passes } from "../../.runner/node_modules/story-runner/src/exports/passes.ts";
 import { passesAfter, readPasses } from "./full-check-passes.ts";
@@ -80,6 +80,17 @@ describe("full-check --only", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+});
+
+describe("full-check --trade", () => {
+  it("makes the named trade alone, and exits by the verdict", async (t) => {
+    t.mock.method(console, "log", () => {});
+    const made: unknown[] = [];
+    const trade = (failures: CheckResult["failures"]) =>
+      runTrade("endings", { root: "/r", at, npm: async () => ended(0, "") }, { memory: async () => true, now: () => 0, code: () => CODE }, async (_tree, cases, _scratch, trades) => (made.push([cases, trades!.map(({ name }) => name)]), { failures }));
+    assert.deepEqual([await trade([]), await trade([{ case: "x", text: "x" }])], [0, 1]);
+    assert.deepEqual(made, [[undefined, ["endings"]], [undefined, ["endings"]]]);
   });
 });
 

@@ -13,7 +13,7 @@ import { blameCases, blameLines, casesFailing, commitLine, mergesSince, removeBl
 import { cheatSheetPrint, claimsEveryWord, everyCase, formsDrill, grammarCheck, noCacheBuild, roundTripVariants, solverLaws, truthCheck } from "./lib/full-check-output.ts";
 import { differsFrom, passesAfter, PASSES_REL, readPasses, treeCode, writePasses } from "./lib/full-check-passes.ts";
 import { readRecords } from "./lib/full-check-records.ts";
-import { formTrades } from "./lib/full-check-trades.ts";
+import { formTrades, TRADES } from "./lib/full-check-trades.ts";
 import { type CheckResult, Commands, failureLines, type FullCheck, LINES_REL, NotRun, outputRel, resultLine, RESULTS_REL, type RunDeps, runChecks, Stopped, type Tree, withResult, writeResults } from "./lib/full-check-run.ts";
 import { waitForMemory } from "../.runner/node_modules/story-runner/src/exports/locks.ts";
 
@@ -37,6 +37,8 @@ const NAMES = CHECKS.map(({ name }) => name);
 const SHOWN = 5;
 
 const isCheck = (value: string): true | string => NAMES.includes(value) || `a check: ${NAMES.join(", ")}`;
+const TRADE_NAMES = TRADES.map(({ name }) => name);
+const isTrade = (value: string): true | string => TRADE_NAMES.includes(value) || `a trade: ${TRADE_NAMES.join(", ")}`;
 
 const cli = defineCli({
   summary: [
@@ -50,13 +52,14 @@ const cli = defineCli({
   flags: {
     check: { type: "string", value: "NAME", check: isCheck, help: "run one check only, and keep the last results of the others" },
     only: { type: "string", value: "FILE", check: (value) => existsSync(join(REPO_ROOT, value)) || "a file of the repo, by its path from the root", help: "with --check read-records: record and compare only FILE, when it is a test, or each test whose key leads to FILE; keeps no result, so it is no pass of the check" },
+    trade: { type: "string", value: "NAME", check: isTrade, help: `with --check form-trades: make one trade only (${TRADE_NAMES.join(", ")}); a trade builds the commit, so commit the docs the code cites first; keeps no result, so it is no pass of the check` },
     blame: { type: "string", value: "NAME", check: isCheck, help: "run nothing else: find the merge since the check's last pass on which each failing case of the last run first fails, in a worktree of its own" },
     "save-passes": { type: "boolean", help: `run nothing: write the checks of the last run that passed to ${PASSES_REL}, each with the commit of main it ran on` },
   },
   exits: {
     0: ["every check that ran passed", "the passes saved, or the search done"],
     1: ["a check failed or did not run", "the passes refused: the code is not a commit of main's", "a commit the search needed could not be tried"],
-    2: ["--blame, --check and --save-passes together", "--only without --check read-records"],
+    2: ["--blame, --check and --save-passes together", "--only without --check read-records", "--trade without --check form-trades"],
   },
 });
 
@@ -93,17 +96,25 @@ export async function runAndKeep(checks: readonly FullCheck[], root: string, com
 }
 
 /**
- * Runs `read-records` over `tree` for `file` alone ({@link readRecords}), and prints every failure and how many tests it
- * compared. It keeps no result, since a pass of a few tests is none of the check. Gives the exit code.
+ * Runs part of the check `name` over `tree`, as `run` does it, and prints every failure. It keeps no result, since a pass
+ * of a part is none of the check. Gives the exit code.
  */
-export async function runOnly(file: string, tree: Tree, deps: RunDeps, read: typeof readRecords = readRecords): Promise<number> {
-  const check: FullCheck = { ...CHECKS.find(({ name }) => name === "read-records")!, run: (on) => read(on, undefined, undefined, file) };
+async function runPart(name: string, run: FullCheck["run"], tree: Tree, deps: RunDeps): Promise<number> {
+  const check: FullCheck = { ...CHECKS.find((one) => one.name === name)!, run };
   const [result] = await runChecks([check], () => tree, deps, (one) => {
     for (const line of failureLines(one)) console.log(`  ${line}`);
     console.log(resultLine(one));
   });
   return result!.verdict === "passed" ? 0 : 1;
 }
+
+/** Runs `read-records` for `file` alone ({@link readRecords}), and prints how many tests it compared ({@link runPart}). */
+export const runOnly = (file: string, tree: Tree, deps: RunDeps, read: typeof readRecords = readRecords): Promise<number> =>
+  runPart("read-records", (on) => read(on, undefined, undefined, file), tree, deps);
+
+/** Runs `form-trades` for the trade `name` alone ({@link formTrades}, {@link runPart}). */
+export const runTrade = (name: string, tree: Tree, deps: RunDeps, make: typeof formTrades = formTrades): Promise<number> =>
+  runPart("form-trades", (on) => make(on, undefined, undefined, TRADES.filter((trade) => trade.name === name)), tree, deps);
 
 function savePasses(root: string): number {
   const after = passesAfter(readPasses(root), lastResults(root), (commit) => differsFrom(root, commit), NAMES);
@@ -151,15 +162,17 @@ async function main(): Promise<number> {
   outliveClosedPipe();
   if ([flags.check !== undefined, flags.blame !== undefined, flags["save-passes"]].filter(Boolean).length > 1) return cli.refuse("--check, --blame and --save-passes each go alone");
   if (flags.only !== undefined && flags.check !== "read-records") return cli.refuse("--only goes with --check read-records");
+  if (flags.trade !== undefined && flags.check !== "form-trades") return cli.refuse("--trade goes with --check form-trades");
   if (flags["save-passes"]) return savePasses(REPO_ROOT);
   const commands = new Commands();
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.once(signal, () => commands.stop(signal));
   try {
     if (flags.blame !== undefined) return await blame(REPO_ROOT, flags.blame, commands);
-    if (flags.only !== undefined) {
-      const log = join(REPO_ROOT, outputRel("read-records-only"));
+    if (flags.only !== undefined || flags.trade !== undefined) {
+      const log = join(REPO_ROOT, outputRel(`${flags.check}-only`));
       rmSync(log, { force: true });
-      return await runOnly(normalize(flags.only), commands.tree(REPO_ROOT, log), { memory, now: Date.now, code: () => treeCode(REPO_ROOT) });
+      const [tree, deps]: [Tree, RunDeps] = [commands.tree(REPO_ROOT, log), { memory, now: Date.now, code: () => treeCode(REPO_ROOT) }];
+      return flags.trade !== undefined ? await runTrade(flags.trade, tree, deps) : await runOnly(normalize(flags.only!), tree, deps);
     }
     return await runAndKeep(flags.check === undefined ? CHECKS : CHECKS.filter(({ name }) => name === flags.check), REPO_ROOT, commands);
   } catch (error) {
