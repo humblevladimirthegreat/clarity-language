@@ -2582,5 +2582,319 @@
       "id": "ageben-marked-in-tests",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-01T03:51:19.568Z",
+    "by": "runner",
+    "command": {
+      "id": "ageben-marked-in-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12304,
+    "subject": {
+      "id": "ageben-marked-in-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:51:29.512Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:51:29.493Z",
+      "id": "hygiene-reword-tool-pages",
+      "kind": "taken-up"
+    },
+    "seq": 12305,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:51:31.061Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12306,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:51:31.102Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "run-started"
+    },
+    "seq": 12307,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:51:42.415Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "hygiene-reword-tool-pages",
+      "kind": "moved"
+    },
+    "seq": 12308,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:57:17.914Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "phase-started"
+    },
+    "seq": 12309,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:57:20.103Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.75
+      },
+      "finished": "1",
+      "id": "hygiene-reword-tool-pages",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/session": 0.75
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.75
+      }
+    },
+    "seq": 12310,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:57:20.383Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "finishing"
+    },
+    "seq": 12311,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:57:20.487Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:57:20.463Z",
+      "id": "hygiene-reword-tool-pages",
+      "kind": "step-begun",
+      "main": "cc64fbc75711d504fbad7e6059148c7dab2e4e41",
+      "step": "retro",
+      "tip": "015f1af3025fe51debd13669def6d5559144edd5"
+    },
+    "seq": 12312,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:57:20.552Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 12313,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:57:20.598Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:57:20.578Z",
+      "id": "hygiene-reword-tool-pages",
+      "kind": "step-begun",
+      "main": "cc64fbc75711d504fbad7e6059148c7dab2e4e41",
+      "step": "rebase",
+      "tip": "015f1af3025fe51debd13669def6d5559144edd5"
+    },
+    "seq": 12314,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:57:20.789Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:57:20.770Z",
+      "id": "hygiene-reword-tool-pages",
+      "kind": "step-begun",
+      "main": "cc64fbc75711d504fbad7e6059148c7dab2e4e41",
+      "step": "merge",
+      "tip": "deb82b0693bdc47161af4932f32deac0784c286b"
+    },
+    "seq": 12315,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:57:20.983Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:57:20.958Z",
+      "id": "hygiene-reword-tool-pages",
+      "kind": "step-begun",
+      "main": "593c96fdf185b6972d3ab30c6983cf68ec73086b",
+      "step": "fold",
+      "tip": "deb82b0693bdc47161af4932f32deac0784c286b"
+    },
+    "seq": 12316,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:57:21.793Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T03:57:21.772Z",
+      "id": "hygiene-reword-tool-pages",
+      "kind": "step-begun",
+      "main": "593c96fdf185b6972d3ab30c6983cf68ec73086b",
+      "step": "cleanup",
+      "tip": "deb82b0693bdc47161af4932f32deac0784c286b"
+    },
+    "seq": 12317,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T03:57:22.249Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 4,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 6,
+            "moved": 0,
+            "removed": 6
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 6,
+        "lines_modified": 6,
+        "lines_removed": 6
+      },
+      "id": "hygiene-reword-tool-pages",
+      "kind": "done"
+    },
+    "seq": 12318,
+    "subject": {
+      "id": "hygiene-reword-tool-pages",
+      "kind": "story"
+    }
   }
 ]
