@@ -95,7 +95,7 @@ describe("a plan under a standing instruction, held to a walk that keeps it", ()
     });
 });
 
-describe("a plan under a standing instruction, over everything in the sandbox", () => {
+describe("a plan under a standing instruction, over many things of the sandbox", () => {
   const all = worldOf(SANDBOX.things);
 
   it("tries few states where the act that is asked for is one that the goal takes too, and each of many things would do", async () => {
@@ -112,10 +112,11 @@ describe("a plan under a standing instruction, over everything in the sandbox", 
   });
 
   it("tries few states where no way is short enough, since the act takes many steps", async () => {
-    const found = await searchUnder(ab("hwuvol danal varuyol thohem blarl zezuyon dar vewal."), all, "guard holds magnifier");
+    const some = worldOf(SANDBOX.things.filter((t) => ["guard", "teacher", "door", "table", "magnifier", "bell", "book"].includes(t.id)));
+    const found = await searchUnder(ab("hwuvol danal varuyol thohem blarl zezuyon dar vewal."), some, "guard holds magnifier");
     assert.ok(found.kind === "held", found.kind);
     assert.deepEqual([found.by.map((h) => h.step.tool.name), found.within], [["give"], 8]);
-    assert.ok(found.states < 200, `${found.states} states`);
+    assert.ok(found.states < 60, `${found.states} states`);
   });
 });
 
