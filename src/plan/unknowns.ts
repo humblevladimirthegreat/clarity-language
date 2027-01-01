@@ -122,8 +122,6 @@ export type End = { from: TrialCopy; copy: TrialCopy; taken: readonly { at: numb
 /** Where a way is before a part: the place in the text of the part's first step, and `met`, the conditions of the parts taken so far. */
 type Way = End & { next: number; met: ReadonlySet<string> };
 const stepsOf = (part: Part): readonly Ground[] => (part.kind === "asks" ? [] : [...(part.tried ? [...part.tried.steps, ...part.tried.backup] : []), ...part.steps]);
-/** Every step of a plan in the order of its text. */
-export const allSteps = (parts: readonly Part[]): Ground[] => parts.flatMap(stepsOf);
 
 /**
  * Every way that a plan can go from one world; undefined where it isn't sound there: a condition that can't be told at its
