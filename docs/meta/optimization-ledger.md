@@ -525,6 +525,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### scratch-cpu-profile-harness
+
+- **Cause:** `scripts/` has no reader for a CPU profile, so each scout of an optimization refill writes its own (time by function, time by caller, time by line) and prints long tables with it; in `optimization-refill-2026-12-29` S1 wrote `prof.mjs`, `callers.mjs` and `inclcall.mjs` (calls 15, 34 and 50), and S2 its own `prof.mjs`, `callers.mjs` and `lines.mjs` (calls 7, 11 and 43), whose runs printed about 260k characters (high confidence on the cause, medium on the amount)
+- **Estimate:** about 120k weighted tokens per run that profiles code in two scouts, 1 retro, about 120k weighted tokens in total (optimization-refill-2026-12-29 120k)
+- **Fix size:** small, a new script `scripts/cpu-profile.mjs`, run on a `.cpuprofile` file or a folder of them: the top functions by self and inclusive time with file and line, `--callers NAME`, `--lines FILE NAME` and `--grep`, about 25 rows by default and `--top N` for more; named in lenses 1 and 2 of *The scouts* in `docs/backlog/epics/optimization.md`. A script of its own rather than a `--profile` flag on the test command, since the scouts profile builds, scripts and tests alike (medium confidence)
+- **Source:** `tips-from_optimization-refill-2026-12-29.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
