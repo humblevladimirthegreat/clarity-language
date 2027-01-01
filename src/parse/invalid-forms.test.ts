@@ -123,6 +123,7 @@ const ROWS: Row[] = [
   { invalid: ab("zazozon vowurol hol."), rejection: "bareRestrictor", valid: ab("zazozon vowurol heyaham hol.") },
   { invalid: ab("zazozon wel guzemel."), rejection: "bareRestrictor", valid: ab("zazozon werulal wel guzemel.") },
   { invalid: ab("zazozon gewuhothal."), rejection: "labelReachArrow", valid: ab("zazozon gewuhothel blohahal.") },
+  { invalid: ab("zalazun gabuhothul."), rejection: "labelReachGravity", valid: ab("zalazun gabuhothazozon.") },
   { invalid: ab("zewuhothel vehohel."), rejection: "landmarkLateralSlot", valid: ab("zodozel gewuhothel blohahal vehohel.") },
   { invalid: ab("zodozel vehohel hazuhothel."), rejection: "landmarkLateralBound", valid: ab("zodozel vehohel hazuhothel blohahal.") },
   { invalid: ab("zual gogozelx."), rejection: "pluralKindAfterUniversal", valid: ab("zual gogozel") },

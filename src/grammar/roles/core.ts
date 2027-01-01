@@ -569,6 +569,22 @@ export const grammar = {
         "gewuhothul",
       ],
     },
+    // The gravity roots left of a reach seam; the site runs it on a scope word only, so a person after `th` passes.
+    {
+      id: "labelReachGravity",
+      shape: "word",
+      rejection: "labelReachGravity",
+      slots: [{ leftRoots: ["abuho", "oduho", "evuho"] }],
+      slotsList: "rejected",
+      status: "open",
+      note: "A reach vowel says how much of someone's scenes a label covers, and *up* in one episode names no side of anyone.",
+      advice: "Name whose *up* it is (`habuhothazozon`), or leave `th` and the vowel out (`habuhol`).",
+      message: "a gravity word takes a person after th, never a reach vowel",
+      cite: [{ anchor: "viewpoint.md#gravity", quote: "After `th`, a gravity word never takes a [reach vowel](/label-seams#reach-vowels), not even `e`.", exceptionTo: "word.xFamily.scope" }],
+      agentText: [{ anchor: "viewpoint.md#gravity", says: "No reach vowel after `th`{data-form=form.wordMark.reachSeam} on a gravity word, not even `e`{data-form=form.vowelSeries.front}: `gabuhothul` is not a word." }],
+      accept: [{ text: "yol vowurol habuhothazozon.", teach: true }, "zalazun gabuhol."],
+      reject: ["zalazun gabuhothul.", "zalazun goduhothal.", "zalazun gevuhothol.", "zalazun gabuhothel blohahal."],
+    },
     // Only a `/ɡ/`, `gl-` or `/h/` word takes a `bl-` word right after it, so a landmark lateral goes on no other letter
     // (`enforceWord`, which runs it on a word with a landmark only).
     {
@@ -710,6 +726,10 @@ export const grammar = {
     { cite: { anchor: "viewpoint.md#a-side-of-a-facing-person", quote: "The [sake](/sakes#sake-inventory) roots are never a direction: after one of them, `th`{data-form=form.wordMark.reachSeam} starts a sake word, even when a root-shaped piece follows ([*Six more urges*](feelings.md#emotion-compose))." }, refused: "zazozon vowurol huwath….", by: "sakeSlot", fill: [{ group: "hook", only: [{ said: "a sake word", vowels: ["open", "front", "back", "close"], endings: ["concrete", "abstract", "resume"] }] }] },
     { cite: { anchor: "viewpoint.md#a-side-of-a-facing-person", quote: "The [sake](/sakes#sake-inventory) roots are never a direction: after one of them, `th`{data-form=form.wordMark.reachSeam} starts a sake word, even when a root-shaped piece follows ([*Six more urges*](feelings.md#emotion-compose))." }, works: "zanal gewuhoth….", fill: [{ group: "name", as: "bare", only: [{ said: "a root-shaped piece", family: ["content"] }] }] },
     { cite: { anchor: "viewpoint.md#a-side-of-a-facing-person", quote: "The [sake](/sakes#sake-inventory) roots are never a direction: after one of them, `th`{data-form=form.wordMark.reachSeam} starts a sake word, even when a root-shaped piece follows ([*Six more urges*](feelings.md#emotion-compose))." }, untestable: "That the word then reads as the sake and not as a side of someone: no question of the solver asks which kind of word a word is." },
+    { cite: { anchor: "viewpoint.md#gravity", quote: "After `th`{data-form=form.wordMark.reachSeam}, a gravity word never takes a [reach vowel](/label-seams#reach-vowels), not even `e`{data-form=form.vowelSeries.front}." }, refused: "zalazun gabuhoth….", by: "labelReachGravity", fill: [{ group: "hook" }] },
+    { cite: { anchor: "viewpoint.md#gravity", quote: "After `th`{data-form=form.wordMark.reachSeam}, a gravity word never takes a [reach vowel](/label-seams#reach-vowels), not even `e`{data-form=form.vowelSeries.front}." }, refused: "zalazun goduhoth….", by: "labelReachGravity", fill: [{ group: "hook" }] },
+    { cite: { anchor: "viewpoint.md#gravity", quote: "After `th`{data-form=form.wordMark.reachSeam}, a gravity word never takes a [reach vowel](/label-seams#reach-vowels), not even `e`{data-form=form.vowelSeries.front}." }, refused: "zalazun vehohel habuhoth… blohahal.", by: "labelReachGravity", fill: [{ group: "hook" }] },
+    { cite: { anchor: "viewpoint.md#gravity", quote: "After `th`{data-form=form.wordMark.reachSeam}, a gravity word never takes a [reach vowel](/label-seams#reach-vowels), not even `e`{data-form=form.vowelSeries.front}." }, refused: "zabuhoth… vehohel.", by: "labelReachGravity", fill: [{ group: "hook" }] },
     { cite: { anchor: "viewpoint.md#landmark-facing", quote: "A word built this way (an arrow root, `th`{data-form=form.wordMark.reachSeam}, then `e`{data-form=form.vowelSeries.front}) always takes a `/b/` landmark, because the landmark is where the facing comes from." }, works: "zodozel … blohahal.", fill: [{ group: "landmarkLateral", as: "adjective" }] },
     { cite: { anchor: "viewpoint.md#landmark-facing", quote: "A word built this way (an arrow root, `th`{data-form=form.wordMark.reachSeam}, then `e`{data-form=form.vowelSeries.front}) always takes a `/b/` landmark, because the landmark is where the facing comes from." }, works: "zodozel vehohel … blohahal.", fill: [{ group: "landmarkLateral", as: "adverb" }] },
     { cite: { anchor: "viewpoint.md#landmark-facing", quote: "A word built this way (an arrow root, `th`{data-form=form.wordMark.reachSeam}, then `e`{data-form=form.vowelSeries.front}) always takes a `/b/` landmark, because the landmark is where the facing comes from." }, works: "zodozel gewuhothel ….", fill: [{ group: "landmark" }], leftOut: ["topicUnbound", "blNoHost", "tagUnbound", "numberResumeUnbound"] },
@@ -751,7 +771,7 @@ export const grammar = {
       { anchor: "roles.md#saying-someone-does-it", order: ["roleCompoundSlot#role-compound-on", "role.scope.close", "role.scope.back", "role.instance", "roleCompoundSlot#after-noun-in", "choose word.xFamily.role", "roleCompoundSlot#so-role-compound"] },
       { anchor: "viewpoint.md#a-side-of-a-facing-person", order: ["word.xFamily.lateral#viewpoint-lateral-role", "word.xFamily.lateral#walk-left-azozon", "word.xFamily.lateral#anchor-special-pronoun", "word.xFamily.lateral#role-letter-as", "reader word.xFamily.lateral", "word.xFamily.lateral#sake-roots-are"] },
       { anchor: "viewpoint.md#the-eight-arrow-roots", order: ["word.xFamily.lateral#eight-arrow-roots", "word.xFamily.lateral#walk-north-walk", "choose word.xFamily.lateral#indoor-headings-may"] },
-      { anchor: "viewpoint.md#gravity", order: ["reader word.xFamily.lateral#gravity-up-down", "reader word.xFamily.lateral#walk-up-walk", "word.xFamily.lateral#contrast-walk-ahead", "word.xFamily.lateral#with-person-gravity", "noise#up-down-axis"] },
+      { anchor: "viewpoint.md#gravity", order: ["reader word.xFamily.lateral#gravity-up-down", "reader word.xFamily.lateral#walk-up-walk", "word.xFamily.lateral#contrast-walk-ahead", "word.xFamily.lateral#with-person-gravity", "labelReachGravity", "noise#up-down-axis"] },
       { anchor: "viewpoint.md#viewpoint-vs-landmark", order: ["word.xFamily.lateral", "sentence.adjectivePackage.B#bare-compass-word (src/grammar/predication/core.ts)", "sentence.adjectivePackage.B#gravity-bare-under (src/grammar/predication/core.ts)", "choose word.xFamily.lateral#up-hill-path", "word.xFamily.lateral#locative-at-on"] },
       { anchor: "viewpoint.md#landmark-facing", order: ["landmarkLateralBound#landmark-s-own", "reader word.xFamily.lateral#same-house-three", "labelReachArrow#label-reach-on", "labelReachArrow#arrow-roots-take", "reader word.xFamily.lateral#landmark-s-front", "landmarkLateralBound#dir-word-always", "landmarkLateralSlot"] },
       { anchor: "viewpoint.md#endings-and-resume", order: ["word.xFamily.lateral#one-ordinary-ending", "word.xFamily.lateral#in-viewpoint-lateral", "reader word.xFamily.lateral", "word.xFamily.lateral#special-pronoun-anchors"] },

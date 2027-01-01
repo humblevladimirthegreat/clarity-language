@@ -27,7 +27,7 @@ Sections named by data:
 - #left-right-and-facing: 1 grammar row cite (src/grammar/)
 - #a-side-of-a-facing-person: 1 construction home, 1 interpreter class, 37 grammar row cites (src/grammar/)
 - #the-eight-arrow-roots: 7 grammar row cites (src/grammar/)
-- #gravity: 11 grammar row cites (src/grammar/)
+- #gravity: 1 rejection, 17 grammar row cites (src/grammar/)
 - #viewpoint-vs-landmark: 15 grammar row cites (src/grammar/)
 - #landmark-facing: 3 rejections, 38 grammar row cites (src/grammar/)
 - #endings-and-resume: 7 grammar row cites (src/grammar/)
@@ -179,7 +179,19 @@ A diagonal takes `th`{data-form=form.wordMark.reachSeam} and a facing person in 
 Indoors, a compass heading may follow a local map (building north). When you mean a direction from a person’s body, name that person after `th`{data-form=form.wordMark.reachSeam} or use the listener (`hewuhothazozon`, `hewuhothawan`).
 
 ### Gravity (`abuho` / `oduho`) {#gravity}
-<!-- Agent summary: gravity *up* / *down* = `abuho` (skyward) / `oduho` (toward the pull), ordinary content words, usually with no `th`{data-form=form.wordMark.reachSeam} + facing person: up and down are the same for everyone. `yol vowurol habuhol.` = walk up; `yol vowurol hoduhol.` = walk down; `yabuhol.` = Up! Contrast `yol vowurol honuhothawan.` = walk ahead, which names whose facing. With `th`{data-form=form.wordMark.reachSeam} + a person, a gravity word is up / down from that person's body, *up* = the way the top of their head points (`yol vowurol habuhothazozon.` = walk up, Azozon's up). `evuhol` = the up–down axis only. -->
+<!-- Agent summary: gravity *up* / *down* = `abuho` (skyward) / `oduho` (toward the pull), ordinary content words, usually with no `th`{data-form=form.wordMark.reachSeam} + facing person: up and down are the same for everyone. `yol vowurol habuhol.` = walk up; `yol vowurol hoduhol.` = walk down; `yabuhol.` = Up! Contrast `yol vowurol honuhothawan.` = walk ahead, which names whose facing. With `th`{data-form=form.wordMark.reachSeam} + a person, a gravity word is up / down from that person's body, *up* = the way the top of their head points (`yol vowurol habuhothazozon.` = walk up, Azozon's up). No reach vowel after `th`{data-form=form.wordMark.reachSeam} on a gravity word, not even `e`{data-form=form.vowelSeries.front}: `gabuhothul` is not a word. `evuhol` = the up–down axis only. -->
+<!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
+stamp: #gravity | rows a0a822f2fa10 | prose 71ecb11ab3a7 | confirmed by agent 2027-01-01, prose unchanged
+rows: 1 (src/grammar/roles/core.ts)
+row labelReachGravity | word | open | rejects labelReachGravity
+  slot: left abuho|oduho|evuho
+  note: A reach vowel says how much of someone's scenes a label covers, and *up* in one episode names no side of anyone.
+  advice: Name whose *up* it is (`habuhothazozon`), or leave `th` and the vowel out (`habuhol`).
+  exception to: word.xFamily.scope
+  accept: yol vowurol habuhothazozon.
+  teach: yol vowurol habuhothazozon.
+  reject: zalazun gabuhothul.
+-->
 
 English *up* / *down* usually follows the pull of gravity, not anyone’s facing. Up and down are the same for everyone, whichever way they face, so there is usually no facing person to name. Write **`abuho`** (skyward) or **`oduho`** (toward the pull) as an ordinary content word, with no `th`{data-form=form.wordMark.reachSeam} after it.
 
@@ -210,6 +222,8 @@ A gravity word takes `th`{data-form=form.wordMark.reachSeam} and a person too, a
 > y-command | v-walk | h-up-th-Azozon
 >
 > "Walk up." (Azozon's up, the way Azozon's head points)
+
+After `th`{data-form=form.wordMark.reachSeam}, a gravity word never takes a [reach vowel](/label-seams#reach-vowels), not even `e`{data-form=form.vowelSeries.front}. A reach vowel says how much of someone's scenes a label covers, and *up* labels no one, so `gabuhothul` isn't a word.
 
 A gravity word can also be the whole sentence:
 

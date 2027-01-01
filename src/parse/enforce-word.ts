@@ -532,6 +532,7 @@ function checkWord(word: LexWord, tables: ClassifyTables, afterHook: boolean): v
     // Label reach on /w/ /th/ /x/ /y/ (label-seams.md#reach-vowels).
     if (word.pos) enforceWordRow("labelReachSlot", word, tables);
     enforceWordRow("labelReachArrow", word, tables);
+    enforceWordRow("labelReachGravity", word, tables);
     enforceWordRow("reserved.labelReachStem", word, tables);
   }
   // A role compound (roles.md#saying-someone-does-it): an overlay word skips the check. The row `roleCompoundSlot` gives
