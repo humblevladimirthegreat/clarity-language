@@ -21,6 +21,12 @@ export function shardLine(shard: { index: number; shards: number; code: number |
   return `${code === 0 ? "✓" : "✗"} shard ${index}/${shards}: ${counts} (${wall.toFixed(1)}s${load === undefined ? "" : `, ${load.toFixed(1)}s loading`})`;
 }
 
+/** What starts a line that a passing test prints for whoever ran it: `npm test` prints these lines, and keeps the rest of a passing shard's output in its log. */
+export const TEST_WARNING = "warning: test data: ";
+
+/** The {@link TEST_WARNING} lines of a shard's output `out`. */
+export const testWarnings = (out: string): string[] => out.split("\n").map((line) => line.trim()).filter((line) => line.startsWith(TEST_WARNING));
+
 const STATUS = /^[✓✗] shard \d+\/\d+:/;
 const NO_TOTALS = /^✗ shard (\d+\/\d+): \?\/\? passed/;
 const RERUN = "  rerun its files: npm test -- ";

@@ -6,7 +6,8 @@
  * (`standing-epics.md#the-epic-file`). Every epic and every story not done
  * keeps its **Open decisions** in the one shape, and each citation of a decision names an item that is there, in an epic
  * or a story, done or not. The check
- * reads no store, so it passes in a clone that has none.
+ * reads no store, so it passes in a clone that has none. It also warns, and never fails, on a story whose areas leave
+ * out one that its **Files:** are in; `npm test` prints the warning of a run that passes.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -14,6 +15,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { REPO_ROOT } from "../src/repo-paths.ts";
+import { areaWarnings } from "./lib/backlog-areas-check.ts";
 import { backlogDecisionFiles, backlogDoneDecisionFiles, decisionProblems, problemLine } from "./lib/backlog-decision-check.ts";
 import { loadFiles, urgentTagProblems, validateFiles } from "../.runner/node_modules/story-runner/src/exports/backlog.ts";
 import { checkoutAt } from "./lib/checkouts.ts";
@@ -22,6 +24,10 @@ import { PASSES_REL, readPasses } from "./lib/full-check-passes.ts";
 describe("backlog data", () => {
   it("the repo's backlog has no problem", () => {
     assert.deepEqual(validateFiles(loadFiles(checkoutAt(REPO_ROOT), new Date())), []);
+  });
+
+  it("warns on a story whose areas leave out one that its files are in", () => {
+    for (const line of areaWarnings(loadFiles(checkoutAt(REPO_ROOT), new Date()))) console.log(line);
   });
 
   it("each Source file's items spell the urgent tag in its one shape", () => {

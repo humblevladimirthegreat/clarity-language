@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { CLUSTER_FACTOR, SPLIT_TOKENS, clusterLines, clusterText, followUpLines, parseClusterPath } from "./cluster-size.ts";
+import { REPO_ROOT } from "../../src/repo-paths.ts";
+import { CLUSTER_FACTOR, SPLIT_TOKENS, clusterLines, clusterReport, clusterText, followUpLines, parseClusterPath } from "./cluster-size.ts";
 
 describe("cluster size", () => {
   it("reads PATH and PATH:START-END, and refuses a range out of order", () => {
@@ -24,6 +26,15 @@ describe("cluster size", () => {
     ]);
     assert.equal(lines[0], `cluster: 2 paths, ~8k tokens read, size ~${Math.round((8000 * CLUSTER_FACTOR) / 1000)}k (× ${CLUSTER_FACTOR})`);
     assert.deepEqual(lines.slice(1), ["  ~6k  b.ts", "  ~2k  a.ts"]);
+  });
+
+  it("sizes the files that are there, and names each argument that is none", () => {
+    const here = join(REPO_ROOT, "scripts/lib/cluster-size.ts");
+    const gone = join(REPO_ROOT, "scripts/lib/no-such-file.ts");
+    const { lines, wrong } = clusterReport([gone, `${here}:1-2`, join(REPO_ROOT, "scripts"), `${here}:9-3`, here], () => 1000);
+    assert.match(lines[0]!, /^cluster: 2 paths, ~2k tokens read/);
+    assert.deepEqual(wrong.map((line) => JSON.parse(line.slice(line.indexOf('"')))), [gone, join(REPO_ROOT, "scripts"), `${here}:9-3`]);
+    assert.deepEqual(clusterReport([gone], () => 1000).lines, []);
   });
 
   it("says to split a cluster past the split size, and not one below it", () => {
