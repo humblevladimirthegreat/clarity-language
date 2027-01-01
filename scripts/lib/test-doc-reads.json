@@ -4853,7 +4853,7 @@
     "tracked": true
   },
   "src/game/application.test.ts": {
-    "hash": "50b19d2d0ca3",
+    "hash": "27072a2de033",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5257,7 +5257,7 @@
     "tracked": true
   },
   "src/game/descriptions.test.ts": {
-    "hash": "9941926b5b4d",
+    "hash": "0f45d80ceecd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6649,7 +6649,7 @@
     "tracked": true
   },
   "src/game/quest-model.test.ts": {
-    "hash": "c1c6fba4c118",
+    "hash": "ff38543a424e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

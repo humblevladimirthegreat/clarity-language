@@ -1,4 +1,4 @@
-/** The quests' models, built from the verb records (wizard-game.md#quest-models), and the check that runs on them. */
+/** The quests' models, built from the verb records (wizard-game.md#quest-models), and what the check that runs on them finds. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -32,13 +32,9 @@ const giveBook = ({ critical = ["a-quest"] } = {}): QuestModel => {
   return { start: { ...SANDBOX, things }, about: ["guard", "book"], goal: { book: "guard" } };
 };
 
+// That each quest's goal is reachable from every reachable state is the game lint's to say (lint.ts), in the build.
 describe("quest models", () => {
   for (const quest of QUESTS) {
-    it(`${quest.id}: the goal is reachable from the start and from every reachable state`, () => {
-      const { goalFromStart, deadEnds } = check(quest.model);
-      assert.deepEqual({ goalFromStart, deadEnds }, { goalFromStart: true, deadEnds: [] });
-    });
-
     it(`${quest.id}: each walkthrough's steps are a path in its model`, async () => {
       const model = buildModel(quest.model, records, lex);
       for (const script of quest.walkthroughs) {

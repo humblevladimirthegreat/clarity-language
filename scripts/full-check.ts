@@ -32,6 +32,7 @@ export const CHECKS: readonly FullCheck[] = [
   { name: "goal-slices", finds: "a goal whose slice of the wizard store answers otherwise than the whole store", runs: "TEST_EVERY_CASE=1 npm test -- src/knowledge/slice.test.ts", run: (tree) => everyCase(tree, "src/knowledge/slice.test.ts") },
   { name: "word-diff", finds: "an ordered choice of the word grammar whose reversal the differential test does not see, or a choice listed as free whose order matters", runs: "TEST_EVERY_CASE=1 npm test -- src/forms/word-diff.test.ts", run: (tree) => everyCase(tree, "src/forms/word-diff.test.ts") },
   { name: "trial-copies", finds: "an act of the wizard's world after which a trial copy says otherwise than the world", runs: "TEST_EVERY_CASE=1 npm test -- src/game/trial-copy.test.ts", run: (tree) => everyCase(tree, "src/game/trial-copy.test.ts") },
+  { name: "act-descriptions", finds: "an act of the wizard's world that changes what its description does not say, or a need that the solver gets wrong of a copy", runs: "TEST_EVERY_CASE=1 npm test -- src/game/descriptions.test.ts", run: (tree) => everyCase(tree, "src/game/descriptions.test.ts") },
 ];
 const NAMES = CHECKS.map(({ name }) => name);
 /** How many failures of a check are printed; the lines file has them all. */
