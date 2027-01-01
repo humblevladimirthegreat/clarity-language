@@ -353,27 +353,27 @@ export const WARNINGS = [
     id: "pinned-lines",
     applies: (path) => /^src\/(?:parse\/|realize\/|interpret\/(?:read[^/]*|equal|normalize)\.ts$)/.test(path) && !/\.(?:test|generated)\.ts$/.test(path),
     text:
-      "pinned-lines: a change to how a line is grouped or read, or to the order it is written in, can fail three tests that `verify -- --changed` may not " +
-      "select: before the cluster's first scoped verify, run `npm test -- src/round-trip/round-trip.test.ts src/game/pack.test.ts src/knowledge/stored-hashes.test.ts` (a few seconds). " +
+      "pinned-lines: a change to how a line is grouped or read, or to the order it is written in, can fail `round-trip.test.ts`, the wizard's `pack.test.ts` and " +
+      "`stored-hashes.test.ts`. `verify -- --changed` runs all three, except while the run's unit worktrees exist, when the phase's full verify does. " +
       "When the round trip fails, or the change adds a page example, `npm run round-trip -- --check` names each trip in its log; run `--lower` " +
       "only when the ok list grew. When the wizard pack's glosses are stale, `npm run wizard-pack -- --write` rewrites them. When " +
       "`stored-hashes.test.ts` says that the canonical form changed, and your change meant that, raise `HASH_VERSION` and run `npm run pack-hashes -- --write`. After an edit " +
-      "under `src/parse/`, also run `npm test -- src/interpret/translate*.test.ts src/interpret/read*.test.ts` (about 20 s, the globs unquoted) " +
-      "before that verify: the solver's tests pin what the parser gives it.",
+      "under `src/parse/`, run `npm test -- src/interpret/translate*.test.ts src/interpret/read*.test.ts` (about 20 s, the globs unquoted) " +
+      "before the cluster's first scoped verify: the solver's tests pin what the parser gives it.",
   },
   {
     id: "interpret-tests",
     applies: (path) => /^src\/(?:interpret|truth-check)\/.*(?<!\.test)\.ts$/.test(path),
     text:
       "interpret-tests: before the cluster's first scoped verify, run `npm test -- src/interpret/translate*.test.ts src/interpret/read*.test.ts " +
-      "src/interpret/solve-fns.test.ts src/interpret/word-test.test.ts src/interpret/accounting.test.ts src/truth-check/truth-check.test.ts src/argument/*.test.ts` (about 25 s) and the test file beside each other file you changed. " +
-      "The argument map reads the solver's answers, and the scoped check does not select its tests. " +
+      "src/interpret/solve-fns.test.ts src/interpret/word-test.test.ts src/interpret/accounting.test.ts src/argument/*.test.ts` (about 25 s) and the test file beside each other file you changed. " +
+      "The argument map reads the solver's answers, and the scoped check selects only `ending.test.ts` of its tests. " +
       "After a change to what the solver writes or reports left out, run `npm run word-test -- --jobs 4` (about 30 s and 4.5 GB, so in a call of its own) before " +
       "each `verify -- --since`, which runs the same job at its end: `word-test.test.ts` can pass where it fails. Before " +
       "each commit, `npm run -s lint:inventory-sides` (about 10 s). A new translation-table row also raises " +
       "`TABLE_ROWS` in `solve-fns.test.ts`, and a new `fn` joins `SOLVE_FNS`. `src/truth-check/` reaches the solver only through `ask.ts`, " +
       "and it reaches `src/grammar/check.ts`: neither that file nor anything it imports may import a `solve*` or `translate*` file of `src/interpret/`; " +
-      "run `truth-check.test.ts` again after a new import. " +
+      "`truth-check.test.ts` fails on one. The scoped check runs that test for an edit of `src/interpret/` or `src/grammar/`, so run it yourself after an edit of `src/truth-check/` alone. " +
       "Run `npm run truth-check -- --rows ID…` in a call of its own, since its four processes hold about 4 GB, and never pass it `--full`: that is another story's job.",
   },
   {
