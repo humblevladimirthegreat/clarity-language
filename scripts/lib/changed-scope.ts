@@ -126,9 +126,9 @@ const LONG_LIST_SHARDS = 3;
  * {@link LONG_LIST_SHARDS} above, since a shard has a 2 GB heap (`HEAP_MB`, scripts/test.mjs) and lists of 217 and 376
  * files ran out of it in one. Two shards would not help: `planShards` keeps the files that import the parser out of the
  * last shard, and nearly every file of an engine change's list does. Measured 2027-01-01, as the heap a shard keeps past
- * a full collection: 106 files 0.7 GB, 119 files 0.8 GB, and 1.2 GB at most for a shard of three (194 of 448 files),
- * which is what a full run's shards keep. Three shards peaked at 6.1 GB of memory together, and 448 files took 175 s in
- * them against 324 s in one.
+ * a full collection: 106 files 0.7 GB, 119 files 0.8 GB, 328 files 1.2 GB, and 1.2 GB in the fuller of three shards of 448
+ * files (194 of them). Three shards peaked at 6.1 GB of memory together, and 448 files took 175 s in them against 324 s
+ * in one.
  */
 export function testJob(tests: readonly string[]): ScopedJob {
   const shards = tests.length > ONE_SHARD_TESTS ? LONG_LIST_SHARDS : 1;
