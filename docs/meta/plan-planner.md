@@ -113,7 +113,7 @@ What a copy doesn't hold can't be told. A `closed` copy is made from a source th
 - **What keeps a step harmless is wanted too.** When a step ends something through a rule, and a way that could still follow needs that, what would stop the rule is worked back from as well: shut the door, and then sleep.
 - **A tool may take only a word.** Where the binding says [`word`](generic-ui.md#manifests), a call can be about any thing of the kind: say *book* to somebody. What a tool makes from a word alone is a new thing, so a thing that is there already is never made again.
 - **A tool counts as looked at** (`looked`) when a step of it could be part of a way of the length that was reached. `turned` has the others whose results say something wanted, each with the need that ended a step.
-- **A plan has 8 calls at most** (`MOST_CALLS`) unless the caller gives another limit. In the sandbox, the longest shortest plan is one of seven, and takes about 6 s to find; most goals take well under a second, and one that nothing brings about under a third of one.
+- **A plan has 8 calls at most** (`MOST_CALLS`) unless the caller gives another limit. In the sandbox, the longest shortest plan is one of seven, and is the slowest to find; most goals are quick, and so is the answer that nothing brings a goal about.
 - **Needs are read off the copy.** The solver is asked about each need of a plan that was found, and a plan it doesn't say yes to is not given.
 
 | The answer (`kind`) | Means |
