@@ -360,6 +360,21 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(warning.text, /Run `npm run verify -- --wait` only when the next call is a scoped check/);
   });
 
+  it("warns once at a baseline that runs few jobs at once under the default cap of a heavy run", () => {
+    const due = (command: string, delivered = new Set(["warning:start-baseline"])): string[] => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys : [];
+    };
+    const key = "warning:measured-baseline";
+    const start = "STORY_PROBE=before MEM_GUARD_PEAKS=1 BUILD_JOBS_AT_ONCE=1 BUILD_NO_CACHE=1 TEST_NO_CACHE=1 npm run verify -- --baseline --snapshot";
+    assert.deepEqual(due(start), [key]);
+    assert.deepEqual(due(start, new Set(["warning:start-baseline", key])), []);
+    assert.deepEqual(due(`HEAVY_RUN_TIMEOUT_MS=2700000 ${start}`), [], "a raised cap");
+    assert.deepEqual(due("BUILD_NO_CACHE=1 TEST_NO_CACHE=1 npm run verify -- --baseline --snapshot"), [], "a baseline uses no cache anyway");
+    assert.deepEqual(due("BUILD_JOBS_AT_ONCE=1 npm run verify"), [], "no baseline");
+    assert.deepEqual(due(`echo '${start}'`), [], "quoted text is no call");
+  });
+
   it("warns once at the first reading.mjs probe, before any edit, which names are safe", () => {
     const due = (command: string, delivered = new Set<string>()): string[] => {
       const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));

@@ -71,6 +71,14 @@ const echoesExitToLog = (command) => {
 const cutsFullRunShards = (command) =>
   commandsIn(command).some((c) => [...c.assigns, ...c.words].some((w) => /^TEST_SHARDS=["']?[1-3]["']?$/.test(w.raw)) && startsFullRun(c));
 
+/** Whether a Bash command starts `verify -- --baseline` with `BUILD_JOBS_AT_ONCE` set and the cap of a heavy run left as it is. */
+const slowsBaseline = (command) =>
+  commandsIn(command).some((c) => {
+    const run = npmCall(c);
+    const sets = (name) => [...c.assigns, ...c.words].some((w) => w.raw.startsWith(`${name}=`));
+    return run?.script === "verify" && run.args.includes("--baseline") && sets("BUILD_JOBS_AT_ONCE") && !sets("HEAVY_RUN_TIMEOUT_MS");
+  });
+
 /** Whether a Bash command defines a function with `name() {` whose name is `g` and at most two letters more. */
 const definesGitAlias = (command) => commandsIn(command).some((c) => c.keyword === "function" && /^g[a-z]{0,2}\s*\(\)/.test(c.raw));
 
@@ -121,6 +129,14 @@ export const WARNINGS = [
       "start-baseline: the baseline builds a snapshot, so work on while it builds: edit, commit, and run scripts, " +
       "`npm run typecheck`, `npm test -- FILE` and timings that compare user CPU in pairs (hold back a comparison of wall time). " +
       "Run `npm run verify -- --wait` only when the next call is a scoped check, `engine-diff -- --diff` or the full `verify`.",
+  },
+  {
+    id: "measured-baseline",
+    command: slowsBaseline,
+    text:
+      "measured-baseline: with few jobs at once a baseline, which uses no cache, can pass the 15 minute cap of a heavy run, and then the phase has no " +
+      "baseline: raise `HEAVY_RUN_TIMEOUT_MS`, or measure in a run of its own. With no baseline, still run each cluster's " +
+      "`npm run verify -- --changed`: every error then counts as new.",
   },
   {
     id: "runner-exports",
