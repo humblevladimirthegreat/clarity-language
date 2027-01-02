@@ -9,6 +9,7 @@ import { Model, negOf, tooLarge, inWorlds, consequences, call } from "./solve-cl
 import { splitAtom } from "./atom-text.js";
 import { markerHolder } from "./marker-holders.js";
 import { marked, sideSources, sourcesOf, statedBy } from "./solve-marks.js";
+import { viewed } from "./translate-marks.js";
 import { sameSaid } from "./translate-answers.js";
 import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain, clashPremises } from "./solve.js";
 import { askedOfSuch, isSuch, keepOne, ownNoun, ownNounsIn } from "./solve-own-nouns.js";
@@ -451,6 +452,10 @@ function sameGroup(p: Ready, a: string, b: string): SolveSwitch[] | undefined {
  */
 function atomHits(model: Model, p: Ready, atom: string, wrap: Wrap | undefined): Hits {
   if (atom.startsWith("detail(")) return { yes: model.atoms.has(atom) ? [atom] : [], by: [], no: [], switches: [] };
+  // A clause of the question that its own word holds in a view (*possibly*) is asked there.
+  const held = negOf(atom) ?? atom;
+  const own = wrap ? undefined : viewed(held);
+  if (own) return held === atom ? atomHits(model, p, atom, own.wrap) : flipped(atomHits(model, p, held, own.wrap));
   const inside = wrap ? unwrapText(wrap, atom) : undefined;
   const asWrap = inside === undefined ? undefined : wrap;
   const body = inside ?? atom;
@@ -602,8 +607,11 @@ const isPair = (term: string): boolean => {
 function pairHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined): Hits {
   const { name, args: [q1, q2] } = splitAtom(asked);
   const fit = (held: string, q: string | undefined, t: string | undefined): SolveSwitch[] | undefined => {
-    const from = q === undefined ? undefined : (p.translation.asked.get(q) ?? p.translation.terms.get(q));
-    return from && t !== undefined ? firstFit(p, from, sideSources(model, p.translation, held, t)) : undefined;
+    if (q === undefined || t === undefined) return undefined;
+    const [asks, says] = [viewed(q), viewed(t)];
+    if (asks?.wrap.holder !== says?.wrap.holder) return undefined;
+    const from = p.translation.asked.get(asks?.inner ?? q) ?? p.translation.terms.get(asks?.inner ?? q);
+    return from && firstFit(p, from, sideSources(model, p.translation, held, says?.inner ?? t));
   };
   const step: Hits = { yes: [], by: [], no: [], switches: [] };
   for (const held of model.holds) {

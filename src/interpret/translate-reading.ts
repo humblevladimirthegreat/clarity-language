@@ -198,8 +198,8 @@ function claimReading(tr: Translator, r: Checked): void {
     // Row 87: on the seam word they are grounds for the holder's view, `grounds(E, view(H, T))`.
     const claim = tr.claim(reading.claim, ctx);
     tr.rule(ctx, `grounds(${grounds.text},${seam ? tr.w(ctx, claim) : claim})`, []);
-    poolClaim(tr, grounds.reading, grounds.text, grounds.reading.claim, 1);
-    secondClause(tr, grounds.reading, grounds.text, bareCtx(ctx));
+    poolClaim(tr, grounds.reading, grounds.own, grounds.reading.claim, 1);
+    secondClause(tr, grounds.reading, grounds.own, bareCtx(ctx));
   }
   closeReading(tr, r, !grounds && !during);
 }

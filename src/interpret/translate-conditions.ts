@@ -19,6 +19,7 @@ import { conditionItems, conditionText, deniedItems, itemRules, itemSlot, itemTe
 import { open } from "./translate-body.js";
 import { closedDenial, closedLists } from "./translate-closed.js";
 import { marginRows } from "./translate-margin.js";
+import { inOwnView, ownViewCtx, unsure, viewed } from "./translate-marks.js";
 import { deniedMemberRows, memberRows } from "./translate-members.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import type { SolverRule } from "../grammar/solver-types.js";
@@ -135,10 +136,12 @@ function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, b
   const { noun, named, orCond, condFrames, denied, bound } = parts;
   const cond = parts.cond!;
   const subst = bound.size ? new Map([...ctx.subst, ...[...bound].map(([t, set]) => [t, { text: set.variable }] as const)]) : ctx.subst;
-  const signed = (t: string): string => (parts.denial ? `neg(${t})` : t);
+  const asSaid = (t: string): string => (parts.denial ? `neg(${t})` : t);
+  // What *possibly* or `hunom` covers is the cause as that word says it, `view(possible, T)`.
+  const signed = (t: string): string => (parts.cond ? inOwnView(tr, cond.claim, asSaid(t), { ...ctx, reading: cond }) : asSaid(t));
   if (!condFrames.length) {
     const own = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : orCond ? "" : conditionText(tr, cond, { ...ctx, reading: cond, asserted: false, subst }, parts.several));
-    return parts.denial ? { text: signed(own), inner: own } : { text: own };
+    return { text: signed(own), inner: own };
   }
   if (denied || mayOver || frames.restrictor || frames.hinge || ctx.wrap || body.length || cond.stanceLists?.length) return undefined;
   const cf = readingFrames(cond);
@@ -165,9 +168,13 @@ function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, b
  * same-role words (row 76), what *almost* and *barely* leave of it (row 94), what its closed lists shut out
  * (joins.md#join-endings), and each member's claim of a list (row 98). What it claims of the members, in order. With a
  * `denial`, `neg(text)` is what is claimed, and all it brings is the denial of what a same-role word says of each of its
- * two, and so for each joined clause that is denied and for each of `several` that one denial is of.
+ * two, and so for each joined clause that is denied and for each of `several` that one denial is of. A clause, or an item
+ * of one, that *possibly* or `hunom` covers is claimed in the view of that word ({@link inOwnView}), and so is all that
+ * follows from it.
  */
-export function secondClause(tr: Translator, second: Reading, text: string, ctx: Ctx, denial?: Denial, several?: ConditionItems): string[] {
+export function secondClause(tr: Translator, second: Reading, text: string, outer: Ctx, denial?: Denial, several?: ConditionItems): string[] {
+  const ctx = ownViewCtx(tr, second.claim, outer);
+  if (!ctx) return [];
   const own: Ctx = { ...ctx, reading: second, asserted: false };
   if (denial) {
     deniedMemberRows(tr, denial.said, { text, claim: second.claim, sign: -1 }, [denial.list], own);
@@ -188,23 +195,31 @@ export function secondClause(tr: Translator, second: Reading, text: string, ctx:
     const member = texts[k]!;
     const from = items!.sites?.[k] ?? second;
     const no = items!.denials?.[k];
-    if (no) {
-      tr.rule(ctx, tr.w(ctx, `neg(${member})`), []);
-      pool(tr, from, member, c, -1);
-      deniedMemberRows(tr, from, { text: member, claim: c, sign: -1 }, [no], { ...own, reading: from });
-      return `neg(${member})`;
+    const claimed = inOwnView(tr, c, no ? `neg(${member})` : member, { ...outer, reading: from });
+    tr.rule(outer, tr.w(outer, claimed), []);
+    pool(tr, from, member, c, no ? -1 : 1);
+    const at = ownViewCtx(tr, c, { ...outer, reading: from });
+    if (at && no) deniedMemberRows(tr, from, { text: member, claim: c, sign: -1 }, [no], { ...at, asserted: false });
+    else if (at) {
+      memberRows(tr, from, member, c, { ...at, reading: outer.reading });
+      marginRows(tr, from, member, c, { ...at, asserted: false });
     }
-    tr.rule(ctx, tr.w(ctx, member), []);
-    pool(tr, from, member, c, 1);
-    memberRows(tr, from, member, c, ctx);
-    marginRows(tr, from, member, c, { ...own, reading: from });
-    return member;
+    return claimed;
   });
 }
 
 /** {@link secondClause} for a *because*'s condition with no frame of its own. */
 function claimedCondition(tr: Translator, { cond, condFrames, denial, several }: BecauseParts, said: BecauseSaid, ctx: Ctx): string[] {
   return cond && !condFrames.length ? secondClause(tr, cond, said.inner ?? said.text, ctx, denial, several) : [];
+}
+
+/**
+ * An outcome of *because* or *although* as it is claimed, in the view of its own word (*possibly*) where it has one. Inside
+ * a holder's view the word stays in the term, and the reading's mark says it.
+ */
+export function outcomeTerm(tr: Translator, h: Pick<Outcome, "text" | "claim" | "sign">, ctx: Ctx): string {
+  const text = h.sign < 0 ? `neg(${h.text})` : h.text;
+  return ctx.wrap ? text : inOwnView(tr, h.claim, text, ctx);
 }
 
 /** The marker `-l` or `-r` adds to a *because*'s link: `fault(C, O)`, `share(C, O)`, or none. */
@@ -328,17 +343,18 @@ export function because(tr: Translator, reading: Reading, frames: Frames, heads:
   if (!said || (!bound.size && /\bX\b/.test(said.text))) return bad;
   const condText = said.text;
   const h = heads[0]!;
-  const out = h.sign < 0 ? `neg(${h.text})` : h.text;
+  const out = outcomeTerm(tr, h, ctx);
   const w = (t: string): string => tr.w(ctx, t);
   tr.use(frame, frames.restrictor);
   if (denied) tr.useDenied(reading, becauseDenied(reading)!);
   if (denial) tr.write(denial.list);
   const list = parts.orCond ?? parts.orOut;
+  if (list && unsure(h.claim)) return bad;
   if (list) return becauseItems(tr, reading, parts, list, h, out, said, ctx) || bad;
 
   if (bound.size) memberCondition(tr, cond!, bound, denial ? -1 : 1, ctx);
   else if (!named && !several) pool(tr, cond ?? reading, said.inner ?? condText, noun?.claim ?? cond!.claim, denial ? -1 : 1);
-  if (!body.length) pool(tr, reading, h.text, h.claim, h.sign);
+  if (!body.length) pool(tr, reading, viewed(h.text)?.inner ?? h.text, h.claim, h.sign);
   if (mayOver === "outcome") {
     becausePossible(tr, parts, said, out, ctx);
     return true;
@@ -438,7 +454,8 @@ function hingeCondition(tr: Translator, reading: Reading, frame: Frame, heads: O
   const unless = heldOff(frame) !== !!denial;
   if ((unless || denial) && mayCond) return undefined;
   if (heads.length !== 1 || (!noun && (!cond || (condFrames.length && !mayCond) || !rowedCondition(tr, cond, ctx, false) || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return undefined;
-  if (claimTerms(heads[0]!.claim, false).some(isOrList)) return undefined;
+  // What only may be so (*possibly*, `hunom`) as an outcome has no row: its denial would turn the condition.
+  if (claimTerms(heads[0]!.claim, false).some(isOrList) || unsure(heads[0]!.claim)) return undefined;
   return { noun, cond, mayCond, unless, denial };
 }
 

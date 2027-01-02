@@ -23,14 +23,14 @@ import { clauseAbility, noteAbility } from "./translate-ability.js";
 import { termWords } from "./translate-dropped.js";
 import { askedOf, claimedOf, correctionOf, deniable, hedgedAnswer, openAnswer, sayAgain } from "./translate-answers.js";
 import { readingFrames } from "./translate-frames.js";
-import { closedMark, writeMarks } from "./translate-marks.js";
+import { closedMark, inOwnView, unclaimedView, unsure, writeMarks } from "./translate-marks.js";
 import { useCarried } from "./translate-next-sentence.js";
 import { beforeThat, deniedStepTime, timeOf } from "./translate-sequence.js";
 import { isSoft } from "./translate-soft-we.js";
 import { NoRow } from "./translate-speech-acts.js";
-import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, newTopic, statementAct, str, termFrames } from "./translate-helpers.js";
+import { answerable, claimTerms, denied, held, type HeldView, isEmptyClaim, name, negativeBody, newTopic, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
-import type { Ctx, Literal, Subst, Talk, Why, Wrap } from "./translate-types.js";
+import { wrapText, type Ctx, type Literal, type Subst, type Talk, type Why, type Wrap } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { phraseHookOf } from "./value.js";
@@ -471,10 +471,12 @@ export function duringOf(tr: Translator, reading: Reading, plain: boolean): Duri
 export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx): void {
   const { content } = during;
   tr.write(during.detail);
-  const e2 = tr.claim(content.claim, { ...ctx, reading: content, asserted: false });
+  const at: Ctx = { ...ctx, reading: content, asserted: false };
+  const text = tr.claim(content.claim, at);
+  const e2 = inOwnView(tr, content.claim, text, at);
   tr.rule(ctx, e2, []);
-  poolClaim(tr, content, e2, content.claim, 1);
-  secondClause(tr, content, e2, ctx);
+  poolClaim(tr, content, text, content.claim, 1);
+  secondClause(tr, content, text, ctx);
   tr.rule(ctx, `while(${e1},${e2})`, []);
   if (during.detail.key !== WHILE) tr.rule(ctx, `onlywhile(${e1},${e2})`, []);
 }
@@ -491,8 +493,11 @@ type ClauseJob = "and" | "seq" | "thenNot" | "or" | "deny";
 export type ClauseNode = { kind: "clause"; reading: Reading; denial?: ListTerm; item?: { list: ListTerm; member: Term } } | ListNode;
 export type ListNode = { kind: "list"; list: ListTerm; job: ClauseJob; members: ClauseNode[] };
 
-/** An item of an *or* list, a denial or a group: its term, its slot, and `sign` below 0 when it is said denied. */
-type Item = { text: string; slot: string; sign: 1 | -1 };
+/**
+ * An item of an *or* list, a denial or a group: its term, its slot, and `sign` below 0 when it is said denied. `view`:
+ * the view its own word holds it in ({@link unclaimedView}), with the sign of what the view holds.
+ */
+type Item = { text: string; slot: string; sign: 1 | -1; view?: HeldView };
 
 /**
  * An event a `then` step can name: a member's claim, or, with `slot`, whichever member of an *or* list holds. `body`
@@ -542,7 +547,7 @@ function plainSteps(node: ClauseNode): boolean {
  * aside, and no frame but first mentions and a statement act word (row 52). An item of an *or* list or a denial, and
  * each clause of a list that is such an item (`grouped`), is a plain clause, with no link but a resumed word's and no list but a denial on
  * its verb ({@link verbDenial}); a first mention in it is written as its kind, since the list claims no such thing by
- * itself (*a dog sleeps or Azozon sings* does not say that there is a dog). A clause with an ability has a row in an *and* list alone. A list that is an item is a group of any job, which
+ * itself (*a dog sleeps or Azozon sings* does not say that there is a dog). A clause with an ability has a row in an *and* list alone, and none with *possibly* beside it. A list that is an item is a group of any job, which
  * {@link groupItem} gives a term (row 62); a sequence in a group steps between clauses only ({@link plainSteps}).
  */
 function clauseNode(tr: Translator, t: Term, under?: ClauseJob, grouped = false): ClauseNode | undefined {
@@ -550,7 +555,7 @@ function clauseNode(tr: Translator, t: Term, under?: ClauseJob, grouped = false)
   if (t.kind === "clause") {
     const m = t.reading;
     const able = clauseAbility(tr, m);
-    if (able && ("reason" in able || strict || under !== "and")) return undefined;
+    if (able && ("reason" in able || strict || under !== "and" || unsure(m.claim))) return undefined;
     if (m.claim.clauses || tr.unrowed(m, !!able) || m.frames.some((f) => f.key !== "slot:newMember" && !statementAct(f))) return undefined;
     if (!strict) return { kind: "clause", reading: m };
     const denial = verbDenial(m.claim);
@@ -709,6 +714,8 @@ export function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: R
     const able = clauseAbility(tr, m);
     if (able && "reason" in able) return able;
     const at: Ctx = { reading: m, id: ctx.id, subst: new Map(), asserted: !able, out: gone.has(m.id) ? [] : ctx.out, ...(able ? { wrap: able } : {}), ...(deny ? { deny: true } : {}), keyOf: (list) => orKey(list, ctx, keys) };
+    const view = unclaimedView(tr, m.claim, at);
+    if (view) [at.wrap, at.asserted] = [view, "held"];
     const ok = tr.body(m, readingFrames(m), at);
     if (able && ok === true && !gone.has(m.id)) noteAbility(tr, m.claim, able, at);
     return ok;
@@ -728,6 +735,15 @@ export function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: R
       tr.rule(ctx, unsaid(item), []);
       continue;
     }
+    // On a clause that *possibly* covers, the denial of its view: *neither* denies that it may be so.
+    if (node.job === "deny" && m.kind === "clause" && unsure(m.reading.claim)) {
+      const { reading } = m;
+      const at: Ctx = { ...ctx, reading, asserted: false };
+      const text = tr.claim(reading.claim, at);
+      poolClaim(tr, reading, text, reading.claim, 1);
+      tr.rule(ctx, `neg(${inOwnView(tr, reading.claim, text, at)})`, []);
+      continue;
+    }
     const ok = writeClauses(tr, m, ctx, gone, keys, node.job === "deny");
     if (ok !== true) return ok;
   }
@@ -742,7 +758,8 @@ const unsaid = (item: Item): string => (item.sign < 0 ? item.text : `neg(${item.
 /**
  * Row 62: member `k` of the list keyed `key` as an item: a group ({@link groupItem}), or a clause, whose term is its
  * claim, with its slot `i(Key, K)` and its term in the pool. A clause with a denial on its verb ({@link verbDenial}) is
- * the claim without it, said denied.
+ * the claim without it, said denied. One that *possibly* or `hunom` covers is the view of that word, which is denied as a
+ * whole, `neg(view(possible, T))`.
  */
 function itemOf(tr: Translator, node: ClauseNode, key: string, k: number, ctx: Ctx, keys: Map<ListTerm, string>): Item {
   if (node.kind === "list") return groupItem(tr, node, key, k, ctx, keys);
@@ -753,9 +770,12 @@ function itemOf(tr: Translator, node: ClauseNode, key: string, k: number, ctx: C
   const slot = `i(${key},${k})`;
   tr.slots.set(slot, { reading: reading.id, claim });
   poolClaim(tr, reading, text, claim, node.denial ? -1 : 1);
-  if (node.denial) deniedMemberRows(tr, reading, { text, claim, sign: -1 }, [node.denial], at);
-  else memberRows(tr, reading, text, claim, at);
-  return { text, slot, sign: node.denial ? -1 : 1 };
+  const wrap = ctx.wrap ? undefined : unclaimedView(tr, claim, at);
+  const own = wrap ? { ...at, wrap } : at;
+  if (node.denial) deniedMemberRows(tr, reading, { text, claim, sign: -1 }, [node.denial], own);
+  else memberRows(tr, reading, text, claim, own);
+  const sign = node.denial ? -1 : 1;
+  return wrap ? { text: wrapText(wrap, sign < 0 ? `neg(${text})` : text), slot, sign: 1, view: { wrap, sign } } : { text, slot, sign };
 }
 
 /**
@@ -874,7 +894,11 @@ function endTerm(end: End, v: string): [string, Literal[]] {
 
 /** The clauses `node` starts (`first`) or ends (`last`) on, for a `then` step; none when it names no event. */
 function ends(tr: Translator, node: ClauseNode, side: "first" | "last", ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>): End[] {
-  if (node.kind === "clause") return gone.has(node.reading.id) || node.denial || verbDenial(node.reading.claim) ? [] : [{ term: tr.claim(node.reading.claim, { ...ctx, reading: node.reading }) }];
+  if (node.kind === "clause") {
+    if (gone.has(node.reading.id) || node.denial || verbDenial(node.reading.claim)) return [];
+    const at = { ...ctx, reading: node.reading };
+    return [{ term: wrapText(unclaimedView(tr, node.reading.claim, at), tr.claim(node.reading.claim, at)) }];
+  }
   switch (node.job) {
     case "and":
       return node.members.flatMap((m) => ends(tr, m, side, ctx, gone, keys));

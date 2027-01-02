@@ -5,7 +5,7 @@ import { isExistenceVerb, listedAction, type ListTerm, oneOf, throughAntecedent,
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { approx, boundRange, hedgedFrames, hedgeOf, isNameInstance, numberRange, numberValue, possibly, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
 import { exactHook } from "./looser.js";
-import { type Conditional, type Ctx, type Frames, type LeftOut, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
+import { type Conditional, type Ctx, type Frames, type LeftOut, type Literal, type Part, type Why, type Wrap, wrapText } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
@@ -139,11 +139,28 @@ export function orRow(list: ListTerm): boolean {
   return oneOf(list) || ((series === SERIES.orExactlyOne || series === SERIES.andOr) && (ending === ENDING.concrete || ending === ENDING.abstract));
 }
 
+/** The view an item's own word holds it in (*possibly*), and the sign of what the view holds. */
+export type HeldView = { wrap: Wrap; sign: 1 | -1 };
+type HeldItem = { slot: string; sign?: number; view?: HeldView };
+
+/** An item in a view of its own, held there: what says at least the claim inside. */
+const viewHeld = (slot: string, view: HeldView, w: (t: string) => string, n: number): Literal[] => held([{ slot, sign: view.sign }], 0, (t) => w(wrapText(view.wrap, t)), n);
+
+/** An item in a view of its own, denied as a whole (`neg(view(possible, T))`), by the denial of a view that says no more. */
+function viewDenied(slot: string, { wrap, sign }: HeldView, w: (t: string) => string, n: number): Literal[] {
+  const [v, fits] = sign < 0 ? [`neg(P${n + 1})`, `fits(${slot},P${n + 1})`] : [`N${n + 1}`, `fits(N${n + 1},${slot})`];
+  const text = w(`neg(${wrapText(wrap, v)})`);
+  return [{ atom: fits }, { atom: `holds(${text})`, premise: text }];
+}
+
 /**
- * Item k held: a claim that says at least the item (row 4's join); of a denied item (`sign` below 0), its denial.
+ * Item k held: a claim that says at least the item (row 4's join); of a denied item (`sign` below 0), its denial; of one
+ * in a view of its own, either of these in that view.
  * `n` numbers the rule's variable, the item's own place when it is not given.
  */
-export function held(items: readonly { slot: string; sign?: number }[], k: number, w: (t: string) => string = (t) => t, n = k): Literal[] {
+export function held(items: readonly HeldItem[], k: number, w: (t: string) => string = (t) => t, n = k): Literal[] {
+  const { slot, sign = 1, view } = items[k]!;
+  if (view) return sign < 0 ? viewDenied(slot, view, w, n) : viewHeld(slot, view, w, n);
   if ((items[k]!.sign ?? 1) < 0) return denied([{ slot: items[k]!.slot }], 0, w, n);
   return [{ atom: `fits(${items[k]!.slot},P${n + 1})` }, { atom: `holds(${w(`P${n + 1}`)})`, premise: w(`P${n + 1}`) }];
 }
@@ -157,7 +174,9 @@ export function plainView(wrap: Wrap): boolean {
  * Item j denied: a denial the item says at least (row 6's join); of a denied item (`sign` below 0), a claim that says
  * it. `n` is as in {@link held}.
  */
-export function denied(items: readonly { slot: string; sign?: number }[], j: number, w: (t: string) => string = (t) => t, n = j): Literal[] {
+export function denied(items: readonly HeldItem[], j: number, w: (t: string) => string = (t) => t, n = j): Literal[] {
+  const { slot, sign = 1, view } = items[j]!;
+  if (view) return sign < 0 ? viewHeld(slot, view, w, n) : viewDenied(slot, view, w, n);
   if ((items[j]!.sign ?? 1) < 0) return held([{ slot: items[j]!.slot }], 0, w, n);
   return [{ atom: `fits(N${n + 1},${items[j]!.slot})` }, { atom: `holds(${w(`neg(N${n + 1})`)})`, premise: w(`neg(N${n + 1})`) }];
 }

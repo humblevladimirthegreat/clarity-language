@@ -18,7 +18,8 @@ import type { Claim, Frame, Reading } from "./types.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
 import { claimTerms, heldBack, isOrList, linkHedge, termFrames } from "./translate-helpers.js";
 import { conditionText, deniedItems, joinedClauses } from "./translate-condition-items.js";
-import { condition, heldOff, holdLink, namedObstacle, nounCondition, pool, secondClause, splitDenial } from "./translate-conditions.js";
+import { condition, heldOff, holdLink, namedObstacle, nounCondition, outcomeTerm, pool, secondClause, splitDenial } from "./translate-conditions.js";
+import { inOwnView, viewed } from "./translate-marks.js";
 import { readingPair } from "./translate-pairs.js";
 import type { Translator } from "./translate.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
@@ -80,9 +81,10 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   const own = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : conditionText(tr, cond!, { ...ctx, reading: cond!, asserted: false }, several));
   if (/\bX\b/.test(own)) return bad;
   // *Unless* (`blurl`, under *even if*) and a denied obstacle each say it must not hold; both together, that it must.
-  const condText = heldOff(frame) !== !!denial ? `neg(${own})` : own;
+  const signed = heldOff(frame) !== !!denial ? `neg(${own})` : own;
+  const condText = cond ? inOwnView(tr, cond.claim, signed, { ...ctx, reading: cond }) : signed;
   const h = heads[0]!;
-  const out = h.sign < 0 ? `neg(${h.text})` : h.text;
+  const out = outcomeTerm(tr, h, ctx);
   const w = (t: string): string => tr.w(ctx, t);
   const may = expectationMay(frames);
   tr.use(frame);
@@ -92,7 +94,7 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   }
   if (denial) tr.write(denial.list);
   if (!named && !several) pool(tr, cond ?? reading, own, noun?.claim ?? cond!.claim, denial && !even ? -1 : 1);
-  pool(tr, reading, h.text, h.claim, h.sign);
+  pool(tr, reading, viewed(h.text)?.inner ?? h.text, h.claim, h.sign);
   const marker = `although(${condText},${out})`;
   if (frames.may && !may) {
     // MAY earlier than `thezem` covers the event, the obstacle and the marker, one choice together, as R4b-5's MAY

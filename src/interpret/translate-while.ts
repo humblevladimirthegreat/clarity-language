@@ -20,6 +20,7 @@ import { claimTerms, isEmptyClaim, isOrList, termFrames } from "./translate-help
 import { only } from "./translate-holder.js";
 import { verbDenial } from "./translate-links.js";
 import { restrictorMargin } from "./translate-margin.js";
+import { inOwnView, ownViewCtx } from "./translate-marks.js";
 import { bareCtx, deniedMemberRows } from "./translate-members.js";
 import { useCarried } from "./translate-next-sentence.js";
 import { isBareAlways } from "./translate-sake.js";
@@ -59,13 +60,13 @@ export function whileBeside(tr: Translator, reading: Reading, frames: Frames, ct
     tr.write(denial);
     tr.use(...(denial.frames ?? []));
     const { text, claim } = tr.substituted(second.claim, denial, denial.members[0]!, at);
-    tr.rule(beside, `neg(${text})`, []);
+    tr.rule(beside, inOwnView(tr, claim, `neg(${text})`, at), []);
     poolClaim(tr, second, text, claim, -1);
-    deniedMemberRows(tr, second, { text, claim, sign: -1 }, [denial], { ...at });
+    deniedMemberRows(tr, second, { text, claim, sign: -1 }, [denial], { ...ownViewCtx(tr, claim, at)! });
     return;
   }
   const text = tr.claim(second.claim, at);
-  tr.rule(beside, text, []);
+  tr.rule(beside, inOwnView(tr, second.claim, text, at), []);
   poolClaim(tr, second, text, second.claim, 1);
   secondClause(tr, second, text, beside);
 }
