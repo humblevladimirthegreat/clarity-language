@@ -105,6 +105,8 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
   it("warns a grammar page edit to check its agent summaries before the scoped verify", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "grammar-markdown");
     assert.match(warning.text, /`npm run -s lint:agent-summaries`/);
+    assert.match(warning.text, /run the whole `npm run -s lint:ageben` \(/);
+    assert.match(warning.text, /after a new table `npm run -s lint:table-sources`/);
   });
 
   it("warns an edit of a grammar source file, not its tests, to refresh the golden and check the rows before the next verify, scoped or full", () => {
@@ -194,7 +196,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.ok(warning.applies("src/truth-check/ask.ts"));
     assert.ok(!warning.applies("src/interpret/solve-fns.test.ts"));
     assert.ok(!warning.applies("src/realize/realize.ts"));
-    assert.match(warning.text, /`npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts src\/interpret\/solve-fns\.test\.ts src\/interpret\/word-test\.test\.ts src\/interpret\/accounting\.test\.ts src\/argument\/\*\.test\.ts`/);
+    assert.match(warning.text, /`npm test -- src\/interpret\/translate\*\.test\.ts src\/interpret\/read\*\.test\.ts src\/interpret\/solve-fns\.test\.ts src\/interpret\/word-test\.test\.ts src\/interpret\/accounting\.test\.ts src\/interpret\/coverage\.test\.ts src\/argument\/\*\.test\.ts`/);
     assert.match(warning.text, /neither that file nor anything it imports may import a `solve\*` or `translate\*` file/);
     assert.match(warning.text, /`npm run word-test -- --jobs 4` \([^)]*in a call of its own\) before each `verify -- --since`/);
     assert.match(warning.text, /Before each commit, `npm run -s lint:inventory-sides`/);

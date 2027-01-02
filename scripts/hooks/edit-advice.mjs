@@ -217,8 +217,9 @@ export const WARNINGS = [
       "`lint:ageben` before the scoped verify. After writing or rewording prose there, run `npm run -s grammar-rows -- --prose <pages>` before the " +
       "scoped verify, and fix each page whose line does not say `0 with no verdict` and each noise entry it lists; a new sentence with *always*, " +
       "*never*, *only*, *every* or *no* on a *(judged)* page needs a verdict or a rewording. Before the scoped verify, and before you commit (a " +
-      "scoped verify checks only uncommitted pages), run `npm run -s lint:ageben -- <pages>` (seconds; it prints learning-order hits, which are " +
-      "forms used before the page teaches them) and, when you touched an agent summary, `npm run -s lint:agent-summaries`. " +
+      "scoped verify checks only uncommitted pages), run the whole `npm run -s lint:ageben` (about 4 s; it prints learning-order hits, which are " +
+      "forms used before the page teaches them; a run on named pages skips the core-vocabulary and drill-coverage checks), after a new table " +
+      "`npm run -s lint:table-sources` and, when you touched an agent summary, `npm run -s lint:agent-summaries`. " +
       "When verify fails on `grammar rows`, grep `tmp/logs/verify-last.log` with `-A5` for `no verdict on a judged page`.",
   },
   {
@@ -392,7 +393,7 @@ export const WARNINGS = [
     applies: (path) => /^src\/(?:interpret|truth-check)\/.*(?<!\.test)\.ts$/.test(path),
     text:
       "interpret-tests: before the cluster's first scoped verify, run `npm test -- src/interpret/translate*.test.ts src/interpret/read*.test.ts " +
-      "src/interpret/solve-fns.test.ts src/interpret/word-test.test.ts src/interpret/accounting.test.ts src/argument/*.test.ts` (about 25 s) and the test file beside each other file you changed. " +
+      "src/interpret/solve-fns.test.ts src/interpret/word-test.test.ts src/interpret/accounting.test.ts src/interpret/coverage.test.ts src/argument/*.test.ts` (about 25 s) and the test file beside each other file you changed. " +
       "The argument map reads the solver's answers, and the scoped check selects only `ending.test.ts` of its tests. " +
       "After a change to what the solver writes or reports left out, run `npm run word-test -- --jobs 4` (about 30 s and 4.5 GB, so in a call of its own) before " +
       "each `verify -- --since`, which runs the same job at its end: `word-test.test.ts` can pass where it fails. Before " +
