@@ -83,9 +83,9 @@ comparatives.md#equatives-oe-shared-scale,5eea9bd8ac00,agent,2026-12-27,"A tie a
 compound-families.md#families-by-shape,2fe12b3d686a,agent,2026-12-25,"After any other root, a vowel or a stacked pair of vowels is"
 compound-families.md#families-by-shape,bf556a564afd,agent,2026-12-27,"Each opens with `w`, a reach vowel, and a part consonant, an"
 compound-families.md#ordinary-compound-order,435ba1b90eca,agent,2026-12-27,A [role compound](/roles#role-compounds) can take such a sta
-compound-families.md#which-family-is-this,5358875a6bcc,agent,2027-01-01,"- An [arrow root](viewpoint.md#the-eight-arrow-roots), the r"
 compound-families.md#which-family-is-this,7f12834b37a6,agent,2026-12-25,"- After any other root, a vowel or a stacked pair says how f"
 compound-families.md#which-family-is-this,8a572c8888e8,agent,2026-12-27,"In `guwathamel`, the letters after `th` have the shape of a "
+compound-families.md#which-family-is-this,c9ec45ef4c10,agent,2027-01-02,"- An [arrow root](viewpoint.md#the-eight-arrow-roots), the r"
 compound-families.md#which-family-is-this,e7ff01f0be99,agent,2026-12-25,"- After a direction root, a root says whose facing the direc"
 compounds.md#two-roots-one-word,a19682ba57f4,agent,2026-12-25,"Two names join the same way: `zazozoxalazun` is one person, "
 contrary-to.md#channel-zone,71c21348d9d9,agent,2026-12-25,"Put the channel after the hook `uom` (*contrary to*), the sa"
@@ -470,7 +470,7 @@ more-turn-words.md#stacked-acts,1cee1f300f07,agent,2026-12-27,"A pair whose firs
 more-turn-words.md#stacked-acts,2ab941357fe0,agent,2026-12-27,"When its first word asks, a pair with no body asks about wha"
 no-subject.md#no-subject,52f5f3b9eb2b,agent,2026-12-25,"A plain `/b/` word, the one who receives what the verb passe"
 notional.md#follow-up-endings-notional,58552b990c12,agent,2026-12-29,"With `-l` you rehearse a scene to prepare for doing it, with"
-notional.md#notional-as-if-framing,7a2708f4b6b8,agent,2027-01-01,Only a [date](dated-channel.md#counting-from-now) goes in `/
+notional.md#notional-as-if-framing,4d2f0f3f77fd,agent,2027-01-02,Only a [date](dated-channel.md#counting-from-now) goes in `/
 number-markers.md#body,07004622f34e,agent,2026-12-27,It takes no ending letter after the symbol: the mark alone s
 number-markers.md#body,97130826bb92,agent,2026-12-27,A long amount may be written as one run of digits (`g+5860`)
 number-markers.md#ending-marks-second-slot-after-pos,1278fadf2fbc,agent,2026-12-27,`=` is never combined with another mark.
@@ -736,6 +736,7 @@ social-ties.md#genitive,32f70e51ed29,agent,2027-01-02,"When the items share anot
 social-ties.md#genitive,b1156123eed3,agent,2026-12-27,`om` always needs a noun on its left: it belongs to the near
 social-ties.md#genitive,b33ec3c15649,agent,2026-12-30,After the [join word](joins.md#right-close) of a list of nou
 social-ties.md#genitive,f3bfd5746448,agent,2026-12-25,`gegunum` after a person is odd in the same way: `zazozon ge
+span-nesting.md#close-forms-complete-editorial-close-all,4eb3aa4e9593,agent,2027-01-02,"An island opened in a cite must also close in it, unless the"
 span-nesting.md#close-forms-complete-editorial-close-all,9636d26ef256,agent,2026-12-30,**`|`** closes every cite and aside still open around it at 
 span-nesting.md#close-forms-complete-editorial-close-all,d150787e15df,agent,2026-12-30,"Each mark is written once, just inside the closing bracket, "
 span-nesting.md#close-forms-complete-editorial-close-all,dc06c72fb1f8,agent,2026-12-30,Neither mark closes an [opaque span](/spans#loans): its <cod
@@ -893,9 +894,10 @@ very-and-slightly.md#grading-the-action,9ef54149fe59,agent,2026-12-27,"A `/w/` d
 very-and-slightly.md#grading-the-action,f61ffeb68b69,agent,2026-12-25,"Like any adverb, `haburom` may stand anywhere in the sentenc"
 viewpoint.md#a-side-of-a-facing-person,1dfd20835fb5,agent,2026-12-25,"Once a dog has been mentioned, `hewuhothodozer` is *on the d"
 viewpoint.md#a-side-of-a-facing-person,c3dd91e1c634,agent,2026-12-28,The [sake](/sakes#sake-inventory) roots are never a directio
-viewpoint.md#gravity,7836b2e9e40c,agent,2027-01-01,"After `th`, a gravity word never takes a [reach vowel](/labe"
-viewpoint.md#landmark-facing,221bb3301ea7,agent,2027-01-01,"A word built this way (an arrow root, `th`, then `e`) always"
+viewpoint.md#gravity,68b143db004e,agent,2027-01-02,"After `th`, a gravity word never takes a [reach vowel](/labe"
 viewpoint.md#landmark-facing,adb873cf2fec,agent,2027-01-01,"So it goes only on `/ɡ/` and `/h/`, whose words take a `bl-`"
+viewpoint.md#landmark-facing,ce08812eb48c,agent,2027-01-02,"A word built this way (an arrow root, `th`, then `e`) always"
+viewpoint.md#landmark-facing,f7e2f26c775b,agent,2027-01-02,"A time doesn't have a front, so *later*, a time measure such"
 viewpoint.md#the-eight-arrow-roots,e8b4fc4e14ee,agent,2026-12-25,"The other seven arrow roots work the same way: alone, each i"
 viewpoint.md#the-eight-arrow-roots,f8e39dd2889b,agent,2026-12-25,A diagonal takes `th` and a facing person in the same way.
 viewpoint.md#viewpoint-vs-landmark,9e4568221ae1,agent,2026-12-25,Gravity works the same way: bare `oduho` with a `/b/` word i
