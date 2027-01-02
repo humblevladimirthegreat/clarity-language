@@ -16617,3 +16617,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit src/**/fixtures/*` or `bash /(?:open\(|sub\(|p=)['"]src\/[^'"]*fixtures\//`
 - **Status:** trial
 - **Runs:**
+
+### OPT-340 Print a few rows short with grammar-rows --show
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `c0224804b`, `tips-from_row-quotes-whole.md` #1 (sketch 1)
+- **Cause:** in `row-quotes-whole` P2 the owner compared 26 page sentences with the rows that cite them through scratch printers (`tmp/scratch/rows.ts`, `wit.ts`, `prose.ts`; calls 10 to 25, about 220k of carry), since no flag of `grammar-rows` prints a row (medium confidence on the cause, medium-low on the total)
+- **Change:** `scripts/grammar-rows.ts` (`--show NAME…`: the rows a row id or `~REGEX` over quotes and witnesses selects, each line clipped, with no solver notes; a long list goes to the log), `scripts/lib/grammar-rows-show.ts`, `scripts/lib/grammar-rows-show.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 110k weighted tokens per run that compares many page sentences with their rows
+- **Watch:** sessions that read grammar rows against page sentences: whether they run `grammar-rows -- --show`, and `outline -- --prose --grep` for the page's side, or still write a scratch printer over `GRAMMAR_FILES`
+- **Harm:** a clipped field that hides what the session needed, so that it prints the rows again from their files
+- **Probe:** `bash /grammar-rows -- [^;&|]*--show/` or `phase-owner: bash /tmp\/scratch\/\S+\.ts <<[\s\S]*GRAMMAR_FILES/`
+- **Status:** trial
+- **Runs:**
