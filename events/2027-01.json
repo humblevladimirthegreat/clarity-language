@@ -9241,5 +9241,647 @@
       "id": "checks-follow-ups-2027-01-01",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-02T02:35:47.101Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 24
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 24
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12628,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T03:23:56.239Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "phase-started"
+    },
+    "seq": 12629,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T03:23:57.800Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12630,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T03:23:57.825Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 24
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/session": 78.97
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 78.97
+      }
+    },
+    "seq": 12631,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T03:24:04.800Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 78.97
+      },
+      "finished": "1",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "phase-ended",
+      "next": "2"
+    },
+    "seq": 12632,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T03:24:05.083Z",
+    "by": "runner",
+    "command": {
+      "event": "rebase-started",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12633,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T03:24:07.095Z",
+    "by": "runner",
+    "command": {
+      "event": "rebased",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12634,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T03:24:08.439Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 24
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 24
+        },
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 12635,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T03:24:09.532Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12636,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T05:04:39.985Z",
+    "by": "ui",
+    "command": {
+      "id": "full-check-refill-2027-01-02",
+      "kind": "last-set",
+      "on": true
+    },
+    "seq": 12637,
+    "subject": {
+      "id": "full-check-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T05:04:41.220Z",
+    "by": "ui",
+    "command": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "last-set",
+      "on": true
+    },
+    "seq": 12638,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T05:24:57.504Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "phase-started"
+    },
+    "seq": 12639,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T05:24:58.997Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12640,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T05:24:59.029Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 25
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 24
+        },
+        "cells": {
+          "opus/session": 42.03
+        },
+        "model": "opus",
+        "step": "phase 2",
+        "usd": 42.03
+      }
+    },
+    "seq": 12641,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T05:25:07.476Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 42.03
+      },
+      "finished": "2",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "phase-ended",
+      "next": "3"
+    },
+    "seq": 12642,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T05:25:07.833Z",
+    "by": "runner",
+    "command": {
+      "event": "rebase-started",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12643,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T05:25:10.402Z",
+    "by": "runner",
+    "command": {
+      "event": "rebased",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12644,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T05:25:11.915Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 25
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 25
+        },
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 12645,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T05:25:13.183Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12646,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T07:01:02.026Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "phase-started"
+    },
+    "seq": 12647,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T07:01:03.313Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 24.64
+      },
+      "finished": "3",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 26
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 25
+        },
+        "cells": {
+          "opus/session": 24.64
+        },
+        "model": "opus",
+        "step": "phase 3",
+        "usd": 24.64
+      }
+    },
+    "seq": 12648,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T07:01:03.628Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "finishing"
+    },
+    "seq": 12649,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T07:01:03.684Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T07:01:03.658Z",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "759203b0beba30b6532539266458402d2ba97c62",
+      "step": "retro",
+      "tip": "5e20ae22e07b80e1704b9c2b67932e7c4fcc3c3f"
+    },
+    "seq": 12650,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T07:14:12.472Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 26
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 26
+        },
+        "cells": {
+          "opus/session": 3.51
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 3.51
+      }
+    },
+    "seq": 12651,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T07:14:12.527Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T07:14:12.498Z",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "759203b0beba30b6532539266458402d2ba97c62",
+      "step": "rebase",
+      "tip": "95ed7d4d4e150631317f86666718c089af10c02a"
+    },
+    "seq": 12652,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T07:14:12.677Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T07:14:12.657Z",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "759203b0beba30b6532539266458402d2ba97c62",
+      "step": "rebase",
+      "tip": "5b71e4f24a1072c44bd8ffbfbc63566b9adb2403"
+    },
+    "seq": 12653,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T07:14:15.079Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T07:14:15.051Z",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "759203b0beba30b6532539266458402d2ba97c62",
+      "step": "verify",
+      "tip": "77073c230e4c2f548fce47a37cb402e9521135e9"
+    },
+    "seq": 12654,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T07:15:15.173Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 26
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 26
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 12655,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T07:15:15.257Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T07:15:15.235Z",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "759203b0beba30b6532539266458402d2ba97c62",
+      "step": "merge",
+      "tip": "77073c230e4c2f548fce47a37cb402e9521135e9"
+    },
+    "seq": 12656,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T07:15:15.849Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T07:15:15.828Z",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "dd0de693f3674749461843b0e431b720c71b98fd",
+      "step": "fold",
+      "tip": "77073c230e4c2f548fce47a37cb402e9521135e9"
+    },
+    "seq": 12657,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T07:15:16.448Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T07:15:16.426Z",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "dd0de693f3674749461843b0e431b720c71b98fd",
+      "step": "cleanup",
+      "tip": "77073c230e4c2f548fce47a37cb402e9521135e9"
+    },
+    "seq": 12658,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T07:15:17.244Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 53,
+        "files_changed": 172,
+        "lines": {
+          "backlog": {
+            "added": 326,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 2620,
+            "moved": 43,
+            "removed": 800
+          },
+          "data": {
+            "added": 20,
+            "moved": 0,
+            "removed": 17
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 61,
+            "moved": 0,
+            "removed": 57
+          },
+          "meta": {
+            "added": 26,
+            "moved": 0,
+            "removed": 15
+          },
+          "other": {
+            "added": 60,
+            "moved": 0,
+            "removed": 34
+          },
+          "test": {
+            "added": 1449,
+            "moved": 1,
+            "removed": 103
+          }
+        },
+        "lines_added": 4562,
+        "lines_modified": 885,
+        "lines_removed": 1026
+      },
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12659,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
   }
 ]
