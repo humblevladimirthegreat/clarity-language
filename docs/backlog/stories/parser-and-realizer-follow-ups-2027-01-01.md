@@ -68,3 +68,5 @@ Parts, in order: Part 1, The parser and the gloss; Part 2, The realizer.
 
    **Class:** blocking, Language goals.
    **Recommendation (high):** (a). The learner has one rule for both letters, and a sentence that means nothing is refused with a message that says what the word takes. It settles side words alone: what other relation words take is asked in `offset-after-a-relation-word.md`.
+
+   **User decision (2027-01-02):** (a). The learner has one rule for both letters, and a sentence that means nothing is refused with a message that says what the word takes. It settles side words alone: what other relation words take is asked in `offset-after-a-relation-word.md`.
