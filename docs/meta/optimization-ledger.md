@@ -16700,3 +16700,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit src/grammar/check.ts` or `edit src/grammar/cites.ts` or `phase-owner: bash /npm test -- [^;&|]*(?:teaching|grammar-rows-impact)\.test\.ts/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-342 Say when a scoped check's baseline predates the fork
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `c0fc6e17b`, `tips-from_agent-ideas-refill-2026-12-25.md` #1 (sketch 1)
+- **Cause:** in `agent-ideas-refill-2026-12-25` P1 the first `verify -- --changed` (call 62) failed with 4 new keys that were `main`'s own, since the worktree's saved baseline was 18 days old, and the check did not say so; the owner traced the missing package for three turns at about 280k context (calls 63 to 65) before it took a baseline (high confidence on the cause, medium on the amount)
+- **Change:** `scripts/verify.ts` (`oldBaselineLine`: a `--changed` check with new keys, outside a unit worktree, prints one advisory line when the baseline's `head` is an ancestor of the fork from `main`; the verdict, counts and exit code stay), `scripts/verify.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 100k weighted tokens per run whose saved baseline predates errors of `main`
+- **Watch:** phase owners whose `verify -- --changed` prints that the baseline is from before the fork: whether they take a baseline before they trace an error outside their change
+- **Harm:** an owner that takes a new baseline over errors its own commits made, so that they no longer count as new, or a baseline run for errors plainly of its own change
+- **Probe:** `phase-owner: bash /npm ls |Cannot find/`
+- **Status:** trial
+- **Runs:**
