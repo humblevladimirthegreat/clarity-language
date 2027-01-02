@@ -11,7 +11,7 @@ import { planCalls } from "./ask.ts";
 import type { GuessItem, Origin } from "./items.ts";
 import { JUDGE_ROUNDS, planJudging } from "./judge.ts";
 import { formResults, reportLines, resultJson } from "./report.ts";
-import { askJudge, askReaders, expectedJudging, fewAtOnce, isRecorded, recordedAsk, scoreAll } from "./run.ts";
+import { askJudge, askReaders, expectedJudging, isRecorded, recordedAsk, scoreAll } from "./run.ts";
 import { ab } from "../../../src/ageben-marks.js";
 
 const tables = loadDefaultTables();
@@ -166,17 +166,6 @@ describe("a call", () => {
       return at;
     });
     assert.deepEqual([got, calls.length], [2, 1]);
-  });
-
-  it("that fails starts no more, and lets those under way end", async () => {
-    const ended: number[] = [];
-    const one = async (n: number) => {
-      if (n === 0) throw new Error("cut off");
-      await new Promise((r) => setImmediate(r));
-      ended.push(n);
-    };
-    await assert.rejects(fewAtOnce([0, 1, 2, 3, 4, 5], one, 3), /cut off/);
-    assert.deepEqual(ended, [1, 2]);
   });
 
   it("runs beside as many others as it is told to", async () => {

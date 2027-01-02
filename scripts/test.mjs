@@ -16,7 +16,8 @@
 // warning a test prints for whoever ran it (testWarnings, scripts/lib/test-shard-line.ts).
 // BUILD_VERBOSE=1 prints every shard's full output instead; TEST_REPORT=raw (set by build.mjs)
 // prints failing shards' full output, so the build log keeps it for `npm run verify`.
-// TEST_SHARDS sets the shard count (a positive integer; otherwise 4).
+// TEST_SHARDS sets the shard count (a positive integer; otherwise 4), and TEST_SHARDS_AT_ONCE how many of the shards run
+// side by side (a positive integer; otherwise all).
 // TEST_HEAP_MB caps a shared shard's V8 heap (a positive integer; otherwise HEAP_MB).
 // A full run takes this checkout's heavy lock (.runner/node_modules/story-runner/src/lib/heavy-lock.mjs). A run of named files never waits for that
 // lock: it holds one of the machine's test slots (default 2) from before its first shard to its exit, and
@@ -38,6 +39,7 @@ import { fullRunRefusal } from "../.runner/node_modules/story-runner/src/exports
 import { guardJob, holdHeavyLock, holdTestSlot } from "../.runner/node_modules/story-runner/src/exports/plain-locks.mjs";
 import { TEST_PATTERNS, expandTestArgs, testEnv } from "./lib/test-files.ts";
 import { keepFailedLog } from "./lib/failed-log.ts";
+import { fewAtOnce } from "./lib/few-at-once.ts";
 import { crashFilesLine, namesReporter, shardLine, testWarnings } from "./lib/test-shard-line.ts";
 import { parserFilesOf, readParserFiles } from "./lib/test-imports.ts";
 import { cacheMode, carriedTimes, planFromCache, updateCache, writeResults } from "./lib/test-cache.ts";
@@ -51,7 +53,7 @@ import { holdRunTmp } from "./lib/test-tmpdir.ts";
 const cli = defineCli({
   summary:
     "Run the test files, split across shards that run in parallel (TEST_SHARDS=N, default 4; those that import the sentence\n" +
-    "parser packed apart from the rest), and one more for the files\n" +
+    "parser packed apart from the rest; TEST_SHARDS_AT_ONCE=N runs at most N side by side, default all), and one more for the files\n" +
     "marked `// test-process: own`, each in a process of its own. With no FILE, every test\n" +
     "file: that takes this checkout's heavy lock, and refuses in a unit worktree (FULL_RUN_IN_WORKTREE=1 overrides).\n" +
     "With FILEs, the run holds one of the machine's test slots (default 2; shared by every checkout of every\n" +
@@ -121,6 +123,9 @@ const raw = process.env.TEST_REPORT === "raw";
 
 const requested = Number(process.env.TEST_SHARDS);
 const SHARDS = Number.isInteger(requested) && requested > 0 ? requested : 4;
+const atOnce = process.env.TEST_SHARDS_AT_ONCE;
+if (atOnce && !/^[1-9]\d*$/.test(atOnce)) cli.refuse(`TEST_SHARDS_AT_ONCE=${atOnce}: give a whole number of 1 or more`);
+const SHARDS_AT_ONCE = atOnce ? Number(atOnce) : Infinity;
 
 const flags = [...given.filter(({ name }) => name !== "times" && name !== "budgets" && name !== "no-cache" && name !== "memory").map(({ name, value }) => (value === true ? `--${name}` : `--${name}=${value}`)), ...nodeArgs];
 const named = parsed.FILE;
@@ -329,7 +334,7 @@ function runShard(index) {
   });
 }
 
-const results = await Promise.all(Array.from({ length: shards }, (_, i) => runShard(i + 1)));
+const results = await fewAtOnce(Array.from({ length: shards }, (_, i) => i + 1), runShard, SHARDS_AT_ONCE);
 const failed = results.filter((r) => r.code !== 0);
 if (cache) saveResults();
 

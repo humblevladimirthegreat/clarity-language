@@ -546,7 +546,7 @@
     "tracked": true
   },
   "scripts/lib/build-jobs.test.ts": {
-    "hash": "f08fb9f95814",
+    "hash": "ececd1966639",
     "reads": [
       "docs/grammar/.vitepress/",
       "package.json",
@@ -1308,6 +1308,13 @@
     ],
     "tracked": true
   },
+  "scripts/lib/few-at-once.test.ts": {
+    "hash": "a4f1d14ba208",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/folder-tests.test.ts": {
     "hash": "b07c08140dc7",
     "reads": [
@@ -1659,7 +1666,7 @@
     "tracked": true
   },
   "scripts/lib/guess-test/run.test.ts": {
-    "hash": "fb28a50b79d5",
+    "hash": "25a463313a59",
     "reads": [
       ".runner/project.json",
       "data/lexicon-compounds.csv",

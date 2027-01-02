@@ -9,6 +9,7 @@ import { recordedCaller, replyKey, type Caller, type CallRecord } from "../fresh
 import { withRetry, type CompleteResult } from "../models/provider.ts";
 import { readAnswers, type Answer, type ReaderCall } from "./ask.ts";
 import { mergeRounds, nearWords, planJudging, readJudging, scoreSaid, type JudgeCall, type JudgedEntry, type NearWord, type Said } from "./judge.ts";
+import { fewAtOnce } from "../few-at-once.ts";
 
 /** A call as it is sent, and as its reply is keyed. */
 export type Sent = { system: string; prompt: string; schema: object };
@@ -48,26 +49,6 @@ export function isRecorded(file: string, model: string): (sent: Sent, reader: st
 /** How many calls run at once, and the most that `--at-once` may ask for. */
 export const AT_ONCE = 4;
 export const MOST_AT_ONCE = 8;
-
-/** `run` on each of `list`, a few at once. After a failure no more start, and those under way end first, so their replies are recorded. */
-export async function fewAtOnce<T, R>(list: readonly T[], run: (t: T) => Promise<R>, atOnce = AT_ONCE): Promise<R[]> {
-  const out: R[] = [];
-  const failures: unknown[] = [];
-  let next = 0;
-  const worker = async (): Promise<void> => {
-    while (next < list.length && failures.length === 0) {
-      const at = next++;
-      try {
-        out[at] = await run(list[at]!);
-      } catch (error) { // fallback: kept until the calls under way have ended, then thrown below
-        failures.push(error);
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(atOnce, list.length) }, worker));
-  if (failures.length) throw failures[0];
-  return out;
-}
 
 /** Every reader's answers. */
 export const askReaders = async (calls: readonly ReaderCall[], ask: Ask, atOnce = AT_ONCE): Promise<Answer[]> =>
