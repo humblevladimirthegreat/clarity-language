@@ -8527,7 +8527,7 @@
     "tracked": true
   },
   "src/interpret/translate-closed.test.ts": {
-    "hash": "130d726af46c",
+    "hash": "383068a447b9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8560,7 +8560,7 @@
     "tracked": true
   },
   "src/interpret/translate-facts.test.ts": {
-    "hash": "a28d14d6ad83",
+    "hash": "487098a859ca",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8582,7 +8582,7 @@
     "tracked": true
   },
   "src/interpret/translate-filled.test.ts": {
-    "hash": "52479465cbc0",
+    "hash": "10ad1e90672d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8659,7 +8659,7 @@
     "tracked": true
   },
   "src/interpret/translate-next-sentence.test.ts": {
-    "hash": "69eb9bf0d953",
+    "hash": "c71c6a0a16b7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8733,7 +8733,7 @@
     "tracked": true
   },
   "src/interpret/translate-recast.test.ts": {
-    "hash": "7e8587f9afa7",
+    "hash": "47ba6fd27dac",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8806,7 +8806,7 @@
     "tracked": true
   },
   "src/interpret/translate-soft-we.test.ts": {
-    "hash": "6d3b2979afe8",
+    "hash": "bc03ced50dc4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8839,7 +8839,7 @@
     "tracked": true
   },
   "src/interpret/translate-time-bound.test.ts": {
-    "hash": "2d8f37c5b049",
+    "hash": "9e07d862c134",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9917,7 +9917,7 @@
     "tracked": true
   },
   "src/parse/resolve.test.ts": {
-    "hash": "a08d289b7ad0",
+    "hash": "ed298473f9ee",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -12511,18 +12511,21 @@
     "tracked": true
   },
   "src/truth-check/pairs.test.ts": {
-    "hash": "645f2f69972f",
+    "hash": "b3d67debcf3b",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/truth-check/reach.test.ts": {
-    "hash": "b47ed09dfbf0",
+    "hash": "12f55c9600a3",
     "reads": [
       "docs/grammar/advanced/special-values.md",
       "docs/grammar/advanced/stand-in-roles.md",
+      "docs/grammar/beginner/clause-sequence.md",
       "docs/grammar/beginner/clause.md",
+      "docs/grammar/beginner/dependents.md",
+      "docs/grammar/beginner/fill-ask-jobs.md",
       "docs/grammar/beginner/hooks.md",
       "docs/grammar/beginner/joins.md",
       "docs/grammar/intermediate/because-and-iff.md",
@@ -12530,6 +12533,7 @@
       "docs/grammar/intermediate/in-clause-hooks.md",
       "docs/grammar/intermediate/join-relations.md",
       "docs/grammar/intermediate/list-structure.md",
+      "docs/grammar/intermediate/number-roles.md",
       "docs/grammar/intermediate/same-role-words.md",
       "docs/grammar/intermediate/sentence-linkers.md",
       "docs/grammar/intermediate/verb-and-stance-joins.md",

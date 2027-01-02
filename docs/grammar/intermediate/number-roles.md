@@ -20,7 +20,7 @@ Page shape read by code:
 Sections named by data:
 - #a-number-in-other-roles: 2 grammar row cites (src/grammar/)
 - #number-as-verb-by-marker: 1 construction home, 1 interpreter class, 15 grammar row cites (src/grammar/)
-- #number-as-adverb-by-marker: 34 grammar row cites (src/grammar/)
+- #number-as-adverb-by-marker: 34 grammar row cites (src/grammar/), 1 truth check reach quote (truth-check/reach.ts)
 - #number-as-interjection-by-marker: 1 construction home, 15 grammar row cites (src/grammar/)
 - #number-as-discourse-marker-by-marker: 1 construction home, 6 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
 - #number-as-degree: 1 rejection, 72 grammar row cites (src/grammar/)

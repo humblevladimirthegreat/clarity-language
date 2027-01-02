@@ -29,7 +29,7 @@ Sections named by data:
 - #right-close: 8 construction homes, 2 rejections, 3 interpreter classes, 57 grammar row cites (src/grammar/)
 - #choice-e: 1 construction home, 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #standalone-phrase: 4 construction homes, 17 grammar row cites (src/grammar/)
-- #negation-u: 5 construction homes, 1 interpreter class, 1 frame key, 45 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts), 2 truth check reach quotes (truth-check/reach.ts)
+- #negation-u: 5 construction homes, 1 interpreter class, 1 frame key, 45 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts), 3 truth check reach quotes (truth-check/reach.ts)
 - #everything-ua: 1 construction home, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 27 grammar row cites (src/grammar/)
 - #new-member-in-a-statement: 1 grammar row cite (src/grammar/)
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
