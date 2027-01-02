@@ -13,7 +13,7 @@ import type { GitRun } from "./lib/git-run.ts";
 import { hasFlock } from "../.runner/node_modules/story-runner/src/exports/testing.ts";
 import { jobKeys } from "./lib/verify.ts";
 import { READER_JOBS } from "./lib/verify-reuse.ts";
-import { backlogOnlyNote, buildCrash, buildEnv, decideSnapshot, importersNotRun, leftNote, lintJobsAtOnce, lintStep, missingPackageHint, missingPackageRefusal, oldBaselineLine, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, shToFile, start, summaryLine, uncommittedNote, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
+import { backlogOnlyNote, buildCrash, buildEnv, decideSnapshot, fullRunAgain, importersNotRun, leftNote, lintJobsAtOnce, lintStep, missingPackageHint, missingPackageRefusal, oldBaselineLine, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, shToFile, start, summaryLine, uncommittedNote, unrecordedChanged, unrecordedRefusal, unrecordedWarning } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -291,6 +291,13 @@ describe("verify's new keys", () => {
     const refusal = (map: DocReads) => unrecordedRefusal(changed, tests, map, (test) => `h${test[0]}`);
     assert.equal(refusal({ ...current, "b.test.ts": { hash: "old", reads: [], tracked: true } }), "1 changed test file(s) with no current doc-reads record");
     assert.equal(refusal(current), null);
+  });
+
+  it("closes a failed full run with what to do next, and no run that passed or checked less", () => {
+    const line = "next: fix it, run the tests it names, commit everything, and run `npm run verify` again, not --changed";
+    assert.deepEqual(fullRunAgain(readOptions([]), false), [line]);
+    assert.deepEqual(fullRunAgain(readOptions([]), true), []);
+    for (const flags of [["--changed"], ["--since", "main"], ["--fast"], ["--baseline"]]) assert.deepEqual(fullRunAgain(readOptions(flags), false), [], flags.join(" "));
   });
 
   it("counts the claims nobody has compared on one line after the other keys, and keeps each in the closing list", () => {

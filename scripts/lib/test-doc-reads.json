@@ -3375,7 +3375,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "8a05d48eaaba",
+    "hash": "e072858991c2",
     "reads": [
       ".runner/project.json",
       "package.json",
