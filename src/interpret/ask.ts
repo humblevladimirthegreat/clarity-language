@@ -15,8 +15,8 @@
  */
 import { entryOf, speakerId, turnPersons, youOf, type Log, type LogEntry } from "./log.js";
 import { passThrough, referentOf, type Host } from "./host.js";
-import { framePath, match, withIslands, withListFrames, readingTree, type Binding, type FramePath, type MatchOptions, type PathFrame, type Switch } from "./match.js";
-import type { Frame, Reading, Term } from "./types.js";
+import { framePath, match, sakeSayers, withIslands, withListFrames, readingTree, type Binding, type FramePath, type MatchOptions, type PathFrame, type Switch } from "./match.js";
+import type { Frame, Reading, ReadingId, Term } from "./types.js";
 
 export type { Host };
 
@@ -167,11 +167,18 @@ export type AskOptions = {
   asker?: string;
 };
 
+/** Who said the reading `id` of the log, as {@link TermSite} names a speaker. */
+const sayerIn = (log: Log, id: ReadingId): string | undefined => {
+  const entry = log.entries.find((e) => e.readings.some((r) => r.id === id.split("/")[0]));
+  return entry && speakerId(entry.speaker);
+};
+
 /** Every reading in the log, nested ones included, that answers the question. */
 export function ask<E>(question: Reading, log: Log, host: Host<E> = {}, ask: AskOptions = {}): Match[] {
   const referent = referentOf(host);
   const tree = readingTree([...log.readings, question]);
   const filters = questionFilters(question);
+  const sakes = sakeSayers([...tree.keys()].filter((r) => r !== question));
   const out: Match[] = [];
   for (const [reading] of tree) {
     if (reading === question) continue;
@@ -183,7 +190,7 @@ export function ask<E>(question: Reading, log: Log, host: Host<E> = {}, ask: Ask
         ? { referent: (term, side, site) => referent(term, side, side === "target" ? { ...site, ...(entry ? { entry } : {}) } : site) }
         : {}),
       querySite: { reading: question, ...(ask.asker !== undefined ? { speaker: speakerId(ask.asker) } : {}) },
-      targetSite: { reading, ...(entry ? { ...turnPersons(entry, log.entries.indexOf(entry)), person: youOf(top, log.entries.indexOf(entry)) } : {}) },
+      targetSite: { reading, ...(entry ? { ...turnPersons(entry, log.entries.indexOf(entry)), person: youOf(top, log.entries.indexOf(entry)), sayer: (sake) => sayerIn(log, sakes(sake) ?? reading.id) } : {}) },
       ...(host.switches ? { switches: host.switches } : {}),
       ...(host.lexicon ? { lexicon: host.lexicon } : {}),
     };

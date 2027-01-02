@@ -153,9 +153,9 @@ export const grammar: GrammarFileWith<"constructions"> = {
           table: {
             row: 80,
             title: "A bid offers how much time its greeter has",
-            keys: "`reading:greeting` (frame force) with a stance vowel, alone in its sentence",
+            keys: "`reading:greeting` (frame force) with a stance vowel, alone or at the start of a sentence",
             anchors: "`conversation-length.md#conversation-length`",
-            program: "`holds(bid(Who, V, N)) :- on(Id).`, `Who` the name the bid greets with (`azozoxan.`: `bid(azozo,open,4)`), the speaker word's `sp(\"…\")` for `uwexun.`, `V` the vowel's job, and `N` its place on the size series, `open` 4, `back` 3, `front` 2, `close` 1 (the row's `reads.values.scale`). A departure (`azozon. zazozon vowurol. azozoxon.`) is a bid on the same scale. Left: a bid with a frame, detail, link or claim of its own; a call with a vowel (`yalazuxon.`) stays its call's, R4a-8",
+            program: "`holds(bid(Who, V, N)) :- on(Id).`, `Who` the name the bid greets with (`azozoxan.`: `bid(azozo,open,4)`), the speaker word's `sp(\"…\")` for `uwexun.`, `V` the vowel's job, and `N` its place on the size series, `open` 4, `back` 3, `front` 2, `close` 1 (the row's `reads.values.scale`). A departure (`azozon. zazozon vowurol. azozoxon.`) is a bid on the same scale. One that opens a sentence (`azozoxun zalazun vezuvel.`) is the same offer, on an `on(\"t:0.0/bid\")` of its own (`openingBidRow`, `src/interpret/translate-bid.ts`), so it stands also where the sentence has no row; in a question it is the asker's and asks nothing. Left: a bid with a frame or detail of its own, and one alone with a link; a call with a vowel (`yalazuxon.`) stays its call's, R4a-8",
           },
         },
         {
@@ -167,7 +167,7 @@ export const grammar: GrammarFileWith<"constructions"> = {
           table: {
             row: 81,
             title: "The least bid of a conversation is its limit",
-            keys: "`reading:greeting` (frame force) with a stance vowel, alone in its sentence",
+            keys: "`reading:greeting` (frame force) with a stance vowel, alone or at the start of a sentence",
             anchors: "`conversation-length.md#conversation-length`",
             program: "Beside row 80's term, under each bid's `on(Id)`: `holds(narrowed(N)) :- holds(bid(W, V, N)), holds(bid(X, U, M)), M < N.` and `holds(limit(V)) :- holds(bid(W, V, N)), not holds(narrowed(N)).`, so the lesser of two parties' bids is the shared limit (`azozoxan. alazuxen.`: `limit(front)`), and a later, lower bid narrows it while a higher one leaves it (`azozoxan. alazuxen. azozoxun.`: `limit(close)`; `azozoxen. alazuxan.`: `limit(front)`). Left: the log's conversations are not told apart, so a bid before a goodbye still counts after it",
           },

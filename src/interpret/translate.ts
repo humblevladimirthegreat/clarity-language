@@ -22,7 +22,7 @@ import { memberJob, memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { LexWord, Pos } from "../parse/types.js";
 import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
-import { betweenSeveral, plainWords, verbContent, type TermSite } from "./match.js";
+import { betweenSeveral, plainWords, sakeSayers, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { asMember, claimMemberLists, collective, contentKind, eventPart, listedAction, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember, pickedMember } from "./steps.js";
 import { normalize } from "./normalize.js";
@@ -40,7 +40,7 @@ import { answerAgain, clauseList, excepted, linkedListener, namesException, open
 import { reportedQuestion, zoneOf } from "./translate-say.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
 import { detailSake, loneSakeOf, loneSakeRow, prescriptionOf, prescriptionRow, propertySakes, sakeOf, sakeRow } from "./translate-sake.js";
-import { bidOf, bidRow } from "./translate-bid.js";
+import { bidOf, bidRow, openingBidRow, openingBids } from "./translate-bid.js";
 import { although } from "./translate-although.js";
 import { soResult } from "./translate-result.js";
 import { thing } from "./read-context.js";
@@ -240,6 +240,8 @@ export class Translator {
   sentences: readonly Reading[] = [];
   /** Each person term by the reading it was said in, a short reply's by its own record (D3, `Reading.people`), written in that turn's people. */
   readonly people = new Map<Term, ReadingId>();
+  /** The reading each sake word on `/ɡ/` was said in first ({@link sakeSayers}), once one is asked for. */
+  sakeWords: ((sake: Detail) => ReadingId | undefined) | undefined;
   /** The accounting guard: the parts the current reading's rows used, and the readings whose claims they wrote. */
   used = new Set<object>();
   visited: Reading[] = [];
@@ -365,7 +367,8 @@ export class Translator {
   site(id: ReadingId): TermSite {
     const at = this.turnOf.get(id.split("/")[0]!);
     const reading = this.byId.get(id);
-    if (!at || !reading) return this.persons(id);
+    const sayer = (sake: Detail): string | undefined => this.sakeSayer(sake, id);
+    if (!at || !reading) return { ...this.persons(id), sayer };
     const youIn = (r: Reading, turn: number, t: Term): string | undefined => {
       const you = youOf(r, turn, (p) => this.consts.get(p))(t);
       return you && this.whoAnswers(you);
@@ -379,7 +382,14 @@ export class Translator {
       const turn = this.turnOf.get(from.split("/")[0]!)?.turn;
       return (home && turn !== undefined ? youIn(home, turn, t) : undefined) ?? this.persons(from)[t.kind];
     };
-    return { ...this.persons(id), person: (t) => said(t) ?? youIn(reading, at.turn, t), own: (t) => this.front.has(t) };
+    return { ...this.persons(id), person: (t) => said(t) ?? youIn(reading, at.turn, t), own: (t) => this.front.has(t), sayer };
+  }
+
+  /** Who said a sake word on `/ɡ/` that the reading `id` has ({@link sakeSayers}); undefined when the log names no one, as for a question with no asker. */
+  sakeSayer(sake: Detail, id: ReadingId): string | undefined {
+    const from = (this.sakeWords ??= sakeSayers(this.byId.values()))(sake) ?? id;
+    const named = this.turnOf.has(from.split("/")[0]!) || (this.options.asker !== undefined && this.isAsked(from));
+    return named ? this.persons(from).speaker : undefined;
   }
 
   // ── Terms ──
@@ -1467,6 +1477,8 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
   // Row 65: the program is written from the readings with every aside dropped; each aside of a written reading is a note,
   // and what an aside states is a reading of the same turn after its sentence. The question's own asides ask nothing.
   const dropped = dropAsides(readings);
+  // Row 80: a bid that opens a sentence is an offer of its own, beside what the sentence says.
+  const opening = openingBids(readings);
   let program: string;
   try {
     for (const reading of readings) {
@@ -1485,9 +1497,11 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
       }
     }
     t.top = undefined;
+    for (const [of, bid] of opening.bids) openingBidRow(t, of, bid);
     for (const id of t.readings) for (const frame of dropped.asides.get(id) ?? []) t.notes.push({ reading: id, frame });
     program = t.finish();
   } finally {
+    opening.restore();
     dropped.restore();
     restore();
   }

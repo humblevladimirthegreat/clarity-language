@@ -83,6 +83,11 @@ export type TermSite = {
   person?: (term: Term) => string | undefined;
   /** Whether a new noun is one thing the sentence says something of (`frontNoun`): as a query, only that thing fits it. */
   own?: (term: Term) => boolean;
+  /**
+   * Who said a sake word on `/ɡ/`: a short reply and a *yes* have it from the sentence before ({@link sakeSayers}), and it
+   * stays that speaker's. Undefined when no one the caller names did, which fits anyone. Unset: `speaker`.
+   */
+  sayer?: (sake: Detail) => string | undefined;
 };
 
 /** How the matcher fits terms beyond their roots: the host's referents, where each side's terms sit, and the switches on. */
@@ -250,10 +255,41 @@ const stage = (d: Detail): string | undefined => stageFrame(d)?.values["gloss"]?
  */
 const ability = (d: Detail): string | undefined => d.frames?.find((f) => f.key === "xFamily:ability")?.values["stanceVowel"];
 
-/** The person whose sake a sake word on `/ɡ/` names (`gawethal blalazun`). */
-const sakeParty = (d: Detail): Term | undefined => d.frames?.find((f) => f.key === "lexReading:sake:adjective")?.party;
-/** Whether a sake is the speaker's: "A sake word with no `/b/` is about your sake" (for-a-sake.md#whose-stake). */
-const speakers = (party: Term | undefined): boolean => party === undefined || throughAntecedent(party).kind === "speaker";
+/** The sake word on `/ɡ/` that a detail is, with the `bl-` party it may name (`gawethal blalazun`). */
+const sakeWord = (d: Detail): Frame | undefined => d.frames?.find((f) => f.key === "lexReading:sake:adjective");
+
+/** The reading each sake word on `/ɡ/` was said in first: one that carries it from there has the same word. */
+export function sakeSayers(readings: Iterable<Reading>): (sake: Detail) => ReadingId | undefined {
+  const first = new Map<LexWord, ReadingId>();
+  for (const { id, claim } of readings) {
+    for (const term of [...Object.values(claim.roles), ...claim.predicate]) {
+      for (const t of term?.kind === "list" ? [term, ...term.members] : term ? [term] : []) {
+        for (const word of termDetails(t).flatMap((d) => sakeWord(d)?.words ?? [])) if (!first.has(word)) first.set(word, id);
+      }
+    }
+  }
+  return (sake) => sakeWord(sake)?.words.map((word) => first.get(word)).find((id) => id !== undefined);
+}
+
+/**
+ * Whether two sake words on `/ɡ/` are about one person's noun and one stake. The word "says the noun is yours"
+ * (sakes.md#personal-possession), so two speakers' are about two nouns. The stake is the `bl-` party's, else the speaker's
+ * (for-a-sake.md#whose-stake), who may be named too (`gawethal bluwen`, or the speaker's own name).
+ */
+function sakesFit(query: Detail, target: Detail, state: State, at: string): boolean {
+  const [asked, stated] = [sakeWord(query), sakeWord(target)];
+  if (!asked || !stated) return true;
+  const { querySite, targetSite } = state.options;
+  const sayer = (d: Detail, site: TermSite | undefined): string | undefined => (site?.sayer ? site.sayer(d) : site?.speaker);
+  const [asker, teller] = [sayer(query, querySite), sayer(target, targetSite)];
+  if (asker !== undefined && teller !== undefined && asker !== teller) return false;
+  const [party, theirs] = [asked.party, stated.party];
+  const own = (p: Term | undefined): boolean => p === undefined || throughAntecedent(p).kind === "speaker";
+  if (own(party) && own(theirs)) return true;
+  if (party && theirs) return termMatch(party, theirs, state, `${at}/party`);
+  const named = party ? personText(throughAntecedent(party), querySite) : personText(throughAntecedent(theirs!), targetSite);
+  return named !== undefined && named === (party ? teller : asker);
+}
 
 /** The ability vowel on a claim's verb, its denial aside, or on a verbless claim's one predicate word (can-and-cant.md#ability). */
 const claimAbility = (claim: Claim): string | undefined => {
@@ -292,10 +328,7 @@ function detailMatch(query: Detail, target: Detail, state: State, at: string): b
   // An end of the settled-to-passing scale is asked for by its ending; the middle `-m` is the best guess of whoever is not sure (knowing.md#when-unsure).
   const grade = stageFrame(query)?.values["ending"];
   if (grade !== undefined && grade !== ENDING.abstract && grade !== stageFrame(target)?.values["ending"]) return false;
-  // Whose stake a sake word on `/ɡ/` serves (for-a-sake.md#whose-stake): the `bl-` party's, else the speaker's, who may be
-  // named too (`gawethal bluwen`).
-  const [stake, theirs] = [sakeParty(query), sakeParty(target)];
-  if (!(speakers(stake) && speakers(theirs)) && !(stake && theirs && termMatch(stake, theirs, state, `${at}/party`))) return false;
+  if (!sakesFit(query, target, state, at)) return false;
   // Row 61: what can or can't be so (`wodaxam guzemel`, `guzemexam`) does not say the adjective, nor the plain adjective
   // what can be; an ability asked for is the ability stated. A verbless claim's wrap states its predicate's.
   if (ability(query) !== ability(target) && !state.wrapped.has(query) && !state.wrapped.has(target)) return false;

@@ -260,6 +260,21 @@ describe("ask: switches", () => {
     assert.deepEqual(said(ab("yel zuwen vowurol.")), [0]);
   });
 
+  // for-a-sake.md#whose-stake: a noun's sake word is its speaker's, and a short reply's is the asker's it answers.
+  it("a question with a noun's sake word fits only what was said of the asker's noun", () => {
+    const log = buildLog(
+      [
+        { speaker: "A", at: 0, text: ab("yel zahelan gawethal.") },
+        { speaker: "B", at: 1, text: ab("zalazun.") },
+        { speaker: "B", at: 2, text: ab("zazozon gawethal.") },
+      ],
+      tables,
+    );
+    const said = (text: string, asker?: string): number[] => ask(readText(text, tables, { text: "q" })[0]!, log, {}, asker === undefined ? {} : { asker }).map((m) => m.entry?.at ?? -1);
+    assert.deepEqual(["A", "B", undefined].map((asker) => said(ab("yel zalazun gawethal."), asker)), [[1], [], [1]]);
+    assert.deepEqual(["A", "B", undefined].map((asker) => said(ab("yel zazozon gawethal."), asker)), [[], [2], [2]]);
+  });
+
   // R4a-8 (D16), as the solver reads it: `zawan` is the turn's addressee, from the log's persons.
   it(ab("a logged zawan after a call to Azozon answers a question about Azozon", "zawan", "Azozon"), () => {
     const log = buildLog(

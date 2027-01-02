@@ -32,6 +32,37 @@ describe("translate: the sake row (sakes.md#met, for-a-sake.md#whose-stake)", ()
     assert.equal(await ask([ab("zohahal guwatham blazozon.")], ab("zohahal guwatham blazozon.")), "yes");
   });
 
+  it("between two speakers, a noun's sake word is its speaker's noun and stake, and a *yes* or a short reply keeps the asker's", async () => {
+    const [alazun, azozon] = [ab("alazun"), ab("azozon")];
+    /** What the turns (`[speaker, text]`) answer when each of the two asks. */
+    const both = async (turns: [string, string][], question: string): Promise<Record<string, string>> => {
+      const log = buildLog([[alazun, ab("zahelan vozuyel.")], [azozon, ab("zahelan vozuyel.")], ...turns].map(([speaker, text], at) => ({ speaker: speaker!, at, text: text! })), tables);
+      const asked = async (speaker: string, turn: number) => (await follows(log, readQuestion(log, question, tables, { speaker })[0]!, { lexicon: tables, asker: { turn } })).verdict;
+      return { alazun: await asked(alazun, 0), azozon: await asked(azozon, 1) };
+    };
+    const [gift, mine] = [ab("zewal gawethal."), ab("zahelan gawethal.")];
+    const cases: [[string, string][], string, string, string][] = [
+      [[[azozon, gift]], ab("yel zewal gawethal."), "unknown", "yes"],
+      [[[azozon, ab("zewal gawethul.")]], ab("yel zewal gawethul."), "unknown", "yes"],
+      [[[azozon, mine]], ab("yel zahelan gawethal bluwen."), "unknown", "yes"],
+      // The speaker's own name is the speaker, and the noun is the speaker's whoever's sake it serves.
+      [[[azozon, mine]], ab("yel zahelan gawethal blazozon."), "unknown", "yes"],
+      [[[azozon, ab("zahelan gawethal blazozon.")]], ab("yel zahelan gawethal."), "unknown", "yes"],
+      [[[azozon, ab("zewal gawethal blahelan.")]], ab("yel zewal gawethal blahelan."), "unknown", "yes"],
+      [[[azozon, ab("zahelan gawethal blalazun.")]], ab("yel zahelan gawethal."), "unknown", "unknown"],
+      // What a reply carries from the question is the asker's.
+      [[[alazun, ab("yel zahelan gawethal.")], [azozon, ab("yaol.")]], ab("yel zahelan gawethal."), "yes", "unknown"],
+      [[[alazun, ab("yel zahelan gawethal.")], [azozon, ab("yuol.")]], ab("yel zahelan gawethal."), "no", "unknown"],
+      [[[alazun, ab("yel zahelan gawethal.")], [azozon, ab("zalazun.")]], ab("yel zalazun gawethal."), "yes", "unknown"],
+      // On the clause: a *should* is for its speaker's sake, and a met sake is a remark, which no question asks about.
+      [[[azozon, ab("zahelan vowurol thobathem.")]], ab("yel zahelan vowurol thobathem."), "unknown", "yes"],
+      [[[alazun, ab("yel zahelan vowurol thobathem.")], [azozon, ab("yaol.")]], ab("yel zahelan vowurol thobathem."), "yes", "unknown"],
+      [[[azozon, ab("zahelan vowurol thobatham.")]], ab("yel zahelan vowurol thobatham."), "yes", "yes"],
+      [[[azozon, ab("zahelan vowurol thobathum.")]], ab("yel zahelan vowurol thobathum."), "yes", "yes"],
+    ];
+    for (const [turns, question, ofAlazun, ofAzozon] of cases) assert.deepEqual(await both(turns, question), { alazun: ofAlazun, azozon: ofAzozon }, `${turns.map(([, text]) => text).join(" ")} ${question}`);
+  });
+
   it("a sake word in a list stays left", () => {
     assert.deepEqual(translate(logOf(ab("zanal godethur guwathal gal.")), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake:adjective"]);
   });

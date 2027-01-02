@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
-import { buildLog } from "./log.js";
+import { buildLog, readQuestion } from "./log.js";
 import { consequences } from "./solve-clingo.js";
+import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { warmSolver } from "./solve-warm.js";
@@ -36,6 +37,31 @@ describe("translate: bids and the conversation's limit (rows 80 and 81, conversa
     assert.deepEqual(await limits(ab("azozoxan."), ab("alazuxen.")), ["holds(limit(front))"]);
     assert.deepEqual(await limits(ab("azozoxen."), ab("alazuxan.")), ["holds(limit(front))"]);
     assert.deepEqual(await limits(ab("azozoxon.")), ["holds(limit(back))"]);
+  });
+
+  it("a bid that opens a sentence is the offer, and the sentence is read as after a period", async () => {
+    const offers = (...texts: string[]) => tr(...texts).program.match(/^holds\(bid\(.*?\)\)(?= :-)/gm) ?? [];
+    const asked = async (text: string, question: string) => {
+      const log = buildLog([{ speaker: "a", at: 0, text }], tables);
+      return (await follows(log, readQuestion(log, question, tables)[0]!, { lexicon: tables })).verdict;
+    };
+    const close = ["holds(bid(azozo,close,1))"];
+    const sleeps = ab("yel zalazun vezuvel.");
+    const cases: [string, string[], string, string][] = [
+      [ab("azozoxun. zalazun vezuvel."), close, sleeps, "yes"],
+      [ab("azozoxun zalazun vezuvel."), close, sleeps, "yes"],
+      [ab("azozoxun zalazun vezuvel."), close, ab("yel zalazun vowurol."), "unknown"],
+      [ab("azozoxon zalazun vezuvel vul."), ["holds(bid(azozo,back,3))"], sleeps, "no"],
+      [ab("uwexun zalazun vezuvel."), ['holds(bid(sp("a"),close,1))'], sleeps, "yes"],
+      [ab("zalazun vezuvel."), [], ab("azozoxun yel zalazun vezuvel."), "yes"],
+    ];
+    for (const [text, offer, question, right] of cases) assert.deepEqual([offers(text), tr(text).left, await asked(text, question)], [offer, [], right], `${text} ${question}`);
+    // The offer stands where the sentence has no row, and a reply that carries the sentence makes no offer of its own.
+    for (const text of [ab("azozoxun yel zalazun vezuvel."), ab("azozoxun yol vowurol.")]) assert.deepEqual([offers(text), tr(text).left.map((l) => `${l.reading} ${l.key}`)], [close, ["t:0.0 edge:force"]], text);
+    assert.deepEqual(offers(ab("azozoxun yel zalazun vezuvel."), ab("yuol zahelan.")), close);
+    // So does that of a sentence that a stand-in before a period stands for, which claims nothing itself.
+    assert.deepEqual(offers(ab("zazozon vezuyol darl. alazuxun zalazun vowurol.")), ["holds(bid(alazu,close,1))"]);
+    assert.deepEqual(await limits(ab("azozoxan zalazun vezuvel."), ab("alazuxen zahelan vowurol.")), ["holds(limit(front))"]);
   });
 
   it("a later, lower bid narrows the limit, and a departure is a bid on the same scale", async () => {
