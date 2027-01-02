@@ -82,11 +82,33 @@ export const grammar: GrammarFile = {
             program: "A marker over the claim T and its stretch O, the hook and its landmark, or the nested reading of its `blarl` clause: `always(within(T, O))` / `never(within(T, O))`. The marker brings B, the claim with the same hook free on it (`zazozon vozuyel al blozulul.`): `holds(B)` / `holds(neg(B))`. So *never during the storm* leaves open whether he drank at another time, and clashes only with *always* and with drinking in the storm. *Always* answers *yes* to *always during the storm*, and *never* to *never during the storm*, and neither the other way round. A clock time or a date beside bare *always* or *never* is such an O (`zahelan vowurol hual h_9.`: `always(within(T, O))`). *Always* within O keeps its B from clashing with a denial that names no such time: `apart(Q, B) :- fits(Q, T), not never(Q).` `huxam blozulul` has no row, and `huxuam blozulul` is row 10's choice rule on B",
           },
         },
+        {
+          fn: "deniedAlways",
+          rules: [
+            { head: "holds(neg(always(T)))", body: ["on(Id)"], kind: "holds", when: "notAlways" },
+            { head: "clash(always(T))", body: ["always(T)", "holds(neg(always(T)))", "on(Id)"], kind: "clash", when: "notAlwaysClash" },
+            { head: "clash(always(P))", body: ["always(P)", "holds(neg(always(T)))", "fits(T, P)", "on(Id)"], kind: "clash", when: "notAlwaysFits" },
+            // What is not so now is not always so, and what falls short of *always* or holds only at the listed times.
+            { head: "holds(neg(always(T)))", body: ["holds(neg(T))"], kind: "holds", trace: "often", when: "entailed" },
+            { head: "holds(neg(always(T)))", body: ["holds(neg(P))", "fits(P, T)"], kind: "holds", trace: "often", when: "entailed" },
+            { head: "holds(neg(always(T)))", body: ["holds(neg(always(P)))", "fits(P, T)"], kind: "holds", trace: "often", when: "entailed" },
+            { head: "holds(neg(always(T)))", body: ["holds(almost(E, always(T)))"], kind: "holds", trace: "often", when: "entailed" },
+            { head: "holds(neg(always(T)))", body: ["never(except(T, O))"], kind: "holds", trace: "often", when: "entailed" },
+          ],
+          table: {
+            row: 111,
+            title: "*Not always*",
+            keys: "`lexReading:restrictor` (`hual`, bare) as the SHARED word of a `vul` verb list, `shared:ordinary`",
+            anchors: "`verb-and-stance-joins.md#vp-clause-forms`, `joins.md#negation-u`, `restrictors.md#always-hual`",
+            program: "After the join, `hual` is a word of each denied verb, so the denial reaches it: `zahelan vowurol vul hual.` is *Ahelan doesn't always walk*. Of each denied item T, `holds(neg(always(T))) :- on(Id).` and a clash with `always(T)`, and with *always* of any claim that says at least T. So *does Ahelan always walk?* is *no*, and *does Ahelan walk?* is *unknown*. Where the program has the term, a denial of T, *never*, *only when* some listed occasion, *almost always* and a *not always* of a wider claim give it too, traced as `often`, so after `zahelan vowurol vul.` *doesn't Ahelan always walk?* is *yes*. Inside a holder's view each term is wrapped. Beside any other frame, with a listed occasion, a margin word or a stretch of time on the `hual`, or at a clock time, it stays left, and so does any other restrictor after the join",
+          },
+        },
       ],
       truth: [
         { says: "{A} {P} {T} hal.", line: 38, truth: { all: [{ does: "P", who: "A", when: "T" }, { every: "W", of: "times", but: ["T"], holds: { not: { does: "P", who: "A", when: "W" } } }] }, cite: { anchor: "restrictors.md#only-when-never-hal", quote: "It comes last, the way a [join](joins.md) word comes after its items, and its closed `-l` means what it means on a join: the list is complete, so these are all the times the claim holds." } },
         { says: "{A} {P} hal.", line: 15, truth: { every: "W", of: "times", holds: { not: { does: "P", who: "A", when: "W" } } }, cite: { anchor: "restrictors.md#only-when-never-hal", quote: "The list of times is empty and still closed, so there's no time when the claim holds, and bare `hal` means *never*:" } },
         { says: "{A} {P} hual.", line: 15, truth: { every: "W", of: "times", holds: { does: "P", who: "A", when: "W" } }, cite: { anchor: "restrictors.md#always-hual", quote: "It covers every time, including whatever time a plain sentence is about, so *Ahelan always sings* and *Ahelan doesn't sing* can't both be true." } },
+        { says: "{A} {P} vul hual.", line: 111, truth: { any: "W", of: "times", holds: { not: { does: "P", who: "A", when: "W" } } }, cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "After the join, a `/d/` object, a recipient `/b/`, or an `/h/` adverb is SHARED, which means every verb takes it." } },
         { says: "{A} hual {P} vul.", line: 15, truth: { every: "W", of: "times", holds: { not: { does: "P", who: "A", when: "W" } } }, cite: { anchor: "joins.md#negation-u", quote: "Because the denial is a join, it reaches only the items in its list, and the rest of the sentence stands." } },
         { says: "{A} {P} {T} hual.", line: 38, truth: { every: "W", of: "times", but: ["T"], holds: { does: "P", who: "A", when: "W" } }, cite: { anchor: "restrictors.md#always-hual", quote: "The excepted times are left out, not denied: the sentence claims nothing about rainy days, so whether Azozon walks in the rain is left open." } },
       ],

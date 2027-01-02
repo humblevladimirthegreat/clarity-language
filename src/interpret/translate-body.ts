@@ -11,6 +11,7 @@ import { detailAbility } from "./translate-ability.js";
 import { detailPhase, lapsed } from "./translate-phase.js";
 import { thing } from "./read-context.js";
 import { cancelled, filledRules, type RuleFill } from "./translate-rows.js";
+import { only } from "./translate-holder.js";
 import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { boundedAlways, periodRows, periodsOf } from "./translate-period.js";
@@ -634,6 +635,40 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   poolClaim(tr, reading, h.text, h.claim, never && !listed ? -1 : 1);
   return true;
 }
+
+/** Whether a frame is a bare `hual`, *always*, that a denial reaches: with no occasion, stretch or margin word of its own. */
+export const bareAlways = (f: Frame): boolean => f.key === "lexReading:restrictor" && f.values["series"] === SERIES.everythingBut && f.values["ending"] === ENDING.concrete && !f.occasions?.length && !f.hosted && !f.details?.length;
+
+/**
+ * Row 111: *not always* (`zahelan vowurol vul hual.`), of each denied item T. It rules out *always* of T, and leaves open
+ * whether T holds at any one time. True, or why it has no row: beside any other frame, and at a clock time or a date,
+ * which bounds the *always* under the denial.
+ */
+export function deniedAlways(tr: Translator, reading: Reading, frames: Frames, word: Detail, restrictor: Frame, heads: readonly Head[], ctx: Ctx): true | Why {
+  if (!only(frames, ["holder", "channel"]) || (ctx.wrap && !plainView(ctx.wrap)) || ctx.deny || heads.some((h) => h.claim.details.some(clockTime))) return { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
+  tr.use(word, restrictor);
+  tr.write(word, restrictor);
+  for (const { text: T, claim } of heads) {
+    const wrap = (t: string): string => tr.w(ctx, t);
+    tr.fromRow(ctx, 111, { when: "notAlways", values: { T }, wrap });
+    // The marker holds the wrapped term (`always(view(H, T))`), and `fits` relates only bare ones.
+    tr.fromRow(ctx, 111, { when: "notAlwaysClash", values: { T: wrap(T) }, units: { "holds(neg(always(T)))": `holds(${wrap(`neg(always(${T}))`)})` } });
+    if (!ctx.wrap) tr.fromRow(ctx, 111, { when: "notAlwaysFits", values: { T } });
+    tr.notAlways.set(wrap(T), { T, wrap });
+    poolClaim(tr, reading, T, claim, -1);
+  }
+  return true;
+}
+
+/** Row 111's section: what else says that a claim the program denies an *always* of is not always so. */
+export function notAlwaysSection(tr: Translator): string[] {
+  return [...tr.notAlways.values()].flatMap(({ T, wrap }) => filledRules(111, { when: "entailed", values: { T }, wrap }).flatMap((r) => {
+    const body = r.body.map((l) => l.atom).join(", ");
+    return [`holds(${r.head}) :- ${body}.`, `fired(often,${r.head}) :- ${body}.`, ...r.body.flatMap((l) => (l.premise ? [`used(often,${r.head},${l.premise}) :- ${body}.`] : []))];
+  }));
+}
+
+export const NOT_ALWAYS_TITLE = "Not always (row 111): what else says so.";
 
 /**
  * The occasion an exception after `hual` names (`zazozon vowurol hual ul hanurul.`, *always except at night*;

@@ -59,7 +59,7 @@ describe("solve: what a list word reaches (list-structure.md#a-word-for-the-whol
     await answers([ab("zahelan vowurol veruvol val vul habam blerulal.")], { [ab("zahelan vowurol veruvol val habam blerulal.")]: "no", [ab("zahelan vowurol habam blerulal.")]: "unknown" });
     await answers([ab("zahelan vowurol vul hahunom.")], { [ab("zahelan vowurol hahunom.")]: "no", [ab("zahelan vowurol.")]: "unknown" });
     // A word over the whole clause, and a time whose sentence is claimed too, are no detail of a verb: left out, not dropped.
-    for (const text of [ab("zazozon vowurol vul havem."), ab("zazozon vowurol val hual."), ab("zazozon vowurol vozuyel val herom blarl zalazun vezuvel.")])
+    for (const text of [ab("zazozon vowurol val hual."), ab("zazozon vowurol vozuyel val herom blarl zalazun vezuvel.")])
       assert.equal(translate(logOf([text]), { lexicon: tables }).left.length, 1, text);
   });
 });

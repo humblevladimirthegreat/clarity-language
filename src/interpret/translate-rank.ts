@@ -115,6 +115,21 @@ export function sharedAdverbs(verb: Term | undefined): Detail[] | undefined {
   return shared.every((d) => d.words[0]?.pos === ROLE.adverb && EACH_VERB.has(d.values["role"] ?? "") && !d.frames?.length && !claimed(d)) ? shared : undefined;
 }
 
+/**
+ * The one frame word after a denied verb's join, and the claim without it. It is SHARED as any word there is, so every
+ * denied verb takes it and the denial reaches it: `vowurol vul hual` is *doesn't always walk*. Undefined where no word
+ * there has a frame, more than one has, or a word grades it. `lists`: the verb list said, and the one without the word.
+ */
+export function deniedFrame(claim: Claim): { word: Detail; frame: Frame; claim: Claim; lists: [ListTerm, ListTerm] } | undefined {
+  const { verb } = claim;
+  if (verb?.kind !== "list" || verb.values["series"] !== SERIES.not) return undefined;
+  const framed = (verb.sharedDetails ?? []).filter((d) => d.frames?.length);
+  const [word] = framed;
+  if (framed.length !== 1 || word!.frames!.length !== 1 || word!.details?.length) return undefined;
+  const list: ListTerm = { ...verb, sharedDetails: verb.sharedDetails!.filter((d) => d !== word) };
+  return { word: word!, frame: word!.frames![0]!, claim: replaceTerm(claim, verb, list), lists: [verb, list] };
+}
+
 /** The jobs of a SHARED word that make it each item's: after an *and* list, and after any other that ranks nothing. */
 const EACH_VERB: ReadonlySet<string> = new Set(["distribute", "ordinary"]);
 

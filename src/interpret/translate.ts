@@ -58,7 +58,7 @@ import { bringsClaims, type HookedClaim } from "./translate-phrase-hooks.js";
 import { recastHeads, recastListed } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { UNDER_WAY_TITLE, underWaySection } from "./translate-under-way.js";
-import { detailPhase, STAGE_TITLE, stageRows, stageSection } from "./translate-phase.js";
+import { detailPhase, plainAlready, STAGE_TITLE, stageRows, stageSection } from "./translate-phase.js";
 import { contentText, NoRow, saidTerm, sentenceTerm } from "./translate-speech-acts.js";
 import { detailKind, noteKind, rootName, shutOutCounts, thingKind } from "./translate-numeric.js";
 import { plainVerb } from "./built-kind.js";
@@ -76,14 +76,14 @@ import { filledAnswer } from "./translate-filled.js";
 import { nestedLists } from "./translate-nested.js";
 import { noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { rateRows } from "./translate-period.js";
-import { findLabels, plainLabel, type SoughtLabel, deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst, takenAsThere, ofOne } from "./translate-body.js";
+import { findLabels, plainLabel, type SoughtLabel, deniedLists, labelAct, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst, takenAsThere, ofOne, bareAlways, deniedAlways, NOT_ALWAYS_TITLE, notAlwaysSection } from "./translate-body.js";
 import { LOOSER_TITLE, looserSection, PLACED_TITLE, placedSection } from "./translate-at-place.js";
 import { frontNoun } from "./translate-cover.js";
 import { caseLines, templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
 import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
 import { talkReading, framedReading } from "./translate-reading.js";
-import { sharedAdverbs, substitutedAll, ownedItems, placeHeads, rankHeads, rankTurned, tieHeads } from "./translate-rank.js";
+import { deniedFrame, sharedAdverbs, substitutedAll, ownedItems, placeHeads, rankHeads, rankTurned, tieHeads } from "./translate-rank.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -271,6 +271,8 @@ export class Translator {
    * (translate-body.ts `boundedAlways`), and what holds instead after a *no* (translate-links.ts `talkRules`).
    */
   readonly bounded = new Set<string>();
+  /** Each claim that a reading says is *not always* so, by its wrapped term (row 111). */
+  readonly notAlways = new Map<string, { T: string; wrap: (t: string) => string }>();
   /** Each `corrected(T)` a *no* writes, by its term: T as it was asked, and `by` the reading that says what holds instead. */
   readonly corrected: Translation["corrected"] = new Map();
   /** {@link Translation.results}. */
@@ -1009,13 +1011,18 @@ export class Translator {
 
   /** The reading's rules into `ctx.out`; true, or why it is left out. */
   body(reading: Reading, frames: Frames, ctx: Ctx, givenMayOver?: MayOver): true | Why {
-    const claim = existenceClaim(reading) ?? this.sharedPredicate(reading.claim) ?? recastListed(reading.claim) ?? ownedItems(this, reading.claim) ?? reading.claim;
+    const whole = existenceClaim(reading) ?? this.sharedPredicate(reading.claim) ?? recastListed(reading.claim) ?? ownedItems(this, reading.claim) ?? reading.claim;
+    const framed = deniedFrame(whole);
+    const [notAlways, notAlready] = framed ? [bareAlways(framed.frame), plainAlready(framed.frame)] : [false, false];
+    const claim = framed && (notAlways || notAlready) ? framed.claim : whole;
+    if (framed && claim === framed.claim) this.madeFrom.set(framed.lists[1], framed.lists[0]);
+    if (framed && notAlready) this.write(framed.word, framed.frame);
     this.use(...reading.frames.filter((f) => rankTurned(reading, f)));
     const nested = nestedLists(this, reading, claim, frames, ctx);
     if (nested) return nested;
     const denied = deniedLists(this, claim, ctx, frames);
     if ("reason" in denied) return denied;
-    const { denial, second, inner, whole } = denied;
+    const { denial, second, inner, whole: wholeList } = denied;
     const none = nobody(this, reading, claim, frames, ctx);
     if (none) return none;
     const someone = unnamed(this, reading, claim, frames, ctx, !!denial);
@@ -1031,7 +1038,7 @@ export class Translator {
     const { sign, open, list, row, leftovers, kind, too } = every;
 
     // Whole-list denial (row 4): the items cannot all hold.
-    if (whole && denial && inner) return wholeDenial(this, reading, claim, frames, ctx, denial, inner);
+    if (wholeList && denial && inner) return wholeDenial(this, reading, claim, frames, ctx, denial, inner);
 
     const soft = softWeOf(this, reading, claim, frames, ctx);
     if (soft && "reason" in soft) return soft;
@@ -1048,6 +1055,7 @@ export class Translator {
     const apart = denial && !second && !frames.universal && (!ctx.wrap || plainView(ctx.wrap)) ? deniedEach(this, reading, said, ctx) : undefined;
     const heads = apart?.heads ?? said;
     if (denial) takenAsThere(this, reading, claim, ctx, apart?.lists);
+    if (framed && notAlways) return deniedAlways(this, reading, frames, framed.word, framed.frame, heads, ctx);
     if (soft) softWeRows(this, reading, soft, heads, ctx);
     else askedWe(this, reading, claim, heads, ctx);
     if (!denial && !ranked && !frames.universal) labelAct(this, reading, claim, heads[0]!.text, ctx);
@@ -1486,6 +1494,7 @@ export class Translator {
       ...section(VIEW_SAY_TITLE, [...this.wraps.values()].some((w) => sayOf(w) && w.kind === "view") ? VIEW_SAY : []),
       ...section(ABILITY_TITLE, abilitySection(this)),
       ...section(STAGE_TITLE, stageSection(this)),
+      ...section(NOT_ALWAYS_TITLE, notAlwaysSection(this)),
       ...section(PLACED_TITLE, placedSection(this)),
       ...section(LOOSER_TITLE, looserSection(this)),
       ...section("Counts that say *about* so many.", [...this.aboutCounts].flatMap(([about, said]) => said.flatMap((exact) => [`count(X,${about}) :- count(X,${exact}).`, `fired(I,count(X,${about})) :- fired(I,count(X,${exact})).`]))),

@@ -13,8 +13,10 @@
  *   `still(Adj)`, as row 61's `able(V, Adj)` does.
  * The ending grades how settled the stage is: a mark beside the claim (row 100, translate-marks.ts), no part of the term. A channel of your own that covers the word
  * stays row 30's, in the notes. Any other frame beside the word (a say word under it is row 6's), a carried holder or
- * supposition, an ability vowel and a list claim stay left.
+ * supposition, an ability vowel and a list claim stay left, but for a denied verb under *already* or *still*: the stage is
+ * then the denial's, `already(neg(T))`.
  */
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { predicateAbility, verbAbility } from "./translate-ability.js";
 import { PHASE_KEYS, over, ownChannel, str } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
@@ -34,6 +36,12 @@ const STAGES: Readonly<Record<string, PhaseName>> = { already: "already", still:
 export function stageOf(f: Frame): PhaseName | undefined {
   return STAGES[(f.values["gloss"] ?? "").split(".")[0]!];
 }
+
+/**
+ * Whether a frame is the plain *already* (`havem`), which says no more than its claim does, since what is so has come.
+ * After a denied verb it is inside the denial, and *hasn't already walked* (`vowurol vul havem`) is the plain denial.
+ */
+export const plainAlready = (f: Frame): boolean => f.key === "overlay:phasal:adverb" && stageOf(f) === "already" && f.values["ending"] === ENDING.abstract && !f.hosted && !f.details?.length;
 
 /** Whether a stage says the claim or adjective under it is not so now: *no longer* and *not yet*. */
 export const lapsed = (stage: PhaseName | undefined): boolean => stage === "nolonger" || stage === "notyet";
@@ -57,7 +65,9 @@ export function phaseOf(tr: Translator, reading: Reading, frames: Frames): Phase
   if (verbAbility(claim) || predicateAbility(claim)) return bad;
   // The phrase *instead* puts in a role's place is the one the word is about (hooks.md#instead-el), a list no less.
   const inPlace = claim.details.flatMap((d) => (phraseHookOf(d) === "instead" ? [d.hosted] : []));
-  if ([claim.verb, claim.roles.subject, claim.roles.object, claim.roles.extraNoun, ...claim.predicate, ...inPlace].some((t) => t?.kind === "list")) return bad;
+  // *Already doesn't walk* (`zahelan havem vowurol vul.`): the word is about each denied claim. What has stopped or is yet to come denies its claim itself.
+  const denied = claim.verb?.kind === "list" && claim.verb.values["series"] === SERIES.not && claim.verb.parts.length === 1 && !lapsed(name);
+  if ([...(denied ? [] : [claim.verb]), claim.roles.subject, claim.roles.object, claim.roles.extraNoun, ...claim.predicate, ...inPlace].some((t) => t?.kind === "list")) return bad;
   tr.use(f);
   return { kind: "phase", name };
 }
@@ -92,7 +102,8 @@ function noteStage(tr: Translator, reading: Reading, stage: PhaseName, h: Head, 
 export function stageRows(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, h: Head, body: Literal[]): void {
   const stage = frames.phase && !ctx.wrap ? stageOf(frames.phase) : undefined;
   if (!stage) return;
-  if (!impliedStage(tr, reading, stage)) tr.fromRow(ctx, 72, { when: stage, values: { T: h.text }, lead: body });
+  const T = h.sign < 0 && !lapsed(stage) ? `neg(${h.text})` : h.text;
+  if (!impliedStage(tr, reading, stage)) tr.fromRow(ctx, 72, { when: stage, values: { T }, lead: body });
   noteStage(tr, reading, stage, h, ctx.id);
 }
 
@@ -110,7 +121,7 @@ export const STAGE_TITLE = "Stages of change (row 72): what always and never say
 export function stageSection(tr: Translator): string[] {
   const noted = STAGED.get(tr) ?? { still: false, stopped: [] };
   const has = (atom: string): boolean => tr.lines.some((l) => l.startsWith(atom));
-  const twins = [...(noted.still && has("always(") ? rowRules(72, "goesOn") : []), ...(has("never(") && (has("holds(nolonger(") || has("holds(former(")) ? rowRules(72, "neverWas") : [])];
+  const twins = [...(noted.still && has("always(") ? rowRules(72, "goesOn") : []), ...(noted.still && has("never(") ? rowRules(72, "stillNot") : []), ...(has("never(") && (has("holds(nolonger(") || has("holds(former(")) ? rowRules(72, "neverWas") : [])];
   const lines = twins.flatMap((r) => {
     const body = r.body.join(", ");
     const c = r.head.replace(/^(?:holds|clash)\((.*)\)$/, "$1");

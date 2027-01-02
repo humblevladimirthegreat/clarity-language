@@ -6,6 +6,7 @@ import { fill } from "./solve.js";
 import { hits } from "./solve-questions.js";
 import { Translator } from "./translate.js";
 import { although } from "./translate-although.js";
+import { deniedAlways } from "./translate-body.js";
 import { causeOf } from "./translate-cause.js";
 import { hinge, nounCondition, nounHinge } from "./translate-conditions.js";
 import { itemRules } from "./translate-condition-items.js";
@@ -60,6 +61,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   channelFacts,
   clauseList,
   climateOf,
+  deniedAlways,
   dropAsides,
   duringRules,
   excepted,
