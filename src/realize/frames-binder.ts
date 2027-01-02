@@ -5,7 +5,7 @@
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberJob } from "../forms/set-jobs.js";
 import type { Series } from "../parse/types.js";
-import { isPlainEnding } from "./words.js";
+import { isPlainEnding, type Ending } from "./words.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
 import type { FrameSlots } from "./frames.js";
 import { Unrealized } from "./gaps.js";
@@ -156,6 +156,20 @@ export function unspecifiedMemberOf(frame: MeaningFrame, roles: Partial<Record<C
 }
 
 /**
+ * The ending a new-member frame gives its term's first word, the noun or the first member of a list: -l or -m. It is
+ * undefined when that word says another ending itself (joins.md#unspecified-member-r-phrase: `zalazun zodozel zer`, a name on -n,
+ * then a noun on -l); each later member is written on its own ending (lists.ts `listGloss`). An ending that the word
+ * neither takes nor says is a gap.
+ */
+function endingToWrite(term: MeaningTerm, ending: string | undefined): Ending | undefined {
+  const lead = term.kind === "list" ? (term.parts[0] ?? term).members[0] : term;
+  const named = lead?.kind === "thing" && lead.named;
+  if (!named && isPlainEnding(ending, [ENDING.concrete, ENDING.abstract])) return ending;
+  if (ending !== undefined && lead && "values" in lead && lead.values?.["ending"] === ending) return undefined;
+  throw noRule(`a new member on -${ending}`);
+}
+
+/**
  * The `binder` family's frame realizer (frames.ts): a join's binder frame is written by the list it closes, in a role
  * or as a hook's landmark (`el bual`, *everywhere*); a new member, by its noun or hosted phrase on the frame's ending
  * (joins.md#new-member-in-a-statement).
@@ -175,24 +189,16 @@ export function binderFrame(frame: MeaningFrame, index: number, slots: FrameSlot
   // a role's noun or list is written with that role, so it frames the role, as the role's own new member does.
   const hosted = hostedNewMember(frame, places);
   if (hosted) {
-    if (!isPlainEnding(ending, [ENDING.concrete, ENDING.abstract])) throw noRule(`a new member on -${ending}`);
-    slots.hostedEndings.set(hosted, ending);
+    const written = endingToWrite(hosted, ending);
+    if (written) slots.hostedEndings.set(hosted, written);
     const by = places.get(hosted)!;
     if (by !== "landmark") slots.framed.set(index, by);
     return true;
   }
   const role = newMemberOf(frame, claim.roles);
   if (!role) return reachesOver(frame, slots);
-  // A new member that is names on -n (joins.md#unspecified-member-r-phrase: `zazozon zalazun zahelan zarx vowurol.`): each name
-  // carries its own -n, so the role's words take no ending from the frame.
-  const term = claim.roles[role];
-  const names = term?.kind === "list" ? term.members.every((m) => m.kind === "thing" && m.named) : term?.kind === "thing" && term.named;
-  if (ending === ENDING.named && names) {
-    slots.framed.set(index, role);
-    return true;
-  }
-  if (!isPlainEnding(ending, [ENDING.concrete, ENDING.abstract])) throw noRule(`a new member on -${ending}`);
-  slots.endings.set(role, ending);
+  const written = endingToWrite(claim.roles[role]!, ending);
+  if (written) slots.endings.set(role, written);
   slots.framed.set(index, role);
   return true;
 }
