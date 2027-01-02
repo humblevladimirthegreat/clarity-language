@@ -156,6 +156,36 @@ describe("translate: a *yes* or *no* with a word of its own, or to a question wi
     await check([ab("a: yel zazozon vowurol thobathel."), ab("b: yuol.")], { [ab("zazozon vowurol thobathel.")]: "no", [ab("zazozon vowurol.")]: "unknown" }, ab("azozon"));
   });
 
+  it("a stated *should* is answered as an asked one is, for the sake of whoever said it, and a *no* clashes with it (polar-inventory.md#the-six-polar-words)", async () => {
+    const [should, mine, theirs] = [ab("a: zahelan vowurol thobathel."), ab("zahelan vowurol thobathel blazozon."), ab("zahelan vowurol thobathel blalazun.")];
+    const rows: [turns: string[], answers: Record<string, string>, clash?: true][] = [
+      [[should, ab("b: yaol.")], { [mine]: "yes", [theirs]: "unknown", [ab("zahelan vowurol.")]: "unknown" }],
+      [[should, ab("b: yuol.")], { [mine]: "both", [theirs]: "unknown", [ab("zahelan vowurol.")]: "unknown" }, true],
+      [[ab("a: zahelan vowurol thobathel blalazun."), ab("b: yuol.")], { [theirs]: "both", [mine]: "unknown" }, true],
+      [[ab("a: zahelan vowurol vul thobathel."), ab("b: yuol.")], { [ab("zahelan vowurol vul thobathel blazozon.")]: "both", [mine]: "unknown" }, true],
+      // The speaker's remark is no part of what is answered, an attitude about something still open claims nothing, and a *no* to two *shoulds* denies neither by itself.
+      [[ab("a: zahelan vowurol thobathel tholezem."), ab("b: yaol.")], { [mine]: "yes" }],
+      [[ab("a: zahelan vowurol thobathel theguyom."), ab("b: yaol.")], { [mine]: "unknown" }],
+      [[ab("a: zahelan vowurol thobathel thawethem."), ab("b: yuol.")], { [mine]: "yes" }],
+      [[should, ab("b: yuol zahelar vehohel.")], { [mine]: "both", [ab("zahelan vehohel.")]: "yes" }, true],
+      // A command states nothing.
+      [[ab("a: yol vowurol zahelan thobathel."), ab("b: yuol.")], { [mine]: "unknown" }],
+    ];
+    for (const [turns, answers, clash] of rows) {
+      await check(turns, answers);
+      assert.equal(await clashed(...turns), !!clash, turns.join(" / "));
+    }
+  });
+
+  it("a *yes* to a stated MAY or holder says it again, and one to a stated channel is left out (evidentiality.md#carry-forward)", async () => {
+    const left = (...turns: string[]) => translate(read(...turns), { lexicon: tables }).left.map((l) => l.reading);
+    for (const [said, asked] of [[ab("zazozon vowurol thomam."), ab("yel zazozon vowurol thomam.")], [ab("zazozon vowurol theyomalazun."), ab("zazozon vowurol theyomalazun.")]] as const) {
+      await check([`a: ${said}`, ab("c: yaol.")], { [asked]: "yes", [ab("zazozon vowurol.")]: "unknown" });
+      assert.deepEqual(left(`a: ${said}`, ab("c: yaol.")), []);
+    }
+    assert.deepEqual(left(ab("a: zazozon theyom vowurol."), ab("c: yaol.")), ["t:1.0"]);
+  });
+
   it("a *yes* or *no* before a body answers the *should*, and the body is a claim of its own (polar-inventory.md#yes-no-and-not-that)", async () => {
     const should = ab("a: yel zazozon vowurol thobathel.");
     await check([should, ab("b: yaol zazozor vowurol.")], { [ab("zazozon vowurol.")]: "yes", [ab("zazozon vowurol thobathel.")]: "yes" }, ab("azozon"));

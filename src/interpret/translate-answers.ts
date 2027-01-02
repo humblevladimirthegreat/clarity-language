@@ -139,26 +139,39 @@ export const deniable = (asked: Reading): boolean =>
   answerable({ ...asked, frames: asked.frames.filter((f) => !LEFT_BY_NO.has(f.key) || !!f.holderHost || !!f.inner?.length || !!f.values["reach"]) });
 
 /**
+ * Whether a statement has MAY or a holder on its claim and no other word. A *yes* says that "the claim matches"
+ * (polar-inventory.md#the-six-polar-words), so it says such a claim with that word. A channel is none: it is how the
+ * statement's own speaker knows, and whoever replies "never inherits it" (evidentiality.md#carry-forward).
+ */
+const hedgedOrHeld = ({ frames }: Reading): boolean => {
+  const words = frames.filter((f) => f.key !== "slot:newMember");
+  return words.length > 0 && words.every((f) => f.key === "overlay:may:stance" || f.key === "xFamily:holder" || !!f.holderHost);
+};
+
+/**
  * The sentence a *yes* to a question says, with the word on it that the question asks about (`yel zazozon vowurol
  * thobathel. yaol.`, *should he walk? yes*): written as the answer's own reading. A *no* to a prescription denies the
  * *should*, since "whether the walking *ought* to happen" is what it asks (ought-for-a-sake.md
- * #prescription-the-ought-this-act-for-this-sake). Returns whether it wrote it: the answer is a polar word alone, and
- * the sentence is no list, no command and no fill question, and has its row.
+ * #prescription-the-ought-this-act-for-this-sake). A statement's *should* is its claim, so a *yes* or *no* to it does the
+ * same, for the same sake, and the *no* clashes with it, as one to any statement does; a *yes* to one {@link hedgedOrHeld}
+ * says it again too. Returns whether it wrote it: the answer is a polar word alone, and the sentence is no list, no
+ * command and no fill question, and has its row.
  */
 export function sayAgain(tr: Translator, reading: Reading, polar: Link, to: Reading): boolean {
   const force = to.frames.find((f) => f.key === "edge:force");
-  if (force?.values["ask"] !== "yesNo" || to.unread.length || to.claim.clauses || isEmptyClaim(to.claim)) return false;
+  const asked = force?.values["ask"] === "yesNo";
+  if ((force && !asked && !statementAct(force)) || to.unread.length || to.claim.clauses || isEmptyClaim(to.claim)) return false;
   if (claimTerms(to.claim).some((t) => (t.kind === "list" && t !== negativeBody(to.claim)) || t.kind === "blank" || t.kind === "clause" || t.kind === "quote")) return false;
   if (!isEmptyClaim(reading.claim) || !reading.frames.every((f) => f.key === "edge:vocative" || statementAct(f))) return false;
   const again: Reading = {
-    ...askedOf(to),
+    ...(asked ? askedOf(to) : claimedOf(to)),
     id: reading.id,
     links: to.links.filter((l) => l.kind !== "linker" && l.kind !== "discourse" && l.key !== "edge:polar"),
   };
   again.frames = again.frames.filter((f) => f !== force && f.key !== "edge:vocative");
   const ought = prescriptionOf(again);
-  if (polar.values?.["series"] === SERIES.rankLess && !ought) return false;
-  // An *I* or a *you* in it is the asker's.
+  if (!ought && (polar.values?.["series"] === SERIES.rankLess || !(asked || hedgedOrHeld(again)))) return false;
+  // An *I* or a *you* in it is its own speaker's.
   for (const term of personTerms([to.frames, to.claim])) if (!tr.people.has(term)) tr.people.set(term, to.id);
   const [left, visited] = [tr.left.length, tr.visited];
   tr.visited = [again];

@@ -318,7 +318,7 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
   return out;
 }
 
-/** Writes a *yes* or *no* alone as the sentence it answers, where the question asks about a word on its claim ({@link sayAgain}). */
+/** Writes a *yes* or *no* alone as the sentence it answers, where a question asks about a word on its claim, or a statement claims one ({@link sayAgain}). */
 export function answerAgain(tr: Translator, reading: Reading): boolean {
   const polar = reading.links.find((l) => l.key === "edge:polar" && l.values?.["series"]);
   const series = polar?.values?.["series"];
