@@ -1053,7 +1053,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
 - **Tier:** unattended
-- **Applied:** 2026-12-08, `12d1fc752`, `tips-from_runner-hardening.md` #2
+- **Applied:** 2026-12-08, `f18ffec21`, `tips-from_runner-hardening.md` #2
 - **Cause:** five of 14 workers each had an Edit refused with *has not been read yet* on a file they had read only through Bash, then read it with Read and made the same Edits again (about 62k weighted tokens); one relapse of the `worker.md` rule RUN-019 put in place
 - **Change:** `scripts/hooks/nudge-read-before-edit.mjs`, `.claude/settings.json`: a nudge-only `PreToolUse` hook for Bash that, on a subagent's first `sed -n`, `cat` or `head` of one file under `scripts/`, `src/` or `docs/`, adds one line of context: Edit and Write refuse a file read only through Bash, so read the ranges you will change with Read; it fires once per agent and never denies
 - **Expected:** about 60k weighted tokens per run whose workers read files through Bash before editing them
@@ -1069,7 +1069,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-039 A --since mode for round-trip --check
 
 - **Tier:** unattended
-- **Applied:** 2026-12-08, `48d1787d2`, `tips-from_realizer-tidy-order.md` #1
+- **Applied:** 2026-12-08, `7aa3e76bf`, `tips-from_realizer-tidy-order.md` #1
 - **Cause:** P1's V1 sorted each risen variant key into *new text* or *regression* by building a worktree at an earlier commit, running `round-trip` there with `--detail`, `--lower`, `--texts …` and `--texts ok`, and writing five scratch comparers in `tmp/scratch/v1/` (calls 8 to 28, about 210k weighted tokens, about 170k avoidable); a single command would have taken about 3 calls
 - **Change:** `scripts/round-trip.ts`: with `--check`, `--since <commit>` runs the same corpus (`--variants` included) at the commit in a temporary worktree (the setup of `makeWorktree` in `scripts/lib/run-queue-procs.ts`), prints per risen or new key the counts of trips absent, failing and `ok` then, lists the `ok then` texts, and saves the full table to `tmp/logs/`
 - **Expected:** about 170k weighted tokens per run whose unit or planner sorts ratchet rises against an earlier commit
@@ -1372,7 +1372,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-040 Workers save sweep before their first edit
 
 - **Tier:** unattended
-- **Applied:** 2026-12-08, `1148e3b93`, `tips-from_reader-fixes.md` #1
+- **Applied:** 2026-12-08, `16df61a19`, `tips-from_reader-fixes.md` #1
 - **Cause:** `npm run sweep -- --diff` compares against `tmp/state/sweep-accounting.json`, which carries no commit stamp and no start-of-phase save refreshes; in each unit worktree it was from an older tree, so `--diff` showed unrelated moves, and six workers and a conductor reran it with other filters, read `scripts/sweep.ts`, set their edits aside, saved and diffed again (about 170k weighted tokens); P3's B4, told to save first, needed no rerun
 - **Change:** `.claude/agents/worker.md`: in the harness bullet, a worker whose checks name `npm run sweep -- --diff` runs `npm run sweep -- --save` before its first edit, in the same call as `engine-diff --save --reuse`; `docs/meta/procedures/conducting.md` step 9 mirrors it in the worker paragraph
 - **Expected:** about 165k weighted tokens per run whose units run `sweep --diff`
@@ -1674,7 +1674,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
 - **Tier:** unattended
-- **Applied:** 2026-12-09, `f89ff3bee`, `tips-from_realizer-gaps-numbers-cites.md` #1
+- **Applied:** 2026-12-09, `8df2b2c68`, `tips-from_realizer-gaps-numbers-cites.md` #1
 - **Cause:** the start baseline's build stopped early (no `vue-tsc` in the shared `node_modules`), so `lint ageben` never ran in it; every scoped verify then counted that job's 16 old keys as new, with nothing saying the baseline had not run the job, and five agents spent about 135k weighted tokens finding out the keys were not theirs
 - **Change:** `scripts/verify.ts`: `--baseline` saves `ran` (the jobs its build reached) in `verify-baseline.json` and names the jobs it did not reach on its summary line; a scoped verify prints `N of the new keys come from <job>, which the baseline did not run (build stopped early): they may predate this change`, still failing; `scripts/lib/verify.ts`: `compare()` returns those keys as `unbaselined`, and `buildJobLabels()` reads `build.mjs`'s job labels
 - **Expected:** about 125k weighted tokens per run whose start baseline's build stopped early
@@ -1690,7 +1690,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-045 Read cheat-sheet print heights from one saved report
 
 - **Tier:** unattended
-- **Applied:** 2026-12-09, `7e4bf3423`, `tips-from_browser-checks.md` #1b
+- **Applied:** 2026-12-09, `03a65008d`, `tips-from_browser-checks.md` #1b
 - **Cause:** workers ran `lint:cheat-sheet-print` twice with no edit between to read heights (S2, S3, S4 and S4's second continuation), because each first run piped `--json --report` through `tail -60` or through `npm run` without `-s`, so the JSON came back cut off or unparseable (about 27k weighted tokens); it is also the measuring step RUN-044 points a worker to
 - **Change:** `docs/meta/procedures/cheat-sheets.md`: a *Heights* bullet under *Print breaks*: save `npm run -s lint:cheat-sheet-print -- --only ID --report --json` to `tmp/scratch/<ID>-print.json`, query that file, never pipe the JSON through `tail`, and do not run the lint again just to measure
 - **Expected:** about 27k weighted tokens per run whose workers fix cheat-sheet print breaks
@@ -2307,7 +2307,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-058 verify --wait blocks until the start baseline ends
 
 - **Tier:** unattended
-- **Applied:** 2026-12-10, `1422b8143`, `tips-from_done-sections.md` #1
+- **Applied:** 2026-12-10, `3789258c2`, `tips-from_done-sections.md` #1
 - **Cause:** the `done-sections.md` phase owner had no way to wait for its background start baseline, so it polled the log and task output in turns of their own (`tail`, `cat`, `ps`), and a resumed owner built a wait by hand with `flock -s …/heavy.lock` (about 98k weighted tokens avoidable over two sessions)
 - **Change:** `scripts/verify.ts`, `scripts/lib/verify.ts`: `npm run verify -- --wait` takes the heavy lock shared, so it blocks until no baseline or build of the checkout runs, then prints the saved baseline's line; `docs/meta/procedures/conducting.md`: *Quiet verification*: the owner does not check the baseline's log or task output between reads, and with nothing left to read runs `verify -- --wait` in the foreground
 - **Expected:** about 70k weighted tokens per phase whose start baseline runs past the owner's reads
@@ -2326,7 +2326,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-059 verify prints a rerun line for meta-docs keys
 
 - **Tier:** unattended
-- **Applied:** 2026-12-10, `2c4956011`, `tips-from_done-sections.md` #2
+- **Applied:** 2026-12-10, `83e3fc34b`, `tips-from_done-sections.md` #2
 - **Cause:** in `done-sections.md` a scoped verify failed one `lint meta docs` key (`section-size` on `docs/meta/procedures/backlog.md`), and verify printed a rerun line only for test keys, so the phase owner re-checked each of three trims with a whole scoped verify (5.4 critical-path minutes, where the lint alone takes seconds)
 - **Change:** `scripts/lib/build-output.ts`: `metaDocsRerunLine`; `scripts/verify.ts`: for new `lint meta docs` keys, a `rerun: npm run lint:meta-docs -- <files>` line from where the keys were printed, on stdout and in the log's closing list
 - **Expected:** about 5 critical-path minutes per run whose scoped verify fails a meta-docs key the owner trims more than once
@@ -2677,7 +2677,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
 - **Tier:** unattended
-- **Applied:** 2026-12-11, `7bcca1f15`, `tips-from_interactive-claims.md` #4
+- **Applied:** 2026-12-11, `d69750a5b`, `tips-from_interactive-claims.md` #4
 - **Cause:** `worker.md` (*Working*) told a worker to wait with `until grep -qE "verify: (PASS|FAIL)"`, but a scoped run prints `verify --changed: PASS`, so each wait ran its full 270 s; in `interactive-claims` the C7 leaf, P3's critical path, lost about 8 critical-path minutes that way (calls 56 and 67), and `tips-from_verify-and-token-report-fixes.md` sketch 2a had found the same 2.4 minutes before
 - **Change:** `.claude/agents/worker.md`: the pattern is `verify[^:]*: (PASS|FAIL)`; `scripts/lib/meta-docs-content.ts`: the `tool-output` exemption for the old span is gone, since the new span is not a log prefix; `scripts/lib/meta-docs-content.test.ts` checks the new pattern against each verify mode's line
 - **Expected:** about 3 to 8 critical-path minutes per run whose leaf waits on a backgrounded scoped verify
@@ -2741,7 +2741,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-069 move-heading lists the steps to retire an emptied page
 
 - **Tier:** unattended
-- **Applied:** 2026-12-11, `e65e8744e`, `tips-from_simplify-hooks-relations-merges.md` #1
+- **Applied:** 2026-12-11, `56f7aceb9`, `tips-from_simplify-hooks-relations-merges.md` #1
 - **Cause:** `restructure-sittings.md#move-heading` says only that the sidebar and reviews stay hand work; in `simplify-hooks-relations-merges` the session worked out each step of removing the two pages its `--emptying` moves left by search (the sidebar, the whole-page redirect, the generators, `test-doc-reads`, and review items it moved and then had to take out again), about 390k weighted tokens, about 290k avoidable
 - **Change:** `scripts/lib/move-heading.ts`: `MoveResult.emptied` and `emptiedPageSteps`; `scripts/move-heading.ts`: after a `--write` that leaves the source page with no taught H3, a `next:` block of the steps still owed, each naming its file; `scripts/lib/move-heading.test.ts` checks the flag and the steps
 - **Expected:** about 290k weighted tokens per run that retires a page emptied by `move-heading --emptying`
@@ -3027,7 +3027,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
 - **Tier:** unattended
-- **Applied:** 2026-12-11, `dd95848fd`, `tips-from_simplify-hooks-relations-merges.md` #2
+- **Applied:** 2026-12-11, `cca62a40b`, `tips-from_simplify-hooks-relations-merges.md` #2
 - **Cause:** `verify --changed` scopes only `git status`, so on a clean tree it printed PASS with 0 pages and 0 test files; in `simplify-hooks-relations-merges` the session ran it after every commit (call 91), read the PASS as *the branch is green*, and missed the level-review cap its committed review items broke, about 100k weighted tokens, about 70k avoidable
 - **Change:** `scripts/lib/verify.ts`: `cleanTreeLine`; `scripts/verify.ts`: when `--changed` found no path and `--since` was not given, one line after the PASS/FAIL line saying nothing was checked, with how many commits HEAD is past main and `npm run verify -- --since main`; `scripts/lib/verify.test.ts` checks the line
 - **Expected:** about 30k to 70k weighted tokens per run whose session runs a scoped verify after committing
@@ -5323,7 +5323,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-092 verify --changed fails on a clean tree
 
 - **Tier:** user-applied
-- **Applied:** 2026-12-14, `dfb0b2aaf`, the user, in the session build of `hygiene-no-unused-locals`
+- **Applied:** 2026-12-14, `d085bbaaf`, the user, in the session build of `hygiene-no-unused-locals`
 - **Cause:** OPT-070's note under a PASS still let a clean-tree `verify --changed` exit 0 after about a minute of jobs; in `hygiene-no-unused-locals` the session ran it as the Definition of Done's last check after committing everything, and it passed having checked nothing
 - **Change:** `scripts/verify.ts` (`runChanged`: with no uncommitted path and no `--since`, it prints `cleanTreeLine` and exits 1 before any job; the help for `--changed`), `scripts/lib/verify.ts` (`cleanTreeLine` is now the FAIL line), `scripts/lib/verify.test.ts`
 - **Expected:** about 1 critical-path minute per clean-tree run, and the tokens of a branch taken as green when it was not checked
@@ -5624,7 +5624,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
 - **Tier:** unattended
-- **Applied:** 2026-12-16, `c2277d527`, `tips-from_rulings-predication-questions.md` #2
+- **Applied:** 2026-12-16, `fe6570d1b`, `tips-from_rulings-predication-questions.md` #2
 - **Cause:** in `rulings-predication-questions` each phase owner looked up the probe tools' usage with `--help` again (`find.mjs`, `reading.mjs`, `reading.mjs probe`, `reading.mjs log`, `round-trip`), one call per turn, about 110k weighted tokens across the run (medium confidence)
 - **Change:** `docs/meta/procedures/conducting.md` (`#probe-in-batches`: the *One probe file* bullet gives the case format, names `reading.mjs log` for one conversation, and says to run `--help` only for a flag it does not name)
 - **Expected:** about 90k weighted tokens per run whose owners probe sentences
@@ -5640,7 +5640,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
 - **Tier:** unattended
-- **Applied:** 2026-12-17, `9cfde030c`, `tips-from_rulings-pages-and-data.md` #2
+- **Applied:** 2026-12-17, `20af5841d`, `tips-from_rulings-pages-and-data.md` #2
 - **Cause:** `CLUSTER_FACTOR` (2.5) sat 30% under the span-weighted mean ratio of about 3.26 over 36 spans in the rulings runs from 2026-12-15 (RUN-064's watch proposes the mean past a 20% gap); in `rulings-pages-and-data` C6 grew P4's context by 210k (4.4×) where its size said about 120k, carrying about 60k weighted tokens past the threshold (medium confidence)
 - **Change:** `scripts/lib/cluster-size.ts` (`CLUSTER_FACTOR` 2.5 to 3.25, and its doc comment's evidence)
 - **Expected:** about 60k weighted tokens per run with a cluster near the split size, from owners sizing such a cluster as too big to start late in a phase
@@ -5657,7 +5657,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-106 A worker's check timeout goes in the Bash parameter, one engine-diff after the last edit
 
 - **Tier:** unattended
-- **Applied:** 2026-12-17, `b8b7a0106`, `tips-from_prose-in-step-judge-intermediate-1.md` #3
+- **Applied:** 2026-12-17, `c1a412e04`, `tips-from_prose-in-step-judge-intermediate-1.md` #3
 - **Cause:** in `prose-in-step-judge-intermediate-1` six C11 leaves read the worker file's "(Bash timeout 175000 ms)" and "calls of at most 170 s" as a shell `timeout 170` around `engine-diff`, `verify` or `sweep`, which killed the check while it queued on the heavy lock, so the rerun queued again; blocked calls past 5 minutes let the cache expire (about 610k weighted tokens and 10 critical-path minutes)
 - **Change:** `.claude/agents/worker.md` (the check bullet: the 175000 ms goes in the Bash tool's `timeout` parameter, never a shell `timeout` around `verify`, `engine-diff` or `sweep`; run `engine-diff -- --diff` once, after the last engine or row edit; the wait bullet: the 170 s limit is for the wait loop alone)
 - **Expected:** about 610k weighted tokens and 10 critical-path minutes per run with a wave of settling leaves
@@ -5682,7 +5682,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-107 Provisional table numbers in a wave, numbered once at the merge
 
 - **Tier:** unattended
-- **Applied:** 2026-12-17, `ed7ef97e0`, `tips-from_prose-in-step-judge-intermediate-1.md` #2
+- **Applied:** 2026-12-17, `b0e9ce934`, `tips-from_prose-in-step-judge-intermediate-1.md` #2
 - **Cause:** in `prose-in-step-judge-intermediate-1` parallel C11 leaves each took "the next free number" in the translation table, leaving gaps that `solve-fns.test.ts` (`TABLE_ROWS`, rows 1 to N with none missing) refuses; the owner renumbered rows 78 to 81 and confirmed three stamps again at 190k to 200k context, about 120k weighted where one numbering step at the merge costs about 20k (medium confidence)
 - **Change:** `docs/meta/solver.md` *Table*: one sentence that the numbers run 1 to N with no gap (`solve-fns.test.ts`), leaves that add rows at the same time each take a provisional number, and the owner numbers them once at the merge
 - **Expected:** about 100k weighted tokens per run whose wave of leaves adds translation-table rows
@@ -5933,7 +5933,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
 - **Tier:** unattended
-- **Applied:** 2026-12-17, `ed7ef97e0`, `tips-from_prose-in-step-judge-intermediate-1.md` #4
+- **Applied:** 2026-12-17, `b0e9ce934`, `tips-from_prose-in-step-judge-intermediate-1.md` #4
 - **Cause:** in `prose-in-step-judge-intermediate-1` the first C11k leaf (778k) wrote parser code on the researcher's recommendation and stopped only when it found the change would alter what solver fixtures derive, which `find.mjs` over `src` would have shown first; a second leaf then settled it on the page side alone on the critical path, about 500k weighted and 11 critical-path minutes (low to medium confidence: one leaf)
 - **Change:** `.claude/agents/worker.md` (the `find.mjs` bullet: before writing engine code that changes a reading, run `node scripts/find.mjs` over `src` for the forms it touches, so the solver fixtures and tests that derive them show first)
 - **Expected:** about 500k weighted tokens and 11 critical-path minutes per run where a leaf takes the engine side of a settle
@@ -6184,7 +6184,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-115 Compute a leaf fork's engine record when the leaves are forked
 
 - **Tier:** unattended
-- **Applied:** 2026-12-18, `8c03ca777`, `tips-from_grammar-follow-ups-2026-12-17.md` #4
+- **Applied:** 2026-12-18, `1f4319b7a`, `tips-from_grammar-follow-ups-2026-12-17.md` #4
 - **Cause:** in `grammar-follow-ups-2026-12-17` the owner committed engine edits after its `--harness` start record and then forked leaves; C3's and C5's `engine-diff -- --diff` computed the fork's base record on the heavy slot behind another story's build, about 7 critical-path minutes and some 10 minutes of each leaf
 - **Change:** `scripts/unit-worktree.ts` (a flag on `add`, such as `--engine-base`, that starts computing the fork commit's engine-diff record into the clone's store in the background unless the store has it), `docs/meta/procedures/conducting.md#harness-diff` (one sentence: an owner that committed engine or row edits since the start record adds leaves whose checks name `engine-diff -- --diff` with that flag)
 - **Expected:** about 5 to 8 critical-path minutes per run in which leaves fork after engine edits and run `engine-diff -- --diff`
@@ -6333,7 +6333,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
 - **Tier:** unattended
-- **Applied:** 2026-12-19, `4c4ac9690`, `tips-from_runner-idle-and-pause.md` #2
+- **Applied:** 2026-12-19, `59fbe753a`, `tips-from_runner-idle-and-pause.md` #2
 - **Cause:** in `runner-idle-and-pause` runner test runs hung with no per-test timeout (P4 call 44 sat 11.0 min until the Bash timeout, P5 calls 75-90 hung 2.4 and 7.4 min and bisected by hand), about 20 critical-path minutes and 350k weighted; the `npm-test-file` warning named `--test-name-pattern`, not `--test-timeout`, and fired only on a test-file edit, while P4's hang followed an edit of `scripts/lib/run-queue-world.ts`
 - **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `npm-test-file` warning: run several files with `--test-timeout=20000` and rerun a hung run with it; it also fires on `scripts/lib/run-queue-world.ts`), `scripts/hooks/procedure-at-edit.test.ts`
 - **Expected:** about 20 critical-path minutes and 350k weighted tokens per run that changes the runner's waits
@@ -6389,7 +6389,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
 - **Tier:** unattended
-- **Applied:** 2026-12-19, `94f08c97d`, `tips-from_forms-number-shapes.md` #4
+- **Applied:** 2026-12-19, `3de588e55`, `tips-from_forms-number-shapes.md` #4
 - **Cause:** in `forms-number-shapes` the C2 leaf ran the full `npm run forms -- --drill --compare` to compare six new sets, 8.5 min with the owner waiting on the leaf (about 7.5 critical-path minutes avoidable); `scripts/forms.ts` already compares only the named sets, but neither its help nor `forms-drill.md#the-baseline` said so, nor how long a full drill takes
 - **Change:** `scripts/forms.ts` (the `--drill --compare` help line: with sets named, compares only those; a full drill takes about 8 minutes), `docs/meta/grammar-tables.md` (*The baseline* bullet, the same clause)
 - **Expected:** about 7 critical-path minutes per run that changes a few forms sets
@@ -6630,7 +6630,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
 - **Tier:** unattended
-- **Applied:** 2026-12-19, `cb5ae5d82`, `tips-from_forms-number-shapes.md` #5
+- **Applied:** 2026-12-19, `fae9f8a78`, `tips-from_forms-number-shapes.md` #5
 - **Cause:** in `forms-number-shapes` P2 ran `test-doc-reads -- --write` with no files to drop one deleted test's entry, re-recording all 672 tests in a 5.5 min gap (about 5 critical-path minutes avoidable); every `--write` already drops the entries of tests that no longer exist, but the help said only that a write with no files records every test
 - **Change:** `scripts/test-doc-reads.ts` (the `--write` flag's help: every write drops the entries of test files that no longer exist, so naming the changed tests is enough after a test is deleted)
 - **Expected:** about 5 critical-path minutes per run that deletes a test file
@@ -6871,7 +6871,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
 - **Tier:** unattended
-- **Applied:** 2026-12-20, `3fab27f6a`, `tips-from_rulings-knowing-channels.md` #1
+- **Applied:** 2026-12-20, `dac8a7840`, `tips-from_rulings-knowing-channels.md` #1
 - **Cause:** in `rulings-knowing-channels` P1 checked its clusters with `verify --since main` (calls 83, 103, 175) and a full `verify` (call 160); each failed on one stale generator or test at a time and needed a diagnosis round at 185k-250k context, about 270k weighted and 10.2 minutes of verify runs where about 100k and 5 minutes would have done; `conducting.md#checks` already held the rule, but the agent file named no cluster check
 - **Change:** `.claude/agents/phase-owner.md` (*Rules that hold throughout*: a cluster's check is its `POST_MERGE_GENERATORS` writes, then `verify --changed` and `npm test -- FILE`; the full `verify` runs once at the phase's end)
 - **Expected:** about 170k weighted tokens and 5 critical-path minutes per run whose owner would check clusters branch-wide
@@ -6928,7 +6928,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-128 One confirm line naming every stale section in grammar-rows --render
 
 - **Tier:** unattended
-- **Applied:** 2026-12-21, `d7b3cf003`, `tips-from_forms-job-closed-sets.md` #1
+- **Applied:** 2026-12-21, `8ffbbd00a`, `tips-from_forms-job-closed-sets.md` #1
 - **Cause:** in `forms-job-closed-sets` `grammar-rows --render` capped its stale-stamp detail at 60 lines, so on a many-page run only the first sections showed; P2's owner spent about 18 calls (scoped verifies, `verify --last` filters, two loops of `--render` over every page) finding the other 26 sections to `--confirm`, and P3's grepped page by page; about 345k weighted and 7 critical-path minutes
 - **Change:** `scripts/grammar-rows.ts` (`confirmAll`: after the capped stamp lines, one `confirm (N): npm run grammar-rows -- --confirm PAGE#ID …` line naming every stale section), `scripts/grammar-rows.test.ts`
 - **Expected:** about 300k weighted tokens and 6 critical-path minutes per run with many stale section stamps
@@ -7026,7 +7026,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-129 Run the cluster's scoped check before its commit
 
 - **Tier:** unattended
-- **Applied:** 2026-12-21, `9da57bd5b`, `tips-from_forms-job-closed-sets.md` #2
+- **Applied:** 2026-12-21, `4cec3769f`, `tips-from_forms-job-closed-sets.md` #2
 - **Cause:** in `forms-job-closed-sets` P3, P5 and P6 each ran `verify --changed` after the cluster's commit, where it checks nothing and fails, then paid one or two more calls (reading `--help`, a `--since` rerun) at 90k to 220k context; about 100k weighted; `phase-owner.md` named the check but not that it comes before the commit
 - **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: the check runs before the cluster's commit; committed work takes `verify --since <the phase's first commit>^`)
 - **Expected:** about 100k weighted tokens per run
@@ -8352,7 +8352,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `grammar-rows -- --summary-only`: whether they add `--by-section` and write no layout script of their own, and how many tokens reading the list carries
 - **Harm:** a cite judged wrong because a clipped table row or the prose left out what backs it, or an owner that reads the whole list at once and carries it to the phase's end
 - **Probe:** `phase-owner: bash /grammar-rows -- --summary-only/`
-- **Status:** reverted 72deea699 2026-12-24: the story that removed grammar-rows --summary-only took --by-section with it
+- **Status:** reverted bfb376863 2026-12-24: the story that removed grammar-rows --summary-only took --by-section with it
 - **Runs:**
   - summaries-rehome-intermediate-2 2026-12-23: helped, the owner used `--by-section` and wrote no layout script; reading the list (calls 18 to 24) carried about 180k, against about 231k for the pairs file of `summaries-rehome-intermediate-1`. It was read whole and carried to the phase's end, as the Harm line describes, but so was that story's own file, so the change did not add that cost
   - summaries-rehome-advanced 2026-12-23: helped, the owner used `--by-section` and wrote no layout script; reading the list (calls 15 and 16, 42k tokens) carried 164k, against about 180k in `summaries-rehome-intermediate-2`; it was read whole and carried to the phase's end, as there
@@ -8701,7 +8701,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-148 Bound a run of several test files with timeout 300
 
 - **Tier:** unattended
-- **Applied:** 2026-12-23, `cf6338e4e`, `tips-from_forms-composed-members.md` #3
+- **Applied:** 2026-12-23, `0e9073a64`, `tips-from_forms-composed-members.md` #3
 - **Cause:** refines OPT-120, whose `--test-timeout` did not stop the hang: in `forms-composed-members` P3 call 42 ran several test folders with `--test-timeout=60000`, and `src/forms/hook-compound-trade.test.ts` hung with its `esbuild` child dead until Bash's 10-minute limit, 10.5 critical-path minutes where under 2 would have done; the file does its trade in top-level `await`s, before any test starts, so probably no test was running for the limit to end (medium confidence)
 - **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `npm-test-file` warning: several files run as `timeout 300 npm test -- --test-timeout=20000 FILE…`, since a hang in a file's top-level `await` can outlast `--test-timeout`), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
 - **Expected:** about 5 critical-path minutes per run with such a hang (it halves the hang, and does not end it)
@@ -8727,7 +8727,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-149 Scope-check a last cluster before its engine-diff or drill
 
 - **Tier:** unattended
-- **Applied:** 2026-12-23, `147bd62ac`, `tips-from_forms-composed-members.md` #4
+- **Applied:** 2026-12-23, `f46a8826e`, `tips-from_forms-composed-members.md` #4
 - **Cause:** in `forms-composed-members` P5 committed its last cluster (call 31) with no scoped check, ran the full drill and `engine-diff`, and then failed the full `verify` on `lint inventory sides`, a lint `verify --changed` runs; the fix took a second `engine-diff` and drill (8.1 minutes, 5.6 of them waiting for the heavy slot), about 8 critical-path minutes where a scoped check takes about 2; the line OPT-140 added named no `engine-diff` or drill in between
 - **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: a last cluster that runs `engine-diff` or a drill before the full `verify` takes the `--changed` before its commit)
 - **Expected:** about 6 critical-path minutes per run whose full `verify` would fail after an `engine-diff` or a drill
@@ -9848,7 +9848,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-164 Name the two pinned tests at a parser, reader or realizer edit
 
 - **Tier:** unattended
-- **Applied:** 2026-12-23, `97e306de0`, `tips-from_engine-follow-ups-2026-12-23.md` #1
+- **Applied:** 2026-12-23, `fc004cdb0`, `tips-from_engine-follow-ups-2026-12-23.md` #1
 - **Cause:** in `engine-follow-ups-2026-12-23` two tests that pin parsed or written lines failed late, because `verify -- --changed` does not select them: C1 was committed with `src/game/pack.test.ts` failing, found at C2's scoped verify, and C2's order change failed `src/round-trip/round-trip.test.ts` only in the full `verify`
 - **Change:** `scripts/hooks/procedure-at-edit.mjs` (the warning `pinned-lines`, on an edit under `src/parse/`, `src/realize/` or of `src/interpret/read*.ts`, not tests or generated tables), `scripts/hooks/procedure-at-edit.test.ts`
 - **Expected:** about 75k weighted tokens and 1.5 critical-path minutes per run that changes how a line is grouped or ordered
@@ -9873,7 +9873,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-165 Give realize -- view a --short flag and - for stdin
 
 - **Tier:** unattended
-- **Applied:** 2026-12-23, `fb5c13eda`, `tips-from_engine-follow-ups-2026-12-23.md` #2
+- **Applied:** 2026-12-23, `82055448f`, `tips-from_engine-follow-ups-2026-12-23.md` #2
 - **Cause:** in `engine-follow-ups-2026-12-23` `realize -- view` had no short print and read `-` as the text, so the owner wrote a wrapper script twice (calls 28, 29, 31), one of whose results was 7k tokens
 - **Change:** `scripts/realize.ts` (`view --short`: each text's parsed gloss and its trip's verdict and key, the detail clipped to 200 characters; `-` as the only text reads one text per line from stdin), `docs/meta/round-trip.md` (*Probes*)
 - **Expected:** about 65k weighted tokens per run that probes a batch of texts through the realizer
@@ -9940,7 +9940,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-168 outline --cluster names the open follow-ups on its files
 
 - **Tier:** unattended
-- **Applied:** 2026-12-23, `6a43c8681`, `tips-from_resume-antecedent-label.md` #2
+- **Applied:** 2026-12-23, `62172ceca`, `tips-from_resume-antecedent-label.md` #2
 - **Cause:** in `resume-antecedent-label` P1 the owner rewrote `linkerLink` in `src/interpret/read.ts` without knowing that `docs/backlog/follow-ups.md` held an item on it, met the item only after the full `verify` had passed, and then added a test and ran a second scoped check (calls 39 and 40, about 63k weighted, about 55k of it avoidable; medium confidence)
 - **Change:** `scripts/lib/cluster-size.ts` (`followUpLines`: after the size, one line per item under `## Items` that names a given file by its repo-relative path, at most 5, then a count), `scripts/outline.ts` (the flag's help), `scripts/lib/cluster-size.test.ts`, `scripts/lib/test-doc-reads.json`
 - **Expected:** about 55k weighted tokens and 1.5 critical-path minutes per run whose cluster touches a file with an open follow-up
@@ -10221,7 +10221,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
 - **Tier:** unattended
-- **Applied:** 2026-12-23, `3ee18130f`, `tips-from_stance-word-b-jobs.md` #1
+- **Applied:** 2026-12-23, `8b0657348`, `tips-from_stance-word-b-jobs.md` #1
 - **Cause:** in `stance-word-b-jobs` four row ids were replaced with one, and nobody listed the files that named them again after the edits: P1's full `verify` failed after 233 s on `agent-rulings.tsv`, two placement keys in `render-reserved.ts` and a new file that was not literals only (calls 57 to 60), and P2 found two more old ids as it started a full `verify`, which it then stopped (calls 54 to 58)
 - **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `grammar-row-edit` warning: grep an id that goes or is renamed after the edits and read the hits before a verify; run the two test files after a new grammar file or a removed row), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
 - **Expected:** about 100k to 155k weighted tokens and 4 to 5 critical-path minutes per run that removes or renames a row id
@@ -10650,7 +10650,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-180 verify --lints takes --since REV
 
 - **Tier:** unattended
-- **Applied:** 2026-12-23, `b8bc8d58a`, `tips-from_point-back-hooks-all.md` #2
+- **Applied:** 2026-12-23, `145e59557`, `tips-from_point-back-hooks-all.md` #2
 - **Cause:** in `point-back-hooks-all` P1 the owner committed two clusters before any scoped check, then asked for `verify -- --since REV --lints` (call 55), which `verify` refused without naming a command for committed work; the first full `verify` (223 s) then failed on two faults a lint-only check could have found, and the second waited 182 s for the heavy slot (medium confidence)
 - **Change:** `scripts/verify.ts` (`--lints` with `--changed` or `--since`, not with `--reuse`; the summary line prints it beside either and ends `tests not run`), `scripts/verify.test.ts`, `scripts/lib/test-doc-reads.json`
 - **Expected:** about 5.5 critical-path minutes and 35k weighted tokens per run whose committed clusters hold a lint fault
@@ -11517,7 +11517,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
 - **Tier:** unattended
-- **Applied:** 2026-12-24, `31511cea3`, `tips-from_prose-claims-trial.md` #3
+- **Applied:** 2026-12-24, `a1f72389c`, `tips-from_prose-claims-trial.md` #3
 - **Cause:** in `prose-claims-trial` P2 the owner finished C8's code at 16:02 and blocked in `verify -- --wait` until 16:09 (call 19), then read pages and wrote scratch drafts for C4 (calls 22 to 37), which could have run during the wait; the wording of OPT-178, which stays in force, allowed the wait because a scoped check was the next step (medium confidence)
 - **Change:** `docs/meta/procedures/conducting.md` (*Quiet verification*: with a scoped check next and another cluster left, the owner first reads for that cluster and drafts it under `tmp/scratch/`, and runs `--wait` only with nothing left to read or draft)
 - **Expected:** about 5 critical-path minutes per run whose owner waits for the start baseline with another cluster left
@@ -11539,7 +11539,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-192 Run engine-diff once, after a phase's last cluster
 
 - **Tier:** unattended
-- **Applied:** 2026-12-24, `1c9c91c09`, `tips-from_learner-follow-ups-2026-12-24.md` #1
+- **Applied:** 2026-12-24, `49a49cf4e`, `tips-from_learner-follow-ups-2026-12-24.md` #1
 - **Cause:** in `learner-follow-ups-2026-12-24` P1 the owner ran `engine-diff -- --diff` after its first cluster (call 42: 267 s waiting for the heavy slot, 53 s running) and did nothing meanwhile, then ran it again on the finished story (call 66, 84 s), which covers the first cluster too, since the diff compares with the fork from `main`; the hook's `engine-diff` warning did not say that one run a phase is enough
 - **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `engine-diff` warning: a phase owner runs it once, after its last cluster and before the full `verify`, and earlier only when the next cluster builds on the engine change being right), `scripts/hooks/procedure-at-edit.test.ts`
 - **Expected:** about 5.3 critical-path minutes per run whose owner would take the diff after an early cluster and again at the end (medium confidence)
@@ -13402,7 +13402,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
 - **Tier:** unattended
-- **Applied:** 2026-12-25, `b9248cebe`, `tips-from_forms-tree-trade-trial-2.md` #2
+- **Applied:** 2026-12-25, `f758b6687`, `tips-from_forms-tree-trade-trial-2.md` #2
 - **Cause:** in `forms-tree-trade-trial-2` the owner ran `engine-diff -- --forms` twice in the foreground with other work left: call 19 held it 7.5 minutes on an untraded tree the retie did not touch, and hid the results of the two calls sent beside it, and call 43 held it 10.7 minutes before reading and drafts that did not need the tree; `conducting.md` and the `engine-diff` warning, written for `--diff`, both said the foreground (high confidence on the cause, medium on the amount)
 - **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `engine-diff-forms` warning, in place of the `engine-diff` one for `--forms`), `scripts/hooks/guard-wait-loop.mjs` (exports its wait loop as `WAIT_LOOP`), `docs/meta/procedures/conducting.md` (*Running with subagents*), `docs/meta/procedures/retie.md` (*Closed forms*), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
 - **Expected:** about 7 critical-path minutes per run that judges a trade with the oracle twice
@@ -13877,7 +13877,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-235 Put the row check in front of a full verify too
 
 - **Tier:** unattended
-- **Applied:** 2026-12-26, `d06981e69`, `tips-from_solver-every-order.md` #2 (sketch 2)
+- **Applied:** 2026-12-26, `3b35adeb6`, `tips-from_solver-every-order.md` #2 (sketch 2)
 - **Cause:** in `solver-every-order` P1 call 50 added a sentence to a note of the row `slot.newMember` and refreshed the golden, but did not run `grammar-rows -- --check --render`, so the full `verify` (call 58, 4.4 minutes) failed on one stale section stamp and ran again (2.3 minutes); the `grammar-row-edit` warning put the row check in front of `verify -- --changed` only, and this owner's next check was the full one (high confidence on the cause, medium on the fix)
 - **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `grammar-row-edit` warning: the row check goes in front of the next verify, scoped or full, and an edit of a row's note counts), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
 - **Expected:** about 70k weighted tokens and 2.8 critical-path minutes per run whose full `verify` would fail on a stale section stamp
@@ -13898,7 +13898,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-236 Warn at the first solver test run to run the long checks side by side
 
 - **Tier:** unattended
-- **Applied:** 2026-12-26, `d76fefe05`, `tips-from_solver-every-order.md` #4 (sketch 4)
+- **Applied:** 2026-12-26, `3ef126a8c`, `tips-from_solver-every-order.md` #4 (sketch 4)
 - **Cause:** refines OPT-233 and OPT-234, which it replaces: in `solver-every-order` P1 the full laws (call 51, 5.1 minutes), the truth check (call 52, 2.7) and the word test, sweep and claims (call 53, one chain, 5.9) ran one after another in the foreground, with nothing beside them; the `interpret-tests` warning said to run them in the background, but came at the first engine edit (call 39), 12 calls before the laws, as one of seven warnings in one message (high confidence on the times, medium on the saving)
 - **Change:** `scripts/hooks/procedure-at-edit.mjs` (the sentences on the sweep, the claims, the laws and the truth check move from the `interpret-tests` warning to a `solver-long-checks` warning, once per context, on an `npm test` of files under `src/interpret/`, `src/solver-laws/` or `src/truth-check/`; it names the word test too), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
 - **Expected:** about 5 critical-path minutes per run that changes the solver
@@ -14271,7 +14271,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
 - **Tier:** unattended
-- **Applied:** 2026-12-26, `130b0ffe7`, `tips-from_grammar-exceptions-audit.md` #2 (sketch 2)
+- **Applied:** 2026-12-26, `948e4b8a4`, `tips-from_grammar-exceptions-audit.md` #2 (sketch 2)
 - **Cause:** `grammar-rows -- --mark-teaching FILE…` marks every witness a cited section shows, whatever the row check found; in `grammar-exceptions-audit` P3 (calls 68 to 74) the check had 31 `teach` findings, a run over eight files marked 35 witnesses, and the owner wrote a script that undid 33, then put back a second file whose run had marked 22 (medium confidence)
 - **Change:** `scripts/grammar-rows.ts` (`--unmet`, with `--mark-teaching`: only the witnesses that stand in a section where their row has a teaching gap; the help of `--mark-teaching` says it marks every witness it can), `scripts/grammar-rows.test.ts`
 - **Expected:** about 130k weighted tokens and 2 critical-path minutes per run that closes `teach` findings with the bulk mark
@@ -14377,7 +14377,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
 - **Tier:** unattended
-- **Applied:** 2026-12-26, `b6a0d1959`, `tips-from_grammar-exceptions-audit.md` #4 (sketch 4)
+- **Applied:** 2026-12-26, `4dad156a8`, `tips-from_grammar-exceptions-audit.md` #4 (sketch 4)
 - **Cause:** a test file edited again after its doc-reads record was written has a stale record, and `verify -- --changed` passed with only a count of the whole checkout's unrecorded tests; in `grammar-exceptions-audit` P1 the owner recorded `scripts/grammar-exceptions.test.ts` (call 46) and then fixed its types (call 49), the scoped check and the full `verify` (338 s) passed, and the runner's gate refused the phase, which took a fix session (high confidence)
 - **Change:** `scripts/verify.ts` (`--changed` without `--since`: a last line that names each test file of the change with no current record and the `test-doc-reads -- --write` to run; it fails nothing), `scripts/verify.test.ts`
 - **Expected:** about 84k weighted tokens and 8 critical-path minutes per run that edits a test after recording it
@@ -16505,7 +16505,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-306 Ask for the whole claims after a parser or solver change
 
 - **Tier:** unattended
-- **Applied:** 2026-12-29, `bceb6dfd4`, `tips-from_rulings-nouns-and-describing-words.md` #2 (sketch 2)
+- **Applied:** 2026-12-29, `b2d06018e`, `tips-from_rulings-nouns-and-describing-words.md` #2 (sketch 2)
 - **Cause:** replaces OPT-302, whose flag `--only` it keeps: a new parser refusal was tried on the claims of a few sections only, and a long check found the rest: in `rulings-nouns-and-describing-words` P1 (call 62) ran eight sections, and the scoped check (call 73, 8.4 minutes) failed on claims of `stand-in-vowels.ts`; P2 ran the solver's claims only with `--only` (calls 55, 56 and 71), and its full `verify` failed on a claim of `topic.md#topic-pronoun` (high confidence on the cause, medium on the amount)
 - **Change:** `scripts/claims.ts` (the last line of an `--only` run says to run the whole pass after a change to the parser, or with `--solver` to the parser or the solver: the parser's before the first scoped check, the solver's before the full `verify`), `scripts/lib/claims-shard.test.ts`, `scripts/hooks/edit-advice.mjs` (the `parser-with-grammar` warning asks for both whole passes after a change to what the parser refuses or accepts), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
 - **Expected:** about 9 critical-path minutes and 120k weighted tokens per run that changes what the parser refuses or accepts
@@ -17081,7 +17081,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-328 Say when a sentence with no verdict takes a noise entry
 
 - **Tier:** unattended
-- **Applied:** 2027-01-01, `c0518af77`, `tips-from_rulings-stances-and-viewpoint.md` #4 (sketch 4)
+- **Applied:** 2027-01-01, `dfd813776`, `tips-from_rulings-stances-and-viewpoint.md` #4 (sketch 4)
 - **Cause:** in `rulings-stances-and-viewpoint` P1 the row check said to back a sentence by a row's cite or a `prose.noise` entry; the owner added the cite, and the check failed again, since a rule sentence a row cites on a claimed page needs a claim too; two more calls searched the log for that reason (calls 79 to 81) before call 82 wrote the noise entry, about 100k weighted tokens avoidable (high confidence on the cause)
 - **Change:** `scripts/hooks/edit-advice.mjs` (the `grammar-row-edit` warning: a sentence that only gives a reason or an example takes a `prose.noise` entry, and a `grep` that finds the log's reasons), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
 - **Expected:** about 100k weighted tokens per run whose row check stops on a sentence with no verdict
@@ -17104,7 +17104,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-329 Check the exceptions page before the next verify
 
 - **Tier:** unattended
-- **Applied:** 2027-01-01, `168f3c5b0`, `tips-from_rulings-stances-and-viewpoint.md` #6 (sketch 6)
+- **Applied:** 2027-01-01, `889389078`, `tips-from_rulings-stances-and-viewpoint.md` #6 (sketch 6)
 - **Cause:** in `rulings-stances-and-viewpoint` P1 a cluster gave a row an `exceptionTo`, which changes `docs/meta/grammar-exceptions.md`, and no warning named that page's `--write`; the full `verify` (call 83) failed on the stale page alone, and the runner's gate, with no passing run to reuse, ran its checks again before P2 could start (high confidence)
 - **Change:** `scripts/hooks/edit-advice.mjs` (the `grammar-row-edit` warning: the chain that starts the next verify runs `grammar-exceptions -- --check` after `page-readers`, and the text names the `--write` and the fields that make the page stale), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
 - **Expected:** about 9 critical-path minutes and 74k weighted tokens per run that adds or removes an exception of a row
