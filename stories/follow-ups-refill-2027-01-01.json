@@ -82,29 +82,6 @@
     "by": "ui",
     "value": 9
   },
-  "sessionBuild": {
-    "claimed": "2027-01-02T00:09:45.007Z",
-    "forced": {
-      "by": [
-        "runner-reports-follow-ups-2026-12-29"
-      ],
-      "why": "runner-reports-follow-ups-2026-12-29 is idle, stopped at its runner landing"
-    },
-    "landingBegun": {
-      "at": "2027-01-02T00:21:33.381Z",
-      "main": "9a53f4c5d8f5a04b4f8e79948ec1fd31938e5954",
-      "step": "merged",
-      "tip": "3e0b68de3db4fc77e4d84d54863d9204c1d2e4c8"
-    },
-    "reading": {
-      "resets_at": "2027-01-05T03:00:00.000Z",
-      "used": 22
-    },
-    "sessions": [
-      "bb2072a1-1b3c-4a97-ba20-95e222a3decf"
-    ],
-    "worktree": ".claude/worktrees/follow-ups-refill-2027-01-01"
-  },
   "skipRetro": false,
   "staged": {}
 }
