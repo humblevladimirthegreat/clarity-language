@@ -1,12 +1,109 @@
 {
   "created": "2027-01-01T20:21:13.195Z",
   "life": {
-    "status": "todo"
+    "changes": {
+      "commits": 4,
+      "files_changed": 12,
+      "lines": {
+        "backlog": {
+          "added": 729,
+          "moved": 195,
+          "removed": 171
+        },
+        "code": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 729,
+      "lines_modified": 1,
+      "lines_removed": 171
+    },
+    "finished": [],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "bb2072a1-1b3c-4a97-ba20-95e222a3decf"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 22
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 4.9264035999999995
+      }
+    ],
+    "status": "done",
+    "takenUp": "2027-01-02T00:09:45.007Z"
   },
   "priority": {
     "at": "2027-01-01T20:21:13.195Z",
     "by": "ui",
     "value": 9
+  },
+  "sessionBuild": {
+    "claimed": "2027-01-02T00:09:45.007Z",
+    "forced": {
+      "by": [
+        "runner-reports-follow-ups-2026-12-29"
+      ],
+      "why": "runner-reports-follow-ups-2026-12-29 is idle, stopped at its runner landing"
+    },
+    "landingBegun": {
+      "at": "2027-01-02T00:21:33.381Z",
+      "main": "9a53f4c5d8f5a04b4f8e79948ec1fd31938e5954",
+      "step": "merged",
+      "tip": "3e0b68de3db4fc77e4d84d54863d9204c1d2e4c8"
+    },
+    "reading": {
+      "resets_at": "2027-01-05T03:00:00.000Z",
+      "used": 22
+    },
+    "sessions": [
+      "bb2072a1-1b3c-4a97-ba20-95e222a3decf"
+    ],
+    "worktree": ".claude/worktrees/follow-ups-refill-2027-01-01"
   },
   "skipRetro": false,
   "staged": {}

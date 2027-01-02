@@ -77,7 +77,6 @@
     "phases": [
       "1"
     ],
-    "place": "optimizing",
     "spent": [
       {
         "after": {
@@ -191,6 +190,20 @@
         "id": "runner-7",
         "shared": true,
         "step": "rebase",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 21
+        },
+        "id": "runner-8",
+        "shared": true,
+        "step": "optimize",
         "usd": 0
       }
     ],

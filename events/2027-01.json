@@ -7628,5 +7628,524 @@
       "id": "runner-machinery-follow-ups-2026-12-29",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-01T21:48:25.496Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "phase-started"
+    },
+    "seq": 12545,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T21:48:26.994Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 3.27
+      },
+      "finished": "2",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 21
+        },
+        "cells": {
+          "opus/session": 3.27
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 3.27
+      }
+    },
+    "seq": 12546,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T21:48:27.275Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "finishing"
+    },
+    "seq": 12547,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T21:48:27.326Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T21:48:27.305Z",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "4286cb89221d8872a9a9066367c9fc93cf96db96",
+      "step": "retro",
+      "tip": "3c3fd0efc5b347cd9f4a1659b7a9254b91c6b98f"
+    },
+    "seq": 12548,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T21:50:49.448Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 21
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12549,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T21:58:40.696Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 21
+        },
+        "cells": {
+          "opus/session": 2.17
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.17
+      }
+    },
+    "seq": 12550,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T21:58:40.734Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-01T21:58:40.715Z",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "4286cb89221d8872a9a9066367c9fc93cf96db96",
+      "step": "runner-landing",
+      "tip": "217a6ceeab5e662c1d2609dc6890c8f35a31eae2"
+    },
+    "seq": 12551,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T21:58:41.339Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "stopped",
+      "reason": "its change of the runner is not landed, and its work stays on ageben/runner-reports-follow-ups-2026-12-29 in /home/node/.local/state/story-runner/worktrees/ageben-runner-reports-follow-ups-2026-12-29: it conflicts with origin/main in src/hooks/launch.test.ts, src/lib/strip-types.mjs; run `git rebase origin/main` there, settle it, then resume"
+    },
+    "seq": 12552,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-01T21:59:02.773Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2027-01-01T21:59:02.748Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 40,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 12553,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2027-01-02T00:06:07.261Z",
+    "by": "ui",
+    "command": {
+      "id": "follow-ups-refill-2027-01-01",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": true
+    },
+    "seq": 12554,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2027-01-02T00:06:58.302Z",
+    "by": "ui",
+    "command": {
+      "id": "follow-ups-refill-2027-01-01",
+      "key": "forceNext",
+      "kind": "settings-mark",
+      "on": false
+    },
+    "seq": 12555,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2027-01-02T00:09:45.007Z",
+    "by": "session",
+    "command": {
+      "forced": {
+        "by": [
+          "runner-reports-follow-ups-2026-12-29"
+        ],
+        "why": "runner-reports-follow-ups-2026-12-29 is idle, stopped at its runner landing"
+      },
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2027-01-05T03:00:00.000Z",
+        "used": 22
+      },
+      "session": "bb2072a1-1b3c-4a97-ba20-95e222a3decf",
+      "worktree": ".claude/worktrees/follow-ups-refill-2027-01-01"
+    },
+    "seq": 12556,
+    "subject": {
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:10:32.870Z",
+    "by": "agent",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "stop-cleared"
+    },
+    "seq": 12557,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:10:36.738Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T00:10:36.713Z",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "9a53f4c5d8f5a04b4f8e79948ec1fd31938e5954",
+      "step": "runner-landing",
+      "tip": "217a6ceeab5e662c1d2609dc6890c8f35a31eae2"
+    },
+    "seq": 12558,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:13:21.427Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "stopped",
+      "reason": "its change of the runner is not landed, and its work stays on ageben/runner-reports-follow-ups-2026-12-29 in /home/node/.local/state/story-runner/worktrees/ageben-runner-reports-follow-ups-2026-12-29: the runner's own check (`npm run -s check`) failed there (exit 1), log /workspaces/clarity-language/tmp/logs/queue/runner-landing-runner-reports-follow-ups-2026-12-29.log; mend it, commit, then resume"
+    },
+    "seq": 12559,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:18:29.627Z",
+    "by": "agent",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "stop-cleared"
+    },
+    "seq": 12560,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:18:38.695Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T00:18:38.669Z",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "9a53f4c5d8f5a04b4f8e79948ec1fd31938e5954",
+      "step": "runner-landing",
+      "tip": "217a6ceeab5e662c1d2609dc6890c8f35a31eae2"
+    },
+    "seq": 12561,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:21:33.079Z",
+    "by": "session",
+    "command": {
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 22
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 4.9264035999999995
+      }
+    },
+    "seq": 12562,
+    "subject": {
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:21:33.301Z",
+    "by": "session",
+    "command": {
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "finishing"
+    },
+    "seq": 12563,
+    "subject": {
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:21:33.361Z",
+    "by": "session",
+    "command": {
+      "at": "2027-01-02T00:21:33.326Z",
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "step-begun",
+      "main": "9a53f4c5d8f5a04b4f8e79948ec1fd31938e5954",
+      "step": "rebase",
+      "tip": "3e0b68de3db4fc77e4d84d54863d9204c1d2e4c8"
+    },
+    "seq": 12564,
+    "subject": {
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:21:33.413Z",
+    "by": "session",
+    "command": {
+      "at": "2027-01-02T00:21:33.381Z",
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "session-landing-begun",
+      "main": "9a53f4c5d8f5a04b4f8e79948ec1fd31938e5954",
+      "step": "merged",
+      "tip": "3e0b68de3db4fc77e4d84d54863d9204c1d2e4c8"
+    },
+    "seq": 12565,
+    "subject": {
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:21:33.476Z",
+    "by": "session",
+    "command": {
+      "at": "2027-01-02T00:21:33.438Z",
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "step-begun",
+      "main": "9a53f4c5d8f5a04b4f8e79948ec1fd31938e5954",
+      "step": "rebase",
+      "tip": "3e0b68de3db4fc77e4d84d54863d9204c1d2e4c8"
+    },
+    "seq": 12566,
+    "subject": {
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:21:33.617Z",
+    "by": "session",
+    "command": {
+      "at": "2027-01-02T00:21:33.592Z",
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "step-begun",
+      "main": "9a53f4c5d8f5a04b4f8e79948ec1fd31938e5954",
+      "step": "merge",
+      "tip": "eaa2229b023c3949210b9f227b776f86c155db3b"
+    },
+    "seq": 12567,
+    "subject": {
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:21:33.878Z",
+    "by": "session",
+    "command": {
+      "at": "2027-01-02T00:21:33.838Z",
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "step-begun",
+      "main": "34926ec5db24eafcf567670415f84b83ea43639a",
+      "step": "fold",
+      "tip": "eaa2229b023c3949210b9f227b776f86c155db3b"
+    },
+    "seq": 12568,
+    "subject": {
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:21:35.148Z",
+    "by": "session",
+    "command": {
+      "at": "2027-01-02T00:21:35.120Z",
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "step-begun",
+      "main": "34926ec5db24eafcf567670415f84b83ea43639a",
+      "step": "cleanup",
+      "tip": "eaa2229b023c3949210b9f227b776f86c155db3b"
+    },
+    "seq": 12569,
+    "subject": {
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:21:35.732Z",
+    "by": "session",
+    "command": {
+      "changes": {
+        "commits": 4,
+        "files_changed": 12,
+        "lines": {
+          "backlog": {
+            "added": 729,
+            "moved": 195,
+            "removed": 171
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 729,
+        "lines_modified": 1,
+        "lines_removed": 171
+      },
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "done"
+    },
+    "seq": 12570,
+    "subject": {
+      "id": "follow-ups-refill-2027-01-01",
+      "kind": "story"
+    }
   }
 ]
