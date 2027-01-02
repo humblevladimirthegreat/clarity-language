@@ -64,6 +64,23 @@ describe("reader: a reply of /w/ words alone", () => {
     assert.deepEqual(details(reading), [ab("adverb hadurom {degree welazem}", "hadurom", "welazem")]);
   });
 
+  it(ab("fill-ask-jobs.md#short-replies: a reply after a reply of `/w/` words alone builds on the sentence as that reply left it"), () => {
+    const added = reply(ab("yel zazozon guzemel. wal. hanurul."));
+    assert.deepEqual(details(added), [ab("adjective guzemel (wal)", "guzemel", "wal"), ab("adverb hanurul", "hanurul")]);
+    const graded = reply(ab("yel zazozon guzemel. wal. wamezem."));
+    assert.deepEqual(details(graded), [ab("adjective guzemel {degree wamezem} (wal)", "guzemel", "wamezem", "wal")]);
+    const swapped = reply(ab("yel zazozon guzemel. welazem. wamezem."));
+    assert.deepEqual(details(swapped), [ab("adjective guzemel {degree wamezem}", "guzemel", "wamezem")]);
+    const other = reply(ab("zazozon vowurol hadurom. welazem. zalazun."));
+    assert.deepEqual(details(other), [ab("adverb hadurom {degree welazem}", "hadurom", "welazem")]);
+  });
+
+  it(ab("fill-ask-jobs.md#short-replies: after the `/w/` word that fills a `war` blank, a reply fills no blank and adds to the answered sentence"), () => {
+    const added = reply(ab("yel war guzemel zazozon. wal. hanurul."));
+    assert.deepEqual(details(added), [ab("adjective guzemel (wal)", "guzemel", "wal"), ab("adverb hanurul", "hanurul")]);
+    assert.equal(added.links.find((l) => l.kind === "answer"), undefined);
+  });
+
   it(ab("fill-ask-jobs.md#short-replies: after a clause join, `welazem.` grades the one gradable word in whichever member holds it"), () => {
     const first = reply(ab("zazozon vowurol hadurom xam zalazun veruvol. welazem."));
     assert.equal(first.claim.verb?.kind === "thing" ? first.claim.verb.head.raw : undefined, ab("vowurol"));
