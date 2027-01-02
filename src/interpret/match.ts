@@ -23,7 +23,7 @@ import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
-import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberFits, numberRange, phraseHookOf, possibly, sameLiteral, sameNumberKind, termNumber, unclaimed, unsaidEnds, wholeDetails, wordStem, wordValue } from "./value.js";
+import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, isPlural, keptEnds, liesBetween, numberFits, numberRange, phraseHookOf, possibly, sameLiteral, sameNumberKind, termNumber, unclaimed, unsaidEnds, wholeDetails, wordStem, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, firstPlace, isExistenceVerb, throughAntecedent, pickedMember, universalInstance, unnamedMember, type ListTerm, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
 import { hookFits, looserDetail, opensHinge } from "./looser.js";
@@ -83,6 +83,12 @@ export type TermSite = {
   person?: (term: Term) => string | undefined;
   /** Whether a new noun is one thing the sentence says something of (`frontNoun`): as a query, only that thing fits it. */
   own?: (term: Term) => boolean;
+  /**
+   * Which one thing of the log a noun is, as one name for each (the solver's constant). When both sides name one, they must
+   * be the same: a second `zodozel` is another dog, and `zodozer` the latest (pronouns.md#resume-r). Undefined for a
+   * mere kind, and for what a question brings in itself: any dog may answer *does a dog sleep?*
+   */
+  thing?: (term: Term) => string | undefined;
   /**
    * Who said a sake word on `/ɡ/`: a short reply and a *yes* have it from the sentence before ({@link sakeSayers}), and it
    * stays that speaker's. Undefined when no one the caller names did, which fits anyone. Unset: `speaker`.
@@ -500,7 +506,7 @@ function groupOf(term: Term): "one" | "some" | "around" | undefined {
   const t = throughAntecedent(term);
   if (t.kind !== "thing" || (t.named && t.values?.["ending"] !== ENDING.nameInstance)) return undefined;
   if ([...termDetails(term), ...t.details].some(countsSeveral)) return "some";
-  if (term.kind !== "pronoun" || !term.antecedent) return t.head.plural ? "some" : "one";
+  if (term.kind !== "pronoun" || !term.antecedent) return isPlural(t) ? "some" : "one";
   const earlier = groupOf(term.antecedent);
   if (term.word.plural) return earlier === "one" ? "around" : earlier;
   return term.word.ending === ENDING.resume ? "one" : earlier;
@@ -551,6 +557,8 @@ function termMatch(queryTerm: Term, targetTerm: Term, state: State, at: string):
   if (!kindFits(query, target)) return false;
   const { referent, querySite = {}, targetSite = {} } = state.options;
   if (querySite.own?.(query) && query !== target) return false;
+  const one = querySite.thing?.(query);
+  if (one !== undefined && (targetSite.thing?.(target) ?? one) !== one) return false;
   if (referent) {
     const q = referent(query, "query", querySite);
     const t = referent(target, "target", targetSite);

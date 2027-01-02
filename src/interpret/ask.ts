@@ -16,6 +16,7 @@
 import { entryOf, speakerId, turnPersons, youOf, type Log, type LogEntry } from "./log.js";
 import { passThrough, referentOf, type Host } from "./host.js";
 import { framePath, match, sakeSayers, withIslands, withListFrames, readingTree, type Binding, type FramePath, type MatchOptions, type PathFrame, type Switch } from "./match.js";
+import { standingOf } from "./standing.js";
 import type { Frame, Reading, ReadingId, Term } from "./types.js";
 
 export type { Host };
@@ -173,12 +174,27 @@ const sayerIn = (log: Log, id: ReadingId): string | undefined => {
   return entry && speakerId(entry.speaker);
 };
 
+/**
+ * One name for each thing a plain claim of the log brings in, and undefined for any other noun, so a resume in the question
+ * fits only what is said of that one ({@link TermSite.thing}). A noun in a condition, a denial or a question is a mere kind.
+ */
+function thingsIn(tree: ReturnType<typeof readingTree>, question: Reading): (t: Term) => string | undefined {
+  let homes: Map<Term, Reading> | undefined;
+  const homesOf = (): Map<Term, Reading> =>
+    new Map([...tree.keys()].flatMap((r) => (r === question ? [] : r.frames.flatMap((f): [Term, Reading][] => (f.key === "slot:newMember" && f.hosted?.kind === "thing" ? [[f.hosted, r]] : [])))));
+  return (t) => {
+    const home = t.kind === "thing" && !t.named ? (homes ??= homesOf()).get(t) : undefined;
+    return home && t.kind === "thing" && !standingOf(framePath(home, tree)).length ? `${home.id}#${t.head.at}` : undefined;
+  };
+}
+
 /** Every reading in the log, nested ones included, that answers the question. */
 export function ask<E>(question: Reading, log: Log, host: Host<E> = {}, ask: AskOptions = {}): Match[] {
   const referent = referentOf(host);
   const tree = readingTree([...log.readings, question]);
   const filters = questionFilters(question);
   const sakes = sakeSayers([...tree.keys()].filter((r) => r !== question));
+  const thing = thingsIn(tree, question);
   const out: Match[] = [];
   for (const [reading] of tree) {
     if (reading === question) continue;
@@ -189,8 +205,8 @@ export function ask<E>(question: Reading, log: Log, host: Host<E> = {}, ask: Ask
       ...(referent
         ? { referent: (term, side, site) => referent(term, side, side === "target" ? { ...site, ...(entry ? { entry } : {}) } : site) }
         : {}),
-      querySite: { reading: question, ...(ask.asker !== undefined ? { speaker: speakerId(ask.asker) } : {}) },
-      targetSite: { reading, ...(entry ? { ...turnPersons(entry, log.entries.indexOf(entry)), person: youOf(top, log.entries.indexOf(entry)), sayer: (sake) => sayerIn(log, sakes(sake) ?? reading.id) } : {}) },
+      querySite: { reading: question, thing, ...(ask.asker !== undefined ? { speaker: speakerId(ask.asker) } : {}) },
+      targetSite: { reading, thing, ...(entry ? { ...turnPersons(entry, log.entries.indexOf(entry)), person: youOf(top, log.entries.indexOf(entry)), sayer: (sake) => sayerIn(log, sakes(sake) ?? reading.id) } : {}) },
       ...(host.switches ? { switches: host.switches } : {}),
       ...(host.lexicon ? { lexicon: host.lexicon } : {}),
     };

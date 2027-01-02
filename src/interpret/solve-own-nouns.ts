@@ -9,6 +9,7 @@ import { ELSE } from "./translate-closed.js";
 import type { Translation } from "./translate-types.js";
 import type { Claim, ReadingId } from "./types.js";
 import { memberText } from "../forms/set-jobs.js";
+import { isPlural } from "./value.js";
 
 /** How the program's term for a new noun of the question starts. */
 export const ownNoun = (qid: ReadingId | undefined): string => `nm(${JSON.stringify(qid)},`;
@@ -39,7 +40,7 @@ export function isSuch(model: Model, translation: Translation, qid: ReadingId, n
   if (!isOne(translation, who) || who.startsWith(ownNoun(qid))) return undefined;
   // *Some police officers* is more than one (plurality.md#plural), and `who` is one.
   const term = translation.individuals.get(noun);
-  if (term?.kind === "thing" && term.head.plural) return undefined;
+  if (term?.kind === "thing" && isPlural(term)) return undefined;
   const facts = broughtBy(translation, qid, noun)?.map((fact) => fact.replaceAll(noun, () => who));
   return facts?.every((fact) => model.atoms.has(fact)) ? facts.map((fact) => (fact.startsWith("holds(") ? fact.slice("holds(".length, -1) : fact)) : undefined;
 }

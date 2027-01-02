@@ -25,7 +25,7 @@ import { pool as poolClaim } from "./translate-conditions.js";
 import { detailRange, name, replaceTerm, stemTerm, str } from "./translate-helpers.js";
 import type { Translator } from "./translate.js";
 import type { Detail, Term } from "./types.js";
-import { detailNumber, inRange, wordValue } from "./value.js";
+import { detailNumber, inRange, isPlural, wordValue } from "./value.js";
 
 /** The `head(px(B, K), K).` facts each translator wrote, in the order first written. */
 const heads = new WeakMap<Translator, Set<string>>();
@@ -121,7 +121,7 @@ export function shutOutCounts(tr: Translator): void {
   for (const t of tr.templates) {
     const { list } = t;
     if (!t.named || t.sign > 0 || list.kind !== "list" || list.values["ending"] !== ENDING.concrete) continue;
-    if (list.members.some((m) => m.kind !== "thing" || m.head.plural)) continue;
+    if (list.members.some((m) => m.kind !== "thing" || isPlural(m))) continue;
     const most = list.values["series"] === SERIES.orExactlyOne ? 1 : new Set(t.leftovers).size;
     for (const [text, term] of [...tr.individuals]) {
       const over = countsOver(term, most);

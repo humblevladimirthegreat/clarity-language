@@ -385,7 +385,7 @@ function labelEvent(claim: Claim): ReturnType<typeof roleEvent> {
 }
 
 /** A label the program has to find: the claim that says it, the term it is said with, and the reading and `on(Id)` that need it. A slot meets the act itself ({@link actOfLabel}). */
-export type SoughtLabel = { by: "question" | "slot" | "set"; id: string; reading: ReadingId; claim: Claim; label: Extract<Term, { kind: "thing" }> };
+export type SoughtLabel = { by: "question" | "slot" | "denial" | "set"; id: string; reading: ReadingId; claim: Claim; label: Extract<Term, { kind: "thing" }> };
 
 /** The act that is enough for a label's claim (row 89), which a claim of it meets the label's slot by; undefined for any other claim. */
 export function actOfLabel(claim: Claim): Claim | undefined {
@@ -399,10 +399,14 @@ export function actOfLabel(claim: Claim): Claim | undefined {
  */
 export const saysAct = (act: Claim, said: Claim, options: MatchOptions): boolean => (collective(act) || !collective(said)) && !!match(act, said, { ...options, groups: true });
 
-/** The labels of the asked reading, of whoever a blank stands for too (`yel zar gwuzowurol.`), and of each slot: a condition, an outcome, an item. */
+/**
+ * The labels of the asked reading, of whoever a blank stands for too (`yel zar gwuzowurol.`), of each slot (a condition, an
+ * outcome, an item), and of each denial, which clashes with the noun's own adjective (`zodozel gadamul vowurol. zodozer
+ * gadamul gul.`).
+ */
 function soughtLabels(tr: Translator): SoughtLabel[] {
   const out: SoughtLabel[] = [];
-  const add = (by: "question" | "slot", id: string, { reading, claim }: TermSource, labels: readonly (Term | undefined)[]): void => {
+  const add = (by: "question" | "slot" | "denial", id: string, { reading, claim }: TermSource, labels: readonly (Term | undefined)[]): void => {
     for (const label of labels) if (label?.kind === "thing" && label.head.pos === ROLE.adjective && label.details.length === 1 && !label.frames?.length) out.push({ by, id, reading, claim, label });
   };
   for (const s of tr.asked.values()) {
@@ -410,6 +414,10 @@ function soughtLabels(tr: Translator): SoughtLabel[] {
     add("question", str(tr.options.asked!), s, [...(s.claim.verb ? [] : s.claim.predicate), ...blanks]);
   }
   for (const [slot, s] of tr.slots) if (!s.claim.verb) add("slot", splitAtom(slot).args[0]!, s, s.claim.predicate);
+  for (const text of tr.denied) {
+    const s = text.startsWith("isa(") ? tr.terms.get(text) : undefined;
+    if (s && !s.claim.verb && !tr.isAsked(s.reading)) add("denial", str(s.reading), s, s.claim.predicate);
+  }
   return out;
 }
 
@@ -436,7 +444,10 @@ export function findLabels(tr: Translator): void {
     };
     const labelled = (who: Term, details: Detail[] = []): Claim => ({ roles: { subject: who }, predicate: [label], details });
     const kind = thingKind(tr, label);
+    // A denial about one thing clashes with what was said of that one alone.
+    const only = place === "denial" && claim.roles.subject ? tr.consts.get(throughAntecedent(claim.roles.subject)) : undefined;
     for (const [text, noun] of place === "set" ? [] : tr.individuals) {
+      if (only !== undefined && only !== text) continue;
       if (noun.kind !== "thing" || noun.named || tr.consts.get(noun) !== text || text.startsWith(`nm(${id},`)) continue;
       const own = noun.details.find((d) => {
         const plain = plainLabel(d);
@@ -447,7 +458,7 @@ export function findLabels(tr: Translator): void {
       const said = `detail(${text},${tr.detail(own, ctx)})`;
       write(labelled(noun), textOf(labelled(noun), noun, text), [{ atom: said, premise: said }], by);
     }
-    const event = place === "slot" ? undefined : roleEvent(label.details[0]!);
+    const event = place === "slot" || place === "denial" ? undefined : roleEvent(label.details[0]!);
     if (!event) continue;
     const act = eventClaim(event, undefined, claim.details);
     const letter = memberText("form.roleLetter", event.part);

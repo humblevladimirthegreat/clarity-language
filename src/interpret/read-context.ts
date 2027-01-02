@@ -56,6 +56,11 @@ export type ReadOptions = {
    * second read gives it, so a pointer to a part of an event names the event of the log (`shareEvents`).
    */
   logged?: (id: ReadingId) => Reading | undefined;
+  /**
+   * In the same question: the log's own term for a noun that a word of the second read is, so a resume (`zodozer`) goes
+   * back to that one dog, and not to another of its kind. A span's words are counted apart, so it has none for them.
+   */
+  loggedNoun?: (word: LexWord) => Term | undefined;
 };
 
 // ── Keys ────────────────────────────────────────────────────────────────────

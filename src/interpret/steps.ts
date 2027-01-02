@@ -16,7 +16,7 @@ import type { VowelJob } from "../forms/vowel-parts.js";
 import type { LexWord, Series } from "../parse/types.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
 import { type ClaimRole, isClaimRole } from "./claim-roles.js";
-import { phraseHookOf } from "./value.js";
+import { isPlural, phraseHookOf } from "./value.js";
 import { columnHookText, HOOK_MEMBER_SETS, hookParts } from "../forms/hook-members.js";
 
 /** The lexicon tables the step conditions read: dictionary compound rows and published roots, and the spelling of a word a step writes. */
@@ -214,7 +214,7 @@ function unnamed(term: Term): term is ListTerm {
 export function collective(claim: Claim): boolean {
   const verb = claim.verb;
   if (verb?.kind === "list") return verb.values["plural"] === "x";
-  return verb?.kind === "thing" && verb.head.plural === true;
+  return verb?.kind === "thing" && isPlural(verb);
 }
 
 /**

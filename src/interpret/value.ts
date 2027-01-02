@@ -253,6 +253,12 @@ export function isNameInstance(t: Term): boolean {
 }
 
 /**
+ * Whether a noun is more than one, or a verb one shared act, by its own `-x`. A new one (`dwudel`) has the head of the
+ * noun it copies and a number of its own, so its values say it and not the head's word.
+ */
+export const isPlural = ({ values, head }: Extract<Term, { kind: "thing" }>): boolean => (values ? !!values["plural"] : !!head.plural);
+
+/**
  * Whether a span's literal is a name or a title, by its `@` (`d@<koala>`, somebody or something called that), and not the
  * foreign word used as a noun (`d<koala>`; spans.md#pos, spans.md#loans).
  */

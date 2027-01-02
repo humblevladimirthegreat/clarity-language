@@ -14,7 +14,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
 import { hostedShared, hostedSharedJoin, isHostedNoKind } from "../parse/scope.js";
 import { gradesRestrictor } from "../parse/mark-context.js";
-import type { LexWord, Clause, Hosted, BoundJoin, BoundMember, AdjectivePackage, NpPackage, AdjectiveCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord, VpItem } from "../parse/types.js";
+import type { AnaphorBind, LexWord, Clause, Hosted, BoundJoin, BoundMember, AdjectivePackage, NpPackage, AdjectiveCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord, VpItem } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
 import { recastShared } from "./read-recast.js";
 import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, restSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
@@ -51,15 +51,15 @@ export function pronoun(word: LexWord, here: Here): Term {
   const outer = here.ctx.options.outerTerm;
   // A person topic word's topic is the person it named when it was set (`personTopicTerm`, topic.md#topic).
   const person = at && bind?.kind === "topic" ? personTopicTerm(at, here.ctx) : undefined;
-  const read = (to: LexWord): Term => here.ctx.terms.get(to) ?? here.ctx.lists.get(to) ?? person ?? (outer ? outerAntecedent(outer(to), to) : thing(to));
+  const given = at && here.ctx.options.loggedNoun?.(at);
+  const read = (to: LexWord): Term => (to === at ? given : undefined) ?? here.ctx.terms.get(to) ?? here.ctx.lists.get(to) ?? person ?? (outer ? outerAntecedent(outer(to), to) : thing(to));
   const bound = at ? read(at) : undefined;
-  // The topic is one thing for every `zalen` about it, so its term is kept.
-  if (at && bound?.kind === "thing" && at.pos === ROLE.joiner) here.ctx.terms.set(at, bound);
+  // The topic is one thing for every `zalen` about it, so its term is kept, but for the log's own, which no question may describe (`describeTopic`).
+  if (at && !given && bound?.kind === "thing" && at.pos === ROLE.joiner) here.ctx.terms.set(at, bound);
   // A share names the participant's part in the event, "not the participant" (pronouns.md#share): the term the bind
   // names is whose part it is, never the share's antecedent. Its event is found once every reading is read (`shareEvents`).
   const share = (bind?.kind === "pointer" || bind?.kind === "tag") && word.ending === ENDING.abstract && bound ? { of: bound } : undefined;
-  const isNew = bind?.kind === "pointer" && word.ending === ENDING.concrete && word.pos !== ROLE.verb;
-  const antecedent = share ? undefined : isNew && bound ? newOne(bound, word) : bound;
+  const antecedent = share ? undefined : isNewOne(word, bind) && bound ? newOne(bound, word) : bound;
   // A tag pair recalls two at once (tag-pronouns.md#tag-pairs), and keeps the term of each.
   const pair = bind?.kind === "tag" && word.ending !== ENDING.abstract ? bind.antecedents?.map(read) : undefined;
   const sort = isTopicPronoun(word) ? "topic" : isGenericPronoun(word) ? "generic" : undefined;
@@ -124,6 +124,9 @@ export function pronoun(word: LexWord, here: Here): Term {
   if (share || role["part"] || (bind?.kind === "pointer" && (bind.namesPart || bind.part === ROLE.act))) here.ctx.shares.push(term);
   return term;
 }
+
+/** Whether a pointer brings in a new one of the kind it is bound to (`dwudel`, pronouns.md#a-new-one). */
+export const isNewOne = (word: LexWord, bind: AnaphorBind | undefined): boolean => bind?.kind === "pointer" && word.ending === ENDING.concrete && word.pos !== ROLE.verb;
 
 /**
  * What a pointer on `-l` names (pronouns.md#a-new-one): a new one of the kind the bound term is, a term of its own with
@@ -235,7 +238,7 @@ function quoteReadings(word: LexWord, here: Here, quiet = false, fragment?: Frag
     else if (!quiet) unread(here, "quoteParse", "unit:writingSpan", word);
     return [];
   }
-  const { outerTerm: _, ...options } = here.ctx.options;
+  const { outerTerm: _, loggedNoun: _noun, ...options } = here.ctx.options;
   const outerTerm = (at: LexWord): Term | undefined => here.ctx.terms.get(at) ?? here.ctx.options.outerTerm?.(at);
   // An aside's readings sit at `/a<at>`, a cite's at `/q<at>`: the step names the boundary (nestedKinds).
   const step = aside ? "a" : "q";
@@ -274,7 +277,7 @@ function fragmentParts(text: string, cite: LexWord, here: Here, tables: Classify
     }
     const sub = tryParseWithTables(spanText(family.payload), tables, {});
     if (!sub) return undefined;
-    const { outerTerm: _, ...options } = here.ctx.options;
+    const { outerTerm: _, loggedNoun: _noun, ...options } = here.ctx.options;
     parts.push({ aside, readings: readParse(sub, { ...options, text: `${here.reading.id}/q${cite.at ?? 0}/a${word.at ?? 0}` }) });
   }
   return parts;

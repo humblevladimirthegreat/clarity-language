@@ -112,7 +112,8 @@ export function fitsQuestion(question: Claim, target: Claim, options: SolveOptio
     const value = count && wordValue(detailNumber(count)!);
     if (!value || inRange(value, detailRange(range)!.range) !== true) return undefined;
     // The count is in the range, whatever the noun's `-x` asks.
-    q = { ...q, roles: { ...q.roles, [r]: { ...qt, head: { ...qt.head, plural: false }, details: qt.details.filter((d) => d !== range) } } };
+    const { plural: _plural, ...values } = qt.values ?? {};
+    q = { ...q, roles: { ...q.roles, [r]: { ...qt, values, details: qt.details.filter((d) => d !== range) } } };
     t = { ...t, roles: { ...t.roles, [r]: { ...tt, details: tt.details.filter((d) => d !== count) } } };
   }
   const binding = match(q, t, { switches: { widen: !!options.widen }, lexicon: options.lexicon, ...sites });

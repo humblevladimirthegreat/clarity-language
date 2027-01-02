@@ -276,6 +276,12 @@ describe("ask: switches", () => {
   });
 
   // R4a-8 (D16), as the solver reads it: `zawan` is the turn's addressee, from the log's persons.
+  it("a resume in the question fits only what was said of the latest one of its kind (pronouns.md#resume-r)", () => {
+    const log = buildLog([ab("zodozel vezuvel."), ab("zodozel gadamul.")].map((text, at) => ({ speaker: "a", at, text })), tables);
+    const hits = (question: string) => ask(readQuestion(log, question, tables)[0]!, log).map((m) => m.reading.id);
+    assert.deepEqual([ab("zodozer vezuvel."), ab("zodozer gadamul."), ab("zodozel vezuvel.")].map(hits), [[], ["t:0.1"], ["t:0.0"]]);
+  });
+
   it(ab("a logged zawan after a call to Azozon answers a question about Azozon", "zawan", "Azozon"), () => {
     const log = buildLog(
       [

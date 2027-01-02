@@ -164,6 +164,30 @@ describe(ab("solve: existence with vuzuvem (predication.md#existence)", "vuzuvem
     await check(ab("zalazun vezuvel. zalazun gadamul."), { [ab("zalazun gadamul vezuvel.")]: "yes", [ab("zalazun gonumul vezuvel.")]: "unknown" });
   });
 
+  it("a resume is the latest of its kind and no other one (pronouns.md#resume-r)", async () => {
+    const [sleeps, tired, walks] = [ab("zodozer vezuvel."), ab("zodozer gadamul."), ab("zodozer vowurol.")];
+    const twoDogs = ab("zodozel vezuvel. zodozel gadamul.");
+    const cases: [log: string, clash: boolean, answers: Record<string, string>][] = [
+      [twoDogs, false, { [sleeps]: "unknown", [tired]: "yes", [ab("zodozel vezuvel.")]: "yes", [ab("zwuzer vezuvel.")]: "unknown", [ab("zwuzar vezuvel.")]: "yes" }],
+      [ab("zodozel vezuvel. zodozer gadamul."), false, { [sleeps]: "yes", [tired]: "yes" }],
+      [ab("zazozon dodozel vayebel. zalazun dodozel vabuvul."), false, { [ab("zazozon dodozer vayebel.")]: "unknown", [ab("zalazun dodozer vabuvul.")]: "yes" }],
+      [ab("zodozelx vezuvel."), false, { [ab("zodozerx vezuvel.")]: "yes" }],
+      // What is denied of the second dog says nothing of the first.
+      [`${twoDogs} ${ab("zodozer vezuvel vul.")}`, false, { [sleeps]: "no" }],
+      [ab("zodozel vezuvel. zodozer vezuvel vul."), true, { [sleeps]: "both" }],
+      // The adjective a dog comes with is said of it, so its denial clashes.
+      [ab("zodozel gadamul vowurol. zodozer gadamul gul."), true, { [tired]: "both", [walks]: "yes" }],
+      [ab("zodozel gadamul vowurol. zul godozel gadamul."), true, {}],
+      [ab("zodozel gadamul vowurol. zodozel vezuvel. zodozer gadamul gul."), false, { [tired]: "no" }],
+      [ab("zodozel gadamul vowurol. zodozer gelazem gul."), false, { [tired]: "yes" }],
+    ];
+    for (const [text, clash, answers] of cases) {
+      const log = said([text]);
+      assert.equal((await clashes(log, base)).clashes.length > 0, clash, text);
+      for (const [question, verdict] of Object.entries(answers)) assert.equal((await follows(log, readQuestion(log, question, tables)[0]!, base)).verdict, verdict, `${text} ? ${question}`);
+    }
+  });
+
   it("at a place, exists says what is there says, both ways and denied (predication.md#existence)", async () => {
     const verdict = async (text: string, question: string) => (await follows(said([text]), q(question), base)).verdict;
     const [is, exists] = [ab("zazozon al blohahal."), ab("zazozon vuzuvem al blohahal.")];

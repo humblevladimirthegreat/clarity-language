@@ -118,7 +118,7 @@ const closing = (t: ListTerm): boolean => {
 
 /** A verb as one shared act, as `-x` on it says. */
 const shared = (verb: Term): Term =>
-  verb.kind === "thing" ? { ...verb, head: { ...verb.head, plural: true } } : verb.kind === "list" ? { ...verb, values: { ...verb.values, plural: "x" } } : verb;
+  verb.kind === "thing" || verb.kind === "list" ? { ...verb, values: { ...verb.values, plural: "x" } } : verb;
 
 /**
  * Each other verb of the log, denied of a closed verb list's subject, a listed root's other sense too; a kind of a listed verb, or one it is a kind of, is

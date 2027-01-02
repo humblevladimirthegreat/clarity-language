@@ -616,20 +616,6 @@ fired("t:26.5",neg(elseact(z(azozo),d(nm("t:26.5",d1))))) :- on("t:26.5").
 
 % Fits, from match().
 fits(eba(z(listener(24))),eba(z(listener(24)),w(dt("hookJob:extraNoun","ul",cl(avobo(z(we(24)),w(dt("hookJob:extraNoun","al",ohaha,w)))),w)))).
-fits(owuro(z(azozo),d(nm("t:26.1",d))),owuro(z(azozo),d(nm("t:26.5",d1)))).
-fits(eruvo(z(azozo),d(nm("t:26.1",d))),eruvo(z(azozo),d(nm("t:26.5",d1)))).
-fits(ezuve(z(azozo),d(nm("t:26.1",d))),ezuve(z(azozo),d(nm("t:26.5",d1)))).
-fits(ehohe(z(azozo),d(nm("t:26.1",d))),ehohe(z(azozo),d(nm("t:26.5",d1)))).
-fits(ayebe(z(azozo),d(nm("t:26.1",d))),ayebe(z(azozo),d(nm("t:26.5",d1)))).
-fits(eba(z(azozo),d(nm("t:26.1",d))),eba(z(azozo),d(nm("t:26.5",d1)))).
-fits(avobo(z(azozo),d(nm("t:26.1",d))),avobo(z(azozo),d(nm("t:26.5",d1)))).
-fits(aruyo(z(azozo),d(nm("t:26.1",d))),aruyo(z(azozo),d(nm("t:26.5",d1)))).
-fits(ezuyo(z(azozo),d(nm("t:26.1",d))),ezuyo(z(azozo),d(nm("t:26.5",d1)))).
-fits(alo_m(z(azozo),d(nm("t:26.1",d))),alo_m(z(azozo),d(nm("t:26.5",d1)))).
-fits(ewobo(z(azozo),d(nm("t:26.1",d))),ewobo(z(azozo),d(nm("t:26.5",d1)))).
-fits(varn(z(azozo),d(nm("t:26.1",d))),varn(z(azozo),d(nm("t:26.5",d1)))).
-fits(vuorn(z(azozo),d(nm("t:26.1",d))),vuorn(z(azozo),d(nm("t:26.5",d1)))).
-fits(elseact(z(azozo),d(nm("t:26.1",d))),elseact(z(azozo),d(nm("t:26.5",d1)))).
 fits(ezuve(z(azozo)),ezuve(z(azozo),d(nm("t:26.1",d)))).
 fits(ezuve(z(azozo)),ezuve(z(azozo),d(nm("t:26.5",d1)))).
 fits(ehohe(z(azozo)),ehohe(z(azozo),w(dt("hookJob:extraNoun","el",ohaha,w)))).
@@ -662,20 +648,6 @@ fits(vuorn(z(azozo)),vuorn(z(azozo),d(nm("t:26.1",d)))).
 fits(vuorn(z(azozo)),vuorn(z(azozo),d(nm("t:26.5",d1)))).
 fits(elseact(z(azozo)),elseact(z(azozo),d(nm("t:26.1",d)))).
 fits(elseact(z(azozo)),elseact(z(azozo),d(nm("t:26.5",d1)))).
-fits(owuro(z(azozo),d(nm("t:26.5",d1))),owuro(z(azozo),d(nm("t:26.1",d)))).
-fits(eruvo(z(azozo),d(nm("t:26.5",d1))),eruvo(z(azozo),d(nm("t:26.1",d)))).
-fits(ezuve(z(azozo),d(nm("t:26.5",d1))),ezuve(z(azozo),d(nm("t:26.1",d)))).
-fits(ehohe(z(azozo),d(nm("t:26.5",d1))),ehohe(z(azozo),d(nm("t:26.1",d)))).
-fits(ayebe(z(azozo),d(nm("t:26.5",d1))),ayebe(z(azozo),d(nm("t:26.1",d)))).
-fits(eba(z(azozo),d(nm("t:26.5",d1))),eba(z(azozo),d(nm("t:26.1",d)))).
-fits(avobo(z(azozo),d(nm("t:26.5",d1))),avobo(z(azozo),d(nm("t:26.1",d)))).
-fits(aruyo(z(azozo),d(nm("t:26.5",d1))),aruyo(z(azozo),d(nm("t:26.1",d)))).
-fits(ezuyo(z(azozo),d(nm("t:26.5",d1))),ezuyo(z(azozo),d(nm("t:26.1",d)))).
-fits(alo_m(z(azozo),d(nm("t:26.5",d1))),alo_m(z(azozo),d(nm("t:26.1",d)))).
-fits(ewobo(z(azozo),d(nm("t:26.5",d1))),ewobo(z(azozo),d(nm("t:26.1",d)))).
-fits(varn(z(azozo),d(nm("t:26.5",d1))),varn(z(azozo),d(nm("t:26.1",d)))).
-fits(vuorn(z(azozo),d(nm("t:26.5",d1))),vuorn(z(azozo),d(nm("t:26.1",d)))).
-fits(elseact(z(azozo),d(nm("t:26.5",d1))),elseact(z(azozo),d(nm("t:26.1",d)))).
 
 % Members, from claimMemberLists().
 member(ls("t:8.0",z),odoze,1).

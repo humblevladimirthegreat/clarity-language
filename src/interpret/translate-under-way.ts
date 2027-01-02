@@ -24,6 +24,7 @@ import { lapses } from "./translate-phase.js";
 import { ruleText, rowRules } from "./translate-rows.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Term } from "./types.js";
+import { isPlural } from "./value.js";
 
 type Thing = Extract<Term, { kind: "thing" }>;
 
@@ -31,8 +32,9 @@ type Thing = Extract<Term, { kind: "thing" }>;
  * Whether the sense a word's ending picks names an event: the everyday one on `-l`, the abstract one on `-m`. A resume
  * (`gowuror`) takes the sense of the word before it, and where it reaches no word, each sense its root has must.
  */
-function namesEvent({ head, named, root, values }: Thing, published: ReadonlyMap<string, PublishedRow>): boolean {
-  if (named || head.overlay || head.plural || head.family.kind !== "content" || values?.["built"]) return false;
+function namesEvent(thing: Thing, published: ReadonlyMap<string, PublishedRow>): boolean {
+  const { head, named, root, values } = thing;
+  if (named || head.overlay || isPlural(thing) || head.family.kind !== "content" || values?.["built"]) return false;
   const row = published.get(root);
   if (!row?.event || row.event === "none") return false;
   const sense = senseOf(head);

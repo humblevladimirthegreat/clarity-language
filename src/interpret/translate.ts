@@ -369,7 +369,8 @@ export class Translator {
     const at = this.turnOf.get(id.split("/")[0]!);
     const reading = this.byId.get(id);
     const sayer = (sake: Detail): string | undefined => this.sakeSayer(sake, id);
-    if (!at || !reading) return { ...this.persons(id), sayer };
+    const thing = (t: Term): string | undefined => this.thing(t);
+    if (!at || !reading) return { ...this.persons(id), sayer, thing };
     const youIn = (r: Reading, turn: number, t: Term): string | undefined => {
       const you = youOf(r, turn, (p) => this.consts.get(p))(t);
       return you && this.whoAnswers(you);
@@ -383,7 +384,14 @@ export class Translator {
       const turn = this.turnOf.get(from.split("/")[0]!)?.turn;
       return (home && turn !== undefined ? youIn(home, turn, t) : undefined) ?? this.persons(from)[t.kind];
     };
-    return { ...this.persons(id), person: (t) => said(t) ?? youIn(reading, at.turn, t), own: (t) => this.front.has(t), sayer };
+    return { ...this.persons(id), person: (t) => said(t) ?? youIn(reading, at.turn, t), own: (t) => this.front.has(t), sayer, thing };
+  }
+
+  /** The constant of one thing the log brought in ({@link TermSite.thing}); undefined for any other term. */
+  private thing(t: Term): string | undefined {
+    const text = this.consts.get(t);
+    const own = this.options.asked?.split("/")[0];
+    return text?.startsWith("nm(") && !(own !== undefined && text.startsWith(`nm("${own}`)) ? text : undefined;
   }
 
   /** Who said a sake word on `/ɡ/` that the reading `id` has ({@link sakeSayers}); undefined when the log names no one, as for a question with no asker. In a holder's view it is the holder (holder.md#what-the-holder-covers). */
@@ -620,6 +628,9 @@ export class Translator {
     const { verb, predicate, roles } = ctx.reading.claim;
     const says = !verb && !predicate.length && !!roles.subject && throughAntecedent(roles.subject) === of;
     const asks = this.isAsked(ctx.reading.id);
+    const plain = { ...t, details: [] };
+    // Both are the thing itself, so a claim of either is about that one.
+    if (this.consts.has(of)) for (const same of [t, plain]) this.consts.set(same, text);
     for (const d of t.details) {
       // Whose it is (social-ties.md#genitive), as a first mention's own detail is written: a fact of the thing, which no
       // view holds.
@@ -645,7 +656,7 @@ export class Translator {
       if (ctx.out.includes(probe[0]!)) continue;
       if (says || asks) this.rule(ctx, head, []);
       else this.witness(ctx, head);
-      if (asks && !this.asked.has(isa)) this.asked.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: { ...t, details: [] } }, predicate, details: [] } });
+      if (asks && !this.asked.has(isa)) this.asked.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: plain }, predicate, details: [] } });
       if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: t }, predicate, details: [] } });
     }
   }
@@ -1176,7 +1187,7 @@ export class Translator {
     const own = (m: Term): Claim | undefined => {
       if (groups && m.kind === "list") return { ...each, verb: m };
       // One shared act on the join (`valx`) is one on each verb.
-      if (m.kind === "thing") return listedAction(m) && { ...each, verb: v.values["plural"] === "x" ? { ...m, head: { ...m.head, plural: true } } : m };
+      if (m.kind === "thing") return listedAction(m) && { ...each, verb: v.values["plural"] === "x" ? { ...m, values: { ...m.values, plural: "x" } } : m };
       if (m.kind !== "clause") return undefined;
       const inner = m.reading.claim;
       if (inner.verb?.kind !== "thing" || inner.predicate.length || m.reading.links.length) return undefined;

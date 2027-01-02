@@ -22,6 +22,7 @@ import { hasVowel } from "../forms/vowel-parts.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import { isClaimRole } from "./claim-roles.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
+import { isPlural } from "./value.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────
 
@@ -426,10 +427,10 @@ export function holderOf(tr: Translator, frame: Frame, ctx: Ctx): string | undef
       text = `nm(${holderId(ctx)},h)`;
       noteKind(tr, through);
       tr.witness(ctx, `isa(${text},${thingKind(tr, through)})`);
-      tr.holders.set(text, through.head.plural ? "some people's" : "someone's");
+      tr.holders.set(text, isPlural(through) ? "some people's" : "someone's");
       return text;
     }
-    [text, english, plural] = [name(through.root), `${namedEnglish(through.root)}'s`, through.head.plural];
+    [text, english, plural] = [name(through.root), `${namedEnglish(through.root)}'s`, isPlural(through)];
   }
   if (plural) [text, english] = [`grp(${text})`, english.replace(/'s$/, " and co.'s")];
   tr.holders.set(text, english);

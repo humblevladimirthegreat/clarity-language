@@ -30,14 +30,16 @@ import { isParseRejection, tryParseWord } from "../parse/try-parse.js";
 import { isPronounRoot } from "../parse/pronoun-parts.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
-import type { ParseOptions, ParseResult } from "../parse/types.js";
+import type { LexWord, ParseOptions, ParseResult } from "../parse/types.js";
 import { allReadings, readParse } from "./read.js";
 import { link } from "./read-context.js";
+import { isNewOne } from "./read-terms.js";
+import { POINTERS } from "./reply-record.js";
 import { normalize } from "./normalize.js";
 import { solverForm } from "./solver-form.js";
 import { antecedentWords, throughAntecedent } from "./steps.js";
 import { name, str } from "./translate-helpers.js";
-import type { ClaimRole, Frame, Link, Reading, ReadingId, Term } from "./types.js";
+import type { ClaimRole, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 
 /** One turn as the host gives it. `at` is the host's time or sequence number. */
 export type Turn = {
@@ -380,7 +382,7 @@ export function readQuestion(log: Log, text: string, tables: ClassifyTables, opt
   };
   const name = options.text ?? "q";
   invariant(name !== (log.options.text ?? "t"), `a question's text id is not the log's, or its links to the log would name its own sentences (${name})`);
-  const readings = readParse(parse, { tables, text: name, logged });
+  const readings = readParse(parse, { tables, text: name, logged, loggedNoun: loggedNouns(log, context[0]) });
   const question = readings.filter((r) => (index.get(`${r.source.utterance}.${r.source.body}`) ?? -1) >= before);
   for (const l of allReadings(question).flatMap((r) => r.links)) {
     const own = loggedId(l.to);
@@ -415,6 +417,49 @@ function logIdOf(log: Log, index: ReadonlyMap<string, number>, before: number, f
     const own = at === undefined || at >= before ? undefined : ids.get(at + offset);
     return own === undefined ? undefined : `${own}${rest}`;
   };
+}
+
+/** The role letters a noun that a `-r` goes back to has: a party of the event, or the topic. */
+const NOUN_ROLES: ReadonlySet<string | undefined> = new Set([ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.joiner]);
+
+/**
+ * The log's own term for each word for a kind in its window, or for a resume of one, by that word as a question's read has
+ * it, which counts its words from the window's first turn (`first`). A name or a list is written alike wherever it is
+ * said, so neither is here. Nor is a word inside a quote or an aside, whose words are counted apart.
+ */
+function loggedNouns(log: Log, first: LogEntry | undefined): (word: LexWord) => Term | undefined {
+  let known: Map<number, Term> | undefined;
+  return (word) => {
+    if (!first?.words || word.at === undefined || !NOUN_ROLES.has(word.pos)) return undefined;
+    return (known ??= nounTerms(log.readings)).get(word.at + first.words.first);
+  };
+}
+
+/** The term of each word for a kind, and of each resume of one, by its place in the log's parse ({@link loggedNouns}). */
+function nounTerms(readings: readonly Reading[]): Map<number, Term> {
+  const out = new Map<number, Term>();
+  const seen = new Set<unknown>();
+  const put = (at: number | undefined, term: Term): void => {
+    const end = throughAntecedent(term);
+    if (at !== undefined && !out.has(at) && end.kind === "thing" && !end.named) out.set(at, term);
+  };
+  const walk = (value: unknown): void => {
+    if (value === null || typeof value !== "object" || seen.has(value) || typeof (value as LexWord).raw === "string") return;
+    seen.add(value);
+    if (Array.isArray(value)) return value.forEach(walk);
+    if ((value as Detail).kind === "aside") return;
+    const part = value as Term;
+    if (part.kind === "quote") return;
+    if (part.kind === "thing") put(part.head.at, part);
+    if (part.kind === "pronoun") {
+      put(part.word.at, part);
+      // A new one has the head of the noun it copies, and is another thing.
+      if (!isNewOne(part.word, part.bind)) walk(part.antecedent);
+    }
+    for (const [key, child] of Object.entries(value)) if (!POINTERS.has(key)) walk(child);
+  };
+  walk(readings);
+  return out;
 }
 
 /**
