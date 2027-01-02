@@ -126,7 +126,7 @@ describe("translate: *always* after a denied verb, *not always* (verb-and-stance
   });
 
   it("MAY, a second *always*, a margin word, another restrictor and a denial of both verbs leave it out", () => {
-    for (const text of [ab("zahelan vowurol vul hual thomam."), ab("zahelan hual vowurol vul hual.")]) assert.deepEqual(left(text), ["noRow lexReading:restrictor"], text);
+    for (const text of [ab("zahelan vowurol vul hual thomam."), ab("zahelan hual vowurol vul hual."), ab("zul hual vowurol."), ab("zul vowurol hual."), ab("zazozon zal hual gul.")]) assert.deepEqual(left(text), ["noRow lexReading:restrictor"], text);
     for (const text of [ab("zahelan vowurol vul wruwul hual."), ab("zahelan vowurol vul hal."), ab("zahelan vowurol vul huam."), ab("zahelan vowurol veruvol val vul hual.")]) assert.deepEqual(left(text), ["unused shared:ordinary"], text);
   });
 });

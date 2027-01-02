@@ -583,7 +583,8 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
       return true;
     }
   }
-  if ((denial && !turned) || !(always || never || usually) || (listed && (usually || bound)) || (restrictor.hosted && !bound)) return bad;
+  // *Nobody* (`zul`) has no item whose denial the word could cover.
+  if ((denial && (!turned || !heads.length)) || !(always || never || usually) || (listed && (usually || bound)) || (restrictor.hosted && !bound)) return bad;
   // R4b-22: MAY over bare `hual` / `hal` gates row 15 (the gate is already on ctx); `huam` has no row there.
   if (frames.may && usually) return bad;
   if (frames.may && mayOver === "outcome") {
@@ -645,7 +646,7 @@ export const bareAlways = (f: Frame): boolean => f.key === "lexReading:restricto
  * which bounds the *always* under the denial.
  */
 export function deniedAlways(tr: Translator, reading: Reading, frames: Frames, word: Detail, restrictor: Frame, heads: readonly Head[], ctx: Ctx): true | Why {
-  if (!only(frames, ["holder", "channel"]) || (ctx.wrap && !plainView(ctx.wrap)) || ctx.deny || heads.some((h) => h.claim.details.some(clockTime))) return { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
+  if (!heads.length || !only(frames, ["holder", "channel"]) || (ctx.wrap && !plainView(ctx.wrap)) || ctx.deny || heads.some((h) => h.claim.details.some(clockTime))) return { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
   tr.use(word, restrictor);
   tr.write(word, restrictor);
   for (const { text: T, claim } of heads) {

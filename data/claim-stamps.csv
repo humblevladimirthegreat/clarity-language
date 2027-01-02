@@ -600,8 +600,8 @@ questions.md#fill-all,2b1c5f8d231e,agent,2026-12-27,"To ask for several members 
 questions.md#fill-all,884f80aea538,agent,2026-12-27,"To ask *who sees what?*, put join `-r` in every role you wan"
 questions.md#fill-ask,177e008d95a9,agent,2026-12-27,"A call can open the turn too, with no act word after it: `ya"
 questions.md#fill-ask,41a91e55b3a8,agent,2026-12-25,"After any other sentence, it repeats a word you heard to che"
+questions.md#fill-ask,6ac10b215305,agent,2027-01-02,"If the blank asks for a noun, as `zar` and `dar` do, and the"
 questions.md#fill-ask,76cec2979979,agent,2027-01-02,"As in any statement, it stands for one you aren't naming, so"
-questions.md#fill-ask,b4afeb107fda,agent,2027-01-02,"If the blank asks for a noun, as `zar` and `dar` do, and the"
 questions.md#fill-ask,fce276d16ed6,agent,2026-12-25,A `/b/` blank takes a reply on `/b/` the same way.
 questions.md#question,976036705623,agent,2026-12-30,"Ageben puts the act word **`yel`** at the start of the turn,"
 questions.md#question-tone,ab958b38dde0,agent,2026-12-27,"You never need it, because the act word `yel` or `yem` alrea"
@@ -719,7 +719,7 @@ sentence-linkers.md#continue-x-overview,8e001afff579,agent,2026-12-29,`xan` and 
 sentence-linkers.md#continue-x-overview,e0a7e6e81054,agent,2026-12-25,Any other content word under `/x/` is a topic word: it names
 sentence-linkers.md#continue-x-overview,e4c14249f44a,agent,2026-12-25,The `e`{data-form=parser.JOIN_SERIES.orExactlyOne} joins `xe
 sentence-linkers.md#past-a-period,06bc09d9ec4e,agent,2026-12-25,A *yes* or *no* and an interjection stop at the period in th
-sentence-linkers.md#past-a-period,9157c7c39e37,agent,2027-01-02,The clause can also be the next sentence: a period closes th
+sentence-linkers.md#past-a-period,5eeda9cd428e,agent,2027-01-02,The clause can also be the next sentence: a period closes th
 sentence-linkers.md#past-a-period,b37681a4f6ef,agent,2027-01-02,A stand-in with no hinge works the same way: in `zazozon vez
 sentence-linkers.md#sentence-linkers,07dc7f2b349b,agent,2026-12-29,"After a statement, it blocks what the statement says."
 sentence-linkers.md#sentence-linkers,3dc718d4cd0b,agent,2026-12-27,"Ageben has six **sentence linkers** for this job, all of the"
@@ -776,6 +776,7 @@ special-values.md#the-umpteenth-place-toward-the-end-or-the-start,beb0b5f09ff3,a
 special-values.md#the-umpteenth-place-toward-the-end-or-the-start,ea869fb488f8,agent,2026-12-30,A digitless exponent ends its number: no `ye` comes after it
 special-values.md#zero-exponent,754520674629,agent,2026-12-29,"The second is the stronger statement: an absolute zero, a to"
 special-values.md#zero-exponent,7bb146b6c794,agent,2026-12-27,"On a noun or `/ɡ/` that digit does another job, and `0` has "
+special-values.md#zero-exponent-number-as-verb-and-adverb,b720e28c3058,agent,2027-01-02,"On `/h/`, `zazozon hramowal vehohel.` is *Azozon sits zero t"
 speech-moves.md#act-word-order,44865fc1fa2f,agent,2026-12-25,"An act word with another ending, which you'll meet later, ta"
 speech-moves.md#continue-x,f8661dea6341,agent,2026-12-27,An `/x/` word **continues** the speech move you already star
 speech-moves.md#interjections-reactions,57dbd51fc662,agent,2026-12-27,Write the reaction as a `/y/` word with an ordinary ending: 
