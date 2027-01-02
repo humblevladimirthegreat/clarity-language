@@ -8,7 +8,7 @@
 // right after the verb (`enforceVerbPredicate`).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/predication/core.ts",
   constructions: [
     // ---- the clause-level `/ɡ/`: the predicate (Translator.claim reads it) ----
@@ -443,4 +443,4 @@ export const grammar = {
       { anchor: "label-reach.md#identity-endings", order: ["sentence.adjectivePackage.B#identity-first-label", "overlay.identity.adjective", "sentence.adjectivePackage.B#leave-match-open", "choose overlay.identity.adjective", "joinSeries.not (src/grammar/joins/lists.ts)", "reading.looseIdentityHostless", "sentence.npPackage.adjectivePackage (src/grammar/clause/modifiers.ts)", "sentence.adjectivePackage.B#ordinary-noun-coin"] },
     ],
   },
-} satisfies GrammarFile;
+};

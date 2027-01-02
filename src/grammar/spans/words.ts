@@ -9,7 +9,7 @@
 // token with no parser set, so `span.mark.^@` is a plain `word` row with no slot, as `span.mark.@` and `span.mark.~`.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/spans/words.ts",
   constructions: [
     // ---- the mention marker (`spans-as-words.md#mention`) ----
@@ -335,4 +335,4 @@ export const grammar = {
       { anchor: "spans-as-words.md#one-of-a-title", order: ["span.mark.^@#span-with-work", "span.mark.^@#span-s-form", "span.mark.^@#two-row-table", "span.mark.^@#named-work-one", "span.mark.^@#same-marks-on"] },
     ],
   },
-} satisfies GrammarFile;
+};

@@ -2,7 +2,7 @@
 // solver's and the families' are in solver-types.ts, and the claims', the sounds' and the form tables' in claim-types.ts.
 //
 // Each file under src/grammar/ other than this one, solver-types.ts, claim-types.ts, index.ts, check.ts, check-word-shape.ts, expand.ts, registry.ts, render.ts, summary-homes.ts, summary-text.ts, traits.ts, trait-badge.ts and the generated files holds
-// literals only: `export const grammar = { … } satisfies GrammarFile;`. A rule no field can state names a function
+// literals only: `export const grammar: GrammarFile = { … };`. A rule no field can state names a function
 // by id (`predicate`, `fn`, `realize`), and the code stays with its engine.
 import type { RejectionId } from "./ids.generated.js";
 import type { HookJob } from "../parse/hook-jobs.js";
@@ -1069,3 +1069,6 @@ export type GrammarFile = {
   /** The pages (`page.md`) whose rule sentences each have a claim or a `noise` verdict, so that one with neither fails the build (grammar-tables.md#claimed-pages). */
   claimedPages?: string[];
 };
+
+/** A grammar file that holds the tables `K`, for one whose importers read them from it by name. */
+export type GrammarFileWith<K extends keyof GrammarFile> = GrammarFile & Required<Pick<GrammarFile, K>>;

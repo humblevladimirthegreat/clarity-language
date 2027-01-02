@@ -8,7 +8,7 @@
 // boundary column and short-reply cell are read by nothing.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/spans/core.ts",
   constructions: [
     // ---- a span as one role of the outer sentence ----
@@ -853,4 +853,4 @@ export const grammar = {
       { anchor: "span-nesting.md#nesting", order: ["closedSpanBracket#spans-nest-when", "spanSlot.cite", "pending", "closedSpanBracket#with-just-inside"] },
     ],
   },
-} satisfies GrammarFile;
+};

@@ -546,7 +546,7 @@
     "tracked": true
   },
   "scripts/lib/build-jobs.test.ts": {
-    "hash": "f08fb9f95814",
+    "hash": "1434cad52955",
     "reads": [
       "docs/grammar/.vitepress/",
       "package.json",
@@ -1272,7 +1272,7 @@
     "tracked": true
   },
   "scripts/lib/doc-reads.test.ts": {
-    "hash": "785741b12bdb",
+    "hash": "1e7f8342b62f",
     "reads": [
       ".runner/project.json",
       "tsconfig.json"
@@ -1303,6 +1303,13 @@
   },
   "scripts/lib/failed-log.test.ts": {
     "hash": "c83e22320a1d",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/few-at-once.test.ts": {
+    "hash": "a4f1d14ba208",
     "reads": [
       "tsconfig.json"
     ],
@@ -1659,7 +1666,7 @@
     "tracked": true
   },
   "scripts/lib/guess-test/run.test.ts": {
-    "hash": "fb28a50b79d5",
+    "hash": "25a463313a59",
     "reads": [
       ".runner/project.json",
       "data/lexicon-compounds.csv",
@@ -2057,7 +2064,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-identifiers.test.ts": {
-    "hash": "76a19819ab21",
+    "hash": "a777ba7fb6d0",
     "reads": [
       "package.json",
       "scripts/",
@@ -2218,7 +2225,7 @@
     "tracked": true
   },
   "scripts/lib/run-bundled.test.ts": {
-    "hash": "86ba7283af39",
+    "hash": "cc896d2d7a88",
     "reads": [
       "package.json",
       "scripts/build.mjs",
@@ -2264,7 +2271,7 @@
     "tracked": true
   },
   "scripts/lib/shares.test.ts": {
-    "hash": "1f54814e04b8",
+    "hash": "1a7175a60d22",
     "reads": [
       "tsconfig.json"
     ],
@@ -2949,7 +2956,7 @@
     "tracked": true
   },
   "scripts/lib/verify-reuse.test.ts": {
-    "hash": "a865ba133cb4",
+    "hash": "c50d16f4b787",
     "reads": [
       ".runner/project.json",
       "package.json",
@@ -3003,7 +3010,7 @@
     "tracked": true
   },
   "scripts/lint-anchors.test.ts": {
-    "hash": "6e5fc51357fb",
+    "hash": "8bb74c9b08f4",
     "reads": [
       ".runner/project.json",
       "docs/grammar/",
@@ -3148,7 +3155,7 @@
     "tracked": true
   },
   "scripts/page-refs.test.ts": {
-    "hash": "3c3d595833ae",
+    "hash": "c267acfcdb52",
     "reads": [
       ".runner/project.json",
       "package.json",
@@ -9263,7 +9270,7 @@
     "tracked": true
   },
   "src/lint/grammar-literals.test.ts": {
-    "hash": "53d91edf7757",
+    "hash": "af0d1797d696",
     "reads": [
       "package.json",
       "src/grammar/",

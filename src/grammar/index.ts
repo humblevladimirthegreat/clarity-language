@@ -81,13 +81,8 @@ import { grammar as topic } from "./topic.js";
 import type { GrammarFile } from "./types.js";
 import { grammar as wordReach } from "./word-reach.js";
 
-/** A list of grammar files, each checked against the type alone: as one array literal, their literal types make a union past what `tsc` compares. */
-function grammarFiles(...files: readonly GrammarFile[]): readonly GrammarFile[] {
-  return files;
-}
-
 /** The grammar files as written, with their word-kind traits (`seats`, `endings`, `complementOf`, `retired`); the row check reads them. */
-export const GRAMMAR_SOURCES: readonly GrammarFile[] = grammarFiles(
+export const GRAMMAR_SOURCES: readonly GrammarFile[] = [
   joinRelations,
   joinLists,
   joinClauses,
@@ -166,7 +161,7 @@ export const GRAMMAR_SOURCES: readonly GrammarFile[] = grammarFiles(
   topic,
   wordReach,
   reviews,
-);
+];
 
 /**
  * The grammar files, each with its word-kind traits written out (`writeTraitFiles`, expand.ts), so a reader that does

@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-numbers).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/numbers/exponents.ts",
   constructions: [
     // ---- the number features (`NUMBER_FEATURE_CONSTRUCTIONS`, numberFeatures in construction-trace.ts): one row each,
@@ -295,4 +295,4 @@ export const grammar = {
       { anchor: "digitless-exponents.md#group-separator", order: ["number.groups#comma-splits-by (src/grammar/numbers/core.ts)", "number.reserved.shortGroup#count-s-group", "number.reserved.shortGroup#first-group-of", "number.exponent#group-with-exponent", "number.groups#number-with-more (src/grammar/numbers/core.ts)", "number.exponent#forms", "number.groups#separator-exactly-where (src/grammar/numbers/core.ts)", "number.groups#sign-said-once (src/grammar/numbers/core.ts)", "number.groups#nested-rank-on (src/grammar/numbers/core.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

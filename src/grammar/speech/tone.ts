@@ -8,7 +8,7 @@
 // `edge:tone` (classes.ts), a clause-reach frame of the attitude family (`FRAME_KEYS`, scope.ts).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/speech/tone.ts",
   constructions: [
     // ---- the five marks, each single and doubled (`!` strong, `?` unsure, `%` joking, `&` contrast, `;` warm) ----
@@ -444,4 +444,4 @@ export const grammar = {
       { anchor: "tone-marks.md#speech-manner", order: ["sentence.hUnitRule.H#speech-manner-stance (src/grammar/clause/modifiers.ts)", "reader tone.scope.word (src/grammar/questions/core.ts)", "sentence.unit.adverbCoord (src/grammar/clause/modifiers.ts)", "hostedJob (src/grammar/knowing/core.ts)", "sentence.hUnitRule.H#your-way-of (src/grammar/clause/modifiers.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

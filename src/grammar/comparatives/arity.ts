@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-comparatives-relations).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/comparatives/arity.ts",
   constructions: [
     // ---- a place on a scale (`w#N`): the rank-marker `/w/` number and the one-name `zol` / `zuol` frame it needs are
@@ -352,4 +352,4 @@ export const grammar = {
       { anchor: "comparative-arity.md#sizing", order: ["reserved.tieDegree#where-comparison-s (src/grammar/comparatives/core.ts)", "reserved.tieDegree#why-tie-takes (src/grammar/comparatives/core.ts)", "choose sentence.npJoinClose.factor"] },
     ],
   },
-} satisfies GrammarFile;
+};

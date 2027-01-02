@@ -2,7 +2,7 @@
 // grammar-tables-speech-dependents).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/dependents/stand-ins.ts",
   constructions: [
     // ---- the stand-in word (lexer token `standIn`; classify.ts reads it `lexReading:standIn`) ----
@@ -364,4 +364,4 @@ export const grammar = {
       { anchor: "nested-dependents.md#nested-dependents", order: ["sentence.npPackage.Odo#clause-has-at", "sentence.hUnitRule.Odo#each-new-dependent", "sentence.hUnitRule.Odo#every-hinge-in", "sentence.npPackage.Odo#any-stand-in", "sentence.hUnitRule.Odo#clause-joined-on"] },
     ],
   },
-} satisfies GrammarFile;
+};

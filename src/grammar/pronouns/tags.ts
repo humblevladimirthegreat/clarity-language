@@ -3,7 +3,7 @@
 // `tagBoundRebind`, `tagNegatedEvery`) are rows of joins/universals.ts, anchored on universals-domains.md#bound-tags.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/pronouns/tags.ts",
   constructions: [
     // ---- naming with a tag (tag-pronouns.md#naming-with-a-tag) ----
@@ -629,4 +629,4 @@ export const grammar = {
       { anchor: "tag-pronouns.md#tag-pairs", order: ["word.family.tag#pair-role-letter", "word.family.tag#six-stacks-one", "resolve.tag.bound#both-together-says", "tagUnbound#their-parts-in", "tagPlural", "tagUnbound#on-and-both", "tagPairAssign", "resolve.tag.bound#recalls-two-pseudonyms"] },
     ],
   },
-} satisfies GrammarFile;
+};

@@ -92,6 +92,14 @@ describe("identifierRefs", () => {
 });
 
 describe("identifierFindings", () => {
+  it("passes a method of JavaScript's own types, alone or on a declared name, and still fails a made-up one and an unknown owner", () => {
+    assert.deepEqual(found(["`endsWith(`, `ViewOptions.endsWith`", "`endsWithin(`, `ViewOptions.endsWithin`, `Gone.endsWith`"]), [
+      "2 endsWithin(: no declaration of endsWithin",
+      "2 ViewOptions.endsWithin: no member endsWithin",
+      "2 Gone.endsWith: no declaration of Gone",
+    ]);
+  });
+
   it("fails a call, an upper-snake name and a dotted pair the code does not declare", () => {
     assert.deepEqual(found(["`goneFn(x)`", "", "`GONE_NAME` and `ViewOptions.gone`, `Gone.actions`"]), [
       "1 goneFn(: no declaration of goneFn",

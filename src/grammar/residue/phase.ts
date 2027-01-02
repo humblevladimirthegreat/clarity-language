@@ -1,7 +1,7 @@
 // The rows of already-still-yet.md: what the engines do today (filled in P2 of grammar-tables-knowing-frames).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/residue/phase.ts",
   families: [
     {
@@ -351,4 +351,4 @@ export const grammar = {
       { anchor: "already-still-yet.md#ever-never", order: ["overlay.already.adverb#has-ever-already", "choose overlay.already.adverb#has-never-bare", "overlay.already.adverb#also-works-and", "overlay.already.adverb#without-plain-sometimes"] },
     ],
   },
-} satisfies GrammarFile;
+};

@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-sakes-restrictors).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/sakes/core.ts",
   families: [
     {
@@ -631,4 +631,4 @@ export const grammar = {
       { anchor: "sakes.md#personal-possession", order: ["word.reading.sake", "overlay.sake.nextDescriber#any-sake-root", "overlay.sake.nextDescriber#sake-word-before", "overlay.stimulus.adjective", "sakeSlot"] },
     ],
   },
-} satisfies GrammarFile;
+};

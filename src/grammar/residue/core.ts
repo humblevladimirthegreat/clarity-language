@@ -3,7 +3,7 @@
 // claim for now, and FORMER as a bar; NOTIONAL is a view with no holder (`view(notional(Id), T)`, translate-say.ts `wrapOf`).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/residue/core.ts",
   constructions: [
     // ---- RESIDUE (`haram`) ----
@@ -374,4 +374,4 @@ export const grammar = {
       { anchor: "residue-and-former.md#former-climate", order: ["overlay.former.adverb#former-root-usual", "overlay.former.adverb#azozon-always-sings", "overlay.former.adverb#not-past-tense", "overlay.former.adverb#before-also-works", "overlay.former.adverb#as-comparison-bar", "overlay.residue.adverb#both-and-on", "overlay.former.adverb#near-miss", "overlay.residue.adverb#neither-follows", "overlay.residue.adverb#hosted", "overlay.former.adverb#hosted"] },
     ],
   },
-} satisfies GrammarFile;
+};

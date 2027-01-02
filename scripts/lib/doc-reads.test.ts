@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { docTests, isTrackedDoc, normalizeReads, readsCover, recorded, sourceHash, statedReads, type DocReads } from "./doc-reads.ts";
+import { docTests, isTrackedDoc, looseScripts, normalizeReads, readsCover, recorded, sourceHash, statedReads, type DocReads } from "./doc-reads.ts";
 import { EPICS_DIR } from "../../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 
 describe("normalizeReads", () => {
@@ -28,6 +28,34 @@ describe("the preload", () => {
       const run = spawnSync(process.execPath, ["main.mjs"], { cwd: root, encoding: "utf8", env: { ...process.env, DOC_READS_OUT: out, DOC_READS_SCRIPTS: scripts, DOC_READS_ROOT: root, NODE_OPTIONS: `--require ${preload}` } });
       assert.equal(run.status, 0, run.stderr);
       assert.deepEqual(readFileSync(scripts, "utf8").trim().split("\n"), ["main.mjs", "child.mjs", "worker.mjs"]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("the preload's events", () => {
+  it("name each script of the checkout that Node is started on without the preload, and none that keeps it or lies outside", () => {
+    const root = mkdtempSync(join(tmpdir(), "doc-reads-"));
+    try {
+      writeFileSync(
+        join(root, "main.mjs"),
+        `import { execFileSync, spawnSync } from "node:child_process";
+         const bare = { PATH: process.env.PATH };
+         spawnSync(process.execPath, ["kept.mjs"]);
+         spawnSync(process.execPath, ["--no-warnings", "lost.mjs", "a.txt"], { env: bare });
+         execFileSync("node", ["lib/also-lost.mjs"], { env: { ...process.env, NODE_OPTIONS: "" } });
+         spawnSync(process.execPath, ["-e", "0", "/dev/null"], { env: bare });
+         spawnSync("true", ["kept.mjs"], { env: bare });`,
+      );
+      mkdirSync(join(root, "lib"));
+      for (const name of ["kept.mjs", "lost.mjs", "lib/also-lost.mjs", "a.txt"]) writeFileSync(join(root, name), "");
+      const [out, events] = [join(root, "out.txt"), join(root, "events.txt")];
+      const preload = fileURLToPath(new URL("./doc-reads-preload.cjs", import.meta.url));
+      const run = spawnSync(process.execPath, ["main.mjs"], { cwd: root, encoding: "utf8", env: { ...process.env, DOC_READS_OUT: out, DOC_READS_EVENTS: events, DOC_READS_ROOT: root, NODE_OPTIONS: `--require ${preload}` } });
+      assert.equal(run.status, 0, run.stderr);
+      assert.deepEqual(looseScripts(readFileSync(events, "utf8").split("\n")), ["lib/also-lost.mjs", "lost.mjs"]);
+      assert.doesNotMatch(readFileSync(out, "utf8"), /lost/, "the look at a script's path is no read of it");
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

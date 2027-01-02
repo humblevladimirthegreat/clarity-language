@@ -2,7 +2,7 @@
 // what the engines do today (filled in P3 of grammar-tables-comparatives-relations).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/relations/as-of.ts",
   constructions: [
     // ---- the as-of pair (`asOfWPair`, `adjectivePackage` in package-rules.ts): `/w/` as-of word + optional `/b/` snapshot,
@@ -694,4 +694,4 @@ export const grammar = {
       { anchor: "as-of.md#stance-as-of", order: ["reader overlay.asOfLedger.stance#bare-stance-yours", "overlay.asOfLedger.stance#stance-as-of", "overlay.asOfLedger.stance#every-stance-word", "overlay.asOfLedger.stance#pair-dates-only", "overlay.asOfBookmark.stance", "asOfOffset", "reader overlay.asOfLedger.stance#channel-word-how", "reader overlay.asOfLedger.stance#with-holder-dates", "overlay.asOfLedger.stance#i-remember-feeling"] },
     ],
   },
-} satisfies GrammarFile;
+};

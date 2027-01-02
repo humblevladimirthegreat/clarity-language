@@ -2,7 +2,7 @@
 // order and the check-backs; what the engines do today (filled in P3 of grammar-tables-predication-questions).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/questions/polar.ts",
   constructions: [
     // ---- the polar word on the left edge (clause-rules.ts `leftEdgeRule`, its `Polar` alternative; classes.ts reads it
@@ -398,4 +398,4 @@ export const grammar = {
       { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", order: ["reading.shortReply#yes-no-question (src/grammar/fill-ask.ts)", "reading.shortReply#single-item-confirm (src/grammar/fill-ask.ts)", "ask.fillAsk (src/grammar/questions/core.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

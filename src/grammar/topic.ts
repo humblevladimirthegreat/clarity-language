@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-feelings-topic).
 import type { GrammarFile } from "./types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/topic.ts",
   constructions: [
     // ---- the topic pronoun (`#topic-pronoun`) ----
@@ -442,4 +442,4 @@ export const grammar = {
       { anchor: "topic.md#topic-question", order: ["overlay.about.adverb", "resolve.topic.bound", "topicUnbound"] },
     ],
   },
-} satisfies GrammarFile;
+};

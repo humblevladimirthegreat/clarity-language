@@ -3,7 +3,7 @@
 // its **Rule:** link names; the rest of the absolutes are noise.
 import type { GrammarFile } from "./types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/reviews.ts",
   constructions: [],
   prose: {
@@ -59,4 +59,4 @@ export const grammar = {
 
     ],
   },
-} satisfies GrammarFile;
+};

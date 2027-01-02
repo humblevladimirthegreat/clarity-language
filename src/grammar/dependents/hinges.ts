@@ -9,7 +9,7 @@
 // folded group (`members`, grammar-tables.md#rows) where two roots differ only in their cites and witnesses.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/dependents/hinges.ts",
   constructions: [
     // ---- the `/th/` hinges (dependents.md#hinges, #so-that) ----
@@ -654,4 +654,4 @@ export const grammar = {
       { anchor: "more-hinges.md#time-hinge-on-noun", order: ["overlay.while.adjective", "overlay.after.adjective", "overlay.although.adjective", "reader overlay.after.adjective"] },
     ],
   },
-} satisfies GrammarFile;
+};

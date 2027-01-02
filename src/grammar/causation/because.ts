@@ -7,7 +7,7 @@
 // read the class key `overlay:clause_hinge:*:while.only` with no family.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/causation/because.ts",
   constructions: [
     // ---- choosing the hinge (because-and-iff.md#choosing-a-hinge) ----
@@ -442,4 +442,4 @@ export const grammar = {
       { anchor: "because-and-iff.md#closed-hinges", order: ["overlay.iffEnough.stance#hinge-takes-b", "overlay.iffEnough.stance#closed-hinge-keeps", "overlay.iffEnough.stance#b-is-enough", "overlay.whileOnly.adverb", "overlay.iffNeeded.stance", "overlay.soThatOnly.stance", "overlay.iffEnough.adjective", "overlay.iffEnough.stance#closing-if-if", "choose overlay.iffEnough.stance", "overlay.becauseFault.stance", "standInHost (src/grammar/dependents/stand-ins.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

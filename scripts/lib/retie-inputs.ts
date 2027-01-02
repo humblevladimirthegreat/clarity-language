@@ -113,9 +113,14 @@ export function dataInputs(): { jsonFiles: string[]; textFiles: string[] } {
   return { jsonFiles: files.filter((file) => file.endsWith(".json")), textFiles: files.filter((file) => /\.(?:gloss|tsv|txt)$/.test(file)) };
 }
 
+/** The source files a retie walks. */
+export function sourceInputs(): string[] {
+  return sourceDirs.flatMap((dir) => listSource(dir));
+}
+
 /** The walk of the closed-form retie (retie-forms.ts): the pages, the fixtures read as pages, the source files with the JSON, and the other text files. */
 export function formsRetieInputs(say?: (line: string) => void): { markdownFiles: string[]; fixtureFiles: string[]; sourceFiles: string[]; textFiles: string[] } {
   const fixtureFiles = fixtureInputs();
   const { jsonFiles, textFiles } = dataInputs();
-  return { markdownFiles: [...markdownInputs(say), ...fixtureFiles], fixtureFiles, sourceFiles: [...sourceDirs.flatMap((dir) => listSource(dir)), ...jsonFiles], textFiles };
+  return { markdownFiles: [...markdownInputs(say), ...fixtureFiles], fixtureFiles, sourceFiles: [...sourceInputs(), ...jsonFiles], textFiles };
 }

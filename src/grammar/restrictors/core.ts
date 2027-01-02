@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-sakes-restrictors).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/restrictors/core.ts",
   families: [
     {
@@ -616,4 +616,4 @@ export const grammar = {
       { anchor: "restrictors.md#listed-occasions-open", order: ["restrictor.onlyWhen#open-in-place", "restrictor.onlyWhen#bare-never-as", "pending#each-listed-occasion", "restrictor.always", "pending#command-listed-occasions"] },
     ],
   },
-} satisfies GrammarFile;
+};

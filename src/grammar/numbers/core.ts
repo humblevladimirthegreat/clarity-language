@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-numbers).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/numbers/core.ts",
   constructions: [
     // Every number word is in the number family (construction-trace.ts, `word.family.${kind}`); this row alone states
@@ -441,4 +441,4 @@ export const grammar = {
       { anchor: "numbers.md#more-than-one", order: ["number.digitless#count-marker-with", "number.digitless#not-same-as", "choose number.digitless"] },
     ],
   },
-} satisfies GrammarFile;
+};

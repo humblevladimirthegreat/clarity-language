@@ -5,7 +5,7 @@
 // `-h` loads only the CLI's spec, src/<name>/cli-args.ts, straight from the sources (Node strips its types),
 // and prints from it (docs/meta/code-layout.md#script-arguments).
 import { execSync } from "node:child_process";
-import { readdirSync, statSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -41,6 +41,21 @@ export function asksHelp(argv) {
 }
 
 /**
+ * Has `build` write its files into a folder of this run's own inside `outdir`, then renames each into `outdir`. So two
+ * runs that build at once each put whole files in place, and neither imports one the other still writes.
+ */
+export function buildInPlace(outdir, build) {
+  mkdirSync(outdir, { recursive: true });
+  const dir = mkdtempSync(join(outdir, ".build-"));
+  try {
+    build(dir);
+    for (const name of readdirSync(dir)) renameSync(join(dir, name), join(outdir, name));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/**
  * Runs dist/<name>/cli.bundle.mjs, rebuilding it first when its sources are newer. A command line that asks for
  * help is read by src/<name>/cli-args.ts's `cli` first, which prints the help and exits without the bundle.
  * `extraEntries` (file names under src/<name>/, such as "worker.ts") are bundled
@@ -72,17 +87,19 @@ export async function runBundled(name, extraEntries = []) {
   );
   if (Math.min(...bundles.map(mtime)) < sources) {
     const { buildSync } = await import("esbuild");
-    buildSync({
-      entryPoints: entries.map((entry) => join(root, "src", name, entry)),
-      bundle: true,
-      platform: "node",
-      format: "esm",
-      packages: "external",
-      outdir,
-      entryNames: "[name].bundle",
-      outExtension: { ".js": ".mjs" },
-      logLevel: "warning",
-    });
+    buildInPlace(outdir, (dir) =>
+      buildSync({
+        entryPoints: entries.map((entry) => join(root, "src", name, entry)),
+        bundle: true,
+        platform: "node",
+        format: "esm",
+        packages: "external",
+        outdir: dir,
+        entryNames: "[name].bundle",
+        outExtension: { ".js": ".mjs" },
+        logLevel: "warning",
+      }),
+    );
   }
 
   await import(pathToFileURL(bundles[0]).href);

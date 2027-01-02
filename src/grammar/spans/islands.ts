@@ -14,7 +14,7 @@
 // any word is read.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/spans/islands.ts",
   constructions: [
     // ---- the island unit: `classKeyOf` reads `unit.islandUnit` and every `islandUnit.*` id as `unit:island` (classes.ts) ----
@@ -456,4 +456,4 @@ export const grammar = {
       { anchor: "scope-islands.md#clause-groups", order: ["sentence.islandUnit.midJoin#island-may-also", "sentence.islandUnit.midJoin#one-sentence-where", "islandClauseWhole", "islandClauseNested", "islandClauseStandIn", "noise"] },
     ],
   },
-} satisfies GrammarFile;
+};

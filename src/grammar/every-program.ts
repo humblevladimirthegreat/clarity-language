@@ -4,9 +4,9 @@
 // one row per rule; the block's comment lines are not rows, nor a rule's `fired` / `used` twins, which follow
 // from the row's `trace` id, head and body. A `.to` row is the same rule with the seventh argument `X` (a pair
 // reach's `to(X)`). The pilot's pair exceptions sit in the owning family's file (holder.ts), not here.
-import type { GrammarFile } from "./types.js";
+import type { GrammarFileWith } from "./types.js";
 
-export const grammar = {
+export const grammar: GrammarFileWith<"everyProgram"> = {
   file: "src/grammar/every-program.ts",
   everyProgram: [
     {
@@ -269,4 +269,4 @@ export const grammar = {
       cite: { anchor: "solver.md#holders-and-say-words" },
     },
   ],
-} satisfies GrammarFile;
+};

@@ -4,9 +4,9 @@
 // Which `x` family a word is, the stack order and a root's shape are the word grammar's (`word.peggy`: the order
 // `HookPrefix / ValueCompound / LateralCompound / AbilityCompound / NumericPrefix / OrdinaryCompound`), and the
 // dictionary compounds and tail suffixes are lexicon rows: no row states them, and their absolutes are pending.
-import type { GrammarFile } from "./types.js";
+import type { GrammarFileWith } from "./types.js";
 
-export const grammar = {
+export const grammar: GrammarFileWith<"constructions"> = {
   file: "src/grammar/compounds.ts",
   wordRules: [
     {
@@ -363,4 +363,4 @@ export const grammar = {
       { anchor: "tail-suffixes.md#tail-suffixes", order: ["root suffix", "root suffixKinds", "root suffixJobs", "root suffixOrRoot", "root suffixLookup"] },
     ],
   },
-} satisfies GrammarFile;
+};

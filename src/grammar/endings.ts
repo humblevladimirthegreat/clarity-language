@@ -8,7 +8,7 @@
 // only the parts a slot can name.
 import type { GrammarFile } from "./types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/endings.ts",
   wordRules: [
     {
@@ -759,4 +759,4 @@ export const grammar = {
       { anchor: "singability.md#one-note", order: ["sound sound.oneNote", "sound sound.songPitch", "sound sound.songMarks"] },
     ],
   },
-} satisfies GrammarFile;
+};

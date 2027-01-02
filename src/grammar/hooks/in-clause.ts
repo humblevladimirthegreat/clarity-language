@@ -1,7 +1,7 @@
 // The rows of in-clause-hooks.md and ranges.md (HK3): what the engines do today.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/hooks/in-clause.ts",
   constructions: [
     // A `/w/` detail on a hook at the front of a sentence: the left-edge slot (`sentence.leftEdge.Hook`) takes it before
@@ -791,4 +791,4 @@ export const grammar = {
       { anchor: "ranges.md#number-ranges", order: ["hookJob.span#range-of-numbers", "hookJob.span#range-of-count", "hookJob.span#landmark-s-number", "hookJob.fromTo", "hookJob.span#other-hooks-and", "rangeEndpointKind", "hookJob.clause"] },
     ],
   },
-} satisfies GrammarFile;
+};

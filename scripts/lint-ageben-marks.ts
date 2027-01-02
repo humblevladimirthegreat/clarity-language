@@ -19,7 +19,7 @@ import { FORMS_RETIE_SKIP_RE } from "../src/retie/source.js";
 import { lineNumberAt } from "../src/retie/tokens.js";
 import { defineCli } from "../src/define-cli.mjs";
 import { FORMS_SOURCE_SKIP, nameStems } from "./lib/retie-forms.ts";
-import { formsRetieInputs } from "./lib/retie-inputs.ts";
+import { sourceInputs } from "./lib/retie-inputs.ts";
 import { commonEnglish } from "./lib/retie-steps.ts";
 
 const cli = defineCli({
@@ -38,7 +38,7 @@ const MODULE = join(REPO_ROOT, "src", "ageben-marks.js");
 
 /** The tests whose Ageben the closed-form retie respells. */
 export function markedTests(): string[] {
-  return formsRetieInputs(() => {}).sourceFiles.filter((file) => isTestFile(file) && !FORMS_SOURCE_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`)) && !FORMS_RETIE_SKIP_RE.test(readFileSync(file, "utf8")));
+  return sourceInputs().filter((file) => isTestFile(file) && !FORMS_SOURCE_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`)) && !FORMS_RETIE_SKIP_RE.test(readFileSync(file, "utf8")));
 }
 
 /** The parts that a test's marks name and their texts do not hold, each with the line of its mark. */

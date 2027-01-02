@@ -1,8 +1,8 @@
 // The rows of knowing.md and dated-channel.md: what the engines do today (filled in P2 of grammar-tables-knowing-frames).
 // LIVE and MEMORY (`overlay.memory.stance`, `overlay.live.stance`) are named by the `overlay.evidential` set row of P3, not here.
-import type { GrammarFile } from "../types.js";
+import type { GrammarFileWith } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFileWith<"families"> = {
   file: "src/grammar/knowing/core.ts",
   wordRules: [
     {
@@ -747,4 +747,4 @@ export const grammar = {
       { anchor: "dated-channel.md#now", order: ["hostedJob", "reader overlay.evidential.stance (src/grammar/knowing/channels.ts)", "channelOffsetSign.live", "channelOffsetSign"] },
     ],
   },
-} satisfies GrammarFile;
+};

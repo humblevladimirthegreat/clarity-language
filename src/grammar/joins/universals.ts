@@ -1,7 +1,7 @@
 // The rows of universals-domains.md and join-limits.md (JN4): what the engines do today.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/joins/universals.ts",
   constructions: [
     // ---- every kind (universals-domains.md#universals-domains-generics) ----
@@ -587,4 +587,4 @@ export const grammar = {
       { anchor: "join-limits.md#rare-arities-and-edge-readings", order: ["sentence.subjectCoord.subjectCoordPart#any-join-can (src/grammar/joins/lists.ts)", "reader sentence.subjectCoord.subjectCoordPart#same-sense-at (src/grammar/joins/lists.ts)", "reader sentence.subjectCoord.subjectCoordPart#standalone-no-items (src/grammar/joins/lists.ts)", "sentence.subjectCoord.subjectCoordPart#near-forms-person (src/grammar/joins/lists.ts)", "reader sentence.subjectCoord.subjectCoordPart#any-of-tea (src/grammar/joins/lists.ts)", "choose sentence.subjectCoord.subjectCoordPart#except-hook-with (src/grammar/joins/lists.ts)", "sentence.subjectCoord.subjectCoordPart#rare-mix-nest (src/grammar/joins/lists.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

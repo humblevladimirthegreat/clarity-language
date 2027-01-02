@@ -26,8 +26,8 @@ import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { buildFooter, exitNote } from "./lib/build-output.ts";
-import { BUILD_JOBS, guardLimitMb, jobsAtOnce, runBuildJobs, splitParts } from "./lib/build-jobs.ts";
-import { openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
+import { BUILD_JOBS, guardLimitMb, jobsAtOnce, runBuildJobs, splitParts, testJobEnv } from "./lib/build-jobs.ts";
+import { lastRecords, openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
 import { fullRunRefusal } from "../.runner/node_modules/story-runner/src/exports/plain.mjs";
 import { guardJob, holdHeavyLock } from "../.runner/node_modules/story-runner/src/exports/plain-locks.mjs";
 import { mtime } from "./lib/run-bundled.mjs";
@@ -46,6 +46,9 @@ const cli = defineCli({
     "  BUILD_NO_CACHE=1    run every job, skipping none whose inputs are unchanged since it last passed, and still save\n" +
     "                      the passes (npm run verify -- --baseline sets it)\n" +
     "  TEST_SHARDS=N       test shard count (default 4)\n" +
+    "  TEST_SHARDS_AT_ONCE=N\n" +
+    "                      run at most N test shards side by side (default: all, or 2 where the memory guard's limit is under\n" +
+    "                      what every job holds, as below)\n" +
     "  BUILD_JOBS_AT_ONCE=N\n" +
     "                      run at most N jobs side by side; the test job always runs alone, last (default: all, or 1 where the\n" +
     "                      memory guard's limit, 60% of the machine's memory or MEM_GUARD_MAX_MB, is under what all hold)\n\n" +
@@ -214,9 +217,8 @@ async function job(entry) {
     }
     return labels.map((label) => ({ label, code: 0, out: "" }));
   }
-  // The test job's shard count follows TEST_SHARDS, so a build may set it.
   const records = recording && plan.keys.has(entry.label);
-  const env = entry.label === "test" ? { ...entry.env, TEST_SHARDS: process.env.TEST_SHARDS ?? "4" } : { ...entry.env, ...(records ? recording.env(entry) : {}) };
+  const env = entry.label === "test" ? { ...entry.env, ...testJobEnv(process.env, limitMb) } : { ...entry.env, ...(records ? recording.env(entry) : {}) };
   const results = await run(entry.label, commandOf(entry.command), [...entry.args], env, entry.parts);
   if (records) runs.set(entry.label, { passed: results.every((r) => r.code === 0), record: recording.record(entry) });
   return results;
@@ -231,5 +233,14 @@ if (recording) {
     console.log(line);
   }
   recording.close();
+  // A job that starts to read the backlog or plan folders is listed as one that does, or a change there alone would leave it out.
+  // Loaded here, once the runner's plain exports above let Node strip the types of its files, which verify-reuse.ts imports.
+  const { unlistedReaders } = await import("./lib/verify-reuse.ts");
+  const unlisted = unlistedReaders(lastRecords(root, plan, runs));
+  if (unlisted.length) {
+    const out = `${unlisted.join("\n")}\n`;
+    report("reader jobs", 1, out, "0.0");
+    results.push({ label: "reader jobs", code: 1, out });
+  }
 }
 finish(results.filter((r) => r.code !== 0));

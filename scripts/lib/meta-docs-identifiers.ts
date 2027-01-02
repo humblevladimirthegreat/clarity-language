@@ -130,11 +130,15 @@ export function skipOf(ref: IdentifierRef, declared: Declared): IdentifierSkip |
   return undefined;
 }
 
-/** Whether the code declares what a reference names: a dotted chain as an id, or its last segment as a member of a declared name (or of `this`) in its first. */
+/** The methods and properties of JavaScript's own types, which a page names as `endsWith(` or `word.endsWith`. */
+const BUILT_IN = new Set([String, Array, Map, Set, RegExp, Promise, Number].flatMap((type) => Object.getOwnPropertyNames(type.prototype)));
+
+/** Whether the code, or one of JavaScript's own types, declares what a reference names: a dotted chain as an id, or its last segment as a member of a declared name (or of `this`) in its first. */
 export function isDeclared(ref: IdentifierRef, declared: Declared): boolean {
+  if (ref.shape === "call" && BUILT_IN.has(ref.name)) return true;
   if (ref.shape !== "dotted") return declared.names.has(ref.name) || declared.members.has(ref.name);
   if (declared.ids.has(ref.token)) return true;
-  return declared.members.has(ref.name) && (ref.first === "this" || declared.names.has(ref.first!));
+  return (declared.members.has(ref.name) || BUILT_IN.has(ref.name)) && (ref.first === "this" || declared.names.has(ref.first!));
 }
 
 /** Whether an allowlist entry covers a reference on a page. */

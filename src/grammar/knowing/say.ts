@@ -1,7 +1,7 @@
 // The family row of the say words (the `say` frame family): what the engines do today (filled in P5a of the extended pilot).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/knowing/say.ts",
   constructions: [
     // ---- the say word ----
@@ -459,4 +459,4 @@ export const grammar = {
       { anchor: "permission-consent.md#say-reach", order: ["word.family.say#reach-vowel-after", "word.family.say#this-act-yes", "choose word.family.say", "word.family.say#standing-generally-fine", "sayHost#toward-one-party", "word.family.say#type-across-scenes", "word.family.say#pairs-compose-as", "sayHost#only-and-pair", "word.family.say#two-say-words", "pending#which-one-holds", "pending#then-either-order", "pending#over-list-or", "word.family.say#not-both-requirement"] },
     ],
   },
-} satisfies GrammarFile;
+};

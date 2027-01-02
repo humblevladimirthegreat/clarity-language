@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-comparatives-relations).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/relations/of-and-locative.ts",
   constructions: [
     // ---- the of-relations (`lexicon-overlays.csv`, kind `of_relation`): every member on `/ɡ/`, five on `/h/` ----
@@ -292,4 +292,4 @@ export const grammar = {
       { anchor: "of-relations.md#of-relations", order: ["overlay.ofRelation.adjective#six-of-ties", "overlay.about.adverb#word-what-follows (src/grammar/topic.ts)", "overlay.about.adverb#on-event-pair (src/grammar/topic.ts)", "overlay.ofRelation.adjective#piece-of-substance", "overlay.ofRelation.adjective#noun-before-it", "choose overlay.ofRelation.adjective#work-reproduces-how", "overlay.ofRelation.adjective#both-on-one", "overlay.ofRelation.adjective#her-photo-kept", "overlay.ofRelation.adjective#after-join-as", "choose overlay.ofRelation.adjective#plain-azozon-s", "noise#plain-nouns"] },
     ],
   },
-} satisfies GrammarFile;
+};

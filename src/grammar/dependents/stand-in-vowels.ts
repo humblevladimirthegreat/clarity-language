@@ -2,7 +2,7 @@
 // what the engines do today (filled in P3 of grammar-tables-speech-dependents).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/dependents/stand-in-vowels.ts",
   constructions: [
     // ---- stand-in-vowels.md#stand-in: the forward stand-ins (classify.ts `standInKind`) ----
@@ -990,4 +990,4 @@ export const grammar = {
       { anchor: "stand-in-roles.md#sentence-as-subject", order: ["sentence.npPackage.Odo#stand-in-whole (src/grammar/dependents/stand-ins.ts)", "sentence.npPackage.Odo#word-describing-that (src/grammar/dependents/stand-ins.ts)", "sentence.npPackage.Odo#word-comes-before (src/grammar/dependents/stand-ins.ts)", "word.reading.standInNamed"] },
     ],
   },
-} satisfies GrammarFile;
+};

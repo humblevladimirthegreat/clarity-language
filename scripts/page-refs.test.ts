@@ -33,6 +33,15 @@ const CODE = [
 describe("metaRefs", () => {
   const refs = metaRefs(TARGET, PAGES, CODE, TARGETS);
   const rows = refs.map((r) => `${r.file}:${r.line} ${r.how} ${r.id ?? "(page)"}`);
+  it("finds a cite in a data file, and takes a page and an id handed to one call as one cite, but not a word that is no id", () => {
+    const code = [{ file: "scripts/lib/c.ts", text: `link("${TARGET}", "the-launch");\nlink("${TARGET}", "run");` }];
+    const data = [{ file: "src/grammar/agent-rulings.tsv", text: "x\ty\nword\tSee cloud-runs.md#the-merge-lock, not my-cloud-runs.md#the-launch" }];
+    assert.deepEqual(metaRefs(TARGET, [], code, TARGETS, data).map((r) => `${r.file}:${r.line} ${r.how} ${r.id ?? "(page)"}`), [
+      "scripts/lib/c.ts:1 (code) the-launch",
+      "scripts/lib/c.ts:2 (code) (page)",
+      "src/grammar/agent-rulings.tsv:2 (data) the-merge-lock",
+    ]);
+  });
   it("finds a same-page link, a relative link, a link from the root, a bare cite in a page, an agent and an epic, and a cite in code", () => {
     assert.deepEqual(rows, [
       ".claude/agents/worker.md:1 (bare) the-launch",
@@ -43,6 +52,7 @@ describe("metaRefs", () => {
       "docs/backlog/epics/e.md:1 (bare) the-merge-lock",
       "docs/meta/meta-docs.md:1 [cloud runs] (page)",
       "scripts/lib/a.test.ts:1 (code) (page)",
+      "scripts/lib/a.test.ts:1 (data) the-launch",
       "scripts/lib/run-story-deps.ts:1 (code) the-launch",
       "scripts/lib/runner-lock.ts:1 (code) the-merge-lock",
     ]);
@@ -50,7 +60,7 @@ describe("metaRefs", () => {
   it("groups by id, the page itself first, and keeps one id with --id", () => {
     const all = refLines(refs, TARGET, undefined);
     assert.deepEqual(all.order, ["(page)", "the-launch", "the-merge-lock"]);
-    assert.equal(all.summary, `10 reference(s) to ${TARGET} under 3 id(s).`);
+    assert.equal(all.summary, `11 reference(s) to ${TARGET} under 3 id(s).`);
     const one = refLines(refs, TARGET, "the-merge-lock");
     assert.deepEqual(one.order, ["the-merge-lock"]);
     assert.equal(one.summary, `3 reference(s) to ${TARGET}#the-merge-lock.`);

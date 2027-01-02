@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-roles-intention).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/roles/core.ts",
   constructions: [
     // ---- the role compound (`classify.ts` reads it `xFamily:role`): letter + `w` + reach vowel + part consonant + stem + ending ----
@@ -779,4 +779,4 @@ export const grammar = {
       { anchor: "viewpoint.md#endings-and-resume", order: ["word.xFamily.lateral#one-ordinary-ending", "word.xFamily.lateral#in-viewpoint-lateral", "reader word.xFamily.lateral", "word.xFamily.lateral#special-pronoun-anchors"] },
     ],
   },
-} satisfies GrammarFile;
+};

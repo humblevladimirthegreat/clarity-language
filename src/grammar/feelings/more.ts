@@ -2,7 +2,7 @@
 // `attitude` family row; what the engines do today (filled in P2 of grammar-tables-feelings-topic).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/feelings/more.ts",
   families: [
     {
@@ -250,4 +250,4 @@ export const grammar = {
       { anchor: "feelings.md#speaker-attitude", order: ["sentence.hUnitRule.H#speaker-attitude-feeling (src/grammar/clause/modifiers.ts)", "reader sake.emotion#stance-word-speaker (src/grammar/feelings/core.ts)", "sentence.hUnitRule.H#hopefully-you-want (src/grammar/clause/modifiers.ts)", "sentence.hUnitRule.H#never-subject-s (src/grammar/clause/modifiers.ts)", "hostedJob#hope-no-channel (src/grammar/knowing/core.ts)", "sake.emotion#label-claim-about (src/grammar/feelings/core.ts)", "slot.newMember (src/grammar/joins/clauses.ts)", "family attitude", "pending", "hostedJob#attitude-no-b (src/grammar/knowing/core.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

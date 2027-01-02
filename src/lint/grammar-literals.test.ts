@@ -18,14 +18,20 @@ describe("grammar-literals", () => {
       'import { type Slot } from "./types.js";',
       "// a comment",
       "export const SLOT = { letters: [\"z\", \"d\"], count: -1, open: true, none: null } satisfies Slot;",
-      "export const grammar = {",
+      "export const grammar: GrammarFile = {",
       "  page: \"bars.md\",",
       "  file: `bars`,",
       "  rows: [SLOT, ...[\"x\"]],",
       "  more: { ...SLOT, slot: SLOT.letters },",
-      "} as const satisfies GrammarFile;",
+      "};",
     ].join("\n");
     assert.deepEqual(messages(text), []);
+  });
+
+  it("reports tables that do not state their type, whose literal type index.ts would compare", () => {
+    const told = "1: the tables state their type: `export const grammar: GrammarFile = <literal>`, with no `satisfies`";
+    assert.deepEqual(messages('export const grammar = { page: "x.md" } satisfies GrammarFile;'), [told]);
+    assert.deepEqual(messages('export const grammar = { page: "x.md" };'), [told]);
   });
 
   it("reports functions, calls, templates with ${, computed spreads and keys, and code statements", () => {

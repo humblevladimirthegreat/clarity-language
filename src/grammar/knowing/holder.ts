@@ -1,7 +1,7 @@
 // The rows of holder.md: what the engines do today (filled in P3 of the pilot).
-import type { GrammarFile } from "../types.js";
+import type { GrammarFileWith } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFileWith<"constructions" | "families" | "pairExceptions"> = {
   file: "src/grammar/knowing/holder.ts",
   constructions: [
     {
@@ -588,4 +588,4 @@ export const grammar = {
       { anchor: "holder.md#what-the-holder-covers", order: ["word.xFamily.holder#seam-word-is", "word.xFamily.holder#rest-of-clause", "stance.channel.grounds (src/grammar/knowing/channels.ts)", "word.xFamily.holder#may-joined-to", "word.xFamily.holder#seam-word-right", "holderSeamSpeaker#interlocutors-as-holder", "word.xFamily.holder#stay-yours-pronouns", "holderSeamSpeaker#you-are-never", "reader word.xFamily.holder#holder-s-view", "word.xFamily.holder#channel-with-holder", "holderTwice", "reading.shortReply (src/grammar/fill-ask.ts)", "holderHost", "word.xFamily.holder#near-misses-upset"] },
     ],
   },
-} satisfies GrammarFile;
+};

@@ -5,7 +5,7 @@
 // the scope stage's pair rows; it is judged here.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/knowing/moods.ts",
   constructions: [
     // ---- the channels on `/w/` (mood-on-one-adjective.md#mood-on-one-adjective) ----
@@ -252,4 +252,4 @@ export const grammar = {
       { anchor: "usually-vs-must.md#how-things-work", order: ["overlay.if.stance#cause-or-condition (src/grammar/causation/core.ts)", "overlay.if.stance#shape-general-claim (src/grammar/causation/core.ts)", "overlay.cause.stance (src/grammar/causation/core.ts)", "overlay.iff.stance (src/grammar/causation/core.ts)", "overlay.if.stance#there-one-way (src/grammar/causation/core.ts)", "overlay.if.stance#channel-stays-on (src/grammar/causation/core.ts)", "overlay.cause.stance#near-miss (src/grammar/causation/core.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

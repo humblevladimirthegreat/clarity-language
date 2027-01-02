@@ -1,7 +1,9 @@
 // Grammar-literal lint: a file under src/grammar/ holds data, not code (run by `npm run grammar-rows -- --lint`).
 //
-// Each file in scope holds only type imports and `export const NAME = <literal> satisfies <Type>` (an `as const`
-// before `satisfies` is allowed). A literal is a string, a number, `true` / `false` / `null` / `undefined`, a template
+// Each file in scope holds only type imports, its tables as `export const grammar: GrammarFile = <literal>`, and other
+// constants as `export const NAME = <literal> satisfies <Type>` (an `as const` before `satisfies` is allowed). The
+// tables state their type: index.ts, which lists them all, compared the literal type of each with GrammarFile for half a
+// minute, and a type check that began with it failed on their size (TS2859). A literal is a string, a number, `true` / `false` / `null` / `undefined`, a template
 // with no `${`, or an array or object literal of literals. A name (`OTHER`, `OTHER.field`) may stand for another
 // constant, and a spread may spread one; a spread of anything else is a computed value. A function, a call (`new` and
 // tagged templates included), a template with `${`, a computed key and any other expression are findings.
@@ -154,7 +156,9 @@ export function lintGrammarSource(file: string, text: string): GrammarLiteralFin
         report(declaration, "a constant needs `= <literal> satisfies <Type>`");
         continue;
       }
-      if (!ts.isSatisfiesExpression(initializer)) report(initializer, "the value must end in `satisfies <Type>`");
+      if (ts.isIdentifier(declaration.name) && declaration.name.text === "grammar") {
+        if (!declaration.type || ts.isSatisfiesExpression(initializer)) report(declaration, "the tables state their type: `export const grammar: GrammarFile = <literal>`, with no `satisfies`");
+      } else if (!ts.isSatisfiesExpression(initializer)) report(initializer, "the value must end in `satisfies <Type>`");
       literal(ts.isSatisfiesExpression(initializer) ? initializer.expression : initializer);
     }
   }

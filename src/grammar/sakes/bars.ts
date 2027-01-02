@@ -8,7 +8,7 @@
 // each row names its code, with a reservation row beside it for what the check rejects. The `bar` family row.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/sakes/bars.ts",
   constructions: [
     // ---- the bar: a stance word right before a rank join ----
@@ -436,4 +436,4 @@ export const grammar = {
       { anchor: "bars.md#sake-bars", order: ["barKind#enough-too-met", "barKind#reaches-it-enough", "choose sentence.subjectCoordPart.bar", "barKind#only-met-sake", "barKind#bar-keeps-its", "barKind#quality-as-scale", "sentence.subjectCoordPart.bar#named-sake-which", "sentence.subjectCoordPart.bar#time-scale-too"] },
     ],
   },
-} satisfies GrammarFile;
+};

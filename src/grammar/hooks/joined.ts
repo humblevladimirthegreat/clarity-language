@@ -7,7 +7,7 @@
 // and `vowels` say the hook part, and its `set` the part the rule reads (`run-state/…/hk4.md` § Fields).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/hooks/joined.ts",
   wordRules: [
     // ---- reservations (unassigned-reserved.md § Hook compounds, § Hook prefixes, § Hooked joins) ----
@@ -917,4 +917,4 @@ export const grammar = {
       { anchor: "hooked-joins.md#hooked-joins-clause", order: ["hookedJoinClause", "word.hookedJoin#near-miss-hook", "word.hookedJoin#prefix-for-kind"] },
     ],
   },
-} satisfies GrammarFile;
+};

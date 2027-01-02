@@ -2,7 +2,7 @@
 // grammar-tables-speech-dependents).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/speech/more-turns.ts",
   constructions: [
     // ---- two act words (more-turn-words.md): `edge:force` twice, with an `order` between the two frames ----
@@ -387,4 +387,4 @@ export const grammar = {
       { anchor: "more-turn-words.md#insisting", order: ["sentence.leftEdge.ForceEcho"] },
     ],
   },
-} satisfies GrammarFile;
+};

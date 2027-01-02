@@ -9,7 +9,7 @@
 // profile is not `fromRows`, so the row is not read yet. The two rejection rows are reservations (unassigned-reserved.md).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/joins/verbs.ts",
   constructions: [
     // ---- verb lists: items end at their verb (vp-rules.ts, verb-items.ts) ----
@@ -743,4 +743,4 @@ export const grammar = {
       { anchor: "verb-and-stance-joins.md#stance-joins", order: ["sentence.adverbCoord.adverbCoordPart#join-word-after", "sentence.adverbCoord.adverbCoordPart#one-rule-join", "reader sentence.adverbCoordPart.adverbJoinClose#vowels-as-on", "reader sentence.adverbCoordPart.adverbJoinClose#one-ground-closes", "sentence.adverbCoord.adverbCoordPart#nothing-shared-after", "sentence.adverbCoordPart.lateBound", "stackedJoinResume#standalone-no-stance", "stackedJoinResume#under-question-standalone", "sentence.adverbCoordPart.standaloneJoin", "joinSeries.not.standalone", "reader sentence.adverbCoordPart.adverbJoinClose#asks-for-speaker", "sentence.adverbCoordPart.adverbJoinClose"] },
     ],
   },
-} satisfies GrammarFile;
+};

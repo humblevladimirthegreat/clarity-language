@@ -3,7 +3,7 @@
 // `unit:linker`) is speech/turns.ts's.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/dependents/linkers.ts",
   constructions: [
     // ---- where a linker stands: a rule on tokens, before any word exists ----
@@ -295,4 +295,4 @@ export const grammar = {
       { anchor: "sentence-linkers.md#sentence-linkers", order: ["token.linker#six-sentence-linkers (src/grammar/speech/turns.ts)", "topicUnbound (src/grammar/topic.ts)", "sentence.bodyClause.Linker#sentence-starting-with (src/grammar/speech/turns.ts)", "noise#then-azozon-doesn", "sentence.bodyClause.Linker#command-starting-with (src/grammar/speech/turns.ts)", "noise#roots-keep-ordinary", "sentence.bodyClause.Linker#sentence-starting-with-not (src/grammar/speech/turns.ts)", "sentence.bodyClause.Linker#linker-reaches-back (src/grammar/speech/turns.ts)", "token.linker#firm-on-three (src/grammar/speech/turns.ts)", "pending", "linkerMidSentence#placement-start-of", "sentence.bodyClause.Linker#linker-and-topic (src/grammar/speech/turns.ts)", "linkerMidSentence#new-turn-with"] },
     ],
   },
-} satisfies GrammarFile;
+};

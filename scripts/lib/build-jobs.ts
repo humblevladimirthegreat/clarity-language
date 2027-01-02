@@ -179,6 +179,22 @@ export function jobsAtOnce(value: string | undefined, limitMb: number): number {
   return Number(value);
 }
 
+/** How many of the test job's shards run side by side where the memory guard's limit leaves no room for a whole build. */
+export const FEWER_SHARDS_AT_ONCE = 2;
+
+/**
+ * What the build sets for the test job beside its row's `env`: four shards, or `TEST_SHARDS`, and where the memory guard's
+ * limit `limitMb` is under what a whole build holds, {@link FEWER_SHARDS_AT_ONCE} of them at a time, or
+ * `TEST_SHARDS_AT_ONCE`. Beside the 0.8 GB of `npm run verify`, of the 9.4 GB a machine of 16 GB gives them, all five at once
+ * (the four and the one of files in a process of their own) held 8.2 GB, and three at once 8.5: a shard takes up to 2.9 GB,
+ * what it holds outside the capped heap included, and its tests' own processes 1.5. Fewer shards would each hold more files
+ * under the same cap, and two ran out of it; fewer at a time leave each one's files as they are.
+ */
+export function testJobEnv(env: Readonly<Record<string, string | undefined>>, limitMb: number): Record<string, string> {
+  const atOnce = env["TEST_SHARDS_AT_ONCE"] || (limitMb < WHOLE_BUILD_MB ? String(FEWER_SHARDS_AT_ONCE) : "");
+  return { TEST_SHARDS: env["TEST_SHARDS"] ?? "4", ...(atOnce ? { TEST_SHARDS_AT_ONCE: atOnce } : {}) };
+}
+
 /** Every label the jobs report, parts included, in order. */
 export function jobLabels(jobs: readonly BuildJob[] = BUILD_JOBS): string[] {
   return jobs.flatMap((job) => job.parts ?? [job.label]);
@@ -196,8 +212,8 @@ const CLAIMS_SHARED = { store: CLAIMS_STORE, env: "CLAIMS_STORE_DIR" };
 const cached = (entry: string, more: Omit<Extract<JobCache, { entry: string }>, "entry"> = {}): JobCache => ({ entry, ...more });
 
 const TABLE: readonly BuildJob[] = [
-  // Four test shards, packed by recorded file times (about 7.5 GB at their peak under the shards' heap cap, scripts/test.mjs;
-  // about 80 s), run alone after every other job
+  // Four test shards, packed by recorded file times (about 8.5 GB at their peak under the shards' heap cap, scripts/test.mjs;
+  // about 80 s), fewer at a time on a small machine (testJobEnv), run alone after every other job
   // (runBuildJobs): the heavy lock keeps scoped checks out while the build runs.
   // BUILD_SKIP_TEST=1 drops the test job (npm run verify -- --fast).
   { label: "test", command: "npm", args: ["test", "--silent"], env: { TEST_REPORT: "raw" }, cache: { own: "npm test's result cache" } },

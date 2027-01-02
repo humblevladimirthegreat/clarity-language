@@ -3,7 +3,7 @@
 // grammar-tables-clause).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/clause/modifiers.ts",
   constructions: [
     // ---- adjectives: `/ɡ/` after its noun (np-rules.ts, package-rules.ts) ----
@@ -714,4 +714,4 @@ export const grammar = {
       { anchor: "longer-chains.md#complex-chaining", order: ["sentence.adjectivePackage.W", "overlay.because.stance#hedge-on-link (src/grammar/dependents/hinges.ts)", "sentence.adjectivePackage.adjectivePackage#plain-adjective-after", "sentence.hUnitRule.adjectivePackage", "sentence.adjectivePackage.adjectivePackage#second-relation-word", "sentence.unit.adverbCoord", "hookPlainLandmark (src/grammar/hooks/core.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

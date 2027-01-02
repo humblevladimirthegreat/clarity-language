@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-sakes-restrictors).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/sakes/stances.ts",
   constructions: [
     // ---- the prescription stance `e` and its endings: trace only (`construction-trace.ts`, `sake.stance.${stanceVowel}`,
@@ -334,4 +334,4 @@ export const grammar = {
       { anchor: "for-a-sake.md#whose-stake", order: ["sake.stance.front#sake-word-with", "sake.stance.front#someone-else-s", "word.reading.sake (src/grammar/sakes/core.ts)", "noise#that-would-be", "sake.stance.front#should-in-question", "choose sake.stance.front#asking-whether-act", "hostedJob (src/grammar/knowing/core.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

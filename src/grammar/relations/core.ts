@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-comparatives-relations).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/relations/core.ts",
   constructions: [
     // ---- likeness (`lexicon-overlays.csv`, kind `likeness`: `ewem`, `ewel`); `overlay.like.adverb` is a row of clause/core.ts ----
@@ -609,4 +609,4 @@ export const grammar = {
       { anchor: "social-ties.md#social-relations", order: ["hookJob.genitive#person-tied-to", "sentence.adjectivePackage.B#tie-root-on (src/grammar/predication/core.ts)", "sentence.adjectivePackage.B#on-noun-in (src/grammar/predication/core.ts)", "pending", "sentence.adjectivePackage.B#roots-friend-of (src/grammar/predication/core.ts)", "choose hookJob.genitive#other-side-of", "choose hookJob.genitive#plain-s-on"] },
     ],
   },
-} satisfies GrammarFile;
+};

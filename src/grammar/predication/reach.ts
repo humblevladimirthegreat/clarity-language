@@ -2,7 +2,7 @@
 // grammar-tables-predication-questions).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/predication/reach.ts",
   constructions: [
     // ---- the label-reach word (`classify.ts` reads it `xFamily:scope`): root + mid-word `th` + reach vowel + ending ----
@@ -482,4 +482,4 @@ export const grammar = {
       { anchor: "label-seams.md#reach-stacks", order: ["scope.vowel.closeOpen#two-reach-vowels", "scope.vowel.closeOpen#pairs-read-like", "scope.vowel.openFront", "role.scope.backFront"] },
     ],
   },
-} satisfies GrammarFile;
+};

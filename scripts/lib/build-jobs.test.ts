@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
-import { BUILD_JOBS, commandLine, guardLimitMb, jobsAtOnce, runBuildJobs, scopedJob, SEED_PRELOAD, seededJob, type BuildJob } from "./build-jobs.ts";
+import { BUILD_JOBS, commandLine, guardLimitMb, jobsAtOnce, runBuildJobs, scopedJob, SEED_PRELOAD, seededJob, testJobEnv, type BuildJob } from "./build-jobs.ts";
 import { readImportGraph } from "./test-imports.ts";
 
 // The imports of each entry the job table names.
@@ -131,6 +131,14 @@ describe("runBuildJobs", () => {
     assert.deepEqual(unset({ MEM_GUARD_MAX_MB: "9400" }, 31_912), [1, 1]);
     assert.deepEqual(unset({ MEM_GUARD_MAX_MB: "20000" }, 15_700), [Infinity, Infinity]);
     assert.deepEqual(unset({ MEM_GUARD: "0" }, 15_700), [Infinity, Infinity], "no guard to stop it");
+  });
+
+  it("runs two test shards at a time where the memory guard would stop a whole build, unless told a count, and all where it would not", () => {
+    const small = guardLimitMb({}, 15_700);
+    assert.deepEqual(testJobEnv({}, small), { TEST_SHARDS: "4", TEST_SHARDS_AT_ONCE: "2" });
+    assert.deepEqual(testJobEnv({ TEST_SHARDS_AT_ONCE: "" }, small), { TEST_SHARDS: "4", TEST_SHARDS_AT_ONCE: "2" });
+    assert.deepEqual(testJobEnv({ TEST_SHARDS: "6", TEST_SHARDS_AT_ONCE: "3" }, small), { TEST_SHARDS: "6", TEST_SHARDS_AT_ONCE: "3" });
+    assert.deepEqual(testJobEnv({}, guardLimitMb({}, 31_912)), { TEST_SHARDS: "4" });
   });
 
   it("runs the others alone when the test job is left out", async () => {

@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-numbers).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/numbers/roles.ts",
   constructions: [
     // ---- the reading of a number word (lexReading:number, src/interpret/read-context.ts) ----
@@ -840,4 +840,4 @@ export const grammar = {
       { anchor: "stacked-markers.md#stacked-markers", order: ["number.reserved.labelStackReversed (src/grammar/numbers/markers.ts)", "number.marker.negativeLabel", "number.marker.errorBound", "number.reserved.stackRao#these-four-are", "number.reserved.stackRao#plain-label-has"] },
     ],
   },
-} satisfies GrammarFile;
+};
