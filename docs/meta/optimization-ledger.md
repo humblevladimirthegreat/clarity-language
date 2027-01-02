@@ -16804,3 +16804,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /&& npm run (?:-s )?verify -- --changed[^;\n]*; *(?:tail|cat|head|grep|echo)/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-345 Name the whole page lint and the coverage test before a scoped check
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `3534dfb2d`, `tips-from_every-day-and-per-day.md` #3 (sketch 3)
+- **Cause:** in `every-day-and-per-day` two scoped checks failed on checks that take seconds: P2's call 49 (296 s) on `lint table sources` and on the core-vocabulary check of `lint ageben`, though the owner had run `lint:ageben -- <pages>` twice as the `grammar-markdown` warning says, since a run on named pages skips that check; and P1's call 85 (282 s) on the same two and on `src/interpret/coverage.test.ts`, which no warning named (high confidence on the cause, medium on the saving)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `grammar-markdown` warning names the whole `lint:ageben`, says what a run on named pages skips, and adds `lint:table-sources` after a new table; the `interpret-tests` warning adds `src/interpret/coverage.test.ts`), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 9.6 critical-path minutes per run whose scoped checks fail on one of the three
+- **Watch:** phase owners that edit grammar pages or the interpreter: whether they run the whole `lint:ageben`, `lint:table-sources` after a new table and the coverage test before the first scoped check, and whether that check still fails on one of them
+- **Harm:** the whole `lint:ageben` run after each page edit, or its findings on pages the owner did not touch taken for the owner's own
+- **Probe:** `phase-owner: bash /lint:ageben|lint:table-sources|coverage\.test\.ts/`
+- **Status:** trial
+- **Runs:**
