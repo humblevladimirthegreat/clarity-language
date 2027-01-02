@@ -16894,3 +16894,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: read docs/plans/run-state/optimization-refill-*/S2.md`
 - **Status:** trial
 - **Runs:**
+
+### OPT-347 Say that a --since check covered the uncommitted changes
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `a4f038969`, `tips-from_optimization-refill-2026-12-25.md` #4 (sketch 4)
+- **Cause:** in `optimization-refill-2026-12-25` P1 a `verify -- --since main` (call 40, 229 s) ran after a `;` though the commit before it had failed, and passed on the uncommitted files; the owner committed the same files, could not tell whether the check had covered them, searched the code (call 42, 32k) and ran it again (call 43, 28k, 62 s) (high confidence on the cause)
+- **Change:** `scripts/verify.ts` (`uncommittedNote`: a `--since` check that passes on a tree with uncommitted changes, without `--lints`, says on stderr how many such paths it covered and that committing them unchanged needs no second run; the summary line, the verdict and the exit code stay), `scripts/verify.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 60k weighted tokens and 1 critical-path minute per run that commits after its `--since` check
+- **Watch:** phase owners that run `verify -- --since main` with uncommitted changes: whether they commit them and go on without a second run
+- **Harm:** an owner that edits the files after the check, or commits only some of them, and takes the note as leave to skip the check
+- **Probe:** `phase-owner: bash /verify -- --since main/`
+- **Status:** trial
+- **Runs:**
