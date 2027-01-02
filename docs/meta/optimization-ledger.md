@@ -16713,3 +16713,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /npm ls |Cannot find/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-343 Keep a refill from source files and done stories
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `bf3eb370c`, `tips-from_agent-ideas-refill-2026-12-25.md` #2 (sketch 3)
+- **Cause:** in `agent-ideas-refill-2026-12-25` P1 the owner read source files (about 46k of carry) and done stories as models (about 37k) to write its stories, though the epic's refill section says that the refill searches no code, about 60k weighted tokens avoidable (medium confidence on the cause and the amount)
+- **Change:** `docs/backlog/epics/agent-ideas.md` (the *Refill* section's sentence on what a refill does not search also rules out opening a source file and reading a done story as a model, and says where **Files:** and the stories' shape come from)
+- **Expected:** about 60k weighted tokens per refill of the epic
+- **Watch:** owners of an `agent-ideas.md` refill: whether they still open source files or print done stories before they write their stories
+- **Harm:** two stories of one refill that edit the same file, or a story whose **Files:** or body misses what the phase owner needs, because the refill did not look
+- **Probe:** `phase-owner: bash /(?:cat|sed -n) [^|;]*docs\/backlog\/done\//`
+- **Status:** trial
+- **Runs:**
