@@ -1,6 +1,6 @@
 # Page and parser: lines that need a ruling
 
-**Status:** IDEA, 2026-12-24. Lines the stories `page-parser-differences.md` (1 to 6) `grammar-exceptions-audit.md` (7 to 9) and `claims-and-replies-follow-ups-2027-01-01.md` (10 to 13) met that the rules of [settling a difference](../../meta/grammar-tables.md#settling) leave open. Each keeps its behaviour until the user rules on it.
+**Status:** IDEA, 2026-12-24. Lines the stories `page-parser-differences.md` (1 to 6) `grammar-exceptions-audit.md` (7 to 9) and `claims-and-replies-follow-ups-2027-01-01.md` (10 to 15) met that the rules of [settling a difference](../../meta/grammar-tables.md#settling) leave open. Each keeps its behaviour until the user rules on it.
 **Related:** [short replies](../../grammar/beginner/fill-ask-jobs.md#short-replies), [existence](../../grammar/beginner/predication.md#existence), [names](../../grammar/intermediate/proper-names.md#proper-name--n), [consent](../../grammar/intermediate/permission-consent.md#consent), [rank with one item](../../grammar/intermediate/rank-joins.md#rank-single-standalone), `src/parse/enforce-structure.ts` (`enforceVerbless`).
 
 ## Lines
@@ -57,3 +57,11 @@
    - **For the page:** one rule for every pair, and other pages teach the order of two say words as nesting.
    - **For the solver:** the page of *if* says that an *if* pair may come first with the same meaning, so some pairs do swap freely, and the sentence may speak too widely.
    - **Recommendation (low):** keep the page for two say words, and name *always* beside *still* as a pair whose order says the same, unless a sentence is found that tells the two apart.
+14. **What a reply of `/w/` words can describe.** `fill-ask-jobs.md#short-replies` says that the reply describes the one `/ɡ/`, `/h/` or `/th/` word of the sentence before. The parser refuses it (`wReplyHostless`) when that word is a number (`yel zazozon gragel vowurol. welazem.`), a say word (`hwuvam`) or a join relation (`han blalazun`), though it takes the same `/w/` word right before each of them in a whole sentence. Four `pending` claims in `src/grammar/fill-ask.ts` hold it.
+   - **For the page:** one rule for every word of the three letters, and a learner who can say `welazem hwuvam` expects to answer `welazem.`
+   - **For the parser:** a `/w/` word before a number or a join relation has no taught meaning, so there is little to answer with.
+   - **Recommendation (medium):** keep the page for say words, and have the sentence leave out numbers and join relations. A learner then meets the limit on the page and not as an error.
+15. **A stance as-of pair after your own *no*.** `fill-ask-jobs.md#short-replies` says that a reply of `/th/` words alone after your *no* is about the *no*. The reader takes `yel zazozon vowurol. yuol thenam blozulul.` as *he walks, as of then*, where `thahum blozulul` and `thezem blozulul` in the same place are about the *no*. A `pending` claim in `src/grammar/fill-ask.ts` holds it.
+   - **For the page:** one rule for every `/th/` word but `thelom`, and `as-of.md#stance-as-of` says that the pair on `/th/` dates your stance, which here is the *no*.
+   - **For the reader:** the pair holds a time, and *no, as of Tuesday* can correct the time in English.
+   - **Recommendation (medium):** keep the page, and read it as *no, as I saw it then*. A reply that corrects the time has `henam`, on `/h/`.
