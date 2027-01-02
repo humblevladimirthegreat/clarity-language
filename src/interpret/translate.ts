@@ -31,7 +31,7 @@ import { detailNumber, hedgeOf, isNamedLiteral, isNameInstance, marginOf, possib
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
-import { fillStandIns } from "./translate-next-sentence.js";
+import { fillStandIns, useCarried } from "./translate-next-sentence.js";
 import { askedWe, isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
 import { unsolved } from "./solver-form.js";
 import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, isOrList, joinOf, looserCounts, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
@@ -529,6 +529,7 @@ export class Translator {
         const described = t.details?.[0];
         if (described) throw new NoRow({ construction: described.construction, key: described.key, reason: "noRow" });
         for (const l of ctx.reading.links) if (l.kind === "standIn" && l.to === t.reading.id) this.use(l);
+        useCarried(this, ctx.reading, t.reading);
         reportedQuestion(this, t.reading, ctx);
         const content = contentText(saidTerm(sentenceTerm(this, t.reading, ctx)), t);
         // An `-rn` noun names the kind of speech act its sentence is (`darn` a statement, `daorn` a confirmation,

@@ -41,6 +41,48 @@ describe("a question whose stand-in's clause is the next sentence", () => {
     assert.deepEqual(got, cases);
   });
 
+  it(ab("says and asks the same with a period as without one, after every hinge, and `blarm` stays apart from `blarl`"), async () => {
+    const got: string[] = [];
+    const want: string[] = [];
+    for (const hinge of [ab("herom"), ab("herol"), ab("halam"), ab("wadurom habam"), ab("harum"), ab("huvahum"), ab("thahum"), ab("thohem"), ab("thovam")]) {
+      const text = (standIn: string, period: string) => ab(`zazozon vowurol ${hinge} ${standIn}${period} zalazun vehohel.`);
+      for (const said of [ab("blarl"), ab("blarm")])
+        for (const asked of [ab("blarl"), ab("blarm")])
+          for (const [p, q] of [["", "."], [".", ""], [".", "."]] as const) {
+            const [s, a, verdict, left] = await answer(text(said, p), ab(`yel ${text(asked, q)}`));
+            got.push(`${s} ${a} ${verdict} ${left}`);
+            // The gist does not say that it is the whole; the whole says the gist.
+            want.push(`${s} ${a} ${said === ab("blarm") && asked === ab("blarl") ? "unknown" : "yes"} 0`);
+          }
+    }
+    assert.deepEqual(got, want);
+  });
+
+  it("is said by its hinge alone, so a period changes neither what is claimed nor what is left open", async () => {
+    const cases = [
+      // *While* says both; *after* places the walk, and says no more of the sitting than it does with no period.
+      [ab("zazozon vowurol herom blarl. zalazun vehohel."), ab("yel zalazun vehohel."), "yes", 0],
+      [ab("zazozon vowurol hual herom blarl. zalazun vehohel."), ab("yel zalazun vehohel."), "yes", 0],
+      [ab("zazozon vowurol halam blarl. zalazun vehohel."), ab("yel zazozon vowurol."), "yes", 0],
+      [ab("zazozon vowurol halam blarl. zalazun vehohel."), ab("yel zalazun vehohel."), "unknown", 0],
+      [ab("zazozon vowurol halam blarl zalazun vehohel."), ab("yel zalazun vehohel."), "unknown", 0],
+      [ab("zazozon vowurol thohem blarm. zalazun vehohel."), ab("yel zalazun vehohel."), "unknown", 0],
+      // Another person, another hinge, and two sentences that nothing links.
+      [ab("zazozon vowurol halam blarl. zalazun vehohel."), ab("yel zahelan vowurol halam blarl zalazun vehohel."), "unknown", 0],
+      [ab("zazozon vowurol halam blarl. zalazun vehohel."), ab("yel zazozon vowurol halam blarl zahelan vehohel."), "unknown", 0],
+      [ab("zazozon vowurol halam blarl. zalazun vehohel."), ab("yel zazozon vowurol habam blarl zalazun vehohel."), "unknown", 0],
+      [ab("zazozon vowurol. zalazun vehohel."), ab("yel zazozon vowurol herom blarl zalazun vehohel."), "unknown", 0],
+      // The denial's hinge, one said again, one inside the next sentence, and a channel the next sentence carries on.
+      [ab("zazozon vowurol vul halam blarl. zalazun vehohel."), ab("yel zazozon vowurol halam blarl zalazun vehohel."), "no", 0],
+      [ab("zalazun vowurol habam blarl. zahelan vehohel. zazozon vowurol habar."), ab("yel zazozon vowurol habam blarl zahelan vehohel."), "yes", 0],
+      [ab("zazozon vowurol halam blarl. zalazun vehohel habam blarl. zahelan veruvol."), ab("yel zazozon vowurol halam blarl zalazun vehohel habam blarl zahelan veruvol."), "yes", 0],
+      [ab("zazozon thebam vowurol halam blarl. zalazun vehohel."), ab("yel zazozon vowurol halam blarl zalazun vehohel."), "yes", 0],
+    ] as const;
+    const got = [];
+    for (const [said, asked] of cases) got.push(await answer(said, asked));
+    assert.deepEqual(got, cases);
+  });
+
   it("asks nothing with a sentence that fills no stand-in of it", async () => {
     assert.deepEqual((await answer(ab("zazozon veruvol."), ab("yel zazozon veruvol. zalazun vowurol.")))[2], "yes");
   });

@@ -21,6 +21,7 @@ import { only } from "./translate-holder.js";
 import { verbDenial } from "./translate-links.js";
 import { restrictorMargin } from "./translate-margin.js";
 import { bareCtx, deniedMemberRows } from "./translate-members.js";
+import { useCarried } from "./translate-next-sentence.js";
 import { isBareAlways } from "./translate-sake.js";
 import { universalSet } from "./steps.js";
 import type { Ctx, Frames } from "./translate-types.js";
@@ -53,6 +54,7 @@ export function whileBeside(tr: Translator, reading: Reading, frames: Frames, ct
   const at: Ctx = { ...beside, reading: second };
   if (!tr.visited.includes(second)) tr.visited.push(second);
   tr.use(...own.standalone);
+  useCarried(tr, reading, second);
   if (denial) {
     tr.write(denial);
     tr.use(...(denial.frames ?? []));

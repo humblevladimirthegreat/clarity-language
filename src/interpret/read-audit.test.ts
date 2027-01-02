@@ -167,6 +167,9 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
       grounds.map((l) => [l.frame, l.to, l.words[0]?.raw]),
       [[undefined, next!.id, ab("blarl")]],
     );
+    // So does `blarm`, which holds the place of the gist.
+    const [gist, after] = readText(ab("zazozon vowurol herom blarm. zalazun vehohel."), tables);
+    assert.deepEqual(gist!.links.filter((l) => l.kind === "grounds").map((l) => [l.to, l.words[0]?.raw]), [[after!.id, ab("blarm")]]);
     // Inline, the clause after `blarl` is the content, through the stand-in's own link.
     assert.equal(readText(ab("zazozon vozuyel herom blarl zalazun vowurol."), tables)[0]!.links.filter((l) => l.kind === "grounds").length, 0);
     // No next sentence: no link (a speaker can trail off).

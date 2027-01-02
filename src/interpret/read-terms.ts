@@ -364,9 +364,9 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
   switch (word.reading) {
     case "standIn": {
       const dependent = clause.dependent ? readDependent(clause, here) : undefined;
-      // A bare `-rl` stand-in before a period stands for the next sentence, as a hinge's `blarl` does, through its link
+      // A bare stand-in before a period stands for the next sentence, as a hinge's `blarl` does, through its link
       // (sentence-linkers.md#past-a-period, rule 2); a host that links the word itself (a hinge's grounds) keeps that link.
-      const next = !dependent && word.ending === ENDING.standInLocked && !here.reading.links.some((l) => l.words.includes(word)) ? restSentence(here) : undefined;
+      const next = !dependent && holdsPlace(word) && !here.reading.links.some((l) => l.words.includes(word)) ? restSentence(here) : undefined;
       here.reading.links.push(valuedLink("standIn", "lexReading:standIn", [word], here.ctx.options.tables, dependent ? { to: dependent.id } : next ? { to: next } : {}));
       return dependent ? { kind: "clause", reading: dependent, ...contentKind(word) } : pronoun(word, here);
     }
@@ -521,6 +521,9 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
 /** The `/h/` time hinges whose `blarl` before a period links to the next sentence, as a frame hinge's does (dependents.md#time-hinges). */
 export const READ_TIME_HINGES: ReadonlySet<string> = new Set(["while", "until", "by", "before", "after"].map((g) => `overlay:clause_hinge:*:${g}`));
 
+/** Whether a stand-in holds the place of a sentence: `-rl` of all that it says, `-rm` of its gist (stand-in-vowels.md#stand-in). */
+const holdsPlace = (word: LexWord): boolean => word.ending === ENDING.standInLocked || word.ending === ENDING.standInOpen;
+
 /**
  * The term of a hosted `/b/`, with the words on it. `frame` is the host's frame and `hinge` a time hinge's key, which a
  * stand-in or a grounds clause links to the next sentence.
@@ -579,13 +582,13 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
         }
       : noMeaning(here),
     bound: (word) => {
-      const stands = word.ending === ENDING.standInLocked && !clause.dependent;
+      const stands = holdsPlace(word) && !clause.dependent;
       if (frame && stands) {
-        // `blarl`: the next sentence is the frame's content, through the grounds link (rule 2).
+        // `blarl` or `blarm`: the next sentence is the frame's content, through the grounds link (rule 2).
         const to = restSentence(here);
         here.reading.links.push(link("grounds", "slot:grounds", [word], { frame, ...(to ? { to } : {}) }));
       }
-      // A time hinge's `blarl` (a detail, no frame) points to the next sentence; with none it stays unread (interpreter.md).
+      // A time hinge's stand-in (a detail, no frame) points to the next sentence; with none it stays unread (interpreter.md).
       const next = !frame && hinge && READ_TIME_HINGES.has(hinge) && stands ? restSentence(here) : undefined;
       if (next) here.reading.links.push(link("grounds", "slot:grounds", [word], { to: next }));
       if (!listed) term = headTerm(word, here, clause);

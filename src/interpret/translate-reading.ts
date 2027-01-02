@@ -152,7 +152,6 @@ function claimReading(tr: Translator, r: Checked): void {
   if (motives && "reason" in motives) return tr.leave(reading, motives);
   // The `while` row (dependents.md#time-hinges): the claim without the hinge, the content's, and `while(E1, E2)`.
   const during = duringOf(tr, reading, !grounds && !own && !r.wrapped && bareFrames(frames, ctx) && !ctx.choice);
-  if (during && "reason" in during) return tr.leave(reading, during);
   // Row 74 (stand-in-roles.md#speech-act-verbs): your own statement, confirmation or denial also claims its sentence.
   const ownAct = ownActOf(tr, reading, !grounds && !motives && !own && !r.wrapped && !during && bareFrames(frames, ctx) && !ctx.choice);
   const details = reading.claim.details;

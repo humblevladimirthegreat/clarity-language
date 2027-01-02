@@ -12,7 +12,7 @@
  */
 import { assertNever, invariant } from "../assert.js";
 import { linkedYou, turnPersons } from "./log.js";
-import { openKey, WHILE } from "./looser.js";
+import { openKey, TIME_HINGE, WHILE } from "./looser.js";
 import { isThenNot } from "./read-clauses.js";
 import { contentKind, isPerson, throughAntecedent, type ListTerm, type PersonTerm } from "./steps.js";
 import { type Translator } from "./translate.js";
@@ -24,6 +24,7 @@ import { termWords } from "./translate-dropped.js";
 import { askedOf, claimedOf, correctionOf, deniable, hedgedAnswer, openAnswer, sayAgain } from "./translate-answers.js";
 import { readingFrames } from "./translate-frames.js";
 import { closedMark, writeMarks } from "./translate-marks.js";
+import { useCarried } from "./translate-next-sentence.js";
 import { beforeThat, deniedStepTime, timeOf } from "./translate-sequence.js";
 import { isSoft } from "./translate-soft-we.js";
 import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
@@ -419,41 +420,34 @@ export function talkRules(tr: Translator, reading: Reading, talk: Talk, out: str
 }
 
 /**
- * A time hinge's content (dependents.md#time-hinges): the `while` row. `herom blarl` with its clause after it (inline)
- * or before a period, the next sentence through the reader's `grounds` link (next). The row writes the reading's claim
- * without the hinge, the content's claim (inline; the next sentence writes its own), and `while(E1, E2)`, kept apart
- * from `cause`; *only while* (`herol`) says the same and `onlywhile(E1, E2)`. Undefined leaves the detail on the claim as
- * before (a `bl-` noun, an inline clause the row does not take); the other time hinges' next-sentence link has no row yet.
+ * A time hinge's content (dependents.md#time-hinges): the `while` row, for `herom blarl` with its clause after it, or with
+ * the next sentence, which fillStandIns (translate-next-sentence.ts) has put in the same place. The row writes the
+ * reading's claim without the hinge, the content's claim, and `while(E1, E2)`, kept apart from `cause`; *only while*
+ * (`herol`) says the same and `onlywhile(E1, E2)`. Undefined leaves the detail on the claim as before (a `bl-` noun,
+ * another time hinge, a clause the row does not take).
  */
-export type During = { detail: Detail; content: Reading; inline: boolean };
-export function duringOf(tr: Translator, reading: Reading, plain: boolean): During | Why | undefined {
-  const detail = reading.claim.details.find((d) => d.key.startsWith("overlay:clause_hinge:*:") && (d.hosted?.kind === "clause" || d.hosted?.kind === "pronoun"));
-  const hosted = detail?.hosted;
-  if (!detail || !hosted) return undefined;
-  const bad = { construction: detail.construction, key: detail.key, reason: "noRow" };
-  // The stand-in of `herol` before a period takes the next sentence into its own, as `darl` does, so it is claimed here.
-  const link = hosted.kind === "pronoun" ? reading.links.find((l) => ((l.kind === "grounds" && !l.frame) || l.kind === "standIn") && l.to && l.words.includes(hosted.word)) : undefined;
-  const content = hosted.kind === "clause" ? hosted.reading : link?.to ? tr.byId.get(link.to) : undefined;
-  const inline = link?.kind !== "grounds";
-  if (!content) return undefined;
+export type During = { detail: Detail; content: Reading };
+export function duringOf(tr: Translator, reading: Reading, plain: boolean): During | undefined {
+  const detail = reading.claim.details.find((d) => d.key.startsWith(TIME_HINGE) && d.hosted?.kind === "clause");
+  if (detail?.hosted?.kind !== "clause") return undefined;
+  const content = detail.hosted.reading;
   const ok = plain && openKey(detail.key) === WHILE && !tr.unrowed(content) && !content.stanceLists?.length;
   const flat = (c: Claim) => !claimTerms(c).some((t) => t.kind === "list" || t.kind === "clause" || termFrames(t).length);
-  if (!ok || content.frames.some((f) => f.key !== "slot:newMember") || !flat(content.claim) || !flat(reading.claim)) return inline ? undefined : bad;
-  if (inline && !tr.visited.includes(content)) tr.visited.push(content);
-  for (const l of reading.links) if ((l.kind === "standIn" || l === link) && (l.to === content.id || (hosted.kind === "pronoun" && l.words.includes(hosted.word)))) tr.use(l);
-  return { detail, content, inline };
+  if (!ok || content.frames.some((f) => f.key !== "slot:newMember") || !flat(content.claim) || !flat(reading.claim)) return undefined;
+  if (!tr.visited.includes(content)) tr.visited.push(content);
+  for (const l of reading.links) if (l.kind === "standIn" && l.to === content.id) tr.use(l);
+  useCarried(tr, reading, content);
+  return { detail, content };
 }
 
 /** The `while` row's rules, once the reading's own claim (without the hinge) is written as `E1`. */
 export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx): void {
-  const { content, inline } = during;
+  const { content } = during;
   tr.write(during.detail);
-  const e2 = tr.claim(content.claim, { ...ctx, reading: content, asserted: false, ...(inline ? {} : { id: str(content.id) }) });
-  if (inline) {
-    tr.rule(ctx, e2, []);
-    poolClaim(tr, content, e2, content.claim, 1);
-    secondClause(tr, content, e2, ctx);
-  }
+  const e2 = tr.claim(content.claim, { ...ctx, reading: content, asserted: false });
+  tr.rule(ctx, e2, []);
+  poolClaim(tr, content, e2, content.claim, 1);
+  secondClause(tr, content, e2, ctx);
   tr.rule(ctx, `while(${e1},${e2})`, []);
   if (during.detail.key !== WHILE) tr.rule(ctx, `onlywhile(${e1},${e2})`, []);
 }

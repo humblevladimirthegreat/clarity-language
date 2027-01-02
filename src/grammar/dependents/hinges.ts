@@ -212,20 +212,21 @@ export const grammar: GrammarFile = {
       reads: {
         class: "detail:time",
         classKey: "overlay:clause_hinge:*:while",
-        classNote: "time hinge, any PoS. On a clause-level `/h/` time hinge (*while*, *until*, *by*, *before*, *after*), `blarl` that ends its clause outside a dependent takes a `grounds` link, with no frame, to the next sentence (`joins.md`: a stand-in points to the sentence right after it). With no next sentence there is no link: the stand-in has no content and stays unread, not rejected (a speaker can trail off)",
+        classNote: "time hinge, any PoS. On a clause-level `/h/` time hinge (*while*, *until*, *by*, *before*, *after*), `blarl` or `blarm` that ends its clause outside a dependent takes a `grounds` link, with no frame, to the next sentence (`joins.md`: a stand-in points to the sentence right after it). With no next sentence there is no link: the stand-in has no content and stays unread, not rejected (a speaker can trail off)",
       },
       solve: {
         fn: "duringRules",
         table: {
           row: 47,
           title: "*While*: a time hinge's content, inline or the next sentence",
-          keys: "`overlay:clause_hinge:*:while` and `overlay:clause_hinge:*:while.only` (detail:time) with a hosted clause, or the link of its stand-in",
+          keys: "`overlay:clause_hinge:*:while` and `overlay:clause_hinge:*:while.only` (detail:time) with a hosted clause, or the next sentence in its place",
           anchors: "`dependents.md#time-hinges`",
-          program: "Row 1 on the claim without the hinge, row 1 on the content (inline; the next sentence writes its own), and the data `holds(while(E1, E2)) :- on(Id).` (`zazozon vozuyel herom blarl zalazun vowurol.`: `while(ozuye(z(azozo)), owuro(z(alazu)))`), kept apart from `cause`, on a plain claim with no list. *Only while* (`herol`) writes the same and `holds(onlywhile(E1, E2)) :- on(Id).`, so it says *while* and *while* does not say it. Beside *always*, a list, *everyone*, your own channel, a motive or an ability, or with a list or a denial in the content, the hinge stays a detail and the content is claimed beside it (`whileBeside`). The other time hinges' next-sentence link has no row",
+          program: "Row 1 on the claim without the hinge, row 1 on the content, and the data `holds(while(E1, E2)) :- on(Id).` (`zazozon vozuyel herom blarl zalazun vowurol.`: `while(ozuye(z(azozo)), owuro(z(alazu)))`), kept apart from `cause`, on a plain claim with no list. *Only while* (`herol`) writes the same and `holds(onlywhile(E1, E2)) :- on(Id).`, so it says *while* and *while* does not say it. Beside *always*, a list, *everyone*, your own channel, a motive or an ability, or with a list or a denial in the content, the hinge stays a detail and the content is claimed beside it (`whileBeside`). A sentence after a period that fills the stand-in of this or any other time hinge (`halam blarl.`) is put in its place first (`fillStandIns`), so the period changes nothing",
         },
       },
       truth: [
         { says: "{A} {P} herom blarl {B} {Q}.", truth: { event: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "during", from: { does: "Q", who: "B" }, claim: { does: "P", who: "A" } }] }, cite: { anchor: "dependents.md#time-hinges", quote: "*Before*, *after*, *while*, and *until* place this event in time relative to the `bl-` noun or, with `blarl`, to the next sentence." } },
+        { says: "{A} {P} herom blarl. {B} {Q}.", truth: { event: [{ does: "P", who: "A" }, { does: "Q", who: "B" }, { fact: "during", from: { does: "Q", who: "B" }, claim: { does: "P", who: "A" } }] }, cite: { anchor: "sentence-linkers.md#past-a-period", quote: "The clause can also be the next sentence: a period closes the main sentence right after the stand-in, and the sentence after the rest fills the stand-in's role." } },
       ],
       status: "allowed",
       cite: [
