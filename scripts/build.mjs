@@ -47,7 +47,7 @@ const cli = defineCli({
     "                      the passes (npm run verify -- --baseline sets it)\n" +
     "  TEST_SHARDS=N       test shard count (default 4)\n" +
     "  TEST_SHARDS_AT_ONCE=N\n" +
-    "                      run at most N test shards side by side (default: all, or 3 where the memory guard's limit is under\n" +
+    "                      run at most N test shards side by side (default: all, or 2 where the memory guard's limit is under\n" +
     "                      what every job holds, as below)\n" +
     "  BUILD_JOBS_AT_ONCE=N\n" +
     "                      run at most N jobs side by side; the test job always runs alone, last (default: all, or 1 where the\n" +
