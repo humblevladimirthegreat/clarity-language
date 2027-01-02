@@ -5,7 +5,7 @@ import { setImmediate } from "node:timers/promises";
 
 import { isSolved, type ClaimRun, type FiledClaim } from "../../src/grammar/claims.js";
 import type { Claim } from "../../src/grammar/claim-types.ts";
-import { claimsNamed, flagClash, onlyNote, triesAll } from "../claims.ts";
+import { claimsNamed, firstFailure, flagClash, onlyNote, triesAll } from "../claims.ts";
 import { runClaims, type Answerer } from "./claims-run.ts";
 import { claimsInParts, dealByWeight, FEWEST_TO_FORK, partsFor, SPLIT, type PartRun, type SentClaim, type TryPart } from "./claims-shard.ts";
 
@@ -144,6 +144,11 @@ test("`--every-word` goes with neither `--jobs` nor `--solver`", () => {
 test("the last line of an `--only` run says which whole run is still to come, and before which check", () => {
   assert.match(onlyNote(7, false), /the other 7 claim\(s\) not tried: .* run `npm run claims` whole before the first scoped check$/);
   assert.match(onlyNote(7, true), /run `npm run claims -- --solver` whole before the full `verify`$/);
+});
+
+test("the last line of a run with failures names the first one's section and the first line of its problem", () => {
+  assert.equal(firstFailure([]), "");
+  assert.equal(firstFailure([{ anchor: "topic.md#one", problem: "2 of 9 words break it:\n    a: no" }, { anchor: "topic.md#two", problem: "another" }]), "; the first failure: topic.md#one: 2 of 9 words break it:");
 });
 
 test("`--only` takes the claims of the sections named, in order, and gives back a name no claim cites", () => {
