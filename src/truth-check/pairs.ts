@@ -257,7 +257,7 @@ function besidePeople(acts: Member, people: Member): Member[] {
 }
 
 /** The clause of a phrase on who acts where a word before the clause denies its act, as a denial after the verb does (`ACT_DENIAL`). */
-function actDenied(people: Spoken, act: number): Said[] {
+function deniedByWord(people: Spoken, act: number): Said[] {
   const acts: Spoken = { word: { kind: "denial", denies: true, closes: false, offers: false }, truth: { not: DOES }, sort: "act", seats: { P: act } };
   return besidePeople(acts, people).map((one) => clauseOf(people, one));
 }
@@ -346,7 +346,7 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   const listed = place === "first" || (place === "only" && itemsIn(spoken) > 1) || (outer.row === EXCEPT_ROW && sort === "person");
   const filled = phraseFor(listed ? bare(spoken) : spoken, [around]);
   const pointed = back ? { [OTHER[gap as "A"]]: phraseFor({ ...spoken, truth: back.also }, []) } : {};
-  const beside = own ? clause(own.filed.rule.says)! : denied ? actDenied(spoken, denied.act) : [undefined];
+  const beside = own ? clause(own.filed.rule.says)! : denied ? deniedByWord(spoken, denied.act) : [undefined];
   return { said, readings: beside.map((also) => ({ truth, seats: { ...fixed, ...seats, ...pointed, [gap]: filled }, ...(also ? { also } : {}) })) };
 }
 
