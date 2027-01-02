@@ -17375,3 +17375,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /unit-worktree -- add/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-353 Print the words of a fill with claims --words
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `d25b05310`, `tips-from_claims-and-replies-follow-ups-2027-01-01.md` #2 (sketch 2)
+- **Cause:** no tool printed the words that a claim's fill picks, so a phase owner greped `data/lexicon-overlays.csv` in 7 calls and the sets and word groups in others, then learned from five failing rounds what each group holds; three leaves looked up the functions of `src/grammar/claim-words.ts` or called them from a script (high confidence on the cause, medium on the amount)
+- **Change:** `scripts/claims.ts` (`--words FILL` prints the first words of each kind that a fill picks, or that it finds none, and tries no claim), `scripts/hooks/edit-advice.mjs` (the `claims-typecheck` warning names it; `claims-whole` passes it over), `docs/meta/grammar-tables.md`, `scripts/lib/claims-shard.test.ts`, `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 200k weighted tokens per run that writes claims
+- **Watch:** sessions that write claims: whether they run `claims -- --words` for what a group or a slot holds, or still search `data/lexicon-overlays.csv` and `src/grammar/claim-words.ts`, and how many rounds fail on a fill that finds no word
+- **Harm:** a fill chosen from the three words shown of a kind that holds others the claim is wrong for, or long prints of an open group
+- **Probe:** `bash /claims -- [^;&|]*--words/` or `bash /lexicon-overlays\.csv/` or `bash /claim-words/`
+- **Status:** trial
+- **Runs:**
