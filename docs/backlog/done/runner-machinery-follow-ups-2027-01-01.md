@@ -67,6 +67,17 @@ Parts, in order: Part 1, Launches, worktrees and the memory guard; Part 2, Comma
 
 **Files:** `docs/meta/optimization-ledger.md`
 
+## Dropped
+
+- 2026-12-31 (retro of `optimization-refill-2026-12-29.md`): fixes the optimization applier made never reached `main`: settled before this story started. On 2027-01-02, between 00:13 and 01:52, the optimizer applied the tips of all seven branches again, merged each and deleted it, so no `opt/*` branch is left. The 16 commits, still in the clone as unreachable objects, and where each fix is now (`RUN` in the runner's repository):
+  - `opt/agent-ideas-refill-2026-12-25`: `2e38e8c34` (OPT-218) is `bea55bc13`; `44394966e` (OPT-252) is OPT-342, `c0fc6e17b`; `54827ee14` (OPT-253) is OPT-343, `bf3eb370c`
+  - `opt/every-day-and-per-day`: `a3ce6b970` (OPT-246) is OPT-344, `d285e924f`; `32eabaf16` (OPT-247) is OPT-345, `3534dfb2d`
+  - `opt/gate-rule-rulings`: `f87a55337` (OPT-186) is OPT-339, `f2ed505be`
+  - `opt/optimization-refill-2026-12-25`: `ae3110787` (OPT-254) is RUN-307, `220377c`; `471b2842e` (OPT-255) is the last sentence of the S1 lens in `optimization.md`, which OPT-324, `b60fbe1f7`, wrote; `272c34c38` (OPT-256) is OPT-346, `7d8905f1d`; `6d6abf175` (OPT-257) is OPT-347, `a4f038969`
+  - `opt/parser-follow-ups-2026-12-28`: `f35c58158` (OPT-297) is RUN-308, `83d43ce`; `d08fa0774` (OPT-298) is OPT-340 with OPT-349, `c0224804b` and `b7d4c9845`; `9e316cbfb` (OPT-299) is OPT-301, `de282f849`
+  - `opt/row-quotes-whole`: `e97702382` (OPT-232) is OPT-340, `c0224804b`; `cbddf7574` (OPT-233) is OPT-341, `43969cc9c`
+  - `opt/runner-follow-ups-2026-12-23`: `7588f352d` (OPT-164) is RUN-306, `87acbfa`
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason
