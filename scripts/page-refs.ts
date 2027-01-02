@@ -25,6 +25,9 @@ import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { clip } from "./lib/clip.ts";
 import { pageKeyArg, pageKeyFile, rewriteTargets } from "./lib/link-rewrite.ts";
 import { codeCitesOf, type CodeCiteTargets, loadCodeCites } from "./lib/meta-docs-code-cites.ts";
+import { checkoutFiles } from "./lib/git-files.ts";
+import { gitRaw } from "./lib/git-run.ts";
+import { pageIds } from "./lint-anchors.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
 import { loadEpics } from "./lib/meta-docs-retired.ts";
 import type { MetaPage } from "./lib/meta-docs-types.ts";
@@ -34,7 +37,7 @@ import { findPageReferences } from "./lib/retarget-id.ts";
 const cli = defineCli({
   summary:
     "Lists every reference to a grammar page or a meta page, or to one id on it: `file:line`, link text (`(bare)` for a\n" +
-    "cite in text, `(code)` for one in code) and the text around it, grouped by id (the page itself first), with a total.\n" +
+    "cite in text, `(code)` for one in code, `(data)` for one in data) and the text around it, grouped by id (the page itself first), with a total.\n" +
     "A long list goes to tmp/logs/page-refs.log, with a summary.",
   flags: {
     id: { type: "string", value: "ID", help: "only the references to this id on the page (a leading # is dropped)" },
@@ -59,7 +62,7 @@ export interface PageRef {
   file: string;
   line: number;
   id: string | undefined;
-  /** `[text]` for a Markdown link, `(bare)` for a cite in text, `(code)` for one in code. */
+  /** `[text]` for a Markdown link, `(bare)` for a cite in text, `(code)` for one in code, `(data)` for one in a data file or a test's data. */
   how: string;
   context: string;
 }
@@ -72,20 +75,22 @@ function contextAt(line: string, at: number, length: number): string {
 
 /**
  * Every reference to the meta page `target` (its repo path): the links and bare cites in the Markdown `pages`, and the
- * cites in the `code` sources as `code-cites` resolves them against `targets`. A link resolves from its file's
+ * cites in the `code` sources as `code-cites` resolves them against `targets`, a page and an id handed to one call
+ * (`f("page.md", "id")`) as one cite. That rule passes over a test's data; the cites there, and those in the `data`
+ * files, are read as a page's are. A link resolves from its file's
  * folder, or from the repo root; a bare name with no folder is the meta page of that name, the one in the citing
  * page's folder when two share it.
  */
-export function metaRefs(target: string, pages: readonly MetaPage[], code: readonly MetaPage[], targets: CodeCiteTargets): PageRef[] {
+export function metaRefs(target: string, pages: readonly MetaPage[], code: readonly MetaPage[], targets: CodeCiteTargets, data: readonly MetaPage[] = []): PageRef[] {
   const name = posix.basename(target);
   // The target is a namesake of itself, also when it is not a code-cite target (an epic).
   const sameName = [...new Set([target, ...targets.pages.map((p) => p.file)])].filter((file) => posix.basename(file) === name);
   const resolves = (from: string, path: string) =>
     posix.normalize(posix.join(posix.dirname(from), path)) === target || posix.normalize(path) === target;
   const bareIs = (from: string) => sameName.length === 1 ? sameName[0] === target : posix.dirname(from) === posix.dirname(target);
-  const out: PageRef[] = [];
-  for (const page of pages) {
-    if (page.file !== target && !page.text.includes(name)) continue;
+  const scan = (page: MetaPage): PageRef[] => {
+    const out: PageRef[] = [];
+    if (page.file !== target && !page.text.includes(name)) return out;
     page.text.split("\n").forEach((lineText, i) => {
       const found: { at: number; ref: PageRef }[] = [];
       const add = (at: number, length: number, id: string | undefined, how: string) =>
@@ -106,8 +111,20 @@ export function metaRefs(target: string, pages: readonly MetaPage[], code: reado
       }
       out.push(...found.sort((x, y) => x.at - y.at).map((f) => f.ref));
     });
+    return out;
+  };
+  const out = pages.flatMap(scan);
+  const ids = pageIds([...targets.pages, ...pages].find((p) => p.file === target)?.text ?? "", true);
+  const handed = new RegExp(`/${name.replaceAll(".", "\\.")}["'\`],\\s*["']([\\w-]+)["']`);
+  const listed = new Set<string>();
+  for (const cite of codeCitesOf(code, targets, target)) {
+    const beside = cite.id === undefined ? handed.exec(code.find((c) => c.file === cite.file)!.text.split("\n")[cite.line - 1]!)?.[1] : undefined;
+    out.push({ ...cite, id: beside !== undefined && ids.has(beside) ? beside : cite.id, how: "(code)" });
+    listed.add(`${cite.file}:${cite.line}#${cite.id ?? ""}`);
   }
-  for (const cite of codeCitesOf(code, targets, target)) out.push({ ...cite, how: "(code)" });
+  for (const page of [...data, ...code.filter((c) => c.file.endsWith(".test.ts"))]) {
+    for (const ref of scan(page)) if (!listed.has(`${ref.file}:${ref.line}#${ref.id ?? ""}`)) out.push({ ...ref, how: "(data)" });
+  }
   return out.sort((a, b) => (a.file === b.file ? a.line - b.line : a.file < b.file ? -1 : 1));
 }
 
@@ -151,6 +168,13 @@ function loadStories(root: string): MetaPage[] {
     .map((f) => ({ file: `${STORIES_DIR}/${f}`, text: readFileSync(join(root, STORIES_DIR, f), "utf8") }));
 }
 
+/** The data files under src/, scripts/ and data/ whose lines may cite a page. */
+function loadData(root: string): MetaPage[] {
+  return checkoutFiles(root, gitRaw, "src", "scripts", "data")
+    .filter((file) => /\.(?:tsv|jsonl|csv)$/.test(file) && existsSync(join(root, file)))
+    .map((file) => ({ file, text: readFileSync(join(root, file), "utf8") }));
+}
+
 function main(): void {
   const { flags, args: given } = cli.parse(process.argv.slice(2));
   // The page as a path from the repo root, which the meta-page test and the page key read.
@@ -162,7 +186,7 @@ function main(): void {
     if (!existsSync(resolve(REPO_ROOT, page))) throw new Error(`missing ${page}`);
     const { sources, targets } = loadCodeCites(REPO_ROOT);
     const stories = isEpic(page) ? loadStories(REPO_ROOT) : [];
-    refs = metaRefs(page, [...loadMetaPages(REPO_ROOT), ...loadEpics(REPO_ROOT), ...stories], sources, targets);
+    refs = metaRefs(page, [...loadMetaPages(REPO_ROOT), ...loadEpics(REPO_ROOT), ...stories], sources, targets, loadData(REPO_ROOT));
   } else refs = grammarRefs(page);
   const { groups, order, summary } = refLines(refs, page, args.id);
   const lines = order.flatMap((key) => [`${key === NO_ID ? NO_ID : `#${key}`} (${groups.get(key)!.length})`, ...groups.get(key)!.map((ref) => `  ${ref}`), ""]);

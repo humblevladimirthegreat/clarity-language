@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { DONE_STORIES_DIR, EPICS_DIR, STORIES_DIR } from "../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.ts";
 import {
   anchorLinks,
   bandPathLinks,
   deadAnchors,
+  deadBacklogCites,
   deadPageLinks,
   githubSlug,
   isLinkSourceDir,
@@ -140,5 +142,24 @@ describe("bandPathLinks", () => {
   it("passes same-folder names, site paths and relative paths outside the bands", () => {
     assert.deepEqual(bandPathLinks(join(GRAMMAR_DIR, "beginner", "social-ties.md"), "[a](clause.md#role-letters) [b](/clause)"), []);
     assert.deepEqual(bandPathLinks(join(GRAMMAR_DIR, "claritish", "learn.md"), "[c](../introduction.md#how-to-learn)"), []);
+  });
+});
+
+describe("deadBacklogCites", () => {
+  const at = (dir: string, name: string) => join(REPO_ROOT, dir, name);
+  const epic = at(EPICS_DIR, "my-epic.md");
+  const story = at(STORIES_DIR, "my-story.md");
+  const done = at(DONE_STORIES_DIR, "my-old-story.md");
+  const text = new Map([
+    [epic, "# Mine\n\n## The plan\n\nSee `my-epic.md#no-plan`."],
+    [story, "Cites `my-epic.md#the-plan`.\nAnd `my-epic.md#gone`.\nQuotes `` `my-epic.md#gone` ``, and `my-page.md#x` of another page."],
+    [done, "Once `my-epic.md#gone`."],
+  ]);
+  it("names a cite in backticks of a section no backlog file of that name has, in an epic or a story not done", () => {
+    const dead = deadBacklogCites([...text.keys()], [...text.keys()], (file) => text.get(file));
+    assert.deepEqual(dead, [
+      { file: epic, line: 5, target: epic, id: "no-plan" },
+      { file: story, line: 2, target: epic, id: "gone" },
+    ]);
   });
 });

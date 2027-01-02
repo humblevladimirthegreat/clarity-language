@@ -2057,7 +2057,7 @@
     "tracked": true
   },
   "scripts/lib/meta-docs-identifiers.test.ts": {
-    "hash": "76a19819ab21",
+    "hash": "a777ba7fb6d0",
     "reads": [
       "package.json",
       "scripts/",
@@ -2264,7 +2264,7 @@
     "tracked": true
   },
   "scripts/lib/shares.test.ts": {
-    "hash": "1f54814e04b8",
+    "hash": "1a7175a60d22",
     "reads": [
       "tsconfig.json"
     ],
@@ -3003,7 +3003,7 @@
     "tracked": true
   },
   "scripts/lint-anchors.test.ts": {
-    "hash": "6e5fc51357fb",
+    "hash": "8bb74c9b08f4",
     "reads": [
       ".runner/project.json",
       "docs/grammar/",
@@ -3148,7 +3148,7 @@
     "tracked": true
   },
   "scripts/page-refs.test.ts": {
-    "hash": "3c3d595833ae",
+    "hash": "c267acfcdb52",
     "reads": [
       ".runner/project.json",
       "package.json",

@@ -8,12 +8,15 @@
  * `<a id>` tags (grammar-anchors.ts); a retired grammar id with a hash row (a `movedFrom` entry on its landing page) passes.
  * Pages outside docs/grammar render on GitHub, so their headings' GitHub slugs count too.
  *
+ * Also fails a cite in backticks of a backlog section (`` `name.md#id` ``, the form one epic or story names another by)
+ * in an epic or a story that is not done, when no backlog file of that name has the id.
+ *
  * Also fails a relative link from a grammar page into a band folder (`beginner/`, `intermediate/`,
  * `advanced/`) other than a bare same-folder name: the site publishes band pages flat, so only the
  * site path (`/social-ties#genitive`) or a same-folder name reaches them.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
@@ -23,12 +26,13 @@ import { loadHashRows } from "../src/lint/moved-from.ts";
 import { blankEditorData } from "../src/lint/page-front-matter.ts";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.ts";
 import { pageKeyFile, pageKeyOf, resolveLinkPage } from "./lib/link-rewrite.ts";
-import { DONE_STORIES_DIR, PLANS_ROOT } from "../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
+import { listMarkdown } from "../src/markdown-files.ts";
+import { BACKLOG_ROOT, DONE_STORIES_DIR, EPICS_DIR, PLANS_ROOT, STORIES_DIR } from "../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 
 const cli = defineCli({
   summary:
     "Fails on a Markdown link whose target page does not exist or publishes no such id, and on a relative link\n" +
-    "from a grammar page into a band folder; it reads docs/ (plans and done stories left out), AGENTS.md, TODO.md and README.md.",
+    "from a grammar page into a band folder, or a cite in backticks of a backlog section that is not there; it reads docs/ (plans and done stories left out), AGENTS.md, TODO.md and README.md.",
   exits: { 0: "every link resolves", 1: "a dead page link, a band-folder path or a dead anchor; each is listed on stderr" },
 });
 
@@ -208,6 +212,25 @@ export function deadPageLinks(files: readonly string[], read: (file: string) => 
   return out;
 }
 
+/**
+ * The cites `` `name.md#id` `` in the epics and stories not done among `files` whose name only backlog files of `backlog`
+ * have and whose id none of them publishes. A cite quoted inside a longer code span is an example, and a name no backlog
+ * file has is another page's, or a deleted epic's.
+ */
+export function deadBacklogCites(files: readonly string[], backlog: readonly string[], read: (file: string) => string | undefined): DeadAnchor[] {
+  const out: DeadAnchor[] = [];
+  for (const file of files) {
+    if (![EPICS_DIR, STORIES_DIR].some((dir) => dirname(file) === join(REPO_ROOT, dir))) continue;
+    const text = (read(file) ?? "").replace(/(?<!`)(`{2,})(?!`)[\s\S]*?(?<!`)\1(?!`)/g, (m) => m.replace(/[^\n]/g, " "));
+    for (const m of text.matchAll(/`([\w.-]+\.md)#([\w-]+)`/g)) {
+      const named = backlog.filter((target) => basename(target) === m[1]);
+      if (!named.length || named.some((target) => pageIds(read(target) ?? "", true).has(m[2]!))) continue;
+      out.push({ file, line: text.slice(0, m.index).split("\n").length, target: named[0]!, id: m[2]! });
+    }
+  }
+  return out;
+}
+
 /** Whether `lint:anchors` reads the folder at repo-relative `rel` as a link source: not docs/plans/ or docs/backlog/done/. */
 export function isLinkSourceDir(rel: string): boolean {
   const path = `${rel.replace(/\\/g, "/").replace(/\/$/, "")}/`;
@@ -235,7 +258,8 @@ function main(): void {
     if (!cache.has(file)) cache.set(file, existsSync(file) ? blankEditorData(readFileSync(file, "utf8")) : undefined);
     return cache.get(file);
   };
-  const dead = deadAnchors(files, read);
+  const backlog = listMarkdown(join(REPO_ROOT, BACKLOG_ROOT));
+  const dead = [...deadAnchors(files, read), ...deadBacklogCites(files, backlog, read)];
   const banded = files.flatMap((file) => bandPathLinks(file, read(file) ?? ""));
   const missing = deadPageLinks(files, read);
   if (!dead.length && !banded.length && !missing.length) {
