@@ -1021,6 +1021,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1330,6 +1331,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1622,6 +1624,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -1927,6 +1930,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2215,6 +2219,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-050 End npm test's failure footer with a count
 
@@ -2595,6 +2600,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -2935,6 +2941,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3232,6 +3239,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3506,6 +3514,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3814,6 +3823,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - rulings-hooks-and-places 2026-12-30: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -4084,6 +4094,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4352,6 +4363,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4619,6 +4631,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4887,6 +4900,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -5153,6 +5167,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-092 verify --changed fails on a clean tree
 
@@ -5444,6 +5459,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, no coverage before and after was compared; the matched call only held the words in its text
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5743,6 +5759,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -5984,6 +6001,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, trigger not met: no leaf ran; the probe matched the report's words on the owner's own fixture edit
 
 ### OPT-115 Compute a leaf fork's engine record when the leaves are forked
 
@@ -6132,6 +6150,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hook-shell-reader 2026-12-25: helped, the warning came in P2 and P3 where test files were edited; no check failed on a fixture's name, and no rename touched a JSON file
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -6419,6 +6438,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -6650,6 +6670,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -6804,6 +6825,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-interpreter-follow-ups-2026-12-24 2026-12-24: helped, P1 confirmed its 2 stale sections in one `--confirm` (call 66), and P2 pasted the `confirm (3):` line (call 54); no `--render` loop
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -7030,6 +7052,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -7255,6 +7278,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -7395,6 +7419,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - solver-interpreter-follow-ups-2026-12-24-2 2026-12-24: no effect, P3 call 59 ran `sweep -- --diff` in the foreground after `engine-diff`; in P2 the sweep ran in the background, but beside tests and 5 calls before the engine diff
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -7512,6 +7537,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-crux 2026-12-25: no effect, the `site-probe` warning came before the first probe and both servers were started through `node`, but 2 probe runs (calls 41 and 52) failed on faults of the probe that it does not name, about 95k weighted tokens and 3.5 minutes
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -7727,6 +7753,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -7876,6 +7903,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - form-guess-test 2026-12-24: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-143 Keep a false failure's logs and repeat the verify once
 
@@ -8079,6 +8107,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -8160,6 +8189,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-145 Chain the view writers after a cite-only row edit
 
@@ -8362,6 +8392,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
   - wizard-place-query 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -8664,6 +8695,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -8856,6 +8888,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, no `verify -- --changed` ran; the matches are texts written to a handoff and a test
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, the one `verify -- --changed` an owner ran (P2 call 28) was a Done item's trial of a lexicon edit, on no new file and no docs
   - runner-follow-ups-2026-12-23 2027-01-02: helped, `--changed --lints` on C4 and C5 (call 52, 184 s) failed on one `lint meta docs` hit, fixed with that lint alone (call 53); no scoped check with tests was spent on it, and the full `verify` failed on neither cluster
+  - gate-rule-rulings 2027-01-02: not exercised, the owner ran no `--lints`; its one `verify -- --changed` (call 58, 56 s) and its one scoped `--since` check (call 41, 146 s) passed first time, and no check failed on a lint job
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -9112,6 +9145,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -9317,6 +9351,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, one recording (`a0bdac1d`, call 27), no test failed while recording
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, the recordings named no failing test, and the full verify failed on a test nobody had recorded
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, trigger not met: the full `verify` failed on stale git recordings, and no recording step had named a failing test
+  - gate-rule-rulings 2027-01-02: not exercised, trigger not met: the full `verify` failed on spec tests that no recording step had run
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -9508,6 +9543,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - runner-follow-ups-2026-12-23 2027-01-02: not exercised, no drill baseline saved; the probe matched doc text the owner wrote
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -9612,6 +9648,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - page-parser-differences 2026-12-24: no effect, the one `realize -- view` call on several texts (P3 call 64) filtered its print with `grep -v` and `cut`, with no `--short`
   - one-reader-per-command 2026-12-24: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-168 outline --cluster names the open follow-ups on its files
 
@@ -9883,6 +9920,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -9922,6 +9960,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: no effect, C5 renamed row ids through a scratch script, so the grammar-row warning never fired; the owner grepped the old names by itself, and a regex in `construction-trace.ts` that built a name still failed three registry tests, found before the full `verify`
+  - gate-rule-rulings 2027-01-02: not exercised, no row id was removed or renamed and no file was added under `src/grammar/`; the matched grep was part of the mapping
 
 ### OPT-176 Name the backlog test when a story or an epic is edited
 
@@ -10088,6 +10127,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2026-12-29 2027-01-01: not exercised, the story edit was a dropped-items record at a park, with no scoped `verify` after it; the closing `verify` passed
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -10291,6 +10331,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -10448,6 +10489,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-182 Warn at a text fixture that no retie walks
 
@@ -10602,6 +10644,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -10756,6 +10799,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
+  - gate-rule-rulings 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
