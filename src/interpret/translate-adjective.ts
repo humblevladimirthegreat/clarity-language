@@ -24,6 +24,6 @@ export function readsWord(reading: Reading, t: Term, d: Detail, own: boolean): b
 /** An adjective's term `plain` under the word before it, `still("guzemel")`, with the word's grade around it, `settled(still(..))`. */
 export function wordText(word: AdjectiveWord | undefined, plain: string): string {
   if (!word || word.term === "beside") return plain;
-  const text = wrapText(word.term, plain);
+  const text = word.term.kind === "word" ? `${word.term.functor}(${plain})` : wrapText(word.term, plain);
   return (word.graded ? gradeOf(word.frame, text) : undefined) ?? text;
 }

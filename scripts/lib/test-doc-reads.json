@@ -7741,7 +7741,7 @@
     "tracked": true
   },
   "src/interpret/adjective-words.test.ts": {
-    "hash": "1c5e8a42b127",
+    "hash": "08e9b6864017",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8361,7 +8361,7 @@
     "tracked": true
   },
   "src/interpret/solver-form.test.ts": {
-    "hash": "267956eb7a47",
+    "hash": "02918462f6e5",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

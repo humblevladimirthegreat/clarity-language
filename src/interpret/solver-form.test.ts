@@ -155,8 +155,13 @@ describe("solver form: a restrictor on the one adjective a sentence says (restri
     });
   }
 
-  it("beside a verb, a word on the clause or a second adjective it limits less than the sentence, and has no row", () => {
-    for (const said of [ab("zodozel wal guzemel veruvol."), ab("zazozon wal guzemel vowurol."), ab("zazozon wal guzemel hanurul."), ab("zazozon wal guzemel gadamul.")]) assert.deepEqual(left(said), ["noRow slot:adj"], said);
+  it("beside a word on the clause it limits less than the sentence, and has no row", () => {
+    assert.deepEqual(left(ab("zazozon wal guzemel hanurul.")), ["noRow lexReading:restrictor:nextDescriber"]);
+  });
+
+  it("beside a verb or a second adjective it is no word of the sentence: a noun's adjective has it (adjective-words.ts), and a name's is reported", () => {
+    assert.deepEqual(left(ab("zodozel wal guzemel veruvol.")), []);
+    for (const said of [ab("zazozon wal guzemel vowurol."), ab("zazozon wal guzemel gadamul.")]) assert.deepEqual(left(said), ["dropped slot:adj"], said);
   });
 
   it("one under MAY claims nothing of the quality", async () => {

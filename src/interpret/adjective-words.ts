@@ -10,7 +10,7 @@
  */
 import { isMemberJob } from "../forms/set-jobs.js";
 import type { VowelJob } from "../forms/vowel-parts.js";
-import { ENDING, ROLE, VOWEL } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { PhaseName, Wrap } from "./translate-types.js";
 import type { Detail, Frame } from "./types.js";
 
@@ -29,10 +29,16 @@ export type Seat = "noun" | "said" | "listed";
  */
 type Reach = "every" | "itself" | "plain";
 
+/**
+ * A word's term: what stands around the adjective's own, `still("guzemel")`, as the same word's wrap of a claim or, where
+ * a claim has no such wrap, as a functor of its own; or `beside` for a word kept as a mark of the sentence (translate-marks.ts).
+ */
+export type WordTerm = Wrap | { kind: "word"; functor: string } | "beside";
+
 /** One kind of word. */
 type Entry = {
-  /** The word's term: what stands around the adjective's own, `still("guzemel")`, or `beside` for a word kept as a mark of the sentence (translate-marks.ts). Undefined for a word the solver does not read. */
-  term: (f: Frame) => Wrap | "beside" | undefined;
+  /** The word's term, or undefined for a word the solver does not read. */
+  term: (f: Frame) => WordTerm | undefined;
   plain: (f: Frame) => Plain;
   /** The seats it is read at, each with its {@link Reach}. */
   at: Readonly<Partial<Record<Seat, Reach>>>;
@@ -45,7 +51,7 @@ type Entry = {
 };
 
 /** A word on an adjective as the solver reads it. */
-export type AdjectiveWord = { frame: Frame; term: Wrap | "beside"; plain: Plain; at: Entry["at"]; graded: boolean };
+export type AdjectiveWord = { frame: Frame; term: WordTerm; plain: Plain; at: Entry["at"]; graded: boolean };
 
 /** The first part of a frame's gloss (`no-longer.for-now` is *no longer*). */
 const glossOf = (f: Frame): string => (f.values["gloss"] ?? "").split(".")[0]!;
@@ -81,6 +87,38 @@ export const sakeBefore = (f: Frame): boolean =>
 /** Whether a word brings nothing of its own, a landmark or a sentence. */
 const bare = (f: Frame): boolean => !f.hosted && !f.inner?.length && !f.content?.length;
 
+/** Whether a word brings nothing of its own and no word grades it. The unpicked marker (`wohevem womam`) takes back only what the ending says, as the middle ending does. */
+const alone = (f: Frame): boolean => bare(f) && !f.party && !f.details?.some((d) => !d.key.startsWith("overlay:unpicked:"));
+
+/**
+ * A mood word on `/w/`: "the same word goes on `/w/`" and covers the one adjective (mood-on-one-adjective.md#mood-on-adjective),
+ * so it does to the adjective what it does to a whole claim. `plain` is what it leaves of that.
+ */
+const mood = (plain: Plain, term: (f: Frame) => WordTerm): Entry => ({
+  term: (f) => (alone(f) ? term(f) : undefined),
+  plain: () => plain,
+  at: { noun: "every" },
+  name: (f) => glossOf(f).split("-")[0],
+  graded: true,
+});
+
+/** The occasions a `/w/` restrictor lists, each one plain word, or undefined where one is more than that. */
+function occasionsOf(f: Frame): string[] | undefined {
+  const listed = f.occasions ?? [];
+  return listed.every((d) => d.words.length === 1 && d.values["root"] && !d.hosted && !d.details?.length && !d.frames?.length) ? listed.map((d) => `${d.values["root"]}-${d.values["ending"]}`).sort() : undefined;
+}
+
+/**
+ * When a `/w/` restrictor lets its adjective hold (restrictors.md#on-the-following-adjective-w), for those whose `/h/`
+ * twin has a row: bare *never* and *always*, and *only when* over the occasions listed. Undefined for any other.
+ */
+function timesOf(f: Frame): "never" | "always" | "only" | undefined {
+  const occasions = occasionsOf(f);
+  if (!alone(f) || f.values["ask"] || !occasions || f.values["ending"] !== ENDING.concrete) return undefined;
+  if (f.values["series"] === SERIES.and) return occasions.length ? "only" : "never";
+  return f.values["series"] === SERIES.everythingBut && !occasions.length ? "always" : undefined;
+}
+
 /** Each kind of word, by the key of its frame. */
 const WORDS: Readonly<Record<string, Entry>> = {
   // Row 61: what can or can't be so does not say the adjective. The vowel is built into the word (`guzemexam`), or on
@@ -109,6 +147,25 @@ const WORDS: Readonly<Record<string, Entry>> = {
   },
   // Row 100: a sake word says how the property stands toward the sake (for-a-sake.md#attachment-sites), as a mark.
   "lexReading:sake": { term: (f) => (sakeBefore(f) ? "beside" : undefined), plain: () => "holds", at: { noun: "plain", said: "plain" }, name: () => undefined },
+  // Row 30: a channel says how you know it, and you claim it. MAY and NOTIONAL claim nothing.
+  "overlay:evidential:nextDescriber": mood("holds", (f) => ({ kind: "word", functor: glossOf(f).toLowerCase() })),
+  "overlay:may:nextDescriber": mood("open", () => ({ kind: "word", functor: "may" })),
+  "overlay:notional:nextDescriber": mood("open", () => ({ kind: "word", functor: "imagined" })),
+  // Rows 67 and 68: RESIDUE is still in effect, and FORMER makes no claim about now.
+  "overlay:residue:nextDescriber": mood("holds", () => ({ kind: "climate", name: "residue" })),
+  "overlay:former_climate:nextDescriber": mood("open", () => ({ kind: "climate", name: "former" })),
+  // "The mechanism produces that one property" (cause.md#mechanism), so the property is there.
+  "overlay:cause:nextDescriber": mood("holds", () => ({ kind: "word", functor: "caused" })),
+  // A restrictor on the one adjective a sentence says is read as the sentence's own (solver-form.ts).
+  "lexReading:restrictor:nextDescriber": {
+    term: (f) => {
+      const functor = timesOf(f);
+      return functor && { kind: "word", functor };
+    },
+    plain: (f) => ({ never: "denied", always: "holds", only: "open" } as const)[timesOf(f) ?? "only"],
+    at: { noun: "every" },
+    name: (f) => `${timesOf(f)} ${occasionsOf(f)?.join(" ")}`,
+  },
 };
 
 /** The word before an adjective, when it is the adjective's one frame and the solver reads it; undefined for any other detail. */
