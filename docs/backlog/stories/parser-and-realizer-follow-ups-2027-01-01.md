@@ -21,7 +21,7 @@ Fixes 8 follow-ups in what the parser takes, refuses and glosses, and in what th
 
 It runs at `xhigh` for Part 1: each parser item there changes a grammar row with its parser, or leaves one as it is with a reason.
 
-The first two items of Part 1 are one fault, told twice; the first tells more of it.
+The first two items of Part 1 are one fault, told twice. Only the second still holds: a side word refuses `blarl` on both letters today. The user has settled which side changes (**Open decisions**, 1).
 
 Parts, in order: Part 1, The parser and the gloss; Part 2, The realizer.
 
@@ -51,6 +51,7 @@ Parts, in order: Part 1, The parser and the gloss; Part 2, The realizer.
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason
 - Part 1: each fixed item's sentences are tests or claims, a newly refused spelling is in `docs/meta/unassigned-reserved.md`, and each refusal of a fixed item has a rejection id whose message names its cause
+- Part 1: a side word refuses an offset from now and a date on `/ɡ/` as on `/h/`, a claim tries each on both letters, and D-103 in `docs/meta/design-decisions.md` names the `/ɡ/` side words
 - Part 1: `npm run claims` passes
 - Part 2: every item is fixed, or listed under `## Dropped` with its reason
 - Part 2: each fixed item's sentences are tests that the realizer writes back
@@ -58,3 +59,12 @@ Parts, in order: Part 1, The parser and the gloss; Part 2, The realizer.
 - `npm run engine-diff -- --diff` changes only what a fixed item names
 - `npm run build` and `npm test` pass
 - `npm run verify -- --changed`
+
+## Open decisions
+
+1. **What a side word takes as its landmark.** A side word (an arrow root, `th`, then `e`) takes an offset from now or a date on `/ɡ/` and refuses both on `/h/` (`hostedJob`): `zodozel gewuhothel blral.` parses and `zodozel vehohel hewuhothel blral.` does not, and the same holds for `blrul`, `blugorum grugel` and `bl_#22,7`. `viewpoint.md#landmark-facing` says that the word always takes a landmark, "because the landmark is where the facing comes from", and a time has no front.
+   - (a) Refuse an offset and a date after a side word on `/ɡ/` too, so that both letters take the same real landmarks, as D-103 has it for `/h/`.
+   - (b) Take them on `/h/` too. This goes against D-103, and no page gives *on later's left* a meaning.
+
+   **Class:** blocking, Language goals.
+   **Recommendation (high):** (a). The learner has one rule for both letters, and a sentence that means nothing is refused with a message that says what the word takes. It settles side words alone: what other relation words take is asked in `offset-after-a-relation-word.md`.
