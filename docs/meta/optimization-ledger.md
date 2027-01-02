@@ -15619,7 +15619,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** leaves that write claims: whether they still run `verify -- --last` or search the log with a `grep -v` for uncompared claims after a scoped check
 - **Harm:** a leaf that reads the one line as a failure of its own and tries to stamp its claims, or a real finding hidden by the fold
 - **Probe:** `worker: bash /verify -- --last[^\n]*grep -v/`
-- **Status:** regressed
+- **Status:** superseded by OPT-351
 - **Runs:**
   - runner-state-table 2026-12-27: not exercised, probe matched nothing
   - claims-advanced 2026-12-27: no effect, six leaves still ran `verify -- --last` or searched the log, C6 with a `grep -v` (call 49), now mostly for stale blocks and stamps (finding 2)
@@ -17248,5 +17248,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** leaves that change the solver or a row's `truth`: whether they run `truth-check -- --pairs-of` beside `--rows`, and how many differences the whole truth check still finds after the merge
 - **Harm:** a leaf that takes a clean sample for the whole check, several leaves' runs of 4 GB at once at the memory floor, or a leaf that chases differences other rules made
 - **Probe:** `worker: bash /truth-check -- [^;&|]*--(?:rows|pairs-of)/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-351 Count the stale stamps of a check on one line
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `24d63aed5`, `tips-from_solver-follow-ups-2027-01-01.md` #5 (sketch 5)
+- **Cause:** OPT-281 counts the claims not compared yet on one line, but stale stamps still fill the capped list of new keys, each section with its whole comparison, so a leaf cannot see that nothing else is there; in `solver-follow-ups-2027-01-01` 13 leaves searched the log of a scoped check that failed as expected (17 calls, about 400k weighted tokens where about 60k would do; high confidence on the cause, medium on the amount). It replaces OPT-281 and keeps its line
+- **Change:** `scripts/verify.ts` (`cappedKeyLines` counts and names the sections and groups with a stale stamp on one line, and says when nothing else is new; the count of new keys, the exit code and the closing list of the log are unchanged), `scripts/verify.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 340k weighted tokens per run whose leaves change grammar rows
+- **Watch:** leaves whose scoped check fails on stale stamps or claims not compared: whether they still run `verify -- --last` or search the log after the check says that nothing else is new
+- **Harm:** an owner that passes over a stale stamp of its own, or a real finding hidden by the fold
+- **Probe:** `worker: bash /verify -- --last|verify-last\.log/`
 - **Status:** trial
 - **Runs:**
