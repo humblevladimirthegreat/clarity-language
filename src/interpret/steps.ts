@@ -16,7 +16,7 @@ import type { VowelJob } from "../forms/vowel-parts.js";
 import type { LexWord, Series } from "../parse/types.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
 import { type ClaimRole, isClaimRole } from "./claim-roles.js";
-import { phraseHookOf } from "./value.js";
+import { isPlural, phraseHookOf } from "./value.js";
 import { columnHookText, HOOK_MEMBER_SETS, hookParts } from "../forms/hook-members.js";
 
 /** The lexicon tables the step conditions read: dictionary compound rows and published roots, and the spelling of a word a step writes. */
@@ -76,8 +76,8 @@ function participant(term: Term): { event: Reading; filler: Term | undefined } |
   return filler === term ? undefined : { event: term.event, filler };
 }
 
-/** A part of an event as a term of its own: a share (`dwuzem`), or what fills the part, unnamed (`zwuzur`, `dwuher`). `tag`: whose share it is, where others filled the part too. */
-export type EventPart = { share: boolean; event: Reading; part: string; reach?: VowelJob; tag?: VowelJob };
+/** A part of an event as a term of its own: a share (`dwuzem`), or what fills the part, unnamed (`zwuzur`, `dwuher`). `other`: the second part of a tag pair's share. `who`: whose share it is, where others filled the part too. */
+export type EventPart = { share: boolean; event: Reading; part: string; other?: string; reach?: VowelJob; who?: string };
 
 /**
  * The part of its event a pointer names (pronouns.md#share, #whoever-it-was, role-parts.md#content-of-the-event):
@@ -88,12 +88,14 @@ export type EventPart = { share: boolean; event: Reading; part: string; reach?: 
  */
 export function eventPart(term: Term): EventPart | undefined {
   if (term.kind !== "pronoun") return undefined;
-  const { part, reach, ending, tag } = term.values ?? {};
+  const { part = term.share?.parts?.[0], reach, ending } = term.values ?? {};
+  const [, other] = term.share?.parts ?? [];
+  const who = term.share?.who;
   const unsaid = participant(term);
   const event = term.share ? term.share.event : (namesPart(term) || (unsaid && !unsaid.filler)) && ending === ENDING.resume ? term.event : undefined;
   if (!event || !part) return undefined;
   const person = part === ROLE.subject || part === ROLE.object || part === ROLE.extraNoun;
-  return { share: !!term.share, event, part, ...(isMemberJob("form.vowelSeries", reach) && reach !== VOWEL.close && (term.share || !person) ? { reach } : {}), ...(term.share?.alone && isMemberJob("form.vowelSeries", tag) ? { tag } : {}) };
+  return { share: !!term.share, event, part, ...(other ? { other } : {}), ...(isMemberJob("form.vowelSeries", reach) && reach !== VOWEL.close && (term.share || !person) ? { reach } : {}), ...(who ? { who } : {}) };
 }
 
 /**
@@ -214,7 +216,7 @@ function unnamed(term: Term): term is ListTerm {
 export function collective(claim: Claim): boolean {
   const verb = claim.verb;
   if (verb?.kind === "list") return verb.values["plural"] === "x";
-  return verb?.kind === "thing" && verb.head.plural === true;
+  return verb?.kind === "thing" && isPlural(verb);
 }
 
 /**

@@ -9,7 +9,8 @@
  *   stays the event root on `/ɡ/` (`isa(azozo, owuro)`, predication.md#in-progress), and `sameevent(T, E)` holds
  *   wherever T does, E the resumed verb's own claim term (`owuro(z(alazu))`). So does M, the act with its own doer
  *   (`owuro(z(azozo))`), since *is walking* "tells you that Azozon walks" (predication.md#in-progress), and M is pooled.
- *   A list of people at once is so of each, and a closed one of nobody else.
+ *   A list of people at once is so of each, and a closed one of nobody else. Of an *or* list each item's act follows from
+ *   that item ({@link orList}).
  *   A word that grades the `/ɡ/` word (`walem`, *almost*) grades the being under way, so then M is not written.
  * As rows 76 and 78 write theirs, each holds only where the claim's own term is the reading's: under a denial, a
  * universal, a holder's view or a say word, a rank list or a verb join the reading is left out, as it is when the event
@@ -17,10 +18,10 @@
  */
 import { pool as poolClaim } from "./translate-conditions.js";
 import { bareClaims } from "./translate-margin.js";
-import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { claimMemberLists, memberList, saidIn, type ListTerm } from "./steps.js";
 import { closedLists } from "./translate-closed.js";
-import { replaceTerm } from "./translate-helpers.js";
+import { isOrList, replaceTerm } from "./translate-helpers.js";
 import type { Ctx, Why } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Reading, Recast, Term } from "./types.js";
@@ -113,8 +114,11 @@ export function recastRows(tr: Translator, reading: Reading, claim: Claim, sourc
     if (!event) return noRow("resolve.content.bound");
     const act = underwayAct(claim, underway);
     // Each member of a list is in the event by itself, and a list closed on `-l` (*and that is all*) says nobody else is.
-    const list = [...claimMemberLists(claim, reading).keys()].find((t): t is ListTerm => t.kind === "list" && t === claim.roles.subject);
+    const { subject } = claim.roles;
+    const pick = subject && isOrList(subject) ? subject : undefined;
+    const list = pick ?? [...claimMemberLists(claim, reading).keys()].find((t): t is ListTerm => t.kind === "list" && t === claim.roles.subject);
     const members = list ? list.members.map((m, i) => ({ at: { ...ctx, subst: new Map(ctx.subst).set(list, { text: tr.member(claim, list, i, ctx) }) }, said: (c: Claim) => replaceTerm(c, list, m) })) : [{ at: ctx, said: (c: Claim) => c }];
+    const acts: string[] = [];
     for (const { at, said } of members) {
       const own = list ? tr.claim(claim, at) : source;
       tr.fromRow(bare, 83, { when: "event", values: { T: own, E: event } });
@@ -122,7 +126,10 @@ export function recastRows(tr: Translator, reading: Reading, claim: Claim, sourc
       const text = tr.claim(act, at);
       tr.fromRow(bare, 83, { when: "act", values: { T: own, M: text } });
       poolClaim(tr, reading, text, said(act), 1);
+      acts.push(text);
     }
+    // Exactly one of them is the one who does it, so where one does, each other one does not.
+    if (pick?.values["series"] === SERIES.orExactlyOne) for (const one of acts) for (const other of acts) if (other !== one) tr.rule(bare, `neg(${other})`, [{ atom: `holds(${one})`, premise: one }]);
     if (act && list) closedLists(tr, reading, act, ctx);
   }
   return true;

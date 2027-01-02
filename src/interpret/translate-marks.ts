@@ -35,6 +35,8 @@
  * - **A feeling word's tail** (`thudathumum.`, how-you-feel.md#feeling-word, row 106): `urge(Who, V)`, `landmark(L)`,
  *   `strength(D)` ({@link feelingMarks}), and how long the feeling lasts (feelings.md#feeling-duration) as `settled(feeling)`
  *   or `passing(feeling)`, none for the middle `-m`.
+ * - **What a sentence inside another says so** (`darl`, stand-in-vowels.md#stand-in): `inside(P, M)`, each mark M of its own
+ *   words that no term holds (a sake word's property, what an action taken again involves), P the place of its stand-in.
  * - **Whose now** (as-of.md#as-of): `asof(H)` for the snapshot a clause or its stances are measured from, and `would(H)`
  *   for one on `/h/` that nobody claims. These two ask the other way round ({@link shifts}): a reading that carries one
  *   answers only a question that does. A plain claim under `would(H)` is in that snapshot's view too ({@link unclaimedNow}).
@@ -42,24 +44,24 @@
 import { frontText, HOSTED } from "../forms/leaf-front.js";
 import { hookVowelsText } from "../forms/hook-members.js";
 import { memberText } from "../forms/set-jobs.js";
-import { CLOSED } from "../closed-roots.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
+import { splitAtom } from "./atom-text.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { rowOf } from "./classes.js";
 import { throughAntecedent } from "./steps.js";
 import { plainWords } from "./match.js";
-import { ZONE_INTENTIONS, claimTerms, deniedClaim, elsewhere, name, over, seamVowelOf, str, termDetails } from "./translate-helpers.js";
+import { ZONE_INTENTIONS, claimTerms, deniedClaim, elsewhere, name, over, plainView, seamVowelOf, str, termDetails } from "./translate-helpers.js";
 import { leftOpen } from "./translate-closed.js";
 import { exceptionsTo, resumedDetails } from "./translate-links.js";
 import { lapsed, stageOf } from "./translate-phase.js";
 import { recastActionsOf } from "./translate-recast.js";
-import { feelingMarks, isFeeling } from "./translate-feeling.js";
-import { detailSake, stimulusSake } from "./translate-sake.js";
+import { feelingMarks, isFeeling, sakeWords } from "./translate-feeling.js";
+import { detailSake } from "./translate-sake.js";
 import { thingKind } from "./translate-numeric.js";
-import type { Ctx, Frames } from "./translate-types.js";
+import { wrapText, type Ctx, type Frames } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail, Frame, Link, Reading, Term } from "./types.js";
-import { detailNumber, isNameInstance } from "./value.js";
+import { BOOKMARK, detailNumber, isNameInstance, possibly, unclaimed, wholeDetails } from "./value.js";
 
 /** When a channel places what it claims (dated-channel.md#counting-from-now: "MEMORY is the past, LIVE is now"), by the first part of its gloss (`MEMORY.strong`); the other channels leave the time free. */
 const TIMES: Readonly<Partial<Record<string, "present" | "past">>> = { LIVE: "present", MEMORY: "past" };
@@ -162,23 +164,32 @@ function resumedStandIns(tr: Translator, reading: Reading): Link[] {
   return said.length ? [...tr.byId.values()].flatMap((r) => (r === reading ? [] : r.links.filter((l) => l.kind === "standIn" && l.to !== undefined && said.includes(l.to)))) : [];
 }
 
+/** A sentence that a stand-in's place holds (`darl`), and whether the stand-in says that it is the whole content. */
+type Content = { place: string; content: Reading; whole: boolean };
+
 /**
- * The places of the stand-ins that say their sentence is the whole content (`darl`, and `darth`, which stands for all of
- * what was said), as one on `-rm` does not (stand-in-vowels.md#stand-in): each closes its content. A stand-in inside
- * another's content has both their letters (`dd`). A hinge's own stand-in has no place here: its sentence is claimed, or
+ * The sentences a reading's stand-ins hold, and those inside them. A stand-in inside another's content has both their
+ * letters (`dd`). One on `-rl`, and `darth`, which stands for all of what was said, closes its content at its place, as
+ * one on `-rm` does not (stand-in-vowels.md#stand-in). A hinge's own stand-in has no place here: its sentence is claimed, or
  * linked by a term, as one said by itself is, which is whole too, so the one on `-rm` has the mark ({@link hingeGist}).
  */
-function wholeContents(tr: Translator, reading: Reading, outer = "", seen: readonly Reading[] = []): string[] {
+function contentsOf(tr: Translator, reading: Reading, outer = "", seen: readonly Reading[] = []): Content[] {
   if (seen.includes(reading)) return [];
   return [...reading.links, ...resumedStandIns(tr, reading)].flatMap((l) => {
     const content = l.to && (l.kind === "standIn" || l.kind === "standInBack") ? (tr.visited.find((v) => v.id === l.to) ?? tr.byId.get(l.to)) : undefined;
     if (!content) return [];
     const word = l.words[0]!;
-    if (!outer && hingeLink(reading, l)) return wholeContents(tr, content, frontText(HOSTED), [...seen, reading]);
+    if (!outer && hingeLink(reading, l)) return contentsOf(tr, content, frontText(HOSTED), [...seen, reading]);
     const place = outer + (word.bl ? frontText(HOSTED) : memberText("form.roleLetter", word.pos!));
-    return [...(saysWhole(l) ? [place] : []), ...wholeContents(tr, content, place, [...seen, reading])];
+    return [{ place, content, whole: saysWhole(l) }, ...contentsOf(tr, content, place, [...seen, reading])];
   });
 }
+
+/** The sentences that `reading` claims as one: each clause of its join, or itself. */
+const clausesIn = (reading: Reading): Reading[] => {
+  const inTerm = (t: Term): Reading[] => (t.kind === "list" ? t.members.flatMap(inTerm) : t.kind === "clause" ? clausesIn(t.reading) : []);
+  return reading.claim.clauses ? inTerm(reading.claim.clauses) : [reading];
+};
 
 /**
  * What a list's join says beside the claims of its items: `phrase` for a set phrase said as one (`-n`,
@@ -190,21 +201,11 @@ function joinMark(t: Term): string[] {
   return [...(t.values["ending"] === ENDING.named ? ["phrase"] : []), ...(t.values["series"] === SERIES.anythingBut ? ["rest"] : [])];
 }
 
-/** The as-of pair's two words by the end of their keys (as-of.md#as-of): a real snapshot, and one you don't claim. */
+/** The end of the key of an as-of pair whose snapshot is real (as-of.md#as-of); {@link BOOKMARK} is the one you don't claim. */
 const LEDGER = ":as-of.ledger";
-const BOOKMARK = ":as-of.bookmark";
-
-/** Whether a detail is an as-of pair whose snapshot, over the whole clause, nobody claims (`hunom`). */
-const unclaimed = (d: Detail): boolean => d.key.endsWith(BOOKMARK) && d.words[0]!.pos === ROLE.adverb;
 
 /** The view and the mark of a claim that *possibly* covers. */
 export const POSSIBLE = "possible";
-
-/** Whether an adverb is *possibly* (`hogugem`, scope-islands.md#scope-islands), which says that the claim may be so and not that it is. */
-export const possibly = (d: Detail): boolean => d.key === "unit:adverb" && d.values["root"] === CLOSED.questionMark && d.values["ending"] === ENDING.abstract;
-
-/** A claim's details, and those that each verb of its list takes (`vowurol veruvol val hogugem`, list-structure.md#a-word-for-the-whole-list). */
-const wholeDetails = (claim: Claim): Detail[] => [...claim.details, ...(claim.verb?.kind === "list" ? (claim.verb.sharedDetails ?? []) : [])];
 
 /** The marks of a claim's as-of pairs, resumed ones through the snapshot they take. */
 function asOfMarks(claim: Claim, text: (t: Term) => string): string[] {
@@ -226,6 +227,44 @@ export function unclaimedNow(tr: Translator, claim: Claim, ctx: Ctx): { holder: 
   const hosted = wholeDetails(claim).find(unclaimed)?.hosted;
   return hosted && { holder: `would(${tr.term(throughAntecedent(hosted), frontText(HOSTED), { ...ctx, asserted: false })})`, says: "a snapshot nobody claims" };
 }
+
+/** Whether a word on a claim says that it may be so, or that it would be, and not that it is (`hogugem`, `hunom`). */
+export const unsure = (claim: Claim): boolean => wholeDetails(claim).some((d) => possibly(d) || unclaimed(d));
+
+/**
+ * {@link unclaimedNow} as the wrap of a clause that is no reading of its own: a clause of a join, or the clause of a
+ * hinge. Its words write no mark, since the reading's other clauses are claimed without them, so the view alone says
+ * that nobody claims it ({@link inView}).
+ */
+export function unclaimedView(tr: Translator, claim: Claim, ctx: Ctx): { kind: "view"; holder: string } | undefined {
+  const now = unclaimedNow(tr, claim, ctx);
+  if (now) tr.holders.set(now.holder, now.says);
+  return now && { kind: "view", holder: now.holder };
+}
+
+/** What a term says in the view of its own word (`view(possible, T)`, `view(would(H), T)`), with that view; undefined for any other term. */
+export function viewed(term: string): { wrap: { kind: "view"; holder: string }; inner: string } | undefined {
+  const { name, args } = splitAtom(term);
+  const [holder, inner] = args;
+  return name === "view" && args.length === 2 && (holder === POSSIBLE || holder!.startsWith("would(")) ? { wrap: { kind: "view", holder: holder! }, inner: inner! } : undefined;
+}
+
+/** A clause's own term in the view its own word holds it in ({@link unclaimedView}), or the term itself. */
+export const inOwnView = (tr: Translator, claim: Claim, text: string, ctx: Ctx): string => (viewed(text) ? text : wrapText(unclaimedView(tr, claim, ctx), text));
+
+/**
+ * The context of what follows from a clause that its own word holds in a view: that view, inside the holder's where
+ * there is one. Undefined under any other wrap, where no row holds one in the other.
+ */
+export function ownViewCtx(tr: Translator, claim: Claim, ctx: Ctx): Ctx | undefined {
+  const view = unclaimedView(tr, claim, ctx);
+  const outer = ctx.wrap;
+  if (!view || !outer) return view ? { ...ctx, wrap: view } : ctx;
+  return outer.kind === "view" && plainView(outer) && !outer.scene ? { ...ctx, wrap: { ...outer, scene: view.holder } } : undefined;
+}
+
+/** Whether an atom is held in the view of a mark's word, and so carries the mark by itself: `possible`, or `would(H)` with the `asof(H)` beside it. */
+export const inView = (mark: string, atom: string): boolean => atom.startsWith(`view(${mark},`) || (mark.startsWith("asof(") && atom.startsWith(`view(${mark.replace("asof", "would")},`));
 
 /**
  * Whether a statement's mark keeps an atom of it from a question that lacks the mark: `would(H)` and `possible` any atom,
@@ -305,7 +344,6 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     const of = throughAntecedent(t);
     return of.kind === "thing" && (!of.named || isNameInstance(of)) ? thingKind(tr, of) : text(of);
   };
-  const again = recastActionsOf(reading.claim);
   const degrees = (frames.restrictor?.details ?? []).filter((d) => d.values["degree"] !== undefined);
   tr.write(...degrees);
   const people = tr.visited.flatMap((v) => termsOf(tr, v).flatMap((t) => {
@@ -328,7 +366,7 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     if (!said || said === "noRow" || (said.offset && timeOf(f) === "present")) return [];
     return [said.fact.when === "source" ? `source(${said.fact.S})` : `at(${said.fact.When})`];
   });
-  const properties = claimTerms(reading.claim).flatMap((t) => termDetails(t).flatMap((d) => {
+  const properties = (reading: Reading): string[] => claimTerms(reading.claim).flatMap((t) => termDetails(t).flatMap((d) => {
     const f = detailSake(d);
     const noun = reading.claim.predicate.includes(t) ? reading.claim.roles.subject : t;
     if (!f || !noun) return [];
@@ -336,21 +374,19 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     const { root, ending } = f.values;
     return [`property(${byKind(noun)},${str(plainWords(d))},${name(root!)},${seamVowelOf(f, "stanceVowel")!},${name(ending!)})`];
   }));
-  // On a noun that is not yours, whose sake it serves and how (row 105): the match reads `goyom` and no word before it.
-  const stimuli = reading.claim.predicate.flatMap((t) => termDetails(t).flatMap((d) => {
-    const s = stimulusSake(d);
-    if (!s) return [];
-    const { root, ending } = s.frame.values;
-    return [`stimulus(${s.party ? byKind(s.party) : tr.speaker(reading)},${name(root!)},${seamVowelOf(s.frame, "stanceVowel")!},${name(ending!)})`];
-  }));
+  // *Not at X* leaves open where they are, and *somewhere else* does not.
+  const ofClaim = (r: Reading): string[] => [...(elsewhere(r.claim) ? ["elsewhere"] : []), ...recastActionsOf(r.claim).map((a) => `involving(${byKind(a.of)})`), ...properties(r)];
+  const contents = contentsOf(tr, reading);
+  // The outcome of *because*, *although* or *so* is in the view of its own word, and the condition is claimed beside it.
+  const ownView = !!(frames.because ?? frames.although ?? frames.result) && !ctx.wrap && unsure(reading.claim);
   return [
-    ...(ctx.deny ? [] : [...leftOpen(tr, reading), ...wholeContents(tr, reading)]).map(closedMark),
+    ...(ctx.deny ? [] : [...leftOpen(tr, reading), ...contents.flatMap((c) => (c.whole ? [c.place] : []))]).map(closedMark),
+    ...contents.flatMap(({ place, content }) => clausesIn(content).flatMap(ofClaim).map((m) => `inside(${place},${m})`)),
     ctx.deny || !hingeGist(reading) ? undefined : GIST,
     (hinged || frames.although) && tr.visited.some((v) => v !== reading && closedClauses(v.claim)) ? closedMark(memberText("form.roleLetter", ROLE.joiner)) : undefined,
     ...orders(reading),
     ...tr.visited.flatMap((v) => termsOf(tr, v).flatMap(joinMark)),
-    // *Not at X* leaves open where they are, and *somewhere else* does not.
-    elsewhere(reading.claim) && "elsewhere",
+    ...ofClaim(reading),
     time,
     ...mine.flatMap(channelMarks),
     ...hosts,
@@ -362,13 +398,9 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     cause && (hinged ? "mechanism" : cause.hosted && `make(${text(cause.hosted)})`),
     ...degrees.map((d) => `degree(${d.values["degree"]!.toLowerCase()})`),
     mention?.ending && `mention(${mention.ending.toLowerCase()})`,
-    wholeDetails(reading.claim).some(possibly) ? POSSIBLE : undefined,
-    ...asOfMarks(reading.claim, text),
-    ...again.map((r) => `involving(${byKind(r.of)})`),
-    ...properties,
-    ...stimuli,
+    ...(ownView ? [] : [wholeDetails(reading.claim).some(possibly) ? POSSIBLE : undefined, ...asOfMarks(reading.claim, text)]),
     ...feelingMarks(tr, reading, frames, ctx, source),
-    frames.motive && isFeeling(frames.motive) ? gradeOf(frames.motive, "feeling") : undefined,
+    ...sakeWords(frames).filter(isFeeling).map((f) => gradeOf(f, "feeling")),
     ...people,
   ].filter((m) => m !== undefined);
 }

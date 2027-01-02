@@ -8,6 +8,7 @@ import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
 import { warmSolver } from "./solve-warm.js";
 import { fill } from "./solve.js";
+import { translate } from "./translate.js";
 import { ab } from "../ageben-marks.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
@@ -36,6 +37,34 @@ describe("a closed list shuts out everyone it does not name", () => {
     await check([ab("zazozon vowurol.")], { [ab("zazozon zal vowurol.")]: "unknown", [ab("zalazun zahelan zal vowurol.")]: "no" });
   });
 
+  it("of a denial, the ones it is denied of: everyone else has the claim (joins.md#join-endings)", async () => {
+    const [A, B, C] = [ab("zazozon vowurol."), ab("zalazun vowurol."), ab("zahelan vowurol.")];
+    const neither = { [ab("zazozon zalazun zam vowurol vul.")]: "yes", [ab("zalazun zazozon zul vowurol.")]: "yes", [ab("zazozon zalazun zam vowurol.")]: "no", [ab("zazozon vozuyel.")]: "unknown" };
+    await check([ab("zazozon zalazun zal vowurol vul.")], { [A]: "no", [B]: "no", [C]: "yes", [ab("zazozon zalazun zal vowurol vul.")]: "yes", ...neither, [ab("zazozon zahelan zam vowurol vul.")]: "no" });
+    await check([ab("zazozon zalazun zam vowurol vul.")], { [A]: "no", [B]: "no", [C]: "unknown", [ab("zazozon zalazun zal vowurol vul.")]: "unknown", ...neither });
+    await check([ab("zazozon zal vowurol vul.")], { [A]: "no", [B]: "yes" });
+    await check([ab("zahelan dazozon dalazun dal vayebel vul.")], { [ab("zahelan dazozon vayebel.")]: "no", [ab("zahelan dalon vayebel.")]: "yes", [ab("zalon dazozon vayebel.")]: "unknown" });
+    await check([ab("zazozon vowurol vul. zalazun vowurol vul.")], { [ab("zazozon zalazun zam vowurol vul.")]: "yes", [ab("zazozon zalazun zal vowurol vul.")]: "unknown" });
+    // *And not* before the clause denies as a denial after its verb does (clause-sequence.md#clause-sequence).
+    const sings = (end: string): Record<string, string> => ({ [ab("zazozon vozuyel.")]: end, [ab("zalazun vozuyel.")]: "no", [ab("zahelan vozuyel.")]: "no", [A]: "yes" });
+    for (const said of [ab("zazozon vowurol xun zalazun zahelan zal vozuyel."), ab("zazozon vowurol xan zalazun zahelan zal vozuyel vul.")]) await check([said], sings("yes"));
+    await check([ab("zazozon vowurol xun zalazun zahelan zam vozuyel.")], sings("unknown"));
+    await check([ab("zazozon vowurol xun zalazun zal vozuyel.")], { [ab("zalazun vozuyel.")]: "no", [ab("zahelan vozuyel.")]: "yes" });
+    // Of two denied acts, someone else does one at least, and the sentence doesn't say which.
+    await check([ab("zazozon zalazun zal vowurol vozuyel vul.")], { [A]: "no", [ab("zalazun vozuyel.")]: "no", [C]: "unknown", [ab("zazozon zalazun zal vowurol vozuyel vul.")]: "yes" });
+    // *Respectively* denies each pair, and *not both* has a form of its own (set-joins.md#and-or-and-denying-a-whole-list).
+    await check([ab("zazozon zalazun zam dahelan dalon wubam dam vayebel vul.")], { [ab("zazozon dahelan vayebel.")]: "no", [ab("zalazun dalon vayebel.")]: "no", [ab("zazozon dalon vayebel.")]: "unknown" });
+    await check([ab("zazozon zalazun zal zul vowurol.")], { [A]: "unknown", [ab("zazozon zalazun zam vowurol vul.")]: "unknown" });
+  });
+
+  it("a denied list with a new noun, or a closed one with a member no name tells apart, is left out", async () => {
+    for (const said of [[ab("zodozel zogozel zam vowurol vul.")], [ab("zodozel vehohel."), ab("zodozer zazozon zal vowurol vul.")]]) {
+      assert.deepEqual(translate(read(...said), { lexicon: tables }).left.map((l) => `${l.reason} ${l.key}`), ["unused joinSeries:and"]);
+      assert.equal(await ask(said, ab("zazozon vowurol.")), "unknown");
+    }
+    await check([ab("zodozel vehohel."), ab("zodozer zazozon zam vowurol vul.")], { [ab("zazozon vowurol.")]: "no" });
+  });
+
   it("what is chosen as the one choice is chosen together (list-verbs.md#list-verbs)", async () => {
     await check([ab("zazozon duwedal dogudal dal ven.")], { [ab("zazozon duwedal ven.")]: "unknown", [ab("zazozon dogudal ven.")]: "unknown", [ab("zazozon duwedal dogudal dal ven.")]: "yes" });
     await check([ab("zazozon zalazun zal duwedal ven.")], { [ab("zazozon duwedal ven.")]: "yes" });
@@ -45,6 +74,20 @@ describe("a closed list shuts out everyone it does not name", () => {
   it("on verbs, every other act of the log (joins.md#and-lists-a)", async () => {
     await check([ab("zazozon vowurol val.")], { [ab("zazozon vozuyel.")]: "no", [ab("zalazun vozuyel.")]: "unknown", [ab("zazozon vowurol vozuyel vel.")]: "yes" });
     await check([ab("zazozon vowurol vozuyel vam.")], { [ab("zazozon vezuvel.")]: "unknown", [ab("zazozon vowurol vozuyel vel vul.")]: "yes" });
+  });
+
+  it("on verbs with a word they share, every other act with that word, and of the plain act nothing (list-structure.md#a-word-for-the-whole-list)", async () => {
+    const [plain, almost] = [ab("zazozon vezuvel."), ab("zazozon vezuvel hruwul.")];
+    for (const list of [ab("vowurol vozuyel val"), ab("vowurol vozuyel vel"), ab("vowurol vozuyel vael")]) {
+      await check([ab(`zazozon ${list}.`)], { [plain]: "no" });
+      await check([ab(`zazozon ${list} hruwul.`)], { [plain]: "unknown", [almost]: "no", [ab("zalazun vezuvel hruwul.")]: "unknown" });
+      await check([ab(`zazozon ${list} hrawul.`)], { [plain]: "unknown" });
+      await check([ab(`zazozon ${list} han.`)], { [plain]: "unknown", [ab("zazozon vezuvel han.")]: "no" });
+    }
+    await check([ab("zazozon vowurol vozuyel vel hruwul.")], { [ab("zazozon vowurol hruwul.")]: "unknown" });
+    await check([ab("zazozon vowurol vozuyel vem hruwul.")], { [plain]: "unknown", [almost]: "unknown" });
+    await check([ab("zazozon vowurol vozuyel vel hruwul."), plain], { [plain]: "yes" });
+    await check([ab("zazozon vowurol vozuyel vel hruwul thahum blarl zahelan vehohel.")], { [plain]: "unknown", [almost]: "no" });
   });
 
   it("on verbs, an act with a reach too, since a verb with one is still the verb (label-seams.md#reach-vowels)", async () => {
@@ -65,6 +108,22 @@ describe("a closed list shuts out everyone it does not name", () => {
     await check([ab("zebayolx gradol vowurol."), ab("zazozon zalazun zaem vowurol.")], { [ab("zazozon vowurol.")]: "unknown" });
     await check([ab("zebayolx gradol vowurol."), ab("zazozon zalazun zahelan zael vowurol.")], { [ab("zazozon vowurol.")]: "unknown" });
     await check([ab("zebayolx gradol vozuyel."), ab("zazozon zalazun zael vowurol.")], { [ab("zazozon vowurol.")]: "unknown" });
+  });
+
+  it("so what the log says of a set of as many as a closed list names, it says of each (joins.md#join-endings)", async () => {
+    const two = ab("zebayolx gradol vowurol.");
+    const [A, B, C] = [ab("zazozon vowurol."), ab("zalazun vowurol."), ab("zahelan vowurol.")];
+    for (const list of [ab("zazozon zalazun zal gebayol."), ab("zazozon zalazun zael gebayol.")]) for (const said of [[list, two], [two, list]]) await check(said, { [A]: "yes", [B]: "yes", [C]: "unknown" });
+    await check([ab("zazozon zalazun zael gebayol."), two, ab("zebayorx vehohel.")], { [ab("zazozon vehohel.")]: "yes" });
+    await check([ab("zazozon zalazun zael gebayol."), ab("zahelan debayolx gradol vayebel.")], { [ab("zahelan dalazun vayebel.")]: "yes" });
+    await check([ab("zazozon zal gebayol."), ab("zebayol vowurol.")], { [A]: "yes", [B]: "unknown" });
+    // One of two, a list that may go on, more names than the set, and one act together.
+    for (const said of [[ab("zazozon zalazun zal gebayol."), ab("zebayol vowurol.")], [ab("zazozon zalazun zam gebayol."), two], [ab("zazozon zalazun zahelan zael gebayol."), two], [ab("zazozon zalazun zal gebayol."), ab("zebayolx gradol vowurolx.")]]) await check(said, { [A]: "unknown" });
+    // Who does an act is of people: two police who walk are the two, and two dogs are not.
+    for (const [said, asked, right] of [[two, ab("zazozon gebayol."), "yes"], [ab("zodozelx gradol vowurol."), ab("zazozon godozel."), "unknown"]] as const) {
+      const log = read(ab("zazozon zalazun zael vowurol."), said);
+      assert.equal((await follows(log, readText(asked, tables)[0]!, { lexicon: tables })).verdict, right, said);
+    }
   });
 
   it("in each clause of a *because*, which claims both (because-and-iff.md#choosing-a-hinge)", async () => {

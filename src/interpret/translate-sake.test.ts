@@ -32,8 +32,127 @@ describe("translate: the sake row (sakes.md#met, for-a-sake.md#whose-stake)", ()
     assert.equal(await ask([ab("zohahal guwatham blazozon.")], ab("zohahal guwatham blazozon.")), "yes");
   });
 
+  it("between two speakers, a noun's sake word is its speaker's noun and stake, and a *yes* or a short reply keeps the asker's", async () => {
+    const [alazun, azozon] = [ab("alazun"), ab("azozon")];
+    /** What the turns (`[speaker, text]`) answer when each of the two asks. */
+    const both = async (turns: [string, string][], question: string): Promise<Record<string, string>> => {
+      const log = buildLog([[alazun, ab("zahelan vozuyel.")], [azozon, ab("zahelan vozuyel.")], ...turns].map(([speaker, text], at) => ({ speaker: speaker!, at, text: text! })), tables);
+      const asked = async (speaker: string, turn: number) => (await follows(log, readQuestion(log, question, tables, { speaker })[0]!, { lexicon: tables, asker: { turn } })).verdict;
+      return { alazun: await asked(alazun, 0), azozon: await asked(azozon, 1) };
+    };
+    const [gift, mine] = [ab("zewal gawethal."), ab("zahelan gawethal.")];
+    const cases: [[string, string][], string, string, string][] = [
+      [[[azozon, gift]], ab("yel zewal gawethal."), "unknown", "yes"],
+      [[[azozon, ab("zewal gawethul.")]], ab("yel zewal gawethul."), "unknown", "yes"],
+      [[[azozon, mine]], ab("yel zahelan gawethal bluwen."), "unknown", "yes"],
+      // The speaker's own name is the speaker, and the noun is the speaker's whoever's sake it serves.
+      [[[azozon, mine]], ab("yel zahelan gawethal blazozon."), "unknown", "yes"],
+      [[[azozon, ab("zahelan gawethal blazozon.")]], ab("yel zahelan gawethal."), "unknown", "yes"],
+      [[[azozon, ab("zewal gawethal blahelan.")]], ab("yel zewal gawethal blahelan."), "unknown", "yes"],
+      [[[azozon, ab("zahelan gawethal blalazun.")]], ab("yel zahelan gawethal."), "unknown", "unknown"],
+      // What a reply carries from the question is the asker's.
+      [[[alazun, ab("yel zahelan gawethal.")], [azozon, ab("yaol.")]], ab("yel zahelan gawethal."), "yes", "unknown"],
+      [[[alazun, ab("yel zahelan gawethal.")], [azozon, ab("yuol.")]], ab("yel zahelan gawethal."), "no", "unknown"],
+      [[[alazun, ab("yel zahelan gawethal.")], [azozon, ab("zalazun.")]], ab("yel zalazun gawethal."), "yes", "unknown"],
+      // On the clause: a *should* is for its speaker's sake, and a met sake is a remark, which no question asks about.
+      [[[azozon, ab("zahelan vowurol thobathem.")]], ab("yel zahelan vowurol thobathem."), "unknown", "yes"],
+      [[[alazun, ab("yel zahelan vowurol thobathem.")], [azozon, ab("yaol.")]], ab("yel zahelan vowurol thobathem."), "yes", "unknown"],
+      [[[azozon, ab("zahelan vowurol thobatham.")]], ab("yel zahelan vowurol thobatham."), "yes", "yes"],
+      [[[azozon, ab("zahelan vowurol thobathum.")]], ab("yel zahelan vowurol thobathum."), "yes", "yes"],
+    ];
+    for (const [turns, question, ofAlazun, ofAzozon] of cases) assert.deepEqual(await both(turns, question), { alazun: ofAlazun, azozon: ofAzozon }, `${turns.map(([, text]) => text).join(" ")} ${question}`);
+  });
+
   it("a sake word in a list stays left", () => {
     assert.deepEqual(translate(logOf(ab("zanal godethur guwathal gal.")), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake:adjective"]);
+  });
+});
+
+describe("translate: a sake word on a word that goes back to a noun (rows 48 and 105)", () => {
+  it("is said of that noun, as it is in a sentence that names it", async () => {
+    const gift: [string, string] = [mia, ab("zazozon vanuvel dewal.")];
+    assert.deepEqual(translate(logOf(gift[1], ab("zewar gawethal blazozon.")), { lexicon: tables }).left, []);
+    const cases: [[string, string][], string, string][] = [
+      [[gift, [mia, ab("zewar gawethal blazozon.")]], ab("zewal gawethal blazozon."), "yes"],
+      [[gift, [mia, ab("zewar gawethal blazozon.")]], ab("zewal gawethal."), "unknown"],
+      [[gift, [mia, ab("zewar gawethal blazozon.")]], ab("zewal guwethal blazozon."), "unknown"],
+      [[gift, [mia, ab("zewar gawethal blazozon.")]], gift[1], "yes"],
+      [[gift, [mia, ab("zewar gawethal.")]], ab("zewal gawethal."), "yes"],
+      [[gift, [leo, ab("zewar gawethal.")]], ab("zewal gawethal."), "unknown"],
+      [[gift, [mia, ab("zewar wawethal goyom.")]], ab("zewal wawethal goyom."), "yes"],
+      [[gift, [mia, ab("zewar wawethal goyom.")]], ab("zewal wuwathal goyom."), "unknown"],
+      [[gift, [mia, ab("zalazun vozuyel dewar gawethal.")]], ab("zewal gawethal."), "yes"],
+      [[[mia, ab("zahelan vozuyel.")], [mia, ab("zahelar gawethal.")]], ab("zahelan gawethal."), "yes"],
+    ];
+    for (const [turns, asked, right] of cases) assert.equal(await askedBy(turns, mia, asked), right, `${turns.map(([, text]) => text).join(" ")} ${asked}`);
+  });
+});
+
+/** What the turns (`[speaker, text]`) answer `question` when `speaker` asks it after them. */
+const askedBy = async (turns: [string, string][], speaker: string, question: string): Promise<string> => {
+  const log = buildLog([...turns, [speaker, ab("zahelan vozuyel.")]].map(([who, text], at) => ({ speaker: who!, at, text: text! })), tables);
+  return (await follows(log, readQuestion(log, question, tables, { speaker })[0]!, { lexicon: tables, asker: { turn: turns.length } })).verdict;
+};
+const [mia, leo] = [ab("alazun"), ab("umiliyo")];
+
+describe("translate: a sake word on a noun beside a verb (row 109, for-a-sake.md#attachment-sites, for-a-sake.md#whose-stake)", () => {
+  const gift = ab("zazozon vanuvel dewal gawethal.");
+
+  it("is row 48's term of the noun beside the act, and either is asked for as with an adjective", async () => {
+    const t = translate(logOf(gift), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(sake\(nm\("t:0\.0",d\),sp\("a"\),awe,open,concrete\)\) :- on\("t:0\.0"\)\.$/m);
+    const cases: [string, string, string][] = [
+      [gift, ab("zazozon vanuvel dewal."), "yes"],
+      [gift, gift, "yes"],
+      [gift, ab("zewal gawethal."), "yes"],
+      [gift, ab("zazozon vanuvel vul dewal gawethal."), "no"],
+      [gift, ab("zazozon vanuvel dewal guwathal."), "unknown"],
+      [gift, ab("zazozon vanuvel dewal guwethal."), "unknown"],
+      [gift, ab("zazozon vanuvel dewal gawethal blahelan."), "unknown"],
+      [gift, ab("zalazun vanuvel dewal gawethal."), "unknown"],
+      [ab("zazozon vanuvel dewal."), gift, "unknown"],
+      [ab("zazozon vanuvel dewal gawethal blahelan."), ab("zewal gawethal blahelan."), "yes"],
+      [ab("zazozon vanuvel dewal gawethal blahelan."), gift, "unknown"],
+      [ab("zazozon vanuvel dewal gawethal guwathal."), ab("zewal guwathal."), "yes"],
+      // On a name it is said of whoever has it, as an adjective is.
+      [ab("zazozon gawethal vowurol."), ab("zazozon vowurol."), "yes"],
+      [ab("zazozon gawethal vowurol."), ab("zazozon gawethal."), "yes"],
+      [ab("zazozon vowurol."), ab("zazozon gawethal vowurol."), "unknown"],
+      // Two nouns each keep their own.
+      [ab("zodozel gawethal vanuvel dewal guwathal."), ab("zodozel gawethal."), "yes"],
+      [ab("zodozel gawethal vanuvel dewal guwathal."), ab("zodozel guwathal vanuvel dewal gawethal."), "unknown"],
+      // A feeling word has more than the sake, and no row.
+      [ab("zazozon vanuvel dewal gudathumum."), ab("zazozon vanuvel dewal."), "unknown"],
+    ];
+    for (const [said, asked, right] of cases) assert.equal(await askedBy([[mia, said]], mia, asked), right, `${said} ${asked}`);
+  });
+
+  it("two speakers' are two nouns, also where one is denied or a condition", async () => {
+    const [no, when] = [ab("zazozon vanuvel vul dewal gawethal."), ab("zahelan vowurol thohem blarl zazozon vanuvel dewal gawethal.")];
+    const cases: [[string, string][], string, string, string][] = [
+      [[[mia, gift]], leo, gift, "unknown"],
+      [[[mia, gift]], leo, ab("zewal gawethal."), "unknown"],
+      [[[mia, gift], [leo, no]], mia, gift, "yes"],
+      [[[mia, gift], [leo, no]], leo, gift, "no"],
+      [[[mia, no]], mia, gift, "no"],
+      [[[mia, no]], mia, ab("zazozon vanuvel dewal."), "unknown"],
+      [[[mia, no]], mia, ab("zewal gawethal."), "unknown"],
+      [[[mia, when], [mia, gift]], mia, ab("zahelan vowurol."), "yes"],
+      [[[mia, when], [leo, gift]], mia, ab("zahelan vowurol."), "unknown"],
+      [[[mia, when], [mia, ab("zazozon vanuvel dewal.")]], mia, ab("zahelan vowurol."), "unknown"],
+      [[[mia, ab("yel zazozon vanuvel dewal gawethal.")], [leo, ab("yaol.")]], mia, ab("zewal gawethal."), "yes"],
+    ];
+    for (const [turns, speaker, asked, right] of cases) assert.equal(await askedBy(turns, speaker, asked), right, `${turns.map(([, text]) => text).join(" ")} ${asked}`);
+  });
+
+  it("under a holder the noun and the stake are the holder's (holder.md#what-the-holder-covers)", async () => {
+    const held = ab("zazozon vanuvel dewal gawethal theyomazozon.");
+    for (const speaker of [mia, leo]) assert.equal(await askedBy([[mia, held]], speaker, held), "yes");
+    assert.equal(await askedBy([[mia, held]], leo, ab("zazozon vanuvel dewal gawethal blazozon theyomazozon.")), "yes");
+    // The view goes on to what its speaker asks next, as with an adjective (`gadamul`).
+    for (const [said, asked] of [[held, gift], [ab("zazozon vanuvel dewal gadamul theyomazozon."), ab("zazozon vanuvel dewal gadamul.")]]) assert.equal(await askedBy([[mia, said!]], mia, asked!), "yes", asked);
+    for (const asked of [gift, ab("zewal gawethal."), ab("zazozon vanuvel dewal guwethal theyomazozon."), ab("zazozon vanuvel dewal gawethal blahelan theyomazozon.")]) assert.equal(await askedBy([[mia, held]], leo, asked), "unknown", asked);
   });
 });
 
@@ -71,8 +190,41 @@ describe(ab("translate: a sake word before `goyom` (row 105, sakes.md#personal-p
     assert.equal(await ask([mine, other], other), "yes");
   });
 
+  it("on a noun beside a verb (row 110) it says the same of that noun, and a denial or a condition keeps its sake and stake", async () => {
+    const gift = ab("zazozon vanuvel dewal wawethal goyom.");
+    const t = translate(logOf(gift), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(sake\(nm\("t:0\.0",d\),sp\("a"\),awe,open,concrete\)\) :- on\("t:0\.0"\)\.$/m);
+    const no = ab("zazozon vanuvel vul dewal wawethal goyom.");
+    const when = ab("zahelan vowurol thohem blarl zazozon vanuvel dewal wawethal goyom.");
+    const two = ab("zodozel wawethal goyom vanuvel dewal wuwathal goyom.");
+    const cases: [[string, string][], string, string, string][] = [
+      [[[mia, gift]], mia, ab("zazozon vanuvel dewal."), "yes"],
+      [[[mia, gift]], mia, gift, "yes"],
+      [[[mia, gift]], mia, ab("zewal wawethal goyom."), "yes"],
+      [[[mia, gift]], mia, ab("zazozon vanuvel dewal wuwathal goyom."), "unknown"],
+      [[[mia, gift]], mia, ab("zazozon vanuvel dewal wawethal goyom blahelan."), "unknown"],
+      [[[mia, gift]], mia, ab("zazozon vanuvel dewal gawethal."), "unknown"],
+      [[[mia, gift]], leo, gift, "unknown"],
+      [[[mia, gift]], leo, ab("zazozon vanuvel dewal wawethal goyom blalazun."), "yes"],
+      [[[mia, ab("zazozon vanuvel dewal wawethal goyom blahelan.")]], leo, ab("zazozon vanuvel dewal wawethal goyom blahelan."), "yes"],
+      [[[mia, no]], mia, gift, "no"],
+      [[[mia, no]], mia, ab("zazozon vanuvel dewal wuwathal goyom."), "unknown"],
+      [[[mia, gift], [leo, no]], mia, gift, "yes"],
+      [[[mia, gift], [leo, no]], leo, gift, "no"],
+      [[[mia, when], [mia, gift]], mia, ab("zahelan vowurol."), "yes"],
+      [[[mia, when], [mia, ab("zazozon vanuvel dewal wuwathal goyom.")]], mia, ab("zahelan vowurol."), "unknown"],
+      [[[mia, when], [leo, gift]], mia, ab("zahelan vowurol."), "unknown"],
+      [[[mia, two]], mia, two, "yes"],
+      [[[mia, two]], mia, ab("zodozel wuwathal goyom vanuvel dewal wawethal goyom."), "unknown"],
+      [[[mia, ab("yel zazozon vanuvel dewal wawethal goyom.")], [leo, ab("yaol.")]], mia, ab("zewal wawethal goyom."), "yes"],
+      [[[mia, ab("zazozon vowurol.")], [mia, ab("zazozon wawethal goyom.")]], mia, ab("zazozon wawethal goyom vowurol."), "yes"],
+    ];
+    for (const [turns, speaker, asked, right] of cases) assert.equal(await askedBy(turns, speaker, asked), right, `${turns.map(([, text]) => text).join(" ")} ${asked}`);
+  });
+
   it(ab("`goyom` alone names no sake and stays left, as with two sake words, a degree or a denial"), () => {
-    for (const text of [ab("zewal goyom."), ab("zewal wawethal wuwathal goyom."), ab("zewal welazem wawethal goyom."), ab("zewal wawethal goyom vul.")]) {
+    for (const text of [ab("zewal goyom."), ab("zewal wawethal wuwathal goyom."), ab("zewal welazem wawethal goyom."), ab("zewal wawethal goyom vul."), ab("zazozon vanuvel dewal goyom.")]) {
       assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["overlay:stimulus:adjective"], text);
     }
   });
@@ -172,6 +324,68 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
     assert.equal(await own([ab("thawethal.")], ab("thawethal bluwen.")), "yes");
     assert.equal(await own([ab("thawethal.")], ab("thawethul.")), "unknown");
     assert.equal(await own([ab("zalazun vowurol. thawethal.")], ab("thawethal.")), "yes");
+  });
+});
+
+describe("translate: several sake words in one sentence (rows 58, 77 and 106, sakes.md#word-shape, for-a-sake.md#attachment-sites, word-reach.md#doubling)", () => {
+  it("each is about the one act, in either order, and the act stands", async () => {
+    for (const text of [ab("zalazun vowurol thunatham thodethar."), ab("zalazun vowurol thodethar thunatham.")]) {
+      const t = translate(logOf(text), { lexicon: tables });
+      assert.deepEqual(t.left, [], text);
+      for (const sake of ["una,open,abstract", "ode,open,resume"]) assert.ok(t.program.includes(`holds(sake(owuro(z(alazu)),sp("a"),${sake})) :- on("t:0.0").`), `${text} ${sake}`);
+    }
+    const answers: [string, string, string][] = [
+      [ab("zalazun vowurol thunatham thodethar."), ab("zalazun vowurol."), "yes"],
+      [ab("zalazun vowurol thunatham thodethar."), ab("zalazun vowurol vul."), "no"],
+      [ab("zalazun vowurol thunatham thodethar."), ab("zalazun vozuyel."), "unknown"],
+      [ab("zalazun vowurol thunatham thodethar."), ab("zalazun vowurol thunathem."), "unknown"],
+      [ab("zuwen vezuyol thuwathal thawethom."), ab("zuwen vezuyol."), "yes"],
+      [ab("zalazun vudurol vul thawetham thodethum."), ab("zalazun vudurol."), "no"],
+      // A feeling word is one too: "Use two feeling words when you want to say both" (feelings.md#emotion-compose).
+      [ab("zalazun vowurol thawethamam thudathumum."), ab("zalazun vowurol."), "yes"],
+      [ab("zazozon vezuyol hual thawethom thodetham."), ab("zazozon vezuyol hual."), "yes"],
+      [ab("zazozon vezuyol thawethom thodethom hual."), ab("zazozon vezuyol hual."), "unknown"],
+      [ab("zazozon vowurol."), ab("zazozon vowurol thobatham thawethum."), "yes"],
+    ];
+    for (const [said, asked, right] of answers) assert.equal(await own([said], asked), right, `${said} ? ${asked}`);
+    // Under a holder both are in the holder's view.
+    const held = ab("zazozon vezuyol thawethom thodethom theyomalazun.");
+    assert.equal(await ask([held], ab("zazozon vezuyol.")), "unknown");
+    assert.equal(await ask([held], ab("zazozon vezuyol theyomalazun.")), "yes");
+  });
+
+  it("one that stays left alone leaves the sentence", () => {
+    for (const text of [ab("zazozon vezuyol thawethom hual thodetham."), ab("zazozon thomam vowurol thawetham thodetham."), ab("zazozon thobathem vowurol thawetham thodetham theyomalazun.")]) {
+      assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);
+    }
+  });
+
+  it("beside a *should* the act is still only what ought to happen, and each *should* is asked for", async () => {
+    const answers: [string, string, string][] = [
+      ...[ab("zazozon vowurol thobathem thawetham."), ab("zazozon vowurol thawetham thobathem."), ab("yel zazozon vowurol thobathem thawetham. yaol.")].flatMap((said): [string, string, string][] => [
+        [said, ab("zazozon vowurol."), "unknown"],
+        [said, ab("zazozon vowurol thobathem."), "yes"],
+        [said, ab("zazozon vowurol thawethem."), "unknown"],
+      ]),
+      [ab("zazozon vowurol thobathem."), ab("zazozon vowurol thobathem thawetham."), "yes"],
+      [ab("zazozon vowurol thobathem."), ab("zazozon vowurol thobathem thawethem."), "unknown"],
+      [ab("zazozon vowurol thobathem thawethem."), ab("zazozon vowurol thawethem."), "yes"],
+      [ab("zazozon vowurol thobathem thawethem."), ab("zazozon vowurol thawethel thobathel."), "yes"],
+      [ab("zazozon vowurol thobathem thawethem."), ab("zazozon vowurol."), "unknown"],
+      [ab("yel zazozon vowurol thobathem thawetham. yuol."), ab("zazozon vowurol thobathem."), "no"],
+      // A *no* to two *shoulds* denies the two together, and neither by itself.
+      [ab("yel zazozon vowurol thobathem thawethem. yuol."), ab("zazozon vowurol thobathem."), "unknown"],
+      [ab("yel zazozon vowurol thobathem thawethem. yuol."), ab("zazozon vowurol."), "unknown"],
+    ];
+    for (const [said, asked, right] of answers) assert.equal(await own([said], asked), right, `${said} ? ${asked}`);
+  });
+
+  it("two alone are each met or unmet, and two feelings are told apart by one part only (say-reasons.md#mixed-feelings)", async () => {
+    const torn = ab("thawethumem blazozon thawethumum blazozon.");
+    for (const [asked, right] of [[ab("thawethumem blazozon."), "yes"], [ab("thawethumum blazozon."), "yes"], [ab("thawethumem blalazun."), "unknown"], [ab("thawethumoem blazozon."), "unknown"]] as const) assert.equal(await own([torn], asked), right, asked);
+    assert.equal(await own([ab("thawethumem blazozon.")], torn), "unknown");
+    assert.equal(await own([ab("zalazun vowurol. thawetham thodetham.")], ab("thodetham.")), "yes");
+    for (const text of [ab("thawethumem blazozon thawethumum blalazun."), ab("thunathumem blazozon thawethumum blazozon.")]) assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);
   });
 });
 

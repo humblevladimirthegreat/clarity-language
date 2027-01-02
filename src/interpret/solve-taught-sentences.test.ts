@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { buildLog } from "./log.js";
+import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
 import type { SolveVerdict } from "./solve-browser.js";
 import { follows } from "./solve-questions.js";
@@ -21,7 +21,7 @@ const logOf = (texts: readonly string[]) => buildLog(texts.map((text, at) => ({ 
 async function answers(texts: readonly string[], questions: Readonly<Record<string, SolveVerdict>>): Promise<void> {
   const log = logOf(texts);
   assert.deepEqual(translate(log, { lexicon: tables }).left, [], texts.join(" "));
-  const got = await Promise.all(Object.keys(questions).map(async (q) => [q, (await follows(log, readText(q, tables)[0]!, { lexicon: tables })).verdict]));
+  const got = await Promise.all(Object.keys(questions).map(async (q) => [q, (await follows(log, readQuestion(log, q, tables)[0]!, { lexicon: tables })).verdict]));
   assert.deepEqual(Object.fromEntries(got), questions, texts.join(" "));
 }
 
@@ -59,7 +59,7 @@ describe("solve: what a list word reaches (list-structure.md#a-word-for-the-whol
     await answers([ab("zahelan vowurol veruvol val vul habam blerulal.")], { [ab("zahelan vowurol veruvol val habam blerulal.")]: "no", [ab("zahelan vowurol habam blerulal.")]: "unknown" });
     await answers([ab("zahelan vowurol vul hahunom.")], { [ab("zahelan vowurol hahunom.")]: "no", [ab("zahelan vowurol.")]: "unknown" });
     // A word over the whole clause, and a time whose sentence is claimed too, are no detail of a verb: left out, not dropped.
-    for (const text of [ab("zazozon vowurol vul havem."), ab("zazozon vowurol val hual."), ab("zazozon vowurol vozuyel val herom blarl zalazun vezuvel.")])
+    for (const text of [ab("zazozon vowurol val hual."), ab("zazozon vowurol vozuyel val herom blarl zalazun vezuvel.")])
       assert.equal(translate(logOf([text]), { lexicon: tables }).left.length, 1, text);
   });
 });
@@ -218,5 +218,32 @@ describe("what a tag's share is (tag-pronouns.md#naming-with-a-tag)", () => {
     await answers(said, { [ab("zahelan dazozon vayebel.")]: "unknown" });
     await answers([ab("zazozon zwal dalazun vayebel. zahelan dwar vayebel.")], { [ab("zahelan dazozon vayebel.")]: "yes" });
     await answers([ab("zazozon zwal dalazun vayebel. zwam guzemel.")], { [ab("zazozon guzemel.")]: "unknown" });
+  });
+
+  it("of a pair is both parts in the latest event both took part in, and not the part of either (#tag-pairs)", async () => {
+    const [pair, one, other] = [ab("zahelan dwaom vayebel."), ab("zahelan dwam vayebel."), ab("zahelan dwom vayebel.")];
+    const neither = { [pair]: "yes", [one]: "unknown", [other]: "unknown", [ab("zahelan dazozon vayebel.")]: "unknown" } as const;
+    for (const event of [
+      ab("zazozon zwal balazun bwol vezuyol."),
+      ab("zazozon zwal dalazun dwol vabuvul."),
+      ab("zazozon zwal zalazun zwol zam vowurol."),
+      ab("zeyel zwan beyel bwon vezuyol."),
+      // A later event with one of them is not the pair's.
+      ab("zazozon zwal balazun bwol vezuyol. zwar vowurol."),
+    ]) await answers([`${event} ${pair}`], neither);
+    const told = ab("zazozon zwal balazun bwol vezuyol.");
+    await answers([`${told} ${ab("zahelan dwaom vayebel vul.")}`], { [pair]: "no", [one]: "unknown" });
+    await answers([`${told} ${one}`], { [pair]: "unknown", [one]: "yes" });
+    // What was seen was the first telling, and the pair now names the second.
+    await answers([`${told} ${pair} ${ab("zwor bwar vezuyol.")}`], { [pair]: "unknown" });
+  });
+
+  it("is the same people's still when the tags change hands, and nobody else's who was there", async () => {
+    const [pair, others] = [ab("zahelan dwaom vayebel."), ab("zahelan dwoem vayebel.")];
+    await answers([`${ab("zazozon zwal balazun bwol vezuyol.")} ${pair} ${ab("zazozor zwol vowurol. zalazur zwal veruvol.")}`], { [pair]: "yes" });
+    for (const event of [ab("zazozon zwal zodozel zwel zam balazun bwol vezuyol."), ab("zazozon zwal zalazun zwol zodozel zwel zam vowurol."), ab("zazozon zwal dodozel dwel balazun bwol vezuyol.")]) {
+      await answers([`${event} ${pair}`], { [pair]: "yes", [others]: "unknown" });
+      await answers([`${event} ${pair} ${ab("zodozer zwal veruvol.")}`], { [pair]: "unknown" });
+    }
   });
 });

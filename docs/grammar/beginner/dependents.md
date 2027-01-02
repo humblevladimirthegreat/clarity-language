@@ -24,7 +24,7 @@ Sections named by data:
 - #which-person-or-thing-who-that-which: 5 grammar row cites (src/grammar/)
 - #which-noun: 3 grammar row cites (src/grammar/)
 - #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 69 grammar row cites (src/grammar/)
-- #hinges: 3 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 59 grammar row cites (src/grammar/)
+- #hinges: 3 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 59 grammar row cites (src/grammar/), 1 truth check reach quote (truth-check/reach.ts)
 - #time-hinges: 16 grammar row cites (src/grammar/)
 - #so-that: 1 rejection, 12 grammar row cites (src/grammar/)
 - #beginner-pick-one: 3 grammar row cites (src/grammar/)
@@ -62,7 +62,7 @@ You need a second sentence only when the description is a clause. A later lesson
 ### Dependent clauses {#dependent-clauses}
 <!-- Agent summary: a whole sentence fills one role in another = dependent clause; a stand-in holds its place in the main sentence. `darl` (`d`{data-form=form.roleLetter.object} + `a`{data-form=parser.STAND_IN_CONSTRUCTIONS.that} + `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked}) = *that …* as direct object; `derl` (vowel `e`{data-form=parser.STAND_IN_CONSTRUCTIONS.whether}) = *whether …*, a yes or no left open; English *if* is `derl` when *whether* fits in its place with the same meaning. Stand-in ends its sentence because the sentence it stands for comes right after it (the next full sentence is its content); a `/ɡ/` word right after it still describes it, as after any noun; the words before it go in any order, and the person told is plain `/b/` before it. Inner sentence: no `/y/`; where English drops who does its verb (*wants to walk*), write the name again as its `/z/`; with no `/z/` word it says nothing about who does it, like any sentence (no-subject.md#no-subject). Outer sentence stays a statement → period, also after `derl`. Main sentence's act word and `/th/` stance words are about the main claim only (`thevemem zazozon vezuyol balazun darl …` = you doubt the telling). Near misses: *the dog that runs* = a description of the dog (#which-noun), never `darl` on a noun; *because …* = hinge + stand-in. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 198e98dc38fc | prose e8bf5d6b8b50 | confirmed by agent 2027-01-01, prose unchanged
+stamp: #dependent-clauses | rows 198e98dc38fc | prose e8bf5d6b8b50 | confirmed by agent 2027-01-02, prose unchanged
 rows: 8 (src/grammar/dependents/stand-ins.ts)
 form a / e | set parser.STAND_IN_CONSTRUCTIONS
 row token.standIn | word | allowed
@@ -118,7 +118,7 @@ row standInHost | predicate | allowed | rejects standInHost
   reject: zazozon vowurol thahum darl zalazun veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows 39d8c51a4cc4 | prose e8bf5d6b8b50 | confirmed by agent 2027-01-01, prose unchanged
+stamp: #dependent-clauses | rows 3c2a366bd65c | prose e8bf5d6b8b50 | confirmed by agent 2027-01-02, prose unchanged
 rows: 2 (src/grammar/dependents/stand-in-vowels.ts)
 form o / u | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.to | word | allowed
@@ -136,7 +136,7 @@ row standIn.lest | word | allowed
   teach: zazozon vezuyol balazun durl vehohel. ; zuwen vowurol thovam blurl zuwen vehohel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #dependent-clauses | rows f15b784f726d | prose e8bf5d6b8b50 | confirmed by agent 2027-01-01, prose unchanged
+stamp: #dependent-clauses | rows f15b784f726d | prose e8bf5d6b8b50 | confirmed by agent 2027-01-02, prose unchanged
 rows: 1 (src/grammar/fill-ask.ts)
 form e | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.whether.blank | word | allowed
@@ -199,7 +199,7 @@ The inner sentence only fills a role. The main sentence's act word (the word tha
 ### Because, although (hinges) {#hinges}
 <!-- Agent summary: *because*, *although*, time links = a pair kept together: hinge word (names the link, ends `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: abstract sense of its root) + stand-in `blarl`; pair last in the main sentence for the same reason as `darl` (the sentence `blarl` stands for comes right after it; cites #dependent-clauses). `blarl` = the hinge's hosted `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it, with a period before it or without; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). *Despite* + noun (`thezem blalazun`): the noun = the obstacle, an act or a thing; a time measure (an offset from now) or a date there = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows 8e0f87642a50 | prose 3a3ddce3b05b | confirmed by agent 2027-01-01, prose unchanged
+stamp: #hinges | rows 8e0f87642a50 | prose 3a3ddce3b05b | confirmed by agent 2027-01-02, prose unchanged
 rows: 1 (src/grammar/dependents/stand-ins.ts)
 row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   slot: b -rl|rm ; th|h
@@ -211,7 +211,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows 2d8b6379ac1f | prose 3a3ddce3b05b | confirmed by agent 2027-01-01, prose unchanged
+stamp: #hinges | rows 23ce1418c710 | prose 3a3ddce3b05b | confirmed by agent 2027-01-02, prose unchanged
 rows: 16 (src/grammar/dependents/hinges.ts)
 form thahum / gahum = because | job because | set overlay.clauseHinge
 form thezem / gezem = although | job although | set overlay.clauseHinge

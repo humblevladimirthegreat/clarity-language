@@ -4,6 +4,7 @@
  * claims alone is dropped here, so no caller can show it. Browser-safe: the solver loads on its first call.
  */
 import { everyClash } from "../interpret/solve-browser.js";
+import { calledFor } from "../interpret/standing.js";
 import { leftWhole, type LeftOut } from "../interpret/translate-types.js";
 import type { ReadingId } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -18,8 +19,11 @@ import type { Exchange } from "./exchange.js";
  */
 export type Sentence = Said & { yesTo?: Said; side?: Side };
 
-/** Claims that can't all hold, in the order said: both people's, and none that could be left out. */
-export type Crux = { claims: Sentence[] };
+/**
+ * Claims that can't all hold, in the order said: both people's, and none that could be left out. `overAct`: each says only
+ * that an act ought to happen or not, as a *should* and the *no* to it do, so the two differ on what to do.
+ */
+export type Crux = { claims: Sentence[]; overAct?: true };
 
 /** A sentence that was not compared: silence about it says nothing. `part`: only a part of it was left out. */
 export type NotChecked = Sentence & { part?: true };
@@ -40,13 +44,21 @@ export async function cruxOf(exchange: Exchange, { lines, sides }: ArgumentLists
   const { among, aside } = standingSentences(sides, now, () => true);
   const found = await everyClash(sides.log, among, { lexicon: tables });
   const said = (id: ReadingId): Sentence => sentenceOf(exchange, sides, id);
-  const sets = beyondPairs(found.clashes.map((c) => c.readings), denied).map((ids) => ids.map(said));
+  const sets = beyondPairs(found.clashes.map((c) => c.readings), denied).map((ids): Crux => ({ claims: ids.map(said), ...(ids.every((id) => isOverAct(sides, id)) ? { overAct: true } : {}) }));
   return {
-    cruxes: [...denied.map((pair): Crux => ({ claims: [...pair].sort((x, y) => x.turn - y.turn) })), ...sets.filter((claims) => claims.some((c) => c.by !== claims[0]!.by)).map((claims) => ({ claims }))],
+    cruxes: [...denied.map((pair): Crux => ({ claims: [...pair].sort((x, y) => x.turn - y.turn) })), ...sets.filter(({ claims }) => claims.some((c) => c.by !== claims[0]!.by))],
     left: notChecked(sides, among, aside, found.left).map(({ id, part }) => ({ ...said(id), ...(part ? { part } : {}) })),
     ...(found.refused ? { refused: found.refused } : {}),
     ...(found.more ? { more: true } : {}),
   };
+}
+
+/** Whether a sentence only calls for an act or against it, or asks whether it ought to happen. An answer is over what the sentence it answers is over. */
+function isOverAct(sides: Sides, id: ReadingId): boolean {
+  const answered = sides.log.readings.find((r) => r.id === id)?.links.find((l) => l.kind === "polar" && l.to)?.to;
+  if (answered) return isOverAct(sides, sentenceId(answered));
+  const made = sides.stands.filter((s) => sentenceId(s.from) === id);
+  return made.length > 0 && made.every(({ steps: [first, ...rest] }) => calledFor(first?.kind === "mode" && first.mode === "asked" ? rest : first ? [first, ...rest] : []) !== undefined);
 }
 
 /** The sentence a reading stands in, as the solver names it. */

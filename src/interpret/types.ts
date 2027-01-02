@@ -228,10 +228,12 @@ export type Term =
        * A share, a role pointer or a tag on `-m` (pronouns.md#share, tag-pronouns.md#naming-with-a-tag): the participant's part in the event, a term of its own and
        * never the participant, so a share has no `antecedent`. `of` is the term read from the word the resolver's bind
        * names, the one whose part it is, and `event` the reading whose claim holds that word, absent when the word is
-       * outside the readings of this parse (an aside's share of a word outside it). `values.part` says which part, and
-       * `alone` that others filled it too, whose shares are their own (`dwam` after *A and O walk*).
+       * outside the readings of this parse (an aside's share of a word outside it). `values.part` says which part, or
+       * `parts` the two that a tag pair's people filled (`dwaom` after *A tells O*, tag-pronouns.md#tag-pairs). `who` is
+       * there where others filled a part too, whose shares are their own (`dwam` after *A and O walk*): whose it is, as
+       * {@link tagShare} (read-terms.ts) counts them.
        */
-      share?: { of: Term; event?: Reading; alone?: true };
+      share?: { of: Term; event?: Reading; parts?: Pos[]; who?: string };
       /**
        * The event of a role pointer that names a part of it (`values.names` `part`: pronouns.md#whoever-it-was,
        * role-parts.md#content-of-the-event): the reading whose claim holds the bound word, found as a share's is. The
@@ -426,6 +428,8 @@ export type Link = {
   list?: Term;
   /** tag (`slot:tag`): the term the tag names, the phrase right before it or the whole list after a join (tag-pronouns.md#naming-with-a-tag). */
   tagged?: Term;
+  /** linker: what a described topic word (`xodozel gadamul`, `xazozor om blalazun`) is about, with its `details` on that term (topic.md#topic). */
+  topic?: Term;
   /**
    * hookResume: the detail whose `hosted` is the landmark it points back to (in-clause-hooks.md#hook-resume): the
    * extra-noun hook that named it, in the reading `to` names, or for a landmark no extra-noun hook named (a hooked

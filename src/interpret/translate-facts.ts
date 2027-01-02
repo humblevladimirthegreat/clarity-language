@@ -9,7 +9,7 @@ import { name, plainView, replaceTerm } from "./translate-helpers.js";
 import { pairFits, pairSlots, setMembers, siteTable, type Sites } from "./translate-hinge-members.js";
 import { leftOutOf } from "./translate-links.js";
 import { prefixHeads, rootName } from "./translate-numeric.js";
-import { wrapText, type Conditional, type Ctx, type Literal, type Subst, type TermSource } from "./translate-types.js";
+import { wrapText, type Conditional, type Ctx, type Subst, type TermSource } from "./translate-types.js";
 import { actOfLabel, saysAct } from "./translate-body.js";
 import type { Translator } from "./translate.js";
 import { compareValues, inRange } from "./value.js";
@@ -111,13 +111,15 @@ function itemsOf(tr: Translator, c: string): TermSource[] {
   return out;
 }
 
-/** A side of a conditional's step: its slot by its items, whether MAY is on it, and whether the step takes it as denied. */
-type StepSide = { whole: TermSource | undefined; items: readonly (TermSource | undefined)[]; may: boolean; neg: boolean };
+/** A side of a conditional's step: its slot by its items, whether MAY is on it, whether the step takes it as denied, and whether it says that there is such a thing (`there` of {@link Conditional}). */
+type StepSide = { whole: TermSource | undefined; items: readonly (TermSource | undefined)[]; may: boolean; neg: boolean; there?: true };
 /** One direction of a conditional: `to` holds wherever `from` does. */
 type Step = { from: StepSide; to: StepSide };
 /** A conditional's term with its steps, and each step's step back; `pair` and `over` say which others it meets. */
 type StepRow = { text: string; of: Conditional; pair: string | undefined; over: string; steps: Step[]; bothWays: Step[] };
 type Compare = (a: StepSide, b: StepSide) => boolean;
+/** A side taken the other way: denied, or no longer so. */
+const flip = (side: StepSide): StepSide => ({ ...side, neg: !side.neg });
 
 /**
  * The conditionals by their steps, and how two sides of a step are compared, by their slots, never by their texts. Each
@@ -130,7 +132,15 @@ type Compare = (a: StepSide, b: StepSide) => boolean;
  * another's of the same pair, since its outcome names both.
  */
 function conditionalSteps(tr: Translator, at: Sites): { rows: StepRow[]; meets: (row: StepRow) => StepRow[]; met: Compare; says: Compare } {
-  const m = (a: TermSource | undefined, b: TermSource | undefined): boolean => !!a && !!b && !!match(a.claim, b.claim, at(a.reading, b.reading));
+  const known = new Map<TermSource, Map<TermSource, boolean>>();
+  const m = (a: TermSource | undefined, b: TermSource | undefined): boolean => {
+    if (!a || !b) return false;
+    const of = known.get(a) ?? new Map<TermSource, boolean>();
+    known.set(a, of);
+    const fits = of.get(b) ?? !!match(a.claim, b.claim, at(a.reading, b.reading));
+    of.set(b, fits);
+    return fits;
+  };
   /** Whether `b` says at least `a`. */
   const met = (a: StepSide, b: StepSide): boolean => m(a.whole, b.whole) || a.items.every((x) => b.items.some((y) => m(x, y)));
   const says = (a: StepSide, b: StepSide): boolean => a.neg === b.neg && a.may === b.may && (a.neg ? met(b, a) : met(a, b));
@@ -139,11 +149,12 @@ function conditionalSteps(tr: Translator, at: Sites): { rows: StepRow[]; meets: 
     // A condition with no list is its own one item.
     const listed = c.every?.items ?? itemsOf(tr, `c(${c.id})`);
     const o = c.every?.out ?? tr.slots.get(`o(${c.id})`);
-    const cond: StepSide = { whole, items: listed.length ? listed : [whole], may: c.may === "cond", neg: !!c.negCond };
-    const outcome: StepSide = { whole: o, items: [o], may: c.may === "out", neg: c.negOut };
+    const there = c.there ? { there: true as const } : {};
+    const cond: StepSide = { whole, items: listed.length ? listed : [whole], may: c.may === "cond", neg: !!c.negCond, ...there };
+    const outcome: StepSide = { whole: o, items: [o], may: c.may === "out", neg: c.negOut, ...there };
     return [...(c.name === "onlyif" ? [] : [{ from: cond, to: outcome }]), ...(c.name === "if" ? [] : [{ from: outcome, to: cond }])];
   };
-  const back = ({ from, to }: Step): Step => ({ from: { ...to, neg: !to.neg }, to: { ...from, neg: !from.neg } });
+  const back = ({ from, to }: Step): Step => ({ from: flip(to), to: flip(from) });
   const over = ({ every }: Conditional): string => (every ? JSON.stringify(every.sets) : "");
   const pairOf = ({ id }: Conditional): string | undefined => {
     const members = tr.pairs.get(id)?.members;
@@ -175,39 +186,148 @@ function conditionalPairs(tr: Translator, at: Sites): string[] {
   return out;
 }
 
+/** A step as a case takes it: `to` holds where all of `needs` do. `by`: its conditional. */
+type CaseStep = { needs: readonly StepSide[]; to: StepSide; by: StepRow };
+/** A set of conditionals that gives something, and the smallest such sets, none of which holds another. */
+type Way = ReadonlySet<StepRow>;
+/** What a case gives, with the ways it does. */
+type Given = { side: StepSide; ways: readonly Way[] };
+
+/** How many ways to one thing are kept, the shortest first: where each of many links has two ways, a way for every choice among them would outgrow the log. */
+const MOST_WAYS = 8;
+
+/** The ways to keep of these: none that holds another, the earlier of two alike. */
+function fewest(ways: readonly Way[]): Way[] {
+  const kept: Way[] = [];
+  for (const way of ways.toSorted((a, b) => a.size - b.size)) if (kept.length < MOST_WAYS && !kept.some((k) => k.isSubsetOf(way))) kept.push(way);
+  return kept;
+}
+
+/** A way of each, taken together. */
+const together = (a: readonly Way[], b: readonly Way[]): Way[] => fewest(a.flatMap((x) => b.map((y) => x.union(y))));
+
 /**
- * What two conditionals give together whichever way something nobody has said is: *Azozon walks if Alazun sings* and
- * *Azozon walks unless Alazun sings* say that Azozon walks (because-and-iff.md#unless-and-even-if). A step of each starts
- * from a side the other's denies, so one of the two is so, and what both give is claimed:
- * `holds(T) :- holds(If1), holds(If2), on(Id).` No world is added for the open side, which stays *unknown* and could be
- * no more than before. Both are said plainly or both in one holder's view, and neither has MAY. Two that also give
- * opposite things (*if and only if* it is, and *if and only if* it isn't) give nothing here.
+ * The steps of these conditionals, each with the sides it needs: a condition over an *and* list needs each item, and an
+ * item is denied where the outcome is and the others hold.
+ */
+function caseSteps(rows: readonly StepRow[]): CaseStep[] {
+  const needs = (side: StepSide): StepSide[] => (side.neg ? [side] : side.items.map((item) => ({ ...side, whole: item, items: [item] })));
+  return rows.flatMap((by) =>
+    by.bothWays.flatMap(({ from, to }) => {
+      const each = needs(from);
+      const others = each.length > 1 ? each.map((item, k) => ({ needs: [flip(to), ...each.toSpliced(k, 1)], to: flip(item), by })) : [];
+      return [{ needs: each, to, by }, ...others];
+    }),
+  );
+}
+
+/**
+ * What is so once `start` is, through any number of steps: each side with the ways to it. A way only ever gives place to
+ * a shorter one, so hinges that lead back to each other come to an end.
+ */
+function givenBy(start: StepSide, steps: readonly CaseStep[], sources: readonly (readonly number[])[][], says: Compare): Given[] {
+  const ways: Way[][] = steps.map(() => []);
+  const begun = steps.map(({ needs }) => needs.map((need) => says(need, start)));
+  const next = new Set(steps.keys().filter((i) => begun[i]!.includes(true)));
+  const after = Map.groupBy(
+    sources.flatMap((of, i) => of.flat().map((j) => [j, i] as const)),
+    ([j]) => j,
+  );
+  for (const i of next) {
+    next.delete(i);
+    const found = steps[i]!.needs.reduce((all, _, k) => together(all, begun[i]![k] ? [new Set()] : sources[i]![k]!.flatMap((j) => ways[j]!)), [new Set([steps[i]!.by])] as Way[]);
+    const now = fewest([...ways[i]!, ...found]);
+    if (now.length === ways[i]!.length && now.every((way, k) => way === ways[i]![k])) continue;
+    ways[i] = now;
+    for (const [, j] of after.get(i) ?? []) next.add(j);
+  }
+  return [{ side: start, ways: [new Set()] }, ...steps.flatMap(({ to }, i) => (ways[i]!.length ? [{ side: to, ways: ways[i]! }] : []))];
+}
+
+/**
+ * What the conditionals give together whichever way something nobody has said is: *Azozon walks if Alazun sings* and
+ * *Azozon walks unless Alazun sings* say that Azozon walks (because-and-iff.md#unless-and-even-if). Each case is followed
+ * through the steps it starts ({@link givenBy}), and what both cases give is claimed, with every conditional on the way
+ * to it as a premise: `holds(T) :- cases(Id, N), on(Id).`, where `cases(Id, N) :- holds(If1), holds(If2), on(Id).`, so
+ * that a long way is listed once. No world is added for the open side, which stays *unknown* and could be no more than
+ * before. All are said plainly or all in one holder's view, and none has MAY. Those that also give opposite things (*if
+ * and only if* it is, and *if and only if* it isn't) give nothing here.
  */
 export function caseLines(tr: Translator): string[] {
-  const out: string[] = [];
   const { rows, meets, met, says } = conditionalSteps(tr, siteTable(tr));
   const viewOf = ({ of }: StepRow): string | undefined => {
     const wrap = tr.wraps.get(of.reading);
     return !wrap || plainView(wrap) ? wrapText(wrap, "T") : undefined;
   };
-  // Each conditional this reads, with its place, so that a pair is taken once.
-  const plain = new Map(rows.filter((r) => !r.of.denied && !r.of.may && !r.of.every && viewOf(r) !== undefined).map((r, i) => [r, i]));
-  const flip = (side: StepSide): StepSide => ({ ...side, neg: !side.neg });
-  for (const [a, place] of plain) {
-    for (const b of meets(a)) {
-      if ((plain.get(b) ?? -1) < place || viewOf(a) !== viewOf(b)) continue;
+  const plain = Map.groupBy(rows.filter((r) => !r.of.denied && !r.of.may && !r.of.every), viewOf);
+  return [...plain].flatMap(([view, of]) => (view === undefined ? [] : casesOf(tr, of, meets, met, says)));
+}
+
+/** {@link caseLines} of the conditionals of one view. */
+function casesOf(tr: Translator, rows: readonly StepRow[], meets: (row: StepRow) => StepRow[], met: Compare, says: Compare): string[] {
+  const out: string[] = [];
+  // Two cases give one thing only where a step goes from what is so to what is not, or back.
+  if (!rows.some((r) => r.steps.some(({ from, to }) => from.neg !== to.neg))) return out;
+  const steps = caseSteps(rows);
+  const near = new Map(rows.map((row) => [row, new Set(meets(row))]));
+  const sources = steps.map(({ needs, by }) => needs.map((need) => [...steps.keys()].filter((j) => near.get(by)!.has(steps[j]!.by) && says(need, steps[j]!.to))));
+  /** What both cases of something give, by its term, and the sets of conditionals that give opposite things. */
+  const both = new Map<string, Given>();
+  const termOf = ({ whole, neg, there }: StepSide): string | undefined => (whole?.text === undefined || (neg && there) ? undefined : neg ? `neg(${whole.text})` : whole.text);
+  const open = new Map(steps.flatMap(({ needs, to, by }) => [...needs, to].map((side) => [`${by.pair} ${side.whole?.text}`, side] as const)));
+  for (const side of open.values()) {
+    const [one, other] = [side, flip(side)].map((start) => givenBy(start, steps, sources, says)) as [Given[], Given[]];
+    for (const a of one) {
+      for (const b of other) {
+        const less = [says(a.side, b.side) && a.side, says(b.side, a.side) && b.side].find((s) => s && termOf(s) !== undefined);
+        if (!less) continue;
+        // One conditional alone (*he walks unless he walks*) is no two cases.
+        const ways = together(a.ways, b.ways).filter((way) => way.size > 1);
+        const term = termOf(less)!;
+        if (ways.length) both.set(term, { side: less, ways: fewest([...(both.get(term)?.ways ?? []), ...ways]) });
+      }
+    }
+  }
+  const found = [...both.values()];
+  const opposite = found.flatMap((x) => found.flatMap((y) => (!x.side.neg && y.side.neg && met(y.side, x.side) ? together(x.ways, y.ways) : [])));
+  for (const [term, { side, ways }] of both) {
+    for (const way of ways) {
+      if (opposite.some((o) => o.isSubsetOf(way)) || givenAnyway(side, way, found, steps, says)) continue;
+      const by = rows.filter((row) => way.has(row));
       // The question's own conditional is no premise of the log, so the log's reading writes the rule.
-      const id = [a, b].map((r) => r.of.reading).find((r) => r !== tr.options.asked);
+      const id = by.map((r) => r.of.reading).find((r) => r !== tr.options.asked);
       if (id === undefined) continue;
-      const both = a.bothWays.flatMap((s) => b.bothWays.flatMap((t) => (!says(s.from, flip(t.from)) ? [] : says(s.to, t.to) ? [s.to] : says(t.to, s.to) ? [t.to] : [])));
-      if (both.some((x) => both.some((y) => !x.neg && y.neg && met(y, x)))) continue;
       const wrap = tr.wraps.get(id);
       const ctx: Ctx = { id: JSON.stringify(id), reading: tr.byId.get(id)!, subst: new Map(), asserted: false, out, ...(wrap ? { wrap } : {}) };
-      const body = [a, b].map((r): Literal => ({ atom: `holds(${tr.w(ctx, r.text)})`, premise: tr.w(ctx, r.text) }));
+      const cases = `cases(${ctx.id},${out.length})`;
+      const premises = by.map((r) => tr.w(ctx, r.text));
+      out.push(`${cases} :- ${premises.map((p) => `holds(${p})`).join(", ")}, on(${ctx.id}).`);
       // A whole *and* list that holds gives each item.
-      const terms = both.flatMap(({ whole, items, neg }) => (neg ? [whole] : [whole, ...items]).flatMap((s) => (s?.text === undefined ? [] : [neg ? `neg(${s.text})` : s.text])));
-      for (const term of new Set(terms)) tr.rule(ctx, tr.w(ctx, term), body);
+      const items = side.neg ? [] : side.items.flatMap((item) => item?.text ?? []);
+      for (const head of new Set([term, ...items].map((t) => tr.w(ctx, t)))) {
+        tr.rule(ctx, head, [{ atom: cases }]);
+        for (const p of premises) out.push(`used(${ctx.id},${head},${p}) :- ${cases}.`);
+      }
     }
   }
   return out;
+}
+
+/**
+ * Whether the hinges' own rules give `side` by this way from what a part of the way gives already, so that it needs no
+ * rule here. No rule of a hinge denies that there is such a thing.
+ */
+function givenAnyway(side: StepSide, way: Way, found: readonly Given[], steps: readonly CaseStep[], says: Compare): boolean {
+  const known = found.filter((f) => f.ways.some((w) => w.size < way.size && w.isSubsetOf(way))).map((f) => f.side);
+  if (!known.length) return false;
+  const rest = new Set(steps.filter((s) => way.has(s.by) && !(s.to.neg && s.to.there)));
+  for (let size = -1; size !== known.length; ) {
+    size = known.length;
+    for (const step of rest) {
+      if (!step.needs.every((need) => known.some((k) => says(need, k)))) continue;
+      rest.delete(step);
+      known.push(step.to);
+    }
+  }
+  return known.some((k) => says(side, k));
 }

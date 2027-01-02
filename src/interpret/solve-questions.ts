@@ -9,6 +9,7 @@ import { Model, negOf, tooLarge, inWorlds, consequences, call } from "./solve-cl
 import { splitAtom } from "./atom-text.js";
 import { markerHolder } from "./marker-holders.js";
 import { marked, sideSources, sourcesOf, statedBy } from "./solve-marks.js";
+import { viewed } from "./translate-marks.js";
 import { sameSaid } from "./translate-answers.js";
 import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain, clashPremises } from "./solve.js";
 import { askedOfSuch, isSuch, keepOne, ownNoun, ownNounsIn } from "./solve-own-nouns.js";
@@ -16,7 +17,7 @@ import { unnamedMember } from "./steps.js";
 import { claimTerms, detailRange, elsewhere, notionalHolder, existenceClaim, replaceTerm, deniableTerms } from "./translate-helpers.js";
 import { inRange } from "./value.js";
 import { howOften } from "./value.js";
-import { type Translation, type LeftOut, type TermSource, leftWhole, unwrapText, type Wrap, sayOf } from "./translate-types.js";
+import { type Translation, type LeftOut, type TermSource, claimIds, leftWhole, readingOf, unwrapText, type Wrap, sayOf } from "./translate-types.js";
 import { ofOneAlone } from "./translate-members.js";
 import { PAIR_MARKS } from "./translate-phrase-hooks.js";
 import { translate } from "./translate.js";
@@ -112,7 +113,8 @@ export function fitsQuestion(question: Claim, target: Claim, options: SolveOptio
     const value = count && wordValue(detailNumber(count)!);
     if (!value || inRange(value, detailRange(range)!.range) !== true) return undefined;
     // The count is in the range, whatever the noun's `-x` asks.
-    q = { ...q, roles: { ...q.roles, [r]: { ...qt, head: { ...qt.head, plural: false }, details: qt.details.filter((d) => d !== range) } } };
+    const { plural: _plural, ...values } = qt.values ?? {};
+    q = { ...q, roles: { ...q.roles, [r]: { ...qt, values, details: qt.details.filter((d) => d !== range) } } };
     t = { ...t, roles: { ...t.roles, [r]: { ...tt, details: tt.details.filter((d) => d !== count) } } };
   }
   const binding = match(q, t, { switches: { widen: !!options.widen }, lexicon: options.lexicon, ...sites });
@@ -279,9 +281,11 @@ export function hits(model: Model, p: Ready, could = false): GoalHits {
   // Of several lists that share their items (*a dog and a cat walk and sit*) each new noun is one thing in all of them.
   const shares = members.length > 1 && members.some((m) => memberTerms(m, p.lines).some((term) => ownNounsIn(term, p.qid).length));
   const asked: { asked?: string; hits: Hits }[] = [
-    ...goal.atoms.filter((a) => !wholes.has(a)).flatMap((a) => deniedOfEach(p, goal, a, wrap)).map((a) => ({ asked: a, hits: atomHits(model, p, a, wrap) })),
+    ...goal.atoms.filter((a) => !wholes.has(a) && !saidByBoth(model, p, a, wrap)).flatMap((a) => deniedOfEach(p, goal, a, wrap)).map((a) => ({ asked: a, hits: atomHits(model, p, a, wrap) })),
     ...members.flatMap((m) => andListHits(model, p, m, at, shares)),
     ...[...lists.map((key) => orListHits(model, p, key, wrap)), ...goal.rules.filter((r) => !ofList.has(r)).flatMap((r) => ruleHits(model, p, r, at))].map((h) => ({ hits: h })),
+    // Whose a return's thing is (`xodozer om blazozon`) is a fact the program states, no atom of the goal.
+    ...[...p.translation.apart.values()].filter(({ atom }) => atom.startsWith("detail(")).map(({ atom }) => ({ hits: atomHits(model, p, atom, wrap) })),
   ].map((part) => ({ ...part, hits: marked(model, p.translation, p.qid, part.hits, could) }));
   // A part that some reading states as a rule is held of whoever it is about.
   const atoms = asked.flatMap(({ asked: text, hits: h }) => (text && !h.by.length ? [{ asked: text, hits: h }] : []));
@@ -447,6 +451,11 @@ function sameGroup(p: Ready, a: string, b: string): SolveSwitch[] | undefined {
  * (row 50); any other term by its shape.
  */
 function atomHits(model: Model, p: Ready, atom: string, wrap: Wrap | undefined): Hits {
+  if (atom.startsWith("detail(")) return { yes: model.atoms.has(atom) ? [atom] : [], by: [], no: [], switches: [] };
+  // A clause of the question that its own word holds in a view (*possibly*) is asked there.
+  const held = negOf(atom) ?? atom;
+  const own = wrap ? undefined : viewed(held);
+  if (own) return held === atom ? atomHits(model, p, atom, own.wrap) : flipped(atomHits(model, p, held, own.wrap));
   const inside = wrap ? unwrapText(wrap, atom) : undefined;
   const asWrap = inside === undefined ? undefined : wrap;
   const body = inside ?? atom;
@@ -590,29 +599,46 @@ const isPair = (term: string): boolean => {
   return name === "then" || PAIR_MARKS.has(name);
 };
 
+/** The held terms of these names whose two claims an asked pair's two fit, each with the switches of its fits. */
+function heldPairs(model: Model, p: Ready, asked: string, wrap: Wrap | undefined, names: ReadonlySet<string>): { held: string; switches: SolveSwitch[] }[] {
+  const [q1, q2] = splitAtom(asked).args;
+  const fit = (held: string, q: string | undefined, t: string | undefined): SolveSwitch[] | undefined => {
+    if (q === undefined || t === undefined) return undefined;
+    const [asks, says] = [viewed(q), viewed(t)];
+    if (asks?.wrap.holder !== says?.wrap.holder) return undefined;
+    const from = p.translation.asked.get(asks?.inner ?? q) ?? p.translation.terms.get(asks?.inner ?? q);
+    return from && firstFit(p, from, sideSources(model, p.translation, held, says?.inner ?? t));
+  };
+  return [...model.holds].flatMap((held) => {
+    const atom = wrap ? unwrapText(wrap, held) : held;
+    if (atom === undefined) return [];
+    const { name, args: [e1, e2] } = splitAtom(atom);
+    if (!names.has(name)) return [];
+    const a = fit(held, q1, e1);
+    const b = fit(held, q2, e2);
+    return a && b ? [{ held, switches: [...a, ...b] }] : [];
+  });
+}
+
 /**
  * Row 50 (clause-sequence.md#clause-sequence): a `then(E1, E2)` of the goal is held by a `then` whose two claims the
  * step's members fit, and row 99's mark of a hook's two phrases by the same mark. The members are atoms of the goal
  * themselves; the order or the hook alone never answers *no*.
  */
 function pairHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined): Hits {
-  const { name, args: [q1, q2] } = splitAtom(asked);
-  const fit = (held: string, q: string | undefined, t: string | undefined): SolveSwitch[] | undefined => {
-    const from = q === undefined ? undefined : (p.translation.asked.get(q) ?? p.translation.terms.get(q));
-    return from && t !== undefined ? firstFit(p, from, sideSources(model, p.translation, held, t)) : undefined;
-  };
-  const step: Hits = { yes: [], by: [], no: [], switches: [] };
-  for (const held of model.holds) {
-    const atom = wrap ? unwrapText(wrap, held) : held;
-    if (!atom?.startsWith(`${name}(`)) continue;
-    const [e1, e2] = splitAtom(atom).args;
-    const a = fit(held, q1, e1);
-    const b = fit(held, q2, e2);
-    if (!a || !b) continue;
-    step.yes.push(held);
-    step.switches.push(...a, ...b);
-  }
-  return step;
+  const pairs = heldPairs(model, p, asked, wrap, new Set([splitAtom(asked).name]));
+  return { yes: pairs.map((pair) => pair.held), by: [], no: [], switches: pairs.flatMap((pair) => pair.switches) };
+}
+
+/**
+ * Whether an atom of the goal is row 99's `instead(Ta, T)` and the log has no hook between those two. *B instead of A*
+ * says that B does it and A does not (hooks.md#instead-el), which the goal asks beside the mark, so any two sentences
+ * that say so answer it. A hook of the log between the two says itself how they go together: open `em` that B may not be
+ * all that takes A's place, and a later hook of a chain that B goes with A another way.
+ */
+function saidByBoth(model: Model, p: Ready, atom: string, wrap: Wrap | undefined): boolean {
+  const term = (wrap && unwrapText(wrap, atom)) ?? atom;
+  return splitAtom(term).name === "instead" && !heldPairs(model, p, term, wrap, PAIR_MARKS).length;
 }
 
 /**
@@ -683,7 +709,7 @@ function sameClaim(p: Ready, x: TermSource, y: TermSource): SolveSwitch[] | unde
 
 /**
  * Whether two terms say the same: one text, two claims that fit each other, two groups that do, or one shape over
- * arguments that do. With `sides`, a claim inside the held term `b` is the one its own sentence says: one text may leave
+ * arguments that do, `both`'s in any order. With `sides`, a claim inside the held term `b` is the one its own sentence says: one text may leave
  * out a degree word the question has.
  */
 function sameTerm(p: Ready, a: string, b: string, sides?: Sides): SolveSwitch[] | undefined {
@@ -702,9 +728,12 @@ function sameTerm(p: Ready, a: string, b: string, sides?: Sides): SolveSwitch[] 
   if (a === b && !s.args.length) return [];
   if (!s.args.length || s.name !== t.name || s.args.length !== t.args.length) return undefined;
   const out: SolveSwitch[] = [];
-  for (const [i, arg] of s.args.entries()) {
-    const same = sameTerm(p, arg, t.args[i]!, sides);
+  const left = [...t.args];
+  for (const arg of s.args) {
+    let same: SolveSwitch[] | undefined;
+    const at = (s.name === "both" ? left : left.slice(0, 1)).findIndex((other) => (same = sameTerm(p, arg, other, sides)));
     if (!same) return undefined;
+    left.splice(at, 1);
     out.push(...same);
   }
   return out;
@@ -779,6 +808,20 @@ function namesSet(rule: string, goal: Goal): boolean {
 }
 
 /**
+ * A rule about the group of a told sentence, as the reading `id` states it of each sequence it tells by a number of its
+ * own (row 104, `toldEach`): the question asks for one sequence, and its group has no number.
+ */
+function ofSequences(p: Ready, id: string, line: string): string[] {
+  const start = `grp(${JSON.stringify(id)},`;
+  if (!line.includes(start)) return [];
+  const groups = new Set([...p.translation.slots.keys()].flatMap((slot) => (slot.startsWith(`i(${start}`) ? [slot.slice("i(".length, slot.lastIndexOf(","))] : [])));
+  return [...groups].flatMap((group) => {
+    const plain = group.replace(/\/\d+"\)$/, () => '")');
+    return plain !== group && line.includes(plain) ? [line.replaceAll(plain, () => group)] : [];
+  });
+}
+
+/**
  * One rule of the goal, as its parts; a list's rules are the list's ({@link andListHits}, {@link orListHits}).
  * - Row 4 (set-joins.md#and-or-and-denying-a-whole-list): a whole-list denial, `clash(notall(Qid)) :- …`, asks about
  *   each item ({@link notAllHits}).
@@ -804,17 +847,19 @@ function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
   const wider: string[] = [];
   for (let part = narrowed(rule); part; part = narrowed(part)) wider.push(part);
   const said = [rule, ...(everyone === rule ? [] : [everyone]), ...wider];
-  const states = (id: string): boolean => said.some((r) => statesRule(id, r));
-  const statesRule = (id: string, asked: string): boolean => {
+  const states = (id: string): boolean => said.some((r) => {
+    const line = r.replaceAll(qid, JSON.stringify(id));
+    return [line, ...ofSequences(p, id, line)].some((l) => statesRule(id, l));
+  });
+  const statesRule = (id: string, line: string): boolean => {
     const name = JSON.stringify(id);
-    const line = asked.replaceAll(qid, name);
     const end = `on(${name}).`;
     // *One cat that every dog sees* says that every dog sees a cat (word-reach.md#earlier-covers-later), never the other way
     // round; *a cat that no dog sees*, or that none may see, leaves the other cats open.
-    const less = !asked.slice(0, asked.indexOf(" :- ")).includes("neg(") && sayOf(p.translation.wraps.get(id))?.answer !== VOWEL.close && at.kinds.has(line);
+    const less = !line.slice(0, line.indexOf(" :- ")).includes("neg(") && sayOf(p.translation.wraps.get(id))?.answer !== VOWEL.close && at.kinds.has(line);
     return at.lines.has(line) || less || (model.atoms.has(`maybe(${name})`) && line.endsWith(end) && at.lines.has(`${line.slice(0, -end.length)}maybe(${name}), ${end}`));
   };
-  const by = p.translation.readings.filter((id) => id !== p.qid && model.atoms.has(`on(${JSON.stringify(id)})`) && states(id));
+  const by = p.translation.readings.flatMap(claimIds).filter((id) => id !== p.qid && model.atoms.has(`on(${JSON.stringify(id)})`) && states(id));
   return [by.length ? { yes: [], by, no: [], switches: [] } : everyoneHits(model, p, rule, at.wrap)];
 }
 
@@ -931,7 +976,7 @@ function answer(verdict: SolveVerdict, h: GoalHits, p: Ready, ...grounds: Ground
   const whys = grounds.map((g) => explain(g.model, g.start, p.ctx));
   const switches = (["widen", "defaults", "closedWorld"] as const).filter((s) => whys.some((w) => w.switches.includes(s)) || h.switches.includes(s));
   // A reading that states a rule of the goal itself is behind a *yes* too.
-  const ids = new Set([...whys.flatMap((w) => w.because), ...(verdict === "no" ? [] : h.by)]);
+  const ids = new Set([...whys.flatMap((w) => w.because), ...(verdict === "no" ? [] : h.by.map(readingOf))]);
   const order = p.translation.readings;
   return { verdict, because: [...ids].sort((x, y) => order.indexOf(x) - order.indexOf(y)), switches, left: p.translation.left };
 }

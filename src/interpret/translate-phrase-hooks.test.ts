@@ -19,6 +19,7 @@ const check = async (said: string, answers: Record<string, string>): Promise<voi
   const log = read(said);
   for (const [asked, right] of Object.entries(answers)) assert.equal((await follows(log, readText(asked, tables)[0]!)).verdict, right, `${said} ? ${asked}`);
 };
+const holds = (said: string): string[] => [...translate(read(said)).program.matchAll(/^\s*holds\((.*)\) :- on\("t:0\.0"\)\.$/gm)].map((m) => m[1]!);
 const dropped = (said: string): string[] => translate(read(said)).left.map((l) => `${l.reason} ${l.key}`);
 
 describe("a hook between two phrases", () => {
@@ -68,6 +69,36 @@ describe("a hook between two phrases", () => {
     await check(ab("zodozel am zogozel gadamul vowurol el blohahal."), { [ab("zodozel am zogozel vowurol.")]: "yes", [ab("zogozel am zodozel vowurol.")]: "unknown", [ab("zuvayal am zar vowurol.")]: "unknown" });
     // The noun a phrase replaces is no thing the sentence brings in, in a mark as in the denial.
     await check(ab("zazozon el zalazun dodozel el dogozel vayebel."), { [ab("zazozon el zalazun dodozel el dogozel vayebel.")]: "yes", [ab("zalazun dodozel el dogozel vayebel.")]: "yes" });
+  });
+
+  it("*instead* is answered by any two sentences that say that B does it and A does not (hooks.md#instead-el)", async () => {
+    const cases: [said: string, answers: Record<string, string>][] = [
+      // A closed list, one half at a time, and both halves in either order.
+      [ab("zazozon zal vowurol."), { [ab("zalazun el zazozon vowurol.")]: "yes", [ab("zazozon el zalazun vowurol.")]: "no", [ab("zalazun em zazozon vowurol.")]: "unknown" }],
+      [ab("zazozon zalazun zal vowurol."), { [ab("zahelan el zazozon vowurol.")]: "yes", [ab("zazozon el zalazun vowurol.")]: "no" }],
+      [ab("zazozon vowurol."), { [ab("zalazun el zazozon vowurol.")]: "unknown" }],
+      [ab("zalazun vowurol vul."), { [ab("zalazun el zazozon vowurol.")]: "unknown" }],
+      [ab("zazozon vowurol. zalazun vowurol vul."), { [ab("zalazun el zazozon vowurol.")]: "yes", [ab("zazozon el zalazun vowurol.")]: "no", [ab("zalazun em zazozon vowurol.")]: "unknown", [ab("zahelan el zazozon vowurol.")]: "unknown", [ab("zalazun el zazozon vozuyel.")]: "unknown" }],
+      [ab("zalazun vowurol vul. zazozon vowurol el blohahal."), { [ab("zalazun el zazozon vowurol.")]: "yes", [ab("zalazun el zazozon vowurol el blohahal.")]: "yes", [ab("zalazun el zazozon vowurol el blezahol.")]: "unknown" }],
+      // Every role A and B can play, and a list in the place of either.
+      [ab("zahelan dazozon vayebel. zahelan dalazun vayebel vul."), { [ab("zahelan dalazun el dazozon vayebel.")]: "yes", [ab("zahelan dazozon el dalazun vayebel.")]: "no" }],
+      [ab("zazozon vowurol val."), { [ab("zazozon vozuyel el vowurol.")]: "yes", [ab("zazozon vowurol el vozuyel.")]: "no" }],
+      [ab("zazozon gadamul gul. zazozon guzemel."), { [ab("zazozon gadamul el guzemel.")]: "yes", [ab("zazozon guzemel el gadamul.")]: "no" }],
+      [ab("zazozon zalazun zul vowurol. zahelan vowurol."), { [ab("zazozon zalazun zal el zahelan vowurol.")]: "yes", [ab("zazozon el zahelan vowurol.")]: "yes" }],
+      [ab("zazozon vowurol vul. zalazun zahelan zal vowurol."), { [ab("zazozon el zalazun zahelan zal vowurol.")]: "yes", [ab("zazozon el zalazun vowurol.")]: "yes" }],
+      // A hook between the two says itself how they go together; one between two others says nothing of them.
+      [ab("zazozon em zalazun vowurol. zahelan vowurol."), { [ab("zazozon el zalazun vowurol.")]: "unknown", [ab("zazozon el zahelan vowurol.")]: "yes" }],
+    ];
+    for (const [said, answers] of cases) await check(said, answers);
+  });
+
+  it("*instead* speaks of one new thing in both its halves, and what is said of no cat is said of that one", async () => {
+    await check(ab("zazozon dogozel vayebel vul. zalazun dogozel vayebel."), { [ab("zazozon el zalazun dogozel vayebel.")]: "yes", [ab("zalazun el zazozon dogozel vayebel.")]: "no", [ab("zazozon el zalazun dodozel vayebel.")]: "unknown" });
+    // The dog that sits is another than the one that does not walk.
+    await check(ab("zodozel vowurol. zodozel vezuvel. zodozer vozuyel vul."), { [ab("zodozel vozuyel el vezuvel.")]: "yes", [ab("zodozel vozuyel el vowurol.")]: "unknown" });
+    // Of a new dog, B is said of it and A denied of it, and of no other.
+    assert.deepEqual(holds(ab("zodozel gadamul el guzemel.")), ['isa(nm("t:0.0",z),odoze)', 'isa(nm("t:0.0",z),uzeme)', 'instead(isa(nm("t:0.0",z),adamu),isa(nm("t:0.0",z),uzeme))', 'neg(isa(nm("t:0.0",z),adamu))']);
+    await check(ab("zazozon gelazem gadamul el guzemel."), { [ab("zazozon gelazem.")]: "yes", [ab("zazozon gadamul el guzemel.")]: "yes", [ab("zazozon gelazem gadamul el guzemel.")]: "yes", [ab("zazozon gelazem el guzemel.")]: "no" });
   });
 
   it("is reported where its denial has no row", () => {

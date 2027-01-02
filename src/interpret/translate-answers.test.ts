@@ -5,8 +5,9 @@ import { before, describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildLog } from "./log.js";
 import { readText } from "./read.js";
-import { clashes } from "./solve.js";
+import { clashes, stands } from "./solve.js";
 import { follows } from "./solve-questions.js";
+import { sayStands } from "./solve-say.js";
 import { warmSolver } from "./solve-warm.js";
 import { translate } from "./translate.js";
 import { ab } from "../ageben-marks.js";
@@ -156,6 +157,36 @@ describe("translate: a *yes* or *no* with a word of its own, or to a question wi
     await check([ab("a: yel zazozon vowurol thobathel."), ab("b: yuol.")], { [ab("zazozon vowurol thobathel.")]: "no", [ab("zazozon vowurol.")]: "unknown" }, ab("azozon"));
   });
 
+  it("a stated *should* is answered as an asked one is, for the sake of whoever said it, and a *no* clashes with it (polar-inventory.md#the-six-polar-words)", async () => {
+    const [should, mine, theirs] = [ab("a: zahelan vowurol thobathel."), ab("zahelan vowurol thobathel blazozon."), ab("zahelan vowurol thobathel blalazun.")];
+    const rows: [turns: string[], answers: Record<string, string>, clash?: true][] = [
+      [[should, ab("b: yaol.")], { [mine]: "yes", [theirs]: "unknown", [ab("zahelan vowurol.")]: "unknown" }],
+      [[should, ab("b: yuol.")], { [mine]: "both", [theirs]: "unknown", [ab("zahelan vowurol.")]: "unknown" }, true],
+      [[ab("a: zahelan vowurol thobathel blalazun."), ab("b: yuol.")], { [theirs]: "both", [mine]: "unknown" }, true],
+      [[ab("a: zahelan vowurol vul thobathel."), ab("b: yuol.")], { [ab("zahelan vowurol vul thobathel blazozon.")]: "both", [mine]: "unknown" }, true],
+      // The speaker's remark is no part of what is answered, an attitude about something still open claims nothing, and a *no* to two *shoulds* denies neither by itself.
+      [[ab("a: zahelan vowurol thobathel tholezem."), ab("b: yaol.")], { [mine]: "yes" }],
+      [[ab("a: zahelan vowurol thobathel theguyom."), ab("b: yaol.")], { [mine]: "unknown" }],
+      [[ab("a: zahelan vowurol thobathel thawethem."), ab("b: yuol.")], { [mine]: "yes" }],
+      [[should, ab("b: yuol zahelar vehohel.")], { [mine]: "both", [ab("zahelan vehohel.")]: "yes" }, true],
+      // A command states nothing.
+      [[ab("a: yol vowurol zahelan thobathel."), ab("b: yuol.")], { [mine]: "unknown" }],
+    ];
+    for (const [turns, answers, clash] of rows) {
+      await check(turns, answers);
+      assert.equal(await clashed(...turns), !!clash, turns.join(" / "));
+    }
+  });
+
+  it("a *yes* to a stated MAY or holder says it again, and one to a stated channel is left out (evidentiality.md#carry-forward)", async () => {
+    const left = (...turns: string[]) => translate(read(...turns), { lexicon: tables }).left.map((l) => l.reading);
+    for (const [said, asked] of [[ab("zazozon vowurol thomam."), ab("yel zazozon vowurol thomam.")], [ab("zazozon vowurol theyomalazun."), ab("zazozon vowurol theyomalazun.")]] as const) {
+      await check([`a: ${said}`, ab("c: yaol.")], { [asked]: "yes", [ab("zazozon vowurol.")]: "unknown" });
+      assert.deepEqual(left(`a: ${said}`, ab("c: yaol.")), []);
+    }
+    assert.deepEqual(left(ab("a: zazozon theyom vowurol."), ab("c: yaol.")), ["t:1.0"]);
+  });
+
   it("a *yes* or *no* before a body answers the *should*, and the body is a claim of its own (polar-inventory.md#yes-no-and-not-that)", async () => {
     const should = ab("a: yel zazozon vowurol thobathel.");
     await check([should, ab("b: yaol zazozor vowurol.")], { [ab("zazozon vowurol.")]: "yes", [ab("zazozon vowurol thobathel.")]: "yes" }, ab("azozon"));
@@ -180,6 +211,44 @@ describe("translate: a *yes* or *no* with a word of its own, or to a question wi
     await check([ab("a: yel zazozon vowurol."), ab("b: yuol thawethem blazozon.")], { [ab("zazozon vowurol.")]: "no", [oughtNot]: "yes", [ought]: "unknown" });
     await check([ab("a: yel zazozon vowurol vul."), ab("b: yuol thawethem blazozon.")], { [ab("zazozon vowurol.")]: "yes", [ought]: "yes", [oughtNot]: "unknown" });
     for (const said of [ab("b: yaol zazozor vowurol."), ab("b: yaol hanurul.")]) assert.deepEqual(translate(read(ab("a: yel zazozon vowurol thobathel."), said), { lexicon: tables }).left.map((l) => l.reading), ["t:0.0"], said);
+  });
+
+  it("the answer before a body and the body keep their own channel, holder, time, condition and nouns", async () => {
+    const sees = ab("a: yel zazozon theyom vowurol.");
+    const walkedBefore = ab("a: yel zazozon thevum vowurol.");
+    const ifSits = ab("a: yel zazozon vowurol thohem blarl zalazun vehohel.");
+    const cases: [turns: string[], answers: Record<string, string>][] = [
+      [[sees, ab("b: yaol zazozor vowurol.")], { [ab("zazozon vowurol.")]: "yes", [ab("zazozon theyom vowurol.")]: "yes", [ab("zazozon thebam vowurol.")]: "unknown" }],
+      [[sees, ab("b: yaol zahelan thebam vehohel.")], { [ab("zazozon theyom vowurol.")]: "yes", [ab("zazozon thebam vowurol.")]: "unknown", [ab("zahelan thebam vehohel.")]: "yes", [ab("zahelan theyom vehohel.")]: "unknown" }],
+      [[sees, ab("b: yuol zahelan vehohel.")], { [ab("zazozon vowurol.")]: "no", [ab("zahelan vehohel.")]: "yes", [ab("zahelan theyom vehohel.")]: "unknown" }],
+      [[ab("a: yel zalazun vowurol theyomazozon."), ab("b: yaol zahelan vehohel.")], { [ab("zalazun vowurol theyomazozon.")]: "yes", [ab("zalazun vowurol.")]: "unknown", [ab("zahelan vehohel.")]: "yes", [ab("zahelan vehohel theyomazozon.")]: "unknown" }],
+      [[walkedBefore, ab("b: yaol zazozor thugem vowurol vul.")], { [ab("zazozon thevum vowurol.")]: "yes", [ab("zazozon thugem vowurol.")]: "no" }],
+      // A body that denies restates the *no*, and its *now* is its own.
+      [[walkedBefore, ab("b: yuol zazozor thugem vowurol vul.")], { [ab("zazozon thevum vowurol.")]: "no", [ab("zazozon thugem vowurol.")]: "no" }],
+      [[ab("a: yel zazozon vowurol."), ab("b: yaol zahelan thebam vehohel.")], { [ab("zazozon vowurol.")]: "yes", [ab("zazozon thebam vowurol.")]: "unknown" }],
+      // Each *if* has its own condition.
+      [[ifSits, ab("b: yaol zahelan vowurol thohem blarl zalazun veruvol. zalazur veruvol.")], { [ab("zazozon vowurol.")]: "unknown", [ab("zahelan vowurol.")]: "yes" }],
+      // The dog that walks is not the cat that sits.
+      [[ab("a: yel zodozel vowurol."), ab("b: yaol zogozel vehohel.")], { [ab("zodozel vowurol.")]: "yes", [ab("zogozel vehohel.")]: "yes", [ab("zodozel vehohel.")]: "unknown", [ab("zogozel vowurol.")]: "unknown" }],
+    ];
+    for (const [turns, answers] of cases) await check(turns, answers);
+  });
+
+  it("*because*, a clash, what stands and who allows name the sentence the answer is in", async () => {
+    const log = read(ab("c: zazozon vowurol vul."), ab("a: yel zazozon theyom vowurol."), ab("b: yaol zalazun vehohel."));
+    const said = log.readings.at(-1)!.id;
+    const options = { lexicon: tables };
+    assert.deepEqual((await follows(log, readText(ab("zazozon theyom vowurol."), tables)[0]!, options)).because, [log.readings[0]!.id, said]);
+    assert.deepEqual((await clashes(log, options)).clashes.map((c) => c.readings), [[log.readings[0]!.id, said]]);
+    const { stands: each, attacks } = await stands(log, options);
+    assert.deepEqual(each.map((s) => s.reading), [log.readings[0]!.id, said]);
+    assert.deepEqual(attacks, [[log.readings[0]!.id, said], [said, log.readings[0]!.id]]);
+    const granted = read(ab("a: yel zazozon vowurol hwuvam."), ab("b: yaol zalazun vehohel."));
+    const standing = await sayStands(granted, readText(ab("zazozon vowurol."), tables)[0]!, options);
+    assert.deepEqual([standing.verdict, standing.readings], ["allowed", [granted.readings.at(-1)!.id]]);
+    assert.deepEqual(translate(log, options).left.map((l) => l.reading), [log.readings[1]!.id]);
+    // A check-back has no body, so it is left out with nothing said of its answer.
+    assert.deepEqual(translate(read(ab("a: zazozon vowurol. yel yaol.")), options).notes, []);
   });
 
   it("so are MAY, a channel and a holder; a *no* to MAY or a channel denies the claim (knowing.md#may, evidentiality.md#forecast)", async () => {

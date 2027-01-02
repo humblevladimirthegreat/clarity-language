@@ -39,7 +39,7 @@ const options = { lexicon: tables, widen: true, asker: STORE_SPEAKER };
 const KEPT_GOALS = {
   "z-{lion} | [in | bl-room]": "the `yes`, whose slice leads through the walks to most of the store",
   "z-{lion} | d-book | v-hold": "the `unknown`: a source's claim alone gives it, which no slice may take as known",
-  "z-dog | v-go": "the `no`",
+  "z-door | g-openness": "the `no`: the pack denies it itself",
 };
 /** The goals of `text` to ask now, from its `<verdict> <gloss>` lines: each goal with what the whole store answers. */
 const goalsToRun = (text: string, env?: NodeJS.ProcessEnv) =>

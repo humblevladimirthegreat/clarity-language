@@ -137,8 +137,34 @@ describe(ab("solve: existence with vuzuvem (predication.md#existence)", "vuzuvem
     }
     assert.deepEqual(await answer(ab("xodozel gadamul zalazun vowurol. zalen veruvol."), ab("zodozel gadamul veruvol.")), ["yes"]);
     assert.deepEqual(await answer(ab("zodozel vezuvel."), ab("xodozel gadamul zalen vezuvel.")), ["unknown"]);
-    // On a return the solver has no row for them, and says so.
-    assert.deepEqual(await answer(ab("zodozel vowurol. zodozer vezuvel."), ab("xodozer gadamul zalen vezuvel.")), ["yes", "dropped slot:adj"]);
+  });
+
+  it("what describes a return or a name on a topic word is said of that thing, outside the clause (topic.md#topic, resume-sense.md)", async () => {
+    const [tired, sleeps, back] = [ab("zodozer gadamul."), ab("zodozer vezuvel."), ab("xodozer gadamul zalen vezuvel.")];
+    const users = [ab("xodozer om blazozon zalen vezuvel."), ab("xodozer om blalazun zalen vezuvel.")] as const;
+    const cases: [log: string, answers: Record<string, string>][] = [
+      [ab("zodozel vowurol. xodozer gadamul zalen vezuvel."), { [tired]: "yes", [ab("zodozer gadamul gul.")]: "no", [sleeps]: "yes", [ab("zodozer gonumul.")]: "unknown", [ab("zalazun gadamul.")]: "unknown", [back]: "yes" }],
+      [ab("zodozel vowurol. xodozer gadamul zalen vezuvel vul."), { [tired]: "yes", [sleeps]: "no" }],
+      [ab("zodozel vowurol. xodozer gadamul zalen thomam vezuvel."), { [tired]: "yes", [sleeps]: "unknown" }],
+      // The clause need not name the topic.
+      [ab("zodozel vowurol. xodozer gadamul zalazun vezuvel."), { [tired]: "yes", [ab("zalazun gadamul.")]: "unknown" }],
+      [ab("zazozon vowurol. xazozor gadamul zalen vezuvel."), { [ab("zazozon gadamul.")]: "yes" }],
+      [ab("xazozon gadamul zalazun vezuvel."), { [ab("zazozon gadamul.")]: "yes", [ab("zalazun gadamul.")]: "unknown" }],
+      // Whose it is.
+      [ab("zodozel vowurol. xodozer om blazozon zalen vezuvel."), { [ab("zodozel om blazozon vowurol.")]: "yes", [ab("zodozel om blalazun vowurol.")]: "unknown", [users[0]]: "yes", [users[1]]: "unknown" }],
+      [ab("zodozel om blazozon vowurol. zodozer vezuvel."), { [users[0]]: "yes", [users[1]]: "unknown" }],
+      // A question asks it beside its claim, and of the latest dog.
+      [ab("zodozel vowurol. zodozer vezuvel."), { [back]: "unknown", [ab("xodozer zalen vezuvel.")]: "yes", [users[0]]: "unknown" }],
+      [ab("zodozel vowurol. zodozer vezuvel. zodozer gadamul."), { [back]: "yes", [ab("xodozer gonumul zalen vezuvel.")]: "unknown", [ab("xodozer gadamul zalen vezuvel vul.")]: "no" }],
+      [ab("zodozel gadamul vezuvel. zodozel vowurol."), { [back]: "unknown" }],
+    ];
+    for (const [text, answers] of cases) {
+      const log = said([text]);
+      for (const [question, verdict] of Object.entries(answers)) {
+        const got = await follows(log, readQuestion(log, question, tables, { speaker: "a" })[0]!, base);
+        assert.deepEqual([got.verdict, ...got.left], [verdict], `${text} ${question}`);
+      }
+    }
   });
 
   it("a question asks a new adjective on a resumed noun or a name beside its claim (joins.md#negation-u)", async () => {
@@ -162,6 +188,30 @@ describe(ab("solve: existence with vuzuvem (predication.md#existence)", "vuzuvem
     // One dog has to be both.
     await check(ab("zodozel gadamul. zodozel vezuvel."), { [asked]: "unknown" });
     await check(ab("zalazun vezuvel. zalazun gadamul."), { [ab("zalazun gadamul vezuvel.")]: "yes", [ab("zalazun gonumul vezuvel.")]: "unknown" });
+  });
+
+  it("a resume is the latest of its kind and no other one (pronouns.md#resume-r)", async () => {
+    const [sleeps, tired, walks] = [ab("zodozer vezuvel."), ab("zodozer gadamul."), ab("zodozer vowurol.")];
+    const twoDogs = ab("zodozel vezuvel. zodozel gadamul.");
+    const cases: [log: string, clash: boolean, answers: Record<string, string>][] = [
+      [twoDogs, false, { [sleeps]: "unknown", [tired]: "yes", [ab("zodozel vezuvel.")]: "yes", [ab("zwuzer vezuvel.")]: "unknown", [ab("zwuzar vezuvel.")]: "yes" }],
+      [ab("zodozel vezuvel. zodozer gadamul."), false, { [sleeps]: "yes", [tired]: "yes" }],
+      [ab("zazozon dodozel vayebel. zalazun dodozel vabuvul."), false, { [ab("zazozon dodozer vayebel.")]: "unknown", [ab("zalazun dodozer vabuvul.")]: "yes" }],
+      [ab("zodozelx vezuvel."), false, { [ab("zodozerx vezuvel.")]: "yes" }],
+      // What is denied of the second dog says nothing of the first.
+      [`${twoDogs} ${ab("zodozer vezuvel vul.")}`, false, { [sleeps]: "no" }],
+      [ab("zodozel vezuvel. zodozer vezuvel vul."), true, { [sleeps]: "both" }],
+      // The adjective a dog comes with is said of it, so its denial clashes.
+      [ab("zodozel gadamul vowurol. zodozer gadamul gul."), true, { [tired]: "both", [walks]: "yes" }],
+      [ab("zodozel gadamul vowurol. zul godozel gadamul."), true, {}],
+      [ab("zodozel gadamul vowurol. zodozel vezuvel. zodozer gadamul gul."), false, { [tired]: "no" }],
+      [ab("zodozel gadamul vowurol. zodozer gelazem gul."), false, { [tired]: "yes" }],
+    ];
+    for (const [text, clash, answers] of cases) {
+      const log = said([text]);
+      assert.equal((await clashes(log, base)).clashes.length > 0, clash, text);
+      for (const [question, verdict] of Object.entries(answers)) assert.equal((await follows(log, readQuestion(log, question, tables)[0]!, base)).verdict, verdict, `${text} ? ${question}`);
+    }
   });
 
   it("at a place, exists says what is there says, both ways and denied (predication.md#existence)", async () => {

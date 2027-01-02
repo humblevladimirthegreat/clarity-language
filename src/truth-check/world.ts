@@ -141,14 +141,16 @@ type Here = { plain: number; way: number };
 const swapped = (truth: Truth, [a, b]: readonly [string, string]): Truth =>
   JSON.parse(JSON.stringify(truth), (key, value: unknown) => (key === "every" || key === "any" || key === "count" || key === "of" || key === "fact" ? value : value === a ? b : value === b ? a : value)) as Truth;
 
-/** A truth in words that two equal claims share: each name as the member it stands for, a phrase as its own truth. */
+/** A truth in words that two equal claims share: each name as the member it stands for, a phrase as its own truth, and what holds together in one order. */
 function claimText(truth: Truth, seats: Seats, bound: Bound, here: Here): string {
   const known: Record<string, unknown> = { ...seats, ...bound, S: SPEAKER };
-  const words = JSON.stringify(truth, (key, value: unknown) => {
+  const put = (one: unknown): string => JSON.stringify(one, (key, value: unknown) => {
+    if (key === "all" && Array.isArray(value)) return value.map(put).sort();
     if (typeof value !== "string" || known[value] === undefined || ["every", "any", "count", "of", "isA", "fact"].includes(key)) return value;
     const at = known[value];
     return typeof at === "object" ? claimText((at as Phrase).truth, (at as Phrase).seats, {}, here) : at;
   });
+  const words = put(truth);
   return here.plain === NAMED_TIME ? `${words} at T` : words;
 }
 
@@ -240,8 +242,8 @@ function ground(truth: Truth, seats: Seats, here: Here, facts: Facts, bound: Bou
     const denied = truth.not;
     if ("does" in denied) {
       const [who, act, there] = [seat(denied.who), seat(denied.does), { plain: time(denied.when ?? "plain"), way: here.way }];
-      // `X` is here whoever a closed list shuts out: a rule's `every` with a `but`.
-      if (denied.who === "X" && typeof act === "object" && act.shut) return ground(act.shut, { ...act.seats, A: who }, there, facts);
+      // `X` is here whoever a closed list shuts out: a rule's `every` with a `but`. A list of acts in this one shuts them out of its own acts.
+      if (denied.who === "X" && typeof act === "object" && act.shut) return ground(act.shut, act.seats, there, facts, bound);
       // Of two phrases the wider one says what is denied, or the other where the wider says nothing of its own.
       const over = [covering(who, act), who, act].find((one): one is Phrase => typeof one === "object" && !!one.refused);
       if (over && denied.to === undefined) return ground(over.refused!, holding(over, who, act), there, facts);

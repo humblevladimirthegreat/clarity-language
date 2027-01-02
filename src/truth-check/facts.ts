@@ -57,6 +57,8 @@ export const FACTS = {
   lasting: { of: ["claim"], says: "its outcome is still in effect" },
   usual: { of: ["claim"], says: "it was the usual pattern earlier" },
   able: { of: ["who", "claim"], says: "the person is able to" },
+  yoursServes: { of: ["who"], says: "the person is the speaker's, and serves the sake the sentence names" },
+  othersServes: { of: ["who"], says: "the person is not the speaker's, and serves the speaker's sake the sentence names" },
   cantForNow: { of: ["who", "claim"], says: "the person can't right now, though they usually can" },
 
   // What is said and asked (src/grammar/hooks/discourse.ts, src/grammar/dependents/stand-in-vowels.ts, src/grammar/fill-ask.ts)

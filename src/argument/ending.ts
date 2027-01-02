@@ -23,11 +23,13 @@ export function endingsFor(exchange: Exchange, lists: ArgumentLists, crux: CruxR
   const unsure = !!crux.refused || !!crux.more || notRead.length > 0;
   const agreed = lines.length > 0 && lines.every((l) => AGREE.has(l.list)) && !openNoes(lists).length;
   const opposed = lines.filter((l) => l.list === "you want opposite things");
+  // Two who differ on what to do have not found where they differ on what is so.
+  const cruxes = crux.cruxes.filter((c) => !c.overAct);
   const out: Suggestion[] = [];
-  if (agreed && !crux.cruxes.length && !waitsOn.length && !unsure) out.push({ name: "converged" });
+  if (agreed && !cruxes.length && !waitsOn.length && !unsure) out.push({ name: "converged" });
   // A crux from the lists holds whether or not the solver answered.
-  if (crux.cruxes.length || lines.some((l) => l.list === "one of you denies" || l.list === "you disagree on why")) out.push({ name: "crux agreed" });
-  if (opposed.length && !deniesAClaim(lists) && !crux.cruxes.length && opposed.every(({ claims: [a, b] }) => differ(a, b, sides))) out.push({ name: "different sakes" });
+  if (cruxes.length || lines.some((l) => l.list === "one of you denies" || l.list === "you disagree on why")) out.push({ name: "crux agreed" });
+  if (opposed.length && !deniesAClaim(lists) && !cruxes.length && opposed.every(({ claims: [a, b] }) => differ(a, b, sides))) out.push({ name: "different sakes" });
   if (waitsOn.length) out.push({ name: "open", waitsOn: waitsOn.filter((s, i) => waitsOn.indexOf(s) === i) });
   return out;
 }

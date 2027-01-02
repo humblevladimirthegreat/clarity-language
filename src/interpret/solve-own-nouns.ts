@@ -9,6 +9,7 @@ import { ELSE } from "./translate-closed.js";
 import type { Translation } from "./translate-types.js";
 import type { Claim, ReadingId } from "./types.js";
 import { memberText } from "../forms/set-jobs.js";
+import { isPlural } from "./value.js";
 
 /** How the program's term for a new noun of the question starts. */
 export const ownNoun = (qid: ReadingId | undefined): string => `nm(${JSON.stringify(qid)},`;
@@ -39,7 +40,7 @@ export function isSuch(model: Model, translation: Translation, qid: ReadingId, n
   if (!isOne(translation, who) || who.startsWith(ownNoun(qid))) return undefined;
   // *Some police officers* is more than one (plurality.md#plural), and `who` is one.
   const term = translation.individuals.get(noun);
-  if (term?.kind === "thing" && term.head.plural) return undefined;
+  if (term?.kind === "thing" && isPlural(term)) return undefined;
   const facts = broughtBy(translation, qid, noun)?.map((fact) => fact.replaceAll(noun, () => who));
   return facts?.every((fact) => model.atoms.has(fact)) ? facts.map((fact) => (fact.startsWith("holds(") ? fact.slice("holds(".length, -1) : fact)) : undefined;
 }
@@ -86,20 +87,26 @@ function filler(asked: string, held: string, noun: string): string | undefined {
 /** The hits of one part of a question, with who each held atom has in place of a new noun. */
 type Shared = { yes: string[]; who?: Map<string, [noun: string, who: string][]> | undefined };
 
+/** Whether a text is a kind of thing (`odoze`, *a dog*), which a denial has for every one of them. */
+const isKind = (translation: Translation, text: string): boolean => !translation.individuals.has(text) && text !== ELSE && !/^(?:nm|kind|we|one)\(|^we$/.test(text);
+
 /**
  * One thing for a new noun in every part that speaks of it: *does a dog walk and sit?* asks for one dog that does both.
  * So of what is held of each part, only the atoms with someone all the parts have in its place count, and none with a
- * mere kind there.
+ * mere kind there. A denial of the kind (*no dog sits*) is of each of them, so it goes with whoever the others have.
  */
 export function keepOne(translation: Translation, parts: readonly { asked: string; hits: Shared }[], noun: string): void {
   const who = (asked: string, held: string): string | undefined => {
     const x = filler(asked, held, noun);
-    return x !== undefined && (x.startsWith("one(") || isOne(translation, x)) ? x : undefined;
+    return x === undefined ? undefined : x.startsWith("one(") || isOne(translation, x) ? x : held.startsWith("neg(") && isKind(translation, x) ? "any" : undefined;
   };
-  const same = parts.map(({ asked, hits }) => new Set(hits.yes.flatMap((held) => who(asked, held) ?? []))).reduce((all, one) => all.intersection(one));
+  const found = parts.map(({ asked, hits }) => new Set(hits.yes.flatMap((held) => who(asked, held) ?? [])));
+  const named = found.filter((one) => !one.has("any"));
+  const same = named.length ? named.reduce((all, one) => all.intersection(one)) : found.reduce((all, one) => all.union(one), new Set<string>());
   for (const { asked, hits } of parts) {
-    hits.yes = hits.yes.filter((held) => same.has(who(asked, held) ?? ""));
+    const of = new Map(hits.yes.flatMap((held) => { const x = who(asked, held); return x === "any" || same.has(x ?? "") ? [[held, x!] as const] : []; }));
+    hits.yes = [...of.keys()];
     hits.who ??= new Map();
-    for (const held of hits.yes) hits.who.set(held, [...(hits.who.get(held) ?? []), [noun, who(asked, held)!]]);
+    for (const [held, x] of of) if (x !== "any") hits.who.set(held, [...(hits.who.get(held) ?? []), [noun, x]]);
   }
 }

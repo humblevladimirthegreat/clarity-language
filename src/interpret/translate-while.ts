@@ -20,7 +20,9 @@ import { claimTerms, isEmptyClaim, isOrList, termFrames } from "./translate-help
 import { only } from "./translate-holder.js";
 import { verbDenial } from "./translate-links.js";
 import { restrictorMargin } from "./translate-margin.js";
+import { inOwnView, ownViewCtx } from "./translate-marks.js";
 import { bareCtx, deniedMemberRows } from "./translate-members.js";
+import { useCarried } from "./translate-next-sentence.js";
 import { isBareAlways } from "./translate-sake.js";
 import { universalSet } from "./steps.js";
 import type { Ctx, Frames } from "./translate-types.js";
@@ -28,7 +30,7 @@ import type { Translator } from "./translate.js";
 import type { Reading } from "./types.js";
 
 /** The slots beside which a clause still says that its act happens. */
-const HAPPENS: readonly (keyof Frames)[] = ["universal", "universalToo", "restrictor", "zone", "attitude", "mirative", "motive", "ability", "climate", "phase", "standalone"];
+const HAPPENS: readonly (keyof Frames)[] = ["universal", "universalToo", "restrictor", "zone", "attitude", "mirative", "motive", "sakes", "ability", "climate", "phase", "standalone"];
 
 /** Whether the reading's main clause says that its act happens. */
 function happens(reading: Reading, frames: Frames, ctx: Ctx): boolean {
@@ -53,17 +55,18 @@ export function whileBeside(tr: Translator, reading: Reading, frames: Frames, ct
   const at: Ctx = { ...beside, reading: second };
   if (!tr.visited.includes(second)) tr.visited.push(second);
   tr.use(...own.standalone);
+  useCarried(tr, reading, second);
   if (denial) {
     tr.write(denial);
     tr.use(...(denial.frames ?? []));
     const { text, claim } = tr.substituted(second.claim, denial, denial.members[0]!, at);
-    tr.rule(beside, `neg(${text})`, []);
+    tr.rule(beside, inOwnView(tr, claim, `neg(${text})`, at), []);
     poolClaim(tr, second, text, claim, -1);
-    deniedMemberRows(tr, second, { text, claim, sign: -1 }, [denial], { ...at });
+    deniedMemberRows(tr, second, { text, claim, sign: -1 }, [denial], { ...ownViewCtx(tr, claim, at)! });
     return;
   }
   const text = tr.claim(second.claim, at);
-  tr.rule(beside, text, []);
+  tr.rule(beside, inOwnView(tr, second.claim, text, at), []);
   poolClaim(tr, second, text, second.claim, 1);
   secondClause(tr, second, text, beside);
 }

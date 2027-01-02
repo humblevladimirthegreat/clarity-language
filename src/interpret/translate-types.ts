@@ -169,11 +169,28 @@ export function unwrapText(wrap: Wrap, atom: string): string | undefined {
  * its bare text. `denied`: the reading claims `neg(T)` (R4e-3). `may` (R4e-6): MAY on the condition, `if(may(c(Id)), o(Id))`,
  * or under the hinge, `if(c(Id), may(o(Id)))`; a conditional meets only one with the same wrapper. `every`: a universal's
  * template, which claims the conditional of each member of a kind; it meets only a template, never a member's own.
+ * `there`: a noun's (`zerulal gohem blugalal`), whose two sides each say that there is such a thing, which no term denies.
  */
-export type Conditional = { reading: ReadingId; name: "if" | "onlyif" | "iff"; id: string; negOut: boolean; denied: boolean; negCond?: true; may?: "cond" | "out"; every?: EveryTemplate };
+export type Conditional = { reading: ReadingId; name: "if" | "onlyif" | "iff"; id: string; negOut: boolean; denied: boolean; negCond?: true; may?: "cond" | "out"; every?: EveryTemplate; there?: true };
 
 /** A universal hinge's template: each set it runs over, by the outcome's role that holds it, with its kind and the members a hook leaves out, and its two claims, which have no slots of their own. */
 export type EveryTemplate = { sets: { role: string; kind: string | undefined; except: string[] }[]; cond: TermSource; items: readonly TermSource[]; out: TermSource };
+
+/** What ends the id of the answer a reading gives before its body ({@link answerId}). */
+const ANSWER = "+answer";
+
+/**
+ * The id of the *yes* or *no* that a reading `id` gives before a body of its own (`yaol zazozor vowurol.`), which is a
+ * claim beside the body's: with its own id its words, its marks and its new nouns are never taken for the body's. It is a
+ * first step of its own, so whatever is nested in the answer is under it. It holds where the reading does.
+ */
+export const answerId = (id: ReadingId): ReadingId => `${id}${ANSWER}`;
+
+/** The reading a claim in the program is of, from the id its rules have: an answer's ({@link answerId}) is the reading that gives it. */
+export const readingOf = (id: ReadingId): ReadingId => (id.endsWith(ANSWER) ? id.slice(0, -ANSWER.length) : id);
+
+/** The ids a reading's claims can have in the program, in the order it says them: its answer's, and its own. */
+export const claimIds = (id: ReadingId): ReadingId[] => [answerId(id), id];
 
 /** What `translate` writes for a log: the Clingo program, the readings it switches, and what each reading put in or left out. */
 export type Translation = {
@@ -189,8 +206,14 @@ export type Translation = {
    */
   asked: Map<string, TermSource>;
   /**
-   * The adjectives the asked reading puts on a named or a resumed thing, each with the atom that asks it: a question
-   * asks them beside its claim, whose own fit leaves them out ({@link askedAlone}). `noun`: the term of a resumed noun,
+   * The conditions that deny something of several (`both(neg(T1), .., neg(Tn))`), each with its sentence's claim, which
+   * *why?* answers with. They are not in `terms`, since a claim fits any list its words are in, a denied one too.
+   */
+  denials: Map<string, TermSource>;
+  /**
+   * The adjectives the asked reading puts on a named or a resumed thing, and whose a topic word says one is
+   * (`detail(..)`), each with the atom that asks it: a question asks them beside its claim, whose own fit leaves them
+   * out ({@link askedAlone}). `noun`: the term of a resumed noun,
    * of which every part of the question speaks as one thing.
    */
   apart: Map<Detail, { atom: string; noun?: string }>;
@@ -219,7 +242,7 @@ export type Translation = {
   holders: Map<string, string>;
   /** Each reading in the program: its parts and the ones its rows used (all of them, or it would be in `left`). */
   accounting: Map<ReadingId, { parts: Part[]; used: ReadonlySet<object> }>;
-  /** Row 100: what each reading's words say beside its claim, which a question with them asks for (translate-marks.ts). */
+  /** Row 100: what each reading's words say beside its claim, which a question with them asks for (translate-marks.ts); an answer's before a body by its own id ({@link answerId}). */
   marks: ReadonlyMap<ReadingId, ReadonlySet<string>>;
   /** Each thing and person the program has a term for, by the term's text (`Translator.individuals`). */
   individuals: ReadonlyMap<string, Term>;
@@ -254,14 +277,18 @@ export type HingeSet = { list: Term; kind: string | undefined; word: LexWord | u
  * R4b-16, R4b-17: a hinge on a closed universal, whose slots `c(Id, M)` / `o(Id, M)` are built per stated member M, and
  * over two sets `c(Id, M, N)` / `o(Id, M, N)` per pair a claim names. `bound`: the condition's words that name a member,
  * each with its set. `items`: the condition's *and* list, item by item (row 98), and `listTerms` its lists' terms, with
- * `X` (and `Y`). `template`: its claimed term, `member`: a member's, with `X` (and `Y`).
+ * `X` (and `Y`). `template`: its claimed term, `member`: a member's, with `X` (and `Y`). `defines`: on a definition, the
+ * kind the lexicon files its fence under, so that it runs over whoever the log names too.
  */
-export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: ReadonlyMap<Term, HingeSet>; items?: ConditionItems | undefined; listTerms: ReadonlyMap<Term, { text: string }>; out: Claim; sets: readonly HingeSet[]; member: string; template: string; conditional: Omit<Conditional, "id"> };
+export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: ReadonlyMap<Term, HingeSet>; items?: ConditionItems | undefined; listTerms: ReadonlyMap<Term, { text: string }>; out: Claim; sets: readonly HingeSet[]; member: string; template: string; conditional: Omit<Conditional, "id">; defines?: string };
 export type Why = { construction: string; key?: string | undefined; reason: string };
 /**
  * Where MAY sits against a hinge: over it (a gate), under it (the outcome), right before *because* or *although* (only
  * the link), or earlier than either (the whole: the outcome, the condition and the link).
  */
 export type MayOver = "gate" | "outcome" | "link" | "whole";
-/** `universalToo`: a second closed `zual` in the clause, kept only where rows 8 and 88 read two sets together (`readingFrames`). */
-export type Frames = { hinge?: Frame; universal?: Frame; universalToo?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; says?: Frame[]; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; cause?: Frame; result?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; mirative?: Frame; intention?: Frame; motive?: Frame; ability?: Frame; climate?: Frame; phase?: Frame; standalone: Frame[]; other?: Frame | undefined };
+/**
+ * `universalToo`: a second closed `zual` in the clause, kept only where rows 8 and 88 read two sets together
+ * (`readingFrames`). `motive` is the first sake word on `/th/` and `sakes` the ones after it, each about the same claim.
+ */
+export type Frames = { hinge?: Frame; universal?: Frame; universalToo?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; says?: Frame[]; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; cause?: Frame; result?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; mirative?: Frame; intention?: Frame; motive?: Frame; sakes?: Frame[]; ability?: Frame; climate?: Frame; phase?: Frame; standalone: Frame[]; other?: Frame | undefined };

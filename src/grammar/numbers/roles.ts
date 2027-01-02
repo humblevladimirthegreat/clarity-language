@@ -35,6 +35,8 @@ export const grammar: GrammarFile = {
         { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "*Every other day* is never `hual blazurom grodol`." },
         { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "A rank after the time picks out one day in some order, so that phrase is about each day that comes second, such as the second day of each month." },
       ],
+      // The solver reads it as bare *never*, whose table line (row 15) says so.
+      truth: [{ says: "{A} {P} hramol.", truth: { every: "W", of: "times", holds: { not: { does: "P", who: "A", when: "W" } } }, cite: { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "A count (`h+N`) says how many times the event happens (*N times*) or what factor something is multiplied by (*×N*, *by a factor of N*):" } }],
       agentText: [
         { anchor: "number-markers.md#parts-of-speech-on-numbers", says: "a free number takes another role by changing only its first letter; marker and digits stay, and on `/ɡ/` `/z/` `/d/` `/b/` it still means a plain amount, rank, or code.", name: "free-number-takes" },
         { anchor: "number-markers.md#parts-of-speech-on-numbers", says: "`/ɡ/` modifier after the noun (`zogozelx gragel vezuvel.`); `/z/` subject (`zragel vezuvel.`): a count there names an amount and nothing else = three of something the context supplies, or the value three itself; it does not point back to a noun, so *three of them* resumes the noun and counts it (`zogozelx vehohel. zogozerx gragel veruvol.`); `/d/` direct object (`zahelan dragel vayebel.`); `/b/` extra noun under a host (`zazozon ul bl_9 oel bl_17 vowurol.`).", name: "modifier-after-noun" },

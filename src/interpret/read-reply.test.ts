@@ -214,6 +214,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     [ab("a citation after `dar` fills `d`, not `z`"), ab("yel zazozon dar vayebel. ogozel."), ab("[ogozel] v:vayebel z:zazozon d:ogozel", "ogozel", "vayebel", "zazozon")],
     ["a citation after a range blank fills the ends' role (ranges.md#ranges)", ab("yel zazozon aor zahelan varuyol. yal alazun."), ab("[yal] v:varuyol z:alazun", "yal", "varuyol", "alazun")],
     [ab("a citation after `bar` fills `b`"), ab("yel bar zazozon vezuyol. alazun."), ab("v:vezuyol z:zazozon b:alazun", "vezuyol", "zazozon", "alazun")],
+    [ab("a counted noun after `grar` takes the place of the noun asked about, in its role"), ab("yel dodozelx grar zazozon vayebel. yal ogozelx gragel."), ab("[yal] [ogozelx] v:vayebel z:zazozon d:ogozelx", "yal", "ogozelx", "vayebel", "zazozon")],
     ["a citation after an adjective blank fills nothing and stays a greeting", ab("yel gar zodozel. azozon."), ab("[azozon] v:- z:azozon", "azozon")],
     ["a citation after a hooked `bl-` blank fills nothing (fill-ask-jobs.md#where)", ab("yel zodozel om blar vowurol. alazun."), ab("[alazun] v:- z:alazun", "alazun")],
     [ab("a join `-r` in the reply fills the blank as *someone*", "-r"), ab("yel zar vowurol. zar."), ab("[zar] v:vowurol z:list", "zar", "vowurol")],
@@ -412,6 +413,8 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
       [ab("yel war guzemel zazozon. wal."), [ab("wal filled war", "wal")]],
       [ab("yel zar dar vayebel. zazozon dodozel."), [ab("zazozon filled zar", "zazozon", "zar"), ab("dodozel filled dar", "dodozel", "dar")]],
       [ab("yel dar zahelan vayebel. azozon."), [ab("azozon filled dar", "azozon", "dar")]],
+      [ab("yel zodozelx grar vowurol. yal ragel."), [ab("ragel filled grar", "ragel", "grar")]],
+      [ab("yel zodozelx grar vowurol. yal ogozelx gragel."), [ab("ogozelx gragel filled grar", "ogozelx gragel", "grar")]],
       // Replaced: a predicate, an `om` + `bl-` pair, a degree word.
       [ab("zodozer gelazem. gamezem."), [ab("gamezem replaced gelazem", "gamezem", "gelazem")]],
       [ab("zodozel om blalazun veruvol. om blazozon."), [ab("om blazozon replaced om blalazun", "om blazozon", "om blalazun")]],

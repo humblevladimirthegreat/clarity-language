@@ -27,7 +27,7 @@ Sections named by data:
 - #sometimes-anytime-some-other-time: 1 construction home, 18 grammar row cites (src/grammar/)
 - #time-after-restrictor: 1 construction home, 34 grammar row cites (src/grammar/)
 - #again: 9 grammar row cites (src/grammar/)
-- #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 28 grammar row cites (src/grammar/)
+- #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 31 grammar row cites (src/grammar/)
 - #listed-occasions-open: 27 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 6 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 6 grammar row cites (src/grammar/)
@@ -48,7 +48,7 @@ A restrictor is built like a [join](joins.md) word, with the adverb letter `h`{d
 ### Only when / never (`hal`)
 <!-- Agent summary: *only when X* = occasion words (times or cases, each on `/h/` and made from a lexicon root, not a grammar word), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of `/h/` words made from a lexicon root right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #only-when-never-hal | rows ec23b15d2ed5 | prose 7b077eb34e34 | confirmed by agent 2026-12-30, prose unchanged
+stamp: #only-when-never-hal | rows d66508d9ae88 | prose 7b077eb34e34 | confirmed by agent 2027-01-02, prose unchanged
 rows: 3 (src/grammar/restrictors/core.ts)
 form onlyWhen | set parser.RESTRICTOR_CONSTRUCTIONS
 family occasion | seat body | order text | forms lexReading:restrictor/clause, lexReading:restrictor:nextDescriber/adjective
@@ -59,6 +59,7 @@ row word.reading.restrictor | word | allowed
   prefer: slot restrictors
   solve: fn Translator.body | [always] holds(T) :- on(Id). [alwaysMark] always(T) :- on(Id). [never] holds(neg(T)) :- on(Id). [neverMark] never(T) :- on(Id). [alwaysListed] always(except(T, O)) :- on(Id). % held by always(T) [alwaysListedClash] clash(never(T)) :- never(T), always(except(T, O)), on(Id). [alwaysListedClash] clash(never(P)) :- never(P), fits(P, T), always(except(T, O)), on(Id). [alwaysListedClash] clash(never(except(T, O))) :- never(except(T, O)), always(except(T, O)), on(Id). [neverListed] never(except(T, O)) :- on(Id). % held by nothing [neverListedClash] clash(never(T)) :- never(T), never(except(T, O)), on(Id). [neverListedClash] clash(never(P)) :- never(P), fits(P, T), never(except(T, O)), on(Id). [neverListedClash] clash(always(T)) :- always(T), never(except(T, O)), on(Id). [neverListedAlways] clash(always(P)) :- always(P), fits(T, P), P != B, not fits(B, P), never(except(T, O)), on(Id). [alwaysOpen] { holds(T[X]) } :- holds(isa(X, K)), not holds(neg(T[X])), on(Id). [alwaysOpen] holds(T[X]) :- holds(isa(X, K)), not holds(neg(T[X])), switch(defaults), on(Id). [alwaysMay] { holds(T) } :- on(Id). [alwaysMay] holds(may(T)) :- on(Id). [alwaysMay] always(may(T)) :- on(Id). % held by always(T) [alwaysMay] clash(always(may(T))) :- never(T), on(Id). [alwaysMay] clash(always(may(T))) :- never(P), fits(P, T), on(Id).
   solve: fn Translator.body | [alwaysBound] always(within(T, O)) :- on(Id). % held by always(T) [alwaysBoundClaim] holds(B) :- always(within(T, O)), on(Id). [neverBound] never(within(T, O)) :- on(Id). % held by never(T) [neverBoundClaim] holds(neg(B)) :- never(within(T, O)), on(Id). [neverBoundClash] clash(always(T)) :- always(T), never(within(T, O)), on(Id). [neverBoundClash] clash(always(P)) :- always(P), fits(T, P), never(within(T, O)), on(Id).
+  solve: fn deniedAlways | [notAlways] holds(neg(always(T))) :- on(Id). [notAlwaysClash] clash(always(T)) :- always(T), holds(neg(always(T))), on(Id). [notAlwaysFits] clash(always(P)) :- always(P), holds(neg(always(T))), fits(T, P), on(Id). [entailed] holds(neg(always(T))) :- holds(neg(T)). % trace often [entailed] holds(neg(always(T))) :- holds(neg(P)), fits(P, T). % trace often [entailed] holds(neg(always(T))) :- holds(neg(always(P))), fits(P, T). % trace often [entailed] holds(neg(always(T))) :- holds(almost(E, always(T))). % trace often [entailed] holds(neg(always(T))) :- never(except(T, O)). % trace often
   also cites: restrictors.md#restrictors, restrictors.md#on-the-following-adjective-w, restrictors.md#always-hual, fill-ask-jobs.md#when, label-seams.md#reach-vowels, word-reach.md#earlier-covers-later
   exception to: word-reach.md#earlier-covers-later
   accept: zazozon vowurol herulal hal.

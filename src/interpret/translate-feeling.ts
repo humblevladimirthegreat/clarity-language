@@ -17,6 +17,9 @@ const FEELING_VALUES: ReadonlySet<string> = new Set([...SAKE_VALUES, "horizon", 
 /** Whether a sake frame is a feeling word's. */
 export const isFeeling = (f: Frame): boolean => f.key === "lexReading:sake" && !!f.values["horizon"] && !!f.values["locus"];
 
+/** The sake words on `/th/` of a clause, or of a lone turn, in the order they are said. */
+export const sakeWords = (frames: Frames): Frame[] => [...(frames.motive ? [frames.motive] : []), ...(frames.sakes ?? [])];
+
 /** What a landmark may be: one person or thing (how-you-feel.md#urge-landmark), so no list, blank, clause or number. */
 const LANDMARKS: ReadonlySet<Term["kind"]> = new Set(["thing", "pronoun", "listener", "speaker", "we"]);
 
@@ -57,16 +60,16 @@ export const strengthOf = (f: Frame) => (isFeeling(f) ? (f.details ?? []).filter
  * `landmark(L)` for whom or what that urge moves them by, and `strength(D)`. How long the feeling lasts is a grade, as any other's.
  */
 export function feelingMarks(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, text: (t: Term) => string): string[] {
-  const f = frames.motive;
-  if (!f || !isFeeling(f)) return [];
-  const who = heldBy(stakeCtx(reading, f, ctx)) ?? tr.speaker(reading);
-  const strength = strengthOf(f);
-  tr.write(...strength);
-  return [
-    `urge(${who},${name(f.values["locus"]!)})`,
-    ...(f.hosted ? [`landmark(${text(f.hosted)})`] : []),
-    ...strength.map((d) => `strength(${d.values["degree"]!.toLowerCase()})`),
-  ];
+  return sakeWords(frames).filter(isFeeling).flatMap((f) => {
+    const who = heldBy(stakeCtx(reading, f, ctx)) ?? tr.speaker(reading);
+    const strength = strengthOf(f);
+    tr.write(...strength);
+    return [
+      `urge(${who},${name(f.values["locus"]!)})`,
+      ...(f.hosted ? [`landmark(${text(f.hosted)})`] : []),
+      ...strength.map((d) => `strength(${d.values["degree"]!.toLowerCase()})`),
+    ];
+  });
 }
 
 /** The `bl-` word of a sake word: whose stake it is, or a feeling word's landmark. */

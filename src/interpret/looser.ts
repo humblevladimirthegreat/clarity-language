@@ -35,7 +35,7 @@ export const hookFits = (asked: string | undefined, said: string | undefined): b
 const HOOK_DETAILS: ReadonlySet<string> = new Set(["hookJob:extraNoun", "hookJob:span"]);
 
 /** What the key of every time hinge starts with, before its gloss (`overlay:clause_hinge:*:while`). */
-const TIME_HINGE = "overlay:clause_hinge:*:";
+export const TIME_HINGE = "overlay:clause_hinge:*:";
 
 /** The key of *while* (`herom`, `gerom`). */
 export const WHILE = `${TIME_HINGE}while`;

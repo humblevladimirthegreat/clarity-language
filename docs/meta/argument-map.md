@@ -102,6 +102,7 @@ The exchanges the rules were tried on are in `src/argument/trial.test.ts`, each 
 - **From the lists:** each pair on *One of you denies*, whether or not the solver reads its sentences.
 - **From the solver:** each smallest set of sentences that clash ([`everyClash`](solver-jobs.md)), such as an *every* with a counter-case, or an *if* whose condition is met and whose outcome is denied. A set that holds a pair from the lists is left out, since the pair is the smaller set.
 - **A set of one person's claims is dropped inside `cruxOf`,** so no caller can show one person's contradiction to the other. A set of both people that rests on the same clash is still given.
+- **A set over an act** (`overAct`) is a *should* and the *no* to it, or a *yes* and a *no* to one *should*. The two can't both hold, but they differ on what to do and on nothing that is so, so [the endings](#endings) don't count it.
 - **Only what each person stands by goes to the solver.** To it, a claim passed on from a source is a claim, so a sentence that holds one is left out. So is a sentence with a claim its writer has since taken back.
 - **What was not compared** is in `left`, and the page shows it as *not checked*, so that silence never reads as no contradiction: each sentence the solver left out, whole or in part, and each one kept from it that still says something its writer stands by. A question claims nothing, so it is not in `left`. `refused` says that the solver could not answer at all, and `more` that it stopped at its limit.
 
@@ -150,11 +151,12 @@ An exchange ends when both people confirm the same ending, and in no other way (
 | Ending | Suggested when |
 |--------|----------------|
 | *Converged* | the lists hold agreement and nothing else; there is no crux, no open step and no unanswered no to a sentence; every turn parses, and the solver answered |
-| *Crux agreed* | there is a crux, or a link that one of them denies: they can confirm that this is where they differ |
+| *Crux agreed* | there is a crux that is not [over an act](#crux), or a link that one of them denies: they can confirm that this is where they differ |
 | *Different sakes* | they want opposite things, neither [denies a claim](#sake-question) and there is no crux; each has named a sake, and not the same ones |
 | *Open* | a claim was passed on and denied, or a reason is an [open step](#open-steps): it waits on evidence for that claim |
 
 - **An open ending names what it waits on:** the claim that evidence would settle, stored as a target is. The page shows it with how its writer knows it, such as *by hearsay from alazun*, so the two know whom to ask. Two open endings are the same only when they name the same words.
+- **No crux** in the rows of *Converged* and *Different sakes* means none but one over an act. A *no* to an act still keeps *Converged* out, as an unanswered no.
 - **The same sake for opposite acts** gets no suggestion: the two differ on what serves it, and no claim of theirs says so yet. Sakes are compared by their root, so whose sake it is does not count.
 - **A later turn opens the exchange again** (`withTurn`): what was confirmed was confirmed of the turns before it.
 

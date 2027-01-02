@@ -23,7 +23,7 @@ Page shape read by code:
 Sections named by data:
 - #questions: 2 grammar row cites (src/grammar/)
 - #question: 2 construction homes, 1 closed word, 3 interpreter classes, 2 frame keys, 34 grammar row cites (src/grammar/)
-- #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 58 grammar row cites (src/grammar/)
+- #fill-ask: 1 construction home, 3 rejections, 3 interpreter classes, 1 frame key, 8 discourse slot cells, 65 grammar row cites (src/grammar/)
 - #question-tone: 3 construction homes, 16 grammar row cites (src/grammar/)
 - #fill-all: 25 grammar row cites (src/grammar/)
 - #polar-particle: 6 construction homes, 1 rejection, 6 closed words, 1 interpreter class, 1 discourse slot cell, 29 grammar row cites (src/grammar/)
@@ -127,7 +127,7 @@ A question whose subject is `zal` *nobody*, or whose whole clause is `xal` *noth
 <a id="fill-ask-r"></a>
 <!-- Agent summary: fill-ask = `yel` / `yem` + a join word in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in the role to fill (`zar`, `dar`, `bar`, `var`, `xar`); that word is the blank, glossed *wh*; the reply names what fills it. Blank first in the body, together with a word it completes (`hewem blar`). One-noun reply to a blank that asks for a noun (`zar`, `dar`, `bar`) = citation: no role letter. A join `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in a reply is not a blank but *someone* / *something*, as in any statement (`yel zar vowurol. zar.` = *Who walks?* *Someone.*). As its own turn after the question it opens with `yal` (answer), `yam` / `yar` (hedged answer), `yel` / `yem` (a guess to confirm, blank stays open; after any other sentence it checks a word heard), `yul` (one reading, *don't let it be this one* for whatever is at hand: after a fill-ask it rules that one out and fills nothing; anywhere else it bans the thing), or a call with no act word (`yalazun azozon.` reads like `yalazun yal azozon.`). `yol` + one citation is not a turn. Only the sentence right after the question fills the blank, whoever says it; not a sentence after a goodbye, a reply opening with a sentence linker, or a name inside a quote. A reply of more than one noun is a short reply and keeps the blank's letter; a `var` blank takes the verb alone. Join vowel `a`{data-form=parser.JOIN_SERIES.and} = who/what, `u`{data-form=parser.JOIN_SERIES.not} = who/what else (`zur`, `vur`, `xur`). Resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} and role pointers point back; they are not blanks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #fill-ask | rows 008ffd6e7a64 | prose 45c896e80538 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #fill-ask | rows 93fdb2b74c50 | prose 45c896e80538 | confirmed by agent 2027-01-02, prose unchanged
 rows: 6 (src/grammar/questions/core.ts)
 row ask.fillAsk | predicate | allowed
   prefer: slot lead
@@ -138,6 +138,7 @@ row ask.fillAsk | predicate | allowed
 row link.answer | predicate | allowed
   reads: link | key answer:answer
   predicate: fillAnswers (kept as code)
+  solve: fn filledAnswer
   also cites: fill-ask-jobs.md#what-kind, digitless-exponents.md#how-many
   accept: yel zar vowurol. azozon.
   teach: yel zar vowurol. yal azozon. ; yel zar vowurol. yul azozon. ; yel bar zazozon vezuyol. alazun. ; yel gar zodozel. gelazem. ; yel var zazozon. vowurol.
@@ -387,7 +388,7 @@ A blank can also stay where its word sits in a statement, after a known word: `y
 <a id="answers"></a>
 <!-- Agent summary: polar particle = `y`{data-form=form.roleLetter.act} + two vowels + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (firm) or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (softer). Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol`). `yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*. At most two polar words, side by side, none before an act word: the same word twice insists (`yuol yuol` *No, no!*); in two different words the first is the answer and the second qualifies it (`yaol yuol` *Yes, but partly no*). `yaol` as its own turn after your own statement backs it up (`zazozon vowurol. yaol.`). Check-back: `yel yaol` after a statement = *…, right?*; soft `yem yaol` = *…, isn't it?* `yul` forbids (*don't*); *not X* inside the clause is the join `zul` / `vul`; neither is a polar word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #polar-particle | rows 2059139c17b8 | prose 3a837d75e8e7 | confirmed by agent 2026-12-29, prose unchanged
+stamp: #polar-particle | rows 9e95b5f6a1b1 | prose 3a837d75e8e7 | confirmed by agent 2027-01-02, prose unchanged
 rows: 7 (src/grammar/questions/polar.ts)
 form fuller / starter | set parser.POLAR_CONSTRUCTIONS
 row sentence.leftEdge.Polar | placement | allowed

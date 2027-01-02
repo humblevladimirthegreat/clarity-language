@@ -7,6 +7,7 @@ import { type ListTerm, collective, compoundHeads, listedAction } from "./steps.
 import { pool as poolClaim } from "./translate-conditions.js";
 import { placeOf, replaceTerm } from "./translate-helpers.js";
 import { rootName } from "./translate-numeric.js";
+import { sharedAdverbs } from "./translate-rank.js";
 import type { Ctx, Literal, Subst } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Reading, ReadingId, Term } from "./types.js";
@@ -50,7 +51,8 @@ export function turnPerson(tr: Translator, term: Term, from: ReadingId, text: st
   return text;
 }
 
-const closes = (t: Term | undefined): t is ListTerm => t?.kind === "list" && t.values["ending"] === ENDING.concrete && t.members.length > 0 && t.parts.length === 1 && !t.bound && ([SERIES.and, SERIES.orExactlyOne, SERIES.andOr] as unknown[]).includes(t.values["series"]);
+/** Whether a role's list closes: it is one list of members it names, and nobody else. */
+export const closes = (t: Term | undefined): t is ListTerm => t?.kind === "list" && t.values["ending"] === ENDING.concrete && t.members.length > 0 && t.parts.length === 1 && !t.bound && ([SERIES.and, SERIES.orExactlyOne, SERIES.andOr] as unknown[]).includes(t.values["series"]);
 
 /** The claim's lists in a role, each with the text of its members. */
 export const roleLists = (tr: Translator, claim: Claim, ctx: Ctx): { role: ClaimRole; list: ListTerm; members: string[] }[] =>
@@ -67,14 +69,21 @@ export const ways = (lists: ReturnType<typeof roleLists>): { subst: [Term, { tex
  * What the claim's closed lists shut out. A role's list whose members are all named denies the claim of each other
  * named one, `holds(neg(T[X])) :- named(X), X != m, on(Id).`, beside each member of the claim's other lists. A member
  * no name tells apart (*a dog*, *I*) may be any named one, so the list keeps only its mark, `holds(only(T)) :- on(Id).`,
- * which a question that closes the same list needs. A verb list's others are written at the end ({@link closedVerbs}).
+ * which a question that closes the same list needs. A verb list's others are written at the end ({@link closedVerbs}), each with
+ * the adverbs the list's verbs share: *almost walks or almost sings* says that nothing else is almost done, and leaves open what is done.
  * A list none of this closes (paired by *respectively*, a hook's landmarks, one act together) has a mark instead ({@link leftOpen}).
+ *
+ * Where each member's claim is `denied` (*Azozon and Alazun don't walk*), nobody else is one it is denied of, so each
+ * other named one has the claim, `holds(T[X])`. Such a list with a member no name tells apart keeps the mark. Where the
+ * denial is beside an *always*, before the verb or after its join, each other one always has it: `always(T[X])` too.
  */
-export function closedLists(tr: Translator, reading: Reading, claim: Claim, ctx: Ctx, verbs?: Term): void {
+export function closedLists(tr: Translator, reading: Reading, said: Claim, ctx: Ctx, verbs?: Term, denied?: "denied" | "always"): void {
   if (ctx.deny || ctx.choice || (ctx.wrap && (ctx.wrap.kind !== "view" || ctx.wrap.say)) || reading.links.some((l) => l.kind === "pairing")) return;
+  const shared = said.verb === verbs ? sharedAdverbs(verbs) : undefined;
+  const claim = shared?.length ? { ...said, details: [...said.details, ...shared] } : said;
   const lists = roleLists(tr, claim, ctx);
   for (const { list, members } of lists) {
-    if (!closes(list)) continue;
+    if (!closes(list) || (denied && !members.every((m) => isNamed(tr, m)))) continue;
     tr.closed.add(list);
     if (!members.every((m) => isNamed(tr, m))) {
       const whole = tr.claim(claim, ctx);
@@ -87,8 +96,10 @@ export function closedLists(tr: Translator, reading: Reading, claim: Claim, ctx:
     for (const { subst } of ways(others)) {
       const at: Subst = new Map([...ctx.subst, ...subst]);
       const rest = subst.reduce((c, [l, { term }]) => replaceTerm(c, l, term), claim);
-      tr.rule(ctx, tr.w(ctx, `neg(${tr.claim(claim, { ...ctx, subst: new Map(at).set(list, { text: "X" }), asserted: false })})`), body);
-      tr.templates.push({ ctx: { ...ctx, subst: at }, list, claim, matched: rest, sign: -1, leftovers: members, named: true });
+      const other = tr.claim(claim, { ...ctx, subst: new Map(at).set(list, { text: "X" }), asserted: false });
+      tr.rule(ctx, tr.w(ctx, denied ? other : `neg(${other})`), body);
+      if (denied === "always") tr.rule(ctx, tr.w(ctx, other), body, "always");
+      tr.templates.push({ ctx: { ...ctx, subst: at }, list, claim, matched: rest, sign: denied ? 1 : -1, leftovers: members, named: true });
     }
   }
   if (closes(verbs) && claim.verb) for (const { subst } of ways(lists)) {
@@ -96,6 +107,15 @@ export function closedLists(tr: Translator, reading: Reading, claim: Claim, ctx:
     const rest = subst.reduce((c, [l, { term }]) => replaceTerm(c, l, term), claim);
     tr.closedVerbs.push({ ctx: { ...ctx, subst: new Map([...ctx.subst, ...subst]) }, reading, claim: rest, verbs: verbs.members.map((m) => listedAction(m) ?? m) });
   }
+}
+
+/**
+ * What a closed list shuts out of a denial of each of its members, `whole` each claim `said` denies by `denial`, its list
+ * in place. The list keeps its mark alone where no rule says what each other one does: of two denied acts one at least, and
+ * with a denied place or person (*walk, and not at the house*) the act there or no such act at all.
+ */
+export function closedDenial(tr: Translator, reading: Reading, said: Claim, denial: Term, whole: readonly Claim[], ctx: Ctx, denied: "denied" | "always" = "denied"): void {
+  if (whole.length === 1 && (said.verb === denial || said.predicate.includes(denial))) closedLists(tr, reading, whole[0]!, ctx, undefined, denied);
 }
 
 /** The places of the closed lists a reading's claim has that no rule closes: a hook's landmarks, two lists paired, an act done together. A row of adjectives says as much with its join as without (joins.md#join-endings), and a denial takes in its whole list. */
@@ -118,7 +138,7 @@ const closing = (t: ListTerm): boolean => {
 
 /** A verb as one shared act, as `-x` on it says. */
 const shared = (verb: Term): Term =>
-  verb.kind === "thing" ? { ...verb, head: { ...verb.head, plural: true } } : verb.kind === "list" ? { ...verb, values: { ...verb.values, plural: "x" } } : verb;
+  verb.kind === "thing" || verb.kind === "list" ? { ...verb, values: { ...verb.values, plural: "x" } } : verb;
 
 /**
  * Each other verb of the log, denied of a closed verb list's subject, a listed root's other sense too; a kind of a listed verb, or one it is a kind of, is

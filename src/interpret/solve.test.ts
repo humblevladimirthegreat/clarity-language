@@ -734,6 +734,18 @@ describe("solve: a list asked by its parts (solver-jobs.md#how-a-question-is-ans
       [ab("zazozon zalazun zal vowurol."), "no"],
     ]],
     ["and/or stated", [ab("zazozon zalazun zael vowurol.")], [[ab("zazozon zalazun zael vowurol."), "yes"], [ab("zazozon zalazun zel vowurol."), "unknown"]]],
+    // The word after the join describes each of the two (list-structure.md#a-word-for-the-whole-list).
+    ["and/or of an adjective", [ab("zalazun zazozon zael gadamul.")], [
+      [ab("zazozon gadamul."), "unknown"],
+      [ab("zalazun zazozon zael gadamul."), "yes"],
+      [ab("zalazun zazozon zal gadamul."), "unknown"],
+      [ab("zahelan gadamul."), "no"],
+      [ab("zazozon vowurol."), "unknown"],
+    ]],
+    ["and/or of an adjective, one of them not so", [ab("zalazun zazozon zaem gadamul."), ab("zalazun gadamul gul.")], [[ab("zazozon gadamul."), "yes"], [ab("zahelan gadamul."), "unknown"]]],
+    ["pick one of an adjective", [ab("zalazun zazozon zel gadamul."), ab("zalazun gadamul.")], [[ab("zazozon gadamul."), "no"]]],
+    ["an optional pick of an adjective", [ab("zalazun zazozon zem gadamul."), ab("zalazun gadamul gul.")], [[ab("zazozon gadamul."), "unknown"]]],
+    ["an adjective asked of one of two", [ab("zalazun gadamul.")], [[ab("zalazun zazozon zaem gadamul."), "yes"], [ab("zazozon zahelan zael gadamul."), "no"]]],
     ["one reading states the whole list, not two a rule each", [ab("zazozon zahelan zel vowurol."), ab("zodozel zalazun zel vowurol.")], [[ab("zazozon zalazun zel vowurol."), "unknown"], [ab("zazozon zalazun zael vowurol."), "unknown"]]],
   ];
   for (const [name, turns, asked] of cases) {

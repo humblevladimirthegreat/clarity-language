@@ -17,8 +17,9 @@
 import type { Claim, Frame, Reading } from "./types.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
 import { claimTerms, heldBack, isOrList, linkHedge, termFrames } from "./translate-helpers.js";
-import { conditionText, joinedClauses } from "./translate-condition-items.js";
-import { condition, heldOff, holdLink, namedObstacle, nounCondition, pool, secondClause, splitDenial } from "./translate-conditions.js";
+import { conditionText, deniedItems, joinedClauses } from "./translate-condition-items.js";
+import { condition, heldOff, holdLink, namedObstacle, nounCondition, outcomeTerm, pool, secondClause, splitDenial } from "./translate-conditions.js";
+import { inOwnView, viewed } from "./translate-marks.js";
 import { readingPair } from "./translate-pairs.js";
 import type { Translator } from "./translate.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
@@ -75,13 +76,15 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   const noun = nounCondition(tr, frame);
   const named = noun ? undefined : namedObstacle(frame);
   const { cond, denial } = splitDenial(noun || named ? undefined : condition(tr, reading, frame));
-  if (!noun && !named && (!cond || !(cond.claim.clauses ? joinedClauses(tr, cond, true) : !tr.unrowed(cond)) || cond.stanceLists?.length || cond.frames.some((f) => f.key !== "slot:newMember") || claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t)))) return bad;
-  const own = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : conditionText(tr, cond!, { ...ctx, reading: cond!, asserted: false }));
+  const several = cond && !even ? deniedItems(tr, cond, { ...ctx, reading: cond, asserted: false }) : undefined;
+  if (!noun && !named && (!cond || !(cond.claim.clauses ? joinedClauses(tr, cond, true) : !tr.unrowed(cond)) || cond.stanceLists?.length || cond.frames.some((f) => f.key !== "slot:newMember") || (!several && claimTerms(cond.claim).some((t) => termFrames(t).length || isOrList(t))))) return bad;
+  const own = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : conditionText(tr, cond!, { ...ctx, reading: cond!, asserted: false }, several));
   if (/\bX\b/.test(own)) return bad;
   // *Unless* (`blurl`, under *even if*) and a denied obstacle each say it must not hold; both together, that it must.
-  const condText = heldOff(frame) !== !!denial ? `neg(${own})` : own;
+  const signed = heldOff(frame) !== !!denial ? `neg(${own})` : own;
+  const condText = cond ? inOwnView(tr, cond.claim, signed, { ...ctx, reading: cond }) : signed;
   const h = heads[0]!;
-  const out = h.sign < 0 ? `neg(${h.text})` : h.text;
+  const out = outcomeTerm(tr, h, ctx);
   const w = (t: string): string => tr.w(ctx, t);
   const may = expectationMay(frames);
   tr.use(frame);
@@ -90,8 +93,8 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
     tr.use(frames.hinge);
   }
   if (denial) tr.write(denial.list);
-  if (!named) pool(tr, cond ?? reading, own, noun?.claim ?? cond!.claim, denial && !even ? -1 : 1);
-  pool(tr, reading, h.text, h.claim, h.sign);
+  if (!named && !several) pool(tr, cond ?? reading, own, noun?.claim ?? cond!.claim, denial && !even ? -1 : 1);
+  pool(tr, reading, viewed(h.text)?.inner ?? h.text, h.claim, h.sign);
   const marker = `although(${condText},${out})`;
   if (frames.may && !may) {
     // MAY earlier than `thezem` covers the event, the obstacle and the marker, one choice together, as R4b-5's MAY
@@ -102,7 +105,7 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   }
   tr.rule(ctx, w(out), []);
   if (!named && !even) tr.rule(ctx, w(condText), []);
-  if (cond && !even) secondClause(tr, cond, own, ctx, denial);
+  if (cond && !even) secondClause(tr, cond, own, ctx, denial, several);
   if (may) {
     // MAY right before `thezem` hedges only the marker, as R4b-5's MAY right before *because* hedges only the link.
     tr.rule(ctx, `may(${marker})`, []);

@@ -75,6 +75,102 @@ describe("translate: *always* beside a time (restrictors.md#always-hual, restric
   });
 });
 
+describe("translate: *always* and *never* over a denial (joins.md#negation-u, clause.md#which-covers-which)", () => {
+  const [walks, runs, always, never] = [ab("zahelan vowurol."), ab("zahelan veruvol."), ab("zahelan hual vowurol."), ab("zahelan vowurol hal.")];
+
+  it("*always doesn't walk* is *never walks*, and *never doesn't walk* is *always walks*", async () => {
+    const said = ab("zahelan hual vowurol vul.");
+    await check(said, { [walks]: "no", [always]: "no", [never]: "yes", [said]: "yes", [ab("zazozon vowurol.")]: "unknown" });
+    await check(ab("hual zahelan vowurol vul."), { [walks]: "no", [never]: "yes" });
+    await check(ab("zahelan zul vowurol hual."), { [walks]: "no", [never]: "yes", [ab("zazozon vowurol.")]: "unknown" });
+    await check(never, { [said]: "yes" });
+    await check(ab("zahelan vowurol vul."), { [said]: "unknown", [never]: "unknown" });
+    await check(ab("zahelan hal vowurol vul."), { [walks]: "yes", [always]: "yes", [never]: "no" });
+    assert.equal(await clashed(`${always} ${said}`), true);
+  });
+
+  it("each item of a denied list is never so, and a time beside it bounds it", async () => {
+    await check(ab("hual zahelan vowurol veruvol vul."), { [walks]: "no", [runs]: "no", [never]: "yes", [ab("zahelan vozuyel.")]: "unknown" });
+    await check(ab("zahelan h_9 hual vowurol vul."), { [walks]: "unknown", [ab("zahelan vowurol h_9.")]: "no" });
+    await check(ab("zahelan hual vowurol vul herom blarl zazozon vehohel."), { [walks]: "unknown", [ab("zazozon vehohel.")]: "unknown" });
+  });
+
+  it("MAY between the two, listed occasions, *usually*, a new noun and *never neither* leave it out", () => {
+    for (const text of [ab("zahelan hual vowurol vul thomam."), ab("zahelan herulal hual vowurol vul."), ab("zahelan huam vowurol vul."), ab("hual zodozel vowurol vul."), ab("hal zahelan vowurol veruvol vul.")])
+      assert.deepEqual(left(text), ["noRow lexReading:restrictor"], text);
+  });
+});
+
+describe("translate: *always* after a denied verb, *not always* (verb-and-stance-joins.md#vp-clause-forms)", () => {
+  const [walks, runs, always, never, said] = [ab("zahelan vowurol."), ab("zahelan veruvol."), ab("zahelan hual vowurol."), ab("zahelan vowurol hal."), ab("zahelan vowurol vul hual.")];
+
+  it("the verb takes it, so the denial is of *always* alone", async () => {
+    assert.deepEqual(left(said), []);
+    await check(said, { [walks]: "unknown", [ab("zahelan vowurol vul.")]: "unknown", [always]: "no", [ab("zahelan vowurol hual.")]: "no", [never]: "unknown", [said]: "yes", [ab("zahelan vowurol wruwul hual.")]: "unknown", [ab("zazozon vowurol hual.")]: "unknown", [ab("zazozon vowurol vul hual.")]: "unknown" });
+    await check(`${walks} ${said}`, { [walks]: "yes", [always]: "no" });
+    assert.equal(await clashed(`${walks} ${said}`), false);
+    assert.equal(await clashed(`${always} ${said}`), true);
+  });
+
+  it("whatever rules out *always* says it, and a plain claim leaves it open", async () => {
+    for (const text of [ab("zahelan vowurol vul."), never, ab("zahelan hual vowurol vul."), ab("zahelan vowurol wruwul hual."), ab("zahelan vowurol herulal hal."), ab("zahelan vowurol veruvol vul.")]) await check(text, { [said]: "yes" });
+    for (const text of [walks, ab("zahelan vowurol herulal hual."), ab("zahelan hadurom vowurol vul."), ab("zahelan hadurom vowurol vul hual.")]) await check(text, { [said]: "unknown" });
+    await check(always, { [said]: "no" });
+    await check(said, { [ab("zahelan hadurom vowurol vul hual.")]: "yes", [ab("zahelan hadurom vowurol hual.")]: "no" });
+  });
+
+  it("each denied verb, and each person, has one of its own, and a view keeps it", async () => {
+    await check(ab("zahelan vowurol veruvol vul hual."), { [ab("zahelan veruvol hual.")]: "no", [runs]: "unknown", [said]: "yes" });
+    // Whoever a closed list leaves out has the claim the others are denied, and always.
+    for (const text of [ab("zazozon zal vowurol vul hual."), ab("zazozon zal hual vowurol vul.")]) await check(text, { [ab("zazozon vowurol hual.")]: "no", [walks]: "yes", [never]: "no" });
+    await check(ab("zazozon zal hual vowurol vul."), { [ab("zazozon vowurol.")]: "no" });
+    await check(ab("zahelan zazozon zal vowurol vul hual."), { [always]: "no", [ab("zazozon vowurol hual.")]: "no", [walks]: "unknown", [said]: "yes" });
+    await check(ab("theyomalazun zahelan vowurol vul hual."), { [always]: "unknown", [ab("theyomalazun zahelan vowurol hual.")]: "no", [ab("theyomalazun zahelan vowurol vul hual.")]: "yes" });
+  });
+
+  it("MAY, a second *always*, a margin word, another restrictor and a denial of both verbs leave it out", () => {
+    // A second frame word after the join is under the denial too, and what the two leave is not said.
+    for (const text of [ab("zahelan vowurol vul herulal hal."), ab("zahelan vowurol vul havem hal."), ab("zahelan vowurol vul havem hual."), ab("zazozon zal hal vowurol vul.")]) assert.deepEqual(left(text), ["noRow lexReading:restrictor"], text);
+    assert.deepEqual(left(ab("zahelan vowurol vul havem hawum.")), ["noRow overlay:phasal:adverb"]);
+    for (const text of [ab("zahelan vowurol vul hual thomam."), ab("zahelan hual vowurol vul hual."), ab("zul hual vowurol."), ab("zul vowurol hual."), ab("zazozon zal hual gul.")]) assert.deepEqual(left(text), ["noRow lexReading:restrictor"], text);
+    for (const text of [ab("zahelan vowurol vul wruwul hual."), ab("zahelan vowurol vul hal."), ab("zahelan vowurol vul huam."), ab("zahelan vowurol veruvol val vul hual.")]) assert.deepEqual(left(text), ["unused shared:ordinary"], text);
+  });
+});
+
+describe("translate: *already* beside a denial (already-still-yet.md#stage-of-change, verb-and-stance-joins.md#vp-clause-forms)", () => {
+  const [walks, denied, already, notAlready] = [ab("zahelan vowurol."), ab("zahelan vowurol vul."), ab("zahelan havem vowurol."), ab("zahelan vowurol vul havem.")];
+
+  it("after the verb the denial reaches it, so *hasn't already walked* is the plain denial", async () => {
+    assert.deepEqual(left(notAlready), []);
+    await check(notAlready, { [walks]: "no", [denied]: "yes", [already]: "no", [notAlready]: "yes", [ab("zahelan thelom vowurol.")]: "unknown", [ab("zahelan vowurol hal.")]: "unknown", [ab("zazozon vowurol.")]: "unknown" });
+    await check(denied, { [notAlready]: "yes" });
+    await check(walks, { [notAlready]: "no" });
+    await check(ab("zahelan vowurol veruvol vul havem."), { [walks]: "no", [ab("zahelan veruvol.")]: "no" });
+    await check(ab("zahelan vowurol veruvol val vul havem."), { [walks]: "unknown", [ab("zahelan vowurol veruvol val.")]: "no" });
+    assert.equal(await clashed(`${walks} ${notAlready}`), true);
+  });
+
+  it("before the verb it is of the denial, *already doesn't walk*, and so is *still*", async () => {
+    const [alreadyNot, still, stillNot] = [ab("zahelan havem vowurol vul."), ab("zahelan hawum vowurol."), ab("zahelan hawum vowurol vul.")];
+    await check(alreadyNot, { [walks]: "no", [denied]: "yes", [already]: "no", [alreadyNot]: "yes", [stillNot]: "unknown", [ab("zahelan huvum vowurol.")]: "unknown", [ab("zazozon vowurol.")]: "unknown" });
+    await check(stillNot, { [walks]: "no", [still]: "no", [stillNot]: "yes", [alreadyNot]: "yes" });
+    await check(denied, { [alreadyNot]: "yes", [stillNot]: "unknown" });
+    await check(walks, { [alreadyNot]: "no", [stillNot]: "no" });
+    await check(ab("zahelan vowurol hal."), { [stillNot]: "yes", [still]: "no" });
+    await check(ab("zahelan vowurol hual."), { [stillNot]: "no", [still]: "yes" });
+    await check(ab("hawum zahelan vowurol veruvol vul."), { [walks]: "no", [stillNot]: "yes", [ab("zahelan hawum veruvol vul.")]: "yes" });
+  });
+
+  it("*no longer* and *not yet* over a denial, a denial of both verbs, and two people leave it out", () => {
+    for (const text of [ab("zahelan huvum vowurol vul."), ab("havem zahelan vowurol veruvol val vul."), ab("zahelan zazozon zal hawum vowurol vul.")]) assert.deepEqual(left(text), ["noRow overlay:phasal:adverb"], text);
+    assert.deepEqual(left(ab("zahelan thelom vowurol vul.")), ["noRow overlay:phasal:stance"]);
+  });
+
+  it("how settled it is, *still* and *no longer* after the verb leave it out", () => {
+    for (const text of [ab("zahelan vowurol vul havel."), ab("zahelan vowurol vul haver."), ab("zahelan vowurol vul hawum."), ab("zahelan vowurol vul huvum.")]) assert.deepEqual(left(text), ["unused shared:ordinary"], text);
+  });
+});
+
 describe("translate: a sentence at another time than now", () => {
   it("*before that* bounds what its sentence says (verb-and-stance-joins.md#combining-verb-clause-and-stance-joins)", async () => {
     await check(ab("zazozon vozuyel. xuon hal zazozor vozuyel."), { [ab("zazozon vozuyel.")]: "yes", [ab("zazozon vozuyel hal.")]: "no" });
@@ -116,5 +212,23 @@ describe("a hooked join's bound on a noun (hooked-joins.md#hooked-joins)", () =>
   it("nobody in the bound says nothing of nobody at all, and its join is reported", async () => {
     await check(ab("zexal blohahal vowurol."), { [ab("zal vowurol.")]: "unknown", [ab("zexal bluzahal vowurol.")]: "unknown", [ab("zazozon vowurol.")]: "unknown" });
     assert.deepEqual(left(ab("zexal blohahal vowurol.")), ["dropped joinSeries:and"]);
+  });
+});
+
+describe("translate: a sentence as the time after a denied verb (verb-and-stance-joins.md#vp-clause-forms, dependents.md#time-hinges)", () => {
+  const [walks, sits, runs] = [ab("zahelan vowurol."), ab("zazozon vehohel."), ab("zahelan veruvol.")];
+
+  it("the verb takes it, so the denial is of that time alone", async () => {
+    const said = ab("zahelan vowurol vul halam blarl zazozon vehohel.");
+    assert.deepEqual(left(said), []);
+    await check(said, { [walks]: "unknown", [sits]: "unknown", [ab("zahelan vowurol halam blarl zazozon vehohel.")]: "no", [said]: "yes", [ab("zahelan vowurol halam blarl zalazun vehohel.")]: "unknown" });
+    assert.equal(await clashed(`${walks} ${said}`), false);
+    await check(ab("zahelan vowurol veruvol vul halam blarl zazozon vehohel."), { [runs]: "unknown", [ab("zahelan veruvol halam blarl zazozon vehohel.")]: "no" });
+    await check(ab("zahelan vowurol veruvol val halam blarl zazozon vehohel."), { [runs]: "yes", [sits]: "unknown" });
+  });
+
+  it("*while* claims its sentence only beside an act that happens, so it is left out after an *and* list", async () => {
+    await check(ab("zahelan vowurol vul herom blarl zazozon vehohel."), { [walks]: "unknown", [sits]: "unknown", [ab("zahelan vowurol herom blarl zazozon vehohel.")]: "no" });
+    assert.deepEqual(left(ab("zahelan vowurol veruvol val herom blarl zazozon vehohel.")), ["unused lexReading:standIn"]);
   });
 });

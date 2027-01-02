@@ -9,7 +9,7 @@ import { wrapText, type Ctx, type Frames, type SayWrap, type Why, type Wrap } fr
 import { readingFrames } from "./translate-frames.js";
 import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames, seamVowelOf } from "./translate-helpers.js";
 import { evenIf } from "./translate-although.js";
-import { hostedFact, markRows, unclaimedNow } from "./translate-marks.js";
+import { hostedFact, inOwnView, markRows, unclaimedNow } from "./translate-marks.js";
 import { condition, namedObstacle, nounCondition, pool, secondClause } from "./translate-conditions.js";
 import { noteKind, thingKind } from "./translate-numeric.js";
 import { pairException, pairFrame } from "./translate-pairs.js";
@@ -22,6 +22,7 @@ import { hasVowel } from "../forms/vowel-parts.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import { isClaimRole } from "./claim-roles.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
+import { isPlural } from "./value.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────
 
@@ -113,13 +114,16 @@ export function sayNoLonger(tr: Translator, reading: Reading, phase: Frame): voi
   tr.lines.push(`% ${reading.id}`, `on(${ctx.id}).`, ...out);
 }
 
+/** A channel's grounds: as they are claimed (`text`, in the view of *possibly* where they have it), and the claim's own text. */
+type Grounds = { text: string; own: string; reading: Reading };
+
 /**
  * R4c decision 6 (evidentiality.md#evidence-clause): a reasoned channel's grounds after `blarl`, a plain clause with
  * no list, claimed as row 1, with the data `grounds(E, C)` (kept apart from `cause`). Checked before the claim is
  * written; the caller writes it. A `bl-` source noun is no grounds: it stays in the notes. Why it has no row: another source, a frame or a list in the grounds, or a list in the
  * claim.
  */
-export function groundsOf(tr: Translator, reading: Reading, channel: Frame, ctx: Ctx): { text: string; reading: Reading } | Why {
+export function groundsOf(tr: Translator, reading: Reading, channel: Frame, ctx: Ctx): Grounds | Why {
   const bad = { construction: channel.construction, key: channel.key, reason: "noRow" };
   const hosted = channel.hosted;
   const link = hosted?.kind === "clause" ? reading.links.find((l) => l.kind === "standIn" && l.to === hosted.reading.id) : undefined;
@@ -129,7 +133,9 @@ export function groundsOf(tr: Translator, reading: Reading, channel: Frame, ctx:
   const cond = hosted.reading;
   if (cond.frames.some((f) => f.key !== "slot:newMember") || tr.unrowed(cond) || cond.stanceLists?.length || claimTerms(cond.claim).some((t) => t.kind === "list" || termFrames(t).length)) return bad;
   condition(tr, reading, channel);
-  return { text: tr.claim(cond.claim, { ...ctx, reading: cond, asserted: false }), reading: cond };
+  const at: Ctx = { ...ctx, reading: cond, asserted: false };
+  const own = tr.claim(cond.claim, at);
+  return { text: inOwnView(tr, cond.claim, own, at), own, reading: cond };
 }
 
 /** The supposition a written reading's wrap holds: a scene with no holder, or the scene under a holder's view. */
@@ -344,8 +350,8 @@ function zoneGrounds(tr: Translator, reading: Reading, channel: Frame, zone: str
   if ("reason" in grounds) return grounds;
   tr.rule(ctx, grounds.text, []);
   tr.rule(ctx, `grounds(${grounds.text},${zone})`, []);
-  pool(tr, grounds.reading, grounds.text, grounds.reading.claim, 1);
-  secondClause(tr, grounds.reading, grounds.text, bareCtx(ctx));
+  pool(tr, grounds.reading, grounds.own, grounds.reading.claim, 1);
+  secondClause(tr, grounds.reading, grounds.own, bareCtx(ctx));
   return true;
 }
 
@@ -426,10 +432,10 @@ export function holderOf(tr: Translator, frame: Frame, ctx: Ctx): string | undef
       text = `nm(${holderId(ctx)},h)`;
       noteKind(tr, through);
       tr.witness(ctx, `isa(${text},${thingKind(tr, through)})`);
-      tr.holders.set(text, through.head.plural ? "some people's" : "someone's");
+      tr.holders.set(text, isPlural(through) ? "some people's" : "someone's");
       return text;
     }
-    [text, english, plural] = [name(through.root), `${namedEnglish(through.root)}'s`, through.head.plural];
+    [text, english, plural] = [name(through.root), `${namedEnglish(through.root)}'s`, isPlural(through)];
   }
   if (plural) [text, english] = [`grp(${text})`, english.replace(/'s$/, " and co.'s")];
   tr.holders.set(text, english);

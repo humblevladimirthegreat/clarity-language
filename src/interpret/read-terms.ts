@@ -14,7 +14,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
 import { hostedShared, hostedSharedJoin, isHostedNoKind } from "../parse/scope.js";
 import { gradesRestrictor } from "../parse/mark-context.js";
-import type { LexWord, Clause, Hosted, BoundJoin, BoundMember, AdjectivePackage, NpPackage, AdjectiveCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord, VpItem } from "../parse/types.js";
+import type { AnaphorBind, LexWord, Clause, Hosted, BoundJoin, BoundMember, AdjectivePackage, NpPackage, AdjectiveCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord, VpItem } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
 import { recastShared } from "./read-recast.js";
 import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, restSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
@@ -24,6 +24,7 @@ import { keepRelation, relationAgain } from "./read-resumed-frame.js";
 import { readParse, readDependent, readIsland } from "./read.js";
 import { holderFrame, holderParty, readUnit } from "./read-units.js";
 import type { Term, Reading, ReadingId, Detail, Link, Frame, FragmentPart } from "./types.js";
+import { CLAIM_ROLES, isClaimRole } from "./claim-roles.js";
 import { contentKind, throughAntecedent } from "./steps.js";
 import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
@@ -51,15 +52,15 @@ export function pronoun(word: LexWord, here: Here): Term {
   const outer = here.ctx.options.outerTerm;
   // A person topic word's topic is the person it named when it was set (`personTopicTerm`, topic.md#topic).
   const person = at && bind?.kind === "topic" ? personTopicTerm(at, here.ctx) : undefined;
-  const read = (to: LexWord): Term => here.ctx.terms.get(to) ?? here.ctx.lists.get(to) ?? person ?? (outer ? outerAntecedent(outer(to), to) : thing(to));
+  const given = at && here.ctx.options.loggedNoun?.(at);
+  const read = (to: LexWord): Term => (to === at ? given : undefined) ?? here.ctx.terms.get(to) ?? here.ctx.lists.get(to) ?? person ?? (outer ? outerAntecedent(outer(to), to) : thing(to));
   const bound = at ? read(at) : undefined;
-  // The topic is one thing for every `zalen` about it, so its term is kept.
-  if (at && bound?.kind === "thing" && at.pos === ROLE.joiner) here.ctx.terms.set(at, bound);
+  // The topic is one thing for every `zalen` about it, so its term is kept, but for the log's own, which no question may describe (`describeTopic`).
+  if (at && !given && bound?.kind === "thing" && at.pos === ROLE.joiner) here.ctx.terms.set(at, bound);
   // A share names the participant's part in the event, "not the participant" (pronouns.md#share): the term the bind
   // names is whose part it is, never the share's antecedent. Its event is found once every reading is read (`shareEvents`).
   const share = (bind?.kind === "pointer" || bind?.kind === "tag") && word.ending === ENDING.abstract && bound ? { of: bound } : undefined;
-  const isNew = bind?.kind === "pointer" && word.ending === ENDING.concrete && word.pos !== ROLE.verb;
-  const antecedent = share ? undefined : isNew && bound ? newOne(bound, word) : bound;
+  const antecedent = share ? undefined : isNewOne(word, bind) && bound ? newOne(bound, word) : bound;
   // A tag pair recalls two at once (tag-pronouns.md#tag-pairs), and keeps the term of each.
   const pair = bind?.kind === "tag" && word.ending !== ENDING.abstract ? bind.antecedents?.map(read) : undefined;
   const sort = isTopicPronoun(word) ? "topic" : isGenericPronoun(word) ? "generic" : undefined;
@@ -125,6 +126,9 @@ export function pronoun(word: LexWord, here: Here): Term {
   return term;
 }
 
+/** Whether a pointer brings in a new one of the kind it is bound to (`dwudel`, pronouns.md#a-new-one). */
+export const isNewOne = (word: LexWord, bind: AnaphorBind | undefined): boolean => bind?.kind === "pointer" && word.ending === ENDING.concrete && word.pos !== ROLE.verb;
+
 /**
  * What a pointer on `-l` names (pronouns.md#a-new-one): a new one of the kind the bound term is, a term of its own with
  * none of the words that described that one. A term that is no common noun (a list, a clause, a name) is kept.
@@ -144,8 +148,25 @@ function termWords(term: Term | undefined): LexWord[] {
   return term.kind === "list" ? term.parts.flatMap((part) => (part.join ? [part.join] : [])) : [term.word];
 }
 
-/** Whether one tag word names someone the other doesn't: `zwaor` *A and O* beside `dwam` *A's part*. */
-const namesMore = (word: LexWord, than: LexWord): boolean => word.family.kind === "tag" && than.family.kind === "tag" && word.family.vowels.length > than.family.vowels.length;
+/**
+ * What of its event a tag's share is (tag-pronouns.md#naming-with-a-tag, #tag-pairs), each of its people by the word that
+ * says them there: `parts`, where a pair's two filled two roles (*A tells O*), and `who`, where others filled a role too.
+ * There `who` has each one's place in the role's list, and their tag where one word names them beside another (`zwaor`),
+ * never the share's own tag in place of these, since a tag can pass to somebody else who was in the event.
+ */
+function tagShare(word: LexWord, said: readonly LexWord[], event: Reading): { parts?: Pos[]; who?: string } {
+  const both = said.length > 1 && said.every((at) => at === said[0]);
+  const people = said.map((at, i) => {
+    const filler = isClaimRole(at.pos) ? event.claim.roles[at.pos] : undefined;
+    const place = filler?.kind === "list" ? filler.members.findIndex((member) => termWords(member).includes(at)) : -1;
+    const tag = !both && at.family.kind === "tag" && at.family.vowels.length > 1 && word.family.kind === "tag" ? word.family.vowels[i] : undefined;
+    return { part: at.pos, order: CLAIM_ROLES.findIndex((role) => role === at.pos), who: [...(place < 0 ? [] : [place + 1]), ...(tag ? [tag] : [])].join(".") };
+  });
+  people.sort((a, b) => a.order - b.order || (a.who < b.who ? -1 : 1));
+  const parts = [...new Set(people.flatMap((one) => one.part ?? []))];
+  const who = (both ? people.slice(0, 1) : people).map((one) => one.who);
+  return { ...(parts.length > 1 ? { parts } : {}), ...(who.some(Boolean) ? { who: who.join("+") } : {}) };
+}
 
 /**
  * Each share's event (pronouns.md#share: "the participant's *part* in the event"): the reading whose claim holds the
@@ -157,7 +178,7 @@ const namesMore = (word: LexWord, than: LexWord): boolean => word.family.kind ==
  * first word), never the reading the pointer sits in, which is its `event` instead (`dwuyor` *this very turn*). An event
  * that `logged` knows as a reading of a log is that reading. A tag's share (`dwam`, tag-pronouns.md#naming-with-a-tag)
  * may be bound to one word of a list, or to a pair of tags (`zwaor`): there its part is its own, apart from the others'
- * (`alone`). Run once every reading is read, over all of them (`allReadings`).
+ * ({@link tagShare}). Run once every reading is read, over all of them (`allReadings`).
  */
 export function shareEvents(shares: readonly Term[], readings: readonly Reading[], logged?: (id: ReadingId) => Reading | undefined): void {
   if (!shares.length) return;
@@ -180,7 +201,7 @@ export function shareEvents(shares: readonly Term[], readings: readonly Reading[
     if (term.kind !== "pronoun" || !at) continue;
     if (term.share || term.bind?.part !== ROLE.act) {
       const event = home.get(at) ?? (term.bind?.kind === "tag" ? listed.get(at) : undefined);
-      if (term.share && term.bind?.kind === "tag" && (!home.has(at) || namesMore(at, term.word))) term.share.alone = true;
+      if (event && term.share && term.bind?.kind === "tag") Object.assign(term.share, tagShare(term.word, term.bind.antecedents ?? [at], event));
       if (term.bind?.kind === "role" && !termWords(event?.claim.verb).includes(at)) continue;
       if (event) (term.share ?? term).event = logged?.(event.id) ?? event;
       continue;
@@ -235,7 +256,7 @@ function quoteReadings(word: LexWord, here: Here, quiet = false, fragment?: Frag
     else if (!quiet) unread(here, "quoteParse", "unit:writingSpan", word);
     return [];
   }
-  const { outerTerm: _, ...options } = here.ctx.options;
+  const { outerTerm: _, loggedNoun: _noun, ...options } = here.ctx.options;
   const outerTerm = (at: LexWord): Term | undefined => here.ctx.terms.get(at) ?? here.ctx.options.outerTerm?.(at);
   // An aside's readings sit at `/a<at>`, a cite's at `/q<at>`: the step names the boundary (nestedKinds).
   const step = aside ? "a" : "q";
@@ -274,7 +295,7 @@ function fragmentParts(text: string, cite: LexWord, here: Here, tables: Classify
     }
     const sub = tryParseWithTables(spanText(family.payload), tables, {});
     if (!sub) return undefined;
-    const { outerTerm: _, ...options } = here.ctx.options;
+    const { outerTerm: _, loggedNoun: _noun, ...options } = here.ctx.options;
     parts.push({ aside, readings: readParse(sub, { ...options, text: `${here.reading.id}/q${cite.at ?? 0}/a${word.at ?? 0}` }) });
   }
   return parts;
@@ -364,9 +385,9 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
   switch (word.reading) {
     case "standIn": {
       const dependent = clause.dependent ? readDependent(clause, here) : undefined;
-      // A bare `-rl` stand-in before a period stands for the next sentence, as a hinge's `blarl` does, through its link
+      // A bare stand-in before a period stands for the next sentence, as a hinge's `blarl` does, through its link
       // (sentence-linkers.md#past-a-period, rule 2); a host that links the word itself (a hinge's grounds) keeps that link.
-      const next = !dependent && word.ending === ENDING.standInLocked && !here.reading.links.some((l) => l.words.includes(word)) ? restSentence(here) : undefined;
+      const next = !dependent && holdsPlace(word) && !here.reading.links.some((l) => l.words.includes(word)) ? restSentence(here) : undefined;
       here.reading.links.push(valuedLink("standIn", "lexReading:standIn", [word], here.ctx.options.tables, dependent ? { to: dependent.id } : next ? { to: next } : {}));
       return dependent ? { kind: "clause", reading: dependent, ...contentKind(word) } : pronoun(word, here);
     }
@@ -521,6 +542,9 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
 /** The `/h/` time hinges whose `blarl` before a period links to the next sentence, as a frame hinge's does (dependents.md#time-hinges). */
 export const READ_TIME_HINGES: ReadonlySet<string> = new Set(["while", "until", "by", "before", "after"].map((g) => `overlay:clause_hinge:*:${g}`));
 
+/** Whether a stand-in holds the place of a sentence: `-rl` of all that it says, `-rm` of its gist (stand-in-vowels.md#stand-in). */
+const holdsPlace = (word: LexWord): boolean => word.ending === ENDING.standInLocked || word.ending === ENDING.standInOpen;
+
 /**
  * The term of a hosted `/b/`, with the words on it. `frame` is the host's frame and `hinge` a time hinge's key, which a
  * stand-in or a grounds clause links to the next sentence.
@@ -579,13 +603,13 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
         }
       : noMeaning(here),
     bound: (word) => {
-      const stands = word.ending === ENDING.standInLocked && !clause.dependent;
+      const stands = holdsPlace(word) && !clause.dependent;
       if (frame && stands) {
-        // `blarl`: the next sentence is the frame's content, through the grounds link (rule 2).
+        // `blarl` or `blarm`: the next sentence is the frame's content, through the grounds link (rule 2).
         const to = restSentence(here);
         here.reading.links.push(link("grounds", "slot:grounds", [word], { frame, ...(to ? { to } : {}) }));
       }
-      // A time hinge's `blarl` (a detail, no frame) points to the next sentence; with none it stays unread (interpreter.md).
+      // A time hinge's stand-in (a detail, no frame) points to the next sentence; with none it stays unread (interpreter.md).
       const next = !frame && hinge && READ_TIME_HINGES.has(hinge) && stands ? restSentence(here) : undefined;
       if (next) here.reading.links.push(link("grounds", "slot:grounds", [word], { to: next }));
       if (!listed) term = headTerm(word, here, clause);
@@ -740,7 +764,8 @@ export function topicDetails(word: LexWord, here: Here): Detail[] {
 function describeTopic(word: LexWord, details: Detail[], { ctx }: Here): void {
   ctx.topicDetails.set(word, [...(ctx.topicDetails.get(word) ?? []), ...details]);
   const noun = topicNoun(word, ctx)!;
-  const named = personTopicTerm(noun, ctx) ?? thing(noun);
+  // A question's return goes back to the log's own noun, as its `zalen` does ({@link pronoun}).
+  const named = (noun === word ? undefined : ctx.options.loggedNoun?.(noun)) ?? personTopicTerm(noun, ctx) ?? thing(noun);
   const term: Term = ctx.terms.get(word) ?? (noun === word ? named : { kind: "pronoun", word, antecedent: named, values: termValues(word) });
   addDetails(term, details);
   ctx.terms.set(word, term);
@@ -755,7 +780,9 @@ export function topicHook(word: LexWord, detail: Detail, here: Here): void {
   topicDetails(word, here);
   describeTopic(word, [detail], here);
   const link = here.reading.links.find((l) => l.kind === "linker" && l.words[0] === word);
-  if (link) link.details = [...(link.details ?? []), detail];
+  if (!link) return;
+  link.details = [...(link.details ?? []), detail];
+  link.topic = here.ctx.terms.get(word)!;
 }
 
 function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {

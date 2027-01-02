@@ -12,7 +12,7 @@
  */
 import { assertNever, invariant } from "../assert.js";
 import { linkedYou, turnPersons } from "./log.js";
-import { openKey, WHILE } from "./looser.js";
+import { openKey, TIME_HINGE, WHILE } from "./looser.js";
 import { isThenNot } from "./read-clauses.js";
 import { contentKind, isPerson, throughAntecedent, type ListTerm, type PersonTerm } from "./steps.js";
 import { type Translator } from "./translate.js";
@@ -23,12 +23,14 @@ import { clauseAbility, noteAbility } from "./translate-ability.js";
 import { termWords } from "./translate-dropped.js";
 import { askedOf, claimedOf, correctionOf, deniable, hedgedAnswer, openAnswer, sayAgain } from "./translate-answers.js";
 import { readingFrames } from "./translate-frames.js";
-import { closedMark, writeMarks } from "./translate-marks.js";
+import { closedMark, inOwnView, unclaimedView, unsure, writeMarks } from "./translate-marks.js";
+import { useCarried } from "./translate-next-sentence.js";
 import { beforeThat, deniedStepTime, timeOf } from "./translate-sequence.js";
 import { isSoft } from "./translate-soft-we.js";
-import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
+import { NoRow } from "./translate-speech-acts.js";
+import { answerable, claimTerms, denied, held, type HeldView, isEmptyClaim, name, negativeBody, newTopic, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
-import type { Ctx, Literal, Talk, Why, Wrap } from "./translate-types.js";
+import { wrapText, type Ctx, type Literal, type Subst, type Talk, type Why, type Wrap } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { phraseHookOf } from "./value.js";
@@ -318,7 +320,33 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
   return out;
 }
 
-/** Writes a *yes* or *no* alone as the sentence it answers, where the question asks about a word on its claim ({@link sayAgain}). */
+/**
+ * What describes a topic word whose thing is known, a name or what a return goes back to, said of that thing as a resumed
+ * noun's adjectives and `om` are (`xodozer gadamul zalen vezuvel.`: the same dog, now tired). "Right after a topic word it
+ * describes that word's noun, and is no part of the clause" (left-bound-adjectives.md), so it is the speaker's own claim
+ * beside whatever the clause says, denies or leaves open, also where the clause never names the topic. Written after the
+ * reading's own lines, each detail on its own: one with no row is left as dropped, and takes no answer with it.
+ */
+export function topicSaid(tr: Translator, reading: Reading): void {
+  for (const { topic, details = [] } of reading.links) {
+    const known = topic && throughAntecedent(topic);
+    // A return that goes back to nothing in the log has no thing of its own to say it of.
+    if (!topic || newTopic(topic) || known?.kind !== "thing" || (known === topic && !known.named)) continue;
+    const out = tr.lines.splice(tr.lines.lastIndexOf(`% ${reading.id}`));
+    const ctx: Ctx = { reading, id: str(reading.id), subst: new Map(), asserted: true, out };
+    for (const d of details) {
+      try {
+        tr.term({ ...topic, details: [d] } as Term, "topic", ctx);
+      } catch (e) {
+        if (!(e instanceof NoRow)) throw e;
+        tr.wrote.delete(d);
+      }
+    }
+    tr.lines.push(...out);
+  }
+}
+
+/** Writes a *yes* or *no* alone as the sentence it answers, where a question asks about a word on its claim, or a statement claims one ({@link sayAgain}). */
 export function answerAgain(tr: Translator, reading: Reading): boolean {
   const polar = reading.links.find((l) => l.key === "edge:polar" && l.values?.["series"]);
   const series = polar?.values?.["series"];
@@ -419,41 +447,36 @@ export function talkRules(tr: Translator, reading: Reading, talk: Talk, out: str
 }
 
 /**
- * A time hinge's content (dependents.md#time-hinges): the `while` row. `herom blarl` with its clause after it (inline)
- * or before a period, the next sentence through the reader's `grounds` link (next). The row writes the reading's claim
- * without the hinge, the content's claim (inline; the next sentence writes its own), and `while(E1, E2)`, kept apart
- * from `cause`; *only while* (`herol`) says the same and `onlywhile(E1, E2)`. Undefined leaves the detail on the claim as
- * before (a `bl-` noun, an inline clause the row does not take); the other time hinges' next-sentence link has no row yet.
+ * A time hinge's content (dependents.md#time-hinges): the `while` row, for `herom blarl` with its clause after it, or with
+ * the next sentence, which fillStandIns (translate-next-sentence.ts) has put in the same place. The row writes the
+ * reading's claim without the hinge, the content's claim, and `while(E1, E2)`, kept apart from `cause`; *only while*
+ * (`herol`) says the same and `onlywhile(E1, E2)`. Undefined leaves the detail on the claim as before (a `bl-` noun,
+ * another time hinge, a clause the row does not take).
  */
-export type During = { detail: Detail; content: Reading; inline: boolean };
-export function duringOf(tr: Translator, reading: Reading, plain: boolean): During | Why | undefined {
-  const detail = reading.claim.details.find((d) => d.key.startsWith("overlay:clause_hinge:*:") && (d.hosted?.kind === "clause" || d.hosted?.kind === "pronoun"));
-  const hosted = detail?.hosted;
-  if (!detail || !hosted) return undefined;
-  const bad = { construction: detail.construction, key: detail.key, reason: "noRow" };
-  // The stand-in of `herol` before a period takes the next sentence into its own, as `darl` does, so it is claimed here.
-  const link = hosted.kind === "pronoun" ? reading.links.find((l) => ((l.kind === "grounds" && !l.frame) || l.kind === "standIn") && l.to && l.words.includes(hosted.word)) : undefined;
-  const content = hosted.kind === "clause" ? hosted.reading : link?.to ? tr.byId.get(link.to) : undefined;
-  const inline = link?.kind !== "grounds";
-  if (!content) return undefined;
+export type During = { detail: Detail; content: Reading };
+export function duringOf(tr: Translator, reading: Reading, plain: boolean): During | undefined {
+  const detail = reading.claim.details.find((d) => d.key.startsWith(TIME_HINGE) && d.hosted?.kind === "clause");
+  if (detail?.hosted?.kind !== "clause") return undefined;
+  const content = detail.hosted.reading;
   const ok = plain && openKey(detail.key) === WHILE && !tr.unrowed(content) && !content.stanceLists?.length;
   const flat = (c: Claim) => !claimTerms(c).some((t) => t.kind === "list" || t.kind === "clause" || termFrames(t).length);
-  if (!ok || content.frames.some((f) => f.key !== "slot:newMember") || !flat(content.claim) || !flat(reading.claim)) return inline ? undefined : bad;
-  if (inline && !tr.visited.includes(content)) tr.visited.push(content);
-  for (const l of reading.links) if ((l.kind === "standIn" || l === link) && (l.to === content.id || (hosted.kind === "pronoun" && l.words.includes(hosted.word)))) tr.use(l);
-  return { detail, content, inline };
+  if (!ok || content.frames.some((f) => f.key !== "slot:newMember") || !flat(content.claim) || !flat(reading.claim)) return undefined;
+  if (!tr.visited.includes(content)) tr.visited.push(content);
+  for (const l of reading.links) if (l.kind === "standIn" && l.to === content.id) tr.use(l);
+  useCarried(tr, reading, content);
+  return { detail, content };
 }
 
 /** The `while` row's rules, once the reading's own claim (without the hinge) is written as `E1`. */
 export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx): void {
-  const { content, inline } = during;
+  const { content } = during;
   tr.write(during.detail);
-  const e2 = tr.claim(content.claim, { ...ctx, reading: content, asserted: false, ...(inline ? {} : { id: str(content.id) }) });
-  if (inline) {
-    tr.rule(ctx, e2, []);
-    poolClaim(tr, content, e2, content.claim, 1);
-    secondClause(tr, content, e2, ctx);
-  }
+  const at: Ctx = { ...ctx, reading: content, asserted: false };
+  const text = tr.claim(content.claim, at);
+  const e2 = inOwnView(tr, content.claim, text, at);
+  tr.rule(ctx, e2, []);
+  poolClaim(tr, content, text, content.claim, 1);
+  secondClause(tr, content, text, ctx);
   tr.rule(ctx, `while(${e1},${e2})`, []);
   if (during.detail.key !== WHILE) tr.rule(ctx, `onlywhile(${e1},${e2})`, []);
 }
@@ -470,8 +493,11 @@ type ClauseJob = "and" | "seq" | "thenNot" | "or" | "deny";
 export type ClauseNode = { kind: "clause"; reading: Reading; denial?: ListTerm; item?: { list: ListTerm; member: Term } } | ListNode;
 export type ListNode = { kind: "list"; list: ListTerm; job: ClauseJob; members: ClauseNode[] };
 
-/** An item of an *or* list, a denial or a group: its term, its slot, and `sign` below 0 when it is said denied. */
-type Item = { text: string; slot: string; sign: 1 | -1 };
+/**
+ * An item of an *or* list, a denial or a group: its term, its slot, and `sign` below 0 when it is said denied. `view`:
+ * the view its own word holds it in ({@link unclaimedView}), with the sign of what the view holds.
+ */
+type Item = { text: string; slot: string; sign: 1 | -1; view?: HeldView };
 
 /**
  * An event a `then` step can name: a member's claim, or, with `slot`, whichever member of an *or* list holds. `body`
@@ -497,10 +523,11 @@ export function clauseJob(list: ListTerm): ClauseJob | undefined {
 
 /**
  * The denial on a clause's verb, `vul` after it or `xun` before the clause (clause-sequence.md#clause-sequence), when
- * the verb is its one item and the clause has no other list: the clause is then its claim, denied.
+ * the verb is its one item and the clause has no other list: the clause is then its claim, denied. A list with a member
+ * written in its place (`one`) is no list here: each of several told not to sit is told it of themselves.
  */
-export function verbDenial(claim: Claim): ListTerm | undefined {
-  const lists = claimTerms(claim).filter((x): x is ListTerm => x.kind === "list");
+export function verbDenial(claim: Claim, one?: Subst): ListTerm | undefined {
+  const lists = claimTerms(claim).filter((x): x is ListTerm => x.kind === "list" && !one?.has(x));
   const d = lists[0];
   return d && lists.length === 1 && d === claim.verb && denies(d, "joinSeries:not") && d.members.length === 1 && d.parts.length === 1 ? d : undefined;
 }
@@ -520,7 +547,7 @@ function plainSteps(node: ClauseNode): boolean {
  * aside, and no frame but first mentions and a statement act word (row 52). An item of an *or* list or a denial, and
  * each clause of a list that is such an item (`grouped`), is a plain clause, with no link but a resumed word's and no list but a denial on
  * its verb ({@link verbDenial}); a first mention in it is written as its kind, since the list claims no such thing by
- * itself (*a dog sleeps or Azozon sings* does not say that there is a dog). A clause with an ability has a row in an *and* list alone. A list that is an item is a group of any job, which
+ * itself (*a dog sleeps or Azozon sings* does not say that there is a dog). A clause with an ability has a row in an *and* list alone, and none with *possibly* beside it. A list that is an item is a group of any job, which
  * {@link groupItem} gives a term (row 62); a sequence in a group steps between clauses only ({@link plainSteps}).
  */
 function clauseNode(tr: Translator, t: Term, under?: ClauseJob, grouped = false): ClauseNode | undefined {
@@ -528,7 +555,7 @@ function clauseNode(tr: Translator, t: Term, under?: ClauseJob, grouped = false)
   if (t.kind === "clause") {
     const m = t.reading;
     const able = clauseAbility(tr, m);
-    if (able && ("reason" in able || strict || under !== "and")) return undefined;
+    if (able && ("reason" in able || strict || under !== "and" || unsure(m.claim))) return undefined;
     if (m.claim.clauses || tr.unrowed(m, !!able) || m.frames.some((f) => f.key !== "slot:newMember" && !statementAct(f))) return undefined;
     if (!strict) return { kind: "clause", reading: m };
     const denial = verbDenial(m.claim);
@@ -687,6 +714,8 @@ export function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: R
     const able = clauseAbility(tr, m);
     if (able && "reason" in able) return able;
     const at: Ctx = { reading: m, id: ctx.id, subst: new Map(), asserted: !able, out: gone.has(m.id) ? [] : ctx.out, ...(able ? { wrap: able } : {}), ...(deny ? { deny: true } : {}), keyOf: (list) => orKey(list, ctx, keys) };
+    const view = unclaimedView(tr, m.claim, at);
+    if (view) [at.wrap, at.asserted] = [view, "held"];
     const ok = tr.body(m, readingFrames(m), at);
     if (able && ok === true && !gone.has(m.id)) noteAbility(tr, m.claim, able, at);
     return ok;
@@ -706,6 +735,15 @@ export function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: R
       tr.rule(ctx, unsaid(item), []);
       continue;
     }
+    // On a clause that *possibly* covers, the denial of its view: *neither* denies that it may be so.
+    if (node.job === "deny" && m.kind === "clause" && unsure(m.reading.claim)) {
+      const { reading } = m;
+      const at: Ctx = { ...ctx, reading, asserted: false };
+      const text = tr.claim(reading.claim, at);
+      poolClaim(tr, reading, text, reading.claim, 1);
+      tr.rule(ctx, `neg(${inOwnView(tr, reading.claim, text, at)})`, []);
+      continue;
+    }
     const ok = writeClauses(tr, m, ctx, gone, keys, node.job === "deny");
     if (ok !== true) return ok;
   }
@@ -720,7 +758,8 @@ const unsaid = (item: Item): string => (item.sign < 0 ? item.text : `neg(${item.
 /**
  * Row 62: member `k` of the list keyed `key` as an item: a group ({@link groupItem}), or a clause, whose term is its
  * claim, with its slot `i(Key, K)` and its term in the pool. A clause with a denial on its verb ({@link verbDenial}) is
- * the claim without it, said denied.
+ * the claim without it, said denied. One that *possibly* or `hunom` covers is the view of that word, which is denied as a
+ * whole, `neg(view(possible, T))`.
  */
 function itemOf(tr: Translator, node: ClauseNode, key: string, k: number, ctx: Ctx, keys: Map<ListTerm, string>): Item {
   if (node.kind === "list") return groupItem(tr, node, key, k, ctx, keys);
@@ -731,9 +770,12 @@ function itemOf(tr: Translator, node: ClauseNode, key: string, k: number, ctx: C
   const slot = `i(${key},${k})`;
   tr.slots.set(slot, { reading: reading.id, claim });
   poolClaim(tr, reading, text, claim, node.denial ? -1 : 1);
-  if (node.denial) deniedMemberRows(tr, reading, { text, claim, sign: -1 }, [node.denial], at);
-  else memberRows(tr, reading, text, claim, at);
-  return { text, slot, sign: node.denial ? -1 : 1 };
+  const wrap = ctx.wrap ? undefined : unclaimedView(tr, claim, at);
+  const own = wrap ? { ...at, wrap } : at;
+  if (node.denial) deniedMemberRows(tr, reading, { text, claim, sign: -1 }, [node.denial], own);
+  else memberRows(tr, reading, text, claim, own);
+  const sign = node.denial ? -1 : 1;
+  return wrap ? { text: wrapText(wrap, sign < 0 ? `neg(${text})` : text), slot, sign: 1, view: { wrap, sign } } : { text, slot, sign };
 }
 
 /**
@@ -852,7 +894,11 @@ function endTerm(end: End, v: string): [string, Literal[]] {
 
 /** The clauses `node` starts (`first`) or ends (`last`) on, for a `then` step; none when it names no event. */
 function ends(tr: Translator, node: ClauseNode, side: "first" | "last", ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>): End[] {
-  if (node.kind === "clause") return gone.has(node.reading.id) || node.denial || verbDenial(node.reading.claim) ? [] : [{ term: tr.claim(node.reading.claim, { ...ctx, reading: node.reading }) }];
+  if (node.kind === "clause") {
+    if (gone.has(node.reading.id) || node.denial || verbDenial(node.reading.claim)) return [];
+    const at = { ...ctx, reading: node.reading };
+    return [{ term: wrapText(unclaimedView(tr, node.reading.claim, at), tr.claim(node.reading.claim, at)) }];
+  }
   switch (node.job) {
     case "and":
       return node.members.flatMap((m) => ends(tr, m, side, ctx, gone, keys));

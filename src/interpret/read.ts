@@ -125,7 +125,10 @@ export function linkerLink(word: LexWord, here: Here): Link {
   const out = valuedLink("linker", "unit:linker", [word], here.ctx.options.tables, prevTo(here));
   // A topic word's adjectives stay on its link too, so a sentence that never names the topic still says them.
   const details = topicDetails(word, here);
-  if (details.length) out.details = details;
+  if (details.length) {
+    out.details = details;
+    out.topic = here.ctx.terms.get(word)!;
+  }
   const first = word.ending === ENDING.resume ? firstResumed(word, here.ctx) : undefined;
   // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
   const gloss = first && linkerEnglish(first, here.ctx.options.tables?.inventory ?? defaultFormInventory()); // default inventory: no tables given, so the words are the tree's

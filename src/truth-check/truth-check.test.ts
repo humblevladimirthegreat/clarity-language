@@ -97,6 +97,9 @@ test("the worlds hold what whoever asks takes for granted, unless the statement 
 
 test("the right answer counts the ways things may be, an earlier time, amounts, numbers and named facts", () => {
   const answer = (statement: Truth, question: Truth, seats = FIRST_SEATS) => rightAnswer({ truth: statement, seats: FIRST_SEATS }, { truth: question, seats }).verdict;
+  // A reason is from its claims together, in any order.
+  const reason = (...who: ("A" | "B")[]): Truth => ({ fact: "reason", from: { all: who.map((one) => ({ not: { does: "Q", who: one } })) }, claim: { does: "P", who: "S" } });
+  assert.deepEqual([answer(reason("A", "B"), reason("B", "A")), answer(reason("A", "B"), reason("A"))], ["yes", "unknown"]);
   const BQ: Truth = { does: "Q", who: "B" };
   // A condition is claimed in neither part, what is so may be so, and two things that each may be need not be so together.
   const ifBQ: Truth = { if: BQ, then: AP };

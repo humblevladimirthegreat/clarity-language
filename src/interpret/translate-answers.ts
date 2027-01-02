@@ -19,11 +19,12 @@ import { match, type TermSite } from "./match.js";
 import { personTerms } from "./read-reply.js";
 import { carriedOf } from "./reply-record.js";
 import { isCompared } from "./translate-marks.js";
-import { answerable, termDetails, claimTerms, isEmptyClaim, negativeBody, statementAct } from "./translate-helpers.js";
+import { answerable, termDetails, claimTerms, isEmptyClaim, negativeBody, statementAct, str } from "./translate-helpers.js";
 import { droppedParts } from "./translate-dropped.js";
 import { askersSakes, prescriptionOf, prescriptionRow } from "./translate-sake.js";
 import { readingParts } from "./translate-steps.js";
 import { NoRow } from "./translate-speech-acts.js";
+import { answerId, readingOf, type Talk } from "./translate-types.js";
 import { openAttitude } from "./standing.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Frame, Link, Reading, Term } from "./types.js";
@@ -65,13 +66,14 @@ const plainlyFramed = (reading: Reading): boolean =>
 
 /**
  * The reading that says what holds instead of the claim `to` that `no` denies: `no` itself, or the short reply after a
- * bare *no*, when it claims that sentence with something more. None after a *no* to a negative body, which asserts.
+ * bare *no*, when it claims that sentence with something more. None after a *no* to a negative body, which asserts, and
+ * none from one that is negative itself (`yuol zazozor thugem vowurol vul.`, *no, he isn't walking now*): it restates the denial.
  */
 export function correctionOf(tr: Translator, no: Reading, to: Reading): Reading | undefined {
   if (negativeBody(to.claim)) return undefined;
   const next = isEmptyClaim(no.claim) ? beside(tr, no, 1) : no;
   // A reply its own *no* turned over (`underNo`, read-reply.ts) denies the claim, and says nothing instead.
-  if (!next || carriedOf(next)?.no || !plainlyFramed(next) || (next !== no && !(sameSpeaker(tr, no, next) && saysAgain(next, to)))) return undefined;
+  if (!next || negativeBody(next.claim) || carriedOf(next)?.no || !plainlyFramed(next) || (next !== no && !(sameSpeaker(tr, no, next) && saysAgain(next, to)))) return undefined;
   const [said, asked] = [next, to].map((r): Said => ({ claim: r.claim, site: tr.site(r.id) })) as [Said, Said];
   const { lexicon } = tr.options;
   return says(said, asked, lexicon) && !sameSaid(said, asked, lexicon) ? next : undefined;
@@ -139,26 +141,39 @@ export const deniable = (asked: Reading): boolean =>
   answerable({ ...asked, frames: asked.frames.filter((f) => !LEFT_BY_NO.has(f.key) || !!f.holderHost || !!f.inner?.length || !!f.values["reach"]) });
 
 /**
+ * Whether a statement has MAY or a holder on its claim and no other word. A *yes* says that "the claim matches"
+ * (polar-inventory.md#the-six-polar-words), so it says such a claim with that word. A channel is none: it is how the
+ * statement's own speaker knows, and whoever replies "never inherits it" (evidentiality.md#carry-forward).
+ */
+const hedgedOrHeld = ({ frames }: Reading): boolean => {
+  const words = frames.filter((f) => f.key !== "slot:newMember");
+  return words.length > 0 && words.every((f) => f.key === "overlay:may:stance" || f.key === "xFamily:holder" || !!f.holderHost);
+};
+
+/**
  * The sentence a *yes* to a question says, with the word on it that the question asks about (`yel zazozon vowurol
  * thobathel. yaol.`, *should he walk? yes*): written as the answer's own reading. A *no* to a prescription denies the
  * *should*, since "whether the walking *ought* to happen" is what it asks (ought-for-a-sake.md
- * #prescription-the-ought-this-act-for-this-sake). Returns whether it wrote it: the answer is a polar word alone, and
- * the sentence is no list, no command and no fill question, and has its row.
+ * #prescription-the-ought-this-act-for-this-sake). A statement's *should* is its claim, so a *yes* or *no* to it does the
+ * same, for the same sake, and the *no* clashes with it, as one to any statement does; a *yes* to one {@link hedgedOrHeld}
+ * says it again too. Returns whether it wrote it: the answer is a polar word alone, and the sentence is no list, no
+ * command and no fill question, and has its row.
  */
 export function sayAgain(tr: Translator, reading: Reading, polar: Link, to: Reading): boolean {
   const force = to.frames.find((f) => f.key === "edge:force");
-  if (force?.values["ask"] !== "yesNo" || to.unread.length || to.claim.clauses || isEmptyClaim(to.claim)) return false;
+  const asked = force?.values["ask"] === "yesNo";
+  if ((force && !asked && !statementAct(force)) || to.unread.length || to.claim.clauses || isEmptyClaim(to.claim)) return false;
   if (claimTerms(to.claim).some((t) => (t.kind === "list" && t !== negativeBody(to.claim)) || t.kind === "blank" || t.kind === "clause" || t.kind === "quote")) return false;
   if (!isEmptyClaim(reading.claim) || !reading.frames.every((f) => f.key === "edge:vocative" || statementAct(f))) return false;
   const again: Reading = {
-    ...askedOf(to),
+    ...(asked ? askedOf(to) : claimedOf(to)),
     id: reading.id,
     links: to.links.filter((l) => l.kind !== "linker" && l.kind !== "discourse" && l.key !== "edge:polar"),
   };
   again.frames = again.frames.filter((f) => f !== force && f.key !== "edge:vocative");
   const ought = prescriptionOf(again);
-  if (polar.values?.["series"] === SERIES.rankLess && !ought) return false;
-  // An *I* or a *you* in it is the asker's.
+  if (!ought && (polar.values?.["series"] === SERIES.rankLess || !(asked || hedgedOrHeld(again)))) return false;
+  // An *I* or a *you* in it is its own speaker's.
   for (const term of personTerms([to.frames, to.claim])) if (!tr.people.has(term)) tr.people.set(term, to.id);
   const [left, visited] = [tr.left.length, tr.visited];
   tr.visited = [again];
@@ -183,39 +198,52 @@ export function sayAgain(tr: Translator, reading: Reading, polar: Link, to: Read
 }
 
 /**
- * A *yes* or *no* before a body, where the body's own row does not read it: one to a question about a word on its claim
- * (`yel zazozon vowurol thobathel. yaol zazozor vowurol.`, *should he walk? yes, he walks*), or before a prescription.
- * The word answers the question, and "the body is your own claim" (polar-inventory.md#yes-no-and-not-that), so the
- * reading claims both, as the two sentences `yaol. zazozor vowurol.` do. Returns whether it took the reading, which it
- * leaves to the body's row when the word answers nothing by itself, or with a mark, which would be the body's too (one of
- * an order names the word it is of, {@link isCompared}).
+ * A *yes* or *no* before a body (`yel zazozon vowurol thobathel. yaol zazozor vowurol.`, *should he walk? yes, he
+ * walks*). The word answers the question, and "the body is your own claim" (polar-inventory.md#yes-no-and-not-that), so
+ * the reading claims both, as the two sentences `yaol. zazozor vowurol.` do. The answer is written under an id of its own
+ * ({@link answerId}), so the channel, the holder, the time and the new nouns it says are not the body's. Returns whether it
+ * took the reading, which it leaves to the body's row when the word answers nothing by itself, and for a *no* whose body
+ * says what holds instead ({@link correctionOf}).
  */
-export function answerBeside(tr: Translator, reading: Reading): boolean {
+export function answerBeside(tr: Translator, reading: Reading, talk: Talk): boolean {
   const { id, links } = reading;
   const polar = links.filter((l) => l.key === "edge:polar");
   if (!polar.length) return false;
   const rest = links.filter((l) => l.key !== "edge:polar");
   const ought = !!prescriptionOf({ ...reading, links: rest });
-  if (!ought && (tr.used.has(polar[0]!) || onlyRemarks(tr, reading))) return false;
+  // What an asked reading asks is read off its one id, with one set of marks, so its answer shares both.
+  const shared = tr.isAsked(id);
+  if (!ought && ((shared && tr.used.has(polar[0]!)) || onlyRemarks(tr, reading) || (talk.answer && talk.answer.sign < 0 && correctionOf(tr, reading, talk.answer.to)))) return false;
+  const own = shared ? id : answerId(id);
   const [lines, left, notes, used, visited] = [tr.lines.length, tr.left.length, tr.notes.length, tr.used, tr.visited];
-  const alone: Reading = { ...reading, claim: { roles: {}, predicate: [], details: [] }, frames: [], links: polar, order: [], unordered: [], unread: [] };
+  const alone: Reading = { ...reading, id: own, claim: { roles: {}, predicate: [], details: [] }, frames: [], links: polar, order: [], unordered: [], unread: [] };
   delete alone.stanceLists;
+  if (!shared) {
+    const turn = tr.turnOf.get(id);
+    if (turn) tr.turnOf.set(own, turn);
+    tr.byId.set(own, alone);
+  }
   tr.used = new Set(tr.options.blanks ?? []);
   tr.visited = [alone];
   tr.rowed(alone);
-  const accounting = tr.accounting.get(id);
+  const accounting = tr.accounting.get(own);
+  tr.accounting.delete(own);
   const [, , ...rules] = tr.lines.splice(lines);
-  const written = tr.readings.at(-1) === id;
+  const written = tr.readings.at(-1) === own;
   if (written) tr.readings.pop();
-  const marks = [...(tr.marks.get(id) ?? [])];
+  const marks = shared ? [...(tr.marks.get(id) ?? [])] : [];
   // The body's own come after: a later sentence is about the body, and a wrap of the answer would be the body's too.
-  const [wrapped] = [tr.wraps, tr.marks, tr.plainTerms, tr.sakeActs].map((of) => of.delete(id));
+  const [wrapped] = shared ? [tr.wraps, tr.marks, tr.plainTerms, tr.sakeActs].map((of) => of.delete(id)) : [false];
   [tr.used, tr.visited] = [used, visited];
-  if (!written || !accounting || wrapped || !marks.every(isCompared)) {
+  // A mark of an order names the word it is of, so it may be the body's too.
+  if (!written || !accounting || !rules.length || wrapped || !marks.every(isCompared)) {
     tr.left.length = left;
     tr.notes.length = notes;
     return false;
   }
+  // What is reported of the answer is reported of the sentence, once the body is in the program too.
+  const [itsLeft, itsNotes] = [tr.left.splice(left), tr.notes.splice(notes)];
+  for (const said of [...itsLeft, ...itsNotes]) said.reading = readingOf(said.reading);
   reading.links = rest;
   try {
     tr.rowed(reading);
@@ -224,7 +252,9 @@ export function answerBeside(tr: Translator, reading: Reading): boolean {
   }
   const body = tr.accounting.get(id);
   if (tr.readings.at(-1) !== id || !body) return true;
-  tr.lines.push(...rules);
+  tr.left.splice(left, 0, ...itsLeft);
+  tr.notes.splice(notes, 0, ...itsNotes);
+  tr.lines.push(...(shared ? [] : [`on(${str(own)}) :- on(${str(id)}).`]), ...rules);
   if (marks.length) tr.marks.set(id, new Set([...marks, ...(tr.marks.get(id) ?? [])]));
   tr.accounting.set(id, { parts: [...accounting.parts, ...body.parts], used: new Set([...accounting.used, ...body.used]) });
   return true;

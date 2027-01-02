@@ -46,6 +46,16 @@ describe("the ending suggested", () => {
     assert.deepEqual(await suggested(ab("A: zazozon guzemel thahum blarl zodozel vodozel."), ab("B: zazozor guzemel. zodozer vodozel. zazozor guzemel thahum thul blarl zodozer vodozel.")), ["crux agreed"]);
   });
 
+  it("no crux agreed: a *no* to an act, soft or before a body, one to a question about it, and a *yes* said again after it", async () => {
+    for (const no of [ab("B: yuol."), ab("B: yuom."), ab("B: yuol zohol galayom.")]) assert.deepEqual(await suggested(SHUT, no), [], no);
+    assert.deepEqual(await suggested(ab("A: yel zayan valewul dohol thobathem."), ab("B: yuol."), ab("A: zayan valewul dohor thobathem.")), []);
+    assert.deepEqual(await suggested(SHUT, ab("B: yuol."), ab("A: yaol.")), []);
+    assert.deepEqual(await suggested(SHUT, ab("B: yaol."), ab("A: yuol.")), []);
+    // The opposite act for another sake, and a claim denied beside the *no*.
+    assert.deepEqual(await suggested(SHUT, ab("B: yuol. zayan valewul vul dohor thawethem.")), ["different sakes"]);
+    assert.deepEqual(await suggested(ab("A: zohol galayom."), SHUT, ab("B: yuol zohol galayom gul.")), ["crux agreed"]);
+  });
+
   it("different sakes: they want opposite things for other sakes, and deny nothing", async () => {
     assert.deepEqual(await suggested(ab("A: zohol gugobum. zayan valewul dohor thobathem."), ab("B: zohor gugobum. zayan valewul vul dohor thawethem.")), ["different sakes"]);
     // One sake not named, the same sake, and a claim denied.

@@ -206,6 +206,55 @@ it("what possibly covers is not claimed, and leaves a denial be (scope-islands.m
   for (const said of [ab("zazozon hogugem vowurol."), ab("zual gogozel hogugem vowurol. zazozon gogozel.")]) assert.equal(await clashed(ab(`${said} zazozon vowurol vul.`)), false, said);
 });
 
+describe("what *possibly* or an unclaimed snapshot covers in one clause is that clause's alone (scope-islands.md#scope-islands, as-of.md#as-of)", () => {
+  const [sits, maySit, would] = [ab("zalazun vehohel."), ab("zalazun hogugem vehohel."), ab("zalazun hunom bl_#22,7 vehohel.")];
+  const [walks, mayWalk] = [ab("zazozon vowurol."), ab("zazozon hogugem vowurol.")];
+  // Each sentence says *Alazun may be sitting* and *Azozon walks*, in two clauses.
+  for (const said of [ab("zalazun hogugem vehohel xal zazozon vowurol."), ab("zazozon vowurol xal zalazun hogugem vehohel."), ab("zalazun hogugem vehohel xan zazozon vowurol."), ab("zuwen varn zalazun hogugem vehohel xal zazozon vowurol."), ab("zazozon vowurol thahum blarl zalazun hogugem vehohel."), ab("zazozon vowurol thahum blarl. zalazun hogugem vehohel."), ab("zazozon vowurol thezem blarl zalazun hogugem vehohel."), ab("zazozon vowurol hahom blarl zalazun hogugem vehohel."), ab("zazozon vowurol herom blarl zalazun hogugem vehohel."), ab("zazozon vowurol theyom blarl zalazun hogugem vehohel.")]) {
+    it(said, async () => {
+      await check(said, { [sits]: "unknown", [maySit]: "yes", [walks]: "yes", [mayWalk]: "unknown", [ab("zalazun vehohel vul.")]: "unknown" });
+      assert.equal(await clashed(ab(`${said} zalazun vehohel vul.`)), false);
+    });
+  }
+
+  it("on the outcome of *because*, *although* and *so*, the other clause is claimed", async () => {
+    for (const said of [ab("zazozon hogugem vowurol thahum blarl zalazun vehohel."), ab("zazozon hogugem vowurol thezem blarl zalazun vehohel."), ab("zazozon hogugem vowurol hahom blarl zalazun vehohel.")]) await check(said, { [sits]: "yes", [walks]: "unknown", [mayWalk]: "yes", [said]: "yes" });
+  });
+
+  it("the whole sentence says itself, and not the one without the word", async () => {
+    for (const [said, plain] of [[ab("zalazun hogugem vehohel xal zazozon vowurol."), ab("zalazun vehohel xal zazozon vowurol.")], [ab("zalazun hogugem vehohel xan zazozon vowurol."), ab("zalazun vehohel xan zazozon vowurol.")], [ab("zazozon vowurol thahum blarl zalazun hogugem vehohel."), ab("zazozon vowurol thahum blarl zalazun vehohel.")]] as const) await check(said, { [said]: "yes", [plain]: "unknown" });
+    await check(ab("zalazun hogugem vehohel xan zazozon vowurol."), { [ab("zazozon vowurol xan zalazun hogugem vehohel.")]: "unknown" });
+    await check(ab("zalazun hogugem vehohel. zazozon vowurol."), { [ab("zalazun hogugem vehohel xam zazozon vowurol.")]: "yes" });
+  });
+
+  it("an unclaimed snapshot is as *possibly* is, and a claimed one and *already* keep the plain claim", async () => {
+    for (const join of [ab("xal zazozon vowurol."), undefined]) {
+      const say = (word: string) => (join ? ab(`zalazun ${word} vehohel ${join}`) : ab(`zazozon vowurol thahum blarl zalazun ${word} vehohel.`));
+      await check(say(ab("hunom bl_#22,7")), { [sits]: "unknown", [would]: "yes", [walks]: "yes" });
+      await check(say(ab("henam bl_#22,7")), { [sits]: "yes", [walks]: "yes" });
+      await check(say(ab("huvam")), { [sits]: "yes", [ab("zalazun huvam vehohel.")]: "yes" });
+    }
+  });
+
+  it("one item of an *or* join or a *neither* is its view", async () => {
+    await check(ab("zalazun hogugem vehohel xel zazozon vowurol. zazozon vowurol vul."), { [sits]: "unknown", [maySit]: "yes" });
+    await check(ab("zalazun hogugem vehohel xul zazozon vowurol."), { [sits]: "unknown", [maySit]: "no", [walks]: "no", [ab("zalazun hogugem vehohel xul zazozon vowurol.")]: "yes" });
+  });
+
+  it("each of several, and each joined clause, of a condition", async () => {
+    await check(ab("zazozon vowurol thahum blarl zalazun zahelan zam hogugem vehohel."), { [sits]: "unknown", [maySit]: "yes" });
+    await check(ab("zazozon vowurol thahum blarl zalazun hogugem vehohel xam zahelan veruvol."), { [sits]: "unknown", [maySit]: "yes", [ab("zahelan veruvol.")]: "yes" });
+  });
+
+  it("an *if* claims neither clause, and has no row with the word on its outcome, nor has an ability beside the word", async () => {
+    await check(ab("zazozon vowurol thohem blarl zalazun hogugem vehohel."), { [sits]: "unknown", [maySit]: "unknown", [walks]: "unknown" });
+    const outcome = ab("zazozon hogugem vowurol thohem blarl zalazun vehohel.");
+    assert.equal(left(outcome).length, 1);
+    await check(ab(`${outcome} zazozon vowurol vul.`), { [sits]: "unknown" });
+    assert.deepEqual(left(ab("zalazun hogugem vozuyexal xal zazozon vowurol.")), ["noRow undefined"]);
+  });
+});
+
 describe("marks: which of a new noun and another word covers the other (word-reach.md#earlier-covers-later)", () => {
   /** Whether each order answers the other: the tighter one says the looser. */
   const oneWay = async (tighter: string, looser: string): Promise<void> => {

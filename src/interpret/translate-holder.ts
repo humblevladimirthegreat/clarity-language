@@ -47,7 +47,7 @@ const NOTE_ROWS: NoteRow[] = [
     fits: (reading, frames, f) =>
       frames.holder
         ? !!frames.channel && only(frames, ["attitude", "holder", "channel"]) && readingPair(reading, frames, f, frames.holder).rule === "composes"
-        : only(frames, ["attitude", "mirative", "motive", "zone"]) && besideRemarks(frames, f) && !reading.links.some((l) => l.kind === "carriedFrame"),
+        : only(frames, ["attitude", "mirative", "motive", "sakes", "zone"]) && besideRemarks(frames, f) && !reading.links.some((l) => l.kind === "carriedFrame"),
   },
   {
     // Row 71: MIRATIVE on your claim, alone, beside your own channel (stated, which `ownChannel` takes before the slots
@@ -56,7 +56,7 @@ const NOTE_ROWS: NoteRow[] = [
     slot: "mirative",
     takes: (f) => f.key === "overlay:mirative:stance",
     fits: (reading, frames, f) =>
-      only(frames, ["mirative", "attitude", "motive", "zone"]) && besideRemarks(frames, f) && !reading.links.some((l) => l.kind === "carriedFrame" && l.key !== "carry:channel"),
+      only(frames, ["mirative", "attitude", "motive", "sakes", "zone"]) && besideRemarks(frames, f) && !reading.links.some((l) => l.kind === "carriedFrame" && l.key !== "carry:channel"),
   },
   {
     // Rows 56 and 57: PLAN, WANT or DECISION (attempt stays out), yours alone or beside row 63's `uom` pair, or a

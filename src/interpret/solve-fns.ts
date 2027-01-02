@@ -6,6 +6,7 @@ import { fill } from "./solve.js";
 import { hits } from "./solve-questions.js";
 import { Translator } from "./translate.js";
 import { although } from "./translate-although.js";
+import { deniedAlways } from "./translate-body.js";
 import { causeOf } from "./translate-cause.js";
 import { hinge, nounCondition, nounHinge } from "./translate-conditions.js";
 import { itemRules } from "./translate-condition-items.js";
@@ -13,7 +14,8 @@ import { clauseList, duringRules, excepted, resumedDetails, talkRules } from "./
 import { dropAsides } from "./translate-aside.js";
 import { builtKind, prefixedKind } from "./translate-numeric.js";
 import { feelingMarks, loneWrap } from "./translate-feeling.js";
-import { motiveRow, prescriptionRow, sakeRow } from "./translate-sake.js";
+import { filledAnswer } from "./translate-filled.js";
+import { motiveRow, nounSakeOf, prescriptionRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
 import { bidRow } from "./translate-bid.js";
 import { climateOf } from "./translate-climate.js";
@@ -59,11 +61,13 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   channelFacts,
   clauseList,
   climateOf,
+  deniedAlways,
   dropAsides,
   duringRules,
   excepted,
   feelingMarks,
   fill,
+  filledAnswer,
   groundsOf,
   hinge,
   hookedClaims,
@@ -78,6 +82,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   phaseOf,
   nounCondition,
   nounHinge,
+  nounSakeOf,
   ownActOf,
   prefixedKind,
   prescriptionRow,

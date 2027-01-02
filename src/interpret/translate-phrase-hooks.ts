@@ -12,6 +12,7 @@ import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { LexWord } from "../parse/types.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
 import { thing } from "./read-context.js";
+import { plainLabel } from "./translate-body.js";
 import { claimTerms, plainView, replaceTerm, termDetails } from "./translate-helpers.js";
 import { measures } from "./translate-margin.js";
 import { withoutMembers } from "./translate-members.js";
@@ -63,7 +64,7 @@ function without(claim: Claim, hooks: ReadonlySet<Detail>): Claim {
 }
 
 /** The adjective the hook comes after: the last predicate word before it, or the last `/ɡ/` word on a noun of a role. */
-function adjectivePlace(claim: Claim, hook: Detail): Omit<Place, "hooks"> | undefined {
+function adjectivePlace(tr: Translator, claim: Claim, hook: Detail): Omit<Place, "hooks"> | undefined {
   const here = at(hook.words[0]);
   const i = claim.predicate.findLastIndex((p) => p.kind === "thing" && at(p.head) < here);
   if (i >= 0) return { put: (c, b) => ({ ...c, predicate: c.predicate.map((p, j) => (j === i ? b : p)) }), alone: (c) => c };
@@ -73,20 +74,27 @@ function adjectivePlace(claim: Claim, hook: Detail): Omit<Place, "hooks"> | unde
   }).sort((x, y) => at(x.d.words[0]) - at(y.d.words[0])).at(-1);
   if (!found) return undefined;
   const { role, d } = found;
-  const swap = (c: Claim, by: Detail[]): Claim => {
-    const t = c.roles[role];
-    return t?.kind === "thing" ? { ...c, roles: { ...c.roles, [role]: { ...t, details: t.details.flatMap((x) => (x === d ? by : [x])) } } } : c;
-  };
-  // With no verb the adjective is what the sentence says of its subject, so A alone is that claim (`zazozon gadamul.`).
-  const says = role === ROLE.subject && !claim.verb && !claim.predicate.length;
-  const a = { ...thing(d.words[0]!), details: [d] } as Term;
-  return { own: d, put: (c, b) => swap(c, termDetails(b).filter((x) => x.key === "slot:adj")), ...(says ? { alone: (c: Claim) => ({ ...swap(c, []), predicate: [a] }) } : {}) };
+  const noun = claim.roles[role] as Extract<Term, { kind: "thing" }>;
+  // With a verb beside it the adjective only describes its noun, and no claim of A alone is there to deny.
+  if (role !== ROLE.subject || claim.verb || claim.predicate.length) {
+    return { own: d, put: (c, b) => (c.roles[role] === noun ? { ...c, roles: { ...c.roles, [role]: { ...noun, details: noun.details.flatMap((x) => (x === d ? termDetails(b).filter((y) => y.key === "slot:adj") : [x])) } } } : c) };
+  }
+  // With none the adjective is what the sentence says of its subject (`zazozon gadamul.`), and so is B: both of one thing,
+  // the new noun the sentence brings in or the one it goes back to.
+  const one = { ...noun, details: noun.details.filter((x) => x !== d) };
+  if (tr.newMembers.has(noun)) tr.newMembers.add(one);
+  const known = tr.consts.get(noun);
+  if (known !== undefined) tr.consts.set(one, known);
+  // What else a name has beside it stands (`zazozon gelazem gadamul el guzemel.`), and is no part of what is denied.
+  const denied = one.named ? { ...one, details: one.details.filter((x) => !plainLabel(x)) } : one;
+  const is = (c: Claim, who: Term, label: Term): Claim => ({ ...c, roles: { ...c.roles, ...(c.roles[role] === noun ? { [role]: who } : {}) }, predicate: [label] });
+  return { own: d, put: (c, b) => is(c, one, b), alone: (c) => is(c, denied, { ...thing(d.words[0]!), details: [d] } as Term) };
 }
 
 /** Where a hook's A is: the phrase of its role before it; undefined with none, as for a hook on an adverb. */
-function placeOfHook(claim: Claim, hook: Detail): Omit<Place, "hooks"> | undefined {
+function placeOfHook(tr: Translator, claim: Claim, hook: Detail): Omit<Place, "hooks"> | undefined {
   const part = hook.values["part"];
-  if (part === ROLE.adjective) return adjectivePlace(claim, hook);
+  if (part === ROLE.adjective) return adjectivePlace(tr, claim, hook);
   if (part === ROLE.verb) return claim.verb && { put: (c, b) => ({ ...c, verb: b }), alone: (c) => c };
   const role = part as ClaimRole;
   const a = claim.roles[role];
@@ -96,7 +104,7 @@ function placeOfHook(claim: Claim, hook: Detail): Omit<Place, "hooks"> | undefin
 }
 
 /** The claim's places with a hook that brings claims, each with its hooks in text order. */
-function hookedPlaces(claim: Claim): Place[] {
+function hookedPlaces(tr: Translator, claim: Claim): Place[] {
   const hooks = [...claim.details, ...CLAIM_ROLES.flatMap((r) => { const t = claim.roles[r]; return t?.kind === "list" ? (t.sharedDetails ?? []) : []; })].filter(
     // *Never including B* (`wal al`) does not add B.
     (d) => bringsClaims(d) && d.hosted && !d.frames?.length,
@@ -107,7 +115,7 @@ function hookedPlaces(claim: Claim): Place[] {
     const known = out.get(part);
     if (known) known.hooks.push(hook);
     else {
-      const place = placeOfHook(claim, hook);
+      const place = placeOfHook(tr, claim, hook);
       if (place) out.set(part, { ...place, hooks: [hook] });
     }
   }
@@ -135,7 +143,7 @@ function eachMember(tr: Translator, claim: Claim): Claim[] | undefined {
  * denied of the phrases that hold in the others (`zazozon el zalazun dodozel el dogozel vayebel.`).
  */
 export function hookedClaims(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx): HookedClaim[] | undefined {
-  const places = hookedPlaces(reading.claim);
+  const places = hookedPlaces(tr, reading.claim);
   if (!places.length) return undefined;
   const plain = (Object.entries(frames) as [keyof Frames, unknown][]).every(([key, frame]) => !frame || (Array.isArray(frame) && !frame.length) || key === "holder" || key === "channel" || key === "standalone");
   const denies = claimTerms(reading.claim).some((t) => t.kind === "list" && t.frames?.length);

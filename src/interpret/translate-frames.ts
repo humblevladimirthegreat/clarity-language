@@ -64,6 +64,8 @@ export function readingFrames(reading: Reading, skip?: ReadonlySet<Frame>, withN
     else if (standaloneJoin(f)) out.standalone.push(f);
     // Row 58: a motive word on `/th/`, which only `reading()` reads (translate-sake.ts).
     else if (withNotes && f.key === "lexReading:sake" && f.values["pos"] === ROLE.stance && !out.motive) out.motive = f;
+    // A further one is about the same act, "one sake each" (for-a-sake.md#attachment-sites).
+    else if (withNotes && f.key === "lexReading:sake" && f.values["pos"] === ROLE.stance) (out.sakes ??= []).push(f);
     else out.other ??= f;
   }
   settleNoteSlots(reading, out, withNotes);

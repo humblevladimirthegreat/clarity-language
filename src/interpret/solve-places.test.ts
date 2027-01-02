@@ -75,13 +75,15 @@ describe("solve: a denied landmark beside a verb (hooks.md#extra-noun, row 75)",
     assert.equal(await verdict(both, ab("zazozon vowurol el blohahal blezahol blal.")), "no");
   });
 
-  it("the place said and denied clash; a set and a say word keep the denial, and a joined doer is read whole", async () => {
+  it("the place said and denied clash; a set and a say word keep the denial, and each joined doer has it", async () => {
     assert.equal((await clashes(said(ab("zazozon vowurol el blohahal."), ab("zazozon vowurol el blohahal blul.")), base)).clashes.length, 1);
     assert.equal(await verdict([ab("zazozon gogozel."), ab("zual gogozel vowurol el blohahal blul.")], ab("zazozon vowurol el blohahal.")), "no");
     assert.equal(await verdict([ab("zazozon vowurol el blohahal blul hwoval.")], ab("zazozon vowurol el blohahal blul hwoval.")), "yes");
     const two = [ab("zazozon zalazun zal vowurol el blohahal blul.")];
     assert.equal(await verdict(two, ab("zazozon zalazun zal vowurol el blohahal.")), "no");
-    assert.equal(await verdict(two, ab("zazozon vowurol el blohahal.")), "unknown");
+    // The denial reaches only the place, so each of the two is not there (joins.md#negation-u), and of another nothing is known.
+    assert.equal(await verdict(two, ab("zazozon vowurol el blohahal.")), "no");
+    assert.equal(await verdict(two, ab("zahelan vowurol el blohahal.")), "unknown");
   });
 });
 

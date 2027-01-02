@@ -1,7 +1,7 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
 import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, exceptions, isExistenceVerb, memberList, roleEvent, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
 import { isPlaceHook } from "./translate-at-place.js";
-import { closedLists } from "./translate-closed.js";
+import { closedLists, closes } from "./translate-closed.js";
 import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { notOnly } from "./translate-unnamed.js";
 import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, over, placeOf, str, termDetails } from "./translate-helpers.js";
@@ -11,6 +11,7 @@ import { detailAbility } from "./translate-ability.js";
 import { detailPhase, lapsed } from "./translate-phase.js";
 import { thing } from "./read-context.js";
 import { cancelled, filledRules, type RuleFill } from "./translate-rows.js";
+import { only } from "./translate-holder.js";
 import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { boundedAlways, periodRows, periodsOf } from "./translate-period.js";
@@ -67,22 +68,23 @@ export function deniedLists(tr: Translator, claim: Claim, ctx: Ctx, frames: Fram
  * none, and the noun keeps its facts as a witness, where a statement's denied claim has a mere kind. A question that
  * denies existence (`vuzuvem vul`) asks just whether there is one. What the sentence calls a name or a resumed noun is so
  * in a statement too: a denial "reaches only the items in its list and the rest of the sentence stands"
- * (joins.md#negation-u).
+ * (joins.md#negation-u), and so is each member of `lists`, which the denial is read over one by one.
  */
-export function takenAsThere(tr: Translator, reading: Reading, claim: Claim, ctx: Ctx): void {
+export function takenAsThere(tr: Translator, reading: Reading, claim: Claim, ctx: Ctx, lists: readonly Term[] = []): void {
   const verbs = claim.verb?.kind === "list" ? claim.verb.members : [claim.verb];
   if (!ctx.asserted || ctx.choice) return;
   const asks = tr.options.asked === reading.id;
   const brings = asks && ctx.asserted === true && !verbs.some(isExistenceVerb);
-  for (const role of CLAIM_ROLES) {
-    const term = claim.roles[role];
-    if (!term) continue;
+  for (const role of CLAIM_ROLES) for (const term of eachOf(claim.roles[role], lists)) {
     const t = throughAntecedent(term);
     const known = t.kind === "thing" && !isNameInstance(t) && (t.named || (term !== t && (tr.consts.has(t) || (asks && !tr.newMembers.has(t)))));
     if (known) tr.term(term, memberText("form.roleLetter", role), ctx);
     else if (brings && term.kind === "thing" && !term.named && tr.newMembers.has(term)) tr.firstMention(term, memberText("form.roleLetter", role), ctx);
   }
 }
+
+/** A role's term, or each member of the list it is, when that is one of `lists`. */
+const eachOf = (term: Term | undefined, lists: readonly Term[]): readonly Term[] => (!term ? [] : term.kind === "list" && lists.includes(term) ? term.members : [term]);
 
 /**
  * The claim's *or* lists and MAY's gate over them or over members: the `mayOver` the body goes on with, an *or*
@@ -385,7 +387,7 @@ function labelEvent(claim: Claim): ReturnType<typeof roleEvent> {
 }
 
 /** A label the program has to find: the claim that says it, the term it is said with, and the reading and `on(Id)` that need it. A slot meets the act itself ({@link actOfLabel}). */
-export type SoughtLabel = { by: "question" | "slot" | "set"; id: string; reading: ReadingId; claim: Claim; label: Extract<Term, { kind: "thing" }> };
+export type SoughtLabel = { by: "question" | "slot" | "denial" | "set"; id: string; reading: ReadingId; claim: Claim; label: Extract<Term, { kind: "thing" }> };
 
 /** The act that is enough for a label's claim (row 89), which a claim of it meets the label's slot by; undefined for any other claim. */
 export function actOfLabel(claim: Claim): Claim | undefined {
@@ -399,10 +401,14 @@ export function actOfLabel(claim: Claim): Claim | undefined {
  */
 export const saysAct = (act: Claim, said: Claim, options: MatchOptions): boolean => (collective(act) || !collective(said)) && !!match(act, said, { ...options, groups: true });
 
-/** The labels of the asked reading, of whoever a blank stands for too (`yel zar gwuzowurol.`), and of each slot: a condition, an outcome, an item. */
+/**
+ * The labels of the asked reading, of whoever a blank stands for too (`yel zar gwuzowurol.`), of each slot (a condition, an
+ * outcome, an item), and of each denial, which clashes with the noun's own adjective (`zodozel gadamul vowurol. zodozer
+ * gadamul gul.`).
+ */
 function soughtLabels(tr: Translator): SoughtLabel[] {
   const out: SoughtLabel[] = [];
-  const add = (by: "question" | "slot", id: string, { reading, claim }: TermSource, labels: readonly (Term | undefined)[]): void => {
+  const add = (by: "question" | "slot" | "denial", id: string, { reading, claim }: TermSource, labels: readonly (Term | undefined)[]): void => {
     for (const label of labels) if (label?.kind === "thing" && label.head.pos === ROLE.adjective && label.details.length === 1 && !label.frames?.length) out.push({ by, id, reading, claim, label });
   };
   for (const s of tr.asked.values()) {
@@ -410,6 +416,10 @@ function soughtLabels(tr: Translator): SoughtLabel[] {
     add("question", str(tr.options.asked!), s, [...(s.claim.verb ? [] : s.claim.predicate), ...blanks]);
   }
   for (const [slot, s] of tr.slots) if (!s.claim.verb) add("slot", splitAtom(slot).args[0]!, s, s.claim.predicate);
+  for (const text of tr.denied) {
+    const s = text.startsWith("isa(") ? tr.terms.get(text) : undefined;
+    if (s && !s.claim.verb && !tr.isAsked(s.reading)) add("denial", str(s.reading), s, s.claim.predicate);
+  }
   return out;
 }
 
@@ -436,7 +446,10 @@ export function findLabels(tr: Translator): void {
     };
     const labelled = (who: Term, details: Detail[] = []): Claim => ({ roles: { subject: who }, predicate: [label], details });
     const kind = thingKind(tr, label);
+    // A denial about one thing clashes with what was said of that one alone.
+    const only = place === "denial" && claim.roles.subject ? tr.consts.get(throughAntecedent(claim.roles.subject)) : undefined;
     for (const [text, noun] of place === "set" ? [] : tr.individuals) {
+      if (only !== undefined && only !== text) continue;
       if (noun.kind !== "thing" || noun.named || tr.consts.get(noun) !== text || text.startsWith(`nm(${id},`)) continue;
       const own = noun.details.find((d) => {
         const plain = plainLabel(d);
@@ -447,7 +460,7 @@ export function findLabels(tr: Translator): void {
       const said = `detail(${text},${tr.detail(own, ctx)})`;
       write(labelled(noun), textOf(labelled(noun), noun, text), [{ atom: said, premise: said }], by);
     }
-    const event = place === "slot" ? undefined : roleEvent(label.details[0]!);
+    const event = place === "slot" || place === "denial" ? undefined : roleEvent(label.details[0]!);
     if (!event) continue;
     const act = eventClaim(event, undefined, claim.details);
     const letter = memberText("form.roleLetter", event.part);
@@ -530,16 +543,23 @@ export function bodyZone(tr: Translator, reading: Reading, frames: Frames, ctx: 
   return zone;
 }
 
-/** A restrictor over the head (`hual`, `hal`, `huam`; restrictors.md); true, or why it has no row. */
+/**
+ * A restrictor over the head (`hual`, `hal`, `huam`; restrictors.md); true, or why it has no row. A denial "reaches only
+ * the items in its list" (joins.md#negation-u), so a restrictor on the clause is about the denied claim: *always doesn't
+ * walk* (`zahelan hual vowurol vul.`) is *never walks*, and *never doesn't walk* is *always walks*.
+ */
 export function restrictorBody(tr: Translator, reading: Reading, frames: Frames, restrictor: Frame, heads: Head[], ctx: Ctx, shape: Pick<HeadShape, "zone" | "denial" | "mayOver">): true | Why {
   const { zone, denial, mayOver } = shape;
   const v = restrictor.values;
   const bound = timeBound(restrictor);
   const after = exceptedOccasion(reading.claim, restrictor);
   const listed = !!restrictor.occasions?.length || !!after.length;
-  const always = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.concrete;
+  const all = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.concrete;
   // *Never except at night* leaves the night open, which no marker says (hooks.md#except-ul).
-  const never = v["series"] === SERIES.and && v["ending"] === ENDING.concrete && !after.length;
+  const no = v["series"] === SERIES.and && v["ending"] === ENDING.concrete && !after.length;
+  // *Never neither walks nor runs* says of no one act that it always is so, nor *never just Azozon doesn't walk* of any one person.
+  const turned = !!denial && denies(denial, "joinSeries:not") && (all || (no && heads.length === 1 && !heads[0]!.each && !CLAIM_ROLES.some((role) => closes(reading.claim.roles[role])))) && !listed && !zone && mayOver !== "outcome" && !reading.frames.some((f) => f.key === "slot:newMember");
+  const [always, never] = turned ? [no, all] : [all, no];
   const usually = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.abstract;
   const bad = { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
   const periods = periodsOf(restrictor);
@@ -563,7 +583,8 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
       return true;
     }
   }
-  if (denial || !(always || never || usually) || (listed && (usually || bound)) || (restrictor.hosted && !bound)) return bad;
+  // *Nobody* (`zul`) has no item whose denial the word could cover.
+  if ((denial && (!turned || !heads.length)) || !(always || never || usually) || (listed && (usually || bound)) || (restrictor.hosted && !bound)) return bad;
   // R4b-22: MAY over bare `hual` / `hal` gates row 15 (the gate is already on ctx); `huam` has no row there.
   if (frames.may && usually) return bad;
   if (frames.may && mayOver === "outcome") {
@@ -581,6 +602,8 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   tr.use(restrictor);
   // A restrictor whose hook points back (`hurxal`) hosts its landmark pronoun (hooked-joins.md#hooked-joins-time).
   if (restrictor.hosted?.kind === "pronoun") tr.resume(restrictor.hosted, ctx);
+  // Each item of a denied list is denied, so each is never so.
+  if (heads.length > 1 && turned) for (const h of heads.slice(1)) restrictorBody(tr, reading, frames, restrictor, [h], ctx, shape);
   const h = heads[0]!;
   // What the reading resumes ("there") is on its own claim only, so a copy with other details takes it along.
   const details = [...h.claim.details, ...resumedDetails(tr, h.claim, reading)];
@@ -613,6 +636,40 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   poolClaim(tr, reading, h.text, h.claim, never && !listed ? -1 : 1);
   return true;
 }
+
+/** Whether a frame is a bare `hual`, *always*, that a denial reaches: with no occasion, stretch or margin word of its own. */
+export const bareAlways = (f: Frame): boolean => f.key === "lexReading:restrictor" && f.values["series"] === SERIES.everythingBut && f.values["ending"] === ENDING.concrete && !f.occasions?.length && !f.hosted && !f.details?.length;
+
+/**
+ * Row 111: *not always* (`zahelan vowurol vul hual.`), of each denied item T. It rules out *always* of T, and leaves open
+ * whether T holds at any one time. True, or why it has no row: beside any other frame, and at a clock time or a date,
+ * which bounds the *always* under the denial.
+ */
+export function deniedAlways(tr: Translator, reading: Reading, frames: Frames, word: Detail, restrictor: Frame, heads: readonly Head[], ctx: Ctx): true | Why {
+  if (!heads.length || !only(frames, ["holder", "channel"]) || (ctx.wrap && !plainView(ctx.wrap)) || ctx.deny || heads.some((h) => h.claim.details.some(clockTime))) return { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
+  tr.use(word, restrictor);
+  tr.write(word, restrictor);
+  for (const { text: T, claim } of heads) {
+    const wrap = (t: string): string => tr.w(ctx, t);
+    tr.fromRow(ctx, 111, { when: "notAlways", values: { T }, wrap });
+    // The marker holds the wrapped term (`always(view(H, T))`), and `fits` relates only bare ones.
+    tr.fromRow(ctx, 111, { when: "notAlwaysClash", values: { T: wrap(T) }, units: { "holds(neg(always(T)))": `holds(${wrap(`neg(always(${T}))`)})` } });
+    if (!ctx.wrap) tr.fromRow(ctx, 111, { when: "notAlwaysFits", values: { T } });
+    tr.notAlways.set(wrap(T), { T, wrap });
+    poolClaim(tr, reading, T, claim, -1);
+  }
+  return true;
+}
+
+/** Row 111's section: what else says that a claim the program denies an *always* of is not always so. */
+export function notAlwaysSection(tr: Translator): string[] {
+  return [...tr.notAlways.values()].flatMap(({ T, wrap }) => filledRules(111, { when: "entailed", values: { T }, wrap }).flatMap((r) => {
+    const body = r.body.map((l) => l.atom).join(", ");
+    return [`holds(${r.head}) :- ${body}.`, `fired(often,${r.head}) :- ${body}.`, ...r.body.flatMap((l) => (l.premise ? [`used(often,${r.head},${l.premise}) :- ${body}.`] : []))];
+  }));
+}
+
+export const NOT_ALWAYS_TITLE = "Not always (row 111): what else says so.";
 
 /**
  * The occasion an exception after `hual` names (`zazozon vowurol hual ul hanurul.`, *always except at night*;

@@ -3,9 +3,9 @@ import type { LexWord, NumberStem } from "../parse/types.js";
 import { firstPlace } from "./steps.js";
 import { isExistenceVerb, listedAction, type ListTerm, oneOf, throughAntecedent, unnamedMember } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { approx, boundRange, hedgedFrames, hedgeOf, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
+import { approx, boundRange, hedgedFrames, hedgeOf, isNameInstance, numberRange, numberValue, possibly, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
 import { exactHook } from "./looser.js";
-import { type Conditional, type Ctx, type Frames, type LeftOut, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
+import { type Conditional, type Ctx, type Frames, type LeftOut, type Literal, type Part, type Why, type Wrap, wrapText } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
@@ -26,7 +26,7 @@ export const RESERVED = new Set([
   "sake", "then", "px", "ap", "although", "evenif", "kind", "k", "stops", "nolonger", "withdrawn", "lifted", "live", "stated", "cand",
   "beats", "beaten", "ban", "ask", "later", "able", "abl", "unable", "aim", "bid", "narrowed", "limit", "involving", "sameevent", "unnamed", "part", "filled", "residue", "former", "already", "still", "notyet", "sa",
   "all", "but", "set", "almost", "barely", "sometimes",
-  "mark", "asof", "would", "looser", "tighter", "replaced", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "addressed", "mention", "apart", "dated", "stopped", "ended", "restated", "outdated", "lapsed", "denied", "turn", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere", "corrected", "placed", "underway", "joint", "hedged", "hooked", "instead", "several", "by", "source", "at", "steps", "met", "both", "urge", "landmark", "strength", "feeling",
+  "mark", "asof", "would", "looser", "tighter", "replaced", "present", "past", "settled", "passing", "mechanism", "make", "degree", "with", "addressed", "mention", "apart", "dated", "stopped", "ended", "restated", "outdated", "lapsed", "denied", "turn", "only", "other", "notonly", "closed", "phrase", "rest", "elsewhere", "corrected", "placed", "underway", "joint", "hedged", "hooked", "instead", "several", "by", "source", "at", "steps", "met", "both", "urge", "landmark", "strength", "feeling", "cases",
 ]);
 
 /** Rows 67 and 68: the RESIDUE and FORMER words on `/h/`, by key, each with the name of its term. */
@@ -139,11 +139,28 @@ export function orRow(list: ListTerm): boolean {
   return oneOf(list) || ((series === SERIES.orExactlyOne || series === SERIES.andOr) && (ending === ENDING.concrete || ending === ENDING.abstract));
 }
 
+/** The view an item's own word holds it in (*possibly*), and the sign of what the view holds. */
+export type HeldView = { wrap: Wrap; sign: 1 | -1 };
+type HeldItem = { slot: string; sign?: number; view?: HeldView };
+
+/** An item in a view of its own, held there: what says at least the claim inside. */
+const viewHeld = (slot: string, view: HeldView, w: (t: string) => string, n: number): Literal[] => held([{ slot, sign: view.sign }], 0, (t) => w(wrapText(view.wrap, t)), n);
+
+/** An item in a view of its own, denied as a whole (`neg(view(possible, T))`), by the denial of a view that says no more. */
+function viewDenied(slot: string, { wrap, sign }: HeldView, w: (t: string) => string, n: number): Literal[] {
+  const [v, fits] = sign < 0 ? [`neg(P${n + 1})`, `fits(${slot},P${n + 1})`] : [`N${n + 1}`, `fits(N${n + 1},${slot})`];
+  const text = w(`neg(${wrapText(wrap, v)})`);
+  return [{ atom: fits }, { atom: `holds(${text})`, premise: text }];
+}
+
 /**
- * Item k held: a claim that says at least the item (row 4's join); of a denied item (`sign` below 0), its denial.
+ * Item k held: a claim that says at least the item (row 4's join); of a denied item (`sign` below 0), its denial; of one
+ * in a view of its own, either of these in that view.
  * `n` numbers the rule's variable, the item's own place when it is not given.
  */
-export function held(items: readonly { slot: string; sign?: number }[], k: number, w: (t: string) => string = (t) => t, n = k): Literal[] {
+export function held(items: readonly HeldItem[], k: number, w: (t: string) => string = (t) => t, n = k): Literal[] {
+  const { slot, sign = 1, view } = items[k]!;
+  if (view) return sign < 0 ? viewDenied(slot, view, w, n) : viewHeld(slot, view, w, n);
   if ((items[k]!.sign ?? 1) < 0) return denied([{ slot: items[k]!.slot }], 0, w, n);
   return [{ atom: `fits(${items[k]!.slot},P${n + 1})` }, { atom: `holds(${w(`P${n + 1}`)})`, premise: w(`P${n + 1}`) }];
 }
@@ -157,7 +174,9 @@ export function plainView(wrap: Wrap): boolean {
  * Item j denied: a denial the item says at least (row 6's join); of a denied item (`sign` below 0), a claim that says
  * it. `n` is as in {@link held}.
  */
-export function denied(items: readonly { slot: string; sign?: number }[], j: number, w: (t: string) => string = (t) => t, n = j): Literal[] {
+export function denied(items: readonly HeldItem[], j: number, w: (t: string) => string = (t) => t, n = j): Literal[] {
+  const { slot, sign = 1, view } = items[j]!;
+  if (view) return sign < 0 ? viewHeld(slot, view, w, n) : viewDenied(slot, view, w, n);
   if ((items[j]!.sign ?? 1) < 0) return held([{ slot: items[j]!.slot }], 0, w, n);
   return [{ atom: `fits(N${n + 1},${items[j]!.slot})` }, { atom: `holds(${w(`neg(N${n + 1})`)})`, premise: w(`neg(N${n + 1})`) }];
 }
@@ -358,10 +377,14 @@ export function joinOf(word: LexWord | undefined): { series: string; ending: str
   return word?.family.kind === "joinMarker" ? { series: word.family.series, ending: word.ending ?? "" } : undefined;
 }
 
-/** A list's SHARED `/ɡ/` adjectives that reach each member (`slot:adj`, role `distribute`), when every SHARED detail is one with no frame of its own (`zal wal gonumul`, *never angry*). */
+/**
+ * A list's SHARED `/ɡ/` adjectives that reach each member (`slot:adj`, role `distribute`, or `ordinary` on an *or* list),
+ * when every SHARED detail is one with no frame of its own (`zal wal gonumul`, *never angry*).
+ */
 export function sharedAdjectives(list: ListTerm): Detail[] | undefined {
   const shared = list.sharedDetails ?? [];
-  return shared.length && shared.every((d) => d.key === "slot:adj" && d.values["role"] === "distribute" && !d.hosted && !d.details?.length && !d.frames?.length) ? shared : undefined;
+  const each = isOrList(list) && !oneOf(list) ? "ordinary" : "distribute";
+  return shared.length && shared.every((d) => d.key === "slot:adj" && d.values["role"] === each && !d.hosted && !d.details?.length && !d.frames?.length) ? shared : undefined;
 }
 
 /** An *or* list (R3-1 row 8): one `e` or `ae` part, no frame on it; or *one of these* ({@link oneOf}), which needs one of its items as `ae` does. With no items (`zel`, *no options*) there is nothing to choose. */
@@ -376,6 +399,15 @@ export function termFrames(term: Term): Frame[] {
 export function termDetails(term: Term): Detail[] {
   return "details" in term && term.details ? term.details : [];
 }
+
+/** Whether a topic word's term is something new, which the first claim about it says is there; a name, a person and a return are known (topic.md#topic-return). */
+export const newTopic = (t: Term): boolean => t.kind === "thing" && t.head.pos === ROLE.joiner && t.head.ending !== ENDING.resume && (!t.named || isNameInstance(t));
+
+/**
+ * Whether an item of a verb list has *possibly* on it. This one may be so, which does not say that it is
+ * (scope-islands.md#scope-islands), so its claim is held in the word's view and kept from a question that asks it plainly.
+ */
+export const unsureVerb = (m: Term): boolean => m.kind === "clause" && m.reading.claim.details.some(possibly);
 
 /** The claim's own terms: verb, roles, predicate, and (with `deep`) list members. */
 export function claimTerms(claim: Claim, deep = true): Term[] {

@@ -16,7 +16,7 @@ import { bareCtx, toldApart } from "./translate-members.js";
 import { readingPair } from "./translate-pairs.js";
 import { phaseOf, lapsed, impliedStage } from "./translate-phase.js";
 import { hookedClaims, type HookMark } from "./translate-phrase-hooks.js";
-import { askersSakes, everyTimeOf, motiveOf, sakeAbout, usualOf, withoutUsual, motiveRow, askersSakeParts } from "./translate-sake.js";
+import { askersSakes, motivesOf, sakeAbout, withoutUsual, motiveRow, askersSakeParts } from "./translate-sake.js";
 import { sayNoLonger, sayData, wrapOf, alsoSays, groundsOf, channelFacts } from "./translate-say.js";
 import { ownActOf, ownActRow, standaloneJoin } from "./translate-speech-acts.js";
 import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCombinationClash, mayOverOf } from "./translate-steps.js";
@@ -148,22 +148,17 @@ function claimReading(tr: Translator, r: Checked): void {
   const groundsHost = own?.channel ?? seam;
   const grounds = groundsHost?.hosted?.kind === "clause" ? groundsOf(tr, reading, groundsHost, ctx) : undefined;
   if (grounds && "reason" in grounds) return tr.leave(reading, grounds);
-  const motive = motiveOf(reading, frames, ctx, !!own);
-  if (motive && "reason" in motive) return tr.leave(reading, motive);
-  // Row 86: `hual` after the motive word marks the motive, not the act.
-  const usual = motive ? usualOf(reading, frames, motive, ctx) : undefined;
-  // Before the sake word it covers both.
-  const everyTime = motive && !usual ? everyTimeOf(reading, frames, motive, ctx) : undefined;
+  const motives = motivesOf(reading, frames, ctx, !!own);
+  if (motives && "reason" in motives) return tr.leave(reading, motives);
   // The `while` row (dependents.md#time-hinges): the claim without the hinge, the content's, and `while(E1, E2)`.
   const during = duringOf(tr, reading, !grounds && !own && !r.wrapped && bareFrames(frames, ctx) && !ctx.choice);
-  if (during && "reason" in during) return tr.leave(reading, during);
   // Row 74 (stand-in-roles.md#speech-act-verbs): your own statement, confirmation or denial also claims its sentence.
-  const ownAct = ownActOf(tr, reading, !grounds && !motive && !own && !r.wrapped && !during && bareFrames(frames, ctx) && !ctx.choice);
+  const ownAct = ownActOf(tr, reading, !grounds && !motives && !own && !r.wrapped && !during && bareFrames(frames, ctx) && !ctx.choice);
   const details = reading.claim.details;
   if (during) reading.claim.details = details.filter((d) => d !== during.detail);
   let done: true | Why;
   try {
-    done = tr.body(reading, withoutUsual(frames, usual), ctx, r.mayOver);
+    done = tr.body(reading, withoutUsual(frames, motives?.usual), ctx, r.mayOver);
     // Rules 6 and 7: each further say word wraps the same claim with its own say term, as a lone say word does.
     for (const say of ctx.says ?? []) if (done === true) done = tr.body(reading, frames, { ...ctx, wrap: say }, r.mayOver);
     const mark = (marks: readonly HookMark[] = []): void => {
@@ -196,15 +191,15 @@ function claimReading(tr: Translator, r: Checked): void {
   const dated = own ? own.channel : [frames.may, frames.notional].find((f) => f?.hosted?.kind === "number");
   const facts = dated && !grounds ? channelFacts(tr, dated, ctx) : undefined;
   if (facts && facts !== true) return tr.leave(reading, facts);
-  if (motive) motiveRow(tr, reading, motive, ctx, usual ?? everyTime);
+  for (const f of motives?.words ?? []) motiveRow(tr, reading, f, ctx, motives!.usual ?? motives!.everyTime);
   if (ownAct) ownActRow(tr, ownAct, ctx);
   if (grounds) {
     tr.rule(ctx, grounds.text, []);
     // Row 87: on the seam word they are grounds for the holder's view, `grounds(E, view(H, T))`.
     const claim = tr.claim(reading.claim, ctx);
     tr.rule(ctx, `grounds(${grounds.text},${seam ? tr.w(ctx, claim) : claim})`, []);
-    poolClaim(tr, grounds.reading, grounds.text, grounds.reading.claim, 1);
-    secondClause(tr, grounds.reading, grounds.text, bareCtx(ctx));
+    poolClaim(tr, grounds.reading, grounds.own, grounds.reading.claim, 1);
+    secondClause(tr, grounds.reading, grounds.own, bareCtx(ctx));
   }
   closeReading(tr, r, !grounds && !during);
 }

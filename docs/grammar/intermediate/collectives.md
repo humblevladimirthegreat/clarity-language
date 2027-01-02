@@ -350,7 +350,7 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 ### Addressing several people
 <!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x`{data-form=form.pluralMark.plural} = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. `zayam vowurol.` → that you walk is claimed, that the listener walks too is left open (`zayan vowurol.` claims both). *You and I* → `aya`; *Azozon and associates* → the name + `-x`{data-form=form.pluralMark.plural}. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #addressing-several-people | rows 34f6c7ef2b35 | prose 15f037b92600 | confirmed by agent 2026-12-25, prose unchanged
+stamp: #addressing-several-people | rows 022c565b6867 | prose 15f037b92600 | confirmed by agent 2027-01-02, prose unchanged
 rows: 2 (src/grammar/plurality.ts)
 form awanx = you all | job youAll | set closed.pronoun
 form ayam = soft we, shall we | job softWe | set closed.pronoun

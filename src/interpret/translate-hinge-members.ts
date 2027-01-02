@@ -5,6 +5,7 @@ import { CLAIM_ROLES } from "./claim-roles.js";
 import { type TermSite, match } from "./match.js";
 import { splitAtom } from "./atom-text.js";
 import { conditionWith, itemSlot } from "./translate-condition-items.js";
+import { elseTerm, isNamed } from "./translate-closed.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { claimTerms, replaceTerm } from "./translate-helpers.js";
 import { excepted, leftOutOf } from "./translate-links.js";
@@ -25,7 +26,7 @@ export type HingePair = { hinge: EveryHinge; members: Members };
 type Side = { slot: (id: string) => string; site: Reading; claim: Claim; words: readonly (readonly [Term, HingeSet])[] };
 
 /** The condition's slot of one member, `c(Id, M)`. */
-const condSlot = (id: string): string => `c(${id})`;
+export const condSlot = (id: string): string => `c(${id})`;
 
 /**
  * A hinge's sides: the condition, or each item of its *and* list (row 98), and the outcome. A condition with items is
@@ -73,13 +74,34 @@ export function setMembers(tr: Translator, reading: ReadingId, set: { list: Term
   return [...tr.individuals].filter(([text]) => !except.has(text) && (!set.kind || tr.terms.has(`isa(${text},${set.kind})`)));
 }
 
+/** The kinds of the lexicon whose words say how someone is or what they do, and no kind of thing they are. */
+const OF_ANYONE: ReadonlySet<string> = new Set(["counting", "doing", "mind"]);
+
+/**
+ * Whom a definition reaches beside the members of its fence's kind: whoever the log names, and whoever it does not
+ * (ELSE), but one it puts in a kind of another sort (*Ahelan is a cat*) or leaves out.
+ */
+function definedMembers(tr: Translator, e: EveryHinge): Member[] {
+  const [set] = e.sets;
+  invariant(set?.kind, "a definition's fence has a kind");
+  const published = tr.options.lexicon?.published;
+  const except = new Set(leftOutOf(tr, e.reading.id, set.list));
+  for (const text of tr.terms.keys()) {
+    const [, one, kind] = /^isa\(([^()]+|\w+\(.*\)),(\w+)\)$/.exec(text) ?? [];
+    const sort = kind && published?.get(kind)?.kind;
+    if (one && (kind === set.kind || (sort && sort !== e.defines && !OF_ANYONE.has(sort)))) except.add(one);
+  }
+  return [...[...tr.individuals].filter(([text]) => isNamed(tr, text)), ...elseTerm(tr)].filter(([text]) => !except.has(text));
+}
+
 /**
  * R4b-16, R4e decision 2 (c): a universal hinge's member slots and member conditional, per member the log states of
  * its kind (`isa(M, K)` in the pool); a member known only through `widen` gets none. A hinge over two sets has them per
  * pair a claim of the log names: every pair of individuals would be a square of the log, and a pair that no claim names
  * has a slot that nothing could meet. A member's own claims are pooled too, and may state another member or name
  * another pair, so the hinges are gone over until none has a new one. The hinge's template gets its own conditional, so
- * that a question over the whole kind is matched as a plain hinge is (`conditionalPairs`).
+ * that a question over the whole kind is matched as a plain hinge is (`conditionalPairs`). A definition has them for
+ * whoever the log names too ({@link definedMembers}), each listed as `member(c(Id), M, N)` for its rules.
  */
 export function everyHingeMembers(tr: Translator): void {
   for (const e of tr.everyHinges) tr.conditionals.set(e.template, { ...e.conditional, id: e.ctx.id, every: hingeTemplate(tr, e) });
@@ -103,6 +125,15 @@ export function everyHingeMembers(tr: Translator): void {
         built.add(id);
         buildMember(tr, e, id, each);
       }
+      if (!e.defines) continue;
+      definedMembers(tr, e).forEach((m, i) => {
+        const each = new Map([[e.sets[0]!, m]]);
+        const id = slotArgs(e, each);
+        if (built.has(id)) return;
+        built.add(id);
+        buildMember(tr, e, id, each);
+        tr.facts.add(`member(${condSlot(e.ctx.id)},${m[0]},${i + 1}).`);
+      });
     }
   }
 }

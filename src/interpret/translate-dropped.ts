@@ -6,7 +6,7 @@
  */
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import type { LexWord } from "../parse/types.js";
-import { claimTerms, raws, termDetails } from "./translate-helpers.js";
+import { claimTerms, newTopic, raws, termDetails } from "./translate-helpers.js";
 import { pickedMember, type ListTerm } from "./steps.js";
 import type { Translator } from "./translate.js";
 import type { LeftOut } from "./translate-types.js";
@@ -114,8 +114,8 @@ export function droppedParts(tr: Translator, reading: Reading): LeftOut[] {
       detail(d);
     }
     v.frames.forEach(frame);
-    // The adjectives on a return (`xodozer gadamul`, topic.md#topic) are on the word's link: no term of the claim is the word itself.
-    for (const l of v.links) if (l.key === "unit:linker" && l.values?.["ending"] === ENDING.resume) l.details?.forEach(detail);
+    // What describes a topic word is on its link, for no term of the claim need be the word. Of a new noun it is part of what the first claim about it brings in.
+    for (const l of v.links) if (l.topic && !newTopic(l.topic)) l.details?.forEach(detail);
   }
   return out;
 }

@@ -9,12 +9,27 @@
  * place (a count of zero inside a list), the word stays as it was read, and {@link unsolved} has the translator leave the
  * sentence out rather than claim it.
  *
+ * **Zero times.** A count on `/h/` "says how many times the event happens" (number-roles.md#number-as-adverb-by-marker), so
+ * `zazozon hramol vowurol.` (*Azozon walks zero times*) and `hramowal` (*zero times, totally*) deny every walk, as the
+ * restrictor `hal` (*never*) does. An ordinary adverb takes no part in which word covers which
+ * (clause.md#which-covers-which), so each other word on the clause covers it. Zero times a day is zero on each day, so the
+ * divider goes with the count. A factor is no count of times: beside *multiply* the number stays as it was read. Beside a
+ * denial or another restrictor no page says what zero times is, and *about zero times* and *zero to three times* may be
+ * none or some, so {@link unsolved} has those left out.
+ *
  * **A list inside a list.** An island in a list that holds a list and nothing else (`vowurol { vehohel val } vam`) is that
  * list, one item of the join around it (scope-islands.md#scope-islands), as a list the first join closes is one
  * (`vehohel val vowurol vam`, list-structure.md#fence-nesting). An *and* list in an *and* list claims each of its items as
  * the outer list does, and its join reaches only its own items, so the two are one list that the outer join closes.
+ *
+ * **A restrictor on the one adjective a sentence says.** On `/w/` a restrictor limits the next adjective and on `/h/` the
+ * whole clause, "with the same vowels and endings" (restrictors.md#on-the-following-adjective-w). Where the sentence says
+ * nothing of someone but that adjective, the two limit the same claim: `zazozon werulal wal guzemel.` is
+ * `zazozon guzemel herulal hal.` (*sleepy only when it rains*). Beside a verb, a second adjective or a word on the clause, the
+ * `/w/` one limits less than the clause, and stays as it was read.
  */
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { inRole } from "../forms/word-reads.js";
 import type { LexWord } from "../parse/types.js";
 import { rowOf } from "./classes.js";
 import { type ListTerm, collective } from "./steps.js";
@@ -62,6 +77,39 @@ function zeroCounts(reading: Reading): void {
     const none: Frame = { family: "binder", construction: "join.not", key: "joinSeries:not:kind", anchor: rowOf("joinSeries:not:kind").anchor, words: frame.words, values, hosted: list, inner: [{ family: "polarity", construction: "join.not", key: "joinSeries:not", anchor: rowOf("joinSeries:not").anchor, words, values }] };
     Object.assign(frame, none);
   }
+}
+
+/** The root of the verb *multiply*, beside which a number on `/h/` is a factor (number-roles.md#number-as-adverb-by-marker). */
+const MULTIPLY = "emura";
+
+/** A detail of a clause that counts its times with a zero in the count, whether that is exactly none (`hramol`), maybe some (`hramom`, `hramol oel hragel`) or no reading's (`hrumol`). */
+function zeroTimes(detail: Detail): boolean {
+  const word = detail.kind === "adverb" ? detailNumber(detail) : undefined;
+  const value = word && wordValue(word);
+  return !!word && (countsNone(detail) || (value?.kind === "scalar" && value.value === 0));
+}
+
+/** The zero among the times a clause counts, unless its verb makes it a factor. */
+const timesOf = ({ verb, details }: Claim): Detail | undefined => (verb?.kind === "thing" && verb.root === MULTIPLY ? undefined : details.find(zeroTimes));
+
+/** Whether a detail is a divider with what it divides by after it (`hrubal blazurom`, *per day*). */
+function isPer(detail: Detail): boolean {
+  const word = detail.kind === "adverb" && detail.hosted ? detailNumber(detail) : undefined;
+  const value = word && wordValue(word);
+  return value?.kind === "scalar" && value.value < 0;
+}
+
+/** Rewrites a clause said to happen zero times as one that never does, as this file's head says. */
+function neverSo(reading: Reading): void {
+  const { claim, frames } = reading;
+  const count = timesOf(claim);
+  if (!count || !countsNone(count) || wordStem(count.words[0]!)?.marker !== "+" || claim.details.some((d) => d.kind === "range")) return;
+  if (frames.some((f) => f.family === "occasion") || claimTerms(claim).some((t) => t.kind === "list" && t.values["series"] === SERIES.not)) return;
+  claim.details = claim.details.filter((d) => d !== count && !isPer(d));
+  const { anchor } = rowOf("lexReading:restrictor");
+  const never: Frame = { family: "occasion", construction: "word.reading.restrictor", key: "lexReading:restrictor", anchor, words: count.words, values: { series: SERIES.and, ending: ENDING.concrete } };
+  for (const over of frames) reading.order.push({ over, under: never, kind: "rule", anchors: [anchor] });
+  frames.push(never);
 }
 
 /** The list in `role` that an item of a list there is when it is an island with nothing else in it. A sentence a stand-in brings (`darl`) is no island. */
@@ -118,11 +166,45 @@ function joinedAsOne(reading: Reading, list: ListTerm): void {
   list.parts = [{ ...last, members }];
 }
 
+/** The one adjective a clause says of its subject and nothing more, as a predicate or, after a stance word (`thomam zazozon guzemel`), on the noun. */
+function soleAdjective({ claim }: Reading): Detail | undefined {
+  const { verb, predicate, roles, details, clauses } = claim;
+  if (verb || clauses || details.length || predicate.length > 1 || !roles.subject || roles.object || roles.extraNoun) return undefined;
+  const holder = predicate[0] ?? roles.subject;
+  const [adjective, ...rest] = holder.kind === "thing" ? holder.details : [];
+  return rest.length ? undefined : adjective;
+}
+
+/** Rewrites a `/w/` restrictor on a clause's one adjective as the `/h/` restrictor on the clause, as this file's head says. */
+function restrictedAdjective(reading: Reading): void {
+  const adjective = soleAdjective(reading);
+  const limits = adjective?.frames?.filter((f) => f.key === "lexReading:restrictor:nextDescriber") ?? [];
+  const [frame] = limits;
+  // An asked one (`yel war guzemel zahelan`) is the question's blank (fill-ask-jobs.md#when), and says nothing of a time.
+  if (!adjective || !frame || limits.length > 1 || frame.values["ask"]) return;
+  const occasions = frame.occasions?.map((d): Detail => ({ ...d, kind: "adverb", construction: "unit:adverb", key: "unit:adverb", anchor: rowOf("unit:adverb").anchor, words: d.words.map((w) => inRole(w, ROLE.adverb)) }));
+  const frames = adjective.frames!.filter((f) => f !== frame);
+  const details = adjective.details?.filter((d) => !frame.occasions?.includes(d)) ?? [];
+  if (frames.length) adjective.frames = frames;
+  else delete adjective.frames;
+  if (details.length) adjective.details = details;
+  else delete adjective.details;
+  const { anchor } = rowOf("lexReading:restrictor");
+  Object.assign(frame, { key: "lexReading:restrictor", anchor, values: { ...frame.values, pos: ROLE.adverb } }, occasions && { occasions });
+  reading.claim.details.push(...(occasions ?? []));
+  // On the adjective's own word it limits the least of all, so each other word on the clause covers it.
+  for (const over of reading.frames) reading.order.push({ over, under: frame, kind: "rule", anchors: [anchor] });
+  reading.frames.push(frame);
+}
+
 /** Rewrites a reading of the normal pass's own making in place, as this file's head says. */
 export function solverForm(reading: Reading): void {
   zeroCounts(reading);
   listsInLists(reading);
+  restrictedAdjective(reading);
+  neverSo(reading);
 }
 
 /** The detail of a claim that {@link solverForm} found no other construction for, and that the claim must not be said without. */
-export const unsolved = (claim: Claim): Detail | undefined => claimTerms(claim).map(noneOf).find((d) => !!d);
+export const unsolved = (claim: Claim): Detail | undefined =>
+  timesOf(claim) ?? claimTerms(claim).map((t) => noneOf(t) ?? (t.kind === "list" ? t.sharedDetails?.find(zeroTimes) : undefined)).find((d) => !!d);

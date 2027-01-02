@@ -13,7 +13,8 @@
 import type { Claim, Frame, Reading } from "./types.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
 import { claimTerms, isOrList, termFrames } from "./translate-helpers.js";
-import { condition, heldOff, nounCondition, pool, secondClause } from "./translate-conditions.js";
+import { condition, heldOff, nounCondition, outcomeTerm, pool, secondClause } from "./translate-conditions.js";
+import { inOwnView } from "./translate-marks.js";
 import type { Translator } from "./translate.js";
 
 /** What each of these hinges claims of its second clause, by key and gloss. */
@@ -45,19 +46,22 @@ export function soResult(tr: Translator, reading: Reading, frames: Frames, heads
   const noun = side === "result" ? nounCondition(tr, frame) : undefined;
   const result = noun ? undefined : condition(tr, reading, frame);
   if (!noun && (!result || tr.unrowed(result) || result.stanceLists?.length || result.frames.some((f) => f.key !== "slot:newMember") || claimTerms(result.claim).some((t) => termFrames(t).length || isOrList(t)))) return bad;
-  const resultText = noun?.text ?? tr.claim(result!.claim, { ...ctx, reading: result!, asserted: false });
-  if (/\bX\b/.test(resultText)) return bad;
+  const at: Ctx = { ...ctx, reading: result ?? reading, asserted: false };
+  const own = noun?.text ?? tr.claim(result!.claim, at);
+  if (/\bX\b/.test(own)) return bad;
   const h = heads[0]!;
+  // What *possibly* covers on either side is an event that only may be so.
+  const [out, resultText] = [outcomeTerm(tr, h, ctx), result ? inOwnView(tr, result.claim, own, at) : own];
   tr.use(frame);
-  if (side !== "aim") pool(tr, result ?? reading, resultText, noun?.claim ?? result!.claim, 1);
+  if (side !== "aim") pool(tr, result ?? reading, own, noun?.claim ?? result!.claim, 1);
   pool(tr, reading, h.text, h.claim, h.sign);
-  tr.rule(ctx, h.text, []);
+  tr.rule(ctx, out, []);
   if (side !== "aim") tr.rule(ctx, resultText, []);
-  if (side !== "aim" && result) secondClause(tr, result, resultText, ctx);
+  if (side !== "aim" && result) secondClause(tr, result, own, ctx);
   if (side === "result") {
     tr.results.add(reading.id);
-    tr.rule(ctx, `cause(${h.text},${resultText})`, []);
+    tr.rule(ctx, `cause(${out},${resultText})`, []);
   }
-  if (side === "aim") tr.rule(ctx, `aim(${h.text},${heldOff(frame) ? `neg(${resultText})` : resultText})`, []);
+  if (side === "aim") tr.rule(ctx, `aim(${out},${heldOff(frame) ? `neg(${resultText})` : resultText})`, []);
   return true;
 }

@@ -23,7 +23,7 @@ import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
-import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, keptEnds, liesBetween, numberFits, numberRange, phraseHookOf, sameLiteral, sameNumberKind, termNumber, unsaidEnds, wordStem, wordValue } from "./value.js";
+import { against, boundRange, detailNumber, type End, hedgeOf, howOften, inRange, isNameInstance, isPlural, keptEnds, liesBetween, numberFits, numberRange, phraseHookOf, possibly, sameLiteral, sameNumberKind, termNumber, unclaimed, unsaidEnds, wholeDetails, wordStem, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, firstPlace, isExistenceVerb, throughAntecedent, pickedMember, universalInstance, unnamedMember, type ListTerm, type StepLexicon } from "./steps.js";
 import { builtFits } from "./built-kind.js";
 import { hookFits, looserDetail, opensHinge } from "./looser.js";
@@ -83,6 +83,17 @@ export type TermSite = {
   person?: (term: Term) => string | undefined;
   /** Whether a new noun is one thing the sentence says something of (`frontNoun`): as a query, only that thing fits it. */
   own?: (term: Term) => boolean;
+  /**
+   * Which one thing of the log a noun is, as one name for each (the solver's constant). When both sides name one, they must
+   * be the same: a second `zodozel` is another dog, and `zodozer` the latest (pronouns.md#resume-r). Undefined for a
+   * mere kind, and for what a question brings in itself: any dog may answer *does a dog sleep?*
+   */
+  thing?: (term: Term) => string | undefined;
+  /**
+   * Who said a sake word on `/ɡ/`: a short reply and a *yes* have it from the sentence before ({@link sakeSayers}), and it
+   * stays that speaker's. Undefined when no one the caller names did, which fits anyone. Unset: `speaker`.
+   */
+  sayer?: (sake: Detail) => string | undefined;
 };
 
 /** How the matcher fits terms beyond their roots: the host's referents, where each side's terms sit, and the switches on. */
@@ -250,10 +261,52 @@ const stage = (d: Detail): string | undefined => stageFrame(d)?.values["gloss"]?
  */
 const ability = (d: Detail): string | undefined => d.frames?.find((f) => f.key === "xFamily:ability")?.values["stanceVowel"];
 
-/** The person whose sake a sake word on `/ɡ/` names (`gawethal blalazun`). */
-const sakeParty = (d: Detail): Term | undefined => d.frames?.find((f) => f.key === "lexReading:sake:adjective")?.party;
-/** Whether a sake is the speaker's: "A sake word with no `/b/` is about your sake" (for-a-sake.md#whose-stake). */
-const speakers = (party: Term | undefined): boolean => party === undefined || throughAntecedent(party).kind === "speaker";
+/** The sake word on `/ɡ/` that a detail is, with the `bl-` party it may name (`gawethal blalazun`). */
+const sakeWord = (d: Detail): Frame | undefined => d.frames?.find((f) => f.key === "lexReading:sake:adjective");
+
+/** The sake word on `/w/` right before `goyom` (`wawethal goyom`), with the `bl-` party after `goyom`. */
+function stimulusWord(d: Detail): Frame | undefined {
+  const word = d.key === "overlay:stimulus:adjective" ? d.frames?.find((f) => f.key === "lexReading:sake") : undefined;
+  const party = word && d.frames?.find((f) => f.key === d.key)?.party;
+  return word && party ? { ...word, party } : word;
+}
+
+/** The reading each sake word of a noun was said in first: one that carries it from there has the same word. */
+export function sakeSayers(readings: Iterable<Reading>): (sake: Detail) => ReadingId | undefined {
+  const first = new Map<LexWord, ReadingId>();
+  for (const { id, claim } of readings) {
+    for (const term of [...Object.values(claim.roles), ...claim.predicate]) {
+      for (const t of term?.kind === "list" ? [term, ...term.members] : term ? [term] : []) {
+        for (const word of termDetails(t).flatMap((d) => (sakeWord(d) ?? stimulusWord(d))?.words ?? [])) if (!first.has(word)) first.set(word, id);
+      }
+    }
+  }
+  return (sake) => (sakeWord(sake) ?? stimulusWord(sake))?.words.map((word) => first.get(word)).find((id) => id !== undefined);
+}
+
+/**
+ * Whether two sake words on `/ɡ/` are about one person's noun and one stake. The word "says the noun is yours"
+ * (sakes.md#personal-possession), so two speakers' are about two nouns. The stake is the `bl-` party's, else the speaker's
+ * (for-a-sake.md#whose-stake), who may be named too (`gawethal bluwen`, or the speaker's own name). Before `goyom` the
+ * noun is nobody's, so the sake word and the stake are what two have to share.
+ */
+function sakesFit(query: Detail, target: Detail, state: State, at: string): boolean {
+  const unowned = stimulusWord(query) && stimulusWord(target);
+  const [asked, stated] = unowned ? [stimulusWord(query), stimulusWord(target)] : [sakeWord(query), sakeWord(target)];
+  if (!asked || !stated) return true;
+  if (unowned && raws(asked.words) !== raws(stated.words)) return false;
+  const { querySite, targetSite } = state.options;
+  const sayer = (d: Detail, site: TermSite | undefined): string | undefined => (site?.sayer ? site.sayer(d) : site?.speaker);
+  const [asker, teller] = [sayer(query, querySite), sayer(target, targetSite)];
+  const two = asker !== undefined && teller !== undefined && asker !== teller;
+  if (two && !unowned) return false;
+  const [party, theirs] = [asked.party, stated.party];
+  const own = (p: Term | undefined): boolean => p === undefined || throughAntecedent(p).kind === "speaker";
+  if (own(party) && own(theirs)) return !two;
+  if (party && theirs) return termMatch(party, theirs, state, `${at}/party`);
+  const named = party ? personText(throughAntecedent(party), querySite) : personText(throughAntecedent(theirs!), targetSite);
+  return named !== undefined && named === (party ? teller : asker);
+}
 
 /** The ability vowel on a claim's verb, its denial aside, or on a verbless claim's one predicate word (can-and-cant.md#ability). */
 const claimAbility = (claim: Claim): string | undefined => {
@@ -276,6 +329,12 @@ const takesFrom = (d: Detail): boolean => ["instead", "except"].includes(phraseH
  */
 const hedgesAsked = (query: readonly Detail[], target: readonly Detail[]): boolean => target.every((t) => !hedgeOf(t) || query.some((q) => hedgeOf(q) === hedgeOf(t)));
 
+/**
+ * Whether a sentence inside another asks for each word of `target` that leaves it unclaimed: *possibly* (`hogugem`) and
+ * an as-of pair on `hunom`. On a sentence of its own a mark asks for them (docs/meta/solver.md#marks).
+ */
+const unclaimedAsked = (query: Claim, target: Claim): boolean => [possibly, unclaimed].every((by) => !wholeDetails(target).some(by) || wholeDetails(query).some(by));
+
 function detailMatch(query: Detail, target: Detail, state: State, at: string): boolean {
   if (query.hosted?.kind === "blank" && detailNumber(query)) return numberBlank(query, target, state, at);
   if (switchOn(state, "infer") && tryIn(state, () => meetsRange(query, target, state, at))) return true;
@@ -292,10 +351,7 @@ function detailMatch(query: Detail, target: Detail, state: State, at: string): b
   // An end of the settled-to-passing scale is asked for by its ending; the middle `-m` is the best guess of whoever is not sure (knowing.md#when-unsure).
   const grade = stageFrame(query)?.values["ending"];
   if (grade !== undefined && grade !== ENDING.abstract && grade !== stageFrame(target)?.values["ending"]) return false;
-  // Whose stake a sake word on `/ɡ/` serves (for-a-sake.md#whose-stake): the `bl-` party's, else the speaker's, who may be
-  // named too (`gawethal bluwen`).
-  const [stake, theirs] = [sakeParty(query), sakeParty(target)];
-  if (!(speakers(stake) && speakers(theirs)) && !(stake && theirs && termMatch(stake, theirs, state, `${at}/party`))) return false;
+  if (!sakesFit(query, target, state, at)) return false;
   // Row 61: what can or can't be so (`wodaxam guzemel`, `guzemexam`) does not say the adjective, nor the plain adjective
   // what can be; an ability asked for is the ability stated. A verbless claim's wrap states its predicate's.
   if (ability(query) !== ability(target) && !state.wrapped.has(query) && !state.wrapped.has(target)) return false;
@@ -450,7 +506,7 @@ function groupOf(term: Term): "one" | "some" | "around" | undefined {
   const t = throughAntecedent(term);
   if (t.kind !== "thing" || (t.named && t.values?.["ending"] !== ENDING.nameInstance)) return undefined;
   if ([...termDetails(term), ...t.details].some(countsSeveral)) return "some";
-  if (term.kind !== "pronoun" || !term.antecedent) return t.head.plural ? "some" : "one";
+  if (term.kind !== "pronoun" || !term.antecedent) return isPlural(t) ? "some" : "one";
   const earlier = groupOf(term.antecedent);
   if (term.word.plural) return earlier === "one" ? "around" : earlier;
   return term.word.ending === ENDING.resume ? "one" : earlier;
@@ -501,6 +557,8 @@ function termMatch(queryTerm: Term, targetTerm: Term, state: State, at: string):
   if (!kindFits(query, target)) return false;
   const { referent, querySite = {}, targetSite = {} } = state.options;
   if (querySite.own?.(query) && query !== target) return false;
+  const one = querySite.thing?.(query);
+  if (one !== undefined && (targetSite.thing?.(target) ?? one) !== one) return false;
   if (referent) {
     const q = referent(query, "query", querySite);
     const t = referent(target, "target", targetSite);
@@ -699,7 +757,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       // participant, whose part it is, nor the event.
       if (target.kind === "pronoun") {
         const [q, t] = [eventPart(query), eventPart(target)];
-        if (q && t) return q.share === t.share && q.part === t.part && q.reach === t.reach && q.tag === t.tag && sameEvent(q.event, t.event, state, `${at}/${q.share ? "share" : "part"}`);
+        if (q && t) return q.share === t.share && q.part === t.part && q.other === t.other && q.reach === t.reach && q.who === t.who && sameEvent(q.event, t.event, state, `${at}/${q.share ? "share" : "part"}`);
       }
       // The generic pronoun fits the generic pronoun (pronouns.md#generic-pronoun); another unbound pronoun has no
       // antecedent to match through.
@@ -739,6 +797,8 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       // paid* is not *said that Lee didn't pay*.
       // Nor does it fit one with another ability: *said that Lee can sing* is not *said that Lee sings*.
       if (claimAbility(query.reading.claim) !== claimAbility(target.reading.claim)) return false;
+      // *Said that Lee may be sitting* is not *said that Lee sits*.
+      if (!unclaimedAsked(query.reading.claim, target.reading.claim)) return false;
       const denials = state.listFrames.length;
       const { reported } = state;
       if (query.content === SERIES.orExactlyOne) state.reported = true;

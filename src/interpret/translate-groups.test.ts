@@ -86,6 +86,14 @@ describe(ab("a pointer on `-l` is a new one of the kind, with none of the words 
     await check(ab("zazozon dodozel gerulol vayebel. zalazun dwudel vayebel."), { [ab("zalazun dodozel vayebel.")]: "yes", [ab("zalazun dodozel gerulol vayebel.")]: "unknown", [ab("zazozon dodozel gerulol vayebel.")]: "yes" });
     await check(ab("zodozel gubulel vowurol. zwozel veruvol."), { [ab("zodozel veruvol.")]: "yes", [ab("zodozel gubulel veruvol.")]: "unknown" });
   });
+
+  it("how many it is, its own word says, not the first one's", async () => {
+    const [dog, dogs] = [ab("zalazun dogozel vayebel."), ab("zalazun dogozelx vayebel.")];
+    await check(ab("zazozon dogozelx vayebel. zalazun dwudel vayebel."), { [dogs]: "unknown", [dog]: "yes", [ab("zazozon dogozelx vayebel.")]: "yes" });
+    await check(ab("zazozon dogozel vayebel. zalazun dwudelx vayebel."), { [dogs]: "yes", [dog]: "yes", [ab("zazozon dogozelx vayebel.")]: "unknown" });
+    await check(ab("zazozon dogozelx vayebel. zalazun dwudel vayebel vul."), { [dogs]: "no", [dog]: "no" });
+    await check(dog, { [dogs]: "unknown" });
+  });
 });
 
 describe("plural *you* is the people called, and not their people (plurality.md#person-role-x)", () => {
