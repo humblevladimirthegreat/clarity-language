@@ -28,7 +28,6 @@ import { defineCli } from "../src/define-cli.mjs";
 import { buildFooter, exitNote } from "./lib/build-output.ts";
 import { BUILD_JOBS, guardLimitMb, jobsAtOnce, runBuildJobs, splitParts } from "./lib/build-jobs.ts";
 import { lastRecords, openRecording, planJobs, saveResults } from "./lib/build-job-cache.ts";
-import { unlistedReaders } from "./lib/verify-reuse.ts";
 import { fullRunRefusal } from "../.runner/node_modules/story-runner/src/exports/plain.mjs";
 import { guardJob, holdHeavyLock } from "../.runner/node_modules/story-runner/src/exports/plain-locks.mjs";
 import { mtime } from "./lib/run-bundled.mjs";
@@ -233,6 +232,8 @@ if (recording) {
   }
   recording.close();
   // A job that starts to read the backlog or plan folders is listed as one that does, or a change there alone would leave it out.
+  // Loaded here, once the runner's plain exports above let Node strip the types of its files, which verify-reuse.ts imports.
+  const { unlistedReaders } = await import("./lib/verify-reuse.ts");
   const unlisted = unlistedReaders(lastRecords(root, plan, runs));
   if (unlisted.length) {
     const out = `${unlisted.join("\n")}\n`;
