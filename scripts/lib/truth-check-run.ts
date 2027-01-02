@@ -153,6 +153,17 @@ export function pairsSaying(pairs: Pairs, list: string): { pairs: Pairs; unknown
   return { pairs: { ...pairs, sentences }, unknown: [...wanted] };
 }
 
+/** About how many pairs a run of a few rows' pairs asks. */
+export const PAIRS_SAMPLED = 3000;
+
+/** The pairs built with a rule of one of the rows, an even sample of `most` where there are more, and how many that leaves out. */
+export function pairsOfRows(pairs: Pairs, rows: readonly string[], most: number = PAIRS_SAMPLED): { pairs: Pairs; left: number } {
+  const rowsOf = (build: PairSentence["builds"][number]) => (build.how === "inside" ? [build.outer.row, build.inner.row] : [build.first.row, build.second.row]);
+  const all = pairs.sentences.filter(({ builds }) => builds.some((build) => rowsOf(build).some((row) => rows.includes(row))));
+  const sentences = all.length > most ? Array.from({ length: most }, (_, i) => all[Math.floor((i * all.length) / most)]!) : all;
+  return { pairs: { ...pairs, sentences }, left: all.length - sentences.length };
+}
+
 /** Asks the questions `of` gives after every pair the parser accepts, all of them by default, the solver only where no answer is kept. It goes on past a pair the solver throws on, whose other answers it compares with nothing. */
 export async function runPairs(pairs: Pairs, parse: (text: string) => string | undefined, ask: Ask, solver: string, before: Kept, of?: (pair: PairSentence) => readonly PairQuestion[]): Promise<PairRun> {
   const { out, keep } = keeping(ask, solver, before);

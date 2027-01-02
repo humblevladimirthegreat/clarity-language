@@ -9,7 +9,7 @@ import type { FiledRule } from "../../src/truth-check/rules.js";
 import { pairsOf } from "../../src/truth-check/pairs.js";
 import type { Truth } from "../../src/truth-check/truth.js";
 import { rowsKey } from "./claims-run.ts";
-import { addKept, caseThrowText, casesOfAll, keptOf, pairsSaying, pairThrowText, runPairs, runTruthCheck, solverKey, tellingThrows, type Kept } from "./truth-check-run.ts";
+import { addKept, caseThrowText, casesOfAll, keptOf, pairsOfRows, pairsSaying, pairThrowText, runPairs, runTruthCheck, solverKey, tellingThrows, type Kept } from "./truth-check-run.ts";
 import { answerShare, chooseInShares, chooseShare, inShares, readInShares, readShare, type Said } from "./truth-check-shard.ts";
 import { ab } from "../../src/ageben-marks.js";
 
@@ -75,6 +75,18 @@ test("a list of sentences picks their pairs, names a line that is none, and adds
   const old = { verdict: "yes", left: [] } as const;
   const kept = addKept({ other: { q: { ...old, left: [] } }, [key!]: { q: { ...old, left: [] } } }, ran.answers);
   assert.deepEqual(kept, { other: { q: old }, ...ran.answers, [key!]: { q: old, ...ran.answers[key!] } });
+});
+
+test("the pairs of a row are those built with one of its rules, an even sample of them when there are more", () => {
+  const other = { ...rule(ab("{A} {P} {Q} vam."), { all: [AP, { does: "Q", who: "A" }] }), row: "other.row" };
+  const pairs = pairsOf([PLAIN, NOT, other], new Set());
+  const whole = pairsOfRows(pairs, ["other.row"]);
+  const has = ({ builds }: (typeof pairs.sentences)[number]) => builds.some((build) => (build.how === "inside" ? [build.outer, build.inner] : [build.first, build.second]).some(({ row }) => row === "other.row"));
+  assert.ok(whole.pairs.sentences.length > 3 && whole.pairs.sentences.length < pairs.sentences.length);
+  assert.deepEqual([whole.pairs.sentences, whole.left], [pairs.sentences.filter(has), 0]);
+  const few = pairsOfRows(pairs, ["other.row"], 2);
+  const all = whole.pairs.sentences;
+  assert.deepEqual([few.pairs.sentences, few.left], [[all[0], all[Math.floor(all.length / 2)]], all.length - 2]);
 });
 
 test("two shares give the result of one process, and ask only what is not kept", async () => {

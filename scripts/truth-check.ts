@@ -20,7 +20,7 @@ import { pairsOf, rowsInTextOrder, textsOf } from "../src/truth-check/pairs.js";
 import { FIRST_SEATS, fillPattern, truthRules } from "../src/truth-check/rules.js";
 import { readRequired } from "../src/fs-required.js";
 import { readJson, writeJson } from "./lib/test-cache.ts";
-import { addKept, caseThrowText, casesOfAll, drawOf, keptOf, ofRows, pairsSaying, pairThrowText, runPairs, runTruthCheck, solverKey, tellingThrows, type Kept } from "./lib/truth-check-run.ts";
+import { addKept, caseThrowText, casesOfAll, drawOf, keptOf, ofRows, pairsOfRows, pairsSaying, pairThrowText, PAIRS_SAMPLED, runPairs, runTruthCheck, solverKey, tellingThrows, type Kept } from "./lib/truth-check-run.ts";
 import { chooseInShares, forkChoose, forkRead, forkShare, inShares, readInShares } from "./lib/truth-check-shard.ts";
 
 /** Where the solver's answers are kept. */
@@ -47,6 +47,7 @@ const cli = defineCli({
     full: { type: "boolean", help: "every question and every pair, and the marks of known.ts: only for work whose job is to run it (docs/meta/truth-check.md#truth-run)" },
     "no-cache": { type: "boolean", help: "ask every question again, whatever is kept (the answers are still saved)" },
     rows: { type: "string", value: "ID", gathers: true, help: "only the questions that say or ask a rule of these grammar rows, and no pairs; the marks of known.ts are not checked" },
+    "pairs-of": { type: "string", value: "ID", gathers: true, help: `only the pairs built with a rule of these grammar rows, an even sample of ${PAIRS_SAMPLED} when there are more, and no rule alone; the marks of known.ts are not checked` },
     sentences: { type: "string", value: "FILE", path: true, help: "only the pairs whose sentence FILE lists, one a line, and no rule alone; the marks of known.ts are not checked" },
     jobs: { type: "string", value: "N", default: "4", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many processes ask the solver; the log and the kept answers are the same, and each holds about 0.7 GB" },
   },
@@ -61,14 +62,18 @@ async function main(): Promise<number> {
   const before = flags["no-cache"] ? {} : readJson<Kept>(file, {}, (value) => typeof value === "object" && value !== null);
   const [ask, solver] = [askSolver(tables), solverKey(REPO_ROOT, GRAMMAR_FILES, tables)];
   const rows = flags.rows ?? [];
-  const unknown = rows.filter((id) => !rules.some(({ row }) => row === id));
+  const pairRows = flags["pairs-of"] ?? []; // fallback: an optional flag that was not passed
+  const unknown = [...rows, ...pairRows].filter((id) => !rules.some(({ row }) => row === id));
   if (unknown.length) return cli.refuse(`no truth rule is on ${unknown.join(", ")}`);
   if (rows.length && flags.sentences) return cli.refuse("--rows asks no pairs, so it does not go with --sentences");
-  if (flags.full && (rows.length || flags.sentences)) return cli.refuse("--full asks everything, so it does not go with --rows or --sentences");
+  if (pairRows.length && (rows.length || flags.sentences)) return cli.refuse("--pairs-of picks its own pairs, so it does not go with --rows or --sentences");
+  if (flags.full && (rows.length || pairRows.length || flags.sentences)) return cli.refuse("--full asks everything, so it does not go with --rows, --pairs-of or --sentences");
   const allPairs = rows.length ? { tried: 0, sentences: [], regrouped: 0, noTruth: 0 } : pairsOf(rules, rowsInTextOrder(GRAMMAR_SOURCES));
-  const listed = flags.sentences ? pairsSaying(allPairs, readRequired(flags.sentences)) : undefined;
-  if (listed?.unknown.length) return cli.refuse(`no pair says ${listed.unknown.map((said) => `\`${said}\``).join(", ")}`);
-  if (listed && !listed.pairs.sentences.length) return cli.refuse(`${flags.sentences} lists no sentence`);
+  const named = flags.sentences ? pairsSaying(allPairs, readRequired(flags.sentences)) : undefined;
+  if (named?.unknown.length) return cli.refuse(`no pair says ${named.unknown.map((said) => `\`${said}\``).join(", ")}`);
+  if (named && !named.pairs.sentences.length) return cli.refuse(`${flags.sentences} lists no sentence`);
+  const ofTheRows = pairRows.length ? pairsOfRows(allPairs, pairRows) : undefined;
+  const listed = named ?? ofTheRows;
   const some = rows.length > 0 || listed !== undefined;
   const everyday = !some && !flags.full;
   const jobs = Number(flags.jobs);
@@ -117,6 +122,7 @@ async function main(): Promise<number> {
   );
   for (const found of paired.differences.slice(0, MAX_PRINTED)) console.error(pairText(found));
   if (paired.differences.length > MAX_PRINTED) console.error(`… and ${paired.differences.length - MAX_PRINTED} more`);
+  if (ofTheRows) console.log(`the pairs of ${pairRows.join(", ")}: ${pairs.sentences.length} asked about, ${ofTheRows.left} left out of the sample`);
   const refused = [...paired.refused].sort((a, b) => b[1] - a[1]).map(([why, n]) => `${why} ${n}`).join(", ");
   if (everyday) console.log(`the everyday run: ${asked + kept + paired.asked + paired.kept} question(s), after ${pairs.sentences.length} of ${allPairs.sentences.length} pairs (docs/meta/truth-check.md#truth-run)`);
   const sentences = (found: readonly PairFound[]) => `${found.length} (${new Set(found.map(({ said }) => said)).size} sentences)`;

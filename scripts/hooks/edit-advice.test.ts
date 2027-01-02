@@ -202,6 +202,7 @@ describe("edit-advice: this project's advice at an edit or a Bash call", () => {
     assert.match(warning.text, /`npm run word-test -- --jobs 4` \([^)]*in a call of its own\) before each `verify -- --since`/);
     assert.match(warning.text, /Before each commit, `npm run -s lint:inventory-sides`/);
     assert.match(warning.text, /`npm run truth-check -- --rows ID…` in a call of its own/);
+    assert.match(warning.text, /`--rows` asks no pairs, .*`npm run truth-check -- --pairs-of ID…` too/);
     assert.match(warning.text, /never pass it `--full`/);
     const key = "warning:interpret-tests";
     const call = { root: repoRoot, edits: ["src/interpret/translate-speech-acts.ts"], runs: [] };

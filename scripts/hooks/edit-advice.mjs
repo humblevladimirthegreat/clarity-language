@@ -402,7 +402,8 @@ export const WARNINGS = [
       "`TABLE_ROWS` in `solve-fns.test.ts`, and a new `fn` joins `SOLVE_FNS`. `src/truth-check/` reaches the solver only through `ask.ts`, " +
       "and it reaches `src/grammar/check.ts`: neither that file nor anything it imports may import a `solve*` or `translate*` file of `src/interpret/`; " +
       "`truth-check.test.ts` fails on one. The scoped check runs that test for an edit of `src/interpret/` or `src/grammar/`, so run it yourself after an edit of `src/truth-check/` alone. " +
-      "Run `npm run truth-check -- --rows ID…` in a call of its own, since its four processes hold about 4 GB, and never pass it `--full`: that is another story's job.",
+      "Run `npm run truth-check -- --rows ID…` in a call of its own, since its four processes hold about 4 GB, and never pass it `--full`: that is another story's job. " +
+      "`--rows` asks no pairs, so after a change to the solver or to a row's `truth` run `npm run truth-check -- --pairs-of ID…` too (about 40 s a row): it shows what the change does to sentences built from two rules.",
   },
   {
     id: "solver-long-checks",

@@ -448,7 +448,7 @@
     "tracked": true
   },
   "scripts/hooks/edit-advice.test.ts": {
-    "hash": "9ba0237be828",
+    "hash": "28dde7c2edec",
     "reads": [
       ".runner/project.json",
       "package.json",
@@ -2935,7 +2935,7 @@
     "tracked": true
   },
   "scripts/lib/truth-check-run.test.ts": {
-    "hash": "04d2b8511353",
+    "hash": "c1d0e3621d58",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
