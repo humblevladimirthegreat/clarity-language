@@ -1027,6 +1027,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1342,6 +1343,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1640,6 +1642,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-042 verify notes new keys from jobs the baseline did not run
 
@@ -1951,6 +1954,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2245,6 +2249,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-050 End npm test's failure footer with a count
 
@@ -2631,6 +2636,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-068 Worker's wait loop matches every verify mode's line
 
@@ -2977,6 +2983,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3280,6 +3287,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3560,6 +3568,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3874,6 +3883,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -4150,6 +4160,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4424,6 +4435,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4697,6 +4709,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4971,6 +4984,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -5243,6 +5257,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-092 verify --changed fails on a clean tree
 
@@ -5540,6 +5555,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5845,6 +5861,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, no wave of leaves; phase 1's owner raised `TABLE_ROWS` once, for its own row
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -6092,6 +6109,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-115 Compute a leaf fork's engine record when the leaves are forked
 
@@ -6534,6 +6552,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -6771,6 +6790,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -7158,6 +7178,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -7389,6 +7410,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, no leaf ran `engine-diff -- --diff`; the probe matched text S4 wrote in its report
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -7870,6 +7892,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -8229,6 +8252,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -8519,6 +8543,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -8827,6 +8852,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, no foreign-word fence was written; `lint-md-balance.mjs` ran twice, for seconds
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -9025,6 +9051,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: no effect, neither owner ran `--lints`, and phase 2's scoped check (call 49, 296 s) failed only on two lint jobs
   - optimization-refill-2026-12-25 2027-01-02: not exercised, the owner's one `verify -- --changed` (call 39) passed at once, so no lint failure cost a second scoped check
   - plan-files 2027-01-02: not exercised, no scoped check failed on a lint job: C1's full scoped check passed at once (call 42, 134 s), and so did C2's `--lints` run (call 53, 59 s)
+  - planner-methods 2027-01-02: helped, P1's `--changed --lints` (call 43, 93 s) caught 4 errors of `lint meta docs` before any scoped tests ran, and the scoped check after the fix passed (call 44, 236 s); P2's two rounds (37 s and 58 s) caught nothing, and C3 was committed on one with named tests, whose full `verify` then passed
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -9287,6 +9314,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -9498,6 +9526,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, both full verifies passed
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, trigger not met: no recording step named a failing test, and the one full `verify` passed (317 s)
+  - planner-methods 2027-01-02: not exercised, trigger not met: no full `verify` failed on a test a recording step had named
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -9695,6 +9724,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -10077,6 +10107,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, no question with *we* was probed or tested; the probe matched a test's asker
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -10289,6 +10320,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -10498,6 +10530,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -10661,6 +10694,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-182 Warn at a text fixture that no retie walks
 
@@ -10821,6 +10855,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -10981,6 +11016,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -11130,6 +11166,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -11278,6 +11315,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -11585,6 +11623,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, no list of over 100 examples was sorted by hand
   - optimization-refill-2026-12-25 2027-01-02: not exercised, no list of examples was sorted by hand
   - plan-files 2027-01-02: not exercised, trigger not met: no list of examples was sorted
+  - planner-methods 2027-01-02: not exercised, trigger not met: no list of examples was sorted by hand
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -11725,6 +11764,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -11865,6 +11905,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-201 Read for the next cluster before a wait only when it fits
 
@@ -11985,6 +12026,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-204 Name the fast solver tests at an interpreter edit
 
@@ -12080,6 +12122,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, the three researchers were scouts, not readers of word groups
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-207 Warn when a check runs on past a dropped exit code
 
@@ -12215,6 +12258,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: helped, after the warning phase 1's call 87 and phase 2's calls 33, 49 and 55 joined their checks with `&&`, and in call 33 the failed row check stopped the verify; its lost exit code is finding 2
   - optimization-refill-2026-12-25 2027-01-02: no effect, the warning fired once (owner call 39, whose test passed); in the next call a 229 s `verify` still ran after a `;` though the commit before it had failed
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-210 Warn at the start baseline what to do while it builds
 
@@ -12378,6 +12422,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-216 Split the truth check among processes with --jobs
 
@@ -12530,6 +12575,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-218 Print only the matching summaries with outline --summaries --grep
 
@@ -12659,6 +12705,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, trigger not met: the owner printed the summaries of one page (call 23)
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-220 Let the full verify meet a Done item that names the scoped check
 
@@ -12803,6 +12850,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, no leaf ran `truth-check -- --rows`; the probe matched report text
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-223 Ask the truth check a chosen set of pairs with --sentences
 
@@ -12891,6 +12939,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, nobody checked chosen pairs; the probe matched report text
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-224 Give a leaf's engine-diff a timeout inside its prompt cache
 
@@ -13014,6 +13063,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: no effect, S1 sent two timings in one message (calls 30 and 31, 5.4 minutes) and the next call wrote the whole context again (184k); the sentence is in `worker.md`, which a `researcher` does not get
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-225 Warn a forms retie to try one test file before the whole suite
 
@@ -13188,6 +13238,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, no law breaks were printed; the probe matched a story's text
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-227 Run an engine-diff --forms oracle in the background beside other work
 
@@ -13253,6 +13304,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-228 Count files not yet written in outline --cluster
 
@@ -13318,6 +13370,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, phase 1 passed the threshold (301k) finishing C1 and C2, but their files (72k by `outline --cluster`, times `CLUSTER_FACTOR`) had not fitted the room left at 144k
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, trigger not met: the phase ended at 278k, under the threshold of 300k
+  - planner-methods 2027-01-02: no effect, P1 sized its three clusters (call 25) and listed none of C1's new files (`methods.ts`, `follow.ts`, `methods.test.ts`) as `new:PATH`; no cluster passed the 300k threshold (P1 ended at 298k, P2 at 288k)
 
 ### OPT-229 Search the interpreter tests for the sentence before changing the solver
 
@@ -13437,6 +13490,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-230 Warn an edit of the law exceptions to check the quote and refresh the read-by blocks
 
@@ -13577,6 +13631,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-232 Warn an edit of a row's pairs to run the laws on them before the commit
 
@@ -13785,6 +13840,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, no `full-check` ran; the probe matched written text
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-238 Name the solver's tests at a parser edit
 
@@ -13932,6 +13988,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-240 Measure the plain build before tuning one of its processes
 
@@ -14038,6 +14095,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-244 Mark only the teaching witnesses that close a finding
 
@@ -14140,6 +14198,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-245 Name the change's own unrecorded tests in a scoped check
 
@@ -14207,6 +14266,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - every-day-and-per-day 2027-01-02: not exercised, both owners recorded their changed tests before the scoped check, and the two unrecorded files it named were not the story's
   - optimization-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - plan-files 2027-01-02: not exercised, C1's scoped check (call 42) ran after its test was recorded, and named no test of the change
+  - planner-methods 2027-01-02: not exercised, both owners recorded their changed tests before the scoped checks, which named none of them, and the gate refused no phase
 
 ### OPT-249 End a cut test footer with the count and one rerun of every failing file
 
@@ -14303,6 +14363,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - agent-ideas-refill-2026-12-25 2027-01-02: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, no build failed
   - plan-files 2027-01-02: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-252 Name the missing package when a baseline stops at tsc
 
@@ -14394,6 +14455,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
   - optimization-refill-2026-12-25 2027-01-02: not exercised, no baseline ran
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-254 Name a cite the row check will refuse at the render
 
@@ -14481,6 +14543,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-255 Name the accounting test and the word test before a scoped verify
 
@@ -14535,6 +14598,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-and-procedure-follow-ups-2026-12-28 2026-12-28: not exercised, probe matched nothing
   - tooling-follow-ups-2026-12-28 2026-12-29: not exercised, probe matched nothing
   - solver-wrong-answers-follow-ups-2026-12-28 2026-12-29: helped, P2a, P2b and P3 ran the word test before the full `verify`, and no full `verify` failed on it or on the accounting test
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-257 Name the missing package in verify --wait
 
@@ -14621,6 +14685,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-258 Time one job's command before judging its design by whole builds
 
@@ -14707,6 +14772,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, the builds measured memory and not a job's time, and `BUILD_SKIP_TEST=1` tried a new check once
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-260 Say what a completion notice's exit code covers
 
@@ -14780,6 +14846,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - backlog-only-scoped-check 2027-01-01: not exercised, probe matched nothing
   - rulings-replies-and-stand-ins 2027-01-01: helped, P2b's background chain ended with exit 1 (call 85), and the owner read the claims, the sweep and `engine-diff` each in its own log (calls 90, 94 and 95)
   - scoped-check-runs-pinned-tests 2027-01-01: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-261 Read engine-diff before the other long checks start
 
@@ -14859,6 +14926,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-264 Say in which order an action description's rules work
 
@@ -14933,6 +15001,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-265 Bound a stress run by the last run's pace
 
@@ -15007,6 +15076,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-266 Print one section of any page with outline --section
 
@@ -15081,6 +15151,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-machinery-follow-ups-2026-12-29 2027-01-01: not exercised, one grep by id found its section at once
   - runner-reports-follow-ups-2026-12-29 2027-01-01: not exercised, probe matched nothing
   - checks-follow-ups-2027-01-01 2027-01-01: not exercised, probe matched nothing
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-267 Point a search for an id= anchor in a grammar page to outline --prose
 
@@ -15113,6 +15184,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - runner-own-rules 2026-12-28: not exercised, probe matched nothing
   - runner-own-folder 2026-12-28: not exercised, nobody searched a grammar page for an anchor; the matches are sample text of the runner's tests
   - engine-follow-ups-2026-12-28 2026-12-28: helped, 4 fires (P1, P2, C4, C10); P1 then printed sections with `outline -- --prose` (calls 37, 40, 52, 71), and none searched a grammar page by `id="…"` again
+  - planner-methods 2027-01-02: not exercised, probe matched nothing
 
 ### OPT-270 Have a claim's writer read it back against its sentence
 
