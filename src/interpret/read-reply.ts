@@ -781,6 +781,46 @@ function deniedTerm(found: ReplyPredicate): Term {
   }
 }
 
+/** The word that says a predicate: the `/ɡ/` word, or the hook of a place. */
+const predicateWord = (found: ReplyPredicate): LexWord | undefined => (found.kind === "place" ? found.detail.words[0] : termWords(deniedTerm(found))[0]);
+
+/**
+ * The claim with no verb that a `vul` beside a reply's other words (`said`) denies (`hanurul vul.`): the last main clause of
+ * `base`, with its one predicate. None where nothing is claimed, and where a noun or a place of the reply would take the
+ * place of the list whose members share the predicate.
+ */
+export function deniable(base: Reading, said: readonly Unit[]): Claim | undefined {
+  const { claim } = lastMain(base).at(-1)!;
+  const [found, ...others] = claim.verb ? [] : replyPredicates(claim);
+  if (!found || others.length) return undefined;
+  const shared = found.kind === "shared" || (found.kind === "place" && found.list);
+  return !shared || said.every((unit) => unit.kind === ROLE.adverb) ? claim : undefined;
+}
+
+/**
+ * The `vul` of a reply with other words (`said`, its reading as said) put on the predicate of the claim with no verb those
+ * words were put in, the predicate `claim` says ({@link deniable}), as `vul` alone is put there: where it went.
+ */
+export function denyRebuilt(reading: Reading, said: Reading, claim: Claim): SaidUnit[] {
+  const verb = isDenial(said.claim.verb) ? said.claim.verb : undefined;
+  const word = predicateWord(replyPredicates(claim)[0]!);
+  const found = replyPredicates(reading.claim).find((predicate) => predicateWord(predicate) === word);
+  const [denial] = verb?.frames ?? [];
+  invariant(verb && denial && found, () => `${said.id}: no predicate for the reply's vul to deny`);
+  // The words right after the `vul`, which its list shares in the reply as said, are in the claim.
+  const join = verb.join ? { join: verb.join } : {};
+  const vul: ListTerm = { kind: "list", ...join, members: [], shared: [], values: verb.values, parts: [{ members: [], ...join, values: verb.values }], frames: [denial] };
+  const was = deniedTerm(found);
+  const units = denialUnit(vul, was);
+  denyPredicate(reading, vul, found);
+  // The reply's denial stands where the one it replaces stood in the order.
+  const gone = new Set(isDenial(was) ? was.frames : []);
+  Object.assign(reading, reorder(reading.order, reading.unordered, (frame) => (gone.has(frame) ? denial : frame)));
+  // A `/ɡ/` word moved off the list's members is no word its join shares.
+  if (found.kind === "shared") reading.links = reading.links.filter(({ shared }) => !shared || !("word" in shared.shared) || shared.shared.word !== word);
+  return units;
+}
+
 /** Where each unit of a reply went, by the rule `merge` puts it in with: the blank of its letter, what the clause `main` holds in its place, or first in the clause. */
 function mergedUnits(units: readonly Unit[], main: Reading, blanks: readonly LexWord[], cited: boolean): SaidUnit[] {
   return groupsOf(units).map(({ units: group, role }): SaidUnit => {

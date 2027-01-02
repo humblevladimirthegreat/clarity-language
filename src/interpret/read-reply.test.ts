@@ -12,6 +12,7 @@ import type { Ending } from "../parse/types.js";
 import { coverage } from "./coverage.js";
 import { buildLog } from "./log.js";
 import { readParse } from "./read.js";
+import { sameReadings } from "./equal.js";
 import { replyPredicates, type ReplyPredicate } from "./read-reply.js";
 import { carriedOf } from "./reply-record.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
@@ -397,6 +398,47 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     assert.equal(shape(last(ab("zalazun d[zazozon vozuyel] varuyol. hal."))), ab(`[${hal}] [d[zazozon vozuyel]] v:varuyol z:zalazun d:d[zazozon vozuyel]`, "zazozon vozuyel", "varuyol", "zalazun"));
   });
 
+  it(ab("fill-ask-jobs.md#short-replies: `vul` beside other words denies the sentence before with those words in it, in either order"), () => {
+    /** The sentence before, the replies, and the full sentence each reply says. */
+    const cases: [before: string, replies: string[], full: string][] = [
+      // A time, a *should* in the asked one's place, a `/th/` word with its `bl-` word, a noun, a noun and a time.
+      [ab("yel zazozon vowurol."), [ab("hanurul vul."), ab("vul hanurul.")], ab("hanurul zazozon vowurol vul.")],
+      [ab("yel zazozon vowurol thobathel."), [ab("vul thobathel."), ab("thobathel vul.")], ab("zazozon vowurol vul thobathel.")],
+      [ab("yel zazozon vowurol thobathel."), [ab("vul thawethel."), ab("thawethel vul.")], ab("zazozon vowurol vul thawethel.")],
+      [ab("yel zazozon vowurol thobathel."), [ab("hanurul vul."), ab("vul hanurul.")], ab("hanurul zazozon vowurol vul thobathel.")],
+      [ab("yel zazozon vowurol."), [ab("vul thawethem blazozon."), ab("thawethem blazozon vul.")], ab("zazozon vowurol vul thawethem blazozon.")],
+      [ab("yel zazozon vowurol."), [ab("zalazun vul."), ab("vul zalazun.")], ab("zalazun vowurol vul.")],
+      [ab("yel zazozon vowurol."), [ab("zalazun hanurul vul."), ab("vul hanurul zalazun."), ab("vul zalazun hanurul.")], ab("hanurul zalazun vowurol vul.")],
+      [ab("yel zazozon vowurol."), [ab("el blohahal vul."), ab("vul el blohahal.")], ab("el blohahal zazozon vowurol vul.")],
+      [ab("yel zazozon vowurol."), [ab("hewem blahelan vul."), ab("vul hewem blahelan.")], ab("hewem blahelan zazozon vowurol vul.")],
+      // A restrictor is added, or replaces the one before.
+      [ab("yel zazozon vowurol."), [ab("har vul."), ab("vul har.")], ab("har zazozon vowurol vul.")],
+      [ab("yel zazozon vowurol hal."), [ab("har vul."), ab("vul har.")], ab("har zazozon vowurol vul.")],
+      // A denial already said is the one replaced, and the speaker's own *no* adds none.
+      [ab("yel zazozon vowurol vul."), [ab("hanurul vul."), ab("vul hanurul.")], ab("hanurul zazozon vowurol vul.")],
+      [ab("yel zazozon vowurol."), [ab("yuol vul tholezem."), ab("yuol tholezem vul.")], ab("yuol zazozon vowurol vul tholezem.")],
+      // A word that fills a blank takes its place, with its hook.
+      [ab("yel har zazozon vowurol."), [ab("hanurul vul."), ab("vul hanurul.")], ab("hanurul zazozon vowurol vul.")],
+      [ab("yel el blar zazozon vowurol."), [ab("el blohahal vul."), ab("vul el blohahal.")], ab("el blohahal zazozon vowurol vul.")],
+      // A claim with no verb: its `/ɡ/` word, or its place.
+      [ab("yel zodozel gelazem."), [ab("hanurul vul."), ab("vul hanurul.")], ab("hanurul zodozel gelazem gul.")],
+      [ab("yel zazozon gelazem gul."), [ab("har vul."), ab("vul har.")], ab("har zazozon gelazem gul.")],
+      [ab("zazozon el blohahal."), [ab("zalazun vul."), ab("vul zalazun.")], ab("zalazun el blohahal blul.")],
+      // Later replies build on it.
+      [ab("zazozon vowurol. hanurul vul."), [ab("hadurom vul."), ab("vul hadurom."), ab("hadurom.")], ab("hadurom hanurul zazozon vowurol vul.")],
+      [ab("zazozon gelazem. hanurul vul."), [ab("hadurom vul."), ab("vul hadurom."), ab("hadurom.")], ab("hadurom hanurul zazozon gelazem gul.")],
+      [ab("yel zazozon vowurol. yuol tholezem."), [ab("hanurul vul."), ab("vul hanurul.")], ab("hanurul zazozon vowurol vul.")],
+    ];
+    const read = cases.flatMap(([before, replies, full]) => replies.map((reply) => [before, reply, sameReadings(`${before} ${reply}`, `${before} ${full}`, tables).verdict, last(`${before} ${reply}`).unread.length]));
+    assert.deepEqual(read, cases.flatMap(([before, replies]) => replies.map((reply) => [before, reply, "same", 0])));
+    assert.equal(shape(last(ab("yel zazozon vowurol. vul hanurul."))), ab("v:list z:zazozon h:hanurul", "zazozon", "hanurul"));
+    // A `/ɡ/` word the subject list's members share is denied of each, as `vul` alone denies it.
+    const each = last(ab("zoledel zagedal zal gerulol. hanurul vul."));
+    assert.deepEqual([shape(each), each.links], [ab("[zoledel] v:- z:list g:list h:hanurul", "zoledel", "hanurul"), []]);
+    // A command right after a statement is one of its own.
+    assert.equal(shape(last(ab("zazozon vowurol. yol hanurul vul."))), ab("[yol] v:list h:hanurul", "yol", "hanurul"));
+  });
+
   it(ab("fill-ask-jobs.md#short-replies: a lone `vul` with no sentence before keeps its reading"), () => {
     const { verb, roles } = last(ab("vul.")).claim;
     assert.deepEqual([verb?.kind === "list" && verb.join?.raw, verb?.kind === "list" && verb.members, roles], [ab("vul"), [], {}]);
@@ -427,6 +469,10 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
       [ab("zodozer gelazem. vul."), [ab("vul added gelazem", "vul", "gelazem")]],
       [ab("zazozon el blohahal. vul."), [ab("vul added blohahal", "vul", "blohahal")]],
       [ab("zodozer gelazem gul. vul."), [ab(`vul replaced ${gul}`, "vul")]],
+      // A `vul` beside other words, each with a place of its own.
+      [ab("yel zazozon vowurol. zalazun hanurul vul."), [ab("zalazun replaced zazozon", "zalazun", "zazozon"), ab("hanurul added ", "hanurul"), ab("vul added vowurol", "vul", "vowurol")]],
+      [ab("yel har zazozon vowurol. vul hanurul."), [ab("vul added vowurol", "vul", "vowurol"), ab("hanurul filled har", "hanurul", "har")]],
+      [ab("zodozer gelazem. hanurul vul."), [ab("hanurul added ", "hanurul"), ab("vul added gelazem", "vul", "gelazem")]],
     ];
     assert.deepEqual(records.map(([text]) => [text, units(text)]), records);
   });
