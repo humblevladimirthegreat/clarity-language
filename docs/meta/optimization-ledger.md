@@ -16560,3 +16560,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /BUILD_JOBS_AT_ONCE=\S+ [^;|&]*verify -- --baseline/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-339 Warn at the edit of a fixture that other tests read
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `f2ed505be`, `tips-from_gate-rule-rulings.md` #1 (sketch 1)
+- **Cause:** in `gate-rule-rulings` P1 the owner edited `src/spec/fixtures/ir.spec.ab`, which six test files read, ran one of them and committed with no scoped check; the full `verify` then failed on 8 tests that pin the fixture's ids and counts (high confidence on the cause, medium on the fix)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the path warning `shared-fixture`, for a file in a `fixtures/` folder under `src/`), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 65k weighted tokens and 2.5 critical-path minutes per run that edits such a fixture
+- **Watch:** sessions that edit a fixture under `src/`: whether they run every test that reads it, or `verify -- --changed`, before the commit, and whether a later full `verify` fails on a test that pins it
+- **Harm:** lookups or test runs for fixtures that only one test reads; if that or an ignored warning shows, have the hook name the readers from `scripts/lib/test-doc-reads.json` and stay silent when there is only one
+- **Probe:** `edit src/**/fixtures/*` or `bash /(?:open\(|sub\(|p=)['"]src\/[^'"]*fixtures\//`
+- **Status:** trial
+- **Runs:**
