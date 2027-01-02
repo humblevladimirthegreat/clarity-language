@@ -276,7 +276,8 @@
       "scripts/hooks/deny-prettier.mjs",
       "scripts/hooks/deny-release.mjs",
       "scripts/hooks/grammar-prose.mjs",
-      "scripts/hooks/deny-baseline-wait.mjs"
+      "scripts/hooks/deny-baseline-wait.mjs",
+      "scripts/hooks/row-read.mjs"
     ],
     "advice": [
       "scripts/hooks/edit-advice.mjs",

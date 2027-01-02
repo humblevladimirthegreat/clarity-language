@@ -483,6 +483,14 @@
     ],
     "tracked": true
   },
+  "scripts/hooks/row-read.test.ts": {
+    "hash": "457b942c14f5",
+    "reads": [
+      ".runner/project.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/hooks/summary-notes.test.ts": {
     "hash": "4abb52465f87",
     "reads": [
