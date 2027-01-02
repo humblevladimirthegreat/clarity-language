@@ -1,4 +1,4 @@
-// A count of zero, which the solver reads as *no K*, and a list inside a list (solver-form.ts).
+// A count of zero, which the solver reads as *no K*, a list inside a list, and a `/w/` restrictor on the one adjective a sentence says (solver-form.ts).
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
@@ -93,5 +93,36 @@ describe("solver form: a list inside a list", () => {
     await check(ab("zazozon vowurol. zazozon vehohel."), { [ab("zazozon vowurol { hogugem vehohel } vam.")]: "unknown" });
     // Beside a list of names no row holds one verb so.
     await check(ab("zazozon zalazun zal vowurol { hogugem vehohel } vam."), { [ab("zalazun vehohel.")]: "unknown" });
+  });
+});
+
+describe("solver form: a restrictor on the one adjective a sentence says (restrictors.md#on-the-following-adjective-w)", () => {
+  // Each pair says the same on either letter, and each side answers a question with the other.
+  const cases: [onW: string, onH: string, answers: Record<string, string>][] = [
+    [ab("zazozon werulal wal guzemel."), ab("zazozon guzemel herulal hal."), { [ab("zazozon guzemel.")]: "unknown", [ab("zazozon wual guzemel.")]: "no", [ab("zazozon wal guzemel.")]: "no", [ab("zazozon wanurul wal guzemel.")]: "unknown", [ab("zalazun guzemel.")]: "unknown" }],
+    [ab("zalazun w[azozon] wal guzemel."), ab("zalazun h[azozon] hal guzemel."), { [ab("zalazun guzemel.")]: "unknown", [ab("zalazun guzemel hal.")]: "no" }],
+    [ab("zazozon wal guzemel."), ab("zazozon guzemel hal."), { [ab("zazozon guzemel.")]: "no", [ab("zazozon wual guzemel.")]: "no", [ab("zazozon vowurol.")]: "unknown" }],
+    [ab("zalazun wual guzemel."), ab("zalazun guzemel hual."), { [ab("zalazun guzemel.")]: "yes", [ab("zalazun werulal wual guzemel.")]: "yes", [ab("zahelan guzemel.")]: "unknown" }],
+    [ab("zalazun werulal wual guzemel."), ab("zalazun guzemel herulal hual."), { [ab("zalazun guzemel.")]: "unknown", [ab("zalazun wual guzemel.")]: "unknown", [ab("zalazun wal guzemel.")]: "no" }],
+    [ab("zazozon werulal wanurul wal guzemel."), ab("zazozon guzemel hanurul herulal hal."), { [ab("zazozon werulal wal guzemel.")]: "unknown" }],
+    [ab("zalazun wanurul wal gwozeduyol."), ab("zalazun gwozeduyol hanurul hal."), { [ab("zalazun gwozeduyol.")]: "unknown" }],
+    [ab("zazozon wamezem wal guzemel."), ab("zazozon guzemel wamezem hal."), { [ab("zazozon guzemel.")]: "no", [ab("zazozon wal guzemel.")]: "yes" }],
+    [ab("zodozel wal guzemel."), ab("zodozel guzemel hal."), { [ab("zodozel guzemel.")]: "no" }],
+  ];
+  for (const [onW, onH, answers] of cases) {
+    it(`${onW} is ${onH}`, async () => {
+      for (const said of [onW, onH]) {
+        assert.deepEqual(left(said), [], said);
+        await check(said, { [onW]: "yes", [onH]: "yes", ...answers });
+      }
+    });
+  }
+
+  it("beside a verb, a word on the clause or a second adjective it limits less than the sentence, and has no row", () => {
+    for (const said of [ab("zodozel wal guzemel veruvol."), ab("zazozon wal guzemel vowurol."), ab("zazozon wal guzemel hanurul."), ab("zazozon wal guzemel gadamul.")]) assert.deepEqual(left(said), ["noRow slot:adj"], said);
+  });
+
+  it("one under MAY claims nothing of the quality", async () => {
+    await check(ab("zazozon thomam wual guzemel."), { [ab("zazozon guzemel.")]: "unknown", [ab("zazozon wual guzemel.")]: "unknown" });
   });
 });

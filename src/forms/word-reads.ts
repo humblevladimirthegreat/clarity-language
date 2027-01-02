@@ -7,7 +7,7 @@
 import { invariant } from "../assert.js";
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { frontOf, frontSpelling } from "./leaf-front.js";
+import { frontOf, frontSpelling, frontText } from "./leaf-front.js";
 import { type SeriesParts, stemParts } from "./series-parts.js";
 import { memberCode, memberJobs, memberOfCode, memberSpelling } from "./set-jobs.js";
 import type { Ending, LexWord, MorphWord, Pos, Series } from "../parse/types.js";
@@ -123,6 +123,13 @@ export function writtenAs(word: LexWord, text: string): LexWord {
 /** An adjective as it is written after its noun: `glonumul` before a noun is `gonumul` after it, and "both orders mean the same" (left-bound-adjectives.md#left-bound-adjectives). Any other word as written. */
 export function afterItsNoun(word: LexWord): LexWord {
   return word.gl ? writtenAs(word, `${word.raw.slice(0, 1)}${word.raw.slice(2)}`) : word;
+}
+
+/** A word as it is written with the role letter of `pos` in place of its own: the occasion `werulal` is `herulal` on the clause (restrictors.md#on-the-following-adjective-w). */
+export function inRole(word: LexWord, pos: Pos): LexWord {
+  const [own, other] = [frontOf(word), frontOf({ pos })];
+  invariant(own && other, () => `${word.raw} has no role letter to write another in place of`);
+  return writtenAs({ ...word, pos }, `${frontText(other)}${word.raw.slice(frontText(own).length)}`);
 }
 
 /**

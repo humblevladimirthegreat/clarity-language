@@ -13,8 +13,15 @@
  * list, one item of the join around it (scope-islands.md#scope-islands), as a list the first join closes is one
  * (`vehohel val vowurol vam`, list-structure.md#fence-nesting). An *and* list in an *and* list claims each of its items as
  * the outer list does, and its join reaches only its own items, so the two are one list that the outer join closes.
+ *
+ * **A restrictor on the one adjective a sentence says.** On `/w/` a restrictor limits the next adjective and on `/h/` the
+ * whole clause, "with the same vowels and endings" (restrictors.md#on-the-following-adjective-w). Where the sentence says
+ * nothing of someone but that adjective, the two limit the same claim: `zazozon werulal wal guzemel.` is
+ * `zazozon guzemel herulal hal.` (*sleepy only when it rains*). Beside a verb, a second adjective or a word on the clause, the
+ * `/w/` one limits less than the clause, and stays as it was read.
  */
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { inRole } from "../forms/word-reads.js";
 import type { LexWord } from "../parse/types.js";
 import { rowOf } from "./classes.js";
 import { type ListTerm, collective } from "./steps.js";
@@ -118,10 +125,42 @@ function joinedAsOne(reading: Reading, list: ListTerm): void {
   list.parts = [{ ...last, members }];
 }
 
+/** The one adjective a clause says of its subject and nothing more, as a predicate or, after a stance word (`thomam zazozon guzemel`), on the noun. */
+function soleAdjective({ claim }: Reading): Detail | undefined {
+  const { verb, predicate, roles, details, clauses } = claim;
+  if (verb || clauses || details.length || predicate.length > 1 || !roles.subject || roles.object || roles.extraNoun) return undefined;
+  const holder = predicate[0] ?? roles.subject;
+  const [adjective, ...rest] = holder.kind === "thing" ? holder.details : [];
+  return rest.length ? undefined : adjective;
+}
+
+/** Rewrites a `/w/` restrictor on a clause's one adjective as the `/h/` restrictor on the clause, as this file's head says. */
+function restrictedAdjective(reading: Reading): void {
+  const adjective = soleAdjective(reading);
+  const limits = adjective?.frames?.filter((f) => f.key === "lexReading:restrictor:nextDescriber") ?? [];
+  const [frame] = limits;
+  // An asked one (`yel war guzemel zahelan`) is the question's blank (fill-ask-jobs.md#when), and says nothing of a time.
+  if (!adjective || !frame || limits.length > 1 || frame.values["ask"]) return;
+  const occasions = frame.occasions?.map((d): Detail => ({ ...d, kind: "adverb", construction: "unit:adverb", key: "unit:adverb", anchor: rowOf("unit:adverb").anchor, words: d.words.map((w) => inRole(w, ROLE.adverb)) }));
+  const frames = adjective.frames!.filter((f) => f !== frame);
+  const details = adjective.details?.filter((d) => !frame.occasions?.includes(d)) ?? [];
+  if (frames.length) adjective.frames = frames;
+  else delete adjective.frames;
+  if (details.length) adjective.details = details;
+  else delete adjective.details;
+  const { anchor } = rowOf("lexReading:restrictor");
+  Object.assign(frame, { key: "lexReading:restrictor", anchor, values: { ...frame.values, pos: ROLE.adverb } }, occasions && { occasions });
+  reading.claim.details.push(...(occasions ?? []));
+  // On the adjective's own word it limits the least of all, so each other word on the clause covers it.
+  for (const over of reading.frames) reading.order.push({ over, under: frame, kind: "rule", anchors: [anchor] });
+  reading.frames.push(frame);
+}
+
 /** Rewrites a reading of the normal pass's own making in place, as this file's head says. */
 export function solverForm(reading: Reading): void {
   zeroCounts(reading);
   listsInLists(reading);
+  restrictedAdjective(reading);
 }
 
 /** The detail of a claim that {@link solverForm} found no other construction for, and that the claim must not be said without. */
