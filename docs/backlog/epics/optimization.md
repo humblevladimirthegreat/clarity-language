@@ -97,7 +97,7 @@ Procedure: `backlog#stories` and `backlog#commands-and-checks`.
 6. Keep `## Left out` in `docs/backlog/epics/optimization.md`. Remove the lines written as stories, the lines a scout listed under `## Stale`, and the lines a scout carried as candidates that are left out again: two refills have ranked them below the cut. Then add a line for each other candidate left out for rank, not for scope (none for one out of scope, on `## Turned down` or covered by an open story), in the section's shape: `- <today>, \`<id>\`, \`<kind>\`: <the change in one sentence>; evidence \`docs/plans/run-state/{story}/<scout>.md\``. Change nothing else in the epic.
 7. When no candidate is worth a story, write none.
 
-Then run `npm run verify -- --changed` (after `npm run -s optimization-ledger -- --check` when an opportunity was set), and commit the stories, the ledger lines set, the deleted tips files and the `## Left out` lines as `{story} Y: write N stories`. No style pass, recall check or checkpoint work: nothing under `docs/grammar/`, `say-*.md`, `english.md` or `src/english-helper/` changes. The owner's final report ends with the line `refill: written N, auto N, left out N`, and names anything that needs the user (an `other` or always-review candidate worth a word).
+Then run `npm run -s optimization-ledger -- --check` when an opportunity was set, and commit the stories, the ledger lines set, the deleted tips files and the `## Left out` lines as `{story} Y: write N stories`. Remove any worktree of a scout (`npm run unit-worktree -- remove <ID>…`), since a scoped check leaves out the tests that read a doc while one is there. Then run `npm run verify -- --since main` once, for the whole branch: no `--changed` comes before it, since it checks the same files. No style pass, recall check or checkpoint work: nothing under `docs/grammar/`, `say-*.md`, `english.md` or `src/english-helper/` changes. The owner's final report ends with the line `refill: written N, auto N, left out N`, and names anything that needs the user (an `other` or always-review candidate worth a word).
 
 ### Definition of Done
 
@@ -108,4 +108,4 @@ Then run `npm run verify -- --changed` (after `npm run -s optimization-ledger --
 - At most 5 stories are written with `npm run backlog -- new`, each with `priority: null`, an `audit` label its kind's tier allows, its evidence, and a `## Definition of Done` of proof commands; none changes output.
 - Each story that takes a ledger opportunity names it in `opportunity`, the opportunity reads `queued: <id>`, and `npm run -s optimization-ledger -- --check` passes.
 - `## Left out` of `optimization.md` holds no line written as a story, found stale, or left out a second time, and a line for each other candidate left out for rank; nothing else in the epic changed.
-- `npm run verify -- --changed` passes after the last edit.
+- `npm run verify -- --since main` passes after the last edit, with no scout's worktree left.
