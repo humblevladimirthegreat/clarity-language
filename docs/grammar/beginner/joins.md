@@ -29,13 +29,13 @@ Sections named by data:
 - #right-close: 8 construction homes, 2 rejections, 3 interpreter classes, 57 grammar row cites (src/grammar/)
 - #choice-e: 1 construction home, 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #standalone-phrase: 4 construction homes, 17 grammar row cites (src/grammar/)
-- #negation-u: 5 construction homes, 1 interpreter class, 1 frame key, 42 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts), 2 truth check reach quotes (truth-check/reach.ts)
+- #negation-u: 5 construction homes, 1 interpreter class, 1 frame key, 45 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts), 2 truth check reach quotes (truth-check/reach.ts)
 - #everything-ua: 1 construction home, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 27 grammar row cites (src/grammar/)
 - #new-member-in-a-statement: 1 grammar row cite (src/grammar/)
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
 - #rank-o: 1 construction home, 1 interpreter class, 8 grammar row cites (src/grammar/)
 - #unspecified-member-r-phrase: 1 construction home, 3 rejections, 54 grammar row cites (src/grammar/)
-- #join-endings: 4 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts), 1 truth check reach quote (truth-check/reach.ts)
+- #join-endings: 5 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts), 1 truth check reach quote (truth-check/reach.ts)
 - #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 64 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
@@ -78,7 +78,7 @@ A join can also have two of these vowels stacked in a pair, and the **stack rule
 ### And-lists (`a`{data-form=parser.JOIN_SERIES.and})
 <!-- Agent summary: *and* = every item, then one join with vowel `a`{data-form=parser.JOIN_SERIES.and} after the last item (once, never between the items). The join's first letter = the items' role letter: `zodozel zogozel zal`, `vowurol veruvol vam.` Ending: closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = these are the only items; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = other members may exist, shown as *(and possibly more)*; unsure → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. The whole list fills one role, so a role pointer back to that role points to the whole group: `zazozon zalazun zal vowurol. zwuzer vehohel.` = both sit. Command + a list in one role = the act once for each member, in the order listed; the order says who goes first, not who matters more (`yol vehohel zazozon zalazun zal.` = Azozon sits, then Alazun). Same `a`{data-form=parser.JOIN_SERIES.and} as the root tail of a thing that holds or gathers. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #and-lists-a | rows e684b339ae0c | prose 7c52420e91a5 | confirmed by agent 2027-01-02, prose unchanged
+stamp: #and-lists-a | rows 5274f66f5a71 | prose 7c52420e91a5 | confirmed by agent 2027-01-02, prose unchanged
 rows: 9 (src/grammar/joins/lists.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row joinSeries.and | word | allowed
@@ -498,7 +498,7 @@ Some relation words, such as `hewem` *like*, need a second noun right after them
 ### Negation (`u`{data-form=parser.JOIN_SERIES.not}) {#negation-u}
 <!-- Agent summary: deny the listed items = close the list with vowel `u`{data-form=parser.JOIN_SERIES.not}. One item + `zul` = *not X* (`zazozon zul`, `gamahum gul`), two = *neither A nor B* (`zedudal zogudal zul`), more = *none of these*; the join alone (`zul` / `zum`) = *no*. The denial is a join, so it reaches only the items in its list and the rest of the sentence stands: `zazozon zul vowurol.` denies who walks; `zazozon vowurol vul.` denies the walking. Two `u`{data-form=parser.JOIN_SERIES.not} lists in one clause deny every pairing (`zazozon zalazun zul dodozel dogozel dul vayebel.`). Same `u`{data-form=parser.JOIN_SERIES.not} as the root tail of a thing that takes away or works against something. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #negation-u | rows cde47dad6689 | prose c047ab3853d1 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #negation-u | rows 7585cdc9f2d2 | prose c047ab3853d1 | confirmed by agent 2027-01-02, prose unchanged
 rows: 4 (src/grammar/joins/lists.ts)
 form u / a / ae / ao / e / o / oe / ua / ue / uo | set parser.JOIN_SERIES
 row joinSeries.not | word | allowed
@@ -532,7 +532,7 @@ row sentence.subjectCoordPart.standaloneJoin | placement | allowed
   teach: zul vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #negation-u | rows 06785edad3fb | prose c047ab3853d1 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #negation-u | rows 06785edad3fb | prose c047ab3853d1 | confirmed by agent 2027-01-02, prose unchanged
 rows: 1 (src/grammar/joins/verbs.ts)
 family polarity | seat body | order text | forms joinSeries:not/list, joinSeries:not:standalone/clause, joinSeries:anythingBut/list
   in a short reply: carried

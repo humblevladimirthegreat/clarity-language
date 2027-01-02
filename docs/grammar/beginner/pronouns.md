@@ -533,7 +533,7 @@ It has no reading with `u`{data-form=form.vowelSeries.close}, because an unsaid 
 ### Share (-m) {#share}
 <!-- Agent summary: pointer + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = a share: the participant's part in the event, not the participant (on a pointer `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} names a part, not a looser sense of the person); lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`{data-form=form.vowelSeries.front}, `a`{data-form=form.vowelSeries.open}, `u`{data-form=form.vowelSeries.close} as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o`{data-form=form.vowelSeries.back} has no reading with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; no `-x`{data-form=form.pluralMark.plural}: a share is a part, not a set. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #share | rows f34fded0f06a | prose dc2761a61fd8 | confirmed by agent 2027-01-01, prose unchanged
+stamp: #share | rows 28a2f69e7721 | prose dc2761a61fd8 | confirmed by agent 2027-01-02, prose unchanged
 rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.share | word | allowed

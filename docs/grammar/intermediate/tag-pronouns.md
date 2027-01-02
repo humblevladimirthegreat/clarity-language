@@ -24,7 +24,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #naming-with-a-tag: 5 construction homes, 5 rejections, 3 interpreter classes, 8 discourse slot cells, 255 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
-- #tag-pairs: 1 rejection, 28 grammar row cites (src/grammar/)
+- #tag-pairs: 1 rejection, 31 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- tag-pronouns.md
 -->
 
