@@ -24,6 +24,8 @@ describe("childExecArgv", () => {
       "/r/tmp/logs/test-times-1.json",
       "--test-name-pattern=x",
       "--experimental-test-coverage",
+      "--import=/r/scripts/lib/test-memory-preload.mjs",
+      "--import=/r/scripts/lib/lookahead-preload.ts",
     ];
     assert.deepEqual(childExecArgv(shard), [
       "--require",
@@ -31,6 +33,7 @@ describe("childExecArgv", () => {
       "--import",
       "file:///r/node_modules/tsx/dist/loader.mjs",
       "--enable-source-maps",
+      "--import=/r/scripts/lib/lookahead-preload.ts",
     ]);
   });
 

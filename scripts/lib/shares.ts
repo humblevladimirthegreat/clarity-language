@@ -19,15 +19,20 @@ const TEST_VALUE_FLAGS = new Set([
   "--test-coverage-lines",
 ]);
 
+/** The preload of a `--memory` shard, as scripts/test.mjs passes it. */
+const MEMORY_PRELOAD = /^--import=.*\/test-memory-preload\.mjs$/;
+
 /**
  * `execArgv` without node's test-runner flags. Inside `npm test` a shard's `execArgv` holds `--test` and its
  * reporters; a child forked with it runs as a test file, prints its own summary into the shard's output and
- * rewrites the shard's times log. The `tsx` loader flags stay.
+ * rewrites the shard's times log. A shard of `npm test -- --memory` also preloads test-memory-preload.mjs, whose import
+ * of `node:test` takes over how a child ends and would write the shard's log again. The `tsx` loader flags stay.
  */
 export function childExecArgv(execArgv: readonly string[] = process.execArgv): string[] {
   const kept: string[] = [];
   for (let i = 0; i < execArgv.length; i++) {
     const arg = execArgv[i]!;
+    if (MEMORY_PRELOAD.test(arg)) continue;
     if (!arg.startsWith("--test") && arg !== "--experimental-test-coverage") kept.push(arg);
     else if (TEST_VALUE_FLAGS.has(arg)) i++;
   }
