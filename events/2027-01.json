@@ -10948,5 +10948,559 @@
       "id": "runner-machinery-follow-ups-2027-01-01",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-02T09:30:21.875Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12712,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:30:36.967Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2027-01-02T09:30:36.946Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 40,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 12713,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2027-01-02T09:30:37.585Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T09:30:37.568Z",
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "taken-up"
+    },
+    "seq": 12714,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:30:37.821Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T09:30:37.803Z",
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "taken-up"
+    },
+    "seq": 12715,
+    "subject": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:30:41.421Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12716,
+    "subject": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:30:41.469Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "run-started"
+    },
+    "seq": 12717,
+    "subject": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:30:42.853Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12718,
+    "subject": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:30:46.103Z",
+    "by": "runner",
+    "command": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12719,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:30:46.155Z",
+    "by": "runner",
+    "command": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "run-started"
+    },
+    "seq": 12720,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:30:47.443Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12721,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:36:40.411Z",
+    "by": "runner",
+    "command": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "phase-started"
+    },
+    "seq": 12722,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:36:42.251Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.26
+      },
+      "finished": "1",
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "cells": {
+          "opus/session": 6.26
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.26
+      }
+    },
+    "seq": 12723,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:36:42.545Z",
+    "by": "runner",
+    "command": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "finishing"
+    },
+    "seq": 12724,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:36:42.604Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T10:36:42.581Z",
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "fe38ca88c63c528decc9b54a9c1a1df948c333b2",
+      "step": "retro",
+      "tip": "1e87d55b77eeb53d61e220553f288565dd17ec76"
+    },
+    "seq": 12725,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:42:05.229Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "phase-started"
+    },
+    "seq": 12726,
+    "subject": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:42:06.789Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12727,
+    "subject": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:42:06.819Z",
+    "by": "runner",
+    "command": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "cells": {
+          "opus/session": 12.83
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 12.83
+      }
+    },
+    "seq": 12728,
+    "subject": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:42:12.090Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 12.83
+      },
+      "finished": "1",
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "phase-ended",
+      "next": "2"
+    },
+    "seq": 12729,
+    "subject": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:42:13.494Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12730,
+    "subject": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:47:23.508Z",
+    "by": "runner",
+    "command": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "cells": {
+          "opus/session": 1.54
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.54
+      }
+    },
+    "seq": 12731,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:47:23.554Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T10:47:23.532Z",
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "fe38ca88c63c528decc9b54a9c1a1df948c333b2",
+      "step": "runner-landing",
+      "tip": "e1340ee2f4d9b939f46d971de7631014fda7b316"
+    },
+    "seq": 12732,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:50:05.840Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T10:50:05.819Z",
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "fe38ca88c63c528decc9b54a9c1a1df948c333b2",
+      "step": "rebase",
+      "tip": "e1340ee2f4d9b939f46d971de7631014fda7b316"
+    },
+    "seq": 12733,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:50:08.526Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T10:50:08.502Z",
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "fe38ca88c63c528decc9b54a9c1a1df948c333b2",
+      "step": "verify",
+      "tip": "725aebef95e75c6eacd73ecd2a382b16060c6869"
+    },
+    "seq": 12734,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:50:19.286Z",
+    "by": "runner",
+    "command": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 28
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 12735,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:50:19.353Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T10:50:19.331Z",
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "fe38ca88c63c528decc9b54a9c1a1df948c333b2",
+      "step": "merge",
+      "tip": "725aebef95e75c6eacd73ecd2a382b16060c6869"
+    },
+    "seq": 12736,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:50:19.577Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T10:50:19.558Z",
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "5fc3e4fb5cf16e81f9ae034ce0779d47bf17dc2f",
+      "step": "fold",
+      "tip": "725aebef95e75c6eacd73ecd2a382b16060c6869"
+    },
+    "seq": 12737,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:50:20.297Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T10:50:20.277Z",
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "5fc3e4fb5cf16e81f9ae034ce0779d47bf17dc2f",
+      "step": "cleanup",
+      "tip": "725aebef95e75c6eacd73ecd2a382b16060c6869"
+    },
+    "seq": 12738,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T10:50:21.011Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 14,
+        "lines": {
+          "backlog": {
+            "added": 236,
+            "moved": 0,
+            "removed": 15
+          },
+          "code": {
+            "added": 11,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 4,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 8,
+            "moved": 0,
+            "removed": 1
+          }
+        },
+        "lines_added": 260,
+        "lines_modified": 20,
+        "lines_removed": 20
+      },
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12739,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
   }
 ]
