@@ -10604,5 +10604,349 @@
       "id": "claims-and-replies-follow-ups-2027-01-01",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-02T09:07:19.826Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "phase-started"
+    },
+    "seq": 12697,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:07:21.465Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 8.61
+      },
+      "finished": "3",
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "cells": {
+          "opus/session": 8.61
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 8.61
+      }
+    },
+    "seq": 12698,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:07:21.878Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "finishing"
+    },
+    "seq": 12699,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:07:21.961Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T09:07:21.926Z",
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "f5092b52e343a4f111a9ed666053ca42b747a1b6",
+      "step": "retro",
+      "tip": "c6b582d4048bdd5e8034e38658f39b005e247c45"
+    },
+    "seq": 12700,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:17:02.262Z",
+    "by": "runner",
+    "command": {
+      "id": "claims-and-replies-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12701,
+    "subject": {
+      "id": "claims-and-replies-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:18:38.774Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "cells": {
+          "opus/session": 2.51
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.51
+      }
+    },
+    "seq": 12702,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:18:38.821Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T09:18:38.799Z",
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "cde306e06c03168d7178d59075d6bb2d52b3aa5f",
+      "step": "runner-landing",
+      "tip": "417cc2e3ea2677b2365560ffb2e1c79f486a2e41"
+    },
+    "seq": 12703,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:21:08.449Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T09:21:08.420Z",
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "cde306e06c03168d7178d59075d6bb2d52b3aa5f",
+      "step": "rebase",
+      "tip": "417cc2e3ea2677b2365560ffb2e1c79f486a2e41"
+    },
+    "seq": 12704,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:21:08.616Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T09:21:08.587Z",
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "cde306e06c03168d7178d59075d6bb2d52b3aa5f",
+      "step": "rebase",
+      "tip": "fbdc89c4a266e9ed9d8c1e97db97aa035ccfba41"
+    },
+    "seq": 12705,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:21:10.084Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T09:21:10.057Z",
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "cde306e06c03168d7178d59075d6bb2d52b3aa5f",
+      "step": "verify",
+      "tip": "96ae68a10c1298e27a405a31c5193dfdd3037c83"
+    },
+    "seq": 12706,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:26:23.594Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 12707,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:26:23.678Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T09:26:23.657Z",
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "cde306e06c03168d7178d59075d6bb2d52b3aa5f",
+      "step": "merge",
+      "tip": "96ae68a10c1298e27a405a31c5193dfdd3037c83"
+    },
+    "seq": 12708,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:26:23.920Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T09:26:23.898Z",
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "af48f162723de5e767a2479b55a0c88b05747c2d",
+      "step": "fold",
+      "tip": "96ae68a10c1298e27a405a31c5193dfdd3037c83"
+    },
+    "seq": 12709,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:26:24.521Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T09:26:24.500Z",
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "af48f162723de5e767a2479b55a0c88b05747c2d",
+      "step": "cleanup",
+      "tip": "96ae68a10c1298e27a405a31c5193dfdd3037c83"
+    },
+    "seq": 12710,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T09:26:25.736Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 5,
+        "lines": {
+          "backlog": {
+            "added": 230,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 41,
+            "moved": 0,
+            "removed": 41
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 271,
+        "lines_modified": 41,
+        "lines_removed": 41
+      },
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12711,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
   }
 ]

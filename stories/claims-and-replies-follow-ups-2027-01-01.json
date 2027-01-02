@@ -73,7 +73,6 @@
       "1",
       "2"
     ],
-    "place": "optimizing",
     "spent": [
       {
         "after": {
@@ -141,6 +140,20 @@
         "id": "runner-4",
         "shared": true,
         "step": "rebase",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 27
+        },
+        "id": "runner-5",
+        "shared": true,
+        "step": "optimize",
         "usd": 0
       }
     ],
