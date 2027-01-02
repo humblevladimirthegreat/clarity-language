@@ -125,6 +125,16 @@ test("a stance covers the list it stands in, and a word on the act or on the nou
   assert.deepEqual(right(sentence(ab("zazozon zul vowurol han."), ab("{A} zul {P}."), ab("{A} {P} han.")), ab("zazozon vowurol.")), ["unknown"]);
 });
 
+test("an answer says the question's act phrase again of everyone it names, without the question's stance word", () => {
+  const [one, both] = [ab("yel zar {P}. {A:z}."), ab("yel zar {P}. {A:z} {B:z} zam.")];
+  assert.deepEqual(all(sentence(ab("yel zar vowurol vul. zazozon zalazun zam."), both, ab("{A} {P} vul.")), ab("zazozon vowurol."), ab("zalazun vowurol.")), [["no"], ["no"]]);
+  assert.deepEqual(right(sentence(ab("yel zar vowurol val. zazozon zalazun zam."), both, ab("{A} {P} val.")), ab("zalazun vozuyel.")), ["no"]);
+  assert.deepEqual(all(sentence(ab("yel zar vowurol el vozuyel. zazozon zalazun zam."), both, ab("{A} {P} el {Q}.")), ab("zalazun vowurol."), ab("zalazun vozuyel.")), [["no"], ["yes"]]);
+  // A reply leaves out the asker's `/th/` words, and is a plain claim.
+  for (const word of [ab("thagom"), ab("thelom"), ab("theguyom"), ab("theyum"), ab("thebam")]) assert.deepEqual(right(sentence(ab(`yel zar vowurol ${word}. zazozon.`), one, ab(`{A} {P} ${word}.`)), ab("zazozon vowurol.")), ["yes"], word);
+  assert.deepEqual(right(sentence(ab("yel zar vowurol wrawul har. zazozon."), one, ab("{A} {P} wrawul har.")), ab("zazozon vowurol.")), ["unknown"]);
+});
+
 test("almost is about its own act and leaves the while clause claimed, with a period before it or none, and an imagined scene covers the reason after it", () => {
   for (const blarl of [ab("blarl"), ab("blarl.")]) assert.deepEqual(all(sentence(ab(`zazozon vowurol hruwul herom ${blarl} zalazun vozuyel.`), ab(`{A} {P} herom ${blarl} {B} {Q}.`), ab("{A} {P} hruwul.")), ab("zazozon vowurol."), ab("zalazun vozuyel.")), [["no"], ["yes"]]);
   const because = ab("{A} {P} thahum blarl {B} {Q}.");

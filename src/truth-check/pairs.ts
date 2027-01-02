@@ -120,6 +120,9 @@ type Built = { said: string; readings: Said[] } | "noTruth";
 
 const SENTENCES = /(?<=\.) /;
 
+/** Whether a rule's first sentence is a question, which the next one answers. */
+const isAsked = (says: string): boolean => says.startsWith(`${memberText("closed.turn", "question")} `);
+
 /** The other gap of a gap's sort. */
 const OTHER = { A: "B", B: "A", P: "Q", Q: "P" } as const;
 
@@ -146,11 +149,12 @@ const DOES: Truth = { does: "P", who: "A" };
 /**
  * The outer rule's truth and seats where a later sentence of it says something about what a gap stood for in the first, by a
  * word that points back: the parts about it name the sort's other gap, which stands for {@link pointedAt}. Undefined for a
- * rule whose gap is in no later sentence but by its own word.
+ * rule whose gap is in no later sentence but by its own word. The answer to a question has no such word: it says the whole
+ * act phrase again, "the verb, the nouns, the `/h/` words, and a denial with `vul`" (`fill-ask-jobs.md#short-replies`).
  */
 function pointingBack({ rule: { says, truth } }: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, phrase: RulePhrase): { truth: Truth; also: Truth } | "noTruth" | undefined {
   const [first, ...later] = says.split(SENTENCES);
-  if (!later.length || !first!.includes(`{${gap}}`) || later.some((one) => one.includes(`{${gap}}`)) || !("all" in truth) || gap === "K" || gap === "J" || gap === "T") return undefined;
+  if (!later.length || isAsked(says) || !first!.includes(`{${gap}}`) || later.some((one) => one.includes(`{${gap}}`)) || !("all" in truth) || gap === "K" || gap === "J" || gap === "T") return undefined;
   const other = OTHER[gap];
   const names = (part: Truth, name: Gap) => "does" in part && [part.does, part.who].includes(name as "A");
   const [own, ...rest] = truth.all;
@@ -344,7 +348,11 @@ function inside(outer: FiledRule, gap: Gap, sort: PhraseSort, inner: FiledRule, 
   const ofAct = sort === "person" && actDenied(says, gap);
   const around: Around = { denies: ofAct || deniesAct(truth, gap), closes: false, offers: false, whole: WHOLE_DENIALS[sort].test(says), ofAct, sort: sort === "act" ? "person" : "act" };
   const listed = place === "first" || (place === "only" && itemsIn(spoken) > 1) || (outer.row === EXCEPT_ROW && sort === "person");
-  const filled = phraseFor(listed ? bare(spoken) : spoken, [around]);
+  const line = LINES[spoken.word.kind];
+  // An answer leaves out the question's stance word, and claims the plain act (`LINES.stance`).
+  const dropped = isAsked(says) && "inAnswer" in line;
+  invariant(!dropped || gapsOf(phrase.words).filter(sortOf).join("") === "P", () => `${said}: a stance word beside more than one act in a question`);
+  const filled = dropped ? innerSeats.P! : phraseFor(listed ? bare(spoken) : spoken, [around]);
   const pointed = back ? { [OTHER[gap as "A"]]: phraseFor({ ...spoken, truth: back.also }, []) } : {};
   const beside = own ? clause(own.filed.rule.says)! : denied ? deniedByWord(spoken, denied.act) : [undefined];
   return { said, readings: beside.map((also) => ({ truth, seats: { ...fixed, ...seats, ...pointed, [gap]: filled }, ...(also ? { also } : {}) })) };

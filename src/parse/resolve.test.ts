@@ -569,6 +569,13 @@ describe("resolve — yes/no vs fill-ask (questions.md)", () => {
     assert.deepEqual(asksOf(ab("yel zar veyol dar.")), [{ kind: "fillAsk", gaps: [ab("zar"), ab("dar")] }]);
   });
 
+  it(ab("takes har for the when blank, and not after barely (special-values.md#special-number-as-verb-and-adverb)", "har"), () => {
+    assert.deepEqual(asksOf(ab("yel zazozon vowurol har.")), [{ kind: "fillAsk", gaps: [ab("har")] }]);
+    assert.deepEqual(asksOf(ab("yel zazozon vowurol wamezem har.")), [{ kind: "fillAsk", gaps: [ab("har")] }]);
+    assert.deepEqual(asksOf(ab("yel zazozon vowurol wrawul har.")), [{ kind: "yesNo", gaps: [] }]);
+    assert.deepEqual(asksOf(ab("yel zar vowurol wrawul har.")), [{ kind: "fillAsk", gaps: [ab("zar")] }]);
+  });
+
   it(ab("gives a blank in a dorl dependent to the dependent, and one in a darl dependent to yol", "dorl", "darl", "yol"), () => {
     assert.deepEqual(asksOf(ab("yel zawan vanal derl zar vowurol.")), [{ kind: "yesNo", gaps: [], inner: [ab("zar")] }]);
     assert.deepEqual(asksOf(ab("yel zawan vevemel darl zar vowurol.")), [{ kind: "fillAsk", gaps: [ab("zar")] }]);

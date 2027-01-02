@@ -26,8 +26,9 @@ export type Reach = keyof typeof REACH;
  * truth does not hold: `always`, or only where a word denies who acts or the act at the time the sentence is about (`now`), so
  * that *never*, which is about the times, is no such word, or only where the clause of a phrase of people denies its act by the
  * act's own join (`act`, {@link DENIED_ACT}). `unsettled` is the word on who acts whose denial no page says that of.
+ * `inAnswer` is a word of a fill question that its answer leaves out.
  */
-export type ReachLine = { word: string; reach: Reach; denied?: { by: "always" | "now" | "act"; says: (truth: Truth) => Truth; unsettled?: WordKind }; cites: readonly Cite[] };
+export type ReachLine = { word: string; reach: Reach; inAnswer?: "dropped"; denied?: { by: "always" | "now" | "act"; says: (truth: Truth) => Truth; unsettled?: WordKind }; cites: readonly Cite[] };
 
 /** The truth with each thing it says someone does denied, one by one, and nothing else of it. */
 export const eachDenied = (truth: Truth): Truth =>
@@ -59,7 +60,9 @@ export const LINES = {
   stance: {
     word: "a stance word",
     reach: "claim",
+    inAnswer: "dropped",
     cites: [
+      { anchor: "fill-ask-jobs.md#short-replies", quote: "The speaker's own words are the act word (the word that names a statement, question, or command) and the `/th/` words, which say how the speaker stands to the claim, as `thomam` *maybe* does." },
       { anchor: "clause.md#which-covers-which", quote: "A stance word is about the whole claim, and so are a few other words you'll meet later, such as *always* and *I plan*." },
       { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Two kinds of word are never item words, wherever they sit: a [stance](/clause#stance-th) `/th/` word, which says how you stand toward the whole claim, and an [intention adverb](/can-and-cant#intention-adverbs), an `/h/` word that is also about the whole claim." },
       { anchor: "because-and-iff.md#choosing-a-hinge", quote: "A *because* clause [stays last, so the words before it cover it](/clause#which-covers-which), and MAY early in the sentence would cover the reason too." },

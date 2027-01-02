@@ -125,6 +125,8 @@ export type Ctx = {
   tags: Map<TagVowel, TagBinding>;
   /** Head of the noun package the walk is in: a tag **-l** riding on the package names it. */
   packageHead?: LexWord;
+  /** The `/h/` word being walked that has *almost* or *barely* before it ({@link isMargin}). */
+  nearly?: LexWord;
   /** The sentence body being read. */
   body?: BodyClause;
   /** A tag on a landmark, a lone one or an item of a list that fills a hosted `/b/` slot, and that landmark. */
@@ -259,6 +261,19 @@ function isJoinGap(word: LexWord): boolean {
   if (word.ending !== ENDING.resume || word.family.kind !== "joinMarker") return false;
   return word.reading === "join" || word.reading === "restrictor";
 }
+
+/** Whether a `/w/` word says *almost* or *barely*, a number with no digits and a negative exponent (special-values.md#special-number-as-verb-and-adverb). */
+function isMargin(word: LexWord): boolean {
+  const stem = word.family.kind === "number" ? word.family.stem : undefined;
+  return !!stem && !stem.groups.length && stem.digitlessExp === "e-" && word.ending !== ENDING.resume;
+}
+
+/**
+ * Whether a word is a restrictor after *almost* or *barely* (`wrawul har`, *hardly ever*), so no blank: "the margin is
+ * measured against the restrictor" (special-values.md#special-number-as-verb-and-adverb). A degree word before an asked
+ * `har` leaves it the *when?* blank.
+ */
+const isNearRestrictor = (ctx: Ctx, word: LexWord): boolean => word.reading === "restrictor" && word === ctx.nearly;
 
 /**
  * The reading of a `/ɡ/` shared across a coordination, from its join word's series: scale, equative or kind; on an
@@ -894,7 +909,7 @@ function considerWord(ctx: Ctx, word: LexWord, slot?: WordSlot): void {
   else bindLandmark(ctx, word);
   noteLandmark(ctx, word, slot);
 
-  if (isJoinGap(word)) pushGap(ctx, word);
+  if (isJoinGap(word) && !isNearRestrictor(ctx, word)) pushGap(ctx, word);
   if (slot === "hook" && ctx.rangeBlanks.has(word)) pushGap(ctx, word);
 
   const name = ctx.goodbye ? undefined : nameKey(word);
@@ -933,6 +948,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
     },
     enter(node) {
       if (node.kind === "npPackage") ctx.packageHead = node.pkg.head;
+      if (node.kind === "hUnit" && node.unit.modifiers.some(isMargin)) ctx.nearly = node.unit.word;
       if (node.kind === "hUnit" || node.kind === "adjectivePackage") {
         const hosted = node.kind === "hUnit" ? node.unit.hosted : node.pkg.hosted;
         for (const { word, tag } of taggedItems(hosted)) ctx.itemTags.set(tag, word);

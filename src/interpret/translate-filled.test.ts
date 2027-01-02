@@ -89,6 +89,27 @@ describe("translate: the answer to a fill question (row 108, questions.md#fill-a
     ]);
   });
 
+  it("the asker's `/th/` words are left out, so the answer is a plain claim (fill-ask-jobs.md#short-replies)", async () => {
+    const words = [ab("thagom"), ab("thalom"), ab("thogem"), ab("theyum"), ab("thelom"), ab("theguyom"), ab("thevemem")];
+    await check(words.map((word): Case => [[ab(`yel zar vowurol ${word}.`), ab("zazozon.")], { [ab("zazozon vowurol.")]: "yes", [ab("zalazun vowurol.")]: "unknown" }]));
+    // One in the answer is its own.
+    await check([[[ab("yel zar vowurol thagom."), ab("zazozon thagom.")], { [ab("zazozon vowurol.")]: "unknown", [ab("zazozon vowurol thagom.")]: "yes" }]]);
+  });
+
+  it("a denial, a closed act, *instead*, *almost* and *hardly ever* stay, of everyone the answer names", async () => {
+    const both = ab("zazozon zalazun zam.");
+    await check([
+      [[ab("yel zar vowurol vul."), both], { [ab("zazozon vowurol.")]: "no", [ab("zalazun vowurol.")]: "no" }],
+      [[ab("yel zar vowurol val."), both], { [ab("zalazun vowurol.")]: "yes", [ab("zalazun vozuyel.")]: "no" }],
+      [[ab("yel zar vowurol el vozuyel."), both], { [ab("zalazun vowurol.")]: "no", [ab("zalazun vozuyel.")]: "yes" }],
+      [[ab("yel zar vowurol hruwul."), both], { [ab("zalazun vowurol.")]: "no" }],
+      [[ab("yel zar vowurol wrawul har."), ab("zazozon.")], { [ab("zazozon vowurol.")]: "unknown", [ab("zazozon vowurol hal.")]: "no", [ab("zazozon vowurol wrawul har.")]: "yes" }],
+      [[ab("yel zar vowurol wrawul har."), both], { [ab("zalazun vowurol.")]: "unknown" }],
+      // *When?* is still a blank of its own.
+      [[ab("yel zar vowurol har."), ab("zazozon hanurul.")], { [ab("zazozon vowurol hanurul.")]: "yes" }],
+    ]);
+  });
+
   it("a third speaker's reply says it of someone else", async () => {
     await check([[[ab("yel zar vowurol."), ab("zazozon."), ab("zalazun.")], { [ab("zazozon vowurol.")]: "yes", [ab("zalazun vowurol.")]: "yes" }]]);
   });
