@@ -177,6 +177,49 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
     assert.equal((await filled(["f1", "f5"], ab("yel thahum blar zalazun vehohel."))).verdict, "unknown");
   });
 
+  it("a denied question takes whoever a denial is of, and in a closed world whoever nothing says it of (joins.md#negation-u)", async () => {
+    const cases: [said: string[], question: string, fillers: string[], closed?: true][] = [
+      [[ab("zazozon vowurol vul."), ab("zalazun vowurol.")], ab("yel zar vowurol vul."), [ab("zazozon")]],
+      [[ab("zazozon vowurol vul."), ab("zalazun vowurol.")], ab("yel zar vowurol."), [ab("zalazun")]],
+      [[ab("zazozon zul vowurol.")], ab("yel zar vowurol vul."), [ab("zazozon")]],
+      // Nobody, only Azozon, and a list nobody else is on; of someone nothing was said of, nothing follows.
+      [[ab("zalazun gadamul."), ab("zal vowurol.")], ab("yel zar vowurol vul."), [ab("zalazun")]],
+      [[ab("zalazun gadamul."), ab("zazozon zal vowurol.")], ab("yel zar vowurol vul."), [ab("zalazun")]],
+      [[ab("zalazun gadamul."), ab("zazozon zahelan zal vowurol.")], ab("yel zar vowurol vul."), [ab("zalazun")]],
+      [[ab("zalazun gadamul."), ab("zual vowurol vul.")], ab("yel zar vowurol vul."), [ab("zalazun")]],
+      [[ab("zalazun gadamul."), ab("zual vowurol.")], ab("yel zar vowurol vul."), []],
+      [[ab("zalazun gadamul."), ab("zazozon vowurol.")], ab("yel zar vowurol vul."), []],
+      // Who doesn't walk doesn't walk hastily, and not the other way round.
+      [[ab("zazozon vowurol vul.")], ab("yel zar hadurom vowurol vul."), [ab("zazozon")]],
+      [[ab("zazozon hadurom vowurol vul.")], ab("yel zar vowurol vul."), []],
+      [[ab("zalazun gwuzarul vowurol vul."), ab("zahelan vowurol vul.")], ab("yel zar gwuzarul vowurol vul."), [ab("zalazun")]],
+      [[ab("zazozon dwuzor vayebel vul."), ab("zahelan dalazun vayebel vul.")], ab("yel zar dwuzor vayebel vul."), [ab("zazozon")]],
+      [[ab("zazozon dalazun vayebel vul.")], ab("yel zar dar vayebel vul."), [ab("zazozon dalazun")]],
+      [[ab("zalazun gadamul."), ab("zazozon hadurom vowurol.")], ab("yel zar vowurol vul."), [ab("zalazun")], true],
+      [[ab("zalazun dazozon vayebel.")], ab("yel zalazun dar vayebel vul."), [ab("zalazun")], true],
+      [[ab("zalazun vowurol.")], ab("yel zar vowurol vul."), [], true],
+    ];
+    for (const [said, question, fillers, closedWorld] of cases) {
+      const a = await filled([], question, { closedWorld: !!closedWorld }, said);
+      assert.deepEqual([a.verdict, a.terms.map((t) => t.join(" "))], [fillers.length ? "filled" : closedWorld ? "nobody" : "unknown", fillers], [...said, question].join(" "));
+    }
+    // No dog walks, whether or not there is a dog.
+    assert.equal((await filled([], ab("yel zer vowurol vul."), {}, [ab("zodozel zul vowurol.")])).verdict, "unknown");
+    assert.equal((await filled([], ab("yel zer vowurol vul."), {}, [ab("zodozel gadamul."), ab("zodozer vowurol vul.")])).verdict, "yes");
+  });
+
+  it("a why filler says that its reason is denied, and closes its lists (fill-ask-jobs.md#why)", async () => {
+    const why = async (said: string, question: string) => (await filled([], question, {}, [said])).terms.map((t) => t.join(" "));
+    const sits = ab("yel thahum blar zahelan vehohel.");
+    assert.deepEqual(await why(ab("zahelan vehohel thahum blarl zazozon vowurol vul."), sits), [ab("zazozon vowurol vul")]);
+    assert.deepEqual(await why(ab("zahelan vehohel thahum blarl zazozon vowurol."), sits), [ab("zazozon vowurol")]);
+    assert.deepEqual(await why(ab("zahelan vehohel thahum blarl zazozon gadamul gul."), sits), [ab("zazozon gadamul gul")]);
+    assert.deepEqual(await why(ab("zahelan vehohel thahum blarl zazozon zalazun zal vowurol."), sits), [ab("zazozon zalazun zal vowurol")]);
+    assert.deepEqual(await why(ab("zahelan vehohel thahum blarl zazozon vowurol xal zalazun vozuyel."), sits), [ab("zazozon vowurol xal zalazun vozuyel")]);
+    assert.deepEqual(await why(ab("zahelan vehohel vul thahum blarl zazozon vowurol vul."), ab("yel thahum blar zahelan vehohel vul.")), [ab("zazozon vowurol vul")]);
+    assert.deepEqual(await why(ab("zahelan vehohel vul thahum blarl zazozon vowurol vul."), sits), []);
+  });
+
   it("follows and couldBe still answer a fill question beyond; a blank no fill row reads is beyond", async () => {
     assert.equal((await follows(log("fill", ["f1"]), q(ab("yel zar vowurol.")), base)).verdict, "beyond");
     assert.equal((await filled(["f1"], ab("yel zur vowurol."))).verdict, "beyond");

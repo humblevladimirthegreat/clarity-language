@@ -24,20 +24,23 @@
  */
 import { assertNever } from "../assert.js";
 import type { Log } from "./log.js";
-import { match, throughAntecedent, type Binding, type TermSite } from "./match.js";
-import { boundMember, isPerson, pickedMember, unnamedMember, type StepLexicon } from "./steps.js";
+import { match, throughAntecedent, type Binding, type MatchOptions, type TermSite } from "./match.js";
+import { boundMember, isPerson, pickedMember, unnamedMember, type PersonTerm, type StepLexicon } from "./steps.js";
 import { type AskedTurn, type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
+import type { LexWord } from "../parse/types.js";
 import { unquote, Model, call, negOf, tooLarge, inWorlds, consequences, oneWorld } from "./solve-clingo.js";
 import { splitAtom } from "./atom-text.js";
 import { marked, sideSources, sourcesOf } from "./solve-marks.js";
 import { namesElse } from "./translate-closed.js";
 import { apartHeld, questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
 import { askedAlone } from "./translate-conditions.js";
+import { replaceTerm } from "./translate-helpers.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
-import { CLAIM_ROLES, claimRoleOfCode } from "./claim-roles.js";
+import { CLAIM_ROLES, claimRoleOfCode, claimRoleOfCodeIn } from "./claim-roles.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
+import { allReadings } from "./read.js";
 
 /** How the solver builds and runs a program: which switches are on, and the size it refuses past. */
 export type SolveOptions = {
@@ -297,6 +300,12 @@ function fillerText(term: Term): string {
 
 const roleClaim = (t: Term): Claim => ({ roles: { subject: t }, predicate: [], details: [] });
 
+/** Whether a term is a name, which the log needs no claim about to know there is one. */
+const isNamedThing = (t: Term): boolean => {
+  const said = throughAntecedent(t);
+  return said.kind === "thing" && !!said.named;
+};
+
 /** Where a term's word sits in its sentence. */
 function termAt(term: Term): number {
   const t = throughAntecedent(term);
@@ -305,13 +314,21 @@ function termAt(term: Term): number {
   return "word" in t ? (t.word.at ?? 0) : 0;
 }
 
-/** A clause filler (*why*, R4c-13) spelled: its claim's terms in sentence order. */
-const claimText = (claim: Claim): string =>
-  [claim.verb, ...Object.values(claim.roles), ...claim.predicate]
+/**
+ * A clause filler (*why*, R4c-13) spelled: its claim's terms in sentence order, a list with the join that closes it, so
+ * that *Azozon doesn't walk* keeps its `vul`; joined clauses with the join between them.
+ */
+function claimText(claim: Claim): string {
+  const { clauses } = claim;
+  // A join is printed as the blank it is by itself, by the one function that prints a filler's words.
+  const joined = (join: LexWord | undefined): string[] => (join ? [fillerText({ kind: "blank", word: join })] : []);
+  if (clauses?.kind === "list") return clauses.members.flatMap((m, i) => [...(i ? joined(clauses.join) : []), fillerText(m)]).join(" ");
+  return [claim.verb, ...Object.values(claim.roles), ...claim.predicate]
     .filter((t): t is Term => t !== undefined)
     .sort((a, b) => termAt(a) - termAt(b))
-    .map(fillerText)
+    .map((t) => (t.kind === "list" ? t.parts.flatMap((p) => [...p.members.map(fillerText), ...joined(p.join)]).join(" ") : fillerText(t)))
     .join(" ");
+}
 
 /**
  * R4c-13 (D10, fill-ask-jobs.md#why): `thahum blar`, *why?*, a *because* hinge hosting the blank `blar`. Other condition
@@ -353,54 +370,31 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
   if (big) return out("refused", { left, english: big });
   const run = await inWorlds(p.program, possible ? "brave" : "cautious");
   if (!run.ok) return out("refused", { left, english: run.why });
+  // In a closed world whoever a claim could be so of in no world is denied it, named in a claim about it or not.
+  const other = options.closedWorld && p.negated ? await inWorlds(p.program, possible ? "cautious" : "brave") : undefined;
+  if (other && !other.ok) return out("refused", { left, english: other.why });
   const model = new Model(run.atoms);
   // The question with each listed blank as one open blank; its bindings are kept only among the listed items.
-  const asked: Claim = askedAlone(p.translation, { ...p.claim!, roles: { ...p.claim!.roles } });
+  let asked: Claim = askedAlone(p.translation, { ...p.claim!, roles: { ...p.claim!.roles } });
   const open = new Map<FillBlank, Term>();
   for (const b of blanks) {
     if (!b.listed) continue;
     const list = b.term as Extract<Term, { kind: "list" }>;
     const blank: Term = { kind: "blank", word: list.join! };
-    // What points back at whoever the list asks for points at the open blank (*which of the two sees themself?*).
-    for (const r of CLAIM_ROLES) {
-      const t = asked.roles[r];
-      if (t?.kind === "pronoun" && throughAntecedent(t) === list) asked.roles[r] = { ...t, antecedent: blank };
-    }
-    asked.roles[claimRoleOfCode(b.at)] = blank;
+    asked = putTerm(asked, b.at, list, blank);
     open.set(b, blank);
   }
   const querySite = p.translation.site(p.qid!);
   const found: FoundFillers = new Map();
   const switches = new Set<SolveSwitch>();
-  if (whyF) whyFillers(model, p, asked, { options, querySite, found, switches });
-  for (const held of whyF ? [] : model.holds) {
-    if (negOf(held) !== undefined || namesElse(held) || !marked(model, p.translation, p.qid, { yes: [held], by: [], no: [] }).yes.length) continue;
-    for (const source of sourcesOf(model, p.translation, held, held)) {
-      if (source.reading === p.qid) continue;
-      const targetSite = p.translation.site(source.reading);
-      const binding = match(asked, source.claim, { switches: { widen: !!options.widen }, lexicon: options.lexicon, querySite, targetSite, joins: true, groups: true });
-      if (!binding) continue;
-      const says = (binding.unsaid ?? []).map((u) => sayerOf(model, p, u, { options, querySite, targetSite }));
-      if (!says.every((held) => held !== undefined)) continue;
-      const terms: Term[] = [];
-      const ok = blanks.every((b) => {
-        const blank = open.get(b) ?? b.term;
-        const bound = binding.blanks.find((x) => x.blank === blank && x.at === b.at)?.term;
-        if (!bound) return false;
-        terms.push(bound);
-        return !b.listed || b.listed.some((item) => match(roleClaim(item), roleClaim(bound), { lexicon: options.lexicon, querySite, targetSite }));
-      });
-      if (!ok) continue;
-      const term = terms.map(fillerText);
-      // One word names two people when two speakers say it, and each is an answer of its own.
-      const said = terms.length === 1 ? throughAntecedent(terms[0]!) : undefined;
-      const person = said && isPerson(said) ? said : undefined;
-      const key = [...term, ...(person ? [targetSite.person?.(person) ?? targetSite[person.kind] ?? ""] : [])].join("\u0000");
-      const entry = found.get(key) ?? { filler: { at: blanks.map((b) => b.at), term, because: [], ...(person ? { person } : {}) }, start: [], terms };
-      entry.start.push(held, ...says);
-      found.set(key, entry);
-      binding.switches.forEach((s) => s === "widen" && switches.add("widen"));
-    }
+  const into: Filling = { options, querySite, readings: new Map(allReadings(log.readings).map((r) => [r.id, r])), blanks: blanks.map((b) => ({ ...b, blank: open.get(b) ?? b.term })), found, switches };
+  if (whyF) whyFillers(model, p, asked, into);
+  else claimFillers(model, p, asked, into, !!p.negated);
+  if (other?.ok) unsaidFillers(model, new Model(other.atoms), p, asked, into);
+  // *No dog walks* says of no dog that there is one, which is all `…er` asks (*is there anyone who doesn't walk?*).
+  if (p.negated && blanks[0]?.existence) {
+    const known = new Set([...p.translation.individuals.values()].map(throughAntecedent));
+    for (const [key, { terms }] of found) if (terms.some((t) => throughAntecedent(t).kind === "thing" && !isNamedThing(t) && !known.has(throughAntecedent(t)))) found.delete(key);
   }
   // *Who sees the big dog?* names no one until the dog is said to be big.
   const beside = apartHeld(model, p);
@@ -437,6 +431,102 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
   return out(fillers.length ? "filled" : closed ? "nobody" : "unknown", { fillers: fillers.map(({ pos: _, ...f }) => f), because, switches: used, left });
 }
 
+/** The fill job's state: the log's readings by id, its blanks, each as the `blank` the match reads (a listed one's too), and the fillers and switches found. */
+type Filling = { options: FillOptions; querySite: TermSite; readings: ReadonlyMap<string, Reading>; blanks: readonly (FillBlank & { blank: Term })[]; found: FoundFillers; switches: Set<SolveSwitch> };
+
+/** The claim with a term at a blank's place, and in whatever points back at it (*which of the two sees themself?*). */
+function putTerm(claim: Claim, at: BlankSite, blank: Term, term: Term): Claim {
+  const out = replaceTerm(claim, blank, term);
+  const role = claimRoleOfCodeIn(at);
+  for (const r of CLAIM_ROLES) {
+    const t = out.roles[r];
+    if (r === role) out.roles[r] = term;
+    else if (t?.kind === "pronoun" && throughAntecedent(t) === blank) out.roles[r] = { ...t, antecedent: term };
+  }
+  return out;
+}
+
+/** What fills the blanks from each held claim, or with `denied` from each held denial, into `found`. */
+function claimFillers(model: Model, p: Extract<Prepared, { ok: true }>, asked: Claim, into: Filling, denied: boolean): void {
+  const { options, querySite, blanks, switches } = into;
+  for (const held of model.holds) {
+    const inner = negOf(held);
+    if ((inner !== undefined) !== denied || namesElse(held) || !marked(model, p.translation, p.qid, { yes: [held], by: [], no: [] }).yes.length) continue;
+    // What only a closed world denies is asked of everyone the log names (unsaidFillers).
+    if (denied && options.closedWorld && !model.fired.get(held)?.length) continue;
+    for (const source of sourcesOf(model, p.translation, held, inner ?? held)) {
+      if (source.reading === p.qid) continue;
+      const targetSite = p.translation.site(source.reading);
+      const sites = { switches: { widen: !!options.widen }, lexicon: options.lexicon, querySite, targetSite, joins: true };
+      const binding = denied ? deniedFill(asked, source.claim, blanks, sites) : match(asked, source.claim, { ...sites, groups: true });
+      if (!binding) continue;
+      const says = (binding.unsaid ?? []).map((u) => sayerOf(model, p, u, { options, querySite, targetSite }));
+      if (!says.every((held) => held !== undefined)) continue;
+      const terms = blanks.map((b) => binding.blanks.find((x) => x.blank === b.blank && x.at === b.at)?.term);
+      if (!terms.every((t) => t !== undefined) || !blanks.every((b, i) => amongListed(b, terms[i]!, { lexicon: options.lexicon, querySite, targetSite }))) continue;
+      addFiller(into, terms, [held, ...says], (person) => targetSite.person?.(person) ?? targetSite[person.kind] ?? "");
+      binding.switches.forEach((s) => s === "widen" && switches.add("widen"));
+    }
+  }
+}
+
+/** Whether a term may fill a blank: any term an open one, and only its listed items a listed one. */
+const amongListed = (b: FillBlank, term: Term, sites: MatchOptions): boolean => !b.listed || b.listed.some((item) => !!match(roleClaim(item), roleClaim(term), sites));
+
+/** One more filler, or one more ground of one already found. One word names two people when two speakers say it, and each is an answer of its own (`who`). */
+function addFiller({ blanks, found }: Filling, terms: Term[], start: string[], who: (person: PersonTerm) => string): void {
+  const term = terms.map(fillerText);
+  const said = terms.length === 1 ? throughAntecedent(terms[0]!) : undefined;
+  const person = said && isPerson(said) ? said : undefined;
+  const key = [...term, ...(person ? [who(person)] : [])].join("\u0000");
+  const entry = found.get(key) ?? { filler: { at: blanks.map((b) => b.at), term, because: [], ...(person ? { person } : {}) }, start: [], terms };
+  entry.start.push(...start);
+  found.set(key, entry);
+}
+
+/**
+ * Who fills a denied question in a closed world (*who doesn't walk?*): everyone the log speaks of whom no claim of
+ * `other` says it of, the model of what could be so (with `possible`, of what is so in every world).
+ */
+function unsaidFillers(model: Model, other: Model, p: Extract<Prepared, { ok: true }>, asked: Claim, into: Filling): void {
+  const { options, querySite, blanks, found, switches } = into;
+  const site = p.translation.site(p.qid!);
+  const so: Filling = { ...into, found: new Map(), switches: new Set() };
+  claimFillers(other, p, asked, so, false);
+  const everyone = [...p.translation.individuals].filter(([text]) => !/^(kind|ls|filled)\(/.test(text));
+  for (const row of blanks.reduce<[string, Term][][]>((rows, _) => rows.flatMap((r) => everyone.map((one) => [...r, one])), [[]])) {
+    const terms = row.map(([, t]) => t);
+    const at = { lexicon: options.lexicon, querySite: site, targetSite: site };
+    const same = (a: Term, b: Term): boolean => throughAntecedent(a) === throughAntecedent(b) || (fillerText(a) === fillerText(b) && !isPerson(throughAntecedent(a)) && !!match(roleClaim(a), roleClaim(b), at));
+    if ([...so.found, ...found].some(([key, f]) => f.terms.every((t, i) => same(terms[i]!, t)) || (row.length === 1 && key.endsWith(`\u0000${row[0]![0]}`)))) continue;
+    const fits = blanks.map((b, i) => (amongListed(b, terms[i]!, at) ? match(roleClaim(b.blank), roleClaim(terms[i]!), { ...at, joins: true }) : undefined));
+    const says = fits.flatMap((f) => (f?.unsaid ?? []).map((u) => sayerOf(model, p, u, { options, querySite, targetSite: site })));
+    if (!fits.every((f) => f !== undefined) || !says.every((held) => held !== undefined)) continue;
+    addFiller(into, terms, says, () => row[0]![0]);
+    switches.add("closedWorld");
+  }
+}
+
+/**
+ * What fills the blanks of a denied question (*who doesn't walk?*, joins.md#negation-u) from a denied claim: whoever it
+ * has in each blank's place, where the question with them there says at least the claim, as a denial rules out. So *who
+ * doesn't walk hastily?* takes Azozon from *Azozon doesn't walk*, and never the other way round.
+ */
+function deniedFill(asked: Claim, denied: Claim, blanks: readonly { at: BlankSite; blank: Term }[], sites: MatchOptions & { querySite: TermSite; targetSite: TermSite }): Binding | undefined {
+  const { querySite, targetSite } = sites;
+  const filled = blanks.flatMap(({ at, blank }) => {
+    const term = denied.roles[claimRoleOfCode(at)];
+    return term && term.kind !== "blank" ? [{ at, blank, term }] : [];
+  });
+  if (filled.length < blanks.length) return undefined;
+  const whose = (t: Term): string | undefined => (filled.some((b) => b.term === t) && isPerson(t) ? (targetSite.person?.(t) ?? targetSite[t.kind]) : querySite.person?.(t));
+  const claim = filled.reduce((c, b) => putTerm(c, b.at, b.blank, b.term), asked);
+  const binding = match(denied, claim, { ...sites, joins: false, querySite: targetSite, targetSite: { ...querySite, person: whose } });
+  // What the blank says of its filler (*which distributor doesn't walk?*) is said of them, and is no part of the denial.
+  const said = filled.map((b) => match(roleClaim(b.blank), roleClaim(b.term), sites));
+  return binding && said.every((s) => s !== undefined) ? { ...binding, blanks: filled, unsaid: said.flatMap((s) => s.unsaid ?? []) } : undefined;
+}
+
 /**
  * The held atom that says of a filler a detail its own claim leaves unsaid: *which distributor walks?* (`yel zar gwuzarul
  * vowurol.`) takes Alazun from *Alazun walks* only when another claim holds that calls Alazun a distributor. The matcher
@@ -459,21 +549,25 @@ type FoundFillers = Map<string, { filler: Filler; start: string[]; terms: Term[]
 
 /**
  * R4c-13: *why* binds C from each held `cause(C, Out)` whose Out fits the question's claim, into `found`; a met *if*
- * gives none.
+ * gives none. A denied C is spelled as its sentence denies it (*because Azozon doesn't walk*).
  */
-function whyFillers(model: Model, p: Extract<Prepared, { ok: true }>, asked: Claim, into: { options: FillOptions; querySite: TermSite; found: FoundFillers; switches: Set<SolveSwitch> }): void {
-  const { options, querySite, found, switches } = into;
+function whyFillers(model: Model, p: Extract<Prepared, { ok: true }>, asked: Claim, into: Filling): void {
+  const { options, querySite, readings, found, switches } = into;
   for (const held of model.holds) {
     const { name: link, args } = splitAtom(held);
     if (link !== "cause" || args.length !== 2) continue;
-    const outInner = negOf(args[1]!);
-    if (!!outInner !== !!p.negated) continue;
-    const [outcome] = sideSources(model, p.translation, held, outInner ?? args[1]!);
-    const [condition] = sideSources(model, p.translation, held, args[0]!);
+    const [inner, denied] = args.map((a) => negOf(a!));
+    if (!!denied !== !!p.negated) continue;
+    const [outcome] = sideSources(model, p.translation, held, denied ?? args[1]!);
+    const [condition] = sideSources(model, p.translation, held, inner ?? args[0]!);
     if (!outcome || !condition || outcome.reading === p.qid) continue;
-    const binding = match(asked, outcome.claim, { switches: { widen: !!options.widen }, lexicon: options.lexicon, querySite, targetSite: p.translation.site(outcome.reading) });
+    const sites = { switches: { widen: !!options.widen }, lexicon: options.lexicon };
+    const targetSite = p.translation.site(outcome.reading);
+    // *Why doesn't Ahelan sit hastily?* is asked of *Ahelan doesn't sit*, as a denial rules out what says at least its claim.
+    const binding = denied ? match(outcome.claim, asked, { ...sites, querySite: targetSite, targetSite: querySite }) : match(asked, outcome.claim, { ...sites, querySite, targetSite });
     if (!binding) continue;
-    const term = [claimText(condition.claim)];
+    const said = inner === undefined ? condition.claim : readings.get(condition.reading)?.claim;
+    const term = [claimText(said ?? condition.claim)];
     const entry = found.get(term[0]!) ?? { filler: { at: [frontText(HOSTED)], term, because: [] }, start: [], terms: [] };
     entry.start.push(held);
     found.set(term[0]!, entry);
