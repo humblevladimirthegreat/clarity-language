@@ -561,6 +561,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### gate-repeats-since-check
+
+- **Cause:** the gate after a handoff reuses only a passing full `verify` (`tmp/state/verify-last-full.json`), so where the branch needs only `verify -- --since main`, it repeats the check the owner has just passed and then runs the whole `npm test`; in `runner-machinery-follow-ups-2027-01-01`, whose project part was Markdown and one `.tsv` line, the gate took 5.2 minutes after P1 and 2.1 after P2 (scoped check about 85 and 77 s, `scripts/test.mjs` 215 and 43 s), where under 1 would do (high confidence on the time, medium on the fix)
+- **Estimate:** about 7 critical-path minutes per run of three phases whose branch needs only the `--since` check, 1 retro, about 7.3 critical-path minutes in total (runner-machinery-follow-ups-2027-01-01 7.3)
+- **Fix size:** medium, `reuseSince` in `scripts/verify.ts` and `scripts/lib/verify-reuse.ts`: a passing `verify -- --since main` records its commit and base, and `verify -- --since main --reuse` takes it over when only the handoff and the follow-ups changed since (medium confidence). Do that part first: it saves about 2.7 of the 7.3 minutes and skips nothing that has not run (high confidence). Letting the result also stand for `npm test`, when no test outside the scoped check's own list reads a changed path, is for the user: that list has to be shown complete first, since tests read some of the pages and the ledger (low confidence)
+- **Source:** `tips-from_runner-machinery-follow-ups-2027-01-01.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
