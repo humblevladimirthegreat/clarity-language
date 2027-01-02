@@ -8409,5 +8409,837 @@
       "id": "runner-reports-follow-ups-2026-12-29",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-02T00:32:51.185Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "checks-follow-ups-2027-01-01",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 12584,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:32:53.248Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-machinery-follow-ups-2027-01-01",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 12585,
+    "subject": {
+      "id": "runner-machinery-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:32:55.258Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "solver-follow-ups-2027-01-01",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 12586,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:32:57.299Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hooks-and-procedure-follow-ups-2027-01-01",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 12587,
+    "subject": {
+      "id": "hooks-and-procedure-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:32:59.413Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "claims-and-replies-follow-ups-2027-01-01",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 12588,
+    "subject": {
+      "id": "claims-and-replies-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:37:19.723Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 22
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 12589,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:37:29.875Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "parser-and-realizer-follow-ups-2027-01-01",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 12590,
+    "subject": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:37:37.309Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2027-01-02T00:37:37.283Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 40,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 12591,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2027-01-02T00:37:38.124Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T00:37:38.100Z",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "taken-up"
+    },
+    "seq": 12592,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:37:38.417Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T00:37:38.395Z",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "taken-up"
+    },
+    "seq": 12593,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:37:44.735Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12594,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:37:44.775Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 12595,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:37:44.816Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "run-started"
+    },
+    "seq": 12596,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:37:44.855Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "run-started"
+    },
+    "seq": 12597,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:37:46.193Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12598,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:37:47.477Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12599,
+    "subject": {
+      "id": "solver-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:41:25.934Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "agent-ideas-refill-2027-01-02",
+        "kind": "story"
+      },
+      "value": 0
+    },
+    "seq": 12600,
+    "subject": {
+      "id": "agent-ideas-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:41:28.656Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "full-check-refill-2027-01-02",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 12601,
+    "subject": {
+      "id": "full-check-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:41:43.464Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "full-check-refill-2027-01-02",
+        "kind": "story"
+      },
+      "value": 0.5
+    },
+    "seq": 12602,
+    "subject": {
+      "id": "full-check-refill-2027-01-02",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:41:46.366Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-from-rows.md",
+        "kind": "epic"
+      },
+      "value": null
+    },
+    "seq": 12603,
+    "subject": {
+      "id": "forms-from-rows.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2027-01-02T00:43:50.714Z",
+    "by": "agent",
+    "command": {
+      "kind": "removed",
+      "subject": {
+        "id": "forms-tree-trade-trial-13",
+        "kind": "story"
+      }
+    },
+    "seq": 12604,
+    "subject": {
+      "id": "forms-tree-trade-trial-13",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:43:54.959Z",
+    "by": "agent",
+    "command": {
+      "kind": "removed",
+      "subject": {
+        "id": "forms-from-rows.md",
+        "kind": "epic"
+      }
+    },
+    "seq": 12605,
+    "subject": {
+      "id": "forms-from-rows.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2027-01-02T01:23:52.577Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "phase-started"
+    },
+    "seq": 12606,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T01:23:54.535Z",
+    "by": "runner",
+    "command": {
+      "event": "gate-started",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12607,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T01:23:54.580Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/session": 6.58
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.58
+      }
+    },
+    "seq": 12608,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T01:28:52.853Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.58
+      },
+      "finished": "1",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "phase-ended",
+      "next": "2"
+    },
+    "seq": 12609,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T01:28:53.380Z",
+    "by": "runner",
+    "command": {
+      "event": "rebase-started",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12610,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T01:28:55.547Z",
+    "by": "runner",
+    "command": {
+      "event": "rebased",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12611,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T01:28:58.418Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 23
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 12612,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T01:29:00.013Z",
+    "by": "runner",
+    "command": {
+      "event": "phase-launched",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "moved"
+    },
+    "seq": 12613,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T01:59:45.200Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "phase-started"
+    },
+    "seq": 12614,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T01:59:46.654Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 2.22
+      },
+      "finished": "2",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/session": 2.22
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 2.22
+      }
+    },
+    "seq": 12615,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T01:59:46.902Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "finishing"
+    },
+    "seq": 12616,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T01:59:46.954Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T01:59:46.936Z",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "1fe766ff3489fff6fd23f825d60a542c1ebfff77",
+      "step": "retro",
+      "tip": "2dc0aabd26892103dbcbfa08f97d34f9ef56d517"
+    },
+    "seq": 12617,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T02:18:32.605Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "checks-follow-ups-2027-01-01",
+        "phases": 2,
+        "size": 1
+      },
+      "from": 1,
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "resize",
+      "phase": null,
+      "reason": "like the finished story, it holds unrelated items that each have their own files and tests (8, one of them three realizer rules), and checks-follow-ups-2027-01-01 took 2 phases for 10 such fixes; parser-and-writers-follow-ups-2026-12-29 took 2 for 10 items of this kind",
+      "to": 2
+    },
+    "seq": 12618,
+    "subject": {
+      "id": "parser-and-realizer-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T02:20:34.311Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 24
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/session": 2.49
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.49
+      }
+    },
+    "seq": 12619,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T02:20:34.496Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T02:20:34.387Z",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "348b73c8842c2815ad2a04f13b28833daa5d62ab",
+      "step": "rebase",
+      "tip": "ae514b51cde10c3928113dc4f62644ae5a17c9eb"
+    },
+    "seq": 12620,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T02:20:35.193Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T02:20:35.055Z",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "348b73c8842c2815ad2a04f13b28833daa5d62ab",
+      "step": "rebase",
+      "tip": "974a0a4b9e3cb3fca64264f1052c5f07809d2ee8"
+    },
+    "seq": 12621,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T02:20:38.381Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T02:20:38.280Z",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "348b73c8842c2815ad2a04f13b28833daa5d62ab",
+      "step": "verify",
+      "tip": "f0b6950ec66a0a2a93600010ead9163c5d533380"
+    },
+    "seq": 12622,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T02:21:08.680Z",
+    "by": "runner",
+    "command": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 24
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 24
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 12623,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T02:21:08.981Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T02:21:08.882Z",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "348b73c8842c2815ad2a04f13b28833daa5d62ab",
+      "step": "merge",
+      "tip": "f0b6950ec66a0a2a93600010ead9163c5d533380"
+    },
+    "seq": 12624,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T02:21:10.585Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T02:21:10.487Z",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "c01fc94deed956cc8a32bb05ef1c81aada4ac85e",
+      "step": "fold",
+      "tip": "f0b6950ec66a0a2a93600010ead9163c5d533380"
+    },
+    "seq": 12625,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T02:21:13.886Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T02:21:13.786Z",
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "step-begun",
+      "main": "c01fc94deed956cc8a32bb05ef1c81aada4ac85e",
+      "step": "cleanup",
+      "tip": "f0b6950ec66a0a2a93600010ead9163c5d533380"
+    },
+    "seq": 12626,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T02:21:17.469Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 16,
+        "files_changed": 115,
+        "lines": {
+          "backlog": {
+            "added": 224,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 401,
+            "moved": 17,
+            "removed": 244
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 3,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 36,
+            "moved": 0,
+            "removed": 16
+          },
+          "test": {
+            "added": 159,
+            "moved": 6,
+            "removed": 19
+          }
+        },
+        "lines_added": 823,
+        "lines_modified": 240,
+        "lines_removed": 280
+      },
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12627,
+    "subject": {
+      "id": "checks-follow-ups-2027-01-01",
+      "kind": "story"
+    }
   }
 ]

@@ -1,0 +1,28 @@
+{
+  "created": "2027-01-02T00:37:29.875Z",
+  "life": {
+    "status": "todo"
+  },
+  "priority": {
+    "at": "2027-01-02T00:37:29.875Z",
+    "by": "agent",
+    "value": 6
+  },
+  "sizes": [
+    {
+      "after": {
+        "id": "checks-follow-ups-2027-01-01",
+        "phases": 2,
+        "size": 1
+      },
+      "at": "2027-01-02T02:18:32.605Z",
+      "by": "agent",
+      "from": 1,
+      "phase": null,
+      "reason": "like the finished story, it holds unrelated items that each have their own files and tests (8, one of them three realizer rules), and checks-follow-ups-2027-01-01 took 2 phases for 10 such fixes; parser-and-writers-follow-ups-2026-12-29 took 2 for 10 items of this kind",
+      "to": 2
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}
