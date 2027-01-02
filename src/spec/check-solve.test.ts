@@ -67,11 +67,11 @@ describe("left", () => {
   });
 
   it("names the part the solver's rows leave unused", async () => {
-    // u1 resumes `welazem` of the sentence before it with a place adjective, a resume no row reads.
-    const spec = parseSpec(ab("zazozon welazem gelazem.\n@ u1\nzalazun welazer gugowul.\n"), "x.ab", tables);
+    // u1 says two things at once of two people, which no row reads.
+    const spec = parseSpec(ab("zazozon welazem gelazem.\n@ u1\nzazozon zalazun zal guzemel gelazem gal.\n"), "x.ab", tables);
     assert.deepEqual(
       brief(await run(left, spec)).filter(([, ids]) => ids[0] === "u1"),
-      [["note", ["u1"], 'Cannot tell what u1 adds: the rows for `anaphor:content` leave `link anaphor:content "welazer"` unused.']],
+      [["note", ["u1"], 'Cannot tell what u1 adds: the rows for `shared:distribute` leave `link shared:distribute "zal"`, `shared slot:adj "guzemel"` unused.']],
     );
   });
 });

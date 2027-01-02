@@ -16,29 +16,21 @@
  * entailment never nests `able(open, able(open, ..))`. An act stated with more said of it (`zazozon vowurol han.`) is
  * still the act, so it gives *can* of the act too ({@link fullerActs}).
  */
+import { VOWEL } from "../grammar/jobs.generated.js";
+import { abilityVowel, adjectiveWord } from "./adjective-words.js";
 import { rowRules } from "./translate-rows.js";
-import { claimTerms, replaceTerm, seamVowelOf, str, termFrames } from "./translate-helpers.js";
+import { claimTerms, replaceTerm, str, termFrames } from "./translate-helpers.js";
 import { denies } from "./translate-steps.js";
 import { match } from "./match.js";
 import { siteTable } from "./translate-hinge-members.js";
 import { readingFrames } from "./translate-frames.js";
 import { only } from "./translate-holder.js";
-import { VOWEL } from "../grammar/jobs.generated.js";
-import type { VowelJob } from "../forms/vowel-parts.js";
 import type { Ctx, Frames, Why, Wrap } from "./translate-types.js";
 import type { ListTerm } from "./steps.js";
 import type { Translator } from "./translate.js";
-import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
+import type { Claim, Frame, Link, Reading, ReadingId } from "./types.js";
 
 export type AbilityWrap = Extract<Wrap, { kind: "ability" }>;
-
-/** The four ability vowels. */
-const VOWELS: ReadonlySet<string> = new Set([VOWEL.open, VOWEL.back, VOWEL.front, VOWEL.close]);
-
-const vowelOf = (f: Frame): VowelJob | undefined => {
-  const vowel = seamVowelOf(f, "stanceVowel");
-  return vowel && VOWELS.has(vowel) ? vowel : undefined;
-};
 
 /**
  * The denial of the claim's one verb or predicate word (`vozuyexal vul`, `gwuzaruyoxam gum`): a `u` list of one item, the
@@ -81,29 +73,6 @@ export function abilityTermFrame(reading: Reading, t: unknown, f: Frame, own: bo
 }
 
 /**
- * Whether the ability on an adjective detail of term `t` is one a row reads, so `unrowed` passes it: on a role's noun it
- * grades the adjective, and on the claim's one predicate word it is the claim's. In a list of predicate words it has no
- * row (`zazozon gozuyexal gelazem gal.`), since the word alone would say *is singing*. The claim's has one only where it
- * is written (`own`), as {@link abilityTermFrame} says.
- */
-export function abilityDetail(claim: Claim, t: Term, d: Detail, own: boolean): boolean {
-  const f = detailAbility(d);
-  if (!f) return false;
-  const quality = claim.predicate.some((p) => p === t || (p.kind === "list" && claimTerms({ roles: {}, predicate: [p], details: [] }).includes(t)));
-  return !quality || (predicateAbility(claim) === f && own);
-}
-
-/**
- * The ability frame on an adjective detail, when it is the detail's one frame: the vowel built into the adjective
- * (`guzemexal`, a role word's `gwuzaruyoxam`, can-and-cant.md#role-ability), which the normal reading also gives `oda`
- * on `/w/` before the plain word (`wodaxam guzemel`).
- */
-export function detailAbility(d: Detail): Frame | undefined {
-  const f = d.frames?.length === 1 ? d.frames[0]! : undefined;
-  return f?.key === "xFamily:ability" && d.key === "slot:adj" && vowelOf(f) && !f.hosted && !f.inner?.length && !f.content?.length ? f : undefined;
-}
-
-/**
  * The ability on a verbless claim's one predicate adjective, when the normal reading keeps the predicate: a role word
  * (`zalazun gwuzaruyoxam.`, `zalazun wodaxam gwuzaruyom.`). *Can* covers the classification, as the vowel in a verb
  * covers its act, so the claim is `able(V, isa(X, K))`. A plain quality's is the verb's (`zazozon gozuyexal.` reads as
@@ -112,7 +81,8 @@ export function detailAbility(d: Detail): Frame | undefined {
 export function predicateAbility(claim: Claim): Frame | undefined {
   if (claim.verb || claim.predicate.length !== 1) return undefined;
   const [t] = undenied(claim).predicate;
-  return t?.kind === "thing" && t.details.length === 1 ? detailAbility(t.details[0]!) : undefined;
+  const word = t?.kind === "thing" && t.details.length === 1 ? adjectiveWord(t.details[0]!) : undefined;
+  return word?.term !== "beside" && word?.term.kind === "ability" ? word.frame : undefined;
 }
 
 /**
@@ -138,7 +108,7 @@ export function abilityOf(tr: Translator, reading: Reading, frames: Frames): Abi
   const f = frames.ability ?? word;
   if (!f) return undefined;
   const bad: Why = { construction: f.construction, key: f.key, reason: "noRow" };
-  const vowel = vowelOf(f);
+  const vowel = abilityVowel(f);
   if (!vowel || (frames.ability && word) || !only(frames, ["ability"]) || reading.links.some((l) => l.kind === "carriedFrame")) return bad;
   if (f.hosted || f.inner?.length || f.content?.length || reading.stanceLists?.length) return bad;
   const denial = word ? deniedAbility(reading.claim) : undefined;

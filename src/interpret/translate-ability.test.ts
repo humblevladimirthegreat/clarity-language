@@ -75,11 +75,12 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     assert.match(tr(ab("zazozon dogozel gwuzaruyoxam vayebel.")).program, ab(/dt\("slot:adj",able\(open,"gwuzaruyom"\)\)/, "gwuzaruyom"));
   });
 
-  it("an adjective a name can or can't be is no property of it", () => {
-    for (const [text, dropped] of [[ab("zazozon dalazun wodaxul guzemel vayebel."), ab("wodaxul guzemel")], [ab("zazozon dalazun guzemexul vayebel."), ab("guzemexul")], [ab("zazozon dalazun wodaxal guzemel vayebel."), ab("wodaxal guzemel")]] as const) {
+  it("an adjective a name can or can't be is no property of it, and what it can or can't be is said", () => {
+    for (const [text, vowel] of [[ab("zazozon dalazun wodaxul guzemel vayebel."), "close"], [ab("zazozon dalazun guzemexul vayebel."), "close"], [ab("zazozon dalazun wodaxal guzemel vayebel."), "open"]] as const) {
       const t = tr(text);
-      assert.deepEqual(t.left.flatMap((l) => [l.reason, ...(l.unused ?? [])]), ["dropped", `detail slot:adj "${dropped}"`], text);
-      assert.doesNotMatch(t.program, /isa\(alazu,uzeme\)/, text);
+      assert.deepEqual(t.left, [], text);
+      assert.ok(t.program.includes(`\nholds(able(${vowel},uzeme(z(alazu)))) :- on("t:0.0").`), text);
+      assert.doesNotMatch(t.program, /holds\(isa\(alazu,uzeme\)\)/, text);
     }
     // The plain adjective is (row 1).
     assert.match(tr(ab("zazozon dalazun guzemel vayebel.")).program, /^holds\(isa\(alazu,uzeme\)\) :- on\("t:0\.0"\)\.$/m);

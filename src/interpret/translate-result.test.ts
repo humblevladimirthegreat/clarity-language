@@ -49,7 +49,7 @@ describe(ab("translate: row 79, the result hinge `hahom` (more-hinges.md#result-
   it("a `bl-` noun names the result as its kind", () => {
     const t = translate(logOf(ab("zazozon welazem gadamul hahom blezuvel.")), { lexicon: tables });
     assert.deepEqual(t.left, []);
-    for (const head of ["ezuve", "cause(isa(azozo,adamu),ezuve)"]) assert.match(t.program, rule(head));
+    for (const head of ["ezuve", ab('cause(isa(azozo,kd(adamu,w(dt("slot:nextDescriber","welazem")))),ezuve)', "welazem")]) assert.match(t.program, rule(head));
   });
 
   it("a front stance word over the hinge stays left, by the stance's own lack of a row", () => {

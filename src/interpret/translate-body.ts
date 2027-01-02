@@ -7,8 +7,7 @@ import { notOnly } from "./translate-unnamed.js";
 import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, over, placeOf, str, termDetails } from "./translate-helpers.js";
 import { leftOutOf, openlyExcepted, resumedDetails } from "./translate-links.js";
 import { noteKind, thingKind } from "./translate-numeric.js";
-import { detailAbility } from "./translate-ability.js";
-import { detailPhase, lapsed } from "./translate-phase.js";
+import { adjectiveWord } from "./adjective-words.js";
 import { thing } from "./read-context.js";
 import { cancelled, filledRules, type RuleFill } from "./translate-rows.js";
 import { only } from "./translate-holder.js";
@@ -368,11 +367,11 @@ export function labelAct(tr: Translator, reading: Reading, claim: Claim, said: s
 
 /**
  * The label a plain `/ɡ/` adjective says on its own, with the adjective as its own detail as a verbless claim has it
- * (`zazozon gadamul.`); undefined for one that is graded, hosted or in a list, that is not yet or no longer so (row 72:
- * `welom`, `wuvum`), or that the thing only can or can't be (row 61: `guzemexul`).
+ * (`zazozon gadamul.`); undefined for one that is graded, hosted or in a list, or beside whose word it does not hold
+ * ({@link adjectiveWord}: `welom`, `guzemexul`).
  */
 export function plainLabel(d: Detail): Extract<Term, { kind: "thing" }> | undefined {
-  if (d.key !== "slot:adj" || d.hosted || d.details?.length || d.values["role"] || d.words.length !== 1 || lapsed(detailPhase(d)) || detailAbility(d)) return undefined;
+  if (d.key !== "slot:adj" || d.hosted || d.details?.length || d.values["role"] || d.words.length !== 1 || (d.frames?.length && adjectiveWord(d)?.plain !== "holds")) return undefined;
   const label = thing(d.words[0]!);
   return label.kind === "thing" ? { ...label, details: [d] } : undefined;
 }

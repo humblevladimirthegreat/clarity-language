@@ -135,7 +135,7 @@ describe("solve: rows for a member in a *because*, for `uo` and for a sake word 
     await answers([ab("zedudal wodetham gohamul.")], { [ab("zedudal wodetham gohamul.")]: "yes", [ab("yel zedudal wodetham gohamul.")]: "yes", [ab("zedudal gohamul.")]: "yes", [ab("zedudal wodethum gohamul.")]: "unknown" });
     await answers([ab("zedudal gohamul.")], { [ab("zedudal wodetham gohamul.")]: "unknown" });
     await answers([ab("zazozon dedudal wodetham gohamul vayebel.")], { [ab("zazozon dedudal wodetham gohamul vayebel.")]: "yes", [ab("zazozon dedudal gohamul vayebel.")]: "yes" });
-    assert.deepEqual(translate(logOf([ab("zedudal wodetham gohamul gul.")]), { lexicon: tables }).left.map((l) => l.key), ["slot:adj"]);
+    assert.deepEqual(translate(logOf([ab("zedudal wodetham gohamul gul.")]), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"]);
   });
 
   it("whose sake an adjective serves is part of what is asked (for-a-sake.md#whose-stake)", async () => {

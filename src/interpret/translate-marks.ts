@@ -53,10 +53,9 @@ import { plainWords } from "./match.js";
 import { ZONE_INTENTIONS, claimTerms, deniedClaim, elsewhere, name, over, plainView, seamVowelOf, str, termDetails } from "./translate-helpers.js";
 import { leftOpen } from "./translate-closed.js";
 import { exceptionsTo, resumedDetails } from "./translate-links.js";
-import { lapsed, stageOf } from "./translate-phase.js";
+import { adjectiveWord, lapsed, stageOf } from "./adjective-words.js";
 import { recastActionsOf } from "./translate-recast.js";
 import { feelingMarks, isFeeling, sakeWords } from "./translate-feeling.js";
-import { detailSake } from "./translate-sake.js";
 import { thingKind } from "./translate-numeric.js";
 import { wrapText, type Ctx, type Frames } from "./translate-types.js";
 import type { Translator } from "./translate.js";
@@ -367,7 +366,8 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     return [said.fact.when === "source" ? `source(${said.fact.S})` : `at(${said.fact.When})`];
   });
   const properties = (reading: Reading): string[] => claimTerms(reading.claim).flatMap((t) => termDetails(t).flatMap((d) => {
-    const f = detailSake(d);
+    const word = adjectiveWord(d);
+    const f = word?.term === "beside" ? word.frame : undefined;
     const noun = reading.claim.predicate.includes(t) ? reading.claim.roles.subject : t;
     if (!f || !noun) return [];
     tr.write(f);

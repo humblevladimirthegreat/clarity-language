@@ -105,8 +105,8 @@ describe("translate: the phase row (row 72, already-still-yet.md#stage-of-change
     assert.equal(await ask([gone], ab("yel zazozon dogozel wuvum guzemel vayebel.")), "yes");
     assert.equal(await ask([gone], ab("yel zazozon dogozel vayebel.")), "yes");
     // A named thing's adjective is its property only while it holds.
-    assert.match(tr(ab("zazozon dalazun wawum guzemel vayebel.")).program, /^holds\(isa\(alazu,uzeme\)\)/m);
-    assert.doesNotMatch(tr(ab("zazozon dalazun welom guzemel vayebel.")).program, /isa\(alazu,uzeme\)/);
+    assert.equal(await ask([ab("zazozon dalazun wawum guzemel vayebel.")], ab("yel zalazun guzemel.")), "yes");
+    assert.equal(await ask([ab("zazozon dalazun welom guzemel vayebel.")], ab("yel zalazun guzemel.")), "no");
   });
 
   it("a channel of your own over the word goes to the notes", async () => {
@@ -121,8 +121,6 @@ describe("translate: the phase row (row 72, already-still-yet.md#stage-of-change
     assert.deepEqual(leftKeys(ab("zazozon theyomalazun hawum vowurol.")), ["noRow overlay:phasal:adverb"]);
     assert.deepEqual(leftKeys(ab("zazozon havem vazuvol har.")), ["noRow overlay:phasal:adverb"]);
     assert.deepEqual(leftKeys(ab("zazozon havem vazuvol hal.")), ["noRow overlay:phasal:adverb"]);
-    // On `/w/` before a verbless claim's predicate the word would cover the claim, which the `/h/` word says.
-    assert.deepEqual(leftKeys(ab("zazozon wuvum guzemel.")), ["noRow slot:adj"]);
     assert.deepEqual(leftKeys(ab("zazozon huvum guzemel.")), []);
     assert.deepEqual(leftKeys(ab("zazozon huvum hwuvam vowurol.")), []);
   });

@@ -49,7 +49,7 @@ Two other checks try the answers themselves, by counting small worlds and by law
 
 A reading can be in the program without one of its parts. `droppedParts` (`src/interpret/translate-dropped.ts`) looks for those once a row has written the reading, and `Translation.left` gets one line for each, of reason `dropped`. The reading stays, since what the program holds of it is right: `zalazun gaham blazahol vowurol.` answers whether Alazun walks. These parts are reported:
 
-- a detail no row writes, such as a relation or a degree on a name's adjective, or a number that counts nothing;
+- a detail no row writes, such as a relation on a name, or a number that counts nothing;
 - a list no row reads the members of: it answers the same sentence asked back, and nothing about a member;
 - a join whose job the rows read as another's, such as `zom` read as `zol`;
 - the whole claim, when its denied list has no items.
@@ -73,6 +73,16 @@ Some words add to a claim and change nothing the claim's term holds: when the ev
 - **What a clause replaces** is a mark: `A xam el B` claims B and writes `replaced(A)`, so *A and B* does not answer it.
 - **Whose now** is asked the other way round. An as-of pair writes `asof(H)`, the snapshot H, and one on `/h/` that nobody claims (`hunom`) writes `would(H)`. A reading with `would` answers only a question that has it, and one with `asof` answers such a question alone about a word that is measured from now, such as RESIDUE or WANT. The event itself stays claimed of a real snapshot. A claim with `hunom` and no other frame is held in a view of its own, `view(would(H), T)`, as an imagined scene is, so a plain denial does not clash with it and no rule takes it (`unclaimedNow`). *Possibly* (`hogugem`) is kept the same way, with the mark `possible` and the view `view(possible, T)`: it says that the claim may be so, so only a question that has the word takes it. In one clause of a join, of *because*, *although*, *so* or *while*, or of a channel's evidence, either word holds that clause alone in its view and writes no mark, so the other clause is claimed (`unclaimedView`, `inView`). On the outcome of an *if* it has no row.
 - **A told sentence's own words** are asked for too. *Possibly* and a pair on `hunom` stay in the term of a sentence inside another (`darl zalazun hogugem vehohel`), and `match()` fits it only to a sentence that has the word, so *he tells her that it may be so* does not say that he tells her it is so. A mark that no term holds, such as a sake word's property, is `inside(P, M)`, P the place of the stand-in.
+
+## Words on an adjective
+<a id="words-on-an-adjective"></a>
+
+A word right before an adjective (*still sleepy*, *can be sleepy*, *pleasantly hot*) has one entry in `WORDS` (`src/interpret/adjective-words.ts`). The entry says whether the plain adjective holds beside the word, which term the word puts around the adjective or that it is a [mark](#marks), in which seats and sentences the word is read, and what tells two words of its kind apart. The translator and `match()` read the entry and name no kind of word.
+
+- **The term.** An adjective that a sentence says of someone keeps the word in its kind, `isa(Name, kd(K, w(D)))`, D the adjective under the word, as an adjective on a noun is a `detail`. So *isn't very sleepy* does not say *isn't sleepy*. A name's adjective beside a verb is the same claim (`adjectiveClaim`, `src/interpret/translate-adjective.ts`), and with *can* it is `able(V, T)`.
+- **What the word leaves** is written beside that term wherever the term holds (`wordRows`): `neg(isa(Name, K))` under *no longer*, *not yet* and *never*, and the term that the same word on the clause has. So a question with the word, or with none, is answered from a list and from beside a verb too.
+- **To take in another word, add its entry** and a case in `src/interpret/adjective-words.test.ts`. A word with no entry leaves its sentence out (`noRow`), since a guess that the plain adjective holds would answer *yes* to *is she sleepy?* after *she is no longer sleepy*.
+- **A degree word is no entry,** and no other ordinary word on `/w/` is one (*surprisingly*, *as planned*). It grades a restrictor and a hinge too, so `hedgeOf` and `marginOf` (`src/interpret/value.ts`) read it in every place at once. In the term it stands in D's place, and the plain adjective holds beside it unless it takes something back.
 
 ## Translation table
 
