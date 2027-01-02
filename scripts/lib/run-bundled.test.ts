@@ -12,7 +12,7 @@ import { after, describe, it } from "node:test";
 
 import { REPO_ROOT } from "../../src/repo-paths.js";
 // @ts-expect-error: a plain .mjs module with no type declarations
-import { asksHelp } from "./run-bundled.mjs";
+import { asksHelp, buildInPlace } from "./run-bundled.mjs";
 
 interface Launcher {
   /** The `package.json` script name. */
@@ -96,6 +96,27 @@ describe("asksHelp", () => {
       [["--help"], ["-h"], ["x", "--help=json"], ["--", "--help"], ["--helpful"], []].map((argv) => asksHelp(argv)),
       [true, true, true, false, false, false],
     );
+  });
+});
+
+describe("buildInPlace", () => {
+  it("leaves the bundle in place whole until the new one is, and no folder of its own, also when the build fails", () => {
+    const outdir = join(mkdtempSync(join(tmpdir(), "build-in-place-")), "dist");
+    dirs.push(dirname(outdir));
+    const bundle = join(outdir, "cli.bundle.mjs");
+    const text = () => readFileSync(bundle, "utf8");
+    const build = buildInPlace as (outdir: string, build: (dir: string) => void) => void;
+    build(outdir, (dir) => writeFileSync(join(dir, "cli.bundle.mjs"), "first"));
+    build(outdir, (mine) => {
+      writeFileSync(join(mine, "cli.bundle.mjs"), "sec");
+      assert.equal(text(), "first", "a run beside this one reads the old bundle, not half of the new");
+      build(outdir, (other) => writeFileSync(join(other, "cli.bundle.mjs"), "another run's"));
+      assert.equal(text(), "another run's");
+      writeFileSync(join(mine, "cli.bundle.mjs"), "second");
+    });
+    assert.equal(text(), "second");
+    assert.throws(() => build(outdir, () => assert.fail("no build")), /no build/);
+    assert.deepEqual([text(), readdirSync(outdir)], ["second", ["cli.bundle.mjs"]]);
   });
 });
 
