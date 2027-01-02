@@ -3,7 +3,7 @@
 // core.ts; the offsets on a channel are there too (dated-channel.md).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/knowing/channels.ts",
   constructions: [
     // ---- the channels (evidentiality.md#evidentiality, #evidence-strength; knowing.md#live-vs-memory) ----
@@ -644,4 +644,4 @@ export const grammar = {
       { anchor: "evidentiality.md#deduction", order: ["stance.channel.grounds", "overlay.evidential.stance#hinge-between-channel", "overlay.evidential.stance#ending-how-far", "resolve.carry.channel", "overlay.evidential.stance#strong-clues-can", "overlay.evidential.stance#what-made-it"] },
     ],
   },
-} satisfies GrammarFile;
+};

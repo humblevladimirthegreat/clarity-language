@@ -8,7 +8,7 @@
 // member's job. The reservation rows hold the shapes the page reserves with no reading yet.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/joins/relations.ts",
   constructions: [
     // ---- the join-relation word and its partner ----
@@ -403,4 +403,4 @@ export const grammar = {
       { anchor: "join-relations.md#join-relations", order: ["token.joinRelationG#join-relation-adjective", "token.joinRelationH", "token.joinRelationG#any-join-relation", "choose overlay.joinRelation.adjective", "token.joinRelationG#one-fixed-unit", "sentence.hUnitRule.boundJoinTail", "shared.distribute#shared-in-hosted-list (src/grammar/joins/structure.ts)", "overlay.joinRelation.adjective#ten-pairs-including", "overlay.joinRelation.adjective#close-pairs", "token.joinRelationG#near-misses-tool"] },
     ],
   },
-} satisfies GrammarFile;
+};

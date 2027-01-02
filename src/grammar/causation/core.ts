@@ -6,7 +6,7 @@
 // form keys. `overlay.iff.adjective` is anchored on because-and-iff.md, so its row is not here.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/causation/core.ts",
   constructions: [
     // ---- if (causation.md#if) ----
@@ -419,4 +419,4 @@ export const grammar = {
       { anchor: "cause.md#make", order: ["overlay.cause.stance#make-someone-do", "overlay.cause.stance#one-who-does", "overlay.cause.stance#hinge-after-belongs", "overlay.cause.stance#same-holds-after", "standIn.to (src/grammar/dependents/stand-in-vowels.ts)", "reader overlay.cause.stance"] },
     ],
   },
-} satisfies GrammarFile;
+};

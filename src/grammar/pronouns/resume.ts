@@ -7,7 +7,7 @@
 // though `resolve.number.bound` is homed on number-markers.md and `resolve.role.*` on roles.md.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/pronouns/resume.ts",
   constructions: [
     // ---- pronouns.md#resume-r ----
@@ -820,4 +820,4 @@ export const grammar = {
       { anchor: "resume-sense.md#resuming-in-a-different-role", order: ["resolve.content.bound#recast-antecedent-s", "resolve.content.bound#reaches-another-kind", "resolve.content.bound#noun-antecedent-same", "resolve.content.bound#noun-of-that", "recastPlaceOnH", "resolve.content.bound#verb-noun-that", "resolve.content.bound#verb-by-doing", "resolve.content.bound#verb-is-doing", "resolve.content.bound#adjective-noun-always", "choose word.ending.resume#english-one-black", "choose word.ending.resume#resume-works-for", "resolve.content.bound#resume-property-same"] },
     ],
   },
-} satisfies GrammarFile;
+};

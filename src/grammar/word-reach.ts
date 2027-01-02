@@ -2,7 +2,7 @@
 // backed by a cite on the row that states its rule, or is noise or pending here (filled in P2 of grammar-tables-close).
 import type { GrammarFile } from "./types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/word-reach.ts",
   constructions: [],
   prose: {
@@ -140,4 +140,4 @@ export const grammar = {
       { anchor: "word-reach.md#doubling", order: ["noise", "tone.mark.unsure2 (src/grammar/speech/tone.ts)", "sentence.unit.adverbCoord (src/grammar/clause/modifiers.ts)", "family attitude (src/grammar/feelings/more.ts)", "sentence.leftEdge.ForceStack (src/grammar/speech/more-turns.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

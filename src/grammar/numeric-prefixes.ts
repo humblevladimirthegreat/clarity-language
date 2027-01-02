@@ -6,7 +6,7 @@
 // `unruled` row below holds bodies the parser accepts and no page gives a reading.
 import type { GrammarFile } from "./types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/numeric-prefixes.ts",
   wordRules: [
     {
@@ -1270,4 +1270,4 @@ export const grammar = {
       { anchor: "numeric-derivation.md#hyperbole-sense", order: ["numeric.body.hyperbole#mantissa-digitless-exponent", "numeric.body.hyperbole#gazillion-gazillionth-umpteenth", "numeric.body.hyperboleMinus", "numeric.body.hyperbole#mantissa-of-several", "numeric.body.hyperbole#near-miss", "numeric.body.infinity", "numeric.body.hyperbole#free-for-gazillionth"] },
     ],
   },
-} satisfies GrammarFile;
+};

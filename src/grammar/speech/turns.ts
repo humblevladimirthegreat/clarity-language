@@ -2,7 +2,7 @@
 // engines do today (filled in P2 of grammar-tables-speech-dependents).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/speech/turns.ts",
   constructions: [
     // ---- the turn: its left edge, then its body (sentence-rules.ts `leftEdge`, `edgeBody`) ----
@@ -865,4 +865,4 @@ export const grammar = {
       { anchor: "speech-moves.md#continue-x", order: ["turnMidSentence#word-continues-speech", "sentence.bodyClause.Linker", "noise#therefore-cat-runs", "turnMidSentence#contrast-starts-new", "noise#does-cat-run"] },
     ],
   },
-} satisfies GrammarFile;
+};

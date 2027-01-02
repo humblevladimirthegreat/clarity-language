@@ -2,7 +2,7 @@
 // § Restrictors it holds; what the engines do today (filled in P3 of grammar-tables-sakes-restrictors).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/restrictors/occasions.ts",
   constructions: [
     // ---- the set restrictors (`RESTRICTOR_CONSTRUCTIONS`, construction-trace.ts `joinMarkerFeatures`): the series `e`,
@@ -330,4 +330,4 @@ export const grammar = {
       { anchor: "more-occasions.md#unspecified-member-r", order: ["restrictor.sometimes#on-restrictor-claim (src/grammar/restrictors/core.ts)", "reader restrictor.sometimes#glossed-as-set (src/grammar/restrictors/core.ts)", "restrictor.ranked", "reserved.stackedJoinResume", "restrictor.sometimes#these-are-statement (src/grammar/restrictors/core.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

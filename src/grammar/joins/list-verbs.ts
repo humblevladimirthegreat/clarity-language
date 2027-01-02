@@ -7,7 +7,7 @@
 // phrase (`zazozon van.`), and no rule reads one.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/joins/list-verbs.ts",
   constructions: [
     // ---- the list verb word ----
@@ -138,4 +138,4 @@ export const grammar = {
       { anchor: "list-verbs.md#list-verbs", order: ["token.listVerb#list-verb-join", "token.listVerb#one-fixed-unit", "token.listVerb#associative-group-noun", "overlay.listVerb.verb#ten-verbs-includes", "overlay.listVerb.verb#contrasts-first-by", "sentence.clause.midJoin (src/grammar/joins/clauses.ts)", "sequenceSeries (src/grammar/joins/clauses.ts)", "choiceJoinOpens (src/grammar/dependents/linkers.ts)", "overlay.listVerb.verb#ten-different-acts", "token.listVerb#ordinary-content-verbs"] },
     ],
   },
-} satisfies GrammarFile;
+};

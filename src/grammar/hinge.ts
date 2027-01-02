@@ -1,7 +1,7 @@
 // The family row of the condition hinge (*if*, *because*; the `hinge` frame family): what the engines do today (filled in P5a of the extended pilot).
 import type { GrammarFile } from "./types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/hinge.ts",
   families: [
     {
@@ -206,4 +206,4 @@ export const grammar = {
       cite: { anchor: "solver.md#because-fault-and-contrary-to" },
     },
   ],
-} satisfies GrammarFile;
+};

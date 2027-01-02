@@ -2,7 +2,7 @@
 // what the engines do today (filled in P3 of grammar-tables-comparatives-relations).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/relations/same-role.ts",
   constructions: [
     // ---- the same-role word and its fill-ask pair; all read `lexReading:sameRole` (classes.ts) ----
@@ -415,4 +415,4 @@ export const grammar = {
       { anchor: "same-role-words.md#same-role-like", order: ["overlay.like.cite#between-two-phrases", "overlay.likeClosed.cite", "overlay.likeClosed.adverb#model-has-same (src/grammar/relations/core.ts)", "overlay.likeClosed.adverb#neither-is-exactly (src/grammar/relations/core.ts)", "overlay.like.cite#fill-ask-reply", "choose overlay.like.cite", "overlay.like.cite#likeness-word-limits"] },
     ],
   },
-} satisfies GrammarFile;
+};

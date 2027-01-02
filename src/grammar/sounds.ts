@@ -4,7 +4,7 @@
 // sounds.test.ts holds the letters, their IPA and the alphabet to the code that spells and voices them.
 import type { GrammarFile } from "./types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/sounds.ts",
   claimedPages: ["phonology.md", "singability.md"],
   claims: [
@@ -539,4 +539,4 @@ export const grammar = {
       cite: { anchor: "singability.md#one-note", quote: "When a melody takes over your pitch, voice each mark with how you shape the note:" },
     },
   ],
-} satisfies GrammarFile;
+};

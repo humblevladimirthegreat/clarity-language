@@ -8,7 +8,7 @@
 // (run-state R3, Fields).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/questions/core.ts",
   constructions: [
     // ---- Ask (`yel` / `yem`) ----
@@ -510,4 +510,4 @@ export const grammar = {
       { anchor: "questions.md#embedded-whether", order: ["standIn.whether.blank (src/grammar/fill-ask.ts)", "ask.none#whole-sentence-is", "ask.none#direct-question-puts"] },
     ],
   },
-} satisfies GrammarFile;
+};

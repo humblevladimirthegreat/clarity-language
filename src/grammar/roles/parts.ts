@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-roles-intention).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/roles/parts.ts",
   constructions: [
     // ---- acting as: a participant's role compound on `/h/` (the `z d b` limit is `roleCompoundSlot`, roles/core.ts) ----
@@ -422,4 +422,4 @@ export const grammar = {
       { anchor: "role-parts.md#content-of-the-event", order: ["role.part.adverb#role-word-shape", "roleCompoundEventPart (src/grammar/roles/core.ts)", "pointer.part.adverb", "role.part.adverb#reach-still-applies", "pointer.part.adjective", "pointer.part.nextDescriber", "pointerOtherState#slots", "pointerOtherExtent#slots", "pointer.part.stance", "pointer.part.act", "pointer.part.joiner", "role.part.adverb#landmark-is-thing"] },
     ],
   },
-} satisfies GrammarFile;
+};

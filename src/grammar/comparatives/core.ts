@@ -7,7 +7,7 @@
 // has no id of its own, so it is judged here and backed by the bar rows.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/comparatives/core.ts",
   constructions: [
     // ---- the `/w/` before the noun join word ----
@@ -187,4 +187,4 @@ export const grammar = {
       { anchor: "stance-bars.md#limits-and-hopes", order: ["barKind#abil-as-bar (src/grammar/sakes/bars.ts)", "barKind#requirement-as-bar (src/grammar/sakes/bars.ts)", "barKind#say-word-s (src/grammar/sakes/bars.ts)", "barKind#consent-agreed-terms (src/grammar/sakes/bars.ts)", "barKind#speaker-attitude-as (src/grammar/sakes/bars.ts)", "reserved.barKind (src/grammar/sakes/bars.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

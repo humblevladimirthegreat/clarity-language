@@ -1,7 +1,7 @@
 // The rows of discourse-hooks.md: what the engines do today (filled in P3 of the pilot).
-import type { GrammarFile } from "../types.js";
+import type { GrammarFileWith } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFileWith<"constructions"> = {
   file: "src/grammar/hooks/discourse.ts",
   constructions: [
     // The left-edge slot, as the parser takes it: calls and hooks (each hook with any `/w/` details before it) in any
@@ -735,4 +735,4 @@ export const grammar = {
       { anchor: "discourse-hooks.md#discourse-placements", order: ["sentence.leftEdge.Hook#discourse-hook-keeps", "choose hook#one-connective-enough", "sentence.leftEdge.Hook#sentence-opening-can", "sentence.hookUnit.SecondHook", "sentence.hookUnit.Hook", "sentence.leftEdge.Hook#hook-later-in", "choose hook#packaging-list-prefixed"] },
     ],
   },
-} satisfies GrammarFile;
+};

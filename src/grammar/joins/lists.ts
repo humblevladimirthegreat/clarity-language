@@ -9,7 +9,7 @@
 // (`enforceLeadingFence`, `enforceOnePerRole`), kept as code: no field holds them (see the run-state file).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/joins/lists.ts",
   claimedPages: ["joins.md"],
   claims: [
@@ -1047,4 +1047,4 @@ export const grammar = {
       ],
     },
   ],
-} satisfies GrammarFile;
+};

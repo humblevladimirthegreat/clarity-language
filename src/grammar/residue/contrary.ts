@@ -5,7 +5,7 @@
 // pair stands beside is the `contrary` family row's `composesWith` (translate-holder.ts, translate-sake.ts).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/residue/contrary.ts",
   constructions: [
     // `uom` + a stance (hook job `zone`, hook-jobs.ts; marked by `markContext`, mark-context.ts): the stance says what the
@@ -454,4 +454,4 @@ export const grammar = {
       { anchor: "mirative.md#mirative", order: ["overlay.mirative.stance#mirative-stance-word", "overlay.mirative.stance#not-channel-says", "overlay.mirative.stance#in-question-surprise", "overlay.mirative.stance#does-not-end", "overlay.mirative.stance#says-unexpected-never", "overlay.mirative.stance#with-holder-surprise", "overlay.mirative.stance#never-comparison-bar", "overlay.mirative.stance#near-miss", "overlay.mirative.stance#hosted"] },
     ],
   },
-} satisfies GrammarFile;
+};

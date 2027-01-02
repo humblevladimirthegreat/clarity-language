@@ -9,9 +9,9 @@
 // writes, so a row names a twin by job; its folds are the rewrites `foldDigitlessTail` and `foldBareExponent`. Every rule
 // of these rows is generated from them into the grammar (src/forms/word-shape-rules.ts), with the word's `raw` and the
 // probes.
-import type { GrammarFile } from "./types.js";
+import type { GrammarFileWith } from "./types.js";
 
-export const grammar = {
+export const grammar: GrammarFileWith<"wordShapes"> = {
   file: "src/grammar/shape-rows.ts",
   wordShapes: [
     { id: "Word.1", shape: { parts: [{ name: "word", shape: "writingSpan" }], value: { given: "word" } } },
@@ -630,4 +630,4 @@ export const grammar = {
       },
     },
   ],
-} satisfies GrammarFile;
+};

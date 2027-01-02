@@ -4,7 +4,7 @@
 // MAY's alone. Its pairs with the holder are in holder.ts; a say word or a hinge over MAY is in say.ts and hinge.ts.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/knowing/may.ts",
   claims: [
     { cite: { anchor: "knowing.md#may", quote: "Take `thomam` out, and the same words make a report:" }, worksIn: "zalazun thomam dahelan ….", soWorksIn: "zalazun dahelan ….", fill: [{ group: "verb" }] },
@@ -171,4 +171,4 @@ export const grammar = {
       cite: { anchor: "contrary-to.md#contrary-to-holder", quote: "Earlier in the sentence, MAY hedges everything together: the walk, the rain, and the expectation." },
     },
   ],
-} satisfies GrammarFile;
+};

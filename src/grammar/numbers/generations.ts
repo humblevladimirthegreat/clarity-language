@@ -1,9 +1,9 @@
 // The rows of generations.md (the numbers family): a rank with a generation, which counts the members of one level on
 // `/x/`, `/h/`, `/v/` and `/y/` and names a relative by closeness on `/ɡ/` and the noun letters. The code asks these
 // rows' slots which of the two a word is (src/parse/kin-number.ts).
-import type { GrammarFile } from "../types.js";
+import type { GrammarFileWith } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFileWith<"constructions"> = {
   file: "src/grammar/numbers/generations.ts",
   constructions: [
     {
@@ -247,4 +247,4 @@ export const grammar = {
       { anchor: "generations.md#kin-nouns", order: ["number.kin#kin-noun", "number.kin#whose-noun-first", "number.kin#no-plural", "number.kin#kin-endings"] },
     ],
   },
-} satisfies GrammarFile;
+};

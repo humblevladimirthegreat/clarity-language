@@ -1,7 +1,7 @@
 // The rows of hooks.md and extra-noun-hooks.md (HK2): what the engines do today.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/hooks/core.ts",
   constructions: [
     // A hook word: a vowel part and an ending `l`, `m`, `n` or `r`, with no part-of-speech letter (`HookForm`,
@@ -685,4 +685,4 @@ export const grammar = {
       { anchor: "hooks.md#since", order: ["sentence.hookUnit.ExtraNoun", "sentence.hookUnit.ExtraNoun#after-only-places", "hookStandIn#one-rule-when", "hookStandIn#pair-goes-after", "hookStandIn#has-no-time", "choose sentence.hookUnit.ExtraNoun#since-meaning-because"] },
     ],
   },
-} satisfies GrammarFile;
+};

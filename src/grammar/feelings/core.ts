@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-feelings-topic).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/feelings/core.ts",
   constructions: [
     // ---- the feeling word: a sake word with an urge vowel and a last ending (`construction-trace.ts`, the
@@ -251,4 +251,4 @@ export const grammar = {
       { anchor: "thanks-and-sorry.md#saying-sorry", order: ["link.sakeAct#sorry-sake-word (src/grammar/sakes/core.ts)", "reader link.sakeAct (src/grammar/sakes/core.ts)", "link.sakeAct#word-can-name (src/grammar/sakes/core.ts)", "link.sakeAct#met-word-person (src/grammar/sakes/core.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

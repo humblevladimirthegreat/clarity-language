@@ -2,7 +2,7 @@
 // in P2 of grammar-tables-speech-dependents).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/speech/frames.ts",
   families: [
     {
@@ -57,4 +57,4 @@ export const grammar = {
       boundaryColumn: "outerFrames",
     },
   ],
-} satisfies GrammarFile;
+};

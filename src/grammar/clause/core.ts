@@ -2,7 +2,7 @@
 // P2 of grammar-tables-clause).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/clause/core.ts",
   constructions: [
     // ---- the unit chain (unit-rules.ts `unitChainRule`): a clause is a run of units, each a role phrase ----
@@ -615,4 +615,4 @@ export const grammar = {
       { anchor: "no-subject.md#no-subject", order: ["sentence.unit.unit", "sentence.npPackage.D#verb-and-its", "sentence.npPackage.D#near-miss-english", "sentence.npPackage.D#what-is-acted"] },
     ],
   },
-} satisfies GrammarFile;
+};

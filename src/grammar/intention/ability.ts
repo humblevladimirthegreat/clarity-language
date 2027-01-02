@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-roles-intention).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/intention/ability.ts",
   families: [
     {
@@ -503,4 +503,4 @@ export const grammar = {
       { anchor: "can-and-cant.md#intention-adverbs", order: ["token.clauseAdverb#intention-adverb-word", "token.clauseAdverb#is-intention-adverb", "token.clauseAdverb#it-may-sit"] },
     ],
   },
-} satisfies GrammarFile;
+};

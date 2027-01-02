@@ -3,7 +3,7 @@
 // open-ranges.md#rays's rule that both ends of a range are one kind of number is `rangeEndpointKind` (hooks/in-clause.ts).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/numbers/measures.ts",
   constructions: [
     // The amount after a closed hosted `/b/` (modifier-rules.ts `closedTail`); the token `Amount` is a `/ɡ/` number with
@@ -405,4 +405,4 @@ export const grammar = {
       { anchor: "open-ranges.md#named-ranges", order: ["hookJob.span#range-hook-takes (src/grammar/hooks/in-clause.ts)", "hookJob.span#names-band-as (src/grammar/hooks/in-clause.ts)", "rangeMember#stands-for-one (src/grammar/hooks/in-clause.ts)", "rangeMember#under-question-asks (src/grammar/hooks/in-clause.ts)", "rangeMember#other-range-hooks (src/grammar/hooks/in-clause.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

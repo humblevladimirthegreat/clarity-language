@@ -2,7 +2,7 @@
 // what the engines do today (filled in P3 of grammar-tables-numbers).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/numbers/markers.ts",
   constructions: [
     // ---- the number features (`NUMBER_FEATURE_CONSTRUCTIONS`, numberFeatures in construction-trace.ts): trace marks,
@@ -872,4 +872,4 @@ export const grammar = {
       { anchor: "number-markers.md#letter-codes", order: ["number.code#code-may-hold", "number.code#spoken-then-one", "number.code#digit-its-digit", "number.code#forms", "number.code#is-one-letter", "number.code#rules-no-comma", "choose number.code"] },
     ],
   },
-} satisfies GrammarFile;
+};

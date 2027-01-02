@@ -2,7 +2,7 @@
 // The `join.*` ids and their `joinSeries:*` keys are the one set row over `parser.JOIN_SERIES` (lists.ts).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/joins/clauses.ts",
   constructions: [
     // ---- Everything (`ua`) ----
@@ -693,4 +693,4 @@ export const grammar = {
       { anchor: "joins.md#clause-joins", order: ["sentence.clause.midJoin#joining-whole-clauses", "sentence.clause.midJoin#groups-by-right", "sentence.bodyClause.crossJoin", "choiceJoinOpens (src/grammar/dependents/linkers.ts)", "pending", "sentence.clause.midJoin#each-joined-clause", "reader sentence.clause.midJoin#command-asks-for", "clauseSingleItem", "sentence.clauseItem.standIn", "clauseJoinSeries", "sentence.clause.midJoin#near-miss-sentence"] },
     ],
   },
-} satisfies GrammarFile;
+};

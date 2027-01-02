@@ -9,7 +9,7 @@ import type { GrammarFile } from "./types.js";
 // The key's one note states what the reader's values say of the set: `group` on a first mention of a kind
 // (`termValues`, read-context.ts) and `coAgents` on a collective verb (`coAgents`, read.ts).
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/plurality.ts",
   constructions: [
     // ---- the associative `-x` on each letter that takes it (parser.WORD_PLURAL_CONSTRUCTIONS) ----
@@ -680,4 +680,4 @@ export const grammar = {
       { anchor: "collectives.md#where-x-sits", order: ["pluralOnPos#all-hosts-on", "pluralOnPos#word-stands-for", "pluralOnPos#does-not-say", "pluralOnPos#inner-words-of", "word.plural.subject"] },
     ],
   },
-} satisfies GrammarFile;
+};

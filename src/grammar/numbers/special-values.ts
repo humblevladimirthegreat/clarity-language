@@ -3,7 +3,7 @@
 // (construction-trace.ts), so the `body` facts of each class stay in the run-state file's Fields, not in the slot.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/numbers/special-values.ts",
   constructions: [
     // ---- the digitless-exponent classes (`NUMBER_FEATURE_CONSTRUCTIONS`): written one by one, since the members'
@@ -502,4 +502,4 @@ export const grammar = {
       { anchor: "special-values.md#special-number-as-stance", order: ["number.reserved.stanceLikelihoodRange#digitless-special-zero (src/grammar/numbers/roles.ts)", "number.reserved.stanceLikelihoodRange#certain-no-exceptions (src/grammar/numbers/roles.ts)", "number.reserved.stanceLikelihoodRange#size-over-100 (src/grammar/numbers/roles.ts)", "reader number.pos.stance (src/grammar/numbers/roles.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

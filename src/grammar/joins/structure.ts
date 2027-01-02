@@ -8,7 +8,7 @@
 // named list row: a list on `-n` is one name over its items (`listTerm`, read-terms.ts); it has no construction id.
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/joins/structure.ts",
   constructions: [
     // ---- respectively (`wubam`) ----
@@ -848,4 +848,4 @@ export const grammar = {
       { anchor: "set-joins.md#named-phrase-n", order: ["reading.namedList#familiar-set-phrase", "reading.namedList#contrast-bread-and", "choose reading.namedList", "reading.namedList#members-keep-their", "sentence.clause.midJoin (src/grammar/joins/clauses.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

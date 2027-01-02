@@ -2,7 +2,7 @@
 // grammar-tables-compounds-pronouns).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/pronouns/pointers.ts",
   constructions: [
     // ---- the pointer word (`classify.ts` reads it `xFamily:pointer`, and its binding `anaphor:pointer`) ----
@@ -627,4 +627,4 @@ export const grammar = {
     { cite: { anchor: "pronouns.md#share", quote: "A share takes no `-x`{data-form=form.pluralMark.plural} either: a share is a part, not a set." }, works: "zazozon dalazun vezuyol bahelan hadurom thobatham. xahom zahelan dazozon vezuyol balazun hagebem thevemem. xahom verulal. … dahelan vezuyol balazun.", fill: [{ group: "rolePointer", as: "subject", only: [{ said: "A share", endings: ["abstract"] }, { said: "takes no `-x`", plural: false }] }], leftOut: ["pointerShareSelf", "pointerOtherState", "pointerOtherExtent"] },
     { cite: { anchor: "pronouns.md#share", quote: "A share takes no `-x`{data-form=form.pluralMark.plural} either: a share is a part, not a set." }, works: "zazozon dalazun vezuyol bahelan hadurom thobatham. xahom zahelan dazozon vezuyol balazun hagebem thevemem. xahom verulal. zahelan dazozon vezuyol ….", fill: [{ group: "rolePointer", as: "extraNoun", only: [{ said: "A share", endings: ["abstract"] }, { said: "takes no `-x`", plural: false }] }], leftOut: ["pointerShareSelf", "pointerOtherState", "pointerOtherExtent"] },
   ],
-} satisfies GrammarFile;
+};

@@ -2,7 +2,7 @@
 // what the engines do today (filled in P2 of grammar-tables-roles-intention).
 import type { GrammarFile } from "../types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/intention/core.ts",
   families: [
     {
@@ -349,4 +349,4 @@ export const grammar = {
       { anchor: "want-and-decide.md#whose-intention", order: ["hostedJob#bare-want-decision (src/grammar/knowing/core.ts)", "hostedJob#someone-else-s (src/grammar/knowing/core.ts)", "overlay.want.stance", "hostedJob#we-stance-alone (src/grammar/knowing/core.ts)", "overlay.decision.stance#near-miss", "hostedJob#count-or-label (src/grammar/knowing/core.ts)"] },
     ],
   },
-} satisfies GrammarFile;
+};

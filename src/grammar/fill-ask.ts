@@ -2,7 +2,7 @@
 // grammar-tables-predication-questions).
 import type { GrammarFile } from "./types.js";
 
-export const grammar = {
+export const grammar: GrammarFile = {
   file: "src/grammar/fill-ask.ts",
   constructions: [
     // ---- the what-kind blank: the `/ɡ/` standalone join (modifier-rules.ts `adjectiveCoordPart`) ----
@@ -520,4 +520,4 @@ export const grammar = {
       { anchor: "fill-ask-roles.md#blank-in-dependent", order: ["standIn.whether.blank#blank-inside-dependent", "standIn.whether.blank#whether-is-question", "standIn.whether.blank#that-is-statement", "standIn.whether.blank#outer-sentence-with", "standIn.whether.blank#under-statement-blank"] },
     ],
   },
-} satisfies GrammarFile;
+};
