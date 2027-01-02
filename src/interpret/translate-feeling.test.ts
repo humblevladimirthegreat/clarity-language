@@ -108,8 +108,8 @@ describe("translate: a feeling word on a clause (row 106, how-you-feel.md#feelin
     assert.ok(carried.program.includes('mark("t:0.1",urge(sp("a"),close))'));
   });
 
-  it("in an imagined scene, beside another sake word or MAY, or on a noun it stays left", () => {
-    for (const text of [ab("zalazun theyum vudurul thawethumam."), ab("zalazun vowurol thawethamam thudathumum."), ab("zalazun vowurol thomam thudathumum.")]) assert.deepEqual(program(text).left.map((l) => l.key), ["lexReading:sake"], text);
+  it("in an imagined scene, beside MAY, or on a noun it stays left", () => {
+    for (const text of [ab("zalazun theyum vudurul thawethumam."), ab("zalazun vowurol thomam thudathumum.")]) assert.deepEqual(program(text).left.map((l) => l.key), ["lexReading:sake"], text);
     assert.deepEqual(program(ab("zalazun theyum vowurol. zazozon vozuyel thudathumum.")).left.map((l) => l.reading), ["t:0.1"]);
     assert.deepEqual(program(ab("zobewom guwathamam.")).left.map((l) => l.key), ["lexReading:sake:adjective"]);
   });

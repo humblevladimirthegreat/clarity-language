@@ -206,6 +206,68 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
   });
 });
 
+describe("translate: several sake words in one sentence (rows 58, 77 and 106, sakes.md#word-shape, for-a-sake.md#attachment-sites, word-reach.md#doubling)", () => {
+  it("each is about the one act, in either order, and the act stands", async () => {
+    for (const text of [ab("zalazun vowurol thunatham thodethar."), ab("zalazun vowurol thodethar thunatham.")]) {
+      const t = translate(logOf(text), { lexicon: tables });
+      assert.deepEqual(t.left, [], text);
+      for (const sake of ["una,open,abstract", "ode,open,resume"]) assert.ok(t.program.includes(`holds(sake(owuro(z(alazu)),sp("a"),${sake})) :- on("t:0.0").`), `${text} ${sake}`);
+    }
+    const answers: [string, string, string][] = [
+      [ab("zalazun vowurol thunatham thodethar."), ab("zalazun vowurol."), "yes"],
+      [ab("zalazun vowurol thunatham thodethar."), ab("zalazun vowurol vul."), "no"],
+      [ab("zalazun vowurol thunatham thodethar."), ab("zalazun vozuyel."), "unknown"],
+      [ab("zalazun vowurol thunatham thodethar."), ab("zalazun vowurol thunathem."), "unknown"],
+      [ab("zuwen vezuyol thuwathal thawethom."), ab("zuwen vezuyol."), "yes"],
+      [ab("zalazun vudurol vul thawetham thodethum."), ab("zalazun vudurol."), "no"],
+      // A feeling word is one too: "Use two feeling words when you want to say both" (feelings.md#emotion-compose).
+      [ab("zalazun vowurol thawethamam thudathumum."), ab("zalazun vowurol."), "yes"],
+      [ab("zazozon vezuyol hual thawethom thodetham."), ab("zazozon vezuyol hual."), "yes"],
+      [ab("zazozon vezuyol thawethom thodethom hual."), ab("zazozon vezuyol hual."), "unknown"],
+      [ab("zazozon vowurol."), ab("zazozon vowurol thobatham thawethum."), "yes"],
+    ];
+    for (const [said, asked, right] of answers) assert.equal(await own([said], asked), right, `${said} ? ${asked}`);
+    // Under a holder both are in the holder's view.
+    const held = ab("zazozon vezuyol thawethom thodethom theyomalazun.");
+    assert.equal(await ask([held], ab("zazozon vezuyol.")), "unknown");
+    assert.equal(await ask([held], ab("zazozon vezuyol theyomalazun.")), "yes");
+  });
+
+  it("one that stays left alone leaves the sentence", () => {
+    for (const text of [ab("zazozon vezuyol thawethom hual thodetham."), ab("zazozon thomam vowurol thawetham thodetham."), ab("zazozon thobathem vowurol thawetham thodetham theyomalazun.")]) {
+      assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);
+    }
+  });
+
+  it("beside a *should* the act is still only what ought to happen, and each *should* is asked for", async () => {
+    const answers: [string, string, string][] = [
+      ...[ab("zazozon vowurol thobathem thawetham."), ab("zazozon vowurol thawetham thobathem."), ab("yel zazozon vowurol thobathem thawetham. yaol.")].flatMap((said): [string, string, string][] => [
+        [said, ab("zazozon vowurol."), "unknown"],
+        [said, ab("zazozon vowurol thobathem."), "yes"],
+        [said, ab("zazozon vowurol thawethem."), "unknown"],
+      ]),
+      [ab("zazozon vowurol thobathem."), ab("zazozon vowurol thobathem thawetham."), "yes"],
+      [ab("zazozon vowurol thobathem."), ab("zazozon vowurol thobathem thawethem."), "unknown"],
+      [ab("zazozon vowurol thobathem thawethem."), ab("zazozon vowurol thawethem."), "yes"],
+      [ab("zazozon vowurol thobathem thawethem."), ab("zazozon vowurol thawethel thobathel."), "yes"],
+      [ab("zazozon vowurol thobathem thawethem."), ab("zazozon vowurol."), "unknown"],
+      [ab("yel zazozon vowurol thobathem thawetham. yuol."), ab("zazozon vowurol thobathem."), "no"],
+      // A *no* to two *shoulds* denies the two together, and neither by itself.
+      [ab("yel zazozon vowurol thobathem thawethem. yuol."), ab("zazozon vowurol thobathem."), "unknown"],
+      [ab("yel zazozon vowurol thobathem thawethem. yuol."), ab("zazozon vowurol."), "unknown"],
+    ];
+    for (const [said, asked, right] of answers) assert.equal(await own([said], asked), right, `${said} ? ${asked}`);
+  });
+
+  it("two alone are each met or unmet, and two feelings are told apart by one part only (say-reasons.md#mixed-feelings)", async () => {
+    const torn = ab("thawethumem blazozon thawethumum blazozon.");
+    for (const [asked, right] of [[ab("thawethumem blazozon."), "yes"], [ab("thawethumum blazozon."), "yes"], [ab("thawethumem blalazun."), "unknown"], [ab("thawethumoem blazozon."), "unknown"]] as const) assert.equal(await own([torn], asked), right, asked);
+    assert.equal(await own([ab("thawethumem blazozon.")], torn), "unknown");
+    assert.equal(await own([ab("zalazun vowurol. thawetham thodetham.")], ab("thodetham.")), "yes");
+    for (const text of [ab("thawethumem blazozon thawethumum blalazun."), ab("thunathumem blazozon thawethumum blazozon.")]) assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["lexReading:sake"], text);
+  });
+});
+
 /** What sentences of speaker `a` answer when `a` asks, so a sake word with no `bl-` in the question is about that speaker's sake. */
 async function own(texts: string[], question: string): Promise<string> {
   const log = logOf(...texts);

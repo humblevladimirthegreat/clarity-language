@@ -53,7 +53,7 @@ import { leftOpen } from "./translate-closed.js";
 import { exceptionsTo, resumedDetails } from "./translate-links.js";
 import { lapsed, stageOf } from "./translate-phase.js";
 import { recastActionsOf } from "./translate-recast.js";
-import { feelingMarks, isFeeling } from "./translate-feeling.js";
+import { feelingMarks, isFeeling, sakeWords } from "./translate-feeling.js";
 import { detailSake, stimulusSake } from "./translate-sake.js";
 import { thingKind } from "./translate-numeric.js";
 import type { Ctx, Frames } from "./translate-types.js";
@@ -368,7 +368,7 @@ function marksOf(tr: Translator, reading: Reading, frames: Frames, ctx: Ctx, own
     ...properties,
     ...stimuli,
     ...feelingMarks(tr, reading, frames, ctx, source),
-    frames.motive && isFeeling(frames.motive) ? gradeOf(frames.motive, "feeling") : undefined,
+    ...sakeWords(frames).filter(isFeeling).map((f) => gradeOf(f, "feeling")),
     ...people,
   ].filter((m) => m !== undefined);
 }

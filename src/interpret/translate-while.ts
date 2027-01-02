@@ -28,7 +28,7 @@ import type { Translator } from "./translate.js";
 import type { Reading } from "./types.js";
 
 /** The slots beside which a clause still says that its act happens. */
-const HAPPENS: readonly (keyof Frames)[] = ["universal", "universalToo", "restrictor", "zone", "attitude", "mirative", "motive", "ability", "climate", "phase", "standalone"];
+const HAPPENS: readonly (keyof Frames)[] = ["universal", "universalToo", "restrictor", "zone", "attitude", "mirative", "motive", "sakes", "ability", "climate", "phase", "standalone"];
 
 /** Whether the reading's main clause says that its act happens. */
 function happens(reading: Reading, frames: Frames, ctx: Ctx): boolean {
