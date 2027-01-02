@@ -17753,3 +17753,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /(?:grep|sed|cat) [^;&|]*src\/grammar\//` or `hook row-read`
 - **Status:** trial
 - **Runs:**
+
+### OPT-356 Read a realizer item's sentence before its leaf's brief
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `25cac6342`, `tips-from_parser-and-realizer-follow-ups-2027-01-01.md` #1 (sketch 1)
+- **Cause:** in `parser-and-realizer-follow-ups-2027-01-01` P1 briefed leaf C6 on a realizer fault with no probe of the reading, but the parser gave the hook the wrong job, so the leaf stopped with no edits after 16 calls and 228k, and the item moved to P2 (high confidence on the cause, medium on the saving)
+- **Change:** `.runner/agents/phase-owner.md` (*Solver and reader items*: read the item's sentence with `scripts/reading.mjs` and compare the reading with its page before the brief), `.claude/agents/phase-owner.md`
+- **Expected:** about 180k weighted tokens per run that briefs a leaf on a realizer item whose fault is the parser's or the reader's
+- **Watch:** phase owners that brief a leaf on a realizer fault: whether they read the item's sentence and compare it with its page before the brief, and whether a leaf still stops because the fault lies in another layer
+- **Harm:** an owner that goes on to trace the fault itself, at full context, before it briefs the leaf
+- **Probe:** `phase-owner: bash /realize -- view/`
+- **Status:** trial
+- **Runs:**
