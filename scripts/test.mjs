@@ -12,7 +12,8 @@
 // one more shard, each file in a small process of its own: a child forked from a shared shard, gigabytes once the
 // parser is built, costs several times one forked from a small process (docs/meta/testing.md#test-hooks).
 // Each shard's output is buffered and saved to tmp/logs/test-last.log. stdout carries the shard lines
-// and, on failure, each failing test's file:line, name, assertion, and the command to rerun it.
+// and, on failure, each failing test's file:line, name, assertion, and the command to rerun it. It also carries each
+// warning a test prints for whoever ran it (testWarnings, scripts/lib/test-shard-line.ts).
 // BUILD_VERBOSE=1 prints every shard's full output instead; TEST_REPORT=raw (set by build.mjs)
 // prints failing shards' full output, so the build log keeps it for `npm run verify`.
 // TEST_SHARDS sets the shard count (a positive integer; otherwise 4).
@@ -37,7 +38,7 @@ import { fullRunRefusal } from "../.runner/node_modules/story-runner/src/exports
 import { guardJob, holdHeavyLock, holdTestSlot } from "../.runner/node_modules/story-runner/src/exports/plain-locks.mjs";
 import { TEST_PATTERNS, expandTestArgs, testEnv } from "./lib/test-files.ts";
 import { keepFailedLog } from "./lib/failed-log.ts";
-import { crashFilesLine, namesReporter, shardLine } from "./lib/test-shard-line.ts";
+import { crashFilesLine, namesReporter, shardLine, testWarnings } from "./lib/test-shard-line.ts";
 import { parserFilesOf, readParserFiles } from "./lib/test-imports.ts";
 import { cacheMode, carriedTimes, planFromCache, updateCache, writeResults } from "./lib/test-cache.ts";
 import { NO_LOADS, parseLoads, parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
@@ -319,6 +320,8 @@ function runShard(index) {
       const status = shardLine({ index, shards, code, out, wall, load, reporter });
       const crash = crashFilesLine(status, shardFiles);
       console.log(status);
+      // The full output above holds them already.
+      if (!(verbose || reporter)) for (const line of testWarnings(out)) console.log(line);
       // In the default report the footer prints it.
       if (crash && (verbose || raw)) console.log(crash);
       resolve({ code, out: `${out}${status}\n${crash ? `${crash}\n` : ""}` });

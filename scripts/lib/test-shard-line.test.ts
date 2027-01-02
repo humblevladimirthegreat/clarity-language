@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { crashedShards, crashFilesLine, namesReporter, shardLine } from "./test-shard-line.ts";
+import { crashedShards, crashFilesLine, namesReporter, shardLine, testWarnings } from "./test-shard-line.ts";
 
 const SHARD = { index: 1, shards: 2, code: 0, wall: 1.25, reporter: false };
 
@@ -21,6 +21,10 @@ describe("a shard's line", () => {
     assert.equal(crashFilesLine("✗ shard 1/2: ?/? passed (1.3s)", ["a.test.ts", "b.test.ts"]), "  rerun its files: npm test -- a.test.ts b.test.ts");
     assert.equal(crashFilesLine("✗ shard 1/2: 2/3 passed (1.3s)", ["a.test.ts"]), undefined);
     assert.equal(crashFilesLine("✗ shard 1/2: failed (1.3s)", ["a.test.ts"]), undefined, "a reporter that prints no totals");
+  });
+
+  it("keeps the lines a test prints for whoever ran it, and no other warning", () => {
+    assert.deepEqual(testWarnings("✔ a (1ms)\n  warning: test data: story s leaves out an area\nwarning: a fixture's own\n"), ["warning: test data: story s leaves out an area"]);
   });
 
   it("reads each crashed shard back with its own fatal error", () => {

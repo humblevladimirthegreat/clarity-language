@@ -118,7 +118,7 @@
     "tracked": true
   },
   "scripts/backlog-data.test.ts": {
-    "hash": "84c8be475877",
+    "hash": "77559ac94024",
     "reads": [
       ".runner/project.json",
       "docs/backlog/done/",
@@ -515,6 +515,14 @@
       "docs/grammar/",
       "package.json",
       "src/",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/backlog-areas-check.test.ts": {
+    "hash": "f1ca8421839d",
+    "reads": [
+      ".runner/project.json",
       "tsconfig.json"
     ],
     "tracked": true
@@ -965,8 +973,10 @@
     "tracked": true
   },
   "scripts/lib/cluster-size.test.ts": {
-    "hash": "7b735e3057b9",
+    "hash": "376abaa2834f",
     "reads": [
+      ".runner/project.json",
+      "docs/backlog/follow-ups.md",
       "package.json",
       "tsconfig.json"
     ],
@@ -2383,7 +2393,7 @@
     "tracked": true
   },
   "scripts/lib/test-shard-line.test.ts": {
-    "hash": "9b58d78cce3c",
+    "hash": "be43fe896909",
     "reads": [
       "tsconfig.json"
     ],

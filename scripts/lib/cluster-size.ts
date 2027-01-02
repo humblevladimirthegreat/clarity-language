@@ -80,20 +80,31 @@ export function followUpLines(text: string, paths: readonly string[]): string[] 
   return rest > 0 ? [...found.slice(0, FOLLOW_UPS_SHOWN), `and ${rest} more in ${FOLLOW_UPS_FILE}`] : found;
 }
 
-/** `--cluster`: reads each argument's file and prints `clusterLines`, then `followUpLines`; exits 1 on a bad range, a missing file or a directory. */
-export function clusterMain(args: string[], tokensOf: (s: string) => number): void {
+/**
+ * What `--cluster` prints for `args`: `clusterLines` and `followUpLines` of each argument that is a file, and a line in
+ * `wrong` for each that is not one (a missing file, a directory, a bad range). No `lines` when none is a file.
+ */
+export function clusterReport(args: readonly string[], tokensOf: (s: string) => number): { lines: string[]; wrong: string[] } {
   const entries: { label: string; tokens: number }[] = [];
   const paths: string[] = [];
+  const wrong: string[] = [];
   for (const arg of args) {
     const p = parseClusterPath(arg);
-    const isFile = p !== null && statSync(p.path, { throwIfNoEntry: false })?.isFile() === true;
-    if (p === null || !isFile) {
-      console.error(`--cluster takes files, each as PATH or PATH:START-END, not ${JSON.stringify(arg)}`);
-      process.exit(1);
+    if (p === null || statSync(p.path, { throwIfNoEntry: false })?.isFile() !== true) {
+      wrong.push(`--cluster takes files, each as PATH or PATH:START-END, not ${JSON.stringify(arg)}`);
+      continue;
     }
     entries.push({ label: arg, tokens: tokensOf(clusterText(p, readFileSync(p.path, "utf8"))) });
     paths.push(relative(REPO_ROOT, p.path).split(sep).join("/"));
   }
-  for (const line of clusterLines(entries)) console.log(line);
-  for (const line of followUpLines(readFileSync(join(REPO_ROOT, FOLLOW_UPS_FILE), "utf8"), paths)) console.log(line);
+  const lines = entries.length === 0 ? [] : [...clusterLines(entries), ...followUpLines(readFileSync(join(REPO_ROOT, FOLLOW_UPS_FILE), "utf8"), paths)];
+  return { lines, wrong };
+}
+
+/** `--cluster`: prints `clusterReport`, what is wrong on stderr; exits 1 when an argument is no file, once the others are sized. */
+export function clusterMain(args: string[], tokensOf: (s: string) => number): void {
+  const { lines, wrong } = clusterReport(args, tokensOf);
+  for (const line of lines) console.log(line);
+  for (const line of wrong) console.error(line);
+  if (wrong.length > 0) process.exitCode = 1;
 }

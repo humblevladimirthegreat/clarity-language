@@ -51,6 +51,10 @@ Parts, in order: Part 1, The token report, the retro pack and the cluster sizes;
 
 **Files:** `.runner/node_modules/story-runner/src/lib/backlog-standing.ts`, `.runner/node_modules/story-runner/src/lib/backlog-doctor.ts`, `scripts/backlog-data.test.ts`, `.runner/node_modules/story-runner/src/lib/story-areas.ts`, `docs/optimization-ledger.md` of the runner's repository, `docs/meta/optimization-ledger.md`
 
+## Dropped
+
+- *two readers of the runner's code still know this repo by name, and no setting covers them* (Part 1): both are fixed. `74e7b7d85` has `CHECK`, `PROBE`, `QUERY_TOOL` and `RERUN_CHECK` take the project's own commands from `report` in `.runner/project.json`, and `90d93bcef` has `sourcePath` take a source file in any folder of the project. The version installed here has both.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason

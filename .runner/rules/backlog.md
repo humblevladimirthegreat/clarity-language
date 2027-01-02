@@ -21,6 +21,7 @@
 <!-- when: adds=story-checks, no-priority-not-ready, follow-ups -->
 
 - **The command.** The backlog's tests, which check the stories, the epics and the items of each **Source:** file, are part of `npm test`.
+- **A warning on areas.** `npm test -- scripts/backlog-data.test.ts` also prints a `warning: test data:` line for each area that owns a path under a story's **Files:** and that the story's `areas` leave out. It fails nothing, since a minor change names no area: add the area when the change there is major by the table above, and leave it out when it is not.
 
 ## Follow-ups here
 <a id="project-follow-ups"></a>

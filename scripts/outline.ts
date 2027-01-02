@@ -120,7 +120,7 @@ export const cli = defineCli({
   args: [{ name: "FILE", optional: true, variadic: true, path: true, help: "a Markdown or code file, or a directory (directory mode); with --cluster, PATH or PATH:START-END" }],
   exits: {
     0: "the outline printed",
-    1: ["a FILE does not exist", "--through names a page off the reading path", "--cluster names something other than a file or range", "--prose names a section no stage page has"],
+    1: ["a FILE does not exist", "--through names a page off the reading path", "--cluster names something other than a file or range (the others are sized first)", "--prose names a section no stage page has"],
   },
 });
 
