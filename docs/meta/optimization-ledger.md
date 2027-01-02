@@ -17659,7 +17659,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that edit grammar rows: whether they read a row with `grammar-rows -- --show` after the warning, or still print it with `grep` or `sed` over `src/grammar/`
 - **Harm:** a clipped line that hides what the owner needed, so that it reads the row again from its file
 - **Probe:** `phase-owner: bash /(?:grep|sed) [^;&|]*src\/grammar\//` or `phase-owner: bash /grammar-rows -- [^;&|]*--show/`
-- **Status:** trial
+- **Status:** superseded by OPT-355
 - **Runs:**
   - claims-and-replies-follow-ups-2027-01-01 2027-01-02: no effect, P2 went on with grep and sed over `src/grammar/` after the warning (calls 45, 46, 53) and never ran `--show`
   - runner-machinery-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
@@ -17740,3 +17740,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - hooks-and-procedure-follow-ups-2027-01-01 2027-01-02: not exercised, probe matched nothing
+
+### OPT-355 Name grammar-rows --show at the first read of grammar rows
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `5490a0c13`, `tips-from_parser-and-realizer-follow-ups-2027-01-01.md` #3 (sketch 3)
+- **Cause:** refines OPT-349, whose warning comes at the first row edit, when most of the reading is done: in `parser-and-realizer-follow-ups-2027-01-01` it came after P1's call 37 and at P2's call 29, 12 calls of the two owners searched or sliced `src/grammar/` with about 155k of carry, and neither ran `--show` (medium confidence on the cause, low on the amount)
+- **Change:** `scripts/hooks/row-read.mjs` (one line of context, once per agent, at the first `grep`, `sed` or `cat` that prints from a `src/grammar/` file that is no test), `scripts/hooks/row-read.test.ts`, `.runner/project.json` (`hooks.bash`), `scripts/lib/test-doc-reads.json`
+- **Expected:** about 110k weighted tokens per run of two phases that read grammar rows
+- **Watch:** phase owners the `row-read` hook fired for: whether they read later rows with `grammar-rows -- --show`, or still print them with `grep`, `sed` or `cat` over `src/grammar/`
+- **Harm:** a nudge at a read of code under `src/grammar/` that holds no rows, which sends the agent to `--show` for nothing; or a clipped line that hides what it needed, so that it reads the row again from its file
+- **Probe:** `phase-owner: bash /(?:grep|sed|cat) [^;&|]*src\/grammar\//` or `hook row-read`
+- **Status:** trial
+- **Runs:**
