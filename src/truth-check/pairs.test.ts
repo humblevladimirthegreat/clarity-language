@@ -87,9 +87,9 @@ test("a pair whose words would not keep together is left out, and one the parser
 });
 
 test("a denial takes the place and the time of an act with it, a pointer takes whom a list names, and a view covers what comes after", () => {
-  // Whoever does not walk at the house may walk, and a while clause under *never* is not claimed.
+  // Whoever does not walk at the house may walk, and a while clause under *never* or *zero times* is not claimed.
   assert.deepEqual(right(sentence(ab("zazozon vowurol vul el blohahal. zalazun vozuyel er."), ab("{A} {P} el blohahal. {B} {Q} er."), ab("{A} {P} vul.")), ab("zazozon vowurol.")), ["unknown"]);
-  assert.deepEqual(right(sentence(ab("zazozon vowurol hal herom blarl zalazun vozuyel."), ab("{A} {P} herom blarl {B} {Q}."), ab("{A} {P} hal.")), ab("zalazun vozuyel.")), ["unknown"]);
+  for (const word of [ab("hal"), ab("hramol")]) assert.deepEqual(all(sentence(ab(`zazozon vowurol ${word} herom blarl zalazun vozuyel.`), ab("{A} {P} herom blarl {B} {Q}."), `{A} {P} ${word}.`), ab("zazozon vowurol."), ab("zalazun vozuyel.")), [["unknown"], ["unknown"]], word);
   // *Just Azozon walks. He sings.* leaves the others' singing open, and nobody is there to point at after a denial.
   const tag = ab("{A} zwal {P}. zwar {Q}.");
   const pointed = sentence(ab("zazozon zal zwal vowurol. zwar vozuyel."), tag, ab("{A} zal {P}."));
@@ -125,8 +125,8 @@ test("a stance covers the list it stands in, and a word on the act or on the nou
   assert.deepEqual(right(sentence(ab("zazozon zul vowurol han."), ab("{A} zul {P}."), ab("{A} {P} han.")), ab("zazozon vowurol.")), ["unknown"]);
 });
 
-test("almost is about its own act and leaves the while clause claimed, and an imagined scene covers the reason after it", () => {
-  assert.deepEqual(all(sentence(ab("zazozon vowurol hruwul herom blarl zalazun vozuyel."), ab("{A} {P} herom blarl {B} {Q}."), ab("{A} {P} hruwul.")), ab("zazozon vowurol."), ab("zalazun vozuyel.")), [["no"], ["yes"]]);
+test("almost is about its own act and leaves the while clause claimed, with a period before it or none, and an imagined scene covers the reason after it", () => {
+  for (const blarl of [ab("blarl"), ab("blarl.")]) assert.deepEqual(all(sentence(ab(`zazozon vowurol hruwul herom ${blarl} zalazun vozuyel.`), ab(`{A} {P} herom ${blarl} {B} {Q}.`), ab("{A} {P} hruwul.")), ab("zazozon vowurol."), ab("zalazun vozuyel.")), [["no"], ["yes"]]);
   const because = ab("{A} {P} thahum blarl {B} {Q}.");
   assert.deepEqual(right(sentence(ab("zazozon vowurol theyum thahum blarl zalazun vozuyel."), because, ab("{A} {P} theyum.")), ab("zalazun vozuyel.")), ["unknown"]);
   assert.deepEqual(right(sentence(ab("zazozon vowurol thebam thahum blarl zalazun vozuyel."), because, ab("{A} {P} thebam.")), ab("zalazun vozuyel.")), ["yes"]);
@@ -205,13 +205,13 @@ test("*instead* replaces every item of an and-list, and a denial or *not yet* be
   assert.deepEqual(only(sentence(ab("zazozon vowurol el vozuyel thelom."), ab("{A} {P} el {Q}."), ab("{A} {P} thelom.")), ab("zazozon vowurol."), ab("zazozon vozuyel.")), ["unknown", "no"]);
 });
 
-test("what a word says of the part a same-role word's two share, it says of each, and *never* is about the times", () => {
+test("what a word says of the part a same-role word's two share, it says of each, and *never* and *zero times* are about the event", () => {
   const before = ab("{A} abam {B} {P}.");
   for (const [word, says] of [[ab("vul"), ab("{A} {P} vul.")], [ab("huvum"), ab("{A} {P} huvum.")], [ab("hruwul"), ab("{A} {P} hruwul.")]] as const) {
     assert.deepEqual(only(sentence(ab(`zazozon abam zalazun vowurol ${word}.`), before, says), ab("zazozon vowurol."), ab("zalazun vowurol."), ab("zahelan vowurol.")), ["no", "no", "unknown"], word);
   }
   assert.deepEqual(only(sentence(ab("zazozon alam zalazun vowurol vozuyel vul."), ab("{A} alam {B} {P}."), ab("{A} {P} {Q} vul.")), ab("zazozon vowurol."), ab("zalazun vozuyel.")), ["no", "no"]);
-  assert.deepEqual(only(sentence(ab("zazozon abam zalazun vowurol hal."), before, ab("{A} {P} hal.")), ab("zazozon vowurol."), ab("zalazun vowurol.")), ["unknown", "unknown"]);
+  for (const word of [ab("hal"), ab("hramol")]) assert.deepEqual(only(sentence(ab(`zazozon abam zalazun vowurol ${word}.`), before, `{A} {P} ${word}.`), ab("zazozon vowurol."), ab("zalazun vowurol.")), ["unknown", "unknown"], word);
   // *Not almost yet* says of neither that they almost walk, nor that they do not walk.
   assert.deepEqual(only(sentence(ab("zazozon abam zalazun vowurol hruwul thelom."), ab("{A} abam {B} {P} thelom."), ab("{A} {P} hruwul.")), ab("zazozon vowurol."), ab("zalazun vowurol.")), ["unknown", "unknown"]);
   // Between two acts too, but a denial after the second closes a list of its own, which denies that act alone.
@@ -328,6 +328,9 @@ test("each line of the reach table settles what a pair says", () => {
     [ab("zazozon el zalazun vowurol haram."), ab("{A} el {B} {P}."), ab("{A} {P} haram."), people, ["no", "yes", "unknown"]],
     [ab("zual vowurol el vozuyel."), ab("zual {P}."), ab("{A} {P} el {Q}."), three, ["no", "yes", "unknown"]],
     [ab("zual ul zazozon zalazun zal vowurol."), ab("zual ul {A} {P}."), ab("{A} {B} zal {P}."), people, ["unknown", "unknown", "yes"]],
+    // A number of times takes no part in the order of the text, so a list or *instead* covers it (`LINES.times`).
+    [ab("zazozon zal vowurol hramol."), ab("{A} zal {P}."), ab("{A} {P} hramol."), people.slice(0, 2), ["no", "unknown"]],
+    [ab("zazozon el zalazun vowurol hramol."), ab("{A} el {B} {P}."), ab("{A} {P} hramol."), people, ["unknown", "no", "unknown"]],
     // A remark stays outside what is claimed, and so over it (`LINES.remark`).
     [ab("zazozon vowurol uom thagom hal."), ab("{A} {P} hal."), ab("{A} {P} uom thagom."), three.slice(0, 2), ["no", "unknown"]],
     // After a list an adverb is SHARED: each act of the list has it, and the rest is as plain as before.

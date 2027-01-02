@@ -1,7 +1,7 @@
 // How far each word of a truth rule's sentence reaches (docs/meta/truth-check.md#truth-pairs): what it is about, and what a denial
 // around it says, each stated once with the page sentences it rests on. The truth of a sentence built from two rules comes from
 // it (pairs.ts). It reads the rows' spellings and no code of the parser or the solver, so that both cannot share a mistake.
-import { memberText, type MemberJob } from "../forms/set-jobs.js";
+import { memberJobs, memberText, type MemberJob } from "../forms/set-jobs.js";
 import { endingPattern, onEnding } from "../forms/word-endings.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import type { Cite } from "../grammar/types.js";
@@ -14,11 +14,11 @@ export type PhraseSort = "person" | "act";
 export const sortOf = (gap: Gap): PhraseSort | undefined => ((GAPS.person as readonly string[]).includes(gap) ? "person" : (GAPS.act as readonly string[]).includes(gap) ? "act" : undefined);
 
 /**
- * What a word is about, from the least to the most: its own act or noun, the one event its two phrases share, the first phrase of
- * its chain, the list it stands on, its clause in text order, and the whole claim. A word with a greater reach covers one with a
- * lesser, and the last two take the order of the text.
+ * What a word is about, from the least to the most: its own act or noun, the one event its two phrases share, how many times such
+ * an event happens, the first phrase of its chain, the list it stands on, its clause in text order, and the whole claim. A word
+ * with a greater reach covers one with a lesser, and the last two take the order of the text.
  */
-export const REACH = { own: 0, event: 1, chain: 2, list: 3, clause: 4, claim: 4 } as const;
+export const REACH = { own: 0, event: 1, times: 2, chain: 3, list: 4, clause: 5, claim: 5 } as const;
 export type Reach = keyof typeof REACH;
 
 /**
@@ -128,6 +128,15 @@ export const LINES = {
       { anchor: "same-role-words.md#same-role-words", quote: "In a chain `A WORD₁ B WORD₂ C`, each later word still relates its phrase to A, as each later hook does in a chain of hooks ([parallel chains](/in-clause-hooks#parallel-chains))." },
     ],
   },
+  times: {
+    word: "a number of times, such as *zero times*",
+    reach: "times",
+    cites: [
+      { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "A count (`h+N`) says how many times the event happens (*N times*) or what factor something is multiplied by (*×N*, *by a factor of N*):" },
+      { anchor: "same-role-words.md#same-role-words", quote: "B is a second member of A's role, in the same event: in *Azozon walks ahead of Ahelan*, Ahelan walks too." },
+      { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
+    ],
+  },
   adverb: {
     word: "an adverb of how, when, where or how much",
     reach: "own",
@@ -140,7 +149,7 @@ export const LINES = {
     cites: [{ anchor: "join-relations.md#join-relations", quote: "Keep the pair together: `gan` + `/b/` describes a noun, and `han` + `/b/` works as one adverb." }],
   },
 } as const satisfies Record<WordKind, ReachLine>;
-export type WordKind = "stance" | "remark" | "every" | "clauseAdverb" | "list" | "denial" | "instead" | "sameRole" | "adverb" | "onNoun";
+export type WordKind = "stance" | "remark" | "every" | "clauseAdverb" | "list" | "denial" | "instead" | "sameRole" | "times" | "adverb" | "onNoun";
 
 /** A join on an ending, each by its job (`ul`), and with a role letter before it, a join word as the rules' patterns spell it (`xul`). */
 export const joinOn = (join: MemberJob<"parser.JOIN_SERIES">, ending: Ending): string => onEnding(memberText("parser.JOIN_SERIES", join), ending);
@@ -196,6 +205,8 @@ const EVERY = new RegExp(`^${memberText("form.roleLetter", "subject")}(?:ex)?${m
 const STANCE = new RegExp(`^${memberText("form.roleLetter", "stance")}`);
 /** A restrictor, which is about the times wherever its row is (`hual thawethom`, `wrawul har`). */
 const RESTRICTOR = new RegExp(`^${memberText("form.roleLetter", "adverb")}[aeou]+${endingPattern([ENDING.concrete, ENDING.abstract, ENDING.resume])}$`);
+/** A count with digits beside a verb, which is a number of times (`hramol`): one with no digit is a margin (`hrawul`). Only a number word has the marker's letter right after its role letter. */
+const TIMES = new RegExp(`^${memberText("form.roleLetter", "adverb")}${memberText("form.numberMarker", "plus")}.*(?:${memberJobs("form.digit").map((digit) => memberText("form.digit", digit)).join("|")})`);
 /** What opens a remark that something goes against a plan or a report. */
 const REMARK: string = memberText("parser.HOOK_EXTRA_NOUN", "contraryTo");
 
@@ -209,7 +220,7 @@ export type Word = { kind: WordKind; denies: boolean; closes: boolean; offers: b
 export function wordOf({ row, rule: { truth } }: FiledRule, words: string, sort: PhraseSort, inTextOrder: ReadonlySet<string>): Word {
   const own = words.split(" ").filter((word) => !/^\{[ABPQT]\}$/.test(word));
   const ofBoth: WordKind | undefined = row === HOOK_ROW ? "instead" : row === SAME_ROLE_ROW ? "sameRole" : own.some((word) => JOIN_WORD.test(word)) ? (row === NOT_ROW || (sort === "act" && DENIED_WITH.test(words)) ? "denial" : "list") : undefined;
-  const ofAct = (): WordKind => (STANCE.test(own[0]!) ? "stance" : own[0] === REMARK ? "remark" : (ofBoth ?? (inTextOrder.has(row) || own.some((word) => RESTRICTOR.test(word)) ? "clauseAdverb" : "adverb")));
+  const ofAct = (): WordKind => (STANCE.test(own[0]!) ? "stance" : own[0] === REMARK ? "remark" : (ofBoth ?? (inTextOrder.has(row) || own.some((word) => RESTRICTOR.test(word)) ? "clauseAdverb" : own.some((word) => TIMES.test(word)) ? "times" : "adverb")));
   const kind = sort === "act" ? ofAct() : own.some((word) => EVERY.test(word)) ? "every" : (ofBoth ?? "onNoun");
   return { kind, denies: kind !== "instead" && deniesAct(truth, sort === "act" ? "P" : "A"), closes: sort === "person" && kind === "list" && JSON.stringify(truth).includes('"every":"X"'), offers: row === ANYTHING_BUT_ROW };
 }

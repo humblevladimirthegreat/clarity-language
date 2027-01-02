@@ -160,10 +160,10 @@ function pointingBack({ rule: { says, truth } }: FiledRule, gap: Gap, sort: Phra
   return { truth: { all: [own!, ...rest.map((part) => (names(part, gap) ? renamed(part, gap, other) : part))] }, also };
 }
 
-/** The word that takes the next sentence as its clause (`blarl`), a hinge with it, and the hinge whose clause is a reason (`thahum blarl`). */
+/** The word that takes the next sentence as its clause (`blarl`), a hinge with it, and the hinge whose clause is a reason (`thahum blarl`). With a period after it the clause is the next sentence, and says the same (`sentence-linkers.md#past-a-period`). */
 const NEXT_CLAUSE = `${memberText("form.roleLetter", "extraNoun")}${memberText("form.wordMark", "hosted")}${joinOn("and", ENDING.standInLocked)}`;
-const HINGE = new RegExp(` ${NEXT_CLAUSE} `);
-const BECAUSE = new RegExp(` ${memberText("form.roleLetter", "stance")}${memberText("overlay.clauseHinge", "because")} ${NEXT_CLAUSE} `);
+const HINGE = new RegExp(` ${NEXT_CLAUSE}\\.? `);
+const BECAUSE = new RegExp(` ${memberText("form.roleLetter", "stance")}${memberText("overlay.clauseHinge", "because")} ${NEXT_CLAUSE}\\.? `);
 
 /** What ends a clause of a rule's sentence: its period, a clause join or a linker, and the word that takes the next sentence. */
 const CLAUSE_END = new RegExp(`\\. | ${NEXT_CLAUSE} | ${memberText("form.roleLetter", "joiner")}\\S+ `);

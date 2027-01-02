@@ -7,13 +7,13 @@
  * `blarl` it is (its `grounds` link, which has no frame for a time hinge), and it is no claim of its own.
  */
 import { invariant } from "../assert.js";
-import { ENDING } from "../grammar/jobs.generated.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { rowOf } from "./classes.js";
 import { framePath, readingTree } from "./match.js";
 import { allReadings } from "./read.js";
 import { commitment, standingOf } from "./standing.js";
 import { openKey, WHILE } from "./looser.js";
-import { contentKind } from "./steps.js";
+import { contentKind, universalSet } from "./steps.js";
 import { replaceTerm } from "./translate-helpers.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
@@ -101,13 +101,14 @@ function fillFrame(reading: Reading, link: Link, clause: Extract<Term, { kind: "
 
 /**
  * Has the stand-in link of a `grounds` link's `blarl` name the sentence, as the reader does with no period between. That
- * of a time hinge is then the only one, since no frame is left to read the `grounds` link.
+ * of a time hinge is then the only one: no frame is left to read the `grounds` link, nor those of the binders before the
+ * hinge (`groundsBinders`, read.ts), which reach the sentence in its place as they reach any clause there.
  */
 function nameSentence(reading: Reading, grounds: Link, to: ReadingId): () => void {
   const { links } = reading;
   const standIns = links.filter((l) => l.kind === "standIn" && !l.to && l.words.includes(grounds.words[0]!));
   for (const l of standIns) l.to = to;
-  if (!grounds.frame) reading.links = links.filter((l) => l !== grounds);
+  if (!grounds.frame) reading.links = links.filter((l) => l.kind !== "grounds" || l.words[0] !== grounds.words[0]);
   return () => {
     for (const l of standIns) delete l.to;
     reading.links = links;
@@ -119,9 +120,16 @@ const timeHinge = (reading: Reading, link: Link): Detail | undefined =>
   link.kind === "grounds" && !link.frame ? reading.claim.details.find((d) => d.hosted?.kind === "pronoun" && d.hosted.word === link.words[0]) : undefined;
 
 /**
+ * Whether a universal over a set that may have no one in it (*every dog*, and not *everyone*) stands before the `blarl` of
+ * a `grounds` link, so that it covers the sentence, and with no dog the sentence is not said as so (translate-while.ts).
+ */
+const underEvery = ({ links }: Reading, grounds: Link): boolean =>
+  links.some((l) => l.kind === "grounds" && l.to === grounds.to && l.frame?.hosted?.kind === "list" && l.frame.hosted.values["series"] === SERIES.everythingBut && universalSet(l.frame.hosted)?.row !== 88);
+
+/**
  * The `grounds` links whose hinge or channel hosts their `blarl`, each with whether its telling says the sentence as so,
  * whatever the sentence's own frames say, and a holder or a channel it carries on, which its own row reads. Of the time
- * hinges only *while* says so, where its own sentence is so (translate-while.ts).
+ * hinges only *while* says so, where its own sentence is so (translate-while.ts) and no {@link underEvery} covers it.
  */
 function claimedGrounds(readings: Reading[], all: Reading[]): Map<Link, boolean> {
   const hosts = (l: Link): boolean => l.frame?.hosted?.kind === "pronoun" && l.frame.hosted.word === l.words[0];
@@ -136,7 +144,7 @@ function claimedGrounds(readings: Reading[], all: Reading[]): Map<Link, boolean>
     grounds.map(({ reading, link, hinge }) => {
       const next = sentences.get(link.to!);
       if (!next) return [link, false];
-      if (hinge) return [link, openKey(hinge.key) === WHILE && commitment(standingOf(framePath(reading, tree))).value === "yes"];
+      if (hinge) return [link, openKey(hinge.key) === WHILE && !underEvery(reading, link) && commitment(standingOf(framePath(reading, tree))).value === "yes"];
       const path = framePath(next, tree);
       const { stoodFor } = path;
       invariant(stoodFor, `${next.id} fills a stand-in, so its path names the telling`);

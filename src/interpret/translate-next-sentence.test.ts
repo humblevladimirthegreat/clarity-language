@@ -72,6 +72,16 @@ describe("a question whose stand-in's clause is the next sentence", () => {
       [ab("zazozon vowurol halam blarl. zalazun vehohel."), ab("yel zazozon vowurol halam blarl zahelan vehohel."), "unknown", 0],
       [ab("zazozon vowurol halam blarl. zalazun vehohel."), ab("yel zazozon vowurol habam blarl zalazun vehohel."), "unknown", 0],
       [ab("zazozon vowurol. zalazun vehohel."), ab("yel zazozon vowurol herom blarl zalazun vehohel."), "unknown", 0],
+      // A universal before the hinge covers the sentence, so with no teacher nobody need sit; *everyone* and a new dog have someone.
+      [ab("zual gebayol vowurol herom blarl. zalazun vehohel."), ab("yel zalazun vehohel."), "unknown", 0],
+      [ab("zual gebayol vowurol herom blarl. zalazun vehohel."), ab("yel zual gebayol vowurol herom blarl zalazun vehohel."), "yes", 0],
+      [ab("zazozon dual gebayol vayebel herom blarl. zalazun vehohel."), ab("yel zalazun vehohel."), "unknown", 0],
+      [ab("zual gebayol vowurol halam blarl. zalazun vehohel."), ab("yel zual gebayol vowurol halam blarl zalazun vehohel."), "yes", 0],
+      [ab("zual vowurol herom blarl. zalazun vehohel."), ab("yel zalazun vehohel."), "yes", 0],
+      [ab("zodozel vowurol herom blarl. zalazun vehohel."), ab("yel zalazun vehohel."), "yes", 0],
+      // Where the first sentence has no row, the second is claimed only if nothing but its hinge covers it.
+      [ab("hual zual gebayol vowurol herom blarl. zalazun vehohel."), ab("yel zalazun vehohel."), "unknown", 2],
+      [ab("hual zual vowurol herom blarl. zalazun vehohel."), ab("yel zalazun vehohel."), "yes", 1],
       // The denial's hinge, one said again, one inside the next sentence, and a channel the next sentence carries on.
       [ab("zazozon vowurol vul halam blarl. zalazun vehohel."), ab("yel zazozon vowurol halam blarl zalazun vehohel."), "no", 0],
       [ab("zalazun vowurol habam blarl. zahelan vehohel. zazozon vowurol habar."), ab("yel zazozon vowurol habam blarl zahelan vehohel."), "yes", 0],
