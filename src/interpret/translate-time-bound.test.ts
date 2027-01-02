@@ -121,11 +121,17 @@ describe("translate: *always* after a denied verb, *not always* (verb-and-stance
 
   it("each denied verb, and each person, has one of its own, and a view keeps it", async () => {
     await check(ab("zahelan vowurol veruvol vul hual."), { [ab("zahelan veruvol hual.")]: "no", [runs]: "unknown", [said]: "yes" });
+    // Whoever a closed list leaves out has the claim the others are denied, and always.
+    for (const text of [ab("zazozon zal vowurol vul hual."), ab("zazozon zal hual vowurol vul.")]) await check(text, { [ab("zazozon vowurol hual.")]: "no", [walks]: "yes", [never]: "no" });
+    await check(ab("zazozon zal hual vowurol vul."), { [ab("zazozon vowurol.")]: "no" });
     await check(ab("zahelan zazozon zal vowurol vul hual."), { [always]: "no", [ab("zazozon vowurol hual.")]: "no", [walks]: "unknown", [said]: "yes" });
     await check(ab("theyomalazun zahelan vowurol vul hual."), { [always]: "unknown", [ab("theyomalazun zahelan vowurol hual.")]: "no", [ab("theyomalazun zahelan vowurol vul hual.")]: "yes" });
   });
 
   it("MAY, a second *always*, a margin word, another restrictor and a denial of both verbs leave it out", () => {
+    // A second frame word after the join is under the denial too, and what the two leave is not said.
+    for (const text of [ab("zahelan vowurol vul herulal hal."), ab("zahelan vowurol vul havem hal."), ab("zahelan vowurol vul havem hual."), ab("zazozon zal hal vowurol vul.")]) assert.deepEqual(left(text), ["noRow lexReading:restrictor"], text);
+    assert.deepEqual(left(ab("zahelan vowurol vul havem hawum.")), ["noRow overlay:phasal:adverb"]);
     for (const text of [ab("zahelan vowurol vul hual thomam."), ab("zahelan hual vowurol vul hual."), ab("zul hual vowurol."), ab("zul vowurol hual."), ab("zazozon zal hual gul.")]) assert.deepEqual(left(text), ["noRow lexReading:restrictor"], text);
     for (const text of [ab("zahelan vowurol vul wruwul hual."), ab("zahelan vowurol vul hal."), ab("zahelan vowurol vul huam."), ab("zahelan vowurol veruvol val vul hual.")]) assert.deepEqual(left(text), ["unused shared:ordinary"], text);
   });

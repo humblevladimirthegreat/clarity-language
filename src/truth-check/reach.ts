@@ -24,9 +24,10 @@ export type Reach = keyof typeof REACH;
 /**
  * One kind of word. `denied` is what a sentence says where it denies the word's phrase, when that is more than that the phrase's
  * truth does not hold: `always`, or only where a word denies who acts or the act at the time the sentence is about (`now`), so
- * that *never*, which is about the times, is no such word. `unsettled` is the word on who acts whose denial no page says that of.
+ * that *never*, which is about the times, is no such word, or only where the clause of a phrase of people denies its act by the
+ * act's own join (`act`, {@link DENIED_ACT}). `unsettled` is the word on who acts whose denial no page says that of.
  */
-export type ReachLine = { word: string; reach: Reach; denied?: { by: "always" | "now"; says: (truth: Truth) => Truth; unsettled?: WordKind }; cites: readonly Cite[] };
+export type ReachLine = { word: string; reach: Reach; denied?: { by: "always" | "now" | "act"; says: (truth: Truth) => Truth; unsettled?: WordKind }; cites: readonly Cite[] };
 
 /** The truth with each thing it says someone does denied, one by one, and nothing else of it. */
 export const eachDenied = (truth: Truth): Truth =>
@@ -39,6 +40,16 @@ export const eachDenied = (truth: Truth): Truth =>
   : { not: truth };
 /** Whether a part of a truth says that someone does an act, a named fact and a denial left out. */
 const claims = (part: Truth): boolean => !("fact" in part) && !("not" in part);
+
+/** What a phrase of people says of an act its clause denies: whoever it says does the act doesn't, and whoever it says doesn't does. */
+export const turned = (truth: Truth): Truth =>
+  "does" in truth ? { not: truth }
+  : "not" in truth ? truth.not
+  : "all" in truth ? { all: truth.all.map(turned) }
+  : "some" in truth ? { some: truth.some.map(turned) }
+  : "oneOf" in truth ? { oneOf: truth.oneOf.map(turned) }
+  : "holds" in truth ? { ...truth, holds: turned(truth.holds) }
+  : truth;
 
 /** Who a phrase says does the act, without what a word on the noun says of the person. */
 const undescribed = (truth: Truth): Truth => ({ not: "all" in truth ? { all: truth.all.filter((part) => !("fact" in part)) } : truth });
@@ -62,6 +73,7 @@ export const LINES = {
   every: {
     word: "an *every* phrase, or a noun that is new to the talk",
     reach: "clause",
+    denied: { by: "act", says: turned },
     cites: [
       { anchor: "word-reach.md#earlier-covers-later", quote: "An *every* phrase and a noun you mention for the first time take part in the same order, so you choose which covers which by moving one of them to the front." },
       { anchor: "hooks.md#discourse-hooks", quote: "It takes out only the people or things it names, in the same role as in that claim, and the rest of the claim still stands." },
@@ -80,6 +92,7 @@ export const LINES = {
   list: {
     word: "a join that lists people or acts",
     reach: "list",
+    denied: { by: "act", says: turned },
     cites: [
       { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "With a `/v/` join, one clause holds several acts by one subject, and where you put each object or adverb says which verbs it goes with." },
       { anchor: "joins.md#join-endings", quote: "When the sentence lists acts too, nobody else does any of them: `zazozon zal vowurol vozuyel vam.` says that Azozon walks and sings, that nobody else walks, and that nobody else sings." },
@@ -147,8 +160,20 @@ export const WHOLE_DENIALS = {
   ],
 } as const satisfies Record<PhraseSort, RegExp> & { cites: readonly Cite[] };
 
+/**
+ * The join that denies the act, at the end of its clause. It "reaches only the items in its list", so what the clause says of
+ * who acts covers it, as where the clause is the whole sentence: after a *because*, and after an *always* before the verb.
+ */
+export const DENIED_ACT = {
+  join: new RegExp(`\\} ${joinWord("verb", "not", ENDING.concrete)}$`),
+  cites: [
+    { anchor: "joins.md#negation-u", quote: "Because the denial is a join, it reaches only the items in its list, and the rest of the sentence stands." },
+    { anchor: "because-and-iff.md#choosing-a-hinge", quote: "A stance word inside the sentence after `blarl` belongs to that sentence, and so does a word there that says whose view the claim is ([which word covers which](/clause#which-covers-which))." },
+  ],
+} as const satisfies { join: RegExp; cites: readonly Cite[] };
+
 /** Every page sentence the count rests on. */
-export const REACH_CITES: readonly Cite[] = [...Object.values(LINES).flatMap(({ cites }): readonly Cite[] => cites), ...WHOLE_DENIALS.cites];
+export const REACH_CITES: readonly Cite[] = [...Object.values(LINES).flatMap(({ cites }): readonly Cite[] => cites), ...WHOLE_DENIALS.cites, ...DENIED_ACT.cites];
 
 /** The rows of the hooks between two phrases of one role, of the words that put a second member beside the first in one, of the lists that deny their items, and of those that offer anything else. */
 export const HOOK_ROW = "hookJob.clause";
@@ -158,6 +183,8 @@ const ANYTHING_BUT_ROW = "joinSeries.anythingBut";
 
 /** A join word on who acts or on the act, which closes, opens or denies a list, told from the gaps and the names beside it by its ending. */
 export const JOIN_WORD = new RegExp(`^[zv][aeou]+${endingPattern([ENDING.concrete, ENDING.abstract])}$`);
+/** An act denied by its join, with a word after the join, which every verb before it takes (`{P} vul hual`): the join's denial reaches that word, so the phrase is a denial still. */
+const DENIED_WITH = new RegExp(`^(?:\\{\\w\\} )+${joinWord("verb", "not", ENDING.concrete)} `);
 /** What opens an *every* phrase, *every place* among them, and one of a kind. */
 const EVERY = new RegExp(`^${memberText("form.roleLetter", "subject")}(?:ex)?${memberText("parser.JOIN_SERIES", "everythingBut")}|\\{K`);
 const STANCE = new RegExp(`^${memberText("form.roleLetter", "stance")}`);
@@ -166,8 +193,8 @@ const RESTRICTOR = new RegExp(`^${memberText("form.roleLetter", "adverb")}[aeou]
 /** What opens a remark that something goes against a plan or a report. */
 const REMARK: string = memberText("parser.HOOK_EXTRA_NOUN", "contraryTo");
 
-/** Whether a truth denies that the person of a gap does an act, or that someone does the act of a gap, at the time the sentence is about. */
-export const deniesAct = (truth: Truth, gap: Gap): boolean => ("all" in truth ? truth.all.some((part) => deniesAct(part, gap)) : "not" in truth && "does" in truth.not && [truth.not.who, truth.not.does].includes(gap as "A"));
+/** Whether a truth denies that the person of a gap does an act, or that someone does the act of a gap, at the time the sentence is about, or at some time, as the denial of *always* does. */
+export const deniesAct = (truth: Truth, gap: Gap): boolean => ("all" in truth ? truth.all.some((part) => deniesAct(part, gap)) : "any" in truth && truth.of === "times" ? deniesAct(truth.holds, gap) : "not" in truth && "does" in truth.not && [truth.not.who, truth.not.does].includes(gap as "A"));
 
 /** A phrase's word: its kind, whether it denies who acts or the act, whether it closes a list of people, and whether it offers whoever is left (`zuel`). */
 export type Word = { kind: WordKind; denies: boolean; closes: boolean; offers: boolean };
@@ -175,7 +202,7 @@ export type Word = { kind: WordKind; denies: boolean; closes: boolean; offers: b
 /** The word a rule says beside the members of its phrase. */
 export function wordOf({ row, rule: { truth } }: FiledRule, words: string, sort: PhraseSort, inTextOrder: ReadonlySet<string>): Word {
   const own = words.split(" ").filter((word) => !/^\{[ABPQT]\}$/.test(word));
-  const ofBoth: WordKind | undefined = row === HOOK_ROW ? "instead" : row === SAME_ROLE_ROW ? "sameRole" : own.some((word) => JOIN_WORD.test(word)) ? (row === NOT_ROW ? "denial" : "list") : undefined;
+  const ofBoth: WordKind | undefined = row === HOOK_ROW ? "instead" : row === SAME_ROLE_ROW ? "sameRole" : own.some((word) => JOIN_WORD.test(word)) ? (row === NOT_ROW || (sort === "act" && DENIED_WITH.test(words)) ? "denial" : "list") : undefined;
   const ofAct = (): WordKind => (STANCE.test(own[0]!) ? "stance" : own[0] === REMARK ? "remark" : (ofBoth ?? (inTextOrder.has(row) || own.some((word) => RESTRICTOR.test(word)) ? "clauseAdverb" : "adverb")));
   const kind = sort === "act" ? ofAct() : own.some((word) => EVERY.test(word)) ? "every" : (ofBoth ?? "onNoun");
   return { kind, denies: kind !== "instead" && deniesAct(truth, sort === "act" ? "P" : "A"), closes: sort === "person" && kind === "list" && JSON.stringify(truth).includes('"every":"X"'), offers: row === ANYTHING_BUT_ROW };

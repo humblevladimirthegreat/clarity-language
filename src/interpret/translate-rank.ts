@@ -130,6 +130,20 @@ export function deniedFrame(claim: Claim): { word: Detail; frame: Frame; claim: 
   return { word: word!, frame: word!.frames![0]!, claim: replaceTerm(claim, verb, list), lists: [verb, list] };
 }
 
+/** The keys of the frame words an adverb can be: a restrictor and a stage of change. */
+const ADVERB_FRAMES: ReadonlySet<string> = new Set(["lexReading:restrictor", "overlay:phasal:adverb"]);
+
+/**
+ * The frame word right after a denied verb's SHARED word (`vowurol vul havem hal`, `vowurol vul herulal hal`), which the
+ * reading has on the clause. Every verb takes it too, so the denial reaches it, and no row says what the two words
+ * together leave. Undefined where no such word follows.
+ */
+export function deniedBeside(claim: Claim, frames: readonly Frame[]): Frame | undefined {
+  const { verb } = claim;
+  const last = verb?.kind === "list" && verb.values["series"] === SERIES.not ? verb.sharedDetails?.at(-1)?.words.at(-1) : undefined;
+  return last && frames.find((f) => ADVERB_FRAMES.has(f.key) && last.at !== undefined && f.words[0]?.at === last.at + 1);
+}
+
 /** The jobs of a SHARED word that make it each item's: after an *and* list, and after any other that ranks nothing. */
 const EACH_VERB: ReadonlySet<string> = new Set(["distribute", "ordinary"]);
 

@@ -212,6 +212,26 @@ test("a denial of who acts, or in a later sentence or clause, is said of each of
   assert.deepEqual(only(sentence(ab("yal zuwen vuorn zazozon abam zalazun vowurol."), ab("yal zuwen vuorn {A} {P}."), before), ab("zazozon vowurol.")), ["unknown"]);
 });
 
+test("the act's own denial is said of each person a list names, with a word after it, after an always and after a hinge", () => {
+  const [walks, other, third] = [ab("zazozon vowurol."), ab("zalazun vowurol."), ab("zahelan vowurol.")];
+  const cases: [said: string, outer: string, inner: string, answers: Record<string, Verdict>][] = [
+    [ab("zazozon zal vowurol vul havem."), ab("{A} {P} vul havem."), ab("{A} zal {P}."), { [walks]: "no", [other]: "yes" }],
+    [ab("zazozon zul vowurol vul havem."), ab("{A} {P} vul havem."), ab("{A} zul {P}."), { [walks]: "no", [other]: "unknown" }],
+    // Whoever *just Azozon doesn't always walk* leaves out always walks.
+    [ab("zazozon zal vowurol vul hual."), ab("{A} {P} vul hual."), ab("{A} zal {P}."), { [walks]: "unknown", [other]: "yes" }],
+    [ab("zazozon zul vowurol vul hual."), ab("{A} {P} vul hual."), ab("{A} zul {P}."), { [walks]: "unknown" }],
+    [ab("zazozon zalazun zal hual vowurol vul."), ab("{A} hual {P} vul."), ab("{A} {B} zal {P}."), { [walks]: "no", [other]: "no", [third]: "yes" }],
+    [ab("zazozon abam zalazun hual vowurol vul."), ab("{A} hual {P} vul."), ab("{A} abam {B} {P}."), { [walks]: "no", [other]: "no" }],
+    // A word after the join is one every verb takes, so the denial reaches it.
+    [ab("zazozon vowurol vul havem hal."), ab("{A} {P} vul havem."), ab("{A} {P} hal."), { [walks]: "unknown" }],
+    [ab("zazozon vowurol thahum blarl zalazun zahelan zal vozuyel vul."), ab("{A} {P} thahum blarl {B} {Q} vul."), ab("{A} {B} zal {P}."), { [walks]: "yes", [ab("zazozon vozuyel.")]: "yes", [ab("zalazun vozuyel.")]: "no", [ab("zahelan vozuyel.")]: "no" }],
+    [ab("zuwen vowurol thahum blarl zazozon zalazun zal zahelan zam vozuyel vul."), ab("zuwen {P} thahum blarl {A} {B} zam {Q} vul."), ab("{A} {B} zal {P}."), { [ab("zazozon vozuyel.")]: "no", [ab("zalazun vozuyel.")]: "no", [ab("zahelan vozuyel.")]: "no" }],
+    // *As if* is about the whole claim, the reason too, whoever acts.
+    [ab("zuwen vowurol theyum thahum blarl zazozon zalazun zam vozuyel vul."), ab("zuwen {P} thahum blarl {A} {B} zam {Q} vul."), ab("{A} {P} theyum."), { [ab("zazozon vozuyel.")]: "unknown" }],
+  ];
+  for (const [said, outer, inner, answers] of cases) assert.deepEqual(Object.fromEntries(Object.keys(answers).map((asked) => [asked, right(sentence(said, outer, inner), asked).join("/")])), answers, said);
+});
+
 test("*not yet* keeps its reach beside a channel, a third person or a second act", () => {
   const [before, instead] = [ab("{A} abam {B} {P} thelom."), ab("{A} el {B} {P} thelom.")];
   const people = [ab("zazozon vowurol."), ab("zalazun vowurol."), ab("zahelan vowurol.")] as const;

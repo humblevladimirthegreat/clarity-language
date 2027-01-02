@@ -1,7 +1,7 @@
 /** The helpers `Translator.body` writes a reading's rules with: denial lists, *or* gates, universals, restrictors, zones, members; each takes the translator as `tr`. */
 import { type ListTerm, type UniversalSet, type UniversalSetOf, claimMemberLists, collective, exceptions, isExistenceVerb, memberList, roleEvent, throughAntecedent, universalInstance, universalSet, unnamedMember, verbPlaceList } from "./steps.js";
 import { isPlaceHook } from "./translate-at-place.js";
-import { closedLists } from "./translate-closed.js";
+import { closedLists, closes } from "./translate-closed.js";
 import { orList, notNeither, notOne, pool as poolClaim } from "./translate-conditions.js";
 import { notOnly } from "./translate-unnamed.js";
 import { claimTerms, deniableTerms, elsewhere, joinOf, isOrList, becauseDenied, plainView, over, placeOf, str, termDetails } from "./translate-helpers.js";
@@ -557,8 +557,8 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   const all = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.concrete;
   // *Never except at night* leaves the night open, which no marker says (hooks.md#except-ul).
   const no = v["series"] === SERIES.and && v["ending"] === ENDING.concrete && !after.length;
-  // *Never neither walks nor runs* says of no one act that it always is so.
-  const turned = !!denial && denies(denial, "joinSeries:not") && (all || (no && heads.length === 1 && !heads[0]!.each)) && !listed && !zone && mayOver !== "outcome" && !reading.frames.some((f) => f.key === "slot:newMember");
+  // *Never neither walks nor runs* says of no one act that it always is so, nor *never just Azozon doesn't walk* of any one person.
+  const turned = !!denial && denies(denial, "joinSeries:not") && (all || (no && heads.length === 1 && !heads[0]!.each && !CLAIM_ROLES.some((role) => closes(reading.claim.roles[role])))) && !listed && !zone && mayOver !== "outcome" && !reading.frames.some((f) => f.key === "slot:newMember");
   const [always, never] = turned ? [no, all] : [all, no];
   const usually = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.abstract;
   const bad = { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };

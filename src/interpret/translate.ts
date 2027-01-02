@@ -83,7 +83,7 @@ import { caseLines, templateClaims, fitLines, headLines, numberLines } from "./t
 import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
 import { talkReading, framedReading } from "./translate-reading.js";
-import { deniedFrame, sharedAdverbs, substitutedAll, ownedItems, placeHeads, rankHeads, rankTurned, tieHeads } from "./translate-rank.js";
+import { deniedBeside, deniedFrame, sharedAdverbs, substitutedAll, ownedItems, placeHeads, rankHeads, rankTurned, tieHeads } from "./translate-rank.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
 
@@ -1012,6 +1012,8 @@ export class Translator {
   /** The reading's rules into `ctx.out`; true, or why it is left out. */
   body(reading: Reading, frames: Frames, ctx: Ctx, givenMayOver?: MayOver): true | Why {
     const whole = existenceClaim(reading) ?? this.sharedPredicate(reading.claim) ?? recastListed(reading.claim) ?? ownedItems(this, reading.claim) ?? reading.claim;
+    const beside = deniedBeside(whole, reading.frames);
+    if (beside) return { construction: beside.construction, key: beside.key, reason: "noRow" };
     const framed = deniedFrame(whole);
     const [notAlways, notAlready] = framed ? [bareAlways(framed.frame), plainAlready(framed.frame)] : [false, false];
     const claim = framed && (notAlways || notAlready) ? framed.claim : whole;
@@ -1055,7 +1057,11 @@ export class Translator {
     const apart = denial && !second && !frames.universal && (!ctx.wrap || plainView(ctx.wrap)) ? deniedEach(this, reading, said, ctx) : undefined;
     const heads = apart?.heads ?? said;
     if (denial) takenAsThere(this, reading, claim, ctx, apart?.lists);
-    if (framed && notAlways) return deniedAlways(this, reading, frames, framed.word, framed.frame, heads, ctx);
+    const othersAlways = (row: true | Why): true | Why => {
+      if (row === true && apart) closedDenial(this, reading, claim, denial!, said.map((h) => h.claim), ctx, "always");
+      return row;
+    };
+    if (framed && notAlways) return othersAlways(deniedAlways(this, reading, frames, framed.word, framed.frame, heads, ctx));
     if (soft) softWeRows(this, reading, soft, heads, ctx);
     else askedWe(this, reading, claim, heads, ctx);
     if (!denial && !ranked && !frames.universal) labelAct(this, reading, claim, heads[0]!.text, ctx);
@@ -1102,7 +1108,7 @@ export class Translator {
       if (zone && first === undefined) return zoneNoRow(frames);
       return hinge(this, reading, frames.hinge, heads, body, ctx, mayOver, false, zone ? { term: zone.term, first: !!first } : undefined);
     }
-    if (frames.restrictor) return restrictorBody(this, reading, frames, frames.restrictor, heads, ctx, { zone, denial, mayOver });
+    if (frames.restrictor) return othersAlways(restrictorBody(this, reading, frames, frames.restrictor, heads, ctx, { zone, denial, mayOver }));
     this.headRules(reading, frames, ctx, heads, body, { open, list, row, leftovers, kind, too, denial, second, zone, mayOver });
     memberRules(this, reading, claim, frames, ctx, ranked, denial, list && !open && sign === 1 ? { list, kind, leftovers, too, sign: sayOf(ctx.wrap)?.answer === VOWEL.close ? -1 : 1, body } : undefined);
     if (apart) closedDenial(this, reading, claim, denial!, said.map((h) => h.claim), ctx);
