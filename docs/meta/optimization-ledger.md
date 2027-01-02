@@ -17119,3 +17119,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- --since main/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-348 Run the lints before a last cluster's full verify
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `8097f7678`, `tips-from_parser-follow-ups-2026-12-28.md` #6 (sketch 6)
+- **Cause:** in `parser-follow-ups-2026-12-28` P2 (call 73) and P3 (call 86) the full `verify` at the phase's end failed on one lint each (`page readers`, `lint agent summaries`), no lint round had run after the last edits, and neither owner ran the full `verify` again, so the runner's gate had no pass to reuse: about 37 critical-path minutes followed the two failures (high confidence). The rule on a last cluster said only that it takes no scoped check. OPT-154 is `regressed` for lint rounds before a scoped check; this round stands before a full `verify` that no scoped check precedes
+- **Change:** `.runner/agents/phase-owner.md`, `.claude/agents/phase-owner.md` (*The checks here*: a last cluster that takes no `--changed` takes `--lints` after its last edit, and a failed full `verify` is fixed, committed and run again whole)
+- **Expected:** about 14 to 23 critical-path minutes per phase whose full `verify` would fail on a lint, for about a minute a phase
+- **Watch:** phase owners whose last cluster goes straight to the full `verify`: whether they run the `--lints` round after the last edit, whether that `verify` still fails on a lint, and whether a failed one is run again whole before the gate
+- **Harm:** lint rounds that catch nothing in run after run, or a cluster with an `engine-diff` or a drill that takes the lints in place of its scoped check
+- **Probe:** `phase-owner: bash /verify -- [^;&|]*--lints/` or `phase-owner: report /verify: FAIL/`
+- **Status:** trial
+- **Runs:**
