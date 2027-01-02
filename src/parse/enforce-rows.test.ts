@@ -156,7 +156,7 @@ describe("enforce-rows: the dispatcher", () => {
     const sameRole = { raw: ab("abam"), pos: undefined, ending: "abstract", reading: "sameRole", family: { kind: "content", roots: ["aba"] } } as never;
     const noun = { raw: ab("zazozon"), pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["azo"] } } as never;
     const cases: [Parameters<typeof enforceAt>[0], Parameters<typeof enforceAt>[1], string | undefined][] = [
-      ...(["leftEdge", "afterJoin", "afterLinker"] as const).flatMap((position): [typeof position, Parameters<typeof enforceAt>[1], string | undefined][] => [
+      ...(["leftEdge", "afterJoin", "afterLinker", "afterStandIn"] as const).flatMap((position): [typeof position, Parameters<typeof enforceAt>[1], string | undefined][] => [
         [position, { word: hook(ab("an")), job: "discourse" }, "discourseHookCall"],
         [position, { word: hook(ab("uel")), job: "discourse" }, "hookDiscourseStack"],
         [position, { word: hook(ab("al")), job: "discourse" }, undefined],
@@ -390,9 +390,10 @@ describe("enforce-rows: a word rule's roles", () => {
 });
 
 describe("enforce-rows: the opening of a later clause", () => {
-  it("reads sentence.hookUnit.Hook's at and atOnly: a run with no bound, and after a linker no landmark right after", () => {
+  it("reads sentence.hookUnit.Hook's at and atOnly: a run with no bound, and after a linker or a stand-in no landmark right after", () => {
     assert.deepEqual(openingAt("afterJoin"), { max: undefined, when: undefined });
-    assert.deepEqual(openingAt("afterLinker"), { max: undefined, when: { side: "after", need: "forbidden", adjacent: true, slot: { roles: ["extraNoun"], bl: true } } });
+    for (const position of ["afterLinker", "afterStandIn"] as const)
+      assert.deepEqual(openingAt(position), { max: undefined, when: { side: "after", need: "forbidden", adjacent: true, slot: { roles: ["extraNoun"], bl: true } } });
   });
 
   it("gives the discourse job to each hook of a run after a clause join", () => {

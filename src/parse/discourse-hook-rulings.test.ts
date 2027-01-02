@@ -31,9 +31,9 @@ function hookJobs(text: string): string[] {
 describe("discourse-hook rulings", () => {
   it(ab("rejects a hook on -n in a discourse slot, a hook that ends a clause, and a resume hook + /b/ after a linker or join", "-n"), () => {
     const cases: [string, string | undefined][] = [
-      // A hook on -n at the front, after a clause join, and after a linker.
+      // A hook on -n at the front, after a clause join, after a linker, and after a stand-in.
       ...[ab("an"), ab("un"), ab("aon")].flatMap((hook): [string, string][] =>
-        [ab(`${hook} zalazun vezuvel.`), ab(`zazozon vowurol xam ${hook} zalazun vezuvel.`), ab(`xahom ${hook} zalazun vezuvel.`)].map((text) => [text, "discourseHookCall"]),
+        [ab(`${hook} zalazun vezuvel.`), ab(`zazozon vowurol xam ${hook} zalazun vezuvel.`), ab(`xahom ${hook} zalazun vezuvel.`), ab(`zazozon varn ${hook} zalazun vezuvel.`)].map((text) => [text, "discourseHookCall"]),
       ),
       // A hook that ends a clause, before a clause join or at the end of the sentence.
       [ab("zazozon vowurol al xam zalazun vezuvel."), "hookBeforeJoin"],
@@ -55,9 +55,22 @@ describe("discourse-hook rulings", () => {
     );
   });
 
-  it("gives a hook right after a linker or a clause join the discourse job, a second one too, and a hook + /b/ there its front job", () => {
+  it("gives a hook right after a linker, a clause join or a stand-in the discourse job, a second one too, and a hook + /b/ there its front job", () => {
     const cases: [string, string[]][] = [
       [ab("zazozon vowurol. xahom al zalazun vezuvel."), ["discourse"]],
+      // The linker's clause opens a clause join.
+      [ab("zazozon vowurol. xahom al zalazun vezuvel xam zahelan vowurol."), ["discourse"]],
+      // The sentence a stand-in points to, a speech-act verb's too, opens as the front of a sentence does.
+      [ab("zalazun varn ul vehohel."), ["discourse"]],
+      [ab("zalazun varn er vehohel."), ["discourse"]],
+      [ab("zalazun varn al ul zahelan vehohel."), ["discourse", "discourse"]],
+      [ab("zalazun vayebel darl ul dodozel vehohel."), ["discourse"]],
+      [ab("zalazun vehohel thahum blarl al zazozon vowurol."), ["discourse"]],
+      [ab("zalazun varn al vehohel xam zahelan vowurol."), ["discourse"]],
+      [ab("zalazun varn el blohahal zahelan vehohel."), ["extraNoun"]],
+      // A hook with its A before it stays between its two phrases.
+      [ab("zalazun varn vowurol ul vehohel."), ["clause"]],
+      [ab("zalazun varn zahelan vowurol ul vehohel."), ["clause"]],
       [ab("zazozon vowurol. xahom al blazozon zalazun vezuvel."), ["extraNoun"]],
       [ab("zazozon vowurol xam ur zalazun vezuvel."), ["discourse"]],
       [ab("zazozon vowurol xam al el zalazun vezuvel."), ["discourse", "discourse"]],

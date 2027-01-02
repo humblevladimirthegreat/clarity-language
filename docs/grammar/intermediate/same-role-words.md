@@ -85,19 +85,19 @@ The two find A the same way, even when you add a second word after B. In a chain
 ### Before and after (`abam` / `alam`) {#before-and-after}
 <!-- Agent summary: `abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*). B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan). A new noun as B brings its own thing in (predication#existence: `zodozel abam zogozel vowurol.` = a dog and a cat, and `zogozer` resumes the cat). Under a holder, B's part is the holder's too (`zazozon abam zahelan theyomalazun vowurol.` = Alazun thinks Ahelan walks too). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: B may not be the only one; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`). A denial, *not yet* or *no longer* on the shared act is said of both (`zazozon abam zahelan thelom vowurol.` = neither has walked yet); *never* is about the times (`zazozon abam zahelan vowurol hal.` = at no time does Azozon walk ahead of Ahelan; each may still walk). A chain relates each B to the first A (`zazozon abam zahelan abam zalazun vowurol.` = Azozon walks ahead of Ahelan and ahead of Alazun; nothing on Ahelan and Alazun's order); three in a line → the route join `zazozon zahelan zalazun zaol`. Between two verbs = two acts of the same doer in order, A = the verb right before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming). Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?). Blank as A → nothing moves (`yel zar abam zazozon vowurol.`). Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background. A landmark that stays put → `gazuhothel blohahal` *behind the house*; behind someone who is moving too → `alam`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows 48c1679edd68 | prose df06db82bbb5 | confirmed by agent 2026-12-26, prose changed
+stamp: #before-and-after | rows e69ac752a82a | prose df06db82bbb5 | confirmed by agent 2027-01-02, prose unchanged
 rows: 1 (src/grammar/hooks/discourse.ts)
 row sameRoleSides | partner | allowed | rejects sameRoleSides
   slot: job discourse
   partner: before * [required, adjacent]
-  at: leftEdge, afterJoin, afterLinker
+  at: leftEdge, afterJoin, afterLinker, afterStandIn
   predicate: isSameRoleWord (kept as code)
   accept: zazozon abam zahelan vowurol.
   teach: zazozon abam zahelan vowurol. ; yel abam zar zazozon vowurol. ; abam.
   reject: abam zahelan zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows 0e9d76fdf45c | prose df06db82bbb5 | confirmed by agent 2026-12-26, prose changed
+stamp: #before-and-after | rows 0e9d76fdf45c | prose df06db82bbb5 | confirmed by agent 2027-01-02, prose unchanged
 rows: 11 (src/grammar/relations/same-role.ts)
 form habam / gabam / citeabam = before | job before | set overlay.clauseHinge
 form citeabal = before | job sameRoleBefore | set overlay.clauseHinge

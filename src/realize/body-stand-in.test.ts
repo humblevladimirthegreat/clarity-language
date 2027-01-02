@@ -70,6 +70,27 @@ describe("standInWords", () => {
   });
 });
 
+describe("a hook that opens a stand-in's sentence (discourse-hooks.md#discourse-placements)", () => {
+  const defaults = loadDefaultTables();
+  it("is written right after the stand-in", () => {
+    const texts = [
+      ab("zalazun varn ul vehohel."),
+      ab("zalazun varn er zahelan vehohel."),
+      ab("zalazun varn ul dodozel vehohel."),
+      ab("zalazun varn al ul zahelan vehohel."),
+      ab("zalazun varn al vehohel xam zahelan vowurol."),
+      ab("zalazun vayebel darl ul vehohel."),
+      ab("gamahum zarl ul zahelan vehohel."),
+      ab("zalazun vehohel thahum blarl al zazozon vowurol."),
+      ab("zazozon vowurol xam zahelan varn el zalazun vezuvel."),
+    ];
+    for (const text of texts) {
+      const out = project(readTurn(text, defaults), defaults).map((view) => realize(view, defaults));
+      assert.deepEqual(out.map((one) => ("ageben" in one ? one.ageben : one.gap.detail)), [text], text);
+    }
+  });
+});
+
 describe("a speech-act verb after an in-clause hook (stand-in-roles.md#speech-act-verbs)", () => {
   const defaults = loadDefaultTables();
   const realized = (text: string): string[] =>

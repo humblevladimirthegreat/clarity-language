@@ -313,7 +313,7 @@ function meantValues(holder: ValuesOf, values: Record<string, string>): Obj {
   return { ...countValues(Object.fromEntries(Object.entries(values).filter(([name]) => !dropped.has(name)))) };
 }
 
-/** A sentence-opening discourse hook's link (`edge:hook`); a run after a join or linker (`hookJob:discourse`) is not one. */
+/** A sentence-opening discourse hook's link (`edge:hook`); a run after a join, a linker or a stand-in (`hookJob:discourse`) is not one. */
 const isOpeningHook = (link: MeaningLink): boolean => link.kind === "discourse" && link.key === "edge:hook";
 
 class Canon {

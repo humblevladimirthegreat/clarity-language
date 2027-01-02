@@ -140,6 +140,8 @@ discourse-hooks.md#discourse,ab2e0f962ba5,agent,2026-12-25,The other three vowel
 discourse-hooks.md#discourse,acb735a663b0,agent,2026-12-27,"With no `bl-` word right after it, a hook on `-n` (`an`, `on"
 discourse-hooks.md#discourse-placements,20c22c69990e,agent,2026-12-25,"A hook right after the linker is a discourse hook too, insid"
 discourse-hooks.md#discourse-placements,6bec8d19fadc,agent,2026-12-27,"As at the front, a later clause can take a run of discourse "
+discourse-hooks.md#discourse-placements,7d1e3f90b0cd,agent,2027-01-02,The sentence a [stand-in](/dependents#dependent-clauses) poi
+discourse-hooks.md#discourse-placements,c68a6be417b4,agent,2027-01-02,"The hook is part of that sentence, so it takes nothing back "
 discourse-hooks.md#stacked-discourse,dcee14b54844,agent,2026-12-27,"At the front of a sentence, with no `bl-` word right after i"
 evidentiality.md#carry-forward,8512152c31c4,agent,2026-12-27,"- The statement word, written out: `yal` (or `yam` / `yar`) "
 evidentiality.md#deduction,c3f73e8b1060,agent,2026-12-27,Put DEDUCED (`thanam`) on the conclusion and the premises af
@@ -804,7 +806,7 @@ stance-bars.md#who-sets-the-bar,05aede5308e7,agent,2026-12-27,"An adjective afte
 stance-bars.md#who-sets-the-bar,1d32229058ab,agent,2026-12-27,"WANT takes no `/b/` for a person or a thing, not even a numb"
 stance-bars.md#who-sets-the-bar,a15c9c5c3a7a,agent,2026-12-27,A time offset in a `/b/` after WANT is no person: it says wh
 stand-in-roles.md#sentence-as-subject,40b8cdb1a82c,agent,2026-12-28,"Here `zarl` is the subject, and the `/ɡ/` word comes before "
-stand-in-roles.md#speech-act-verbs,b16ca0857108,agent,2027-01-02,That sentence starts right after the verb and opens with any
+stand-in-roles.md#speech-act-verbs,8dfc3132d514,agent,2027-01-02,That sentence starts right after the verb and opens with any
 stand-in-roles.md#speech-act-verbs,cac59842dd45,agent,2026-12-28,"Only a stand-in takes it, so `zodozern` and `gragern` are no"
 stand-in-roles.md#speech-act-verbs,d82df9a82292,agent,2026-12-30,"With `u`, the same sentence is a prohibition: `zazozon vurn "
 stand-in-vowels.md#stand-in,30b45b431896,agent,2026-12-25,"Beside any other word, or beside a stand-in on `-rl`, `gohev"

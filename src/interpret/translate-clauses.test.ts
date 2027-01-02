@@ -176,6 +176,23 @@ describe("translate: a later clause's discourse hooks (discourse-hooks.md#discou
     assert.equal(await ask(said, ab("yel zazozon vowurol.")), "unknown");
   });
 
+  it("a hook that opens a reported sentence is a note on it, and takes back nothing of the speaker's", async () => {
+    for (const hook of [ab("al"), ab("el"), ab("er"), ab("ur")]) {
+      const said = [ab(`zahelan vowurol. zazozon varn ${hook} zalazun vezuvel.`)];
+      assert.deepEqual(program(...said).left, [], hook);
+      assert.deepEqual(notes(...said), ["t:0.1/d hookJob:discourse"], hook);
+      assert.equal(await ask(said, ab("yel zahelan vowurol.")), "yes", hook);
+      assert.equal(await ask(said, ab("yel zazozon varn zalazun vezuvel.")), "yes", hook);
+      assert.equal(await ask(said, ab("yel zalazun vezuvel.")), "unknown", hook);
+    }
+    const joined = [ab("zahelan vowurol xam zazozon varn el zalazun vezuvel.")];
+    assert.deepEqual(notes(...joined), ["t:0.0/m1/d hookJob:discourse"]);
+    assert.equal(await ask(joined, ab("yel zahelan vowurol.")), "yes");
+    // An exception in there has no row, and nor has a withdrawing hook in what the speaker states.
+    for (const text of [ab("zahelan vowurol. zazozon varn ul zalazun vezuvel."), ab("zahelan vowurol. zuwen varn el zalazun vezuvel.")])
+      assert.deepEqual(program(text).left.map((l) => l.key), ["hookJob:discourse"], text);
+  });
+
   it("an excepting hook skips its named member in the clause before it", async () => {
     const said = [ab("zazozon zalazun zal vewobol xan ul zalazun vewobol vul.")];
     const t = program(...said);

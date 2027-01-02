@@ -22,7 +22,7 @@ import { noMeaning, readBy, readParts } from "./read-parts.js";
 import { recastOf } from "./read-recast.js";
 import { keepRelation, relationAgain, resumedHinge, resumedAbility } from "./read-resumed-frame.js";
 import { modifier, topicHook, asideDetail, buildHeadTerm, hostedTerm, pronoun, resumedSnapshot, discourseTo, headTerm, adjDetail, addDetails, npTerm, vpTerm, gTerm, spanTerm, pointsBack, readCovarying } from "./read-terms.js";
-import { DATED_STANCE_KEYS, linkerLink, readIsland, readClause } from "./read.js";
+import { allReadings, DATED_STANCE_KEYS, linkerLink, readIsland, readClause } from "./read.js";
 import { throughAntecedent } from "./steps.js";
 import type { Frame, Detail, Link, StanceList, Term, Reading } from "./types.js";
 
@@ -766,9 +766,14 @@ function readClauseCoord(coord: ClauseCoord, here: Here): void {
   // A clause that is an island of clauses (`A xol { B xel C }`) is that group, a list term, as a left group is
   // (scope-islands.md#clause-groups): its reading holds only the island.
   const terms: Term[] = readings.map((reading, i) => (clauseIslandGroup(members[i]!) ? islandGroupTerm(reading) : { kind: "clause", reading }));
-  // A later clause's hook that points back links to the clause before it in the list (discourse-hooks.md#discourse-placements).
+  // A later clause's hook that points back links to the clause before it in the list (discourse-hooks.md#discourse-placements),
+  // and so does one that opens a stand-in's sentence inside that clause, unless a list in there gave it its clause.
   readings.forEach((r, i) => {
-    if (i > 0) for (const l of r.links) if (l.key === "hookJob:discourse" && pointsBack(l.words[0])) l.to = readings[i - 1]!.id;
+    if (i === 0) return;
+    const inside = `${r.id}/`;
+    // The clause, its dependents and the clauses of their joins, and no quote or aside, which reads its own words alone.
+    for (const one of allReadings([r]).filter((n) => /^(?:\/(?:d|m\d+))*$/.test(n.id.slice(r.id.length))))
+      for (const l of one.links) if (l.key === "hookJob:discourse" && pointsBack(l.words[0]) && !l.to?.startsWith(inside)) l.to = readings[i - 1]!.id;
   });
   // `xun` denies the clause after it (clause-sequence.md#clause-sequence).
   for (const part of parts) if (part.clause && isThenNot(part.join)) denyThenNot(readings[members.indexOf(part.clause)]!, part.join, here);
