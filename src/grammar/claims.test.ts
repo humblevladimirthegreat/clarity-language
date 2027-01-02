@@ -263,7 +263,9 @@ test("a sentence's forms are tried or in a frame, and what it says of a group ha
   assert.match(one("It takes *any other* noun.", hook)[0]!, /says "any other noun", and no fill of its claims is of the group noun/);
   assert.match(one("It takes every blue word.", hook)[0]!, /says "every blue word\.", which names no group/);
   assert.deepEqual(one("It takes a hook at any time.", hook), []);
-  assert.match(one("It takes the same adjectives as a noun.", [{ roles: ["adjective"], root: "azozo", endings: ["concrete"], plural: false, notGl: true }])[0]!, /speaks of a whole group/);
+  assert.match(one("It takes the same adjectives as a noun.", [{ roles: ["adjective"], root: "azozo", endings: ["concrete"], plural: false, notGl: true }])[0]!, /^says "the same adjectives as", which speaks of a whole group, .*: give one claim a group's fill, or reword the sentence$/);
+  // The words quoted end at the first *as*.
+  assert.match(one("It takes the same endings as a noun, such as these.", [{ root: "azozo" }]).join("\n"), /^says "the same endings as", /m);
   assert.deepEqual(one("It takes the same adjectives as a noun.", [{ group: "adjective", as: "adjective" }]), []);
   // A written number is the number of the spoken word tried, and `K` any exponent.
   const zero: TriedClaim["fill"] = [{ roles: ["adverb"], family: ["number"], body: { markers: ["ru"], digits: { min: 0 } } }];

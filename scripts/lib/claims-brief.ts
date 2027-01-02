@@ -9,7 +9,7 @@ import { stripFormTags } from "../../src/forms/form-tag.js";
 import { defaultFormInventory, formOfJob, membersByJob } from "../../src/forms/inventory.js";
 import type { Compared } from "../../src/grammar/claim-stamps.js";
 import { anyRoots, matchesSlot, placeSlot, SPELLED_GROUPS, wordsFor, type PoolOptions, type PoolWord, type SpelledGroup } from "../../src/grammar/claim-words.js";
-import type { FiledClaim } from "../../src/grammar/claims.js";
+import { picksOf, type FiledClaim } from "../../src/grammar/claims.js";
 import { roleSpellings, slotString } from "../../src/grammar/render.js";
 import type { NumberBody, SetName, Slot } from "../../src/grammar/types.js";
 import type { GroupPick, Place, WordSlot } from "../../src/grammar/claim-types.js";
@@ -243,6 +243,20 @@ export const BODY_KEY = {
   exponent: "`exponent`: with an exponent that has digits of its own",
   digit: "`digit ..0`: the value of its whole digits, at least and at most",
 } as const satisfies Record<keyof NumberBody, string>;
+
+/** What the key leaves unexplained of the slots of every word group and of `claims`, each once: a field of a slot or of its `body`, and a value of `family` or `reading`, each after the key it is missing from. */
+export function keyGaps(claims: readonly FiledClaim[]): string[] {
+  const slots = [
+    ...Object.values(GROUPS).flatMap(({ pick, except = [] }) => [pick, ...except]),
+    ...claims.flatMap(({ claim }) => ("fill" in claim ? claim.fill.flatMap(picksOf) : [])).flatMap((pick) => ("group" in pick ? (pick.only ?? []) : [pick])),
+  ] as (Slot & { said?: string })[];
+  const gaps = slots.flatMap(({ said: _, body = {}, ...slot }) => [
+    ...Object.keys(slot).filter((field) => !(field in SLOT_KEY)).map((field) => `SLOT_KEY: ${field}`),
+    ...Object.keys(body).filter((field) => !(field in BODY_KEY)).map((field) => `BODY_KEY: ${field}`),
+    ...(["family", "reading"] as const).flatMap((field) => [slot[field] ?? []].flat().filter((value) => !SLOT_KEY[field]?.includes(`\`${value}\``)).map((value) => `SLOT_KEY.${field}: ${value}`)),
+  ]);
+  return [...new Set(gaps)];
+}
 
 /** The members of a form set, each as its spelling and its name. */
 const members = (set: string): string => Object.entries(membersByJob(defaultFormInventory(), set)).map(([job, form]) => `\`${form}\` ${job}`).join(", "); // default inventory: the reader compares the tree's own spellings

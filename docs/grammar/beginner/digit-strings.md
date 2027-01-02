@@ -15,7 +15,7 @@ Page shape read by code:
 Sections named by data:
 - #digit-strings-and-time: 1 grammar row cite (src/grammar/)
 - #digit-strings: 2 construction homes, 23 grammar row cites (src/grammar/)
-- #plural-labels: 1 rejection, 13 grammar row cites (src/grammar/)
+- #plural-labels: 1 rejection, 15 grammar row cites (src/grammar/)
 - #time: 3 construction homes, 1 rejection, 25 grammar row cites (src/grammar/), 1 solver law quote (solver-laws/lists.ts)
 Inbound links: npm run page-refs -- digit-strings.md
 -->

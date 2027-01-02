@@ -544,7 +544,7 @@ export function bodyZone(tr: Translator, reading: Reading, frames: Frames, ctx: 
 }
 
 /**
- * A restrictor over the head (`hual`, `hal`, `huam`; restrictors.md); true, or why it has no row. A denial "reaches only
+ * A restrictor over the head (`hual`, `hal`, `huam`, `ham`; restrictors.md); true, or why it has no row. A denial "reaches only
  * the items in its list" (joins.md#negation-u), so a restrictor on the clause is about the denied claim: *always doesn't
  * walk* (`zahelan hual vowurol vul.`) is *never walks*, and *never doesn't walk* is *always walks*.
  */
@@ -561,6 +561,9 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   const turned = !!denial && denies(denial, "joinSeries:not") && (all || (no && heads.length === 1 && !heads[0]!.each && !CLAIM_ROLES.some((role) => closes(reading.claim.roles[role])))) && !listed && !zone && mayOver !== "outcome" && !reading.frames.some((f) => f.key === "slot:newMember");
   const [always, never] = turned ? [no, all] : [all, no];
   const usually = v["series"] === SERIES.everythingBut && v["ending"] === ENDING.abstract;
+  // *Never, as far as I know*, with no stretch or kind of time of its own (restrictors.md#listed-occasions-open).
+  const openNever = v["series"] === SERIES.and && v["ending"] === ENDING.abstract && !restrictor.hosted;
+  const openEnded = usually || openNever;
   const bad = { construction: restrictor.construction, key: restrictor.key, reason: "noRow" };
   const periods = periodsOf(restrictor);
   if (periods) {
@@ -584,9 +587,9 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
     }
   }
   // *Nobody* (`zul`) has no item whose denial the word could cover.
-  if ((denial && (!turned || !heads.length)) || !(always || never || usually) || (listed && (usually || bound)) || (restrictor.hosted && !bound)) return bad;
-  // R4b-22: MAY over bare `hual` / `hal` gates row 15 (the gate is already on ctx); `huam` has no row there.
-  if (frames.may && usually) return bad;
+  if ((denial && (!turned || !heads.length)) || !(always || never || openEnded) || (listed && (openEnded || bound)) || (restrictor.hosted && !bound)) return bad;
+  // R4b-22: MAY over bare `hual` / `hal` gates row 15 (the gate is already on ctx); `huam` and `ham` have no row there.
+  if (frames.may && openEnded) return bad;
   if (frames.may && mayOver === "outcome") {
     // R4b-23 (D13, restrictors.md#always-hual): `hual` over MAY is `may(T)` with the marker `always(may(T))`; it
     // clashes with *never*, not with one *not*. D18: it also writes row 15's choice on T.
@@ -598,7 +601,7 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
     return true;
   }
   // R4b-14: a zone only with bare `hual` / `hal`.
-  if (zone && (usually || listed || bound)) return zoneNoRow(frames);
+  if (zone && (openEnded || listed || bound)) return zoneNoRow(frames);
   tr.use(restrictor);
   // A restrictor whose hook points back (`hurxal`) hosts its landmark pronoun (hooked-joins.md#hooked-joins-time).
   if (restrictor.hosted?.kind === "pronoun") tr.resume(restrictor.hosted, ctx);
@@ -618,6 +621,8 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   // R4a-1: inside a holder's view each term is wrapped, the marker too (`always(view(H, T))`).
   if (usually) {
     open(tr, ctx, h.text, [], "alwaysOpen");
+  } else if (openNever) {
+    tr.fromRow(ctx, 15, { when: "neverOpen", values: { T: h.text }, wrap: (t) => tr.w(ctx, t) });
   } else {
     const occasions = [...(restrictor.occasions ?? []), ...after.slice(1)];
     // A clock time or a date bounds *always* and *never* as a stretch does: *always at 23:00* says nothing of noon.
@@ -633,7 +638,7 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
     tr.rule(ctx, `against(${h.text},${zone.term})`, []);
     tr.rule(ctx, `against(${h.text},${zone.term})`, [], "always");
   }
-  poolClaim(tr, reading, h.text, h.claim, never && !listed ? -1 : 1);
+  poolClaim(tr, reading, h.text, h.claim, (never && !listed) || openNever ? -1 : 1);
   return true;
 }
 

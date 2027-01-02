@@ -123,8 +123,9 @@ describe("a reply of `/w/` words that grades a `/th/` word (fill-ask-jobs.md#sho
     assert.deepEqual(replies(ab("yel wer thubom guzemel zazozon. welazem.")), [[ab("thubom: welazem")]]);
   });
 
-  it("leaves no blank of the question on it, and fills one in a member of a clause join there", () => {
-    assert.deepEqual(replies(ab("yel war thubom zazozon vowurol. wal. wamezem.")).at(-1), [ab("thubom: wamezem")]);
+  it("keeps the answer on it for the next reply, with no blank of the question, and fills one in a member of a clause join there", () => {
+    assert.deepEqual(replies(ab("yel war thubom zazozon vowurol. wal. wamezem.")).at(-1), [ab("thubom: wamezem wal")]);
+    assert.deepEqual(replies(ab("zazozon vowurol thubom. welazem. wamezem.")).at(-1), [ab("thubom: wamezem")]);
     const reply = read(ab("yel zazozon vowurol xal war thubom zalazun vezuvel. wal."))[1]!;
     assert.deepEqual([stances(reply), allReadings([reply]).slice(1).map(stances)], [[], [[], [ab("thubom: wal")]]]);
   });

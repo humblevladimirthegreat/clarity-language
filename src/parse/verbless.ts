@@ -34,13 +34,17 @@ function sentencesOf(utterances: readonly Utterance[]): SentenceAt[] {
   );
 }
 
-/** A sentence with a clause: a body that is not a citation, a reaction's target or a lone clause join with no clause in it. */
+/**
+ * A sentence with a clause: a body that is not a citation, a reaction's target or a lone clause join with no clause in it.
+ * A reply of `/w/` words alone holds no clause of its own, but it says the sentence before again with its words, as any
+ * reply does, so the next reply builds on it (`yel zazozon guzemel. wal. hanurul.`, fill-ask-jobs.md#short-replies).
+ */
 function hasClause(utterances: readonly Utterance[], at: SentenceAt): boolean {
   const body = at.bodyIndex === undefined ? undefined : utterances[at.utteranceIndex]!.bodies[at.bodyIndex];
   if (!body || body.fragment || isGreeting(body.clause)) return false;
   // What a reaction reacts to is no clause, so a reply skips it as it skips a bare interjection.
   if (at.bodyIndex === 0 && isReactionTarget(utterances[at.utteranceIndex]!)) return false;
-  return !isEmptyClauseJoin(body.clause) && body.clause.units.length > 0;
+  return body.wReply !== undefined || (!isEmptyClauseJoin(body.clause) && body.clause.units.length > 0);
 }
 
 /**

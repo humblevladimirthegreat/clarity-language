@@ -6,14 +6,13 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { comparedNow, confirmed, toCompare, type ClaimStamp } from "../../src/grammar/claim-stamps.js";
-import { SPELLED_GROUPS, namedRoots } from "../../src/grammar/claim-words.js";
-import { claimsOf, picksOf, type FiledClaim } from "../../src/grammar/claims.js";
+import { namedRoots } from "../../src/grammar/claim-words.js";
+import { claimsOf, type FiledClaim } from "../../src/grammar/claims.js";
 import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "../../src/grammar/index.js";
-import type { NumberBody, Slot } from "../../src/grammar/types.js";
 import type { Claim } from "../../src/grammar/claim-types.js";
 import { WORD_GROUPS } from "../../src/grammar/word-groups.js";
 import { loadDefaultTables } from "../../src/parse/default-tables.js";
-import { BODY_KEY, briefFiles, groupWords, readBriefed, SLOT_KEY, writeBrief } from "./claims-brief.ts";
+import { briefFiles, groupWords, keyGaps, readBriefed, writeBrief } from "./claims-brief.ts";
 import { confirmedAsBriefed } from "./grammar-rows-claims.ts";
 
 const options = { tables: loadDefaultTables(), roots: namedRoots(GRAMMAR_FILES) };
@@ -102,13 +101,9 @@ test("a group that takes any root, any name or numbers is open", () => {
   for (const id of ["adverb", "heldChannel", "count", "prefixedWord"]) assert.equal(groupWords(id, options), undefined, id);
 });
 
-test("the key says what each part of a slot of a group or a claim is", () => {
-  const slots = [
-    ...Object.values(SPELLED_GROUPS).flatMap(({ pick, except = [] }) => [pick, ...except]),
-    ...claimsOf(GRAMMAR_SOURCES).flatMap(({ claim }) => ("fill" in claim ? claim.fill.flatMap(picksOf) : [])).flatMap((pick) => ("group" in pick ? (pick.only ?? []) : [pick])),
-  ] as (Slot & { said?: string })[];
-  const missing = slots.flatMap(({ said: _, body = {}, ...slot }) => [...Object.keys(slot).filter((field) => !(field in SLOT_KEY)), ...Object.keys(body as NumberBody).filter((field) => !(field in BODY_KEY))]);
-  assert.deepEqual(missing, []);
-  const values = (field: "family" | "reading"): string[] => [...new Set(slots.flatMap((slot): readonly string[] => slot[field] ?? []))];
-  for (const field of ["family", "reading"] as const) for (const value of values(field)) assert.ok(SLOT_KEY[field].includes(`\`${value}\``), `${field} ${value}`);
+test("the key says what each part of a slot of a group or a claim is, and a gap in it is named once", () => {
+  assert.deepEqual(keyGaps(claimsOf(GRAMMAR_SOURCES)), []);
+  const filling = (...fill: object[]): FiledClaim => ({ file: "src/grammar/fixture.ts", claim: { cite: { anchor: "fixture.md#one", quote: "A." }, works: "….", fill } as unknown as Claim });
+  const unknown = { newField: true, family: ["content", "newFamily"], reading: ["newReading"], body: { plain: true, newPart: true } };
+  assert.deepEqual(keyGaps([filling(unknown), filling({ group: "noun", only: [{ said: "A", newLimit: true }, unknown] })]), ["SLOT_KEY: newField", "BODY_KEY: newPart", "SLOT_KEY.family: newFamily", "SLOT_KEY.reading: newReading", "SLOT_KEY: newLimit"]);
 });

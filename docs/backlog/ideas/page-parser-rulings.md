@@ -1,6 +1,6 @@
 # Page and parser: lines that need a ruling
 
-**Status:** IDEA, 2026-12-24. Lines the stories `page-parser-differences.md` (1 to 6) and `grammar-exceptions-audit.md` (7 to 9) met that the rules of [settling a difference](../../meta/grammar-tables.md#settling) leave open. Each keeps its behaviour until the user rules on it.
+**Status:** IDEA, 2026-12-24. Lines the stories `page-parser-differences.md` (1 to 6) `grammar-exceptions-audit.md` (7 to 9) and `claims-and-replies-follow-ups-2027-01-01.md` (10 to 16) met that the rules of [settling a difference](../../meta/grammar-tables.md#settling) leave open. Each keeps its behaviour until the user rules on it.
 **Related:** [short replies](../../grammar/beginner/fill-ask-jobs.md#short-replies), [existence](../../grammar/beginner/predication.md#existence), [names](../../grammar/intermediate/proper-names.md#proper-name--n), [consent](../../grammar/intermediate/permission-consent.md#consent), [rank with one item](../../grammar/intermediate/rank-joins.md#rank-single-standalone), `src/parse/enforce-structure.ts` (`enforceVerbless`).
 
 ## Lines
@@ -41,3 +41,31 @@
    - **For the page:** the sentence stays short, and what `dwuver` stands for here, the saying or the word said, is not taught.
    - **For the engine:** `role-parts.md` gives `dwuver` as *that event* for any verb, and a span on `/v/` is a verb: Alazun did something, and Ahelan saw it.
    - **Recommendation (medium):** keep the engine, and have the page say that `v[=]` is no word and `dwuver` points back to the event. A learner who knows `dwuver` will write it here unprompted.
+10. **The marker `wohevem` before a hook.** `knowing.md#when-unsure` says the marker never goes before a word on another ending than `-m`, and the parser takes it before a hook on `-l`, `-n` or `-r` (`zazozon wohevem el blezahol vowurol.`). A `pending` claim in `src/grammar/knowing/core.ts` holds it.
+   - **For the page:** one rule with no exception, and the marker says that an `-m` leaves two senses open, which a hook on another ending does not have.
+   - **For the parser:** none known. No page gives the marker a meaning before a hook.
+   - **Recommendation (medium):** keep the page, and refuse it as `unpickedEnding` does before other words. A learner who hears it there could only guess what is unsure.
+11. **A join as the binder of a describing word's landmarks.** `scope-islands.md#scope-islands` says a binder is a scope-taking word or a join. `{ al blohahal blezahol blal }` is taken, and `zodozel { gewem blalazun blahelan blal } vowurol.` is refused (`islandBinder`). A `pending` claim in `src/grammar/spans/islands.ts` holds it.
+   - **For the page:** the same join binds the same kind of list, so a learner expects both.
+   - **For the parser:** the braces add nothing here, since the join closes its list without them.
+   - **Recommendation (medium):** keep the page, and take the join. An exception for one kind of host is one more thing to learn and prevents no mistake.
+12. **The plural of a negative label.** `digit-strings.md#plural-labels` gives `-x` to a label with digits, and the parser refuses it on a negative one (`zruemolx`, `numberPlural`). A `pending` claim in `src/grammar/numbers/core.ts` holds it.
+   - **For the page:** a negative label is a label with digits, and *the minus-threes* (floors, say) is sayable in English.
+   - **For the parser:** none known. No page says that a sign takes the plural away.
+   - **Recommendation (medium):** keep the page, and take the plural. The rule then holds for every label with digits.
+13. **Two words that both reach the whole clause, swapped.** `word-reach.md#earlier-covers-later` says that swapping two such words changes what you say, and the solver says that each order follows from the other for two say words (`hwavum hwuvam`) and for *always* beside *still* (`hual helam`). Two `pending` claims in `src/grammar/word-reach.ts` hold it.
+   - **For the page:** one rule for every pair, and other pages teach the order of two say words as nesting.
+   - **For the solver:** the page of *if* says that an *if* pair may come first with the same meaning, so some pairs do swap freely, and the sentence may speak too widely.
+   - **Recommendation (low):** keep the page for two say words, and name *always* beside *still* as a pair whose order says the same, unless a sentence is found that tells the two apart.
+14. **What a reply of `/w/` words can describe.** `fill-ask-jobs.md#short-replies` says that the reply describes the one `/ɡ/`, `/h/` or `/th/` word of the sentence before. The parser refuses it (`wReplyHostless`) when that word is a number (`yel zazozon gragel vowurol. welazem.`), a say word (`hwuvam`) or a join relation (`han blalazun`), though it takes the same `/w/` word right before each of them in a whole sentence. Four `pending` claims in `src/grammar/fill-ask.ts` hold it.
+   - **For the page:** one rule for every word of the three letters, and a learner who can say `welazem hwuvam` expects to answer `welazem.`
+   - **For the parser:** a `/w/` word before a number or a join relation has no taught meaning, so there is little to answer with.
+   - **Recommendation (medium):** keep the page for say words, and have the sentence leave out numbers and join relations. A learner then meets the limit on the page and not as an error.
+15. **A stance as-of pair after your own *no*.** `fill-ask-jobs.md#short-replies` says that a reply of `/th/` words alone after your *no* is about the *no*. The reader takes `yel zazozon vowurol. yuol thenam blozulul.` as *he walks, as of then*, where `thahum blozulul` and `thezem blozulul` in the same place are about the *no*. A `pending` claim in `src/grammar/fill-ask.ts` holds it.
+   - **For the page:** one rule for every `/th/` word but `thelom`, and `as-of.md#stance-as-of` says that the pair on `/th/` dates your stance, which here is the *no*.
+   - **For the reader:** the pair holds a time, and *no, as of Tuesday* can correct the time in English.
+   - **Recommendation (medium):** keep the page, and read it as *no, as I saw it then*. A reply that corrects the time has `henam`, on `/h/`.
+16. **A `bl-` noun before `vul`.** `fill-ask-jobs.md#short-replies` says that a noun before `vul` takes the place of the noun in the same role. After `zazozon el blohahal vowurol.`, the reader takes `el blalazun vul.` as *Azozon doesn't walk at Alazun's, at the house*: the new place is added and the old one stays. After `zazozon el blohahal.` the same reply says that he is at Alazun's and not at the house. A `pending` claim in `src/grammar/fill-ask.ts` holds it.
+   - **For taking its place:** a reader who hears *At the house.* *Not at Alazun's.* takes the second place as the one denied, as with every other noun before `vul`.
+   - **For the reader as it is:** a sentence may hold several hooks with a `bl-` noun each, so no hook fills a role that the sentence has only once, and every other word of a reply is added.
+   - **Recommendation (medium):** let a `bl-` noun after the same hook take the old one's place before `vul`, and have the section say so. Today's reading of the place claim says the opposite of what a learner would mean.

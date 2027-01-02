@@ -25,7 +25,7 @@ import { headingSummaries } from "../src/lint/agent-summaries.js";
 import { comparedNow, toCompare, unknownTargets } from "../src/grammar/claim-stamps.js";
 import { namedRoots } from "../src/grammar/claim-words.js";
 import { claimsOf, parserOutcome } from "../src/grammar/claims.js";
-import { briefFiles, COMPARED_FILE, readBriefed, writeBrief, type Briefed } from "./lib/claims-brief.ts";
+import { briefFiles, COMPARED_FILE, keyGaps, readBriefed, writeBrief, type Briefed } from "./lib/claims-brief.ts";
 import { claimFindings, confirmClaims, lacksClaim, needsClaim, readingsWith, readStamps, sentenceLines, sentencesOf, stampLines, tagClaims } from "./lib/grammar-rows-claims.ts";
 import { lineFindings, truthFindings } from "../src/truth-check/row-check.js";
 import { truthRules } from "../src/truth-check/rules.js";
@@ -642,16 +642,23 @@ function runSummaries(names: string[]): void {
   console.log(`list in ${tmpRel("logs", ...SUMMARIES_LOG)}`);
 }
 
-/** `--claims --brief`: the files of a reader who compares what nobody has confirmed as it stands, of the targets named or all of it. */
-function runClaimsBrief(dir: string, targets: string[]): void {
-  const now = comparedNow(claimsOf(GRAMMAR_SOURCES));
+/** `--claims --brief`: the files of a reader who compares what nobody has confirmed as it stands, of the targets named or all of it. Writes none, and fails, when their key leaves a part of a slot unexplained, since its reader may judge wrongly. */
+function runClaimsBrief(dir: string, targets: string[]): boolean {
+  const claims = claimsOf(GRAMMAR_SOURCES);
+  const now = comparedNow(claims);
   const stamps = readStamps();
   const unknown = unknownTargets(now, stamps, targets);
   if (unknown.length) throw new ArgError(`--brief: no claimed sentence and no word group is of ${unknown.join(", ")}; name PAGE#ID or group:ID`);
+  const gaps = keyGaps(claims);
+  if (gaps.length) {
+    console.error(`grammar-rows --claims --brief: no file written: the readers' key does not explain ${gaps.length} part(s) of a slot that a claim or a word group uses; add each to its key in scripts/lib/claims-brief.ts:\n${gaps.map((gap) => `  ${gap}`).join("\n")}`);
+    return false;
+  }
   const tables = loadDefaultTables();
   const pages = stagePages().map(({ page }) => ({ page, markdown: readFileSync(grammarPath(page)!, "utf8") }));
   const files = briefFiles(toCompare(now, stamps, targets), readingsWith(GRAMMAR_FILES, tables), { tables, roots: namedRoots(GRAMMAR_FILES) }, pages);
   for (const line of writeBrief(dir, files)) console.log(line);
+  return true;
 }
 
 /** `--confirm-claims --brief`: what the brief in `dir` lists, refused when `dir` holds no brief, or one from before it kept the list. */
@@ -1295,7 +1302,7 @@ function runArgs(args: Args): void {
   if (args.rulings) ok = runRulings() && ok;
   if (args.prose) ok = runProse(args.prose) && ok;
   if (args.summaries) runSummaries(args.summaries);
-  if (args.claims && args.brief !== undefined) runClaimsBrief(args.brief, args.claims);
+  if (args.claims && args.brief !== undefined) ok = runClaimsBrief(args.brief, args.claims) && ok;
   else if (args.claims) ok = runClaimsList(args.claims, args.unclaimed) && ok;
   if (args.formTriggers) ok = runFormTriggers(args.formTriggers) && ok;
   if (args.teaching) ok = runTeaching(args.teaching) && ok;

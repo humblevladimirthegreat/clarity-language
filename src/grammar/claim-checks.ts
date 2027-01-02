@@ -112,8 +112,8 @@ function pickProblems(pick: WordPick, quote: string, options: KindOptions): stri
   return words.length > 1 ? [`fills a gap with ${JSON.stringify(pick)}, ${words.length} words: a slot stands for one word, so name a group`] : [];
 }
 
-/** Whether a sentence says that one thing takes *the same … as* another, which speaks of a group without one of {@link SAYS_GROUP}. */
-const SAME_AS = /\bthe same\b.*\bas\b/i;
+/** Whether a sentence says that one thing takes *the same … as* another, which speaks of a group without one of {@link SAYS_GROUP}; it matches up to the first *as*. */
+const SAME_AS = /\bthe same\b.*?\bas\b/i;
 
 /** What is wrong with the claims of one sentence, taken together (file header). A sentence no tool can check is left out. */
 export function sentenceProblems(claims: readonly Claim[], options: PoolOptions): string[] {
@@ -131,7 +131,8 @@ export function sentenceProblems(claims: readonly Claim[], options: PoolOptions)
     if (groups.length === 0) problems.push(`says "${text}", which names no group: add it to a group's phrases, its noun to NO_GROUP_NOUNS or, when only this phrase names none, the phrase to NO_GROUP (src/grammar/word-groups.ts)`);
     else if (!groups.some((id) => filled.has(id))) problems.push(`says "${text}", and no fill of its claims is of the group ${groups.join(" or ")}`);
   }
-  if (SAME_AS.test(readable(quote)) && filled.size === 0) problems.push("speaks of a whole group, and no fill of its claims is of a group");
+  const likeness = SAME_AS.exec(readable(quote))?.[0].replaceAll(QUOTED, "");
+  if (likeness !== undefined && filled.size === 0) problems.push(`says "${likeness}", which speaks of a whole group, and no fill of its claims is of a group: give one claim a group's fill, or reword the sentence`);
   for (const claim of tried) for (const pick of claim.fill.flatMap(picksOf)) problems.push(...pickProblems(pick, quote, claimOptions(claim, options)));
   return [...new Set(problems)];
 }

@@ -23,9 +23,9 @@ Page shape read by code:
 Sections named by data:
 - #body-sensation: 7 grammar row cites (src/grammar/)
 - #feeling-label: 8 grammar row cites (src/grammar/)
-- #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 17 grammar row cites (src/grammar/)
+- #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 20 grammar row cites (src/grammar/)
 - #urges: 12 grammar row cites (src/grammar/)
-- #urge-landmark: 1 construction home, 15 grammar row cites (src/grammar/)
+- #urge-landmark: 1 construction home, 20 grammar row cites (src/grammar/)
 - #feeling-about-a-thing: 12 grammar row cites (src/grammar/)
 - #feeling-no-object: 8 grammar row cites (src/grammar/)
 - #predicted-feeling: 6 grammar row cites (src/grammar/)

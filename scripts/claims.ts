@@ -14,7 +14,7 @@ import type { ClassifyTables } from "../src/parse/classify.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.js";
-import { arePasses, builtFrom, byParser, checkSentences, checksKey, everyWord, hash, NO_PASSES, parserKey, runClaims, wordsKey, type Passes } from "./lib/claims-run.ts";
+import { arePasses, builtFrom, byParser, checkSentences, checksKey, everyWord, hash, NO_PASSES, parserKey, runClaims, wordsKey, type ClaimFailure, type Passes } from "./lib/claims-run.ts";
 import { claimsInParts } from "./lib/claims-shard.ts";
 import { claimsStoreDir, joinPasses, sharedPasses, sharePasses } from "./lib/claims-store.ts";
 import { bySolver } from "./lib/claims-solver.ts";
@@ -32,8 +32,9 @@ const cli = defineCli({
     "Tries each claim of the grammar files (src/grammar/, `claims`) on one word of each kind its fill picks out, and\n" +
     "prints each that fails: its sentence, how many words were tried, and the first few that break it. A claim whose\n" +
     `last pass still stands (${PASSES_FILE}, ${SOLVER_PASSES_FILE}) is not tried again. The claims left are\n` +
-    "tried in parts beside each other, more parts for more claims, and the last line says how long each part took. A\n" +
-    "build job, and with --solver another; exits 1 on a failure. A pass made in any checkout of this clone counts.",
+    "tried in parts beside each other, more parts for more claims, and the last line says how long each part took\n" +
+    "and names the first failure. A build job, and with --solver another; exits 1 on a failure. A pass made in any\n" +
+    "checkout of this clone counts.",
   flags: {
     solver: { type: "boolean", help: "try the claims the solver answers, in place of those the parser answers and the checks of each sentence (1 to 3 minutes with no pass kept)" },
     jobs: { type: "string", value: "N", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many parts try the claims, each in a process of its own (default: by how many claims are left); the output is the same" },
@@ -77,6 +78,9 @@ export function claimsNamed(claims: readonly FiledClaim[], only: readonly string
 /** What the last line of an `--only` run adds: the claims it left out, and when to try them all. */
 export const onlyNote = (left: number, solver: boolean): string =>
   `; --only: the other ${left} claim(s) not tried: after a change to the parser${solver ? " or the solver" : ""}, run \`npm run claims${solver ? " -- --solver" : ""}\` whole before the ${solver ? "full `verify`" : "first scoped check"}`;
+
+/** What the last line of a run with failures ends with, so that it alone shows one: the section of the first, and the first line of its problem. */
+export const firstFailure = ([first]: readonly Pick<ClaimFailure, "anchor" | "problem">[]): string => (first ? `; the first failure: ${first.anchor}: ${first.problem.trim().split("\n")[0]!}` : "");
 
 async function main(): Promise<number> {
   const { flags } = cli.parse(process.argv.slice(2));
@@ -124,7 +128,7 @@ async function main(): Promise<number> {
     ? `${count((c) => isTried(c) && isSolved(c))} for the solver`
     : `${count((c) => !isTried(c))} untestable, ${count((c) => isTried(c) && c.pending !== undefined)} pending, ${count((c) => isTried(c) && isSolved(c))} for the solver`;
   const rest = flags.only ? onlyNote(claims.length - named.length, Boolean(flags.solver)) : "";
-  console.log(`claims${flags.solver ? " --solver" : ""}: ${named.length} claim(s), ${others}; ${run.ran.length} tried on ${run.tried} word(s)${parts.length > 1 ? ` in ${parts.length} parts (${parts.map((each) => `${each.toFixed(1)}s`).join(", ")})` : ""}, ${run.kept} unchanged; ${failures.length} failure(s)${rest} (${seconds()}s)`);
+  console.log(`claims${flags.solver ? " --solver" : ""}: ${named.length} claim(s), ${others}; ${run.ran.length} tried on ${run.tried} word(s)${parts.length > 1 ? ` in ${parts.length} parts (${parts.map((each) => `${each.toFixed(1)}s`).join(", ")})` : ""}, ${run.kept} unchanged; ${failures.length} failure(s)${rest} (${seconds()}s)${firstFailure(failures)}`);
   return failures.length ? 1 : 0;
 }
 

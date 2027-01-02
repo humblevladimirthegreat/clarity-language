@@ -16,9 +16,10 @@
  *   the whole sentence is rebuilt; with no blank, the reply applies to the last main clause, which is rebuilt alone.
  * - A hook's blank (`el blar`, fill-ask-jobs.md#where) goes with its hook when a reply fills it: the reply's own hook
  *   and `bl-` word stand in its place, the hook with the job the earlier hook had.
- * - A reply of `vul` alone closes the rebuilt clause's verb list, as `vul` after the verb does; a denial the list
- *   already has is the one it replaces, so the reply agrees and never denies twice. Nouns beside it (`zalazun vul.`,
- *   *Alazun doesn't*) go in as any reply's nouns do.
+ * - A `vul` in a reply closes the rebuilt clause's verb list, as `vul` after the verb does; a denial the list already has
+ *   is the one it replaces, so the reply agrees and never denies twice. The words beside it (`zalazun vul.`, *Alazun
+ *   doesn't*; `vul hanurul.`, *not at night*) go in as any reply's do (`besideVul`). After a claim with no verb, the
+ *   reply with its words is rebuilt first, and then its predicate is denied in the reading (`denyRebuilt`, read-reply.ts).
  * - A reply of `/w/` words alone (D6) puts them on its host, the one `wReplyHost` finds, as `/w/` words said before
  *   that word. A degree word replaces the host's degree word, and a restrictor its restrictor.
  * - A citation tied to a `zar`, `dar` or `bar` blank (questions.md#fill-ask) stands in the blank's place at the
@@ -33,17 +34,18 @@
  * reply-record.ts).
  */
 import { invariant } from "../assert.js";
-import { clauseUnitLists } from "../parse/ast-walk.js";
+import { clauseUnitLists, isScaleShared, isSharedHUnit } from "../parse/ast-walk.js";
 import { markClauseHookHosts, type HookUnit } from "../parse/hook-host.js";
+import { actWord, isCommandAct } from "../parse/series.js";
 import { sentenceBeforeReply, verblessKind, type VerblessContext } from "../parse/verbless.js";
 import { clauseScopes, isWord, restrictorOccasions, wordsUnder } from "../parse/scope.js";
 import { isDigitlessNumberBlank } from "../parse/resolve.js";
 import type { Clause, AdjectivePackage, Hosted, HUnit, LexWord, NpPackage, ParseResult, Unit, VpCoord } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { stemOf, wordKey, type Ctx } from "./read-context.js";
-import { aboutOwnNo, askedShoulds, citedRole, hostOf, isShould, loneDenial, personTerms, underNo, userReply } from "./read-reply.js";
+import { aboutOwnNo, askedShoulds, citedRole, deniable, denyRebuilt, hostOf, isShould, loneDenial, personTerms, underNo, userReply } from "./read-reply.js";
 import { groupsOf, recordReply, spoken, type SaidUnit } from "./reply-record.js";
-import type { Reading, ReadingId, Term } from "./types.js";
+import type { Claim, Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 
 /**
@@ -355,26 +357,31 @@ function denied(build: Build, coord: VpCoord, vul: LexWord): VpCoord {
 type Host = NonNullable<ReturnType<typeof hostOf>>;
 
 /**
- * The nouns of a sentence that is nouns in roles and a lone `vul` (`zalazun vul.`), with that `vul`: a reply that denies
- * the sentence before of them. Undefined for any other clause.
+ * What a sentence says beside its one lone `vul` (`zalazun vul.`, `vul hanurul.`), in spoken order, with that `vul`: nouns,
+ * `/h/` and `/th/` words, and hooks with their `bl-` words, in a reply that denies the sentence before. The `vul` closes no
+ * verbs here, so the `/h/` word right after it, which the verbs it closes would share, is one of them. Undefined for
+ * `vul` alone and for any other clause.
  */
-function deniedNouns(clause: Clause): { vul: LexWord; nouns: Unit[] } | undefined {
-  const nouns = clause.units.filter((unit) => unit.kind === "np");
-  const [verb, ...others] = clause.units.filter((unit) => unit.kind !== "np");
-  if (!nouns.length || clause.dependent || others.length || verb?.kind !== "vp" || verb.coord.parts.length !== 1) return undefined;
+function besideVul(clause: Clause): { vul: LexWord; said: Unit[] } | undefined {
+  const [verb, ...verbs] = clause.units.filter((unit) => unit.kind === "vp");
+  if (verb?.kind !== "vp" || verbs.length || clause.dependent || verb.coord.parts.length !== 1) return undefined;
   const { items, join, shared } = verb.coord.parts[0]!;
-  return !items.length && !shared.length && join?.ending === ENDING.concrete && isDenial(join) ? { vul: join, nouns } : undefined;
+  if (items.length || !join || !isDenial(join)) return undefined;
+  const after = shared.flatMap((item): Unit[] => (!isScaleShared(item) && isSharedHUnit(item) ? [{ kind: ROLE.adverb, unit: item }] : []));
+  const said = clause.units.flatMap((unit) => (unit === verb ? after : [unit]));
+  const added = said.every((unit) => unit.kind === "np" || unit.kind === ROLE.adverb || unit.kind === "hook");
+  return said.length && added && after.length === shared.length ? { vul: join, said } : undefined;
 }
 
 /**
- * A reply of `vul` alone, put on the verb list of the last main clause of `src`: the chain to that clause, or undefined
- * for a claim with no verb, where the reply denies its predicate, with a join word the reply never said (the splice).
+ * A reply's `vul`, put on the verb list of the last main clause of `src`, after any blank in it is filled: the chain to
+ * that clause, or undefined for a claim with no verb, where the reply denies its predicate (`denyRebuilt`, read-reply.ts).
  */
-function denyVerb(build: Build, src: Clause, vul: LexWord | undefined): Clause[] | undefined {
+function denyVerb(build: Build, src: Clause, vul: LexWord): Clause[] | undefined {
   const chain = mainChain(src);
   const verb = chain.at(-1)!.units.filter((unit) => unit.kind === "vp").at(-1);
-  if (verb?.kind !== "vp" || !vul) return undefined;
-  build.puts.set(verb, { ...verb, coord: denied(build, verb.coord, vul) });
+  if (verb?.kind !== "vp") return undefined;
+  build.puts.set(verb, { ...verb, coord: edit(denied(build, verb.coord, vul), build.puts) });
   return chain;
 }
 
@@ -518,7 +525,7 @@ function homes(result: ParseResult, text: string): Map<LexWord, ReadingId> {
 /**
  * Reads a short reply as its full sentence. The returned function takes each sentence body in text order with its
  * reading as said (`reply`), and gives the reading of the rebuilt clause, or none for a sentence that is no short
- * reply and for a reply it leaves to the splice (`rebuildReplies`, read-reply.ts): a lone `vul` after a claim with no
+ * reply and for a reply it leaves to the splice (`rebuildReplies`, read-reply.ts): `vul` alone after a claim with no
  * verb, a reply after one the splice rebuilt, and a reply whose words have no place in the tree. `marks` are the
  * lengths of `ctx.pairings` and `ctx.shares` before the body was read as said: what that reading added goes, since the
  * rebuilt reading holds those words.
@@ -536,7 +543,10 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
   /** Whether the body `clauseFor` last looked at is a reply, rebuilt or not. */
   let isReply = false;
 
-  const clauseFor = (ui: number, bi: number, reply: Reading): { root: Clause; build: Build; base: Reading; affirmed: boolean } | undefined => {
+  /** Whether a sentence is a command right after none, which "adds nothing to that sentence and is a command of its own" (fill-ask-jobs.md#short-replies). */
+  const ownCommand = (ui: number, before: number): boolean => isCommandAct(actWord(result.utterances[ui]!.left)) && !isCommandAct(actWord(result.utterances[before]!.left));
+
+  const clauseFor = (ui: number, bi: number, reply: Reading): { root: Clause; build: Build; base: Reading; affirmed: boolean; vul?: LexWord | undefined; denies?: Claim | undefined } | undefined => {
     const body = result.utterances[ui]!.bodies[bi]!;
     if (!body.punct) return undefined;
     const kind = verblessKind(result.utterances, context, ui, bi);
@@ -547,11 +557,15 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const src = (base && rebuilt.get(base.id)) ?? (before && result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex ?? 0]!.clause);
     const cited = citation && base && src && (citedRole(base, citation.blanks) ?? countAsked(src, citation.blanks[0])) ? citation : undefined;
     const vul = kind === undefined && !answer ? loneDenial(reply) : undefined;
-    // A noun beside the `vul` makes a sentence that is read as said where the one before has no verb to deny.
-    const denied = kind === undefined && !answer && !vul ? deniedNouns(body.clause) : undefined;
-    if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited || denied)) return undefined;
-    isReply = !denied;
-    if (!src || !base || noTree.has(base.id)) return undefined;
+    // Words beside the `vul` make a sentence that is read as said where the one before has nothing for it to deny, and,
+    // with a word that is no noun, where it is a command of its own.
+    const words = kind === undefined && !answer ? besideVul(body.clause) : undefined;
+    const nouns = words?.said.every((unit) => unit.kind === "np");
+    const beside = before && !nouns && ownCommand(ui, before.utteranceIndex) ? undefined : words;
+    if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited || beside)) return undefined;
+    isReply = !beside || !!vul;
+    // A reply with a `vul` of its own says the denial that a tree before it may lack.
+    if (!src || !base || (noTree.has(base.id) && !(beside && rebuilt.has(base.id)))) return undefined;
     const build: Build = { puts: new Map(), keys: new Map(), units: [] };
     const units = body.clause.units;
     const host = body.wReply ? hostOf(result, context, ui, bi, body.wReply) : undefined;
@@ -559,11 +573,22 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     let lead: readonly Unit[] = [];
     let chain: Clause[] = [src];
     let affirmed = false;
-    if (vul || denied) {
-      const verbChain = denyVerb(build, src, denied ? denied.vul : vul?.join);
-      if (!verbChain) return undefined;
-      chain = verbChain;
-      lead = denied?.nouns ?? [];
+    let denies: Claim | undefined;
+    if (vul || beside) {
+      const main = mainChain(src).at(-1)!;
+      // A noun takes the place of the one in its role, a blank or not, so a reply of nouns looks for no blank.
+      const gaps = (info?.asks ?? []).flatMap((ask) => (!nouns && ask.utteranceIndex === before?.utteranceIndex ? ask.gaps : []));
+      const asked = gaps.filter((gap) => !isDigitlessNumberBlank(gap) && unitOf(main, gap));
+      const left = beside ? fillBlanks(build, src, beside.said, asked, false) : [];
+      const word = beside?.vul ?? vul?.join;
+      if (!left || !word) return undefined;
+      const verbChain = denyVerb(build, src, word);
+      if (!verbChain) {
+        denies = beside && deniable(base, beside.said);
+        if (!denies) return undefined;
+      }
+      chain = verbChain ?? mainChain(src);
+      lead = left;
     } else if (kind === "shortReply" && userReply(reply)) {
       if (!replaceWhose(build, src, units)) return undefined;
     } else {
@@ -582,7 +607,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       if (body.wReply && host && !gradeHost(build, ctx.blanks, src, chain.at(-1)!, host, body.wReply)) return undefined;
     }
     const root = rebuiltClause(build, chain, lead, body.clause.dependent, hostWord, shoulds);
-    return root && { root, build, base, affirmed };
+    return root && { root, build, base, affirmed, vul: beside?.vul, denies };
   };
 
   return (ui, bi, reply, marks) => {
@@ -595,7 +620,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       if (isReply) noTree.add(reply.id);
       return undefined;
     }
-    const { root, build, base, affirmed } = found;
+    const { root, build, base, affirmed, vul, denies } = found;
     const own = new Set<LexWord>([...wordsUnder(utterance.left), ...wordsUnder(body)]);
     const words = [...wordsUnder(root)];
     for (const word of words) invariant(!own.has(word) || build.keys.has(word), () => `${reply.id}: the reply's word ${word.raw} has no place in the rebuilt clause`);
@@ -612,7 +637,9 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const tones = (info?.tones ?? []).filter((tone) => tone.words[0] !== undefined && own.has(tone.words[0]));
     const anew = new Set(words);
     const [terms, lists, hookHosts, relations] = [new Reread(ctx.terms, anew), new Reread(ctx.lists, anew), new Reread(ctx.hookHosts, anew), new Reread(ctx.relations, anew)];
-    const inner: Ctx = { ...ctx, dependents: new Map(), terms, lists, hookHosts, relations };
+    // A word right after the reply's `vul` is the clause's now (`besideVul`), so the join shares none.
+    const shared = new Map([...ctx.shared].filter(([join]) => join !== vul));
+    const inner: Ctx = { ...ctx, dependents: new Map(), terms, lists, hookHosts, relations, shared };
     ctx.pairings.length = marks.pairings;
     ctx.shares.length = marks.shares;
     let reading: Reading;
@@ -653,6 +680,10 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const people = new Map<Term, ReadingId>();
     for (const term of personTerms([reading.frames, reading.claim])) people.set(term, ("word" in term && saidIn.get(term.word)) || reply.id);
     if (people.size) reading.people = people;
+    if (denies) {
+      build.units.push(...denyRebuilt(reading, reply, denies));
+      noTree.add(reply.id);
+    }
     // A turn's edge words are its first sentence's: a later sentence of the turn carries their frames, and says its body.
     const said = bi === 0 ? own : wordsUnder(body);
     const units = build.units.sort((a, b) => (a.words[0]?.at ?? 0) - (b.words[0]?.at ?? 0));

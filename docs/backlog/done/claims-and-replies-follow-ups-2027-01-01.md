@@ -63,6 +63,10 @@ Parts, in order: Part 1, The claims' tools; Part 2, Claims that say less than th
 
 **Files:** `src/interpret/read-reply.ts`, `src/interpret/reply-clause.ts`, `src/grammar/fill-ask.ts`
 
+## Dropped
+
+- Part 3, *the reader does not take a feeling word, or `vul` with a `/th/` word, as part of a short reply*, its first half: `yel zazozon vowurol. yuol thudathumum.` keeps its *no* now. After it, `node scripts/reading.mjs probe` answers *yes* to `zazozon vowurol vul thudathumum.` and *no* to `zazozon vowurol.` (2027-01-02). The second half, `vul thawethem blazozon.`, holds and is built.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason
