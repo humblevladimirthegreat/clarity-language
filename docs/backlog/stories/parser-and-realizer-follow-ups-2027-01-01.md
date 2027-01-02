@@ -47,6 +47,10 @@ Parts, in order: Part 1, The parser and the gloss; Part 2, The realizer.
 
 **Files:** `src/realize/terms-list.ts`, `src/realize/frames-binder.ts`, `src/realize/terms.ts`, `src/round-trip/round-trip-ratchet-ok.txt`
 
+## Dropped
+
+- 2026-12-29 (`rulings-nouns-and-describing-words`, phase 1), the first of the two items that start *a side word on `/h/` takes fewer landmarks*, the one with `blarl`: what it says of `blarl` no longer happens. On `fe38ca88c`, `node scripts/parse.mjs --rejections` refuses `zodozel gewuhothel blarl.` (`blNoHost`) as it refuses `zodozel vehohel hewuhothel blarl.` (`standInHost`), so both letters take the same landmarks there. What it says of `blral` is the second item, which is built.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason
