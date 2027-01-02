@@ -27,14 +27,14 @@ import { allReadings } from "./read.js";
 import { asMember, claimMemberLists, collective, contentKind, eventPart, listedAction, memberList, solePick, throughAntecedent, type ListTerm, type UniversalSet, boundMember, pickedMember } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
-import { detailNumber, hedgeOf, isNamedLiteral, isNameInstance, marginOf, possibly, wordValue, type NumberValue } from "./value.js";
+import { detailNumber, hedgeOf, isNamedLiteral, isNameInstance, marginOf, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
 import { fillStandIns, useCarried } from "./translate-next-sentence.js";
 import { askedWe, isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
 import { unsolved } from "./solver-form.js";
-import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, isOrList, joinOf, looserCounts, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
+import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, isOrList, joinOf, looserCounts, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str, termDetails, termFrames, undeniedLandmark, unsureVerb, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { answerAgain, clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { reportedQuestion, zoneOf } from "./translate-say.js";
@@ -1162,6 +1162,50 @@ export class Translator {
   }
 
   /**
+   * The claim of each item of a verb list `v`, with the clause's roles and each shared unit: an item that is a list
+   * itself is the verb of its claim as it stands (`groups`), which only a caller that reads the list in its turn asks for.
+   * `each` is what the claims share, `used` the parts the list shares out, and `mention` brings in what a verb's own
+   * object newly mentions. Undefined when an item has no claim of its own.
+   */
+  verbClaims(reading: Reading, claim: Claim, v: ListTerm, groups = false): { each: Claim; items: Claim[]; used: object[]; mention: (ctx: Ctx) => void } | undefined {
+    const shared = sharedAdverbs(v);
+    if (!shared) return undefined;
+    // A resumed place (`val er`) is each verb's as one said in the sentence is (`val el blohahal`), and so is a *before that*.
+    const each: Claim = { ...claim, details: [...claim.details, ...shared, ...resumedDetails(this, claim, reading)] };
+    // Each verb's claim. A verb with its own object is a clause item: its roles join the clause's, its object its own.
+    const own = (m: Term): Claim | undefined => {
+      if (groups && m.kind === "list") return { ...each, verb: m };
+      // One shared act on the join (`valx`) is one on each verb.
+      if (m.kind === "thing") return listedAction(m) && { ...each, verb: v.values["plural"] === "x" ? { ...m, head: { ...m.head, plural: true } } : m };
+      if (m.kind !== "clause") return undefined;
+      const inner = m.reading.claim;
+      if (inner.verb?.kind !== "thing" || inner.predicate.length || m.reading.links.length) return undefined;
+      if (m.reading.frames.some((f) => f.key !== "slot:newMember" || !f.hosted || f.hosted.kind === "list")) return undefined;
+      if (claimTerms(inner, false).some((t) => t.kind === "list") || CLAIM_ROLES.some((r) => inner.roles[r] && each.roles[r])) return undefined;
+      return { ...each, verb: inner.verb, roles: { ...each.roles, ...inner.roles }, details: [...each.details, ...inner.details] };
+    };
+    // *Exists* beside another verb is what it is alone, the new noun itself (predication.md#existence).
+    const items = v.members.map(own).map((c) => (c ? (existenceClaim({ ...reading, claim: c }) ?? c) : c));
+    if (!items.every((c): c is Claim => c !== undefined)) return undefined;
+    // A first mention as verb k's own object is `nm(Id, Rk)`, its role and the verb's place, so two verbs' never share one.
+    const mention = (ctx: Ctx): void => {
+      v.members.forEach((m, k) => {
+        if (m.kind !== "clause" || !m.reading.frames.length) return;
+        const r = m.reading;
+        for (const f of r.frames) {
+          const t = f.hosted!;
+          this.newMembers.add(t);
+          const role = CLAIM_ROLES.find((x) => r.claim.roles[x] && throughAntecedent(r.claim.roles[x]!) === t);
+          if (role && !unsureVerb(m) && ctx.asserted === true && t.kind === "thing" && !t.named) this.firstMention(t, `${memberText("form.roleLetter", role)}${k + 1}`, ctx);
+        }
+        this.use(...r.frames);
+        if (!this.visited.includes(r)) this.visited.push(r);
+      });
+    };
+    return { each, items, used: [...shared, ...reading.links.filter((l) => l.kind === "verbShared")], mention };
+  }
+
+  /**
    * An `a` verb list, closed or open, on a plain claim: a claim per verb, with the clause's roles and each shared unit; a verb's own
    * object stays its own (`verbs`, the claim with each verb as its own claim).
    * - R4d-9 (verb-and-stance-joins.md#vp-clause-forms): `holds(V_k(..)) :- on(Id).` per verb (`zazozon vowurol veruvol
@@ -1177,63 +1221,30 @@ export class Translator {
     // What *possibly* covers may be so of each verb, so each verb's claim is held in the word's view.
     const { wrap, ...unwrapped } = ctx;
     if (v?.kind !== "list" || !memberList(v) || !(bareFrames(frames, wrap?.kind === "view" && wrap.holder === POSSIBLE ? unwrapped : ctx) || (outcomeOf(frames, ctx) && v.values["ending"] === ENDING.abstract))) return undefined;
-    const shared = sharedAdverbs(v);
-    const links = reading.links.filter((l) => l.kind === "verbShared");
-    if (!shared) return undefined;
+    const listed = this.verbClaims(reading, claim, v);
+    if (!listed) return undefined;
+    const { each, items, mention, used } = listed;
     const others = claimTerms(claim, false).filter((t) => t !== v && t.kind === "list");
-    // A resumed place (`val er`) is each verb's as one said in the sentence is (`val el blohahal`), and so is a *before that*.
-    const each: Claim = { ...claim, details: [...claim.details, ...shared, ...resumedDetails(this, claim, reading)] };
-    // Each verb's claim. A verb with its own object is a clause item: its roles join the clause's, its object its own.
-    const own = (m: Term): Claim | undefined => {
-      // One shared act on the join (`valx`) is one on each verb.
-      if (m.kind === "thing") return listedAction(m) && { ...each, verb: v.values["plural"] === "x" ? { ...m, head: { ...m.head, plural: true } } : m };
-      if (m.kind !== "clause") return undefined;
-      const inner = m.reading.claim;
-      if (inner.verb?.kind !== "thing" || inner.predicate.length || m.reading.links.length) return undefined;
-      if (m.reading.frames.some((f) => f.key !== "slot:newMember" || !f.hosted || f.hosted.kind === "list")) return undefined;
-      if (claimTerms(inner, false).some((t) => t.kind === "list") || CLAIM_ROLES.some((r) => inner.roles[r] && each.roles[r])) return undefined;
-      return { ...each, verb: inner.verb, roles: { ...each.roles, ...inner.roles }, details: [...each.details, ...inner.details] };
-    };
-    // *Exists* beside another verb is what it is alone, the new noun itself (predication.md#existence).
-    const items = v.members.map(own).map((c) => (c ? (existenceClaim({ ...reading, claim: c }) ?? c) : c));
-    if (!items.every((c): c is Claim => c !== undefined)) return undefined;
-    // *Possibly* on one verb says that this one may be so and not that it is (scope-islands.md#scope-islands), so its claim
-    // is held in the word's view and kept from a question that asks it plainly. Beside another list no row holds it so.
-    const unsure = (m: Term): boolean => m.kind === "clause" && m.reading.claim.details.some(possibly);
-    // A first mention as verb k's own object is `nm(Id, Rk)`, its role and the verb's place, so two verbs' never share one.
-    const mention = (): void => {
-      v.members.forEach((m, k) => {
-        if (m.kind !== "clause" || !m.reading.frames.length) return;
-        const r = m.reading;
-        for (const f of r.frames) {
-          const t = f.hosted!;
-          this.newMembers.add(t);
-          const role = CLAIM_ROLES.find((x) => r.claim.roles[x] && throughAntecedent(r.claim.roles[x]!) === t);
-          if (role && !unsure(m) && ctx.asserted === true && t.kind === "thing" && !t.named) this.firstMention(t, `${memberText("form.roleLetter", role)}${k + 1}`, ctx);
-        }
-        this.use(...r.frames);
-        if (!this.visited.includes(r)) this.visited.push(r);
-      });
-    };
     const pairing = v.join ? reading.links.find((l) => l.kind === "pairing" && l.words.includes(v.join!)) : undefined;
-    if (v.members.some(unsure) && (pairing || others.length || memberClaimsOf(each))) return undefined;
+    // Beside another list no row holds an unsure verb's claim in the word's view.
+    if (v.members.some(unsureVerb) && (pairing || others.length || memberClaimsOf(each))) return undefined;
     if (!pairing) {
       // Row 11 per verb: a role list is read by `members()` on each verb's claim.
       const lists = claimMemberLists(each, reading);
       if (others.some((t) => !lists.has(t))) return undefined;
-      mention();
+      mention(ctx);
       const heads = items.map((c, k) => {
         const text = this.claim(c, ctx);
-        return unsure(v.members[k]!) ? { text: wrapText({ kind: "view", holder: POSSIBLE }, text), claim: c, unasked: true as const } : { text, claim: c };
+        return unsureVerb(v.members[k]!) ? { text: wrapText({ kind: "view", holder: POSSIBLE }, text), claim: c, unasked: true as const } : { text, claim: c };
       });
       this.write(v);
-      this.use(...shared, ...links);
+      this.use(...used);
       return { heads, verbs: true };
     }
     const l = pairing.partners?.find((t): t is ListTerm => others.includes(t) && memberList(t) && t.members.length === v.members.length && !claim.predicate.includes(t));
     // An open exception (`um`) to paired lists has no row.
     if (!l || others.length !== 1 || openlyExcepted(this, reading.id, l)) return undefined;
-    mention();
+    mention(ctx);
     const place = placeOf(claim, l);
     const ls = this.term(l, place, ctx);
     const skip = excepted(this, reading.id, l);
@@ -1248,7 +1259,7 @@ export class Translator {
       return { text, claim: c, unasked: true as const, body };
     });
     this.write(v, l);
-    this.use(pairing, ...shared, ...links);
+    this.use(pairing, ...used);
     return { heads, verbs: true, paired: true };
   }
 

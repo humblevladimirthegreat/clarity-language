@@ -29,7 +29,7 @@ import { beforeThat, deniedStepTime, timeOf } from "./translate-sequence.js";
 import { isSoft } from "./translate-soft-we.js";
 import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
-import type { Ctx, Literal, Talk, Why, Wrap } from "./translate-types.js";
+import type { Ctx, Literal, Subst, Talk, Why, Wrap } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { phraseHookOf } from "./value.js";
@@ -491,10 +491,11 @@ export function clauseJob(list: ListTerm): ClauseJob | undefined {
 
 /**
  * The denial on a clause's verb, `vul` after it or `xun` before the clause (clause-sequence.md#clause-sequence), when
- * the verb is its one item and the clause has no other list: the clause is then its claim, denied.
+ * the verb is its one item and the clause has no other list: the clause is then its claim, denied. A list with a member
+ * written in its place (`one`) is no list here: each of several told not to sit is told it of themselves.
  */
-export function verbDenial(claim: Claim): ListTerm | undefined {
-  const lists = claimTerms(claim).filter((x): x is ListTerm => x.kind === "list");
+export function verbDenial(claim: Claim, one?: Subst): ListTerm | undefined {
+  const lists = claimTerms(claim).filter((x): x is ListTerm => x.kind === "list" && !one?.has(x));
   const d = lists[0];
   return d && lists.length === 1 && d === claim.verb && denies(d, "joinSeries:not") && d.members.length === 1 && d.parts.length === 1 ? d : undefined;
 }

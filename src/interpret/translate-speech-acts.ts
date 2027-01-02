@@ -84,7 +84,7 @@ export function sentenceTerm(tr: Translator, content: Reading, ctx: Ctx, place?:
   // Row 61: what the sentence says can be, it doesn't say is, so its term is `able(V, T)`.
   const able = clauseAbility(tr, content);
   if (able && "reason" in able) throw new NoRow(able);
-  const denial = verbDenial(content.claim);
+  const denial = verbDenial(content.claim, ctx.subst);
   if (!denial) return { text: wrapText(able, tr.claim(content.claim, at)), sign: 1, claim: content.claim };
   tr.use(denial, ...(denial.frames ?? []));
   const item = tr.substituted(content.claim, denial, denial.members[0]!, at);

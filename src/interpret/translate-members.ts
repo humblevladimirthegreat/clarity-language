@@ -31,13 +31,13 @@ import { asMember, claimMemberLists, memberList, throughAntecedent, type ListTer
 import { told } from "./read-told.js";
 import { pool as poolClaim } from "./translate-conditions.js";
 import { readingFrames } from "./translate-frames.js";
-import { bareFrames, claimTerms, plainView, replaceTerm, statementAct } from "./translate-helpers.js";
-import { clauseJob, joinedSentence } from "./translate-links.js";
+import { bareFrames, claimTerms, plainView, replaceTerm, statementAct, unsureVerb } from "./translate-helpers.js";
+import { clauseJob, joinedSentence, verbDenial } from "./translate-links.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
 import type { Ctx, Frames } from "./translate-types.js";
 import type { Head, Ranked, Translator, UniversalTemplate } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
-import { isClaimRole, type ClaimRole } from "./claim-roles.js";
+import { CLAIM_ROLES, isClaimRole, type ClaimRole } from "./claim-roles.js";
 import { ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { memberSpelling, memberText } from "../forms/set-jobs.js";
@@ -257,24 +257,70 @@ function toldContent(claim: Claim): ClauseTerm | undefined {
   return object?.kind === "clause" && !object.named && !object.details?.length && object.content !== SERIES.orExactlyOne && told(claim) ? object : undefined;
 }
 
+/** The jobs of a list that claims each of its clauses: *and*, and the two sequences. */
+const CLAIMS_EACH: ReadonlySet<ReturnType<typeof clauseJob>> = new Set(["and", "seq", "thenNot"]);
+
 /** The clauses an *and* list or a sequence of clauses claims, one inside another too; an *or* list or a denial among them is no clause of its own. */
 function joinedClauses(list: Term): Reading[] {
   if (list.kind === "clause") return [list.reading];
-  const job = list.kind === "list" ? clauseJob(list) : undefined;
-  return list.kind === "list" && (job === "and" || job === "seq" || job === "thenNot") ? list.members.flatMap(joinedClauses) : [];
+  return list.kind === "list" && CLAIMS_EACH.has(clauseJob(list)) ? list.members.flatMap(joinedClauses) : [];
+}
+
+/**
+ * The *and* lists `claim`, what `content` says, speaks of one by one, each with the group *respectively* pairs it in;
+ * undefined beside a list no row reads by its members. A list that a claim around it (`outer`) holds too is not its own.
+ */
+function itemLists(claim: Claim, content: Reading, outer: readonly Claim[]): Map<ListTerm, object | undefined> | undefined {
+  const shared = new Set(outer.flatMap((c) => claimTerms(c, false)).map(throughAntecedent));
+  const lists = new Map([...claimMemberLists(claim, content)].filter(([l]) => !shared.has(l)) as [ListTerm, object | undefined][]);
+  return claimTerms(claim, false).map(throughAntecedent).some((t) => t.kind === "list" && !lists.has(t as ListTerm) && !shared.has(t)) ? undefined : lists;
+}
+
+/**
+ * An *and* list that an earlier join closed a list inside of (`vehohel vul vowurol vam`, list-structure.md#fence-nesting),
+ * as one list with that group for its first item, as an island is an item (`vowurol { vehohel vul } vam`); undefined for
+ * any other.
+ */
+function regrouped(list: Term): ListTerm | undefined {
+  const last = list.kind === "list" && list.parts.length > 1 ? list.parts.at(-1)! : undefined;
+  if (list.kind !== "list" || !last) return undefined;
+  const parts = list.parts.slice(0, -1);
+  const { join, values } = parts.at(-1)!;
+  if (!join || !values) return undefined;
+  const { true: inner = [], false: own = [] } = Object.groupBy(list.frames ?? [], (f) => `${f.words.every((w) => parts.some((p) => p.join === w))}` as const);
+  const members = [{ kind: "list" as const, join, members: parts.flatMap((p) => p.members), shared: [], values, parts, frames: inner }, ...last.members];
+  const whole: ListTerm = { ...list, members, parts: [{ ...last, members }], frames: own };
+  return memberList(whole) ? whole : undefined;
 }
 
 /**
  * The sentences `content` says as one: each clause of its clause join, each verb of its verb list, or each member of its
- * list. A list that `outer` holds too is who the content is about one by one already (`dorl vehohel`, each of them
- * themselves), and beside a list no row reads by its members nothing is said of one alone.
+ * list; where it is a telling with no list of its own, the same telling of each sentence its own content says as one. A
+ * list that a claim around it (`outer`) holds too is who the content is about one by one already (`dorl vehohel`, each of them
+ * themselves), and beside a list no row reads by its members nothing is said of one alone. An item that is a list itself
+ * (a denied group, an *or* group) is said as it stands.
  */
-function contentItems(tr: Translator, content: Reading, outer: Claim, ctx: Ctx): { items: Reading[]; used: object[] } | undefined {
-  const { claim } = content;
+function contentItems(tr: Translator, content: Reading, outer: readonly Claim[], ctx: Ctx): { items: Reading[]; used: object[] } | undefined {
   if (content.frames.some((f) => f.key !== "slot:newMember" && !statementAct(f))) return undefined;
-  if (claim.clauses) return { items: joinedClauses(claim.clauses), used: [] };
+  if (content.claim.clauses) return { items: joinedClauses(content.claim.clauses), used: [] };
+  const nested = claimTerms(content.claim, false).find((t): t is ListTerm => !!regrouped(t));
+  const claim = nested ? replaceTerm(content.claim, nested, regrouped(nested)!) : content.claim;
+  const whole = nested ? [nested] : [];
+  if (nested) tr.nested.add(nested);
   const said = (c: Claim): Reading => ({ ...content, claim: c });
+  // An item that is an *and* list itself gives its own items at once, since a list's term names its place and not its items.
+  const each = (items: [Reading, Term][], used: object[]): { items: Reading[]; used: object[] } => {
+    const found = items.map(([item, member]) => (member.kind === "list" && contentItems(tr, item, outer, ctx)) || { items: [item], used: [] });
+    return { items: found.flatMap((f) => f.items), used: [...used, ...found.flatMap((f) => f.used)] };
+  };
   const swapped = (c: Claim, l: ListTerm, j: number): Claim => claimTerms(c, false).filter((t) => throughAntecedent(t) === l).reduce((d, t) => replaceTerm(d, t, asMember(l.members[j]!, l)), replaceTerm(c, l, asMember(l.members[j]!, l)));
+  const { verb } = claim;
+  if (verb && memberList(verb) && verb.members.some((m) => m.kind === "list")) {
+    const listed = content.links.some((l) => l.kind === "pairing") ? undefined : tr.verbClaims(content, claim, verb, true);
+    if (!listed) return undefined;
+    listed.mention({ ...ctx, reading: content, asserted: false });
+    return each(listed.items.flatMap((c, k) => (unsureVerb(verb.members[k]!) ? [] : [[said(c), verb.members[k]!]])), [verb, ...whole, ...listed.used]);
+  }
   const verbs = tr.verbJoin(content, claim, readingFrames(content), { ...ctx, reading: content, asserted: false });
   if (verbs) {
     const pair = verbs.paired && content.links.find((l) => l.kind === "pairing")?.partners?.find((t): t is ListTerm => t.kind === "list" && t !== claim.verb);
@@ -282,12 +328,15 @@ function contentItems(tr: Translator, content: Reading, outer: Claim, ctx: Ctx):
     const heads = pair ? verbs.heads : verbs.heads.filter((h) => !h.unasked);
     return { items: heads.map((h, k) => said(pair ? swapped(h.claim, pair, k) : h.claim)), used: [] };
   }
-  const shared = new Set(claimTerms(outer, false).map(throughAntecedent));
-  const lists = new Map([...claimMemberLists(claim, content)].filter(([l]) => !shared.has(l)) as [ListTerm, object | undefined][]);
-  if (!lists.size || claimTerms(claim, false).map(throughAntecedent).some((t) => t.kind === "list" && !lists.has(t as ListTerm) && !shared.has(t))) return undefined;
+  const lists = itemLists(claim, content, outer);
+  if (!lists) return undefined;
+  const inner = lists.size ? undefined : toldContent(claim);
+  const within = inner && contentItems(tr, inner.reading, [...outer, claim], ctx);
+  if (inner && within) return { items: within.items.map((item) => said(telling(claim, inner, item))), used: within.used };
+  if (!lists.size) return undefined;
   const [[first, group]] = [...lists] as [[ListTerm, object | undefined]];
   const paired = group ? [...lists].flatMap(([l, g]) => (g === group ? [l] : [])) : [first];
-  return { items: first.members.map((_, j) => said(paired.reduce((c, l) => swapped(c, l, j), claim))), used: [...paired, ...content.links.filter((l) => l.kind === "pairing")] };
+  return each(first.members.map((m, j) => [said(paired.reduce((c, l) => swapped(c, l, j), claim)), m]), [...paired, ...whole, ...content.links.filter((l) => l.kind === "pairing")]);
 }
 
 /** `claim` with another sentence told in the place of its own. */
@@ -302,39 +351,108 @@ const telling = (claim: Claim, content: ClauseTerm, reading: Reading): Claim => 
 export function toldRows(tr: Translator, reading: Reading, source: string, claim: Claim, ctx: Ctx, { one, set }: { one?: Claim | undefined; set?: MemberClaimOf["set"] } = {}): void {
   if (ctx.deny || (ctx.wrap && !plainView(ctx.wrap))) return;
   const content = toldContent(claim);
-  const found = content && contentItems(tr, content.reading, claim, ctx);
+  const found = content && contentItems(tr, content.reading, [claim], ctx);
   if (!content || !found?.items.length) return;
   const matched = one && toldContent(one);
-  const asked = matched && contentItems(tr, matched.reading, one, ctx);
+  const asked = matched && contentItems(tr, matched.reading, [one], ctx);
   const claims = found.items.map((item) => ({ claim: telling(claim, content, item) }));
   memberClaimRows(tr, reading, { claims, used: found.used, row: 104 }, source, { ...ctx }, { one: asked?.items.map((item) => ({ claim: telling(one!, matched!, item) })), set });
 }
 
-/**
- * What someone is told as clauses joined by *and* that no one term holds: a clause has a list of its own, so the join is
- * no group ({@link joinedSentence}), or is about each of the several told themselves, whom a group would take together.
- * A sequence is none of these, since the clauses said apart would lose its order.
- */
-export function toldApart(tr: Translator, claim: Claim): { content: ClauseTerm; list: ListTerm } | undefined {
-  const content = toldContent(claim);
-  const list = content?.reading.claim.clauses;
-  if (!content || list?.kind !== "list" || clauseJob(list) !== "and" || content.reading.frames.some((f) => !statementAct(f))) return undefined;
-  const clauses = list.members.flatMap((m) => (m.kind === "clause" ? [m.reading] : []));
-  if (clauses.length < list.members.length || clauses.some((r) => tr.unrowed(r) || r.frames.some((f) => f.key !== "slot:newMember"))) return undefined;
-  const several = claimTerms(claim, false).map(throughAntecedent).filter(memberList);
-  const ofEach = clauses.some((r) => claimTerms(r.claim, false).some((t) => several.some((l) => l === throughAntecedent(t))));
-  return ofEach || !joinedSentence(tr, content.reading) ? { content, list } : undefined;
+/** The tellings around a told join of clauses, outermost first, each in the `/d/` of the one before it, and the readings they bring, the join's own last. */
+function toldJoin(claim: Claim): { tellings: Claim[]; readings: [...Reading[], Reading] } | undefined {
+  const reading = toldContent(claim)?.reading;
+  if (!reading || reading.frames.some((f) => !statementAct(f) && (reading.claim.clauses || f.key !== "slot:newMember"))) return undefined;
+  if (reading.claim.clauses) return { tellings: [claim], readings: [reading] };
+  const inner = toldJoin(reading.claim);
+  return inner && { tellings: [claim, ...inner.tellings], readings: [reading, ...inner.readings] };
 }
 
-/** Row 104 on what is {@link toldApart}: a claim of its own for each clause, as a verb list gives one for each verb (row 43). */
+/** `claim` with `next` in the place of the join of clauses it tells, inside as many tellings as hold it. */
+function retold(claim: Claim, next: Reading): Claim {
+  const content = toldContent(claim)!;
+  return telling(claim, content, content.reading.claim.clauses ? next : { ...content.reading, claim: retold(content.reading.claim, next) });
+}
+
+/** The lists of a tree of clauses, outermost first. */
+const listsIn = (term: Term): ListTerm[] => (term.kind === "list" ? [term, ...term.members.flatMap(listsIn)] : []);
+
+/** Whether `list` stands in a role of the clause, said there or pointed back at. */
+const fills = ({ claim }: Reading, list: Term): boolean => CLAIM_ROLES.some((r) => claim.roles[r] && throughAntecedent(claim.roles[r]) === list);
+
+/** The first of the several told that a clause is about themselves, each one in their turn. */
+function toldSelves(tellings: readonly Claim[], clauses: readonly Reading[]): ListTerm | undefined {
+  return tellings.flatMap((c) => claimTerms(c, false)).map(throughAntecedent).filter(memberList).find((l) => clauses.some((r) => fills(r, l)));
+}
+
+/**
+ * What someone is told as clauses joined by *and*, or as a sequence, that no one term holds: a clause has a list of its
+ * own, so the join is no group ({@link joinedSentence}), or is about each of the several told themselves, whom a group
+ * would take together. A join with an *or* list or a denial in it claims no clause of its own, so it is none of these.
+ */
+export function toldApart(tr: Translator, claim: Claim): { readings: Reading[]; list: ListTerm } | undefined {
+  const found = toldJoin(claim);
+  const content = found?.readings.at(-1);
+  const list = content?.claim.clauses;
+  if (!found || !content || list?.kind !== "list" || !listsIn(list).every((l) => l.members.every((m) => m.kind === "list" || m.kind === "clause") && CLAIMS_EACH.has(clauseJob(l)))) return undefined;
+  const clauses = joinedClauses(list);
+  if (clauses.some((r) => r.claim.clauses || tr.unrowed(r) || r.frames.some((f) => f.key !== "slot:newMember"))) return undefined;
+  return toldSelves(found.tellings, clauses) || !joinedSentence(tr, content) ? { readings: found.readings, list } : undefined;
+}
+
+/**
+ * The sequences that a told one with *and* lists in its steps tells, the steps in the order told: one for each member of
+ * a list, in the place of the list and of each pointer to it, and for each of several told themselves. Undefined when a
+ * step keeps a list no row reads by its members.
+ */
+function toldSequences(tr: Translator, claim: Claim, ctx: Ctx): Claim[] | undefined {
+  const { tellings, readings } = toldJoin(claim)!;
+  const content = readings.at(-1)!;
+  const clauses = joinedClauses(content.claim.clauses!);
+  const all = (claims: Claim[]): Claim[] | undefined => {
+    const found = claims.map((c) => toldSequences(tr, c, ctx));
+    return found.every((c) => c !== undefined) ? found.flat() : undefined;
+  };
+  const ofEach = (l: ListTerm): Claim[] | undefined => all(l.members.map((m) => replaceTerm(claim, l, asMember(m, l))));
+  const selves = toldSelves(tellings, clauses);
+  if (selves) return ofEach(selves);
+  if (joinedSentence(tr, content)) return [claim];
+  const step = clauses.find((r) => !verbDenial(r.claim) && claimTerms(r.claim, false).some((t) => t.kind === "list"));
+  if (!step) return undefined;
+  const one = [...(itemLists(step.claim, step, tellings) ?? [])].find(([l, group]) => !group && fills(step, l))?.[0];
+  if (one) return ofEach(one);
+  const items = contentItems(tr, step, tellings, ctx)?.items;
+  // What the list shares out or pairs is in each item, so its links go with it.
+  const links = step.links.filter((l) => l.kind !== "verbShared" && l.kind !== "pairing");
+  return items?.length ? all(items.map((item) => retold(claim, { ...content, claim: { ...content.claim, clauses: withClause(content.claim.clauses!, step, { ...item, links }) } }))) : undefined;
+}
+
+/** A tree of clauses with `to` for the clause `from`. */
+function withClause(term: Term, from: Reading, to: Reading): Term {
+  if (term.kind === "clause") return term.reading === from ? { ...term, reading: to } : term;
+  if (term.kind !== "list") return term;
+  const members = term.members.map((m) => withClause(m, from, to));
+  return { ...term, members, parts: term.parts.map((p) => ({ ...p, members: p.members.map((m) => members[term.members.indexOf(m)] ?? m) })) };
+}
+
+/**
+ * Row 104 on what is {@link toldApart}: a claim of its own for each clause, as a verb list gives one for each verb (row
+ * 43), and for a sequence one for each that it tells whole ({@link toldSequences}), which keeps the order of its steps.
+ */
 export function toldEach(tr: Translator, reading: Reading, claim: Claim, frames: Frames, ctx: Ctx): Ranked | undefined {
   const apart = bareFrames(frames, ctx) ? toldApart(tr, claim) : undefined;
   if (!apart) return undefined;
-  const { content, list } = apart;
-  tr.use(...reading.links.filter((l) => l.kind === "standIn" && l.to === content.reading.id), ...content.reading.frames);
-  tr.write(list);
-  tr.visited.push(content.reading);
-  return { heads: joinedClauses(list).map((item) => telling(claim, content, item)).map((c) => ({ text: tr.claim(c, ctx), claim: c })), verbs: true };
+  const { readings, list } = apart;
+  const ordered = listsIn(list).some((l) => clauseJob(l) !== "and");
+  const sequences = ordered ? toldSequences(tr, claim, ctx) : [];
+  if (!sequences) return undefined;
+  const content = readings.at(-1)!;
+  // A group's term names the sentence it is, so each sequence is a sentence of its own.
+  const whole = sequences.map((c, k) => retold(c, { ...toldJoin(c)!.readings.at(-1)!, id: `${content.id}/${k + 1}` }));
+  tr.use(...[reading, ...readings].flatMap((r) => r.links.filter((l) => l.kind === "standIn" && readings.some((c) => l.to === c.id))), ...readings.flatMap((r) => r.frames));
+  tr.write(...listsIn(list));
+  tr.visited.push(...readings);
+  return { heads: [...joinedClauses(list).map((item) => retold(claim, item)), ...whole].map((c) => ({ text: tr.claim(c, ctx), claim: c })), verbs: true };
 }
 
 /**

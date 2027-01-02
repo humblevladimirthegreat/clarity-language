@@ -779,6 +779,20 @@ function namesSet(rule: string, goal: Goal): boolean {
 }
 
 /**
+ * A rule about the group of a told sentence, as the reading `id` states it of each sequence it tells by a number of its
+ * own (row 104, `toldEach`): the question asks for one sequence, and its group has no number.
+ */
+function ofSequences(p: Ready, id: string, line: string): string[] {
+  const start = `grp(${JSON.stringify(id)},`;
+  if (!line.includes(start)) return [];
+  const groups = new Set([...p.translation.slots.keys()].flatMap((slot) => (slot.startsWith(`i(${start}`) ? [slot.slice("i(".length, slot.lastIndexOf(","))] : [])));
+  return [...groups].flatMap((group) => {
+    const plain = group.replace(/\/\d+"\)$/, () => '")');
+    return plain !== group && line.includes(plain) ? [line.replaceAll(plain, () => group)] : [];
+  });
+}
+
+/**
  * One rule of the goal, as its parts; a list's rules are the list's ({@link andListHits}, {@link orListHits}).
  * - Row 4 (set-joins.md#and-or-and-denying-a-whole-list): a whole-list denial, `clash(notall(Qid)) :- …`, asks about
  *   each item ({@link notAllHits}).
@@ -804,14 +818,16 @@ function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
   const wider: string[] = [];
   for (let part = narrowed(rule); part; part = narrowed(part)) wider.push(part);
   const said = [rule, ...(everyone === rule ? [] : [everyone]), ...wider];
-  const states = (id: string): boolean => said.some((r) => statesRule(id, r));
-  const statesRule = (id: string, asked: string): boolean => {
+  const states = (id: string): boolean => said.some((r) => {
+    const line = r.replaceAll(qid, JSON.stringify(id));
+    return [line, ...ofSequences(p, id, line)].some((l) => statesRule(id, l));
+  });
+  const statesRule = (id: string, line: string): boolean => {
     const name = JSON.stringify(id);
-    const line = asked.replaceAll(qid, name);
     const end = `on(${name}).`;
     // *One cat that every dog sees* says that every dog sees a cat (word-reach.md#earlier-covers-later), never the other way
     // round; *a cat that no dog sees*, or that none may see, leaves the other cats open.
-    const less = !asked.slice(0, asked.indexOf(" :- ")).includes("neg(") && sayOf(p.translation.wraps.get(id))?.answer !== VOWEL.close && at.kinds.has(line);
+    const less = !line.slice(0, line.indexOf(" :- ")).includes("neg(") && sayOf(p.translation.wraps.get(id))?.answer !== VOWEL.close && at.kinds.has(line);
     return at.lines.has(line) || less || (model.atoms.has(`maybe(${name})`) && line.endsWith(end) && at.lines.has(`${line.slice(0, -end.length)}maybe(${name}), ${end}`));
   };
   const by = p.translation.readings.flatMap(claimIds).filter((id) => id !== p.qid && model.atoms.has(`on(${JSON.stringify(id)})`) && states(id));

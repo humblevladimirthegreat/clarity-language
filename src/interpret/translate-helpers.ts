@@ -3,7 +3,7 @@ import type { LexWord, NumberStem } from "../parse/types.js";
 import { firstPlace } from "./steps.js";
 import { isExistenceVerb, listedAction, type ListTerm, oneOf, throughAntecedent, unnamedMember } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { approx, boundRange, hedgedFrames, hedgeOf, numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
+import { approx, boundRange, hedgedFrames, hedgeOf, numberRange, numberValue, possibly, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
 import { exactHook } from "./looser.js";
 import { type Conditional, type Ctx, type Frames, type LeftOut, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
@@ -380,6 +380,12 @@ export function termFrames(term: Term): Frame[] {
 export function termDetails(term: Term): Detail[] {
   return "details" in term && term.details ? term.details : [];
 }
+
+/**
+ * Whether an item of a verb list has *possibly* on it. This one may be so, which does not say that it is
+ * (scope-islands.md#scope-islands), so its claim is held in the word's view and kept from a question that asks it plainly.
+ */
+export const unsureVerb = (m: Term): boolean => m.kind === "clause" && m.reading.claim.details.some(possibly);
 
 /** The claim's own terms: verb, roles, predicate, and (with `deep`) list members. */
 export function claimTerms(claim: Claim, deep = true): Term[] {
