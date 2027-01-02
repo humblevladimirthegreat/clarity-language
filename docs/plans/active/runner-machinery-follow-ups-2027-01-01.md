@@ -17,7 +17,7 @@ The runner's worktree is `/home/node/.local/state/story-runner/worktrees/ageben-
 - D8 (Part 3, each item fixed or dropped): C1, holds
 - D9 (`optimization-ledger -- --check` exits 0, and a later commit can't leave `main`): C1, holds
 - D10 (each of the 16 fix commits on `main` or dropped): C1, holds
-- D11 (the runner's `npm run check` passes): C7, last run after C1
+- D11 (the runner's `npm run check` passes): C7, it passed at the end of phase 1
 - D12 (`npm test` passes): C7
 - D13 (`npm run verify -- --changed`): C7
 
@@ -29,7 +29,7 @@ Clusters, in order:
 - C4 (D1, D2, D3), `unit-worktree` records what `merge` picked: landable. Size ~64k.
 - C6 (D4, D5, D6), the prune, the handoff check, the closed pipe: landable. Size ~67k.
 - C3 (D1, D2), the cloud: landable. Size ~134k whole, so read it by slices or split the first-push wait from `--cancel --dead`.
-- C7 (D7, D11, D12, D13), scenes, rehearsal, whole checks: landable.
+- C7 (D4, D7, D11, D12, D13), scenes, rehearsal, whole checks: landable. Its one fix so far is in: a rehearsal under a live runner.
 
 Forecast: 3 phases against a `size` of 2. C2, C5, C4 and C6 share no file, so C3, C4 or C5 can each go to a leaf.
 
@@ -54,6 +54,8 @@ Forecast: 3 phases against a `size` of 2. C2, C5, C4 and C6 share no file, so C3
 - `runner:src/lib/git-scenes/optimization-ledger.ts`
 - `runner:src/lib/git-scenes/optimize.ts`
 - `runner:docs/optimizations.md`
+- `runner:src/lib/rehearsal.ts`
+- `runner:src/sample-runner-story.test.ts`
 
 ## Clusters left
 
@@ -92,6 +94,8 @@ None.
 - A file that runs git's `commit` must be in `COMMITTERS` of `main-commit-scan.test.ts`, which is an allowlist: put a new commit in a listed module of the same kind of checkout.
 - After a change of a git call, `npm run record-git -- --all --check` in the runner's worktree (about 2.5 minutes) names each recording it touches.
 - The run worktree has an install made from the runner's worktree; `npm run rehearse -- --install` makes it anew.
+- `npm run rehearse -- parser-and-realizer-follow-ups-2027-01-01` passes on the runner as it is after C1, in under 10 minutes. `hooks-and-procedure-follow-ups-2027-01-01` can't be rehearsed, since it changes the runner itself.
+- Until phase 1, a rehearsal under a live runner always refused (`the runner is already running`): the run worktree's copy of `tmp/state` holds that runner's lock, which went into the scratch clone. `rehearsal.ts` now removes it from the clone.
 
 ## Decisions settled
 
