@@ -8219,5 +8219,195 @@
       "id": "follow-ups-refill-2027-01-01",
       "kind": "story"
     }
+  },
+  {
+    "at": "2027-01-02T00:21:42.609Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T00:21:42.584Z",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "34926ec5db24eafcf567670415f84b83ea43639a",
+      "step": "rebase",
+      "tip": "217a6ceeab5e662c1d2609dc6890c8f35a31eae2"
+    },
+    "seq": 12576,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:21:42.969Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T00:21:42.945Z",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "34926ec5db24eafcf567670415f84b83ea43639a",
+      "step": "rebase",
+      "tip": "d4181449f7548426d1120695121b47e9250f0530"
+    },
+    "seq": 12577,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:21:44.582Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T00:21:44.558Z",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "34926ec5db24eafcf567670415f84b83ea43639a",
+      "step": "verify",
+      "tip": "726482f1f6445e2667ab1bcbc49971f295b2e85c"
+    },
+    "seq": 12578,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:26:46.667Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2027-01-05T03:00:00.000Z",
+          "used": 22
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 12579,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:26:46.757Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T00:26:46.734Z",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "34926ec5db24eafcf567670415f84b83ea43639a",
+      "step": "merge",
+      "tip": "726482f1f6445e2667ab1bcbc49971f295b2e85c"
+    },
+    "seq": 12580,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:26:47.000Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T00:26:46.973Z",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "f9e122aff8ea428cd5f559cfa1e32687c7a77bbe",
+      "step": "fold",
+      "tip": "726482f1f6445e2667ab1bcbc49971f295b2e85c"
+    },
+    "seq": 12581,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:26:48.071Z",
+    "by": "runner",
+    "command": {
+      "at": "2027-01-02T00:26:48.048Z",
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "step-begun",
+      "main": "f9e122aff8ea428cd5f559cfa1e32687c7a77bbe",
+      "step": "cleanup",
+      "tip": "726482f1f6445e2667ab1bcbc49971f295b2e85c"
+    },
+    "seq": 12582,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2027-01-02T00:26:50.041Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 9,
+        "files_changed": 14,
+        "lines": {
+          "backlog": {
+            "added": 397,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 66,
+            "moved": 1,
+            "removed": 11
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 14,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 56,
+            "moved": 0,
+            "removed": 3
+          }
+        },
+        "lines_added": 533,
+        "lines_modified": 16,
+        "lines_removed": 17
+      },
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "done",
+      "optimize": true
+    },
+    "seq": 12583,
+    "subject": {
+      "id": "runner-reports-follow-ups-2026-12-29",
+      "kind": "story"
+    }
   }
 ]
