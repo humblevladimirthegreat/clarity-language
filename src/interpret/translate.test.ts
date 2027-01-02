@@ -170,6 +170,14 @@ describe("translate: encoding", () => {
     assert.match(program(ab("zazozon dalazun vabuvul."), ab("zahelan dwudem vayebel.")).program, /^holds\(ayebe\(z\(ahela\),d\(part\("t:0\.0",d\)\)\)\) :- /m);
   });
 
+  it("row 66: a tag pair's share is both parts, and says whose it is where others filled one too (tag-pronouns.md#tag-pairs)", () => {
+    const seen = (event: string, share: string): string => /^holds\(ayebe\(z\(ahela\),d\((.*)\)\)\) :- /m.exec(program(event, ab(`zahelan ${share} vayebel.`)).program)![1]!;
+    const told = ab("zazozon zwal balazun bwol vezuyol.");
+    assert.deepEqual([ab("dwaom"), ab("dwam"), ab("dwom")].map((share) => seen(told, share)), ['part("t:0.0",z,b)', 'part("t:0.0",z)', 'part("t:0.0",b)']);
+    const three = ab("zazozon zwal zodozel zwel zam balazun bwol vezuyol.");
+    assert.deepEqual([ab("dwaom"), ab("dwoem"), ab("dwaem"), ab("dwem"), ab("dwom")].map((share) => seen(three, share)), ['part("t:0.0",z,b,"1+")', 'part("t:0.0",z,b,"2+")', 'part("t:0.0",z,"1+2")', 'part("t:0.0",z,"2")', 'part("t:0.0",b)']);
+  });
+
   it(ab("row 66: a practice (`dwozem`) is another part than what was done this time"), () => {
     assert.match(program(ab("zazozon veduyol."), ab("zahelan dwozem vayebel.")).program, /^holds\(ayebe\(z\(ahela\),d\(part\("t:0\.0",z,o\)\)\)\) :- /m);
   });

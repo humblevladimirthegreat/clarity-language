@@ -500,7 +500,7 @@ export class Translator {
         // With no event in the log it is the pronoun's own constant, below.
         const part = eventPart(t);
         if (part) {
-          const text = `${part.share ? "part" : "filled"}(${[str(part.event.id), memberText("form.roleLetter", part.part as Pos), ...(part.reach ? [memberText("form.vowelSeries", part.reach)] : []), ...(part.tag ? [str(memberText("form.vowelSeries", part.tag))] : [])].join(",")})`;
+          const text = `${part.share ? "part" : "filled"}(${[str(part.event.id), ...[part.part, ...(part.other ? [part.other] : [])].map((p) => memberText("form.roleLetter", p as Pos)), ...(part.reach ? [memberText("form.vowelSeries", part.reach)] : []), ...(part.who ? [str(part.who)] : [])].join(",")})`;
           noteFiller(this, text, t, part);
           return text;
         }

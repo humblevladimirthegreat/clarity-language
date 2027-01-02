@@ -24,6 +24,7 @@ import { keepRelation, relationAgain } from "./read-resumed-frame.js";
 import { readParse, readDependent, readIsland } from "./read.js";
 import { holderFrame, holderParty, readUnit } from "./read-units.js";
 import type { Term, Reading, ReadingId, Detail, Link, Frame, FragmentPart } from "./types.js";
+import { CLAIM_ROLES, isClaimRole } from "./claim-roles.js";
 import { contentKind, throughAntecedent } from "./steps.js";
 import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
@@ -147,8 +148,25 @@ function termWords(term: Term | undefined): LexWord[] {
   return term.kind === "list" ? term.parts.flatMap((part) => (part.join ? [part.join] : [])) : [term.word];
 }
 
-/** Whether one tag word names someone the other doesn't: `zwaor` *A and O* beside `dwam` *A's part*. */
-const namesMore = (word: LexWord, than: LexWord): boolean => word.family.kind === "tag" && than.family.kind === "tag" && word.family.vowels.length > than.family.vowels.length;
+/**
+ * What of its event a tag's share is (tag-pronouns.md#naming-with-a-tag, #tag-pairs), each of its people by the word that
+ * says them there: `parts`, where a pair's two filled two roles (*A tells O*), and `who`, where others filled a role too.
+ * There `who` has each one's place in the role's list, and their tag where one word names them beside another (`zwaor`),
+ * never the share's own tag in place of these, since a tag can pass to somebody else who was in the event.
+ */
+function tagShare(word: LexWord, said: readonly LexWord[], event: Reading): { parts?: Pos[]; who?: string } {
+  const both = said.length > 1 && said.every((at) => at === said[0]);
+  const people = said.map((at, i) => {
+    const filler = isClaimRole(at.pos) ? event.claim.roles[at.pos] : undefined;
+    const place = filler?.kind === "list" ? filler.members.findIndex((member) => termWords(member).includes(at)) : -1;
+    const tag = !both && at.family.kind === "tag" && at.family.vowels.length > 1 && word.family.kind === "tag" ? word.family.vowels[i] : undefined;
+    return { part: at.pos, order: CLAIM_ROLES.findIndex((role) => role === at.pos), who: [...(place < 0 ? [] : [place + 1]), ...(tag ? [tag] : [])].join(".") };
+  });
+  people.sort((a, b) => a.order - b.order || (a.who < b.who ? -1 : 1));
+  const parts = [...new Set(people.flatMap((one) => one.part ?? []))];
+  const who = (both ? people.slice(0, 1) : people).map((one) => one.who);
+  return { ...(parts.length > 1 ? { parts } : {}), ...(who.some(Boolean) ? { who: who.join("+") } : {}) };
+}
 
 /**
  * Each share's event (pronouns.md#share: "the participant's *part* in the event"): the reading whose claim holds the
@@ -160,7 +178,7 @@ const namesMore = (word: LexWord, than: LexWord): boolean => word.family.kind ==
  * first word), never the reading the pointer sits in, which is its `event` instead (`dwuyor` *this very turn*). An event
  * that `logged` knows as a reading of a log is that reading. A tag's share (`dwam`, tag-pronouns.md#naming-with-a-tag)
  * may be bound to one word of a list, or to a pair of tags (`zwaor`): there its part is its own, apart from the others'
- * (`alone`). Run once every reading is read, over all of them (`allReadings`).
+ * ({@link tagShare}). Run once every reading is read, over all of them (`allReadings`).
  */
 export function shareEvents(shares: readonly Term[], readings: readonly Reading[], logged?: (id: ReadingId) => Reading | undefined): void {
   if (!shares.length) return;
@@ -183,7 +201,7 @@ export function shareEvents(shares: readonly Term[], readings: readonly Reading[
     if (term.kind !== "pronoun" || !at) continue;
     if (term.share || term.bind?.part !== ROLE.act) {
       const event = home.get(at) ?? (term.bind?.kind === "tag" ? listed.get(at) : undefined);
-      if (term.share && term.bind?.kind === "tag" && (!home.has(at) || namesMore(at, term.word))) term.share.alone = true;
+      if (event && term.share && term.bind?.kind === "tag") Object.assign(term.share, tagShare(term.word, term.bind.antecedents ?? [at], event));
       if (term.bind?.kind === "role" && !termWords(event?.claim.verb).includes(at)) continue;
       if (event) (term.share ?? term).event = logged?.(event.id) ?? event;
       continue;

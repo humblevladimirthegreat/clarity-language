@@ -757,7 +757,7 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       // participant, whose part it is, nor the event.
       if (target.kind === "pronoun") {
         const [q, t] = [eventPart(query), eventPart(target)];
-        if (q && t) return q.share === t.share && q.part === t.part && q.reach === t.reach && q.tag === t.tag && sameEvent(q.event, t.event, state, `${at}/${q.share ? "share" : "part"}`);
+        if (q && t) return q.share === t.share && q.part === t.part && q.other === t.other && q.reach === t.reach && q.who === t.who && sameEvent(q.event, t.event, state, `${at}/${q.share ? "share" : "part"}`);
       }
       // The generic pronoun fits the generic pronoun (pronouns.md#generic-pronoun); another unbound pronoun has no
       // antecedent to match through.
