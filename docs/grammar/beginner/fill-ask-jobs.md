@@ -20,7 +20,7 @@ Sections named by data:
 - #whose: 1 rejection, 9 grammar row cites (src/grammar/)
 - #how: 10 grammar row cites (src/grammar/)
 - #why: 10 grammar row cites (src/grammar/)
-- #short-replies: 2 construction homes, 3 rejections, 1 interpreter class, 218 grammar row cites (src/grammar/), 1 truth check reach quote (truth-check/reach.ts)
+- #short-replies: 2 construction homes, 3 rejections, 1 interpreter class, 226 grammar row cites (src/grammar/), 1 truth check reach quote (truth-check/reach.ts)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #beginner-fix-it: 3 grammar row cites (src/grammar/)

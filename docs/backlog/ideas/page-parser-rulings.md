@@ -1,6 +1,6 @@
 # Page and parser: lines that need a ruling
 
-**Status:** IDEA, 2026-12-24. Lines the stories `page-parser-differences.md` (1 to 6) `grammar-exceptions-audit.md` (7 to 9) and `claims-and-replies-follow-ups-2027-01-01.md` (10 to 15) met that the rules of [settling a difference](../../meta/grammar-tables.md#settling) leave open. Each keeps its behaviour until the user rules on it.
+**Status:** IDEA, 2026-12-24. Lines the stories `page-parser-differences.md` (1 to 6) `grammar-exceptions-audit.md` (7 to 9) and `claims-and-replies-follow-ups-2027-01-01.md` (10 to 16) met that the rules of [settling a difference](../../meta/grammar-tables.md#settling) leave open. Each keeps its behaviour until the user rules on it.
 **Related:** [short replies](../../grammar/beginner/fill-ask-jobs.md#short-replies), [existence](../../grammar/beginner/predication.md#existence), [names](../../grammar/intermediate/proper-names.md#proper-name--n), [consent](../../grammar/intermediate/permission-consent.md#consent), [rank with one item](../../grammar/intermediate/rank-joins.md#rank-single-standalone), `src/parse/enforce-structure.ts` (`enforceVerbless`).
 
 ## Lines
@@ -65,3 +65,7 @@
    - **For the page:** one rule for every `/th/` word but `thelom`, and `as-of.md#stance-as-of` says that the pair on `/th/` dates your stance, which here is the *no*.
    - **For the reader:** the pair holds a time, and *no, as of Tuesday* can correct the time in English.
    - **Recommendation (medium):** keep the page, and read it as *no, as I saw it then*. A reply that corrects the time has `henam`, on `/h/`.
+16. **A `bl-` noun before `vul`.** `fill-ask-jobs.md#short-replies` says that a noun before `vul` takes the place of the noun in the same role. After `zazozon el blohahal vowurol.`, the reader takes `el blalazun vul.` as *Azozon doesn't walk at Alazun's, at the house*: the new place is added and the old one stays. After `zazozon el blohahal.` the same reply says that he is at Alazun's and not at the house. A `pending` claim in `src/grammar/fill-ask.ts` holds it.
+   - **For taking its place:** a reader who hears *At the house.* *Not at Alazun's.* takes the second place as the one denied, as with every other noun before `vul`.
+   - **For the reader as it is:** a sentence may hold several hooks with a `bl-` noun each, so no hook fills a role that the sentence has only once, and every other word of a reply is added.
+   - **Recommendation (medium):** let a `bl-` noun after the same hook take the old one's place before `vul`, and have the section say so. Today's reading of the place claim says the opposite of what a learner would mean.
