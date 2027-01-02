@@ -57,6 +57,8 @@ describe("realizer: a lone noun and its /ɡ/ predicate", () => {
     const texts = [
       ab("zodozel gelazem zwal vowurol."),
       ab("zodozel gelazem zwal zogozel zwol zal vowurol."),
+      ab("zodozel zogozel zwol om blahelan zal vowurol."),
+      ab("zazozon dodozel dogozel gelazem dwol om blahelan dal vayebel."),
       ab("zodozel zogozel zam zwal vowurol."),
       ab("zazozon hedam blurahal gelazem bwol blogozel bwel bal vowurol."),
       ab("zazozon hedam blurahal blwol bal vowurol."),

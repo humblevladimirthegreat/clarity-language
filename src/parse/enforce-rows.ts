@@ -68,7 +68,7 @@ export const PREDICATES: Record<string, WordPredicate> = {
  * The positions the parser has a site for (enforce-structure.ts calls `enforceAt` there), and the scopes it has one
  * for (`enforceScope`). A row that names only another position or scope is not run by the parser yet.
  */
-export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "afterLinker", "beforeJoin", "clauseEnd", "beforeVerb", "afterVerb", "afterFreeWord", "clauseStart", "listFirst", "listLast", "afterListJoin", "sentenceStart"];
+export const SITED_POSITIONS: readonly Position[] = ["leftEdge", "afterJoin", "afterLinker", "afterStandIn", "beforeJoin", "clauseEnd", "beforeVerb", "afterVerb", "afterFreeWord", "clauseStart", "listFirst", "listLast", "afterListJoin", "sentenceStart"];
 /**
  * The unit positions: their site hands over the unit (`Placed.unit`) and the units after it (`Placed.later`), so a row
  * there may read a unit's kind, a later unit (`when` or a partner after it) and pass over units (`skip`). A row there
@@ -123,8 +123,11 @@ function rejectionRow(id: string, shape: ConstructionRow["shape"]): RejectionRow
   return row as RejectionRow;
 }
 
-/** The two positions a later clause's opening hooks stand at: its clause follows a clause join, or a linker. */
-export type OpeningPosition = Extract<Position, "afterJoin" | "afterLinker">;
+/** The positions a later clause's opening hooks stand at: its clause follows a clause join, a linker, or a stand-in that points to it. */
+const OPENING_POSITIONS = ["afterJoin", "afterLinker", "afterStandIn"] as const satisfies readonly Position[];
+export type OpeningPosition = (typeof OPENING_POSITIONS)[number];
+/** Whether a position is one a later clause opens at ({@link OPENING_POSITIONS}). */
+const isOpeningPosition = (at: Position): at is OpeningPosition => (OPENING_POSITIONS as readonly Position[]).includes(at);
 
 /** The row that places a later clause's opening hooks: its `at` names where, its `atOnly` how many and on what condition. */
 const OPENING_ROW = "sentence.hookUnit.Hook";
@@ -170,14 +173,17 @@ export function openingAt(position: OpeningPosition): Opening | undefined {
     if (row!.notAt || row!.count) refuse("the parser does not read notAt or count on the opening row");
     const map = new Map<OpeningPosition, Opening>();
     for (const at of row!.at!) {
-      if (at !== "afterJoin" && at !== "afterLinker") refuse(`a later clause opens only after a clause join or a linker, not at ${at}`);
+      if (!isOpeningPosition(at)) {
+        refuse(`a later clause opens only after a clause join, a linker or a stand-in, not at ${at}`);
+        continue;
+      }
       const only = row!.atOnly?.[at] ?? {};
       if (Object.keys(only).some((key) => key !== "run" && key !== "when") || Object.keys(only.run ?? {}).some((key) => key !== "max")) {
         refuse(`the parser reads only run.max and when in atOnly.${at}`);
       }
       if (only.when) checkUnitPartner(OPENING_ROW, only.when);
       // Without `run`, the hook stands there once.
-      map.set(at as OpeningPosition, { max: only.run ? only.run.max : 1, when: only.when });
+      map.set(at, { max: only.run ? only.run.max : 1, when: only.when });
     }
     for (const at of Object.keys(row!.atOnly ?? {})) if (!map.has(at as OpeningPosition)) refuse(`atOnly names ${at}, which its at does not`);
     openings = map;
@@ -357,14 +363,14 @@ function rulesOfHosted(): HostedRule[] {
   return hostedRules;
 }
 
-/** What the word's own row, or its family's, says of a `/b/` right after a `/th/` or `/h/` word. */
+/** What the word's own row, or its family's, says of a `/b/` right after a word the row `hostedJob` rules. */
 function hostedRuleOf(word: LexWord, tables: ClassifyTables): HostedRule {
   const rule = rulesOfHosted().find(({ slots }) => slots.some((slot) => slotMatches(slot, word, undefined, undefined, tables)));
   invariant(rule, `${word.raw}: no grammar row states the jobs of its /b/ (hosted)`);
   return rule;
 }
 
-/** The jobs a `/th/` or `/h/` word has for a `/b/` right after it, from its own row or its family's. */
+/** The jobs a word the row `hostedJob` rules has for a `/b/` right after it, from its own row or its family's. */
 export function hostedJobsOf(word: LexWord, tables: ClassifyTables): readonly HostedJob[] {
   return hostedRuleOf(word, tables).jobs;
 }
@@ -383,12 +389,14 @@ function hostedKindOf(bound: LexWord, amount: LexWord | undefined, tables: Class
 }
 
 /**
- * The row `hostedJob`: a `/b/` right after a `/th/` or `/h/` word is of a kind a job of that word takes, or the sentence
- * fails, and the message names the kind and the word's jobs, and links the word's own section. A forward stand-in is `standInHost`'s to rule.
+ * The row `hostedJob`: a `/b/` right after a word its slots pick out (a `/th/` or `/h/` word, and a landmark lateral on
+ * `/ɡ/`) is of a kind a job of that word takes, or the sentence fails, and the message names the kind and the word's
+ * jobs, and links the word's own section. A word no slot picks out passes, and a forward stand-in is `standInHost`'s to rule.
  */
 export function enforceHosted(placed: Placed, tables: ClassifyTables): void {
   const { word, after, amount } = placed;
-  if (!after || (word.pos !== ROLE.stance && word.pos !== ROLE.adverb) || isStandIn(after)) return;
+  if (!after || isStandIn(after)) return;
+  if (!rejectionRow("hostedJob", "partner").slots!.some((slot) => slotMatches(slot, word, undefined, undefined, tables))) return;
   const { jobs, anchor } = hostedRuleOf(word, tables);
   const kind = hostedKindOf(after, amount, tables);
   const { thing, english }: HostedKindEntry = HOSTED_KINDS[kind];

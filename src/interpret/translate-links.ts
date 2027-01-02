@@ -47,8 +47,8 @@ const WITHDRAW_HOOKS = hookJobs("withdraw");
 const EXCEPT_HOOKS = hookJobs("except");
 
 /**
- * A discourse hook: at a sentence's front (`edge:hook`), or after a clause join or a sentence linker
- * (`hookJob:discourse`). Each does its own job in any place (discourse-hooks.md#discourse-placements).
+ * A discourse hook: at a sentence's front (`edge:hook`), or after a clause join, a sentence linker
+ * or a stand-in (`hookJob:discourse`). Each does its own job in any place (discourse-hooks.md#discourse-placements).
  */
 export function discourseHook(l: Link): boolean {
   return (l.key === "edge:hook" || l.key === "hookJob:discourse") && l.kind === "discourse";
@@ -60,6 +60,22 @@ export function pointBack(l: Link, out: Talk): boolean {
   const job = l.values?.["job"] ?? "";
   if (WITHDRAW_HOOKS.has(job)) out.withdraws = l.to;
   return WITHDRAW_HOOKS.has(job) || EXCEPT_HOOKS.has(job);
+}
+
+/**
+ * The discourse hooks that open `held`, a sentence a stand-in or a speech-act verb of `by` holds (`zazozon varn el
+ * zalazun vezuvel.`, discourse-hooks.md#discourse-placements), and leave its term as it is: the hook is part of what is
+ * said or seen, so a withdrawing one takes back nothing of the log. Not read: an excepting hook, whose exception no row
+ * writes there, and a withdrawing one under the speaker's own verb (`zuwen varn el …`), which takes back the claim before.
+ */
+export function heldHooks(held: Reading, by: Reading): Link[] {
+  const own = by.claim.roles.subject?.kind === "speaker";
+  return held.links.filter((l) => discourseHook(l) && (KEPT_HOOKS.has(l.values?.["job"] ?? "") || (!own && WITHDRAW_HOOKS.has(l.values?.["job"] ?? ""))));
+}
+
+/** Row 64: each used hook of a sentence one of the written readings (`among`) holds ({@link heldHooks}) is a note on that sentence. */
+export function noteHeldHooks(tr: Translator, among: readonly Reading[]): void {
+  for (const v of tr.visited) if (!among.includes(v)) for (const l of v.links) if (discourseHook(l) && tr.used.has(l)) tr.notes.push({ reading: v.id, frame: { ...l, construction: l.key } });
 }
 
 /** O-2: the program's lines with each withdrawn reading's `on(Id).` fact dropped. */
@@ -692,6 +708,7 @@ export function clauseList(tr: Translator, outer: Reading): boolean {
   tr.accounting.set(outer.id, { parts, used: tr.used });
   outer.frames.forEach((frame) => tr.notes.push({ reading: outer.id, frame }));
   hooks.forEach((talk, i) => talk.used.forEach((l) => tr.notes.push({ reading: members[i]!.id, frame: { ...l, construction: l.key } })));
+  noteHeldHooks(tr, [outer, ...members]);
   tr.readings.push(outer.id);
   tr.lines.push(`% ${outer.id}`, `on(${id}).`, ...out);
   return true;

@@ -665,7 +665,7 @@ function checkAct(row: ConstructionRow, inList: InList, field: (message: string)
 const HOSTED_ROLES: readonly string[] = ["stance", "adverb"];
 
 /**
- * A row's `hosted` jobs against their list, each named once, on a `/th/` or `/h/` row only; and the row of each `/th/` or
+ * A row's `hosted` jobs against their list, each named once, only on a row whose words may be on `/th/` or `/h/`; and the row of each `/th/` or
  * `/h/` overlay word states them, so no such word leaves open what its `/b/` may hold.
  */
 function checkHosted(row: ConstructionRow, inList: InList, field: (message: string) => void): void {

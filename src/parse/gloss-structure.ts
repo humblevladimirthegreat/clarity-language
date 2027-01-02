@@ -121,11 +121,17 @@ function shared(cur: Cursor, item: CoordShared): GlossNode | undefined {
   return item.word.pos === ROLE.adjective ? adjectivePackage(cur, item as AdjectivePackage) : hUnit(cur, item as HUnit);
 }
 
+/**
+ * A noun with its describing words, its tag and the hook pair on it, in word order. A hook pair before a list's join word
+ * is the last of the noun's `adjs`, and the noun's tag may stand before it (`zogozel zwol om blahelan zal`).
+ */
 function npPackage(cur: Cursor, pack: NpPackage): GlossNode | undefined {
   const gl = pack.glAdjs.map((adj) => adjectivePackage(cur, adj));
   const head = cur.take(pack.head);
-  const adjs = pack.adjCoord ? adjectiveCoordNodes(cur, pack.adjCoord) : pack.adjs.map((adj) => adjectivePackage(cur, adj));
-  return group([...gl, head, ...adjs, cur.take(pack.tag), cur.pairOn(pack.head)]);
+  const afterTag = (adj: AdjectivePackage): boolean => pack.tag?.at !== undefined && adj.word.at !== undefined && adj.word.at > pack.tag.at;
+  const own = (adjs: AdjectivePackage[]) => adjs.map((adj) => adjectivePackage(cur, adj));
+  const before = pack.adjCoord ? adjectiveCoordNodes(cur, pack.adjCoord) : own(pack.adjs.filter((adj) => !afterTag(adj)));
+  return group([...gl, head, ...before, cur.take(pack.tag), ...own(pack.adjs.filter(afterTag)), cur.pairOn(pack.head)]);
 }
 
 function npItem(cur: Cursor, item: NpItem): GlossNode | undefined | (GlossNode | undefined)[] {

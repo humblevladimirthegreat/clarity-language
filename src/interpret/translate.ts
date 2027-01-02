@@ -36,7 +36,7 @@ import { askedWe, isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-
 import { unsolved } from "./solver-form.js";
 import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, heldBack, hingeDenied, holderId, isEmptyClaim, isOrList, joinOf, looserCounts, mayDenied, name, nounHinge, over, ownChannel, placeOf, plainView, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str, termDetails, termFrames, undeniedLandmark, unsureVerb, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
-import { answerAgain, clauseList, excepted, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, topicSaid, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
+import { answerAgain, clauseList, excepted, heldHooks, linkedListener, namesException, openlyExcepted, pooled, resumedDetails, talkOf, topicSaid, unreadException, withdrawUnread, withdrawn } from "./translate-links.js";
 import { reportedQuestion, zoneOf } from "./translate-say.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
 import { detailSake, loneSakeOf, loneSakeRow, nounSakeOf, prescriptionOf, prescriptionRow, propertySakes, sakeBesideVerb, sakeOf, sakeParts, sakeRow, stimulusSake } from "./translate-sake.js";
@@ -544,6 +544,7 @@ export class Translator {
         const described = t.details?.[0];
         if (described) throw new NoRow({ construction: described.construction, key: described.key, reason: "noRow" });
         for (const l of ctx.reading.links) if (l.kind === "standIn" && l.to === t.reading.id) this.use(l);
+        this.use(...heldHooks(t.reading, ctx.reading));
         useCarried(this, ctx.reading, t.reading);
         reportedQuestion(this, t.reading, ctx);
         const content = contentText(saidTerm(sentenceTerm(this, t.reading, ctx)), t);

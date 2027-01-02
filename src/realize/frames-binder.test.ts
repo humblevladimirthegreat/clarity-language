@@ -8,7 +8,8 @@ import { describe, it } from "node:test";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { tripEntry } from "../round-trip/round-trip.js";
-import { project } from "./meaning.js";
+import { project, type MeaningFrame, type MeaningTerm } from "./meaning.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { realize } from "./realize.js";
 import { ab } from "../ageben-marks.js";
 
@@ -96,6 +97,58 @@ describe("realizer: binder frames", () => {
       ab("zazozon thomam vowurol el blohahal om blodozel."),
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
+  });
+
+  it("writes a list whose members each say their own ending, whatever the first one's is (joins.md#unspecified-member-r-phrase)", () => {
+    const texts = [
+      // A name on -n first, a noun on -m or -l after it, in each role, and the noun first.
+      ab("zazozon dalazun dodozem der vezuyol."),
+      ab("zazozon dalazun dodozel der vezuyol."),
+      ab("zazozon dodozem dalazun der vezuyol."),
+      ab("zalazun zodozel zer vowurol."),
+      ab("zazozon vezuvel balazun bodozem ber."),
+      ab("zazozon dalazun dodozel der vezuyol balazun bogozel ber."),
+      // Each one-vowel join on -r, and its indexed one.
+      ab("zalazun zodozel zar vowurol."),
+      ab("zalazun zodozel zor vowurol."),
+      ab("zalazun zodozel zur vowurol."),
+      ab("zalazun zodozel zarx vowurol."),
+      // Three members, an adjective on one, and a fence inside the list.
+      ab("zalazun zodozel zogozem zer vowurol."),
+      ab("zalazun gadamul zodozel zer vowurol."),
+      ab("zalazun zodozel zal zogozel zer vowurol."),
+      ab("zalazun zodozel zer zogozel zar vowurol."),
+      // A first member on another ending of its own: a name's instance on -ln, a resume on -r.
+      ab("zalazuln zodozel zer vowurol."),
+      ab("zodozer zogozel zer vowurol."),
+      // An and-list brings in no such frame.
+      ab("zalazun zodozel zal vowurol."),
+      // As a hook's landmark, on the claim and on a noun, names alone among them, and as what a stance word hosts.
+      ab("zazozon vowurol el blalazun blodozel ber."),
+      ab("zazozon vowurol el blalazun blahelan ber."),
+      ab("zodozel om blalazun blodozem bar vowurol."),
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
+    for (const text of [...texts, ab("thebam balazun bodozel ber zazozon vowurol."), ab("zalazun zodozel zer vowurol xam zogozel zahelan zer vezuvel.")]) {
+      const readings = readTurn(text, tables);
+      assert.equal(tripEntry({ source: "test", ageben: text, readings, meanings: project(readings, tables) }, tables).verdict, "ok", text);
+    }
+  });
+
+  it("writes the frame's ending when the first member says none, and leaves a gap when a name disagrees with it", () => {
+    /** The text's one reading realized after its new-member frame and that frame's first member are changed. */
+    const changed = (text: string, change: (frame: MeaningFrame, lead: MeaningTerm & { kind: "thing" }) => void): string => {
+      const view = structuredClone(project(readTurn(text, tables), tables)[0]!);
+      const frame = view.frames.find((f) => f.key === "slot:newMember");
+      const lead = frame?.hosted?.kind === "list" ? frame.hosted.members[0] : undefined;
+      assert.ok(frame && lead?.kind === "thing", text);
+      change(frame, lead);
+      const out = realize(view, tables);
+      return "ageben" in out ? out.ageben : out.gap.detail;
+    };
+    const noun = ab("zodozem zalazun zer vowurol.");
+    assert.equal(changed(noun, (_, lead) => delete lead.values["ending"]), noun);
+    assert.match(changed(ab("zalazun zodozel zer vowurol."), (frame) => (frame.values["ending"] = ENDING.concrete)), /a new member on -concrete/);
   });
 
   it("leaves a gap when no word writes the noun: a new member's, and an everything join's landmark, on a root outside the lexicon", () => {

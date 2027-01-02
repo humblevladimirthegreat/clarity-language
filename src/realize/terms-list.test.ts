@@ -84,6 +84,37 @@ describe("realizer: the list term entry", () => {
     }
   });
 
+  it("writes a hook on the `/b/` list to its left inside the list's unit, with or without a tag (extra-noun-hooks.md)", () => {
+    for (const text of [
+      ab("zazozon vezuyol bodozel bogozel bal el blohahal."),
+      ab("zazozon vezuyol bodozel bogozel bohahal bal el blohahal."),
+      ab("zazozon vezuyol bahelan balazun bal el blohahal."),
+      ab("zazozon vezuyol bodozel bogozel bar el blohahal."),
+      ab("zazozon vezuyol bodozel bogozel bol el blohahal."),
+      ab("zazozon vezuyol bodozel bogozel bul el blohahal."),
+      ab("zazozon vezuyol bodozel bogozel bal bohahal bul el blohahal."),
+      ab("zazozon vezuyol bodozel bogozel bal el blohahal el blezahol."),
+      ab("zazozon vezuyol bodozel bogozel bal bwol el blohahal."),
+      ab("zodozel gedam blodozel blogozel bal el blohahal vowurol."),
+    ]) {
+      assert.deepEqual(realized(text).out, [text], text);
+    }
+  });
+
+  it("writes any other shared hook after the list's unit: on another role's list, or after a shared word", () => {
+    for (const text of [
+      ab("zodozel zogozel zal el blohahal vowurol."),
+      ab("zazozon dodozel dogozel dal el blohahal vabuvul."),
+      ab("zazozon vezuyol bodozel bogozel bal garolem el blohahal."),
+    ]) {
+      assert.deepEqual(realized(text).out, [text], text);
+    }
+  });
+
+  it(ab("has no rule for a shared hook on -n", "-n"), () => {
+    assert.deepEqual(realized(ab("zazozon vezuyol bodozel bogozel bal aon blohahal.")).out, [ab("claim: a shared extra-noun hook on -n, or in a from-to pair", "-n")]);
+  });
+
   it("writes a predicate list with no items as its join alone on `/ɡ/`, not as a verb", () => {
     for (const text of [ab("zodozel gar."), ab("zodozel gul.")]) assert.deepEqual(realized(text).out, [text]);
     assert.deepEqual(realized(ab("yol gar zodozel. gelazem.")).out, [ab("yol zodozel gar."), ab("gelazem.")]);

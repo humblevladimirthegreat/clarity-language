@@ -27,7 +27,7 @@ Page shape read by code:
 Sections named by data:
 - #discourse: 1 rejection, 8 closed words, 30 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts), 1 solver law quote (solver-laws/lists.ts)
 - #stacked-discourse: 1 rejection, 4 closed words, 18 grammar row cites (src/grammar/)
-- #discourse-placements: 1 rejection, 31 grammar row cites (src/grammar/)
+- #discourse-placements: 1 rejection, 39 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- discourse-hooks.md
 -->
@@ -37,13 +37,13 @@ Inbound links: npm run page-refs -- discourse-hooks.md
 English *In fact*, *for example*, *among other things*, and *anyway* tie a sentence to what was said before. At the front of a sentence, Ageben uses the same hook spellings as everyday *Additionally* and *Instead* ([hooks](/hooks)). The first section gives them `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, for one sentence among several you could say, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, to point back to an earlier stretch of talk. The second adds two-vowel hooks for *In fact* and *For example*, and the third shows the other places in a sentence where these hooks can sit.
 
 ### Opening a sentence with a hook {#discourse}
-<!-- Agent summary: discourse hook = a hook at the front of a sentence that ties it to what was said before. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: `al` *Additionally*, `ol` *In other words*, `el` *Instead*, `ul` *Except*. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = this sentence is one of several you could say there: `am` *Among other things* (one more point among others), `om` *To put it one way* (one way to reword), `em` *Instead, for instance* (one possible replacement), `um` *Except, among other exceptions* (one exception among others). `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = points back to an earlier stretch of talk, not just the last sentence (the one hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} rule, in-clause-hooks#hook-resume: no set, so it resumes what is in play, here the talk so far): `er` *Anyway* (back to the main line after a side topic), `or` *As I said* (say an earlier point again), `ar` *Going back to that* (add to an earlier point, not the last one), `ur` *Never mind that* (drop the last point). `el …` replaces the last claim; `er …` leaves the side topic standing and leaves the topic alone → full return `er xazozor …`. Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`). A discourse hook in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} never stands at the front of a sentence, at the start of a joined clause or right after a linker. -->
+<!-- Agent summary: discourse hook = a hook at the front of a sentence that ties it to what was said before. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: `al` *Additionally*, `ol` *In other words*, `el` *Instead*, `ul` *Except*. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = this sentence is one of several you could say there: `am` *Among other things* (one more point among others), `om` *To put it one way* (one way to reword), `em` *Instead, for instance* (one possible replacement), `um` *Except, among other exceptions* (one exception among others). `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = points back to an earlier stretch of talk, not just the last sentence (the one hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} rule, in-clause-hooks#hook-resume: no set, so it resumes what is in play, here the talk so far): `er` *Anyway* (back to the main line after a side topic), `or` *As I said* (say an earlier point again), `ar` *Going back to that* (add to an earlier point, not the last one), `ur` *Never mind that* (drop the last point). `el …` replaces the last claim; `er …` leaves the side topic standing and leaves the topic alone → full return `er xazozor …`. Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`). A discourse hook in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} never stands at the front of a sentence, at the start of a joined clause, right after a linker or right after a stand-in. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse | rows af2c20125516 | prose a2dd8a3a4cd3 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #discourse | rows 2fe8b1ea1dc0 | prose eef07cddecd2 | confirmed by agent 2027-01-02, prose changed
 rows: 1 (src/grammar/hooks/discourse.ts)
 row discourseHookCall | placement | open | rejects discourseHookCall
   slot: hook -n job discourse
-  at: leftEdge, afterJoin, afterLinker
+  at: leftEdge, afterJoin, afterLinker, afterStandIn
   note: A discourse hook takes `-l`, `-m` or `-r` (*in fact* and *for example* take `-l` or `-m`); on `-n` it gives no guessable sentence-to-sentence glue.
   also cites: discourse-hooks.md#stacked-discourse
   reject: an zalazun vezuvel.
@@ -145,11 +145,11 @@ Suppose you were saying that Azozon walks, turned to a side topic (*Alazun sleep
 ### Opening a sentence with stacked hooks {#stacked-discourse}
 <!-- Agent summary: two-vowel hook at the front of a sentence, with no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before; `ael …` = *For example*, this sentence is one case of what you just said. With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*. No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker. `al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further. *Such as* inside a clause → `am`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-discourse | rows c7e991b2b0ed | prose 7d471e63cc2f | confirmed by agent 2026-12-24, prose unchanged
+stamp: #stacked-discourse | rows 3dd7c6841578 | prose 7d471e63cc2f | confirmed by agent 2027-01-02, prose unchanged
 rows: 3 (src/grammar/hooks/discourse.ts)
 row hookDiscourseStack | placement | allowed | rejects hookDiscourseStack
   slot: vowels backFront job discourse ; vowels closeOpen job discourse ; vowels closeBack job discourse ; vowels closeFront job discourse ; vowels openBack -r job discourse ; vowels openFront -r job discourse
-  at: leftEdge, afterJoin, afterLinker
+  at: leftEdge, afterJoin, afterLinker, afterStandIn
   accept: zazozon vezuvel. aol zalazun vezuvel.
   teach: zazozon vezuvel. aol zalazun vezuvel. ; zuvayal vowurol. ael zalazun vowurol. ; aem zalazun vowurol
   reject: oel zalazun vezuvel.
@@ -192,9 +192,9 @@ With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `aem …` adds *
 **Compare with:** inside a clause, *such as* is `am` (*including, and maybe more*).
 
 ### Other places these hooks can sit {#discourse-placements}
-<!-- Agent summary: a discourse hook keeps its spellings and vowel meanings in four placements: `HOOK BODY` before a default-statement body (implied `yal`; the Beginner placement); `HOOK yal BODY` or `yal HOOK BODY` next to a written turn marker, with vocatives and interjections before or after the hook (`yazozon al zalazun vowurol` = `al yazozon zalazun vowurol`; `yal al …` = `al yal …`); `… JOIN HOOK BODY` on a later clause, right after a clause `/x/` join and before that clause's body (`A xam al B` = A and additionally B); `HOOK LINKER BODY` before an `/x/` linker, applying to the linker and the rest of the sentence together (`al xahom …` = Additionally, therefore …). One connective is enough → plain `al …` or plain `xahom …`. A sentence opening can take a run of discourse hooks of any length, each keeping its meaning (`er al zalazun vowurol` = Anyway, additionally, Alazun walks). So can a later clause, right after the join (`xam al el …`), and the clause after a linker (`xahom al el …`); a hook before the join has no reading. A hook right after a linker is a discourse hook (`xahom al …` = Therefore, additionally …). A hook later in the body, after a turn marker, is an in-clause hook. Packaging a list → prefixed joins (`zal` / `zam` / `val`). -->
+<!-- Agent summary: a discourse hook keeps its spellings and vowel meanings in five placements: `HOOK BODY` before a default-statement body (implied `yal`; the Beginner placement); `HOOK yal BODY` or `yal HOOK BODY` next to a written turn marker, with vocatives and interjections before or after the hook (`yazozon al zalazun vowurol` = `al yazozon zalazun vowurol`; `yal al …` = `al yal …`); `… JOIN HOOK BODY` on a later clause, right after a clause `/x/` join and before that clause's body (`A xam al B` = A and additionally B); `… darl HOOK BODY` at the start of a stand-in's sentence, right after the stand-in, as part of that sentence, so it takes nothing back from the main one (`zazozon vezuyol darl el …` = Azozon says that instead …), a run of hooks too; `HOOK LINKER BODY` before an `/x/` linker, applying to the linker and the rest of the sentence together (`al xahom …` = Additionally, therefore …). One connective is enough → plain `al …` or plain `xahom …`. A sentence opening can take a run of discourse hooks of any length, each keeping its meaning (`er al zalazun vowurol` = Anyway, additionally, Alazun walks). So can a later clause, right after the join (`xam al el …`), and the clause after a linker (`xahom al el …`); a hook before the join has no reading. A hook right after a linker is a discourse hook (`xahom al …` = Therefore, additionally …). A hook later in the body, after a turn marker, is an in-clause hook. Packaging a list → prefixed joins (`zal` / `zam` / `val`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-placements | rows e8d7000af13d | prose 6c77c36a398f | confirmed by agent 2026-12-26, prose unchanged
+stamp: #discourse-placements | rows e8d7000af13d | prose 580deaee0dcc | confirmed by agent 2027-01-02, prose changed
 rows: 1 (src/grammar/hooks/discourse.ts)
 row hookBeforeJoin | placement | allowed | rejects hookBeforeJoin
   slot: !-r job clause
@@ -206,13 +206,14 @@ row hookBeforeJoin | placement | allowed | rejects hookBeforeJoin
   reject: zazozon vowurol al xam zalazun vezuvel.
 -->
 
-Beginner put a discourse hook at the front of a plain statement, which is the second row below. It can sit in three more places, with the same spellings and vowel meanings:
+Beginner put a discourse hook at the front of a plain statement, which is the second row below. It can sit in four more places, with the same spellings and vowel meanings:
 
 | Placement | Ageben | Notes |
 |-----------|--------|-----|
 | Before a written turn marker | `HOOK yal BODY` or `yal HOOK BODY` | The written `yal` / `yel` / …; vocatives and interjections may come before or after the hook |
 | Before a default-statement body | `HOOK BODY` | `yal` is implied ([speech moves](/firm-soft#firm-or-soft-act)) |
 | Later clause under `/x/` | `… JOIN HOOK BODY` | The hook comes right after the join, before that clause's body |
+| At the start of a stand-in's sentence | `… darl HOOK BODY` | The hook comes right after the stand-in, and it's part of the stand-in's sentence |
 | Before an `/x/` linker | `HOOK LINKER BODY` | The hook applies to the linker and the rest of the sentence together |
 
 A call to someone may come before the discourse hook or right after it, with the same meaning. Here the call comes first, and `al yazozon zalazun vowurol` says the same:
@@ -236,6 +237,14 @@ A sentence opening can take a run of discourse hooks, each right after the one b
 On a later clause in a [clause `/x/` join](/joins#clause-joins), the hook goes right after the join, not before it, and before that clause's body: `A xam al B` is *A and additionally B*, as in `zazozon vowurol xam al zalazun vezuvel` *Azozon walks, and additionally Alazun sleeps.* As at the front, a later clause can take a run of discourse hooks right after the join, each keeping its meaning: `zazozon vowurol xam al el zalazun vezuvel` is *Azozon walks, and additionally, instead, Alazun sleeps.*
 
 Before an `/x/` linker (*therefore*, *however*, …), a discourse hook applies to the linker and the rest of the sentence together: `al xahom …` is *Additionally, therefore …*, as in `al xahom zalazun vezuvel`. A hook right after the linker is a discourse hook too, inside the linker's reach: `xahom al zalazun vezuvel` is *Therefore, additionally, Alazun sleeps.* A run of hooks may follow the linker the same way: `xahom al el zalazun vezuvel` is *Therefore, additionally, instead, Alazun sleeps.* When one connective is enough, prefer plain `al …` or plain `xahom …`.
+
+The sentence a [stand-in](/dependents#dependent-clauses) points to opens like any other sentence, so a hook right after the stand-in is a discourse hook too, and a run of hooks may stand there the same way. The hook is part of that sentence, so it takes nothing back from yours. Here the *instead* is Azozon's, and you still say that Ahelan walks:
+
+> `zahelan vowurol. zazozon vezuyol darl el zalazun vowurol.`
+>
+> z-Ahelan | v-walk . z-Azozon | v-tell | d-that-clause | instead | z-Alazun | v-walk
+>
+> "Ahelan walks. Azozon says that instead, Alazun walks."
 
 **Compare with:** to join items into a list, use prefixed [joins](/joins#join-series-ending-shared) (`zal` / `zam` / `val` …).
 

@@ -866,6 +866,20 @@ describe("reader: links that point back past a period", () => {
     assert.deepEqual(hooks(ab("zalazun veruvol. yal al zalazun vowurol.")), [ab("al")]);
   });
 
+  it("discourse-hooks.md#discourse-placements: a hook that opens a stand-in's sentence links from that sentence, to the clause before the main one", () => {
+    const linksOf = (text: string) =>
+      allReadings(readText(text, tables)).flatMap((r) => r.links.filter((l) => l.kind === "discourse").map((l) => [r.id, l.key, l.values?.["job"], l.to]));
+    assert.deepEqual(linksOf(ab("zahelan vowurol. zazozon varn el zalazun vezuvel.")), [["t:0.1/d", "hookJob:discourse", "replace", "t:0.0"]]);
+    assert.deepEqual(linksOf(ab("zahelan vowurol. zazozon vayebel darl al zalazun vezuvel.")), [["t:0.1/d", "hookJob:discourse", "add", undefined]]);
+    // With no sentence before, the hook still says how the words were put.
+    assert.deepEqual(linksOf(ab("zalazun varn ul vehohel.")), [["t:0.0/d", "hookJob:discourse", "except", undefined]]);
+    // In a later clause of a join, the clause before it; inside a join in there, that join's.
+    assert.deepEqual(linksOf(ab("zahelan vowurol. zazozon vehohel xam zahelan varn el zalazun vezuvel xam el zazozon vowurol.")), [
+      ["t:0.1/m1/d/m0", "hookJob:discourse", "replace", "t:0.1/m0"],
+      ["t:0.1/m1/d/m1", "hookJob:discourse", "replace", "t:0.1/m1/d/m0"],
+    ]);
+  });
+
   it("join-relations.md#join-relations: a join-relation carries its row's job, the same on /ɡ/ and /h/", () => {
     const joinOf = (text: string) => {
       const r = allReadings(readText(text, tables)).at(-1)!;

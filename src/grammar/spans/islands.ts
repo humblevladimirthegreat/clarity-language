@@ -355,19 +355,43 @@ export const grammar: GrammarFile = {
       reject: ["z{ hogugem zazozon } vayebel.", "{ hogugem zazozon }z vayebel.", "zazozon th{ hogugem dodozel } vayebel."],
     },
 
-    // ---- braces pair within one sentence (the token walk in `diagnoseParseError`, enforce.ts) ----
+    // ---- braces pair within one sentence (the token walk in `diagnoseParseError`, enforce.ts; the same walk
+    // over the words of a cite or an aside in `enforceCiteInsides`, where `#` lets a fault by) ----
     {
       id: "islandUnclosed",
       shape: "predicate",
       rejection: "islandUnclosed",
       onFailure: { depth: "open" },
       status: "allowed",
-      message: "a scope island opened with { closes with } in the same sentence",
+      message: "a scope island opened with { closes with } in the same sentence, and one opened in a cite or an aside closes inside it",
       cite: [
         { anchor: "scope-islands.md#scope-islands", quote: "By the end of the phrase at the latest, it has closed: a new role letter or the outer join always comes after the island." },
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "An island opened in a cite must also close in it, unless the cite ends with `#` or `|`." },
       ],
-      accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }],
-      reject: ["zazozon { hogugem dodozel vayebel."],
+      agentText: [
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", says: "An island opened in a cite must also close in it, unless the cite ends with `#` or `|`." },
+      ],
+      noTeaching: {
+        "span-nesting.md#close-forms-complete-editorial-close-all": "the sentence carries the islands page's rule into a cite, and that page shows the pair of braces at work",
+      },
+      accept: [
+        { text: "zazozon { hogugem dodozel } vayebel.", teach: true },
+        "zazozon d[zalazun vayebel { hogugem dodozel } ] vezuyol.",
+        // `#` marks the wording as cut off, and `|` closes the island with the cite
+        "zazozon d[zalazun vayebel { hogugem dodozel #] vezuyol.",
+        "zazozon d[zalazun vayebel { hogugem dodozel |] vezuyol.",
+        "zazozon d[zalazun vayebel { hogugem dodozel #|] vezuyol.",
+      ],
+      reject: [
+        "zazozon { hogugem dodozel vayebel.",
+        "zazozon d[zalazun vayebel { hogugem dodozel] vezuyol.",
+        // the sentence ends inside the cite with the island open, which `|` at the cite's end comes too late to close
+        "zazozon d[zalazun vayebel { hogugem dodozel. zahelan vowurol.] vezuyol.",
+        "zazozon d[zalazun vayebel { hogugem dodozel. zahelan vowurol.|] vezuyol.",
+        // a cite inside a cite, and an aside inside one
+        "zazozon d[ zahelan d[zalazun { vowurol] vezuyol ] vezuyol.",
+        "zazozon d[ zahelan vezuyol th(zalazun { vowurol) ] vezuyol.",
+      ],
     },
     {
       id: "islandStrayClose",
@@ -376,11 +400,17 @@ export const grammar: GrammarFile = {
       onFailure: { depth: "below" },
       status: "open",
       note: "A `}` with no `{` before it: the page teaches braces only as a pair.",
-      advice: "Put a `{` before the chunk the `}` closes, or drop the `}`.",
-      message: "} closes a scope island, so a { must come before it",
+      advice: "Put a `{` before the chunk the `}` closes, or drop the `}`; in a cite, `#` just inside the closing bracket marks the wording as faulty.",
+      message: "} closes a scope island, so a { must come before it, inside the same cite or aside",
       site: "scope-islands.md#scope-islands",
-      accept: [],
-      reject: ["zazozon hogugem zodozel } vayebel.", "zazozon { hogugem dodozel } vayebel } ."],
+      accept: ["zazozon d[zalazun vayebel hogugem dodozel } #] vezuyol."],
+      reject: [
+        "zazozon hogugem zodozel } vayebel.",
+        "zazozon { hogugem dodozel } vayebel } .",
+        "zazozon d[zalazun vayebel hogugem dodozel } ] vezuyol.",
+        // `|` closes what is open, and no island is
+        "zazozon d[zalazun vayebel hogugem dodozel } |] vezuyol.",
+      ],
     },
   ],
   prose: {

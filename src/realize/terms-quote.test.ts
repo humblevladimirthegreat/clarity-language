@@ -55,4 +55,32 @@ describe("realizer: a cite read back", () => {
     assert.equal(citeGloss(ROLE.object, [reading("x")], () => "[in | bl-bank]"), "d-CITE[in | bl-bank]");
     assert.deepEqual(written(ab("zazozon d[al blabahal] vezuyol.")), [ab("zazozon d[al blabahal] vezuyol.")]);
   });
+  it("writes a cite or a loan word on /w/ as a restrictor's occasion, each quote its own (restrictors.md#on-the-following-adjective-w)", () => {
+    const texts = [
+      ab("zalazun w[azozon] wal guzemel."),
+      ab("zalazun w[alazun] wal guzemel."),
+      ab("zalazun w[onuren alazun] wal guzemel."),
+      ab("zalazun w[odoze] wal guzemel."),
+      // Its marks and close are its own.
+      ab("zalazun w~[azozon] wal guzemel."),
+      ab("zalazun w@[azozon] wal guzemel."),
+      ab("zalazun w[azozon#] wal guzemel."),
+      ab("zalazun w[azozon|] wal guzemel."),
+      ab("zalazun w<allegro> wal guzemel."),
+      // Every restrictor takes one, beside another occasion on either side, and before a degree word.
+      ab("zalazun w[azozon] wul guzemel."),
+      ab("zalazun w[azozon] wem guzemel."),
+      ab("zalazun w[azozon] werulal wal guzemel."),
+      ab("zalazun werulal w[azozon] wal guzemel."),
+      ab("zalazun w[azozon] w[alazun] wal guzemel."),
+      ab("zalazun w[azozon] wal welazem guzemel."),
+    ];
+    assert.deepEqual(texts.flatMap(written), texts);
+  });
+  it("writes a cite or a loan word on /w/ with no restrictor where a degree word goes (spans.md#pos)", () => {
+    const texts = [ab("zalazun w[azozon] guzemel."), ab("zalazun w[azozon] w[alazun] guzemel."), ab("zalazun w<allegro> guzemel."), ab("zalazun w[azozon] huzemel vezuvel.")];
+    assert.deepEqual(texts.flatMap(written), texts);
+    // The view does not hold its place among the word's degree words.
+    assert.match(written(ab("zalazun w[azozon] welazem guzemel."))[0]!, /another word before it/);
+  });
 });

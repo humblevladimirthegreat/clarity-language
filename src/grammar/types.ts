@@ -138,7 +138,7 @@ export type Shape = "word" | "partner" | "placement" | "binding" | "predicate";
  * The positions a rule may run at (a closed list; each is a site of the parse tree, the same for the parser and the
  * hook-job pass): `turn` the words before the body (calls, the act word, polar words); `sentenceStart` the linker's
  * place; `leftEdge` a hook before or right after the act word; `afterJoin`, `afterLinker` the opening hook run of a
- * joined clause, or of the clause after a linker; `afterTopic` the first unit after a linker that introduces or
+ * joined clause, or of the clause after a linker, and `afterStandIn` that of the sentence a stand-in points to; `afterTopic` the first unit after a linker that introduces or
  * returns a topic; `clauseStart`, `clauseEnd` the first and the last unit of a clause; `beforeVerb` a unit with no
  * verb before it and a verb after it (in a clause with no verb, its predicate); `afterVerb` the unit right after a verb;
  * `afterFreeWord` the unit right after an `/h/` word or a hook that points back, in a clause with a verb; `beforeJoin`
@@ -154,6 +154,7 @@ export const POSITIONS = [
   "leftEdge",
   "afterJoin",
   "afterLinker",
+  "afterStandIn",
   "afterTopic",
   "clauseStart",
   "beforeVerb",
@@ -474,7 +475,7 @@ export type Partner = {
 };
 
 /**
- * The jobs a `/b/` may have right after a `/th/` or `/h/` word (`ConstructionRow.hosted`; grammar-tables.md#rows): a
+ * The jobs a `/b/` may have right after a `/th/` or `/h/` word, or a landmark lateral on `/ɡ/` (`ConstructionRow.hosted`; grammar-tables.md#rows): a
  * channel's `source`; an `offset` from now, or a `laterOffset` alone (PLAN); a `date`, or `anyDate`, one with no digits
  * too; whose `stake` a sake is; the
  * `sayer` of a say word; what CAUSE names (`causer`); a hinge's or a relation's `partner`; a `price`; the `person` an act
@@ -960,7 +961,7 @@ export type ConstructionRow = {
   /** The partner the row's word needs, forbids or may take (shape `partner`). */
   partner?: Partner;
   /**
-   * The jobs the row's `/th/` or `/h/` word has for a `/b/` right after it ({@link HOSTED_JOBS}), `[]` for none, or the
+   * The jobs the row's `/th/` or `/h/` word, or its landmark lateral on `/ɡ/`, has for a `/b/` right after it ({@link HOSTED_JOBS}), `[]` for none, or the
    * jobs by kind of word where the row's words differ. Every `/th/` or `/h/` overlay row states it; a word with no such row
    * (an attitude, a number word, an ordinary `/h/` word) has it from the row of its family.
    */

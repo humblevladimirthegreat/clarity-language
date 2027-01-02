@@ -80,7 +80,7 @@ import { turnEnded } from "./scope.js";
 import type { AnaphorBind, LexWord, NpLevel, ParseResult, Unit } from "./types.js";
 import type { AsideContext } from "./resolve.js";
 import { enforceAt, enforceWordRow } from "./enforce-rows.js";
-import { failureRow } from "./enforce-failure.js";
+import { failureRow, segmentBraceFault } from "./enforce-failure.js";
 import { enforceErrorBound, enforceHookedRestrictorModifier, enforceWord, enforceUnpicked, enforceUnpickedJoinAt, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
 import { isDirectiveAct, enforceOffsets, enforceForcePair, enforceTurnWordMods, structureVisitor, citesOneWord, restrictorVisitor, enforceTagHost, enforceFenceTag, enforceSaySpeaker, enforceDirectiveRemarks, enforceVerbPredicate, enforceLeadingPredicate, enforceVerbless } from "./enforce-structure.js";
@@ -132,7 +132,9 @@ const REVERSED_CLOSE_MARKS = /(?<![#|])\|#[\])]/;
  * `d[abe|zum]`), with `#` or without. A cite's or an aside's words are Ageben unless its close carries `#`: each word
  * the word grammar refuses is a bare spelling of a well-formed root (`d[odoze]`, phonotactics.md#phonotactics), or the
  * span is no Ageben (`d[tree]`, `th(tree)`; span-nesting.md#close-forms-complete-editorial-close-all,
- * spans.md#asides-th). Words that are Ageben but no sentence stay the reader's in a cite (`fragmentParts`,
+ * spans.md#asides-th). The island braces among the words pair up within one sentence, as they do outside
+ * (`d[{ dodozel]`, `d[dodozel }]`), unless the close carries `#`; a close-all `|` closes an island still open at the
+ * end (`spanInside`). Words that are Ageben but no sentence stay the reader's in a cite (`fragmentParts`,
  * read-terms.ts), and in an aside are its own text's to refuse ({@link enforceAsides}). Runs on the text, before its
  * words are read, at every depth; an opaque payload (`<…>`) keeps its spelling.
  */
@@ -150,7 +152,8 @@ function enforceSpanInside(text: string, tables: ClassifyTables): void {
   if (family?.kind !== "writingSpan" || family.bracket === "<") return;
   const { text: inside, close } = spanInside(family.payload);
   const refused: string[] = [];
-  for (const segment of segmentUtterance(inside, tables.inventory)) {
+  const segments = segmentUtterance(inside, tables.inventory);
+  for (const segment of segments) {
     if (segment.kind !== "word") continue;
     if (unlessRejected(() => parseWord(segment.text, tables.wordParser))) enforceSpanInside(segment.text, tables);
     else if (/[#|]/.test(segment.text)) throw new ConstructionError("closeMarkStray", `"${text}"`);
@@ -162,6 +165,8 @@ function enforceSpanInside(text: string, tables: ClassifyTables): void {
   const cite = family.bracket === "[";
   const foreign = refused.find((spelling) => !(cite && spelling === ">") && !isAgebenRootShape(spelling) && !isPlaceRootShape(spelling));
   if (foreign !== undefined) throw new ConstructionError(cite ? "citeNotAgeben" : "asideNotAgeben", `"${foreign}" in "${text}"`);
+  const fault = segmentBraceFault(segments);
+  if (fault) throw fault.depth === "below" ? new ConstructionError("islandStrayClose", `"}" in "${text}"`) : new ConstructionError("islandUnclosed", `"{" in "${text}"`);
 }
 
 /** Word- and slot-level checks over the token stream, before the sentence grammar runs. */

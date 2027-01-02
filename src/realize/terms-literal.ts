@@ -51,8 +51,8 @@ export function payloadGloss(pos: LeafFront, values: Readonly<Record<string, str
   const capital = (word: string): string => (tables ? nameLabel(word, tables) : `${word.charAt(0).toUpperCase()}${word.slice(1)}`);
   // A plain cite of name citations (spans-as-words.md: `glegon d[onuren]`, `CITE[Onuren]`; `glegon d[onuren alazun]`,
   // `CITE[Onuren | Alazun]`, as terms-quote.ts `fragmentGloss` writes them) is those names, the gloss its words read
-  // as; any other plain cite is quoted.
-  const citedNames = !named && label === "CITE" && tables !== undefined && words.length > 0 && words.every((word) => /^[a-z]+$/.test(word) && spellsAs(capital(word), word, tables));
+  // as, an approximate one (`~`) too; any other plain cite is quoted.
+  const citedNames = !named && label.startsWith("CITE") && tables !== undefined && words.length > 0 && words.every((word) => /^[a-z]+$/.test(word) && spellsAs(capital(word), word, tables));
   const inner = named || citedNames ? words.map(capital).join(" | ") : `"${payload}"`;
   return frontLeaf(pos, `${label}[${inner}]${close}`);
 }

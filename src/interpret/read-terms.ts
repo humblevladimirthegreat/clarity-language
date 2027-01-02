@@ -480,7 +480,8 @@ function wOccasions(into: Detail, before: number, here: Here): Detail[] {
       into.frames = into.frames!.filter((f) => f !== quote);
       if (!into.frames.length) delete into.frames;
       const word = quote.words[0]!;
-      const said: Detail = { ...detailOf(quote.key, word, "degree", here.ctx.options.tables), ...(quote.content && { content: quote.content }) };
+      // The frame's values hold the span's words (`modifier`), so the detail takes them with the frame's place.
+      const said: Detail = { ...detailOf(quote.key, word, "degree", here.ctx.options.tables), values: { ...quote.values }, ...(quote.content && { content: quote.content }) };
       into.details = [...(into.details ?? []), said];
       occasions.unshift(said);
       continue;
@@ -504,6 +505,8 @@ export function modifier(word: LexWord, here: Here, into: Detail): void {
   const row = classOf(key);
   if (row?.cls.startsWith("frame:")) {
     const frame = frameOf(key, word, here);
+    // A cite on `/w/` (`w[azozon] wal`) has no readings to hold its words, so it keeps them, as a loan word's frame does (`frameOf`).
+    if (word.family.kind === "writingSpan" && word.family.bracket === "[") frame.values["payload"] = spanText(word.family.payload);
     // A plain degree word right before a `/w/` feeling word (a sake word with its emotion tail) grades the feeling, its
     // sake frame, as on `/th/` (read-units.ts `frameDetails`), not the stimulus (feelings.md#feeling-strength, `sake.emotion`).
     // A degree word or a special number right before a `/w/` restrictor grades the restrictor, its occasion frame, not the

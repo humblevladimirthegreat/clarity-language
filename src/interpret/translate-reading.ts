@@ -10,7 +10,7 @@ import { claimedBefore, frontNouns, contraryToSay } from "./translate-cover.js";
 import { readingFrames } from "./translate-frames.js";
 import { accountReading, str, ownChannel, bareFrames, mayDenied, claimTerms, existenceClaim, valueTerm } from "./translate-helpers.js";
 import { only, noteFrames, zoneParts } from "./translate-holder.js";
-import { talkRules, duringOf, duringRules } from "./translate-links.js";
+import { talkRules, duringOf, duringRules, noteHeldHooks } from "./translate-links.js";
 import { exceptAnchor, markRows } from "./translate-marks.js";
 import { bareCtx, toldApart } from "./translate-members.js";
 import { readingPair } from "./translate-pairs.js";
@@ -236,6 +236,7 @@ function closeReading(tr: Translator, r: Checked, bare: boolean): void {
   frames.standalone.forEach((frame) => tr.notes.push({ reading: reading.id, frame }));
   // Row 64: a standalone stance join on a sentence that is a term is a note on that sentence.
   for (const v of tr.visited) if (v !== reading) v.frames.filter((f) => standaloneJoin(f) && tr.used.has(f)).forEach((frame) => tr.notes.push({ reading: v.id, frame }));
+  noteHeldHooks(tr, [reading]);
   noteFrames(frames).forEach((frame) => tr.notes.push({ reading: reading.id, frame }));
   r.askers.forEach((frame) => tr.notes.push({ reading: reading.id, frame }));
   if (own) own.frames.forEach((frame) => tr.notes.push({ reading: reading.id, frame }));

@@ -234,21 +234,21 @@ export const grammar: GrammarFileWith<"families"> = {
       reject: ["zuwen thagom blazurom grubal vudurul.", "zuwen thagom blazurom grugel vudurul."],
     },
     {
-      // What a `/b/` right after a `/th/` or `/h/` word may hold: a thing its word has a job for (`hosted` on the word's own
-      // row, or its family's), and nothing else. The kinds of `/b/` and the jobs that take each are `HOSTED_KINDS` and
+      // What a `/b/` right after a `/th/` or `/h/` word, or a landmark lateral on `/ɡ/`, may hold: a thing its word has
+      // a job for (`hosted` on the word's own row, or its family's), and nothing else. The kinds of `/b/` and the jobs that take each are `HOSTED_KINDS` and
       // `JOB_KINDS` (src/grammar/hosted-kinds.ts), the seven time units of an offset among them. A sign, a warrant or a rank
       // on a word that takes an offset stays with `channelOffsetSign`, `hingeOffsetWarrant` and `channelRankOffset`, and a
-      // forward stand-in (`blarl`) with `standInHost`. Its site is the `hUnit` case of `structureVisitor`
-      // (src/parse/enforce-structure.ts), a bar's stance word included.
+      // forward stand-in (`blarl`) with `standInHost`. Its sites are the `hUnit` case of `structureVisitor`
+      // (src/parse/enforce-structure.ts), a bar's stance word included, and its `adjectivePackage` case.
       id: "hostedJob",
       shape: "partner",
       rejection: "hostedJob",
-      slots: [{ roles: ["stance", "adverb"] }],
+      slots: [{ roles: ["stance", "adverb"] }, { roles: ["adjective"], landmark: true }],
       partner: { side: "after", need: "forbidden", adjacent: true, slot: {}, unlessHosted: true },
       status: "closed",
       decision: "D-103",
       advice: "Put the word where it has a job: an offset on a channel beside the stance word (`zazozon thomam thebam blugorum grugel vowurol.`), a date on a time hinge or `/h/` (`h_#22,7 zazozon vowurol.`), someone else's view, want or plan in a holder (`zazozon theyomazozon thogem vowurol.`), a noun in a role of its own (`zazozon helam dodozel grazal vayebel.`).",
-      message: "a /b/ right after a stance word or an /h/ word holds only what that word has a job for",
+      message: "a /b/ right after a stance word, an /h/ word or a landmark lateral (DIR th e) holds only what that word has a job for",
       cite: [
         { anchor: "dated-channel.md#counting-from-now", quote: "An offset from now goes only on a channel word, PLAN, a stance as-of, or a time hinge in a clause that allows one, as described above; on any other stance word it is not a sentence, since the claim would be dated without saying how you know it. [RESIDUE](/residue-and-former#residue) and [FORMER](/residue-and-former#former-climate) do not locate time, and [MAY](/knowing#may) names no channel." },
         { anchor: "dated-channel.md#counting-from-now", quote: "There is no bare *ago* word, so a dated claim always says how you know it." },
@@ -287,6 +287,7 @@ export const grammar: GrammarFileWith<"families"> = {
         { anchor: "want-and-decide.md#whose-intention", quote: "A count or a number label changes nothing: *five dogs* or `bl_5` (*number 5*) right after WANT or PLAN would still say whose it is, so neither is a sentence there." },
         { anchor: "want-and-decide.md#want", quote: "WANT alone can't say that: you give it with a [holder](holder.md#naming-a-holder), the person whose view a sentence gives, with their name joined onto a channel or MAY." },
         { anchor: "resume-sense.md#how-english-approximates-r", quote: "So a `bl-` word right after `hewer` isn't a sentence." },
+        { anchor: "viewpoint.md#landmark-facing", quote: "A time doesn't have a front, so *later*, a time measure such as *three hours ago*, or a date isn't a sentence in that `/b/`, whether the word is on `/ɡ/` or on `/h/`." },
       ],
       agentText: [
         { anchor: "dependents.md#hinges", says: "*Despite* + noun (`thezem blalazun`): the noun = the obstacle, an act or a thing; a time measure (an offset from now) or a date there = not a sentence." },
@@ -311,6 +312,7 @@ export const grammar: GrammarFileWith<"families"> = {
         { anchor: "number-roles.md#number-as-stance-by-marker", says: "Nothing goes in `/b/` right after a number on `/th/`: a noun, a name or a date there = not a sentence." },
         { anchor: "tone-marks.md#speech-manner", says: "Nothing goes in `/b/` right after either word: a noun or a name there (*Alazun*) = not a sentence." },
         { anchor: "resume-sense.md#how-english-approximates-r", says: "`hewer` after `hewem blazozon` already holds its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (like Azozon again), so a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after it = not a sentence; another thing it is like → `hewem` + that thing." },
+        { anchor: "viewpoint.md#landmark-facing", says: "A time has no front → an offset from now (*later*, *three hours ago*) or a date in that `/b/` = not a sentence, on `/ɡ/` and `/h/` alike." },
         { anchor: "holder.md#naming-a-holder", says: "MAY takes no source: a name in `/b/` right after `thomam` = not a sentence, and nothing goes in `/b/` right after a holder on MAY." },
         { anchor: "want-and-decide.md#want", says: "With nothing else marked the want is the speaker's; someone else's want is their view → a holder says whose it is and how you know it." },
         { anchor: "want-and-decide.md#decision-revisability", says: "DECISION ≠ PLAN: PLAN (`zuwen thagom vozuyel.`) = how fully planned, about a later act; DECISION = how readily the choice may change, carries no time (fits before the act and during it), takes no `/b/`, not even a time offset; act still ahead → add PLAN. ≠ a say word on yourself: `zuwen vowurol hwuzal.` (a promise others can hold you to) vs `zuwen thogel vowurol.` (a choice only you can see)." },
@@ -417,6 +419,15 @@ export const grammar: GrammarFileWith<"families"> = {
         "zazozon thogem blalazun vowurol.",
         "zazozon thogem blral vowurol.",
         "zazozon thogem blugorum grugel vowurol.",
+        // A time has no front for a landmark lateral's facing to come from, on `/h/` or on `/ɡ/`.
+        "zodozel vehohel hewuhothel blral.",
+        "zodozel vehohel hewuhothel blugorum grugel.",
+        "zodozel vehohel hewuhothel bl_#22,7.",
+        "zodozel gewuhothel blral.",
+        "zodozel gewuhothel blrul.",
+        "zodozel gewuhothel blugorum grugel.",
+        "zodozel gewuhothel bl_#22,7.",
+        "glewuhothel blral zodozel vehohel.",
         "zanal thalom blalazun zuol garolem.",
         "zanal thagom blalazun zuol garolem.",
         "zanal thalom blrubaxezuyol zuol garolem.",

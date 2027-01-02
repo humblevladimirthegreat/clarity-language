@@ -66,6 +66,7 @@ const POSITION_WORDS: Record<Position, string | undefined> = {
   leftEdge: "at the front of a sentence", // before or right after an act word, which the sentence need not have
   afterJoin: "at the start of a joined clause",
   afterLinker: "right after a linker",
+  afterStandIn: "right after a stand-in",
   afterTopic: "right after a topic word",
   clauseStart: "first in a clause",
   beforeVerb: "before the verb",

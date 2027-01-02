@@ -273,6 +273,9 @@ const LINES: [string, string][] = [
   [ab("zodozel om blazozon om blalazun vowurol"), ab("[z-dog | [used-by | [bl-Azozon | [used-by | bl-Alazun]]]] | v-walk", "Azozon", "Alazun")],
   [ab("zodozel om blazozon gelazem om blalazun vowurol"), ab("[z-dog | [used-by | [bl-Azozon | g-big | [used-by | bl-Alazun]]]] | v-walk", "Azozon", "Alazun")],
   [ab("zodozel gewem blogozel om blazozon vowurol"), ab("[z-dog | [g-like | bl-cat] | [used-by | bl-Azozon]] | v-walk", "Azozon")],
+  // A noun's tag before its hook pair, the noun last in its list (tag-pronouns.md#naming-with-a-tag).
+  [ab("zodozel zogozel zwol om blahelan zal vowurol"), ab("[z-dog | [z-cat | z-tag.O | [used-by | bl-Ahelan]] | z-and] | v-walk", "Ahelan")],
+  [ab("zodozel zogozel gelazem zwol al blohahal zal vowurol"), "[z-dog | [z-cat | g-big | z-tag.O | [in | bl-house]] | z-and] | v-walk"],
   // An extra-noun hook after a `/ɡ/` word's own landmark describes that landmark (extra-noun-hooks.md), in a verbless clause too.
   [ab("zodozel gorel blogozel al blohahal"), "z-dog | [g-IDENTITY | [bl-cat | [in | bl-house]]]"],
   [ab("zodozel gorel blogozel al blohahal vowurol"), "[z-dog | [g-IDENTITY | [bl-cat | [in | bl-house]]]] | v-walk"],

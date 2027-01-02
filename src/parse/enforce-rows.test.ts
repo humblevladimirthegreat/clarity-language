@@ -156,7 +156,7 @@ describe("enforce-rows: the dispatcher", () => {
     const sameRole = { raw: ab("abam"), pos: undefined, ending: "abstract", reading: "sameRole", family: { kind: "content", roots: ["aba"] } } as never;
     const noun = { raw: ab("zazozon"), pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["azo"] } } as never;
     const cases: [Parameters<typeof enforceAt>[0], Parameters<typeof enforceAt>[1], string | undefined][] = [
-      ...(["leftEdge", "afterJoin", "afterLinker"] as const).flatMap((position): [typeof position, Parameters<typeof enforceAt>[1], string | undefined][] => [
+      ...(["leftEdge", "afterJoin", "afterLinker", "afterStandIn"] as const).flatMap((position): [typeof position, Parameters<typeof enforceAt>[1], string | undefined][] => [
         [position, { word: hook(ab("an")), job: "discourse" }, "discourseHookCall"],
         [position, { word: hook(ab("uel")), job: "discourse" }, "hookDiscourseStack"],
         [position, { word: hook(ab("al")), job: "discourse" }, undefined],
@@ -390,9 +390,10 @@ describe("enforce-rows: a word rule's roles", () => {
 });
 
 describe("enforce-rows: the opening of a later clause", () => {
-  it("reads sentence.hookUnit.Hook's at and atOnly: a run with no bound, and after a linker no landmark right after", () => {
+  it("reads sentence.hookUnit.Hook's at and atOnly: a run with no bound, and after a linker or a stand-in no landmark right after", () => {
     assert.deepEqual(openingAt("afterJoin"), { max: undefined, when: undefined });
-    assert.deepEqual(openingAt("afterLinker"), { max: undefined, when: { side: "after", need: "forbidden", adjacent: true, slot: { roles: ["extraNoun"], bl: true } } });
+    for (const position of ["afterLinker", "afterStandIn"] as const)
+      assert.deepEqual(openingAt(position), { max: undefined, when: { side: "after", need: "forbidden", adjacent: true, slot: { roles: ["extraNoun"], bl: true } } });
   });
 
   it("gives the discourse job to each hook of a run after a clause join", () => {
@@ -917,6 +918,7 @@ describe("enforce-rows: the jobs of a word's /b/ (hosted)", () => {
       [ab("thebam")]: ["source", "offset", "date"], [ab("thebamazozon")]: ["source", "offset", "date"], [ab("thomamazozon")]: [], [ab("thomam")]: ["anyDate"], [ab("thagom")]: ["laterOffset", "date"],
       [ab("thogem")]: [], [ab("hwuvam")]: ["sayer"], [ab("thudathum")]: ["stake"], [ab("heham")]: ["price"], [ab("thenam")]: ["snapshot", "offset", "date"], [ab("henam")]: ["snapshot", "date"],
       [ab("theguyom")]: [], "th+70": [], [ab("hahelam")]: ["landmark"],
+      [ab("gewuhothel")]: ["landmark"], [ab("hewuhothel")]: ["landmark"],
     };
     for (const [raw, want] of Object.entries(jobs)) assert.deepEqual(hostedJobsOf(word(raw), tables), want, raw);
   });
@@ -944,6 +946,22 @@ describe("enforce-rows: the jobs of a word's /b/ (hosted)", () => {
     assert.throws(() => enforceHosted({ word: word(ab("helam")), after: word("bl_#22,7") }, tables), ab(/a date in \/b\/; helam takes nothing there/, "helam"));
   });
 
+  it("refuses a time after a landmark lateral, on /ɡ/ as on /h/, and takes every landmark", () => {
+    const hosts = [(bound: string) => `${ab("zodozel gewuhothel")} ${bound}.`, (bound: string) => `${ab("glewuhothel")} ${bound} ${ab("zodozel vehohel")}.`, (bound: string) => `${ab("zodozel vehohel hewuhothel")} ${bound}.`];
+    for (const host of hosts) {
+      for (const time of [ab("blral"), ab("blrul"), ab("blugorum grugel"), ab("blazurom gramol"), "bl_#22,7"]) assert.equal(rejectionOf(host(time)), "hostedJob", host(time));
+      for (const landmark of [ab("blohahal"), ab("blalazun"), ab("bluwen"), "bl_5", ab("blugorum grogel"), ab("blodozel grazal")]) assert.equal(rejectionOf(host(landmark)), undefined, host(landmark));
+    }
+    assert.throws(() => parse(ab("zodozel gewuhothel blral."), tables), ab(/gewuhothel blral \(an offset from now in \/b\/; gewuhothel takes a landmark, and nothing else\)/, "gewuhothel blral", "gewuhothel"));
+    assert.throws(() => parse(`${ab("zodozel gewuhothel")} bl_#22,7.`, tables), ab(/\(a date in \/b\/; gewuhothel takes a landmark, and nothing else\)/, "gewuhothel"));
+  });
+
+  it("leaves the other /ɡ/ words' /b/ alone", () => {
+    for (const host of [ab("zodozel gegalom"), ab("zodozel gedam"), ab("zodozel gewuhothazozon"), ab("zodozel gewuhol")]) {
+      for (const time of [ab("blral"), ab("blugorum grugel"), "bl_#22,7"]) assert.equal(rejectionOf(`${host} ${time}.`), undefined, `${host} ${time}`);
+    }
+  });
+
   it("links the section that says what the word's own /b/ holds", () => {
     const anchorOf = (text: string): string | undefined => {
       try {
@@ -962,6 +980,8 @@ describe("enforce-rows: the jobs of a word's /b/ (hosted)", () => {
       [ab("zazozon hwuvam blral vowurol.")]: "permission-consent.md#permission",
       // No section of its page is cited for the /b/, so the link is where the word is taught.
       [ab("zazozon thagom blazozon vowurol.")]: "intention.md#plan",
+      [ab("zodozel gewuhothel blral.")]: "viewpoint.md#landmark-facing",
+      [ab("zodozel vehohel hewuhothel blral.")]: "viewpoint.md#landmark-facing",
     };
     for (const [text, anchor] of Object.entries(links)) assert.equal(anchorOf(text), anchor, text);
   });

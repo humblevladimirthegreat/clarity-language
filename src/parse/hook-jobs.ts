@@ -3,8 +3,8 @@
  * gloss brackets read it instead of re-deriving it from the flat word list
  * (proposals: parser-rule-consolidation A3).
  *
- * - `discourse`: glues the sentence to prior talk (left edge, or right after a clause join or a linker, and a hook right
- *   after such a hook).
+ * - `discourse`: glues the sentence to prior talk (left edge, or right after a clause join, a linker or the stand-in that
+ *   points to the sentence, and a hook right after such a hook).
  * - `clause`: an in-clause hook between two phrases in the same role (two recipients, for a plain `/b/`).
  * - `extraNoun`: a hook + a `bl-` landmark that adds a landmark to the clause or to the noun on its left.
  * - `genitive`: the genitive hook (the discourse hook word of the job `rewordOpen`) + a `bl-` landmark that belongs to
@@ -163,8 +163,8 @@ export function itemHookJob(word: LexWord): HookJob {
 
 /**
  * Whether the hook at `index` opens its clause at `position`, as the row `sentence.hookUnit.Hook` says (`openingAt`):
- * its `at` names the position, its condition there holds of the unit after the hook (after a linker, a hook + landmark
- * keeps the job it has at the front of a sentence), and the hook starts the list or follows an opening hook with the
+ * its `at` names the position, its condition there holds of the unit after the hook (after a linker or a stand-in, a hook
+ * + landmark keeps the job it has at the front of a sentence), and the hook starts the list or follows an opening hook with the
  * job `discourse`, within the run's bound.
  */
 function opensAt(units: Unit[], index: number, position: OpeningPosition | undefined): boolean {
@@ -222,16 +222,18 @@ export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterT
 }
 
 /**
- * Give every in-clause hook unit its job. A hook right after a clause join or a linker opens that clause (discourse
- * glue), and so does a hook right after that one, as at the front (discourse-hooks.md#discourse-placements).
+ * Give every in-clause hook unit its job. A hook right after a clause join, a linker or a stand-in (`darl`, `blarl`,
+ * `varn`) opens that clause (discourse glue), and so does a hook right after that one, as at the front
+ * (discourse-hooks.md#discourse-placements).
  */
 export function assignHookJobs(result: ParseResult, tables: ClassifyTables): void {
   const afterJoin = new WeakSet<object>();
   const afterLinker = new WeakSet<object>();
+  const afterStandIn = new WeakSet<object>();
   const afterTopic = new WeakMap<object, BodyClause>();
   // Clauses after a topic word whose last adjective has a landmark of its own (`xodozel gewem blazozon el blohahal …`).
   const afterLandmark = new WeakSet<object>();
-  const assign = (units: Unit[], clauseAfterJoin: boolean, topic: BodyClause | undefined, clauseAfterLinker = false, clauseAfterLandmark = false): void => {
+  const assign = (units: Unit[], position: OpeningPosition | undefined, topic: BodyClause | undefined, clauseAfterLandmark = false): void => {
     units.forEach((unit, index) => {
       if (unit.kind !== "hook") return;
       if (closesFromTo(units, index)) {
@@ -239,8 +241,6 @@ export function assignHookJobs(result: ParseResult, tables: ClassifyTables): voi
         unit.fromTo = true;
         return;
       }
-      // A clause join wins over a linker.
-      const position = clauseAfterJoin ? "afterJoin" : clauseAfterLinker ? "afterLinker" : undefined;
       const opens = opensAt(units, index, position);
       if (opens && position) unit.opening = position;
       else delete unit.opening;
@@ -264,9 +264,18 @@ export function assignHookJobs(result: ParseResult, tables: ClassifyTables): voi
           if (link.clause && (node.coord.first || i > 0)) afterJoin.add(link.clause);
         });
       }
-      if (node.kind === "clause") assign(node.clause.units, afterJoin.has(node.clause), afterTopic.get(node.clause), afterLinker.has(node.clause), afterLandmark.has(node.clause));
-      if (node.kind === "island") assign(node.island.units, false, undefined);
-      if (node.kind === "vp") for (const units of vpUnitLists(node.coord)) assign(units, false, undefined);
+      if (node.kind === "clause") {
+        const { clause } = node;
+        if (clause.dependent) afterStandIn.add(clause.dependent.clause);
+        // A clause join wins over a linker.
+        const position = afterJoin.has(clause) ? "afterJoin" : afterLinker.has(clause) ? "afterLinker" : afterStandIn.has(clause) ? "afterStandIn" : undefined;
+        // The first clause of a clause join stands where the join does (`xahom al A xam B`, `varn al A xam B`).
+        const [unit] = clause.units;
+        if (unit?.kind === "clauseCoord" && unit.coord.first && position) (position === "afterStandIn" ? afterStandIn : position === "afterLinker" ? afterLinker : afterJoin).add(unit.coord.first);
+        assign(clause.units, position, afterTopic.get(clause), afterLandmark.has(clause));
+      }
+      if (node.kind === "island") assign(node.island.units, undefined, undefined);
+      if (node.kind === "vp") for (const units of vpUnitLists(node.coord)) assign(units, undefined, undefined);
     },
   });
 }
