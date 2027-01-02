@@ -27,7 +27,7 @@ import { blankEditorData } from "../src/lint/page-front-matter.ts";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.ts";
 import { pageKeyFile, pageKeyOf, resolveLinkPage } from "./lib/link-rewrite.ts";
 import { listMarkdown } from "../src/markdown-files.ts";
-import { BACKLOG_ROOT, DONE_STORIES_DIR, EPICS_DIR, PLANS_ROOT, STORIES_DIR } from "../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
+import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicRel, PLANS_ROOT, STORIES_DIR } from "../.runner/node_modules/story-runner/src/exports/backlog-paths.ts";
 
 const cli = defineCli({
   summary:
@@ -220,7 +220,8 @@ export function deadPageLinks(files: readonly string[], read: (file: string) => 
 export function deadBacklogCites(files: readonly string[], backlog: readonly string[], read: (file: string) => string | undefined): DeadAnchor[] {
   const out: DeadAnchor[] = [];
   for (const file of files) {
-    if (![EPICS_DIR, STORIES_DIR].some((dir) => dirname(file) === join(REPO_ROOT, dir))) continue;
+    const rel = relative(REPO_ROOT, file);
+    if (epicRel(epicFile(basename(file))) !== rel && dirname(rel) !== STORIES_DIR) continue;
     const text = (read(file) ?? "").replace(/(?<!`)(`{2,})(?!`)[\s\S]*?(?<!`)\1(?!`)/g, (m) => m.replace(/[^\n]/g, " "));
     for (const m of text.matchAll(/`([\w.-]+\.md)#([\w-]+)`/g)) {
       const named = backlog.filter((target) => basename(target) === m[1]);
