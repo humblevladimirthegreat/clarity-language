@@ -169,8 +169,9 @@ export function unwrapText(wrap: Wrap, atom: string): string | undefined {
  * its bare text. `denied`: the reading claims `neg(T)` (R4e-3). `may` (R4e-6): MAY on the condition, `if(may(c(Id)), o(Id))`,
  * or under the hinge, `if(c(Id), may(o(Id)))`; a conditional meets only one with the same wrapper. `every`: a universal's
  * template, which claims the conditional of each member of a kind; it meets only a template, never a member's own.
+ * `there`: a noun's (`zerulal gohem blugalal`), whose two sides each say that there is such a thing, which no term denies.
  */
-export type Conditional = { reading: ReadingId; name: "if" | "onlyif" | "iff"; id: string; negOut: boolean; denied: boolean; negCond?: true; may?: "cond" | "out"; every?: EveryTemplate };
+export type Conditional = { reading: ReadingId; name: "if" | "onlyif" | "iff"; id: string; negOut: boolean; denied: boolean; negCond?: true; may?: "cond" | "out"; every?: EveryTemplate; there?: true };
 
 /** A universal hinge's template: each set it runs over, by the outcome's role that holds it, with its kind and the members a hook leaves out, and its two claims, which have no slots of their own. */
 export type EveryTemplate = { sets: { role: string; kind: string | undefined; except: string[] }[]; cond: TermSource; items: readonly TermSource[]; out: TermSource };

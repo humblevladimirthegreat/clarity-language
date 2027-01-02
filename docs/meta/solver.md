@@ -119,7 +119,7 @@ With MAY right before a *because* hinge, `holds(Out)` and `holds(Cond)` stay cla
 MAY and *or* make several worlds, so MAY alone never makes anything follow (`src/interpret/solve.test.ts`).
 
 - **A hinge over MAY:** the term `if(c(Id), may(o(Id)))`, held plainly, then row 5's forward rule as a choice, and no backward rule; `c(Id)` is the hinge's condition and `o(Id)` its outcome.
-- **Two hinges on the two cases of an open claim** (*if Alazun sings*, *unless Alazun sings*) add no world: `caseLines` (`src/interpret/translate-facts.ts`) claims what both give, with both conditionals as its premises, and the claim itself stays open.
+- **Two hinges on the two cases of an open claim** (*if Alazun sings*, *unless Alazun sings*) add no world: `caseLines` (`src/interpret/translate-facts.ts`) follows each case through any number of hinges and claims what both give, with every conditional on the way as a premise, and the claim itself stays open. A hinge runs only the way it runs by itself, and one with MAY on a side is not followed.
 - **_Only if_ over MAY:** `onlyif(c(Id), may(o(Id)))` and row 6's forward rule, plain, since without the condition the outcome is not even possible, and no backward rule.
 - **MAY on a hinge's condition.** A stated T gives `may(T)` by a rule inside each hinge with a MAY condition, not by one generic rule, which would loop `may(may(..))`.
 - **The *or* bounds** are clash atoms plus plain rules, not hard constraints, so a log that breaks a bound keeps a world with a `clash` atom.

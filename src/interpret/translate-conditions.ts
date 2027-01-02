@@ -833,10 +833,10 @@ export function nounHinge(tr: Translator, reading: Reading, g: NounHinge): void 
     const termName = conditional;
     const cs = `c(${id})`;
     const os = `o(${id})`;
-    tr.slots.set(cs, { reading: reading.id, claim: cClaim });
-    tr.slots.set(os, { reading: reading.id, claim: oClaim });
+    tr.slots.set(cs, { reading: reading.id, claim: cClaim, text: c });
+    tr.slots.set(os, { reading: reading.id, claim: oClaim, text: o });
     const term = `${termName}(${cs},${os})`;
-    tr.conditionals.set(term, { reading: reading.id, name: termName, id, negOut: false, denied: false });
+    tr.conditionals.set(term, { reading: reading.id, name: termName, id, negOut: false, denied: false, there: true });
     tr.rule(ctx, term, []);
     const gate: Literal = { atom: `holds(${term})`, premise: term };
     if (termName !== "onlyif") tr.rule(ctx, o, [gate, { atom: `fits(${cs},P)` }, { atom: "holds(P)", premise: "P" }]);

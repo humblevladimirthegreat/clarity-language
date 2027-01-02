@@ -118,3 +118,21 @@ describe("a hooked join's bound on a noun (hooked-joins.md#hooked-joins)", () =>
     assert.deepEqual(left(ab("zexal blohahal vowurol.")), ["dropped joinSeries:and"]);
   });
 });
+
+describe("translate: a sentence as the time after a denied verb (verb-and-stance-joins.md#vp-clause-forms, dependents.md#time-hinges)", () => {
+  const [walks, sits, runs] = [ab("zahelan vowurol."), ab("zazozon vehohel."), ab("zahelan veruvol.")];
+
+  it("the verb takes it, so the denial is of that time alone", async () => {
+    const said = ab("zahelan vowurol vul halam blarl zazozon vehohel.");
+    assert.deepEqual(left(said), []);
+    await check(said, { [walks]: "unknown", [sits]: "unknown", [ab("zahelan vowurol halam blarl zazozon vehohel.")]: "no", [said]: "yes", [ab("zahelan vowurol halam blarl zalazun vehohel.")]: "unknown" });
+    assert.equal(await clashed(`${walks} ${said}`), false);
+    await check(ab("zahelan vowurol veruvol vul halam blarl zazozon vehohel."), { [runs]: "unknown", [ab("zahelan veruvol halam blarl zazozon vehohel.")]: "no" });
+    await check(ab("zahelan vowurol veruvol val halam blarl zazozon vehohel."), { [runs]: "yes", [sits]: "unknown" });
+  });
+
+  it("*while* claims its sentence only beside an act that happens, so it is left out after an *and* list", async () => {
+    await check(ab("zahelan vowurol vul herom blarl zazozon vehohel."), { [walks]: "unknown", [sits]: "unknown", [ab("zahelan vowurol herom blarl zazozon vehohel.")]: "no" });
+    assert.deepEqual(left(ab("zahelan vowurol veruvol val herom blarl zazozon vehohel.")), ["unused lexReading:standIn"]);
+  });
+});

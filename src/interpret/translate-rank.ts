@@ -2,6 +2,7 @@
 import { memberText } from "../forms/set-jobs.js";
 import { SERIES, ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { Series } from "../parse/types.js";
+import { openKey, WHILE } from "./looser.js";
 import { claimTerms, placeOf, replaceTerm } from "./translate-helpers.js";
 import { thingKind } from "./translate-numeric.js";
 import { listedAction } from "./steps.js";
@@ -81,11 +82,12 @@ export function tieHeads(tr: Translator, claim: Claim, scale: Detail, ctx: Ctx, 
  * The `/h/` words after the join of a claim's verb list, which every verb takes (verb-and-stance-joins.md#vp-clause-forms:
  * "SHARED, which means every verb takes it"), a denied one too. Undefined where a word there does another job, or says
  * more than a detail of the claim holds: a frame over the clause (`hual`, `havem`), or a sentence that is claimed too
- * (`herom blarl`).
+ * (`herom blarl`, which claims nothing where the verb is denied: translate-while.ts).
  */
 export function sharedAdverbs(verb: Term | undefined): Detail[] | undefined {
   const shared = verb?.kind === "list" ? (verb.sharedDetails ?? []) : [];
-  return shared.every((d) => d.words[0]?.pos === ROLE.adverb && EACH_VERB.has(d.values["role"] ?? "") && !d.frames?.length && d.hosted?.kind !== "clause") ? shared : undefined;
+  const claimed = (d: Detail): boolean => d.hosted?.kind === "clause" && openKey(d.key) === WHILE && !(verb?.kind === "list" && verb.values["series"] === SERIES.not);
+  return shared.every((d) => d.words[0]?.pos === ROLE.adverb && EACH_VERB.has(d.values["role"] ?? "") && !d.frames?.length && !claimed(d)) ? shared : undefined;
 }
 
 /** The jobs of a SHARED word that make it each item's: after an *and* list, and after any other that ranks nothing. */

@@ -1422,7 +1422,7 @@ export class Translator {
       "",
       ...withdrawn(this.lines, this.withdrawn),
       ...section("Fits, from match().", [...new Set(fits)]),
-      ...section("Cases, from caseLines(): what two hinges give together, whichever way their open condition is.", cases),
+      ...section("Cases, from caseLines(): what hinges give together, whichever way an open condition is.", cases),
       ...section("Members, from claimMemberLists().", [...this.facts]),
       ...section("Pairs of a hinge over two sets, from everyHingeMembers().", [...this.pairs.keys()].map((id) => `pair(${id}).`)),
       ...section("Everyone: who the log names, and `else` for whoever it does not.", everyone(this)),
