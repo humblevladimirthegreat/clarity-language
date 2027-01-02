@@ -71,6 +71,7 @@ import {
   outcomeOf,
 } from "./translate-conditions.js";
 import { droppedParts } from "./translate-dropped.js";
+import { filledAnswer } from "./translate-filled.js";
 import { nestedLists } from "./translate-nested.js";
 import { noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { rateRows } from "./translate-period.js";
@@ -892,6 +893,7 @@ export class Translator {
     // R4c-9: a fill question's blanks are the fill job's, which matches them against the solved atoms.
     this.use(...(this.options.blanks ?? []));
     for (const blank of this.options.blanks ?? []) this.write(...termDetails(blank as Term));
+    this.use(...filledAnswer(reading));
     // Row 64: a sentence that is a term and has no row (`NoRow`) leaves the reading, whatever row was writing it;
     // each row files its lines last, so nothing of the reading is written.
     try {

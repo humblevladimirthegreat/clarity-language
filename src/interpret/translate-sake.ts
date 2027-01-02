@@ -26,6 +26,7 @@ import type { Ctx, Frames, Why } from "./translate-types.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { termWords } from "./translate-dropped.js";
+import { filledAnswer } from "./translate-filled.js";
 import { readingFrames } from "./translate-frames.js";
 import { besideFeeling, heldBy, imagined, isFeeling, loneWrap, sakeWords, stakeCtx, stakeOf, stakeWords, strengthOf } from "./translate-feeling.js";
 import { markRows } from "./translate-marks.js";
@@ -151,7 +152,9 @@ export function prescriptionOf(reading: Reading): Frame | undefined {
   const sakes = reading.frames.filter((f) => f.key !== "slot:newMember");
   const ought = sakes.find(isOught);
   if (!ought || !sakes.every((f) => isOught(f) || isRemark(f))) return undefined;
-  if (reading.unread.length || reading.stanceLists?.length || reading.links.some((l) => !ACT_LINKS.has(l.kind))) return undefined;
+  // The answer to a question with a *should* keeps it (*who should walk? Azozon.*), and its link adds no term (row 108).
+  const answers = filledAnswer(reading);
+  if (reading.unread.length || reading.stanceLists?.length || reading.links.some((l) => !ACT_LINKS.has(l.kind) && !answers.includes(l))) return undefined;
   // `vur` is *something else*, which denies no act.
   const denied = deniedClaim(claim);
   if (!claim.verb || claim.clauses || isEmptyClaim(claim) || (denied ? denied.list.values["ending"] === ENDING.resume : claimTerms(claim).some((t) => t.kind === "list"))) return undefined;

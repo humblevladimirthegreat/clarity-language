@@ -13,6 +13,7 @@ import { clauseList, duringRules, excepted, resumedDetails, talkRules } from "./
 import { dropAsides } from "./translate-aside.js";
 import { builtKind, prefixedKind } from "./translate-numeric.js";
 import { feelingMarks, loneWrap } from "./translate-feeling.js";
+import { filledAnswer } from "./translate-filled.js";
 import { motiveRow, prescriptionRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
 import { bidRow } from "./translate-bid.js";
@@ -64,6 +65,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   excepted,
   feelingMarks,
   fill,
+  filledAnswer,
   groundsOf,
   hinge,
   hookedClaims,
