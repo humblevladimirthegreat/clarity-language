@@ -28,7 +28,7 @@ Sections named by data:
 - #special-number-as-interjection: 7 grammar row cites (src/grammar/)
 - #special-number-as-discourse: 1 rejection, 10 grammar row cites (src/grammar/)
 - #zero-exponent: 1 construction home, 36 grammar row cites (src/grammar/)
-- #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
+- #zero-exponent-number-as-verb-and-adverb: 2 grammar row cites (src/grammar/)
 - #ordinal-rank-annihilated-0e: 1 rejection, 11 grammar row cites (src/grammar/)
 - #hyperbole: 1 construction home, 11 grammar row cites (src/grammar/)
 - #scalar-ra-ru: 3 grammar row cites (src/grammar/)

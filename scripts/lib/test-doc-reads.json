@@ -8220,7 +8220,7 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "c1acf28c42d6",
+    "hash": "49a8e2aaab9b",
     "reads": [
       "tsconfig.json"
     ],
@@ -8301,7 +8301,7 @@
     "tracked": true
   },
   "src/interpret/solve-taught-sentences.test.ts": {
-    "hash": "1bbebacae9ad",
+    "hash": "09208b413eff",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8336,7 +8336,7 @@
     "tracked": true
   },
   "src/interpret/solver-form.test.ts": {
-    "hash": "43f28becaf62",
+    "hash": "267956eb7a47",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8582,7 +8582,7 @@
     "tracked": true
   },
   "src/interpret/translate-filled.test.ts": {
-    "hash": "469deee36821",
+    "hash": "52479465cbc0",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8839,7 +8839,7 @@
     "tracked": true
   },
   "src/interpret/translate-time-bound.test.ts": {
-    "hash": "52f1275d1aad",
+    "hash": "ffa8c11d864a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
