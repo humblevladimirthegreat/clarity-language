@@ -16372,3 +16372,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: edit docs/backlog/follow-ups.md`
 - **Status:** deferred: a later retro finds another owner that spent eight or more calls tracing a fault that no item asks for and that it then logged as a follow-up
 - **Runs:**
+
+### OPT-338 Warn at a start baseline that runs few jobs at once
+
+- **Tier:** unattended
+- **Applied:** 2027-01-01, `a4ab95986`, `tips-from_checks-follow-ups-2027-01-01.md` #6 (sketch 6)
+- **Cause:** P1's start baseline doubled as a memory measurement with `BUILD_JOBS_AT_ONCE=1` under the default cap of a heavy run, and was stopped at 15 minutes (call 16, exit 124); with no baseline no cluster of P1 had its scoped check, so a fault of C8 first showed in the full verify at the phase's end (call 81) (medium confidence)
+- **Change:** `scripts/hooks/edit-advice.mjs` (a `measured-baseline` command warning, on `verify -- --baseline` with `BUILD_JOBS_AT_ONCE` and no `HEAVY_RUN_TIMEOUT_MS`; the sketch's `BUILD_NO_CACHE` and `TEST_NO_CACHE` do not fire it, since every baseline sets both itself), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 7 critical-path minutes per run whose start baseline also measures
+- **Watch:** phase owners that start a baseline with few jobs at once: whether they raise `HEAVY_RUN_TIMEOUT_MS` or measure in a run of its own, and whether a phase with no baseline still runs each cluster's scoped check
+- **Harm:** a hung baseline that holds the heavy slot for long under a raised cap
+- **Probe:** `phase-owner: bash /BUILD_JOBS_AT_ONCE=\S+ [^;|&]*verify -- --baseline/`
+- **Status:** trial
+- **Runs:**
