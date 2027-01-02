@@ -54,6 +54,7 @@ import { camelKind } from "./grammar-sets.ts";
 import { clip } from "./lib/clip.ts";
 import { HAND_WRITTEN, ImpactTraitError, TRAIT_VALUES } from "./lib/grammar-rows-impact-cells.ts";
 import { ENGINE_TABLES, impactReport, ImpactNameError, NEW_FORMS, NOT_SEEN, reportLines, SEARCHED, STEPS_HELP, traitReport, type ExampleHit } from "./lib/grammar-rows-impact.ts";
+import { showRows, ShowNameError } from "./lib/grammar-rows-show.ts";
 import { ownSummaries, reportHomes } from "./lib/grammar-rows-own-text.ts";
 import { revRefusal } from "./lib/grammar-git.ts";
 import { grammarRefs } from "./page-refs.ts";
@@ -70,6 +71,8 @@ const CLAIMS_LOG = ["grammar-rows-claims.txt"] as const;
 const RULINGS_LOG = ["grammar-rows-rulings.txt"] as const;
 const STAMPS_LOG = ["grammar-rows-stamps.txt"] as const;
 const IMPACT_LOG = ["grammar-rows-impact.txt"] as const;
+/** `--show` prints this many rows named by id in full, however long. */
+const SHOWN_WHOLE = 5;
 
 const cli = defineCli({
   summary:
@@ -304,6 +307,16 @@ const cli = defineCli({
         "fields it writes. A step applies by these rules: " + STEPS_HELP + ".\n" +
         "Not seen: " + NOT_SEEN + " " + NEW_FORMS + " Past about 30 lines the report goes to tmp/logs/grammar-rows-impact.txt",
     },
+    show: {
+      type: "string",
+      value: "NAME",
+      gathers: true,
+      help:
+        "a report, never a failure: the rows NAME selects, printed short, without their solver notes: a row id, or '~REGEX' (quoted)\n" +
+        "for each row with a quote or a witness that matches. Each row's id, file, status, message, slots, quoted cites (for a\n" +
+        "~REGEX only those that match) and witnesses, each line clipped. Past about 30 lines the list goes to\n" +
+        "tmp/logs/grammar-rows.txt, unless it is " + SHOWN_WHOLE + " rows or fewer named by id. For the page's side: npm run outline -- --prose PAGE#ID --grep REGEX",
+    },
   },
   exits: { 0: "no finding", 1: ["a finding", "a coverage id no row names"] },
 });
@@ -341,6 +354,7 @@ export type Args = {
   bareConfirms?: true;
   impact?: string[];
   trait?: string;
+  show?: string[];
 };
 
 /** The flags and their names, by the spec's rules; a bad argument throws a `CliRefusal` or an `ArgError`. */
@@ -376,13 +390,15 @@ export function parseArgs(argv: string[]): Args {
   if (flags.impact) args.impact = flags.impact;
   if (flags.trait !== undefined) args.trait = flags.trait;
   if (args.trait && !args.impact) throw new ArgError("--trait goes with --impact");
+  if (flags.show) args.show = flags.show;
+  if (args.show?.length === 0) throw new ArgError("--show needs a row id or '~REGEX'");
   if (flags.page !== undefined) args.page = flags.page;
   if (flags.write) args.write = true;
   if (flags.statuses) args.statuses = true;
   if (flags.rulings) args.rulings = true;
   if (args.write && !args.render) throw new ArgError("--write goes with --render");
   // The render reads the grammar files as they were loaded, so it runs after the move, in a run of its own.
-  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.claims, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.homes, args.rulings, args.confirm, args.tagClaims, args.confirmClaims, args.bareConfirms, args.impact];
+  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.claims, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.homes, args.rulings, args.confirm, args.tagClaims, args.confirmClaims, args.bareConfirms, args.impact, args.show];
   if (modes.every((m) => m === undefined)) args.check = [];
   return args;
 }
@@ -1242,6 +1258,21 @@ function runImpact(names: string[], trait?: string): void {
   for (const [i, s] of sections.entries()) console.log(`  ${i + 1}. ${s.title} (${s.lines.length})`);
 }
 
+/** `--show NAME…`: the rows grammar-rows-show.ts prints, a long list in the log; never a failure. */
+function runShow(names: string[]): void {
+  try {
+    const rows = showRows(names, GRAMMAR_FILES);
+    const title = `grammar-rows --show ${names.join(" ")}: ${rows.length} row(s)`;
+    const lines = rows.flatMap((r) => r.lines);
+    if (rows.length <= SHOWN_WHOLE && names.every((n) => !n.startsWith("~"))) console.log([title, ...lines].join("\n"));
+    else if (lines.length) printList(`${title}:`, lines);
+    else console.log(title);
+  } catch (e) {
+    if (e instanceof ShowNameError || e instanceof SyntaxError) throw new ArgError(e.message);
+    throw e;
+  }
+}
+
 function main(): void {
   try {
     runArgs(parseArgs(process.argv.slice(2)));
@@ -1282,6 +1313,7 @@ function runArgs(args: Args): void {
   if (args.homes) reportHomes(named(args.homes), sayTemplate());
   if (args.ownSummaries) ownSummaries(named(args.ownSummaries), { base: args.base, readPage: readGrammarPage });
   if (args.impact) runImpact(args.impact, args.trait);
+  if (args.show) runShow(args.show);
   process.exitCode = ok ? 0 : 1;
 }
 

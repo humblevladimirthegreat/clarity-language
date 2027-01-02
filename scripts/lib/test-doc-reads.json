@@ -1500,6 +1500,15 @@
     ],
     "tracked": true
   },
+  "scripts/lib/grammar-rows-show.test.ts": {
+    "hash": "71a7c79f3c2e",
+    "reads": [
+      ".runner/project.json",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/guess-test/ask.test.ts": {
     "hash": "18c9b3de9359",
     "reads": [
