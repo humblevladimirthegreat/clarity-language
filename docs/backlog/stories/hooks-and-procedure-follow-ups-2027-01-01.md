@@ -17,13 +17,13 @@
   "audit": "review"
 }
 ---
-Fixes 16 follow-ups in what an agent is told while it works: the runner's hooks, its agent files and procedure pages with this project's own rules, and the recipes of the standing epics.
+Fixes 15 of the 16 follow-ups it quotes, in what an agent is told while it works: the runner's hooks, its agent files and procedure pages with this project's own rules, and the recipes of the standing epics.
 
 *Its items are quoted as they were found: phase 1 [checks each one](../../../.runner/node_modules/story-runner/docs/conducting.md#check-items) before its work map.*
 
 It changes the runner, whose code is another repository's, so it has `"target": "runner"`. The files below are named by their installed path; the edits go in the worktree of the runner's clone, never in the installed copy ([the runner's edge](../../meta/code-layout.md#runner-edge)).
 
-Every item is a fix that an optimization refill left for the user, each with its *Needs-user reason*: giving this story a priority is that word. Three of them let an owner skip a check that a rule or a Definition of Done asks for today (two in Part 2, on the last cluster and on a story whose fix is on `main` already, and one in Part 3, on the refills).
+Every item is a fix that an optimization refill left for the user, each with its *Needs-user reason*: giving this story a priority is that word. Two of them let an owner skip a check that a rule or a Definition of Done asks for today, and the user approved both on 2027-01-01: in Part 2, the full check of a story that changes only Markdown since its fix is on `main` already, and in Part 3, the `--changed` check of a refill that runs `--since main` right after it. A third, on the last cluster, the user turned down (`## Dropped`).
 
 Four items change `context-threshold.mjs`, each to speak at one more moment. Design them together, so that an owner still gets one short note at a time.
 
@@ -67,6 +67,10 @@ Parts, in order: Part 1, Hooks; Part 2, Agent files and procedure pages; Part 3,
 - 2026-12-31 (`optimization-refill-2026-12-29`, tips `tips-from_follow-ups-refill-2026-12-25.md` sketch 1): `docs/backlog/epics/follow-ups.md`, *The stories*, steps 2 and 3, says to quote each item verbatim, which `lint anchors` refuses for an item with a relative link (about 67k weighted tokens in one refill). Say there that a link's target gains one `../` in a story, and as many as the folder needs in `S.md` or an idea. Make it together with the item above of 2026-12-28 (`follow-ups-refill-2026-12-25`, phase 1) on `itemKey`, which must first leave out the leading `../`. Needs-user reason: "it changes an epic's step, and which items a prune removes".
 
 **Files:** `docs/backlog/epics/full-check.md`, `docs/backlog/epics/optimization.md`, `docs/backlog/epics/agent-ideas.md`, `docs/backlog/epics/follow-ups.md`, `docs/backlog/epics/hygiene.md`
+
+## Dropped
+
+- 2026-12-31 (`optimization-refill-2026-12-29`, tips `tips-from_family-member-by-slot.md` sketch 2), *The checks here*: turned down by the user on 2027-01-01. The scoped check before `engine-diff` stays: one run is thin evidence for dropping a check, and it would have saved about 6 minutes.
 
 ## Definition of Done
 
