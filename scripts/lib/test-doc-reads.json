@@ -895,7 +895,7 @@
     "tracked": true
   },
   "scripts/lib/claims-brief.test.ts": {
-    "hash": "eb929d69b49c",
+    "hash": "fef9bbf31416",
     "reads": [
       ".runner/project.json",
       "data/closed-words.csv",
@@ -921,7 +921,7 @@
     "tracked": true
   },
   "scripts/lib/claims-shard.test.ts": {
-    "hash": "ef7c548c7505",
+    "hash": "d6a736750b04",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -7465,7 +7465,7 @@
     "tracked": true
   },
   "src/grammar/claims.test.ts": {
-    "hash": "e42b1f725cd5",
+    "hash": "462c2cb2dd52",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -8058,7 +8058,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "3779e4214a3b",
+    "hash": "119d8f214d17",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8677,6 +8677,17 @@
       "data/lexicon-published.csv",
       "package.json",
       "src/interpret/fixtures/solve-numeric.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/translate-open-restrictor.test.ts": {
+    "hash": "4b69a0b3f751",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
