@@ -14,14 +14,14 @@ import type { Link, Reading } from "./types.js";
  */
 const asksForRank = (link: Link): boolean => link.words.some((word) => word.family?.kind === "joinMarker" && word.family.series === SERIES.rankMore);
 
-/** Whether an answer says an act, what someone is like or a place of them: a lone noun or number says nothing of anyone. */
+/** Whether an answer says an act, what someone is like or a place of them: a lone noun or number the reader puts in no sentence says nothing of anyone. */
 const saysOf = ({ claim }: Reading): boolean => !!claim.verb || claim.predicate.length > 0 || claim.details.some((d) => d.key === "hookJob:extraNoun");
 
 /**
  * The link of an answer to the question it answers, where the answer's claim says all that the two say together: it is
  * that question's sentence with the blank filled, or a full sentence with no verb (*Azozon is at the house.*). Any other
- * answer's link stays unread, so the answer is reported and claims nothing: a number with no act (*how many? Three.*),
- * and the one that ranks highest.
+ * answer's link stays unread, so the answer is reported and claims nothing: the one that ranks highest, and a number the
+ * reader puts in no blank (*how big? Three.*: no `/w/` word is a plain number).
  */
 export function filledAnswer(reading: Reading): Link[] {
   if (!saysOf(reading)) return [];

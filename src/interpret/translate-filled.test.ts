@@ -98,8 +98,41 @@ describe("translate: the answer to a fill question (row 108, questions.md#fill-a
     assert.equal((await fill(log, readText(ab("yel zar vowurol."), tables)[0]!, { lexicon: tables })).verdict, "filled");
   });
 
-  it("a number alone, a rank and a lone noun are still reported", () => {
-    for (const turns of [[ab("yel zodozelx grar vowurol."), ab("yal ragel.")], [ab("yel zor vowurol."), ab("zazozon.")], [ab("yel zar gelazem."), ab("zazozon.")]]) {
+  const ragel = ab("yal ragel.");
+  it("how many: a number, and the counted noun (digitless-exponents.md#how-many)", async () => {
+    const three = { [ab("zodozelx gragel vowurol.")]: "yes", [ab("zodozelx vowurol.")]: "yes", [ab("zodozelx grahul vowurol.")]: "unknown", [ab("zodozelx gradol vowurol.")]: "unknown", [ab("zodozelx gramol vowurol.")]: "no", [ab("zogozelx vowurol.")]: "unknown" };
+    const dogs = ab("yel zodozelx grar vowurol.");
+    await check([
+      [[dogs, ab("zodozelx gragel vowurol.")], three],
+      [[dogs, ragel], three],
+      [[dogs, ab("yal odozelx gragel.")], three],
+      // *Three cats* says nothing of the dogs asked about.
+      [[dogs, ab("yal ogozelx gragel.")], { [ab("zogozelx gragel vowurol.")]: "yes", [ab("zodozelx vowurol.")]: "unknown" }],
+      [[dogs, ab("yal ramol.")], { [ab("zodozelx gramol vowurol.")]: "yes", [ab("zodozelx vowurol.")]: "no", [ab("zodozel vowurol.")]: "no" }],
+      [[dogs, ab("yal odozel grabal.")], { [ab("zodozel grabal vowurol.")]: "yes", [ab("zodozelx vowurol.")]: "unknown" }],
+      // A guess, a *not three* and a hedge leave it open.
+      ...[ab("yel ragel."), ab("yul ragel."), ab("yal ragel thomam.")].map((reply): Case => [[dogs, reply], { [ab("zodozelx gragel vowurol.")]: "unknown" }]),
+    ]);
+  });
+
+  it("how many in other places: what the question says of the noun stays", async () => {
+    await check([
+      [[ab("yel dogozelx grar zazozon vayebel."), ragel], { [ab("dogozelx gragel zazozon vayebel.")]: "yes", [ab("dogozelx zalazun vayebel.")]: "unknown" }],
+      [[ab("yel zazozon bodozelx grar vezuyol."), ab("yal ogozelx gragel.")], { [ab("zazozon bogozelx gragel vezuyol.")]: "yes", [ab("zazozon bodozelx gragel vezuyol.")]: "unknown" }],
+      [[ab("yel zodozelx gelazem grar vowurol."), ab("yal odozelx gragel.")], { [ab("zodozelx gelazem gragel vowurol.")]: "yes" }],
+      [[ab("yel zodozelx grar el blohahal vowurol."), ab("yal odozelx gragel.")], { [ab("zodozelx gragel el blohahal vowurol.")]: "yes" }],
+      [[ab("yel zazozon zodozelx grar zal vowurol."), ragel], { [ab("zazozon vowurol.")]: "yes", [ab("zodozelx gragel vowurol.")]: "yes" }],
+      [[ab("yel zalazun vevemel darl zodozelx grar vowurol."), ragel], { [ab("zalazun vevemel darl zodozelx gragel vowurol.")]: "yes", [ab("zodozelx gragel vowurol.")]: "unknown" }],
+      [[ab("yel zodozelx grar vowurol vul."), ragel], { [ab("zodozelx gragel vowurol.")]: "no", [ab("zodozelx vowurol.")]: "unknown" }],
+      [[ab("yel zodozelx grar."), ragel], { [ab("zodozelx gragel.")]: "yes", [ab("zodozelx grahul.")]: "unknown" }],
+      [[ab("yel zodozelx grar."), ab("yal odozelx gragel.")], { [ab("zodozelx gragel.")]: "yes" }],
+      [[ab("yel zodozel gror vowurol."), ab("yal rogel.")], { [ab("zodozel grogel vowurol.")]: "yes", [ab("zodozel grodol vowurol.")]: "unknown" }],
+      [[ab("yel hrar zodozel veruvol."), ragel], { [ab("hragel zodozel veruvol.")]: "yes", [ab("hrahul zodozel veruvol.")]: "unknown" }],
+    ]);
+  });
+
+  it("how big, a rank and a lone noun are still reported, and so are *three cats* where the count is all the question says and *three dogs* after *how many times*", () => {
+    for (const turns of [[ab("yel wrar gelazem zodozel."), ragel], [ab("yel hrar zodozel veruvol."), ab("yal odozelx gragel.")], [ab("yel zodozelx grar."), ab("yal ogozelx gragel.")], [ab("yel zor vowurol."), ab("zazozon.")], [ab("yel zar gelazem."), ab("zazozon.")]]) {
       const { left } = translate(read(turns), { lexicon: tables });
       assert.deepEqual(left.filter((l) => l.reading === "t:1.0").map((l) => [l.key, l.reason]), [["answer:answer", "unused"]], turns.join(" / "));
     }

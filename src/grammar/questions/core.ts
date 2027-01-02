@@ -203,12 +203,14 @@ export const grammar: GrammarFile = {
           title: "The answer to a fill question claims the question's sentence with its blank filled",
           keys: "`answer:answer` (link) on a reply the reader gives as the question's sentence, or on a full sentence with no verb",
           anchors: "`questions.md#fill-ask`, `questions.md#fill-all`, `fill-ask-jobs.md#short-replies`",
-          program: "No lines of its own: the answer's reading holds the whole claim, and the rows of a statement write it in the answerer's turn, with what its list, its *never* or its MAY says (`yel zar vowurol. zazozon.`: `owuro(z(azozo))`). It says nothing of anyone else. A number alone (*how many? Three.*) and an answer to *which ranks highest?* (`zor`) have no row, so their link is reported",
+          program: "No lines of its own: the answer's reading holds the whole claim, and the rows of a statement write it in the answerer's turn, with what its list, its *never* or its MAY says (`yel zar vowurol. zazozon.`: `owuro(z(azozo))`). It says nothing of anyone else. A number that answers *how many?* stands in the blank's place (`yel zodozelx grar vowurol. yal ragel.`: three dogs walk). An answer to *which ranks highest?* (`zor`) has no row, so its link is reported",
         },
       },
       truth: [
         { says: "yel zar {P}. {A:z}.", truth: { does: "P", who: "A" }, cite: { anchor: "questions.md#fill-ask", quote: "It answers the question right before it, and each word fills the blank that has its letter." } },
         { says: "yel zar {P}. {A:z} {B:z} zam.", truth: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }] }, cite: { anchor: "questions.md#fill-ask", quote: "It answers the question right before it, and each word fills the blank that has its letter." } },
+        { says: "yel {K:z}x grar {P}. yal radol.", truth: { count: "X", of: "K", is: { exactly: 2 }, holds: { does: "P", who: "X" } }, cite: { anchor: "digitless-exponents.md#how-many", quote: "Answer with the number as a [citation](/word-endings#citation-forms) (`yal ragel.` *Three.*), with the counted noun (`yal ogozelx gragel.` *Three cats.*), or with a full sentence." } },
+        { says: "yel {K:z}x grar {P}. yal {K:}x gradol.", truth: { count: "X", of: "K", is: { exactly: 2 }, holds: { does: "P", who: "X" } }, cite: { anchor: "digitless-exponents.md#how-many", quote: "Answer with the number as a [citation](/word-endings#citation-forms) (`yal ragel.` *Three.*), with the counted noun (`yal ogozelx gragel.` *Three cats.*), or with a full sentence." } },
       ],
       status: "allowed",
       cite: [

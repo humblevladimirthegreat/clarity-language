@@ -23,6 +23,8 @@
  *   that word. A degree word replaces the host's degree word, and a restrictor its restrictor.
  * - A citation tied to a `zar`, `dar` or `bar` blank (questions.md#fill-ask) stands in the blank's place at the
  *   blank's role.
+ * - A citation that answers *how many* (digitless-exponents.md#how-many) or *how many times*: its number stands in the
+ *   blank's place, or its counted noun in the asked noun's (`fillCount`).
  * - A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose) goes to the one `om` + `bl-` the sentence before holds.
  *
  * The rebuilt clause holds the words of two sentences, so while it is read each word's position (`at`) is its place in
@@ -35,9 +37,10 @@ import { clauseUnitLists } from "../parse/ast-walk.js";
 import { markClauseHookHosts, type HookUnit } from "../parse/hook-host.js";
 import { sentenceBeforeReply, verblessKind, type VerblessContext } from "../parse/verbless.js";
 import { clauseScopes, isWord, restrictorOccasions, wordsUnder } from "../parse/scope.js";
-import type { Clause, AdjectivePackage, Hosted, HUnit, LexWord, ParseResult, Unit, VpCoord } from "../parse/types.js";
+import { isDigitlessNumberBlank } from "../parse/resolve.js";
+import type { Clause, AdjectivePackage, Hosted, HUnit, LexWord, NpPackage, ParseResult, Unit, VpCoord } from "../parse/types.js";
 import { classOf } from "./classes.js";
-import { wordKey, type Ctx } from "./read-context.js";
+import { stemOf, wordKey, type Ctx } from "./read-context.js";
 import { aboutOwnNo, askedShoulds, citedRole, hostOf, isShould, loneDenial, personTerms, underNo, userReply } from "./read-reply.js";
 import { groupsOf, recordReply, spoken, type SaidUnit } from "./reply-record.js";
 import type { Reading, ReadingId, Term } from "./types.js";
@@ -278,6 +281,61 @@ function fill(build: Build, root: Clause, blank: LexWord, group: readonly Unit[]
   return put(slot, { ...slot, bound: noun.head, ...(noun.adjs.length ? { adjs: [...(slot.adjs ?? []), ...noun.adjs] } : {}) });
 }
 
+/**
+ * The word that asks *how many* or *how many times* (`grar`, digitless-exponents.md#how-many; `hrar`), where `blank` is one:
+ * a number with no digits on `/ɡ/` or `/h/`.
+ */
+function countAsked(root: Clause, blank: LexWord | undefined): Graded | undefined {
+  if (!blank || (blank.pos !== ROLE.adjective && blank.pos !== ROLE.adverb) || !isDigitlessNumberBlank(blank)) return undefined;
+  return nodesWhere(root, (node): node is Graded => isGraded(node) && node.word === blank)[0];
+}
+
+const isNounPhrase = (node: object): node is NpPackage => isWord((node as NpPackage).head ?? {}) && Array.isArray((node as NpPackage).glAdjs);
+
+/**
+ * Put a citation that answers *how many* (`asked`) in its place. A number alone stands where the blank does (`yal ragel.`).
+ * So does the number of a reply that says the asked noun again with nothing else on it, and its noun stands for the asked
+ * one (*one dog* after *how many dogs*): what the question says of that noun stays. Any other counted noun takes the place
+ * of the whole phrase that holds the blank: *three cats* says nothing of the dogs asked about. False for a reply that is
+ * no one plain phrase, and for a noun with no asked phrase to stand for.
+ */
+function fillCount(build: Build, root: Clause, asked: Graded, group: readonly Unit[]): boolean {
+  const [only, ...more] = group;
+  const [part, ...parts] = only?.kind === "np" ? only.coord.parts : [];
+  const [item, ...items] = part?.items ?? [];
+  if (more.length || parts.length || items.length || part?.join || part?.shared.length || item?.kind !== "package") return false;
+  const said = item.package;
+  const plain = !said.glAdjs.length && !said.tag;
+  const here = asked.word.at ?? 0;
+  if (said.head.family.kind === "number") {
+    if (!plain || said.adjs.length) return false;
+    build.puts.set(asked, { ...asked, word: said.head });
+    place(build, [said.head], here - 0.5, here + 0.5);
+    return true;
+  }
+  // *Three dogs* says nothing of how many times.
+  if (asked.word.pos !== ROLE.adjective) return false;
+  const again = (phrase: NpPackage): boolean => stemOf(phrase.head) === stemOf(said.head);
+  const phrases = nodesWhere(root, isNounPhrase);
+  const held = phrases.find((phrase) => phrase.adjs.some((adj) => adj === asked));
+  // A count that is what the sentence says (`yel zodozelx grar.`) sits on no phrase: its noun is the one the reply says again.
+  const [noun, ...others] = held ? [held] : phrases.filter(again);
+  if (!noun || others.length) return false;
+  const at = noun.head.at ?? 0;
+  const [count, ...rest] = said.adjs;
+  if (count && !rest.length && plain && again(noun)) {
+    if (!held) build.puts.set(asked, count);
+    build.puts.set(noun, { ...edit(noun, new Map([[asked, count]])), head: said.head });
+    place(build, [said.head], at - 0.5, at + 0.5);
+    place(build, spoken(count), here - 0.5, here + 0.5);
+    return true;
+  }
+  if (!held) return false;
+  build.puts.set(held, said);
+  place(build, spoken(only), at - 0.5, at + 0.5);
+  return true;
+}
+
 /** A verb list closed by a reply's `vul`, as `vul` after it closes it: a denial it already ends in is the one replaced. */
 function denied(build: Build, coord: VpCoord, vul: LexWord): VpCoord {
   const last = coord.parts.at(-1)!;
@@ -381,7 +439,8 @@ function fillBlanks(build: Build, src: Clause, units: readonly Unit[], blanks: r
   }
   lead.push(...between);
   for (const [blank, group] of fillers) {
-    if (!fill(build, src, blank, group)) return undefined;
+    const count = cited ? countAsked(src, blank) : undefined;
+    if (!(count ? fillCount(build, src, count, group) : fill(build, src, blank, group))) return undefined;
     build.units.push({ words: spoken(group), how: "filled", into: [blank] });
   }
   return lead;
@@ -485,14 +544,14 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const before = sentenceBeforeReply(result.utterances, context.goodbyes, ui, bi);
     const base = before && byId.get(`${ctx.text}:${before.utteranceIndex}.${before.bodyIndex ?? 0}`);
     const citation = bi === 0 && !answer && base ? info?.answers?.find((a) => a.utteranceIndex === ui && a.form === "citation") : undefined;
-    const cited = citation && base && citedRole(base, citation.blanks) ? citation : undefined;
+    const src = (base && rebuilt.get(base.id)) ?? (before && result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex ?? 0]!.clause);
+    const cited = citation && base && src && (citedRole(base, citation.blanks) ?? countAsked(src, citation.blanks[0])) ? citation : undefined;
     const vul = kind === undefined && !answer ? loneDenial(reply) : undefined;
     // A noun beside the `vul` makes a sentence that is read as said where the one before has no verb to deny.
     const denied = kind === undefined && !answer && !vul ? deniedNouns(body.clause) : undefined;
     if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited || denied)) return undefined;
     isReply = !denied;
-    if (!before || !base || noTree.has(base.id)) return undefined;
-    const src = rebuilt.get(base.id) ?? result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex ?? 0]!.clause;
+    if (!src || !base || noTree.has(base.id)) return undefined;
     const build: Build = { puts: new Map(), keys: new Map(), units: [] };
     const units = body.clause.units;
     const host = body.wReply ? hostOf(result, context, ui, bi, body.wReply) : undefined;
