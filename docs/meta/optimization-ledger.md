@@ -11962,7 +11962,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that follow `npm test` or `grammar-rows -- --check` with `;` or a pipe: whether their later checks are joined with `&&` and redirected, and whether a long check still runs after a short one failed
 - **Harm:** the warning on calls whose later commands only read the log or the git status and start no check, or a worker that chains two long checks on its advice and is refused
 - **Probe:** `phase-owner: bash /npm test -- (?:[^;&\n]|>&)*;[^\n]*npm run (?:-s )?verify/` or `phase-owner: bash /grammar-rows -- [^;&|]*--check[^;&|]*(?:2>&1)?;/`
-- **Status:** regressed
+- **Status:** superseded by OPT-344
 - **Runs:**
   - hook-shell-reader 2026-12-25: no effect, the warning came in P2 before call 69, which still piped `npm test` and went on with `&&`; the test had failed, and the commit and a full `verify` ran on (3 min with its lock wait); P3's later test runs were mostly redirected and joined with `&&`
   - lint-ageben-seed-lookahead 2026-12-25: not exercised, probe matched nothing
@@ -16789,5 +16789,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** owners of an `agent-ideas.md` refill: whether they still open source files or print done stories before they write their stories
 - **Harm:** two stories of one refill that edit the same file, or a story whose **Files:** or body misses what the phase owner needs, because the refill did not look
 - **Probe:** `phase-owner: bash /(?:cat|sed -n) [^|;]*docs\/backlog\/done\//`
+- **Status:** trial
+- **Runs:**
+
+### OPT-344 Print the exit code right after the last check of a chain
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `d285e924f`, `tips-from_every-day-and-per-day.md` #2 (sketch 2)
+- **Cause:** refines OPT-207: in `every-day-and-per-day` P2 the owner joined its tests, its row check and a scoped check with `&&`, as the `check-then-verify` warning says, then ended the call with `; tail` of the test log (call 33), so the row check failed and the `verify` never started, but the call ended with code 0; the owner looked for the `verify` in calls 43 and 44, read the end of the row check's log, whose finding is at the top, and ran the check again (call 46), 69k weighted tokens (high confidence on the cause)
+- **Change:** `scripts/hooks/edit-advice.mjs` (the `check-then-verify` warning also says to put `echo "exit $?"` right after the last check, before any `tail`, and to read a failed row check's log from its top), `scripts/hooks/edit-advice.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 69k weighted tokens per run whose chain of checks stops early and ends with a `tail`
+- **Watch:** phase owners that get the `check-then-verify` warning: whether their later chains print the exit code right after the last check, and whether a stopped chain is still taken for a pass
+- **Harm:** an `echo` put after a `tail` or another command, whose code 0 is then read as the check's; or the harm OPT-207 names, the warning on calls that start no later check
+- **Probe:** `phase-owner: bash /&& npm run (?:-s )?verify -- --changed[^;\n]*; *(?:tail|cat|head|grep|echo)/`
 - **Status:** trial
 - **Runs:**
