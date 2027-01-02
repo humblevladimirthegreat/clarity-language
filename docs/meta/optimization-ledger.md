@@ -16881,3 +16881,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /lint:ageben|lint:table-sources|coverage\.test\.ts/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-346 Open no code in the optimization refill before the ranking
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `7d8905f1d`, `tips-from_optimization-refill-2026-12-25.md` #3 (sketch 3)
+- **Cause:** in `optimization-refill-2026-12-25` P1 the owner read code behind the candidates while the scouts still ran (calls 24 to 29), then went back to several of the same files for the exact steps (calls 32 to 35), though the scouts' files give functions with file and line and the auditor checks the `auto` stories again: about 65k weighted tokens avoidable of 105k carried (medium confidence)
+- **Change:** `docs/backlog/epics/optimization.md` (*The synthesizer*, step 3: no code opened before the ranking, each function and line taken from the scout's file, those of the chosen stories confirmed in one `grep` call, and a range read only where the two disagree)
+- **Expected:** about 65k weighted tokens per refill of the epic
+- **Watch:** owners of an `optimization.md` refill: whether they open code before they have ranked the candidates, and whether they confirm the chosen stories' functions and lines in one `grep` call
+- **Harm:** a story that names a function, line or step that is wrong, or that the auditor sends back, because the owner did not read the code
+- **Probe:** `phase-owner: read docs/plans/run-state/optimization-refill-*/S2.md`
+- **Status:** trial
+- **Runs:**
