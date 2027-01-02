@@ -16690,7 +16690,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that hand solver or reader items to leaves: how many unrelated items each brief holds, and whether leaves still stop with items open for a second wave
 - **Harm:** many small leaves that each read the same solver files, or that wait on each other for memory, so the wave costs more than fewer larger leaves would
 - **Probe:** `phase-owner: bash /unit-worktree -- add/`
-- **Status:** dormant (was trial)
+- **Status:** superseded by OPT-352
 - **Runs:**
   - optimization-refill-2026-12-29 2026-12-31: not exercised, the four leaves were scouts with no solver or reader items
   - matcher-compares-verbs-first 2026-12-31: not exercised, probe matched nothing
@@ -17261,5 +17261,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** leaves whose scoped check fails on stale stamps or claims not compared: whether they still run `verify -- --last` or search the log after the check says that nothing else is new
 - **Harm:** an owner that passes over a stale stamp of its own, or a real finding hidden by the fold
 - **Probe:** `worker: bash /verify -- --last|verify-last\.log/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-352 Give a leaf one solver or reader fault
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `8df98a641`, `tips-from_solver-follow-ups-2027-01-01.md` #3 (sketch 3)
+- **Cause:** OPT-319 allowed a leaf two unrelated items, and one with a new table row; in `solver-follow-ups-2027-01-01` the eight leaves of P1's first wave had two each, five of them with new rows all the same, six stopped at their context threshold with work left, and C1 (615k) and C8 (646k) read for both their items and built nothing; in P2's first wave each leaf had one, and seven of eight finished (high confidence on the cause, medium on the amount). It replaces OPT-319
+- **Change:** `.runner/agents/phase-owner.md`, `.claude/agents/phase-owner.md` (a leaf gets one fault, with or without a new table row, and a second only when it runs through the same functions)
+- **Expected:** about 1.1M weighted tokens per run that hands many solver or reader faults to leaves
+- **Watch:** phase owners that hand solver or reader faults to leaves: how many each brief holds, and whether leaves still stop with work left or build nothing
+- **Harm:** many small leaves that each read the same solver files, or that wait on each other for memory or merges, so the wave costs more than fewer larger leaves would
+- **Probe:** `phase-owner: bash /unit-worktree -- add/`
 - **Status:** trial
 - **Runs:**
