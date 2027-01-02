@@ -17388,3 +17388,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /claims -- [^;&|]*--words/` or `bash /lexicon-overlays\.csv/` or `bash /claim-words/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-354 Print a section's claims with grammar-rows --claims PAGE#ID
+
+- **Tier:** unattended
+- **Applied:** 2027-01-02, `b85205aa7`, `tips-from_claims-and-replies-follow-ups-2027-01-01.md` #4 (sketch 4)
+- **Cause:** `grammar-rows -- --claims PAGE` prints only counts, its list goes to a log that the next page overwrites, and it took no section, so three leaves ran it again for the same page, one ran it over every page until its timeout, and one printed 90 claims to see a few (high confidence on the cause, medium on the amount)
+- **Change:** `scripts/grammar-rows.ts` (`--claims PAGE#ID…` prints the sentences of those sections, each with its claims; a page or a band keeps its counts and its log), `docs/meta/grammar-tables.md`, `scripts/grammar-rows.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 100k weighted tokens per run whose leaves write claims
+- **Watch:** sessions that run `grammar-rows -- --claims` without `--brief`: whether they name the section, and whether any runs it again for a list that it lost
+- **Harm:** a long section printed whole into a context that needed one of its sentences
+- **Probe:** `bash /grammar-rows -- --claims (?!--brief)/`
+- **Status:** trial
+- **Runs:**
