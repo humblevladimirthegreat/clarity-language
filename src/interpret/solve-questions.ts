@@ -281,7 +281,7 @@ export function hits(model: Model, p: Ready, could = false): GoalHits {
   // Of several lists that share their items (*a dog and a cat walk and sit*) each new noun is one thing in all of them.
   const shares = members.length > 1 && members.some((m) => memberTerms(m, p.lines).some((term) => ownNounsIn(term, p.qid).length));
   const asked: { asked?: string; hits: Hits }[] = [
-    ...goal.atoms.filter((a) => !wholes.has(a)).flatMap((a) => deniedOfEach(p, goal, a, wrap)).map((a) => ({ asked: a, hits: atomHits(model, p, a, wrap) })),
+    ...goal.atoms.filter((a) => !wholes.has(a) && !saidByBoth(model, p, a, wrap)).flatMap((a) => deniedOfEach(p, goal, a, wrap)).map((a) => ({ asked: a, hits: atomHits(model, p, a, wrap) })),
     ...members.flatMap((m) => andListHits(model, p, m, at, shares)),
     ...[...lists.map((key) => orListHits(model, p, key, wrap)), ...goal.rules.filter((r) => !ofList.has(r)).flatMap((r) => ruleHits(model, p, r, at))].map((h) => ({ hits: h })),
     // Whose a return's thing is (`xodozer om blazozon`) is a fact the program states, no atom of the goal.
@@ -599,13 +599,9 @@ const isPair = (term: string): boolean => {
   return name === "then" || PAIR_MARKS.has(name);
 };
 
-/**
- * Row 50 (clause-sequence.md#clause-sequence): a `then(E1, E2)` of the goal is held by a `then` whose two claims the
- * step's members fit, and row 99's mark of a hook's two phrases by the same mark. The members are atoms of the goal
- * themselves; the order or the hook alone never answers *no*.
- */
-function pairHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined): Hits {
-  const { name, args: [q1, q2] } = splitAtom(asked);
+/** The held terms of these names whose two claims an asked pair's two fit, each with the switches of its fits. */
+function heldPairs(model: Model, p: Ready, asked: string, wrap: Wrap | undefined, names: ReadonlySet<string>): { held: string; switches: SolveSwitch[] }[] {
+  const [q1, q2] = splitAtom(asked).args;
   const fit = (held: string, q: string | undefined, t: string | undefined): SolveSwitch[] | undefined => {
     if (q === undefined || t === undefined) return undefined;
     const [asks, says] = [viewed(q), viewed(t)];
@@ -613,18 +609,36 @@ function pairHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined)
     const from = p.translation.asked.get(asks?.inner ?? q) ?? p.translation.terms.get(asks?.inner ?? q);
     return from && firstFit(p, from, sideSources(model, p.translation, held, says?.inner ?? t));
   };
-  const step: Hits = { yes: [], by: [], no: [], switches: [] };
-  for (const held of model.holds) {
+  return [...model.holds].flatMap((held) => {
     const atom = wrap ? unwrapText(wrap, held) : held;
-    if (!atom?.startsWith(`${name}(`)) continue;
-    const [e1, e2] = splitAtom(atom).args;
+    if (atom === undefined) return [];
+    const { name, args: [e1, e2] } = splitAtom(atom);
+    if (!names.has(name)) return [];
     const a = fit(held, q1, e1);
     const b = fit(held, q2, e2);
-    if (!a || !b) continue;
-    step.yes.push(held);
-    step.switches.push(...a, ...b);
-  }
-  return step;
+    return a && b ? [{ held, switches: [...a, ...b] }] : [];
+  });
+}
+
+/**
+ * Row 50 (clause-sequence.md#clause-sequence): a `then(E1, E2)` of the goal is held by a `then` whose two claims the
+ * step's members fit, and row 99's mark of a hook's two phrases by the same mark. The members are atoms of the goal
+ * themselves; the order or the hook alone never answers *no*.
+ */
+function pairHits(model: Model, p: Ready, asked: string, wrap: Wrap | undefined): Hits {
+  const pairs = heldPairs(model, p, asked, wrap, new Set([splitAtom(asked).name]));
+  return { yes: pairs.map((pair) => pair.held), by: [], no: [], switches: pairs.flatMap((pair) => pair.switches) };
+}
+
+/**
+ * Whether an atom of the goal is row 99's `instead(Ta, T)` and the log has no hook between those two. *B instead of A*
+ * says that B does it and A does not (hooks.md#instead-el), which the goal asks beside the mark, so any two sentences
+ * that say so answer it. A hook of the log between the two says itself how they go together: open `em` that B may not be
+ * all that takes A's place, and a later hook of a chain that B goes with A another way.
+ */
+function saidByBoth(model: Model, p: Ready, atom: string, wrap: Wrap | undefined): boolean {
+  const term = (wrap && unwrapText(wrap, atom)) ?? atom;
+  return splitAtom(term).name === "instead" && !heldPairs(model, p, term, wrap, PAIR_MARKS).length;
 }
 
 /**
